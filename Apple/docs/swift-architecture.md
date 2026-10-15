@@ -220,6 +220,33 @@ outputs. Phase 1a's `*ParityTests.swift` show the pattern. Store tests use a sto
 temporary file, never the real one. React-only assertions (DOM, focus rings) are listed in your
 report instead.
 
+## 10. Lessons from the wave 1 review (binding)
+
+- `horizontalSizeClass` doesn't exist on macOS: read `@Environment(\.isRegularWidth)`.
+- A `static func` on a `View` is `@MainActor`. If a test or nonisolated code calls it, mark it
+  `nonisolated static func`.
+- `@Environment(Store.self)` traps when nothing injects it. `RootView` injects every store,
+  `Router` and `CoachBridge`. Previews inject what they read, using test instances that don't
+  write the real UserDefaults or files.
+- Never delete the student's data to make room. An unreadable file goes aside under a unique
+  name (`<name>.unreadable-<ms>.json`), never with `removeItem`. Records that fail to decode are
+  kept aside before the next save rewrites the file.
+- Main-actor work stays small: no whole-state encode, parse or compare on every keystroke or tap.
+  Persist a Sendable snapshot on a background writer that coalesces to the latest save, and flush
+  when the scene goes inactive.
+- Audio sessions end. Observe interruptions, route changes and engine configuration changes, and
+  finish or rebuild through the normal end path, so no state stays "listening" or "speaking".
+- Gateway URLs: `http` only for `localhost`, `127.0.0.1` and `::1`, `https` otherwise. Keychain
+  writes update first, then add, and never delete before a successful write.
+- Tests that use a UserDefaults suite remove it with `defer { removePersistentDomain(forName:) }`.
+  A test of cancellation or timing must be able to fail: deliver the late reply, then expect nil.
+- Parse the web's formats the way the web does: URLSearchParams decodes each valid `%XX` on its
+  own, and JSON from the web may hold lone surrogate escapes.
+- Store everything the web stores, field for field, even fields this screen doesn't read
+  (`Mock.Setup.count`, `whole`): a backup round trip must not lose data.
+- Only take keyboard focus when nothing else has it, and give focus back to the control that
+  opened a dialog when it closes.
+
 ## 9. Your report
 
 Return: the files you wrote; FEATURES.md row IDs you built; anything you couldn't do and why;
