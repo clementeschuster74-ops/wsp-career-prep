@@ -2,10 +2,11 @@ import SwiftUI
 
 /// The web's four pill buttons (src/components/shared/buttons.ts) as the system's buttons, in the
 /// web's colours and type: Ink Strong and Bankers' Green filled (`.borderedProminent`), the hairline
-/// one (`.bordered`) and the bare one (`.borderless`), all capsules. Disabled, hover, press and focus
-/// are the system's. On iPhone and iPad they are the large control size, the web's 44 pt touch
-/// target (the bare one, which has no sizes, gets a 44 pt minimum); the Mac keeps the system size.
-/// A caller can set another size inside the modifier.
+/// one (Surface filled, inside the web's Card Border Hover hairline) and the bare one
+/// (`.borderless`), all capsules. Disabled, hover, press and focus are the system's. On iPhone and
+/// iPad they are the large control size, the web's 44 pt touch target (the bare one, which has no
+/// sizes, gets a 44 pt minimum); the Mac keeps the system size. A caller can set another size
+/// inside the modifier.
 ///
 ///     Button("Start a mock interview", action: start).pillButton(.brand)
 enum PillKind: Sendable {
@@ -13,7 +14,7 @@ enum PillKind: Sendable {
     case primary
     /// Bankers' Green fill: the key action in a flow (start, send, reveal).
     case brand
-    /// The quiet actions beside them.
+    /// The quiet actions beside them: Ink on Surface inside a hairline.
     case secondary
     /// No fill at rest (Edit goals, Cancel, Stop for now).
     case quiet
@@ -44,7 +45,9 @@ private struct PillButtonModifier: ViewModifier {
         case .primary: content.buttonStyle(.borderedProminent).tint(.inkStrong).foregroundStyle(.onInk)
         // Page, not white: white on the dark theme's lighter green fails contrast.
         case .brand: content.buttonStyle(.borderedProminent).tint(.brand).foregroundStyle(.page)
-        case .secondary: content.buttonStyle(.bordered).tint(.ink)
+        case .secondary:
+            content.buttonStyle(.borderedProminent).tint(.surface).foregroundStyle(.ink)
+                .overlay { Capsule().strokeBorder(.cardBorderHover).allowsHitTesting(false) }
         case .quiet:
             #if os(iOS)
             content.buttonStyle(TouchTargetBorderless()).tint(.cardBody)

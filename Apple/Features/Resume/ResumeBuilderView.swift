@@ -159,7 +159,7 @@ struct ResumeBuilderView: View {
             }
             .background(.page)
         } else {
-            EmptyState(heading, titleStyle: .headline) {
+            EmptyState(heading, titleStyle: .page) {
                 fileIcon
             }
             // NotConnectedState's padding, so nothing moves between the two.

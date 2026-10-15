@@ -279,23 +279,24 @@ struct TagIcon: View {
 
 // MARK: - Meta icons
 
-/// An SF Symbol in the web's icon box (14 px unless `size` says otherwise): the glyph a little
-/// smaller than the box, so lucide's 2 px strokes and the symbol's weight read alike, both growing
-/// with Dynamic Type. Shared with the rows (QuestionRow) and the question page.
+/// An icon (`Image(icon:)`) in the web's icon box (14 px unless `size` says otherwise), growing
+/// with Dynamic Type: an SF Symbol a little smaller than the box, so lucide's 2 px strokes and its
+/// weight read alike; the web's own glyph fills the box, as on the web. Medium is lucide's stroke 2.
+/// Shared with the rows (QuestionRow) and the question page.
 struct MetaSymbol: View {
     let name: String
     let weight: Font.Weight
     @ScaledMetric private var box: CGFloat
 
-    init(_ name: String, size: CGFloat = 14, weight: Font.Weight = .semibold) {
+    init(_ name: String, size: CGFloat = 14, weight: Font.Weight = .medium) {
         self.name = name
         self.weight = weight
         _box = ScaledMetric(wrappedValue: size, relativeTo: .footnote)
     }
 
     var body: some View {
-        Image(systemName: name)
-            .font(.system(size: box * 0.86, weight: weight))
+        Image(icon: name)
+            .font(.system(size: Image.isWebGlyph(name) ? box : box * 0.86, weight: weight))
             .frame(width: box, height: box)
             .accessibilityHidden(true)
     }
@@ -408,7 +409,7 @@ struct QuestionMetaLine: View {
         case .tier(let tier): TierIcon(tier: tier)
         case .yours: MetaSymbol("pencil.line").foregroundStyle(.iconMuted)
         case .difficulty(let level): DifficultyIcon(level: level)
-        case .wordings: MetaSymbol("bubble.left.and.bubble.right").foregroundStyle(.iconMuted)
+        case .wordings: MetaSymbol("lucide.messages-square").foregroundStyle(.iconMuted)
         }
     }
 }
@@ -460,12 +461,12 @@ struct MetaFlow: Layout {
 
 // MARK: - Toggle chip and wordings
 
-/// A part of a question that opens in place ("N wordings", "Full answer"): the system's bordered
-/// capsule button (the web's outlined chip, `secondaryButton` cut down to `h-7`) in the web's 12 pt
-/// medium Ink, whose chevron turns while it's open (at once with Reduce Motion on). Press, hover and
-/// focus are the system's. On iPhone and iPad it is the large control size, the web's 44 pt touch
-/// rule; the Mac keeps the system size. The question page and each list row use it; `onToggle` runs
-/// in the disclosure motion, so what it opens eases in with it. `icon` is an SF Symbol name.
+/// A part of a question that opens in place ("N wordings", "Full answer"): the secondary pill (the
+/// web's outlined chip, `secondaryButton` cut down to `h-7`) in the web's 12 pt medium Ink, whose
+/// chevron turns while it's open (at once with Reduce Motion on). Press, hover and focus are the
+/// system's. On iPhone and iPad it is the large control size, the web's 44 pt touch rule; the Mac
+/// keeps the system size. The question page and each list row use it; `onToggle` runs in the
+/// disclosure motion, so what it opens eases in with it. `icon` is an `Image(icon:)` name.
 struct ToggleChip: View {
     let icon: String
     let label: String
@@ -490,12 +491,7 @@ struct ToggleChip: View {
                     .transaction { if reduceMotion { $0.animation = nil } }
             }
         }
-        .buttonStyle(.bordered)
-        .buttonBorderShape(.capsule)
-        .tint(.ink)
-        #if os(iOS)
-        .controlSize(.large)
-        #endif
+        .pillButton(.secondary)
         .accessibilityValue(Text(verbatim: open ? "Expanded" : "Collapsed"))
     }
 }
@@ -593,7 +589,7 @@ struct Wordings: View {
                     Text(verbatim: x.q).textStyle(.title).foregroundStyle(.inkStrong)
                     QuestionMetaLine(question: x, tier: Relevance.tierOf(role, "comprehensive", x, in: catalog), hideWays: true)
                     if let label = MetaIcons.wordingsLabel(x) {
-                        ToggleChip(icon: "bubble.left.and.bubble.right", label: label, open: open == x.id) {
+                        ToggleChip(icon: "lucide.messages-square", label: label, open: open == x.id) {
                             open = open == x.id ? nil : x.id
                         }
                     }
