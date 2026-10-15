@@ -511,7 +511,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | SR-06 | Mock transcript matches (opens mock) | src/data/historySearch.ts:117-146 | Row → mock | Same | 4 | built |
 | SR-07 | Coach chat title matches (opens thread) | src/data/historySearch.ts:148-154 | Row → chat | Same | 4 | built |
 | SR-08 | Match rules (phrase or all words), 48-char snippets, every word highlighted | src/data/historySearch.ts:61-82; src/components/search/SearchDialog.tsx:326-347 | AttributedString highlights | Same | 4 | built |
-| SR-09 | Keyboard/pointer nav (arrows wrap, Home/End, Enter, Esc; combobox) | src/components/search/SearchDialog.tsx:138-187,241-256 | n/a (touch list) | Return in the search field opens the first row; the arrow keys and Home/End have no home since Search moved to the detail column (D4) | 4 | planned |
+| SR-09 | Keyboard/pointer nav (arrows wrap, Home/End, Enter, Esc; combobox) | src/components/search/SearchDialog.tsx:138-187,241-256 | n/a (touch list) | A system selection list: Tab from the search field, then the arrow keys, Home and End move the selection (no wrap, the system's), Return opens it (a double click on the Mac, a tap on iPad); Return in the field opens the first row | 4 | built |
 | SR-10 | Nothing yet: "Nothing to search yet" | src/components/search/SearchDialog.tsx:205-215 | The web's centered empty text | Same | 4 | built |
 | SR-11 | No matches: "No matches for "q"" + hint | src/components/search/SearchDialog.tsx:205-215 | The web's centered empty text with its hint | Same | 4 | built |
 | SR-12 | Result count announced | src/components/search/SearchDialog.tsx:202-204 | VoiceOver announcement | Same | 4 | built |
@@ -519,7 +519,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | SR-14 | Result dates (Today, Yesterday, Oct 6, year if not this year) | src/components/search/SearchDialog.tsx:349-361 | Relative date formatter | Same | 4 | built |
 | SR-15 | Search from phone menu (closes menu first; focus back on close) | src/components/sidebar/Sidebar.test.tsx:86-128 | Search tab (no menu) | n/a | 1 | planned |
 | SR-16 | Result row: kind icon, title, topic (study) or role (mock), date; the matching snippet under it | src/components/search/SearchDialog.tsx:63-136,255-284 | Row with subtitle and snippet | Same | 4 | built |
-| SR-17 | Footer key hints (↑ ↓ navigate, ↵ open, esc close), hidden on phones and touch screens | src/components/search/SearchDialog.tsx:293-310 | n/a | No footer since the palette went (D4); goes with SR-09's arrow keys | 4 | planned |
+| SR-17 | Footer key hints (↑ ↓ navigate, ↵ open, esc close), hidden on phones and touch screens | src/components/search/SearchDialog.tsx:293-310 | n/a | n/a: the Mac's menus show the shortcuts, and the list's keys are the system's (SR-09) | 4 | built |
 
 ## Settings & data
 
