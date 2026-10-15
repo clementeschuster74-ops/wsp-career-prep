@@ -921,6 +921,8 @@ private struct LboWorkings: View {
 private struct LboSensitivityView: View {
     let c: PaperLbo.LboCase
     private let sensitivity: PaperLbo.Sensitivity
+    @Environment(\.isRegularWidth) private var isRegularWidth
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var picked: Pick?
     @State private var open = false
 
@@ -1052,11 +1054,16 @@ private struct LboSensitivityView: View {
     private var status: some View {
         let f = PaperLboFormat.self
         let sel = selected
-        return ViewThatFits(in: .horizontal) {
-            HStack(spacing: 16) { statusText(sel); Spacer(minLength: 0); resetButton(sel) }
-            VStack(alignment: .leading, spacing: 8) { statusText(sel); resetButton(sel) }
+        // One layout per size, never chosen by the picked cell's text: stacked on a phone and at
+        // accessibility sizes, so picking a cell never moves Reset to base case.
+        return Group {
+            if !isRegularWidth || typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) { statusText(sel); resetButton(sel) }
+            } else {
+                HStack(spacing: 16) { statusText(sel); Spacer(minLength: 0); resetButton(sel) }
+            }
         }
-        .frame(minHeight: 44)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         // The web's polite live region: the picked cell's reading is spoken once it changes.
         .onChange(of: picked) {
             let now = selected
