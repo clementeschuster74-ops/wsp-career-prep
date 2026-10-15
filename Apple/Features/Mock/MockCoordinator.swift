@@ -30,7 +30,8 @@ import SwiftUI
 // into the page flow as on the phone (the web's stage scrolls as one piece at 200% zoom) while the
 // composer stays docked.
 // Native touches: the system back button with its long-press history and edge swipe at every
-// depth; the Mock chip in the bar's principal slot.
+// depth; the Mock chip as a bar item after Back (the Mac's centre item); the dock in the system's
+// safe-area bar, with the scroll edge effect in place of a painted fade.
 
 /// One new mock interview's setup: the AI Coach destination's `Route.mockSetup`. `start` is a
 /// suggested interview's id (or an old link's list), `message` the student's first message from
@@ -644,7 +645,7 @@ private struct MockSetupScreen: View {
             } action: { _, height in
                 viewport = max(0, height)
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) { dock }
+            .safeAreaBar(edge: .bottom, spacing: 0) { dock }
             .onAppear { proxy.scrollTo(Self.end, anchor: .bottom) }
             .onChange(of: model.turns.count) { follow(proxy) }
             .onChange(of: model.busy) { follow(proxy) }
@@ -767,17 +768,6 @@ private struct MockSetupScreen: View {
         .padding(.bottom, 16)
         .frame(maxWidth: .infinity)
         .padding(.horizontal, gutter)
-        // No rule above the dock: the conversation fades out as it scrolls under it.
-        .background(alignment: .top) {
-            VStack(spacing: 0) {
-                LinearGradient(colors: [Color.page.opacity(0), Color.page], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 24)
-                Color.page
-            }
-            .padding(.top, -24)
-            .ignoresSafeArea(edges: .bottom)
-            .allowsHitTesting(false)
-        }
     }
 
     private var composer: some View {

@@ -19,7 +19,7 @@ import SwiftUI
 // stops growing at AX1.
 //
 // Native touches: when nothing matches, the web's one line is the title of the system empty-state
-// layout (`EmptyState`, PlaceholderPage.swift; senior review finding 10), in the list's place under
+// layout (`EmptyState`, Shared/Components/EmptyState.swift; senior review finding 10), in the list's place under
 // the filters on every width; VoiceOver reads it as a header.
 
 /// The sessions of `curriculum`, grouped by section, filtered by the search `query` and the Status
