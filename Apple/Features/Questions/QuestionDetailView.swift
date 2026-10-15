@@ -1122,7 +1122,11 @@ private struct QuestionCard: View {
     private var revealButton: some View {
         Button { onReveal(!revealed) } label: {
             Label {
-                Text(verbatim: revealed ? "Hide answer" : "Reveal answer")
+                // Sized to the wider label, so Reveal then Hide never moves the marks.
+                ZStack(alignment: .leading) {
+                    Text(verbatim: "Reveal answer").hidden()
+                    Text(verbatim: revealed ? "Hide answer" : "Reveal answer")
+                }
             } icon: {
                 // Eye and EyeOff, 18 px at a 2 stroke.
                 MetaSymbol(revealed ? "eye.slash" : "eye", size: 18, weight: .medium)
