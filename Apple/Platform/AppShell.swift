@@ -36,7 +36,7 @@ import SwiftUI
 //
 // iPhone (compact width), against the web at 375 px: what moved and why.
 // - The web's 52 px top bar and its full-screen Menu become the system bottom tab bar (owner,
-//   2026-10-15): Progress, Questions, AI Coach, Search and More. The destinations are one tap away
+//   2026-10-15): Progress, Questions, AI Coach, Search and Explore. The destinations are one tap away
 //   instead of two (Menu, then the item) and always visible.
 // - The menu's Search row and its Pinned and History lists (three rows each, only when not empty)
 //   are the Search tab (`Tab(role: .search)`: SearchView in its own NavigationStack, with
@@ -47,11 +47,13 @@ import SwiftUI
 //   bar of every AI Coach screen: the start screen's, and `coachBreadcrumb`'s on the others except
 //   the Chat, whose New chat is its one pencil (spec, Chat bars).
 // - The menu's Resume Builder, Networking and Books rows, and its profile footer (role, Depth,
-//   Dark theme), are the More tab: those three rows first, in the web's order, then the profile
-//   sections (ProfileSections) and the gateway's settings. A link to one of the three selects More
-//   with that page pushed over the list, so Back returns to More; the editor moving between Resume
-//   Builder and Networking swaps that page in place, without leaving More. More reopens on the page
-//   left open there after another tab; tapping the More tab while it shows returns to its list.
+//   Dark theme), are the Explore tab (clemente's mockup, 2026-10-15), a grouped list: "Career
+//   tools" (Resume Builder and Networking with the web's blurbs), "Learning resources" (Books), then
+//   "Account and settings" (ProfileSections) and the gateway's settings. A link to one of the three
+//   selects Explore with that page pushed over the list, so Back returns to Explore; the editor
+//   moving between Resume Builder and Networking swaps that page in place, without leaving Explore.
+//   Explore reopens on the page left open there after another tab; tapping its tab while it shows
+//   returns to its list. (Its code keeps the name "more" until the tab bar's rebuild.)
 // - The Progress "…" menu is the Progress bar's item. The Demo flask is deferred (owner sign-off on
 //   demo data).
 // - Progress's navigation bar shows the Wall Street Prep wordmark (the web's phone top bar logo)
@@ -266,9 +268,6 @@ enum ShellRules {
         let q: String
     }
 
-    /// More's rows ahead of the profile: the destinations that aren't tabs, in the web's order.
-    static let moreRows: [Page] = Page.allCases.filter { !$0.isTab }
-
     /// The selected tab: Search or More while chosen, More for a destination under it, else the
     /// destination's own tab.
     static func tab(page: Page, search: Bool, more: Bool) -> CompactTab {
@@ -277,8 +276,8 @@ enum ShellRules {
         return .page(page)
     }
 
-    /// Tapping the More tab (SH-05): back to its list while More shows; else the page left open
-    /// under More, reopened; else More as it was.
+    /// Tapping the Explore tab (SH-05): back to its list while Explore shows; else the page left open
+    /// under Explore, reopened; else Explore as it was.
     enum MoreTap: Equatable {
         case list, reopen(Page), show
     }
@@ -470,9 +469,9 @@ private struct CompactShell: View {
     @State private var searchPresented = false
     @State private var moreOn = false
     @State private var gatewayOpen = false
-    /// The tab destination shown last, where Back from a page under More leaves the router.
+    /// The tab destination shown last, where Back from a page under Explore leaves the router.
     @State private var lastTab: Page = .progress
-    /// The page open under More, so More reopens on it after another tab (SH-05); nil on its list.
+    /// The page open under Explore, so Explore reopens on it after another tab (SH-05); nil on its list.
     @State private var morePage: Page?
     /// That Back's own navigation, which must not leave More.
     @State private var holding = false
@@ -514,7 +513,7 @@ private struct CompactShell: View {
                 .textInputAutocapitalization(.never)
                 #endif
             }
-            Tab("More", systemImage: "ellipsis", value: ShellRules.CompactTab.more) {
+            Tab("Explore", systemImage: "safari", value: ShellRules.CompactTab.more) {
                 moreStack
             }
         }
@@ -614,7 +613,7 @@ private struct CompactShell: View {
             case .gateway?:
                 gatewayOpen = true
             case nil:
-                // Only while More shows: a hidden stack's write leaves its place for next time.
+                // Only while Explore shows: a hidden stack's write leaves its place for next time.
                 if ShellRules.tab(page: router.page, search: searchOn, more: moreOn) == .more { backToMoreList() }
             }
         }
@@ -623,18 +622,27 @@ private struct CompactShell: View {
     private var moreStack: some View {
         NavigationStack(path: morePath) {
             Form {
-                SwiftUI.Section {
-                    ForEach(ShellRules.moreRows, id: \.self) { page in
-                        NavigationLink(value: MoreStep.page(page)) {
-                            MoreRow(title: page.label, symbol: page.symbol)
-                        }
+                SwiftUI.Section("Career tools") {
+                    ForEach([Page.resume, .networking], id: \.self) { page in
+                        NavigationLink(value: MoreStep.page(page)) { ExploreRow(page: page) }
                     }
                 }
                 .listRowBackground(Color(Token.surface))
-                ProfileSections()
+                SwiftUI.Section("Learning resources") {
+                    NavigationLink(value: MoreStep.page(.books)) { ExploreRow(page: .books) }
+                }
+                .listRowBackground(Color(Token.surface))
+                ProfileSections(heading: "Account and settings")
                 SwiftUI.Section {
                     NavigationLink(value: MoreStep.gateway) {
-                        MoreRow(title: "Gateway", symbol: "network")
+                        Label {
+                            Text("Gateway")
+                                .textStyle(.body)
+                                .foregroundStyle(.ink)
+                        } icon: {
+                            Image(systemName: "network")
+                                .foregroundStyle(.iconMuted)
+                        }
                     }
                 }
                 .listRowBackground(Color(Token.surface))
@@ -642,7 +650,7 @@ private struct CompactShell: View {
             .formStyle(.grouped)
             .scrollContentBackground(.hidden)
             .background(.page)
-            .navigationTitle("More")
+            .navigationTitle("Explore")
             .navigationDestination(for: MoreStep.self) { step in
                 switch step {
                 case .page(let page): root(page)
@@ -653,23 +661,24 @@ private struct CompactShell: View {
     }
 }
 
-/// A row under More: the destination's icon and name, as the web's phone menu lists it.
-private struct MoreRow: View {
-    let title: String
-    let symbol: String
+/// A destination under Explore: its icon, name and the web's blurb (src/data/nav.ts).
+private struct ExploreRow: View {
+    let page: Page
 
     var body: some View {
-        HStack(spacing: 12) {
-            Image(systemName: symbol)
-                .font(.system(size: 17))
-                .foregroundStyle(.iconMuted)
-                .frame(width: 24)
-                .accessibilityHidden(true)
-            Text(title)
-                .textStyle(.body)
-                .foregroundStyle(.ink)
+        Label {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(page.label)
+                    .textStyle(.body)
+                    .foregroundStyle(.ink)
+                Text(page.blurb)
+                    .textStyle(.label)
+                    .foregroundStyle(.muted)
+            }
+        } icon: {
+            Image(systemName: page.symbol)
+                .foregroundStyle(.brand)
         }
-        .frame(minHeight: 44)
     }
 }
 

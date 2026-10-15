@@ -12,7 +12,7 @@ import SwiftUI
 /// scroll back to the top it does.
 ///
 /// iPhone layout: nothing is drawn here. The web's sidebar items become the bottom tab bar (and
-/// More's rows); a tab tap is `goToPage`, so tapping the selected tab again pops to its root and
+/// Explore's rows); a tab tap is `goToPage`, so tapping the selected tab again pops to its root and
 /// scrolls it to the top, as the system tab bar does elsewhere on iOS and as the web's re-click
 /// does. iPad and Mac: the web's sidebar rows call the same function.
 ///

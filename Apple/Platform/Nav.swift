@@ -43,7 +43,7 @@ extension Page {
         }
     }
 
-    /// On the iPhone tab bar; the rest sit under More.
+    /// On the iPhone tab bar; the rest sit under Explore.
     var isTab: Bool {
         switch self {
         case .progress, .questions, .coach: true

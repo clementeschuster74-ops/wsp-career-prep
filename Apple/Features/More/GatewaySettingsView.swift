@@ -1,9 +1,9 @@
 import SwiftUI
 
 // A native-only screen: the web has no counterpart, since it reaches the gateway at its own
-// origin. iPhone: a row at the foot of the More tab, pushed in More's navigation stack with Save
+// origin. iPhone: a row at the foot of the Explore tab, pushed in Explore's navigation stack with Save
 // in the navigation bar. Mac: a tab of the Settings window (⌘,), with its own Save. iPad at full
-// width (the sidebar, no More tab): the "Gateway" row at the foot of the sidebar's profile card
+// width (the sidebar, no Explore tab): the "Gateway" row at the foot of the sidebar's profile card
 // opens it in a form sheet, Save in its bar and Done to close (ProfileMenu.swift); there it paints
 // no background, so the system draws the sheet. Nothing moved from a web screen, so there is no
 // 375 px reference to compare.
@@ -22,23 +22,23 @@ extension GatewaySettings {
     }()
 
     /// Where this screen opens, as copy that sends the student to it ("set its address …"): the
-    /// Mac's Settings window, the iPad sidebar's profile menu at regular width, else the More tab
+    /// Mac's Settings window, the iPad sidebar's profile menu at regular width, else the Explore tab
     /// (iPhone, and an iPad in compact width, which shows the tab bar).
     static func place(regularWidth: Bool, mac: Bool = isMac) -> String {
         if mac { return "in Settings › Gateway" }
-        return regularWidth ? "under Gateway in the profile menu" : "in More › Gateway"
+        return regularWidth ? "under Gateway in the profile menu" : "in Explore › Gateway"
     }
 }
 
-/// More › Gateway: where the app reaches AI (the workspace gateway's address) and the optional owner
+/// Explore › Gateway: where the app reaches AI (the workspace gateway's address) and the optional owner
 /// key it sends to that gateway's paid paths. The web reads both from the page's own origin and a
 /// key set by hand in `localStorage`; natively they're set here. With no address, drills, study
 /// sessions, mocks and the plan use their offline paths (X-52).
 ///
-/// Pushed from the More tab, shown in a sheet from the iPad's profile card and in the Mac Settings
+/// Pushed from the Explore tab, shown in a sheet from the iPad's profile card and in the Mac Settings
 /// window; it has no route of its own.
 struct GatewaySettingsView: View {
-    /// Pushed in More and in the Settings window it paints Page, as More's list does; in a sheet it
+    /// Pushed in Explore and in the Settings window it paints Page, as Explore's list does; in a sheet it
     /// paints nothing, so the system draws the sheet.
     private let paintsPage: Bool
 
