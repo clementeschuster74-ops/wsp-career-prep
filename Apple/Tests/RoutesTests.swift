@@ -172,7 +172,7 @@ struct RoutesTests {
 
     @Test func coachLinks() async throws {
         #expect(try await Self.target("/coach") == Routes.Target(page: .coach))
-        #expect(try await Self.target("/ask") == Routes.Target(page: .coach, path: [.chat(thread: nil)]))
+        #expect(try await Self.target("/ask") == Routes.Target(page: .coach, path: [.chat]))
         #expect(try await Self.target("/sessions/acc-fsa-1?from=ACC-1&c=saved&m=3&focus=margins") == Routes.Target(
             page: .coach,
             path: [.studySession(lesson: "acc-fsa-1", from: "ACC-1", conversation: "saved", focus: "margins", at: 3)]))

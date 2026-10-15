@@ -92,12 +92,12 @@ struct CoachBridgeTests {
         let bridge = CoachBridge(router: router, chats: ChatStore(fileURL: nil))
         bridge.openCoach(.ask(text: "What is WACC?"))
         #expect(router.page == .coach)
-        #expect(router.paths[.coach] == [.chat(thread: nil)])
+        #expect(router.paths[.coach] == [.chat])
         router.page = .questions
         bridge.openCoach(.question(id: "ACC-12", answerShown: false))
         // The Chat is already open: it is shown again, not pushed again, and the newer request wins.
         #expect(router.page == .coach)
-        #expect(router.paths[.coach] == [.chat(thread: nil)])
+        #expect(router.paths[.coach] == [.chat])
         #expect(bridge.takeCoachRequest() == .question(id: "ACC-12", answerShown: false))
         #expect(bridge.takeCoachRequest() == nil)
     }
@@ -111,7 +111,7 @@ struct CoachBridgeTests {
         let before = router.navigations
         bridge.openCoach(.thread(id: "t1"))
         #expect(router.navigations != before)
-        #expect(router.paths[.coach] == [.chat(thread: nil)])
+        #expect(router.paths[.coach] == [.chat])
     }
 
     @Test func aPinIsSavedAtOnceWithoutLeavingTheScreen() {

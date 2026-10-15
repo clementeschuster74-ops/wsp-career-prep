@@ -11,14 +11,14 @@ import SwiftUI
 /// accessibility text sizes View plan drops under the week instead of squeezing it. The plan
 /// dialog, which the web shows full screen at this width (its `max-[700px]` rule), becomes a native
 /// sheet at the large detent in the system's bar: the title "Your plan to …" with "N weeks at G a
-/// week · made … · planned by …" as its subtitle, the close button on the left and Done on the
-/// right (the HIG pair for the web's X and Done); then the scrolling body (summary, then the week
+/// week · made … · planned by …" as its subtitle, and the system close button (the web's X and its
+/// footer's Done, which both close, as one control); then the scrolling body (summary, then the week
 /// rows between hairlines, the current week's items under it with no indent, the web's
 /// `max-[430px]` rule); and Retake the test and Update plan in the bottom bar over the scroll. The
 /// plan is already the detail behind View plan, and the current week's first six items with "Show
 /// N more" are the web's own disclosure. At accessibility sizes a week's label, focus and count
 /// stack, an item's number sits over its title, and the two buttons stack, right-aligned, as the
-/// web's footer row wraps. Swipe the sheet down, or press close or Done, to close it.
+/// web's footer row wraps. Swipe the sheet down, or press close, to close it.
 ///
 /// iPad and Mac follow Laptop L: a 620 pt sheet with 24 pt side padding, items indented under their
 /// week (76 pt), Show more at 66 pt; Esc presses close. Opening an item closes the sheet and pushes
@@ -28,7 +28,7 @@ import SwiftUI
 /// here the row is re-identified on the same key and fades in (Reduce Motion: the same fade, which
 /// travels nowhere). "Building your plan…" is the web's live status: VoiceOver announces it.
 ///
-/// Native touches: the system sheet, its bar (title, subtitle, close and Done) and bottom bar, the
+/// Native touches: the system sheet, its bar (title, subtitle, close) and bottom bar, the
 /// system pills and link buttons; swipe-down to close on iPhone.
 
 // MARK: - Rules
@@ -327,7 +327,7 @@ private struct PlanLink: View {
 // MARK: - Plan sheet
 
 /// The whole plan (`PlanDialog`): the system bar (the title, the plan's line as its subtitle, the
-/// close button and Done), the weeks with the current one's items, and Retake the test and Update
+/// close button), the weeks with the current one's items, and Retake the test and Update
 /// plan in the bottom bar.
 private struct StudyPlanSheet: View {
     let plan: Progress.StudyPlan
@@ -391,12 +391,9 @@ private struct StudyPlanSheet: View {
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar {
-                // The web's X and Done, as the system's pair (Esc presses the close button).
+                // The web's X and Done, as the system's close button (Esc presses it).
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close, action: onClose)
-                }
-                ToolbarItem(placement: .confirmationAction) {
-                    Button("Done", action: onClose)
                 }
             }
             .safeAreaBar(edge: .bottom) { footer }
@@ -474,7 +471,8 @@ private struct StudyPlanSheet: View {
 
     // MARK: Footer
 
-    /// The web's footer less Done, which is the bar's: its two secondary pills on the right.
+    /// The web's footer less Done, which the bar's close button covers: its two secondary pills on
+    /// the right.
     private var footer: some View {
         let buttons = Group {
             Button("Retake the test") {

@@ -10,7 +10,7 @@ import Testing
         let question = Route.question(number: "ACC-1", list: QuestionView())
         router.open(question)
         router.open(.paperLbo)
-        router.open(.chat(thread: nil))
+        router.open(.chat)
         #expect(router.page == .coach)
         router.select(.questions)
         #expect(router.path(for: .questions).wrappedValue == [question, .paperLbo])
@@ -18,14 +18,14 @@ import Testing
         #expect(router.paths[.questions] == [question])
         router.select(.questions)
         #expect(router.paths[.questions] == [])
-        #expect(router.paths[.coach] == [.chat(thread: nil)])
+        #expect(router.paths[.coach] == [.chat])
     }
 
     /// The web's navigate does nothing for the address already showing; with state it always
     /// navigates.
     @Test func openingTheTopScreenAgainOnlySelectsIt() {
         let router = Router()
-        let chat = Route.chat(thread: nil)
+        let chat = Route.chat
         router.open(chat)
         router.select(.questions)
         router.open(chat)
@@ -103,7 +103,7 @@ import Testing
     /// through the stack's binding doesn't.
     @Test func everyNavigationCountsButNotASystemBack() {
         let router = Router()
-        let chat = Route.chat(thread: "t1")
+        let chat = Route.chat
         let steps: [() -> Void] = [
             { router.open(chat) },
             { router.open(chat) },  // already the top screen
@@ -146,13 +146,13 @@ import Testing
         router.path(for: .coach).wrappedValue = []
         #expect(saved() == ["sessions", "mock"])
 
-        router.open(.chat(thread: "t1"))
+        router.open(.chat)
         CoachMode.goToStart(router)
         router.open(.paperLbo)
         router.path(for: .questions).wrappedValue = []
         #expect(saved() == ["sessions", "mock"])
 
-        router.open(.chat(thread: "t1"))
+        router.open(.chat)
         router.path(for: .coach).wrappedValue = []
         #expect(saved() == ["chat", "mock"])
     }
