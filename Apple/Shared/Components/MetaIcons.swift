@@ -464,9 +464,9 @@ struct MetaFlow: Layout {
 /// A part of a question that opens in place ("N wordings", "Full answer"): the secondary pill (the
 /// web's outlined chip, `secondaryButton` cut down to `h-7`) in the web's 12 pt medium Ink, whose
 /// chevron turns while it's open (at once with Reduce Motion on). Press, hover and focus are the
-/// system's. On iPhone and iPad it is 44 pt, the web's touch rule; on the Mac the web's 28 pt chip.
-/// The question page and each list row use it; `onToggle` runs in the disclosure motion, so what it
-/// opens eases in with it. `icon` is an `Image(icon:)` name.
+/// system's. On iPhone and iPad it is the large control size, the web's 44 pt touch rule; the Mac
+/// keeps the system size. The question page and each list row use it; `onToggle` runs in the
+/// disclosure motion, so what it opens eases in with it. `icon` is an `Image(icon:)` name.
 struct ToggleChip: View {
     let icon: String
     let label: String
@@ -492,10 +492,6 @@ struct ToggleChip: View {
             }
         }
         .pillButton(.secondary)
-        #if os(macOS)
-        // The web's 28 pt chip (`h-7`).
-        .controlSize(.small)
-        #endif
         .accessibilityValue(Text(verbatim: open ? "Expanded" : "Collapsed"))
     }
 }
