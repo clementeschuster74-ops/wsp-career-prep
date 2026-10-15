@@ -779,14 +779,18 @@ extension EnvironmentValues {
 
 /// New conversation in the AI Coach tab's navigation bar, on every AI Coach screen: the start
 /// screen's toolbar and `coachBreadcrumb`'s, except the Chat's, which has New chat (iPhone: the
-/// compact shell sets `shellNewConversation`; at regular width it is nil and the sidebar has it). A fixed spacer before it keeps it its own
-/// glass button instead of sharing one with the items before it (a screen's own controls), as
-/// iOS 26 groups adjacent bar items.
+/// compact shell sets `shellNewConversation`; at regular width it is nil and the sidebar has it).
+/// `spaced` puts a fixed spacer before it where a screen's own controls come first, so it keeps its
+/// own glass button instead of sharing theirs (iOS 26 groups adjacent bar items); with nothing
+/// before it there is no spacer, so no stray gap.
 struct NewConversationItem: ToolbarContent {
     let action: () -> Void
+    var spaced = false
 
     @ToolbarContentBuilder var body: some ToolbarContent {
-        ToolbarSpacer(.fixed, placement: .primaryAction)
+        if spaced {
+            ToolbarSpacer(.fixed, placement: .primaryAction)
+        }
         ToolbarItem(placement: .primaryAction) {
             Button(action: action) {
                 Image(systemName: "square.and.pencil")
