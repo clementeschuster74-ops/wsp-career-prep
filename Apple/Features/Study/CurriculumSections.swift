@@ -21,6 +21,8 @@ import SwiftUI
 // Native touches: when nothing matches, the web's one line is the title of the system empty-state
 // layout (`EmptyState`, Shared/Components/EmptyState.swift; senior review finding 10), in the list's place under
 // the filters on every width; VoiceOver reads it as a header.
+// Each card is the system's plain button: its press and focus effect, and on iPad its pointer
+// highlight in place of the web's hover fill.
 
 /// The sessions of `curriculum`, grouped by section, filtered by the search `query` and the Status
 /// filter (`status`); a card opens its session through `onOpen`.
@@ -340,38 +342,16 @@ struct LessonCard<Icon: View>: View {
             }
             .padding(16)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            // The web's card: Card fill, Card Border, 12 pt corners.
+            .background(Color.card, in: .rect(cornerRadius: 12))
+            .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(Color.cardBorder, lineWidth: 1) }
+            .contentShape(.rect(cornerRadius: 12))
         }
-        .buttonStyle(LessonCardStyle())
-        .focusEffectDisabled()
-    }
-}
-
-private struct LessonCardStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        LessonCardBody(configuration: configuration)
-    }
-}
-
-private struct LessonCardBody: View {
-    let configuration: ButtonStyleConfiguration
-
-    @Environment(\.isFocused) private var isFocused
-    @State private var hovering = false
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 12)
-        // Pointer hover (Mac, iPad) and a finger's press both show the web's hover look.
-        let lit = hovering || configuration.isPressed
-        configuration.label
-            .background(lit ? Color.row : Color.card, in: shape)
-            .overlay { shape.strokeBorder(lit ? Color.cardBorderHover : Color.cardBorder, lineWidth: 1) }
-            .contentShape(shape)
-            // DESIGN.md's ring: 2 pt Progress Green, 3 pt outside the card, never animated.
-            .overlay {
-                if isFocused { shape.inset(by: -5).strokeBorder(Color.focus, lineWidth: 2) }
-            }
-            .onHover { hovering = $0 }
-            .motion(Motion.feedback, value: lit)
+        // The system's press and focus effect, and (iPad) its pointer highlight for the web's hover.
+        .buttonStyle(.plain)
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
     }
 }
 
