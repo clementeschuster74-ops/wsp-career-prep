@@ -122,7 +122,7 @@ import UniformTypeIdentifiers
         if case .chat = router.paths[.coach]?.last {
             router.page = .coach
         } else {
-            router.open(.chat(thread: nil))
+            router.open(.chat)
         }
     }
 

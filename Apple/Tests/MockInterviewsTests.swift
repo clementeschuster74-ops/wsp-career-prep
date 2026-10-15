@@ -20,7 +20,7 @@ import Testing
         let setup = Route.mockSetup()
         router.open(setup)
         #expect(MockInterviewsView.isCurrent(setup, page: router.page, paths: router.paths))
-        router.open(.chat(thread: nil))
+        router.open(.chat)
         #expect(!MockInterviewsView.isCurrent(setup, page: router.page, paths: router.paths))
         router.paths[.coach]?.removeLast()
         router.select(.questions)
