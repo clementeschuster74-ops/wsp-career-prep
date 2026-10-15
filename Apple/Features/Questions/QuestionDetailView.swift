@@ -527,7 +527,7 @@ struct QuestionDetailView: View {
         guard let own = progress.state.mine[walk.open.id] else { return }
         confirm = Confirm(
             title: "Delete \(own.number)?",
-            message: "It goes from this browser with your note, marks, sets and drill history on it.",
+            message: "It goes from this device with your note, marks, sets and drill history on it.",
             action: "Delete",
             role: .destructive
         ) {
