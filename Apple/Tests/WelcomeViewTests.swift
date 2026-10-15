@@ -208,6 +208,16 @@ struct WelcomeViewTests {
         #expect(Welcome.dayText(day) == "2099-11-20")
         #expect(Welcome.day("2099-13-01") == nil)
         #expect(Welcome.day("") == nil)
+        // The iOS calendar's tap: the day added, nothing when the chosen day is tapped again.
+        let calendar = Calendar(identifier: .gregorian)
+        func days(_ texts: String...) -> Set<DateComponents> {
+            Set(texts.compactMap { Welcome.day($0) }.map { calendar.dateComponents([.calendar, .era, .year, .month, .day], from: $0) })
+        }
+        #expect(Welcome.pick(days(), previous: "", calendar: calendar) == "")
+        #expect(Welcome.pick(days("2099-11-20"), previous: "", calendar: calendar) == "2099-11-20")
+        #expect(Welcome.pick(days("2099-11-20", "2099-11-24"), previous: "2099-11-20", calendar: calendar) == "2099-11-24")
+        #expect(Welcome.pick(days("2099-11-20", "2099-11-24"), previous: "", calendar: calendar) == "2099-11-24")
+        #expect(Welcome.pick(days(), previous: "2099-11-20", calendar: calendar) == "")
         // This year's date drops the year.
         let thisYear = Calendar(identifier: .gregorian).component(.year, from: now)
         #expect(Welcome.doneLine(role: "Restructuring", interviewDate: "\(thisYear)-12-01", now: now)
