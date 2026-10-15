@@ -19,8 +19,9 @@ import SwiftUI
 // role on one row and the switch on a row under them (the Coach mark already drops below 400 px).
 // Natively that header is the system navigation bar: "AI Coach" as the tab root's large title
 // (collapsing on scroll, like the web's page heading), and New conversation as its bar button
-// (the web's phone top bar pencil); the role ("Preparing for") is set in Profile and settings, not on this page (clemente, 2026-10-15). The switch
-// keeps its own full-width row at the top of the screen. The greeting, the starters directly
+// (the web's phone top bar pencil), then the profile's initials; the role ("Preparing for") is set
+// in Profile and settings, not on this page (clemente, 2026-10-15). The switch keeps its own
+// full-width row at the top of the screen. The greeting, the starters directly
 // above the composer (within thumb reach), and the composer with the disclaimer under it keep the
 // web's order; the composer sits in the bottom safe-area inset above the tab bar and the keyboard,
 // as every composer does, and the screen scrolls under it when the greeting and rows don't fit
@@ -28,14 +29,15 @@ import SwiftUI
 // iPad and Mac: the web's Laptop L header row (the title with its mark, the switch centred, the
 // role at the end) moved into the system navigation bar, per Apple's guidelines, so the bar and its
 // back button show at every depth: "AI Coach" is the bar title (the window title on the Mac) in
-// place of the in-page h1, the switch is the bar's centre item on its own Surface track, and New
-// conversation is its trailing item. At accessibility sizes, or when the bar
-// has no room for the switch (a narrow Split View window), the switch drops back into the page as
-// its first row. The 760 pt column stays, with the starters just above the composer as on the web.
+// place of the in-page h1, the switch is the bar's centre item, and New conversation is its
+// trailing item. At accessibility sizes the switch drops back into the page as its first row. The
+// 760 pt column stays, with the starters just above the composer as on the web.
 // Layout: the gap between the greeting and the starters is the screen's height less what's above
 // and below it, measured (the web's `margin-top: auto`); a Spacer can't grow inside a ScrollView.
-// Native touches: large title on iPhone; New conversation as its own glass bar item; on iPad and
-// Mac the title and the switch in the system bar instead of an in-page header row.
+// Native touches: large title on iPhone; New conversation as its own glass bar item; the web's
+// Chat | Study switch (CoachSwitch.tsx, C-02) is the system's segmented control, tinted Bankers'
+// Green, with a selection haptic; on iPad and Mac the title and the switch in the system bar
+// instead of an in-page header row.
 
 /// The AI Coach start screen: the AI Coach destination's root.
 struct CoachStartView: View {
@@ -63,9 +65,7 @@ struct CoachStartView: View {
     @State private var speech = SpeechRecognizer()
     @State private var viewport: CGFloat = 0
     @State private var width: CGFloat = 0
-    /// The bar is too narrow for the switch (iPad and Mac), so it shows in the page instead.
-    @State private var barFull = false
-    /// Heights of the switch row (none while the switch is in the bar), the greeting and the
+    /// Heights of the switch row (counted only while it is in the page), the greeting and the
     /// starters, for the gap that puts the starters just above the composer.
     @State private var headerHeight: CGFloat = 0
     @State private var greetingHeight: CGFloat = 0
@@ -102,16 +102,16 @@ struct CoachStartView: View {
     /// The web's workspace gutter: 12 pt on phones, clamp(28px, 3.5vw, 64px) wider.
     private var gutter: CGFloat { regular ? min(64, max(28, width * 0.035)) : 12 }
 
-    /// iPad and Mac put the switch in the bar, unless the text is at an accessibility size or the
-    /// bar has no room for it.
-    private var switchInBar: Bool { regular && !typeSize.isAccessibilitySize && !barFull }
+    /// iPad and Mac put the switch in the bar, unless the text is at an accessibility size.
+    private var switchInBar: Bool { regular && !typeSize.isAccessibilitySize }
 
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
                 if !switchInBar {
-                    CoachSwitch(value: tab, onChange: showTab)
-                        .frame(maxWidth: .infinity)
+                    modeSwitch
+                        .controlSize(.large)
+                        .frame(maxWidth: regular ? 320 : .infinity)
                         .padding(.top, regular ? 12 : 4)
                         .padding(.bottom, 12)
                         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
@@ -138,9 +138,8 @@ struct CoachStartView: View {
         .navigationBarTitleDisplayMode(regular ? .inline : .large)
         #endif
         .toolbar {
-            if regular && !typeSize.isAccessibilitySize {
-                ToolbarItem(placement: .principal) { barSwitch }
-                    .sharedBackgroundVisibility(.hidden)
+            if switchInBar {
+                ToolbarItem(placement: .principal) { modeSwitch.fixedSize() }
             }
             if let newConversation {
                 NewConversationItem(action: newConversation)
@@ -152,10 +151,6 @@ struct CoachStartView: View {
                 ProfileBarItem()
             }
             #endif
-        }
-        // The row's height leaves the gap once the switch moves up into the bar.
-        .onChange(of: switchInBar) { _, inBar in
-            if inBar { headerHeight = 0 }
         }
         .environment(\.coachActionsRise, rise)
         .composerFileImporter(isPresented: $importing, files: $files, text: text, notice: $notice, field: $field)
@@ -186,17 +181,18 @@ struct CoachStartView: View {
 
     // MARK: Header (C-01)
 
-    /// The switch in the bar's centre (iPad and Mac). When the bar can't fit it, the empty choice
-    /// shows instead and the switch moves into the page; it comes back once there is room.
-    private var barSwitch: some View {
-        ViewThatFits(in: .horizontal) {
-            CoachSwitch(value: tab, onChange: showTab)
-                .fixedSize()
-            Color.clear
-                .frame(width: 0, height: 0)
-                .onAppear { barFull = true }
-                .onDisappear { barFull = false }
+    /// The web's Chat | Study switch (CoachSwitch.tsx, C-02) as the system's segmented control,
+    /// named "AI Coach" as the web's tab bar is. The system gives the arrow keys and VoiceOver's
+    /// selected state.
+    private var modeSwitch: some View {
+        Picker("AI Coach", selection: Binding(get: { tab }, set: { showTab($0) })) {
+            Text("Chat").tag(CoachMode.CoachTab.chat)
+            Text("Study").tag(CoachMode.CoachTab.sessions)
         }
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .tint(.brand)
+        .sensoryFeedback(.selection, trigger: tab)
     }
 
     // MARK: Greeting and actions (C-05, C-06)
@@ -208,7 +204,8 @@ struct CoachStartView: View {
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { greetingHeight = $0 }
             Color.clear
                 .frame(height: Self.gap(
-                    viewport: viewport, above: headerHeight + Self.introTop + greetingHeight, actions: actionsHeight))
+                    viewport: viewport, above: (switchInBar ? 0 : headerHeight) + Self.introTop + greetingHeight,
+                    actions: actionsHeight))
                 .accessibilityHidden(true)
             actions
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { actionsHeight = $0 }
