@@ -25,7 +25,8 @@ says which web file becomes which Swift file; the web file is the spec for behav
   replies. If a piece can't work yet (it needs a gateway route that doesn't exist), don't show its
   control, and report it. Previews use the real bundled catalog and empty stores.
 - **Copy:** visible text is the web's exact strings. Say "Wall Street Prep", never "WSP".
-- **Keep the web's behavior, not its layout.** iPhone first; adapt for iPad and Mac (section 7).
+- **Look as close as possible to the web app** (owner, 2026-10-15; section 7, "Visual fidelity").
+  This overrides the plan's layout freedom. Behavior, copy and states match too.
 
 ## 2. Folders and names
 
@@ -171,6 +172,17 @@ you need in your report. Live voice (GPT-Live) is deferred.
 
 ## 7. Views
 
+- **Visual fidelity (owner, 2026-10-15, binding):** each screen looks as close as possible to the
+  web app. Keep the React file's layout, hierarchy, order, copy, colors, typography (sizes,
+  weights, tracking), spacing, radii, borders, shadows, icons and every state, read from the
+  React markup, its Tailwind classes and `src/index.css` (component rules included), mapped to
+  `Token` colors and `TextStyle`, or an exact `Font.custom` size where no style matches. On
+  iPhone, match the web at phone width (390 px, its `max-sm` / phone rules); on iPad and Mac,
+  match the web at desktop width. Icons: the web's Lucide or Phosphor glyph, or the closest SF
+  Symbol at the same size and stroke weight. Use a native control (List rows, sheets, menus,
+  swipe actions, the keyboard) only where the web pattern has no workable native equivalent, and
+  style it to match the web. Decisions the owner already made still stand (one continuous
+  question list, Q-29). Reviewers check every view against the React file and `src/index.css`.
 - **Look:** `DESIGN.md` translated to native. Paper background (`.page`), ink text, Bankers'
   Green (`.brand`) only for selected, current or improving. Colors only through the `Token`
   `ShapeStyle`s (`.ink`, `.muted`, `.brand`, `.cardBorder`, …), never literals. Text through
