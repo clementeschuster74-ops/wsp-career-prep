@@ -2,11 +2,10 @@ import SwiftUI
 
 /// The web's four pill buttons (src/components/shared/buttons.ts) as the system's buttons, in the
 /// web's colours and type: Ink Strong and Bankers' Green filled (`.borderedProminent`), the hairline
-/// one (Surface filled, inside the web's Card Border Hover hairline) and the bare one
-/// (`.borderless`), all capsules. Disabled, hover, press and focus are the system's. On iPhone and
-/// iPad they are the large control size, the web's 44 pt touch target (the bare one, which has no
-/// sizes, gets a 44 pt minimum); the Mac keeps the system size. A caller can set another size
-/// inside the modifier.
+/// one (`outlineButton()`) and the bare one (`.borderless`), all capsules. Disabled, hover, press
+/// and focus are the system's. On iPhone and iPad they are the web's 44 pt touch target (the large
+/// control size; the bare one, which has no sizes, gets a 44 pt minimum); the Mac keeps the
+/// system size. A caller can set another size inside the modifier.
 ///
 ///     Button("Start a mock interview", action: start).pillButton(.brand)
 enum PillKind: Sendable {
@@ -45,9 +44,7 @@ private struct PillButtonModifier: ViewModifier {
         case .primary: content.buttonStyle(.borderedProminent).tint(.inkStrong).foregroundStyle(.onInk)
         // Page, not white: white on the dark theme's lighter green fails contrast.
         case .brand: content.buttonStyle(.borderedProminent).tint(.brand).foregroundStyle(.page)
-        case .secondary:
-            content.buttonStyle(.borderedProminent).tint(.surface).foregroundStyle(.ink)
-                .overlay { Capsule().strokeBorder(.cardBorderHover).allowsHitTesting(false) }
+        case .secondary: content.outlineButton()
         case .quiet:
             #if os(iOS)
             content.buttonStyle(TouchTargetBorderless()).tint(.cardBody)
@@ -55,6 +52,79 @@ private struct PillButtonModifier: ViewModifier {
             content.buttonStyle(.borderless).tint(.cardBody)
             #endif
         }
+    }
+}
+
+/// The shape of `outlineButton`: the web's pill, or its 8 pt box (`rounded-lg`: the bank's toggle
+/// and Filters boxes, the drill's option rows).
+enum OutlineShape: Sendable {
+    case capsule, box
+}
+
+extension View {
+    /// The web's outlined control (buttons.ts `secondaryButton`, the bank's boxes, the drill's
+    /// option rows) around the label of the system's borderless button, so press, hover and
+    /// keyboard focus stay the system's; disabled is the web's half opacity. Ink on Surface inside
+    /// a 1 pt `border` hairline, or `fill` instead of Surface while it's on (a pressed toggle, an
+    /// open menu); text the label colors itself keeps its color. At least 44 pt on iPhone and iPad,
+    /// the web's touch rule; on the Mac the web's 36 pt pill, or its 28 pt chip at
+    /// `.controlSize(.small)`.
+    ///
+    ///     Toggle(isOn: $weak) { Label("Weak", systemImage: "triangle") }
+    ///         .toggleStyle(.button)
+    ///         .outlineButton(.box, fill: weak ? .weak.opacity(0.1) : nil, border: .controlBorder)
+    func outlineButton(
+        _ shape: OutlineShape = .capsule, fill: Color? = nil, border: Color = .cardBorderHover
+    ) -> some View {
+        buttonStyle(OutlineButtonStyle(shape: shape, fill: fill, border: border))
+    }
+}
+
+private struct OutlineButtonStyle: PrimitiveButtonStyle {
+    let shape: OutlineShape
+    let fill: Color?
+    let border: Color
+
+    func makeBody(configuration: Configuration) -> some View {
+        Button(role: configuration.role, action: configuration.trigger) {
+            OutlineLabel(label: configuration.label, shape: shape, fill: fill, border: border)
+        }
+        .buttonStyle(.borderless)
+    }
+}
+
+private struct OutlineLabel<L: View>: View {
+    let label: L
+    let shape: OutlineShape
+    let fill: Color?
+    let border: Color
+
+    @Environment(\.controlSize) private var controlSize
+    @Environment(\.isEnabled) private var isEnabled
+
+    var body: some View {
+        switch shape {
+        case .capsule: outlined(Capsule(), sides: 14)
+        case .box: outlined(RoundedRectangle(cornerRadius: 8), sides: 12)
+        }
+    }
+
+    private func outlined(_ outline: some InsettableShape, sides: CGFloat) -> some View {
+        let small = controlSize == .small || controlSize == .mini
+        return label
+            .foregroundStyle(.ink)
+            // `px-3.5` for the pill, `px-3` for the box, `px-2.5` for a chip.
+            .padding(.horizontal, small ? 10 : sides)
+            #if os(iOS)
+            .frame(minWidth: 44, minHeight: 44)
+            #else
+            .frame(minHeight: small ? 28 : 36)
+            #endif
+            .background(fill ?? .surface, in: outline)
+            .overlay { outline.strokeBorder(border) }
+            .contentShape(outline)
+            // The web's `disabled:opacity-50`.
+            .opacity(isEnabled ? 1 : 0.5)
     }
 }
 
