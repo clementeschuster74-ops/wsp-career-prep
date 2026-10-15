@@ -34,8 +34,8 @@ import SwiftUI
 //   ChapterTabs' phone "Topic" select, as on the web.
 // - The empty state's "Search all questions" and "Clear filters" sit under the message as 44 pt
 //   text buttons instead of running inline in the sentence (SwiftUI text can't hold buttons inline).
-// - Paper LBO is pushed (Route.paperLbo, as the /paper-lbo link opens it), so the bar gets a back
-//   button to the list; its header and tabs scroll with the tool, as on the web.
+// - Paper LBO is the fifth tab in place (`view.paperLbo`), as the web's tab swaps the page under
+//   the tabs: its header and tabs scroll with the tool, as on the web.
 // iPad and Mac (the web at Laptop L): the web's page in its 1120 pt column: the tabs with full
 // labels, the topic chips, then the toggles and Filters on one line. What moved and why: on Your
 // list and All questions the search is the window toolbar's system field
@@ -145,7 +145,7 @@ enum QuestionBank {
     }
 
     private static func scope(_ view: QuestionView, fullList: [Relevance.ListTopic]) -> Scope {
-        let tab: ViewTab = view.set != nil ? .sets : view.mine ? .mine : view.yours ? .yours : .all
+        let tab: ViewTab = view.paperLbo == true ? .lbo : view.set != nil ? .sets : view.mine ? .mine : view.yours ? .yours : .all
         // All questions shows one topic at a time (an old link's topic=all falls back to the
         // default); on your list a topic is a filter, and the list opens on its first topic.
         let urlTopic = view.topic == "all" ? nil : view.topic
@@ -399,9 +399,10 @@ enum QuestionBank {
         tab != selected || (tab == .sets && !(view.set ?? "").isEmpty)
     }
 
-    /// Where a view tab goes (Paper LBO is its own screen, nil here): Your list fresh; All questions
-    /// keeps the search, filters and sort on the current topic; My questions; the list of sets.
-    static func tabView(_ tab: ViewTab, _ view: QuestionView, _ scope: Scope) -> QuestionView? {
+    /// Where a view tab goes: Your list fresh; All questions keeps the search, filters and sort on
+    /// the current topic (fresh from Paper LBO, as from the web's /paper-lbo); My questions; the
+    /// list of sets; Paper LBO.
+    static func tabView(_ tab: ViewTab, _ view: QuestionView, _ scope: Scope) -> QuestionView {
         switch tab {
         case .yours:
             return QuestionView(yours: true)
@@ -411,13 +412,14 @@ enum QuestionBank {
             next.mine = false
             next.topic = scope.chapter
             next.set = nil
+            next.paperLbo = nil
             return next
         case .mine:
             return QuestionView(yours: false, mine: true)
         case .sets:
             return QuestionView(yours: false, set: "")
         case .lbo:
-            return nil
+            return QuestionView(yours: false, paperLbo: true)
         }
     }
 
@@ -507,7 +509,7 @@ struct QuestionBankView: View {
 
     var body: some View {
         Group {
-            if paperLbo {
+            if paperLbo || view.paperLbo == true {
                 lboPage
             } else if view.set != nil {
                 StudySetsView(view: Binding(get: { router.questionView }, set: { router.questionView = $0 })) {
@@ -587,13 +589,9 @@ struct QuestionBankView: View {
 
     private func press(_ tab: QuestionBank.ViewTab, _ selected: QuestionBank.ViewTab) {
         guard QuestionBank.tabActs(tab, selected: selected, view) else { return }
-        guard let next = QuestionBank.tabView(tab, view, scope) else {
-            router.open(.paperLbo)
-            return
-        }
-        // From the Paper LBO screen, back to the list under it.
+        // From the pushed Paper LBO screen, back to the bank under it.
         if paperLbo { router.select(.questions) }
-        router.questionView = next
+        router.questionView = QuestionBank.tabView(tab, view, scope)
     }
 
     // MARK: Paper LBO
