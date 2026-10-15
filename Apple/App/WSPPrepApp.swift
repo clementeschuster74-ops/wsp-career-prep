@@ -90,24 +90,34 @@ struct AppCommands: Commands {
 
     var body: some Commands {
         CommandGroup(after: .newItem) {
-            Button("New conversation") { startConversation?() }
+            Button("New conversation") { unlessSheet { startConversation?() } }
                 .keyboardShortcut(Self.newConversation)
                 .disabled(startConversation == nil)
         }
         CommandGroup(before: .sidebar) {
             ForEach(Page.allCases, id: \.self) { page in
-                Button(page.label) { router?.goToPage(page) }
+                Button(page.label) { unlessSheet { router?.goToPage(page) } }
                     .keyboardShortcut(Self.destination(page))
                     // The shell publishes New conversation only once the app shows: behind the
                     // welcome, as on the web, there is nowhere to go yet.
                     .disabled(router == nil || startConversation == nil)
             }
             // After the destinations, as Search follows them in the sidebar.
-            Button("Search") { router?.searching.toggle() }
+            Button("Search") { unlessSheet { router?.searching.toggle() } }
                 .keyboardShortcut(Self.search)
                 .disabled(router == nil)
             Divider()
         }
+    }
+
+    /// Runs a window command unless a sheet is up over the window (the key window is a sheet), as
+    /// AppKit's window commands wait for a sheet: on the Mac, going elsewhere would tear down the
+    /// screen under it with the sheet's unsaved text (break-it round 1, a Note sheet's draft).
+    private func unlessSheet(_ action: () -> Void) {
+        #if os(macOS)
+        if NSApp.keyWindow?.sheetParent != nil { return }
+        #endif
+        action()
     }
 
     /// ⌘1 to ⌘6, in the web's sidebar order.
