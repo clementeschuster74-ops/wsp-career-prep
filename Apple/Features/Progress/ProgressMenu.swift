@@ -9,12 +9,11 @@ import UniformTypeIdentifiers
 /// Reset clears progress only, as the web's `resetProgress` (progress.ts:806): unsent drafts stay,
 /// chat drafts among them, whose chats survive the reset too. Restoring a backup leaves them as well.
 ///
-/// iPhone layout (compared with the web at 375 px): nothing moved. ReportCardView puts "…" beside
-/// the full-width role select at the top of the page, as the web does. Its three items are a native menu (the web's
-/// ActionMenu, same labels and icons); the confirms are system alerts with the web's copy (Cancel
-/// and the action, or OK); Download backup opens the Files sheet, Restore the file picker. iPad and
-/// Mac keep it at the top right of the page beside the role, as at Laptop L (the Mac's save panel
-/// and open panel in place of the browser's download and file input).
+/// Where it sits: Home's bar on every device (ReportCardView, web-fixes "Progress, iPad and Mac"),
+/// as the system's toolbar menu with the "…" symbol, named "Progress actions". Its three items are
+/// the web's ActionMenu (same labels and icons); the confirms are system alerts with the web's copy
+/// (Cancel and the action, or OK); Download backup opens the Files sheet (the Mac's save panel),
+/// Restore the file picker (the Mac's open panel).
 struct ProgressMenu: View {
     @Environment(ProgressStore.self) private var progress
     @Environment(\.content) private var content
@@ -24,7 +23,6 @@ struct ProgressMenu: View {
     @State private var exporting = false
     @State private var backup: BackupFile?
     @State private var fileStem = ""
-    @State private var hovering = false
 
     /// What the menu asks after a file is picked (the web's `Ask`, less Reset, which needs no file).
     enum Ask: Hashable, Sendable {
@@ -33,24 +31,14 @@ struct ProgressMenu: View {
     }
 
     var body: some View {
-        Menu {
+        Menu("Progress actions", systemImage: "ellipsis") {
             Button("Download backup", systemImage: "square.and.arrow.down", action: download)
             Button("Restore from backup…", systemImage: "square.and.arrow.up") { importing = true }
             Button("Reset progress…", systemImage: "arrow.counterclockwise") { confirm = resetConfirm }
-        } label: {
-            Image(systemName: "ellipsis")
-                .font(.system(size: 20, weight: .regular))
-                .foregroundStyle(hovering ? Color.inkStrong : Color.iconMuted)
-                .frame(width: 44, height: 44)
-                .contentShape(.circle)
         }
-        .menuStyle(.button)
-        .buttonStyle(.plain)
+        // The web's bare "…": no pop-up arrow beside it on the Mac.
         .menuIndicator(.hidden)
-        .fixedSize()
-        .onHover { hovering = $0 }
         .help("More")
-        .accessibilityLabel("Progress actions")
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json], allowsMultipleSelection: false) { result in
             // Cancelling picks nothing and changes nothing; the same file can be picked again.
             guard case .success(let urls) = result, let url = urls.first else { return }
