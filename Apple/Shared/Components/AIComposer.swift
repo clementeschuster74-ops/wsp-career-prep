@@ -23,14 +23,15 @@ import AppKit
 
 /// One row of the + menu: an icon, the title, and a short line under it.
 struct ComposerAction {
-    var systemImage: String
+    /// An `Image(icon:)` name: an SF Symbol or one of the web's glyphs.
+    var icon: String
     var label: String
     var detail: String? = nil
     var action: @MainActor () -> Void
 
     /// Chat, study and drills attach a bank question the same way (X-36).
     static func attachQuestion(_ action: @escaping @MainActor () -> Void) -> ComposerAction {
-        ComposerAction(systemImage: "book", label: "Attach question", detail: "Choose from Questions", action: action)
+        ComposerAction(icon: "book", label: "Attach question", detail: "Choose from Questions", action: action)
     }
 
     /// Text files staged for the next message, as Chat stages them (X-37). The host keeps the files
@@ -38,9 +39,9 @@ struct ComposerAction {
     /// composer's attachment slot, and adds `.composerFileImporter(…)`; this row opens it.
     static func addFiles(_ action: @escaping @MainActor () -> Void) -> ComposerAction {
         #if os(macOS)
-        return ComposerAction(systemImage: "paperclip", label: "Add files", detail: "Upload from computer", action: action)
+        return ComposerAction(icon: "paperclip", label: "Add files", detail: "Upload from computer", action: action)
         #else
-        return ComposerAction(systemImage: "paperclip", label: "Add files", detail: "Choose from Files", action: action)
+        return ComposerAction(icon: "paperclip", label: "Add files", detail: "Choose from Files", action: action)
         #endif
     }
 }
@@ -600,7 +601,7 @@ struct AIComposer: View {
                         Text(item.label)
                         if let detail = item.detail { Text(detail) }
                     } icon: {
-                        Image(icon: item.systemImage)
+                        Image(icon: item.icon)
                     }
                 }
                 .disabled(busy || disabled)

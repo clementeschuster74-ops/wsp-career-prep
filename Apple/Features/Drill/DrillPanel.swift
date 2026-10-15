@@ -24,8 +24,9 @@ import SwiftUI
 //
 // Native, against the web: the conversation scrolls between a top and the composer, which rides
 // in `safeAreaBar(edge: .bottom)`: above the keyboard, with the system's scroll-edge effect under
-// it. Buttons are the system's (`.borderless` in the header, `.bordered` option rows on the result,
-// the brand pill for the study handoff), with the system's hover, press and focus ring.
+// it. Buttons are the system's (`.borderless` in the header, the option rows on the result in the
+// shared outline's box, the brand pill for the study handoff), with the system's hover, press and
+// focus ring.
 //
 // What moved, at compact width (the iPhone cover): the web's panel header gives way to the system
 // navigation bar, since a full-screen cover is a modal task and the HIG gives it a bar with a
@@ -1148,9 +1149,8 @@ private struct DrillHeader: View {
                         if label {
                             Text("Open in AI Coach").fixedSize()
                         }
-                        Image(systemName: "arrow.up.right")
-                            .font(.system(size: 11, weight: .semibold))
-                            .accessibilityHidden(true)
+                        // ArrowUpRight, 14 px at a 2 stroke.
+                        MetaSymbol("arrow.up.right", size: 14, weight: .medium)
                     }
                     .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
                     .foregroundStyle(.brand)
@@ -1162,8 +1162,8 @@ private struct DrillHeader: View {
                 .accessibilityLabel("Open in AI Coach")
             }
             Button(action: onClose) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 14, weight: .medium))
+                // The web's X, 18 px at a 2 stroke.
+                MetaSymbol("xmark", size: 18, weight: .medium)
                     .foregroundStyle(.iconMuted)
                     .frame(width: 44, height: 44)
                     .contentShape(.rect)
@@ -1265,13 +1265,12 @@ struct DrillResultCard: View {
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            // The web's py-2.5 over the system's own inset.
-                            .padding(.vertical, 4)
+                            // `py-2.5`.
+                            .padding(.vertical, 10)
                         }
-                        // The web's outlined option row (rounded-lg) as the system's bordered button.
-                        .buttonStyle(.bordered)
-                        .buttonBorderShape(.roundedRectangle(radius: 8))
-                        .tint(.ink)
+                        // The web's outlined option row: a Card Border Hover rule, no fill (Page
+                        // here), DrillPanel.tsx:805.
+                        .outlineButton(.box, fill: .page)
                     }
                 }
             }
