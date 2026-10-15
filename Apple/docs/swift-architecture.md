@@ -198,10 +198,10 @@ you need in your report. Live voice (GPT-Live) is deferred.
   its `max-sm` / phone rules); on iPad and Mac, the web at Laptop L (1440 × 900). Match it; never
   "improve" on it on your own initiative. Only where something genuinely can't work natively
   (no workable native equivalent, or it breaks an accessibility rule above), build the closest
-  match and list it in your report as a question for the owner. Icons: the web's Lucide or Phosphor glyph, or the closest SF
-  Symbol at the same size and stroke weight. Use a native control (List rows, sheets, menus,
-  swipe actions, the keyboard) only where the web pattern has no workable native equivalent, and
-  style it to match the web. Decisions the owner already made still stand (one continuous
+  match and list it in your report as a question for the owner. Icons: the web's Lucide or
+  Phosphor glyph, or the closest SF Symbol at the same size and stroke weight. Use a native
+  control (system menus, pickers, sheets' toolbars, the keyboard) only where the web pattern has
+  no workable native equivalent, and style it to match the web. Decisions the owner already made still stand (one continuous
   question list, Q-29). Reviewers check every view against the React file and `src/index.css`;
   the Mac thread compares running screens with the web side by side and reports mismatches.
 - **Look:** `DESIGN.md` translated to native. Paper background (`.page`), ink text, Bankers'
@@ -227,15 +227,16 @@ you need in your report. Live voice (GPT-Live) is deferred.
   types, and `horizontalSizeClass`. Prefer cross-platform placements (`.primaryAction`,
   `.automatic`, `.cancellationAction`, `.confirmationAction`). For iPhone vs iPad and Mac layouts
   read `@Environment(\.isRegularWidth)` (Navigation.swift).
-- **Lists:** a list with swipe actions or many rows (the bank, Your list, Sets, chats) is a `List`
-  (`.listStyle(.plain)`, hidden scroll background, page-colored rows, `.cardBorder` separators):
-  `.swipeActions` does nothing in a `ScrollView` or `LazyVStack`. Question rows: Star on the
-  leading swipe, Mastered and Weak on the trailing one, the same marks in `.contextMenu`, and its
-  `preview:` showing the answer (the peek).
-- **Sheets:** a sheet may have its own `NavigationStack` for its title and toolbar (sheets aren't
-  routes). Every sheet has Cancel (`.cancellationAction`) and its action
-  (`.confirmationAction`): a Mac sheet can't be swiped away. Size forms with
-  `.presentationSizing(.form)`. Full-screen drill and mock use `.fullScreenCover` on iPhone only.
+- **Lists:** rows are the web's row markup with its visible controls (Star, Mastered, Weak, the
+  row's … menu), dividers and spacing, in a `ScrollView` + `LazyVStack` (2,104 rows stay lazy).
+  No swipe actions, context menus or peeks in place of the web's visible controls (owner rule,
+  section 7); add none the web doesn't have.
+- **Sheets** (the web's dialogs; not routes): draw the web dialog's own header, Close button and
+  action buttons inside the sheet, not a native toolbar. Its Close or Cancel button is how a Mac
+  sheet closes (it can't be swiped away), with `.keyboardShortcut(.cancelAction)` for Escape.
+  Size it like the web dialog (`.presentationSizing(.form)` or a fixed width); on iPhone, a dialog
+  the web shows full screen on phones is full screen. Drill and mock stay in the page, as on the
+  web (no full-screen cover).
 - **Composers** (drill, Chat, study, mock) sit in `.safeAreaInset(edge: .bottom)` so they ride
   above the keyboard, with `.scrollDismissesKeyboard(.interactively)`; never an overlay.
 - **Impeccable:** before you finish, run the critique, adapt and polish passes in your head
