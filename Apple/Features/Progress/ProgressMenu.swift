@@ -214,8 +214,6 @@ struct Confirm {
     /// The action's label; nil shows OK alone.
     var action: String? = nil
     var role: ButtonRole? = nil
-    /// The cancel button's label, when the web's isn't "Cancel" (Paper LBO's "Keep working").
-    var cancel = "Cancel"
     var onConfirm: @MainActor () -> Void = {}
 }
 
@@ -231,14 +229,13 @@ extension View {
             presenting: ask.wrappedValue
         ) { shown in
             if let action = shown.action {
-                Button(shown.cancel, role: .cancel) {}
+                Button("Cancel", role: .cancel) {}
                 Button(action, role: shown.role) { shown.onConfirm() }
             } else {
                 Button("OK") {}
             }
         } message: { shown in
-            // A confirmation that is only its question (Paper LBO's) has no message line.
-            if !shown.message.isEmpty { Text(shown.message) }
+            Text(shown.message)
         }
     }
 }

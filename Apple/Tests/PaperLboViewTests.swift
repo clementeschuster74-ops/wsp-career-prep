@@ -61,6 +61,19 @@ struct PaperLboViewTests {
         #expect(PaperLboView.replaceTitle(.advanced, current: .standard) == "Replace your estimates with a new Advanced case?")
     }
 
+    /// PaperLbo.tsx:258: Keep working (or Escape, or a tap outside) gives focus back to the control
+    /// that asked; Replace, which the dialog runs before it closes, leaves nothing to refocus.
+    @Test func onlyClosingWithoutReplaceRefocusesTheAsker() {
+        var question = LboReplaceQuestion()
+        question.open(.advanced, from: .level(.advanced))
+        #expect(question.close() == .level(.advanced))
+        #expect(question.ask == nil)
+
+        question.open(.standard, from: .newCase)
+        #expect(question.replace() == .standard)
+        #expect(question.close() == nil)
+    }
+
     @Test func assumptionsFollowGrowth() throws {
         let advanced = try #require(PaperLbo.caseFor("advanced-42"))
         #expect(PaperLboFormat.assumptions(advanced).hasPrefix("Repayment is cumulative and EBITDA compounds"))

@@ -19,9 +19,10 @@ import SwiftUI
 ///
 /// Native touches:
 /// - "Replace your estimates with a new … case?" (New case or another level with estimates typed)
-///   is a system alert through the shared `Confirm`, with the web's copy and its two buttons, Keep
-///   working (the cancel, Escape on a keyboard) and Replace. Keep working gives focus back to the
-///   control that asked; Replace starts the new case.
+///   is a system confirmation dialog anchored to the control that asked (a popover from it on iPad),
+///   with the web's copy and its two buttons: Replace, destructive, and Keep working, the cancel
+///   and the default action, so Return and Escape keep the estimates as the web's focused Keep
+///   working does. Closing it any way but Replace gives focus back to the control that asked.
 struct PaperLboView: View {
     @Environment(\.isRegularWidth) private var isRegularWidth
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -32,10 +33,8 @@ struct PaperLboView: View {
     @AppStorage private var saved: String?
     @State private var saveFailed = false
     @State private var errors = LboEstimateErrors()
-    /// The system alert asking to replace the typed estimates with a new case, while it's open.
-    @State private var confirm: Confirm?
-    /// The control that asked for the new case (New case or Difficulty), to get focus back on Keep working.
-    @State private var askedFrom: LboAsker?
+    /// The question asking to replace the typed estimates with a new case.
+    @State private var replacing = LboReplaceQuestion()
     @State private var timer = PaperLboTimer()
     @State private var assumptionsOpen = false
     @State private var width: CGFloat = 0
@@ -81,6 +80,7 @@ struct PaperLboView: View {
                     header
                         .id(LboAnchor.top)
                     difficulty
+                        .modifier(replaceQuestion { $0 != .newCase })
                         .padding(.top, 20)
                     if saveFailed {
                         Text(verbatim: "This case couldn’t be saved on this device. Your work stays here until you leave.")
@@ -132,12 +132,6 @@ struct PaperLboView: View {
             }
         }
         .background(.page)
-        .confirm($confirm)
-        // Closed without Replace (Keep working): focus goes back to the control that asked, as the
-        // web's Keep working does (PaperLbo.tsx:258). Replace has cleared `askedFrom` by then.
-        .onChange(of: confirm == nil) { _, closed in
-            if closed { keepWorking() }
-        }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         // Another window's save replaces this one's case, so the two never disagree.
         .onChange(of: saved) { _, raw in
@@ -149,8 +143,7 @@ struct PaperLboView: View {
         // confirmation and the field errors. The case itself is saved.
         .onDisappear {
             timer = PaperLboTimer()
-            confirm = nil
-            askedFrom = nil
+            replacing = LboReplaceQuestion()
             errors = LboEstimateErrors()
         }
         .onChange(of: saveFailed) { _, failed in
@@ -189,6 +182,7 @@ struct PaperLboView: View {
                         .buttonStyle(.secondary)
                         .focused($focus, equals: .asker(.newCase))
                         .accessibilityFocused($spoken, equals: .asker(.newCase))
+                        .modifier(replaceQuestion { $0 == .newCase })
                     Button { toggleTimer() } label: {
                         Text(verbatim: timer.status == .running ? "Pause timer"
                             : timer.status == .paused ? "Resume timer" : "Start timer")
@@ -367,8 +361,6 @@ struct PaperLboView: View {
     private func nextCase(_ to: PaperLbo.LboLevel) {
         update(PaperLbo.newDraft(PaperLbo.nextCaseId(to, after: to == level ? lboCase.id : nil)))
         errors = LboEstimateErrors()
-        confirm = nil
-        askedFrom = nil
         timer = PaperLboTimer()
         assumptionsOpen = false
         // A keyboard user lands in the first field, as on the web; a phone keeps its keyboard down
@@ -381,30 +373,33 @@ struct PaperLboView: View {
         if solved || (Utils.trim(draft.moicInput).isEmpty && Utils.trim(draft.irrInput).isEmpty) {
             return nextCase(to)
         }
-        askedFrom = asker
-        // The web's inline Keep working / Replace group, as the system alert.
-        confirm = Confirm(
-            title: Self.replaceTitle(to, current: level),
-            message: "",
-            action: "Replace",
-            cancel: "Keep working"
-        ) { nextCase(to) }
+        // The web's inline Keep working / Replace group, as the system's confirmation dialog.
+        replacing.open(to, from: asker)
     }
 
-    /// Keeps the estimates and gives focus back to the control that asked (PaperLbo.tsx:258).
-    private func keepWorking() {
-        guard let asker = askedFrom else { return }
-        askedFrom = nil
-        Task {
-            focus = .asker(asker)
-            spoken = .asker(asker)
-        }
+    /// The replace question, shown from the control that asked when `asked` matches it.
+    private func replaceQuestion(asked matches: @escaping (LboAsker) -> Bool) -> LboReplaceDialog {
+        LboReplaceDialog(
+            title: replacing.ask.map { Self.replaceTitle($0.level, current: level) } ?? "",
+            isPresented: Binding(
+                get: { replacing.ask.map { matches($0.asker) } ?? false },
+                // Keep working, Escape or a tap outside: focus goes back to the control that asked,
+                // as the web's Keep working does (PaperLbo.tsx:258). After Replace there is none.
+                set: { shown in
+                    guard !shown, let asker = replacing.close() else { return }
+                    Task {
+                        focus = .asker(asker)
+                        spoken = .asker(asker)
+                    }
+                }
+            ),
+            onReplace: { if let to = replacing.replace() { nextCase(to) } }
+        )
     }
 
     private func finish(_ status: PaperLbo.LboDraft.Status) {
         timer = timer.halted(.stopped)
-        confirm = nil
-        askedFrom = nil
+        replacing = LboReplaceQuestion()
         focus = nil
         var next = draft
         next.status = status
@@ -559,7 +554,51 @@ private struct LevelSwitch: View {
 }
 
 /// The control that asked for a new case: New case, or the level button pressed.
-private enum LboAsker: Hashable { case newCase, level(PaperLbo.LboLevel) }
+enum LboAsker: Hashable { case newCase, level(PaperLbo.LboLevel) }
+
+/// "Replace your estimates with a new … case?" while it's open: the level asked for and the
+/// control that asked. Replace takes the level and leaves nothing to refocus; any other close
+/// hands back the control that asked. The dialog runs a button's action before it closes, so
+/// Replace always comes first.
+struct LboReplaceQuestion {
+    struct Ask: Equatable {
+        let level: PaperLbo.LboLevel
+        let asker: LboAsker
+    }
+
+    private(set) var ask: Ask?
+
+    mutating func open(_ level: PaperLbo.LboLevel, from asker: LboAsker) {
+        ask = Ask(level: level, asker: asker)
+    }
+
+    /// Replace: the level to start.
+    mutating func replace() -> PaperLbo.LboLevel? {
+        defer { ask = nil }
+        return ask?.level
+    }
+
+    /// Closed without Replace: the control that asked, to get focus back.
+    mutating func close() -> LboAsker? {
+        defer { ask = nil }
+        return ask?.asker
+    }
+}
+
+/// The replace question as the system's confirmation dialog on the control it's attached to.
+private struct LboReplaceDialog: ViewModifier {
+    let title: String
+    let isPresented: Binding<Bool>
+    let onReplace: @MainActor () -> Void
+
+    func body(content: Content) -> some View {
+        content.confirmationDialog(Text(verbatim: title), isPresented: isPresented, titleVisibility: .visible) {
+            Button("Replace", role: .destructive, action: onReplace)
+            Button("Keep working", role: .cancel) {}
+                .keyboardShortcut(.defaultAction)
+        }
+    }
+}
 private enum LboFocus: Hashable { case moic, irr, asker(LboAsker) }
 private enum LboSpoken: Hashable { case solution, asker(LboAsker) }
 private enum LboAnchor: Hashable { case top }

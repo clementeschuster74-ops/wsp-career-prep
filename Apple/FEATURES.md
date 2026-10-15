@@ -276,7 +276,7 @@ Phase 1 also carries Paper LBO (a Questions tab on web, not named in plan §5; p
 | Q-86 | Solution & grade (Within range / Review…; unreadable saved estimates alert) | src/components/questions/PaperLbo.tsx:366-392,554-577 | Solution block | Same | 1 | planned |
 | Q-87 | "Show calculations" step-by-step workings | src/components/questions/PaperLbo.tsx:393-482,579-620 | DisclosureGroup | Same | 1 | planned |
 | Q-88 | Sensitivity grid 3×3 (exit multiple × debt repaid; base marked; "Outside this model"; Reset) | src/components/questions/PaperLbo.tsx:622-726 | Grid in horizontal ScrollView | Same | 1 | planned |
-| Q-89 | Next/New case; "Replace your estimates…?" Keep working / Replace | src/components/questions/PaperLbo.tsx:112-125,244-271 | Inline confirmation | Same | 1 | planned |
+| Q-89 | Next/New case; "Replace your estimates…?" Keep working / Replace | src/components/questions/PaperLbo.tsx:112-125,244-271 | The system confirmation dialog from New case or the level: Replace (destructive), Keep working (cancel and default action; refocuses the control that asked) | Same; a popover from the control on iPad | 1 | built |
 | Q-90 | Practice timer (Start/Pause/Resume; pauses on blur/hidden; stops on solve) | src/components/questions/PaperLbo.tsx:155-205 | TimelineView; pauses on scenePhase change | Same | 1 | planned |
 | Q-91 | Paper LBO persistence + cross-tab sync; invalid save → first Standard case | src/components/questions/PaperLbo.tsx:64-76,236-243; src/lib/paperLbo.ts:291-351 | Saved draft; shared across windows | Same | 1 | planned |
 | Q-92 | Paper LBO save failed alert ("…couldn't be saved on this device…") | src/components/questions/PaperLbo.tsx:64-76 | Inline alert | Same | 1 | planned |
