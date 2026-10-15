@@ -22,16 +22,15 @@ import SwiftUI
 //   the name's keyboard up, Continue stays in reach.
 // - The role choices are the web's bordered rows with a check on the chosen one, as buttons (the
 //   web's radios); choosing one sets the role at once and taps a selection haptic.
-// - The date, as on Progress (owner question 25): empty, the web's 48 pt bordered field with
-//   "mm/dd/yyyy", and a tap starts it on today; set, the system's compact date picker (its calendar
-//   from today on) with a clear button.
+// - The date is the system's calendar shown inline (from today on), not the web's date input:
+//   nothing is saved until the student picks a day, so Continue waits as on the web.
 // - Back is an arrow alone up to 400 pt wide, as on the web, and reads "Back" to VoiceOver.
 // - Enter goes on and Escape follows the web's rules on a hardware keyboard (W-17); focus starts
 //   on each step's field, chosen role or main button (W-22).
 // iPad and Mac follow Laptop L: the same column with the web's wider sizes (the clamp()s read the
 // window's width), two columns of roles from 640 pt, the labelled Back.
 //
-// Native touches: the system date picker; the system keyboard's Continue on the name; a selection
+// Native touches: the system calendar; the system keyboard's Continue on the name; a selection
 // haptic on each role; the buttons pinned above the keyboard when the step doesn't fit.
 
 /// What the shell shows over the app until the student goes in: setup for a new student, or the
@@ -609,10 +608,10 @@ private struct RoleChoice: View {
     }
 }
 
-/// The interview date, the same one Progress counts down to, from today on; optional (W-11). As on
-/// Progress (owner question 25): empty, it is the web's 48 pt field with the browser's
-/// "mm/dd/yyyy" and a tap starts it on today; set, it is the system's compact date picker with a
-/// clear button beside it.
+/// The interview date, the same one Progress counts down to, from today on; optional (W-11). The
+/// system's calendar, shown inline. It always shows a day (today until the student picks one), so
+/// only the student's own pick writes the date, and Continue waits for it as the web's empty input
+/// does. Today itself is picked by choosing another day first.
 private struct DateField: View {
     @Binding var date: String
     var focus: FocusState<WelcomeFocus?>.Binding
@@ -624,67 +623,24 @@ private struct DateField: View {
             QuestionHeading(text: "When is your interview?")
             Subline(text: explainer)
                 .padding(.top, 16)
-            field
+            calendar
                 .padding(.top, 32)
         }
     }
 
-    @ViewBuilder private var field: some View {
-        if let day = Welcome.day(date) {
-            HStack(spacing: 8) {
-                DatePicker(
-                    "When is your interview?",
-                    selection: Binding(get: { day }, set: { date = Welcome.dayText($0) }),
-                    in: Calendar.current.startOfDay(for: Date())...,
-                    displayedComponents: .date
-                )
-                .datePickerStyle(.compact)
-                .labelsHidden()
-                .focused(focus, equals: .date)
-                .accessibilityHint(explainer)
-                Button {
-                    date = ""
-                    focus.wrappedValue = .date
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.system(size: 17))
-                        .foregroundStyle(.iconMuted)
-                        .frame(minWidth: 44, minHeight: 44)
-                        .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("Clear interview date")
-            }
-            .frame(minHeight: 48)
-        } else {
-            Button {
-                date = Welcome.dayText(Date())
-            } label: {
-                HStack(spacing: 12) {
-                    // The browser's empty date input.
-                    Text(verbatim: "mm/dd/yyyy")
-                        .font(interFont(.regular, 18, .title3))
-                        .monospacedDigit()
-                    Spacer(minLength: 0)
-                    Image(systemName: "calendar")
-                        .font(.system(size: 17))
-                        .accessibilityHidden(true)
-                }
-                .foregroundStyle(.inkStrong)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .frame(maxWidth: 240, minHeight: 48)
-                .background(RoundedRectangle(cornerRadius: 8).fill(.surface))
-                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.controlBorder, lineWidth: 1))
-                .contentShape(.rect(cornerRadius: 8))
-            }
-            .buttonStyle(.plain)
-            .focusEffectDisabled()
-            .focused(focus, equals: .date)
-            .focusRing(focus.wrappedValue == .date, cornerRadius: 8)
-            .accessibilityLabel("When is your interview?")
-            .accessibilityHint(explainer)
-        }
+    private var calendar: some View {
+        let today = Calendar.current.startOfDay(for: Date(timeIntervalSince1970: Progress.now() / 1000))
+        return DatePicker(
+            "When is your interview?",
+            selection: Binding(get: { Welcome.day(date) ?? today }, set: { date = Welcome.dayText($0) }),
+            in: today...,
+            displayedComponents: .date
+        )
+        .datePickerStyle(.graphical)
+        .labelsHidden()
+        .frame(maxWidth: 400)
+        .focused(focus, equals: .date)
+        .accessibilityHint(explainer)
     }
 }
 
