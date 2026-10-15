@@ -321,8 +321,9 @@ import Testing
         }
         await until { requests.items.count == priorCalls }
         #expect(requests.items.count == priorCalls)
-        #expect(h.progress.state.conversations.count == 1)
-        let previousId = try #require(h.progress.state.conversations.keys.first)
+        // A study conversation is saved once the tutor's opening lands, not while it's on its way.
+        #expect(h.progress.state.conversations.count == (established ? 1 : 0))
+        let previousId = h.progress.state.conversations.keys.first
 
         h.progress.resetProgress()
         pending.open(
@@ -423,14 +424,17 @@ import Testing
         let m = h.model(x, .chat)
         await say(m, "Synthetic answer")
 
-        // The opening fails: Retry, and no coach line.
+        // The opening fails: Retry, no coach line, and no conversation saved (nothing in History
+        // or Search); it's saved once the opening lands.
         let count = m.messages.count
         await m.becomeStudy()?.value
         #expect(m.stage.isStudy)
         #expect(m.studyFailed)
         #expect(m.messages.count == count)
+        #expect(h.progress.state.conversations.isEmpty)
         await m.retryStudy()?.value
         #expect(!m.studyFailed)
+        #expect(h.progress.state.conversations.count == 1)
         #expect(requests.items.count == 2)
         #expect(requests.items[1].text.isEmpty)
         #expect(m.messages.last?.text.hasSuffix("Synthetic tutor reply") == true)

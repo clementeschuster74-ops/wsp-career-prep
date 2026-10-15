@@ -166,6 +166,9 @@ import SwiftUI
     private(set) var studyUnavailable = false
     /// The study tutor call that failed, which Retry response sends again.
     private var failedStudy: StudyTurn?
+    /// A study conversation that isn't saved yet: one the drill just turned into, until the tutor's
+    /// opening lands or the student says something (no empty conversation in History or Search).
+    @ObservationIgnored private var unsavedStudy: String?
 
     @ObservationIgnored private var voiceLive: Bool
     @ObservationIgnored private var playback = 0
@@ -295,6 +298,8 @@ import SwiftUI
         let allowed: @MainActor () -> Bool = { questionAllowed() && (convo?.allowed() ?? true) && !Task.isCancelled }
         guard allowed() else { return nil }
         if renewed, stage.isStudy { move(to: .study(current: nil)) }
+        // A line said to the tutor is saved, whatever the tutor does with it.
+        if stage.isStudy { unsavedStudy = nil }
         add(.student, text)
         busy = true
         defer { busy = false }
@@ -466,7 +471,9 @@ import SwiftUI
         return reply
     }
 
-    private func startStudyConversation(_ messageStart: Int) -> StudyConversation {
+    /// A new study conversation from `messageStart`, saved at once unless `unsaved` (the drill
+    /// turning into one, saved once the tutor's opening lands).
+    private func startStudyConversation(_ messageStart: Int, unsaved: Bool = false) -> StudyConversation {
         let convo = Progress.newConversation()
         let questionAllowed = progress.progressWriteGuard(base.id)
         let conversationAllowed = progress.progressWriteGuard(convo.id)
@@ -475,6 +482,7 @@ import SwiftUI
             allowed: { questionAllowed() && conversationAllowed() }, messageStart: messageStart)
         let previous = studyConvo?.messageStart
         studyConvo = next
+        unsavedStudy = unsaved ? next.id : nil
         if messageStart != previous {
             studyCovered = []
         }
@@ -484,7 +492,7 @@ import SwiftUI
 
     /// Saves the study conversation as it stands (the web's effect on its parts).
     private func persistStudy() {
-        guard let convo = studyConvo, let lesson, convo.allowed() else { return }
+        guard let convo = studyConvo, convo.id != unsavedStudy, let lesson, convo.allowed() else { return }
         progress.saveConversation(
             Progress.Conversation(
                 id: convo.id, lessonId: lesson.id, startedAt: convo.startedAt, updatedAt: convo.startedAt,
@@ -512,7 +520,7 @@ import SwiftUI
                 return
             }
             let start = (studyConvo.map { !$0.allowed() } ?? false) ? messages.count : (studyConvo?.messageStart ?? 0)
-            let convo = startStudyConversation(start)
+            let convo = startStudyConversation(start, unsaved: true)
             move(to: .study(current: nil))
             let next = await sendStudy(
                 StudyTurn(
@@ -555,6 +563,8 @@ import SwiftUI
             }
             return nil
         }
+        // The tutor answered: the conversation is saved from here on.
+        unsavedStudy = nil
         // The opening says first that this is one of the real study sessions, also under Study
         // Sessions, started here; the tutor picks up from there.
         let say = turn.opening
