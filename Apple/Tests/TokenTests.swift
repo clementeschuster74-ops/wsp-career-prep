@@ -7,7 +7,7 @@ import Testing
 /// text tokens `darkened` takes one step darker for 4.5:1 (web-fixes.md).
 struct TokenTests {
     /// The web's light value of each text token the app darkens, so the CSS is still checked.
-    static let darkened: [Token: UInt32] = [.muted: 0x606e65, .mutedFaint: 0x626f66]
+    static let darkened: [Token: UInt32] = [.muted: 0x606e65, .mutedFaint: 0x626f66, .placeholder: 0x657269]
 
     /// WCAG relative luminance contrast of two sRGB colors.
     static func contrast(_ a: UInt32, _ b: UInt32) -> Double {

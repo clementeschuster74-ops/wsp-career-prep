@@ -24,6 +24,7 @@ Anything that looks different for any other reason is a bug.
 | Drill, Try again | src/components/questions/DrillPanel.tsx:639-643 | Any size | none | Each tap restarts, so a double tap asks the question twice and picks another wording. | Try again works once per result: tapped again with the question already asked, it does nothing. | Apple/Features/Drill/DrillPanel.swift:690 |
 | Every screen, Muted text | src/index.css:16 | Any size | n/a | Muted (#606e65) is 4.49:1 on Tab and 4.44:1 on Brand Soft, under WCAG AA's 4.5:1 (the accessibility audit fails it). | Muted is one step darker in light, #5f6d64: 4.5:1 or more on Tab, Brand Soft and Row, 5.25:1 on Page. Dark is unchanged. | Apple/Shared/Design/Tokens.swift:28 |
 | Every screen, Muted Faint text | src/index.css:17 | Any size | n/a | Muted Faint (#626f66) is 4.41:1 on Tab and 4.36:1 on Brand Soft, under 4.5:1. | One step darker in light, #606c63: 4.5:1 or more on Tab, Brand Soft and Row. Dark is unchanged. | Apple/Shared/Design/Tokens.swift:29 |
+| Composer and fields, placeholder text | src/index.css:18; AIComposer.css:42 | Any size | n/a | Placeholder (#657269) is 4.34:1 on the composer pill and 4.22:1 on Tab, under 4.5:1. | One step darker in light, #5f6c63: 4.5:1 or more on the pill, Row, Tab and Brand Soft. Dark is unchanged. | Apple/Shared/Design/Tokens.swift:30 |
 
 Reference shots are in `/mnt/project-files/web-reference/` (`*` is `light` or `dark`). They were
 taken for a new student with no progress, so a shot shows the screen, not always the broken state.
