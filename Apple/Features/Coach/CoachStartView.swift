@@ -455,7 +455,7 @@ struct CoachStartView: View {
         browse: @escaping @MainActor () -> Void
     ) -> [ComposerAction] {
         mode == .mock
-            ? [ComposerAction(systemImage: "lucide.users-round", label: "Browse all interviews", action: browse)]
+            ? [ComposerAction(icon: "lucide.users-round", label: "Browse all interviews", action: browse)]
             : [ComposerAction.addFiles(addFiles), ComposerAction.attachQuestion(attach)]
     }
 }
