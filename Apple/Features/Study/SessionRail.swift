@@ -285,7 +285,7 @@ private struct RailContent: View {
             }
             if let new = props.onNewConversation {
                 Button("New conversation", systemImage: "plus.bubble") { new() }
-                    .buttonStyle(.secondary)
+                    .pillButton(.secondary)
             }
         }
         .padding(.top, 14)

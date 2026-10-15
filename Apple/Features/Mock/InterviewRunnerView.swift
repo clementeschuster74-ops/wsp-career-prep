@@ -731,10 +731,10 @@ private struct RoundBreak: View {
 
     @ViewBuilder private var buttons: some View {
         Button(action: onNext) { Text(verbatim: "Start round \(round + 2)") }
-            .buttonStyle(.brand)
+            .pillButton(.brand)
             .disabled(busy)
         Button("End here and see results", action: onEnd)
-            .buttonStyle(.secondary)
+            .pillButton(.secondary)
             .disabled(busy)
     }
 }
@@ -782,7 +782,8 @@ private struct InterviewResults: View {
                             .accessibilityHidden(true)
                     }
                 }
-                .buttonStyle(InterviewPrimaryStyle())
+                // `.interview-primary`: the Bankers' Green pill with an arrow.
+                .pillButton(.brand)
                 .padding(.top, 32)
             }
             .frame(maxWidth: 820, alignment: .leading)
@@ -954,22 +955,6 @@ private struct ResultRowStyle: ButtonStyle {
                 .contentShape(.rect)
         }
         .padding(.horizontal, -8)
-    }
-}
-
-/// `.interview-primary`: the Bankers' Green pill with an arrow, 14 px semibold, 12 × 20 padding.
-private struct InterviewPrimaryStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        Hovering { hovering in
-            configuration.label
-                .font(inter(.semibold, 14, .subheadline))
-                .foregroundStyle(.page)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 12)
-                .frame(minHeight: 44)
-                .background(Capsule().fill(.brand).brightness((hovering || configuration.isPressed) ? -0.05 : 0))
-                .contentShape(.capsule)
-        }
     }
 }
 

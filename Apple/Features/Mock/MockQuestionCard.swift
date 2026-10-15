@@ -269,12 +269,13 @@ struct MockQuestionCard: View {
             .buttonStyle(.plain)
             .onHover { hoveringOther = $0 }
             if let multi {
+                // Before a pick, the system's disabled look (web-fixes: pill buttons).
                 Button("Done", action: multi.onDone)
-                    .buttonStyle(PillButtonStyle(kind: .brand, disabled: .waiting))
+                    .pillButton(.brand)
                     .disabled(multi.selected.isEmpty)
             } else if let onSkip {
                 Button("Skip", action: onSkip)
-                    .buttonStyle(.secondary)
+                    .pillButton(.secondary)
             }
         }
         .padding(.horizontal, 8)
