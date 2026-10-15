@@ -304,7 +304,7 @@ you need in your report. Live voice (GPT-Live) is deferred.
   has Cancel (`.cancellationAction`) and its action (`.confirmationAction`): a Mac sheet can't be
   swiped away. Size forms with `.presentationSizing(.form)`. Full-screen drill and mock use
   `.fullScreenCover` on iPhone only.
-- **Composers** (drill, Chat, study, mock) sit in `.safeAreaInset(edge: .bottom)` so they ride
+- **Composers** (drill, Chat, study, mock) sit in `.safeAreaBar(edge: .bottom)` so they ride
   above the keyboard, with `.scrollDismissesKeyboard(.interactively)`; never an overlay.
 - **Impeccable:** its context for the native app is `Apple/PRODUCT.md` and `Apple/DESIGN.md`
   (platform `ios`, so its iOS rules apply), which it reads when the target is under `Apple/`.
