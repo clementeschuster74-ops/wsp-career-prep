@@ -6,10 +6,17 @@ import SwiftUI
 // the rest of Progress, Weak spots and the Question Bank all see it (P-90). The test is per role
 // (P-84): another role's test shows that role's start page.
 //
+// Built from the system's pieces: the pills are `.pillButton` (system bordered buttons), Dictate a
+// button-style `Toggle`, the progress meter is `Bar` (a system `ProgressView`), the question and
+// summary cards are `GroupBox`es, the rules `Divider`s, the answer is a vertical `TextField`, Every
+// answer is a `DisclosureGroup`, and the runner's answer buttons sit in a `safeAreaBar`. The one
+// custom view is `SplitBar` (right, partly right and wrong as one stacked bar), which SwiftUI has
+// no control for.
+//
 // Layout. iPad and Mac follow the web at Laptop L: an 820 pt column centred in the workspace; the
-// start page's facts as icon | title | detail rows; the runner's card; the results' summary card
-// with its status and action side by side, By topic rows as name | split bar | counts, and the
-// "Every answer" disclosure.
+// start page's facts as icon | title | detail rows; the runner's card with I don't know and Submit
+// apart in the bar under it; the results' summary card with its status and action side by side,
+// By topic rows as name | split bar | counts, and the "Every answer" disclosure.
 //
 // What moved, on every width: the web's in-page "‹ Progress" is the system navigation bar's back
 // button (with its edge swipe and, on the Mac, ⌘[), and the title "Placement test" sits in the bar,
@@ -19,10 +26,10 @@ import SwiftUI
 //
 // iPhone (compared with the web at 375 px):
 // - Everything else is already one column on the web at 375 px and keeps that order: the facts
-//   stack (title, then the detail under it), I don't know and Submit answer share their row 1 : 1.4,
-//   the results' status sits above its button, each By topic row shows the name and counts on one
-//   line with the bar under them, and Every answer stays collapsed behind its disclosure. Nothing
-//   moved behind a tap that the web shows.
+//   stack (title, then the detail under it), I don't know and Submit answer share their row 1 : 1.4
+//   (in the bottom bar, above the keyboard), the results' status sits above its button, each By
+//   topic row shows the name and counts on one line with the bar under them, and Every answer stays
+//   collapsed behind its disclosure. Nothing moved behind a tap that the web shows.
 // - At accessibility text sizes, rows that sit side by side (the answer buttons, the status and its
 //   button, a topic's name and counts) stack, so nothing clips.
 //
@@ -35,7 +42,10 @@ import SwiftUI
 // `Router.showsPlan` set (/progress?plan), which opens the plan.
 //
 // Native touches: the system navigation bar on every width, its back button (and long-press
-// history) returning to Progress, the inline title "Placement test".
+// history) returning to Progress, the inline title "Placement test". The runner is a focus screen:
+// the iPhone tab bar hides, and I don't know and Submit answer pin to a bottom bar above the
+// keyboard (⌘Return submits); scrolling dismisses the keyboard. A success haptic when the results
+// arrive; the results' counts roll as numbers.
 //
 // Logic that tests read lives on `PlacementTestModel` and `PlacementCopy` below.
 
@@ -54,6 +64,7 @@ struct PlacementTestView: View {
     /// Cleared once the test starts, so the runner shows at once.
     @State private var fresh: Bool
     @State private var model = PlacementTestModel()
+    @State private var draft = PlacementDraft()
     @State private var width: CGFloat = 0
 
     init(new: Bool = false) {
@@ -77,7 +88,7 @@ struct PlacementTestView: View {
                     case .start:
                         PlacementStart(role: role, last: test) { started() }
                     case .runner:
-                        if let test { PlacementRunner(test: test, model: model, onStop: { toProgress() }) }
+                        if let test { PlacementRunner(test: test, model: model, draft: draft, onStop: { toProgress() }) }
                     case .results:
                         if let test {
                             PlacementResults(test: test, onRetake: { retake() }, onBack: { toProgress() })
@@ -95,6 +106,8 @@ struct PlacementTestView: View {
         }
         // A new screen opens at its top, as the web's navigation does.
         .onChange(of: screen) { proxy.scrollTo(Self.top, anchor: .top) }
+        // The runner's answer buttons stay above the keyboard and in thumb reach.
+        .safeAreaBar(edge: .bottom) { answerBar(screen) }
         }
         .scrollDismissesKeyboard(.interactively)
         .background(Color.page)
@@ -105,7 +118,20 @@ struct PlacementTestView: View {
         .navigationTitle(Text(verbatim: "Placement test"))
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
+        // The runner is a focus screen, like the drill: no tab bar on iPhone.
+        .toolbarVisibility(screen == .runner ? .hidden : .automatic, for: .tabBar)
         #endif
+    }
+
+    /// I don't know and Submit while a question is on screen, in the page's column.
+    @ViewBuilder private func answerBar(_ screen: Screen) -> some View {
+        if screen == .runner, draft.asking, let x = draft.question {
+            PlacementAnswerBar(draft: draft) { _ = model.submit(x, $0, progress: progress) }
+                .frame(maxWidth: 820)
+                .padding(.horizontal, regular ? ShellRules.gutter(width: width) : 12)
+                .padding(.vertical, 12)
+                .frame(maxWidth: .infinity)
+        }
     }
 
     /// The test began: the web's `navigate(TEST_PATH, { replace: true })`, so the address no longer
@@ -138,11 +164,6 @@ struct PlacementTestView: View {
 
 // MARK: - Shared pieces
 
-/// Inter at an exact web size where no `TextStyle` matches, scaling with Dynamic Type.
-private func placementFont(_ size: CGFloat, _ weight: TextStyle.Weight = .regular, relativeTo style: Font.TextStyle = .footnote) -> Font {
-    .custom(weight.postScriptName, size: size, relativeTo: style)
-}
-
 /// The workspace's h1 with the test's icon (index.css: 28/36, 25 pt Bankers' Green icon).
 private struct PlacementTitle: View {
     let text: String
@@ -165,26 +186,16 @@ private struct PlacementTitle: View {
     }
 }
 
-/// A primary button with the web's label then arrow, at the test's size (min-h-10, 13.5 pt) or the
-/// start page's (min-h-11, 14 pt).
+/// A pill's label as the web writes it: the words, then the arrow (the pill sets size and type).
 private struct ArrowLabel: View {
     let title: String
     var arrow = true
-    var big = false
 
     var body: some View {
         HStack(spacing: 8) {
             Text(verbatim: title)
-            if arrow {
-                Image(systemName: "arrow.right")
-                    .font(.system(size: 13, weight: .semibold))
-                    .accessibilityHidden(true)
-            }
+            if arrow { Image(systemName: "arrow.right").accessibilityHidden(true) }
         }
-        .font(placementFont(big ? 14 : 13.5, .medium))
-        .padding(.horizontal, big ? 6 : 4)
-        // The pill adds 6 pt above and below: 44 pt and 40 pt in all.
-        .frame(minHeight: big ? 32 : 28)
     }
 }
 
@@ -209,13 +220,6 @@ private struct SplitBar: View {
     }
 }
 
-/// The lists' rule above, between and below rows (`divide-y border-y border-card-border`).
-private struct Rule: View {
-    var body: some View {
-        Rectangle().fill(Color.cardBorder).frame(height: 1)
-    }
-}
-
 // MARK: - Start
 
 private struct PlacementStart: View {
@@ -236,7 +240,7 @@ private struct PlacementStart: View {
         VStack(alignment: .leading, spacing: 0) {
             PlacementTitle(text: "Placement test")
             Text(verbatim: PlacementCopy.intro(count: items.count, role: role, interviewDate: goals.goals.interviewDate))
-                .font(placementFont(14, relativeTo: .body))
+                .font(.inter(.regular, size: 14, relativeTo: .body))
                 .lineSpacing(6)
                 .foregroundStyle(Color.ink)
                 .frame(maxWidth: 560, alignment: .leading)
@@ -245,10 +249,10 @@ private struct PlacementStart: View {
 
             // One fact per row: what it is, then the detail; side by side when there's room.
             VStack(spacing: 0) {
-                Rule()
+                Divider().overlay(Color.cardBorder)
                 ForEach(facts, id: \.title) { fact in
                     factRow(fact)
-                    Rule()
+                    Divider().overlay(Color.cardBorder)
                 }
             }
             .padding(.top, 32)
@@ -262,11 +266,11 @@ private struct PlacementStart: View {
 
     private func factRow(_ fact: PlacementCopy.Fact) -> some View {
         let title = Text(verbatim: fact.title)
-            .font(placementFont(13.5, .medium))
+            .font(.inter(.medium, size: 13.5, relativeTo: .footnote))
             .foregroundStyle(Color.inkStrong)
             .fixedSize(horizontal: false, vertical: true)
         let detail = Text(verbatim: fact.detail)
-            .font(placementFont(13))
+            .font(.inter(.regular, size: 13, relativeTo: .footnote))
             .lineSpacing(4)
             .foregroundStyle(Color.cardBody)
             .fixedSize(horizontal: false, vertical: true)
@@ -296,12 +300,12 @@ private struct PlacementStart: View {
             PlacementTestModel.start(role, items, progress: progress)
             onStarted()
         } label: {
-            ArrowLabel(title: last == nil ? "Start the test" : "Start again", big: true)
+            ArrowLabel(title: last == nil ? "Start the test" : "Start again")
         }
-        .buttonStyle(.primary)
+        .pillButton(.primary)
         if let last {
             let note = Text(verbatim: PlacementCopy.replaceNote(last.startedAt))
-                .font(placementFont(12.5))
+                .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
                 .lineSpacing(4)
                 .foregroundStyle(Color.cardBody)
                 .fixedSize(horizontal: false, vertical: true)
@@ -327,6 +331,7 @@ private struct PlacementStart: View {
 private struct PlacementRunner: View {
     let test: Progress.Placement
     let model: PlacementTestModel
+    let draft: PlacementDraft
     let onStop: () -> Void
 
     @Environment(\.content) private var catalog
@@ -343,26 +348,24 @@ private struct PlacementRunner: View {
             PlacementTitle(text: "Placement test")
             HStack(alignment: .center, spacing: 12) {
                 Text(verbatim: PlacementCopy.runLine(run))
-                    .font(placementFont(13))
+                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
                     .monospacedDigit()
                     .foregroundStyle(Color.cardBody)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Button("Stop for now", action: onStop)
-                    .buttonStyle(.quiet)
+                    .pillButton(.quiet)
                     .fixedSize()
             }
             .padding(.top, 16)
             Bar(value: run.asked > 0 ? Double(run.answered) / Double(run.asked) : 0)
                 .padding(.top, 8)
             if let next = run.next {
-                PlacementAsk(item: next, role: roles.role) { x, answer in
-                    _ = model.submit(x, answer, progress: progress)
-                }
-                .id(next.question.id)
+                PlacementAsk(item: next, role: roles.role, draft: draft)
+                    .id(next.question.id)
             } else {
                 let line = PlacementCopy.scoringLine(pending: model.pending.count)
                 Text(verbatim: line)
-                    .font(placementFont(13))
+                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
                     .foregroundStyle(Color.cardBody)
                     .padding(.top, 24)
                     // The web's role="status": read when it shows and when the count changes.
@@ -370,7 +373,7 @@ private struct PlacementRunner: View {
                     .onChange(of: line) { _, now in AccessibilityNotification.Announcement(now).post() }
             }
             Text(verbatim: "Answers save as you go. Results and your plan come at the end.")
-                .font(placementFont(12, relativeTo: .caption))
+                .font(.inter(.regular, size: 12, relativeTo: .caption))
                 .foregroundStyle(Color.cardBody)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 12)
@@ -391,70 +394,24 @@ private struct PlacementRunner: View {
 private struct PlacementAsk: View {
     let item: Placement.TestItem
     let role: String
-    let onAnswer: (Question, String?) -> Void
+    let draft: PlacementDraft
 
     @Environment(\.content) private var catalog
     @Environment(\.isRegularWidth) private var regular
-    @Environment(\.dynamicTypeSize) private var typeSize
 
-    @State private var text = ""
     @State private var left = Placement.SECONDS_PER_QUESTION
-    @State private var speech = SpeechRecognizer()
-    @State private var rowWidth: CGFloat = 0
-    @State private var dictateHover = false
     @FocusState private var focused: Bool
 
     private var x: Question { item.question }
-    private var answer: String { Utils.trim(speech.listening ? speech.transcript : text) }
+    private var speech: SpeechRecognizer { draft.speech }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text(verbatim: PlacementCopy.askMeta(
-                    item.topic, always: Relevance.tierOf(role, "focused", x, in: catalog) == .always, in: catalog))
-                    .font(placementFont(12, relativeTo: .caption))
-                    .foregroundStyle(Color.cardBody)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Text(verbatim: PlacementCopy.timer(left))
-                    .font(placementFont(13, left > 0 ? .regular : .medium))
-                    .monospacedDigit()
-                    .foregroundStyle(left > 0 ? Color.cardBody : Color.inkStrong)
-                    .accessibilityLabel(Text(verbatim: PlacementCopy.timerLabel(left)))
-            }
-            Text(verbatim: x.q)
-                .font(placementFont(regular ? 20 : 18, .semibold, relativeTo: .title3))
-                .tracking((regular ? 20 : 18) * -0.015)
-                .lineSpacing(regular ? 4 : 3)
-                .foregroundStyle(Color.inkStrong)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 6)
-                .accessibilityAddTraits(.isHeader)
-
-            VStack(alignment: .leading, spacing: 6) {
-                Text(verbatim: "Your answer")
-                    .font(placementFont(12, relativeTo: .caption))
-                    .foregroundStyle(Color.cardBody)
-                    .accessibilityHidden(true)
-                answerBox
-            }
-            .padding(.top, 20)
-
-            if let error = speech.error {
-                Text(verbatim: error)
-                    .font(placementFont(12.5))
-                    .foregroundStyle(Color.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 8)
-                    .onAppear { AccessibilityNotification.Announcement(error).post() }
-            }
-
-            buttons
-                .padding(.top, 16)
+        GroupBox {
+            card
         }
-        .padding(.horizontal, regular ? 24 : 16)
-        .padding(.vertical, 20)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color.surface))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.cardBorder, lineWidth: 1))
+        .backgroundStyle(.surface)
+        .clipShape(.rect(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.cardBorder))
         .padding(.top, 24)
         // The countdown is a pace, never a cut-off: it stops at 0:00 and the question stays.
         .task {
@@ -465,24 +422,70 @@ private struct PlacementAsk: View {
             }
         }
         // Each question starts in the answer box.
-        .onAppear { focused = true }
-        .onDisappear { speech.stop() }
+        .onAppear {
+            draft.show(x)
+            focused = true
+        }
+        .onDisappear { draft.leave(x) }
+    }
+
+    private var card: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(verbatim: PlacementCopy.askMeta(
+                    item.topic, always: Relevance.tierOf(role, "focused", x, in: catalog) == .always, in: catalog))
+                    .font(.inter(.regular, size: 12, relativeTo: .caption))
+                    .foregroundStyle(Color.cardBody)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(verbatim: PlacementCopy.timer(left))
+                    .font(.inter(left > 0 ? .regular : .medium, size: 13, relativeTo: .footnote))
+                    .monospacedDigit()
+                    .foregroundStyle(left > 0 ? Color.cardBody : Color.inkStrong)
+                    .accessibilityLabel(Text(verbatim: PlacementCopy.timerLabel(left)))
+            }
+            Text(verbatim: x.q)
+                .font(.inter(.semibold, size: regular ? 20 : 18, relativeTo: .title3))
+                .tracking((regular ? 20 : 18) * -0.015)
+                .lineSpacing(regular ? 4 : 3)
+                .foregroundStyle(Color.inkStrong)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 6)
+                .accessibilityAddTraits(.isHeader)
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text(verbatim: "Your answer")
+                    .font(.inter(.regular, size: 12, relativeTo: .caption))
+                    .foregroundStyle(Color.cardBody)
+                    .accessibilityHidden(true)
+                answerBox
+            }
+            .padding(.top, 20)
+
+            if let error = speech.error {
+                Text(verbatim: error)
+                    .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
+                    .foregroundStyle(Color.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
+                    .onAppear { AccessibilityNotification.Announcement(error).post() }
+            }
+        }
     }
 
     private var answerBox: some View {
         TextField(
             "",
             text: Binding(
-                get: { speech.listening ? speech.transcript : text },
+                get: { speech.listening ? speech.transcript : draft.text },
                 // Read-only while listening, as the web's textarea is.
-                set: { if !speech.listening { text = $0 } }
+                set: { if !speech.listening { draft.text = $0 } }
             ),
             prompt: Text(verbatim: "Say it the way you would in the interview.").foregroundStyle(Color.placeholder),
             axis: .vertical
         )
         .lineLimit(5...)
         .textFieldStyle(.plain)
-        .font(placementFont(regular ? 14 : 16, relativeTo: .body))
+        .font(.inter(.regular, size: regular ? 14 : 16, relativeTo: .body))
         .lineSpacing(4)
         .foregroundStyle(Color.ink)
         .focused($focused)
@@ -492,74 +495,93 @@ private struct PlacementAsk: View {
         .padding(.top, 12)
         .padding(.bottom, SpeechRecognizer.speechSupported ? 56 : 12)
         .background(RoundedRectangle(cornerRadius: 8).fill(Color.surface))
-        .overlay(
-            RoundedRectangle(cornerRadius: 8)
-                .strokeBorder(focused ? Color.focus : Color.fieldBorder, lineWidth: 1)
-        )
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(Color.fieldBorder, lineWidth: 1))
         .overlay(alignment: .bottomLeading) {
             if SpeechRecognizer.speechSupported { dictate.padding(10) }
         }
     }
 
-    /// The pill's `h-8`, which the web's touch rule raises to 44 on phones and touch screens.
-    private static var pillHeight: CGFloat {
-        #if os(macOS)
-        32
-        #else
-        44
-        #endif
-    }
-
-    /// The Dictate pill inside the answer box ("Listening · Stop" while it listens).
+    /// The Dictate pill inside the answer box ("Listening · Stop" while it listens), a system
+    /// button-style toggle.
     private var dictate: some View {
-        Button {
-            if speech.listening {
-                speech.stop()
-                text = speech.transcript
-            } else {
-                speech.start(from: text)
-            }
-        } label: {
-            HStack(spacing: 6) {
-                if speech.listening {
-                    Circle().fill(Color.brand).frame(width: 8, height: 8).accessibilityHidden(true)
-                    Text(verbatim: "Listening · Stop")
+        Toggle(isOn: Binding(
+            get: { speech.listening },
+            set: { on in
+                if on {
+                    speech.start(from: draft.text)
                 } else {
-                    Image(systemName: "mic").font(.system(size: 14, weight: .medium)).accessibilityHidden(true)
-                    Text(verbatim: "Dictate")
+                    speech.stop()
+                    draft.text = speech.transcript
                 }
             }
-            .font(placementFont(12.5, .medium))
-            .foregroundStyle(speech.listening ? Color.brand : Color.ink)
-            .padding(.horizontal, 12)
-            .frame(minHeight: Self.pillHeight)
-            .background(Capsule().fill(speech.listening ? Color.brandSoft : dictateHover ? Color.row : Color.surface))
-            .overlay(Capsule().strokeBorder(Color.cardBorderHover, lineWidth: 1))
-            .contentShape(.capsule)
+        )) {
+            if speech.listening {
+                Label {
+                    Text(verbatim: "Listening · Stop")
+                } icon: {
+                    Image(systemName: "circle.fill").imageScale(.small).foregroundStyle(Color.brand)
+                }
+            } else {
+                Label { Text(verbatim: "Dictate") } icon: { Image(systemName: "mic") }
+            }
         }
-        .buttonStyle(.plain)
-        .onHover { dictateHover = $0 }
-        .accessibilityAddTraits(.isToggle)
-        .accessibilityAddTraits(speech.listening ? .isSelected : [])
+        .toggleStyle(.button)
+        .pillButton(.secondary)
         .motion(Motion.control, value: speech.listening)
-        #if os(iOS)
-        .hoverEffect(.highlight)
-        #endif
+    }
+}
+
+/// The question on screen and its answer so far. The card's field and Dictate write it; the
+/// bottom bar's buttons, outside the scroll view, read it.
+@MainActor @Observable private final class PlacementDraft {
+    private(set) var question: Question?
+    /// The question's card is on screen (not answered, not scoring the last answers).
+    private(set) var asking = false
+    var text = ""
+    let speech = SpeechRecognizer()
+
+    var answer: String { Utils.trim(speech.listening ? speech.transcript : text) }
+
+    /// A new question starts empty; coming back to the same one (another tab, and back) keeps it.
+    func show(_ x: Question) {
+        asking = true
+        guard question?.id != x.id else { return }
+        question = x
+        text = ""
     }
 
-    @ViewBuilder private var buttons: some View {
+    /// The card left the screen. The next question's card may already have appeared.
+    func leave(_ x: Question) {
+        speech.stop()
+        if question?.id == x.id { asking = false }
+    }
+}
+
+/// I don't know and Submit answer → in the runner's bottom bar: one row 1 : 1.4 on iPhone (the
+/// web's phone grid), apart on iPad and Mac, stacked at accessibility sizes. ⌘Return submits.
+private struct PlacementAnswerBar: View {
+    let draft: PlacementDraft
+    let onAnswer: (String?) -> Void
+
+    @Environment(\.isRegularWidth) private var regular
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var rowWidth: CGFloat = 0
+
+    var body: some View {
         let dontKnow = Button { done(nil) } label: {
             Text(verbatim: "I don’t know")
-                .font(placementFont(13))
-                .frame(maxWidth: regular ? nil : .infinity, minHeight: 28)
+                .frame(maxWidth: regular ? nil : .infinity)
         }
-        .buttonStyle(.secondary)
-        let submit = Button { if !answer.isEmpty { done(answer) } } label: {
+        .pillButton(.secondary)
+        let submit = Button {
+            let answer = draft.answer
+            if !answer.isEmpty { done(answer) }
+        } label: {
             ArrowLabel(title: "Submit answer")
                 .frame(maxWidth: regular ? nil : .infinity)
         }
-        .buttonStyle(.primary)
-        .disabled(answer.isEmpty)
+        .pillButton(.primary)
+        .disabled(draft.answer.isEmpty)
         .keyboardShortcut(.return, modifiers: .command)
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 8) {
@@ -585,8 +607,8 @@ private struct PlacementAsk: View {
     }
 
     private func done(_ value: String?) {
-        speech.stop()
-        onAnswer(x, value)
+        draft.speech.stop()
+        onAnswer(value)
     }
 }
 
@@ -606,8 +628,6 @@ private struct PlacementResults: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(Plan.Builder.self) private var injectedPlanner: Plan.Builder?
 
-    @State private var everyOpen = false
-
     private var planner: Plan.Builder { injectedPlanner ?? .shared }
     private var sideBySide: Bool { regular && !typeSize.isAccessibilitySize }
 
@@ -621,7 +641,7 @@ private struct PlacementResults: View {
         VStack(alignment: .leading, spacing: 0) {
             PlacementTitle(text: "Placement test results")
             Text(verbatim: PlacementCopy.resultsMeta(test, role: role, topics: topics, in: catalog))
-                .font(placementFont(12.5))
+                .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
                 .foregroundStyle(Color.cardBody)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6)
@@ -630,16 +650,16 @@ private struct PlacementResults: View {
                 .padding(.top, 24)
 
             Text(verbatim: "By topic")
-                .font(placementFont(15, .semibold, relativeTo: .headline))
+                .font(.inter(.semibold, size: 15, relativeTo: .headline))
                 .tracking(15 * -0.015)
                 .foregroundStyle(Color.inkStrong)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.top, 32)
             VStack(spacing: 0) {
-                Rule()
+                Divider().overlay(Color.cardBorder)
                 ForEach(topics, id: \.topic) { t in
                     topicRow(t)
-                    Rule()
+                    Divider().overlay(Color.cardBorder)
                 }
             }
             .padding(.top, 12)
@@ -659,48 +679,49 @@ private struct PlacementResults: View {
         let date = goals.goals.interviewDate
         let statusLine = PlacementCopy.statusLine(building: building, plan: plan, interviewDate: date)
         let status = Text(verbatim: statusLine)
-            .font(placementFont(13))
+            .font(.inter(.regular, size: 13, relativeTo: .footnote))
             .foregroundStyle(Color.ink)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             // The web's role="status": "Building your plan…" then "Your plan … is ready" is read out.
             .onChange(of: statusLine) { _, now in AccessibilityNotification.Announcement(now).post() }
         let action = PlacementCopy.action(building: building, plan: plan, interviewDate: date)
-        return VStack(alignment: .leading, spacing: 0) {
-            summaryLine(tally)
-            SplitBar(right: tally.right, partly: tally.partly, total: tally.answered)
-                .frame(height: 8)
-                .padding(.top, 8)
-            Rule().padding(.top, 16)
-            Group {
-                if sideBySide {
-                    HStack(spacing: 12) {
-                        status
-                        if let action { actionButton(action) }
-                    }
-                } else {
-                    VStack(alignment: .leading, spacing: 12) {
-                        status
-                        if let action { actionButton(action) }
+        return GroupBox {
+            VStack(alignment: .leading, spacing: 0) {
+                summaryLine(tally)
+                SplitBar(right: tally.right, partly: tally.partly, total: tally.answered)
+                    .frame(height: 8)
+                    .padding(.top, 8)
+                Divider().overlay(Color.cardBorder).padding(.top, 16)
+                Group {
+                    if sideBySide {
+                        HStack(spacing: 12) {
+                            status
+                            if let action { actionButton(action) }
+                        }
+                    } else {
+                        VStack(alignment: .leading, spacing: 12) {
+                            status
+                            if let action { actionButton(action) }
+                        }
                     }
                 }
+                .padding(.top, 12)
             }
-            .padding(.top, 12)
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 16)
-        .background(RoundedRectangle(cornerRadius: 12).fill(Color.surface))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.cardBorder, lineWidth: 1))
+        .backgroundStyle(.surface)
+        .clipShape(.rect(cornerRadius: 12))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.cardBorder))
         .motion(Motion.morph, value: building)
     }
 
     /// "7 right · 7 partly right · 10 wrong", the right count large.
     private func summaryLine(_ tally: PlacementCopy.Tally) -> some View {
-        let strong = Text(verbatim: "\(tally.partly)").font(placementFont(13, .semibold)).foregroundStyle(Color.inkStrong)
-        let wrong = Text(verbatim: "\(tally.wrong)").font(placementFont(13, .semibold)).foregroundStyle(Color.inkStrong)
-        let right = Text(verbatim: "\(tally.right)").font(placementFont(20, .semibold, relativeTo: .title3)).foregroundStyle(Color.inkStrong)
+        let strong = Text(verbatim: "\(tally.partly)").font(.inter(.semibold, size: 13, relativeTo: .footnote)).foregroundStyle(Color.inkStrong)
+        let wrong = Text(verbatim: "\(tally.wrong)").font(.inter(.semibold, size: 13, relativeTo: .footnote)).foregroundStyle(Color.inkStrong)
+        let right = Text(verbatim: "\(tally.right)").font(.inter(.semibold, size: 20, relativeTo: .title3)).foregroundStyle(Color.inkStrong)
         return Text("\(right) right · \(strong) partly right · \(wrong) wrong")
-            .font(placementFont(13))
+            .font(.inter(.regular, size: 13, relativeTo: .footnote))
             .foregroundStyle(Color.cardBody)
             .monospacedDigit()
             .contentTransition(.numericText())
@@ -721,24 +742,24 @@ private struct PlacementResults: View {
         } label: {
             ArrowLabel(title: action.label, arrow: action == .seePlan)
         }
-        .buttonStyle(.primary)
+        .pillButton(.primary)
         .fixedSize()
     }
 
     private func topicRow(_ t: Placement.TestTopic) -> some View {
         let name = VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: t.topic)
-                .font(placementFont(13.5, .medium))
+                .font(.inter(.medium, size: 13.5, relativeTo: .footnote))
                 .foregroundStyle(Color.inkStrong)
             if t.stopped {
                 Text(verbatim: "Stopped early: study it before more questions")
-                    .font(placementFont(12, relativeTo: .caption))
+                    .font(.inter(.regular, size: 12, relativeTo: .caption))
                     .foregroundStyle(Color.cardBody)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
         let counts = Text(verbatim: PlacementCopy.topicCounts(t))
-            .font(placementFont(12.5))
+            .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
             .monospacedDigit()
             .foregroundStyle(Color.cardBody)
             .multilineTextAlignment(.trailing)
@@ -772,6 +793,32 @@ private struct PlacementResults: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// The web's `<details>`: "Every answer", collapsed, rows that open the question.
+    private func everyAnswer(_ items: [Placement.TestItem]) -> some View {
+        DisclosureGroup {
+            VStack(spacing: 0) {
+                Divider().overlay(Color.cardBorder)
+                ForEach(items.filter { $0.result != nil }, id: \.question.id) { item in
+                    AnswerRow(item: item) {
+                        router.openLink(
+                            DeepLinks.Location("\(Routes.WebPage.questionBank.path)/\(item.question.number)"),
+                            in: catalog)
+                    }
+                    Divider().overlay(Color.cardBorder)
+                }
+            }
+            .padding(.top, 8)
+        } label: {
+            Text(verbatim: "Every answer")
+                .font(.inter(.semibold, size: 15, relativeTo: .headline))
+                .tracking(15 * -0.015)
+                .foregroundStyle(Color.inkStrong)
+                .frame(maxWidth: .infinity, minHeight: Self.summaryHeight, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+        }
+        .tint(Color.inkStrong)
+    }
+
     /// The summary's `min-h-9`; 44 on iPhone and iPad, where the web's 36 px is under a touch target.
     private static var summaryHeight: CGFloat {
         #if os(macOS)
@@ -781,42 +828,9 @@ private struct PlacementResults: View {
         #endif
     }
 
-    /// The web's `<details>`: "Every answer", collapsed, rows that open the question.
-    private func everyAnswer(_ items: [Placement.TestItem]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Button { everyOpen.toggle() } label: {
-                Text(verbatim: "Every answer")
-                    .font(placementFont(15, .semibold, relativeTo: .headline))
-                    .tracking(15 * -0.015)
-                    .foregroundStyle(Color.inkStrong)
-                    .frame(maxWidth: .infinity, minHeight: Self.summaryHeight, alignment: .leading)
-                    .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .accessibilityAddTraits(.isHeader)
-            .accessibilityValue(Text(verbatim: everyOpen ? "Expanded" : "Collapsed"))
-            if everyOpen {
-                VStack(spacing: 0) {
-                    Rule()
-                    ForEach(items.filter { $0.result != nil }, id: \.question.id) { item in
-                        AnswerRow(item: item) {
-                            router.openLink(
-                                DeepLinks.Location("\(Routes.WebPage.questionBank.path)/\(item.question.number)"),
-                                in: catalog)
-                        }
-                        Rule()
-                    }
-                }
-                .padding(.top, 8)
-                .transition(.opacity)
-            }
-        }
-        .motion(Motion.disclosure, value: everyOpen)
-    }
-
     @ViewBuilder private var bottomButtons: some View {
-        Button("Retake the test", action: onRetake).buttonStyle(.secondary)
-        Button("Back to Progress", action: onBack).buttonStyle(.secondary)
+        Button("Retake the test", action: onRetake).pillButton(.secondary)
+        Button("Back to Progress", action: onBack).pillButton(.secondary)
     }
 }
 
@@ -832,12 +846,12 @@ private struct AnswerRow: View {
         Button(action: open) {
             HStack(spacing: 12) {
                 Text(verbatim: item.question.number)
-                    .font(placementFont(11.5, relativeTo: .caption))
+                    .font(.inter(.regular, size: 11.5, relativeTo: .caption))
                     .tracking(11.5 * 0.02)
                     .foregroundStyle(Color.muted)
                     .frame(width: 56, alignment: .leading)
                 Text(verbatim: item.question.q)
-                    .font(placementFont(13))
+                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
                     .foregroundStyle(Color.ink)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
@@ -849,7 +863,7 @@ private struct AnswerRow: View {
                         .foregroundStyle(result == .right ? Color.meter : Color.iconMuted)
                         .accessibilityHidden(true)
                     Text(verbatim: PlacementCopy.resultLabel(result))
-                        .font(placementFont(12, relativeTo: .caption))
+                        .font(.inter(.regular, size: 12, relativeTo: .caption))
                         .foregroundStyle(Color.ink)
                 }
                 .fixedSize()
