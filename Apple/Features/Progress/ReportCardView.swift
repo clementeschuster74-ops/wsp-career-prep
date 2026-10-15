@@ -862,7 +862,7 @@ private struct TopicRow: View {
                     } else if avg == nil && !started {
                         pairRow(levelCell(concepts), next(action))
                     } else {
-                        pairRow(levelCell(concepts), average(avg, label: true).opacity(avg == nil ? 0 : 1))
+                        pairRow(levelCell(concepts), average(avg, label: true).opacity(avg == nil ? 0 : 1).accessibilityHidden(avg == nil))
                         pairRow(SwiftUI.Group { if started { goal } }, next(action))
                     }
                 }
