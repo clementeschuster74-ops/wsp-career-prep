@@ -3,22 +3,22 @@
 Every feature and meaningful UI state of the Wall Street Prep Interview Prep web app (`src/`, the spec) mapped to its home in the native SwiftUI app. No feature is deleted: features may be merged, moved or hidden behind progressive disclosure, but dropping one needs the user's sign-off (see "Device fit").
 Status legend: **planned** = has a native home, not built; **built** = implemented, not yet verified against its check; **verified** = its check passed, with evidence in `Apple/STATUS.md`.
 Phases follow `docs/swiftui-plan.md` §5 (0 Foundation, 1 Questions, 2 Drill, 3 Progress, 4 AI Coach, 5 Vision/Watch/widgets and module decision, 6 Release). This session covers phases 0 and 1.
-Native IA: iPhone TabView (Progress, Questions, Coach, More, Search tab with role `.search`); iPad and Mac NavigationSplitView mirroring the web sidebar. Web sources are repo-relative `path:line`.
+Native IA (owner, 2026-10-15: same functions and the web's visual identity everywhere; the shell adapts per platform, like Instagram's app vs instagram.com): iPhone keeps the native shell, a TabView (Progress, Questions, AI Coach, More, Search tab with role `.search`) with system navigation bars, sheets, swipe actions and context menus, while each screen shows the web's own components at 375 px (underline tabs, chips, selects, buttons, empty states, cards, rows); iPad and Mac follow the web at Laptop L (1440 × 900): the web's sidebar drawn beside the workspace with its 56 pt icon rail, Pinned and History flyouts as popovers, the web's breadcrumb on AI Coach pages and its search palette. Web sources are repo-relative `path:line`.
 
 ## Shell & navigation
 
 | ID | Feature or state | Web source | Native home (iPhone) | iPad / Mac | Phase | Status |
 |---|---|---|---|---|---|---|
-| SH-01 | App shell: one nav + one workspace; fade on page change only (not on filter/tab/step changes) | src/App.tsx:152-161 | TabView root; crossfade on tab switch only; none under Reduce Motion | NavigationSplitView; detail crossfade on sidebar change only | 0 | planned |
+| SH-01 | App shell: one nav + one workspace; fade on page change only (not on filter/tab/step changes) | src/App.tsx:152-161 | TabView root; crossfade on tab switch only; none under Reduce Motion | The web's sidebar beside the workspace (HStack, not NavigationSplitView); fade on page change only; none under Reduce Motion | 0 | planned |
 | SH-02 | Six destinations (Progress, Questions, AI Coach, Resume Builder, Networking, Books) with icons and blurbs | src/data/nav.ts:29-67 | Tabs Progress, Questions, Coach; More › Resume Builder, Networking, Books | Sidebar with all six, same order | 0 | planned |
 | SH-03 | Current-page highlight; AI Coach current on /coach, /ask, /sessions, mocks; Questions current on Paper LBO | src/data/nav.ts:26-27; src/components/sidebar/Sidebar.tsx:642-648 | Selected tab; Coach tab stays selected across Chat/Study/Mock; Questions tab owns Paper LBO | Sidebar selection follows the same grouping | 0 | planned |
 | SH-04 | AI Coach nav mark (CoachMark), grayscale when not current | src/components/sidebar/Sidebar.tsx:651-655; src/components/shared/CoachMark.tsx:1-26 | Coach tab icon = CoachMark symbol, tinted when selected | Sidebar row icon, same rule | 0 | planned |
 | SH-05 | Each section reopens where the student left it (drill not restored); re-click current section goes to its top | src/lib/lastPlace.ts:5-45; src/App.tsx:149-151 | Each tab keeps its NavigationStack path; re-tap selected tab pops to root; open drill not restored | Per-sidebar-item path kept (SceneStorage); reselect pops to root | 0 | planned |
 | SH-06 | AI Coach entry always opens the start screen (no last place) | src/App.tsx:166-168; src/lib/coachMode.ts:81-84 | Coach tab tap from another tab shows start screen | Sidebar AI Coach always shows start | 4 | planned |
 | SH-07 | Logo button goes to Progress; light/dark logo; hidden in rail | src/components/sidebar/Sidebar.tsx:596-606 | Logo on Progress header and Welcome; Progress tab is home | Sidebar header logo selects Progress | 0 | planned |
-| SH-08 | Collapse sidebar to 56px icon rail (wide screens), animated, reduced-motion instant | src/components/sidebar/Sidebar.tsx:531-569; src/index.css:1798-1848 | n/a (tab bar) | Split view column visibility toggle (system button; Mac ⌃⌘S) | 0 | planned |
-| SH-09 | Rail tooltips on nav and chat controls | src/index.css:1841-1867 | n/a | `.help()` tooltips when collapsed; VoiceOver labels | 0 | planned |
-| SH-10 | Rail keeps chat controls; footer (profile, demo) hidden and inert | src/components/sidebar/Sidebar.tsx:321-330,684-699 | n/a | Collapsed sidebar: New conversation and Search stay in toolbar and menu commands | 0 | planned |
+| SH-08 | Collapse sidebar to 56px icon rail (wide screens), animated, reduced-motion instant | src/components/sidebar/Sidebar.tsx:531-569; src/index.css:1798-1848 | n/a (tab bar) | The web's toggle collapses the sidebar to its 56 pt icon rail, animated width; instant under Reduce Motion (Mac ⌃⌘S as an extra) | 0 | planned |
+| SH-09 | Rail tooltips on nav and chat controls | src/index.css:1841-1867 | n/a | Rail tooltips (`.help()`, the web's tooltip look) when collapsed; VoiceOver labels | 0 | planned |
+| SH-10 | Rail keeps chat controls; footer (profile, demo) hidden and inert | src/components/sidebar/Sidebar.tsx:321-330,684-699 | n/a | The rail keeps New conversation, Search, Pinned and History as icons; profile and demo footer hidden and inert | 0 | planned |
 | SH-11 | Chats group on every page: New conversation, Search, Pinned, History | src/components/sidebar/Sidebar.tsx:664-718 | Search tab (every screen) holds Pinned and History; New conversation in Coach tab toolbar | Sidebar "Chats" section on every screen | 4 | planned |
 | SH-12 | Search hint ⌘K on Apple platforms, aria-keyshortcuts | src/components/sidebar/Sidebar.tsx:30-31,684-696 | Hardware keyboard ⌘K selects Search tab | ⌘K shown in menu (Mac) and ⌘-hold HUD (iPad) | 1 | planned |
 | SH-13 | New conversation: opens Coach start on last tab, clears unsent start draft only, focuses composer | src/App.tsx:139-148,171 | Coach tab toolbar compose button | Sidebar row + ⌘N menu command | 4 | planned |
@@ -26,20 +26,20 @@ Native IA: iPhone TabView (Progress, Questions, Coach, More, Search tab with rol
 | SH-15 | Phone full-screen menu (focus trap, Escape, scroll lock, inert workspace) | src/components/sidebar/Sidebar.tsx:383-415 | Merged into tab bar (system focus handling) | n/a | 0 | planned |
 | SH-16 | Phone menu closes on choice, then acts | src/components/sidebar/Sidebar.tsx:416-422 | Tab selection is immediate | n/a | 0 | planned |
 | SH-17 | Phone menu short lists: Pinned 3, History 3, each hidden when empty; body scrolls only when nothing fits | src/components/sidebar/Sidebar.tsx:458-469; src/index.css:2101-2165 | Search tab empty-query view: Pinned and History sections, hidden when empty | n/a | 4 | planned |
-| SH-18 | Breakpoint switch at 900px resets sidebar and closes flyouts | src/components/sidebar/Sidebar.tsx:358-382 | n/a | Size-class change (Split View, Stage Manager): compact uses tab layout, regular uses split; popovers dismiss | 0 | planned |
-| SH-19 | Pinned list in sidebar, newest first, only rows that fit (sidebar never scrolls) | src/components/sidebar/Sidebar.tsx:462-487,702-708 | Search tab › Pinned section | Sidebar Pinned rows that fit; "Show all" opens the full list | 4 | planned |
-| SH-20 | History list: unpinned chats + study sessions + mocks by last activity, max 8, fewer when short | src/components/sidebar/Sidebar.tsx:458-487,709-715 | Search tab › History section | Sidebar History rows that fit; rest via History popover and Search | 4 | planned |
+| SH-18 | Breakpoint switch at 900px resets sidebar and closes flyouts | src/components/sidebar/Sidebar.tsx:358-382 | n/a | Size-class change (Split View, Stage Manager): compact uses the tab layout, regular the web's sidebar; popovers dismiss | 0 | planned |
+| SH-19 | Pinned list in sidebar, newest first, only rows that fit (sidebar never scrolls) | src/components/sidebar/Sidebar.tsx:462-487,702-708 | Search tab › Pinned section | Sidebar Pinned rows that fit (the sidebar never scrolls); the Pinned control opens the flyout as a popover | 4 | planned |
+| SH-20 | History list: unpinned chats + study sessions + mocks by last activity, max 8, fewer when short | src/components/sidebar/Sidebar.tsx:458-487,709-715 | Search tab › History section | Sidebar History rows that fit, max 8; the History control opens the flyout as a popover; Search finds the rest | 4 | planned |
 | SH-21 | Active history row (aria-current) for open session or mock | src/components/sidebar/Sidebar.tsx:439-447 | Row checkmark/highlight in Search tab | Sidebar selection highlight | 4 | planned |
-| SH-22 | Open history row: chat thread, study session (fresh), mock | src/components/sidebar/Sidebar.tsx:426-447 | Push the item in Coach tab | Open in detail column | 4 | planned |
-| SH-23 | Chat row … menu: Pin/Unpin in background; pin mark | src/components/sidebar/Sidebar.tsx:170-284 | Row swipe action + context menu Pin/Unpin; pin glyph | Context menu; Mac hover … button | 4 | planned |
-| SH-24 | Row menu placement and dismissal (above near bottom; closes on scroll, resize, Escape) | src/components/sidebar/Sidebar.tsx:174-217 | System context menu | System context menu | 4 | planned |
+| SH-22 | Open history row: chat thread, study session (fresh), mock | src/components/sidebar/Sidebar.tsx:426-447 | Push the item in Coach tab | Opens it in the workspace | 4 | planned |
+| SH-23 | Chat row … menu: Pin/Unpin in background; pin mark | src/components/sidebar/Sidebar.tsx:170-284 | Row swipe action + context menu Pin/Unpin; pin glyph | The web's … button on hover or focus (always on touch) opens Pin/Unpin; pin mark while pinned; context menu as an extra | 4 | planned |
+| SH-24 | Row menu placement and dismissal (above near bottom; closes on scroll, resize, Escape) | src/components/sidebar/Sidebar.tsx:174-217 | System context menu | Pin/Unpin menu anchored under the row's … button (above it near the bottom); closes on scroll, resize, Escape | 4 | planned |
 | SH-25 | Focus follows a pinned/unpinned chat to its new list; deleted chat sends focus to Search | src/components/sidebar/Sidebar.tsx:352-366,488-498 | AccessibilityFocusState moves to row; else Search field | Same; keyboard focus too | 4 | planned |
 | SH-26 | Pinned flyout: every pinned chat | src/components/sidebar/Sidebar.tsx:97-168 | Search tab › Pinned › See all | Popover from sidebar Pinned | 4 | planned |
 | SH-27 | Pinned flyout empty: "No pinned chats yet." | src/components/sidebar/Sidebar.tsx:450-452 | Empty Pinned list message | Popover empty message | 4 | planned |
-| SH-28 | History flyout grouped (Study sessions, Mock interviews, Chats) with counts and relative days | src/components/sidebar/Sidebar.tsx:115-164; src/lib/utils.ts:61-68 | Search tab › History › See all (sectioned list) | Popover from sidebar History | 4 | planned |
+| SH-28 | History flyout grouped (Study sessions, Mock interviews, Chats) with counts and relative days | src/components/sidebar/Sidebar.tsx:115-164; src/lib/utils.ts:61-68 | Search tab › History › See all (sectioned list) | Popover from the sidebar's History control, grouped with counts and relative days | 4 | planned |
 | SH-29 | History flyout empty: "No study sessions, mock interviews or chats yet." | src/components/sidebar/Sidebar.tsx:453-457 | Empty History message | Popover empty message | 4 | planned |
-| SH-30 | Flyout behavior: beside trigger, clamped, one at a time, Escape/outside closes, focus returns | src/components/sidebar/Sidebar.tsx:499-525 | n/a (pushed lists) | System popover | 4 | planned |
-| SH-31 | Live list sync on progress change, Coach BroadcastChannel and tab show | src/components/sidebar/Sidebar.tsx:345-347; src/data/coachChats.ts:58-92 | SwiftData `@Query` live updates; refresh on scene active | Same, across windows | 4 | planned |
+| SH-30 | Flyout behavior: beside trigger, clamped, one at a time, Escape/outside closes, focus returns | src/components/sidebar/Sidebar.tsx:499-525 | n/a (pushed lists) | The flyout as a popover beside its trigger: one at a time, Escape/outside closes, focus returns | 4 | planned |
+| SH-31 | Live list sync on progress change, Coach BroadcastChannel and tab show | src/components/sidebar/Sidebar.tsx:345-347; src/data/coachChats.ts:58-92 | ProgressStore (the web's JSON file) and ChatStore observed live; refresh on scene active | Same, across windows | 4 | planned |
 | SH-32 | Chat listing rules: titled, not archived, valid date; hide untouched "New Coach conversation"; empty when store missing or erasing | src/data/coachChats.ts:15-56 | Same filter on native chat store | Same | 4 | planned |
 | SH-33 | Mock, Resume/Networking editor and Ask chat kept alive while hidden | src/App.tsx:81-92,199-231 | View state owned above tabs; switching back keeps state | Same per sidebar item and window | 4 | planned |
 | SH-34 | Background prefetch of question data and page code | src/App.tsx:48-57 | ContentStore decodes bundle off-main at launch | Same | 0 | planned |
@@ -50,28 +50,28 @@ Native IA: iPhone TabView (Progress, Questions, Coach, More, Search tab with rol
 | SH-39 | Study session deep links (?from, ?c, &m, ?focus; unknown lesson → library) | src/App.tsx:95-107,234-245 | Router → Coach tab › session | Same | 4 | planned |
 | SH-40 | Mock deep links (home, new, ?start, id, legacy ?source) | src/App.tsx:76-77,278-291 | Router → Coach tab › mock | Same | 4 | planned |
 | SH-41 | Scroll to top on page change | src/lib/lastPlace.ts:40-45 | New screens open at top; tab re-tap scrolls to top | Same | 0 | planned |
-| SH-42 | AI Coach breadcrumb (Back to Chat/Study; AI Coach / Study / Mock chip / page; truncation tooltip) | src/components/shared/Breadcrumb.tsx:1-88 | Navigation bar back button + title; Mock chip in principal toolbar | Navigation title + toolbar; Mac window title | 4 | planned |
+| SH-42 | AI Coach breadcrumb (Back to Chat/Study; AI Coach / Study / Mock chip / page; truncation tooltip) | src/components/shared/Breadcrumb.tsx:1-88 | Navigation bar back button + title; Mock chip in principal toolbar | The web's breadcrumb row: 40 pt back box, AI Coach / Study / Mock chip / page, truncation tooltip | 4 | planned |
 | SH-43 | Breadcrumb on phones (crumbs hidden; Mock word sr-only ≤430px; 44px back) | src/components/shared/Breadcrumb.tsx:28-74 | System nav bar (44pt back) | n/a | 4 | planned |
-| SH-44 | Ask chat breadcrumb (AI Coach / Chat) | src/App.tsx:226-231 | Coach › Chat nav title | Same | 4 | planned |
+| SH-44 | Ask chat breadcrumb (AI Coach / Chat) | src/App.tsx:226-231 | Coach › Chat nav title | The web's breadcrumb AI Coach / Chat | 4 | planned |
 | SH-45 | Current-page highlight slides between nav items, and into the rail's square as the sidebar collapses | src/components/sidebar/Sidebar.tsx:527-530,633-636 | Tab bar selection (system) | Sidebar selection follows the same move; none under Reduce Motion | 0 | planned |
-| SH-46 | Sidebar toggle: menu bars turn a quarter as it opens; label Menu / Close navigation (phone) or Expand / Collapse sidebar (wide, also its tooltip) | src/components/sidebar/Sidebar.tsx:531-569 | n/a (tab bar) | System sidebar toggle with the same labels | 0 | planned |
-| SH-47 | A chat just pinned or unpinned stays listed in its new list, even past the rows shown, until the page or layout changes | src/components/sidebar/Sidebar.tsx:352-366,464-469 | Row stays in its new Search tab section until the tab is left | Sidebar keeps the row until the selection changes | 4 | planned |
+| SH-46 | Sidebar toggle: menu bars turn a quarter as it opens; label Menu / Close navigation (phone) or Expand / Collapse sidebar (wide, also its tooltip) | src/components/sidebar/Sidebar.tsx:531-569 | n/a (tab bar) | The web's sidebar toggle (bars turn a quarter); label and tooltip Expand / Collapse sidebar | 0 | planned |
+| SH-47 | A chat just pinned or unpinned stays listed in its new list, even past the rows shown, until the page or layout changes | src/components/sidebar/Sidebar.tsx:352-366,464-469 | Row stays in its new Search tab section until the tab is left | Sidebar keeps the row until the page or layout changes | 4 | planned |
 
 ## Welcome
 
 | ID | Feature or state | Web source | Native home (iPhone) | iPad / Mac | Phase | Status |
 |---|---|---|---|---|---|---|
-| W-01 | Gate: once per tab, only on plain landing; deep links/queries skip; blocked storage shows every time | src/components/Welcome.tsx:16-30,47-55 | fullScreenCover on cold launch to Progress; skipped for deep links and restored state; once per launch | Sheet/window overlay, same rules | 3 | planned |
+| W-01 | Gate: once per tab, only on plain landing; deep links/queries skip; blocked storage shows every time | src/components/Welcome.tsx:16-30,47-55 | fullScreenCover on cold launch to Progress; skipped for deep links and restored state; once per launch | Full screen over the window (the web's welcome), same rules | 3 | planned |
 | W-02 | New vs returning detection (no name/progress/goals/role = new; unreadable storage = new) | src/components/Welcome.tsx:32-40,56 | Same rule on native store | Same | 3 | planned |
-| W-03 | Frame: Wall Street Prep logo (light/dark), safe areas, one fade, none under reduced motion | src/components/Welcome.tsx:80-105 | Full-screen onboarding view | Centered card in window | 3 | planned |
+| W-03 | Frame: Wall Street Prep logo (light/dark), safe areas, one fade, none under reduced motion | src/components/Welcome.tsx:80-105 | Full-screen onboarding view | Same full screen: logo top left, content in a 760 pt column | 3 | planned |
 | W-04 | Landing: "Welcome to Wall Street Prep Interview Prep." + Get started; Escape doesn't skip | src/components/Welcome.tsx:158-177 | Landing page, Get started primary | Same; Escape ignored | 3 | planned |
-| W-05 | Step counter (3 pills, "N of 3"; invisible on done) | src/components/Welcome.tsx:179-181,204-228 | Top bar page indicator | Same | 3 | planned |
+| W-05 | Step counter (3 pills, "N of 3"; invisible on done) | src/components/Welcome.tsx:179-181,204-228 | 3 pills + "N of 3" beside the logo at the top | Same | 3 | planned |
 | W-06 | Step transitions (12px slide + fade; none under reduced motion) | src/components/Welcome.tsx:140-156 | Push/pop-style slide; crossfade under Reduce Motion | Same | 3 | planned |
 | W-07 | Sticky action bar (safe-area inset; main action first; Back icon-only ≤400px) | src/components/Welcome.tsx:107-117,194-203 | `safeAreaInset(edge: .bottom)` button bar | Same | 3 | planned |
 | W-08 | Step 1 name: autofocus, Continue disabled when blank, Enter submits, Escape keeps draft, Skip | src/components/Welcome.tsx:231-252,270-315 | TextField with `@FocusState`, `.onSubmit`, Skip button | Same + Return key | 3 | planned |
 | W-09 | Name rules: 24 graphemes, trimmed, spaces collapsed | src/lib/learner.ts:11-18 | Swift `Character` count limit | Same | 3 | planned |
 | W-10 | Step 2 role: radio list, saved immediately, Enter continues | src/components/Welcome.tsx:317-382 | Selectable role list (checkmark) | Two-column grid | 3 | planned |
-| W-11 | Step 3 date: min today, Continue disabled without date, "Not sure yet", replans | src/components/Welcome.tsx:384-436 | Graphical DatePicker (from today) + Not sure yet | Same | 3 | planned |
+| W-11 | Step 3 date: min today, Continue disabled without date, "Not sure yet", replans | src/components/Welcome.tsx:384-436 | Date field styled as the web's (bordered, 48 pt) opening the system date picker (from today) + Not sure yet | Same | 3 | planned |
 | W-12 | Name saved only when date step completes; abandoned setup restarts unless a role was chosen | src/components/Welcome.tsx:254-263 | Same persistence timing | Same | 3 | planned |
 | W-13 | Back keeps answers; Back from step 1 returns to landing | src/components/Welcome.tsx:57-62,189-203 | Back button in bar | Same | 3 | planned |
 | W-14 | Done: "You're set, {name}." + role + date (year only if not this year); Go to Progress | src/components/Welcome.tsx:438-469 | Done page, Go to Progress dismisses cover | Same | 3 | planned |
@@ -81,7 +81,7 @@ Native IA: iPhone TabView (Progress, Questions, Coach, More, Search tab with rol
 | W-18 | Returning student without a role must pick one first (no Back, no Escape) | src/components/Welcome.tsx:477-479; src/lib/role.ts:51-58 | Role step forced before greeting | Same | 3 | planned |
 | W-19 | Change role from welcome back (saves immediately, focus back to Change role) | src/components/Welcome.tsx:486-497 | Role step, returns to greeting | Same | 3 | planned |
 | W-20 | Change/Add name (Cancel/Escape back; Save enters app) | src/components/Welcome.tsx:524-535 | Name step | Same | 3 | planned |
-| W-21 | Learner name storage ('learner', declined flag; visit-only when blocked); Progress greets by first name | src/lib/learner.ts:1-48 | `@AppStorage`/SwiftData profile | Same | 3 | planned |
+| W-21 | Learner name storage ('learner', declined flag; visit-only when blocked); Progress greets by first name | src/lib/learner.ts:1-48 | `@AppStorage` key `learner` (LearnerStore), the web's JSON | Same | 3 | planned |
 | W-22 | Each screen's main button takes focus as it opens, with no ring for a mouse user (the ring shows once the keyboard is used) | src/components/Welcome.tsx:119-125,491-497 | `defaultFocus` / `@FocusState` on the main button | Same; focus ring only with keyboard | 3 | planned |
 | W-23 | Step explainers: name "Saved on this device only. You can change it here on the welcome screen next time."; role "It shapes your question list and your level…"; date "Progress counts down to it…" | src/components/Welcome.tsx:304-306,341-343,413-415 | Footnote under each field | Same | 3 | planned |
 
@@ -89,13 +89,13 @@ Native IA: iPhone TabView (Progress, Questions, Coach, More, Search tab with rol
 
 | ID | Feature or state | Web source | Native home (iPhone) | iPad / Mac | Phase | Status |
 |---|---|---|---|---|---|---|
-| P-01 | Routes: /progress, /progress/test, /progress?plan, legacy redirects | src/components/report/ReportCard.tsx:38-41; src/lib/routes.ts:27-53 | Progress tab root; test = fullScreenCover; plan = sheet; router maps links | Detail column; test in sheet or window | 3 | planned |
+| P-01 | Routes: /progress, /progress/test, /progress?plan, legacy redirects | src/components/report/ReportCard.tsx:38-41; src/lib/routes.ts:27-53 | Progress tab root; test = fullScreenCover; plan = sheet; router maps links | Progress page in the workspace; the test is its own page; plan in a sheet styled as the web's dialog card | 3 | planned |
 | P-02 | Greeting "Welcome, {first}" / "Welcome back, {first}" + subline | src/components/report/ReportCard.tsx:50-53,70-79 | Large title area on Progress | Same | 3 | planned |
 | P-03 | Greeting takes focus on landing (not from sidebar) | src/components/report/ReportCard.tsx:54-59 | VoiceOver focus to greeting after Welcome | Same | 3 | planned |
-| P-04 | "Preparing for [role]" picker on Progress (app-wide) | src/components/report/ReportCard.tsx:64-69 | Toolbar role Menu | Toolbar Picker | 3 | planned |
+| P-04 | "Preparing for [role]" picker on Progress (app-wide) | src/components/report/ReportCard.tsx:64-69 | The web's "Preparing for" select (bordered field, full width, label above) + … Progress actions at the top of the page | "Preparing for [role]" select at the page's top right, … beside it | 3 | planned |
 | P-05 | Practice card empty: one-square-per-day explainer, empty grid | src/components/report/Practice.tsx:56,82-85 | Empty card copy | Same | 3 | planned |
-| P-06 | Practice view tabs Overview/Topics (arrow keys, sliding underline) | src/components/report/Practice.tsx:89-118 | Segmented Picker | Same; arrow keys | 3 | planned |
-| P-07 | Ranges 7 days / 30 days (default) / All time | src/components/report/Practice.tsx:22-26,119-136 | Segmented Picker on its own row | Inline with tabs | 3 | planned |
+| P-06 | Practice view tabs Overview/Topics (arrow keys, sliding underline) | src/components/report/Practice.tsx:89-118 | The web's underline tabs Overview / Topics, full width over a rule; underline slides | Same, inline with the ranges; arrow keys | 3 | planned |
+| P-07 | Ranges 7 days / 30 days (default) / All time | src/components/report/Practice.tsx:22-26,119-136 | The web's range pill group (sliding surface pill on a tinted track) on its own row | Inline with the tabs | 3 | planned |
 | P-08 | Range and view survive Back; fresh visit = 30 days, Overview | src/components/report/Practice.tsx:46-52 | SceneStorage | Same | 3 | planned |
 | P-09 | Figures: Questions answered, Concepts studied, Active days, Streak or Last practice | src/components/report/Practice.tsx:62-72,149-161 | 2×2 grid, numericText transition | 4 across | 3 | planned |
 | P-10 | Streak and active-day rules (through yesterday; drills, mocks, concepts) | src/data/activity.ts:7-34,70-92 | Logic port + parity test | Same | 3 | planned |
@@ -108,14 +108,14 @@ Native IA: iPhone TabView (Progress, Questions, Coach, More, Search tab with rol
 | P-17 | Recommended next step card (title, detail, primary action) | src/components/report/ReportCard.tsx:84-88,166-192 | Top card on Progress | Spans 2 of 3 columns | 3 | planned |
 | P-18 | AI next step pick with reason "· Picked by AI" (/api/plan/next) | src/data/nextStep.ts:416-464 | Same card; reason line | Same | 3 | planned |
 | P-19 | AI next step fallback (no server/key, 30s timeout, invalid reply) keeps rule step | src/data/nextStep.ts:416-441 | Rule step stays, no label | Same | 3 | planned |
-| P-20 | AI next step cache (day; null 10 min; corrupt/future rejected) | src/data/nextStep.ts:377-412 | Cached in SwiftData/AppStorage | Same | 3 | planned |
+| P-20 | AI next step cache (day; null 10 min; corrupt/future rejected) | src/data/nextStep.ts:377-412 | Cached in `@AppStorage` (the web's next-step cache key) | Same | 3 | planned |
 | P-21 | Rule order: unfinished mock/study (newest first), placement test | src/data/nextStep.ts:55-115 | Logic port + parity test | Same | 3 | planned |
 | P-22 | Rule order: plan item, placement suggestion when date set | src/data/nextStep.ts:116-144 | Logic port | Same | 3 | planned |
 | P-23 | Rule order: topics, mock, weak spots, marked Weak, up to 3 sets | src/data/nextStep.ts:146-205 | Logic port | Same | 3 | planned |
 | P-24 | This week: N of goal, meter, "N to go by Saturday." / "Weekly goal reached." | src/components/report/Dashboard.tsx:60-109 | This week card | Same | 3 | planned |
 | P-25 | Interview line: N days / tomorrow / today / passed, optional bank | src/components/report/Dashboard.tsx:110-124; src/lib/goals.ts:51-73 | Calendar row in This week | Same | 3 | planned |
 | P-26 | "Add your interview: role, bank and date" when no date | src/components/report/Dashboard.tsx:113-123 | Button opens goals sheet | Same | 3 | planned |
-| P-27 | Edit goals form (role, bank ≤60, date, weekly goal 10/20/30/50) | src/components/report/Dashboard.tsx:137-244 | Goals sheet (Form) | Popover or inline form | 3 | planned |
+| P-27 | Edit goals form (role, bank ≤60, date, weekly goal 10/20/30/50) | src/components/report/Dashboard.tsx:137-244 | Goals sheet (Form) | Inline form inside the This week card, as on the web | 3 | planned |
 | P-28 | Save goals: trim, set role, replan on change, focus back | src/components/report/Dashboard.tsx:72-77; src/data/plan.ts:206-224 | Save in sheet | Same | 3 | planned |
 | P-29 | Cancel/Escape discards edits | src/components/report/Dashboard.tsx:68-71,155-159 | Cancel in sheet | Cancel / Escape | 3 | planned |
 | P-30 | Goals persistence and validation (bad date → none; goal → 20) | src/lib/goals.ts:11-49 | `@AppStorage` with validation | Same | 3 | planned |
@@ -128,7 +128,7 @@ Native IA: iPhone TabView (Progress, Questions, Coach, More, Search tab with rol
 | P-37 | Plan week rows (current bold "· this week"; X of Y done; future counts) | src/components/report/StudyPlan.tsx:143-176 | List sections | Same | 3 | planned |
 | P-38 | Current week items: session or question rows, done check + strikethrough | src/components/report/StudyPlan.tsx:176-184,228-267; src/data/plan.ts:247-266 | Rows open drill or session | Same | 3 | planned |
 | P-39 | Show N more / Show fewer (6 first) | src/components/report/StudyPlan.tsx:94,185-194 | Disclosure button | Same | 3 | planned |
-| P-40 | Retake the test / Update plan ("Updating…") / Done | src/components/report/StudyPlan.tsx:203-222 | Sheet toolbar actions | Same | 3 | planned |
+| P-40 | Retake the test / Update plan ("Updating…") / Done | src/components/report/StudyPlan.tsx:203-222 | Footer buttons in the plan sheet | Same | 3 | planned |
 | P-41 | AI plan (/api/plan, 80s) accepted only if it passes every check | src/data/plan.ts:74-204; docs/CURRENT_STATE.md:126-149 | Plan builder via gateway | Same | 3 | planned |
 | P-42 | Rules plan fallback + "goal too small" coverage warning | src/data/plan.ts:74-123; src/components/report/StudyPlan.tsx:128 | Logic port + parity test | Same | 3 | planned |
 | P-43 | Plan race safety (newer build wins; reset discards) | src/data/plan.ts:140-204,226-236 | Task cancellation + generation token | Same | 3 | planned |
@@ -154,7 +154,7 @@ Native IA: iPhone TabView (Progress, Questions, Coach, More, Search tab with rol
 | P-63 | Phone stacked layout of By topic (≤701, 381, 335px) | src/index.css:2390-2448 | Stacked row layout; AX sizes stack further | n/a (table) | 3 | planned |
 | P-64 | Per-topic grade (untested, low, mid lists; ungraded if only sometimes-asked) | src/data/readiness.ts:136-184 | Logic port | Same | 3 | planned |
 | P-65 | Dashboard groups: today / where you stand / what to work on | src/components/report/ReportCard.tsx:61-162 | Single scrolling column in 3 groups | 2+1 grids | 3 | planned |
-| P-66 | Placement start page (count by topic, about an hour, out loud or typed, scored at end, stop any time) | src/components/report/PlacementTest.tsx:93-189 | fullScreenCover start page | Sheet | 3 | planned |
+| P-66 | Placement start page (count by topic, about an hour, out loud or typed, scored at end, stop any time) | src/components/report/PlacementTest.tsx:93-189 | fullScreenCover start page | Page in the workspace (‹ Progress back) | 3 | planned |
 | P-67 | Start again / retake (?new) with replace note | src/components/report/PlacementTest.tsx:71-72,104-109,175-186 | Same page, Start again | Same | 3 | planned |
 | P-68 | Question selection (~50, proportional, deterministic) | src/data/placement.ts:10-89 | Logic port + parity test | Same | 3 | planned |
 | P-69 | "‹ Progress" back on every placement screen | src/components/report/PlacementTest.tsx:63-70 | Close button | Same | 3 | planned |
@@ -188,19 +188,19 @@ Phase 1 also carries Paper LBO (a Questions tab on web, not named in plan §5; p
 
 | ID | Feature or state | Web source | Native home (iPhone) | iPad / Mac | Phase | Status |
 |---|---|---|---|---|---|---|
-| Q-01 | Header "Questions" + role picker; role/depth tailor every list | src/components/questions/QuestionBank.tsx:586-595 | Questions tab nav title + toolbar role Menu | Same in list column toolbar | 1 | planned |
-| Q-02 | View tabs Your list / All questions / My questions / Sets / Paper LBO (arrows, short labels ≤480px) | src/components/questions/QuestionBank.tsx:596-648 | Scope picker in nav bar (Your list, All, Mine, Sets, Paper LBO) | Segmented toolbar control or sidebar sub-items | 1 | planned |
+| Q-01 | Header "Questions" + role picker; role/depth tailor every list | src/components/questions/QuestionBank.tsx:586-595 | Questions tab nav title; the web's "Preparing for [role]" select on one line under it | The web's page header: "Questions" h1 with its icon, "Preparing for [role]" select at right | 1 | planned |
+| Q-02 | View tabs Your list / All questions / My questions / Sets / Paper LBO (arrows, short labels ≤480px) | src/components/questions/QuestionBank.tsx:596-648 | The web's underline tabs Your list / All / Mine / Sets / Paper LBO (short labels ≤480 px) at the top of the list | The same underline tabs with full labels | 1 | planned |
 | Q-03 | Sets tab re-press returns to list of sets | src/components/questions/QuestionBank.tsx:596-648 | Re-select Sets pops to sets list | Same | 1 | planned |
 | Q-04 | List state restorable (view, topic, search, filters, sort, page, set, open question); legacy tier ids and multi-value links | src/lib/routes.ts:85-175; src/data/relevance.test.ts:43 | SceneStorage + router; must-know/essential → always/usually | Same per window | 1 | planned |
 | Q-05 | Your list (default): always + usually per topic (+ sometimes at Comprehensive), frequency label per row | src/components/questions/QuestionBank.tsx:86-111; src/data/relevance.ts:49-64 | Default scope | Same | 1 | planned |
-| Q-06 | Your list topic tabs with counts + All topics; opens on role's first topic | src/components/questions/QuestionBank.tsx:717-729; src/components/home/ChapterTabs.tsx:8-81 | Topic Menu picker with counts | Topic chips row | 1 | planned |
-| Q-07 | All questions by topic (default Accounting or open question's topic; tier order, then own questions) | src/components/questions/QuestionBank.tsx:157-169; src/data/relevance.ts:35-39 | All scope + topic picker | Same | 1 | planned |
-| Q-08 | List search (number, wordings, answer; clear; "Search your list"/"Search all questions") | src/components/shared/ListSearch.tsx:1-38; src/data/questions.ts:27-36 | `.searchable` on list | Toolbar search field; ⌘F | 1 | planned |
+| Q-06 | Your list topic tabs with counts + All topics; opens on role's first topic | src/components/questions/QuestionBank.tsx:717-729; src/components/home/ChapterTabs.tsx:8-81 | The web's phone "Topic" select (bordered field, full width) with counts and All topics | Topic chips with counts, wrapping | 1 | planned |
+| Q-07 | All questions by topic (default Accounting or open question's topic; tier order, then own questions) | src/components/questions/QuestionBank.tsx:157-169; src/data/relevance.ts:35-39 | All questions tab + the phone topic select | All questions tab + topic chips | 1 | planned |
+| Q-08 | List search (number, wordings, answer; clear; "Search your list"/"Search all questions") | src/components/shared/ListSearch.tsx:1-38; src/data/questions.ts:27-36 | `.searchable` on list | The web's search box (340 pt) in the page toolbar; ⌘F as an extra | 1 | planned |
 | Q-09 | Your list search spans all topics, restores topic on clear | src/components/questions/QuestionBank.tsx:133-146 | Same behavior | Same | 1 | planned |
 | Q-10 | All questions search grouped: current topic first, "No matches in <topic>.", "Also in other topics" | src/components/questions/QuestionBank.tsx:187-203,833-857 | Sectioned results | Same | 1 | planned |
-| Q-11 | Mastered and Weak toggles (either tag; tooltips) | src/components/questions/QuestionBank.tsx:752-772 | Filters sheet toggles + chips; toolbar quick toggles | Toolbar toggle buttons with `.help()` | 1 | planned |
+| Q-11 | Mastered and Weak toggles (either tag; tooltips) | src/components/questions/QuestionBank.tsx:752-772 | Filters sheet toggles + chips; toolbar quick toggles | Mastered and Weak buttons beside the search box, tooltips on hover | 1 | planned |
 | Q-12 | Starred toggle ("Your saved questions") | src/components/questions/QuestionBank.tsx:773-786 | Same | Same | 1 | planned |
-| Q-13 | Filters menu: count badge, Frequency, Difficulty, Score, Sort; one option per facet, re-pick turns off | src/components/questions/FilterControls.tsx:91-391 | Filters button (badge) → filters sheet | Toolbar Menu with submenus | 1 | planned |
+| Q-13 | Filters menu: count badge, Frequency, Difficulty, Score, Sort; one option per facet, re-pick turns off | src/components/questions/FilterControls.tsx:91-391 | Filters button (badge) → filters sheet | Filters button (count) in the page toolbar → menu with side submenus, the web's dropdown look | 1 | planned |
 | Q-14 | Frequency filter (Always, Usually; Sometimes only at Comprehensive) with tier icons | src/components/questions/QuestionBank.tsx:299-308; src/components/questions/MetaIcons.tsx:95-114 | Filters sheet section | Submenu | 1 | planned |
 | Q-15 | Difficulty filter (Easy/Medium/Hard, 3-bar icon) | src/components/questions/QuestionBank.tsx:311-321 | Filters sheet section | Submenu | 1 | planned |
 | Q-16 | Score filter (Not drilled, <5, 5–7, 8–10) | src/components/questions/QuestionBank.tsx:322-332 | Filters sheet section | Submenu | 1 | planned |
@@ -210,18 +210,18 @@ Phase 1 also carries Paper LBO (a Questions tab on web, not named in plan §5; p
 | Q-20 | Clear all (disabled when none; inline when >1 chip; keeps search, resets sort) | src/components/questions/FilterControls.tsx:375-421 | Sheet "Clear all" + inline chip | Menu item + inline | 1 | planned |
 | Q-21 | Filters menu keyboard nav (arrows, submenus, Escape restores focus) | src/components/questions/FilterControls.tsx:114-201 | n/a (sheet) | System menu keyboard behavior | 1 | planned |
 | Q-22 | Concept filter "Testing: <concept>" from Progress, removable | src/components/questions/QuestionBank.tsx:180,390-399 | Chip with goal icon | Same | 1 | planned |
-| Q-23 | Row content: number, text, tier label, "Yours", difficulty, last score dot, "Your note" | src/components/questions/QuestionRow.tsx:74-119 | List row | Same; Mac denser row | 1 | planned |
+| Q-23 | Row content: number, text, tier label, "Yours", difficulty, last score dot, "Your note" | src/components/questions/QuestionRow.tsx:74-119 | List row | Same row, the web's desktop layout (number column, marks at right) | 1 | planned |
 | Q-24 | Inline answer reveal in list (one at a time; Escape closes) | src/components/questions/QuestionRow.tsx:51-91,186-207 | Tap row expands Ideal answer + note inline | Same; Escape closes | 1 | planned |
 | Q-25 | "N wordings" chip expands "Also asked as" | src/components/questions/QuestionRow.tsx:110-127; src/components/questions/MetaIcons.tsx:254-330 | Disclosure in row | Same | 1 | planned |
-| Q-26 | Row marks Mastered, Star, Weak (exclusive tags; star independent; never score) | src/components/questions/QuestionRow.tsx:130-171; src/data/progress.ts:728-746 | Leading/trailing swipe actions + context menu | Context menu; Mac hover buttons; key commands | 1 | planned |
-| Q-27 | Open question (chevron "Open question ACC-12"), records scroll | src/components/questions/QuestionRow.tsx:172-182 | NavigationLink push | Selects into detail column | 1 | planned |
-| Q-28 | Scroll position and page restored on return | src/components/questions/QuestionBank.tsx:149-155 | NavigationStack keeps list | List stays beside detail | 1 | planned |
+| Q-26 | Row marks Mastered, Star, Weak (exclusive tags; star independent; never score) | src/components/questions/QuestionRow.tsx:130-171; src/data/progress.ts:728-746 | The web's visible crown, star, triangle and Open chevron on the row's number line; plus leading/trailing swipe actions and context menu | The same visible buttons at the row's right with tooltips; context menu as an extra | 1 | planned |
+| Q-27 | Open question (chevron "Open question ACC-12"), records scroll | src/components/questions/QuestionRow.tsx:172-182 | NavigationLink push | Opens the question page in the workspace, as the web at Laptop L (not beside the list) | 1 | planned |
+| Q-28 | Scroll position and page restored on return | src/components/questions/QuestionBank.tsx:149-155 | NavigationStack keeps list | List and scroll kept on return | 1 | planned |
 | Q-29 | Pagination (50–500 per page, range, prev/next, numbers), page size remembered | src/components/questions/QuestionBank.tsx:222-255,879-1012 | One continuous lazy List with a count of matching questions at the top; no page buttons, no page-size setting (owner decided 2026-10-15, see Device fit) | Same | 1 | planned |
-| Q-30 | Empty: "No starred questions yet. Star a question to save it here." | src/components/questions/QuestionBank.tsx:520-575 | ContentUnavailableView | Same | 1 | planned |
-| Q-31 | Empty: "No questions marked Mastered or Weak yet…" | src/components/questions/QuestionBank.tsx:520-575 | ContentUnavailableView | Same | 1 | planned |
-| Q-32 | Empty filtered/search: message + "Search all questions" / "Clear filters" | src/components/questions/QuestionBank.tsx:520-575 | ContentUnavailableView with actions | Same | 1 | planned |
+| Q-30 | Empty: "No starred questions yet. Star a question to save it here." | src/components/questions/QuestionBank.tsx:520-575 | The web's empty text: centered title and line | Same | 1 | planned |
+| Q-31 | Empty: "No questions marked Mastered or Weak yet…" | src/components/questions/QuestionBank.tsx:520-575 | The web's empty text: centered title and line | Same | 1 | planned |
+| Q-32 | Empty filtered/search: message + "Search all questions" / "Clear filters" | src/components/questions/QuestionBank.tsx:520-575 | The web's empty text with "Search all questions" / "Clear filters" buttons | Same | 1 | planned |
 | Q-33 | My questions: "N questions, private to you" + Add question; steps only within Mine | src/components/questions/QuestionBank.tsx:671-711 | Mine scope list + Add (toolbar +) | Same | 1 | planned |
-| Q-34 | My questions empty: "No questions of your own yet" + Add question | src/components/questions/QuestionBank.tsx:671-711 | ContentUnavailableView with Add | Same | 1 | planned |
+| Q-34 | My questions empty: "No questions of your own yet" + Add question | src/components/questions/QuestionBank.tsx:671-711 | The web's empty text with an Add question button | Same | 1 | planned |
 | Q-35 | Own questions with a topic also listed in that topic ("Yours", after bank) | src/components/questions/QuestionBank.tsx:74-81,157-169 | Same | Same | 1 | planned |
 | Q-36 | Add/edit own question (Question ≤500, Answer ≤8000, ≤5 key points, Difficulty, Topic) | src/components/questions/MyQuestionDialog.tsx:24-234 | Sheet Form | Sheet | 1 | planned |
 | Q-37 | Own question validation errors, focus first invalid, clear on edit | src/components/questions/MyQuestionDialog.tsx:43-72,104-115 | Inline field errors, `@FocusState` | Same | 1 | planned |
@@ -229,35 +229,35 @@ Phase 1 also carries Paper LBO (a Questions tab on web, not named in plan §5; p
 | Q-39 | Single submit; stays open until write completes; next MY-n number | src/components/questions/MyQuestionDialog.tsx:43-66; src/data/progress.ts:840-863 | Save disabled while saving | Same | 1 | planned |
 | Q-40 | Edit/Delete own question in … menu; "Delete MY-n?" cascade | src/components/questions/QuestionDetail.tsx:739-794; src/data/progress.ts:879-905 | More menu + confirmationDialog | Same | 1 | planned |
 | Q-41 | Sets list newest first ("N questions · Made by the Coach", relative date); New set, Make a set with AI | src/components/questions/StudySets.tsx:150-202 | Sets scope list + toolbar actions | Same | 1 | planned |
-| Q-42 | No study sets yet (explainer; Make a set with AI) | src/components/questions/StudySets.tsx:152-156 | ContentUnavailableView | Same | 1 | planned |
+| Q-42 | No study sets yet (explainer; Make a set with AI) | src/components/questions/StudySets.tsx:152-156 | The web's empty text with Make a set with AI | Same | 1 | planned |
 | Q-43 | New set dialog (Name ≤60; blank ignored; opens set) | src/components/questions/StudySets.tsx:38-44,210-259 | Alert with TextField | Same | 1 | planned |
 | Q-44 | One set: All sets back, name, count, Practice in order, Set actions | src/components/questions/StudySets.tsx:77-147 | Set detail list | Same | 1 | planned |
-| Q-45 | Empty set: "No questions in this set yet" + Browse questions | src/components/questions/StudySets.tsx:122-132 | ContentUnavailableView | Same | 1 | planned |
-| Q-46 | Missing set: "This set no longer exists" | src/components/questions/StudySets.tsx:89-90 | ContentUnavailableView | Same | 1 | planned |
+| Q-45 | Empty set: "No questions in this set yet" + Browse questions | src/components/questions/StudySets.tsx:122-132 | The web's empty text with Browse questions | Same | 1 | planned |
+| Q-46 | Missing set: "This set no longer exists" | src/components/questions/StudySets.tsx:89-90 | The web's empty text | Same | 1 | planned |
 | Q-47 | Rename set (prefilled) | src/components/questions/StudySets.tsx:46-53 | Set actions › Rename… alert | Same | 1 | planned |
 | Q-48 | Delete set confirm; returns to sets list | src/components/questions/StudySets.tsx:54-66 | confirmationDialog | Same | 1 | planned |
 | Q-49 | Practice a set in order ("Set: name", N of M within set; missing ids skipped) | src/components/questions/QuestionBank.tsx:446-455,480-486 | Stepping follows set order | Same | 1 | planned |
 | Q-50 | Make a set with AI (prompt ≤1000, 10/20/30, Mix; busy "Making your set..."; abort on close) | src/components/questions/StudySets.tsx:354-505 | Sheet; needs gateway | Same | 2 | planned |
 | Q-51 | AI set failures (unreachable, unavailable, rate limited, too few, stale catalog, unreadable) | src/components/questions/StudySets.tsx:340-395 | Inline alert in sheet; nothing saved | Same | 2 | planned |
 | Q-52 | Add to set dialog (checkbox per set, immediate; New set field) | src/components/questions/StudySets.tsx:261-326 | Sheet with toggles | Popover or sheet | 1 | planned |
-| Q-53 | "< Questions" back (history back from list, else navigate to its list) | src/components/questions/QuestionDetail.tsx:237-246 | Nav back button | Detail deselect / back | 1 | planned |
+| Q-53 | "< Questions" back (history back from list, else navigate to its list) | src/components/questions/QuestionDetail.tsx:237-246 | Nav back button | The web's "‹ Questions" back button in the page's top row | 1 | planned |
 | Q-54 | Question page Filters popover (Browsing line + filters; narrows stepping list) | src/components/questions/QuestionDetail.tsx:1146-1228 | Toolbar Filters → same filters sheet with Browsing line | Popover | 1 | planned |
 | Q-55 | Browsing line ("Browsing: scope", chips, "N of M", Show all in scope; none for sets/Mine) | src/components/questions/QuestionDetail.tsx:1072-1134 | Header of filters sheet | Same | 1 | planned |
-| Q-56 | Contents drawer (all questions, stars, current highlighted, topic select, find, starred only) | src/components/questions/QuestionDetail.tsx:916-1070 | Contents sheet (detents) with search | Inspector (iPad) / sidebar list (Mac) | 1 | planned |
+| Q-56 | Contents drawer (all questions, stars, current highlighted, topic select, find, starred only) | src/components/questions/QuestionDetail.tsx:916-1070 | Contents sheet (detents) with search | The web's Contents drawer, 420 pt, sliding in from the right edge | 1 | planned |
 | Q-57 | Contents empty: "No starred questions in this list yet." / "No question matches that." | src/components/questions/QuestionDetail.tsx:916-1070 | Empty rows | Same | 1 | planned |
 | Q-58 | Breadcrumb: topic button, session section, number, difficulty (no score on card) | src/components/questions/QuestionDetail.tsx:267-302 | Card header | Same | 1 | planned |
 | Q-59 | Focus on heading at open; step closes answer, only text fades | src/components/questions/QuestionDetail.tsx:157-165,189-204 | AccessibilityFocus to question; text transition | Same | 1 | planned |
 | Q-60 | Reveal/Hide answer (hidden first; 48px full width on phone; reveal logged, deduped 60s) | src/components/questions/QuestionDetail.tsx:315-402; src/data/progress.ts:748-753 | Primary full-width button | Button; Space key | 1 | planned |
 | Q-61 | Key points + "Watch out:" trap with amber icon | src/components/questions/KeyPoints.tsx:1-35 | Bulleted list after reveal | Same | 1 | planned |
 | Q-62 | "Your note" under answer once revealed | src/components/questions/QuestionDetail.tsx:326-333 | Note block | Same | 1 | planned |
-| Q-63 | "Full answer" chip expands Ideal answer, per question | src/components/questions/QuestionDetail.tsx:334-366 | DisclosureGroup | Same | 1 | planned |
-| Q-64 | "N wordings" chip on card | src/components/questions/QuestionDetail.tsx:342-374 | DisclosureGroup | Same | 1 | planned |
-| Q-65 | Card marks (crown, star, triangle, 44px, exclusive) | src/components/questions/QuestionDetail.tsx:403-443 | Toolbar/inline toggle buttons with haptic | Toolbar buttons; key commands | 1 | planned |
+| Q-63 | "Full answer" chip expands Ideal answer, per question | src/components/questions/QuestionDetail.tsx:334-366 | The web's "Full answer" chip expands the Ideal answer | Same | 1 | planned |
+| Q-64 | "N wordings" chip on card | src/components/questions/QuestionDetail.tsx:342-374 | The web's "N wordings" chip expands "Also asked as" | Same | 1 | planned |
+| Q-65 | Card marks (crown, star, triangle, 44px, exclusive) | src/components/questions/QuestionDetail.tsx:403-443 | The web's crown, star, triangle (30 pt, 44 pt targets) on the card's action row, with haptic | Same buttons on the card's action row; key commands as an extra | 1 | planned |
 | Q-66 | Ask Coach button opens drill (hides answer; focuses message box if open) | src/components/questions/QuestionDetail.tsx:171-182,444-457 | Coach button → full-screen drill | Opens inspector drill | 2 | planned |
-| Q-67 | More (…) menu: note, Add to set, Report a problem (bank) / Edit, Delete (own) | src/components/questions/QuestionDetail.tsx:739-794 | Toolbar Menu | Same + context menu | 1 | planned |
+| Q-67 | More (…) menu: note, Add to set, Report a problem (bank) / Edit, Delete (own) | src/components/questions/QuestionDetail.tsx:739-794 | Toolbar Menu | The web's … button on the card's action row opening its menu; context menu as an extra | 1 | planned |
 | Q-68 | Note dialog ("Your note on ACC-5", ≤2000, Delete note; empty removes) | src/components/questions/QuestionDetail.tsx:796-860 | Sheet with TextEditor | Same | 1 | planned |
-| Q-69 | Back / N of M / Next (names include target; disabled at ends; Next primary after reveal; fixed bottom on phone) | src/components/questions/QuestionDetail.tsx:462-489 | Bottom bar (safeAreaInset) | Toolbar + bottom bar | 1 | planned |
-| Q-70 | Card side edges step back/next (pointer only) | src/components/questions/QuestionDetail.tsx:490-515 | Horizontal swipe between questions | Trackpad swipe; clickable edges on Mac | 1 | planned |
+| Q-69 | Back / N of M / Next (names include target; disabled at ends; Next primary after reveal; fixed bottom on phone) | src/components/questions/QuestionDetail.tsx:462-489 | Bottom bar (safeAreaInset) | Back / N of M / Next at the card's foot (Back left, Next right) | 1 | planned |
+| Q-70 | Card side edges step back/next (pointer only) | src/components/questions/QuestionDetail.tsx:490-515 | Horizontal swipe between questions | The web's card edges (32 pt strips, shown on pointer hover); trackpad swipe as an extra | 1 | planned |
 | Q-71 | Keys: ←/→ step, Space/Enter reveal, Esc closes Coach; suspended while typing, menus, Contents | src/components/questions/QuestionDetail.tsx:206-226 | Hardware keyboard only | `.keyboardShortcut` + menu commands | 1 | planned |
 | Q-72 | Shortcuts popover (hidden <640px) | src/components/questions/QuestionDetail.tsx:862-914 | n/a (no hardware keyboard by default) | iPad ⌘-hold HUD; Mac menu items list keys | 1 | planned |
 | Q-73 | Which list Back/Next/Contents walk (set, Mine, Your list, topic; open question stays) | src/components/questions/QuestionBank.tsx:441-517 | Same stepping model | Same | 1 | planned |
@@ -268,7 +268,7 @@ Phase 1 also carries Paper LBO (a Questions tab on web, not named in plan §5; p
 | Q-78 | Report failures (unavailable, 429, 400/422, network/15s) never shown as success | src/components/questions/ReportProblem.tsx:37-94 | Inline alert in sheet | Same | 1 | planned |
 | Q-79 | Report idempotency key + per-install pseudonym | src/components/questions/ReportProblem.tsx:23-35,101-134 | Same headers; pseudonym in AppStorage | Same | 1 | planned |
 | Q-80 | Paper LBO card (title, New case, timer, difficulty, brief, MOIC/IRR, check/show, solution) | src/components/questions/PaperLbo.tsx:45-497 | Questions › Paper LBO scope | Same | 1 | planned |
-| Q-81 | Paper LBO levels Foundation/Standard/Advanced (seeded cases; switch starts new case) | src/components/questions/PaperLbo.tsx:209-234; src/lib/paperLbo.ts:154-250 | Segmented Picker + blurb | Same | 1 | planned |
+| Q-81 | Paper LBO levels Foundation/Standard/Advanced (seeded cases; switch starts new case) | src/components/questions/PaperLbo.tsx:209-234; src/lib/paperLbo.ts:154-250 | The web's Level pill switch (sliding Bankers' Green Soft pill) + blurb | Same | 1 | planned |
 | Q-82 | Case brief (EBITDA, multiples, debt, fees, hold, repayment, growth/flat) | src/components/questions/PaperLbo.tsx:273-294 | Tinted brief block | Same | 1 | planned |
 | Q-83 | MOIC/IRR fields (decimal pad; "2.5x", "15%", ".5"; errors focus first bad field) | src/components/questions/PaperLbo.tsx:296-322,505-552 | Decimal-pad TextFields with suffix | Same | 1 | planned |
 | Q-84 | "Assumptions & scoring" disclosure (±0.10x, ±1 pt) | src/components/questions/PaperLbo.tsx:323-336 | DisclosureGroup | Same | 1 | planned |
@@ -281,10 +281,10 @@ Phase 1 also carries Paper LBO (a Questions tab on web, not named in plan §5; p
 | Q-91 | Paper LBO persistence + cross-tab sync; invalid save → first Standard case | src/components/questions/PaperLbo.tsx:64-76,236-243; src/lib/paperLbo.ts:291-351 | Saved draft; shared across windows | Same | 1 | planned |
 | Q-92 | Paper LBO save failed alert ("…couldn't be saved on this device…") | src/components/questions/PaperLbo.tsx:64-76 | Inline alert | Same | 1 | planned |
 | Q-93 | Phone toolbar layout (full-width search, wrap, Filters opens from left, touch targets) | src/components/questions/QuestionBank.tsx:741-751 | Search in nav bar; Filters button; chip row | n/a | 1 | planned |
-| Q-94 | View tabs' underline slides to the selected tab | src/components/questions/QuestionBank.tsx:121-124,600-606 | Scope picker selection animation | Same; none under Reduce Motion | 1 | planned |
+| Q-94 | View tabs' underline slides to the selected tab | src/components/questions/QuestionBank.tsx:121-124,600-606 | The web's tab underline slides to the selected tab; none under Reduce Motion | Same | 1 | planned |
 | Q-95 | Any filter, search, sort or topic change returns the list to its first page (top), replacing the history entry | src/components/questions/QuestionBank.tsx:125-132 | List scrolls to top on a filter change; no push | Same | 1 | planned |
 | Q-96 | A question opened from another topic's search results browses that topic, with the same search and filters | src/components/questions/QuestionBank.tsx:276-294 | Same stepping model | Same | 1 | planned |
-| Q-97 | Empty message names what emptied it (your list or topic, the search, each filter on); Clear filters keeps the search | src/components/questions/QuestionBank.tsx:530-575 | ContentUnavailableView description built the same way | Same | 1 | planned |
+| Q-97 | Empty message names what emptied it (your list or topic, the search, each filter on); Clear filters keeps the search | src/components/questions/QuestionBank.tsx:530-575 | The web's empty text built the same way | Same | 1 | planned |
 | Q-98 | Key points editor: Backspace on an empty bullet removes it; left with only empty bullets, the placeholder returns | src/components/questions/MyQuestionDialog.tsx:74-89,157-163 | Deleting an empty point field removes it | Same | 1 | planned |
 | Q-99 | Meta icons: tier (red flame always, blue loop usually, dashed circle sometimes), difficulty as three rising bars in level colors, score dot (hollow when not drilled, then red, amber, green), pen for "Yours" | src/components/questions/MetaIcons.tsx:64-114,186-253 | Shared/Design icon set (SF Symbols where they fit) | Same | 1 | planned |
 | Q-100 | Mark icons: crown and star fill in when on, the triangle stays an outline; a pressed mark grows a little; tooltips "Mark as …" / "Unmark …", "Star" / "Unstar" | src/components/questions/MetaIcons.tsx:116-185; src/components/questions/QuestionRow.tsx:130-171 | Filled symbol variants; scale on press (none under Reduce Motion); accessibility labels | Same; `.help()` | 1 | planned |
@@ -294,9 +294,9 @@ Phase 1 also carries Paper LBO (a Questions tab on web, not named in plan §5; p
 
 | ID | Feature or state | Web source | Native home (iPhone) | iPad / Mac | Phase | Status |
 |---|---|---|---|---|---|---|
-| D-01 | Coach panel docked (≥1024px, non-modal) or full-screen modal; one dialog across resize | src/components/questions/QuestionDetail.tsx:595-600,617-737 | fullScreenCover drill | Inspector beside card (card stays usable); full screen in compact width | 2 | planned |
-| D-02 | Docked panel resize (340px to 60%; arrows, Home/End, reset; remembered) | src/components/questions/QuestionDetail.tsx:601-645,691-733 | n/a | Resizable inspector width, remembered | 2 | planned |
-| D-03 | Header: Coach mark, number, Open in AI Coach (bank only), Close; "Study session" label | src/components/questions/DrillPanel.tsx:556-596 | Drill nav bar | Inspector header | 2 | planned |
+| D-01 | Coach panel docked (≥1024px, non-modal) or full-screen modal; one dialog across resize | src/components/questions/QuestionDetail.tsx:595-600,617-737 | fullScreenCover drill | Docked at the right edge beside the card, full height, non-modal, the web's panel look (card stays usable); full screen in compact width | 2 | planned |
+| D-02 | Docked panel resize (340px to 60%; arrows, Home/End, reset; remembered) | src/components/questions/QuestionDetail.tsx:601-645,691-733 | n/a | The web's drag handle on the panel's left edge (340 pt to 60%; arrows, Home/End, reset), remembered | 2 | planned |
+| D-03 | Header: Coach mark, number, Open in AI Coach (bank only), Close; "Study session" label | src/components/questions/DrillPanel.tsx:556-596 | Drill nav bar | The web's panel header (Coach mark, number, Open in AI Coach, Close) | 2 | planned |
 | D-04 | Opens with a wording picked to avoid last one; rotation remembered | src/components/questions/DrillPanel.tsx:96-104; src/data/progress.ts:773-795 | Logic port | Same | 2 | planned |
 | D-05 | Start mode remembered (voice default when supported; legacy type/dictate = chat) | src/lib/drillMode.ts:1-27 | `@AppStorage` drill mode | Same | 2 | planned |
 | D-06 | Chat answering ("Coach is thinking"; per-question draft; focus on open) | src/components/questions/DrillPanel.tsx:477-483,532-542,671-702 | Bottom composer | Same | 2 | planned |
@@ -332,8 +332,8 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 
 | ID | Feature or state | Web source | Native home (iPhone) | iPad / Mac | Phase | Status |
 |---|---|---|---|---|---|---|
-| C-01 | Start screen: "AI Coach" + Coach mark, Chat/Study switch, role picker; tabpanel | src/components/coach/CoachStart.tsx:148-158 | Coach tab root; segmented control in nav bar | Same in detail | 4 | planned |
-| C-02 | Chat/Study switch (arrows, Home/End, sliding pill) | src/components/coach/CoachSwitch.tsx:5-52 | Segmented Picker | Same | 4 | planned |
+| C-01 | Start screen: "AI Coach" + Coach mark, Chat/Study switch, role picker; tabpanel | src/components/coach/CoachStart.tsx:148-158 | Coach tab root; "AI Coach" heading with Coach mark, the web's Chat/Study switch and role select in the page header | The web's page header, same three | 4 | planned |
+| C-02 | Chat/Study switch (arrows, Home/End, sliding pill) | src/components/coach/CoachSwitch.tsx:5-52 | The web's Chat/Study switch: bordered track, sliding Bankers' Green Soft pill | Same; arrows, Home/End | 4 | planned |
 | C-03 | Remembered tab and session type; Back returns there | src/lib/coachMode.ts:50-79 | `@AppStorage` | Same | 4 | planned |
 | C-04 | Mode greeting copy (Chat, Study, Mock with role line), crossfade | src/lib/coachMode.ts:14-48 | Greeting header | Same | 4 | planned |
 | C-05 | Action rows rise in once, then crossfade | src/components/coach/CoachStart.tsx:60-61,161-168 | Same; crossfade under Reduce Motion | Same | 4 | planned |
@@ -345,7 +345,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | C-11 | Add text files (≤3, .txt/.md/.csv/.json ≤12 KB; hidden in Mock) | src/lib/coachBridge.ts:18-56 | `.fileImporter`, file chips | Same; drag and drop | 4 | planned |
 | C-12 | File/limit notices (too many, type/size, unreadable, over 8,000 chars; cleared on edit) | src/lib/coachBridge.ts:27-56 | Composer status line | Same | 4 | planned |
 | C-13 | Attach question popover (rises from composer; Escape/outside closes; focus to +) | src/components/session/QuestionPicker.tsx:46-102 | Sheet with detents | Popover | 4 | planned |
-| C-14 | Question chooser: search, Topic, Difficulty; first 50; live count; never the answer | src/components/session/QuestionPicker.tsx:104-205 | Searchable list with pickers | Same | 4 | planned |
+| C-14 | Question chooser: search, Topic, Difficulty; first 50; live count; never the answer | src/components/session/QuestionPicker.tsx:104-205 | The web's chooser: search field, Topic and Difficulty selects, question rows | Same | 4 | planned |
 | C-15 | Chooser empty: no search match / no filter match | src/components/session/QuestionPicker.tsx:197-201 | Empty messages | Same | 4 | planned |
 | C-16 | Attached question chip (Show/Hide answer, Full answer/Key points, remove; marks shown) | src/components/session/QuestionPicker.tsx:207-304 | Chip above field | Same | 4 | planned |
 | C-17 | Disclaimer "AI Coach can make mistakes. Double-check important answers." | src/components/coach/CoachStart.tsx:320-322 | Footnote under composer | Same | 4 | planned |
@@ -353,7 +353,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | C-19 | Chat voice in place: orb + "Voice transcript"; tab switch ends voice | src/components/coach/CoachStart.tsx:62-74,212-224 | Voice view (live voice: §8 item 5) | Same | 4 | planned |
 | C-20 | Voice controls Mute/End + status ("About 2 minutes left…") | src/components/coach/CoachStart.tsx:236-241 | Composer voice controls (§8 item 5) | Same | 4 | planned |
 | C-21 | Voice not set up: "Voice isn't set up on this server." typing continues | src/components/coach/CoachStart.tsx:238-239 | Status line | Same | 4 | planned |
-| C-22 | Session type picker (Chat, Study, Mock interview; keyboard) | src/components/coach/ModePicker.tsx:11-153 | Composer pill Menu (Picker) | Same | 4 | planned |
+| C-22 | Session type picker (Chat, Study, Mock interview; keyboard) | src/components/coach/ModePicker.tsx:11-153 | The web's session type pill on the composer (icon, name, chevron) opening a menu | Same | 4 | planned |
 | C-23 | Picker pill stable width; "Mock" short label | src/components/coach/ModePicker.tsx:86-109 | Fixed-width label | Same | 4 | planned |
 | C-24 | Jump back in (≤3 in progress) / For you / A good place to start; See all | src/components/coach/SessionLists.tsx:29-115 | List above composer | Same | 4 | planned |
 | C-25 | Study suggestions "For you · N concepts" | src/components/coach/SessionLists.tsx:65-79; src/data/forYou.ts:17-51 | Rows | Same | 4 | planned |
@@ -384,7 +384,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | C-50 | Start session button label/expanded (off) | src/components/home/StartSessionButton.tsx:6-37 | Kept off | Same | 4 | planned |
 | C-51 | Role priority line + single-select FilterMenu (not imported by any page) | src/components/home/RolePriority.tsx:1-46; src/components/FilterMenu.tsx:1-108 | Not shown, as on web | Same | 4 | planned |
 | C-52 | "Run a mock drill" switches to Study with Mock interview picked and focuses the composer (sends nothing) | src/components/coach/CoachStart.tsx:140-146,186 | Same | Same | 4 | planned |
-| C-53 | Choosing Chat in the session type picker switches to the Chat tab and focuses the composer | src/components/coach/CoachStart.tsx:306-317; src/components/coach/ModePicker.tsx:8-9,129-133 | Picker option switches the segment | Same | 4 | planned |
+| C-53 | Choosing Chat in the session type picker switches to the Chat tab and focuses the composer | src/components/coach/CoachStart.tsx:306-317; src/components/coach/ModePicker.tsx:8-9,129-133 | Picker option switches the Chat/Study switch to Chat | Same | 4 | planned |
 | C-54 | With a question attached (Chat or Study), the composer placeholder becomes "Ask about this question" | src/components/coach/CoachStart.tsx:228 | Composer placeholder | Same | 4 | planned |
 | C-55 | Jump back in row meta: progress (study) or next step (mock) · relative day; See all opens the study library, or All interviews for Mock with nothing in progress | src/components/coach/SessionLists.tsx:93-111 | Row subtitle; See all link | Same | 4 | planned |
 
@@ -392,7 +392,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 
 | ID | Feature or state | Web source | Native home (iPhone) | iPad / Mac | Phase | Status |
 |---|---|---|---|---|---|---|
-| S-01 | Library page "Study sessions" (breadcrumb, role picker; overview only without search/filter) | src/App.tsx:299-328 | Coach › Study › All sessions | Same | 4 | planned |
+| S-01 | Library page "Study sessions" (breadcrumb, role picker; overview only without search/filter) | src/App.tsx:299-328 | Coach › Study › All sessions | Study sessions page in the workspace (web's breadcrumb, role select) | 4 | planned |
 | S-02 | Library overview loading skeleton | src/App.tsx:311-326 | Placeholder | Same | 4 | planned |
 | S-03 | Pick up where you left off (badge, next step, meter; 3 then Show all) | src/components/coach/SessionLists.tsx:123-200 | Section | Same | 4 | planned |
 | S-04 | Pick up empty: "Sessions you start show up here." | src/components/coach/SessionLists.tsx:123-200 | Empty row | Same | 4 | planned |
@@ -400,21 +400,21 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | S-06 | Finished (study and mocks; Open / Review N shaky / See feedback) | src/components/coach/SessionLists.tsx:208-228 | Section | Same | 4 | planned |
 | S-07 | Finished empty: "Sessions you finish show up here." | src/components/coach/SessionLists.tsx:208-228 | Empty row | Same | 4 | planned |
 | S-08 | Session status derivation | src/data/sessionStatus.ts:6-44 | Logic port | Same | 4 | planned |
-| S-09 | All sessions search (?q=), current topic first | src/App.tsx:98-99,330-333 | `.searchable` | Same | 4 | planned |
-| S-10 | Topic tabs with counts (?topic=, default Accounting) | src/App.tsx:93-94,334-341 | Topic Menu picker | Chips | 4 | planned |
+| S-09 | All sessions search (?q=), current topic first | src/App.tsx:98-99,330-333 | `.searchable` | The web's search box | 4 | planned |
+| S-10 | Topic tabs with counts (?topic=, default Accounting) | src/App.tsx:93-94,334-341 | The web's phone "Topic" select with counts | Topic chips | 4 | planned |
 | S-11 | Status filter (In progress, Not started, Done; chip; legacy ?show=) | src/App.tsx:109-116,342-371 | Filter menu + chip | Same | 4 | planned |
 | S-12 | Section cards ("X of Y complete"; duotone icons; status shapes; 1–2 columns) | src/components/home/CurriculumSections.tsx:92-220 | Sectioned list | Grid of 2 columns | 4 | planned |
 | S-13 | Search results across topics ("No matches in…", "Also in other topics") | src/components/home/CurriculumSections.tsx:22-90 | Sectioned results | Same | 4 | planned |
-| S-14 | Empty: "No sessions here match that filter." / "No session covers "q" yet." | src/components/home/CurriculumSections.tsx:112-125 | ContentUnavailableView | Same | 4 | planned |
+| S-14 | Empty: "No sessions here match that filter." / "No session covers "q" yet." | src/components/home/CurriculumSections.tsx:112-125 | The web's centered empty line | Same | 4 | planned |
 | S-15 | Session route params (focus, from, c, new, m); each open fresh | src/App.tsx:95-107,131-138 | Navigation value | Same | 4 | planned |
-| S-16 | Breadcrumb "AI Coach / Study / {title}"; Back to Study tab | src/components/session/SessionView.tsx:459-461 | Nav bar | Same | 4 | planned |
+| S-16 | Breadcrumb "AI Coach / Study / {title}"; Back to Study tab | src/components/session/SessionView.tsx:459-461 | Nav bar | The web's breadcrumb AI Coach / Study / {title} | 4 | planned |
 | S-17 | Tutor opening (AI): typing mark only until opening lands | src/components/session/SessionView.tsx:65-68,158-172,342-362 | Transcript with typing indicator | Same | 4 | planned |
 | S-18 | Scripted fallback when AI unavailable (seeded opener, 4 canned replies) | src/data/sessions.ts:31-45,106-146 | Logic port | Same | 4 | planned |
 | S-19 | Focus Areas start (concept first; added if outside syllabus) | src/components/session/SessionView.tsx:93-100,144-152 | Same | Same | 4 | planned |
 | S-20 | From a drill (last score + takeaway; always new conversation) | src/components/session/SessionView.tsx:110-113,226-252 | Same | Same | 4 | planned |
 | S-21 | Concept quick checks saved (understood/shaky; nudge to move on) | src/components/session/SessionView.tsx:254-301 | Same | Same | 4 | planned |
 | S-22 | Concept standing sent to tutor (not drilled / solid / needs work) | src/data/focus.ts:98-123 | Logic port | Same | 4 | planned |
-| S-23 | Saved conversations and resume (saved once student speaks; latest unfinished resumes) | src/components/session/SessionView.tsx:56-60,108-133,303-340 | SwiftData conversation | Same | 4 | planned |
+| S-23 | Saved conversations and resume (saved once student speaks; latest unfinished resumes) | src/components/session/SessionView.tsx:56-60,108-133,303-340 | Conversation saved in ProgressStore (the web's JSON file) | Same | 4 | planned |
 | S-24 | Open at a message from search (centered, highlighted until reply) | src/components/session/SessionView.tsx:84-86,214-224 | ScrollViewReader to message | Same | 4 | planned |
 | S-25 | Transcript (left/right; fade in; live region; exact text, no markup run) | src/components/session/SessionView.tsx:464-509 | Message list | Same | 4 | planned |
 | S-26 | Composer "Your response" / "Answer in your own words"; fixed "Study" mode label | src/components/session/SessionView.tsx:511-568 | Shared composer | Same | 4 | planned |
@@ -426,8 +426,8 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | S-32 | Handoff from start screen sent as opening turn, consumed once | src/components/session/SessionView.tsx:119-129,321-327 | Same | Same | 4 | planned |
 | S-33 | Session voice (GPT-Live; auto-start from handoff once) | src/components/session/SessionView.tsx:69-70,185,191-202 | Voice view (§8 item 5) | Same | 4 | planned |
 | S-34 | Session dictation (editing stops it; errors) | src/components/session/SessionView.tsx:516-531 | Composer mic | Same | 4 | planned |
-| S-35 | "In this session" rail (N of M understood · K shaky; marks; current highlighted) | src/components/session/SessionRail.tsx:95-162,205-249 | Concept sheet (S-37) | Inspector | 4 | planned |
-| S-36 | Rail conversations list + New conversation (after student spoke) | src/components/session/SessionRail.tsx:163-199 | In concept sheet | Inspector | 4 | planned |
+| S-35 | "In this session" rail (N of M understood · K shaky; marks; current highlighted) | src/components/session/SessionRail.tsx:95-162,205-249 | Concept sheet (S-37) | The web's 320 pt rail at the chat's right (≥1100 pt) | 4 | planned |
+| S-36 | Rail conversations list + New conversation (after student spoke) | src/components/session/SessionRail.tsx:163-199 | In concept sheet | In the rail | 4 | planned |
 | S-37 | Concept sheet "Concept X of Y" (bottom sheet on phones) | src/components/session/SessionRail.tsx:35-90 | Toolbar button → sheet with detents | n/a (inspector) | 4 | planned |
 | S-38 | Rail only for tutored lessons | src/components/session/SessionView.tsx:100,444-456 | Same | Same | 4 | planned |
 | S-39 | Reliability: abort on leave, reset wins, double submit sends one | src/components/session/SessionView.tsx:171-177,364-406 | Task cancellation + guards | Same | 4 | planned |
@@ -444,10 +444,10 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 
 | ID | Feature or state | Web source | Native home (iPhone) | iPad / Mac | Phase | Status |
 |---|---|---|---|---|---|---|
-| M-01 | All interviews page (suggested first, then catalog) | src/components/mock/MockHome.tsx:11-59 | Coach › Mock › All interviews | Same | 4 | planned |
+| M-01 | All interviews page (suggested first, then catalog) | src/components/mock/MockHome.tsx:11-59 | Coach › Mock › All interviews | All interviews page in the workspace (web's breadcrumb) | 4 | planned |
 | M-02 | Loading skeleton "Loading interviews" | src/App.tsx:279-290 | Placeholder | Same | 4 | planned |
-| M-03 | Find an interview search | src/components/mock/MockHome.tsx:18-21,32-55 | `.searchable` | Same | 4 | planned |
-| M-04 | No results: "No interviews match "q". Try a topic or interview type." | src/components/mock/MockHome.tsx:32-55 | ContentUnavailableView | Same | 4 | planned |
+| M-03 | Find an interview search | src/components/mock/MockHome.tsx:18-21,32-55 | `.searchable` | The web's "Find an interview" search box | 4 | planned |
+| M-04 | No results: "No interviews match "q". Try a topic or interview type." | src/components/mock/MockHome.tsx:32-55 | The web's line under the list | Same | 4 | planned |
 | M-05 | Interview row (title, detail, time · difficulty) opens prefilled setup | src/components/mock/MockHome.tsx:61-74 | Row | Same | 4 | planned |
 | M-06 | Personalized suggestions (weak areas, tune-up, starred ≤40, untried always-asked) | src/components/mock/suggestions.ts:22-114 | Logic port | Same | 4 | planned |
 | M-07 | Role catalog (six roles; formats with presets) | src/data/mockCatalog.ts:4-334 | Bundled data | Same | 4 | planned |
@@ -469,15 +469,15 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | M-23 | Typing indicator "Setting up your {role} interview" | src/components/mock/MockCoordinator.tsx:607 | Typing indicator | Same | 4 | planned |
 | M-24 | Coordinator composer ("Describe the mock you want"; + Adjust interview setup) | src/components/mock/MockCoordinator.tsx:642-661 | Shared composer | Same | 4 | planned |
 | M-25 | Interview-only role (doesn't change app role) | src/components/mock/MockCoordinator.tsx:38-39,160 | Same | Same | 4 | planned |
-| M-26 | Start interview (saved; replaces route; focus answer box) | src/components/mock/MockCoordinator.tsx:287-294 | Runner as fullScreenCover | Same; separate window optional on Mac | 4 | planned |
+| M-26 | Start interview (saved; replaces route; focus answer box) | src/components/mock/MockCoordinator.tsx:287-294 | Runner as fullScreenCover | Runner page in the workspace (web's breadcrumb), replacing setup | 4 | planned |
 | M-27 | First message from start screen sent on open | src/components/mock/MockCoordinator.tsx:479-487 | Same | Same | 4 | planned |
 | M-28 | Setup voice (browser speech; once from start screen) | src/components/mock/MockCoordinator.tsx:202-210,488-497 | On-device speech + spoken replies | Same | 4 | planned |
 | M-29 | Setup pause keeps dictation as draft | src/components/mock/MockCoordinator.tsx:215-226 | Same | Same | 4 | planned |
 | M-30 | Setup scroll management (card brought into view) | src/components/mock/MockCoordinator.tsx:227-243 | ScrollViewReader | Same | 4 | planned |
 | M-31 | Setup race safety (reset; resolved while away) | src/components/mock/MockCoordinator.tsx:191-196,410,467 | Generation guard | Same | 4 | planned |
-| M-32 | Breadcrumb AI Coach / Study / Mock / page; Back to Study with Mock | src/components/shared/Breadcrumb.tsx:5-88 | Nav bar | Same | 4 | planned |
-| M-33 | Missing interview: "This mock interview isn't here." | src/components/mock/InterviewRunner.tsx:60-64 | ContentUnavailableView | Same | 4 | planned |
-| M-34 | Runner header: Round X of Y, N of total, End (disabled while busy) | src/components/mock/InterviewRunner.tsx:289-312 | Nav bar + End button | Same | 4 | planned |
+| M-32 | Breadcrumb AI Coach / Study / Mock / page; Back to Study with Mock | src/components/shared/Breadcrumb.tsx:5-88 | Nav bar | The web's breadcrumb AI Coach / Study / Mock / page | 4 | planned |
+| M-33 | Missing interview: "This mock interview isn't here." | src/components/mock/InterviewRunner.tsx:60-64 | The web's muted line | Same | 4 | planned |
+| M-34 | Runner header: Round X of Y, N of total, End (disabled while busy) | src/components/mock/InterviewRunner.tsx:289-312 | Nav bar + End button | The web's runner header row: Round X of Y, N of total, End | 4 | planned |
 | M-35 | Interviewer opening and question flow (tier weighting, difficulty, behavioral slots) | src/data/mock.ts:150-225,284-342 | Logic port | Same | 4 | planned |
 | M-36 | No scores, hints or coaching while running | src/components/mock/InterviewRunner.tsx:41-44 | Same | Same | 4 | planned |
 | M-37 | Answer scoring (AI, rules fallback), saved as drill; interviewer reply | src/components/mock/InterviewRunner.tsx:175-262; src/lib/interviewAI.ts:11-40 | Same | Same | 4 | planned |
@@ -490,7 +490,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | M-44 | Interview voice not set up message | src/components/mock/MockActivity.test.tsx:129-150 | Status line | Same | 4 | planned |
 | M-45 | Pause when inactive (voice ends, draft kept, no focus theft) | src/components/mock/InterviewRunner.tsx:111-131 | scenePhase / tab change handling | Same | 4 | planned |
 | M-46 | Superday round break (round average, next interviewer, Start round / End here) | src/components/mock/InterviewRunner.tsx:411-464 | Interstitial view | Same | 4 | planned |
-| M-47 | End early → summary | src/components/mock/InterviewRunner.tsx:276-287 | End button + confirm | Same | 4 | planned |
+| M-47 | End early → summary | src/components/mock/InterviewRunner.tsx:276-287 | End button, no confirm (as on the web) → summary | Same | 4 | planned |
 | M-48 | Interview race safety (reset/replace beats in-flight score) | src/components/mock/InterviewRunner.tsx:138-140,161-186 | Generation guard | Same | 4 | planned |
 | M-49 | Results: "Mock interview results", average, per-round breakdown | src/components/mock/InterviewRunner.tsx:466-495 | Results view | Same | 4 | planned |
 | M-50 | AI summary (overall, went well, work on) or scores only | src/components/mock/InterviewRunner.tsx:496-509 | Results sections | Same | 4 | planned |
@@ -512,10 +512,10 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | SR-07 | Coach chat title matches (opens thread) | src/data/historySearch.ts:148-154 | Row → chat | Same | 4 | planned |
 | SR-08 | Match rules (phrase or all words), 48-char snippets, every word highlighted | src/data/historySearch.ts:61-82; src/components/search/SearchDialog.tsx:326-347 | AttributedString highlights | Same | 4 | planned |
 | SR-09 | Keyboard/pointer nav (arrows wrap, Home/End, Enter, Esc; combobox) | src/components/search/SearchDialog.tsx:138-187,241-256 | n/a (touch list) | Arrow keys + Return in results | 4 | planned |
-| SR-10 | Nothing yet: "Nothing to search yet" | src/components/search/SearchDialog.tsx:205-215 | ContentUnavailableView | Same | 4 | planned |
-| SR-11 | No matches: "No matches for "q"" + hint | src/components/search/SearchDialog.tsx:205-215 | `ContentUnavailableView.search` | Same | 4 | planned |
+| SR-10 | Nothing yet: "Nothing to search yet" | src/components/search/SearchDialog.tsx:205-215 | The web's centered empty text | Same | 4 | planned |
+| SR-11 | No matches: "No matches for "q"" + hint | src/components/search/SearchDialog.tsx:205-215 | The web's centered empty text with its hint | Same | 4 | planned |
 | SR-12 | Result count announced | src/components/search/SearchDialog.tsx:202-204 | VoiceOver announcement | Same | 4 | planned |
-| SR-13 | Phone/touch layout (44px Close; hints and meta hidden; height cap) | src/components/search/SearchDialog.tsx:149-200,267-309 | Full Search tab (no palette chrome) | Palette-style on Mac | 4 | planned |
+| SR-13 | Phone/touch layout (44px Close; hints and meta hidden; height cap) | src/components/search/SearchDialog.tsx:149-200,267-309 | Full Search tab (no palette chrome) | The web's palette (640 pt wide, 15% from the top) on iPad and Mac | 4 | planned |
 | SR-14 | Result dates (Today, Yesterday, Oct 6, year if not this year) | src/components/search/SearchDialog.tsx:349-361 | Relative date formatter | Same | 4 | planned |
 | SR-15 | Search from phone menu (closes menu first; focus back on close) | src/components/sidebar/Sidebar.test.tsx:86-128 | Search tab (no menu) | n/a | 1 | planned |
 | SR-16 | Result row: kind icon, title, topic (study) or role (mock), date; the matching snippet under it | src/components/search/SearchDialog.tsx:63-136,255-284 | Row with subtitle and snippet | Same | 4 | planned |
@@ -528,13 +528,13 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | SD-01 | Profile button (initials, name, role; "profile and settings") | src/components/sidebar/ProfileMenu.tsx:46-70,176-188 | More tab header row | Sidebar footer button; Mac Settings window (⌘,) | 1 | planned |
 | SD-02 | Identity: placeholder "John Doe" when skipped, initials, joined month, placeholder school | src/lib/student.ts:1-31 | More header | Same | 1 | planned |
 | SD-03 | Profile details: Preparing for role · depth, interview line, Joined, school | src/components/sidebar/ProfileMenu.tsx:88-101 | More › profile section | Same | 1 | planned |
-| SD-04 | Role setting (six roles, default Investment Banking; live everywhere; roleChosen) | src/components/sidebar/ProfileMenu.tsx:102-126; src/lib/role.ts:16-69 | More › Settings › Role | Settings › Role | 1 | planned |
-| SD-05 | Depth setting Focused / Comprehensive with descriptions | src/components/sidebar/ProfileMenu.tsx:127-153; src/lib/role.ts:6-14 | More › Settings › Depth | Same | 1 | planned |
-| SD-06 | Dark theme switch (system default until chosen; no flash) | src/components/sidebar/ProfileMenu.tsx:154-159; src/lib/theme.ts:1-28 | More › Settings › Appearance (System, Light, Dark) | Same | 1 | planned |
+| SD-04 | Role setting (six roles, default Investment Banking; live everywhere; roleChosen) | src/components/sidebar/ProfileMenu.tsx:102-126; src/lib/role.ts:16-69 | More › "Preparing for" radio list, as in the web's profile card | Profile card radio list; Mac Settings › Role | 1 | planned |
+| SD-05 | Depth setting Focused / Comprehensive with descriptions | src/components/sidebar/ProfileMenu.tsx:127-153; src/lib/role.ts:6-14 | More › Depth radio list with descriptions, as in the profile card | Same | 1 | planned |
+| SD-06 | Dark theme switch (system default until chosen; no flash) | src/components/sidebar/ProfileMenu.tsx:154-159; src/lib/theme.ts:1-28 | More › "Dark theme" switch (the web's switch; system default until chosen) | Profile card "Dark theme" switch | 1 | planned |
 | SD-07 | Theme crossfade (instant under reduced motion) | src/lib/theme.ts:12-19 | `preferredColorScheme` change with animation | Same | 1 | planned |
 | SD-08 | Profile card open/close (focus to checked role; Escape; exit slide) | src/components/sidebar/ProfileMenu.tsx:32-45 | n/a (More tab) | Popover from sidebar footer | 1 | planned |
 | SD-09 | Profile full-screen sheet on phones (Close profile) | src/components/sidebar/ProfileMenu.tsx:79-87 | More tab | n/a | 1 | planned |
-| SD-10 | Role picker on pages (same single setting) | src/components/shared/RolePicker.tsx:1-31 | Toolbar role Menu on Progress, Questions, Coach | Same | 1 | planned |
+| SD-10 | Role picker on pages (same single setting) | src/components/shared/RolePicker.tsx:1-31 | The web's "Preparing for [role]" select on Progress, Questions, AI Coach | Same | 1 | planned |
 | SD-11 | Name and interview date in settings | src/lib/learner.ts:1-48; src/lib/goals.ts:7-42 | More › Settings › Name, Interview date | Same | 3 | planned |
 | SD-12 | Progress actions menu (Download backup, Restore…, Reset…) | src/components/report/ProgressMenu.tsx:17-48 | Progress toolbar … menu + More › Progress data | Same | 3 | planned |
 | SD-13 | Download backup JSON (wsp-interview-prep-progress-YYYY-MM-DD.json; kind, v1, savedAt) | src/components/report/ProgressMenu.tsx:20-27; src/data/progress.ts:808-812 | ShareLink / `fileExporter`, same format | Same; Mac save panel | 3 | planned |
@@ -547,26 +547,26 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | SD-20 | Demo progress menu for reviewers (hidden by VITE_HIDE_DEMO) | src/components/sidebar/DemoMenu.tsx:1-63 | More › Demo progress (debug/TestFlight builds only; see Device fit) | Same | 3 | planned |
 | SD-21 | Load demo progress (deterministic student; confirm when progress exists) | src/components/sidebar/DemoMenu.tsx:30-76; src/data/demo.ts:14-181 | Same menu | Same | 3 | planned |
 | SD-22 | Reset to a fresh start (disabled when nothing saved) | src/components/sidebar/DemoMenu.tsx:77-89 | Same menu | Same | 3 | planned |
-| SD-23 | Stored: starred | src/data/progress.ts:35,728-735 | SwiftData model | Same | 1 | planned |
-| SD-24 | Stored: tags (mastered/weak) | src/data/progress.ts:36-37,738-746 | SwiftData model | Same | 1 | planned |
-| SD-25 | Stored: notes (≤2,000; empty removed; sent to AI as context) | src/data/progress.ts:51-52,826-837 | SwiftData model | Same | 1 | planned |
-| SD-26 | Stored: mine (own questions; cross-tab numbering lock; delete cascade) | src/data/progress.ts:79-94,839-904 | SwiftData model, single-writer numbering | Same | 1 | planned |
-| SD-27 | Stored: sets (name ≤60, ordered unique items, by ai; logged) | src/data/progress.ts:91,906-934 | SwiftData model | Same | 1 | planned |
-| SD-28 | Stored: activity log (500 cap; reveal deduped 60s) | src/data/progress.ts:57-77,222-234 | SwiftData model | Same | 1 | planned |
-| SD-29 | Stored: drills (verdict, asked wordings, last 6 attempts) | src/data/progress.ts:20-38,771-795 | SwiftData model | Same | 2 | planned |
-| SD-30 | Stored: focus (student-added Focus Areas until ready) | src/data/progress.ts:39-40,755-758 | SwiftData model | Same | 3 | planned |
-| SD-31 | Stored: placement (role, items, finished, byRules) | src/data/progress.ts:96-105,344-355 | SwiftData model | Same | 3 | planned |
-| SD-32 | Stored: plan (weeks, role, date, by; invalid dropped) | src/data/progress.ts:106-115,356-375 | SwiftData model | Same | 3 | planned |
-| SD-33 | Stored: sessions concept checks | src/data/progress.ts:41-42,760-769 | SwiftData model | Same | 4 | planned |
-| SD-34 | Stored: conversations (origin labels; resumable within a week) | src/data/progress.ts:148-161,939-974 | SwiftData model | Same | 4 | planned |
-| SD-35 | Stored: mocks (setup, rounds, scores, summary; legacy values load) | src/data/progress.ts:117-146,976-1000 | SwiftData model | Same | 4 | planned |
-| SD-36 | Storage key/versioning (v:1, _sync; legacy migrate; corrupt records dropped) | src/data/progress.ts:176,377-427 | SwiftData schema versions; web-format import parser | Same | 1 | planned |
+| SD-23 | Stored: starred | src/data/progress.ts:35,728-735 | ProgressStore (the web's JSON file) | Same | 1 | planned |
+| SD-24 | Stored: tags (mastered/weak) | src/data/progress.ts:36-37,738-746 | ProgressStore (the web's JSON file) | Same | 1 | planned |
+| SD-25 | Stored: notes (≤2,000; empty removed; sent to AI as context) | src/data/progress.ts:51-52,826-837 | ProgressStore (the web's JSON file) | Same | 1 | planned |
+| SD-26 | Stored: mine (own questions; cross-tab numbering lock; delete cascade) | src/data/progress.ts:79-94,839-904 | ProgressStore (the web's JSON file), single-writer numbering | Same | 1 | planned |
+| SD-27 | Stored: sets (name ≤60, ordered unique items, by ai; logged) | src/data/progress.ts:91,906-934 | ProgressStore (the web's JSON file) | Same | 1 | planned |
+| SD-28 | Stored: activity log (500 cap; reveal deduped 60s) | src/data/progress.ts:57-77,222-234 | ProgressStore (the web's JSON file) | Same | 1 | planned |
+| SD-29 | Stored: drills (verdict, asked wordings, last 6 attempts) | src/data/progress.ts:20-38,771-795 | ProgressStore (the web's JSON file) | Same | 2 | planned |
+| SD-30 | Stored: focus (student-added Focus Areas until ready) | src/data/progress.ts:39-40,755-758 | ProgressStore (the web's JSON file) | Same | 3 | planned |
+| SD-31 | Stored: placement (role, items, finished, byRules) | src/data/progress.ts:96-105,344-355 | ProgressStore (the web's JSON file) | Same | 3 | planned |
+| SD-32 | Stored: plan (weeks, role, date, by; invalid dropped) | src/data/progress.ts:106-115,356-375 | ProgressStore (the web's JSON file) | Same | 3 | planned |
+| SD-33 | Stored: sessions concept checks | src/data/progress.ts:41-42,760-769 | ProgressStore (the web's JSON file) | Same | 4 | planned |
+| SD-34 | Stored: conversations (origin labels; resumable within a week) | src/data/progress.ts:148-161,939-974 | ProgressStore (the web's JSON file) | Same | 4 | planned |
+| SD-35 | Stored: mocks (setup, rounds, scores, summary; legacy values load) | src/data/progress.ts:117-146,976-1000 | ProgressStore (the web's JSON file) | Same | 4 | planned |
+| SD-36 | Storage key/versioning (v:1, _sync; legacy migrate; corrupt records dropped) | src/data/progress.ts:176,377-427 | The web's v:1 JSON in ProgressStore, same migrations and drops | Same | 1 | planned |
 | SD-37 | Storage blocked/full: memory-only, console warning, no user notice (see U5) | src/data/progress.ts:402-406,531-534 | Save error logged; in-memory state continues | Same | 1 | planned |
 | SD-38 | Multi-tab merge rules (Web Locks; deletes/resets win; live updates) | src/data/progress.ts:505-548,550-716 | One store across windows; CloudKit merge with same rules | Same; multiple windows | 3 | planned |
 | SD-39 | In-flight AI result guard (reset/delete wins, any tab) | src/data/progress.ts:1008-1028 | Generation token in store | Same | 2 | planned |
 | SD-40 | Other preferences (goals, learner, joined, theme, drill-mode, coach-tab, session type, panel width, Paper LBO, next-step cache, report pseudonym) | src/lib/goals.ts:7-42; src/lib/coachMode.ts:50-72 | `@AppStorage`, defaults when unreadable | Same | 1 | planned |
 | SD-41 | Tab-session state (welcomed, last-place, composer drafts, chunk-reload) | src/lib/lastPlace.ts:5-45; src/lib/composerDraft.ts:3-31 | SceneStorage; drafts persisted | Same per window | 0 | planned |
-| SD-42 | Coach chats store (owned by Coach; read titled, non-archived; erasure flag) | src/data/coachChats.ts:1-70 | SwiftData chat models | Same | 4 | planned |
+| SD-42 | Coach chats store (owned by Coach; read titled, non-archived; erasure flag) | src/data/coachChats.ts:1-70 | ChatStore (`coach-chats.json`) | Same | 4 | planned |
 | SD-43 | Per-origin storage caveat; export/import moves data | docs/CURRENT_STATE.md:280-283 | One store per device + CloudKit sync; export/import kept | Same | 3 | planned |
 
 ## Resume Builder / Networking / Books
@@ -588,7 +588,7 @@ All rows are phase 5, outside this session, waiting on plan §8 item 6 (native r
 | RB-11 | Networking: own nav item and URL, same editor in networking view; stale replies ignored | src/components/resume/ResumeBuilder.tsx:44-55,110-125; src/data/nav.ts:55-60 | More › Networking | Sidebar item | 5 | planned |
 | RB-12 | Resume Coach live voice (screen delegate) | src/lib/liveVoice.ts:382-459 | Per §8 items 5 and 6 | Same | 5 | planned |
 | RB-13 | Books: "No books loaded" / "Your book library is empty." | src/App.tsx:292-298; src/data/nav.ts:61-66 | More › Books empty state | Sidebar item | 5 | planned |
-| RB-14 | Placeholder page "Coming soon" for unbuilt pages | src/components/home/PlaceholderPage.tsx:1-28 | ContentUnavailableView | Same | 5 | planned |
+| RB-14 | Placeholder page "Coming soon" for unbuilt pages | src/components/home/PlaceholderPage.tsx:1-28 | The web's dashed placeholder card (icon, message, blurb) | Same | 5 | planned |
 
 ## Cross-cutting & accessibility
 
@@ -605,10 +605,10 @@ All rows are phase 5, outside this session, waiting on plan §8 item 6 (native r
 | X-09 | Concept and session tiers derived from questions | src/data/relevance.ts:70-99 | Logic port | Same | 1 | planned |
 | X-10 | Locked marks: Mastered/Weak exclusive, Starred independent, Flag = report | src/data/progress.ts:728-746; PRODUCT.md:80-81 | Marks model | Same | 1 | planned |
 | X-11 | Study data on device with input limits (note 2000, prompt 500, answer 8000, 5×200, names 60) | src/data/progress.ts:94,176 | Validation in models | Same | 1 | planned |
-| X-12 | Shared topic chips / phone topic select (roving tabs, counts, optional All) | src/components/home/ChapterTabs.tsx:4-81 | Topic Menu picker component | Chip row component | 1 | planned |
-| X-13 | Shared list search box (Escape/× clears; full width on phones) | src/components/shared/ListSearch.tsx:1-38 | `.searchable` | Same | 1 | planned |
+| X-12 | Shared topic chips / phone topic select (roving tabs, counts, optional All) | src/components/home/ChapterTabs.tsx:4-81 | Phone topic select component (the web's bordered field) | Chip row component | 1 | planned |
+| X-13 | Shared list search box (Escape/× clears; full width on phones) | src/components/shared/ListSearch.tsx:1-38 | `.searchable` | The web's list search box | 1 | planned |
 | X-14 | Tooltips (150ms; edge-aware; toolbar ones linked as descriptions) | src/components/questions/MetaIcons.tsx:17-62 | Accessibility labels/hints; context menu titles | `.help()` | 1 | planned |
-| X-15 | Modal dialog (focus first field, trap, scroll lock, exit animation, ⌘ keys pass) | src/components/shared/Modal.tsx:1-80 | `.sheet` | Sheet; drawer variant = inspector | 0 | planned |
+| X-15 | Modal dialog (focus first field, trap, scroll lock, exit animation, ⌘ keys pass) | src/components/shared/Modal.tsx:1-80 | `.sheet` | Sheet; drawer variant = the web's right-edge drawer | 0 | planned |
 | X-16 | Dialog card (title, 44px Close, scrolls; Enter submits forms) | src/components/shared/Modal.tsx:82-128 | Sheet with NavigationStack toolbar | Same; Return = default action | 0 | planned |
 | X-17 | … action menu (arrows, Escape, More tooltip) | src/components/shared/ActionMenu.tsx:1-106 | Toolbar `Menu` | Same | 0 | planned |
 | X-18 | Loading skeletons (labelled; content fades in over them) | src/components/shared/Skeleton.tsx:1-29 | `.redacted(reason: .placeholder)` with label | Same | 0 | planned |
@@ -704,3 +704,7 @@ Only real fit questions. Items marked **ask** need the user's sign-off before th
 | Live voice (C-19, C-20, C-43, S-33, M-43, X-45 to X-51) | Needs WebRTC or WebSocket client (new dependency) | Phase 4 decision, plan §8 item 5; until then on-device speech plus spoken replies (X-29, X-34). **Ask** (already open). |
 | Apple Watch, widgets, Vision Pro | Not web features; runtimes not installed this session | Phase 5: Watch gets next step, streak and a one-question spoken drill (no browsing); Vision uses iPad views. |
 | Apple TV | Typing- and speech-heavy product | Excluded (plan §1); confirm under §8 item 7. |
+
+**Owner questions: web patterns with no workable native match (2026-10-15)**
+
+None found: under the per-platform shell model every row has a workable native home.
