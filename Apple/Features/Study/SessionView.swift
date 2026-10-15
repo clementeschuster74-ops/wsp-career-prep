@@ -8,11 +8,11 @@ import SwiftUI
 //
 // No AI (owner decision 28, on purpose unlike the web, which answers from a scripted opener and four
 // canned replies and saves them, S-18): with no gateway set the session shows the Chat's
-// not-connected state (`EmptyState`, the Coach mark, "Coach is not connected", the Chat's copy, any
-// message held from the start screen, Reconnect) in place of the conversation, and nothing is sent
-// or saved: no progress, no conversation, so no "In progress" status, Search or Recent entry. With a
-// gateway set, a tutor call that fails (the opening or a reply) shows the Chat's failed-reply row
-// with Retry response, which sends the same turn again; the student's line stays saved as it was.
+// not-connected state (`CoachNotConnected`, with any message held from the start screen) in place of
+// the conversation, and nothing is sent or saved: no progress, no conversation, so no "In progress"
+// status, Search or Recent entry. With a gateway set, a tutor call that fails (the opening or a
+// reply) shows the Chat's failed-reply row (`FailedReplyRow`) with Retry response, which sends the
+// same turn again; the student's line stays saved as it was.
 //
 // Each time the student studies is a conversation, saved as it goes (ProgressStore, S-23): opening
 // the session resumes the latest unfinished one, `conversation` picks one (or "new"), and coming
@@ -598,8 +598,6 @@ private struct SessionScreen: View {
     @State private var width: CGFloat = 0
     /// The transcript column's width, for the student's bubbles.
     @State private var column: CGFloat = 0
-    /// The held message's height, for its box (as the Chat's not-connected state).
-    @State private var heldHeight: CGFloat = 0
     @FocusState private var field: Bool
 
     private static let end = "session-end"
@@ -693,48 +691,9 @@ private struct SessionScreen: View {
 
     // MARK: Not connected (owner decision 28)
 
-    /// The Chat's not-connected state: the system empty-state layout (`EmptyState`) with the Coach
-    /// mark, heading, copy, the start screen's held message and Reconnect. It only shows with no
-    /// gateway set, so the copy is the Chat's no-gateway sentence.
+    /// The Chat's not-connected state, holding the start screen's first message.
     private var notConnected: some View {
-        EmptyState(
-            "Coach is not connected",
-            message: ChatModel.notConnectedCopy(gateway: false, place: GatewaySettings.place(regularWidth: regular))
-        ) {
-            CoachMark(size: 48).foregroundStyle(.ink)
-        } detail: {
-            if let text = model.held {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Not sent yet. It goes to the Coach when it reconnects:")
-                        .foregroundStyle(.muted)
-                    // The Chat's `max-h-40` blockquote: as tall as the text, scrolling past 160 pt.
-                    ScrollView {
-                        Text(text)
-                            .foregroundStyle(.ink)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .textSelection(.enabled)
-                            .padding(12)
-                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heldHeight = $0 }
-                    }
-                    .frame(height: min(heldHeight, 160))
-                    .scrollBounceBehavior(.basedOnSize)
-                    .background(.surface, in: .rect(cornerRadius: 8))
-                    .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(.cardBorder, lineWidth: 1) }
-                }
-                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 14, relativeTo: .body))
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: 448, alignment: .leading)
-            }
-        } actions: {
-            Button {
-                model.reconnect()
-            } label: {
-                Label("Reconnect", systemImage: "arrow.clockwise")
-            }
-            .buttonStyle(.primary)
-        }
-        .padding(.horizontal, regular ? 40 : 16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        CoachNotConnected(held: model.held) { model.reconnect() }
     }
 
     // MARK: Chat column
@@ -772,10 +731,6 @@ private struct SessionScreen: View {
                 guard let last = model.messages.last, last.from == .coach else { return }
                 AccessibilityNotification.Announcement(last.text).post()
             }
-            // A failed reply is read out too, as the reply it stands in for would have been.
-            .onChange(of: model.failed) { _, failed in
-                if failed { AccessibilityNotification.Announcement(CoachAPI.Failure.other.message).post() }
-            }
         }
         .frame(maxWidth: .infinity)
     }
@@ -812,21 +767,10 @@ private struct SessionScreen: View {
         .motion(Motion.reveal, value: model.typing)
     }
 
-    /// A tutor call that failed: the Chat's failed-reply row and its Retry response.
+    /// A tutor call that failed: the Chat's failed-reply row and its Retry response, read out as
+    /// the reply it stands in for would have been.
     private var failure: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Label(CoachAPI.Failure.other.message, systemImage: "exclamationmark.circle")
-                .textStyle(.label)
-                .foregroundStyle(.ink)
-            Button {
-                model.retry()
-            } label: {
-                Label("Retry response", systemImage: "arrow.clockwise")
-            }
-            .buttonStyle(.secondary)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .contain)
+        FailedReplyRow(failure: CoachAPI.Failure.other.message) { model.retry() }
     }
 
     /// The student's bubble: at most 68% of the column (38rem); 88% on phones.

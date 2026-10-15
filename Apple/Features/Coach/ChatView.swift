@@ -29,9 +29,9 @@ import AppKit
 // primary action); the shell's New conversation isn't repeated beside it.
 //
 // Native touches: the system back button with its long-press history and edge swipe; New chat as a
-// system toolbar button. The not-connected state uses the system's `ContentUnavailableView` layout
-// (`EmptyState`, senior review finding 10) with the web's Coach mark, copy, held message and
-// Reconnect; VoiceOver reads the heading as a header, then the message, the held text and Reconnect.
+// system toolbar button. Not connected, the Chat shows the Coach's shared state
+// (`CoachNotConnected`: the web's mark, copy, held message, Reconnect and workspace link in the
+// system's `ContentUnavailableView` layout); VoiceOver hears the heading when it shows.
 
 // MARK: - Model
 
@@ -69,14 +69,6 @@ import AppKit
             status: { await CoachAPI.status() },
             stream: { CoachAPI.stream($0) },
             title: { await CoachAPI.title($0) })
-    }
-
-    /// The web points to its local launcher ("Start WSP Workspace.command"); natively the Coach is
-    /// reached through the gateway address, set in `place` (GatewaySettings.place).
-    nonisolated static func notConnectedCopy(gateway: Bool, place: String) -> String {
-        gateway
-            ? "The gateway didn’t answer. Check that the Wall Street Prep workspace is running, then reconnect. Your saved work stays on this device."
-            : "Start the Wall Street Prep workspace on your computer and set its address \(place), then reconnect. Your saved work stays on this device."
     }
 
     static let STARTERS = ["Build an IB prep plan", "Quiz a weak area", "Run a mock drill"]
@@ -413,7 +405,6 @@ struct ChatView: View {
     /// (iPad keeps a visited destination alive while hidden).
     @State private var visible = false
     @State private var copied = 0
-    @State private var heldHeight: CGFloat = 0
     @FocusState private var focused: Bool
 
     @Environment(ChatModel.self) private var model
@@ -507,48 +498,16 @@ struct ChatView: View {
 
     // MARK: Not connected (C-35, C-37)
 
-    /// The system empty-state layout (`EmptyState`) with the web's Coach mark, heading, copy, the
-    /// held message and Reconnect; centered, scrolling when it doesn't fit (AX5, a long unsent
-    /// message).
+    /// The Coach's not-connected state with the Ask it holds, unsent.
     private var notConnected: some View {
-        EmptyState(
-            "Coach is not connected",
-            message: ChatModel.notConnectedCopy(gateway: GatewaySettings.baseURL != nil, place: GatewaySettings.place(regularWidth: regular))
-        ) {
-            CoachMark(size: 48).foregroundStyle(.ink)
-        } detail: {
-            if case .ask(let text, _)? = model.held {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Not sent yet. It goes to the Coach when it reconnects:")
-                        .foregroundStyle(.muted)
-                    // The web's `max-h-40` blockquote: as tall as the text, scrolling past 160 pt.
-                    ScrollView {
-                        Text(text)
-                            .foregroundStyle(.ink)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .textSelection(.enabled)
-                            .padding(12)
-                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heldHeight = $0 }
-                    }
-                    .frame(height: min(heldHeight, 160))
-                    .scrollBounceBehavior(.basedOnSize)
-                    .background(.surface, in: .rect(cornerRadius: 8))
-                    .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(.cardBorder, lineWidth: 1) }
-                }
-                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 14, relativeTo: .body))
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: 448, alignment: .leading)
-            }
-        } actions: {
-            Button {
-                Task { await model.connect() }
-            } label: {
-                Label("Reconnect", systemImage: "arrow.clockwise")
-            }
-            .buttonStyle(.primary)
+        CoachNotConnected(held: heldAsk) {
+            Task { await model.connect() }
         }
-        .padding(.horizontal, regular ? 40 : 16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var heldAsk: String? {
+        if case .ask(let text, _)? = model.held { return text }
+        return nil
     }
 
     // MARK: Conversation (C-33)
@@ -654,28 +613,8 @@ struct ChatView: View {
     }
 
     private func endRow(_ end: ChatModel.TurnEnd) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            switch end {
-            case .stopped:
-                Text("Response stopped")
-                    .textStyle(.label)
-                    .foregroundStyle(.muted)
-            case .failed(let failure):
-                Label(failure.message, systemImage: "exclamationmark.circle")
-                    .textStyle(.label)
-                    .foregroundStyle(.ink)
-            }
-            if ChatModel.retries(end) {
-                Button {
-                    model.retry(in: catalog)
-                } label: {
-                    Label("Retry response", systemImage: "arrow.clockwise")
-                }
-                .buttonStyle(.secondary)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .contain)
+        let failure: String? = if case .failed(let f) = end { f.message } else { nil }
+        return FailedReplyRow(failure: failure, onRetry: ChatModel.retries(end) ? { model.retry(in: catalog) } : nil)
     }
 
     // MARK: Composer
