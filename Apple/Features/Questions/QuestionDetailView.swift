@@ -6,7 +6,9 @@ import SwiftUI
 // list or topic). The answer stays hidden until the student reveals it, so the card works for
 // self-testing. Practicing with the Coach is their call: the drill opens beside the card on iPad
 // and Mac (the web from 1024 px), full screen on iPhone, never on its own; a `drill` route opens
-// it started, in the chat (Q-74).
+// it started, in the chat (Q-74). The page owns the drill's model, one per question, so an iPad
+// crossing compact and regular (Split View, Stage Manager) moves the same drill between the dock
+// and the cover without losing it.
 //
 // Order, top to bottom, as on the web: the page's top row (‹ Questions, Filters, Contents), then
 // the card: the breadcrumb (topic / section / number) with the difficulty and Shortcuts, the
@@ -71,6 +73,7 @@ struct QuestionDetailView: View {
     @Environment(RoleStore.self) private var roles
     @Environment(Router.self) private var router
     @Environment(CoachBridge.self) private var bridge
+    @Environment(DraftStore.self) private var drafts
     @Environment(\.isRegularWidth) private var regular
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -84,7 +87,11 @@ struct QuestionDetailView: View {
     @State private var left = false
     @State private var listOnEntry: QuestionView?
 
+    /// The drill is open, starting this way (the student's choice; the panel's model keeps its own).
     @State private var drillMode: DrillMode?
+    /// The open drill's model, one per question (`syncDrill`). It lives here, not in the panel, so
+    /// moving between the dock and the cover keeps the conversation (native spec, decision 4).
+    @State private var drillModel: DrillPanelModel?
     /// Bumped by Ask Coach while the drill is open: the drill's message box takes focus (Q-66).
     @State private var coachFocus = 0
     /// Each question starts with its answer hidden; these hold the id of the one on screen they're
@@ -123,7 +130,13 @@ struct QuestionDetailView: View {
             }
         }
         .onAppear(perform: arrive)
-        .onDisappear(perform: departed)
+        .onDisappear {
+            // The page is gone (Back, another destination): the drill stops with it, as the web
+            // unmounts it with the page. On iPhone the drill's own full-screen cover is what hides
+            // the page, so the drill goes on.
+            if regular { drillModel?.end() }
+            departed()
+        }
         // The web replaces its address on Back, Next, Contents and the filters: the window keeps
         // the question shown as its place (a relaunch reopens it) without rebuilding this screen.
         .onChange(of: current) { remember() }
@@ -143,15 +156,15 @@ struct QuestionDetailView: View {
         HStack(alignment: .top, spacing: 0) {
             main(walk)
                 .frame(maxWidth: .infinity)
-            if regular, let mode = drillMode {
+            if regular, let drillModel {
                 CoachDock(pageWidth: pageWidth) {
-                    drillPanel(walk, mode: mode)
+                    drillPanel(walk, drillModel)
                 }
                 .padding(.leading, min(40, max(20, pageWidth * 0.025)))
                 .transition(reduceMotion ? .opacity : .move(edge: .trailing).combined(with: .opacity))
             }
         }
-        .motion(Motion.disclosure, value: drillMode == nil)
+        .motion(Motion.disclosure, value: drillModel == nil)
         .background(Color.page)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
         .overlay {
@@ -167,6 +180,7 @@ struct QuestionDetailView: View {
             return .handled
         }
         .onChange(of: x.id) { stepped() }
+        .onChange(of: DrillSlot.Key(question: x.id, open: drillMode != nil), initial: true) { syncDrill(x) }
         #if os(iOS)
         .toolbar(regular ? .hidden : .automatic, for: .navigationBar)
         .toolbar {
@@ -181,8 +195,8 @@ struct QuestionDetailView: View {
             contents(walk, chrome: true)
                 .presentationDetents([.medium, .large])
         }
-        .fullScreenCover(isPresented: Binding(get: { drillMode != nil && !regular }, set: { if !$0 { drillMode = nil } })) {
-            if let mode = drillMode { drillPanel(walk, mode: mode) }
+        .fullScreenCover(isPresented: Binding(get: { drillModel != nil && !regular }, set: { if !$0 { drillMode = nil } })) {
+            if let drillModel { drillPanel(walk, drillModel) }
         }
         #endif
         .navigationBarBackButtonHidden(regular)
@@ -377,7 +391,7 @@ struct QuestionDetailView: View {
 
     // MARK: - The drill
 
-    private func drillPanel(_ walk: QuestionWalk, mode: DrillMode) -> some View {
+    private func drillPanel(_ walk: QuestionWalk, _ model: DrillPanelModel) -> some View {
         let x = walk.open
         var onNext: (() -> Void)?
         if let y = walk.neighbor(1) {
@@ -387,8 +401,7 @@ struct QuestionDetailView: View {
             }
         }
         return DrillPanel(
-            question: x,
-            startMode: mode,
+            model: model,
             onClose: endDrill,
             // The AI Coach knows only the bank's questions.
             onOpenInCoach: Progress.isOwn(x) ? nil : {
@@ -410,6 +423,8 @@ struct QuestionDetailView: View {
             },
             focusComposer: coachFocus
         )
+        // Each question's drill is its own panel, as the web keys it by question.
+        .id(ObjectIdentifier(model))
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: "Coach"))
     }
@@ -503,6 +518,23 @@ struct QuestionDetailView: View {
         drillMode = .chat
     }
 
+    /// Makes, keeps or ends the drill's model as the question and the open state change
+    /// (`DrillSlot`): a new one for each question, as the web keys the panel by question
+    /// (QuestionDetail.tsx:561), started the way `drillMode` says.
+    private func syncDrill(_ x: Question) {
+        switch DrillSlot.change(model: drillModel?.base.id, open: drillMode != nil, question: x.id) {
+        case .keep:
+            return
+        case .end:
+            drillModel?.end()
+            drillModel = nil
+        case .make:
+            drillModel?.end()
+            drillModel = DrillPanelModel(
+                question: x, startMode: drillMode ?? .chat, catalog: content, progress: progress, drafts: drafts)
+        }
+    }
+
     /// Closes the Coach; focus goes back to the button that opened it.
     private func endDrill() {
         drillMode = nil
@@ -521,6 +553,26 @@ struct QuestionDetailView: View {
             progress.deleteMine(own.id)
             leave(to: back, back: true)
         }
+    }
+}
+
+// MARK: - The drill's model
+
+/// What the question page does with its drill model when the question on screen or the drill's open
+/// state changes. Nothing else changes it, so moving between the dock and the cover (a size-class
+/// change) keeps the same model.
+enum DrillSlot: Equatable {
+    case keep, make, end
+
+    struct Key: Equatable {
+        let question: String
+        let open: Bool
+    }
+
+    /// `model` is the question the current model drills, if there is one.
+    static func change(model: String?, open: Bool, question: String) -> DrillSlot {
+        guard open else { return model == nil ? .keep : .end }
+        return model == question ? .keep : .make
     }
 }
 

@@ -7,7 +7,7 @@ import Testing
 /// written by question-walk.goldens.tsx from QuestionBank's props to QuestionDetail and the
 /// addresses its ways out navigate to. The rest ports QuestionDetail.test.tsx's logic: marks one at
 /// most, "1 of 2" with Back disabled and Next to the next question, the … menu's order, a note
-/// saved then shown, and the docked Coach's width rules.
+/// saved then shown, the docked Coach's width rules, and the page's one drill model.
 @MainActor
 struct QuestionDetailTests {
     struct Golden: Decodable {
@@ -161,5 +161,15 @@ struct QuestionDetailTests {
         #expect(CoachWidth.shown(saved: nil, window: 2000) == 440)
         #expect(CoachWidth.shown(saved: 300, window: 1000) == 340)
         #expect(CoachWidth.shown(saved: 900, window: 1000) == 600)
+    }
+
+    /// The page's one drill model: a new one for each question, ended when the drill closes, and
+    /// kept through anything else, so moving between the dock and the cover keeps the conversation.
+    @Test func theDrillKeepsItsModelUntilTheQuestionChangesOrItCloses() {
+        #expect(DrillSlot.change(model: nil, open: true, question: "acc-1") == .make)
+        #expect(DrillSlot.change(model: "acc-1", open: true, question: "acc-1") == .keep)
+        #expect(DrillSlot.change(model: "acc-1", open: true, question: "acc-2") == .make)
+        #expect(DrillSlot.change(model: "acc-1", open: false, question: "acc-1") == .end)
+        #expect(DrillSlot.change(model: nil, open: false, question: "acc-1") == .keep)
     }
 }
