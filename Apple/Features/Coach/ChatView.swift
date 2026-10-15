@@ -850,7 +850,7 @@ private struct MessageRow: View {
                         .accessibilityLabel("Attached files: \(parts.files.map(\.name).joined(separator: ", "))")
                 }
                 Text(parts.message)
-                    .textStyle(.body)
+                    .font(.inter(.regular, size: 16, relativeTo: .body))
                     .foregroundStyle(.ink)
                     .textSelection(.enabled)
                     .padding(.horizontal, 16)
@@ -926,7 +926,7 @@ struct CoachRichText: View {
                 }
             }
         }
-        .textStyle(.body)
+        .font(.inter(.regular, size: 16, relativeTo: .body))
         .foregroundStyle(.ink)
         .lineSpacing(4)
         .tint(.brand)
