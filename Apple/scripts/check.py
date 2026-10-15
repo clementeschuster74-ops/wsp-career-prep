@@ -17,8 +17,8 @@ def run(*args):
 
 
 def capacity(wait=0):
-    """Free disk is required at once; load may settle for up to `wait` seconds (a new simulator's
-    first boot pushes the 1-minute load past 200 for a few minutes)."""
+    """Load and free disk may settle for up to `wait` seconds: a new simulator's first boot pushes the
+    1-minute load past 200, and a deleted simulator's space comes back a little later."""
     cpus = os.cpu_count() or 1
     deadline = time.monotonic() + wait
     while True:
@@ -27,7 +27,7 @@ def capacity(wait=0):
         # Leave headroom for Xcode and one simulator; never stop another session to obtain it.
         if free >= 10 and load <= cpus * 2:
             return
-        if free < 10 or time.monotonic() >= deadline:
+        if time.monotonic() >= deadline:
             raise RuntimeError(f"Host busy: load {load:.1f} on {cpus} CPUs, {free:.1f} GiB free. "
                                "Need load <= twice CPU count and >= 10 GiB free before native checks.")
         time.sleep(15)

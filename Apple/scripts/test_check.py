@@ -18,7 +18,7 @@ class RunnerTests(unittest.TestCase):
                     check.main()
                 self.assertEqual(run.call_args_list, [unittest.mock.call('git', 'branch', '--show-current')])
 
-    def test_load_may_settle_between_destinations_but_disk_may_not(self):
+    def test_capacity_may_settle_between_destinations_but_not_at_start(self):
         disk = SimpleNamespace(free=50 * 1024**3)
         with patch.object(check.os, 'cpu_count', return_value=10), patch.object(check.time, 'sleep') as sleep, \
                 patch.object(check.shutil, 'disk_usage', return_value=disk), \
@@ -28,7 +28,7 @@ class RunnerTests(unittest.TestCase):
         with patch.object(check.os, 'getloadavg', return_value=(1,) * 3), patch.object(check.time, 'sleep') as sleep, \
                 patch.object(check.shutil, 'disk_usage', return_value=SimpleNamespace(free=7 * 1024**3)):
             with self.assertRaisesRegex(RuntimeError, 'Host busy'):
-                check.capacity(wait=900)
+                check.capacity()
             sleep.assert_not_called()
 
     def test_wrong_branch_stops_before_capacity_or_build(self):
