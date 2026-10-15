@@ -948,8 +948,14 @@ private struct AISetSheet: View {
                         .keyboardShortcut(.cancelAction)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(model.busy ? "Making your set…" : "Make set", action: submit)
-                        .disabled(model.busy || Utils.trim(model.practice).isEmpty)
+                    // Busy, the slot shows progress, so the title keeps its room at 320 pt.
+                    if model.busy {
+                        ProgressView()
+                            .accessibilityLabel(Text(verbatim: "Making your set…"))
+                    } else {
+                        Button("Make set", action: submit)
+                            .disabled(Utils.trim(model.practice).isEmpty)
+                    }
                 }
             }
         }
