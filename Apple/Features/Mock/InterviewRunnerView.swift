@@ -34,7 +34,8 @@ import SwiftUI
 //   on").
 // iPad and Mac follow Laptop L: an 820 pt stage, the summary's two lists side by side.
 // Native touches: the system back button with its long-press history; End as a system toolbar
-// button; the round counter as the navigation subtitle.
+// button; the round counter as the navigation subtitle; on iPhone the tab bar hides while the
+// interview runs (a focus screen) and comes back for Results.
 
 /// One mock interview: the AI Coach destination's `Route.mock(id:)`. `active` is false while the
 /// screen is kept but not shown (the web's kept-mounted MockInterviews); `onNew` opens a new setup.
@@ -60,6 +61,14 @@ struct InterviewRunnerView: View {
             content
         }
         .onAppear { retention.show(runner: id) }
+        // The run is a focus screen, so the tab bar hides; Results keep it.
+        #if os(iOS)
+        .toolbarVisibility(running ? .hidden : .automatic, for: .tabBar)
+        #endif
+    }
+
+    private var running: Bool {
+        progress.mockById(id).map { !$0.done && !$0.rounds.isEmpty } ?? false
     }
 
     @ViewBuilder private var content: some View {
