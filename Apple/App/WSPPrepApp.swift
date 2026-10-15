@@ -19,6 +19,12 @@ import AppKit
 // does (on iPhone width the shell answers by selecting the Search tab). The web gives New
 // conversation no shortcut; ⌘N is New Window on the Mac, so it takes ⇧⌘O, the shortcut chat apps
 // use for a new chat.
+//
+// View menu: the six destinations in the web's sidebar order, ⌘1 to ⌘6, through the focused
+// window's `Router.goToPage` as the sidebar does (an iPad with a hardware keyboard lists them when
+// ⌘ is held). On iPhone width ⌘1 to ⌘6 select the destination's tab, or More for the three under it.
+// Native touches: the View menu's destinations and their ⌘-number shortcuts (the standard Mac way
+// to reach the sidebar's rows; nothing new is reachable).
 
 @main
 struct WSPPrepApp: App {
@@ -81,6 +87,22 @@ struct AppCommands: Commands {
                 .keyboardShortcut(Self.search)
                 .disabled(router == nil)
         }
+        CommandGroup(before: .sidebar) {
+            ForEach(Page.allCases, id: \.self) { page in
+                Button(page.label) { router?.goToPage(page) }
+                    .keyboardShortcut(Self.destination(page))
+                    // The shell publishes New conversation only once the app shows: behind the
+                    // welcome, as on the web, there is nowhere to go yet.
+                    .disabled(router == nil || startConversation == nil)
+            }
+            Divider()
+        }
+    }
+
+    /// ⌘1 to ⌘6, in the web's sidebar order.
+    static func destination(_ page: Page) -> KeyboardShortcut {
+        let number = (Page.allCases.firstIndex(of: page) ?? 0) + 1
+        return KeyboardShortcut(KeyEquivalent(Character(String(number))), modifiers: .command)
     }
 }
 

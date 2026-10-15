@@ -16,7 +16,9 @@ import SwiftUI
 /// rows that fit under it, SH-11, SH-19, SH-20) and the profile footer. Collapsed, it is the icon
 /// rail: every destination and the four chat controls as 44 pt icons named by tooltip (`.help`),
 /// the logo and footer hidden and inert (SH-10). Pinned and History open the web's flyout as a
-/// popover beside the control (SH-26 to SH-30).
+/// popover beside the control (SH-26 to SH-30). On the Mac its wash runs the window's full height,
+/// under the window controls (the shell hides the window toolbar's background). Rows light up
+/// under the pointer (Mac, iPad) and take the web's 2 pt focus ring from the keyboard.
 ///
 /// All six destinations are listed, in the web's order. Choosing one goes through
 /// `Router.goToPage` (LastPlace.swift, SH-05): the current one goes back to its top, another reopens
@@ -96,8 +98,8 @@ struct Sidebar: View {
             footer
         }
         .padding(.top, 20)
-        .frame(width: 240, alignment: .leading)
-        .frame(width: collapsed ? 56 : 240, alignment: .leading)
+        .frame(width: Self.width, alignment: .leading)
+        .frame(width: collapsed ? Self.railWidth : Self.width, alignment: .leading)
         .frame(maxHeight: .infinity, alignment: .top)
         .clipped()
         .background(.sidebar)
@@ -363,6 +365,11 @@ struct Sidebar: View {
 // MARK: - Lists (pure, pinned by SidebarTests)
 
 extension Sidebar {
+    /// The open sidebar's width and the rail's (the shell publishes the one showing as
+    /// `\.sidebarWidth`).
+    nonisolated static let width: CGFloat = 240
+    nonisolated static let railWidth: CGFloat = 56
+
     /// One chat, study session or mock in a list. `id` is the row's identity in its list: the web's
     /// "chat <id>" for chats, and the kind and id for the others.
     struct Row: Identifiable, Hashable, Sendable {

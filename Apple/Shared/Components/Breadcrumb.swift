@@ -29,18 +29,24 @@ import SwiftUI
 // iPhone presentation, against the web at 375 px: the web's in-page breadcrumb row becomes the
 // system navigation bar, the contract's shell rule (section 4). At 375 px the web already drops
 // "AI Coach /" (the chevron stands for it) and shows the Mock type as its icon only; natively:
-// - Back: the navigation bar's back button. Directly above the start screen it is the system one
-//   (it pops to the start screen, swipe-back included) and the remembered place and type are set
-//   when that pop happens, as `openStart` does. Deeper in the stack (opened from the Study
-//   library, say) the system button would land on the screen below instead of the start screen,
-//   so the bar shows the web's own Back ("Back to Study" / "Back to Chat") calling `openStart`.
+// - Back: the system back button at every depth, so the edge swipe always works (Apple's
+//   guidelines: "let people swipe to navigate back"). It pops one level, which is one of the web's
+//   crumbs (a study session back to the Study library, a mock back to Mock interviews), and its
+//   long-press menu lists the stack back to the start screen. A pop that reaches the start screen
+//   sets the remembered place and type, as the web's Back (`openStart`) does. Changed from the web,
+//   whose Back always jumps to the start screen (owner question 15's default, changed for Apple's
+//   guidelines); iPad and Mac keep the web's bar and its Back.
 // - Title: where you are (`current`), or the place ("Chat") on Ask's chat, inline. The middle
 //   "Study" crumb, a second link to the same start screen as Back, folds into Back.
 // - Mock interviews: the Mock chip (icon only, as at 430 px and below on the web) sits before the
 //   title in the bar's principal slot.
 // - The screen's own bar controls (`trailing`) go to the bar's trailing (primary-action) slot.
 // - New conversation (the web's phone top bar on every AI Coach page) follows them there, from
-//   the shell's `shellNewConversation`.
+//   the shell's `shellNewConversation`, as its own glass button (`NewConversationItem`'s fixed
+//   spacer keeps it out of the screen controls' group).
+// - The title stays inline on these pushed screens; the tab roots carry the large titles.
+// Native touches: New conversation separated from the screen's own bar items (iOS 26 toolbar
+// grouping, `ToolbarSpacer`).
 // Nothing is dropped: every crumb's destination is the back button, and the title is the page.
 //
 // Back box: 40 pt on the Mac (the web's desktop `size-10`), 44 pt on iPad (its `pointer-coarse`
@@ -193,6 +199,8 @@ private struct CoachBreadcrumbModifier<Trailing: View>: ViewModifier {
 
     @Environment(\.isRegularWidth) private var isRegularWidth
     @Environment(Router.self) private var router
+    /// iPhone: the top bar's New conversation, on every AI Coach screen (nil elsewhere).
+    @Environment(\.shellNewConversation) private var newConversation
     /// This screen's depth in the AI Coach stack, read when it shows.
     @State private var depth = 0
     /// `Router.backPops` when it showed: a system Back since then is what took it away.
@@ -200,7 +208,8 @@ private struct CoachBreadcrumbModifier<Trailing: View>: ViewModifier {
 
     private var place: String { BreadcrumbCopy.place(mode) }
     private var stackDepth: Int { router.paths[.coach]?.count ?? 0 }
-    /// The system back button pops to the start screen only from directly above it.
+    /// The system back button pops to the start screen only from directly above it; deeper, it
+    /// pops to the screen below, which remembers nothing.
     private var systemBackReachesStart: Bool { depth <= 1 }
 
     // One modifier chain for both widths, values picked by `isRegularWidth`, so a size-class
@@ -224,15 +233,13 @@ private struct CoachBreadcrumbModifier<Trailing: View>: ViewModifier {
             .toolbar(isRegularWidth ? .hidden : .automatic, for: .navigationBar)
             #endif
             // Regular width: the web's bar is the only back control. iPhone: the system back
-            // button only where it reaches the start screen.
-            .navigationBarBackButtonHidden(isRegularWidth || !systemBackReachesStart)
+            // button at every depth, with its edge swipe.
+            .navigationBarBackButtonHidden(isRegularWidth)
             .toolbar {
                 if !isRegularWidth {
                     compactItems
                 }
             }
-            // iPhone: the top bar's New conversation, on every AI Coach screen (nil elsewhere).
-            .modifier(NewConversationButton())
             .onAppear {
                 depth = stackDepth
                 pops = router.backPops
@@ -250,17 +257,6 @@ private struct CoachBreadcrumbModifier<Trailing: View>: ViewModifier {
     // MARK: iPhone: the system navigation bar
 
     @ToolbarContentBuilder private var compactItems: some ToolbarContent {
-        if !systemBackReachesStart {
-            ToolbarItem(placement: .navigation) {
-                Button {
-                    CoachMode.openStart(mode, router: router)
-                } label: {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 17, weight: .semibold))
-                }
-                .accessibilityLabel("Back to \(place)")
-            }
-        }
         if mode == .mock {
             ToolbarItem(placement: .principal) {
                 HStack(spacing: 8) {
@@ -277,6 +273,9 @@ private struct CoachBreadcrumbModifier<Trailing: View>: ViewModifier {
             }
         }
         ToolbarItemGroup(placement: .primaryAction) { trailing }
+        if let newConversation {
+            NewConversationItem(action: newConversation)
+        }
     }
 
     /// `openStart`'s remembered choices without its navigation (the pop already went there).

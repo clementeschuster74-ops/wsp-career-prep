@@ -24,7 +24,12 @@ import SwiftUI
 // phone layout, the row's topic or role is hidden (the date always shows, the title gets the room;
 // the topic shows on the session itself, one tap away), the first row is the current one and the
 // keyboard's Search key opens it, as Enter does on the web. At accessibility text sizes a row's
-// title wraps to three lines and its date moves under it.
+// title wraps to three lines and its date moves under it. The field is the tab's own (the shell's
+// `searchable` on the tab's NavigationStack), so iOS 26 shows it in the bottom glass bar, and it
+// is focused as the tab opens (⌘K too), as the web's palette always opens on a focused field.
+// Nothing yet, and no match, use the system empty-state layout (`ContentUnavailableView`) with the
+// web's copy and the dialog's search icon, here and in the palette.
+// Native touches: the bottom search field; the system empty state.
 //
 // iPad and Mac (the web at Laptop L): the web's palette, `searchPalette()` on the shell's root
 // while `Router.searching` (the sidebar's Search row, ⌘K): a 640 pt card 15% from the top over a
@@ -267,51 +272,45 @@ enum SearchResults {
 // MARK: - iPhone: the Search tab
 
 /// The Search tab's content (iPhone, and iPad in a compact window). The shell puts it in the
-/// tab's `NavigationStack`: `Tab(role: .search) { NavigationStack { SearchView() } }`.
+/// tab's `NavigationStack` and owns the field: `.searchable` on that stack, bound to `query`, with
+/// its Search key opening the first row (AppShell's CompactShell).
 struct SearchView: View {
+    /// The tab's search field text.
+    @Binding var query: String
     /// Opens a study session fresh: the shell's `openLesson`. Without one, the session's route opens.
     let onOpenLesson: ((String) -> Void)?
 
-    init(onOpenLesson: ((String) -> Void)? = nil) { self.onOpenLesson = onOpenLesson }
+    init(query: Binding<String>, onOpenLesson: ((String) -> Void)? = nil) {
+        _query = query
+        self.onOpenLesson = onOpenLesson
+    }
 
     @Environment(ProgressStore.self) private var progress
     @Environment(ChatStore.self) private var chatStore
     @Environment(Router.self) private var router
     @Environment(CoachBridge.self) private var bridge
     @Environment(\.content) private var content
-    @Environment(\.isRegularWidth) private var regularWidth
-
-    @State private var query = ""
-    @State private var active = 0
-    @State private var searchFocused = false
 
     var body: some View {
         let groups = SearchResults.groups(query, progress.state, chatStore.chats, in: content)
         let rows = groups.flatMap(\.rows)
-        let current = min(active, rows.count - 1)
         let q = SearchResults.query(query)
         List {
             if q.isEmpty { ChatHistorySections(onOpenLesson: { openLesson($0) }) }
-            if rows.isEmpty {
-                SearchEmptyView(query: query)
-                    .listRowInsets(EdgeInsets())
-                    .listRowSeparator(.hidden)
-                    .listRowBackground(Color.clear)
-            } else {
-                ForEach(searchGroupsIndexed(groups)) { entry in
-                    SwiftUI.Section {
-                        ForEach(Array(entry.group.rows.enumerated()), id: \.element.id) { offset, row in
-                            SearchRowView(
-                                row: row, query: q, current: entry.start + offset == current, showsMeta: false
-                            ) { SearchResults.open(row.target, router: router, bridge: bridge, openLesson: { openLesson($0) }) }
-                            .listRowInsets(EdgeInsets(top: 0, leading: 6, bottom: 0, trailing: 6))
-                            .listRowSeparator(.hidden)
-                            .listRowBackground(Color.clear)
-                        }
-                    } header: {
-                        SearchGroupHeader(label: entry.group.label, count: q.isEmpty ? nil : entry.group.rows.count)
-                            .padding(.horizontal, 6)
+            ForEach(searchGroupsIndexed(groups)) { entry in
+                SwiftUI.Section {
+                    ForEach(Array(entry.group.rows.enumerated()), id: \.element.id) { offset, row in
+                        // The first row is the current one: the Search key opens it.
+                        SearchRowView(
+                            row: row, query: q, current: entry.start + offset == 0, showsMeta: false
+                        ) { SearchResults.open(row.target, router: router, bridge: bridge, openLesson: { openLesson($0) }) }
+                        .listRowInsets(EdgeInsets(top: 0, leading: 6, bottom: 0, trailing: 6))
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(Color.clear)
                     }
+                } header: {
+                    SearchGroupHeader(label: entry.group.label, count: q.isEmpty ? nil : entry.group.rows.count)
+                        .padding(.horizontal, 6)
                 }
             }
         }
@@ -319,34 +318,14 @@ struct SearchView: View {
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.interactively)
         .background(.page)
-        .navigationTitle("Search")
-        // The field always shows, with nothing searched yet too (the web's SearchDialog always has
-        // it, the empty copy below): pinned under the title, not tucked away until scrolled to.
-        #if os(iOS)
-        .searchable(
-            text: $query, isPresented: $searchFocused,
-            placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search your history"))
-        #else
-        .searchable(text: $query, isPresented: $searchFocused, prompt: Text("Search your history"))
-        #endif
-        .autocorrectionDisabled()
-        #if os(iOS)
-        .textInputAutocapitalization(.never)
-        #endif
-        .onSubmit(of: .search) {
-            if rows.indices.contains(current) {
-                SearchResults.open(rows[current].target, router: router, bridge: bridge, openLesson: { openLesson($0) })
-            }
+        // Nothing yet, or no match: the system empty-state layout with the web's copy. With no
+        // rows there is no history either, so Pinned and History are empty too.
+        .overlay {
+            if rows.isEmpty { SearchEmptyView(query: query) }
         }
-        .onChange(of: query) { active = 0 }
+        .navigationTitle("Search")
         .onChange(of: SearchResults.announcement(query, count: rows.count)) { _, text in
             if !text.isEmpty { AccessibilityNotification.Announcement(text).post() }
-        }
-        // ⌘K or the shell's Search while this tab shows: into the field.
-        .task(id: router.searching) {
-            guard router.searching, !regularWidth else { return }
-            searchFocused = true
-            router.searching = false
         }
     }
 
@@ -452,7 +431,9 @@ private struct SearchPalette: View {
             field(rows: rows, current: current)
             Rectangle().fill(.cardBorder).frame(height: 1)
             if rows.isEmpty {
+                // As tall as its content in the card, not the card's full height.
                 SearchEmptyView(query: query)
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
                 ScrollViewReader { proxy in
                     ScrollView {
@@ -730,26 +711,18 @@ private struct SearchGroupHeader: View {
     }
 }
 
-/// Nothing to list: nothing yet, or no matches with a hint.
+/// Nothing to list: nothing yet, or no matches with a hint. The system empty-state layout
+/// (`ContentUnavailableView`) with the web's copy and the dialog's search icon.
 private struct SearchEmptyView: View {
     let query: String
 
     var body: some View {
         let copy = SearchResults.empty(query)
-        VStack(spacing: 4) {
-            Text(copy.title)
-                .font(Sidebar.inter(.medium, 14, relativeTo: .subheadline))
-                .foregroundStyle(.inkStrong)
+        ContentUnavailableView {
+            Label(copy.title, systemImage: "magnifyingglass")
+        } description: {
             Text(copy.detail)
-                .font(Sidebar.inter(.regular, 13, relativeTo: .footnote))
-                .foregroundStyle(.muted)
         }
-        .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
-        .padding(.horizontal, 24)
-        .padding(.vertical, 40)
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .combine)
     }
 }
 
@@ -771,11 +744,13 @@ private struct Kbd: View {
 }
 
 #Preview("Search tab") {
+    @Previewable @State var query = ""
     let router = Router()
     let chats = ChatStore(fileURL: nil)
     NavigationStack {
-        SearchView()
+        SearchView(query: $query)
     }
+    .searchable(text: $query, prompt: Text("Search your history"))
     .environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))
     .environment(ProgressStore(fileURL: nil))
     .environment(chats)
