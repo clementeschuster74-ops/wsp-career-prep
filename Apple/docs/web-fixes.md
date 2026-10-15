@@ -41,7 +41,7 @@ card's Done before a pick, which the web draws as a grey Tab pill with Muted tex
 Also not listed, because they keep the web's look on purpose: the Progress meters are the web's
 6 px bar (`h-1.5 rounded-full bg-ink/10` with a `bg-meter` fill, Dashboard.tsx:48-56), drawn as a
 style on the system progress view rather than the system's own bar (`MeterStyle`,
-Apple/Features/Progress/DashboardView.swift). One web detail is left out by the no-bounce rule:
+Apple/Shared/Design/MeterStyle.swift). One web detail is left out by the no-bounce rule:
 Profile and settings marks the chosen role and depth with Ink Strong and the checkmark but keeps
 regular weight, where the web also sets 500 (`.profile-option:has(:checked)`,
 `src/index.css:2048-2051`), so a tap never changes a row's width (ProfileMenu.swift).
