@@ -914,8 +914,6 @@ private struct DisplayText: View {
             .foregroundStyle(.inkStrong)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
-            // Already the largest type in the app; past this a word no longer fits a phone's width.
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
 
