@@ -223,8 +223,11 @@ you need in your report. Live voice (GPT-Live) is deferred.
   size is actually broken (content clipped or cut off, elements overlapping, tap targets under
   44 pt, text that wraps badly or overflows, a control that can't be reached), fix it natively
   with the smallest change that keeps the look, and list it in your report under "Web fixes"
-  (screen, size, what breaks on the web, what native does instead). Taste is not breakage. The
+  (screen, web file:line, size, reference shot, what breaks on the web, what native does
+  instead). Taste is not breakage. The
   integrator copies every fix into `Apple/docs/web-fixes.md`, which the owner reads.
+- **Reference shots:** `/mnt/project-files/web-reference/` (README maps each shot to its route):
+  `mobile/` is the web at 375 px, `laptop-l/` at 1440 × 900, each light and dark. Match them.
 - **Checks:** reviewers check every view against the React file and `src/index.css`; the Mac
   thread compares running screens with the web side by side and reports mismatches and web
   breakage.
