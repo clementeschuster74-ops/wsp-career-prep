@@ -476,8 +476,8 @@ private struct ProfileAbout: View {
     }
 }
 
-/// A card section's title: 14 px semibold Ink Strong.
-private struct ProfileHeading: View {
+/// A card section's title: 14 px semibold Ink Strong (Profile's sections and Explore's groups).
+struct ProfileHeading: View {
     let text: String
     init(_ text: String) { self.text = text }
 
