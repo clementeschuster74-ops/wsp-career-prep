@@ -1124,7 +1124,8 @@ private struct QuestionCard: View {
             Label {
                 Text(verbatim: revealed ? "Hide answer" : "Reveal answer")
             } icon: {
-                Image(systemName: revealed ? "eye.slash" : "eye")
+                // Eye and EyeOff, 18 px at a 2 stroke.
+                MetaSymbol(revealed ? "eye.slash" : "eye", size: 18, weight: .medium)
                     .contentTransition(.symbolEffect(.replace))
             }
             // One weight either way: the fill shows the change, and the label never widens.
@@ -1196,7 +1197,8 @@ private struct QuestionCard: View {
         } label: {
             Label("More actions", systemImage: "ellipsis")
                 .labelStyle(.iconOnly)
-                .font(.system(size: 22, weight: .medium))
+                // The web's 28 px Ellipsis at a 1.75 stroke, sized as MetaSymbol maps a web box.
+                .font(.system(size: 24, weight: .regular))
                 .frame(width: 44, height: 44)
                 .contentShape(Circle())
         }
@@ -1287,11 +1289,11 @@ private struct StepsRow: View {
         let primary = revealed && next != nil
         HStack(spacing: 12) {
             StepButton(kind: .back, target: walk.neighbor(-1), primary: false, onStep: onStep)
-                .studyPill(prominent: false)
+                .studyPill(prominent: false, outlined: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             StepsPosition(position: walk.position)
             StepButton(kind: .next, target: next, primary: primary, onStep: onStep)
-                .studyPill(prominent: primary)
+                .studyPill(prominent: primary, outlined: true)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .padding(.top, 16)
@@ -1345,28 +1347,34 @@ private struct StepButton: View {
         return kind == .back ? "Back to the previous question: \(target.q)" : "Next question: \(target.q)"
     }
 
+    /// ArrowLeft and ArrowRight, 16 px at a 2 stroke.
     private func arrow(_ name: String) -> some View {
-        Image(systemName: name)
-            .fontWeight(.semibold)
-            .imageScale(.small)
-            .accessibilityHidden(true)
+        MetaSymbol(name, size: 16, weight: .medium)
     }
 }
 
 extension View {
     /// The card's Reveal and Back / Next: a system filled capsule, Bankers' Green when it is the
-    /// step to take (Reveal answer, Next once the answer shows), otherwise the web's quiet Row Tint
-    /// pill. One style that changes only its tint, so a button keeps keyboard focus as it flips.
-    /// Not `.pillButton(prominent ? .brand : .secondary)`: switching its kind swaps the button for
-    /// another (focus is lost) and its label's weight (the label widens as it flips).
-    fileprivate func studyPill(prominent: Bool) -> some View {
+    /// step to take (Reveal answer, Next once the answer shows), otherwise quiet: Hide answer the
+    /// web's Row Tint pill, Back and Next (`outlined`) its white pill with a Card Border Hover rule
+    /// (QuestionDetail.tsx:229-231). One style that changes only its tint, so a button keeps
+    /// keyboard focus as it flips. Not `.pillButton(prominent ? .brand : .secondary)`: switching its
+    /// kind swaps the button for another (focus is lost) and its label's weight (the label widens as
+    /// it flips).
+    fileprivate func studyPill(prominent: Bool, outlined: Bool = false) -> some View {
         buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
             #if os(iOS)
             .controlSize(.large)
             #endif
-            .tint(prominent ? Color.brand : .row)
+            .tint(prominent ? Color.brand : outlined ? .surface : .row)
             .foregroundStyle(prominent ? Color.page : .inkStrong)
+            .overlay {
+                Capsule()
+                    .strokeBorder(Color.cardBorderHover)
+                    .opacity(outlined && !prominent ? 1 : 0)
+                    .allowsHitTesting(false)
+            }
     }
 }
 
@@ -1685,7 +1693,14 @@ private struct ContentsPanel: View {
                 .scrollDismissesKeyboard(.interactively)
                 .overlay {
                     if items.isEmpty {
-                        ContentUnavailableView(empty, systemImage: starredOnly && q.isEmpty ? "star" : "magnifyingglass")
+                        // Text only, as the web's (QuestionDetail.tsx:1058-1065).
+                        ContentUnavailableView {
+                            EmptyView()
+                        } description: {
+                            Text(verbatim: empty)
+                                .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                                .foregroundStyle(.cardBody)
+                        }
                     }
                 }
                 .onAppear { scroller.scrollTo(walk.open.id, anchor: .center) }
@@ -1756,8 +1771,7 @@ private struct ContentsPanel: View {
     /// Starred: narrows the rows to the starred ones, a button Toggle as the bank's.
     private var starredToggle: some View {
         Toggle(isOn: $starredOnly) {
-            Label("Starred", systemImage: StudyMark.star.symbol(filled: starredOnly))
-                .contentTransition(.symbolEffect(.replace))
+            Label { Text(verbatim: "Starred") } icon: { StarMark(on: starredOnly) }
         }
         .toggleStyle(.button)
         .buttonStyle(.bordered)
