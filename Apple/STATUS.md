@@ -32,7 +32,9 @@ crossing its gate. Phase 1 is **not implemented**.
 | iPhone 17e build + tests (18:17) | Passed | Same command on "WSPPrep iPhone 17e", iOS 27.0: 4 unit tests and `LaunchTests` pass, so content loads in the simulator. |
 | iPad Pro 13 launch (18:16) | Launches, not tested | Installed and launched on "WSPPrep iPad Pro 13"; screenshot shows the chapter list. No test run. |
 | Screenshots (18:15) | Captured | iPhone light/dark, iPad light, Mac window; posted to the project thread. Shell only: chapter list with counts. |
-| Full `check.sh` matrix | Not completed | 18:09 free disk 8.7–9.5 GiB (< 10 GiB gate); load swings 4–210 as other sessions build. Earlier: |
+| Full `check.sh` matrix (2026-10-14 20:05, `8bed9ce` + phase 1a) | Passed | macOS, iPhone 17e, iPhone 18 Pro Max, iPad mini, iPad Pro 13: 33 Swift tests (11 suites, 19–28 s) and `LaunchTests` on each. Logs in `output/apple/20261014-200507-709801/`. The runner now waits up to 15 min between legs for its own simulator's load spike and disk release. |
+| Phase 1a logic ports (`7886707`) | Passed | Relevance, matching, questionMeta, questionOrder, normalize/search, lastScore parity tests against web goldens. One test decode fix (`48b749e`). The order test over 5,040 sorts takes 4–5 s. |
+| Sandbox and privacy settings | Built, entitlements checked | Network client, audio input, user-selected files read-write; microphone and speech usage strings. Verified with `codesign -d --entitlements` and the built Info.plist; Mac and iPhone 17e tests pass after. No network or microphone code exists yet to exercise them. |
 | Actual native gate (earlier) | Blocked before Xcode/simctl | `Apple/scripts/check.sh` exited 1: load 749.4 on 10 CPUs, 7.7 GiB free. Initial `uptime` was 803.02 / 843.67 / 816.79. |
 | Screenshots, accessibility audit, scroll baseline | Not captured/run | No simulator was started. No phase 1 UI exists yet. |
 | Xcode / attached simulator panel | Working | Xcode bridge connected (`xcrun mcpbridge`); simulator panel attached to WSPPrep iPhone 17e with the app running. |
