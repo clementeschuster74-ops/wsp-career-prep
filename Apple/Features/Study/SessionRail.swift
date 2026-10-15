@@ -23,7 +23,7 @@ import SwiftUI
 // Native touches: the system inspector (its column, separator and resizing on iPad and Mac, its
 // sheet on iPhone with Liquid Glass at the medium detent), with the sheet's title, Close and
 // detents in the system's bars; the concept count rolls (`.numericText()`). The rows, meter and
-// footer inside keep the web look.
+// footer inside keep the web look and its type (15, 13.5, 12.5 and 12 pt) on every device.
 
 /// The rail itself: the inspector's column on iPad and Mac.
 struct SessionRail: View {
@@ -288,12 +288,12 @@ private struct RailContent: View {
         VStack(alignment: .leading, spacing: 6) {
             if showsTitle {
                 Text("In this session")
-                    .textStyle(.title)
+                    .font(.inter(.semibold, size: 15, relativeTo: .headline))
                     .foregroundStyle(.inkStrong)
                     .accessibilityAddTraits(.isHeader)
             }
             Text(verbatim: SessionRail.summary(props.syllabus, props.status))
-                .inter(.label, .regular, relativeTo: .footnote)
+                .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
                 .foregroundStyle(.cardBody)
                 .monospacedDigit()
                 .contentTransition(.numericText())
@@ -307,7 +307,7 @@ private struct RailContent: View {
         VStack(alignment: .leading, spacing: 8) {
             if let started {
                 Text(verbatim: started)
-                    .inter(.label, .regular, relativeTo: .footnote)
+                    .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
                     .foregroundStyle(.cardBody)
                 if props.conversations.count > 1 {
                     VStack(spacing: 0) {
@@ -319,8 +319,20 @@ private struct RailContent: View {
                 }
             }
             if let new = props.onNewConversation {
-                Button("New conversation", systemImage: "plus.bubble") { new() }
-                    .pillButton(.secondary)
+                // `.study-rail-new`: the web's outlined pill (the app's secondary) in 13 pt Ink
+                // Strong, its MessageSquarePlus 16 px at stroke 1.75.
+                Button { new() } label: {
+                    Label {
+                        Text("New conversation")
+                            .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                    } icon: {
+                        Image(icon: "lucide.message-square-plus")
+                            .font(.system(size: 16, weight: .regular))
+                    }
+                    .labelStyle(.titleAndIcon)
+                    .foregroundStyle(.inkStrong)
+                }
+                .pillButton(.secondary)
             }
         }
         .padding(.top, 14)
@@ -362,17 +374,22 @@ private struct ConceptRow: View {
         HStack(alignment: .top, spacing: 10) {
             ConceptMark(mark: mark)
             VStack(alignment: .leading, spacing: 4) {
+                // One weight, so the title never reflows as the tutor moves on (the web's semibold
+                // current concept is the band, the mark and Ink Strong here).
                 Text(verbatim: item.title)
-                    .inter(.body, now ? .semibold : .regular, relativeTo: .body)
+                    .font(.inter(.regular, size: 13.5, relativeTo: .subheadline))
+                    // The web's 1.35 line height over Inter's natural 1.21.
+                    .lineSpacing(13.5 * (1.35 - 1.21))
                     .foregroundStyle(now ? Color.inkStrong : Color.ink)
                 if now {
                     Text(verbatim: item.goal)
-                        .inter(.label, .regular, relativeTo: .footnote)
+                        .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
+                        .lineSpacing(12.5 * (1.45 - 1.21))
                         .foregroundStyle(.cardBody)
                 }
                 if mark == .shaky {
                     Text(verbatim: SessionRail.shakyNote)
-                        .inter(.caption, .regular, relativeTo: .caption)
+                        .font(.inter(.regular, size: 12, relativeTo: .caption))
                         .foregroundStyle(.shaky)
                 }
             }
@@ -446,13 +463,15 @@ private struct ConversationRow: View {
         Button {
             if !isOpen { onOpen(conversation.id) }
         } label: {
+            // One weight (the web's medium open row is Ink Strong and " · open" here), so switching
+            // conversations never reflows a row.
             layout {
                 Text(verbatim: SessionRail.date(conversation.updatedAt))
-                    .inter(.label, isOpen ? .medium : .regular, relativeTo: .footnote)
+                    .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
                     .foregroundStyle(isOpen ? Color.inkStrong : Color.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(verbatim: SessionRail.conversationDetail(conversation, open: open))
-                    .inter(.label, isOpen ? .medium : .regular, relativeTo: .footnote)
+                    .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
                     .foregroundStyle(.cardBody)
                     .monospacedDigit()
             }
@@ -475,14 +494,6 @@ private struct ConversationRow: View {
     #else
     private static let minHeight: CGFloat = 44
     #endif
-}
-
-private extension View {
-    /// Inter at a text style's size with another weight (the web's regular and medium lines),
-    /// still scaling with Dynamic Type, as `pillButton` does.
-    func inter(_ style: TextStyle, _ weight: TextStyle.Weight, relativeTo: Font.TextStyle) -> some View {
-        font(.inter(weight, size: style.size, relativeTo: relativeTo)).tracking(style.tracking)
-    }
 }
 
 #Preview("Rail") {

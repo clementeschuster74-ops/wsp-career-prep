@@ -272,7 +272,7 @@ struct QuestionDetailView: View {
             filtersOpen.toggle()
         } label: {
             HStack(spacing: 8) {
-                Label("Filters", systemImage: "slider.horizontal.3")
+                Label { Text(verbatim: "Filters") } icon: { Image(icon: "lucide.sliders-horizontal") }
                 if on > 0 {
                     Text(verbatim: "\(on)")
                         .font(.inter(.semibold, size: 10.5, relativeTo: .caption2))
@@ -1064,7 +1064,7 @@ private struct QuestionCard: View {
             HStack(spacing: 8) {
                 ToggleChip(icon: "doc.text", label: "Full answer", open: fullOpen, onToggle: onFull)
                 if let label = MetaIcons.wordingsLabel(x) {
-                    ToggleChip(icon: "bubble.left.and.bubble.right", label: label, open: waysOpen, onToggle: onWays)
+                    ToggleChip(icon: "lucide.messages-square", label: label, open: waysOpen, onToggle: onWays)
                 }
             }
             .padding(.top, 20)
@@ -1124,7 +1124,8 @@ private struct QuestionCard: View {
             Label {
                 Text(verbatim: revealed ? "Hide answer" : "Reveal answer")
             } icon: {
-                Image(systemName: revealed ? "eye.slash" : "eye")
+                // Eye and EyeOff, 18 px at a 2 stroke.
+                MetaSymbol(revealed ? "eye.slash" : "eye", size: 18, weight: .medium)
                     .contentTransition(.symbolEffect(.replace))
             }
             // One weight either way: the fill shows the change, and the label never widens.
@@ -1183,7 +1184,7 @@ private struct QuestionCard: View {
         Menu {
             ForEach(QuestionMoreAction.actions(own: progress.state.mine[x.id] != nil), id: \.self) { action in
                 if action == .delete { Divider() }
-                Button(action.label(hasNote: !note.isEmpty), systemImage: action.symbol, role: action == .delete ? .destructive : nil) {
+                Button(role: action == .delete ? .destructive : nil) {
                     switch action {
                     case .note: onDialog(.note)
                     case .set: onDialog(.set)
@@ -1191,12 +1192,15 @@ private struct QuestionCard: View {
                     case .delete: onDelete()
                     case .report: onDialog(.report)
                     }
+                } label: {
+                    Label { Text(verbatim: action.label(hasNote: !note.isEmpty)) } icon: { Image(icon: action.icon) }
                 }
             }
         } label: {
             Label("More actions", systemImage: "ellipsis")
                 .labelStyle(.iconOnly)
-                .font(.system(size: 22, weight: .medium))
+                // The web's 28 px Ellipsis at a 1.75 stroke, sized as MetaSymbol maps a web box.
+                .font(.system(size: 24, weight: .regular))
                 .frame(width: 44, height: 44)
                 .contentShape(Circle())
         }
@@ -1287,11 +1291,11 @@ private struct StepsRow: View {
         let primary = revealed && next != nil
         HStack(spacing: 12) {
             StepButton(kind: .back, target: walk.neighbor(-1), primary: false, onStep: onStep)
-                .studyPill(prominent: false)
+                .studyPill(prominent: false, outlined: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             StepsPosition(position: walk.position)
             StepButton(kind: .next, target: next, primary: primary, onStep: onStep)
-                .studyPill(prominent: primary)
+                .studyPill(prominent: primary, outlined: true)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .padding(.top, 16)
@@ -1345,28 +1349,34 @@ private struct StepButton: View {
         return kind == .back ? "Back to the previous question: \(target.q)" : "Next question: \(target.q)"
     }
 
+    /// ArrowLeft and ArrowRight, 16 px at a 2 stroke.
     private func arrow(_ name: String) -> some View {
-        Image(systemName: name)
-            .fontWeight(.semibold)
-            .imageScale(.small)
-            .accessibilityHidden(true)
+        MetaSymbol(name, size: 16, weight: .medium)
     }
 }
 
 extension View {
     /// The card's Reveal and Back / Next: a system filled capsule, Bankers' Green when it is the
-    /// step to take (Reveal answer, Next once the answer shows), otherwise the web's quiet Row Tint
-    /// pill. One style that changes only its tint, so a button keeps keyboard focus as it flips.
-    /// Not `.pillButton(prominent ? .brand : .secondary)`: switching its kind swaps the button for
-    /// another (focus is lost) and its label's weight (the label widens as it flips).
-    fileprivate func studyPill(prominent: Bool) -> some View {
+    /// step to take (Reveal answer, Next once the answer shows), otherwise quiet: Hide answer the
+    /// web's Row Tint pill, Back and Next (`outlined`) its white pill with a Card Border Hover rule
+    /// (QuestionDetail.tsx:229-231). One style that changes only its tint, so a button keeps
+    /// keyboard focus as it flips. Not `.pillButton(prominent ? .brand : .secondary)`: switching its
+    /// kind swaps the button for another (focus is lost) and its label's weight (the label widens as
+    /// it flips).
+    fileprivate func studyPill(prominent: Bool, outlined: Bool = false) -> some View {
         buttonStyle(.borderedProminent)
             .buttonBorderShape(.capsule)
             #if os(iOS)
             .controlSize(.large)
             #endif
-            .tint(prominent ? Color.brand : .row)
+            .tint(prominent ? Color.brand : outlined ? .surface : .row)
             .foregroundStyle(prominent ? Color.page : .inkStrong)
+            .overlay {
+                Capsule()
+                    .strokeBorder(Color.cardBorderHover)
+                    .opacity(outlined && !prominent ? 1 : 0)
+                    .allowsHitTesting(false)
+            }
     }
 }
 
@@ -1558,7 +1568,8 @@ private struct BrowsingLine: View {
 
     private func icon(_ chip: QuestionWalk.Chip) -> AnyView? {
         switch chip {
-        case .concept: AnyView(Image(systemName: "scope").fontWeight(.semibold).imageScale(.small))
+        // Goal, 14 px at a 2 stroke.
+        case .concept: AnyView(MetaSymbol("lucide.goal"))
         case .query: nil
         case .tier(let t): AnyView(TierIcon(tier: t))
         case .difficulty(let d): AnyView(DifficultyIcon(level: d))
@@ -1685,7 +1696,14 @@ private struct ContentsPanel: View {
                 .scrollDismissesKeyboard(.interactively)
                 .overlay {
                     if items.isEmpty {
-                        ContentUnavailableView(empty, systemImage: starredOnly && q.isEmpty ? "star" : "magnifyingglass")
+                        // Text only, as the web's (QuestionDetail.tsx:1058-1065).
+                        ContentUnavailableView {
+                            EmptyView()
+                        } description: {
+                            Text(verbatim: empty)
+                                .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                                .foregroundStyle(.cardBody)
+                        }
                     }
                 }
                 .onAppear { scroller.scrollTo(walk.open.id, anchor: .center) }
@@ -1756,8 +1774,7 @@ private struct ContentsPanel: View {
     /// Starred: narrows the rows to the starred ones, a button Toggle as the bank's.
     private var starredToggle: some View {
         Toggle(isOn: $starredOnly) {
-            Label("Starred", systemImage: StudyMark.star.symbol(filled: starredOnly))
-                .contentTransition(.symbolEffect(.replace))
+            Label { Text(verbatim: "Starred") } icon: { StarMark(on: starredOnly) }
         }
         .toggleStyle(.button)
         .buttonStyle(.bordered)
@@ -1910,10 +1927,11 @@ enum QuestionMoreAction: Hashable, Sendable {
         }
     }
 
-    var symbol: String {
+    /// Its `Image(icon:)`: the web's NotebookPen and ListPlus, the others SF Symbols of the same shape.
+    var icon: String {
         switch self {
-        case .note: "square.and.pencil"
-        case .set: "text.badge.plus"
+        case .note: "lucide.notebook-pen"
+        case .set: "lucide.list-plus"
         case .edit: "pencil.line"
         case .delete: "trash"
         case .report: "flag"

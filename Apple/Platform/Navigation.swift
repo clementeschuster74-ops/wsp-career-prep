@@ -125,6 +125,9 @@ enum Route: Codable, Hashable, Sendable {
     /// library's filters): what each shows now, for saving the window's place. The stack itself is
     /// left alone, so the screen showing is not rebuilt.
     private(set) var inPlace: [Page: InPlace] = [:]
+    /// Bumped when a link names the route a top screen was pushed with after that screen moved on
+    /// in place: the screen's identity (`RouteDestination`), so it is rebuilt on its pushed route.
+    private(set) var rebuilds: [Route: Int] = [:]
 
     struct InPlace: Hashable, Sendable {
         /// The route the screen was pushed with, still on the stack.
@@ -138,10 +141,10 @@ enum Route: Codable, Hashable, Sendable {
     @ObservationIgnored var entryStates: [Route: any Sendable] = [:]
 
     /// Shows `route` in its destination, on top of what's there. Already the destination's top
-    /// screen, it is only selected, as the web's `navigate` does nothing for the address already
-    /// showing.
+    /// screen as it shows now, it is only selected, as the web's `navigate` does nothing for the
+    /// address already showing; a top screen that moved on in place (Next) shows another address.
     func open(_ route: Route) {
-        guard paths[route.page]?.last != route else {
+        guard shownPaths[route.page]?.last != route else {
             page = route.page
             return
         }
@@ -152,6 +155,9 @@ enum Route: Codable, Hashable, Sendable {
     /// web always navigates when there is state.
     func push(_ route: Route) {
         page = route.page
+        // The screen under the new one keeps showing what it moved on to; only top screens are
+        // remembered, and an equal route pushed over its own pushed route would inherit the move.
+        if inPlace[route.page] != nil { inPlace[route.page] = nil }
         paths[route.page, default: []].append(route)
     }
 
@@ -190,6 +196,14 @@ enum Route: Codable, Hashable, Sendable {
         guard pushed.page == shown.page, paths[pushed.page]?.last == pushed else { return }
         let next = shown == pushed ? nil : InPlace(pushed: pushed, shown: shown)
         if inPlace[pushed.page] != next { inPlace[pushed.page] = next }
+    }
+
+    /// Forgets `page`'s in-place move, as a link that replaces its stack does. When the stack stays
+    /// equal (the link names the route the top screen was pushed with), that screen is rebuilt.
+    func forgetMove(on page: Page, keeping path: [Route]) {
+        guard let move = inPlace[page] else { return }
+        inPlace[page] = nil
+        if paths[page] == path { rebuilds[move.pushed, default: 0] &+= 1 }
     }
 
     /// Each destination's stack as it shows now: the in-place moves applied to the top screens.

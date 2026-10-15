@@ -23,7 +23,8 @@ import SwiftUI
 // What moved and why (web-fixes rows):
 // - The web's own drawing (the 240 px wash, the sliding Bankers' Green Soft highlight, row tints,
 //   the focus ring) is the system sidebar's: its selection tinted Bankers' Green, hover, focus and
-//   width (240 pt to start, as on the web; the student can drag it).
+//   width (240 pt to start, as on the web; the student can drag it). Only the unselected rows'
+//   icons stay the web's Ink (clemente, 16:11Z); the selected row keeps the system's contrast.
 // - The 56 px icon rail and its three-bar toggle are the system's hidden sidebar: its sidebar
 //   button, the edge swipe on iPad and View › Hide Sidebar ⌃⌘S (SidebarCommands), kept per window
 //   by the shell (SH-08, SH-46). The rail's tooltips go with it (SH-09, SH-10).
@@ -106,7 +107,9 @@ struct Sidebar: View {
             }
             SwiftUI.Section("Chats") {
                 NavigationLink(value: SidebarItem.search) {
-                    Label { rowTitle("Search") } icon: { Image(systemName: "magnifyingglass") }
+                    Label { rowTitle("Search") } icon: {
+                        rowIcon(Image(systemName: "magnifyingglass"), for: .search)
+                    }
                 }
                 flyout(.pinned)
                 rows(lists.pinned)
@@ -138,8 +141,14 @@ struct Sidebar: View {
     /// A destination: its name and icon (the Coach mark for AI Coach, SH-04).
     private func destination(_ page: Page) -> some View {
         NavigationLink(value: SidebarItem.page(page)) {
-            Label { rowTitle(page.label) } icon: { page.icon }
+            Label { rowTitle(page.label) } icon: { rowIcon(page.icon, for: .page(page)) }
         }
+    }
+
+    /// A destination's icon in the web's Ink, except in the selected row, where the system colors
+    /// it against its highlight.
+    @ViewBuilder private func rowIcon(_ icon: Image, for item: SidebarItem) -> some View {
+        if selection == item { icon } else { icon.foregroundStyle(.ink) }
     }
 
     /// A row's name in the web's 15 px Inter, scaled with Dynamic Type.
@@ -570,10 +579,19 @@ private struct HistoryRow: View {
                     .foregroundStyle(.muted)
                     .monospacedDigit()
             }
+            .font(.inter(.regular, size: 14, relativeTo: .body))
+            // The open one in Ink Strong on Row Tint, one weight, so a row never reflows.
+            .foregroundStyle(active ? Color.inkStrong : Color.ink)
             .padding(.horizontal, 10)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .background(active ? Color.row : .clear, in: .rect(cornerRadius: 8))
+            .contentShape(.rect(cornerRadius: 8))
         }
-        .buttonStyle(PanelRowStyle(active: active))
+        // The system's press, focus ring and, on iPad, pointer highlight.
+        .buttonStyle(.borderless)
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
         .accessibilityAddTraits(active ? [.isSelected] : [])
     }
 }
@@ -676,49 +694,6 @@ struct ChatHistorySections: View {
         refocus = row.id
         kept = row.id
         bridge.pinCoachChat(row.itemId, !row.pinned)
-    }
-}
-
-
-// MARK: - Pieces
-
-/// A flyout row's look: Row Tint on hover (and while open, `active`, in medium Ink Strong). The
-/// focus ring is DESIGN.md's 2 pt Progress Green.
-private struct PanelRowStyle: ButtonStyle {
-    var size: CGFloat = 14
-    var active = false
-
-    func makeBody(configuration: Configuration) -> some View {
-        PanelRowBody(style: self, configuration: configuration)
-    }
-}
-
-private struct PanelRowBody: View {
-    let style: PanelRowStyle
-    let configuration: ButtonStyleConfiguration
-
-    @Environment(\.isFocused) private var isFocused
-    @State private var hovering = false
-
-    var body: some View {
-        let lit = hovering || configuration.isPressed
-        configuration.label
-            .font(.inter(style.active ? .medium : .regular, size: style.size, relativeTo: .body))
-            .foregroundStyle(lit || style.active ? Color.inkStrong : Color.ink)
-            .background {
-                if lit || style.active {
-                    RoundedRectangle(cornerRadius: 8).fill(.row)
-                }
-            }
-            .contentShape(.rect(cornerRadius: 8))
-            .overlay {
-                if isFocused {
-                    RoundedRectangle(cornerRadius: 8).strokeBorder(.focus, lineWidth: 2)
-                }
-            }
-            .focusEffectDisabled()
-            .onHover { hovering = $0 }
-            .motion(Motion.feedback, value: lit)
     }
 }
 

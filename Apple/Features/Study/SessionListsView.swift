@@ -171,9 +171,10 @@ enum SessionLists {
         )
     }
 
-    /// The row's icon: Lucide BookOpen for a study session, UsersRound for a mock.
-    static func systemImage(_ kind: SessionItems.Kind) -> String {
-        kind == .study ? "book" : "person.2"
+    /// The row's icon (an `Image(icon:)` name): BookOpen (SF's book) for a study session, the
+    /// web's UsersRound for a mock.
+    static func icon(_ kind: SessionItems.Kind) -> String {
+        kind == .study ? "book" : "lucide.users-round"
     }
 }
 
@@ -218,7 +219,7 @@ private struct JumpBackInList: View, Equatable {
         ActionList(title: list.title) {
             ForEach(list.rows) { row in
                 ActionRow(
-                    systemImage: SessionLists.systemImage(row.kind),
+                    icon: SessionLists.icon(row.kind),
                     title: row.title,
                     meta: row.meta,
                     suggestion: row.suggestion
@@ -454,7 +455,7 @@ private struct SessionPickUpRow: View {
                         meter.frame(width: 140)
                         whenText.frame(width: 88, alignment: .trailing)
                         Image(systemName: "arrow.right")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.system(size: 15, weight: .medium))
                             .foregroundStyle(.iconMuted)
                             .frame(width: 16)
                             .accessibilityHidden(true)
@@ -635,11 +636,12 @@ private struct SessionFinishedRow: View {
         .accessibilityElement(children: .contain)
     }
 
+    /// The curriculum's Done mark at the web's 18 pt, read as the web's "Finished".
     private var check: some View {
-        Image(systemName: "checkmark.circle.fill")
-            .font(.system(size: 18))
-            .foregroundStyle(.status)
+        StatusIcon(status: .complete, size: 18)
+            .accessibilityElement(children: .ignore)
             .accessibilityLabel("Finished")
+            .accessibilityAddTraits(.isImage)
     }
 
     /// `min-w-0 flex-1`: no width of its own when the line is measured (flex-basis 0), so the pill
@@ -659,7 +661,7 @@ private struct SessionFinishedRow: View {
             .fixedSize(horizontal: typeSize.isAccessibilitySize ? false : true, vertical: true)
     }
 
-    /// `.study-done-action`: the app's secondary pill, 12.5 pt medium.
+    /// `.study-done-action`: the web's outlined pill (the app's secondary), 12.5 pt medium.
     private var button: some View {
         Button(action: action) {
             Text(item.action)

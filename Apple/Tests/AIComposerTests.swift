@@ -56,8 +56,8 @@ import Testing
             value: "Keep my draft", onChange: { _ in }, onSend: {}, label: "Message",
             onDictate: {}, onVoice: {},
             actions: [
-                ComposerAction(systemImage: "book", label: "Choose lesson", detail: "From this topic", action: {}),
-                ComposerAction(systemImage: "square", label: "End drill", action: {}),
+                ComposerAction(icon: "book", label: "Choose lesson", detail: "From this topic", action: {}),
+                ComposerAction(icon: "square", label: "End drill", action: {}),
             ])
         #expect(composer.placeholder == "Ask Coach")
         #expect(AIComposer.placeholder(composer.placeholder, voiceActive: false, dictating: false) == "Ask Coach")

@@ -34,6 +34,12 @@ private func pickerMode(_ type: CoachMode.SessionType) -> CoachMode {
     }
 }
 
+/// The web's Lucide size-4 icon at stroke 2: its own glyph at 16 pt medium, or SF's book at 15
+/// (SF draws a size larger than Lucide).
+private func modeIconFont(_ mode: CoachMode) -> Font {
+    .system(size: Image.isWebGlyph(mode.symbol) ? 16 : 15, weight: .medium)
+}
+
 /// The web's 13 px medium pill text and 13.5 px label text, at the same size on every device and
 /// scaling with Dynamic Type.
 private let pillFont = Font.custom(TextStyle.Weight.medium.postScriptName, size: 13, relativeTo: .footnote)
@@ -50,7 +56,12 @@ struct SessionPicker: View {
         SwiftUI.Menu {
             Picker("Mode", selection: Binding(get: { value }, set: { onChange($0) })) {
                 ForEach(types, id: \.self) { type in
-                    SwiftUI.Label(pickerMode(type).name, systemImage: pickerMode(type).symbol).tag(type)
+                    SwiftUI.Label {
+                        Text(pickerMode(type).name)
+                    } icon: {
+                        Image(icon: pickerMode(type).symbol)
+                    }
+                    .tag(type)
                 }
             }
             .pickerStyle(.inline)
@@ -77,9 +88,9 @@ struct SessionPicker: View {
 
     private func pill(showName: Bool) -> some View {
         HStack(spacing: 6) {
-            // The type crossfades as it changes. Lucide size-4 at stroke 2 is SF 15 medium.
-            Image(systemName: current.symbol)
-                .font(.system(size: 15, weight: .medium))
+            // The type crossfades as it changes.
+            Image(icon: current.symbol)
+                .font(modeIconFont(current))
                 .foregroundStyle(.brand)
                 .frame(width: 16, height: 16)
                 .id(value)
@@ -98,8 +109,9 @@ struct SessionPicker: View {
                 .lineLimit(1)
                 .fixedSize()
             }
+            // ChevronDown size-4 at stroke 1.75 is SF 15 regular.
             Image(systemName: "chevron.down")
-                .font(.system(size: 13, weight: .regular))
+                .font(.system(size: 15, weight: .regular))
                 .foregroundStyle(.iconMuted)
                 .frame(width: 16, height: 16)
         }
@@ -120,8 +132,8 @@ struct ModeLabel: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Image(systemName: mode.symbol)
-                .font(.system(size: 15, weight: .medium))
+            Image(icon: mode.symbol)
+                .font(modeIconFont(mode))
                 .frame(width: 16, height: 16)
             Text(pickerName(mode))
                 .font(labelFont)

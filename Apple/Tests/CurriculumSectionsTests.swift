@@ -1,5 +1,11 @@
 import Foundation
+import SwiftUI
 import Testing
+#if canImport(UIKit)
+import UIKit
+#else
+import AppKit
+#endif
 @testable import WSPPrep
 
 /// The Study library (src/components/home/CurriculumSections.tsx) against what the web rendered
@@ -137,5 +143,28 @@ struct CurriculumSectionsTests {
         for icon in icons where icon != "Notebook" {
             #expect(LessonIcon.symbol(icon).name != LessonIcon.symbol("NotAnIcon").name, "\(icon)")
         }
+    }
+
+    /// Every lesson icon, and its `.fill` twin where the card colors one, is an SF Symbol on this
+    /// system or one of the web's glyphs in the app's assets: a wrong name draws nothing.
+    @Test func everyLessonSymbolExists() async throws {
+        let catalog = try await ContentStore.shared.content()
+        let icons = Set(catalog.chapters.flatMap { $0.sections.flatMap { $0.lessons.map(\.icon) } })
+        for icon in icons {
+            let symbol = LessonIcon.symbol(icon)
+            for name in symbol.fills ? [symbol.name, symbol.name + ".fill"] : [symbol.name] {
+                #expect(Self.symbolExists(name), "\(icon): \(name)")
+            }
+        }
+    }
+
+    private static func symbolExists(_ name: String) -> Bool {
+        #if canImport(UIKit)
+        Image.isWebGlyph(name) ? UIImage(named: name) != nil : UIImage(systemName: name) != nil
+        #else
+        Image.isWebGlyph(name)
+            ? NSImage(named: name) != nil
+            : NSImage(systemSymbolName: name, accessibilityDescription: nil) != nil
+        #endif
     }
 }

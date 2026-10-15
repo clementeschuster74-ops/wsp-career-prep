@@ -155,7 +155,7 @@ struct StudySetsView<Header: View>: View {
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.trailing, 8)
-                MetaSymbol("chevron.right", size: 20, weight: .medium)
+                MetaSymbol("chevron.right", size: 20, weight: .regular)
                     .foregroundStyle(.iconMuted)
                     .frame(width: 44, height: 44)
             }
@@ -394,7 +394,7 @@ struct StudySetScreen: View {
                 }
             }
         } label: {
-            Label("Set actions", systemImage: "ellipsis.circle")
+            Label("Set actions", systemImage: "ellipsis")
         }
         .help("More")
     }

@@ -161,6 +161,9 @@ struct FilterMenu: View {
         .animation(reduceMotion ? nil : Motion.reveal, value: chips.map(\.key))
     }
 
+    /// The web's outlined Filters button (FilterControls.tsx:303-311): 13 pt regular Ink inside a
+    /// Control Border rule, no fill; Ink Strong with On Ink text while its list is open, the count's
+    /// colours swapped. Only its colours change.
     private var filtersButton: some View {
         let on = chips.count
         return Button { open.toggle() } label: {
@@ -172,29 +175,26 @@ struct FilterMenu: View {
                             .font(.inter(.semibold, size: 10.5, relativeTo: .caption2))
                             .monospacedDigit()
                             .contentTransition(.numericText())
-                            .foregroundStyle(Color.onInk)
+                            .foregroundStyle(open ? Color.inkStrong : .onInk)
                             .padding(.horizontal, 4)
                             .frame(minWidth: 16, minHeight: 16)
-                            .background(Color.inkStrong, in: .capsule)
+                            .background(open ? Color.onInk : .inkStrong, in: .capsule)
                             .transition(.opacity)
                     }
                 }
             } icon: {
-                Image(systemName: "slider.horizontal.3")
+                // SlidersHorizontal, 14 px at a 2 stroke.
+                MetaSymbol("lucide.sliders-horizontal", size: 14, weight: .medium)
             }
-            // In the bank's List row the automatic style is the row's (an accent icon in the row's
-            // icon column), which shrank the button to its icon with the title hidden.
-            .labelStyle(.titleAndIcon)
-            .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
+            .labelStyle(.chip)
+            .font(.inter(.regular, size: 13, relativeTo: .footnote))
+            .foregroundStyle(open ? Color.onInk : .ink)
         }
-        .buttonStyle(.bordered)
-        #if os(iOS)
-        .controlSize(.large)
-        #endif
+        // Page at rest, the web's no fill.
+        .outlineButton(.box, fill: open ? .inkStrong : .page, border: open ? .inkStrong : .controlBorder)
         // Never squeezed: with too little room left beside the bank's toggles, the menu starts the
         // next line (ToolbarFlow), as the web's Filters button wraps.
         .fixedSize(horizontal: true, vertical: false)
-        .tint(Color.ink)
         .accessibilityLabel(Text(verbatim: FilterControls.buttonLabel(on: on)))
         .popover(isPresented: $open) {
             FilterList(
@@ -212,8 +212,9 @@ struct FilterMenu: View {
     }
 }
 
-/// A chip of what's on (here and in the question page's Browsing line). Removable: one bordered
-/// button, the whole chip its target ("Remove Hard"); otherwise the web's Tab capsule, read only.
+/// A chip of what's on (here and in the question page's Browsing line), the web's Tab capsule.
+/// Removable: the system's prominent capsule button in Tab, the whole chip its target ("Remove
+/// Hard"); otherwise read only.
 struct FilterChipButton: View {
     let chip: FilterControls.FilterChip
 
@@ -222,19 +223,21 @@ struct FilterChipButton: View {
             Button(action: remove) {
                 HStack(spacing: 6) {
                     face
-                    Image(systemName: "xmark")
-                        .imageScale(.small)
+                    // X, 12 px at a 2.25 stroke.
+                    MetaSymbol("xmark", size: 12, weight: .semibold)
                         .foregroundStyle(Color.iconMuted)
                 }
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
             // 44 pt on touch screens, as the web's chips there; the Mac keeps them small.
             #if os(iOS)
             .controlSize(.large)
             #else
             .controlSize(.small)
             #endif
-            .tint(Color.ink)
+            .tint(Color.tab)
+            .foregroundStyle(Color.ink)
             .accessibilityLabel(Text(verbatim: FilterControls.removeLabel(chip.label)))
         } else {
             face
@@ -291,12 +294,17 @@ private struct FilterList: View {
                             row(o.label, icon: o.icon, on: o.id == sort.value) { sort.onChange(o.id) }
                         }
                     } header: {
-                        header("Sort by", icon: nil)
+                        // ArrowDownUp, mirrored as the bank's Sort chip draws it.
+                        header("Sort by", icon: AnyView(MetaSymbol("arrow.up.arrow.down", size: 16, weight: .regular).scaleEffect(x: -1, y: 1)))
                     }
                 }
                 SwiftUI.Section {
-                    Button("Clear all", role: .destructive, action: onClear)
-                        .disabled(!anyOn)
+                    Button(role: .destructive, action: onClear) {
+                        Text(verbatim: "Clear all")
+                            // The web's Level Hard, Icon Faint while nothing is on, not the system red.
+                            .foregroundStyle(anyOn ? Color.levelHard : .iconFaint)
+                    }
+                    .disabled(!anyOn)
                 }
             }
             .formStyle(.grouped)
@@ -379,7 +387,7 @@ struct FilterButtons: View {
                 .accessibilityLabel(Text(verbatim: f.label))
             }
             toggle(on: starred, color: .star, action: onStarred) {
-                Label("Starred", systemImage: StudyMark.star.symbol(filled: starred))
+                Label { Text(verbatim: "Starred") } icon: { StarMark(on: starred) }
             }
         }
     }
@@ -407,6 +415,24 @@ struct FilterButtons: View {
             .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
             .tint(on ? color : Color.ink)
     }
+}
+
+// MARK: - Chip label
+
+/// A Label as the web's chips and buttons lay theirs out: the icon, then the title `gap-1.5`
+/// (6 pt) after it. In a List row `.titleAndIcon` keeps the row's icon column, a wide gap, and the
+/// automatic style draws only the icon.
+struct ChipLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 6) {
+            configuration.icon
+            configuration.title
+        }
+    }
+}
+
+extension LabelStyle where Self == ChipLabelStyle {
+    static var chip: ChipLabelStyle { ChipLabelStyle() }
 }
 
 // MARK: - Layout
@@ -467,15 +493,15 @@ private struct FilterControlsPreview: View {
     private var facets: [FilterControls.Facet] {
         [
             FilterControls.Facet(
-                key: "tiers", label: "Frequency", icon: AnyView(Image(systemName: "flame")),
+                key: "tiers", label: "Frequency", icon: AnyView(MetaSymbol("flame", size: 16, weight: .regular)),
                 options: QuestionMeta.LIST_TIERS.map { t in Option(id: t.id.rawValue, label: t.label, icon: AnyView(TierIcon(tier: t.id))) },
                 selected: view.tiers.map { $0.rawValue }),
             FilterControls.Facet(
-                key: "difficulties", label: "Difficulty", icon: AnyView(Image(systemName: "chart.bar")),
+                key: "difficulties", label: "Difficulty", icon: AnyView(MetaSymbol("lucide.chart-no-axes-column-increasing", size: 16, weight: .regular)),
                 options: QuestionMeta.DIFFICULTIES.map { d in Option(id: d.id.rawValue, label: d.label, icon: AnyView(DifficultyIcon(level: d.id))) },
                 selected: view.difficulties.map { $0.rawValue }),
             FilterControls.Facet(
-                key: "scores", label: "Score", icon: AnyView(Image(systemName: "gauge.with.dots.needle.33percent")),
+                key: "scores", label: "Score", icon: AnyView(MetaSymbol("lucide.gauge", size: 16, weight: .regular)),
                 options: QuestionMeta.SCORE_BANDS.map { b in Option(id: b.id.rawValue, label: b.label, icon: AnyView(ScoreDot(band: b.id))) },
                 selected: view.scores.map { $0.rawValue }),
         ]
