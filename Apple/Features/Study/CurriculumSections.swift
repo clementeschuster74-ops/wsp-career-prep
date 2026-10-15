@@ -19,13 +19,13 @@ import SwiftUI
 // stops growing at AX1.
 //
 // Native touches: when nothing matches, the web's one line is the title of the system empty-state
-// layout (`EmptyState`, PlaceholderPage.swift; senior review finding 10), in the list's place under
+// layout (`EmptyState`, Shared/Components/EmptyState.swift; senior review finding 10), in the list's place under
 // the filters on every width; VoiceOver reads it as a header.
 
 /// The sessions of `curriculum`, grouped by section, filtered by the search `query` and the Status
 /// filter (`status`); a card opens its session through `onOpen`.
 struct CurriculumSections: View {
-    let curriculum: [Section]
+    let curriculum: [CurriculumSection]
     var query: String = ""
     /// The Status filter: only sessions in this state, or all of them.
     var status: SessionStatus.LessonStatus? = nil
@@ -34,7 +34,7 @@ struct CurriculumSections: View {
     // Explicit: the private @State below would make the memberwise init file-private, and the
     // shell (AppShell) builds this view.
     init(
-        curriculum: [Section],
+        curriculum: [CurriculumSection],
         query: String = "",
         status: SessionStatus.LessonStatus? = nil,
         onOpen: ((String) -> Void)? = nil
@@ -88,7 +88,7 @@ struct CurriculumSections: View {
 
     /// One section as the library shows it: its row (for the icon color) and the sessions to show.
     struct Match: Hashable, Sendable {
-        let section: Section
+        let section: CurriculumSection
         /// The section's position in its topic, picked before filtering, so a section keeps its
         /// color while searching.
         let row: Int
@@ -99,7 +99,7 @@ struct CurriculumSections: View {
 
     /// The web's `matching`: the lessons whose title or intro match, or every lesson in a section
     /// whose name matches; sections with none left out.
-    nonisolated static func matching(_ curriculum: [Section], _ query: String) -> [Match] {
+    nonisolated static func matching(_ curriculum: [CurriculumSection], _ query: String) -> [Match] {
         let q = Utils.normalize(Utils.trim(query))
         // Bytes, as JavaScript's `includes` compares code units (see `Questions.matchesSearch`).
         func has(_ text: String) -> Bool { Utils.normalize(text).utf8.firstRange(of: q.utf8) != nil }
@@ -119,7 +119,7 @@ struct CurriculumSections: View {
     /// The sections the library shows: the search's matches, then only sessions in the Status
     /// filter's state (all when nil), sections left empty dropped.
     nonisolated static func shown(
-        _ curriculum: [Section],
+        _ curriculum: [CurriculumSection],
         _ query: String,
         only: SessionStatus.LessonStatus?,
         status: (Lesson) -> SessionStatus.LessonStatus

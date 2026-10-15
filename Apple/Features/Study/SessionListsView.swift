@@ -307,12 +307,17 @@ struct SessionsOverview: View {
                         SessionPickUpRow(item: item, when: Utils.relativeDay(item.at, now), wide: wide) {
                             router.open(item.to)
                         }
-                        .transition(Motion.transition(reduceMotion: reduceMotion))
+                        // The rows Show all adds fade in where they sit; nothing above them moves.
+                        .transition(.opacity)
                     }
                 }
                 if items.count > SessionLists.SHOWN {
-                    Button(SessionLists.toggle(all: all, count: items.count)) {
+                    Button {
                         withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { all.toggle() }
+                    } label: {
+                        // "Show all 5" and "Show fewer" swap in place.
+                        Text(SessionLists.toggle(all: all, count: items.count))
+                            .animation(nil, value: all)
                     }
                     .buttonStyle(SessionLinkStyle())
                 }

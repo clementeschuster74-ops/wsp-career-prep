@@ -42,7 +42,7 @@ enum Curriculum {
     }
 
     /// `CURRICULA[topic]`: the topic's sections, empty for a name that isn't a topic.
-    static func sections(_ topic: String, in catalog: Catalog) -> [Section] {
+    static func sections(_ topic: String, in catalog: Catalog) -> [CurriculumSection] {
         catalog.chapters.first { $0.name == topic }?.sections ?? []
     }
 
