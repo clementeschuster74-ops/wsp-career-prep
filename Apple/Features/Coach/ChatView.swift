@@ -20,7 +20,12 @@ import AppKit
 // Coach's context ledger shrinks to one card above the conversation (question, answer access and
 // its switch). iPad and Mac keep the web's breadcrumb bar ("AI Coach / Chat", App.tsx:226-230)
 // pinned above the Coach's 820 pt reading column, with New chat (the Coach's own header control)
-// at its trailing end, and the Coach's full intro line.
+// at its trailing end, and the Coach's full intro line. Not connected, both show the system
+// empty-state layout centered in the space under the bar, where the web's overlay sits.
+//
+// Native touches: the not-connected state uses the system's `ContentUnavailableView` layout
+// (`EmptyState`, senior review finding 10) with the web's Coach mark, copy, held message and
+// Reconnect; VoiceOver reads the heading as a header, then the message, the held text and Reconnect.
 
 /// The Chat for `Route.chat(thread:)`: a thread from the sidebar or Search, or nil for a new chat.
 /// It draws its own Ask breadcrumb (the web's `.ask-crumb` bar, App.tsx:226-230), `gutter` in from
@@ -480,26 +485,16 @@ private struct ChatScreen: View {
 
     // MARK: Not connected (C-35, C-37)
 
-    /// Centered when it fits, scrolling when it doesn't (AX5, a long unsent message).
+    /// The system empty-state layout (`EmptyState`) with the web's Coach mark, heading, copy, the
+    /// held message and Reconnect; centered, scrolling when it doesn't fit (AX5, a long unsent
+    /// message).
     private var notConnected: some View {
-        ViewThatFits(in: .vertical) {
-            notConnectedContent.frame(maxHeight: .infinity)
-            ScrollView { notConnectedContent }
-        }
-    }
-
-    private var notConnectedContent: some View {
-        VStack(spacing: 16) {
+        EmptyState(
+            "Coach is not connected",
+            message: ChatModel.notConnectedCopy(gateway: GatewaySettings.baseURL != nil, place: GatewaySettings.place(regularWidth: regular))
+        ) {
             CoachMark(size: 48).foregroundStyle(.ink)
-            Text("Coach is not connected")
-                .font(.custom(TextStyle.Weight.semibold.postScriptName, size: 24, relativeTo: .title2))
-                .foregroundStyle(.ink)
-                .accessibilityAddTraits(.isHeader)
-            Text(ChatModel.notConnectedCopy(gateway: GatewaySettings.baseURL != nil, place: GatewaySettings.place(regularWidth: regular)))
-                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 14, relativeTo: .body))
-                .lineSpacing(4)
-                .foregroundStyle(.muted)
-                .frame(maxWidth: 448)
+        } detail: {
             if case .ask(let text, _)? = model.held {
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Not sent yet. It goes to the Coach when it reconnects:")
@@ -522,6 +517,7 @@ private struct ChatScreen: View {
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: 448, alignment: .leading)
             }
+        } actions: {
             Button {
                 Task { await model.connect() }
             } label: {
@@ -529,11 +525,8 @@ private struct ChatScreen: View {
             }
             .buttonStyle(.primary)
         }
-        .multilineTextAlignment(.center)
         .padding(.horizontal, regular ? 40 : 16)
-        .padding(.vertical, 32)
-        .frame(maxWidth: .infinity)
-        .accessibilityElement(children: .contain)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     // MARK: Conversation (C-33)
