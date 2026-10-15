@@ -23,6 +23,14 @@ import SwiftUI
 /// bar's own item, since a box inside the bar's glass would be a second frame; the words stay as
 /// the menu's heading. In the page (`.field`, `.stacked`) nothing moved: it is the web's phone
 /// control with its 16 px select text. At accessibility sizes `.field` stacks as `.stacked` does.
+///
+/// Native touches:
+/// - The role list is the system menu (on iOS 26 and macOS 26 its glass), the current role checked,
+///   as the web's select opens the system's list.
+/// - A selection tap (`.sensoryFeedback(.selection)`) when the student picks another role here.
+/// - Hover on iPad and Mac: Row Tint on the box, as the web's `hover:bg-row` (at once, no fade).
+/// - In a navigation bar, the system's bar item and its glass; the large content viewer shows the
+///   whole "Preparing for [role]" at accessibility sizes.
 struct RolePicker: View {
     enum Style: Sendable {
         case automatic, field, stacked, toolbar
@@ -100,6 +108,8 @@ struct RolePicker: View {
         .menuStyle(.button)
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
+        // The box draws DESIGN.md's ring itself (SelectBox), in place of the system's.
+        .focusEffectDisabled()
         .accessibilityLabel("Role")
         .accessibilityValue(Text(verbatim: roleStore.role))
         .help(Text("Preparing for \(roleStore.role)"))
@@ -170,12 +180,16 @@ struct RolePicker: View {
 
 /// The select's box: `min-h-11 rounded-lg border border-control-border bg-surface py-2 pr-9 pl-3`,
 /// the role `font-medium text-ink-strong leading-5`, the chevron 16 pt at `right-2.5`, Row Tint
-/// under the pointer. `fill` stretches it over the rest of the row (phones).
+/// under the pointer (no transition, as the web's select has none), and with keyboard focus the
+/// web's `:focus-visible` ring: 2 pt Focus, 3 pt outside. `fill` stretches it over the rest of the
+/// row (phones).
 private struct SelectBox: View {
     let role: String
     let size: CGFloat
     let fill: Bool
     @State private var hovering = false
+    /// The menu's focus: the box is its label.
+    @Environment(\.isFocused) private var focused
     @ScaledMetric(relativeTo: .footnote) private var chevron: CGFloat = 16
 
     var body: some View {
@@ -198,9 +212,9 @@ private struct SelectBox: View {
             }
             .background(hovering ? Color.row : .surface, in: RoundedRectangle(cornerRadius: 8))
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.controlBorder))
+            .overlay { if focused { RoundedRectangle(cornerRadius: 11).strokeBorder(.focus, lineWidth: 2).padding(-5) } }
             .contentShape(RoundedRectangle(cornerRadius: 8))
             .onHover { hovering = $0 }
-            .motion(Motion.feedback, value: hovering)
     }
 }
 

@@ -8,9 +8,14 @@ import SwiftUI
 // so it has no port.
 //
 // iPhone (the web at 375 px): nothing moved. The meta line wraps onto a second row when it doesn't
-// fit, as the web's phone `.question-meta` does; the chips keep the web's 28 pt look with a 44 pt
-// target on touch screens. Sizes are the web's: the meta line 13 px regular, a chip 12 px medium,
-// "Also asked as" 12 px medium in a row (13 px semibold on the question page) over 14 px wordings.
+// fit, as the web's phone `.question-meta` does. A chip is 28 pt tall on the Mac and 44 pt on
+// iPhone and iPad, as the web's touch rule (index.css `(max-width: 700px), (pointer: coarse)`)
+// draws it. Sizes are the web's: the meta line 13 px regular, a chip 12 px medium, "Also asked as"
+// 12 px medium in a row (13 px semibold on the question page) over 14 px wordings.
+//
+// Native touches: the chip's chevron turns and the wordings open with Motion's disclosure spring
+// (at once, or a fade, with Reduce Motion on). The marks stay the web's own outlines (MarkIcon), so
+// SF symbol effects don't apply to them; a pressed mark grows instead (`markGrow`).
 
 /// What the views below show, as plain values, so the parity test can pin them to the web's.
 enum MetaIcons {
@@ -479,13 +484,18 @@ struct ToggleChip: View {
             }
         }
         .buttonStyle(ChipStyle())
+        #if os(iOS)
+        // The chip's own Row Tint is its pointer effect on iPad, as on the web.
+        .hoverEffectDisabled()
+        #endif
         .accessibilityValue(Text(verbatim: open ? "Expanded" : "Collapsed"))
     }
 }
 
-/// The web's `secondaryButton` cut down to a 28 pt chip: Surface with a Hairline Hover outline and
-/// Ink text, Row Tint and Ink Strong under the pointer or a finger. The target is 44 pt tall on
-/// iPhone and iPad.
+/// The web's `secondaryButton` cut down to a 28 pt chip (`h-7 min-h-7`): Surface with a Hairline
+/// Hover outline and Ink text, Row Tint and Ink Strong under the pointer or a finger. On iPhone and
+/// iPad it is 44 pt tall, the chip itself and not only its target, as index.css's touch rule
+/// (`min-height: 44px` on every workspace button) draws it at 375 px and on any touch screen.
 private struct ChipStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         ChipLabel(configuration: configuration)
@@ -496,7 +506,15 @@ private struct ChipLabel: View {
     let configuration: ButtonStyleConfiguration
     @Environment(\.isFocused) private var isFocused
     @State private var hovering = false
-    @ScaledMetric(relativeTo: .caption) private var height: CGFloat = 28
+    @ScaledMetric(relativeTo: .caption) private var chipHeight: CGFloat = 28
+    /// 28 pt on the Mac; at least 44 on touch, growing as the 28 pt chip does with Dynamic Type.
+    private var height: CGFloat {
+        #if os(iOS)
+        return max(44, chipHeight)
+        #else
+        return chipHeight
+        #endif
+    }
 
     var body: some View {
         let lit = hovering || configuration.isPressed
@@ -515,10 +533,7 @@ private struct ChipLabel: View {
                 if isFocused { Capsule().strokeBorder(.focus, lineWidth: 2).padding(-5) }
             }
             .motion(Motion.feedback, value: lit)
-            #if os(iOS)
-            .frame(minHeight: 44)
-            #endif
-            .contentShape(Rectangle())
+            .contentShape(Capsule())
             .focusEffectDisabled()
             .onHover { hovering = $0 }
     }

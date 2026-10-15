@@ -25,10 +25,20 @@ import SwiftUI
 // sheet: Frequency, Difficulty, Score, Starred where a list has it, Sort, then Clear all, in the web's
 // order, rows, icons, checks and copy. Each group is headed by its facet's name in the style of the
 // web's "Filter by" heading, since every group is open at once and that heading would repeat five
-// times. Picking keeps the sheet open, as picking keeps the web's menu open; Close dismisses it. The
-// chips and the inline Clear all stay beside the button, unchanged; a whole chip is its remove
-// target, 44 pt tall, as the web's is up to 900 px. `FilterButtons` keeps the web's phone layout:
-// the segmented groups wrap onto lines, 44 pt tall, and stack their buttons at accessibility sizes.
+// times. Picking keeps the sheet open, as picking keeps the web's menu open; Close or a drag down
+// dismisses it. The chips and the inline Clear all stay beside the button, unchanged; a whole chip
+// is its remove target, 44 pt tall, as the web's is up to 900 px, and its × sits in the 44 pt wide
+// box the web's touch rule gives it. `FilterButtons` keeps the web's phone layout: the segmented
+// groups wrap onto lines, 44 pt tall, and stack their buttons at accessibility sizes.
+//
+// Native touches:
+// - Liquid Glass chrome: the iPhone sheet is the system's (medium and large detents, a visible drag
+//   indicator, its own glass background, Close in its toolbar); the iPad and Mac popover is the
+//   system's, holding the web's card.
+// - A selection tap (`.sensoryFeedback(.selection)`) when a pick in the sheet changes the filters.
+// - The badge's count rolls (`.contentTransition(.numericText())`); chips and the badge pop in with
+//   a `Motion.reveal` spring, the rest of the row easing aside. Reduce Motion: no pop, no movement.
+// - Hover on iPad and Mac: Row Tint on rows and the button, Ink Strong on a chip's ×.
 
 // MARK: - Rules
 
@@ -453,7 +463,9 @@ struct FilterMenu: View {
 
     var body: some View {
         let on = chips.count
-        let pop: AnyTransition = reduceMotion ? .identity : .scale(scale: 0.92).combined(with: .opacity)
+        // The web's `enter-pop`: in only (chips and the badge leave at once), and none with Reduce Motion.
+        let pop: AnyTransition = reduceMotion
+            ? .identity : .asymmetric(insertion: .scale(scale: 0.92).combined(with: .opacity), removal: .identity)
         FilterFlow(spacing: 8) {
             trigger(on: on, pop: pop)
             ForEach(chips) { chip in
@@ -465,7 +477,8 @@ struct FilterMenu: View {
                     .transition(pop)
             }
         }
-        .motion(Motion.reveal, value: chips.map(\.key))
+        // With Reduce Motion nothing moves: the row takes its new layout at once, as the web's does.
+        .animation(reduceMotion ? nil : Motion.reveal, value: chips.map(\.key))
     }
 
     private func trigger(on: Int, pop: AnyTransition) -> some View {
@@ -661,8 +674,11 @@ private struct FilterMenuPanel: View {
         }
     }
 
+    /// Lucide ArrowDownUp: the down arrow on the left, the up arrow on the right (SF's mirrored).
     private var sortIcon: some View {
-        Image(systemName: "arrow.up.arrow.down").font(.system(size: 13, weight: .medium))
+        Image(systemName: "arrow.up.arrow.down")
+            .font(.system(size: 13, weight: .medium))
+            .scaleEffect(x: -1, y: 1)
     }
 
     /// A facet (or Sort) with what it's set to under its name, opening its options beside it.
@@ -782,7 +798,6 @@ private struct FilterSheet: View {
                 }
                 .padding(.vertical, 6)
             }
-            .background(.surface)
             .navigationTitle(Text(verbatim: "Filters"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -795,7 +810,7 @@ private struct FilterSheet: View {
         }
         .sensoryFeedback(.selection, trigger: spec)
         .presentationDetents([.medium, .large])
-        .presentationBackground(.surface)
+        .presentationDragIndicator(.visible)
     }
 
     /// One facet (or Sort): its name in the style of the web's "Filter by" heading, then its options.
@@ -952,8 +967,9 @@ private struct ClearLinkStyle: ButtonStyle {
     }
 }
 
-/// A chip of what's on: Tab fill, 26 pt capsule, 12 pt Ink label and its × (Icon Muted, Ink Strong
-/// under the pointer). On iPhone and iPad the whole chip, 44 pt tall, is the remove target.
+/// A chip of what's on: Tab fill, 26 pt capsule (10 pt in, 4 pt after the ×), 12 pt Ink label and
+/// its × (Icon Muted, Ink Strong under the pointer). On iPhone and iPad the whole chip, 44 pt tall,
+/// is the remove target.
 private struct ChipView: View {
     let chip: FilterControls.FilterChip
 
@@ -968,10 +984,12 @@ private struct ChipView: View {
             #if os(iOS)
             Button(action: remove) {
                 face(x: true)
+                    .modifier(CapsuleFocusRing())
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
             }
                 .buttonStyle(.plain)
+                .focusEffectDisabled()
                 .onHover { hovering = $0 }
                 .accessibilityLabel(Text(verbatim: FilterControls.removeLabel(chip.label)))
             #else
@@ -989,8 +1007,9 @@ private struct ChipView: View {
             if x {
                 xmark
             } else if let remove = chip.remove {
-                Button(action: remove) { xmark }
+                Button(action: remove) { xmark.modifier(CapsuleFocusRing()) }
                     .buttonStyle(.plain)
+                    .focusEffectDisabled()
                     .onHover { hovering = $0 }
                     .accessibilityLabel(Text(verbatim: FilterControls.removeLabel(chip.label)))
             }
@@ -998,7 +1017,7 @@ private struct ChipView: View {
         .font(webFont(12))
         .foregroundStyle(.ink)
         .padding(.leading, 10)
-        .padding(.trailing, chip.remove == nil ? 10 : 4)
+        .padding(.trailing, 4)
         .frame(minHeight: height)
         .background(Capsule().fill(.tab))
     }
@@ -1007,13 +1026,24 @@ private struct ChipView: View {
         Image(systemName: "xmark")
             .font(.system(size: 9, weight: .bold))
             .foregroundStyle(hovering ? Color.inkStrong : .iconMuted)
-            .frame(width: xBox, height: xBox)
-            .contentShape(Circle())
+            // The web's × is a 16 px circle, 44 px wide where its touch rule applies (iPhone, iPad).
+            .frame(width: max(xBox, touchTarget), height: xBox)
+            .contentShape(Capsule())
             .motion(Motion.feedback, value: hovering)
     }
 }
 
 // MARK: - Shared pieces
+
+/// DESIGN.md's focus ring (the web's global `:focus-visible`): 2 pt Focus, 3 pt outside, following the
+/// capsule or circle it rings. Reads the focus of the button whose label it's in.
+private struct CapsuleFocusRing: ViewModifier {
+    @Environment(\.isFocused) private var focused
+
+    func body(content: Content) -> some View {
+        content.overlay { if focused { Capsule().strokeBorder(.focus, lineWidth: 2).padding(-5) } }
+    }
+}
 
 /// A button style's body with what the web's `hover:` and `focus-visible:` read: lit under the
 /// pointer or a finger (when enabled), and whether it has keyboard focus.

@@ -9,8 +9,15 @@ import SwiftUI
 /// place of the chips; native draws that same box, and the select's option list is the system menu
 /// it opens (the platform's picker, as iOS Safari's select is). Options read "Accounting (120)".
 /// At accessibility sizes the label goes above the box so the topic's name keeps the width.
-/// iPad and Mac: the web's chip row at Laptop L (12 px, 34 px chips, `gap-2`, wrapping, the
-/// selected chip Brand Soft with a Brand border), with the web's roving arrow keys.
+/// iPad and Mac: the web's chip row at Laptop L (12 px, 34 px chips, `gap-2` both ways, wrapping,
+/// the selected chip Brand Soft with a Brand border), with the web's roving arrow keys and its
+/// focus ring (2 pt Progress Green, 3 pt outside the chip). On iPad each chip's hit area reaches
+/// 44 pt without moving anything, as the web's `.touch-target` does on a touch screen.
+///
+/// Native touches: the selected chip's fill and border slide to the newly picked chip
+/// (`matchedGeometryEffect`; with Reduce Motion it just changes, as on the web); a count that
+/// changes rolls to its new number (`.numericText()`, a fade with Reduce Motion); pointer hover on
+/// iPad and the Mac.
 ///
 /// `order` puts the topics in another order (e.g. by role; every topic in catalog order when nil).
 /// `all` adds a last choice for every topic, selected when `value` is nil. `count` puts a number
@@ -45,6 +52,9 @@ struct ChapterTabs: View {
 
     @Environment(\.content) private var content
     @Environment(\.isRegularWidth) private var isRegularWidth
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The selected chip's highlight, which slides between chips.
+    @Namespace private var highlight
 
     private var topics: [String] { order ?? content.chapters.map(\.name) }
 
@@ -127,7 +137,8 @@ struct ChapterTabs: View {
                         .foregroundStyle(.ink)
                         .multilineTextAlignment(.leading)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: "chevron.up.chevron.down")
+                    // The select's own arrow, as the web's phone draws it.
+                    Image(systemName: "chevron.down")
                         .imageScale(.small)
                         .foregroundStyle(.iconMuted)
                         .accessibilityHidden(true)
@@ -161,13 +172,18 @@ struct ChapterTabs: View {
     private var chips: some View {
         ChipFlow(spacing: 8) {
             ForEach(choices, id: \.self) { choice in
-                Chip(label: label(choice), number: number(choice), selected: choice == selected) {
+                Chip(
+                    label: label(choice), number: number(choice), selected: choice == selected,
+                    highlight: reduceMotion ? nil : highlight
+                ) {
                     pick(choice)
                 }
                 // The chip that has focus stays focusable until focus has moved on, so focus never
-                // drops out of the row between two chips.
-                .focusable(choice == tabStop || choice == focused)
+                // drops out of the row between two chips. Keyboard focus only (`.activate`): a click
+                // or tap doesn't focus a chip, as the web's ring shows only for the keyboard.
+                .focusable(choice == tabStop || choice == focused, interactions: .activate)
                 .focused($focused, equals: choice)
+                .focusEffectDisabled()
             }
         }
         .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow, .home, .end]) { press in
@@ -197,38 +213,22 @@ struct ChapterTabs: View {
     }
 }
 
-/// One topic chip: 34pt tall with a 44pt hit area around it, Row Tint at rest, Bankers' Green Soft
-/// with a green border and text when selected; hover deepens an unselected chip to Tab Tint.
+/// One topic chip: 34 pt tall, Row Tint at rest, Bankers' Green Soft with a green border and text
+/// when selected; hover deepens an unselected chip to Tab Tint. On iPad its hit area is 44 pt tall
+/// (5 pt above and below, not drawn and not taking room); the Mac keeps the web's 34 pt.
 private struct Chip: View {
     let label: String
     let number: Int?
     let selected: Bool
+    /// Where the selected highlight slides; nil with Reduce Motion.
+    let highlight: Namespace.ID?
     let action: () -> Void
 
     @State private var hovering = false
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: 6) {
-                Text(verbatim: label)
-                    .foregroundStyle(selected ? Color.brand : hovering ? Color.inkStrong : Color.cardBody)
-                    .multilineTextAlignment(.leading)
-                if let number {
-                    Text(verbatim: "\(number)")
-                        .monospacedDigit()
-                        .foregroundStyle(selected ? Color.brand : Color.muted)
-                }
-            }
-            // `text-[12px]`, `font-medium` when selected.
-            .font(.custom((selected ? TextStyle.Weight.medium : .regular).postScriptName, size: 12, relativeTo: .caption))
-            .padding(.horizontal, 12)
-            .padding(.vertical, 6)
-            .frame(minHeight: 34)
-            .background(selected ? Color.brandSoft : hovering ? Color.tab : Color.row, in: RoundedRectangle(cornerRadius: 7))
-            .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(selected ? Color.brand : .clear))
-            // The 44pt target: 5pt above and below the 34pt chip, part of the button but not drawn.
-            .padding(.vertical, 5)
-            .contentShape(Rectangle())
+            ChipFace(label: label, number: number, selected: selected, hovering: hovering, highlight: highlight)
         }
         .buttonStyle(.plain)
         .onHover { hovering = $0 }
@@ -238,9 +238,77 @@ private struct Chip: View {
     }
 }
 
+/// The chip's face, inside the button so it can read the chip's keyboard focus.
+private struct ChipFace: View {
+    let label: String
+    let number: Int?
+    let selected: Bool
+    let hovering: Bool
+    let highlight: Namespace.ID?
+
+    @Environment(\.isFocused) private var isFocused
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(spacing: 6) {
+            Text(verbatim: label)
+                .foregroundStyle(selected ? Color.brand : hovering ? Color.inkStrong : Color.cardBody)
+                .multilineTextAlignment(.leading)
+            if let number {
+                Text(verbatim: "\(number)")
+                    .monospacedDigit()
+                    .foregroundStyle(selected ? Color.brand : Color.muted)
+                    .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(number)))
+                    .motion(Motion.control, value: number)
+            }
+        }
+        // `text-[12px]`, `font-medium` when selected.
+        .font(.custom((selected ? TextStyle.Weight.medium : .regular).postScriptName, size: 12, relativeTo: .caption))
+        .padding(.horizontal, 12)
+        .padding(.vertical, 6)
+        .frame(minHeight: 34)
+        .background {
+            if selected {
+                RoundedRectangle(cornerRadius: 7)
+                    .fill(.brandSoft)
+                    .overlay(RoundedRectangle(cornerRadius: 7).strokeBorder(.brand))
+                    .modifier(Slide(id: "selected-chip", namespace: highlight))
+            } else {
+                RoundedRectangle(cornerRadius: 7).fill(hovering ? Color.tab : Color.row)
+            }
+        }
+        // DESIGN.md's ring: 2 pt Progress Green, 3 pt outside the chip, never animated.
+        .overlay {
+            if isFocused {
+                RoundedRectangle(cornerRadius: 12).strokeBorder(.focus, lineWidth: 2).padding(-5)
+                    .allowsHitTesting(false)
+            }
+        }
+        #if os(iOS)
+        .contentShape(Rectangle().inset(by: -5))
+        #else
+        .contentShape(Rectangle())
+        #endif
+    }
+}
+
+/// `matchedGeometryEffect` when there's a namespace (Reduce Motion off), nothing otherwise.
+private struct Slide: ViewModifier {
+    let id: String
+    let namespace: Namespace.ID?
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if let namespace {
+            content.matchedGeometryEffect(id: id, in: namespace)
+        } else {
+            content
+        }
+    }
+}
+
 /// Lays chips out left to right and wraps them onto the next row when they don't fit (the web's
-/// `flex flex-wrap gap-2`). Rows sit flush: each chip's own 5pt target margin makes the 10pt gap
-/// between them. A chip wider than the row (long text at accessibility sizes) gets the row's width.
+/// `flex flex-wrap gap-2`: 8 pt between chips and between rows). A chip wider than the row (long
+/// text at accessibility sizes) gets the row's width.
 private struct ChipFlow: Layout {
     var spacing: CGFloat
 
@@ -262,7 +330,7 @@ private struct ChipFlow: Layout {
             if size.width > width { size = view.sizeThatFits(ProposedViewSize(width: width, height: nil)) }
             if x > 0 && x + size.width > width {
                 x = 0
-                y += rowHeight
+                y += rowHeight + spacing
                 rowHeight = 0
             }
             frames.append(CGRect(x: x, y: y, width: size.width, height: size.height))

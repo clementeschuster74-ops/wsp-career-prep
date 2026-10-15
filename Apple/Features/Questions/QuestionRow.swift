@@ -12,9 +12,7 @@ import SwiftUI
 // it shows. The number shares a 44 pt first line with Mastered, Star, Weak and Open at the right;
 // the question runs full width under it, then the meta line, then the wordings; the answer opens
 // full width under the row. Nothing moved behind a tap: the row already leads with the question
-// and its marks. Added, as the platform's own interaction (not replacing the visible marks): Star
-// on the leading swipe, Mastered and Weak on the trailing one, the same three marks in a context
-// menu whose preview peeks at the answer. Tooltips are pointer-only, as on the web's touch layout.
+// and its marks. Tooltips are pointer-only, as on the web's touch layout.
 // At accessibility text sizes (any device) the row takes this same stacked layout, so the question
 // never shares its width with the number column and four 44 pt buttons; the mark icons stop
 // growing at xxxLarge (VoiceOver names them, and iOS's Large Content Viewer shows them on a long
@@ -23,10 +21,26 @@ import SwiftUI
 // it, the meta line and wordings under the question, the marks at the right on the question's
 // first line, the answer indented under the question.
 //
+// Native touches:
+// - Swipe actions (iOS): Star on the leading edge, Mastered and Weak on the trailing one, titled
+//   with the buttons' own tooltips. A context menu offers Mastered, Star, Weak and Open question,
+//   the row's four visible buttons, in their order; on iOS its preview is the row as the web's
+//   quick open shows it (the tinted question with its marks and meta line over the Ideal answer
+//   and note), at the phone's 375 pt. Every one of these stays a visible button on the row.
+// - One `.sensoryFeedback(.selection)` per mark the student changes, from the button, the swipe or
+//   the menu alike (a tap counter, so a change made elsewhere, or a second trigger, never buzzes).
+// - "Last score" counts with `.numericText()` when a drill changes it.
+// - Motion through Shared/Design/Motion.swift: the answer opens with the disclosure spring, a mark
+//   grows with the snappy control spring; with Reduce Motion both only fade.
+// - The row is the `navigationTransition(.zoom)` source of its page on iPhone (`\.questionZoom`).
+// - No system hover platter on the marks (iPadOS): the web's own hover (the icon grows, the row
+//   tints) is the pointer effect, as index.css says the row's icons have no hover circle.
+// The marks are the web's own outlines (MarkIcon), not SF Symbols, so symbol effects can't run on
+// them; a pressed mark grows instead (`.mark-icon`, 1 to 1.18).
+//
 // In a `List` the row draws its own insets, page-colored background and full-width `.cardBorder`
 // divider (the web's `divide-y`); the list gives the page gutter (BankColumn's padding) and the
-// border above and below (`border-y`). When `\.questionZoom` is set, the row is the zoom source of
-// its question's page on iOS.
+// border above and below (`border-y`).
 struct QuestionRow: View {
     let question: Question
     /// The list the question page steps through when this row opens it (the web's `questionsUrl`
@@ -55,6 +69,8 @@ struct QuestionRow: View {
     @State private var waysOpen = false
     @State private var hovering = false
     @State private var actionsWidth: CGFloat = 0
+    /// Counts the student's mark changes on this row, for one haptic each.
+    @State private var markChanges = 0
     @FocusState private var rowFocused: Bool
 
     /// The web's `w-[62px]` number column; the meta indent (`ml-[74px]`) adds the 12 pt gap to the
@@ -63,14 +79,14 @@ struct QuestionRow: View {
     @ScaledMetric(relativeTo: .caption) private var numberColumn: CGFloat = 62
     private var metaInset: CGFloat { numberColumn + 12 }
     private var answerInset: CGFloat { numberColumn + 25 }
-    /// `max-w-[60ch]` at 15 px Inter.
-    @ScaledMetric(relativeTo: .body) private var readingWidth: CGFloat = 504
+    @ScaledMetric(relativeTo: .body) private var readingWidth: CGFloat = RowType.readingWidth
 
     private var x: Question { question }
     private var stacked: Bool { !regularWidth || dynamicTypeSize.isAccessibilitySize }
     private var starred: Bool { progress.state.starred[x.id] == true }
     private var tag: QuestionMeta.Tag? { progress.state.tags[x.id] }
     private var note: String? { progress.noteOf(x.id).flatMap { $0.isEmpty ? nil : $0 } }
+    private var drill: Progress.DrillRecord? { progress.drillHistory(x.id) }
 
     var body: some View {
         let content = VStack(spacing: 0) {
@@ -85,9 +101,7 @@ struct QuestionRow: View {
             rowFocused = true
             return .handled
         }
-        .sensoryFeedback(.selection, trigger: starred)
-        .sensoryFeedback(.selection, trigger: tag)
-        .sensoryFeedback(.selection, trigger: quickOpen)
+        .sensoryFeedback(.selection, trigger: markChanges)
         .listRowInsets(EdgeInsets())
         .listRowBackground(Color.page)
         .listRowSeparatorTint(Color.cardBorder)
@@ -100,19 +114,14 @@ struct QuestionRow: View {
                 tagAction(.mastered)
                 tagAction(.weak)
             }
-            .contextMenu {
-                tagAction(.mastered)
-                starAction
-                tagAction(.weak)
-            } preview: {
-                AnswerPeek(question: x, note: note)
+            .contextMenu { menu } preview: {
+                QuickOpenPeek(
+                    question: x, tier: tier, starred: starred, tag: tag,
+                    score: Progress.lastScore(drill), band: Progress.scoreBandOf(drill), note: note
+                )
             }
         #else
-        content.contextMenu {
-            tagAction(.mastered)
-            starAction
-            tagAction(.weak)
-        }
+        content.contextMenu { menu }
         #endif
     }
 
@@ -162,17 +171,17 @@ struct QuestionRow: View {
         Button { toggleAnswer(!quickOpen) } label: {
             if stacked {
                 VStack(alignment: .leading, spacing: 4) {
-                    number
+                    RowNumber(number: x.number)
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         .padding(.trailing, actionsWidth + 4)
-                    wording
+                    RowWording(text: x.q)
                 }
             } else {
                 HStack(alignment: .top, spacing: 12) {
-                    number
+                    RowNumber(number: x.number)
                         .frame(width: numberColumn, alignment: .leading)
                         .padding(.top, 2.5)
-                    wording
+                    RowWording(text: x.q)
                 }
             }
         }
@@ -182,54 +191,12 @@ struct QuestionRow: View {
         .accessibilityValue(Text(verbatim: quickOpen ? "Expanded" : "Collapsed"))
     }
 
-    /// Permanent number, the same under any filter.
-    private var number: some View {
-        Text(verbatim: x.number)
-            .textStyle(.caption)
-            .monospacedDigit()
-            .foregroundStyle(.muted)
-            .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private var wording: some View {
-        Text(verbatim: x.q)
-            .font(.custom(TextStyle.Weight.medium.postScriptName, size: 15, relativeTo: .body))
-            .lineSpacing(5)
-            .foregroundStyle(.inkStrong)
-            .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
-            .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
     private var metaLine: some View {
-        MetaFlow(rowSpacing: 6) {
-            QuestionMetaLine(question: x, tier: tier, hideWays: true)
-            if let score = Progress.lastScore(progress.drillHistory(x.id)) {
-                HStack(spacing: 6) {
-                    ScoreDot(band: Progress.scoreBandOf(progress.drillHistory(x.id)))
-                    Text(verbatim: "Last score \(score)/10").monospacedDigit()
-                }
-                .font(Self.metaFont)
-                .foregroundStyle(.muted)
-                .accessibilityElement(children: .combine)
-            }
-            if note != nil {
-                HStack(spacing: 6) {
-                    MetaSymbol("square.and.pencil").foregroundStyle(.muted)
-                    Text(verbatim: "Your note")
-                }
-                .font(Self.metaFont)
-                .foregroundStyle(.muted)
-                .accessibilityElement(children: .combine)
-            }
-            if let label = MetaIcons.wordingsLabel(x) {
-                ToggleChip(icon: "bubble.left.and.bubble.right", label: label, open: waysOpen) { waysOpen.toggle() }
-            }
-        }
+        RowMeta(
+            question: x, tier: tier, score: Progress.lastScore(drill), band: Progress.scoreBandOf(drill),
+            hasNote: note != nil, waysOpen: waysOpen
+        ) { waysOpen.toggle() }
     }
-
-    /// The web's `text-[13px] text-muted` (regular weight) for the score and "Your note".
-    private static let metaFont = Font.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .footnote)
 
     @ViewBuilder private func wordings(inset: CGFloat) -> some View {
         if let variants = x.variants, !variants.isEmpty {
@@ -253,10 +220,9 @@ struct QuestionRow: View {
                 if option.id == .mastered { starButton }
             }
             MarkButton(label: "Open question \(x.number)", tooltip: "Open question", toggle: nil) {
-                router.open(.question(number: x.number, list: list), state: ["fromList": true])
+                openQuestion()
             } icon: { lit in
-                MetaSymbol("chevron.right", size: 24, weight: .medium)
-                    .foregroundStyle(lit ? Color.inkStrong : .iconMuted)
+                RowMarks.open(lit: lit)
             }
         }
         // Icon-only controls stop growing here; VoiceOver and the Large Content Viewer name them.
@@ -270,8 +236,7 @@ struct QuestionRow: View {
         return MarkButton(label: ui.icon.accessibilityLabel(on: on), tooltip: ui.icon.tooltip(on: on), toggle: on) {
             toggleTag(id)
         } icon: { lit in
-            MarkIcon(ui.icon, size: 26, filled: on && ui.filled)
-                .foregroundStyle(on ? Color(ui.mark) : lit ? Color.inkStrong : .ink)
+            RowMarks.tag(id, on: on, lit: lit)
         }
     }
 
@@ -279,8 +244,17 @@ struct QuestionRow: View {
         MarkButton(label: StudyMark.star.accessibilityLabel(on: starred), tooltip: StudyMark.star.tooltip(on: starred), toggle: starred) {
             toggleStar()
         } icon: { lit in
-            MarkIcon(.star, size: 26, filled: starred, fillColor: Color.markStarFill)
-                .foregroundStyle(starred ? Color.markStar : lit ? Color.inkStrong : .ink)
+            RowMarks.star(on: starred, lit: lit)
+        }
+    }
+
+    /// The context menu: the row's four buttons, in their order, titled with their tooltips.
+    @ViewBuilder private var menu: some View {
+        tagAction(.mastered)
+        starAction
+        tagAction(.weak)
+        Button { openQuestion() } label: {
+            Label("Open question", systemImage: "chevron.right")
         }
     }
 
@@ -305,38 +279,15 @@ struct QuestionRow: View {
     // MARK: - The answer
 
     private var answer: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: "Ideal answer")
-                .textStyle(.caption)
-                .foregroundStyle(.muted)
-                .padding(.bottom, 8)
-            AnswerText(text: x.a)
-                .font(AnswerPeek.answerFont)
-                .lineSpacing(6)
-                .foregroundStyle(.ink)
-            if let note {
-                Text(verbatim: "Your note")
-                    .textStyle(.caption)
-                    .foregroundStyle(.muted)
-                    .padding(.top, 20)
-                    .padding(.bottom, 8)
-                Text(verbatim: note)
-                    .font(AnswerPeek.answerFont)
-                    .lineSpacing(6)
-                    .foregroundStyle(.ink)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .textSelection(.enabled)
-            }
-        }
-        .frame(maxWidth: readingWidth, alignment: .leading)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.leading, stacked ? 0 : answerInset)
-        .padding(.trailing, stacked ? 0 : 12)
-        .padding(.top, 12)
-        .padding(.bottom, 24)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text(verbatim: "Answer for \(x.number)"))
+        RowAnswer(answer: x.a, note: note)
+            .frame(maxWidth: readingWidth, alignment: .leading)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, stacked ? 0 : answerInset)
+            .padding(.trailing, stacked ? 0 : 12)
+            .padding(.top, 12)
+            .padding(.bottom, 24)
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(Text(verbatim: "Answer for \(x.number)"))
     }
 
     // MARK: - Actions
@@ -346,66 +297,215 @@ struct QuestionRow: View {
     }
 
     private func toggleTag(_ id: QuestionMeta.Tag) {
+        markChanges += 1
         withAnimation(Motion.resolved(Motion.control, reduceMotion: reduceMotion)) { progress.toggleTag(x.id, id) }
     }
 
     private func toggleStar() {
+        markChanges += 1
         withAnimation(Motion.resolved(Motion.control, reduceMotion: reduceMotion)) { progress.toggleStar(x.id) }
+    }
+
+    private func openQuestion() {
+        router.open(.question(number: x.number, list: list), state: ["fromList": true])
     }
 }
 
 // MARK: - Pieces
 
-/// The context menu's peek: the question and its Ideal answer (and the note), as the row reveals it.
-private struct AnswerPeek: View {
-    let question: Question
-    let note: String?
+/// The row's type, in CSS px as points (the Mac too, against the web at Laptop L).
+private enum RowType {
+    /// `text-[12px] font-medium`: the number, "Ideal answer" and "Your note".
+    static let label = Font.custom(TextStyle.Weight.medium.postScriptName, size: 12, relativeTo: .caption)
+    /// `text-[15px] leading-[1.55] font-medium`: the question (Inter's own line is 1.21 em).
+    static let question = Font.custom(TextStyle.Weight.medium.postScriptName, size: 15, relativeTo: .body)
+    static let questionLineSpacing: CGFloat = 5
+    /// `text-[15px] leading-relaxed`: the answer and the note.
+    static let answer = Font.custom(TextStyle.Weight.regular.postScriptName, size: 15, relativeTo: .body)
+    static let answerLineSpacing: CGFloat = 6
+    /// `max-w-[60ch]` on the answer and the wordings, whose `ch` is the 16 px body's: Inter's "0"
+    /// is 0.631 em, so 60 × 16 × 0.631.
+    static let readingWidth: CGFloat = 606
+}
 
-    static let answerFont = Font.custom(TextStyle.Weight.regular.postScriptName, size: 15, relativeTo: .body)
+/// Permanent number, the same under any filter.
+private struct RowNumber: View {
+    let number: String
+
+    var body: some View {
+        Text(verbatim: number)
+            .font(RowType.label)
+            .monospacedDigit()
+            .foregroundStyle(.muted)
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+private struct RowWording: View {
+    let text: String
+
+    var body: some View {
+        Text(verbatim: text)
+            .font(RowType.question)
+            .lineSpacing(RowType.questionLineSpacing)
+            .foregroundStyle(.inkStrong)
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// Under the question: its meta line, its last drill score, "Your note", then the "N wordings" chip.
+private struct RowMeta: View {
+    let question: Question
+    let tier: Relevance.Tier?
+    let score: Int?
+    let band: QuestionMeta.ScoreBand
+    let hasNote: Bool
+    let waysOpen: Bool
+    let onWays: () -> Void
+
+    var body: some View {
+        MetaFlow(rowSpacing: 6) {
+            QuestionMetaLine(question: question, tier: tier, hideWays: true)
+            if let score {
+                HStack(spacing: 6) {
+                    ScoreDot(band: band)
+                    Text(verbatim: "Last score \(score)/10")
+                        .monospacedDigit()
+                        .contentTransition(.numericText(value: Double(score)))
+                }
+                .font(QuestionMetaLine.font)
+                .foregroundStyle(.muted)
+                .accessibilityElement(children: .combine)
+            }
+            if hasNote {
+                HStack(spacing: 6) {
+                    // lucide NotebookPen, `size-3.5` at a 1.75 stroke.
+                    MetaSymbol("square.and.pencil", weight: .medium)
+                    Text(verbatim: "Your note")
+                }
+                .font(QuestionMetaLine.font)
+                .foregroundStyle(.muted)
+                .accessibilityElement(children: .combine)
+            }
+            if let label = MetaIcons.wordingsLabel(question) {
+                ToggleChip(icon: "bubble.left.and.bubble.right", label: label, open: waysOpen, onToggle: onWays)
+            }
+        }
+    }
+}
+
+/// "Ideal answer" and the answer, then "Your note" and the note when there is one.
+private struct RowAnswer: View {
+    let answer: String
+    let note: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: question.number)
-                .textStyle(.caption)
-                .monospacedDigit()
-                .foregroundStyle(.muted)
-            Text(verbatim: question.q)
-                .font(.custom(TextStyle.Weight.medium.postScriptName, size: 15, relativeTo: .body))
-                .lineSpacing(5)
-                .foregroundStyle(.inkStrong)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 4)
             Text(verbatim: "Ideal answer")
-                .textStyle(.caption)
+                .font(RowType.label)
                 .foregroundStyle(.muted)
-                .padding(.top, 16)
                 .padding(.bottom, 8)
-            AnswerText(text: question.a)
-                .font(Self.answerFont)
-                .lineSpacing(6)
+            AnswerText(text: answer)
+                .font(RowType.answer)
+                .lineSpacing(RowType.answerLineSpacing)
                 .foregroundStyle(.ink)
             if let note {
                 Text(verbatim: "Your note")
-                    .textStyle(.caption)
+                    .font(RowType.label)
                     .foregroundStyle(.muted)
                     .padding(.top, 20)
                     .padding(.bottom, 8)
                 Text(verbatim: note)
-                    .font(Self.answerFont)
-                    .lineSpacing(6)
+                    .font(RowType.answer)
+                    .lineSpacing(RowType.answerLineSpacing)
                     .foregroundStyle(.ink)
                     .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .textSelection(.enabled)
             }
         }
-        .padding(16)
-        .frame(width: 360, alignment: .leading)
+    }
+}
+
+/// The row's mark icons, drawn the same on the row and in its peek.
+@MainActor private enum RowMarks {
+    /// A tag in its mark color when on (the crown filled), else Ink, Ink Strong under the pointer.
+    static func tag(_ id: QuestionMeta.Tag, on: Bool, lit: Bool) -> some View {
+        let ui = TagUI.of(id)
+        return MarkIcon(ui.icon, size: 26, filled: on && ui.filled)
+            .foregroundStyle(on ? Color(ui.mark) : lit ? Color.inkStrong : .ink)
+    }
+
+    /// The star, filled in Star Fill with a Star outline when on (`.star-fill`).
+    static func star(on: Bool, lit: Bool) -> some View {
+        MarkIcon(.star, size: 26, filled: on, fillColor: Color.markStarFill)
+            .foregroundStyle(on ? Color.markStar : lit ? Color.inkStrong : .ink)
+    }
+
+    /// lucide ChevronRight, `size-6` at a 1.75 stroke, Icon Muted (Ink Strong under the pointer).
+    static func open(lit: Bool) -> some View {
+        MetaSymbol("chevron.right", size: 24, weight: .medium)
+            .foregroundStyle(lit ? Color.inkStrong : .iconMuted)
+    }
+}
+
+/// The context menu's preview (iOS): the row as the web's quick open shows it on a phone, its top
+/// part tinted (the number with the marks as they stand, the question, the meta line and the
+/// closed wordings chip) over the Ideal answer and the note. Built from values, so it needs nothing
+/// from the environment the preview may not carry.
+private struct QuickOpenPeek: View {
+    let question: Question
+    let tier: Relevance.Tier?
+    let starred: Bool
+    let tag: QuestionMeta.Tag?
+    let score: Int?
+    let band: QuestionMeta.ScoreBand
+    let note: String?
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 2) {
+                    RowNumber(number: question.number)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .padding(.trailing, 2)
+                    // Only the icons stop growing at xxxLarge, as on the row; the number scales on.
+                    HStack(spacing: 2) {
+                        mark(RowMarks.tag(.mastered, on: tag == .mastered, lit: false).markGrow(pressed: tag == .mastered))
+                        mark(RowMarks.star(on: starred, lit: false).markGrow(pressed: starred))
+                        mark(RowMarks.tag(.weak, on: tag == .weak, lit: false).markGrow(pressed: tag == .weak))
+                        mark(RowMarks.open(lit: false))
+                    }
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                }
+                RowWording(text: question.q).padding(.top, 4)
+                RowMeta(question: question, tier: tier, score: score, band: band, hasNote: note != nil, waysOpen: false) {}
+                    .padding(.top, 4)
+            }
+            .padding(.horizontal, 12)
+            .padding(.top, 4)
+            .padding(.bottom, 14)
+            .background(Color.tab)
+            RowAnswer(answer: question.a, note: note)
+                .padding(.horizontal, 12)
+                .padding(.top, 12)
+                .padding(.bottom, 24)
+        }
+        .frame(idealWidth: 375, maxWidth: 375, alignment: .leading)
         .background(Color.page)
+    }
+
+    private func mark(_ icon: some View) -> some View {
+        icon.frame(minWidth: 44, minHeight: 44)
     }
 }
 
 /// One of the row's 44 pt round buttons: a mark (a toggle, with its pressed state) or Open. Under
 /// the pointer its icon grows (the web's `.question-row-actions button:hover > .mark-icon`) and an
-/// unpressed one darkens; a pressed mark grows a little more (`markGrow`).
+/// unpressed one darkens; a pressed mark grows a little more (`markGrow`). No system hover platter:
+/// index.css gives the row's icons no hover circle.
 private struct MarkButton<Icon: View>: View {
     let label: String
     let tooltip: String
@@ -426,6 +526,9 @@ private struct MarkButton<Icon: View>: View {
         }
         .buttonStyle(BareButtonStyle(ring: Circle()))
         .focusEffectDisabled()
+        #if os(iOS)
+        .hoverEffectDisabled()
+        #endif
         .onHover { hovering = $0 }
         .help(tooltip)
         .accessibilityLabel(Text(verbatim: label))

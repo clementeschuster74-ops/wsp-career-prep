@@ -27,6 +27,19 @@ import SwiftUI
 //   confirm is the system alert (`Confirm`).
 // iPad and Mac follow Laptop L: the same column at up to 1120 pt inside the page gutter, and the
 // heading, Practice in order and ⋯ on one line.
+//
+// Type is the web's own sizes (13.5 pt pills, 15 pt row names, the 20 pt heading), not the shared
+// pill's 13 pt, so the pills here set their label size and `min-h-11` (WebPill).
+//
+// Native touches:
+// - Liquid Glass system chrome: the dialogs are system sheets with their toolbars; Add to set
+//   opens at the medium detent and pulls up to large; New set and Rename the same.
+// - Add to set's per-set count rolls with `.numericText()` as a box is checked (a fade with Reduce
+//   Motion), with a selection haptic.
+// - Hover on iPad and Mac: the set row's and All sets' row fill, the ⋯'s ink; a finger's press
+//   shows the same fill.
+// - No swipe actions or context menu on a set row: the web row's only button opens the set, and
+//   Rename and Delete live in the set's own ⋯ menu.
 struct StudySetsView<Header: View>: View {
     @Binding var view: QuestionView
     let header: Header
@@ -82,7 +95,7 @@ struct StudySetsView<Header: View>: View {
                     title: "No study sets yet",
                     text: "A set is your own list of questions to practice in order. Make one with AI, or open any question and choose Add to set from its ⋯ menu."
                 ) {
-                    aiButton
+                    aiButton(large: true)
                 }
                 .modifier(SetsColumn(gutter: gutter))
             } else {
@@ -90,41 +103,48 @@ struct StudySetsView<Header: View>: View {
                     .padding(.top, 20)
                     .padding(.bottom, 20)
                     .modifier(SetsColumn(gutter: gutter))
-                ForEach(sets) { s in
-                    SetRow(
-                        set: s,
-                        count: StudySets.questionsByIds(s.items, progress.state, in: content).count,
-                        open: { view = StudySets.setView(s.id) }
-                    )
-                    // `divide-y border-y border-card-border`: a rule under every row, and over the first.
-                    .overlay(alignment: .bottom) { rule }
-                    .overlay(alignment: .top) { if s.id == sets.first?.id { rule } }
-                    .modifier(SetsColumn(gutter: gutter))
+                // The web's `<ul aria-label="Your sets">`: one container VoiceOver names.
+                VStack(spacing: 0) {
+                    ForEach(sets) { s in
+                        SetRow(
+                            set: s,
+                            count: StudySets.questionsByIds(s.items, progress.state, in: content).count,
+                            open: { view = StudySets.setView(s.id) }
+                        )
+                        // `divide-y border-y border-card-border`: a rule under every row, and over the first.
+                        .overlay(alignment: .bottom) { rule }
+                    }
                 }
+                .overlay(alignment: .top) { rule }
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("Your sets")
+                .modifier(SetsColumn(gutter: gutter))
             }
         }
     }
 
     /// `flex flex-wrap items-center justify-end gap-2`: New set, then Make a set with AI.
     private var setsActions: some View {
-        let newSet = Button("New set") { dialog = .new }.buttonStyle(.secondary)
+        let newSet = Button { dialog = .new } label: { WebPill("New set", weight: .regular) }
+            .buttonStyle(.secondary)
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
                 Spacer(minLength: 0)
                 newSet
-                aiButton
+                aiButton(large: false)
             }
             VStack(alignment: .trailing, spacing: 8) {
                 newSet
-                aiButton
+                aiButton(large: false)
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
         }
     }
 
-    private var aiButton: some View {
+    /// Above the rows `min-h-11 px-4 text-[13.5px]`; as the empty state's action `px-5 text-[14px]`.
+    private func aiButton(large: Bool) -> some View {
         Button { dialog = .ai } label: {
-            Label { Text("Make a set with AI") } icon: { CoachMark(size: 16) }
+            WebPill("Make a set with AI", size: large ? 14 : 13.5, inset: large ? 6 : 2) { CoachMark(size: 16) }
         }
         .buttonStyle(.primary)
     }
@@ -142,8 +162,10 @@ struct StudySetsView<Header: View>: View {
                         title: "No questions in this set yet",
                         text: "Open any question and choose Add to set from its ⋯ menu."
                     ) {
-                        Button("Browse questions") { view = QuestionView() }
-                            .buttonStyle(.primary)
+                        Button { view = QuestionView() } label: {
+                            WebPill("Browse questions", size: 14, inset: 6)
+                        }
+                        .buttonStyle(.primary)
                     }
                     .modifier(SetsColumn(gutter: gutter))
                 }
@@ -513,24 +535,64 @@ final class AISetModel {
 
 // MARK: - Rows and heading
 
+/// Inter at a web call site's own size, scaling with Dynamic Type.
+private func inter(_ weight: TextStyle.Weight, _ size: CGFloat, _ style: Font.TextStyle) -> Font {
+    .custom(weight.postScriptName, size: size, relativeTo: style)
+}
+
+/// A pill's label at its web call site's size (`min-h-11 px-4 text-[13.5px]`, or `px-5 text-[14px]`)
+/// over the shared pill, which pads 14 pt, sets 13 pt (12 on the Mac) and is 36 pt tall on the Mac.
+/// Medium for the filled pills, regular for the outlined one, as on the web.
+private struct WebPill<Icon: View>: View {
+    let title: String
+    let size: CGFloat
+    let weight: TextStyle.Weight
+    /// The call site's padding beyond the pill's 14 pt: 2 for `px-4`, 6 for `px-5`.
+    let inset: CGFloat
+    let icon: Icon
+
+    init(_ title: String, size: CGFloat = 13.5, weight: TextStyle.Weight = .medium, inset: CGFloat = 2, @ViewBuilder icon: () -> Icon) {
+        self.title = title
+        self.size = size
+        self.weight = weight
+        self.inset = inset
+        self.icon = icon()
+    }
+
+    var body: some View {
+        Label { Text(title).font(inter(weight, size, .footnote)) } icon: { icon }
+            .padding(.horizontal, inset)
+            // `min-h-11` everywhere: 44 with the pill's 6 pt above and below.
+            .frame(minHeight: 32)
+    }
+}
+
+extension WebPill where Icon == EmptyView {
+    init(_ title: String, size: CGFloat = 13.5, weight: TextStyle.Weight = .medium, inset: CGFloat = 2) {
+        self.init(title, size: size, weight: weight, inset: inset) { EmptyView() }
+    }
+}
+
 /// One set, laid out like a question's row: its name, its meta line, the chevron (`px-3`, `py-5`).
 private struct SetRow: View {
     let set: Progress.StudySet
     let count: Int
     let open: () -> Void
-    @State private var hovering = false
 
     var body: some View {
         Button(action: open) {
             HStack(spacing: 4) {
                 VStack(alignment: .leading, spacing: 2) {
+                    // 15 pt medium at `leading-[1.55]` (23 pt lines), break-words.
                     Text(set.name)
-                        .font(.custom(TextStyle.Weight.medium.postScriptName, size: 15, relativeTo: .body))
-                        .lineSpacing(3)
+                        .font(inter(.medium, 15, .body))
+                        .lineSpacing(5)
+                        .padding(.vertical, 2.5)
                         .foregroundStyle(.inkStrong)
+                    // 13 pt at the page's 1.5 line height.
                     Text(meta)
-                        .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .footnote))
-                        .monospacedDigit()
+                        .font(inter(.regular, 13, .footnote))
+                        .padding(.vertical, 2)
                         .foregroundStyle(.muted)
                 }
                 .multilineTextAlignment(.leading)
@@ -538,19 +600,17 @@ private struct SetRow: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, 20)
                 .padding(.trailing, 8)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 17, weight: .regular))
+                // Lucide ChevronRight, size-5, stroke 1.75, in a 44 pt box.
+                MetaSymbol("chevron.right", size: 20, weight: .medium)
                     .foregroundStyle(.iconMuted)
+                    // Icon-only: it stops growing at xxxLarge so it stays inside its 44 pt box.
+                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                     .frame(width: 44, height: 44)
-                    .accessibilityHidden(true)
             }
             .padding(.horizontal, 12)
-            .background(hovering ? Color.row : Color.clear)
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
-        .motion(Motion.feedback, value: hovering)
+        .buttonStyle(SetRowStyle())
         .accessibilityElement(children: .combine)
     }
 
@@ -559,37 +619,83 @@ private struct SetRow: View {
     }
 }
 
-/// "‹ All sets" (`h-11`, 13.5 pt medium, muted; ink-strong on a row fill under the pointer).
+/// The set row's states: a row fill under the pointer and under a finger (`hover:bg-row`,
+/// `transition-colors`), and the focus ring (2 pt focus color) inside the row's rules.
+private struct SetRowStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Look(configuration: configuration)
+    }
+
+    private struct Look: View {
+        let configuration: ButtonStyleConfiguration
+        @Environment(\.isFocused) private var isFocused
+        @State private var hovering = false
+
+        var body: some View {
+            let lit = hovering || configuration.isPressed
+            configuration.label
+                .background(lit ? Color.row : Color.clear)
+                .motion(Motion.feedback, value: lit)
+                .overlay {
+                    if isFocused { Rectangle().inset(by: 2).strokeBorder(Color.focus, lineWidth: 2) }
+                }
+                .focusEffectDisabled()
+                .onHover { hovering = $0 }
+        }
+    }
+}
+
+/// "‹ All sets" (`h-11`, 13.5 pt medium, muted; ink-strong on a row fill under the pointer, with
+/// the 10 pt rounded focus ring 3 pt outside).
 private struct BackToSets: View {
     let action: () -> Void
-    @State private var hovering = false
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: 6) {
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 13, weight: .semibold))
-                    .accessibilityHidden(true)
+                // Lucide ChevronLeft, size-4, stroke 2.
+                MetaSymbol("chevron.left", size: 16, weight: .semibold)
                 Text("All sets")
-                    .font(.custom(TextStyle.Weight.medium.postScriptName, size: 13.5, relativeTo: .footnote))
+                    .font(inter(.medium, 13.5, .footnote))
             }
-            .foregroundStyle(hovering ? Color.inkStrong : Color.muted)
             .padding(.leading, 6)
             .padding(.trailing, 12)
             .frame(minHeight: 44)
-            .background(hovering ? Color.row : Color.clear, in: .rect(cornerRadius: 10))
-            .contentShape(.rect(cornerRadius: 10))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(BackStyle())
         .padding(.leading, -6)
-        .onHover { hovering = $0 }
-        .motion(Motion.feedback, value: hovering)
+    }
+
+    private struct BackStyle: ButtonStyle {
+        func makeBody(configuration: Configuration) -> some View {
+            Look(configuration: configuration)
+        }
+
+        private struct Look: View {
+            let configuration: ButtonStyleConfiguration
+            @Environment(\.isFocused) private var isFocused
+            @State private var hovering = false
+
+            var body: some View {
+                let lit = hovering || configuration.isPressed
+                configuration.label
+                    .foregroundStyle(lit ? Color.inkStrong : Color.muted)
+                    .background(lit ? Color.row : Color.clear, in: .rect(cornerRadius: 10))
+                    .contentShape(.rect(cornerRadius: 10))
+                    .motion(Motion.feedback, value: lit)
+                    .overlay {
+                        if isFocused { RoundedRectangle(cornerRadius: 13).strokeBorder(Color.focus, lineWidth: 2).padding(-5) }
+                    }
+                    .focusEffectDisabled()
+                    .onHover { hovering = $0 }
+            }
+        }
     }
 }
 
-/// The set's name (`h2`, 20 pt semibold), its count, then Practice in order and Set actions. They
-/// share a line while the name keeps at least 240 pt (the web's `flex-[1_1_240px]` with
-/// `flex-wrap`), and wrap under it otherwise.
+/// The set's name (`h2`, 20 pt semibold on 28 pt lines), its count, then Practice in order and Set
+/// actions. They share a line while the name keeps at least 240 pt (the web's `flex-[1_1_240px]`
+/// with `flex-wrap`), and wrap under it otherwise.
 private struct SetHeading: View {
     let name: String
     let meta: String
@@ -597,7 +703,6 @@ private struct SetHeading: View {
     let practice: (() -> Void)?
     let rename: () -> Void
     let delete: () -> Void
-    @State private var menuHovering = false
 
     var body: some View {
         ViewThatFits(in: .horizontal) {
@@ -615,14 +720,16 @@ private struct SetHeading: View {
     private var title: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(name)
-                .font(.custom(TextStyle.Weight.semibold.postScriptName, size: 20, relativeTo: .title3))
-                .tracking(-0.4)
+                .font(inter(.semibold, 20, .title3))
+                // `.app-workspace h2` (unlayered) sets -0.015em over the class's -0.02em.
+                .tracking(-0.3)
                 .lineSpacing(4)
+                .padding(.vertical, 2)
                 .foregroundStyle(.inkStrong)
                 .accessibilityAddTraits(.isHeader)
             Text(meta)
-                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .footnote))
-                .monospacedDigit()
+                .font(inter(.regular, 13, .footnote))
+                .padding(.vertical, 2)
                 .foregroundStyle(.muted)
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -632,27 +739,57 @@ private struct SetHeading: View {
         HStack(spacing: 12) {
             if let practice {
                 Button(action: practice) {
-                    Label("Practice in order", systemImage: "play")
+                    // Lucide Play, size-3.5, stroke 2.
+                    WebPill("Practice in order") { MetaSymbol("play", size: 14, weight: .semibold) }
                 }
                 .buttonStyle(.primary)
             }
+            // ActionMenu: the web's own menu, Rename… and Delete… with their icons.
             Menu {
                 Button("Rename…", systemImage: "pencil", action: rename)
                 Button("Delete…", systemImage: "trash", action: delete)
             } label: {
-                Image(systemName: "ellipsis")
-                    .font(.system(size: 20, weight: .regular))
-                    .foregroundStyle(menuHovering ? Color.inkStrong : Color.iconMuted)
+                // Lucide Ellipsis, size-7, stroke 1.75, in a 44 pt circle.
+                MetaSymbol("ellipsis", size: 23, weight: .regular)
                     .frame(width: 44, height: 44)
                     .contentShape(.circle)
             }
             .menuStyle(.button)
-            .buttonStyle(.plain)
+            .buttonStyle(MenuTriggerStyle())
             .menuIndicator(.hidden)
             .fixedSize()
-            .onHover { menuHovering = $0 }
+            // Icon-only: it stops growing here; the Large Content Viewer names it.
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .help("More")
             .accessibilityLabel("Set actions")
+            #if os(iOS)
+            .accessibilityShowsLargeContentViewer { Text("Set actions") }
+            #endif
+        }
+    }
+
+    /// The ⋯ trigger: icon-muted, ink-strong under the pointer or a finger, the round focus ring.
+    private struct MenuTriggerStyle: ButtonStyle {
+        func makeBody(configuration: Configuration) -> some View {
+            Look(configuration: configuration)
+        }
+
+        private struct Look: View {
+            let configuration: ButtonStyleConfiguration
+            @Environment(\.isFocused) private var isFocused
+            @State private var hovering = false
+
+            var body: some View {
+                let lit = hovering || configuration.isPressed
+                configuration.label
+                    .foregroundStyle(lit ? Color.inkStrong : Color.iconMuted)
+                    .motion(Motion.feedback, value: lit)
+                    .overlay {
+                        if isFocused { Circle().strokeBorder(Color.focus, lineWidth: 2).padding(-5) }
+                    }
+                    .focusEffectDisabled()
+                    .onHover { hovering = $0 }
+            }
         }
     }
 }
@@ -801,6 +938,7 @@ struct AddToSetSheet: View {
 
     @Environment(ProgressStore.self) private var progress
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var name = ""
     @FocusState private var nameFocused: Bool
 
@@ -827,6 +965,9 @@ struct AddToSetSheet: View {
                                             .font(.custom(TextStyle.Weight.regular.postScriptName, size: 12.5, relativeTo: .caption))
                                             .monospacedDigit()
                                             .foregroundStyle(.muted)
+                                            // The count rolls to its new value (a fade with Reduce Motion).
+                                            .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(s.items.count)))
+                                            .motion(Motion.control, value: s.items.count)
                                     }
                                 }
                                 .toggleStyle(CheckRowStyle())
@@ -861,6 +1002,7 @@ struct AddToSetSheet: View {
         }
         .tint(.brand)
         .presentationBackground(.surface)
+        .presentationDetents([.medium, .large])
         .presentationSizing(.form)
         .onChange(of: name) { _, text in
             let clamped = StudySets.clamp(text, Progress.LIMITS.name)
