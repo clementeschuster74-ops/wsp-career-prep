@@ -26,8 +26,8 @@ says which web file becomes which Swift file; the web file is the spec for behav
   control, and report it. Previews use the real bundled catalog and empty stores.
 - **Copy:** visible text is the web's exact strings. Say "Wall Street Prep", never "WSP".
 - **Look as close as possible to the web app** (owner, 2026-10-15; section 7, "Visual fidelity").
-  This overrides the plan's layout freedom. Behavior, copy and states match too. Where the web
-  works badly at a size, fix it natively instead of copying the flaw.
+  This overrides the plan's layout freedom. Behavior, copy and states match too. The web stays
+  the reference: don't change what it does, even where it looks weak.
 
 ## 2. Folders and names
 
@@ -178,17 +178,16 @@ you need in your report. Live voice (GPT-Live) is deferred.
   weights, tracking), spacing, radii, borders, shadows, icons and every state, read from the
   React markup, its Tailwind classes and `src/index.css` (component rules included), mapped to
   `Token` colors and `TextStyle`, or an exact `Font.custom` size where no style matches. The
-  reference is the web's rendered HTML: on iPhone, the web at Mobile width (375 px, its `max-sm`
-  / phone rules); on iPad and Mac, the web at Laptop L (1440 × 900). Where the web doesn't work
-  well at that size (clipped or overlapping content, cramped or tiny targets, text that doesn't
-  fit, awkward wrapping or scrolling, a desktop pattern squeezed onto a phone), keep its look and
-  fix what's broken, and list each such change in your report as a web flaw fixed. Icons: the web's Lucide or Phosphor glyph, or the closest SF
+  reference, constantly, is the web's rendered HTML: on iPhone, the web at Mobile width (375 px,
+  its `max-sm` / phone rules); on iPad and Mac, the web at Laptop L (1440 × 900). Match it; never
+  "improve" on it on your own initiative. Only where something genuinely can't work natively
+  (no workable native equivalent, or it breaks an accessibility rule above), build the closest
+  match and list it in your report as a question for the owner. Icons: the web's Lucide or Phosphor glyph, or the closest SF
   Symbol at the same size and stroke weight. Use a native control (List rows, sheets, menus,
   swipe actions, the keyboard) only where the web pattern has no workable native equivalent, and
   style it to match the web. Decisions the owner already made still stand (one continuous
   question list, Q-29). Reviewers check every view against the React file and `src/index.css`;
-  the Mac thread compares running screens with the web side by side and reports mismatches and
-  web flaws separately.
+  the Mac thread compares running screens with the web side by side and reports mismatches.
 - **Look:** `DESIGN.md` translated to native. Paper background (`.page`), ink text, Bankers'
   Green (`.brand`) only for selected, current or improving. Colors only through the `Token`
   `ShapeStyle`s (`.ink`, `.muted`, `.brand`, `.cardBorder`, …), never literals. Text through
