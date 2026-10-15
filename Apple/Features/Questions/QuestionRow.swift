@@ -103,6 +103,13 @@ struct QuestionRow: View {
             return .handled
         }
         .sensoryFeedback(.selection, trigger: markChanges)
+        // A List centers a row in its cell, so while the cell eased to a new height (the wordings
+        // or the answer opening or closing) the whole row jumped by half the change and the chip's
+        // label lagged behind it. Pinned to the cell's top, nothing above what opens moves; clipped
+        // at the cell's bottom, what opens is uncovered as the cell grows and the rows below slide,
+        // as the web's clipped `answer-reveal`. The clip spares the top and sides for focus rings.
+        .frame(maxHeight: .infinity, alignment: .top)
+        .mask(alignment: .top) { Rectangle().padding(.horizontal, -8).padding(.top, -8) }
         .listRowInsets(EdgeInsets())
         .listRowBackground(Color.page)
         .listRowSeparatorTint(Color.cardBorder)
