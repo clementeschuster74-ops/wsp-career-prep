@@ -421,50 +421,25 @@ private struct ConversationRow: View {
                     .foregroundStyle(.cardBody)
                     .monospacedDigit()
             }
-        }
-        .buttonStyle(ConversationRowStyle())
-        .accessibilityAddTraits(isOpen ? .isSelected : [])
-    }
-}
-
-private struct ConversationRowStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        ConversationRowBody(configuration: configuration)
-    }
-}
-
-private struct ConversationRowBody: View {
-    let configuration: ButtonStyleConfiguration
-
-    @Environment(\.isFocused) private var isFocused
-    @State private var hovering = false
-
-    private var minHeight: CGFloat {
-        #if os(macOS)
-        36
-        #else
-        44
-        #endif
-    }
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 6)
-        configuration.label
             .padding(.horizontal, 8)
             .padding(.vertical, 6)
-            .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .leading)
-            .background {
-                if hovering || configuration.isPressed { shape.fill(.row) }
-            }
-            .contentShape(shape)
-            // DESIGN.md's ring: 2 pt Progress Green, 3 pt outside the row, never animated.
-            .overlay {
-                if isFocused { shape.inset(by: -5).strokeBorder(.focus, lineWidth: 2) }
-            }
-            .focusEffectDisabled()
-            .onHover { hovering = $0 }
-            .motion(Motion.feedback, value: hovering || configuration.isPressed)
+            .frame(maxWidth: .infinity, minHeight: Self.minHeight, alignment: .leading)
+            .contentShape(.rect(cornerRadius: 6))
+        }
+        // The system's press and focus effect, and (iPad) its pointer highlight for the web's hover.
+        .buttonStyle(.plain)
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
+        .accessibilityAddTraits(isOpen ? .isSelected : [])
     }
+
+    /// 36 pt on the Mac, the 44 pt touch height on iPhone and iPad.
+    #if os(macOS)
+    private static let minHeight: CGFloat = 36
+    #else
+    private static let minHeight: CGFloat = 44
+    #endif
 }
 
 private extension View {
