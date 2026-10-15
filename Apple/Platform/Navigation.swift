@@ -68,23 +68,38 @@ enum Route: Codable, Hashable, Sendable {
     }
 }
 
-/// Where the student is: the selected destination and each destination's stack, so each one
-/// reopens where it was left (src/lib/lastPlace.ts). Views read it with
-/// `@Environment(Router.self)`.
+/// Where the student is in one window: the selected destination and each destination's stack, so
+/// each one reopens where it was left (src/lib/lastPlace.ts). One per window, never shared: each
+/// window (Mac ⌘N, iPad Stage Manager) navigates on its own. RootView owns it as `@State` and
+/// injects it with `.environment(router)` and `.focusedSceneValue(router)`; views read it with
+/// `@Environment(Router.self)`, menu commands with `@FocusedValue(Router.self)`.
 @MainActor @Observable final class Router {
-    static let shared = Router()
-
     var page: Page = .progress
     var paths: [Page: [Route]] = [:]
     /// The Question Bank's list state; filter changes replace it, they don't push.
     var questionView = QuestionView()
     /// History search (the web's ⌘K dialog) is showing.
     var searching = false
+    /// Regular width (iPad, Mac): the open question shows beside the list instead of covering it
+    /// (FEATURES Q-27, Q-28). The shell sets it from `isRegularWidth`. The stacks don't
+    /// change with it, so a size change, a link and a restored place all land the same way.
+    var questionBesideList = false
 
-    /// Shows `route` in its destination, on top of what's there.
+    /// The question shown beside the list: the Questions stack's first screen, in regular width.
+    var besideQuestion: Route? {
+        guard let first = paths[.questions]?.first, showsBeside(.questions, [first]) else { return nil }
+        return first
+    }
+
+    /// Shows `route` in its destination, on top of what's there. A question opened while one is
+    /// beside the list takes its place.
     func open(_ route: Route) {
         page = route.page
-        paths[route.page, default: []].append(route)
+        if case .question = route, besideQuestion != nil, paths[.questions]?.count == 1 {
+            paths[.questions] = [route]
+        } else {
+            paths[route.page, default: []].append(route)
+        }
     }
 
     /// Selects a destination. Selecting the current one again goes back to its root.
@@ -102,7 +117,38 @@ enum Route: Codable, Hashable, Sendable {
         paths[route.page] = path
     }
 
+    /// The stack a destination's `NavigationStack` shows. Beside the list, the first question isn't
+    /// pushed: the Question Bank shows it in its detail pane.
     func path(for page: Page) -> Binding<[Route]> {
-        Binding { self.paths[page, default: []] } set: { self.paths[page] = $0 }
+        Binding {
+            let path = self.paths[page, default: []]
+            return self.showsBeside(page, path) ? Array(path.dropFirst()) : path
+        } set: { pushed in
+            let path = self.paths[page, default: []]
+            self.paths[page] = self.showsBeside(page, path) ? [path[0]] + pushed : pushed
+        }
+    }
+
+    private func showsBeside(_ page: Page, _ path: [Route]) -> Bool {
+        guard questionBesideList, page == .questions, case .question? = path.first else { return false }
+        return true
+    }
+}
+
+extension EnvironmentValues {
+    /// The namespace a destination's stack zooms a pushed question from (plan §2). The shell's
+    /// destination root declares it with `@Namespace` and sets it; question rows add
+    /// `.matchedTransitionSource(id: number, in:)` and the `.question` destination adds
+    /// `.navigationTransition(.zoom(sourceID: number, in:))`, both iOS only. nil where nothing zooms.
+    @Entry var questionZoom: Namespace.ID? = nil
+
+    /// Room for lists and detail side by side: iPad at regular width and the Mac. Use this, not
+    /// `horizontalSizeClass`, which macOS doesn't have.
+    var isRegularWidth: Bool {
+        #if os(iOS)
+        horizontalSizeClass == .regular
+        #else
+        true
+        #endif
     }
 }
