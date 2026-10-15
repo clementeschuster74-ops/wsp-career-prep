@@ -229,13 +229,13 @@ struct CoachStartView: View {
         Group {
             if tab == .chat {
                 ActionList(title: "Suggestions", hideTitle: true) {
-                    ActionRow(systemImage: "list.clipboard", title: "Build a prep plan") {
+                    ActionRow(icon: "list.clipboard", title: "Build a prep plan") {
                         bridge.openCoach(.ask(text: Self.prepPlan(roles.role)))
                     }
-                    ActionRow(systemImage: "target", title: "Quiz a weak area") {
+                    ActionRow(icon: "target", title: "Quiz a weak area") {
                         bridge.openCoach(.ask(text: "Quiz a weak area"))
                     }
-                    ActionRow(systemImage: "person.2", title: "Run a mock drill", action: mockDrill)
+                    ActionRow(icon: "lucide.users-round", title: "Run a mock drill", action: mockDrill)
                 }
             } else {
                 // While dictating, the list waits for the words to settle.
@@ -455,7 +455,7 @@ struct CoachStartView: View {
         browse: @escaping @MainActor () -> Void
     ) -> [ComposerAction] {
         mode == .mock
-            ? [ComposerAction(systemImage: "person.2", label: "Browse all interviews", action: browse)]
+            ? [ComposerAction(icon: "lucide.users-round", label: "Browse all interviews", action: browse)]
             : [ComposerAction.addFiles(addFiles), ComposerAction.attachQuestion(attach)]
     }
 }
@@ -539,23 +539,24 @@ extension ActionList where Action == EmptyView {
 /// One action (`.coach-action`): a small muted icon, the title (two lines at most), and a meta line
 /// under it, Bankers' Green for a suggestion and muted for work in progress.
 struct ActionRow: View {
-    let systemImage: String
+    /// An `Image(icon:)` name: an SF Symbol, or the web's own Lucide glyph.
+    let icon: String
     let title: String
     let meta: String?
     let suggestion: Bool
     let action: () -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
-    @ScaledMetric(relativeTo: .body) private var icon: CGFloat = 18
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 18
 
     init(
-        systemImage: String,
+        icon: String,
         title: String,
         meta: String? = nil,
         suggestion: Bool = false,
         action: @escaping () -> Void
     ) {
-        self.systemImage = systemImage
+        self.icon = icon
         self.title = title
         self.meta = meta
         self.suggestion = suggestion
@@ -566,10 +567,10 @@ struct ActionRow: View {
         Button(action: action) {
             HStack(spacing: 14) {
                 // Lucide at stroke 2 is SF medium.
-                Image(systemName: systemImage)
-                    .font(.system(size: icon, weight: .medium))
+                Image(icon: icon)
+                    .font(.system(size: iconSize, weight: .medium))
                     .foregroundStyle(.iconMuted)
-                    .frame(width: icon)
+                    .frame(width: iconSize)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(title)

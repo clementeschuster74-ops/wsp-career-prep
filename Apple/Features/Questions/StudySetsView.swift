@@ -682,6 +682,8 @@ private struct NameSheet: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var draft: String
+    /// Set once saved: the sheet is closing, so a second Save or Return makes no second set.
+    @State private var saved = false
     @FocusState private var focused: Bool
 
     init(title: String, name: String, onSave: @escaping @MainActor (String) -> Bool) {
@@ -717,7 +719,7 @@ private struct NameSheet: View {
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save", action: save)
-                        .disabled(Utils.trim(draft).isEmpty)
+                        .disabled(saved || Utils.trim(draft).isEmpty)
                 }
             }
         }
@@ -734,7 +736,8 @@ private struct NameSheet: View {
 
     private func save() {
         let name = Utils.trim(draft)
-        guard !name.isEmpty, onSave(name) else { return }
+        guard !saved, !name.isEmpty, onSave(name) else { return }
+        saved = true
         dismiss()
     }
 }

@@ -8,9 +8,9 @@ import SwiftUI
 // `ContentUnavailableView`) with the page's icon and the web's message, centred under the system
 // bar titled "Books" (the Mac's window title). The web's in-page heading is the bar title (native
 // spec chrome rule 3, Appendix C N18), and its dashed card goes: system empty states have no frame
-// (spec chrome rule 13). The web's blurb under the message, "Your book library is empty.", is
-// Explore's Books row one tap before, so it isn't said twice (clemente's recording, 2026-10-15;
-// web-fixes row). On iPhone the page is pushed over Explore with Back to it and the tab bar; on
+// (spec chrome rule 13). The web's blurb under the message, "Your book library is empty.", shows on
+// iPad and Mac; on iPhone it is Explore's Books row one tap before, so it isn't said twice
+// (clemente's recording, 2026-10-15; web-fixes row). On iPhone the page is pushed over Explore with Back to it and the tab bar; on
 // iPad and Mac it is a sidebar destination. At large Dynamic Type sizes the state scrolls.
 
 /// A destination with nothing to show: its icon and `message`, under the system bar titled with
@@ -20,6 +20,7 @@ struct PlaceholderPage: View {
     let message: String
     /// The web's `size-7` icon.
     @ScaledMetric(relativeTo: .title2) private var iconSize: CGFloat = 28
+    @Environment(\.isRegularWidth) private var regular
 
     // Explicit: the private @ScaledMetric would make the memberwise init file-private.
     init(page: Page, message: String) {
@@ -28,7 +29,7 @@ struct PlaceholderPage: View {
     }
 
     var body: some View {
-        EmptyState(message, titleStyle: .placeholder) {
+        EmptyState(message, message: regular ? page.blurb : nil, titleStyle: .placeholder) {
             page.icon
                 .font(.system(size: iconSize))
                 .foregroundStyle(.iconMuted)

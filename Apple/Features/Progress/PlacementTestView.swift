@@ -7,11 +7,11 @@ import SwiftUI
 // (P-84): another role's test shows that role's start page.
 //
 // Built from the system's pieces: the pills are `.pillButton` (system bordered buttons), Dictate a
-// button-style `Toggle`, the progress meter is `Bar` (a system `ProgressView`), the question and
-// summary cards are `GroupBox`es, the rules `Divider`s, the answer is a vertical `TextField`, Every
-// answer is a `DisclosureGroup`, and the runner's answer buttons sit in a `safeAreaBar`. The one
-// custom view is `SplitBar` (right, partly right and wrong as one stacked bar), which SwiftUI has
-// no control for.
+// button-style `Toggle` in the shared `outlineButton`, the progress meter is `Bar` (a system
+// `ProgressView`), the question and summary cards are `GroupBox`es, the rules `Divider`s, the
+// answer is a vertical `TextField`, Every answer is a `DisclosureGroup`, and the runner's answer
+// buttons sit in a `safeAreaBar`. The one custom view is `SplitBar` (right, partly right and wrong
+// as one stacked bar), which SwiftUI has no control for.
 //
 // Layout. iPad and Mac follow the web at Laptop L: an 820 pt column centred in the workspace; the
 // start page's facts as icon | title | detail rows; the runner's card with I don't know and Submit
@@ -170,8 +170,9 @@ private struct PlacementTitle: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
-            Image(systemName: "list.clipboard")
-                .font(.system(size: 22, weight: .regular))
+            // Lucide's ClipboardCheck at stroke 1.75, the web's own glyph filling its box.
+            Image(icon: "lucide.clipboard-check")
+                .font(.system(size: 25, weight: .regular))
                 .foregroundStyle(Color.brand)
                 .frame(width: 25, height: 25)
                 .accessibilityHidden(true)
@@ -275,11 +276,10 @@ private struct PlacementStart: View {
             .foregroundStyle(Color.cardBody)
             .fixedSize(horizontal: false, vertical: true)
         return HStack(alignment: .top, spacing: 12) {
-            Image(systemName: fact.icon)
-                .font(.system(size: 13, weight: .medium))
+            // The web's 16 px icon at stroke 2, on the first line's 20 pt height.
+            MetaSymbol(fact.icon, size: 16)
                 .foregroundStyle(Color.iconMuted)
-                .frame(width: 16, height: 20)
-                .accessibilityHidden(true)
+                .frame(minHeight: 20)
             if sideBySide {
                 title.frame(width: 190, alignment: .leading)
                 detail.frame(maxWidth: .infinity, alignment: .leading)
@@ -502,10 +502,9 @@ private struct PlacementAsk: View {
     }
 
     /// The Dictate pill inside the answer box ("Listening · Stop" while it listens), a system
-    /// button-style toggle. While it listens the web fills it Brand Soft with Brand text
-    /// (PlacementTest.tsx:363-370), which the system's button toggle draws from its tint; the pill
-    /// is `pillButton(.secondary)`'s bordered capsule, written here because that modifier sets its
-    /// own Ink tint inside.
+    /// button-style toggle in the web's outline: Ink on Surface at rest, Brand on Brand Soft while
+    /// it listens, inside the same Card Border Hover hairline (PlacementTest.tsx:363-370). Only the
+    /// colours change, so the toggle keeps its focus.
     private var dictate: some View {
         Toggle(isOn: Binding(
             get: { speech.listening },
@@ -518,24 +517,24 @@ private struct PlacementAsk: View {
                 }
             }
         )) {
-            if speech.listening {
-                Label {
-                    Text(verbatim: "Listening · Stop")
-                } icon: {
-                    Image(systemName: "circle.fill").imageScale(.small)
+            Group {
+                if speech.listening {
+                    Label {
+                        Text(verbatim: "Listening · Stop")
+                    } icon: {
+                        Image(systemName: "circle.fill").imageScale(.small)
+                    }
+                } else {
+                    Label { Text(verbatim: "Dictate") } icon: { Image(systemName: "mic") }
                 }
-            } else {
-                Label { Text(verbatim: "Dictate") } icon: { Image(systemName: "mic") }
             }
+            // On the label: the outline colours it Ink otherwise.
+            .foregroundStyle(speech.listening ? Color.brand : Color.ink)
         }
         .toggleStyle(.button)
-        .buttonStyle(.bordered)
-        .buttonBorderShape(.capsule)
-        .tint(speech.listening ? .brand : .ink)
-        #if os(iOS)
-        .controlSize(.large)
-        #endif
-        .font(.inter(.regular, size: TextStyle.label.size, relativeTo: .footnote))
+        .outlineButton(fill: speech.listening ? Color.brandSoft : nil)
+        // The web's 12.5 px medium, in both states.
+        .font(.inter(.medium, size: TextStyle.label.size, relativeTo: .footnote))
         .motion(Motion.control, value: speech.listening)
     }
 }
@@ -963,7 +962,11 @@ private struct AnswerRow: View {
     /// task for a typed answer (tests wait on it).
     @discardableResult
     func submit(_ x: Question, _ answer: String?, progress: ProgressStore) -> Task<Void, Never>? {
-        let valid = progress.progressWriteGuard(x.id)
+        let guarded = progress.progressWriteGuard(x.id)
+        // A reply that lands after the test restarted belongs to the old test: it is dropped, not
+        // counted in the new one (the web has the same race; web-fixes.md).
+        let test = progress.state.placement?.startedAt
+        let valid: @MainActor () -> Bool = { guarded() && progress.state.placement?.startedAt == test }
         pending.append(x.id)
         submitted += 1
         guard let answer else {
@@ -1049,7 +1052,7 @@ enum PlacementCopy {
 
     static func facts(_ items: [String], in catalog: Catalog) -> [Fact] {
         [
-            Fact(icon: "books.vertical", title: "\(items.count) questions",
+            Fact(icon: "lucide.library-big", title: "\(items.count) questions",
                  detail: topicsLine(topicCounts(items, in: catalog))),
             Fact(icon: "clock", title: "About an hour",
                  detail: "Each question has a \(Placement.SECONDS_PER_QUESTION)-second guide; it never cuts you off."),
@@ -1057,7 +1060,7 @@ enum PlacementCopy {
                  detail: "Speak your answer with dictation, or type it. Two to four sentences is enough."),
             Fact(icon: "checklist", title: "Scored at the end",
                  detail: "Each answer is scored against the question’s key points: right, partly right or wrong. There’s no feedback until you finish."),
-            Fact(icon: "square.and.arrow.down", title: "Stop whenever you like",
+            Fact(icon: "lucide.save", title: "Stop whenever you like",
                  detail: "Every answer is saved as you go and counts as practice."),
         ]
     }

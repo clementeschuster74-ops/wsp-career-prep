@@ -67,7 +67,7 @@ Native IA (owner, 2026-10-15): the web's features, words, colours and layout, bu
 | W-04 | Landing: "Welcome to Wall Street Prep Interview Prep." + Get started; Escape doesn't skip | src/components/Welcome.tsx:158-177 | Landing page, Get started primary | Same; Escape ignored | 3 | built |
 | W-05 | Step counter (3 pills, "N of 3"; invisible on done) | src/components/Welcome.tsx:179-181,204-228 | 3 pills + "N of 3" beside the logo at the top | Same | 3 | built |
 | W-06 | Step transitions (12px slide + fade; none under reduced motion) | src/components/Welcome.tsx:140-156 | Push/pop-style slide; crossfade under Reduce Motion | Same | 3 | built |
-| W-07 | Sticky action bar (safe-area inset; main action first; Back icon-only ≤400px) | src/components/Welcome.tsx:107-117,194-203 | `safeAreaInset(edge: .bottom)` button bar | Same | 3 | built |
+| W-07 | Sticky action bar (safe-area inset; main action first; Back icon-only ≤400px) | src/components/Welcome.tsx:107-117,194-203 | `safeAreaBar(edge: .bottom)` button bar | Same | 3 | built |
 | W-08 | Step 1 name: autofocus, Continue disabled when blank, Enter submits, Escape keeps draft, Skip | src/components/Welcome.tsx:231-252,270-315 | TextField with `@FocusState`, `.onSubmit`, Skip button | Same + Return key | 3 | built |
 | W-09 | Name rules: 24 graphemes, trimmed, spaces collapsed | src/lib/learner.ts:11-18 | Swift `Character` count limit | Same | 3 | planned |
 | W-10 | Step 2 role: radio list, saved immediately, Enter continues | src/components/Welcome.tsx:317-382 | The web's six bordered cards, 6 pt apart, the chosen one filled Brand Soft with a Bankers' Green border and name | The same cards on iPad (one column, the web's two from 640 px); a radio group on the Mac | 3 | built |
@@ -256,7 +256,7 @@ Phase 1 also carries Paper LBO (a Questions tab on web, not named in plan §5; p
 | Q-66 | Ask Coach button opens drill (hides answer; focuses message box if open) | src/components/questions/QuestionDetail.tsx:171-182,444-457 | Coach button → full-screen drill | Opens inspector drill | 2 | built |
 | Q-67 | More (…) menu: note, Add to set, Report a problem (bank) / Edit, Delete (own) | src/components/questions/QuestionDetail.tsx:739-794 | Toolbar Menu | The web's … button on the card's action row opening its menu; context menu as an extra | 1 | built |
 | Q-68 | Note dialog ("Your note on ACC-5", ≤2000, Delete note; empty removes) | src/components/questions/QuestionDetail.tsx:796-860 | Sheet with TextEditor | Same | 1 | built |
-| Q-69 | Back / N of M / Next (names include target; disabled at ends; Next primary after reveal; fixed bottom on phone) | src/components/questions/QuestionDetail.tsx:462-489 | Bottom bar (safeAreaInset) | Back / N of M / Next at the card's foot (Back left, Next right) | 1 | built |
+| Q-69 | Back / N of M / Next (names include target; disabled at ends; Next primary after reveal; fixed bottom on phone) | src/components/questions/QuestionDetail.tsx:462-489 | Bottom bar (safeAreaBar) | Back / N of M / Next at the card's foot (Back left, Next right) | 1 | built |
 | Q-70 | Card side edges step back/next (pointer only) | src/components/questions/QuestionDetail.tsx:490-515 | Horizontal swipe between questions | The web's card edges (32 pt strips, shown on pointer hover); trackpad swipe as an extra | 1 | built |
 | Q-71 | Keys: ←/→ step, Space/Enter reveal, Esc closes Coach; suspended while typing, menus, Contents | src/components/questions/QuestionDetail.tsx:206-226 | Hardware keyboard only | `.keyboardShortcut` + menu commands | 1 | built |
 | Q-72 | Shortcuts popover (hidden <640px) | src/components/questions/QuestionDetail.tsx:862-914 | n/a (no hardware keyboard by default) | iPad ⌘-hold HUD; Mac menu items list keys | 1 | built |
@@ -587,7 +587,7 @@ All rows are phase 5, outside this session, waiting on plan §8 item 6 (native r
 | RB-10 | Job moved to Interviewing sets Progress interview date and bank (validated) | src/components/resume/ResumeBuilder.tsx:11-21,93-106 | Writes goals in store | Same | 5 | planned |
 | RB-11 | Networking: own nav item and URL, same editor in networking view; stale replies ignored | src/components/resume/ResumeBuilder.tsx:44-55,110-125; src/data/nav.ts:55-60 | Explore › Networking | Sidebar item | 5 | planned |
 | RB-12 | Resume Coach live voice (screen delegate) | src/lib/liveVoice.ts:382-459 | Per §8 items 5 and 6 | Same | 5 | planned |
-| RB-13 | Books: "No books loaded" / "Your book library is empty." | src/App.tsx:292-298; src/data/nav.ts:61-66 | Explore › Books: the system empty state "No books loaded" with the book icon; the blurb is Explore's Books row (web-fixes) | Sidebar item, the same empty state | 5 | built |
+| RB-13 | Books: "No books loaded" / "Your book library is empty." | src/App.tsx:292-298; src/data/nav.ts:61-66 | Explore › Books: the system empty state "No books loaded" with the book icon; the blurb is Explore's Books row (web-fixes) | Sidebar item, the same empty state with the blurb under it | 5 | built |
 | RB-14 | Placeholder page "Coming soon" for unbuilt pages | src/components/home/PlaceholderPage.tsx:1-28 | No native page is unbuilt, so only Books uses it: the system empty state (`ContentUnavailableView`) in place of the dashed card | Same | 5 | built |
 
 ## Cross-cutting & accessibility
@@ -614,7 +614,7 @@ All rows are phase 5, outside this session, waiting on plan §8 item 6 (native r
 | X-18 | Loading skeletons (labelled; content fades in over them) | src/components/shared/Skeleton.tsx:1-29 | `.redacted(reason: .placeholder)` with label | Same | 0 | planned |
 | X-19 | Button styles: primary, brand, secondary, quiet; 36px / 44px touch; disabled | src/components/shared/buttons.ts:1-15 | ButtonStyle set in Shared/Design | Same; Mac sizes | 0 | planned |
 | X-20 | Safe areas edge to edge; scroll lock derived from what's open | src/index.css:140-149 | System safe areas | Same | 0 | planned |
-| X-21 | iOS keyboard keeps header and composer in view | src/main.tsx:29-40 | Keyboard avoidance + `safeAreaInset` composer | Same | 0 | built |
+| X-21 | iOS keyboard keeps header and composer in view | src/main.tsx:29-40 | Keyboard avoidance + `safeAreaBar` composer | Same | 0 | built |
 | X-22 | Stale build reload once per deploy | src/main.tsx:7-27 | Not applicable (bundled build) | Same | 0 | planned |
 | X-23 | AI composer field (grows to min(192px, 25dvh); Enter sends, Shift+Enter newline, IME safe) | src/components/shared/AIComposer.tsx:115-170,247-263 | Shared composer (TextField axis vertical, lineLimit) | Return sends, ⇧Return newline | 2 | built |
 | X-24 | Send state (text, or sendEmpty with attachment; disabled busy) | src/components/shared/AIComposer.tsx:193-196,365-373 | Same | Same | 2 | built |

@@ -146,8 +146,11 @@ struct VoiceView: View {
                 level: hearing ? level : 0,
                 size: max(44, min(180, side))
             )
+            .frame(minWidth: 44, minHeight: 44)
+            .contentShape(Circle())
         }
-        .buttonStyle(OrbButtonStyle(active: canEnd))
+        // The system's press, hover and focus ring.
+        .buttonStyle(.borderless)
         .accessibilityLabel(canEnd ? "I’m done answering" : "Interviewer")
         .accessibilityValue(cueShows ? "" : cue)
         .accessibilityRemoveTraits(canEnd ? [] : .isButton)
@@ -157,13 +160,6 @@ struct VoiceView: View {
         #if os(iOS)
         .contentShape(.hoverEffect, Circle())
         .hoverEffect(.highlight, isEnabled: canEnd)
-        #endif
-        #if os(macOS)
-        .focusEffectDisabled()
-        .overlay {
-            // DESIGN.md's ring, as ButtonStyles: 2 pt Progress Green, 3 pt outside, never animated.
-            if orbFocused { Circle().strokeBorder(.focus, lineWidth: 2).padding(-5) }
-        }
         #endif
         .sensoryFeedback(.impact(weight: .light), trigger: ends)
     }
@@ -218,18 +214,6 @@ struct VoiceView: View {
     private struct Spoken: Equatable {
         var error: String?
         var cue: String
-    }
-}
-
-/// The orb's press look: a slight dim only while it can end the answer.
-private struct OrbButtonStyle: ButtonStyle {
-    let active: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .frame(minWidth: 44, minHeight: 44)
-            .contentShape(Circle())
-            .opacity(active && configuration.isPressed ? 0.85 : 1)
     }
 }
 

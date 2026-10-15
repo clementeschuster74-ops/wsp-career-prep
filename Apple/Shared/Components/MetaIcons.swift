@@ -107,27 +107,13 @@ enum MetaIcons {
 enum StudyMark: Sendable, CaseIterable {
     case crown, star, weak
 
-    /// The web's SVG paths, as points. A two-point path is a stroke (the crown's base, the
-    /// triangle's line and dot).
-    var paths: [(points: [CGPoint], closed: Bool)] {
-        func p(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x, y: y) }
+    /// The web's own drawing of the mark (MetaIcons.tsx `mark(...)`) as a custom symbol, with a
+    /// `.fill` twin for the marks that fill.
+    var symbol: String {
         switch self {
-        case .crown:
-            return [
-                ([p(4, 19), p(3, 6), p(8, 11), p(12, 4), p(16, 11), p(21, 6), p(20, 19)], true),
-                ([p(5, 19), p(19, 19)], false),
-            ]
-        case .star:
-            return [
-                ([p(12, 3), p(14.75, 8.57), p(20.9, 9.47), p(16.45, 13.8), p(17.5, 19.92), p(12, 17.03),
-                  p(6.5, 19.92), p(7.55, 13.8), p(3.1, 9.47), p(9.25, 8.57)], true),
-            ]
-        case .weak:
-            return [
-                ([p(12, 3), p(2.8, 20), p(21.2, 20)], true),
-                ([p(12, 9), p(12, 14)], false),
-                ([p(12, 17.25), p(12.01, 17.25)], false),
-            ]
+        case .crown: "web.crown"
+        case .star: "web.star"
+        case .weak: "web.weak"
         }
     }
 
@@ -198,47 +184,32 @@ struct MarkIcon: View {
     let mark: StudyMark
     let filled: Bool
     let fillColor: Color?
-    /// On the 24-unit grid, as the SVG's `strokeWidth`.
-    let lineWidth: CGFloat
+    /// The web's `strokeWidth`: Regular is its 1.75, Medium its 2 (make-symbols.py).
+    let weight: Font.Weight
     @ScaledMetric private var size: CGFloat
 
-    init(_ mark: StudyMark, size: CGFloat = 14, filled: Bool = false, fillColor: Color? = nil, lineWidth: CGFloat = 1.75) {
+    init(
+        _ mark: StudyMark, size: CGFloat = 14, filled: Bool = false, fillColor: Color? = nil,
+        weight: Font.Weight = .regular
+    ) {
         self.mark = mark
         self.filled = filled
         self.fillColor = fillColor
-        self.lineWidth = lineWidth
+        self.weight = weight
         _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
     }
 
     var body: some View {
         ZStack {
             if filled && mark.fills {
-                if let fillColor {
-                    MarkShape(mark: mark, firstPathOnly: true).fill(fillColor)
-                } else {
-                    MarkShape(mark: mark, firstPathOnly: true).fill()
-                }
+                let fill = Image(icon: mark.symbol + ".fill")
+                if let fillColor { fill.foregroundStyle(fillColor) } else { fill }
             }
-            MarkShape(mark: mark, firstPathOnly: false)
-                .stroke(style: StrokeStyle(lineWidth: lineWidth * size / 24, lineCap: .round, lineJoin: .round))
+            Image(icon: mark.symbol)
         }
+        .font(.system(size: size, weight: weight))
         .frame(width: size, height: size)
         .accessibilityHidden(true)
-    }
-}
-
-private struct MarkShape: Shape {
-    let mark: StudyMark
-    let firstPathOnly: Bool
-
-    nonisolated func path(in rect: CGRect) -> Path {
-        let scale = min(rect.width, rect.height) / 24
-        var path = Path()
-        for (index, part) in mark.paths.enumerated() where !firstPathOnly || index == 0 {
-            path.addLines(part.points.map { CGPoint(x: rect.minX + $0.x * scale, y: rect.minY + $0.y * scale) })
-            if part.closed { path.closeSubpath() }
-        }
-        return path
     }
 }
 
@@ -272,7 +243,7 @@ struct TagIcon: View {
 
     var body: some View {
         let ui = TagUI.of(tag)
-        MarkIcon(ui.icon, size: size, filled: on && ui.filled, lineWidth: 2)
+        MarkIcon(ui.icon, size: size, filled: on && ui.filled, weight: .medium)
             .foregroundStyle(Color(ui.mark))
     }
 }
@@ -306,6 +277,7 @@ struct MetaSymbol: View {
 struct DifficultyIcon: View {
     let level: Difficulty
     @ScaledMetric private var size: CGFloat
+    private static let heights: [CGFloat] = [5, 8.5, 12]
 
     init(level: Difficulty, size: CGFloat = 14) {
         self.level = level
@@ -313,27 +285,20 @@ struct DifficultyIcon: View {
     }
 
     var body: some View {
-        let color = Color(MetaIcons.level(level).color)
-        ZStack {
+        // The web's 14-unit grid: bars 3 wide and 1.5 apart, rounded 0.75, 5, 8.5 and 12 tall,
+        // standing 1 above the bottom.
+        let unit = size / 14
+        HStack(alignment: .bottom, spacing: 1.5 * unit) {
             ForEach(0..<3, id: \.self) { bar in
-                DifficultyBar(bar: bar).fill(color).opacity(MetaIcons.barOpacity(level, bar))
+                RoundedRectangle(cornerRadius: 0.75 * unit)
+                    .opacity(MetaIcons.barOpacity(level, bar))
+                    .frame(width: 3 * unit, height: Self.heights[bar] * unit)
             }
         }
-        .frame(width: size, height: size)
+        .padding(.bottom, unit)
+        .frame(width: size, height: size, alignment: .bottom)
+        .foregroundStyle(Color(MetaIcons.level(level).color))
         .accessibilityHidden(true)
-    }
-}
-
-/// One bar on the web's 14-unit grid: 3 wide, rounded 0.75, standing on y = 13.
-private struct DifficultyBar: Shape {
-    let bar: Int
-
-    nonisolated func path(in rect: CGRect) -> Path {
-        let scale = min(rect.width, rect.height) / 14
-        let bars: [(x: CGFloat, height: CGFloat)] = [(1, 5), (5.5, 8.5), (10, 12)]
-        let (x, height) = bars[bar]
-        let frame = CGRect(x: rect.minX + x * scale, y: rect.minY + (13 - height) * scale, width: 3 * scale, height: height * scale)
-        return Path(roundedRect: frame, cornerRadius: 0.75 * scale)
     }
 }
 

@@ -13,7 +13,7 @@ import AppKit
 //   ships as one bundled build, so nothing is fetched that a deploy can replace.
 // - X-21, the iOS visual-viewport sizing that keeps a full-screen panel's header and composer in
 //   view over the keyboard: SwiftUI's keyboard safe area does it, with every composer in
-//   `.safeAreaInset(edge: .bottom)` (contract section 7).
+//   `.safeAreaBar(edge: .bottom)` (contract section 7).
 //
 // Shortcuts (App.tsx): ⌘K toggles history search in the focused window, as the web's ⌘K / Ctrl+K
 // does (on iPhone width the shell answers by selecting the Search tab). The web gives New
@@ -23,9 +23,10 @@ import AppKit
 // View menu: the six destinations in the web's sidebar order, ⌘1 to ⌘6, through the focused
 // window's `Router.goToPage` as the sidebar does (an iPad with a hardware keyboard lists them when
 // ⌘ is held). On iPhone width ⌘1 to ⌘6 select the destination's tab, or Explore for the three
-// under it. After them, the system's Show or Hide Sidebar (⌃⌘S, `SidebarCommands`) in place of
-// the web's sidebar toggle, and Show or Hide Inspector (⌃⌘I, `InspectorCommands`) for a study
-// session's "In this session" panel.
+// under it. Search (⌘K) follows them, as in the sidebar; File keeps New conversation. Then the
+// system's Show or Hide Sidebar (⌃⌘S, `SidebarCommands`) in place of the web's sidebar toggle,
+// and Show or Hide Inspector (⌃⌘I, `InspectorCommands`) for a study session's "In this session"
+// panel.
 // Native touches: the View menu's destinations and their ⌘-number shortcuts (the standard Mac way
 // to reach the sidebar's rows; nothing new is reachable).
 
@@ -89,23 +90,34 @@ struct AppCommands: Commands {
 
     var body: some Commands {
         CommandGroup(after: .newItem) {
-            Button("New conversation") { startConversation?() }
+            Button("New conversation") { unlessSheet { startConversation?() } }
                 .keyboardShortcut(Self.newConversation)
                 .disabled(startConversation == nil)
-            Button("Search") { router?.searching.toggle() }
-                .keyboardShortcut(Self.search)
-                .disabled(router == nil)
         }
         CommandGroup(before: .sidebar) {
             ForEach(Page.allCases, id: \.self) { page in
-                Button(page.label) { router?.goToPage(page) }
+                Button(page.label) { unlessSheet { router?.goToPage(page) } }
                     .keyboardShortcut(Self.destination(page))
                     // The shell publishes New conversation only once the app shows: behind the
                     // welcome, as on the web, there is nowhere to go yet.
                     .disabled(router == nil || startConversation == nil)
             }
+            // After the destinations, as Search follows them in the sidebar.
+            Button("Search") { unlessSheet { router?.searching.toggle() } }
+                .keyboardShortcut(Self.search)
+                .disabled(router == nil)
             Divider()
         }
+    }
+
+    /// Runs a window command unless a sheet is up over the window (the key window is a sheet), as
+    /// AppKit's window commands wait for a sheet: on the Mac, going elsewhere would tear down the
+    /// screen under it with the sheet's unsaved text (break-it round 1, a Note sheet's draft).
+    private func unlessSheet(_ action: () -> Void) {
+        #if os(macOS)
+        if NSApp.keyWindow?.sheetParent != nil { return }
+        #endif
+        action()
     }
 
     /// ⌘1 to ⌘6, in the web's sidebar order.
