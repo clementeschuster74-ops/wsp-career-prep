@@ -689,7 +689,7 @@ struct ComposerFileChips: View {
                 } label: {
                     // Lucide X at 16 px.
                     Image(systemName: "xmark")
-                        .font(.system(size: 15, weight: .medium))
+                        .font(.system(size: 16, weight: .medium))
                         .foregroundStyle(.inkStrong)
                         .frame(minWidth: 44, minHeight: 44)
                         .contentShape(.capsule)
