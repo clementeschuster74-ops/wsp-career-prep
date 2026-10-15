@@ -755,6 +755,8 @@ private struct MockSetupScreen: View {
         }
         // The app's quiet text button.
         .pillButton(.quiet)
+        // The web's `aria-expanded`: whether the composer is open for an answer in own words.
+        .accessibilityValue(ownWords ? "Expanded" : "Collapsed")
         .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
