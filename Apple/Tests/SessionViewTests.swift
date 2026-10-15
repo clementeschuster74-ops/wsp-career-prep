@@ -463,6 +463,23 @@ import Testing
         #expect(m.held == "Where do I start?")
     }
 
+    @Test func aCoachServerWithoutItsAIIsNotConnectedAndNothingIsSaved() async throws {
+        let (catalog, syllabus, progress) = try await setup()
+        let tutor = standard(syllabus)
+        let before = progress.state
+        let noKey = CoachAPI.Status(status: "unavailable", catalogVersion: nil)
+        let m = model(catalog, progress, tutor, reach: { SessionModel.answers(noKey) })
+        m.start()
+        await m.settle()
+        #expect(m.connection == .unavailable)
+        #expect(!m.send("Is EBITDA a proxy for cash flow?"))
+        await m.settle()
+        #expect(tutor.calls.isEmpty)
+        #expect(progress.state == before)
+        #expect(SessionModel.answers(CoachAPI.Status(status: "ready", catalogVersion: nil)))
+        #expect(!SessionModel.answers(nil))
+    }
+
     @Test func reconnectChecksAgainAndOnceTheCoachAnswersSendsTheHeldMessageOnce() async throws {
         let (catalog, syllabus, progress) = try await setup()
         let tutor = standard(syllabus)

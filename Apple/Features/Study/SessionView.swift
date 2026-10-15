@@ -160,9 +160,16 @@ struct SessionView: View {
     /// One tutor call; nil when AI isn't available. Replaceable in tests.
     typealias Tutor = @Sendable (SessionAI.Request) async -> SessionAI.SessionReply?
 
-    /// Whether the Coach answers through the gateway (the Chat's check, `CoachAPI.status`).
+    /// Whether the Coach answers through the gateway with its AI ready (the Chat's check,
+    /// `CoachAPI.status`).
     enum Connection: Equatable, Sendable {
         case checking, connected, unavailable
+    }
+
+    /// A Coach server that answers without its AI key ("unavailable") can't tutor, so it counts as
+    /// not connected (owner decision 28: no AI, nothing saved).
+    nonisolated static func answers(_ status: CoachAPI.Status?) -> Bool {
+        status?.status == "ready"
     }
 
     nonisolated static let BUILD_STEPS = [
@@ -270,7 +277,7 @@ struct SessionView: View {
         entry: CoachMode.StudyEntry? = nil,
         catalog: Catalog,
         progress: ProgressStore,
-        reach: @escaping @Sendable () async -> Bool = { await CoachAPI.status() != nil },
+        reach: @escaping @Sendable () async -> Bool = { await SessionModel.answers(CoachAPI.status()) },
         tutor: @escaping Tutor = { await SessionAI.aiSession($0) }
     ) {
         self.reach = reach
