@@ -12,7 +12,7 @@ import SwiftUI
 // Native touches: the system's empty-state layout (`EmptyState`, `ContentUnavailableView`);
 // Reconnect is the system's prominent capsule (`pillButton`, the web's 44 px on iPhone and iPad);
 // the link is the system `Link`, which opens the page in the browser; the heading is read out when
-// the state shows, and a reply's end when it shows (the web's `role="status"`).
+// the state shows, and a reply's end when the turn ends (the web's `role="status"`).
 
 /// A module that isn't connected: its mark, title and copy, a held message, Reconnect, and the
 /// workspace link when there is one. Centered, scrolling when it doesn't fit (AX5, a long message).
@@ -157,8 +157,8 @@ extension GatewaySettings {
 }
 
 /// How a Coach reply ended when it didn't complete: "Response stopped" when the student stopped
-/// it, else the failure's message, then Retry response when trying again can help. It is read out
-/// when it shows.
+/// it, else the failure's message, then Retry response when trying again can help. The screen
+/// reads the end out when the turn ends (`announce`), not when the row scrolls back into view.
 struct FailedReplyRow: View {
     /// The failure's message; nil for a reply the student stopped.
     let failure: String?
@@ -184,7 +184,11 @@ struct FailedReplyRow: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
-        .onAppear { AccessibilityNotification.Announcement(failure ?? "Response stopped").post() }
+    }
+
+    /// Reads out how a turn just ended, as the web's live region does.
+    static func announce(failure: String?) {
+        AccessibilityNotification.Announcement(failure ?? "Response stopped").post()
     }
 }
 
