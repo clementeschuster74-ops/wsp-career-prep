@@ -71,7 +71,7 @@ struct ProfileButton: View {
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         // One element with the full label (the initials are hidden). A bar item keeps its size at
         // accessibility text sizes, so a long press shows the system's large content viewer, as
         // the bar's own buttons do.
