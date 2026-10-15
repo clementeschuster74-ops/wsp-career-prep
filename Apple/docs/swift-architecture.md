@@ -27,8 +27,9 @@ says which web file becomes which Swift file; the web file is the spec for behav
 - **Copy:** visible text is the web's exact strings. Say "Wall Street Prep", never "WSP".
 - **Same app as the web, adapted the way Instagram's app differs from instagram.com** (owner,
   2026-10-15; section 7, "Visual fidelity"): functions, content, copy, states and visual identity
-  match the web; only the shell and interaction patterns follow the platform. No other ad-hoc
-  changes, even where the web looks weak.
+  match the web; the shell, interaction and information layout follow the platform; genuine
+  breakage at a size is fixed and listed in `Apple/docs/web-fixes.md`. No other ad-hoc changes,
+  even where the web looks weak.
 
 ## 2. Folders and names
 
@@ -200,8 +201,9 @@ you need in your report. Live voice (GPT-Live) is deferred.
   swipe actions, context menus, pull to refresh, full-width screens, the keyboard), the way
   Instagram's app differs from its website; the screen's own components (the web's tabs with
   their underline, chips, buttons, rows, cards, empty states) stay the web's. Never "improve" on
-  the web on your own initiative. Where something genuinely can't work natively, build the
-  closest match and list it in your report as a question for the owner. Icons: the web's Lucide
+  the web on your own initiative. Two exceptions only: genuine breakage (next bullet) and
+  something that genuinely can't work natively, which gets the closest match and goes in your
+  report as a question for the owner. Icons: the web's Lucide
   or Phosphor glyph, or the closest SF Symbol at the same size and stroke weight. Decisions the
   owner already made still stand (one continuous question list, Q-29).
 - **How information is displayed adapts to the device** (owner, 2026-10-15: "I am more talking
@@ -216,7 +218,13 @@ you need in your report. Live voice (GPT-Live) is deferred.
     tap away (two at most), with the web's copy.
   - Decide each screen's iPhone presentation deliberately, and write it in the file's header
     comment: what moved compared with the web at 375 px (hidden behind what, reordered, turned
-    from a table into a list) and why. The reviewer checks the header against the screen. Reviewers check every view against the React file and `src/index.css`;
+    from a table into a list) and why. The reviewer checks the header against the screen.
+- **Genuine breakage is fixed and listed** (owner, 2026-10-15). Where the web at the reference
+  size is actually broken (content clipped or cut off, elements overlapping, tap targets under
+  44 pt, text that wraps badly or overflows, a control that can't be reached), fix it natively
+  with the smallest change that keeps the look, and list it in your report under "Web fixes"
+  (screen, size, what breaks on the web, what native does instead). Taste is not breakage. The
+  integrator copies every fix into `Apple/docs/web-fixes.md`, which the owner reads. Reviewers check every view against the React file and `src/index.css`;
   the Mac thread compares running screens with the web side by side and reports mismatches.
 - **Look:** `DESIGN.md` translated to native. Paper background (`.page`), ink text, Bankers'
   Green (`.brand`) only for selected, current or improving. Colors only through the `Token`
