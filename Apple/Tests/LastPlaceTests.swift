@@ -51,12 +51,12 @@ import Testing
         let list = QuestionView(topic: "Accounting")
         router.open(.question(number: "ACC-1", list: list))
         router.open(.question(number: "ACC-2", list: list, drill: true))
-        router.open(.chat(thread: nil))
+        router.open(.chat)
         router.goToPage(.progress)
         router.goToPage(.questions)
         #expect(router.page == .questions)
         #expect(router.paths[.questions] == [.question(number: "ACC-1", list: list), .question(number: "ACC-2", list: list)])
-        #expect(router.paths[.coach] == [.chat(thread: nil)])
+        #expect(router.paths[.coach] == [.chat])
     }
 
     /// A question page that moved on with Next while its drill ran reopens on the question it

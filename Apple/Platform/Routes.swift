@@ -280,7 +280,7 @@ enum Routes {
             return Target(page: .coach)
 
         case .ask:
-            return Target(page: .coach, path: [.chat(thread: nil)])
+            return Target(page: .coach, path: [.chat])
 
         case .mockInterviews:
             let open = subpath(path, .mockInterviews)
