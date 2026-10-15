@@ -102,7 +102,11 @@ private func openEditGoals(_ app: XCUIApplication) {
 
 @MainActor
 private func dateField(_ app: XCUIApplication) -> XCUIElement {
-    app.buttons.matching(NSPredicate(format: "label == 'Interview date' AND value == 'None'")).firstMatch
+    // The empty field: "Interview date", value None (DashboardView.swift:428-429); inside
+    // LabeledContent its label can carry the row's, so match its start or its "mm/dd/yyyy".
+    app.buttons.matching(NSPredicate(
+        format: "(label BEGINSWITH 'Interview date' AND value == 'None') OR label == 'mm/dd/yyyy'"
+    )).firstMatch
 }
 
 final class BreakItProgressWelcomeUITests: XCTestCase {
@@ -228,6 +232,7 @@ final class BreakItProgressGoalsUITests: XCTestCase {
         enterApp(app)
         openEditGoals(app)
         let empty = dateField(app)
+        _ = app.reveal(empty)
         XCTAssertTrue(empty.waitForExistence(timeout: 10), "Edit goals has no empty date field")
         empty.hit()
         let clear = app.buttons["Clear interview date"]
