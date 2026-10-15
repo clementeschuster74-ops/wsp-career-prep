@@ -326,8 +326,8 @@ one ambient loop.
 **Stays the website's** (exact specs in `../DESIGN.md`, Components): the question card (study
 card), question rows with their marks, chips, the underline tabs, the Chat/Study switch, the
 practice grid, meters and charts, Recommended next step and This week, panels, the pill buttons
-(`PillButtonStyle`: primary, brand, secondary, quiet; 44 pt on iPhone and iPad, the website's 36 pt
-on the Mac), the AI composer and messages, the voice orb, the logo.
+(`pillButton`: primary, brand, secondary, quiet, on the system's button styles; 44 pt on iPhone and
+iPad, the system size on the Mac), the AI composer and messages, the voice orb, the logo.
 
 **Focus:** the website's ring, 2 pt Progress Green outside the control, never animated, on every
 control reachable by keyboard on iPad and Mac.
