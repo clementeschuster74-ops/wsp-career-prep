@@ -50,11 +50,11 @@ import SwiftUI
 // - The top bar's New conversation (shown on AI Coach pages) is a toolbar button in the navigation
 //   bar of every AI Coach screen: the start screen's, and `coachBreadcrumb`'s on the others except
 //   the Chat, whose New chat is its one pencil (spec, Chat bars).
-// - The menu's Resume Builder, Networking and Books rows are the Explore tab (clemente's mockup,
-//   2026-10-15), a grouped list: "Career tools" (Resume Builder and Networking with the web's
-//   blurbs) and "Learning resources" (Books). Its profile footer is the initials at the trailing
-//   edge of every tab root's bar, opening Profile and settings in a sheet (`ProfileButton`,
-//   clemente, 05:44Z), which also holds the gateway's settings. A link to one of the three
+// - The menu's Resume Builder, Networking and Books rows are the Explore tab (`ExploreView`,
+//   clemente's mockup, 2026-10-15), a grouped list: "Career tools" (Resume Builder and Networking
+//   with the web's blurbs) and "Learning resources" (Books). Its profile footer is the initials at
+//   the trailing edge of every tab root's bar, opening Profile and settings in a sheet
+//   (`ProfileButton`, clemente, 05:44Z), which also holds the gateway's settings. A link to one of the three
 //   selects Explore with that page pushed over the list, so Back returns to Explore; the editor
 //   moving between Resume Builder and Networking swaps that page in place, without leaving Explore.
 //   Explore reopens on the page left open there after another tab; tapping its tab while it shows
@@ -625,49 +625,11 @@ private struct CompactShell: View {
         }
     }
 
+    /// Explore's list (ExploreView) and the pages it pushes.
     private var exploreStack: some View {
         NavigationStack(path: explorePath) {
-            Form {
-                SwiftUI.Section("Career tools") {
-                    ForEach([Page.resume, .networking], id: \.self) { page in
-                        NavigationLink(value: page) { ExploreRow(page: page) }
-                    }
-                }
-                .listRowBackground(Color(Token.surface))
-                SwiftUI.Section("Learning resources") {
-                    NavigationLink(value: Page.books) { ExploreRow(page: .books) }
-                }
-                .listRowBackground(Color(Token.surface))
-            }
-            .formStyle(.grouped)
-            .scrollContentBackground(.hidden)
-            .background(.page)
-            .navigationTitle("Explore")
-            .toolbar {
-                ProfileBarItem()
-            }
-            .navigationDestination(for: Page.self) { page in root(page) }
-        }
-    }
-}
-
-/// A destination under Explore: its icon, name and the web's blurb (src/data/nav.ts).
-private struct ExploreRow: View {
-    let page: Page
-
-    var body: some View {
-        Label {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(page.label)
-                    .textStyle(.body)
-                    .foregroundStyle(.ink)
-                Text(page.blurb)
-                    .textStyle(.label)
-                    .foregroundStyle(.muted)
-            }
-        } icon: {
-            Image(systemName: page.symbol)
-                .foregroundStyle(.brand)
+            ExploreView()
+                .navigationDestination(for: Page.self) { page in root(page) }
         }
     }
 }
