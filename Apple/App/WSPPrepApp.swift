@@ -87,6 +87,9 @@ struct AppCommands: Commands {
 
     @FocusedValue(Router.self) private var router
     @FocusedValue(\.newConversation) private var startConversation
+    /// Whether the focused window shows the app; behind the welcome, as on the web, the View
+    /// commands have nowhere to go yet.
+    @FocusedValue(\.shellRevealed) private var revealed
 
     var body: some Commands {
         CommandGroup(after: .newItem) {
@@ -98,14 +101,12 @@ struct AppCommands: Commands {
             ForEach(Page.allCases, id: \.self) { page in
                 Button(page.label) { unlessSheet { router?.goToPage(page) } }
                     .keyboardShortcut(Self.destination(page))
-                    // The shell publishes New conversation only once the app shows: behind the
-                    // welcome, as on the web, there is nowhere to go yet.
-                    .disabled(router == nil || startConversation == nil)
+                    .disabled(router == nil || revealed != true)
             }
             // After the destinations, as Search follows them in the sidebar.
             Button("Search") { unlessSheet { router?.searching.toggle() } }
                 .keyboardShortcut(Self.search)
-                .disabled(router == nil)
+                .disabled(router == nil || revealed != true)
             Divider()
         }
     }
@@ -131,4 +132,6 @@ extension FocusedValues {
     /// The focused window's New conversation (App.tsx `newConversation`): the AI Coach start on its
     /// last tab, fresh. The shell publishes it with `.focusedSceneValue(\.newConversation, …)`.
     @Entry var newConversation: (@MainActor () -> Void)?
+    /// The focused window shows the app, past the welcome (AppShell).
+    @Entry var shellRevealed: Bool?
 }
