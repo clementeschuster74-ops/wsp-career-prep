@@ -110,22 +110,27 @@ struct StudyLibraryView: View {
     }
 
     /// The web's Filters (App.tsx:342-367, FilterControls.tsx:276-420): a system menu holding Status
-    /// (its choice under its name, the options beside it: In progress, Not started, Done; choosing
-    /// the one on turns it off) and Clear all, with what's on as a chip that removes it.
+    /// (its options beside it under "Filter by": In progress, Not started, Done; choosing the one on
+    /// turns it off) and Clear all, with what's on as a chip that removes it.
     private var statusFilter: some View {
         HStack(spacing: 8) {
             Menu {
-                Picker(selection: Binding(
-                    get: { status },
-                    set: { status = ShellRules.toggled(status, $0?.rawValue ?? "") }
-                )) {
-                    ForEach(SessionStatus.SESSION_STATUSES, id: \.id) { f in
-                        Label(f.label, systemImage: Self.symbol(f.id)).tag(Optional(f.id))
+                Menu {
+                    // One Toggle per status, not a Picker: a toggle fires when the one already on
+                    // is chosen again, which turns it off (the web's `onToggle`).
+                    Section("Filter by") {
+                        ForEach(SessionStatus.SESSION_STATUSES, id: \.id) { f in
+                            Toggle(isOn: Binding(
+                                get: { status == f.id },
+                                set: { _ in status = ShellRules.toggled(status, f.id.rawValue) }
+                            )) {
+                                Label(f.label, systemImage: Self.symbol(f.id))
+                            }
+                        }
                     }
                 } label: {
                     Label("Status", systemImage: Self.symbol(.inProgress))
                 }
-                .pickerStyle(.menu)
                 Divider()
                 Button("Clear all", role: .destructive) { status = nil }
                     .disabled(status == nil)
