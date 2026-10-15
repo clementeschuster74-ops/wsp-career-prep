@@ -494,12 +494,13 @@ struct MockSummary: View {
                             .font(.system(size: 13, weight: .medium))
                             .accessibilityHidden(true)
                     }
+                    // The web's `font-medium text-ink-strong` on this one secondary pill. Both sit
+                    // on the label, because `pillButton` sets the pill's own font and tint inside.
+                    .fontWeight(.medium)
+                    .foregroundStyle(.inkStrong)
                     .frame(maxWidth: .infinity)
                 }
-                // The web's `font-medium text-ink-strong` on this one secondary pill.
                 .pillButton(.secondary)
-                .fontWeight(.medium)
-                .foregroundStyle(.inkStrong)
                 .controlSize(.large)
                 .padding(.top, 16)
             }
