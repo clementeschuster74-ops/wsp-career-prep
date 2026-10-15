@@ -4,10 +4,10 @@ import SwiftUI
 //
 // SessionPicker: the Sessions place's type picker, in the composer where a chat app keeps its model
 // picker: the web's pill (brand icon, name, muted chevron; 36 pt, 1 pt control border, capsule,
-// surface fill, row fill on hover) opening a menu of Study and Mock interview with a Bankers'
-// Green check on the current type. Unlike the web, the menu has no Chat (clemente, 2026-10-15:
-// the picker is only for Study and Mock; the switch above is the way to the Chat), so C-53 is
-// not ported.
+// surface fill) opening a menu of Study and Mock interview with a Bankers' Green check on the
+// current type. The web's hover fill is the system's pointer highlight on iPad. Unlike the web, the
+// menu has no Chat (clemente, 2026-10-15: the picker is only for Study and Mock; the switch above is
+// the way to the Chat), so C-53 is not ported.
 // ModeLabel: inside a conversation the mode is fixed; the composer shows it as a quiet label.
 //
 // iPhone layout (web at 375 px): nothing moved. The pill stays in the composer's control row
@@ -44,14 +44,6 @@ struct SessionPicker: View {
     let value: CoachMode.SessionType
     let onChange: (CoachMode.SessionType) -> Void
 
-    @State private var hovering = false
-
-    /// Explicit, because the private `@State` would make the memberwise init file-private.
-    init(value: CoachMode.SessionType, onChange: @escaping (CoachMode.SessionType) -> Void) {
-        self.value = value
-        self.onChange = onChange
-    }
-
     private var current: CoachMode { pickerMode(value) }
 
     var body: some View {
@@ -75,8 +67,9 @@ struct SessionPicker: View {
         .menuIndicator(.hidden)
         .menuOrder(.fixed)
         .fixedSize(horizontal: false, vertical: true)
-        .onHover { hovering = $0 }
-        .motion(Motion.feedback, value: hovering)
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
         .motion(Motion.reveal, value: value)
         .accessibilityLabel("Session type: \(current.name)")
         .sensoryFeedback(.selection, trigger: value)
@@ -113,7 +106,7 @@ struct SessionPicker: View {
         .padding(.leading, 12)
         .padding(.trailing, 8)
         .frame(minHeight: 36)
-        .background(hovering ? Color.row : Color.surface, in: Capsule())
+        .background(.surface, in: Capsule())
         .overlay(Capsule().strokeBorder(.controlBorder, lineWidth: 1))
         // The pill is 36 pt tall; its hit area is 44 pt, as the web's ::after keeps.
         .frame(minHeight: 44)
