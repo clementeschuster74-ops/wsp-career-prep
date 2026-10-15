@@ -66,8 +66,10 @@ struct RoleCard: View {
         .accessibilityAddTraits(.isButton)
         .sheet(isPresented: $open) {
             NavigationStack {
-                Form { ProfileRoleChoice() }
+                // The sheet's title is the section's heading, so the section has none.
+                Form { ProfileRoleChoice(titled: false) }
                     .formStyle(.grouped)
+                    .sensoryFeedback(.selection, trigger: roles.role)
                     .navigationTitle("Preparing for")
                     #if os(iOS)
                     .navigationBarTitleDisplayMode(.inline)
@@ -84,7 +86,7 @@ struct RoleCard: View {
 }
 
 /// The search's Recent, its three newest rows (Search's own rows, opening what they open there),
-/// with "See all" opening the Search tab; with no history, the search's own empty copy.
+/// with "See all" opening the Search tab; with no history, the search's own empty line.
 struct RecentActivity: View {
     /// The shell's `openLesson`, as the Search tab's; without one, the session's route opens.
     let onOpenLesson: ((String) -> Void)?
@@ -118,17 +120,12 @@ struct RecentActivity: View {
             }
         }, content: {
             if rows.isEmpty {
-                // The search's own empty copy (SR-10).
-                let empty = SearchResults.empty("")
-                VStack(alignment: .leading, spacing: 4) {
-                    Text(empty.title)
-                        .textStyle(.body)
-                        .foregroundStyle(.ink)
-                    Text(empty.detail)
-                        .textStyle(.label)
-                        .foregroundStyle(.muted)
-                }
-                .fixedSize(horizontal: false, vertical: true)
+                // The search's own empty line (SR-10); its "Nothing to search yet" belongs to a
+                // search field, not to Recent.
+                Text(SearchResults.empty("").detail)
+                    .textStyle(.body)
+                    .foregroundStyle(.muted)
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
                 VStack(spacing: 0) {
                     ForEach(rows) { row in

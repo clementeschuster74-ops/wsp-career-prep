@@ -544,7 +544,7 @@ struct QuestionBankView: View {
         // The tab root's profile initials on iPhone (not on Paper LBO, pushed over it).
         .toolbar {
             if !isRegularWidth && !paperLbo {
-                ToolbarItem(placement: .primaryAction) { ProfileButton() }
+                ProfileBarItem()
             }
         }
         #endif
