@@ -189,7 +189,7 @@ import AppKit
                 keep(text, added)
             } else {
                 draft = text
-                files += added
+                files = withAsksFiles(files, added)
                 send(text, in: catalog)
             }
         case .question(let id, let shown):
@@ -203,7 +203,19 @@ import AppKit
     private func keep(_ text: String, _ files: [CoachBridge.CoachFile]) {
         let key = Self.key(nil)
         drafts[key] = CoachAPI.jsTrim(drafts[key]).isEmpty ? text : drafts[key] + "\n\n" + text
-        staged[key, default: []] += files
+        staged[key] = withAsksFiles(staged[key] ?? [], files)
+    }
+
+    /// The staged files plus as many of an Ask's as fit the web's three (embedded.js:615); any left
+    /// over raise the composer's "Attach up to 3 files" notice.
+    private func withAsksFiles(_ staged: [CoachBridge.CoachFile], _ added: [CoachBridge.CoachFile]) -> [CoachBridge.CoachFile] {
+        let kept = Self.capped(staged, added)
+        if kept.count < staged.count + added.count { fileNotice = CoachBridge.TOO_MANY }
+        return kept
+    }
+
+    nonisolated static func capped(_ staged: [CoachBridge.CoachFile], _ added: [CoachBridge.CoachFile]) -> [CoachBridge.CoachFile] {
+        Array((staged + added).prefix(CoachBridge.MAX_FILES))
     }
 
     // MARK: Threads
