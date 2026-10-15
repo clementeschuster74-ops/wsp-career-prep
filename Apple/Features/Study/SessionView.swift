@@ -1041,7 +1041,7 @@ private struct PlanCard: View {
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.borderless)
                         #if os(iOS)
                         .hoverEffect(.highlight)
                         #endif

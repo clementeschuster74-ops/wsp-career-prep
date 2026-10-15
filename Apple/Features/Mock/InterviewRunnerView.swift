@@ -82,10 +82,13 @@ struct InterviewRunnerView: View {
                     .id(m.id)
             }
         } else {
-            // M-33: the web's line as the title of the system empty-state layout (the web shows
-            // no icon), as the app's other missing and no-match states.
-            EmptyState("This mock interview isn’t here.") { EmptyView() }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            // M-33: the web's plain 14 pt Muted line, 48 from the top.
+            Text("This mock interview isn’t here.")
+                .font(.inter(.regular, size: 14, relativeTo: .subheadline))
+                .foregroundStyle(.muted)
+                .padding(.top, 48)
+                .padding(.horizontal, 16)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .background(.page)
         }
     }
@@ -856,7 +859,7 @@ private struct InterviewResults: View {
                     } label: {
                         ResultRow(answer: a, stacked: typeSize.isAccessibilitySize)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.borderless)
                     #if os(iOS)
                     // The system's pointer highlight (iPad) for the web's `hover:bg-row`.
                     .hoverEffect(.highlight)

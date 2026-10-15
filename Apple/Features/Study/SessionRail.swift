@@ -481,7 +481,7 @@ private struct ConversationRow: View {
             .contentShape(.rect(cornerRadius: 6))
         }
         // The system's press and focus effect, and (iPad) its pointer highlight for the web's hover.
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         #if os(iOS)
         .hoverEffect(.highlight)
         #endif
