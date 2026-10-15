@@ -1,7 +1,7 @@
 # Feature map: web to native
 
 Every feature and meaningful UI state of the Wall Street Prep Interview Prep web app (`src/`, the spec) mapped to its home in the native SwiftUI app. No feature is deleted: features may be merged, moved or hidden behind progressive disclosure, but dropping one needs the user's sign-off (see "Device fit").
-Status legend: **planned** = has a native home, not built; **built** = implemented, not yet verified against its check; **verified** = its check passed, with evidence in `Apple/STATUS.md`.
+Status legend: **planned** = has a native home, not built; **built** = implemented, not yet verified against its check; **verified** = its check passed, with evidence in `Apple/STATUS.md`. **removed (owner)** = clemente chose to leave it out of the native app.
 Phases follow `docs/swiftui-plan.md` §5 (0 Foundation, 1 Questions, 2 Drill, 3 Progress, 4 AI Coach, 5 Vision/Watch/widgets and module decision, 6 Release). This session covers phases 0 and 1.
 Native IA (owner, 2026-10-15: same functions and the web's visual identity everywhere; the shell adapts per platform, like Instagram's app vs instagram.com): iPhone keeps the native shell, a TabView (Progress, Questions, AI Coach, More, Search tab with role `.search`) with system navigation bars, sheets, swipe actions and context menus, while each screen shows the web's own components at 375 px (underline tabs, chips, selects, buttons, empty states, cards, rows); iPad and Mac follow the web at Laptop L (1440 × 900): the web's sidebar drawn beside the workspace with its 56 pt icon rail, Pinned and History flyouts as popovers, the web's breadcrumb on AI Coach pages and its search palette. Web sources are repo-relative `path:line`.
 
@@ -353,7 +353,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | C-19 | Chat voice in place: orb + "Voice transcript"; tab switch ends voice | src/components/coach/CoachStart.tsx:62-74,212-224 | Voice view (live voice: §8 item 5) | Same | 4 | planned |
 | C-20 | Voice controls Mute/End + status ("About 2 minutes left…") | src/components/coach/CoachStart.tsx:236-241 | Composer voice controls (§8 item 5) | Same | 4 | planned |
 | C-21 | Voice not set up: "Voice isn't set up on this server." typing continues | src/components/coach/CoachStart.tsx:238-239 | Status line | Same | 4 | planned |
-| C-22 | Session type picker (Chat, Study, Mock interview; keyboard) | src/components/coach/ModePicker.tsx:11-153 | The web's session type pill on the composer (icon, name, chevron) opening a menu | Same | 4 | built |
+| C-22 | Session type picker (Chat, Study, Mock interview; keyboard) | src/components/coach/ModePicker.tsx:11-153 | The web's session type pill on the composer (icon, name, chevron) opening a menu of Study and Mock interview; no Chat, unlike the web (clemente, 2026-10-15) | Same | 4 | built |
 | C-23 | Picker pill stable width; "Mock" short label | src/components/coach/ModePicker.tsx:86-109 | Fixed-width label | Same | 4 | built |
 | C-24 | Jump back in (≤3 in progress) / For you / A good place to start; See all | src/components/coach/SessionLists.tsx:29-115 | List above composer | Same | 4 | built |
 | C-25 | Study suggestions "For you · N concepts" | src/components/coach/SessionLists.tsx:65-79; src/data/forYou.ts:17-51 | Rows | Same | 4 | built |
@@ -384,7 +384,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | C-50 | Start session button label/expanded (off) | src/components/home/StartSessionButton.tsx:6-37 | Kept off | Same | 4 | planned |
 | C-51 | Role priority line + single-select FilterMenu (not imported by any page) | src/components/home/RolePriority.tsx:1-46; src/components/FilterMenu.tsx:1-108 | Not shown, as on web | Same | 4 | planned |
 | C-52 | "Run a mock drill" switches to Study with Mock interview picked and focuses the composer (sends nothing) | src/components/coach/CoachStart.tsx:140-146,186 | Same | Same | 4 | built |
-| C-53 | Choosing Chat in the session type picker switches to the Chat tab and focuses the composer | src/components/coach/CoachStart.tsx:306-317; src/components/coach/ModePicker.tsx:8-9,129-133 | Picker option switches the Chat/Study switch to Chat | Same | 4 | built |
+| C-53 | Choosing Chat in the session type picker switches to the Chat tab and focuses the composer | src/components/coach/CoachStart.tsx:306-317; src/components/coach/ModePicker.tsx:8-9,129-133 | Not ported: clemente (2026-10-15) removed Chat from the picker, which is only for Study and Mock; the Chat/Study switch reaches the Chat | Same | 4 | removed (owner) |
 | C-54 | With a question attached (Chat or Study), the composer placeholder becomes "Ask about this question" | src/components/coach/CoachStart.tsx:228 | Composer placeholder | Same | 4 | built |
 | C-55 | Jump back in row meta: progress (study) or next step (mock) · relative day; See all opens the study library, or All interviews for Mock with nothing in progress | src/components/coach/SessionLists.tsx:93-111 | Row subtitle; See all link | Same | 4 | built |
 
