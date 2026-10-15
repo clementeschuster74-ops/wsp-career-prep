@@ -193,7 +193,8 @@ struct VoiceView: View {
     private var status: some View {
         VStack(spacing: 2) {
             if let shownError {
-                Text(shownError).foregroundStyle(.levelHard)
+                // Weak, not the web's Level Hard (3.38:1), as StudySets.tsx:481 does (web-fixes.md).
+                Text(shownError).foregroundStyle(.weak)
             }
             Text(cue)
                 .foregroundStyle(Color(phase == .missed && !muted ? Token.inkStrong : Token.muted))
