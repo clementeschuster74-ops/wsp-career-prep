@@ -600,7 +600,7 @@ struct AIComposer: View {
                         Text(item.label)
                         if let detail = item.detail { Text(detail) }
                     } icon: {
-                        Image(systemName: item.systemImage)
+                        Image(icon: item.systemImage)
                     }
                 }
                 .disabled(busy || disabled)
