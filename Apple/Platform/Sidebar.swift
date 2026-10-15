@@ -16,9 +16,11 @@ import SwiftUI
 /// rows that fit under it, SH-11, SH-19, SH-20) and the profile footer. Collapsed, it is the icon
 /// rail: every destination and the four chat controls as 44 pt icons named by tooltip (`.help`),
 /// the logo and footer hidden and inert (SH-10). Pinned and History open the web's flyout as a
-/// popover beside the control (SH-26 to SH-30). On the Mac its wash runs the window's full height,
-/// under the window controls (the shell hides the window toolbar's background). Rows light up
-/// under the pointer (Mac, iPad) and take the web's 2 pt focus ring from the keyboard.
+/// system popover beside the control (SH-26 to SH-30), drawn by iOS 26 and macOS 26 (its Liquid
+/// Glass, no painted background; the rows inside keep the web look). On the Mac its wash runs the
+/// window's full height, under the window controls (the shell hides the window toolbar's
+/// background). Rows light up under the pointer (Mac, iPad) and take the web's 2 pt focus ring
+/// from the keyboard.
 ///
 /// All six destinations are listed, in the web's order. Choosing one goes through
 /// `Router.goToPage` (LastPlace.swift, SH-05): the current one goes back to its top, another reopens
@@ -34,6 +36,9 @@ import SwiftUI
 /// visible, instead of behind the Menu button), its short lists to the Search tab, where the
 /// search that finds the rest already is; a chat row's Pin and Unpin are also a swipe action and a
 /// context menu there, beside the row's visible "…" button.
+///
+/// Native touches: the Pinned and History flyouts are system popovers; Pin and Unpin are also a
+/// context menu (and a swipe action on iPhone's Search tab).
 struct Sidebar: View {
     /// The rail (true) or the full sidebar. The shell owns it so it survives the sidebar's redraws.
     @Binding var collapsed: Bool
@@ -660,8 +665,6 @@ struct ChatPanelView: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .frame(width: 320, height: min(max(height, 52), 520))
-        .background(.surface)
-        .presentationBackground(.surface)
         .presentationCompactAdaptation(.popover)
     }
 }

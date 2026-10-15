@@ -4,8 +4,12 @@ import SwiftUI
 // origin. iPhone: a row at the foot of the More tab, pushed in More's navigation stack with Save
 // in the navigation bar. Mac: a tab of the Settings window (⌘,), with its own Save. iPad at full
 // width (the sidebar, no More tab): the "Gateway" row at the foot of the sidebar's profile card
-// opens it in a form sheet, Save in its bar and Done to close (ProfileMenu.swift). Nothing moved
-// from a web screen, so there is no 375 px reference to compare.
+// opens it in a form sheet, Save in its bar and Done to close (ProfileMenu.swift); there it paints
+// no background, so the system draws the sheet. Nothing moved from a web screen, so there is no
+// 375 px reference to compare.
+//
+// Native touches: a grouped form of system text fields, the system sheet on the iPad, Save in the
+// navigation bar (iOS) or ⌘S (Mac), the result read out to VoiceOver, a success haptic on save.
 
 extension GatewaySettings {
     /// This build runs on the Mac, where the Settings window holds the gateway.
@@ -34,11 +38,19 @@ extension GatewaySettings {
 /// Pushed from the More tab, shown in a sheet from the iPad's profile card and in the Mac Settings
 /// window; it has no route of its own.
 struct GatewaySettingsView: View {
+    /// Pushed in More and in the Settings window it paints Page, as More's list does; in a sheet it
+    /// paints nothing, so the system draws the sheet.
+    private let paintsPage: Bool
+
     @State private var model = GatewaySettingsModel()
     @FocusState private var focus: Field?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     private enum Field { case address, key }
+
+    init(paintsPage: Bool = true) {
+        self.paintsPage = paintsPage
+    }
 
     var body: some View {
         Form {
@@ -126,7 +138,7 @@ struct GatewaySettingsView: View {
         }
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
-        .background(.page)
+        .background(paintsPage ? Color.page : .clear)
         .navigationTitle("Gateway")
         #if os(iOS)
         .toolbar {

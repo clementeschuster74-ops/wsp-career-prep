@@ -4,31 +4,31 @@ import SwiftUI
 /// (Progress, Questions, AI Coach, Study, Mock). It's one setting for the whole app: changing it on
 /// any page changes it everywhere, since it writes `RoleStore.shared`'s role, which every page reads.
 ///
-/// The web's control: the muted 12 px words "Preparing for", then a bordered select (44 pt tall,
-/// Surface, Control Border, 8 pt radius, the role 13 px medium Ink Strong, a 16 pt chevron at the
-/// right, Row Tint under the pointer) named "Role". The select's option list is the system menu it
-/// opens, the six roles under a "Preparing for" heading, the current one checked.
+/// The web's control: the muted 12 px words "Preparing for", then a select named "Role" (44 pt
+/// tall) whose options are the six roles, the current one checked.
 ///
 /// Styles, by where the page puts it:
 /// - `.automatic` (the default): the web's control at regular width (iPad and Mac, Laptop L); on
 ///   iPhone, where the pages carry it in the navigation bar, `.toolbar`.
-/// - `.field`: the web's control on one line, the select taking the rest of the row on iPhone (the
-///   Question Bank's phone header, `.question-bank-header .role-picker`).
-/// - `.stacked`: the words above a full-width select (the web's phone `.role-picker` grid, 6 px gap).
+/// - `.field`: the words and the select on one line, the select taking the rest of the row on
+///   iPhone (the Question Bank's phone header, `.question-bank-header .role-picker`).
+/// - `.stacked`: the words above the select (the web's phone `.role-picker` grid, 6 px gap).
 /// - `.toolbar`: for a navigation bar item: the role and its chevron as the item's label, the
-///   system drawing the bar's glass (no box of its own); "Preparing for" leads on iPad and Mac and
-///   is the menu's heading on iPhone, as the web drops the words on narrow screens.
+///   system drawing the bar's glass; "Preparing for" leads on iPad and Mac and is the menu's
+///   heading on iPhone, as the web drops the words on narrow screens.
 ///
-/// iPhone, what moved and why: in the navigation bar (`.toolbar`) the bordered box gives way to the
-/// bar's own item, since a box inside the bar's glass would be a second frame; the words stay as
-/// the menu's heading. In the page (`.field`, `.stacked`) nothing moved: it is the web's phone
-/// control with its 16 px select text. At accessibility sizes `.field` stacks as `.stacked` does.
+/// iPhone, what moved and why: in the navigation bar (`.toolbar`) the select gives way to the bar's
+/// own item, since a control inside the bar's glass would be a second frame; the words stay as the
+/// menu's heading. In the page (`.field`, `.stacked`) nothing moved: the words, then the select,
+/// 44 pt tall. At accessibility sizes `.field` stacks as `.stacked` does.
+/// iPad and Mac: `.field`, the words beside the select, both at their own width.
 ///
 /// Native touches:
-/// - The role list is the system menu (on iOS 26 and macOS 26 its glass), the current role checked,
-///   as the web's select opens the system's list.
+/// - The select is the system's (a menu picker: on iOS 26 the menu button with the current role
+///   and up-down chevrons in the app's tint, on macOS 26 the pop-up button), which draws its own
+///   hover and keyboard focus; its list is the system menu, the current role checked, as the web's
+///   select opens the system's list.
 /// - A selection tap (`.sensoryFeedback(.selection)`) when the student picks another role here.
-/// - Hover on iPad and Mac: Row Tint on the box, as the web's `hover:bg-row` (at once, no fade).
 /// - In a navigation bar, the system's bar item and its glass; the large content viewer shows the
 ///   whole "Preparing for [role]" at accessibility sizes.
 struct RolePicker: View {
@@ -99,43 +99,39 @@ struct RolePicker: View {
             .accessibilityHidden(true)
     }
 
-    /// The bordered select. Phones set the select's text at 16 px, as the web does under 700 px.
+    /// The system's select, named "Role" (its words are drawn beside or above it). It takes the rest
+    /// of the row on phones and keeps the web's 44 pt touch height on iPhone and iPad.
     private var select: some View {
-        let size: CGFloat = isRegularWidth ? 13 : 16
-        return SwiftUI.Menu { options } label: {
-            SelectBox(role: roleStore.role, size: size, fill: !isRegularWidth)
-        }
-        .menuStyle(.button)
-        .buttonStyle(.plain)
-        .menuIndicator(.hidden)
-        // The box draws DESIGN.md's ring itself (SelectBox), in place of the system's.
-        .focusEffectDisabled()
-        .accessibilityLabel("Role")
-        .accessibilityValue(Text(verbatim: roleStore.role))
-        .help(Text("Preparing for \(roleStore.role)"))
+        rolePicker
+            .systemSelect()
+            .frame(maxWidth: isRegularWidth ? nil : .infinity, alignment: .leading)
+            .help(Text("Preparing for \(roleStore.role)"))
     }
 
-    /// The six roles under "Preparing for", the current one checked.
-    private var options: some View {
-        SwiftUI.Section("Preparing for") {
-            Picker("Role", selection: Binding(get: { roleStore.role }, set: { next in
-                guard next != roleStore.role else { return }
-                roleStore.setRole(next)
-                picks += 1
-            })) {
-                ForEach(Curriculum.ROLES, id: \.self) { role in
-                    Text(verbatim: role).tag(role)
-                }
+    /// The six roles, the current one checked. Picking another sets the app's role and taps.
+    private var rolePicker: some View {
+        Picker("Role", selection: Binding(get: { roleStore.role }, set: { next in
+            guard next != roleStore.role else { return }
+            roleStore.setRole(next)
+            picks += 1
+        })) {
+            ForEach(Curriculum.ROLES, id: \.self) { role in
+                Text(verbatim: role).tag(role)
             }
-            .pickerStyle(.inline)
-            .labelsHidden()
         }
     }
 
     // MARK: In a navigation bar
 
     private var toolbarMenu: some View {
-        SwiftUI.Menu { options } label: {
+        SwiftUI.Menu {
+            // The six roles under "Preparing for", the current one checked.
+            SwiftUI.Section("Preparing for") {
+                rolePicker
+                    .pickerStyle(.inline)
+                    .labelsHidden()
+            }
+        } label: {
             toolbarLabel
                 .lineLimit(1)
                 .frame(minHeight: 44)
@@ -175,46 +171,6 @@ struct RolePicker: View {
             .font(.custom(TextStyle.Weight.regular.postScriptName, size: 12, relativeTo: .caption))
             .foregroundStyle(.muted)
         return Text("\(prefix) \(role) \(chevron)")
-    }
-}
-
-/// The select's box: `min-h-11 rounded-lg border border-control-border bg-surface py-2 pr-9 pl-3`,
-/// the role `font-medium text-ink-strong leading-5`, the chevron 16 pt at `right-2.5`, Row Tint
-/// under the pointer (no transition, as the web's select has none), and with keyboard focus the
-/// web's `:focus-visible` ring: 2 pt Focus, 3 pt outside. `fill` stretches it over the rest of the
-/// row (phones).
-private struct SelectBox: View {
-    let role: String
-    let size: CGFloat
-    let fill: Bool
-    @State private var hovering = false
-    /// The menu's focus: the box is its label.
-    @Environment(\.isFocused) private var focused
-    @ScaledMetric(relativeTo: .footnote) private var chevron: CGFloat = 16
-
-    var body: some View {
-        Text(verbatim: role)
-            .font(.custom(TextStyle.Weight.medium.postScriptName, size: size, relativeTo: .footnote))
-            .foregroundStyle(.inkStrong)
-            .lineLimit(1)
-            .frame(maxWidth: fill ? .infinity : nil, alignment: .leading)
-            .padding(.leading, 12)
-            .padding(.trailing, 10 + chevron + 10)
-            .padding(.vertical, 8)
-            .frame(minHeight: 44)
-            .overlay(alignment: .trailing) {
-                Image(systemName: "chevron.down")
-                    .font(.system(size: chevron * 0.75, weight: .medium))
-                    .frame(width: chevron, height: chevron)
-                    .foregroundStyle(.iconMuted)
-                    .padding(.trailing, 10)
-                    .accessibilityHidden(true)
-            }
-            .background(hovering ? Color.row : .surface, in: RoundedRectangle(cornerRadius: 8))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.controlBorder))
-            .overlay { if focused { RoundedRectangle(cornerRadius: 11).strokeBorder(.focus, lineWidth: 2).padding(-5) } }
-            .contentShape(RoundedRectangle(cornerRadius: 8))
-            .onHover { hovering = $0 }
     }
 }
 

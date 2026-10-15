@@ -2,22 +2,23 @@ import SwiftUI
 
 /// Topic chips, one per topic (src/components/home/ChapterTabs.tsx): the selected one is highlighted
 /// in Bankers' Green. They wrap onto another row when they don't fit; iPhone (compact width) gets a
-/// "Topic" menu instead, as the web's phones get a select.
+/// "Topic" select instead, as the web's phones do.
 ///
 /// iPhone (the web at 375 px, its `max-width: 900px` `.mobile-topic-picker`): nothing moved. The
-/// web's phone shows its "Topic" label and a full-width bordered select (16 px, 44 px tall) in
-/// place of the chips; native draws that same box, and the select's option list is the system menu
-/// it opens (the platform's picker, as iOS Safari's select is). Options read "Accounting (120)".
-/// At accessibility sizes the label goes above the box so the topic's name keeps the width.
+/// web's phone shows its "Topic" label and a select (44 px tall) in place of the chips; native
+/// shows the same label beside the system's select (a menu picker named "Topic", 44 pt tall),
+/// whose list is the system menu, the current topic checked. Options read "Accounting (120)".
+/// At accessibility sizes the label goes above the select so the topic's name keeps the width.
 /// iPad and Mac: the web's chip row at Laptop L (12 px, 34 px chips, `gap-2` both ways, wrapping,
 /// the selected chip Brand Soft with a Brand border), with the web's roving arrow keys and its
 /// focus ring (2 pt Progress Green, 3 pt outside the chip). On iPad each chip's hit area reaches
 /// 44 pt without moving anything, as the web's `.touch-target` does on a touch screen.
 ///
-/// Native touches: the selected chip's fill and border slide to the newly picked chip
-/// (`matchedGeometryEffect`; with Reduce Motion it just changes, as on the web); a count that
-/// changes rolls to its new number (`.numericText()`, a fade with Reduce Motion); pointer hover on
-/// iPad and the Mac.
+/// Native touches: on iPhone the select is the system's (iOS 26's menu button with the current
+/// topic and up-down chevrons, in the app's tint, drawing its own focus); the selected chip's fill
+/// and border slide to the newly picked chip (`matchedGeometryEffect`; with Reduce Motion it just
+/// changes, as on the web); a count that changes rolls to its new number (`.numericText()`, a fade
+/// with Reduce Motion); pointer hover on iPad and the Mac.
 ///
 /// `order` puts the topics in another order (e.g. by role; every topic in catalog order when nil).
 /// `all` adds a last choice for every topic, selected when `value` is nil. `count` puts a number
@@ -99,7 +100,7 @@ struct ChapterTabs: View {
         }
     }
 
-    // MARK: iPhone: the "Topic" menu
+    // MARK: iPhone: the "Topic" select
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -107,51 +108,25 @@ struct ChapterTabs: View {
     /// selected it shows the first option, as a browser does.
     private var picker: some View {
         let shown = selected ?? choices.first ?? .all
-        let text = ChapterTabRules.optionLabel(label(shown), count: number(shown))
         let layout = typeSize.isAccessibilitySize
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
             : AnyLayout(HStackLayout(spacing: 10))
         return layout {
-            // `.mobile-topic-picker`: 13 px Muted, regular weight.
+            // `.mobile-topic-picker`: 13 px Muted, regular weight. The select is named "Topic", so
+            // VoiceOver skips the words.
             Text("Topic")
                 .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .footnote))
                 .foregroundStyle(.muted)
                 .accessibilityHidden(true)
-            SwiftUI.Menu {
-                Picker(selection: Binding(get: { shown }, set: { choice in
-                    if choice != selected { pick(choice) }
-                })) {
-                    ForEach(choices, id: \.self) { choice in
-                        Text(verbatim: ChapterTabRules.optionLabel(label(choice), count: number(choice)))
-                            .tag(choice)
-                    }
-                } label: {
-                    Text("Topic")
+            Picker("Topic", selection: Binding(get: { shown }, set: { choice in
+                if choice != selected { pick(choice) }
+            })) {
+                ForEach(choices, id: \.self) { choice in
+                    Text(verbatim: ChapterTabRules.optionLabel(label(choice), count: number(choice)))
+                        .tag(choice)
                 }
-                .pickerStyle(.inline)
-                .labelsHidden()
-            } label: {
-                HStack(spacing: 8) {
-                    Text(verbatim: text)
-                        .textStyle(.body)
-                        .foregroundStyle(.ink)
-                        .multilineTextAlignment(.leading)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    // The select's own arrow, as the web's phone draws it.
-                    Image(systemName: "chevron.down")
-                        .imageScale(.small)
-                        .foregroundStyle(.iconMuted)
-                        .accessibilityHidden(true)
-                }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .frame(minHeight: 44)
-                .background(.surface, in: RoundedRectangle(cornerRadius: 8))
-                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.fieldBorder))
-                .contentShape(RoundedRectangle(cornerRadius: 8))
             }
-            .accessibilityLabel("Topic")
-            .accessibilityValue(Text(verbatim: text))
+            .systemSelect()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

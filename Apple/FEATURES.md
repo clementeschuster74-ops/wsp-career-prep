@@ -71,7 +71,7 @@ Native IA (owner, 2026-10-15: same functions and the web's visual identity every
 | W-08 | Step 1 name: autofocus, Continue disabled when blank, Enter submits, Escape keeps draft, Skip | src/components/Welcome.tsx:231-252,270-315 | TextField with `@FocusState`, `.onSubmit`, Skip button | Same + Return key | 3 | built |
 | W-09 | Name rules: 24 graphemes, trimmed, spaces collapsed | src/lib/learner.ts:11-18 | Swift `Character` count limit | Same | 3 | planned |
 | W-10 | Step 2 role: radio list, saved immediately, Enter continues | src/components/Welcome.tsx:317-382 | Selectable role list (checkmark) | Two-column grid | 3 | built |
-| W-11 | Step 3 date: min today, Continue disabled without date, "Not sure yet", replans | src/components/Welcome.tsx:384-436 | Date field styled as the web's (bordered, 48 pt) opening the system date picker (from today) + Not sure yet | Same | 3 | built |
+| W-11 | Step 3 date: min today, Continue disabled without date, "Not sure yet", replans | src/components/Welcome.tsx:384-436 | Empty: the web's bordered 48 pt "mm/dd/yyyy" field, a tap sets today; set: the system compact date picker (from today) with Clear; + Not sure yet | Same | 3 | built |
 | W-12 | Name saved only when date step completes; abandoned setup restarts unless a role was chosen | src/components/Welcome.tsx:254-263 | Same persistence timing | Same | 3 | built |
 | W-13 | Back keeps answers; Back from step 1 returns to landing | src/components/Welcome.tsx:57-62,189-203 | Back button in bar | Same | 3 | built |
 | W-14 | Done: "You're set, {name}." + role + date (year only if not this year); Go to Progress | src/components/Welcome.tsx:438-469 | Done page, Go to Progress dismisses cover | Same | 3 | built |
@@ -115,7 +115,7 @@ Native IA (owner, 2026-10-15: same functions and the web's visual identity every
 | P-24 | This week: N of goal, meter, "N to go by Saturday." / "Weekly goal reached." | src/components/report/Dashboard.tsx:60-109 | This week card | Same | 3 | built |
 | P-25 | Interview line: N days / tomorrow / today / passed, optional bank | src/components/report/Dashboard.tsx:110-124; src/lib/goals.ts:51-73 | Calendar row in This week | Same | 3 | built |
 | P-26 | "Add your interview: role, bank and date" when no date | src/components/report/Dashboard.tsx:113-123 | Button opens goals sheet | Same | 3 | built |
-| P-27 | Edit goals form (role, bank ≤60, date, weekly goal 10/20/30/50) | src/components/report/Dashboard.tsx:137-244 | The web's goals form (its fields and selects) in a native sheet, Cancel and Save in its bar | Inline form inside the This week card, as on the web | 3 | built |
+| P-27 | Edit goals form (role, bank ≤60, date, weekly goal 10/20/30/50) | src/components/report/Dashboard.tsx:137-244 | The web's goals form in a native sheet, Cancel and Save in its bar; the selects are system menu pickers, a set date the system compact date picker | Inline form inside the This week card, as on the web | 3 | built |
 | P-28 | Save goals: trim, set role, replan on change, focus back | src/components/report/Dashboard.tsx:72-77; src/data/plan.ts:206-224 | Save in sheet | Same | 3 | built |
 | P-29 | Cancel/Escape discards edits | src/components/report/Dashboard.tsx:68-71,155-159 | Cancel in sheet | Cancel / Escape | 3 | built |
 | P-30 | Goals persistence and validation (bad date → none; goal → 20) | src/lib/goals.ts:11-49 | `@AppStorage` with validation | Same | 3 | planned |
@@ -239,7 +239,7 @@ Phase 1 also carries Paper LBO (a Questions tab on web, not named in plan §5; p
 | Q-49 | Practice a set in order ("Set: name", N of M within set; missing ids skipped) | src/components/questions/QuestionBank.tsx:446-455,480-486 | Stepping follows set order | Same | 1 | planned |
 | Q-50 | Make a set with AI (prompt ≤1000, 10/20/30, Mix; busy "Making your set..."; abort on close) | src/components/questions/StudySets.tsx:354-505 | Sheet; needs gateway | Same | 2 | built |
 | Q-51 | AI set failures (unreachable, unavailable, rate limited, too few, stale catalog, unreadable) | src/components/questions/StudySets.tsx:340-395 | Inline alert in sheet; nothing saved | Same | 2 | built |
-| Q-52 | Add to set dialog (checkbox per set, immediate; New set field) | src/components/questions/StudySets.tsx:261-326 | Sheet with toggles | Popover or sheet | 1 | built |
+| Q-52 | Add to set dialog (checkbox per set, immediate; New set field) | src/components/questions/StudySets.tsx:261-326 | Sheet with checkmark rows (system checkmark) | Same on iPad; system checkboxes on the Mac | 1 | built |
 | Q-53 | "< Questions" back (history back from list, else navigate to its list) | src/components/questions/QuestionDetail.tsx:237-246 | Nav back button | The web's "‹ Questions" back button in the page's top row | 1 | built |
 | Q-54 | Question page Filters popover (Browsing line + filters; narrows stepping list) | src/components/questions/QuestionDetail.tsx:1146-1228 | Toolbar Filters → same filters sheet with Browsing line | Popover | 1 | built |
 | Q-55 | Browsing line ("Browsing: scope", chips, "N of M", Show all in scope; none for sets/Mine) | src/components/questions/QuestionDetail.tsx:1072-1134 | Header of filters sheet | Same | 1 | built |
@@ -263,7 +263,7 @@ Phase 1 also carries Paper LBO (a Questions tab on web, not named in plan §5; p
 | Q-73 | Which list Back/Next/Contents walk (set, Mine, Your list, topic; open question stays) | src/components/questions/QuestionBank.tsx:441-517 | Same stepping model | Same | 1 | planned |
 | Q-74 | ?drill=1 opens with drill in chat mode, never voice | src/components/questions/QuestionBank.tsx:477; src/components/questions/QuestionDetail.tsx:98-130 | Deep link opens drill (chat) | Same | 2 | built |
 | Q-75 | "Covered in study session(s)" links (off: SHOW_SESSIONS=false) | src/components/questions/QuestionDetail.tsx:79-81,518-535 | Kept off, as on web | Same | 4 | built |
-| Q-76 | Report a problem dialog (reason radios, Note ≤500, Send/"Sending...") | src/components/questions/ReportProblem.tsx:96-204 | Sheet Form | Same | 1 | planned |
+| Q-76 | Report a problem dialog (reason radios, Note ≤500, Send/"Sending...") | src/components/questions/ReportProblem.tsx:96-204 | Sheet; the reasons are system checkmark rows (inline Picker) | Same on iPad; Mac: the reasons are a system radio group | 1 | planned |
 | Q-77 | Report sent: "Report sent. Thanks for flagging ACC-3." + Done (also on duplicate) | src/components/questions/ReportProblem.tsx:77-82,109-123 | Success state in sheet | Same | 1 | planned |
 | Q-78 | Report failures (unavailable, 429, 400/422, network/15s) never shown as success | src/components/questions/ReportProblem.tsx:37-94 | Inline alert in sheet | Same | 1 | planned |
 | Q-79 | Report idempotency key + per-install pseudonym | src/components/questions/ReportProblem.tsx:23-35,101-134 | Same headers; pseudonym in AppStorage | Same | 1 | planned |
@@ -528,9 +528,9 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | SD-01 | Profile button (initials, name, role; "profile and settings") | src/components/sidebar/ProfileMenu.tsx:46-70,176-188 | More tab header row | Sidebar footer button opens the profile card; on iPad its Gateway row opens the Gateway settings in a sheet; Mac Settings window (⌘,) | 1 | planned |
 | SD-02 | Identity: placeholder "John Doe" when skipped, initials, joined month, placeholder school | src/lib/student.ts:1-31 | More header | Same | 1 | planned |
 | SD-03 | Profile details: Preparing for role · depth, interview line, Joined, school | src/components/sidebar/ProfileMenu.tsx:88-101 | More › profile section | Same | 1 | planned |
-| SD-04 | Role setting (six roles, default Investment Banking; live everywhere; roleChosen) | src/components/sidebar/ProfileMenu.tsx:102-126; src/lib/role.ts:16-69 | More › "Preparing for" radio list, as in the web's profile card | Profile card radio list; Mac Settings › Role | 1 | built |
-| SD-05 | Depth setting Focused / Comprehensive with descriptions | src/components/sidebar/ProfileMenu.tsx:127-153; src/lib/role.ts:6-14 | More › Depth radio list with descriptions, as in the profile card | Same | 1 | built |
-| SD-06 | Dark theme switch (system default until chosen; no flash) | src/components/sidebar/ProfileMenu.tsx:154-159; src/lib/theme.ts:1-28 | More › "Dark theme" switch (the web's switch; system default until chosen) | Profile card "Dark theme" switch | 1 | built |
+| SD-04 | Role setting (six roles, default Investment Banking; live everywhere; roleChosen) | src/components/sidebar/ProfileMenu.tsx:102-126; src/lib/role.ts:16-69 | More › "Preparing for": the six roles as system checkmark rows | iPad profile popover: the same rows; Mac: a system radio group (sidebar card, Settings) | 1 | built |
+| SD-05 | Depth setting Focused / Comprehensive with descriptions | src/components/sidebar/ProfileMenu.tsx:127-153; src/lib/role.ts:6-14 | More › Depth: system checkmark rows with descriptions | iPad: the same rows; Mac: a system radio group | 1 | built |
+| SD-06 | Dark theme switch (system default until chosen; no flash) | src/components/sidebar/ProfileMenu.tsx:154-159; src/lib/theme.ts:1-28 | More › "Dark theme": the system toggle (system default until chosen) | Profile card: the system toggle | 1 | built |
 | SD-07 | Theme crossfade (instant under reduced motion) | src/lib/theme.ts:12-19 | `preferredColorScheme` change with animation | Same | 1 | planned |
 | SD-08 | Profile card open/close (focus to checked role; Escape; exit slide) | src/components/sidebar/ProfileMenu.tsx:32-45 | n/a (More tab) | Popover from sidebar footer | 1 | planned |
 | SD-09 | Profile full-screen sheet on phones (Close profile) | src/components/sidebar/ProfileMenu.tsx:79-87 | More tab | n/a | 1 | planned |

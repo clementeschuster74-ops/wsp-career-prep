@@ -16,6 +16,12 @@ import SwiftUI
 /// keyboard rides under the fields (the scroll view dismisses it interactively). At accessibility
 /// sizes the buttons, the fields and the three levels stack so no label truncates.
 /// iPad and Mac (Laptop L): the web's 960 pt card, the estimates and the solution figures side by side.
+///
+/// Native touches:
+/// - "Replace your estimates with a new … case?" (New case or another level with estimates typed)
+///   is a system alert through the shared `Confirm`, with the web's copy and its two buttons, Keep
+///   working (the cancel, Escape on a keyboard) and Replace. Keep working gives focus back to the
+///   control that asked; Replace starts the new case.
 struct PaperLboView: View {
     @Environment(\.isRegularWidth) private var isRegularWidth
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -26,8 +32,8 @@ struct PaperLboView: View {
     @AppStorage private var saved: String?
     @State private var saveFailed = false
     @State private var errors = LboEstimateErrors()
-    /// The level a new case is waiting to replace the typed estimates with, while that is confirmed.
-    @State private var confirming: PaperLbo.LboLevel?
+    /// The system alert asking to replace the typed estimates with a new case, while it's open.
+    @State private var confirm: Confirm?
     /// The control that asked for the new case (New case or Difficulty), to get focus back on Keep working.
     @State private var askedFrom: LboAsker?
     @State private var timer = PaperLboTimer()
@@ -84,11 +90,6 @@ struct PaperLboView: View {
                             .padding(.top, 16)
                             .transition(Motion.transition(reduceMotion: reduceMotion))
                     }
-                    if let confirming {
-                        confirmation(confirming)
-                            .padding(.top, 16)
-                            .transition(Motion.transition(reduceMotion: reduceMotion))
-                    }
                     LboBrief(c: c)
                         .padding(.top, compact ? 16 : 24)
                     if solved {
@@ -120,7 +121,6 @@ struct PaperLboView: View {
                 .padding(.top, 24)
                 .padding(.bottom, 64)
                 .motion(Motion.disclosure, value: solved)
-                .motion(Motion.reveal, value: confirming)
                 .motion(Motion.reveal, value: saveFailed)
                 }
             }
@@ -132,6 +132,12 @@ struct PaperLboView: View {
             }
         }
         .background(.page)
+        .confirm($confirm)
+        // Closed without Replace (Keep working): focus goes back to the control that asked, as the
+        // web's Keep working does (PaperLbo.tsx:258). Replace has cleared `askedFrom` by then.
+        .onChange(of: confirm == nil) { _, closed in
+            if closed { keepWorking() }
+        }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         // Another window's save replaces this one's case, so the two never disagree.
         .onChange(of: saved) { _, raw in
@@ -143,7 +149,7 @@ struct PaperLboView: View {
         // confirmation and the field errors. The case itself is saved.
         .onDisappear {
             timer = PaperLboTimer()
-            confirming = nil
+            confirm = nil
             askedFrom = nil
             errors = LboEstimateErrors()
         }
@@ -276,27 +282,12 @@ struct PaperLboView: View {
 
     // MARK: Replace confirmation
 
-    private func confirmation(_ to: PaperLbo.LboLevel) -> some View {
+    /// The web's question: "Replace your estimates with a new case?", naming the level when it's
+    /// another one ("… a new Advanced case?").
+    nonisolated static func replaceTitle(_ to: PaperLbo.LboLevel, current: PaperLbo.LboLevel) -> String {
         let label = PaperLbo.LBO_LEVELS.first { $0.id == to }?.label ?? ""
-        let named = to == level ? "" : "\(label) "
-        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-            : AnyLayout(HStackLayout(spacing: 10))
-        return VStack(alignment: .leading, spacing: 12) {
-            Text(verbatim: "Replace your estimates with a new \(named)case?")
-                .textStyle(.body)
-                .foregroundStyle(.cardBody)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityFocused($spoken, equals: .confirm)
-            layout {
-                Button { keepWorking() } label: { Text(verbatim: "Keep working") }
-                    .buttonStyle(.secondary)
-                    .focused($focus, equals: .keep)
-                Button { nextCase(to) } label: { Text(verbatim: "Replace") }
-                    .buttonStyle(.secondary)
-            }
-        }
-        .lboNotice()
-        .accessibilityElement(children: .contain)
+        let named = to == current ? "" : "\(label) "
+        return "Replace your estimates with a new \(named)case?"
     }
 
     // MARK: Estimates form
@@ -376,7 +367,7 @@ struct PaperLboView: View {
     private func nextCase(_ to: PaperLbo.LboLevel) {
         update(PaperLbo.newDraft(PaperLbo.nextCaseId(to, after: to == level ? lboCase.id : nil)))
         errors = LboEstimateErrors()
-        confirming = nil
+        confirm = nil
         askedFrom = nil
         timer = PaperLboTimer()
         assumptionsOpen = false
@@ -390,17 +381,18 @@ struct PaperLboView: View {
         if solved || (Utils.trim(draft.moicInput).isEmpty && Utils.trim(draft.irrInput).isEmpty) {
             return nextCase(to)
         }
-        confirming = to
         askedFrom = asker
-        Task {
-            focus = .keep
-            spoken = .confirm
-        }
+        // The web's inline Keep working / Replace group, as the system alert.
+        confirm = Confirm(
+            title: Self.replaceTitle(to, current: level),
+            message: "",
+            action: "Replace",
+            cancel: "Keep working"
+        ) { nextCase(to) }
     }
 
     /// Keeps the estimates and gives focus back to the control that asked (PaperLbo.tsx:258).
     private func keepWorking() {
-        confirming = nil
         guard let asker = askedFrom else { return }
         askedFrom = nil
         Task {
@@ -411,7 +403,7 @@ struct PaperLboView: View {
 
     private func finish(_ status: PaperLbo.LboDraft.Status) {
         timer = timer.halted(.stopped)
-        confirming = nil
+        confirm = nil
         askedFrom = nil
         focus = nil
         var next = draft
@@ -568,8 +560,8 @@ private struct LevelSwitch: View {
 
 /// The control that asked for a new case: New case, or the level button pressed.
 private enum LboAsker: Hashable { case newCase, level(PaperLbo.LboLevel) }
-private enum LboFocus: Hashable { case moic, irr, keep, asker(LboAsker) }
-private enum LboSpoken: Hashable { case confirm, solution, asker(LboAsker) }
+private enum LboFocus: Hashable { case moic, irr, asker(LboAsker) }
+private enum LboSpoken: Hashable { case solution, asker(LboAsker) }
 private enum LboAnchor: Hashable { case top }
 
 private struct LboEstimateErrors: Equatable {

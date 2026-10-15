@@ -18,6 +18,11 @@ import SwiftUI
 /// Escape cancels and Return in Bank saves, focus starts on the first field and returns to Edit
 /// goals. The fields go two across when the form is 440 pt wide or more, one column otherwise and
 /// at accessibility text sizes, as the web's container rule does.
+///
+/// Native touches: the Edit goals sheet is the system's, in its own material (no background of its
+/// own); "Interviewing for" and "Weekly goal" are the system's selects (menu pickers: iOS 26's menu
+/// button with up-down chevrons in the app's tint, macOS 26's pop-up button), under the web's
+/// labels; a set interview date is the system's compact date picker. Bank keeps the web's field.
 
 // MARK: - Panel and Bar
 
@@ -157,7 +162,6 @@ struct ThisWeek: View {
                     GoalsForm(inSheet: true, onSave: save, onCancel: close)
                         .padding(20)
                 }
-                .background(.page)
                 .navigationTitle("Edit goals")
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
@@ -260,8 +264,8 @@ struct ThisWeek: View {
 
 /// What the plan is tailored to (the role, which is the app's one role setting, and the bank), then
 /// the date and the weekly goal: equal fields two across (one when narrow), with Cancel and Save
-/// under them on the right; in the iPhone sheet those two sit in its bar. Selects look like the
-/// role picker's: the field with a muted chevron.
+/// under them on the right; in the iPhone sheet those two sit in its bar. The selects are the
+/// system's menu pickers, named by their labels (drawn above them), 44 pt tall on iPhone and iPad.
 private struct GoalsForm: View {
     let inSheet: Bool
     let onSave: (GoalsStore.Goals, String) -> Void
@@ -360,12 +364,12 @@ private struct GoalsForm: View {
 
     private var roleField: some View {
         FormField(label: "Interviewing for") {
-            SelectField(text: role, label: "Interviewing for") {
-                Picker("Interviewing for", selection: $role) {
-                    ForEach(Curriculum.ROLES, id: \.self) { Text($0).tag($0) }
-                }
+            Picker("Interviewing for", selection: $role) {
+                ForEach(Curriculum.ROLES, id: \.self) { Text($0).tag($0) }
             }
+            .systemSelect()
             .focused($focus, equals: .role)
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
@@ -397,11 +401,11 @@ private struct GoalsForm: View {
 
     private var weeklyField: some View {
         FormField(label: "Weekly goal") {
-            SelectField(text: "\(weekly) a week", label: "Weekly goal") {
-                Picker("Weekly goal", selection: $weekly) {
-                    ForEach(GoalsStore.WEEKLY_GOALS, id: \.self) { Text("\($0) a week").tag($0) }
-                }
+            Picker("Weekly goal", selection: $weekly) {
+                ForEach(GoalsStore.WEEKLY_GOALS, id: \.self) { Text("\($0) a week").tag($0) }
             }
+            .systemSelect()
+            .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 }
@@ -428,41 +432,9 @@ private struct FormField<Control: View>: View {
     }
 }
 
-/// A select drawn like the role picker's: the field, the value, a muted chevron in place of the
-/// native arrow. The choices are a menu with the current one checked.
-private struct SelectField<Choices: View>: View {
-    let text: String
-    let label: String
-    @ViewBuilder let choices: Choices
-
-    var body: some View {
-        SwiftUI.Menu {
-            choices.pickerStyle(.inline)
-        } label: {
-            HStack(spacing: 8) {
-                Text(text)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.down")
-                    .font(.system(size: 12, weight: .medium))
-                    .foregroundStyle(.iconMuted)
-                    .accessibilityHidden(true)
-            }
-            .fieldBox()
-            .contentShape(RoundedRectangle(cornerRadius: 8))
-        }
-        .menuStyle(.button)
-        .buttonStyle(.plain)
-        .menuIndicator(.hidden)
-        .accessibilityLabel(label)
-        .accessibilityValue(text)
-    }
-}
-
 /// The web's `<input type="date">`, which may be empty (no interview yet). Empty, it shows the
-/// field with the browser's "mm/dd/yyyy" and a tap starts it on today; set, the system date picker
-/// sits in the field with a clear button beside it.
+/// field with the browser's "mm/dd/yyyy" and a tap starts it on today; set, it is the system's
+/// compact date picker (named "Interview date") with a clear button beside it.
 private struct DateField: View {
     @Binding var date: String
 
@@ -489,8 +461,7 @@ private struct DateField: View {
                 .buttonStyle(.plain)
                 .accessibilityLabel("Clear interview date")
             }
-            .padding(.trailing, -12)
-            .fieldBox()
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         } else {
             Button {
                 date = Activity.dayKey(Progress.now())

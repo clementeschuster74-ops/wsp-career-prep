@@ -3,15 +3,15 @@ import SwiftUI
 // src/components/sidebar/ProfileMenu.tsx (SD-01 to SD-09). The student: their initials, name and
 // role, then the card "Profile and settings" in the web's order: the large avatar and name; the
 // details (Preparing for {role} · {depth}, the interview line once a date is set on Progress,
-// Joined {month}, the school); "Preparing for" with its sub line and the six roles as radios;
-// "Depth" with Focused and Comprehensive and their descriptions; the "Dark theme" switch. The
-// sizes are the web's px (index.css .profile-card, .profile-option), scaled with Dynamic Type.
+// Joined {month}, the school); "Preparing for" with its sub line and the six roles; "Depth" with
+// Focused and Comprehensive and their descriptions; "Dark theme". The type is the web's px
+// (index.css .profile-card, .profile-option), scaled with Dynamic Type.
 //
 // - `ProfileMenu`: the button at the foot of the iPad and Mac sidebar (the web at Laptop L). It
-//   opens `ProfileCard` in a popover above it; the system gives Escape, outside clicks and the
-//   return of focus to the button, and the card moves focus to the role picked, as the web's does.
+//   opens `ProfileCard` in the system's popover above it; the system gives Escape, outside clicks
+//   and the return of focus to the button, and the card moves focus to the role choice.
 // - `ProfileCard`: the web's card on its own, for that popover and the Mac Settings window.
-// - `ProfileSections`: the same pieces as `Form` sections, for the iPhone More tab.
+// - `ProfileSections`: the same pieces as `Form` sections, for the iPhone More tab and the iPad card.
 //
 // Native only: on iOS the card also ends with a "Gateway" row that opens GatewaySettingsView in a
 // sheet. The card shows on iOS only from the iPad sidebar, and the iPad has neither the iPhone's
@@ -20,7 +20,14 @@ import SwiftUI
 // iPhone, against the web at 375 px: the web's full-screen profile sheet (opened from the menu's
 // footer button, closed with "Close profile") is the More tab's profile sections, so there is no
 // button to open it and no Close: the tab bar is the way in and out (SD-09). The card's sections
-// become grouped sections in More's list, in the same order with the same copy, radios and switch.
+// become grouped sections in More's list, in the same order with the same copy.
+// iPad: the popover holds the same sections as More (a list, so the choices are rows with the
+// system checkmark), then the Gateway row. Mac: the web's card, its sections between hairlines,
+// with the choices as the system's radio groups.
+//
+// Native touches: the system popover (Liquid Glass, no background of its own); the web's radios
+// are the system's one-of choice (checkmark rows on iOS, radio groups on the Mac) and its switch
+// the system toggle, tinted Bankers' Green; a selection haptic on each change.
 
 /// The sidebar footer's profile button and its card.
 struct ProfileMenu: View {
@@ -72,15 +79,19 @@ struct ProfileMenu: View {
     }
 }
 
-/// The web's "Profile and settings" card: the sidebar's popover and the Mac Settings window.
+/// The web's "Profile and settings" card: the sidebar's popover and the Mac Settings window. On the
+/// iPad it is More's sections in a list (rows with the system checkmark need one); on the Mac the
+/// web's card with the system's radio groups and toggle. The popover is the card, so it paints no
+/// background of its own.
 struct ProfileCard: View {
-    /// Opening moves keyboard focus to the role picked, as the web's card does.
+    /// Opening moves keyboard focus to the role choice, as the web's card does.
     var focusesRole = false
 
-    @Environment(LearnerStore.self) private var learnerStore
     #if os(iOS)
     /// The Gateway settings sheet (iPad only, below).
     @State private var gatewayOpen = false
+    #else
+    @Environment(LearnerStore.self) private var learnerStore
     #endif
 
     init(focusesRole: Bool = false) {
@@ -88,58 +99,70 @@ struct ProfileCard: View {
     }
 
     var body: some View {
+        #if os(iOS)
+        Form {
+            ProfileSections(focusesRole: focusesRole)
+            // Native only, below the web's rows: on iOS this card shows only from the iPad
+            // sidebar, which has no More tab and no Settings window, so the gateway's settings
+            // open from here (the iPhone has its More row, the Mac its Settings tab).
+            SwiftUI.Section {
+                ProfileGatewayRow { gatewayOpen = true }
+            }
+            .listRowBackground(Color(Token.surface))
+        }
+        .formStyle(.grouped)
+        .scrollContentBackground(.hidden)
+        .sheet(isPresented: $gatewayOpen) {
+            NavigationStack {
+                GatewaySettingsView(paintsPage: false)
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Done") { gatewayOpen = false }
+                        }
+                    }
+            }
+            .presentationSizing(.form)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Profile and settings")
+        #else
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 ProfileIdentity(name: Student.studentName(learnerStore.learner.name))
                 ProfileDetails()
                     .padding(.top, 14)
                 section {
-                    ProfileRoleOptions(focusesRole: focusesRole)
+                    ProfileRoleChoice(focusesRole: focusesRole)
                 }
                 section {
-                    ProfileDepthOptions()
+                    ProfileDepthChoice()
                 }
                 section {
-                    ProfileThemeSwitch()
+                    ProfileThemeToggle()
                 }
-                #if os(iOS)
-                // Native only, below the web's rows: on iOS this card shows only from the iPad
-                // sidebar, which has no More tab and no Settings window, so the gateway's settings
-                // open from here (the iPhone has its More row, the Mac its Settings tab).
-                section {
-                    ProfileGatewayRow { gatewayOpen = true }
-                }
-                .sheet(isPresented: $gatewayOpen) {
-                    NavigationStack {
-                        GatewaySettingsView()
-                            .toolbar {
-                                ToolbarItem(placement: .cancellationAction) {
-                                    Button("Done") { gatewayOpen = false }
-                                }
-                            }
-                    }
-                    .presentationSizing(.form)
-                }
-                #endif
             }
             .padding(.horizontal, 14)
             .padding(.vertical, 18)
         }
-        .background(.surface)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Profile and settings")
+        #endif
     }
 
+    #if os(macOS)
     /// `.profile-card-section`: 14 above a card-border rule, 14 below it.
     private func section<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         content()
+            .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, 14)
             .overlay(alignment: .top) { Rectangle().fill(.cardBorder).frame(height: 1) }
             .padding(.top, 14)
     }
+    #endif
 }
 
-/// The card's pieces as `Form` sections, for the iPhone More tab.
+/// The card's pieces as `Form` sections: the iPhone More tab and the iPad's card. "Preparing for"
+/// and "Depth" are each a section of rows with the system checkmark under the web's heading.
 struct ProfileSections: View {
     var focusesRole = false
 
@@ -152,18 +175,12 @@ struct ProfileSections: View {
         }
         .listRowBackground(Color(Token.surface))
 
-        SwiftUI.Section {
-            ProfileRoleOptions(focusesRole: focusesRole)
-        }
-        .listRowBackground(Color(Token.surface))
+        ProfileRoleChoice(focusesRole: focusesRole)
+
+        ProfileDepthChoice()
 
         SwiftUI.Section {
-            ProfileDepthOptions()
-        }
-        .listRowBackground(Color(Token.surface))
-
-        SwiftUI.Section {
-            ProfileThemeSwitch()
+            ProfileThemeToggle()
         }
         .listRowBackground(Color(Token.surface))
     }
@@ -239,71 +256,106 @@ private struct ProfileDetails: View {
     }
 }
 
-/// "Preparing for": the six roles as the web's radios (the app's one role setting).
-private struct ProfileRoleOptions: View {
+/// "Preparing for": the six roles as the system's one-of choice (the app's one role setting).
+private struct ProfileRoleChoice: View {
     var focusesRole = false
     @Environment(RoleStore.self) private var roleStore
-    @FocusState private var focused: String?
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ProfileHeading("Preparing for")
-            Text("Questions, your plan and Progress follow this role.")
-                .font(ProfileFont.regular(13, .footnote))
-                .foregroundStyle(.muted)
-                .padding(.top, 2)
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Curriculum.ROLES, id: \.self) { role in
-                    ProfileOption(checked: role == roleStore.role) {
-                        roleStore.setRole(role)
-                    } label: {
-                        Text(role)
-                    }
-                    .focused($focused, equals: role)
-                }
+        ProfileChoice(
+            title: "Preparing for",
+            sub: "Questions, your plan and Progress follow this role.",
+            selection: Binding(get: { roleStore.role }, set: { roleStore.setRole($0) }),
+            focusesOnOpen: focusesRole
+        ) {
+            ForEach(Curriculum.ROLES, id: \.self) { role in
+                Text(role)
+                    .font(ProfileFont.regular(14.5, .subheadline))
+                    .foregroundStyle(.ink)
+                    .tag(role)
             }
-            .padding(.top, 8)
         }
-        .sensoryFeedback(.selection, trigger: roleStore.role)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Preparing for")
-        .task { if focusesRole, focused == nil { focused = roleStore.role } }
     }
 }
 
-/// "Depth": Focused or Comprehensive, each with its description.
-private struct ProfileDepthOptions: View {
+/// "Depth": Focused or Comprehensive, each with its description as a second line.
+private struct ProfileDepthChoice: View {
     @Environment(RoleStore.self) private var roleStore
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ProfileHeading("Depth")
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(RoleStore.DEPTHS, id: \.id) { depth in
-                    ProfileOption(checked: depth.id == roleStore.depth) {
-                        roleStore.setDepth(depth.id)
-                    } label: {
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(depth.label)
-                            Text(depth.detail)
-                                .font(ProfileFont.regular(13, .footnote))
-                                .foregroundStyle(.muted)
-                        }
-                        .padding(.vertical, 6)
-                    }
+        ProfileChoice(
+            title: "Depth",
+            selection: Binding(get: { roleStore.depth }, set: { roleStore.setDepth($0) })
+        ) {
+            ForEach(RoleStore.DEPTHS, id: \.id) { depth in
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(depth.label)
+                        .font(ProfileFont.regular(14.5, .subheadline))
+                        .foregroundStyle(.ink)
+                    Text(depth.detail)
+                        .font(ProfileFont.regular(13, .footnote))
+                        .foregroundStyle(.muted)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
+                .tag(depth.id)
             }
-            .padding(.top, 8)
         }
-        .sensoryFeedback(.selection, trigger: roleStore.depth)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Depth")
     }
 }
 
-/// "Dark theme" with the web's switch: the knob carries a sun or a moon. Until the student picks,
-/// it shows the system's appearance (theme.ts reads the `dark` class index.html set from it).
-private struct ProfileThemeSwitch: View {
+/// A one-of choice under the web's heading (and its sub line), named with the heading: on iOS a
+/// `Form` section of rows with the system checkmark, on the Mac a radio group.
+private struct ProfileChoice<Value: Hashable, Options: View>: View {
+    let title: String
+    var sub: String? = nil
+    @Binding var selection: Value
+    /// Opening moves keyboard focus to the choice, as the web's card does.
+    var focusesOnOpen = false
+    @ViewBuilder let options: Options
+
+    @FocusState private var focused: Bool
+
+    var body: some View {
+        let picker = Picker(title, selection: $selection) { options }
+            .labelsHidden()
+            .focused($focused)
+        #if os(iOS)
+        SwiftUI.Section {
+            picker.pickerStyle(.inline)
+        } header: {
+            heading
+        }
+        .listRowBackground(Color(Token.surface))
+        #else
+        VStack(alignment: .leading, spacing: 8) {
+            heading
+            picker.pickerStyle(.radioGroup)
+        }
+        #endif
+    }
+
+    /// The heading carries the haptic and the opening focus, since a section's modifiers would
+    /// reach each of its rows.
+    private var heading: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            ProfileHeading(title)
+            if let sub {
+                Text(sub)
+                    .font(ProfileFont.regular(13, .footnote))
+                    .foregroundStyle(.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .textCase(nil)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .sensoryFeedback(.selection, trigger: selection)
+        .task { if focusesOnOpen { focused = true } }
+    }
+}
+
+/// "Dark theme", the system's toggle. Until the student picks, it shows the system's appearance
+/// (theme.ts reads the `dark` class index.html set from it).
+private struct ProfileThemeToggle: View {
     @Environment(AppearanceStore.self) private var appearance
     @Environment(\.colorScheme) private var colorScheme
 
@@ -311,8 +363,9 @@ private struct ProfileThemeSwitch: View {
         let dark = appearance.theme.map { $0 == .dark } ?? (colorScheme == .dark)
         Toggle(isOn: Binding(get: { dark }, set: { appearance.setTheme($0 ? .dark : .light) })) {
             ProfileHeading("Dark theme")
+                .accessibilityRemoveTraits(.isHeader)
         }
-        .toggleStyle(ThemeSwitchStyle())
+        .frame(minHeight: 44)
         .sensoryFeedback(.selection, trigger: dark)
     }
 }
@@ -359,81 +412,6 @@ private struct ProfileHeading: View {
             .font(ProfileFont.semibold(14, .subheadline))
             .foregroundStyle(.inkStrong)
             .accessibilityAddTraits(.isHeader)
-    }
-}
-
-/// `.profile-option`: a 16 pt radio in Bankers' Green and its label at 14.5 px, Ink Strong and
-/// medium when checked; 44 pt tall, the row lit on hover.
-private struct ProfileOption<Content: View>: View {
-    let checked: Bool
-    let action: () -> Void
-    let label: Content
-    @State private var hovering = false
-
-    init(checked: Bool, action: @escaping () -> Void, @ViewBuilder label: () -> Content) {
-        self.checked = checked
-        self.action = action
-        self.label = label()
-    }
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 10) {
-                ZStack {
-                    Circle().strokeBorder(checked ? Color.brand : Color.controlBorder, lineWidth: checked ? 5 : 1)
-                }
-                .frame(width: 16, height: 16)
-                .accessibilityHidden(true)
-                label
-                    .font(checked ? ProfileFont.medium(14.5, .subheadline) : ProfileFont.regular(14.5, .subheadline))
-                    .foregroundStyle(checked ? Color.inkStrong : Color.ink)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .multilineTextAlignment(.leading)
-            }
-            .padding(.horizontal, 8)
-            .frame(minHeight: 44)
-            .background(Color(Token.row).opacity(hovering ? 1 : 0), in: .rect(cornerRadius: 6))
-            .contentShape(.rect(cornerRadius: 6))
-        }
-        .buttonStyle(.plain)
-        .padding(.horizontal, -8)
-        .onHover { hovering = $0 }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(checked ? [.isButton, .isSelected] : .isButton)
-    }
-}
-
-/// The web's 36 × 20 track (Bankers' Green on, Tab off) with a 16 pt Surface knob holding a sun
-/// or moon, in a 44 pt target.
-private struct ThemeSwitchStyle: ToggleStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        Button {
-            configuration.isOn.toggle()
-        } label: {
-            HStack(spacing: 12) {
-                configuration.label
-                    .accessibilityHidden(true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Capsule()
-                    .fill(configuration.isOn ? Color.brand : Color.tab)
-                    .frame(width: 36, height: 20)
-                    .overlay(alignment: configuration.isOn ? .trailing : .leading) {
-                        Image(systemName: configuration.isOn ? "moon.fill" : "sun.max.fill")
-                            .font(.system(size: 8, weight: .bold))
-                            .foregroundStyle(.iconMuted)
-                            .frame(width: 16, height: 16)
-                            .background(.surface, in: .circle)
-                            .padding(2)
-                    }
-                    .motion(Motion.control, value: configuration.isOn)
-                    .frame(width: 44, height: 44, alignment: .trailing)
-            }
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Dark theme")
-        .accessibilityValue(configuration.isOn ? "On" : "Off")
-        .accessibilityAddTraits(.isToggle)
     }
 }
 

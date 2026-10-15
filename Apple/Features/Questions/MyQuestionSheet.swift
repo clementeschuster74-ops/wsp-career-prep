@@ -253,9 +253,10 @@ final class MyQuestionModel {
 /// title, then Question, Answer, Key points with its hint, Difficulty and Topic side by side (one
 /// column where the web's 420 px rule stacks them), and the footnote, with the web's 13 px
 /// semibold labels, 14 px fields (16 px on iPhone, as the web sets fields on phones), 12.5 px Weak
-/// errors and `leading-normal` (1.5) lines. Fields keep their Control Border hairline (Weak with
-/// an error) and get the 2 pt focus ring 1 pt outside, as `.question-note:focus-visible` draws it;
-/// the selects are the web's bordered select (value, muted chevron) opening the system list.
+/// errors and `leading-normal` (1.5) lines. Fields keep their Surface box and Control Border
+/// hairline (Weak with an error) and get the 2 pt focus ring 1 pt outside, as
+/// `.question-note:focus-visible` draws it; the selects are the system's menu pickers under the
+/// web's labels, the current value checked.
 /// iPhone, what moved and why: the dialog's Cancel and Add question / Save are the sheet's toolbar
 /// buttons (Q8: a sheet's actions live there; on the Mac they sit at the sheet's bottom right, as
 /// on the web), its Close × the toolbar's Cancel (the same action, Escape on a keyboard); the
@@ -265,14 +266,17 @@ final class MyQuestionModel {
 /// swipe can't throw away what's been written.
 ///
 /// Native touches:
-/// - Liquid Glass system chrome: the sheet and its toolbar as iOS 26 and macOS 26 draw them; on
-///   iPhone a full-height sheet (`.large`) with a drag indicator.
+/// - Liquid Glass system chrome: the sheet (its own background, no painted one) and its toolbar
+///   as iOS 26 and macOS 26 draw them; on iPhone a full-height sheet (`.large`) with a drag
+///   indicator.
+/// - Difficulty and Topic are system menu pickers (`systemSelect()`, Brand tint): the iOS
+///   menu button with its up-down chevrons, the Mac's pop-up button, the system's focus and hover.
 /// - Motion through Motion.swift: errors and added or removed key points fade and rise
 ///   (`Motion.reveal`, `Motion.disclosure`); with Reduce Motion they only fade.
 /// - `.sensoryFeedback`: an error tap when a save finds a wrong field, a success tap once saved.
 struct MyQuestionSheet: View {
     enum Field: Hashable {
-        case q, a, point(UUID), difficulty, topic
+        case q, a, point(UUID)
     }
 
     @Environment(\.dismiss) private var dismiss
@@ -342,14 +346,12 @@ struct MyQuestionSheet: View {
                 .motion(Motion.disclosure, value: model.points.map(\.id))
             }
             .scrollDismissesKeyboard(.interactively)
-            .background(.surface)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
             .toolbar { toolbar }
         }
         .tint(.brand)
-        .presentationBackground(.surface)
         #if os(iOS)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
@@ -558,14 +560,12 @@ struct MyQuestionSheet: View {
     private var difficultyPicker: some View {
         VStack(alignment: .leading, spacing: 6) {
             fieldLabel("Difficulty")
-            select(
-                "Difficulty", .difficulty, $model.difficulty,
-                value: QuestionMeta.DIFFICULTIES.first { $0.id == model.difficulty }?.label ?? ""
-            ) {
+            Picker("Difficulty", selection: $model.difficulty) {
                 ForEach(QuestionMeta.DIFFICULTIES, id: \.id) { d in
                     Text(d.label).tag(d.id)
                 }
             }
+            .systemSelect()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -573,61 +573,15 @@ struct MyQuestionSheet: View {
     private var topicPicker: some View {
         VStack(alignment: .leading, spacing: 6) {
             fieldLabel("Topic", optional: true)
-            select("Topic (optional)", .topic, $model.topic, value: model.topic.isEmpty ? "No topic" : model.topic) {
+            Picker("Topic (optional)", selection: $model.topic) {
                 Text("No topic").tag("")
                 ForEach(content.chapters) { c in
                     Text(c.name).tag(c.name)
                 }
             }
+            .systemSelect()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    /// The web's `<select>`: Surface, a Control Border hairline, 44 pt tall, the value in Ink 10 pt
-    /// in and the arrow at the right; it opens the system list of choices, the current one checked.
-    /// Keyboard focus shows the app's ring 3 pt outside, the web's `:focus-visible`.
-    private func select<Value: Hashable, Options: View>(
-        _ label: String, _ field: Field, _ selection: Binding<Value>, value: String,
-        @ViewBuilder options: () -> Options
-    ) -> some View {
-        let choices = options()
-        return SwiftUI.Menu {
-            Picker(label, selection: selection) { choices }
-                .pickerStyle(.inline)
-                .labelsHidden()
-        } label: {
-            Text(value)
-                .font(fieldFont)
-                .foregroundStyle(.ink)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .padding(.leading, 10)
-                .padding(.trailing, 32)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .overlay(alignment: .trailing) {
-                    Image(systemName: "chevron.down")
-                        .font(Self.font(12))
-                        .foregroundStyle(.iconMuted)
-                        .padding(.trailing, 12)
-                        .accessibilityHidden(true)
-                }
-                .background(.surface, in: .rect(cornerRadius: 8))
-                .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(Color.controlBorder, lineWidth: 1) }
-                .contentShape(.rect(cornerRadius: 8))
-        }
-        .menuStyle(.button)
-        .buttonStyle(.plain)
-        .menuIndicator(.hidden)
-        .focused($focus, equals: field)
-        .focusEffectDisabled()
-        .overlay {
-            if focus == field {
-                RoundedRectangle(cornerRadius: 13).strokeBorder(Color.focus, lineWidth: 2).padding(-5)
-                    .allowsHitTesting(false)
-            }
-        }
-        .accessibilityLabel(label)
-        .accessibilityValue(value)
     }
 
     /// The web's `<label>`: VoiceOver hears it on the field itself, so the text is hidden.

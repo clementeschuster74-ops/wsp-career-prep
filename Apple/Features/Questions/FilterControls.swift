@@ -17,7 +17,7 @@ import SwiftUI
 // ↓/↑ move and wrap, → opens a facet's options, ←/Escape step back, Escape closes and focus goes back
 // to the button; disabled rows are skipped. The menu is a popover anchored to the button, so it
 // closes on an outside press and opens upward when there's more room above, as the web's does; its
-// rows and side panel are the web's, drawn on the popover's Surface.
+// rows and side panel are the web's, drawn on the popover's own Liquid Glass.
 //
 // iPhone (the web at 375 px): what moved. The web's phone menu drops from the toolbar and opens one
 // facet's options at a time inside itself; here the Filters button opens a native sheet ("Filters",
@@ -34,7 +34,8 @@ import SwiftUI
 // Native touches:
 // - Liquid Glass chrome: the iPhone sheet is the system's (medium and large detents, a visible drag
 //   indicator, its own glass background, Close in its toolbar); the iPad and Mac popover is the
-//   system's, holding the web's card.
+//   system's with its own background (no painted Surface), holding the web's rows and the
+//   options' side card.
 // - A selection tap (`.sensoryFeedback(.selection)`) when a pick in the sheet changes the filters.
 // - The badge's count rolls (`.contentTransition(.numericText())`); chips and the badge pop in with
 //   a `Motion.reveal` spring, the rest of the row easing aside. Reduce Motion: no pop, no movement.
@@ -520,7 +521,6 @@ struct FilterMenu: View {
                 onKey: { key, spot in handle(key, from: spot) },
                 perform: perform)
                 .presentationCompactAdaptation(.popover)
-                .presentationBackground(.surface)
         }
         .sheet(isPresented: sheetShown) {
             FilterSheet(facets: facets, starred: spec.starred, sort: sort, spec: spec, perform: perform, close: close)

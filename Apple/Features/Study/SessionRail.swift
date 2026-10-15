@@ -13,6 +13,10 @@ import SwiftUI
 // iPad and Mac follow Laptop L: SessionView puts `SessionRail` beside the chat as the web's 320 pt
 // right rail when the workspace is wide enough, else the pill opens the same sheet (the web's
 // 360 px side sheet below 1,100 px).
+//
+// Native touches: the sheet is the system's (no painted background, so iOS 26 and macOS 26 draw it,
+// Liquid Glass at the medium detent), with its title, Close and detents in the system's bars; the
+// concept count rolls (`.numericText()`). The rows, meter and footer inside keep the web look.
 
 /// The rail itself, for beside the chat.
 struct SessionRail: View {
@@ -155,7 +159,6 @@ struct SessionSheetButton: View {
         .sheet(isPresented: $shown) {
             NavigationStack {
                 RailScroll(props: sheetProps, showsTitle: false, top: 8)
-                    .background(.surface)
                     .navigationTitle("In this session")
                     #if os(iOS)
                     .navigationBarTitleDisplayMode(.inline)
@@ -167,7 +170,6 @@ struct SessionSheetButton: View {
                     }
             }
             .presentationDetents([.medium, .large])
-            .presentationBackground(.surface)
             .presentationSizing(.form)
         }
     }

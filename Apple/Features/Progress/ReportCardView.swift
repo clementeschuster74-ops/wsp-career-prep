@@ -32,9 +32,10 @@ import SwiftUI
 //   A card 335 pt or narrower (iPad Slide Over) gives the bar and the pill lines of their own, as
 //   the web's smallest rule does. The column header is hidden, as on the web. The whole row opens
 //   the topic on Your list, as the web's stretched link does.
-// - "How your level is worked out" (the web's popover under the info button) opens as a sheet with
-//   the same text; "N of M concepts understood" shows its explainer in a popover on a tap, since a
-//   touch screen has no hover, and takes a 44 pt tall tap area without changing its look.
+// - "How your level is worked out" (the web's popover under the info button) opens as a system
+//   sheet (no painted background: Liquid Glass at the medium detent) with the same text; "N of M
+//   concepts understood" shows its explainer in a popover on a tap, since a touch screen has no
+//   hover, and takes a 44 pt tall tap area without changing its look.
 // - The info button beside "Your level" is 44 pt on iPhone and iPad, as the web's touch rule makes
 //   every workspace button (index.css, `pointer: coarse`); the Mac keeps its 32.
 // iPad and Mac follow Laptop L, in the web's order (Practice before the next step): the role and
@@ -42,7 +43,10 @@ import SwiftUI
 // Next step two thirds beside This week, Your level's two columns, Score trend beside Mock
 // interviews, and By topic as the web's five-column table (Topic, Level, Avg, To goal, Next step)
 // once its card is as wide as the web's container rule (702 pt); the explainers are popovers and
-// pointer tooltips (`.help`).
+// pointer tooltips (`.help`). The level popover is the system's (its Liquid Glass, no painted
+// background); the concepts line keeps the web's dark Tooltip (Ink Strong) as its popover.
+//
+// Native touches: system sheet and popovers for the explainers; scores roll (`.numericText()`).
 struct ReportCardView: View {
     @Environment(ProgressStore.self) private var progressStore
     @Environment(RoleStore.self) private var roles
@@ -620,7 +624,6 @@ private struct HowItWorks: View {
             }
             .frame(width: 340)
             .frame(maxHeight: 520)
-            .presentationBackground(.surface)
         }
         .sheet(isPresented: Binding(get: { open && !isRegularWidth }, set: { open = $0 })) {
             NavigationStack {
@@ -629,7 +632,6 @@ private struct HowItWorks: View {
                         .padding(.horizontal, 20)
                         .padding(.vertical, 16)
                 }
-                .background(.surface)
                 .navigationTitle("How your level is worked out")
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)

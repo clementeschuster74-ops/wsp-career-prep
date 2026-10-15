@@ -26,6 +26,10 @@ import SwiftUI
 /// The web keys the line on `${building} ${!!plan}` so the building state and the plan fade in;
 /// here the row is re-identified on the same key and fades in (Reduce Motion: the same fade, which
 /// travels nowhere). "Building your plan…" is the web's live status: VoiceOver announces it.
+///
+/// Native touches: the plan sheet is the system's (no painted background; iOS 26 and macOS 26 draw
+/// it), with swipe-down to close on iPhone and Esc on the X on iPad and Mac. Its bands, rows and
+/// buttons inside keep the web look.
 
 // MARK: - Rules
 
@@ -390,7 +394,6 @@ private struct StudyPlanSheet: View {
             footer
                 .overlay(alignment: .top) { hairline }
         }
-        .background(.surface)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         #if os(iOS)
         .presentationDetents([.large])
@@ -398,7 +401,6 @@ private struct StudyPlanSheet: View {
         .frame(minWidth: 480, idealWidth: 620, maxWidth: 620, minHeight: 420, idealHeight: 720, maxHeight: 860)
         #endif
         .presentationSizing(.form)
-        .presentationBackground(.surface)
     }
 
     private var hairline: some View {

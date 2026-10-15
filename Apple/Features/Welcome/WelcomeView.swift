@@ -22,13 +22,17 @@ import SwiftUI
 //   the name's keyboard up, Continue stays in reach.
 // - The role choices are the web's bordered rows with a check on the chosen one, as buttons (the
 //   web's radios); choosing one sets the role at once and taps a selection haptic.
-// - The date is the web's 48 pt bordered field; it opens the system calendar in a popover, from
-//   today on (the browser's date input and its picker).
+// - The date, as on Progress (owner question 25): empty, the web's 48 pt bordered field with
+//   "mm/dd/yyyy", and a tap starts it on today; set, the system's compact date picker (its calendar
+//   from today on) with a clear button.
 // - Back is an arrow alone up to 400 pt wide, as on the web, and reads "Back" to VoiceOver.
 // - Enter goes on and Escape follows the web's rules on a hardware keyboard (W-17); focus starts
 //   on each step's field, chosen role or main button (W-22).
 // iPad and Mac follow Laptop L: the same column with the web's wider sizes (the clamp()s read the
 // window's width), two columns of roles from 640 pt, the labelled Back.
+//
+// Native touches: the system date picker; the system keyboard's Continue on the name; a selection
+// haptic on each role; the buttons pinned above the keyboard when the step doesn't fit.
 
 /// What the shell shows over the app until the student goes in: setup for a new student, or the
 /// welcome back.
@@ -162,11 +166,6 @@ enum Welcome {
     /// A day as `YYYY-MM-DD` where the student is (the date input's value).
     static func dayText(_ date: Date) -> String {
         formatted(date, "yyyy-MM-dd")
-    }
-
-    /// What the date field shows: the browser's "mm/dd/yyyy" until a date is chosen.
-    static func fieldText(_ date: String) -> String {
-        day(date).map { formatted($0, "MM/dd/yyyy") } ?? "mm/dd/yyyy"
     }
 
     /// CSS `clamp(low, preferred, high)`.
@@ -610,12 +609,13 @@ private struct RoleChoice: View {
     }
 }
 
-/// The interview date, the same one Progress counts down to, from today on; optional (W-11).
+/// The interview date, the same one Progress counts down to, from today on; optional (W-11). As on
+/// Progress (owner question 25): empty, it is the web's 48 pt field with the browser's
+/// "mm/dd/yyyy" and a tap starts it on today; set, it is the system's compact date picker with a
+/// clear button beside it.
 private struct DateField: View {
     @Binding var date: String
     var focus: FocusState<WelcomeFocus?>.Binding
-
-    @State private var picking = false
 
     private let explainer = "Progress counts down to it, and the placement test plans your weeks around it."
 
@@ -624,9 +624,45 @@ private struct DateField: View {
             QuestionHeading(text: "When is your interview?")
             Subline(text: explainer)
                 .padding(.top, 16)
-            Button { picking = true } label: {
+            field
+                .padding(.top, 32)
+        }
+    }
+
+    @ViewBuilder private var field: some View {
+        if let day = Welcome.day(date) {
+            HStack(spacing: 8) {
+                DatePicker(
+                    "When is your interview?",
+                    selection: Binding(get: { day }, set: { date = Welcome.dayText($0) }),
+                    in: Calendar.current.startOfDay(for: Date())...,
+                    displayedComponents: .date
+                )
+                .datePickerStyle(.compact)
+                .labelsHidden()
+                .focused(focus, equals: .date)
+                .accessibilityHint(explainer)
+                Button {
+                    date = ""
+                    focus.wrappedValue = .date
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 17))
+                        .foregroundStyle(.iconMuted)
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Clear interview date")
+            }
+            .frame(minHeight: 48)
+        } else {
+            Button {
+                date = Welcome.dayText(Date())
+            } label: {
                 HStack(spacing: 12) {
-                    Text(verbatim: Welcome.fieldText(date))
+                    // The browser's empty date input.
+                    Text(verbatim: "mm/dd/yyyy")
                         .font(interFont(.regular, 18, .title3))
                         .monospacedDigit()
                     Spacer(minLength: 0)
@@ -647,29 +683,7 @@ private struct DateField: View {
             .focused(focus, equals: .date)
             .focusRing(focus.wrappedValue == .date, cornerRadius: 8)
             .accessibilityLabel("When is your interview?")
-            .accessibilityValue(Text(verbatim: Welcome.day(date).map { $0.formatted(date: .long, time: .omitted) } ?? ""))
             .accessibilityHint(explainer)
-            .popover(isPresented: $picking) {
-                DatePicker(
-                    "When is your interview?",
-                    selection: Binding(
-                        get: { Welcome.day(date) ?? Date() },
-                        set: { chosen in
-                            date = Welcome.dayText(chosen)
-                            picking = false
-                        }
-                    ),
-                    in: Calendar.current.startOfDay(for: Date())...,
-                    displayedComponents: .date
-                )
-                .datePickerStyle(.graphical)
-                .labelsHidden()
-                .tint(.brand)
-                .padding(12)
-                .frame(minWidth: 300)
-                .presentationCompactAdaptation(.popover)
-            }
-            .padding(.top, 32)
         }
     }
 }
