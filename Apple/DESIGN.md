@@ -1,6 +1,6 @@
 ---
 name: Wall Street Prep Interview Prep (iPhone, iPad and Mac)
-description: The Analyst's Desk inside Apple's frame; native chrome and controls holding the website's content, colors and words.
+description: Premium and clear; the Analyst's Desk inside Apple's frame, native chrome and controls holding the website's content, colors and words.
 colors:
   brand: '#236747'
   brand-dark: '#a0e6bc'
@@ -152,6 +152,14 @@ frame, the brand and any decoration.
 The test for every screen has two halves. A student who knows the website finds the same things,
 says the same words and sees the same marks. A fluent iPhone user trusts the controls: nothing
 looks like a web page in a window.
+
+**Tone: premium and clear** (clemente, 2026-10-15: "Something premium and clear"). Premium
+comes from restraint and finish, not ornament: exact Inter type with generous spacing, crisp
+hairlines, one green accent used sparingly, calm motion, glass only where Apple puts it, and every
+edge, state and size handled. Clear means one obvious next action per screen, plain words,
+nothing decorative competing with the question, and hierarchy readable at a glance in light,
+dark and at AX5. Both live inside the existing tokens and the native-controls rule: no new
+colors, typefaces, gradients or effects to "look premium".
 
 **Key Characteristics:**
 
