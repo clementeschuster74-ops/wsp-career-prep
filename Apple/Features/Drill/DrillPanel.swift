@@ -506,15 +506,20 @@ import SwiftUI
     /// "Study the concepts", the handoff's button and Reconnect: once the Coach answers, the drill
     /// switches to the question's study session right here, the conversation so far staying above.
     /// When it doesn't, the step shows the Coach's not-connected state and nothing is started or
-    /// saved (owner decision 28); the drill itself goes on with its own rules.
+    /// saved (owner decision 28); the drill itself goes on with its own rules. Once it's a study
+    /// session, the result card's button again starts nothing (no second conversation).
     @discardableResult
     func becomeStudy() -> Task<Void, Never>? {
-        guard lesson != nil, !busy else { return nil }
+        guard lesson != nil, !busy, !stage.isStudy else { return nil }
         studyUnavailable = false
         busy = true
         return run { [self] in
             let answers = await ai.reach()
-            guard !Task.isCancelled else { return }
+            // Cancelled by Try again or leaving: nothing starts.
+            guard !Task.isCancelled else {
+                busy = false
+                return
+            }
             guard answers else {
                 studyUnavailable = true
                 busy = false
@@ -678,8 +683,13 @@ import SwiftUI
         }
     }
 
-    /// Try again: asked in one of the question's other wordings, when it has them (D-30).
+    /// Try again: asked in one of the question's other wordings, when it has them (D-30). Once per
+    /// result: tapped again with the question already asked, it does nothing (the web re-asks;
+    /// web-fixes.md). Work still on its way (a follow-up's reply, a study session starting) ends,
+    /// so it can't move the restarted drill on.
     func retry() {
+        guard !stage.isAnswer else { return }
+        for task in tasks.values { task.cancel() }
         let next = Drill.pickWording(base, progress.drillHistory(base.id)?.asked ?? [], asked)
         asked = next
         restart(with: "Sure. From the top: \(next)")
