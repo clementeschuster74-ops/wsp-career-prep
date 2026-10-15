@@ -492,8 +492,8 @@ struct ChatView: View {
         .background(.page)
         // The web's Ask breadcrumb as the navigation bar ("Chat"), with the Coach header's New chat
         // as its primary action.
-        .coachBreadcrumb(.ask) {
-            if case .ready = model.status { newChat }
+        .coachBreadcrumb(.ask, showsTrailing: model.status != .loading && model.status != .unavailable) {
+            newChat
         }
         .task {
             model.studentContext = { [progress, goals, learner, roles, catalog] in

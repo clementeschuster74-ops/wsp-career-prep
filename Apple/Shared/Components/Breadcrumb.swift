@@ -43,13 +43,18 @@ import SwiftUI
 
 extension View {
     /// The AI Coach breadcrumb for this screen, as the system navigation bar. See the file's header.
+    /// `trailing` is the screen's own bar controls; `showsTrailing` false leaves their slot out
+    /// (no empty group) while they have nothing to show.
     func coachBreadcrumb<Trailing: View>(
         _ mode: CoachMode,
         current: String? = nil,
         subtitle: String? = nil,
+        showsTrailing: Bool = true,
         @ViewBuilder trailing: () -> Trailing = { EmptyView() }
     ) -> some View {
-        modifier(CoachBreadcrumbModifier(mode: mode, current: current, subtitle: subtitle, trailing: trailing()))
+        modifier(CoachBreadcrumbModifier(
+            mode: mode, current: current, subtitle: subtitle,
+            hasTrailing: showsTrailing && Trailing.self != EmptyView.self, trailing: trailing()))
     }
 }
 
@@ -68,6 +73,7 @@ private struct CoachBreadcrumbModifier<Trailing: View>: ViewModifier {
     let mode: CoachMode
     let current: String?
     let subtitle: String?
+    let hasTrailing: Bool
     let trailing: Trailing
 
     @Environment(\.isRegularWidth) private var isRegularWidth
@@ -106,9 +112,11 @@ private struct CoachBreadcrumbModifier<Trailing: View>: ViewModifier {
             }
             #endif
         }
-        ScreenControls { trailing }
+        if hasTrailing {
+            ScreenControls { trailing }
+        }
         if let newConversation, mode != .ask {
-            NewConversationItem(action: newConversation)
+            NewConversationItem(action: newConversation, spaced: hasTrailing)
         }
     }
 }
