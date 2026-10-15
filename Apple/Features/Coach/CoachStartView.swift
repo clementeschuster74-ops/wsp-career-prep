@@ -591,33 +591,11 @@ struct ActionRow: View {
             .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
             .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
-        .buttonStyle(ActionRowStyle())
-    }
-}
-
-/// The row's Row-colored fill on hover and press, and DESIGN.md's 2 pt focus ring.
-private struct ActionRowStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        ActionRowBody(configuration: configuration)
-    }
-}
-
-private struct ActionRowBody: View {
-    let configuration: ButtonStyleConfiguration
-
-    @Environment(\.isFocused) private var isFocused
-    @State private var hovering = false
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
-        configuration.label
-            .background { shape.fill(hovering || configuration.isPressed ? Color.row : Color.clear) }
-            .motion(Motion.feedback, value: hovering || configuration.isPressed)
-            .overlay {
-                if isFocused { shape.strokeBorder(.focus, lineWidth: 2) }
-            }
-            .focusEffectDisabled()
-            .onHover { hovering = $0 }
+        // The system's press, focus effect and (iPad) pointer highlight for the web's row hover.
+        .buttonStyle(.plain)
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
     }
 }
 
