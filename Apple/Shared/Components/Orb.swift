@@ -1,5 +1,8 @@
 import SwiftUI
 
+// iPhone (the web at 375 px): nothing moved; its size comes from VoiceView, which follows the
+// screen's height as the web's phone layout does.
+
 /// The voice-mode "interviewer" (src/components/questions/Orb.tsx + Orb.css): a blue sphere lit
 /// from the top, with soft white clouds drifting through it and one slow breathing loop (X-65).
 /// `level` (0–1) swells it while the student's words are arriving. The state sets how far it

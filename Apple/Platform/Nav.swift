@@ -50,7 +50,4 @@ extension Page {
         case .resume, .networking, .books: false
         }
     }
-
-    /// The destinations shown, in order: all six (the skeleton shows each one's real state).
-    static let available: [Page] = Page.allCases
 }

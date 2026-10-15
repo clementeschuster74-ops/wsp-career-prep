@@ -1,0 +1,510 @@
+import SwiftUI
+
+// "In this session" (src/components/session/SessionRail.tsx): how the session's concepts stand, in
+// order, and its conversations (FEATURES S-35, S-36, S-37, S-44). SessionView builds one `Props`
+// and hands it to both pieces here, as the web spreads one `rail` object.
+//
+// iPhone presentation, against the web at 375 px: the web already hides the rail at this width and
+// opens it from the "Concept n of m" pill as a bottom sheet (≤600 px). Native does the same with a
+// system sheet with medium and large detents, opened from the same pill in the navigation bar
+// (shown as "n of m", the web's sr-only "Concept" ≤430 px). The sheet's own title bar carries "In
+// this session" and Close, so the in-content heading is hidden there; the content (summary, meter,
+// concepts, footer, conversations, New conversation) keeps the web's order. Nothing is dropped.
+// iPad and Mac follow Laptop L: SessionView puts `SessionRail` beside the chat as the web's 320 pt
+// right rail when the workspace is wide enough, else the pill opens the same sheet (the web's
+// 360 px side sheet below 1,100 px).
+
+/// The rail itself, for beside the chat.
+struct SessionRail: View {
+    /// The web's Props.
+    struct Props {
+        var syllabus: [Syllabus.SyllabusItem]
+        var status: [String: Syllabus.SessionStatus]
+        /// The concept the tutor is on.
+        var current: String?
+        /// This session's saved conversations, newest first (`Progress.conversationsFor`), and the
+        /// id of the one open.
+        var conversations: [Progress.Conversation]
+        var open: String
+        var onOpenConversation: @MainActor (String) -> Void
+        /// Starts a new conversation (concept standings stay, S-42); offered once the student has
+        /// spoken in this one.
+        var onNewConversation: (@MainActor () -> Void)?
+    }
+
+    /// One concept's mark, each named for VoiceOver (S-44).
+    enum Mark: String, CaseIterable, Hashable, Sendable {
+        case understood, shaky, current
+        case notStarted = "not-started"
+
+        var label: String {
+            switch self {
+            case .understood: "Understood"
+            case .shaky: "Shaky"
+            case .current: "Current"
+            case .notStarted: "Not started"
+            }
+        }
+    }
+
+    let props: Props
+
+    init(_ props: Props) {
+        self.props = props
+    }
+
+    var body: some View {
+        RailScroll(props: props, showsTitle: true, top: 20)
+            .background(.surface)
+    }
+
+    // MARK: Logic (pinned to the web by SessionRailTests)
+
+    nonisolated static let shakyNote = "Shaky, we’ll come back to it"
+
+    nonisolated static func understoodOf(_ syllabus: [Syllabus.SyllabusItem], _ status: [String: Syllabus.SessionStatus]) -> Int {
+        syllabus.filter { status[$0.id] == .understood }.count
+    }
+
+    /// "N of M understood", with " · K shaky" when any are.
+    nonisolated static func summary(_ syllabus: [Syllabus.SyllabusItem], _ status: [String: Syllabus.SessionStatus]) -> String {
+        let shaky = syllabus.filter { status[$0.id] == .shaky }.count
+        let line = "\(understoodOf(syllabus, status)) of \(syllabus.count) understood"
+        return shaky > 0 ? "\(line) · \(shaky) shaky" : line
+    }
+
+    /// The meter's fill, 0 to 1.
+    nonisolated static func fraction(_ syllabus: [Syllabus.SyllabusItem], _ status: [String: Syllabus.SessionStatus]) -> Double {
+        Double(understoodOf(syllabus, status)) / Double(max(syllabus.count, 1))
+    }
+
+    /// The concept highlighted: the tutor's current one, unless it is already understood.
+    nonisolated static func nowID(_ syllabus: [Syllabus.SyllabusItem], _ status: [String: Syllabus.SessionStatus], current: String?) -> String? {
+        syllabus.first { $0.id == current && status[$0.id] != .understood }?.id
+    }
+
+    nonisolated static func mark(for item: Syllabus.SyllabusItem, nowID: String?, status: [String: Syllabus.SessionStatus]) -> Mark {
+        if item.id == nowID { return .current }
+        switch status[item.id] {
+        case .understood?: return .understood
+        case .shaky?: return .shaky
+        case nil: return .notStarted
+        }
+    }
+
+    /// The sheet button's X: the current concept's place, or the one after those understood.
+    nonisolated static func conceptNumber(_ syllabus: [Syllabus.SyllabusItem], _ status: [String: Syllabus.SessionStatus], current: String?) -> Int {
+        if let at = syllabus.firstIndex(where: { $0.id == current }) { return at + 1 }
+        return min(syllabus.count, understoodOf(syllabus, status) + 1)
+    }
+
+    /// "Concept X of Y".
+    nonisolated static func conceptLabel(_ syllabus: [Syllabus.SyllabusItem], _ status: [String: Syllabus.SessionStatus], current: String?) -> String {
+        "Concept \(conceptNumber(syllabus, status, current: current)) of \(syllabus.count)"
+    }
+
+    /// The web's `toLocaleDateString('en-US', { month: 'short', day: 'numeric' })`: "Jan 3".
+    nonisolated static func date(_ t: Double, timeZone: TimeZone = .current) -> String {
+        let style = Date.FormatStyle(locale: Locale(identifier: "en_US"), calendar: Calendar(identifier: .gregorian), timeZone: timeZone)
+            .month(.abbreviated)
+            .day()
+        return Date(timeIntervalSince1970: t / 1000).formatted(style)
+    }
+
+    /// "Started Jan 3 · 2 conversations", from the oldest conversation; nil before the first.
+    nonisolated static func startedLine(_ conversations: [Progress.Conversation], timeZone: TimeZone = .current) -> String? {
+        guard let started = conversations.last?.startedAt else { return nil }
+        let n = conversations.count
+        return "Started \(date(started, timeZone: timeZone)) · \(n) \(n == 1 ? "conversation" : "conversations")"
+    }
+
+    /// A conversation row's right side: "3 messages", with " · open" on the open one.
+    nonisolated static func conversationDetail(_ c: Progress.Conversation, open: String) -> String {
+        let n = c.messages.count
+        return "\(n) \(n == 1 ? "message" : "messages")\(c.id == open ? " · open" : "")"
+    }
+}
+
+/// The "Concept X of Y" toolbar button and its sheet (S-37): a bottom sheet with detents on
+/// iPhone. Picking a conversation or New conversation closes it at once; Close dismisses it.
+struct SessionSheetButton: View {
+    let props: SessionRail.Props
+
+    @State private var shown = false
+    @Environment(\.isRegularWidth) private var isRegularWidth
+
+    init(_ props: SessionRail.Props) {
+        self.props = props
+    }
+
+    var body: some View {
+        let label = SessionRail.conceptLabel(props.syllabus, props.status, current: props.current)
+        let n = SessionRail.conceptNumber(props.syllabus, props.status, current: props.current)
+        Button {
+            shown = true
+        } label: {
+            // Narrow, the web hides "Concept" from sight but not from screen readers.
+            Text(verbatim: isRegularWidth ? label : "\(n) of \(props.syllabus.count)")
+                .textStyle(.label)
+                .monospacedDigit()
+                .foregroundStyle(.inkStrong)
+                .contentTransition(.numericText())
+                .motion(Motion.control, value: n)
+        }
+        .accessibilityLabel(label)
+        .sheet(isPresented: $shown) {
+            NavigationStack {
+                RailScroll(props: sheetProps, showsTitle: false, top: 8)
+                    .background(.surface)
+                    .navigationTitle("In this session")
+                    #if os(iOS)
+                    .navigationBarTitleDisplayMode(.inline)
+                    #endif
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button("Close", systemImage: "xmark") { shown = false }
+                        }
+                    }
+            }
+            .presentationDetents([.medium, .large])
+            .presentationBackground(.surface)
+            .presentationSizing(.form)
+        }
+    }
+
+    /// The rail's actions, closing the sheet first.
+    private var sheetProps: SessionRail.Props {
+        var p = props
+        let open = props.onOpenConversation
+        p.onOpenConversation = { id in
+            shown = false
+            open(id)
+        }
+        if let new = props.onNewConversation {
+            p.onNewConversation = {
+                shown = false
+                new()
+            }
+        }
+        return p
+    }
+}
+
+// MARK: - Content
+
+/// The content scrolls; when it is shorter than the column or sheet, the footer sits at the bottom
+/// (the web's `min-h-full` with `mt-auto`).
+private struct RailScroll: View {
+    let props: SessionRail.Props
+    let showsTitle: Bool
+    let top: CGFloat
+
+    var body: some View {
+        GeometryReader { g in
+            ScrollView {
+                RailContent(props: props, showsTitle: showsTitle)
+                    .padding(.horizontal, 20)
+                    .padding(.top, top)
+                    .padding(.bottom, 24)
+                    .frame(minHeight: g.size.height, alignment: .top)
+            }
+        }
+    }
+}
+
+private struct RailContent: View {
+    let props: SessionRail.Props
+    /// The sheet titles itself in its navigation bar.
+    let showsTitle: Bool
+
+    @Namespace private var highlight
+
+    var body: some View {
+        let nowID = SessionRail.nowID(props.syllabus, props.status, current: props.current)
+        let started = SessionRail.startedLine(props.conversations)
+        VStack(alignment: .leading, spacing: 0) {
+            header
+            VStack(alignment: .leading, spacing: 2) {
+                ForEach(props.syllabus) { item in
+                    ConceptRow(
+                        item: item,
+                        mark: SessionRail.mark(for: item, nowID: nowID, status: props.status),
+                        now: item.id == nowID,
+                        highlight: highlight
+                    )
+                }
+            }
+            // The current concept's band slides to the next one as the tutor moves on; a mark that
+            // changes crossfades.
+            .motion(Motion.reveal, value: nowID)
+            .motion(Motion.crossfade, value: props.status)
+            .padding(.top, 16)
+            if started != nil || props.onNewConversation != nil {
+                Spacer(minLength: 16)
+                footer(started)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+    }
+
+    private var header: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            if showsTitle {
+                Text("In this session")
+                    .textStyle(.title)
+                    .foregroundStyle(.inkStrong)
+                    .accessibilityAddTraits(.isHeader)
+            }
+            Text(verbatim: SessionRail.summary(props.syllabus, props.status))
+                .inter(.label, .regular, relativeTo: .footnote)
+                .foregroundStyle(.cardBody)
+                .monospacedDigit()
+                .contentTransition(.numericText())
+                .motion(Motion.morph, value: props.status)
+            Meter(fraction: SessionRail.fraction(props.syllabus, props.status))
+                .padding(.top, 2)
+        }
+    }
+
+    private func footer(_ started: String?) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            if let started {
+                Text(verbatim: started)
+                    .inter(.label, .regular, relativeTo: .footnote)
+                    .foregroundStyle(.cardBody)
+                if props.conversations.count > 1 {
+                    VStack(spacing: 0) {
+                        ForEach(props.conversations) { c in
+                            ConversationRow(conversation: c, open: props.open, onOpen: props.onOpenConversation)
+                        }
+                    }
+                    .padding(.horizontal, -8)
+                }
+            }
+            if let new = props.onNewConversation {
+                Button("New conversation", systemImage: "plus.bubble") { new() }
+                    .buttonStyle(.secondary)
+            }
+        }
+        .padding(.top, 14)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .overlay(alignment: .top) {
+            Rectangle().fill(.cardBorder).frame(height: 1)
+        }
+    }
+}
+
+/// The understood bar; the summary line above says the same, so VoiceOver skips it.
+private struct Meter: View {
+    let fraction: Double
+
+    var body: some View {
+        Capsule()
+            .fill(.tab)
+            .overlay(alignment: .leading) {
+                GeometryReader { g in
+                    Capsule().fill(.meter).frame(width: g.size.width * fraction)
+                }
+            }
+            .frame(height: 6)
+            .clipShape(Capsule())
+            .motion(Motion.morph, value: fraction)
+            .accessibilityHidden(true)
+    }
+}
+
+private struct ConceptRow: View {
+    let item: Syllabus.SyllabusItem
+    let mark: SessionRail.Mark
+    let now: Bool
+    let highlight: Namespace.ID
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            ConceptMark(mark: mark)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(verbatim: item.title)
+                    .inter(.body, now ? .semibold : .regular, relativeTo: .body)
+                    .foregroundStyle(now ? Color.inkStrong : Color.ink)
+                if now {
+                    Text(verbatim: item.goal)
+                        .inter(.label, .regular, relativeTo: .footnote)
+                        .foregroundStyle(.cardBody)
+                }
+                if mark == .shaky {
+                    Text(verbatim: SessionRail.shakyNote)
+                        .inter(.caption, .regular, relativeTo: .caption)
+                        .foregroundStyle(.shaky)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .background {
+            // The band slides to the next concept; with Reduce Motion it only crossfades.
+            if now {
+                if reduceMotion {
+                    RoundedRectangle(cornerRadius: 8).fill(.row)
+                } else {
+                    RoundedRectangle(cornerRadius: 8)
+                        .fill(.row)
+                        .matchedGeometryEffect(id: "now", in: highlight)
+                }
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Understood is a filled check, shaky half filled, current a ring with a dot, not started a
+/// faint ring. Keyed on the mark, so a change crossfades in.
+private struct ConceptMark: View {
+    let mark: SessionRail.Mark
+
+    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 16
+
+    var body: some View {
+        symbol
+            .font(.system(size: size))
+            .frame(width: size, height: size)
+            .padding(.top, 2)
+            .id(mark)
+            .transition(.opacity)
+            .accessibilityLabel(mark.label)
+    }
+
+    @ViewBuilder private var symbol: some View {
+        switch mark {
+        case .understood:
+            Image(systemName: "checkmark.circle.fill")
+                .symbolRenderingMode(.palette)
+                .foregroundStyle(.surface, .meter)
+        case .shaky:
+            Image(systemName: "circle.righthalf.filled").foregroundStyle(.shaky)
+        case .current:
+            Image(systemName: "smallcircle.filled.circle").foregroundStyle(.meter)
+        case .notStarted:
+            Image(systemName: "circle").foregroundStyle(.iconFaint)
+        }
+    }
+}
+
+/// One saved conversation: when it was last used and how long it is. The open one does nothing.
+private struct ConversationRow: View {
+    let conversation: Progress.Conversation
+    let open: String
+    let onOpen: @MainActor (String) -> Void
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    var body: some View {
+        let isOpen = conversation.id == open
+        let layout = dynamicTypeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            : AnyLayout(HStackLayout(spacing: 12))
+        Button {
+            if !isOpen { onOpen(conversation.id) }
+        } label: {
+            layout {
+                Text(verbatim: SessionRail.date(conversation.updatedAt))
+                    .inter(.label, isOpen ? .medium : .regular, relativeTo: .footnote)
+                    .foregroundStyle(isOpen ? Color.inkStrong : Color.ink)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(verbatim: SessionRail.conversationDetail(conversation, open: open))
+                    .inter(.label, isOpen ? .medium : .regular, relativeTo: .footnote)
+                    .foregroundStyle(.cardBody)
+                    .monospacedDigit()
+            }
+        }
+        .buttonStyle(ConversationRowStyle())
+        .accessibilityAddTraits(isOpen ? .isSelected : [])
+    }
+}
+
+private struct ConversationRowStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        ConversationRowBody(configuration: configuration)
+    }
+}
+
+private struct ConversationRowBody: View {
+    let configuration: ButtonStyleConfiguration
+
+    @Environment(\.isFocused) private var isFocused
+    @State private var hovering = false
+
+    private var minHeight: CGFloat {
+        #if os(macOS)
+        36
+        #else
+        44
+        #endif
+    }
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: 6)
+        configuration.label
+            .padding(.horizontal, 8)
+            .padding(.vertical, 6)
+            .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .leading)
+            .background {
+                if hovering || configuration.isPressed { shape.fill(.row) }
+            }
+            .contentShape(shape)
+            // DESIGN.md's ring: 2 pt Progress Green, 3 pt outside the row, never animated.
+            .overlay {
+                if isFocused { shape.inset(by: -5).strokeBorder(.focus, lineWidth: 2) }
+            }
+            .focusEffectDisabled()
+            .onHover { hovering = $0 }
+            .motion(Motion.feedback, value: hovering || configuration.isPressed)
+    }
+}
+
+private extension View {
+    /// Inter at a text style's size with another weight (the web's regular and medium lines),
+    /// still scaling with Dynamic Type, as PillButtonStyle does.
+    func inter(_ style: TextStyle, _ weight: TextStyle.Weight, relativeTo: Font.TextStyle) -> some View {
+        font(.custom(weight.postScriptName, size: style.size, relativeTo: relativeTo)).tracking(style.tracking)
+    }
+}
+
+#Preview("Rail") {
+    let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
+    let syllabus = Syllabus.syllabusFor("acc-fs-1", in: catalog)
+    SessionRail(SessionRail.Props(
+        syllabus: syllabus,
+        status: [:],
+        current: syllabus.first?.id,
+        conversations: [],
+        open: "new",
+        onOpenConversation: { _ in }
+    ))
+    .environment(\.content, catalog)
+}
+
+#Preview("Sheet button") {
+    let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
+    let syllabus = Syllabus.syllabusFor("acc-fs-1", in: catalog)
+    NavigationStack {
+        Color.clear
+            .background(.page)
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) {
+                    SessionSheetButton(SessionRail.Props(
+                        syllabus: syllabus,
+                        status: [:],
+                        current: syllabus.first?.id,
+                        conversations: [],
+                        open: "new",
+                        onOpenConversation: { _ in }
+                    ))
+                }
+            }
+    }
+    .environment(\.content, catalog)
+}

@@ -7,6 +7,16 @@ import SwiftUI
 // enter-rise: 8pt over Motion.disclosure, a fade only with Reduce Motion); while the
 // coordinator replies (`busy`) it stays in place, dimmed and out of reach. The coordinator gives each
 // question its own identity (`.id`), so a new question starts fresh.
+//
+// iPhone presentation, against the web at 375 px (shot mobile/35-mock-new): nothing moves. The card
+// is the web's phone card: the question, then one full-width row per option (number badge, label
+// and tag, the detail or the reason it's disabled under it), "Something else" with Skip or Done at
+// the end. Where it sits is the coordinator's call (MockCoordinator.swift): in the page in place of
+// the composer on iPhone, docked above the composer on iPad and Mac. The keyboard highlight, its ring
+// and the Return hint show only with a hardware keyboard or a pointer (the web lights the first
+// option at every size), so a touch-only iPhone shows plain numbered rows: on touch nothing can move
+// the highlight or press Return. Every row and button is at least 44 pt tall; at
+// accessibility sizes Skip/Done go under "Something else" instead of beside it.
 
 /// One choice on the card.
 struct CardOption: Identifiable, Hashable, Sendable {

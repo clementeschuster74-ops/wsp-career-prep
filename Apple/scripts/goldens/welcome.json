@@ -1,0 +1,797 @@
+{
+ "due": [
+  {
+   "path": "/",
+   "due": true
+  },
+  {
+   "path": "/progress",
+   "due": true
+  },
+  {
+   "path": "/progress?",
+   "due": true
+  },
+  {
+   "path": "/progress?plan",
+   "due": false
+  },
+  {
+   "path": "/progress/test",
+   "due": false
+  },
+  {
+   "path": "/report-card",
+   "due": false
+  },
+  {
+   "path": "/?x=1",
+   "due": false
+  },
+  {
+   "path": "/questions",
+   "due": false
+  },
+  {
+   "path": "/questions/ACC-1",
+   "due": false
+  },
+  {
+   "path": "/coach",
+   "due": false
+  }
+ ],
+ "isNew": [
+  {
+   "name": "",
+   "declined": false,
+   "saved": [],
+   "isNew": true,
+   "asksRole": false
+  },
+  {
+   "name": "",
+   "declined": false,
+   "saved": [
+    "question-progress"
+   ],
+   "isNew": false,
+   "asksRole": true
+  },
+  {
+   "name": "",
+   "declined": false,
+   "saved": [
+    "goals"
+   ],
+   "isNew": false,
+   "asksRole": true
+  },
+  {
+   "name": "",
+   "declined": false,
+   "saved": [
+    "question-progress",
+    "goals"
+   ],
+   "isNew": false,
+   "asksRole": true
+  },
+  {
+   "name": "",
+   "declined": false,
+   "saved": [
+    "role"
+   ],
+   "isNew": false,
+   "asksRole": false
+  },
+  {
+   "name": "",
+   "declined": false,
+   "saved": [
+    "question-progress",
+    "role"
+   ],
+   "isNew": false,
+   "asksRole": false
+  },
+  {
+   "name": "",
+   "declined": false,
+   "saved": [
+    "goals",
+    "role"
+   ],
+   "isNew": false,
+   "asksRole": false
+  },
+  {
+   "name": "",
+   "declined": false,
+   "saved": [
+    "question-progress",
+    "goals",
+    "role"
+   ],
+   "isNew": false,
+   "asksRole": false
+  },
+  {
+   "name": "Sam",
+   "declined": false,
+   "saved": [],
+   "isNew": false,
+   "asksRole": true
+  },
+  {
+   "name": "Sam",
+   "declined": false,
+   "saved": [
+    "question-progress"
+   ],
+   "isNew": false,
+   "asksRole": true
+  },
+  {
+   "name": "Sam",
+   "declined": false,
+   "saved": [
+    "goals"
+   ],
+   "isNew": false,
+   "asksRole": true
+  },
+  {
+   "name": "Sam",
+   "declined": false,
+   "saved": [
+    "question-progress",
+    "goals"
+   ],
+   "isNew": false,
+   "asksRole": true
+  },
+  {
+   "name": "Sam",
+   "declined": false,
+   "saved": [
+    "role"
+   ],
+   "isNew": false,
+   "asksRole": false
+  },
+  {
+   "name": "Sam",
+   "declined": false,
+   "saved": [
+    "question-progress",
+    "role"
+   ],
+   "isNew": false,
+   "asksRole": false
+  },
+  {
+   "name": "Sam",
+   "declined": false,
+   "saved": [
+    "goals",
+    "role"
+   ],
+   "isNew": false,
+   "asksRole": false
+  },
+  {
+   "name": "Sam",
+   "declined": false,
+   "saved": [
+    "question-progress",
+    "goals",
+    "role"
+   ],
+   "isNew": false,
+   "asksRole": false
+  },
+  {
+   "name": "",
+   "declined": true,
+   "saved": [],
+   "isNew": false,
+   "asksRole": true
+  },
+  {
+   "name": "",
+   "declined": true,
+   "saved": [
+    "question-progress"
+   ],
+   "isNew": false,
+   "asksRole": true
+  },
+  {
+   "name": "",
+   "declined": true,
+   "saved": [
+    "goals"
+   ],
+   "isNew": false,
+   "asksRole": true
+  },
+  {
+   "name": "",
+   "declined": true,
+   "saved": [
+    "question-progress",
+    "goals"
+   ],
+   "isNew": false,
+   "asksRole": true
+  },
+  {
+   "name": "",
+   "declined": true,
+   "saved": [
+    "role"
+   ],
+   "isNew": false,
+   "asksRole": false
+  },
+  {
+   "name": "",
+   "declined": true,
+   "saved": [
+    "question-progress",
+    "role"
+   ],
+   "isNew": false,
+   "asksRole": false
+  },
+  {
+   "name": "",
+   "declined": true,
+   "saved": [
+    "goals",
+    "role"
+   ],
+   "isNew": false,
+   "asksRole": false
+  },
+  {
+   "name": "",
+   "declined": true,
+   "saved": [
+    "question-progress",
+    "goals",
+    "role"
+   ],
+   "isNew": false,
+   "asksRole": false
+  }
+ ],
+ "greetings": [
+  {
+   "name": "",
+   "text": "Welcome back.",
+   "long": false,
+   "kept": "."
+  },
+  {
+   "name": "A",
+   "text": "Welcome back, A.",
+   "long": false,
+   "kept": "A."
+  },
+  {
+   "name": "Clemente",
+   "text": "Welcome back, Clemente.",
+   "long": false,
+   "kept": "e."
+  },
+  {
+   "name": "Ana Ruiz",
+   "text": "Welcome back, Ana Ruiz.",
+   "long": false,
+   "kept": "z."
+  },
+  {
+   "name": "Abcdefghijkl",
+   "text": "Welcome back, Abcdefghijkl.",
+   "long": false,
+   "kept": "l."
+  },
+  {
+   "name": "Abcdefghijklm",
+   "text": "Welcome back, Abcdefghijklm.",
+   "long": true,
+   "kept": "m."
+  },
+  {
+   "name": "Bartholomewwwwwwwwwwwwww",
+   "text": "Welcome back, Bartholomewwwwwwwwwwwwww.",
+   "long": true,
+   "kept": "w."
+  },
+  {
+   "name": "José",
+   "text": "Welcome back, José.",
+   "long": false,
+   "kept": "é."
+  },
+  {
+   "name": "José",
+   "text": "Welcome back, José.",
+   "long": false,
+   "kept": "é."
+  },
+  {
+   "name": "Zoë 👋🏽",
+   "text": "Welcome back, Zoë 👋🏽.",
+   "long": false,
+   "kept": "👋🏽."
+  },
+  {
+   "name": "👩‍👩‍👧",
+   "text": "Welcome back, 👩‍👩‍👧.",
+   "long": false,
+   "kept": "👩‍👩‍👧."
+  },
+  {
+   "name": "Mary Ann",
+   "text": "Welcome back, Mary Ann.",
+   "long": false,
+   "kept": "n."
+  }
+ ],
+ "done": [
+  {
+   "role": "Investment Banking",
+   "date": "2099-11-20",
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Investment Banking. Interview on Fri, Nov 20, 2099.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": "2099-11-20",
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Investment Banking",
+   "date": "2030-01-01",
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Investment Banking. Interview on Tue, Jan 1, 2030.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": "2030-01-01",
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Investment Banking",
+   "date": "2028-02-29",
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Investment Banking. Interview on Tue, Feb 29, 2028.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": "2028-02-29",
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Investment Banking",
+   "date": "2031-12-31",
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Investment Banking. Interview on Wed, Dec 31, 2031.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": "2031-12-31",
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Investment Banking",
+   "date": null,
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Investment Banking.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": null,
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Private Equity",
+   "date": "2099-11-20",
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Private Equity. Interview on Fri, Nov 20, 2099.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": "2099-11-20",
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Private Equity",
+   "date": "2030-01-01",
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Private Equity. Interview on Tue, Jan 1, 2030.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": "2030-01-01",
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Private Equity",
+   "date": "2028-02-29",
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Private Equity. Interview on Tue, Feb 29, 2028.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": "2028-02-29",
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Private Equity",
+   "date": "2031-12-31",
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Private Equity. Interview on Wed, Dec 31, 2031.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": "2031-12-31",
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Private Equity",
+   "date": null,
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Private Equity.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": null,
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Restructuring",
+   "date": "2099-11-20",
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Restructuring. Interview on Fri, Nov 20, 2099.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": "2099-11-20",
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Restructuring",
+   "date": "2030-01-01",
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Restructuring. Interview on Tue, Jan 1, 2030.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": "2030-01-01",
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Restructuring",
+   "date": "2028-02-29",
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Restructuring. Interview on Tue, Feb 29, 2028.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": "2028-02-29",
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Restructuring",
+   "date": "2031-12-31",
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Restructuring. Interview on Wed, Dec 31, 2031.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": "2031-12-31",
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Restructuring",
+   "date": null,
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Restructuring.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": null,
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Hedge Fund / Equity Research",
+   "date": "2099-11-20",
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Hedge Fund / Equity Research. Interview on Fri, Nov 20, 2099.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": "2099-11-20",
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Hedge Fund / Equity Research",
+   "date": "2030-01-01",
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Hedge Fund / Equity Research. Interview on Tue, Jan 1, 2030.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": "2030-01-01",
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Hedge Fund / Equity Research",
+   "date": "2028-02-29",
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Hedge Fund / Equity Research. Interview on Tue, Feb 29, 2028.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": "2028-02-29",
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Hedge Fund / Equity Research",
+   "date": "2031-12-31",
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Hedge Fund / Equity Research. Interview on Wed, Dec 31, 2031.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": "2031-12-31",
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Hedge Fund / Equity Research",
+   "date": null,
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Hedge Fund / Equity Research.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": null,
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Corporate FP&A",
+   "date": "2099-11-20",
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Corporate FP&A. Interview on Fri, Nov 20, 2099.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": "2099-11-20",
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Corporate FP&A",
+   "date": "2030-01-01",
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Corporate FP&A. Interview on Tue, Jan 1, 2030.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": "2030-01-01",
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Corporate FP&A",
+   "date": "2028-02-29",
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Corporate FP&A. Interview on Tue, Feb 29, 2028.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": "2028-02-29",
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Corporate FP&A",
+   "date": "2031-12-31",
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Corporate FP&A. Interview on Wed, Dec 31, 2031.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": "2031-12-31",
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Corporate FP&A",
+   "date": null,
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Corporate FP&A.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": null,
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Sales & Trading",
+   "date": "2099-11-20",
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Sales & Trading. Interview on Fri, Nov 20, 2099.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": "2099-11-20",
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Sales & Trading",
+   "date": "2030-01-01",
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Sales & Trading. Interview on Tue, Jan 1, 2030.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": "2030-01-01",
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Sales & Trading",
+   "date": "2028-02-29",
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Sales & Trading. Interview on Tue, Feb 29, 2028.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": "2028-02-29",
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Sales & Trading",
+   "date": "2031-12-31",
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Sales & Trading. Interview on Wed, Dec 31, 2031.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": "2031-12-31",
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  },
+  {
+   "role": "Sales & Trading",
+   "date": null,
+   "heading": "You’re set, Mary Ann.",
+   "line": "Preparing for Sales & Trading.",
+   "learner": {
+    "name": "Mary Ann",
+    "declined": false
+   },
+   "goals": {
+    "interviewDate": null,
+    "bank": "",
+    "weeklyGoal": 20
+   }
+  }
+ ]
+}

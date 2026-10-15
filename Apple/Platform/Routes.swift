@@ -1,0 +1,330 @@
+import Foundation
+
+/// src/lib/routes.ts: every screen's web address, read and written the web's way, so a link from
+/// the web app, an older link and a restored place all land on the same screen (FEATURES SH-35,
+/// SH-36, P-01, Q-04). The app itself navigates with `Route` (Navigation.swift); addresses are for
+/// links coming in (`Router.openLink`) and for the logic ports that build the web's URLs.
+///
+///   /questions                  Question Bank list (filters in the query, below)
+///   /questions/ACC-12           one question (same query: the list it's stepping through)
+///   /questions?list=sets        the student's study sets; list=set&set=<id> one set, in its order
+///   /questions?list=mine        the student's own questions (MY-1…), opened as /questions/MY-1?list=mine
+///   /sessions?topic=valuation   Study Sessions, on a topic tab
+///   /sessions/acc-fs-1          one study session
+///   /coach                      the AI Coach start screen; /ask is Ask's chat
+///   /mock-interviews/new, /mock-interviews/<id>   a mock's setup, run or results (a bare
+///                               /mock-interviews opens Mock interview's home)
+///   /progress (old /report-card and /focus-areas links land there too)
+///   /progress/test              the placement test (?new: its start page); /progress?plan opens
+///                               the study plan
+/// "/" and anything unknown show Progress, the landing page.
+///
+/// The list has no pages (one continuous list, FEATURES Q-29): an old link's `?page=` is ignored
+/// and never written.
+enum Routes {
+    /// The web's page ids (src/data/nav.ts `Page`), in `PAGE_PATH`'s order. The app's own
+    /// destinations are fewer (`Page`): most of these are screens inside one (`target(of:in:)`).
+    enum WebPage: String, CaseIterable, Sendable {
+        case questionBank = "question-bank"
+        case coaching
+        case mockInterviews = "mock-interviews"
+        case reportCard = "report-card"
+        case resumeBuilder = "resume-builder"
+        case coach
+        case ask
+        case books
+        case practiceTools = "practice-tools"
+        case paperLbo = "paper-lbo"
+        case networking
+
+        /// `PAGE_PATH[page]`.
+        var path: String {
+            switch self {
+            case .questionBank: "/questions"
+            case .coaching: "/sessions"
+            case .mockInterviews: "/mock-interviews"
+            case .reportCard: "/progress"
+            case .resumeBuilder: "/resume-builder"
+            case .coach: "/coach"
+            case .ask: CoachBridge.ASK_PATH
+            case .books: "/books"
+            case .practiceTools: "/practice-tools"
+            case .paperLbo: "/paper-lbo"
+            case .networking: "/networking"
+            }
+        }
+    }
+
+    /// Inside Progress: the placement test, and the study plan's dialog.
+    static let TEST_PATH = "\(WebPage.reportCard.path)/test"
+    static let PLAN_PATH = "\(WebPage.reportCard.path)?plan"
+
+    static func pageOf(_ path: String) -> WebPage {
+        if path == "/focus-areas" || path == "/report-card" { return .reportCard }
+        return WebPage.allCases.first { path == $0.path || path.hasPrefix($0.path + "/") } ?? .reportCard
+    }
+
+    /// The part of the path after a page's own, decoded, e.g. "ACC-12" in /questions/ACC-12; nil
+    /// when there is none. A malformed escape, which throws on the web, is nil too.
+    static func subpath(_ path: String, _ page: WebPage) -> String? {
+        // The page's path is ASCII, so its UTF-8 length is the web's `slice` offset.
+        let rest = String(decoding: Array(path.utf8.dropFirst(page.path.utf8.count + 1)), as: UTF8.self)
+        guard let decoded = rest.removingPercentEncoding, !decoded.isEmpty else { return nil }
+        return decoded
+    }
+
+    // MARK: Topics
+
+    /// Short, readable topic names for URLs, by topic name (`Chapter.name`).
+    private static let TOPIC_SLUG: [String: String] = [
+        "Accounting": "accounting",
+        "EV / Equity Value / Capital Structure": "ev",
+        "Valuation": "valuation",
+        "M&A": "ma",
+        "LBO / Sponsors": "lbo",
+        "Financial Modeling / Excel Logic": "modeling",
+        "Corporate Finance / Markets": "markets",
+        "Brainteasers": "brainteasers",
+        "Industry / Deal Judgment": "industry",
+        "Behavioral / Practical Judgment": "behavioral",
+    ]
+    private static let SLUG_TOPIC = Dictionary(uniqueKeysWithValues: TOPIC_SLUG.map { ($1, $0) })
+
+    /// A topic's slug, "all" for every topic; nil for a name that isn't a topic.
+    static func topicSlug(_ topic: String) -> String? {
+        topic == "all" ? "all" : TOPIC_SLUG[topic]
+    }
+
+    /// The topic a slug names, "all", or nil when the link doesn't name one.
+    static func topicFromSlug(_ slug: String?) -> String? {
+        guard let slug else { return nil }
+        return slug == "all" ? "all" : SLUG_TOPIC[slug]
+    }
+
+    // MARK: The Question Bank's list
+
+    /// One value per filter (an older link with several keeps the first, in the filter's own
+    /// order), unless `max` allows more: tags, since Mastered and Weak can be on together.
+    private static func pick<T: RawRepresentable>(_ raw: String?, _ allowed: [T], max: Int = 1) -> [T]
+    where T.RawValue == String {
+        guard let raw else { return [] }
+        let named = Set(raw.split(separator: ",", omittingEmptySubsequences: false).map(String.init))
+        return Array(allowed.filter { named.contains($0.rawValue) }.prefix(max))
+    }
+
+    /// `String.prototype.replace` with a string: the first occurrence only.
+    private static func replacingFirst(_ text: String, _ old: String, with new: String) -> String {
+        guard let range = text.range(of: old) else { return text }
+        return text.replacingCharacters(in: range, with: new)
+    }
+
+    static func readQuestionView(_ params: DeepLinks.Location) -> QuestionView {
+        let list = params.get("list")
+        var view = QuestionView()
+        view.yours = list == "yours"
+        view.mine = list == "mine"
+        view.topic = topicFromSlug(params.get("topic"))
+        // Older links name the tiers must-know and essential.
+        view.tiers = pick(
+            params.get("tier").map { replacingFirst(replacingFirst($0, "must-know", with: "always"), "essential", with: "usually") },
+            QuestionMeta.LIST_TIERS.map(\.id)
+        )
+        view.q = params.get("q") ?? ""
+        view.difficulties = pick(params.get("difficulty"), QuestionMeta.DIFFICULTIES.map(\.id))
+        view.scores = pick(params.get("score"), QuestionMeta.SCORE_BANDS.map(\.id))
+        view.tags = pick(params.get("tag"), QuestionMeta.TAGS.map(\.id), max: .max)
+        view.starred = params.get("starred") == "1"
+        view.concept = params.get("concept")
+        view.sort = QuestionMeta.SORTS.first { $0.id.rawValue == params.get("sort") }?.id ?? .number
+        if list == "sets" {
+            view.set = ""
+        } else if list == "set" {
+            view.set = params.get("set") ?? ""
+        }
+        return view
+    }
+
+    /// The Sets tab, a set, or one of its questions (stepping through the set). A set has no filters.
+    static func setsUrl(_ set: String, number: String? = nil) -> String {
+        let number = present(number)
+        let query = set.isEmpty ? [("list", "sets")] : [("list", "set"), ("set", set)]
+        return "\(WebPage.questionBank.path)\(number.map { "/\($0)" } ?? "")?\(encode(query))"
+    }
+
+    /// Only what's set goes in the URL, so an unfiltered list is just /questions?topic=accounting.
+    /// `drill` opens the question with its drill already started (from the Report Card).
+    static func questionsUrl(_ view: QuestionView, number: String? = nil, drill: Bool = false) -> String {
+        let number = present(number)
+        if let set = view.set { return setsUrl(set, number: number) }
+        let base = "\(WebPage.questionBank.path)\(number.map { "/\($0)" } ?? "")"
+        if view.mine { return "\(base)?list=mine" }
+        let topic = view.topic.flatMap { $0.isEmpty ? nil : $0 }
+        // Your list unfiltered is just /questions; filtered, or a question opened from it, says so.
+        let filtered = topic != nil || !view.tiers.isEmpty || !view.difficulties.isEmpty
+            || !view.scores.isEmpty || !view.tags.isEmpty || view.starred || view.sort != .number
+        var params: [(String, String)] = []
+        if view.yours && (number != nil || filtered) { params.append(("list", "yours")) }
+        if let slug = topic.flatMap(topicSlug) { params.append(("topic", slug)) }
+        if !view.tiers.isEmpty { params.append(("tier", view.tiers.map(\.rawValue).joined(separator: ","))) }
+        if !view.q.isEmpty { params.append(("q", view.q)) }
+        if !view.difficulties.isEmpty { params.append(("difficulty", view.difficulties.map(\.rawValue).joined(separator: ","))) }
+        if !view.scores.isEmpty { params.append(("score", view.scores.map(\.rawValue).joined(separator: ","))) }
+        if !view.tags.isEmpty { params.append(("tag", view.tags.map(\.rawValue).joined(separator: ","))) }
+        if view.starred { params.append(("starred", "1")) }
+        if let concept = view.concept, !concept.isEmpty { params.append(("concept", concept)) }
+        if view.sort != .number { params.append(("sort", view.sort.rawValue)) }
+        if number != nil && drill { params.append(("drill", "1")) }
+        return params.isEmpty ? base : "\(base)?\(encode(params))"
+    }
+
+    /// The web tests `number` for truth, so an empty one is no question.
+    private static func present(_ number: String?) -> String? {
+        number.flatMap { $0.isEmpty ? nil : $0 }
+    }
+
+    /// `URLSearchParams.toString()`: application/x-www-form-urlencoded, where only ASCII letters,
+    /// digits and `*-._` stay as written, a space is "+", and every other UTF-8 byte is `%XX`.
+    private static func encode(_ params: [(String, String)]) -> String {
+        params.map { "\(formEncoded($0.0))=\(formEncoded($0.1))" }.joined(separator: "&")
+    }
+
+    private static func formEncoded(_ text: String) -> String {
+        let hex = Array("0123456789ABCDEF")
+        var out = ""
+        for byte in text.utf8 {
+            switch byte {
+            case UInt8(ascii: "0")...UInt8(ascii: "9"), UInt8(ascii: "A")...UInt8(ascii: "Z"),
+                 UInt8(ascii: "a")...UInt8(ascii: "z"), UInt8(ascii: "*"), UInt8(ascii: "-"),
+                 UInt8(ascii: "."), UInt8(ascii: "_"):
+                out.append(Character(Unicode.Scalar(byte)))
+            case UInt8(ascii: " "):
+                out.append("+")
+            default:
+                out.append("%")
+                out.append(hex[Int(byte >> 4)])
+                out.append(hex[Int(byte & 0x0F)])
+            }
+        }
+        return out
+    }
+
+    // MARK: Links onto destinations (SH-36)
+
+    /// Where a link lands: the destination, its whole stack, and the Question Bank's list state
+    /// when the link names it.
+    struct Target: Hashable, Sendable {
+        var page: Page
+        var path: [Route] = []
+        /// The list the link shows, or the one an opened question steps through; nil leaves the
+        /// window's list as it is.
+        var questionView: QuestionView?
+        /// /progress?plan: Progress opens the study plan's dialog.
+        var plan = false
+    }
+
+    /// Mock interviews' setup path segment (MockInterviews.tsx `NEW`).
+    private static let NEW = "new"
+    /// The question lists an old `?source=` mock link may name (src/data/mock.ts `SOURCES`).
+    private static let MOCK_SOURCES: Set<String> = ["all", "needs-work", "starred", "not-tried"]
+
+    /// The screen a link names, as App.tsx and each page read their address.
+    static func target(of location: DeepLinks.Location, in catalog: Catalog) -> Target {
+        let path = location.path
+        switch pageOf(path) {
+        case .reportCard:
+            // PlacementTest.tsx reads `params.has('new')`: its start page, even over a test taken.
+            if subpath(path, .reportCard) == "test" {
+                return Target(page: .progress, path: [.placementTest(new: location.has("new"))])
+            }
+            return Target(page: .progress, plan: location.has("plan"))
+
+        case .questionBank, .practiceTools:
+            // The old Practice tools page redirects to a bare /questions.
+            let at = pageOf(path) == .practiceTools ? DeepLinks.Location(WebPage.questionBank.path) : location
+            var view = readQuestionView(at)
+            // Numbers are upper case, so this is the web's case-insensitive lookup.
+            if let number = subpath(at.path, .questionBank)?.uppercased() {
+                return Target(page: .questions,
+                              path: [.question(number: number, list: view, drill: at.get("drill") == "1")],
+                              questionView: view)
+            }
+            // A bare /questions opens on your list.
+            view.yours = view.yours || at.params.isEmpty
+            return Target(page: .questions, questionView: view)
+
+        case .paperLbo:
+            return Target(page: .questions, path: [.paperLbo])
+
+        case .coaching:
+            if let lesson = subpath(path, .coaching), Sessions.findLesson(lesson, in: catalog) != nil {
+                return Target(page: .coach, path: [.studySession(
+                    lesson: lesson,
+                    from: location.get("from"),
+                    conversation: location.get("c"),
+                    focus: location.get("focus"),
+                    at: location.get("m").flatMap(messageIndex)
+                )])
+            }
+            // The library; an unknown session shows it too. An older link's show= is the status.
+            let topic = topicFromSlug(location.get("topic"))
+            let status = (location.get("status") ?? location.get("show")).flatMap { raw in
+                SessionStatus.SESSION_STATUSES.first { $0.id.rawValue == raw }?.id.rawValue
+            }
+            return Target(page: .coach, path: [.studyLibrary(
+                topic: topic == "all" ? nil : topic,
+                status: status,
+                q: location.get("q") ?? ""
+            )])
+
+        case .coach:
+            return Target(page: .coach)
+
+        case .ask:
+            return Target(page: .coach, path: [.chat(thread: nil)])
+
+        case .mockInterviews:
+            let open = subpath(path, .mockInterviews)
+            if open == NEW { return Target(page: .coach, path: [.mockSetup(start: location.get("start"))]) }
+            if let open { return Target(page: .coach, path: [.mock(id: open)]) }
+            // Old links (?source=needs-work) open setup on that list.
+            if let source = location.get("source"), MOCK_SOURCES.contains(source) {
+                return Target(page: .coach, path: [.mockSetup(start: source)])
+            }
+            return Target(page: .coach, path: [.mockHome])
+
+        case .resumeBuilder:
+            return Target(page: .resume)
+
+        case .networking:
+            return Target(page: .networking)
+
+        case .books:
+            return Target(page: .books)
+        }
+    }
+
+    /// `Number(m)` for a message index: blank is 0, a whole number is itself, anything else
+    /// (NaN on the web, which finds no message) is nil.
+    private static func messageIndex(_ raw: String) -> Int? {
+        let text = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        if text.isEmpty { return 0 }
+        guard let value = Double(text), value.isFinite, value == value.rounded(),
+              abs(value) <= Double(Int32.max) else { return nil }
+        return Int(value)
+    }
+}
+
+extension Router {
+    /// Shows the screen a link names, as the web's address does: its destination is selected and
+    /// that destination's stack becomes the link's screen. /progress?plan opens the study plan's
+    /// dialog (`showsPlan`), and any other address closes it, as the web's address does.
+    @discardableResult
+    func openLink(_ location: DeepLinks.Location, in catalog: Catalog) -> Routes.Target {
+        let target = Routes.target(of: location, in: catalog)
+        page = target.page
+        paths[target.page] = target.path
+        if let view = target.questionView { questionView = view }
+        showsPlan = target.plan
+        return target
+    }
+}

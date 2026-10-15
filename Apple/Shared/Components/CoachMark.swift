@@ -1,5 +1,8 @@
 import SwiftUI
 
+// iPhone (the web at 375 px): nothing moved. The mark is also the AI Coach tab's icon in the
+// iPhone tab bar (`image(size:)`), where the web's phone menu showed it beside the label.
+
 /// The AI Coach mark (src/components/shared/CoachMark.tsx): a speech bubble with two sparkles, drawn
 /// in the current foreground style (the web's `currentColor`), so the caller's `.foregroundStyle`
 /// or a selected tab's tint colors it. Decorative, as the web's `aria-hidden`: the text beside it

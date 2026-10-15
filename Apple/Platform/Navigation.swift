@@ -41,7 +41,9 @@ enum Route: Codable, Hashable, Sendable {
     case question(number: String, list: QuestionView, drill: Bool = false)
     case paperLbo
     // Progress
-    case placementTest
+    /// The placement test (/progress/test); `new` is the web's `?new`: its start page, even over a
+    /// test already taken (Retake the test, Start again). Build it as `.placementTest()`.
+    case placementTest(new: Bool = false)
     // AI Coach
     /// The Chat (the web's /ask); nil starts a new conversation.
     case chat(thread: String?)
@@ -73,12 +75,40 @@ enum Route: Codable, Hashable, Sendable {
 /// injects it with `.environment(router)` and `.focusedSceneValue(router)`; views read it with
 /// `@Environment(Router.self)`, menu commands with `@FocusedValue(Router.self)`.
 @MainActor @Observable final class Router {
-    var page: Page = .progress
-    var paths: [Page: [Route]] = [:]
+    var page: Page = .progress {
+        // The plan's dialog belongs to Progress: going anywhere else closes it, as leaving
+        // /progress?plan does on the web.
+        didSet { if page != .progress, showsPlan { showsPlan = false } }
+    }
+    var paths: [Page: [Route]] = [:] {
+        // A screen moved on in place only while it is still its destination's top screen.
+        didSet {
+            let kept = inPlace.filter { paths[$0.key]?.last == $0.value.pushed }
+            if kept.count != inPlace.count { inPlace = kept }
+        }
+    }
     /// The Question Bank's list state; filter changes replace it, they don't push.
     var questionView = QuestionView()
     /// History search (the web's ⌘K dialog) is showing.
     var searching = false
+    /// The study plan's dialog is open on Progress (the web's /progress?plan). Links set it
+    /// (`openLink`); Progress's PlanLine binds its sheet to it.
+    var showsPlan = false
+    /// A link that opened or reached this window before its shell could show it (the content still
+    /// loading, the welcome up). RootView holds it here; AppShell applies it once it shows.
+    var pendingLink: DeepLinks.Location?
+    /// Top screens that moved on without a push (the question page's Back and Next, the Study
+    /// library's filters): what each shows now, for saving the window's place. The stack itself is
+    /// left alone, so the screen showing is not rebuilt.
+    private(set) var inPlace: [Page: InPlace] = [:]
+
+    struct InPlace: Hashable, Sendable {
+        /// The route the screen was pushed with, still on the stack.
+        var pushed: Route
+        /// What the screen shows now.
+        var shown: Route
+    }
+
     /// Payloads waiting for the screen they were pushed with (DeepLinks.swift, SH-38): the web's
     /// history-entry `state`. This window's only, memory only, and not observed.
     @ObservationIgnored var entryStates: [Route: any Sendable] = [:]
@@ -101,7 +131,8 @@ enum Route: Codable, Hashable, Sendable {
         paths[route.page, default: []].append(route)
     }
 
-    /// Selects a destination. Selecting the current one again goes back to its root.
+    /// Selects a destination. Selecting the current one again goes back to its root. The tab bar and
+    /// the sidebar use `goToPage(_:)` (LastPlace.swift), which adds the web's sidebar rules.
     func select(_ next: Page) {
         if next == page { paths[next] = [] }
         page = next
@@ -117,13 +148,35 @@ enum Route: Codable, Hashable, Sendable {
         replaceTop(with: route)
     }
 
-    /// `replace(with:)` without that check, for `replace(with:state:)`.
+    /// `replace(with:)` without that check, for `replace(with:state:)`. Only the top entry changes,
+    /// so the screens under it stay as they are; the top screen itself is a new screen. A screen
+    /// that moves on by itself and must not be rebuilt uses `replaceInPlace(_:with:)`.
     func replaceTop(with route: Route) {
         page = route.page
         var path = paths[route.page, default: []]
-        if !path.isEmpty { path.removeLast() }
-        path.append(route)
+        if path.isEmpty { path.append(route) } else { path[path.count - 1] = route }
         paths[route.page] = path
+    }
+
+    /// The web's `navigate(…, { replace: true })` for a screen that moves on by itself (the question
+    /// page's Back and Next, the Study library's filters): the window remembers `shown` as that
+    /// screen's place, so a relaunch reopens it, without rebuilding the screen. Only while `pushed`
+    /// is still the top screen of its destination; `shown` equal to `pushed` forgets the move.
+    func replaceInPlace(_ pushed: Route, with shown: Route) {
+        guard pushed.page == shown.page, paths[pushed.page]?.last == pushed else { return }
+        let next = shown == pushed ? nil : InPlace(pushed: pushed, shown: shown)
+        if inPlace[pushed.page] != next { inPlace[pushed.page] = next }
+    }
+
+    /// Each destination's stack as it shows now: the in-place moves applied to the top screens.
+    var shownPaths: [Page: [Route]] {
+        var shown = paths
+        for (page, move) in inPlace {
+            guard var path = shown[page], path.last == move.pushed else { continue }
+            path[path.count - 1] = move.shown
+            shown[page] = path
+        }
+        return shown
     }
 
     /// The stack a destination's `NavigationStack` shows.

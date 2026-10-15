@@ -8,6 +8,14 @@ import SwiftUI
 ///
 /// It scrolls itself, so the Question Bank shows it as the tab's whole content, not inside another
 /// vertical scroll view.
+///
+/// iPhone (the web at 375 px, mobile/*/24-paper-lbo): nothing moved or hidden; it is the web's phone
+/// card (20 pt sides), one column: the title and timer, New case and Start timer, the Difficulty
+/// switch filling its row (the web's `.lbo-levels` phone rule) with the blurb under it, the brief,
+/// then the two estimates stacked (the web's two columns start at 640 px) and the solution. The
+/// keyboard rides under the fields (the scroll view dismisses it interactively). At accessibility
+/// sizes the buttons, the fields and the three levels stack so no label truncates.
+/// iPad and Mac (Laptop L): the web's 960 pt card, the estimates and the solution figures side by side.
 struct PaperLboView: View {
     @Environment(\.isRegularWidth) private var isRegularWidth
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -24,14 +32,20 @@ struct PaperLboView: View {
     @State private var askedFrom: LboAsker?
     @State private var timer = PaperLboTimer()
     @State private var assumptionsOpen = false
+    @State private var width: CGFloat = 0
     @FocusState private var focus: LboFocus?
     @AccessibilityFocusState private var spoken: LboSpoken?
 
     /// Where the case is saved: the standard defaults, or a throwaway suite in previews.
     private let defaults: UserDefaults
 
-    init(defaults: UserDefaults = .standard) {
+    /// What the page shows above the card, scrolling with it (the Question Bank's title, role and
+    /// tabs, as the web's /paper-lbo page has them over the tool).
+    private let top: AnyView?
+
+    init(defaults: UserDefaults = .standard, top: AnyView? = nil) {
         self.defaults = defaults
+        self.top = top
         _draft = State(initialValue: PaperLbo.readDraft(from: defaults))
         _saved = AppStorage(PaperLbo.LBO_KEY, store: defaults)
     }
@@ -41,6 +55,8 @@ struct PaperLboView: View {
     private var solved: Bool { draft.status != .draft }
     private var compact: Bool { !isRegularWidth }
     private var large: Bool { typeSize.isAccessibilitySize }
+    /// The web's `--workspace-gutter`: 12 pt on phones, clamp(28, 3.5vw, 64) wider.
+    private var gutter: CGFloat { compact ? 12 : min(max(28, width * 0.035), 64) }
 
     var body: some View {
         let c = lboCase
@@ -53,6 +69,8 @@ struct PaperLboView: View {
 
         ScrollViewReader { proxy in
             ScrollView {
+                VStack(spacing: 0) {
+                if let top { top }
                 VStack(alignment: .leading, spacing: 0) {
                     header
                         .id(LboAnchor.top)
@@ -87,14 +105,24 @@ struct PaperLboView: View {
                             .padding(.top, 32)
                     }
                 }
-                .padding(.horizontal, compact ? 16 : 32)
-                .padding(.top, compact ? 20 : 32)
-                .padding(.bottom, 40)
+                // The web's `card` (`rounded-2xl border border-card-border bg-surface`), `px-11 pt-9
+                // pb-10`, on phones `px-5 pt-5 pb-6`, at most 960 pt, centered in the page's
+                // 1120 pt column with its gutter, `mt-6` under the tabs and the page's `pb-16`.
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, compact ? 20 : 44)
+                .padding(.top, compact ? 20 : 36)
+                .padding(.bottom, compact ? 24 : 40)
+                .background(.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.cardBorder))
                 .frame(maxWidth: 960, alignment: .leading)
                 .frame(maxWidth: .infinity)
+                .padding(.horizontal, gutter)
+                .padding(.top, 24)
+                .padding(.bottom, 64)
                 .motion(Motion.disclosure, value: solved)
                 .motion(Motion.reveal, value: confirming)
                 .motion(Motion.reveal, value: saveFailed)
+                }
             }
             .scrollDismissesKeyboard(.interactively)
             .onChange(of: draft.caseId) {
@@ -104,6 +132,7 @@ struct PaperLboView: View {
             }
         }
         .background(.page)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         // Another window's save replaces this one's case, so the two never disagree.
         .onChange(of: saved) { _, raw in
             let incoming = PaperLbo.parseDraft(raw) ?? PaperLbo.newDraft()
@@ -193,45 +222,56 @@ struct PaperLboView: View {
 
     // MARK: Difficulty
 
+    /// "Difficulty", the web's three-level switch (`.coach-switch.lbo-levels`: Foundation, Standard,
+    /// Advanced as pressed buttons on a Surface capsule, the level on a Brand Soft pill) and the
+    /// level's blurb, flowing as the web's `flex-wrap` row: one line at Laptop L when it fits; on
+    /// iPhone the switch fills its own row, as the web's phone rule has it.
     private var difficulty: some View {
         let blurb = PaperLbo.LBO_LEVELS.first { $0.id == level }?.blurb ?? ""
-        let selection = Binding<PaperLbo.LboLevel>(
-            get: { level },
-            set: { if $0 != level { askNextCase($0, from: .difficulty) } }
-        )
-        return VStack(alignment: .leading, spacing: 10) {
-            Text(verbatim: "Difficulty")
-                .textStyle(.label)
-                .foregroundStyle(.inkStrong)
-                .accessibilityHidden(true)
-            Group {
-                if large {
-                    // A segmented control truncates at accessibility sizes; a menu keeps every label whole.
-                    Picker(selection: selection) { levelOptions } label: { Text(verbatim: "Difficulty") }
-                        .pickerStyle(.menu)
-                        .tint(.inkStrong)
-                } else {
-                    Picker(selection: selection) { levelOptions } label: { Text(verbatim: "Difficulty") }
-                        .pickerStyle(.segmented)
-                        .labelsHidden()
-                        .frame(maxWidth: compact ? CGFloat.infinity : 420)
+        let title = Text(verbatim: "Difficulty")
+            .font(Self.font(13.5, .medium))
+            .foregroundStyle(.inkStrong)
+            .accessibilityHidden(true)
+        let about = Text(verbatim: blurb)
+            .font(Self.font(13.5))
+            .foregroundStyle(.muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityHidden(true)
+        let levels = LevelSwitch(level: level, fill: compact, large: large, focus: $focus, spoken: $spoken) {
+            askNextCase($0, from: .level($0))
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(verbatim: "Difficulty"))
+        .accessibilityHint(Text(verbatim: blurb))
+        return Group {
+            if compact {
+                VStack(alignment: .leading, spacing: 10) {
+                    title
+                    levels
+                    about
+                }
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 16) {
+                        title
+                        levels
+                        about.fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack(spacing: 16) {
+                            title
+                            levels
+                        }
+                        about
+                    }
                 }
             }
-            .accessibilityHint(Text(verbatim: blurb))
-            .focused($focus, equals: .asker(.difficulty))
-            .accessibilityFocused($spoken, equals: .asker(.difficulty))
-            Text(verbatim: blurb)
-                .textStyle(.body)
-                .foregroundStyle(.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityHidden(true)
         }
     }
 
-    private var levelOptions: some View {
-        ForEach(PaperLbo.LBO_LEVELS) { l in
-            Text(verbatim: l.label).tag(l.id)
-        }
+    /// Inter at a web pixel size, scaling with Dynamic Type.
+    fileprivate static func font(_ size: CGFloat, _ weight: TextStyle.Weight = .regular) -> Font {
+        .custom(weight.postScriptName, size: size, relativeTo: size >= 15 ? .body : .subheadline)
     }
 
     // MARK: Replace confirmation
@@ -462,7 +502,72 @@ enum PaperLboFormat {
 
 // MARK: - Pieces
 
-private enum LboAsker: Hashable { case newCase, difficulty }
+/// The web's `.coach-switch.lbo-levels` group: one pressed button per level (aria-pressed, each its
+/// own Tab stop, as the web's plain buttons are), 44 pt tall, 13 px medium Card Body, Ink Strong
+/// under the pointer, Bankers' Green on the level shown, whose Brand Soft pill (inset 4 pt, a 1 pt
+/// Bankers' Green ring) slides to it. At Laptop L each is at least 96 pt with 18 pt sides; on
+/// iPhone they share the row's width with 4 pt sides, so "Foundation" fits from 320 pt. At
+/// accessibility sizes the three stack, so no label truncates.
+private struct LevelSwitch: View {
+    let level: PaperLbo.LboLevel
+    let fill: Bool
+    let large: Bool
+    var focus: FocusState<LboFocus?>.Binding
+    var spoken: AccessibilityFocusState<LboSpoken?>.Binding
+    let onPick: (PaperLbo.LboLevel) -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Namespace private var pill
+    @State private var hovered: PaperLbo.LboLevel?
+
+    var body: some View {
+        let layout = large ? AnyLayout(VStackLayout(spacing: 0)) : AnyLayout(HStackLayout(spacing: 0))
+        layout {
+            ForEach(PaperLbo.LBO_LEVELS) { l in
+                button(l)
+            }
+        }
+        .fixedSize(horizontal: !fill && !large, vertical: false)
+        .frame(maxWidth: fill || large ? .infinity : nil, alignment: .leading)
+        .background(.surface, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 22, style: .continuous).strokeBorder(.controlBorder, lineWidth: 1))
+        .animation(Motion.resolved(Motion.reveal, reduceMotion: reduceMotion), value: level)
+        .sensoryFeedback(.selection, trigger: level)
+    }
+
+    private func button(_ l: PaperLbo.LevelInfo) -> some View {
+        let on = l.id == level
+        return Button {
+            if !on { onPick(l.id) }
+        } label: {
+            Text(verbatim: l.label)
+                .font(PaperLboView.font(13, .medium))
+                .foregroundStyle(on ? Color.brand : hovered == l.id ? Color.inkStrong : Color.cardBody)
+                .lineLimit(1)
+                .padding(.horizontal, fill ? 4 : 18)
+                .frame(minWidth: fill ? 0 : 96, maxWidth: .infinity, minHeight: 44)
+                .background {
+                    if on {
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .fill(.brandSoft)
+                            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).strokeBorder(.brand, lineWidth: 1))
+                            .padding(4)
+                            .matchedGeometryEffect(id: "pill", in: pill)
+                    }
+                }
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .focused(focus, equals: .asker(.level(l.id)))
+        .accessibilityFocused(spoken, equals: .asker(.level(l.id)))
+        .onHover { hovered = $0 ? l.id : (hovered == l.id ? nil : hovered) }
+        .motion(Motion.feedback, value: hovered)
+        .accessibilityAddTraits(on ? [.isToggle, .isSelected] : .isToggle)
+    }
+}
+
+/// The control that asked for a new case: New case, or the level button pressed.
+private enum LboAsker: Hashable { case newCase, level(PaperLbo.LboLevel) }
 private enum LboFocus: Hashable { case moic, irr, keep, asker(LboAsker) }
 private enum LboSpoken: Hashable { case confirm, solution, asker(LboAsker) }
 private enum LboAnchor: Hashable { case top }

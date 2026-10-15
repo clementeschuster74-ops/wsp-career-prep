@@ -1,0 +1,5385 @@
+{
+  "scenarios": [
+    { "drills": {}, "sessions": {}, "weak": [] },
+    {
+      "drills": {
+        "cm-macro-013": {
+          "verdict": "needs-work",
+          "at": 1700010016898,
+          "attempts": [
+            {
+              "at": 1700010000695,
+              "verdict": "almost",
+              "points": ["missed", "hit", "hit", "partial"],
+              "takeaway": "Forgot working capital; it ties up cash"
+            },
+            {
+              "at": 1700010016898,
+              "verdict": "needs-work",
+              "points": ["missed", "partial", "missed", "partial"],
+              "helped": false
+            }
+          ]
+        },
+        "cm-equity-007": {
+          "verdict": "almost",
+          "at": 1700010032376,
+          "attempts": [
+            {
+              "at": 1700010003647,
+              "verdict": "almost",
+              "points": ["partial", "hit", "missed"],
+              "helped": true
+            },
+            { "at": 1700010032376, "verdict": "almost", "points": ["missed", "partial", "hit"] }
+          ]
+        },
+        "cm-equity-027": {
+          "verdict": "needs-work",
+          "at": 1700010035750,
+          "attempts": [
+            {
+              "at": 1700010008620,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "hit", "missed"]
+            },
+            {
+              "at": 1700010013408,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "partial", "missed"]
+            },
+            {
+              "at": 1700010034025,
+              "verdict": "almost",
+              "points": ["partial", "missed", "missed", "missed"],
+              "helped": false,
+              "takeaway": ""
+            },
+            {
+              "at": 1700010035750,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "missed", "hit"]
+            }
+          ]
+        },
+        "cm-equity-032": {
+          "verdict": "almost",
+          "at": 1700010009944,
+          "attempts": [
+            {
+              "at": 1700010009944,
+              "verdict": "almost",
+              "points": ["partial", "missed", "missed"],
+              "helped": false
+            }
+          ]
+        },
+        "cm-equity-016": {
+          "verdict": "needs-work",
+          "at": 1700010014240,
+          "attempts": [
+            {
+              "at": 1700010014240,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "missed", "hit"]
+            }
+          ]
+        },
+        "cm-equity-028": {
+          "verdict": "needs-work",
+          "at": 1700010018522,
+          "attempts": [
+            {
+              "at": 1700010018522,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "hit", "missed"],
+              "takeaway": "Missed the tax shield: depreciation lowers taxes."
+            }
+          ]
+        },
+        "cm-equity-071": {
+          "verdict": "almost",
+          "at": 1700010023481,
+          "attempts": [
+            { "at": 1700010023481, "verdict": "almost", "points": ["hit", "missed", "hit", "hit"] }
+          ]
+        },
+        "cm-equity-023": {
+          "verdict": "almost",
+          "at": 1700010027830,
+          "attempts": [
+            {
+              "at": 1700010027830,
+              "verdict": "almost",
+              "points": ["missed", "hit", "partial", "hit"]
+            }
+          ]
+        },
+        "cm-macro-004": {
+          "verdict": "almost",
+          "at": 1700010037896,
+          "attempts": [
+            {
+              "at": 1700010037896,
+              "verdict": "almost",
+              "points": ["missed", "missed", "hit"],
+              "helped": true
+            }
+          ]
+        },
+        "cm-equity-041": {
+          "verdict": "almost",
+          "at": 1700010044509,
+          "attempts": [
+            {
+              "at": 1700010038518,
+              "verdict": "needs-work",
+              "points": ["partial", "hit", "missed", "hit"],
+              "helped": false
+            },
+            {
+              "at": 1700010044509,
+              "verdict": "almost",
+              "points": ["hit", "missed", "missed", "hit"],
+              "takeaway": "Forgot working capital; it ties up cash"
+            }
+          ]
+        },
+        "cm-equity-075": {
+          "verdict": "almost",
+          "at": 1700010039385,
+          "attempts": [
+            {
+              "at": 1700010039385,
+              "verdict": "almost",
+              "points": ["missed", "hit", "missed", "hit"],
+              "helped": true
+            }
+          ]
+        },
+        "cm-equity-061": {
+          "verdict": "almost",
+          "at": 1700010043690,
+          "attempts": [
+            {
+              "at": 1700010043690,
+              "verdict": "almost",
+              "points": ["partial", "hit", "missed", "missed"],
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "cm-equity-069": {
+          "verdict": "needs-work",
+          "at": 1700010047733,
+          "attempts": [
+            {
+              "at": 1700010047733,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "missed", "partial"]
+            }
+          ]
+        },
+        "mine-2": {
+          "verdict": "almost",
+          "at": 1700010057674,
+          "attempts": [{ "at": 1700010057674, "verdict": "almost", "points": ["missed"] }]
+        }
+      },
+      "sessions": {
+        "ind-8": { "eps-accretion-dilution": { "status": "understood", "at": 1700010059670 } },
+        "val-cft-2": { "mkt-qe-qt": { "status": "understood", "at": 1700010060589 } },
+        "acc-fs-4": { "mkt-yield-curve": { "status": "understood", "at": 1700010065142 } },
+        "cm-m-1": { "mkt-private-placements": { "status": "understood", "at": 1700010066168 } }
+      },
+      "weak": [
+        ["acc-fs-5", ["EPS accretion and dilution"]],
+        ["cm-e-1", ["Venture funding stages"]],
+        ["cm-m-1", ["Ample reserves, IORB and reverse repo"]],
+        ["val-dcf-6", ["Valuing startups and the VC method"]]
+      ]
+    },
+    {
+      "drills": {
+        "cm-macro-046": {
+          "verdict": "needs-work",
+          "at": 1700020034749,
+          "attempts": [
+            {
+              "at": 1700020003930,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit"],
+              "takeaway": ""
+            },
+            { "at": 1700020014881, "verdict": "ready", "points": ["hit", "hit"] },
+            {
+              "at": 1700020034749,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "missed"],
+              "takeaway": "Ends with a comma, then space ,\t"
+            }
+          ]
+        },
+        "cm-hedge-funds-052": {
+          "verdict": "almost",
+          "at": 1700020004890,
+          "attempts": [
+            {
+              "at": 1700020004890,
+              "verdict": "almost",
+              "points": ["hit", "hit", "hit", "missed"],
+              "helped": true,
+              "takeaway": "Ends with a comma, then space ,\t"
+            }
+          ]
+        },
+        "cm-trading-054": {
+          "verdict": "almost",
+          "at": 1700020038066,
+          "attempts": [
+            {
+              "at": 1700020005180,
+              "verdict": "almost",
+              "points": ["hit", "partial", "hit", "hit"]
+            },
+            {
+              "at": 1700020023058,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "hit", "missed"]
+            },
+            {
+              "at": 1700020038066,
+              "verdict": "almost",
+              "points": ["hit", "hit", "missed", "hit"],
+              "takeaway": "Missed the tax shield: depreciation lowers taxes."
+            }
+          ]
+        },
+        "cm-trading-079": {
+          "verdict": "almost",
+          "at": 1700020009070,
+          "attempts": [
+            { "at": 1700020009070, "verdict": "almost", "points": ["missed", "hit", "hit"] }
+          ]
+        },
+        "cm-trading-078": {
+          "verdict": "almost",
+          "at": 1700020013314,
+          "attempts": [
+            { "at": 1700020013314, "verdict": "almost", "points": ["missed", "hit", "hit", "hit"] }
+          ]
+        },
+        "cm-trading-077": {
+          "verdict": "needs-work",
+          "at": 1700020015907,
+          "attempts": [
+            {
+              "at": 1700020015907,
+              "verdict": "needs-work",
+              "points": ["hit", "partial", "hit"],
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "cm-hedge-funds-070": {
+          "verdict": "needs-work",
+          "at": 1700020018286,
+          "attempts": [
+            {
+              "at": 1700020018286,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "hit", "hit"],
+              "takeaway": "Missed the tax shield: depreciation lowers taxes."
+            }
+          ]
+        },
+        "cm-hedge-funds-032": {
+          "verdict": "ready",
+          "at": 1700020018824,
+          "attempts": [
+            { "at": 1700020018824, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "cm-hedge-funds-088": {
+          "verdict": "needs-work",
+          "at": 1700020024576,
+          "attempts": [
+            { "at": 1700020024576, "verdict": "needs-work", "points": ["hit", "partial", "hit"] }
+          ]
+        },
+        "cm-trading-017": {
+          "verdict": "almost",
+          "at": 1700020028660,
+          "attempts": [
+            {
+              "at": 1700020028660,
+              "verdict": "almost",
+              "points": ["partial", "missed", "hit", "hit"],
+              "takeaway": ":starts with a colon"
+            }
+          ]
+        },
+        "cm-hedge-funds-082": {
+          "verdict": "needs-work",
+          "at": 1700020033868,
+          "attempts": [
+            { "at": 1700020033274, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] },
+            {
+              "at": 1700020033868,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "hit", "hit"],
+              "takeaway": ":starts with a colon"
+            }
+          ]
+        },
+        "cm-trading-037": {
+          "verdict": "needs-work",
+          "at": 1700020034690,
+          "attempts": [
+            {
+              "at": 1700020034690,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "hit", "missed"],
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "cm-trading-075": {
+          "verdict": "ready",
+          "at": 1700020038683,
+          "attempts": [
+            {
+              "at": 1700020038683,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit"],
+              "takeaway": "No terminal value.."
+            }
+          ]
+        }
+      },
+      "sessions": {
+        "bt-m-1": { "mkt-market-awareness": { "status": "shaky", "at": 1700020042675 } },
+        "lbo-pe-2": { "mkt-swap-valuation": { "status": "shaky", "at": 1700020043764 } }
+      },
+      "weak": [
+        ["cm-h-3", ["Factor models"]],
+        ["cm-t-1", ["Following the markets"]],
+        ["cm-t-3", ["Swap valuation"]]
+      ]
+    },
+    {
+      "drills": {
+        "cm-equity-074": {
+          "verdict": "almost",
+          "at": 1700030076565,
+          "attempts": [
+            {
+              "at": 1700030003569,
+              "verdict": "almost",
+              "points": ["hit", "hit", "missed", "missed"]
+            },
+            {
+              "at": 1700030010264,
+              "verdict": "almost",
+              "points": ["hit", "hit", "missed", "partial"]
+            },
+            {
+              "at": 1700030076565,
+              "verdict": "almost",
+              "points": ["hit", "hit", "hit", "partial"],
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "cm-equity-019": {
+          "verdict": "almost",
+          "at": 1700030067985,
+          "attempts": [
+            {
+              "at": 1700030003628,
+              "verdict": "needs-work",
+              "points": ["hit", "partial", "hit"],
+              "takeaway": "Ends with a comma, then space ,\t"
+            },
+            {
+              "at": 1700030067985,
+              "verdict": "almost",
+              "points": ["hit", "hit", "hit"],
+              "helped": true,
+              "takeaway": "Forgot working capital; it ties up cash"
+            }
+          ]
+        },
+        "cm-equity-031": {
+          "verdict": "needs-work",
+          "at": 1700030076971,
+          "attempts": [
+            {
+              "at": 1700030007944,
+              "verdict": "almost",
+              "points": ["hit", "missed", "partial"],
+              "helped": true
+            },
+            {
+              "at": 1700030025672,
+              "verdict": "almost",
+              "points": ["hit", "missed", "hit", "hit"],
+              "helped": false,
+              "takeaway": "Ends with a comma, then space ,\t"
+            },
+            {
+              "at": 1700030076971,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "hit", "hit"],
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "cm-macro-010": {
+          "verdict": "needs-work",
+          "at": 1700030013828,
+          "attempts": [
+            {
+              "at": 1700030013828,
+              "verdict": "needs-work",
+              "points": ["hit", "partial", "hit", "hit"]
+            }
+          ]
+        },
+        "cm-debt-090": {
+          "verdict": "almost",
+          "at": 1700030016588,
+          "attempts": [
+            {
+              "at": 1700030016588,
+              "verdict": "almost",
+              "points": ["missed", "hit", "hit", "partial"],
+              "takeaway": ":starts with a colon"
+            }
+          ]
+        },
+        "cm-macro-020": {
+          "verdict": "almost",
+          "at": 1700030035913,
+          "attempts": [
+            { "at": 1700030017362, "verdict": "ready", "points": ["hit", "hit", "hit"] },
+            { "at": 1700030021430, "verdict": "ready", "points": ["hit", "hit", "hit"] },
+            {
+              "at": 1700030035913,
+              "verdict": "almost",
+              "points": ["missed", "hit", "hit"],
+              "helped": false,
+              "takeaway": ""
+            }
+          ]
+        },
+        "cm-equity-057": {
+          "verdict": "almost",
+          "at": 1700030053097,
+          "attempts": [
+            {
+              "at": 1700030028916,
+              "verdict": "almost",
+              "points": ["missed", "partial", "hit", "hit"],
+              "helped": true
+            },
+            {
+              "at": 1700030032557,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "missed", "missed"]
+            },
+            {
+              "at": 1700030053097,
+              "verdict": "almost",
+              "points": ["hit", "hit", "hit", "hit"],
+              "helped": true
+            }
+          ]
+        },
+        "cm-equity-035": {
+          "verdict": "ready",
+          "at": 1700030049689,
+          "attempts": [
+            {
+              "at": 1700030039768,
+              "verdict": "needs-work",
+              "points": ["partial", "hit", "missed", "missed"],
+              "takeaway": "Missed the tax shield: depreciation lowers taxes."
+            },
+            {
+              "at": 1700030049689,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "takeaway": ":starts with a colon"
+            }
+          ]
+        },
+        "cm-equity-015": {
+          "verdict": "needs-work",
+          "at": 1700030057300,
+          "attempts": [
+            {
+              "at": 1700030042088,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "hit"],
+              "helped": true,
+              "takeaway": "Ends with a comma, then space ,\t"
+            },
+            {
+              "at": 1700030057300,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "hit"],
+              "takeaway": ""
+            }
+          ]
+        },
+        "cm-macro-014": {
+          "verdict": "almost",
+          "at": 1700030060225,
+          "attempts": [
+            {
+              "at": 1700030043060,
+              "verdict": "almost",
+              "points": ["partial", "partial", "partial"]
+            },
+            {
+              "at": 1700030060225,
+              "verdict": "almost",
+              "points": ["hit", "hit", "hit"],
+              "helped": true
+            }
+          ]
+        },
+        "cm-equity-047": {
+          "verdict": "ready",
+          "at": 1700030044446,
+          "attempts": [
+            {
+              "at": 1700030043132,
+              "verdict": "almost",
+              "points": ["missed", "hit", "hit", "missed"]
+            },
+            { "at": 1700030044446, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "cm-equity-012": {
+          "verdict": "needs-work",
+          "at": 1700030047776,
+          "attempts": [
+            {
+              "at": 1700030047776,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "missed", "hit"],
+              "takeaway": "Ends with a comma, then space ,\t"
+            }
+          ]
+        },
+        "cm-equity-052": {
+          "verdict": "needs-work",
+          "at": 1700030077445,
+          "attempts": [
+            {
+              "at": 1700030065164,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "hit", "hit"],
+              "takeaway": "Good structure.  "
+            },
+            {
+              "at": 1700030077445,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "missed", "hit"]
+            }
+          ]
+        },
+        "cm-debt-093": {
+          "verdict": "ready",
+          "at": 1700030067795,
+          "attempts": [
+            {
+              "at": 1700030067795,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "cm-equity-024": {
+          "verdict": "ready",
+          "at": 1700030072730,
+          "attempts": [{ "at": 1700030072730, "verdict": "ready", "points": ["hit", "hit", "hit"] }]
+        },
+        "mine-2": {
+          "verdict": "almost",
+          "at": 1700030082096,
+          "attempts": [{ "at": 1700030082096, "verdict": "almost", "points": ["missed"] }]
+        }
+      },
+      "sessions": {
+        "ma-ad-3": {
+          "mkt-convertible-notes-safes": { "status": "understood", "at": 1700030082146 }
+        },
+        "bh-s-3": { "mkt-certain-funds": { "status": "understood", "at": 1700030083159 } },
+        "fm-x-4": { "mkt-ipo-pricing": { "status": "understood", "at": 1700030083376 } }
+      },
+      "weak": [
+        ["cm-e-2", ["Stacked vs pari passu preferences"]],
+        ["cm-e-1", ["Fully diluted cap table", "Convertible notes and SAFEs"]],
+        [
+          "cm-e-3",
+          [
+            "S-1, SEC review and quiet period",
+            "Roadshow, bookbuilding and allocation",
+            "Setting the IPO price"
+          ]
+        ],
+        ["cm-m-2", ["The yield curve and its shape", "Term premium"]]
+      ]
+    },
+    {
+      "drills": {
+        "ind-judgment-068": {
+          "verdict": "almost",
+          "at": 1700040003663,
+          "attempts": [
+            { "at": 1700040003663, "verdict": "almost", "points": ["hit", "missed", "hit", "hit"] }
+          ]
+        },
+        "ind-coverage-023": {
+          "verdict": "ready",
+          "at": 1700040007604,
+          "attempts": [
+            { "at": 1700040007604, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "ind-coverage-012": {
+          "verdict": "ready",
+          "at": 1700040066295,
+          "attempts": [
+            {
+              "at": 1700040009626,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "hit", "hit"]
+            },
+            {
+              "at": 1700040036425,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "missed", "hit"],
+              "takeaway": ""
+            },
+            { "at": 1700040066295, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "ind-coverage-080": {
+          "verdict": "needs-work",
+          "at": 1700040011377,
+          "attempts": [
+            { "at": 1700040011377, "verdict": "needs-work", "points": ["hit", "hit", "partial"] }
+          ]
+        },
+        "ind-judgment-050": {
+          "verdict": "needs-work",
+          "at": 1700040016292,
+          "attempts": [
+            {
+              "at": 1700040016292,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "missed", "hit"]
+            }
+          ]
+        },
+        "ind-coverage-038": {
+          "verdict": "ready",
+          "at": 1700040041945,
+          "attempts": [
+            { "at": 1700040018595, "verdict": "almost", "points": ["hit", "missed", "hit", "hit"] },
+            {
+              "at": 1700040028204,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "missed", "missed"],
+              "takeaway": "Good structure.  "
+            },
+            {
+              "at": 1700040041945,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "helped": false,
+              "takeaway": "Forgot working capital; it ties up cash"
+            }
+          ]
+        },
+        "ind-judgment-076": {
+          "verdict": "ready",
+          "at": 1700040023520,
+          "attempts": [
+            { "at": 1700040023520, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "ind-judgment-012": {
+          "verdict": "ready",
+          "at": 1700040031763,
+          "attempts": [
+            { "at": 1700040031763, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "ind-judgment-054": {
+          "verdict": "needs-work",
+          "at": 1700040033791,
+          "attempts": [
+            {
+              "at": 1700040033791,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "hit", "hit"],
+              "helped": true
+            }
+          ]
+        },
+        "ind-judgment-047": {
+          "verdict": "ready",
+          "at": 1700040050687,
+          "attempts": [
+            {
+              "at": 1700040035718,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "hit", "hit"]
+            },
+            {
+              "at": 1700040049842,
+              "verdict": "needs-work",
+              "points": ["partial", "hit", "hit", "hit"]
+            },
+            { "at": 1700040050687, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "ind-coverage-120": {
+          "verdict": "needs-work",
+          "at": 1700040055429,
+          "attempts": [
+            { "at": 1700040038197, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] },
+            {
+              "at": 1700040055429,
+              "verdict": "needs-work",
+              "points": ["hit", "partial", "hit", "hit"],
+              "takeaway": "Forgot working capital; it ties up cash"
+            }
+          ]
+        },
+        "ind-coverage-110": {
+          "verdict": "almost",
+          "at": 1700040041637,
+          "attempts": [
+            {
+              "at": 1700040041637,
+              "verdict": "almost",
+              "points": ["partial", "hit", "hit"],
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "ind-coverage-087": {
+          "verdict": "ready",
+          "at": 1700040059154,
+          "attempts": [
+            {
+              "at": 1700040044888,
+              "verdict": "almost",
+              "points": ["hit", "hit", "partial", "hit"],
+              "helped": true
+            },
+            {
+              "at": 1700040059154,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "helped": false
+            }
+          ]
+        },
+        "ind-coverage-003": {
+          "verdict": "ready",
+          "at": 1700040061133,
+          "attempts": [{ "at": 1700040061133, "verdict": "ready", "points": ["hit", "hit", "hit"] }]
+        },
+        "ind-coverage-105": {
+          "verdict": "needs-work",
+          "at": 1700040061667,
+          "attempts": [
+            {
+              "at": 1700040061667,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "missed"],
+              "takeaway": ":starts with a colon"
+            }
+          ]
+        },
+        "ind-coverage-073": {
+          "verdict": "ready",
+          "at": 1700040068716,
+          "attempts": [
+            {
+              "at": 1700040068716,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "helped": false
+            }
+          ]
+        }
+      },
+      "sessions": {
+        "cm-t-1": { "ind-negative-leverage": { "status": "understood", "at": 1700040079244 } },
+        "ind-7": { "ind-ep-hedging": { "status": "understood", "at": 1700040082171 } },
+        "bt-l-1": { "val-sotp": { "status": "understood", "at": 1700040085457 } }
+      },
+      "weak": [
+        ["ind-7", ["Trading premium or discount to NAV"]],
+        ["ind-dj-4", ["Handling pushback with candor"]],
+        ["ma-ad-4", ["Justifying the premium"]]
+      ]
+    },
+    {
+      "drills": {
+        "cm-macro-041": {
+          "verdict": "ready",
+          "at": 1700050003704,
+          "attempts": [
+            {
+              "at": 1700050003704,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "cm-trading-068": {
+          "verdict": "ready",
+          "at": 1700050004746,
+          "attempts": [
+            {
+              "at": 1700050004746,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit"],
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "cm-hedge-funds-035": {
+          "verdict": "ready",
+          "at": 1700050025099,
+          "attempts": [
+            { "at": 1700050005833, "verdict": "almost", "points": ["missed", "hit", "hit", "hit"] },
+            {
+              "at": 1700050025099,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit"],
+              "helped": false,
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "cm-hedge-funds-084": {
+          "verdict": "almost",
+          "at": 1700050009728,
+          "attempts": [
+            {
+              "at": 1700050009728,
+              "verdict": "almost",
+              "points": ["hit", "hit", "partial"],
+              "takeaway": "Ends with a comma, then space ,\t"
+            }
+          ]
+        },
+        "cm-hedge-funds-051": {
+          "verdict": "ready",
+          "at": 1700050034544,
+          "attempts": [
+            { "at": 1700050009797, "verdict": "needs-work", "points": ["hit", "hit", "partial"] },
+            {
+              "at": 1700050034544,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit"],
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "cm-trading-035": {
+          "verdict": "almost",
+          "at": 1700050013471,
+          "attempts": [
+            {
+              "at": 1700050013471,
+              "verdict": "almost",
+              "points": ["missed", "missed", "hit", "hit"],
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "cm-trading-058": {
+          "verdict": "ready",
+          "at": 1700050014942,
+          "attempts": [
+            {
+              "at": 1700050014942,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit"],
+              "takeaway": "Close, but no bridge to equity value,"
+            }
+          ]
+        },
+        "cm-hedge-funds-013": {
+          "verdict": "almost",
+          "at": 1700050035588,
+          "attempts": [
+            {
+              "at": 1700050016395,
+              "verdict": "almost",
+              "points": ["missed", "hit", "hit"],
+              "takeaway": ":starts with a colon"
+            },
+            {
+              "at": 1700050035588,
+              "verdict": "almost",
+              "points": ["partial", "hit", "missed"],
+              "takeaway": "Missed the tax shield: depreciation lowers taxes."
+            }
+          ]
+        },
+        "cm-hedge-funds-011": {
+          "verdict": "needs-work",
+          "at": 1700050056285,
+          "attempts": [
+            {
+              "at": 1700050018502,
+              "verdict": "almost",
+              "points": ["hit", "hit", "hit", "missed"],
+              "takeaway": ":starts with a colon"
+            },
+            {
+              "at": 1700050056285,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "partial", "hit"],
+              "takeaway": "Forgot working capital; it ties up cash"
+            }
+          ]
+        },
+        "cm-trading-051": {
+          "verdict": "almost",
+          "at": 1700050021820,
+          "attempts": [
+            { "at": 1700050021820, "verdict": "almost", "points": ["missed", "hit", "hit", "hit"] }
+          ]
+        },
+        "cm-trading-034": {
+          "verdict": "almost",
+          "at": 1700050025307,
+          "attempts": [
+            {
+              "at": 1700050025307,
+              "verdict": "almost",
+              "points": ["hit", "hit", "hit", "hit"],
+              "helped": true,
+              "takeaway": "Ends with a comma, then space ,\t"
+            }
+          ]
+        },
+        "cm-macro-037": {
+          "verdict": "ready",
+          "at": 1700050026223,
+          "attempts": [
+            { "at": 1700050026223, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "cm-hedge-funds-045": {
+          "verdict": "needs-work",
+          "at": 1700050030271,
+          "attempts": [
+            {
+              "at": 1700050030271,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "hit", "hit"]
+            }
+          ]
+        },
+        "cm-hedge-funds-068": {
+          "verdict": "almost",
+          "at": 1700050033317,
+          "attempts": [
+            {
+              "at": 1700050033317,
+              "verdict": "almost",
+              "points": ["hit", "hit", "missed"],
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "cm-trading-036": {
+          "verdict": "ready",
+          "at": 1700050038128,
+          "attempts": [
+            { "at": 1700050038128, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "cm-hedge-funds-047": {
+          "verdict": "needs-work",
+          "at": 1700050039144,
+          "attempts": [
+            {
+              "at": 1700050039144,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "hit", "hit"]
+            }
+          ]
+        },
+        "cm-macro-030": {
+          "verdict": "almost",
+          "at": 1700050040737,
+          "attempts": [
+            { "at": 1700050040737, "verdict": "almost", "points": ["hit", "hit", "missed", "hit"] }
+          ]
+        },
+        "cm-hedge-funds-057": {
+          "verdict": "needs-work",
+          "at": 1700050043974,
+          "attempts": [
+            {
+              "at": 1700050043974,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "hit", "hit"],
+              "helped": false,
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "cm-hedge-funds-085": {
+          "verdict": "almost",
+          "at": 1700050045776,
+          "attempts": [
+            { "at": 1700050045776, "verdict": "almost", "points": ["hit", "hit", "missed", "hit"] }
+          ]
+        },
+        "cm-hedge-funds-077": {
+          "verdict": "needs-work",
+          "at": 1700050050073,
+          "attempts": [
+            {
+              "at": 1700050050073,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "hit", "hit"],
+              "helped": true
+            }
+          ]
+        },
+        "cm-macro-039": {
+          "verdict": "ready",
+          "at": 1700050053141,
+          "attempts": [
+            {
+              "at": 1700050053141,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "takeaway": "Forgot working capital; it ties up cash"
+            }
+          ]
+        },
+        "cm-hedge-funds-060": {
+          "verdict": "ready",
+          "at": 1700050054329,
+          "attempts": [
+            {
+              "at": 1700050054329,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "takeaway": ""
+            }
+          ]
+        }
+      },
+      "sessions": {},
+      "weak": [
+        ["cm-h-5", ["Estimating intrinsic value"]],
+        ["cm-t-2", ["Early exercise of American options"]]
+      ]
+    },
+    {
+      "drills": {
+        "fm-three-statement-038": {
+          "verdict": "needs-work",
+          "at": 1700060033064,
+          "attempts": [
+            {
+              "at": 1700060001914,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "hit"],
+              "helped": false,
+              "takeaway": "Left out the discount rate. 　"
+            },
+            {
+              "at": 1700060023444,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "missed"],
+              "helped": false
+            },
+            {
+              "at": 1700060032892,
+              "verdict": "almost",
+              "points": ["hit", "missed", "hit"],
+              "takeaway": "Close, but no bridge to equity value,"
+            },
+            {
+              "at": 1700060033064,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "partial"],
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "fm-three-statement-048": {
+          "verdict": "almost",
+          "at": 1700060059209,
+          "attempts": [
+            {
+              "at": 1700060006639,
+              "verdict": "almost",
+              "points": ["partial", "partial", "missed"]
+            },
+            { "at": 1700060059209, "verdict": "almost", "points": ["hit", "missed", "missed"] }
+          ]
+        },
+        "fm-three-statement-074": {
+          "verdict": "almost",
+          "at": 1700060025385,
+          "attempts": [
+            {
+              "at": 1700060010796,
+              "verdict": "almost",
+              "points": ["hit", "hit", "missed", "partial"]
+            },
+            {
+              "at": 1700060025385,
+              "verdict": "almost",
+              "points": ["partial", "hit", "hit", "hit"],
+              "takeaway": ":starts with a colon"
+            }
+          ]
+        },
+        "fm-three-statement-071": {
+          "verdict": "ready",
+          "at": 1700060014848,
+          "attempts": [
+            {
+              "at": 1700060014848,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "fm-excel-046": {
+          "verdict": "needs-work",
+          "at": 1700060062408,
+          "attempts": [
+            {
+              "at": 1700060016651,
+              "verdict": "almost",
+              "points": ["missed", "missed", "missed", "missed"],
+              "helped": false
+            },
+            {
+              "at": 1700060062408,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "missed", "hit"]
+            }
+          ]
+        },
+        "fm-excel-054": {
+          "verdict": "almost",
+          "at": 1700060036251,
+          "attempts": [
+            {
+              "at": 1700060018098,
+              "verdict": "almost",
+              "points": ["partial", "partial", "missed"],
+              "takeaway": "Forgot working capital; it ties up cash"
+            },
+            { "at": 1700060019798, "verdict": "needs-work", "points": ["hit", "missed", "hit"] },
+            {
+              "at": 1700060036251,
+              "verdict": "almost",
+              "points": ["hit", "missed", "missed"],
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "fm-three-statement-050": {
+          "verdict": "needs-work",
+          "at": 1700060064478,
+          "attempts": [
+            { "at": 1700060018845, "verdict": "needs-work", "points": ["hit", "hit", "missed"] },
+            {
+              "at": 1700060057698,
+              "verdict": "almost",
+              "points": ["hit", "partial", "missed"],
+              "takeaway": "Ends with a comma, then space ,\t"
+            },
+            {
+              "at": 1700060064478,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "missed"],
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "fm-three-statement-027": {
+          "verdict": "almost",
+          "at": 1700060044843,
+          "attempts": [
+            {
+              "at": 1700060030042,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "hit", "hit"]
+            },
+            { "at": 1700060044843, "verdict": "almost", "points": ["hit", "hit", "hit", "missed"] }
+          ]
+        },
+        "fm-excel-073": {
+          "verdict": "almost",
+          "at": 1700060040747,
+          "attempts": [
+            {
+              "at": 1700060031300,
+              "verdict": "almost",
+              "points": ["missed", "missed", "partial"],
+              "takeaway": "Forgot working capital; it ties up cash"
+            },
+            {
+              "at": 1700060040747,
+              "verdict": "almost",
+              "points": ["partial", "hit", "partial"],
+              "helped": false
+            }
+          ]
+        },
+        "fm-excel-050": {
+          "verdict": "needs-work",
+          "at": 1700060048291,
+          "attempts": [
+            {
+              "at": 1700060048291,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "hit", "hit"],
+              "takeaway": "Forgot working capital; it ties up cash"
+            }
+          ]
+        },
+        "fm-three-statement-046": {
+          "verdict": "needs-work",
+          "at": 1700060053042,
+          "attempts": [
+            {
+              "at": 1700060053042,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "partial", "missed"]
+            }
+          ]
+        },
+        "fm-three-statement-010": {
+          "verdict": "almost",
+          "at": 1700060065379,
+          "attempts": [
+            {
+              "at": 1700060065379,
+              "verdict": "almost",
+              "points": ["hit", "missed", "hit"],
+              "takeaway": "Ends with a comma, then space ,\t"
+            }
+          ]
+        },
+        "fm-three-statement-053": {
+          "verdict": "needs-work",
+          "at": 1700060066977,
+          "attempts": [
+            { "at": 1700060066977, "verdict": "needs-work", "points": ["missed", "missed"] }
+          ]
+        },
+        "fm-three-statement-062": {
+          "verdict": "needs-work",
+          "at": 1700060074815,
+          "attempts": [
+            {
+              "at": 1700060068256,
+              "verdict": "needs-work",
+              "points": ["missed", "partial", "partial", "missed"]
+            },
+            {
+              "at": 1700060070758,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "missed", "missed"],
+              "takeaway": ""
+            },
+            {
+              "at": 1700060074815,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "partial", "partial"],
+              "takeaway": "Ends with a comma, then space ,\t"
+            }
+          ]
+        },
+        "fm-excel-006": {
+          "verdict": "almost",
+          "at": 1700060068357,
+          "attempts": [
+            {
+              "at": 1700060068357,
+              "verdict": "almost",
+              "points": ["hit", "hit", "hit", "hit"],
+              "helped": true
+            }
+          ]
+        },
+        "fm-three-statement-035": {
+          "verdict": "needs-work",
+          "at": 1700060078077,
+          "attempts": [
+            {
+              "at": 1700060078077,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "hit", "hit"]
+            }
+          ]
+        }
+      },
+      "sessions": {
+        "acc-adv-1": { "circular-references": { "status": "understood", "at": 1700060084276 } },
+        "val-dcf-1": {
+          "working-capital-forecasting": { "status": "understood", "at": 1700060085824 }
+        }
+      },
+      "weak": [
+        ["fm-3s-1", ["Building the CFS from balance sheet changes"]],
+        ["fm-3s-3", ["Circuit breakers"]],
+        ["fm-x-1", ["Relative, absolute and named references"]]
+      ]
+    },
+    {
+      "drills": {
+        "acc-advanced-054": {
+          "verdict": "almost",
+          "at": 1700070074336,
+          "attempts": [
+            {
+              "at": 1700070003821,
+              "verdict": "almost",
+              "points": ["missed", "missed", "missed", "missed"],
+              "takeaway": "Good structure.  "
+            },
+            {
+              "at": 1700070005276,
+              "verdict": "almost",
+              "points": ["missed", "hit", "missed", "hit"]
+            },
+            {
+              "at": 1700070074336,
+              "verdict": "almost",
+              "points": ["missed", "hit", "hit", "missed"]
+            }
+          ]
+        },
+        "acc-statements-068": {
+          "verdict": "almost",
+          "at": 1700070074749,
+          "attempts": [
+            {
+              "at": 1700070009415,
+              "verdict": "needs-work",
+              "points": ["missed", "partial", "partial"],
+              "helped": false,
+              "takeaway": "Good structure.  "
+            },
+            {
+              "at": 1700070074749,
+              "verdict": "almost",
+              "points": ["hit", "hit", "missed"],
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "acc-analysis-002": {
+          "verdict": "needs-work",
+          "at": 1700070012932,
+          "attempts": [
+            {
+              "at": 1700070012932,
+              "verdict": "needs-work",
+              "points": ["missed", "partial", "missed"],
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "acc-analysis-041": {
+          "verdict": "needs-work",
+          "at": 1700070017539,
+          "attempts": [
+            {
+              "at": 1700070017539,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "missed", "partial"],
+              "helped": true
+            }
+          ]
+        },
+        "acc-statements-008": {
+          "verdict": "needs-work",
+          "at": 1700070029563,
+          "attempts": [
+            {
+              "at": 1700070020511,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "missed", "partial"]
+            },
+            {
+              "at": 1700070029563,
+              "verdict": "needs-work",
+              "points": ["partial", "missed", "missed"],
+              "helped": true
+            }
+          ]
+        },
+        "acc-statements-055": {
+          "verdict": "needs-work",
+          "at": 1700070025396,
+          "attempts": [
+            {
+              "at": 1700070025396,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "missed"]
+            }
+          ]
+        },
+        "acc-statements-006": {
+          "verdict": "needs-work",
+          "at": 1700070032685,
+          "attempts": [
+            {
+              "at": 1700070032685,
+              "verdict": "needs-work",
+              "points": ["partial", "partial", "hit", "missed"],
+              "takeaway": "Ends with a comma, then space ,\t"
+            }
+          ]
+        },
+        "acc-statements-005": {
+          "verdict": "needs-work",
+          "at": 1700070037637,
+          "attempts": [
+            {
+              "at": 1700070037637,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "missed", "partial"]
+            }
+          ]
+        },
+        "acc-advanced-047": {
+          "verdict": "needs-work",
+          "at": 1700070078173,
+          "attempts": [
+            {
+              "at": 1700070040026,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "partial"],
+              "takeaway": "Close, but no bridge to equity value,"
+            },
+            {
+              "at": 1700070044941,
+              "verdict": "needs-work",
+              "points": ["missed", "missed"],
+              "helped": false,
+              "takeaway": "Good structure.  "
+            },
+            {
+              "at": 1700070078173,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "missed"]
+            }
+          ]
+        },
+        "acc-statements-020": {
+          "verdict": "needs-work",
+          "at": 1700070047002,
+          "attempts": [
+            {
+              "at": 1700070047002,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "partial", "partial"],
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "acc-analysis-005": {
+          "verdict": "almost",
+          "at": 1700070051604,
+          "attempts": [
+            {
+              "at": 1700070051604,
+              "verdict": "almost",
+              "points": ["missed", "hit", "hit"],
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "acc-advanced-028": {
+          "verdict": "needs-work",
+          "at": 1700070054466,
+          "attempts": [
+            {
+              "at": 1700070054466,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "missed", "missed"]
+            }
+          ]
+        },
+        "acc-advanced-036": {
+          "verdict": "almost",
+          "at": 1700070057515,
+          "attempts": [
+            {
+              "at": 1700070057515,
+              "verdict": "almost",
+              "points": ["partial", "hit", "missed", "partial"],
+              "takeaway": "Close, but no bridge to equity value,"
+            }
+          ]
+        },
+        "acc-statements-019": {
+          "verdict": "needs-work",
+          "at": 1700070062146,
+          "attempts": [
+            {
+              "at": 1700070062146,
+              "verdict": "needs-work",
+              "points": ["partial", "hit", "missed"],
+              "helped": true
+            }
+          ]
+        },
+        "acc-statements-073": {
+          "verdict": "needs-work",
+          "at": 1700070065265,
+          "attempts": [
+            {
+              "at": 1700070065265,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "missed", "missed"]
+            }
+          ]
+        },
+        "acc-advanced-003": {
+          "verdict": "needs-work",
+          "at": 1700070069706,
+          "attempts": [
+            {
+              "at": 1700070069706,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "missed", "partial"],
+              "takeaway": "Missed the tax shield: depreciation lowers taxes."
+            }
+          ]
+        },
+        "acc-statements-024": {
+          "verdict": "almost",
+          "at": 1700070076656,
+          "attempts": [
+            { "at": 1700070076656, "verdict": "almost", "points": ["partial", "missed", "missed"] }
+          ]
+        },
+        "mine-2": {
+          "verdict": "almost",
+          "at": 1700070083001,
+          "attempts": [{ "at": 1700070083001, "verdict": "almost", "points": ["missed"] }]
+        }
+      },
+      "sessions": { "lbo-pe-4": { "roic-vs-wacc": { "status": "shaky", "at": 1700070083854 } } },
+      "weak": [
+        ["acc-fs-1", ["Assets = liabilities + equity"]],
+        ["acc-fs-2", ["Revenue recognition criteria"]],
+        ["acc-fsa-3", ["ROE and leverage", "ROIC and NOPAT", "ROIC vs WACC value creation"]]
+      ]
+    },
+    {
+      "drills": {
+        "ev-capital-structure-051": {
+          "verdict": "almost",
+          "at": 1700080002848,
+          "attempts": [
+            {
+              "at": 1700080002848,
+              "verdict": "almost",
+              "points": ["hit", "hit", "partial", "hit"],
+              "takeaway": "Ends with a comma, then space ,\t"
+            }
+          ]
+        },
+        "ev-bridge-012": {
+          "verdict": "almost",
+          "at": 1700080030991,
+          "attempts": [
+            {
+              "at": 1700080005118,
+              "verdict": "almost",
+              "points": ["missed", "missed", "hit", "hit"]
+            },
+            {
+              "at": 1700080030991,
+              "verdict": "almost",
+              "points": ["missed", "hit", "missed", "hit"],
+              "takeaway": ":starts with a colon"
+            }
+          ]
+        },
+        "ev-capital-structure-031": {
+          "verdict": "needs-work",
+          "at": 1700080008891,
+          "attempts": [
+            {
+              "at": 1700080008891,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "hit", "hit"],
+              "takeaway": "Close, but no bridge to equity value,"
+            }
+          ]
+        },
+        "ev-bridge-033": {
+          "verdict": "almost",
+          "at": 1700080053472,
+          "attempts": [
+            { "at": 1700080012838, "verdict": "ready", "points": ["hit", "hit"], "takeaway": "" },
+            {
+              "at": 1700080053472,
+              "verdict": "almost",
+              "points": ["missed", "hit", "hit"],
+              "helped": false
+            }
+          ]
+        },
+        "ev-capital-structure-032": {
+          "verdict": "ready",
+          "at": 1700080023117,
+          "attempts": [
+            {
+              "at": 1700080013793,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "hit", "missed"],
+              "helped": false
+            },
+            {
+              "at": 1700080023117,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "takeaway": "Close, but no bridge to equity value,"
+            }
+          ]
+        },
+        "ev-bridge-018": {
+          "verdict": "almost",
+          "at": 1700080055940,
+          "attempts": [
+            {
+              "at": 1700080017555,
+              "verdict": "almost",
+              "points": ["hit", "hit", "missed", "hit"],
+              "takeaway": "Ends with a comma, then space ,\t"
+            },
+            {
+              "at": 1700080055940,
+              "verdict": "almost",
+              "points": ["hit", "missed", "hit", "missed"],
+              "takeaway": ""
+            }
+          ]
+        },
+        "ev-bridge-036": {
+          "verdict": "ready",
+          "at": 1700080019539,
+          "attempts": [
+            { "at": 1700080019539, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "ev-capital-structure-061": {
+          "verdict": "almost",
+          "at": 1700080050186,
+          "attempts": [
+            {
+              "at": 1700080026534,
+              "verdict": "almost",
+              "points": ["missed", "hit", "hit"],
+              "takeaway": "Close, but no bridge to equity value,"
+            },
+            {
+              "at": 1700080050186,
+              "verdict": "almost",
+              "points": ["partial", "missed", "hit", "partial"],
+              "takeaway": ":starts with a colon"
+            }
+          ]
+        },
+        "ev-capital-structure-071": {
+          "verdict": "needs-work",
+          "at": 1700080027842,
+          "attempts": [
+            {
+              "at": 1700080027842,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "hit", "hit"],
+              "takeaway": "Forgot working capital; it ties up cash"
+            }
+          ]
+        },
+        "ev-bridge-053": {
+          "verdict": "almost",
+          "at": 1700080032022,
+          "attempts": [
+            { "at": 1700080032022, "verdict": "almost", "points": ["missed", "hit", "hit", "hit"] }
+          ]
+        },
+        "ev-bridge-029": {
+          "verdict": "ready",
+          "at": 1700080032352,
+          "attempts": [
+            {
+              "at": 1700080032352,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "takeaway": "Close, but no bridge to equity value,"
+            }
+          ]
+        },
+        "ev-capital-structure-042": {
+          "verdict": "almost",
+          "at": 1700080033833,
+          "attempts": [
+            {
+              "at": 1700080033833,
+              "verdict": "almost",
+              "points": ["missed", "hit", "hit", "hit"],
+              "helped": true,
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "ev-bridge-031": {
+          "verdict": "needs-work",
+          "at": 1700080037092,
+          "attempts": [
+            {
+              "at": 1700080037092,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "hit", "missed"]
+            }
+          ]
+        },
+        "ev-bridge-015": {
+          "verdict": "needs-work",
+          "at": 1700080041485,
+          "attempts": [
+            { "at": 1700080041485, "verdict": "needs-work", "points": ["partial", "hit", "hit"] }
+          ]
+        },
+        "ev-bridge-049": {
+          "verdict": "needs-work",
+          "at": 1700080042650,
+          "attempts": [
+            {
+              "at": 1700080042650,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "partial", "hit"],
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "ev-capital-structure-069": {
+          "verdict": "almost",
+          "at": 1700080046750,
+          "attempts": [
+            {
+              "at": 1700080046750,
+              "verdict": "almost",
+              "points": ["hit", "hit", "hit", "missed"],
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "ev-bridge-019": {
+          "verdict": "ready",
+          "at": 1700080054486,
+          "attempts": [
+            { "at": 1700080054486, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "ev-bridge-054": {
+          "verdict": "ready",
+          "at": 1700080056420,
+          "attempts": [
+            {
+              "at": 1700080056420,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit"],
+              "takeaway": "Missed the tax shield: depreciation lowers taxes."
+            }
+          ]
+        },
+        "ev-capital-structure-043": {
+          "verdict": "ready",
+          "at": 1700080057405,
+          "attempts": [
+            {
+              "at": 1700080057405,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "takeaway": ""
+            }
+          ]
+        },
+        "mine-2": {
+          "verdict": "almost",
+          "at": 1700080072839,
+          "attempts": [{ "at": 1700080072839, "verdict": "almost", "points": ["missed"] }]
+        }
+      },
+      "sessions": {
+        "bh-s-1": { "ev-covenants": { "status": "understood", "at": 1700080076032 } },
+        "val-dcf-6": { "ev-tranche-tsm": { "status": "shaky", "at": 1700080078267 } },
+        "ind-6": { "ev-ytm-vs-ytw": { "status": "shaky", "at": 1700080079622 } }
+      },
+      "weak": [
+        ["ev-cs-3", ["Dividend policy"]],
+        ["ev-b-3", ["Tranche-by-tranche TSM"]],
+        ["ev-cs-2", ["Yield to maturity vs yield to worst"]]
+      ]
+    },
+    {
+      "drills": {
+        "val-relative-051": {
+          "verdict": "ready",
+          "at": 1700090007306,
+          "attempts": [
+            { "at": 1700090002937, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] },
+            { "at": 1700090007306, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "val-theory-005": {
+          "verdict": "ready",
+          "at": 1700090010825,
+          "attempts": [
+            {
+              "at": 1700090010825,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "val-relative-022": {
+          "verdict": "ready",
+          "at": 1700090047321,
+          "attempts": [
+            { "at": 1700090013413, "verdict": "ready", "points": ["hit", "hit", "hit"] },
+            {
+              "at": 1700090047321,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit"],
+              "takeaway": "Ends with a comma, then space ,\t"
+            }
+          ]
+        },
+        "val-intrinsic-083": {
+          "verdict": "needs-work",
+          "at": 1700090043443,
+          "attempts": [
+            { "at": 1700090016398, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] },
+            {
+              "at": 1700090043443,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "hit", "partial"],
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "val-theory-054": {
+          "verdict": "needs-work",
+          "at": 1700090047575,
+          "attempts": [
+            {
+              "at": 1700090020071,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "hit", "partial"]
+            },
+            {
+              "at": 1700090047575,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "hit", "hit"]
+            }
+          ]
+        },
+        "val-relative-036": {
+          "verdict": "ready",
+          "at": 1700090023917,
+          "attempts": [
+            { "at": 1700090023917, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "val-theory-026": {
+          "verdict": "ready",
+          "at": 1700090024848,
+          "attempts": [
+            { "at": 1700090024848, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "val-theory-050": {
+          "verdict": "almost",
+          "at": 1700090026162,
+          "attempts": [
+            { "at": 1700090026162, "verdict": "almost", "points": ["hit", "missed", "hit"] }
+          ]
+        },
+        "val-intrinsic-019": {
+          "verdict": "needs-work",
+          "at": 1700090026896,
+          "attempts": [
+            {
+              "at": 1700090026896,
+              "verdict": "needs-work",
+              "points": ["partial", "hit", "partial", "hit"]
+            }
+          ]
+        },
+        "val-intrinsic-003": {
+          "verdict": "ready",
+          "at": 1700090031500,
+          "attempts": [
+            {
+              "at": 1700090031500,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "val-theory-032": {
+          "verdict": "needs-work",
+          "at": 1700090041535,
+          "attempts": [
+            {
+              "at": 1700090031852,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "helped": false
+            },
+            {
+              "at": 1700090036866,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "partial", "hit"]
+            },
+            {
+              "at": 1700090041535,
+              "verdict": "needs-work",
+              "points": ["partial", "hit", "hit", "missed"],
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "val-theory-039": {
+          "verdict": "ready",
+          "at": 1700090035920,
+          "attempts": [
+            {
+              "at": 1700090035920,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "val-theory-008": {
+          "verdict": "ready",
+          "at": 1700090041955,
+          "attempts": [{ "at": 1700090041955, "verdict": "ready", "points": ["hit", "hit", "hit"] }]
+        },
+        "val-intrinsic-035": {
+          "verdict": "almost",
+          "at": 1700090050518,
+          "attempts": [
+            { "at": 1700090050518, "verdict": "almost", "points": ["missed", "hit", "hit", "hit"] }
+          ]
+        },
+        "mine-2": {
+          "verdict": "almost",
+          "at": 1700090062061,
+          "attempts": [{ "at": 1700090062061, "verdict": "almost", "points": ["missed"] }]
+        }
+      },
+      "sessions": {
+        "bh-j-4": { "growth-consumes-cash": { "status": "understood", "at": 1700090066064 } },
+        "val-rel-2": { "val-ufcf-build": { "status": "understood", "at": 1700090069762 } },
+        "cm-m-1": { "val-irr-npv": { "status": "understood", "at": 1700090070775 } },
+        "ma-c-4": { "bt-rule-of-72": { "status": "understood", "at": 1700090072563 } }
+      },
+      "weak": []
+    },
+    {
+      "drills": {
+        "fm-excel-028": {
+          "verdict": "needs-work",
+          "at": 1700100073787,
+          "attempts": [
+            {
+              "at": 1700100001964,
+              "verdict": "almost",
+              "points": ["partial", "missed", "missed", "missed"],
+              "takeaway": "Ends with a comma, then space ,\t"
+            },
+            { "at": 1700100073787, "verdict": "needs-work", "points": ["hit", "missed", "partial"] }
+          ]
+        },
+        "fm-excel-013": {
+          "verdict": "almost",
+          "at": 1700100003676,
+          "attempts": [
+            {
+              "at": 1700100003676,
+              "verdict": "almost",
+              "points": ["hit", "missed", "missed", "hit"]
+            }
+          ]
+        },
+        "fm-excel-044": {
+          "verdict": "almost",
+          "at": 1700100029064,
+          "attempts": [
+            {
+              "at": 1700100006095,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "missed", "missed"]
+            },
+            {
+              "at": 1700100029064,
+              "verdict": "almost",
+              "points": ["missed", "missed", "missed", "hit"]
+            }
+          ]
+        },
+        "fm-three-statement-030": {
+          "verdict": "needs-work",
+          "at": 1700100010493,
+          "attempts": [
+            {
+              "at": 1700100010493,
+              "verdict": "needs-work",
+              "points": ["partial", "hit", "missed", "hit"],
+              "takeaway": ":starts with a colon"
+            }
+          ]
+        },
+        "fm-excel-065": {
+          "verdict": "needs-work",
+          "at": 1700100047665,
+          "attempts": [
+            {
+              "at": 1700100012436,
+              "verdict": "almost",
+              "points": ["hit", "partial", "missed"],
+              "takeaway": ""
+            },
+            { "at": 1700100047665, "verdict": "needs-work", "points": ["missed", "missed", "hit"] }
+          ]
+        },
+        "fm-excel-027": {
+          "verdict": "almost",
+          "at": 1700100013253,
+          "attempts": [
+            { "at": 1700100013253, "verdict": "almost", "points": ["missed", "hit", "partial"] }
+          ]
+        },
+        "fm-excel-061": {
+          "verdict": "needs-work",
+          "at": 1700100017478,
+          "attempts": [
+            {
+              "at": 1700100017478,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "missed"],
+              "takeaway": "Close, but no bridge to equity value,"
+            }
+          ]
+        },
+        "fm-excel-054": {
+          "verdict": "almost",
+          "at": 1700100020571,
+          "attempts": [
+            { "at": 1700100020571, "verdict": "almost", "points": ["hit", "hit", "partial"] }
+          ]
+        },
+        "fm-excel-060": {
+          "verdict": "almost",
+          "at": 1700100021674,
+          "attempts": [
+            {
+              "at": 1700100021674,
+              "verdict": "almost",
+              "points": ["hit", "hit", "partial", "partial"],
+              "takeaway": "Ends with a comma, then space ,\t"
+            }
+          ]
+        },
+        "fm-three-statement-047": {
+          "verdict": "needs-work",
+          "at": 1700100023972,
+          "attempts": [
+            {
+              "at": 1700100023972,
+              "verdict": "needs-work",
+              "points": ["hit", "partial", "missed"],
+              "takeaway": ":starts with a colon"
+            }
+          ]
+        },
+        "fm-excel-064": {
+          "verdict": "needs-work",
+          "at": 1700100027975,
+          "attempts": [
+            {
+              "at": 1700100027975,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "missed", "hit"],
+              "helped": false
+            }
+          ]
+        },
+        "fm-three-statement-042": {
+          "verdict": "almost",
+          "at": 1700100029860,
+          "attempts": [
+            {
+              "at": 1700100029860,
+              "verdict": "almost",
+              "points": ["missed", "partial", "missed", "hit"]
+            }
+          ]
+        },
+        "fm-excel-035": {
+          "verdict": "almost",
+          "at": 1700100032485,
+          "attempts": [
+            {
+              "at": 1700100032485,
+              "verdict": "almost",
+              "points": ["missed", "missed", "hit", "hit"]
+            }
+          ]
+        },
+        "fm-excel-047": {
+          "verdict": "almost",
+          "at": 1700100034820,
+          "attempts": [
+            {
+              "at": 1700100034820,
+              "verdict": "almost",
+              "points": ["partial", "missed", "missed", "partial"],
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "fm-excel-015": {
+          "verdict": "needs-work",
+          "at": 1700100038803,
+          "attempts": [
+            {
+              "at": 1700100038803,
+              "verdict": "needs-work",
+              "points": ["hit", "partial", "missed", "missed"]
+            }
+          ]
+        },
+        "fm-excel-038": {
+          "verdict": "needs-work",
+          "at": 1700100042837,
+          "attempts": [
+            {
+              "at": 1700100042837,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "missed"],
+              "takeaway": ":starts with a colon"
+            }
+          ]
+        },
+        "fm-excel-034": {
+          "verdict": "almost",
+          "at": 1700100073620,
+          "attempts": [
+            {
+              "at": 1700100051017,
+              "verdict": "almost",
+              "points": ["missed", "hit", "missed", "missed"],
+              "takeaway": "No terminal value.."
+            },
+            {
+              "at": 1700100073620,
+              "verdict": "almost",
+              "points": ["missed", "missed", "hit", "hit"],
+              "helped": false,
+              "takeaway": ""
+            }
+          ]
+        },
+        "fm-excel-070": {
+          "verdict": "needs-work",
+          "at": 1700100054316,
+          "attempts": [
+            {
+              "at": 1700100054316,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "partial", "missed"],
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "fm-excel-005": {
+          "verdict": "almost",
+          "at": 1700100058992,
+          "attempts": [
+            {
+              "at": 1700100058992,
+              "verdict": "almost",
+              "points": ["missed", "hit", "missed"],
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "fm-excel-050": {
+          "verdict": "almost",
+          "at": 1700100062927,
+          "attempts": [
+            {
+              "at": 1700100062927,
+              "verdict": "almost",
+              "points": ["missed", "missed", "missed", "hit"],
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "fm-three-statement-056": {
+          "verdict": "needs-work",
+          "at": 1700100067885,
+          "attempts": [
+            {
+              "at": 1700100067885,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "missed"],
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "fm-three-statement-055": {
+          "verdict": "almost",
+          "at": 1700100070410,
+          "attempts": [
+            {
+              "at": 1700100070410,
+              "verdict": "almost",
+              "points": ["hit", "partial", "partial", "hit"],
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "fm-three-statement-014": {
+          "verdict": "almost",
+          "at": 1700100073653,
+          "attempts": [
+            {
+              "at": 1700100073653,
+              "verdict": "almost",
+              "points": ["hit", "hit", "hit"],
+              "helped": true,
+              "takeaway": "Close, but no bridge to equity value,"
+            }
+          ]
+        },
+        "fm-three-statement-025": {
+          "verdict": "needs-work",
+          "at": 1700100076661,
+          "attempts": [
+            {
+              "at": 1700100076661,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "partial"],
+              "takeaway": "Ends with a comma, then space ,\t"
+            }
+          ]
+        },
+        "fm-excel-023": {
+          "verdict": "needs-work",
+          "at": 1700100077119,
+          "attempts": [
+            {
+              "at": 1700100077119,
+              "verdict": "needs-work",
+              "points": ["hit", "partial", "hit"],
+              "takeaway": "Close, but no bridge to equity value,"
+            }
+          ]
+        },
+        "mine-2": {
+          "verdict": "almost",
+          "at": 1700100084690,
+          "attempts": [{ "at": 1700100084690, "verdict": "almost", "points": ["missed"] }]
+        }
+      },
+      "sessions": {},
+      "weak": [
+        ["fm-3s-2", ["Defensible, consistent assumptions"]],
+        ["fm-x-4", ["Excel auditing tools and shortcuts"]],
+        ["acc-fs-1", ["How the statements link"]],
+        ["fm-3s-1", ["Building the CFS from balance sheet changes"]]
+      ]
+    },
+    {
+      "drills": {
+        "fm-excel-073": {
+          "verdict": "almost",
+          "at": 1700110004218,
+          "attempts": [
+            { "at": 1700110004218, "verdict": "almost", "points": ["hit", "missed", "hit"] }
+          ]
+        },
+        "fm-excel-028": {
+          "verdict": "needs-work",
+          "at": 1700110036644,
+          "attempts": [
+            {
+              "at": 1700110007101,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "partial", "partial"]
+            },
+            {
+              "at": 1700110036644,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "missed", "hit"],
+              "takeaway": "Forgot working capital; it ties up cash"
+            }
+          ]
+        },
+        "fm-excel-054": {
+          "verdict": "needs-work",
+          "at": 1700110008586,
+          "attempts": [
+            { "at": 1700110008586, "verdict": "needs-work", "points": ["missed", "hit", "missed"] }
+          ]
+        },
+        "fm-three-statement-056": {
+          "verdict": "almost",
+          "at": 1700110008714,
+          "attempts": [
+            {
+              "at": 1700110008714,
+              "verdict": "almost",
+              "points": ["hit", "hit", "missed"],
+              "helped": false
+            }
+          ]
+        },
+        "fm-three-statement-055": {
+          "verdict": "almost",
+          "at": 1700110011888,
+          "attempts": [
+            {
+              "at": 1700110011888,
+              "verdict": "almost",
+              "points": ["missed", "partial", "hit", "missed"],
+              "helped": true
+            }
+          ]
+        },
+        "fm-three-statement-047": {
+          "verdict": "almost",
+          "at": 1700110014662,
+          "attempts": [
+            { "at": 1700110014662, "verdict": "almost", "points": ["missed", "missed", "hit"] }
+          ]
+        },
+        "fm-excel-023": {
+          "verdict": "needs-work",
+          "at": 1700110047775,
+          "attempts": [
+            {
+              "at": 1700110018927,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "missed"],
+              "takeaway": "Ends with a comma, then space ,\t"
+            },
+            {
+              "at": 1700110022345,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit"],
+              "takeaway": "Missed the tax shield: depreciation lowers taxes."
+            },
+            {
+              "at": 1700110047775,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "hit"],
+              "takeaway": ":starts with a colon"
+            }
+          ]
+        },
+        "fm-three-statement-033": {
+          "verdict": "almost",
+          "at": 1700110019326,
+          "attempts": [
+            {
+              "at": 1700110019326,
+              "verdict": "almost",
+              "points": ["missed", "hit", "missed", "hit"]
+            }
+          ]
+        },
+        "fm-excel-013": {
+          "verdict": "almost",
+          "at": 1700110026973,
+          "attempts": [
+            {
+              "at": 1700110026973,
+              "verdict": "almost",
+              "points": ["hit", "hit", "missed", "missed"]
+            }
+          ]
+        },
+        "fm-excel-011": {
+          "verdict": "needs-work",
+          "at": 1700110028548,
+          "attempts": [
+            {
+              "at": 1700110028548,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "partial"],
+              "helped": false
+            }
+          ]
+        },
+        "fm-excel-034": {
+          "verdict": "needs-work",
+          "at": 1700110032050,
+          "attempts": [
+            {
+              "at": 1700110032050,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "hit", "missed"],
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "fm-excel-070": {
+          "verdict": "almost",
+          "at": 1700110040275,
+          "attempts": [
+            {
+              "at": 1700110040275,
+              "verdict": "almost",
+              "points": ["partial", "hit", "missed", "missed"],
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "fm-three-statement-038": {
+          "verdict": "needs-work",
+          "at": 1700110043493,
+          "attempts": [
+            {
+              "at": 1700110043493,
+              "verdict": "needs-work",
+              "points": ["missed", "partial", "missed"],
+              "helped": false,
+              "takeaway": "Forgot working capital; it ties up cash"
+            }
+          ]
+        },
+        "fm-excel-027": {
+          "verdict": "needs-work",
+          "at": 1700110043993,
+          "attempts": [
+            {
+              "at": 1700110043993,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "hit"],
+              "helped": false
+            }
+          ]
+        },
+        "fm-excel-043": {
+          "verdict": "needs-work",
+          "at": 1700110052156,
+          "attempts": [
+            {
+              "at": 1700110052156,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "missed", "hit"],
+              "helped": false
+            }
+          ]
+        },
+        "fm-excel-047": {
+          "verdict": "almost",
+          "at": 1700110054470,
+          "attempts": [
+            {
+              "at": 1700110054470,
+              "verdict": "almost",
+              "points": ["hit", "missed", "hit", "partial"],
+              "takeaway": "Forgot working capital; it ties up cash"
+            }
+          ]
+        }
+      },
+      "sessions": {
+        "bh-s-1": { "fm-formatting": { "status": "understood", "at": 1700110054786 } },
+        "ma-ad-5": { "fm-audit-tools": { "status": "understood", "at": 1700110059272 } },
+        "fm-3s-1": { "fm-debt-schedule-checks": { "status": "shaky", "at": 1700110061990 } }
+      },
+      "weak": [
+        ["fm-3s-3", ["Revolver mechanics", "Minimum cash balance"]],
+        ["fm-x-4", ["Debt schedule checks"]]
+      ]
+    },
+    {
+      "drills": {
+        "val-intrinsic-046": {
+          "verdict": "needs-work",
+          "at": 1700120039227,
+          "attempts": [
+            {
+              "at": 1700120001633,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "hit", "hit"],
+              "helped": true
+            },
+            {
+              "at": 1700120007174,
+              "verdict": "almost",
+              "points": ["missed", "hit", "hit", "missed"],
+              "takeaway": ""
+            },
+            {
+              "at": 1700120039227,
+              "verdict": "needs-work",
+              "points": ["partial", "hit", "hit", "hit"],
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "val-relative-011": {
+          "verdict": "almost",
+          "at": 1700120039932,
+          "attempts": [
+            {
+              "at": 1700120003778,
+              "verdict": "almost",
+              "points": ["hit", "hit", "hit", "missed"],
+              "takeaway": "Good structure.  "
+            },
+            {
+              "at": 1700120039932,
+              "verdict": "almost",
+              "points": ["hit", "missed", "missed", "missed"],
+              "takeaway": "Ends with a comma, then space ,\t"
+            }
+          ]
+        },
+        "val-intrinsic-058": {
+          "verdict": "almost",
+          "at": 1700120006434,
+          "attempts": [
+            {
+              "at": 1700120006434,
+              "verdict": "almost",
+              "points": ["missed", "missed", "missed"],
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "val-relative-020": {
+          "verdict": "almost",
+          "at": 1700120018181,
+          "attempts": [
+            {
+              "at": 1700120010151,
+              "verdict": "almost",
+              "points": ["partial", "missed", "partial", "missed"],
+              "helped": true
+            },
+            { "at": 1700120018181, "verdict": "almost", "points": ["missed", "hit", "hit", "hit"] }
+          ]
+        },
+        "val-intrinsic-072": {
+          "verdict": "almost",
+          "at": 1700120013147,
+          "attempts": [
+            {
+              "at": 1700120013147,
+              "verdict": "almost",
+              "points": ["missed", "missed", "hit", "hit"],
+              "takeaway": "Ends with a comma, then space ,\t"
+            }
+          ]
+        },
+        "val-relative-040": {
+          "verdict": "almost",
+          "at": 1700120015609,
+          "attempts": [
+            { "at": 1700120015609, "verdict": "almost", "points": ["missed", "hit", "missed"] }
+          ]
+        },
+        "val-intrinsic-040": {
+          "verdict": "almost",
+          "at": 1700120022293,
+          "attempts": [
+            {
+              "at": 1700120022293,
+              "verdict": "almost",
+              "points": ["partial", "hit", "hit", "hit"],
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "val-relative-017": {
+          "verdict": "almost",
+          "at": 1700120025223,
+          "attempts": [
+            {
+              "at": 1700120025223,
+              "verdict": "almost",
+              "points": ["missed", "missed", "hit", "partial"],
+              "helped": false,
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "val-intrinsic-074": {
+          "verdict": "almost",
+          "at": 1700120029660,
+          "attempts": [
+            {
+              "at": 1700120029660,
+              "verdict": "almost",
+              "points": ["hit", "missed", "missed"],
+              "helped": false,
+              "takeaway": "Missed the tax shield: depreciation lowers taxes."
+            }
+          ]
+        },
+        "val-intrinsic-077": {
+          "verdict": "almost",
+          "at": 1700120044690,
+          "attempts": [
+            {
+              "at": 1700120032929,
+              "verdict": "almost",
+              "points": ["missed", "hit", "hit", "hit"],
+              "helped": true,
+              "takeaway": "Good structure.  "
+            },
+            {
+              "at": 1700120044690,
+              "verdict": "almost",
+              "points": ["hit", "missed", "hit", "partial"],
+              "takeaway": "Forgot working capital; it ties up cash"
+            }
+          ]
+        },
+        "val-intrinsic-043": {
+          "verdict": "almost",
+          "at": 1700120035223,
+          "attempts": [
+            {
+              "at": 1700120035223,
+              "verdict": "almost",
+              "points": ["missed", "missed", "partial", "hit"]
+            }
+          ]
+        },
+        "val-intrinsic-090": {
+          "verdict": "almost",
+          "at": 1700120035540,
+          "attempts": [
+            {
+              "at": 1700120035540,
+              "verdict": "almost",
+              "points": ["hit", "missed", "hit", "hit"],
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "val-relative-038": {
+          "verdict": "needs-work",
+          "at": 1700120036780,
+          "attempts": [
+            {
+              "at": 1700120036780,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "hit", "partial"],
+              "helped": false,
+              "takeaway": ":starts with a colon"
+            }
+          ]
+        }
+      },
+      "sessions": {
+        "val-rel-3": {
+          "val-financials-valuation": { "status": "understood", "at": 1700120048102 }
+        },
+        "lbo-pe-2": { "lease-ebitda-effects": { "status": "shaky", "at": 1700120051374 } }
+      },
+      "weak": [
+        ["acc-fsa-1", ["Leases, EBITDA and EBITDAR"]],
+        [
+          "acc-adv-2",
+          ["Equity method and passive investments", "Consolidation and noncontrolling interest"]
+        ],
+        ["val-dcf-3", ["Unlevering and relevering beta"]],
+        ["val-dcf-5", ["Keeping FCF, bridge and WACC consistent"]],
+        ["val-rel-1", ["Positioning the target in the range"]]
+      ]
+    },
+    {
+      "drills": {
+        "cm-equity-001": {
+          "verdict": "ready",
+          "at": 1700130005417,
+          "attempts": [
+            {
+              "at": 1700130003797,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "hit"],
+              "takeaway": "No terminal value.."
+            },
+            {
+              "at": 1700130005417,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit"],
+              "takeaway": ":starts with a colon"
+            }
+          ]
+        },
+        "cm-hedge-funds-055": {
+          "verdict": "needs-work",
+          "at": 1700130022149,
+          "attempts": [
+            {
+              "at": 1700130004314,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "takeaway": "Missed the tax shield: depreciation lowers taxes."
+            },
+            {
+              "at": 1700130022149,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "hit", "hit"]
+            }
+          ]
+        },
+        "cm-hedge-funds-054": {
+          "verdict": "ready",
+          "at": 1700130006729,
+          "attempts": [
+            {
+              "at": 1700130006729,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit"],
+              "takeaway": "Forgot working capital; it ties up cash"
+            }
+          ]
+        },
+        "cm-equity-039": {
+          "verdict": "ready",
+          "at": 1700130008614,
+          "attempts": [
+            {
+              "at": 1700130008614,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "helped": false
+            }
+          ]
+        },
+        "cm-macro-002": {
+          "verdict": "ready",
+          "at": 1700130012101,
+          "attempts": [
+            { "at": 1700130012101, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "cm-trading-004": {
+          "verdict": "ready",
+          "at": 1700130013455,
+          "attempts": [
+            {
+              "at": 1700130013455,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit"],
+              "takeaway": "Close, but no bridge to equity value,"
+            }
+          ]
+        },
+        "cm-hedge-funds-019": {
+          "verdict": "ready",
+          "at": 1700130015252,
+          "attempts": [
+            { "at": 1700130015252, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "cm-macro-025": {
+          "verdict": "ready",
+          "at": 1700130038819,
+          "attempts": [
+            {
+              "at": 1700130018384,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit"],
+              "takeaway": ""
+            },
+            { "at": 1700130038819, "verdict": "ready", "points": ["hit", "hit", "hit"] }
+          ]
+        },
+        "cm-trading-040": {
+          "verdict": "almost",
+          "at": 1700130022898,
+          "attempts": [
+            {
+              "at": 1700130022898,
+              "verdict": "almost",
+              "points": ["hit", "hit", "hit", "missed"],
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "cm-debt-036": {
+          "verdict": "ready",
+          "at": 1700130026301,
+          "attempts": [
+            {
+              "at": 1700130026301,
+              "verdict": "ready",
+              "points": ["hit", "hit"],
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "cm-trading-016": {
+          "verdict": "ready",
+          "at": 1700130026994,
+          "attempts": [
+            { "at": 1700130026994, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "cm-trading-026": {
+          "verdict": "ready",
+          "at": 1700130030794,
+          "attempts": [
+            { "at": 1700130030794, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "cm-equity-021": {
+          "verdict": "ready",
+          "at": 1700130030946,
+          "attempts": [{ "at": 1700130030946, "verdict": "ready", "points": ["hit", "hit", "hit"] }]
+        },
+        "cm-macro-024": {
+          "verdict": "ready",
+          "at": 1700130033461,
+          "attempts": [
+            { "at": 1700130033461, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "cm-equity-020": {
+          "verdict": "ready",
+          "at": 1700130036991,
+          "attempts": [
+            {
+              "at": 1700130036991,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "takeaway": "Forgot working capital; it ties up cash"
+            }
+          ]
+        }
+      },
+      "sessions": {
+        "ev-b-3": { "mkt-catalysts": { "status": "understood", "at": 1700130044804 } },
+        "acc-fsa-3": { "mkt-duration-price-change": { "status": "shaky", "at": 1700130049601 } },
+        "ind-dj-2": { "ev-liquidation-preference": { "status": "understood", "at": 1700130050122 } }
+      },
+      "weak": [["cm-d-3", ["Estimating price change from duration"]]]
+    },
+    {
+      "drills": {
+        "lbo-investing-043": {
+          "verdict": "almost",
+          "at": 1700140003797,
+          "attempts": [
+            {
+              "at": 1700140003797,
+              "verdict": "almost",
+              "points": ["partial", "hit", "missed", "hit"],
+              "helped": false,
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "lbo-investing-013": {
+          "verdict": "needs-work",
+          "at": 1700140008361,
+          "attempts": [
+            {
+              "at": 1700140008361,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "missed", "hit"],
+              "takeaway": "Missed the tax shield: depreciation lowers taxes."
+            }
+          ]
+        },
+        "lbo-investing-046": {
+          "verdict": "needs-work",
+          "at": 1700140012238,
+          "attempts": [
+            {
+              "at": 1700140012238,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "missed", "missed"],
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "lbo-investing-010": {
+          "verdict": "needs-work",
+          "at": 1700140012326,
+          "attempts": [
+            {
+              "at": 1700140012326,
+              "verdict": "needs-work",
+              "points": ["partial", "hit", "hit", "missed"],
+              "takeaway": "Missed the tax shield: depreciation lowers taxes."
+            }
+          ]
+        },
+        "lbo-modeling-007": {
+          "verdict": "almost",
+          "at": 1700140072045,
+          "attempts": [
+            {
+              "at": 1700140015935,
+              "verdict": "needs-work",
+              "points": ["partial", "hit", "hit", "partial"],
+              "takeaway": "Close, but no bridge to equity value,"
+            },
+            {
+              "at": 1700140046925,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "missed", "partial"],
+              "helped": false
+            },
+            {
+              "at": 1700140072045,
+              "verdict": "almost",
+              "points": ["hit", "partial", "hit", "hit"],
+              "helped": true
+            }
+          ]
+        },
+        "lbo-investing-027": {
+          "verdict": "needs-work",
+          "at": 1700140018638,
+          "attempts": [
+            {
+              "at": 1700140018638,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "missed"],
+              "helped": false
+            }
+          ]
+        },
+        "lbo-investing-084": {
+          "verdict": "needs-work",
+          "at": 1700140019572,
+          "attempts": [
+            { "at": 1700140019572, "verdict": "needs-work", "points": ["hit", "missed", "hit"] }
+          ]
+        },
+        "lbo-modeling-037": {
+          "verdict": "almost",
+          "at": 1700140072579,
+          "attempts": [
+            {
+              "at": 1700140023299,
+              "verdict": "needs-work",
+              "points": ["partial", "hit", "partial", "missed"],
+              "helped": false,
+              "takeaway": "No terminal value.."
+            },
+            {
+              "at": 1700140072579,
+              "verdict": "almost",
+              "points": ["hit", "missed", "hit", "hit"],
+              "helped": false,
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "lbo-modeling-074": {
+          "verdict": "almost",
+          "at": 1700140027572,
+          "attempts": [
+            { "at": 1700140027572, "verdict": "almost", "points": ["partial", "hit", "hit", "hit"] }
+          ]
+        },
+        "lbo-investing-012": {
+          "verdict": "almost",
+          "at": 1700140029801,
+          "attempts": [
+            {
+              "at": 1700140029801,
+              "verdict": "almost",
+              "points": ["missed", "hit", "hit", "hit"],
+              "helped": true
+            }
+          ]
+        },
+        "lbo-modeling-087": {
+          "verdict": "ready",
+          "at": 1700140032062,
+          "attempts": [
+            { "at": 1700140032062, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "lbo-investing-034": {
+          "verdict": "needs-work",
+          "at": 1700140073845,
+          "attempts": [
+            { "at": 1700140035631, "verdict": "ready", "points": ["hit", "hit", "hit"] },
+            {
+              "at": 1700140054227,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit"],
+              "takeaway": "Forgot working capital; it ties up cash"
+            },
+            {
+              "at": 1700140073845,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "missed"],
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "lbo-modeling-082": {
+          "verdict": "ready",
+          "at": 1700140038795,
+          "attempts": [
+            { "at": 1700140038795, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "lbo-investing-081": {
+          "verdict": "ready",
+          "at": 1700140041892,
+          "attempts": [
+            { "at": 1700140041892, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "lbo-investing-016": {
+          "verdict": "ready",
+          "at": 1700140042133,
+          "attempts": [
+            {
+              "at": 1700140042133,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit"],
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "lbo-investing-076": {
+          "verdict": "needs-work",
+          "at": 1700140062943,
+          "attempts": [
+            {
+              "at": 1700140049308,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "missed", "missed"],
+              "takeaway": "No terminal value.."
+            },
+            {
+              "at": 1700140062943,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "missed", "missed"]
+            }
+          ]
+        },
+        "lbo-modeling-069": {
+          "verdict": "needs-work",
+          "at": 1700140064517,
+          "attempts": [
+            {
+              "at": 1700140052830,
+              "verdict": "almost",
+              "points": ["missed", "hit", "hit"],
+              "helped": false,
+              "takeaway": "Forgot working capital; it ties up cash"
+            },
+            {
+              "at": 1700140064517,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "missed", "hit"],
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "lbo-investing-077": {
+          "verdict": "needs-work",
+          "at": 1700140056792,
+          "attempts": [
+            {
+              "at": 1700140056792,
+              "verdict": "needs-work",
+              "points": ["hit", "partial", "hit", "missed"]
+            }
+          ]
+        },
+        "lbo-modeling-028": {
+          "verdict": "needs-work",
+          "at": 1700140058812,
+          "attempts": [
+            {
+              "at": 1700140058812,
+              "verdict": "needs-work",
+              "points": ["missed", "partial", "hit", "hit"],
+              "helped": false,
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "lbo-investing-065": {
+          "verdict": "almost",
+          "at": 1700140067197,
+          "attempts": [
+            {
+              "at": 1700140067197,
+              "verdict": "almost",
+              "points": ["missed", "hit", "hit", "hit"],
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "mine-2": {
+          "verdict": "almost",
+          "at": 1700140083758,
+          "attempts": [{ "at": 1700140083758, "verdict": "almost", "points": ["missed"] }]
+        }
+      },
+      "sessions": {
+        "ev-cs-3": { "fm-minimum-cash": { "status": "shaky", "at": 1700140083797 } },
+        "lbo-pe-2": { "lbo-sources-uses": { "status": "understood", "at": 1700140088320 } }
+      },
+      "weak": [
+        ["lbo-pe-1", ["Risks and limits of leverage"]],
+        ["lbo-m-1", ["Transaction vs financing fees"]],
+        ["fm-3s-3", ["Minimum cash balance"]]
+      ]
+    },
+    {
+      "drills": {
+        "val-relative-053": {
+          "verdict": "almost",
+          "at": 1700150000108,
+          "attempts": [
+            {
+              "at": 1700150000108,
+              "verdict": "almost",
+              "points": ["hit", "hit", "partial", "missed"],
+              "takeaway": "Close, but no bridge to equity value,"
+            }
+          ]
+        },
+        "val-intrinsic-060": {
+          "verdict": "almost",
+          "at": 1700150021864,
+          "attempts": [
+            {
+              "at": 1700150000209,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit"],
+              "takeaway": ":starts with a colon"
+            },
+            { "at": 1700150021864, "verdict": "almost", "points": ["partial", "hit", "hit"] }
+          ]
+        },
+        "val-theory-042": {
+          "verdict": "almost",
+          "at": 1700150026815,
+          "attempts": [
+            {
+              "at": 1700150000937,
+              "verdict": "almost",
+              "points": ["hit", "hit", "hit", "missed"],
+              "helped": false
+            },
+            {
+              "at": 1700150004402,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "missed", "hit"],
+              "helped": true,
+              "takeaway": ""
+            },
+            {
+              "at": 1700150026815,
+              "verdict": "almost",
+              "points": ["missed", "partial", "missed", "hit"]
+            }
+          ]
+        },
+        "val-theory-033": {
+          "verdict": "almost",
+          "at": 1700150012379,
+          "attempts": [
+            {
+              "at": 1700150006865,
+              "verdict": "needs-work",
+              "points": ["partial", "hit", "hit"],
+              "helped": true,
+              "takeaway": "Close, but no bridge to equity value,"
+            },
+            { "at": 1700150012379, "verdict": "almost", "points": ["missed", "hit", "missed"] }
+          ]
+        },
+        "val-intrinsic-078": {
+          "verdict": "needs-work",
+          "at": 1700150009745,
+          "attempts": [
+            {
+              "at": 1700150009745,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "hit", "partial"]
+            }
+          ]
+        },
+        "val-theory-021": {
+          "verdict": "ready",
+          "at": 1700150010900,
+          "attempts": [
+            {
+              "at": 1700150010900,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "takeaway": ":starts with a colon"
+            }
+          ]
+        },
+        "val-relative-027": {
+          "verdict": "almost",
+          "at": 1700150011017,
+          "attempts": [
+            {
+              "at": 1700150011017,
+              "verdict": "almost",
+              "points": ["hit", "hit", "hit", "missed"],
+              "helped": false,
+              "takeaway": "Ends with a comma, then space ,\t"
+            }
+          ]
+        },
+        "val-theory-066": {
+          "verdict": "needs-work",
+          "at": 1700150013560,
+          "attempts": [
+            {
+              "at": 1700150013560,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "partial", "hit"]
+            }
+          ]
+        },
+        "val-relative-042": {
+          "verdict": "needs-work",
+          "at": 1700150018494,
+          "attempts": [
+            {
+              "at": 1700150018494,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "partial", "hit"]
+            }
+          ]
+        },
+        "val-theory-059": {
+          "verdict": "needs-work",
+          "at": 1700150018621,
+          "attempts": [
+            {
+              "at": 1700150018621,
+              "verdict": "needs-work",
+              "points": ["partial", "hit", "hit", "missed"],
+              "helped": true,
+              "takeaway": "Close, but no bridge to equity value,"
+            }
+          ]
+        },
+        "val-relative-026": {
+          "verdict": "needs-work",
+          "at": 1700150019199,
+          "attempts": [
+            {
+              "at": 1700150019199,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "hit", "missed"]
+            }
+          ]
+        },
+        "val-theory-013": {
+          "verdict": "needs-work",
+          "at": 1700150020606,
+          "attempts": [
+            {
+              "at": 1700150020606,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "hit", "partial"]
+            }
+          ]
+        },
+        "val-intrinsic-015": {
+          "verdict": "almost",
+          "at": 1700150021071,
+          "attempts": [
+            {
+              "at": 1700150021071,
+              "verdict": "almost",
+              "points": ["hit", "partial", "hit", "missed"],
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "val-theory-046": {
+          "verdict": "almost",
+          "at": 1700150022825,
+          "attempts": [
+            {
+              "at": 1700150022825,
+              "verdict": "almost",
+              "points": ["hit", "partial", "hit", "hit"],
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "val-theory-062": {
+          "verdict": "almost",
+          "at": 1700150026733,
+          "attempts": [
+            {
+              "at": 1700150026733,
+              "verdict": "almost",
+              "points": ["hit", "missed", "hit", "missed"],
+              "takeaway": "Missed the tax shield: depreciation lowers taxes."
+            }
+          ]
+        },
+        "val-relative-061": {
+          "verdict": "needs-work",
+          "at": 1700150028542,
+          "attempts": [
+            {
+              "at": 1700150028542,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "hit", "hit"]
+            }
+          ]
+        },
+        "mine-2": {
+          "verdict": "almost",
+          "at": 1700150039628,
+          "attempts": [{ "at": 1700150039628, "verdict": "almost", "points": ["missed"] }]
+        }
+      },
+      "sessions": {
+        "bh-j-3": { "val-cagr-limits": { "status": "understood", "at": 1700150042922 } },
+        "val-dcf-6": { "val-cagr-limits": { "status": "understood", "at": 1700150044772 } }
+      },
+      "weak": [
+        ["acc-fs-2", ["Capitalizing vs expensing"]],
+        ["acc-fs-3", ["Depreciation is non-cash", "Capex timing vs depreciation"]],
+        ["val-cft-2", ["SBC in FCF and multiples"]],
+        ["val-cft-3", ["What CAGR misses"]]
+      ]
+    },
+    {
+      "drills": {
+        "cm-macro-007": {
+          "verdict": "needs-work",
+          "at": 1700160003824,
+          "attempts": [
+            {
+              "at": 1700160000030,
+              "verdict": "almost",
+              "points": ["missed", "hit", "partial"],
+              "takeaway": "No terminal value.."
+            },
+            { "at": 1700160003824, "verdict": "needs-work", "points": ["missed", "hit", "missed"] }
+          ]
+        },
+        "cm-hedge-funds-017": {
+          "verdict": "needs-work",
+          "at": 1700160006245,
+          "attempts": [
+            {
+              "at": 1700160006245,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "hit", "missed"]
+            }
+          ]
+        },
+        "cm-macro-012": {
+          "verdict": "almost",
+          "at": 1700160032170,
+          "attempts": [
+            {
+              "at": 1700160010647,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "hit", "partial"],
+              "takeaway": "Close, but no bridge to equity value,"
+            },
+            {
+              "at": 1700160032170,
+              "verdict": "almost",
+              "points": ["hit", "missed", "missed", "missed"]
+            }
+          ]
+        },
+        "cm-hedge-funds-006": {
+          "verdict": "almost",
+          "at": 1700160051888,
+          "attempts": [
+            {
+              "at": 1700160015439,
+              "verdict": "needs-work",
+              "points": ["missed", "partial", "missed", "missed"],
+              "takeaway": "Good structure.  "
+            },
+            {
+              "at": 1700160051888,
+              "verdict": "almost",
+              "points": ["missed", "missed", "partial", "missed"],
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "cm-hedge-funds-008": {
+          "verdict": "needs-work",
+          "at": 1700160019604,
+          "attempts": [
+            { "at": 1700160019604, "verdict": "needs-work", "points": ["missed", "missed", "hit"] }
+          ]
+        },
+        "cm-equity-075": {
+          "verdict": "needs-work",
+          "at": 1700160021120,
+          "attempts": [
+            {
+              "at": 1700160021120,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "partial", "missed"]
+            }
+          ]
+        },
+        "cm-hedge-funds-044": {
+          "verdict": "needs-work",
+          "at": 1700160043894,
+          "attempts": [
+            {
+              "at": 1700160025716,
+              "verdict": "almost",
+              "points": ["missed", "hit", "hit"],
+              "helped": true,
+              "takeaway": "Close, but no bridge to equity value,"
+            },
+            {
+              "at": 1700160038969,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit"],
+              "takeaway": ""
+            },
+            { "at": 1700160043894, "verdict": "needs-work", "points": ["hit", "hit", "missed"] }
+          ]
+        },
+        "cm-macro-015": {
+          "verdict": "needs-work",
+          "at": 1700160029640,
+          "attempts": [
+            {
+              "at": 1700160029640,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "missed", "hit"],
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "cm-hedge-funds-021": {
+          "verdict": "almost",
+          "at": 1700160034869,
+          "attempts": [
+            {
+              "at": 1700160034869,
+              "verdict": "almost",
+              "points": ["missed", "missed", "missed", "missed"],
+              "helped": false
+            }
+          ]
+        },
+        "cm-hedge-funds-023": {
+          "verdict": "needs-work",
+          "at": 1700160043182,
+          "attempts": [
+            {
+              "at": 1700160043182,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "missed", "hit"],
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "cm-macro-004": {
+          "verdict": "needs-work",
+          "at": 1700160046673,
+          "attempts": [
+            {
+              "at": 1700160046673,
+              "verdict": "needs-work",
+              "points": ["partial", "missed", "missed"],
+              "helped": false
+            }
+          ]
+        },
+        "cm-equity-062": {
+          "verdict": "almost",
+          "at": 1700160047342,
+          "attempts": [
+            {
+              "at": 1700160047342,
+              "verdict": "almost",
+              "points": ["partial", "missed", "missed", "missed"]
+            }
+          ]
+        },
+        "cm-equity-071": {
+          "verdict": "almost",
+          "at": 1700160047370,
+          "attempts": [
+            {
+              "at": 1700160047370,
+              "verdict": "almost",
+              "points": ["missed", "missed", "hit"],
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "cm-macro-031": {
+          "verdict": "needs-work",
+          "at": 1700160049271,
+          "attempts": [
+            {
+              "at": 1700160049271,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "missed", "partial"]
+            }
+          ]
+        }
+      },
+      "sessions": {
+        "fm-x-1": { "mkt-sell-discipline": { "status": "shaky", "at": 1700160059868 } },
+        "cm-h-1": { "mkt-alpha": { "status": "understood", "at": 1700160061114 } },
+        "lbo-pe-4": { "mkt-policy-transmission": { "status": "understood", "at": 1700160063136 } },
+        "bh-s-3": { "val-rates-and-value": { "status": "shaky", "at": 1700160068135 } }
+      },
+      "weak": [
+        ["cm-h-1", ["Bull, base and bear cases", "When to exit a position"]],
+        ["val-dcf-2", ["Interest rates and DCF value"]]
+      ]
+    },
+    {
+      "drills": {
+        "cm-debt-063": {
+          "verdict": "needs-work",
+          "at": 1700170041410,
+          "attempts": [
+            {
+              "at": 1700170001180,
+              "verdict": "almost",
+              "points": ["hit", "missed", "hit", "missed"]
+            },
+            {
+              "at": 1700170041410,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "hit", "missed"],
+              "takeaway": "Missed the tax shield: depreciation lowers taxes."
+            }
+          ]
+        },
+        "cm-debt-088": {
+          "verdict": "ready",
+          "at": 1700170003210,
+          "attempts": [
+            {
+              "at": 1700170003210,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "helped": false,
+              "takeaway": ""
+            }
+          ]
+        },
+        "cm-equity-018": {
+          "verdict": "almost",
+          "at": 1700170042354,
+          "attempts": [
+            {
+              "at": 1700170004812,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "missed", "missed"]
+            },
+            {
+              "at": 1700170042354,
+              "verdict": "almost",
+              "points": ["missed", "hit", "missed", "hit"]
+            }
+          ]
+        },
+        "cm-equity-010": {
+          "verdict": "almost",
+          "at": 1700170022639,
+          "attempts": [
+            {
+              "at": 1700170006597,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "hit"],
+              "takeaway": ""
+            },
+            {
+              "at": 1700170022639,
+              "verdict": "almost",
+              "points": ["partial", "missed", "missed"],
+              "helped": false,
+              "takeaway": "Forgot working capital; it ties up cash"
+            }
+          ]
+        },
+        "cm-equity-066": {
+          "verdict": "needs-work",
+          "at": 1700170011348,
+          "attempts": [
+            {
+              "at": 1700170011348,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "hit", "hit"],
+              "takeaway": ":starts with a colon"
+            }
+          ]
+        },
+        "cm-debt-091": {
+          "verdict": "needs-work",
+          "at": 1700170051052,
+          "attempts": [
+            {
+              "at": 1700170013527,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "helped": false
+            },
+            {
+              "at": 1700170032240,
+              "verdict": "almost",
+              "points": ["missed", "hit", "missed", "missed"]
+            },
+            {
+              "at": 1700170051052,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "missed", "partial"],
+              "takeaway": ":starts with a colon"
+            }
+          ]
+        },
+        "cm-equity-053": {
+          "verdict": "almost",
+          "at": 1700170016310,
+          "attempts": [
+            {
+              "at": 1700170016310,
+              "verdict": "almost",
+              "points": ["missed", "hit", "missed", "hit"],
+              "takeaway": ""
+            }
+          ]
+        },
+        "cm-equity-072": {
+          "verdict": "almost",
+          "at": 1700170016895,
+          "attempts": [
+            {
+              "at": 1700170016895,
+              "verdict": "almost",
+              "points": ["hit", "partial", "hit", "missed"]
+            }
+          ]
+        },
+        "cm-equity-034": {
+          "verdict": "needs-work",
+          "at": 1700170019661,
+          "attempts": [
+            {
+              "at": 1700170019661,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "missed", "hit"],
+              "takeaway": ""
+            }
+          ]
+        },
+        "cm-equity-036": {
+          "verdict": "needs-work",
+          "at": 1700170025171,
+          "attempts": [
+            {
+              "at": 1700170025171,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "missed", "hit"],
+              "helped": true
+            }
+          ]
+        },
+        "cm-macro-019": {
+          "verdict": "needs-work",
+          "at": 1700170029768,
+          "attempts": [
+            {
+              "at": 1700170029768,
+              "verdict": "needs-work",
+              "points": ["missed", "partial", "hit", "partial"],
+              "takeaway": "Close, but no bridge to equity value,"
+            }
+          ]
+        },
+        "cm-macro-016": {
+          "verdict": "needs-work",
+          "at": 1700170034763,
+          "attempts": [
+            {
+              "at": 1700170034763,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "missed"],
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "cm-debt-059": {
+          "verdict": "needs-work",
+          "at": 1700170038831,
+          "attempts": [
+            {
+              "at": 1700170036492,
+              "verdict": "almost",
+              "points": ["missed", "missed", "hit"],
+              "takeaway": "Forgot working capital; it ties up cash"
+            },
+            { "at": 1700170038831, "verdict": "needs-work", "points": ["hit", "hit", "missed"] }
+          ]
+        },
+        "cm-equity-067": {
+          "verdict": "almost",
+          "at": 1700170045514,
+          "attempts": [
+            {
+              "at": 1700170045514,
+              "verdict": "almost",
+              "points": ["missed", "hit", "missed", "hit"],
+              "takeaway": ":starts with a colon"
+            }
+          ]
+        },
+        "cm-equity-073": {
+          "verdict": "needs-work",
+          "at": 1700170050189,
+          "attempts": [
+            {
+              "at": 1700170050189,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "hit", "hit"],
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "cm-debt-056": {
+          "verdict": "needs-work",
+          "at": 1700170055444,
+          "attempts": [
+            {
+              "at": 1700170055444,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "partial"],
+              "takeaway": ""
+            }
+          ]
+        }
+      },
+      "sessions": {
+        "cm-t-4": { "mkt-amend-and-extend": { "status": "shaky", "at": 1700170061647 } },
+        "ind-1": { "ev-cumulative-preferred": { "status": "understood", "at": 1700170063001 } }
+      },
+      "weak": [
+        ["ev-cs-4", ["Cumulative vs non-cumulative preferred"]],
+        ["cm-d-4", ["Amend and extend"]]
+      ]
+    },
+    {
+      "drills": {
+        "lbo-modeling-050": {
+          "verdict": "needs-work",
+          "at": 1700180001009,
+          "attempts": [
+            {
+              "at": 1700180001009,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "missed", "missed"]
+            }
+          ]
+        },
+        "lbo-investing-024": {
+          "verdict": "needs-work",
+          "at": 1700180029813,
+          "attempts": [
+            {
+              "at": 1700180002002,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "hit", "missed"],
+              "takeaway": "Forgot working capital; it ties up cash"
+            },
+            {
+              "at": 1700180029813,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "missed", "hit"]
+            }
+          ]
+        },
+        "lbo-modeling-008": {
+          "verdict": "needs-work",
+          "at": 1700180006463,
+          "attempts": [
+            {
+              "at": 1700180006463,
+              "verdict": "needs-work",
+              "points": ["missed", "partial", "hit", "missed"]
+            }
+          ]
+        },
+        "lbo-modeling-052": {
+          "verdict": "needs-work",
+          "at": 1700180007031,
+          "attempts": [
+            {
+              "at": 1700180007031,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "hit", "partial"]
+            }
+          ]
+        },
+        "lbo-investing-039": {
+          "verdict": "needs-work",
+          "at": 1700180032019,
+          "attempts": [
+            {
+              "at": 1700180008061,
+              "verdict": "almost",
+              "points": ["missed", "missed", "hit", "missed"],
+              "takeaway": ":starts with a colon"
+            },
+            { "at": 1700180015693, "verdict": "almost", "points": ["missed", "hit", "hit", "hit"] },
+            {
+              "at": 1700180032019,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "missed", "hit"]
+            }
+          ]
+        },
+        "lbo-modeling-017": {
+          "verdict": "needs-work",
+          "at": 1700180009741,
+          "attempts": [
+            {
+              "at": 1700180009741,
+              "verdict": "needs-work",
+              "points": ["partial", "hit", "hit", "hit"],
+              "helped": false,
+              "takeaway": ":starts with a colon"
+            }
+          ]
+        },
+        "lbo-investing-021": {
+          "verdict": "almost",
+          "at": 1700180010585,
+          "attempts": [
+            {
+              "at": 1700180010585,
+              "verdict": "almost",
+              "points": ["hit", "hit", "missed"],
+              "helped": false,
+              "takeaway": ""
+            }
+          ]
+        },
+        "lbo-investing-019": {
+          "verdict": "needs-work",
+          "at": 1700180012027,
+          "attempts": [
+            {
+              "at": 1700180012027,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "hit", "hit"],
+              "takeaway": "Close, but no bridge to equity value,"
+            }
+          ]
+        },
+        "lbo-modeling-003": {
+          "verdict": "ready",
+          "at": 1700180020340,
+          "attempts": [
+            {
+              "at": 1700180020340,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "takeaway": "Close, but no bridge to equity value,"
+            }
+          ]
+        },
+        "lbo-investing-006": {
+          "verdict": "needs-work",
+          "at": 1700180022817,
+          "attempts": [
+            {
+              "at": 1700180022817,
+              "verdict": "needs-work",
+              "points": ["partial", "hit", "missed", "hit"],
+              "helped": false,
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "lbo-investing-041": {
+          "verdict": "needs-work",
+          "at": 1700180025827,
+          "attempts": [
+            {
+              "at": 1700180025827,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "hit", "hit"]
+            }
+          ]
+        },
+        "lbo-investing-011": {
+          "verdict": "needs-work",
+          "at": 1700180031173,
+          "attempts": [
+            {
+              "at": 1700180031173,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "hit", "hit"],
+              "helped": true,
+              "takeaway": "Forgot working capital; it ties up cash"
+            }
+          ]
+        },
+        "lbo-modeling-053": {
+          "verdict": "almost",
+          "at": 1700180034845,
+          "attempts": [
+            { "at": 1700180034845, "verdict": "almost", "points": ["missed", "partial", "missed"] }
+          ]
+        },
+        "lbo-investing-073": {
+          "verdict": "almost",
+          "at": 1700180038815,
+          "attempts": [
+            {
+              "at": 1700180038815,
+              "verdict": "almost",
+              "points": ["hit", "hit", "hit", "hit"],
+              "helped": true,
+              "takeaway": "Ends with a comma, then space ,\t"
+            }
+          ]
+        },
+        "lbo-modeling-045": {
+          "verdict": "needs-work",
+          "at": 1700180043541,
+          "attempts": [
+            {
+              "at": 1700180043541,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "missed", "hit"],
+              "takeaway": "Close, but no bridge to equity value,"
+            }
+          ]
+        },
+        "lbo-modeling-058": {
+          "verdict": "almost",
+          "at": 1700180044993,
+          "attempts": [
+            { "at": 1700180044993, "verdict": "almost", "points": ["hit", "hit", "missed"] }
+          ]
+        },
+        "lbo-modeling-011": {
+          "verdict": "almost",
+          "at": 1700180048555,
+          "attempts": [
+            {
+              "at": 1700180048555,
+              "verdict": "almost",
+              "points": ["hit", "partial", "missed", "missed"],
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "mine-2": {
+          "verdict": "almost",
+          "at": 1700180058791,
+          "attempts": [{ "at": 1700180058791, "verdict": "almost", "points": ["missed"] }]
+        }
+      },
+      "sessions": {},
+      "weak": [
+        ["ev-cs-2", ["Revolving credit facility"]],
+        ["lbo-pe-1", ["Multiple expansion and exit multiple assumptions"]],
+        ["lbo-pe-5", ["Hurdle rate and preferred return", "Distribution waterfall and GP catch-up"]]
+      ]
+    },
+    {
+      "drills": {
+        "acc-statements-078": {
+          "verdict": "almost",
+          "at": 1700190002884,
+          "attempts": [
+            { "at": 1700190002884, "verdict": "almost", "points": ["partial", "hit", "hit", "hit"] }
+          ]
+        },
+        "acc-analysis-030": {
+          "verdict": "almost",
+          "at": 1700190021477,
+          "attempts": [
+            {
+              "at": 1700190005925,
+              "verdict": "almost",
+              "points": ["hit", "hit", "hit", "hit"],
+              "helped": true,
+              "takeaway": "Forgot working capital; it ties up cash"
+            },
+            {
+              "at": 1700190021477,
+              "verdict": "almost",
+              "points": ["missed", "hit", "hit", "hit"],
+              "helped": false
+            }
+          ]
+        },
+        "acc-analysis-053": {
+          "verdict": "needs-work",
+          "at": 1700190032849,
+          "attempts": [
+            {
+              "at": 1700190005933,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "hit", "missed"]
+            },
+            {
+              "at": 1700190032849,
+              "verdict": "needs-work",
+              "points": ["partial", "missed", "partial", "missed"],
+              "takeaway": "Close, but no bridge to equity value,"
+            }
+          ]
+        },
+        "acc-advanced-048": {
+          "verdict": "needs-work",
+          "at": 1700190008486,
+          "attempts": [
+            {
+              "at": 1700190008482,
+              "verdict": "almost",
+              "points": ["hit", "missed", "partial"],
+              "helped": true
+            },
+            {
+              "at": 1700190008486,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "hit"],
+              "takeaway": "Forgot working capital; it ties up cash"
+            }
+          ]
+        },
+        "acc-statements-045": {
+          "verdict": "needs-work",
+          "at": 1700190012563,
+          "attempts": [
+            { "at": 1700190012563, "verdict": "needs-work", "points": ["missed", "hit"] }
+          ]
+        },
+        "acc-advanced-029": {
+          "verdict": "ready",
+          "at": 1700190060942,
+          "attempts": [
+            {
+              "at": 1700190017151,
+              "verdict": "almost",
+              "points": ["hit", "missed", "missed", "missed"],
+              "takeaway": "Left out the discount rate. 　"
+            },
+            {
+              "at": 1700190060942,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "takeaway": ""
+            }
+          ]
+        },
+        "acc-statements-022": {
+          "verdict": "ready",
+          "at": 1700190025563,
+          "attempts": [
+            { "at": 1700190025563, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "acc-statements-050": {
+          "verdict": "needs-work",
+          "at": 1700190026902,
+          "attempts": [
+            {
+              "at": 1700190026902,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "hit", "missed"],
+              "takeaway": "Missed the tax shield: depreciation lowers taxes."
+            }
+          ]
+        },
+        "acc-statements-030": {
+          "verdict": "ready",
+          "at": 1700190029141,
+          "attempts": [
+            {
+              "at": 1700190029141,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "takeaway": "Missed the tax shield: depreciation lowers taxes."
+            }
+          ]
+        },
+        "acc-advanced-038": {
+          "verdict": "almost",
+          "at": 1700190051475,
+          "attempts": [
+            {
+              "at": 1700190037122,
+              "verdict": "almost",
+              "points": ["hit", "hit", "hit", "missed"],
+              "takeaway": "Ends with a comma, then space ,\t"
+            },
+            {
+              "at": 1700190051475,
+              "verdict": "almost",
+              "points": ["missed", "missed", "hit", "hit"]
+            }
+          ]
+        },
+        "acc-statements-061": {
+          "verdict": "needs-work",
+          "at": 1700190040010,
+          "attempts": [
+            {
+              "at": 1700190040010,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "missed", "hit"]
+            }
+          ]
+        },
+        "acc-statements-026": {
+          "verdict": "almost",
+          "at": 1700190044155,
+          "attempts": [
+            { "at": 1700190044155, "verdict": "almost", "points": ["partial", "hit", "hit"] }
+          ]
+        },
+        "acc-analysis-068": {
+          "verdict": "almost",
+          "at": 1700190046937,
+          "attempts": [
+            {
+              "at": 1700190046937,
+              "verdict": "almost",
+              "points": ["hit", "partial", "partial", "hit"],
+              "takeaway": "Ends with a comma, then space ,\t"
+            }
+          ]
+        },
+        "acc-statements-065": {
+          "verdict": "almost",
+          "at": 1700190051030,
+          "attempts": [
+            {
+              "at": 1700190051030,
+              "verdict": "almost",
+              "points": ["missed", "missed", "hit"],
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "acc-statements-025": {
+          "verdict": "almost",
+          "at": 1700190056304,
+          "attempts": [
+            {
+              "at": 1700190056304,
+              "verdict": "almost",
+              "points": ["missed", "partial", "missed", "hit"],
+              "helped": false
+            }
+          ]
+        },
+        "acc-statements-039": {
+          "verdict": "almost",
+          "at": 1700190060469,
+          "attempts": [
+            { "at": 1700190059100, "verdict": "almost", "points": ["hit", "missed", "missed"] },
+            {
+              "at": 1700190060469,
+              "verdict": "almost",
+              "points": ["missed", "hit", "hit"],
+              "helped": true,
+              "takeaway": "Missed the tax shield: depreciation lowers taxes."
+            }
+          ]
+        },
+        "acc-statements-074": {
+          "verdict": "needs-work",
+          "at": 1700190060386,
+          "attempts": [
+            {
+              "at": 1700190060386,
+              "verdict": "needs-work",
+              "points": ["partial", "hit", "hit", "partial"],
+              "takeaway": "Ends with a comma, then space ,\t"
+            }
+          ]
+        }
+      },
+      "sessions": {
+        "ma-c-2": { "stock-splits-dividends": { "status": "understood", "at": 1700190061914 } }
+      },
+      "weak": [
+        ["acc-fs-1", ["Balance-sheet-only transactions"]],
+        ["acc-fs-2", ["Accrued and prepaid expenses"]],
+        ["acc-fs-3", ["Maintenance vs growth capex"]],
+        ["acc-fsa-2", ["DSO, DIO and DPO"]],
+        ["acc-adv-3", ["PIK interest"]]
+      ]
+    },
+    {
+      "drills": {
+        "bt-logic-006": {
+          "verdict": "needs-work",
+          "at": 1700200034088,
+          "attempts": [
+            { "at": 1700200000826, "verdict": "almost", "points": ["missed", "hit", "hit"] },
+            { "at": 1700200034088, "verdict": "needs-work", "points": ["missed", "missed", "hit"] }
+          ]
+        },
+        "bt-math-007": {
+          "verdict": "almost",
+          "at": 1700200002708,
+          "attempts": [
+            { "at": 1700200002708, "verdict": "almost", "points": ["hit", "missed", "missed"] }
+          ]
+        },
+        "bt-estimation-042": {
+          "verdict": "almost",
+          "at": 1700200003544,
+          "attempts": [
+            {
+              "at": 1700200003544,
+              "verdict": "almost",
+              "points": ["missed", "missed", "partial", "missed"],
+              "helped": false
+            }
+          ]
+        },
+        "bt-estimation-019": {
+          "verdict": "ready",
+          "at": 1700200050866,
+          "attempts": [
+            {
+              "at": 1700200004560,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit"],
+              "helped": false,
+              "takeaway": "Left out the discount rate. 　"
+            },
+            { "at": 1700200013468, "verdict": "almost", "points": ["missed", "missed", "hit"] },
+            {
+              "at": 1700200050866,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit"],
+              "takeaway": "Close, but no bridge to equity value,"
+            }
+          ]
+        },
+        "bt-math-031": {
+          "verdict": "needs-work",
+          "at": 1700200056034,
+          "attempts": [
+            {
+              "at": 1700200006885,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "partial"]
+            },
+            {
+              "at": 1700200056034,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "hit"],
+              "helped": false
+            }
+          ]
+        },
+        "bt-logic-034": {
+          "verdict": "almost",
+          "at": 1700200012670,
+          "attempts": [
+            { "at": 1700200011543, "verdict": "needs-work", "points": ["missed", "missed", "hit"] },
+            { "at": 1700200012670, "verdict": "almost", "points": ["hit", "hit", "missed"] }
+          ]
+        },
+        "bt-estimation-056": {
+          "verdict": "almost",
+          "at": 1700200018419,
+          "attempts": [
+            {
+              "at": 1700200018419,
+              "verdict": "almost",
+              "points": ["partial", "missed", "missed", "hit"]
+            }
+          ]
+        },
+        "bt-logic-027": {
+          "verdict": "needs-work",
+          "at": 1700200035187,
+          "attempts": [
+            {
+              "at": 1700200019976,
+              "verdict": "almost",
+              "points": ["missed", "hit", "missed"],
+              "helped": false,
+              "takeaway": ":starts with a colon"
+            },
+            {
+              "at": 1700200035187,
+              "verdict": "needs-work",
+              "points": ["partial", "partial", "hit"]
+            }
+          ]
+        },
+        "bt-estimation-014": {
+          "verdict": "needs-work",
+          "at": 1700200024430,
+          "attempts": [
+            {
+              "at": 1700200024430,
+              "verdict": "needs-work",
+              "points": ["missed", "partial", "partial", "missed"],
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "bt-logic-001": {
+          "verdict": "almost",
+          "at": 1700200029238,
+          "attempts": [
+            {
+              "at": 1700200029238,
+              "verdict": "almost",
+              "points": ["missed", "hit", "partial", "missed"]
+            }
+          ]
+        },
+        "bt-math-008": {
+          "verdict": "needs-work",
+          "at": 1700200043973,
+          "attempts": [
+            {
+              "at": 1700200031377,
+              "verdict": "almost",
+              "points": ["missed", "hit"],
+              "takeaway": "Forgot working capital; it ties up cash"
+            },
+            { "at": 1700200043973, "verdict": "needs-work", "points": ["hit", "missed", "hit"] }
+          ]
+        },
+        "bt-estimation-053": {
+          "verdict": "needs-work",
+          "at": 1700200039407,
+          "attempts": [
+            {
+              "at": 1700200039407,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "partial", "hit"]
+            }
+          ]
+        },
+        "bt-logic-039": {
+          "verdict": "almost",
+          "at": 1700200047908,
+          "attempts": [
+            { "at": 1700200047908, "verdict": "almost", "points": ["hit", "hit", "missed"] }
+          ]
+        },
+        "bt-logic-047": {
+          "verdict": "needs-work",
+          "at": 1700200054442,
+          "attempts": [
+            {
+              "at": 1700200054442,
+              "verdict": "needs-work",
+              "points": ["missed", "partial", "hit", "missed"]
+            }
+          ]
+        }
+      },
+      "sessions": {
+        "acc-fs-4": { "bt-value-driver": { "status": "understood", "at": 1700200060632 } },
+        "fm-x-2": { "bt-complement-rule": { "status": "understood", "at": 1700200062420 } },
+        "ind-dj-1": { "bt-population-chain": { "status": "understood", "at": 1700200063685 } }
+      },
+      "weak": [["bt-l-1", ["Expected value"]]]
+    },
+    {
+      "drills": {
+        "lbo-investing-085": {
+          "verdict": "ready",
+          "at": 1700210001702,
+          "attempts": [
+            {
+              "at": 1700210001702,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "takeaway": "Missed the tax shield: depreciation lowers taxes."
+            }
+          ]
+        },
+        "lbo-modeling-062": {
+          "verdict": "almost",
+          "at": 1700210002192,
+          "attempts": [
+            { "at": 1700210002192, "verdict": "almost", "points": ["hit", "hit", "missed", "hit"] }
+          ]
+        },
+        "lbo-modeling-043": {
+          "verdict": "almost",
+          "at": 1700210004136,
+          "attempts": [
+            { "at": 1700210004136, "verdict": "almost", "points": ["hit", "partial", "hit", "hit"] }
+          ]
+        },
+        "lbo-investing-036": {
+          "verdict": "ready",
+          "at": 1700210006494,
+          "attempts": [
+            {
+              "at": 1700210006494,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit"],
+              "helped": false,
+              "takeaway": ":starts with a colon"
+            }
+          ]
+        },
+        "lbo-modeling-083": {
+          "verdict": "almost",
+          "at": 1700210007548,
+          "attempts": [
+            {
+              "at": 1700210007548,
+              "verdict": "almost",
+              "points": ["hit", "partial", "hit"],
+              "helped": true
+            }
+          ]
+        },
+        "lbo-investing-023": {
+          "verdict": "almost",
+          "at": 1700210007981,
+          "attempts": [
+            { "at": 1700210007981, "verdict": "almost", "points": ["hit", "partial", "hit", "hit"] }
+          ]
+        },
+        "lbo-investing-079": {
+          "verdict": "almost",
+          "at": 1700210010771,
+          "attempts": [
+            {
+              "at": 1700210010771,
+              "verdict": "almost",
+              "points": ["hit", "partial", "hit", "hit"],
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "lbo-investing-062": {
+          "verdict": "needs-work",
+          "at": 1700210015450,
+          "attempts": [
+            {
+              "at": 1700210015450,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "hit", "partial"],
+              "takeaway": ":starts with a colon"
+            }
+          ]
+        },
+        "lbo-modeling-061": {
+          "verdict": "ready",
+          "at": 1700210054822,
+          "attempts": [
+            {
+              "at": 1700210016574,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "hit"],
+              "takeaway": "Left out the discount rate. 　"
+            },
+            { "at": 1700210033451, "verdict": "ready", "points": ["hit", "hit", "hit"] },
+            { "at": 1700210054822, "verdict": "ready", "points": ["hit", "hit", "hit"] }
+          ]
+        },
+        "lbo-investing-012": {
+          "verdict": "needs-work",
+          "at": 1700210019853,
+          "attempts": [
+            {
+              "at": 1700210019853,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "hit", "hit"],
+              "takeaway": ""
+            }
+          ]
+        },
+        "lbo-modeling-081": {
+          "verdict": "needs-work",
+          "at": 1700210021334,
+          "attempts": [
+            {
+              "at": 1700210021334,
+              "verdict": "needs-work",
+              "points": ["partial", "hit", "hit", "missed"],
+              "takeaway": "Missed the tax shield: depreciation lowers taxes."
+            }
+          ]
+        },
+        "lbo-modeling-027": {
+          "verdict": "needs-work",
+          "at": 1700210039412,
+          "attempts": [
+            {
+              "at": 1700210024419,
+              "verdict": "needs-work",
+              "points": ["partial", "hit", "missed"],
+              "takeaway": "Left out the discount rate. 　"
+            },
+            { "at": 1700210039412, "verdict": "needs-work", "points": ["missed", "hit", "hit"] }
+          ]
+        },
+        "lbo-investing-068": {
+          "verdict": "almost",
+          "at": 1700210044890,
+          "attempts": [
+            {
+              "at": 1700210027918,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "hit", "hit"],
+              "helped": true,
+              "takeaway": ""
+            },
+            {
+              "at": 1700210044890,
+              "verdict": "almost",
+              "points": ["hit", "missed", "hit", "hit"],
+              "helped": false,
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "lbo-modeling-079": {
+          "verdict": "almost",
+          "at": 1700210050243,
+          "attempts": [
+            { "at": 1700210028996, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] },
+            { "at": 1700210050243, "verdict": "almost", "points": ["hit", "hit", "hit", "missed"] }
+          ]
+        },
+        "lbo-investing-026": {
+          "verdict": "almost",
+          "at": 1700210036550,
+          "attempts": [
+            { "at": 1700210036550, "verdict": "almost", "points": ["hit", "missed", "hit", "hit"] }
+          ]
+        },
+        "lbo-investing-075": {
+          "verdict": "ready",
+          "at": 1700210040241,
+          "attempts": [
+            {
+              "at": 1700210040241,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "lbo-investing-009": {
+          "verdict": "ready",
+          "at": 1700210043337,
+          "attempts": [
+            { "at": 1700210043337, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "lbo-investing-086": {
+          "verdict": "needs-work",
+          "at": 1700210047694,
+          "attempts": [
+            {
+              "at": 1700210047694,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "missed", "missed"],
+              "helped": true
+            }
+          ]
+        },
+        "lbo-investing-010": {
+          "verdict": "needs-work",
+          "at": 1700210057025,
+          "attempts": [
+            {
+              "at": 1700210057025,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "hit", "hit"],
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "lbo-modeling-068": {
+          "verdict": "needs-work",
+          "at": 1700210060878,
+          "attempts": [
+            {
+              "at": 1700210060878,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "hit", "missed"]
+            }
+          ]
+        }
+      },
+      "sessions": {
+        "ev-cs-2": { "lbo-lp-gp-structure": { "status": "understood", "at": 1700210071106 } },
+        "fm-x-4": { "lbo-management-team": { "status": "shaky", "at": 1700210074322 } },
+        "cm-d-1": { "lbo-solve-backwards": { "status": "shaky", "at": 1700210075196 } },
+        "acc-adv-2": { "lbo-lp-gp-structure": { "status": "shaky", "at": 1700210078292 } }
+      },
+      "weak": [
+        ["lbo-m-2", ["Downside and multiple cases", "Solving backward from a target return"]],
+        ["lbo-pe-4", ["Operational value creation"]],
+        ["lbo-pe-5", ["Capital calls, dry powder and sub lines", "LPs, GPs and the GP commitment"]],
+        ["lbo-pe-2", ["Management team quality"]]
+      ]
+    },
+    {
+      "drills": {
+        "cm-equity-006": {
+          "verdict": "almost",
+          "at": 1700220015968,
+          "attempts": [
+            {
+              "at": 1700220000672,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit"],
+              "takeaway": "Forgot working capital; it ties up cash"
+            },
+            { "at": 1700220015968, "verdict": "almost", "points": ["hit", "hit", "partial", "hit"] }
+          ]
+        },
+        "cm-debt-082": {
+          "verdict": "ready",
+          "at": 1700220002784,
+          "attempts": [
+            {
+              "at": 1700220002784,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "helped": false,
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "cm-debt-071": {
+          "verdict": "ready",
+          "at": 1700220037623,
+          "attempts": [
+            {
+              "at": 1700220003424,
+              "verdict": "almost",
+              "points": ["hit", "hit", "missed"],
+              "takeaway": "Forgot working capital; it ties up cash"
+            },
+            { "at": 1700220037623, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "cm-equity-016": {
+          "verdict": "almost",
+          "at": 1700220007557,
+          "attempts": [
+            {
+              "at": 1700220007557,
+              "verdict": "almost",
+              "points": ["missed", "hit", "hit", "missed"],
+              "takeaway": ":starts with a colon"
+            }
+          ]
+        },
+        "cm-macro-006": {
+          "verdict": "ready",
+          "at": 1700220010581,
+          "attempts": [
+            {
+              "at": 1700220010581,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "cm-debt-070": {
+          "verdict": "ready",
+          "at": 1700220053695,
+          "attempts": [
+            {
+              "at": 1700220011191,
+              "verdict": "almost",
+              "points": ["missed", "hit", "hit"],
+              "helped": false
+            },
+            {
+              "at": 1700220053695,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit"],
+              "takeaway": "Close, but no bridge to equity value,"
+            }
+          ]
+        },
+        "cm-debt-095": {
+          "verdict": "almost",
+          "at": 1700220051327,
+          "attempts": [
+            {
+              "at": 1700220020939,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "takeaway": "No terminal value.."
+            },
+            { "at": 1700220051327, "verdict": "almost", "points": ["hit", "hit", "hit", "missed"] }
+          ]
+        },
+        "cm-equity-028": {
+          "verdict": "ready",
+          "at": 1700220048210,
+          "attempts": [
+            {
+              "at": 1700220023262,
+              "verdict": "almost",
+              "points": ["missed", "hit", "hit", "hit"],
+              "takeaway": "Left out the discount rate. 　"
+            },
+            {
+              "at": 1700220026773,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "takeaway": ":starts with a colon"
+            },
+            {
+              "at": 1700220048210,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "cm-equity-041": {
+          "verdict": "ready",
+          "at": 1700220025387,
+          "attempts": [
+            {
+              "at": 1700220025387,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "takeaway": "Close, but no bridge to equity value,"
+            }
+          ]
+        },
+        "cm-equity-005": {
+          "verdict": "needs-work",
+          "at": 1700220051182,
+          "attempts": [
+            { "at": 1700220031284, "verdict": "ready", "points": ["hit", "hit", "hit"] },
+            {
+              "at": 1700220047675,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit"],
+              "takeaway": "Left out the discount rate. 　"
+            },
+            {
+              "at": 1700220051182,
+              "verdict": "needs-work",
+              "points": ["partial", "hit", "missed"],
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "cm-equity-043": {
+          "verdict": "almost",
+          "at": 1700220037610,
+          "attempts": [
+            {
+              "at": 1700220034298,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "missed", "missed"],
+              "helped": false,
+              "takeaway": "Close, but no bridge to equity value,"
+            },
+            {
+              "at": 1700220037610,
+              "verdict": "almost",
+              "points": ["partial", "hit", "hit", "missed"],
+              "helped": false
+            }
+          ]
+        },
+        "cm-debt-072": {
+          "verdict": "almost",
+          "at": 1700220037213,
+          "attempts": [
+            {
+              "at": 1700220037213,
+              "verdict": "almost",
+              "points": ["hit", "hit", "missed"],
+              "helped": false,
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "cm-macro-012": {
+          "verdict": "needs-work",
+          "at": 1700220041573,
+          "attempts": [
+            {
+              "at": 1700220041573,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "missed", "hit"]
+            }
+          ]
+        },
+        "cm-debt-084": {
+          "verdict": "ready",
+          "at": 1700220044822,
+          "attempts": [{ "at": 1700220044822, "verdict": "ready", "points": ["hit", "hit", "hit"] }]
+        },
+        "cm-debt-069": {
+          "verdict": "ready",
+          "at": 1700220052522,
+          "attempts": [{ "at": 1700220052522, "verdict": "ready", "points": ["hit", "hit", "hit"] }]
+        },
+        "mine-2": {
+          "verdict": "almost",
+          "at": 1700220061191,
+          "attempts": [{ "at": 1700220061191, "verdict": "almost", "points": ["missed"] }]
+        }
+      },
+      "sessions": {
+        "acc-adv-1": { "mkt-accelerated-bookbuild": { "status": "shaky", "at": 1700220062722 } },
+        "ind-4": { "mkt-underwriting-syndicate": { "status": "understood", "at": 1700220067257 } },
+        "lbo-pe-5": { "mkt-drag-tag": { "status": "shaky", "at": 1700220068592 } },
+        "acc-adv-2": { "mkt-roadshow-bookbuild": { "status": "shaky", "at": 1700220069907 } }
+      },
+      "weak": [
+        ["cm-e-3", ["Roadshow, bookbuilding and allocation"]],
+        ["cm-e-2", ["Drag-along and tag-along rights"]],
+        ["cm-e-4", ["Marketed vs accelerated offerings"]]
+      ]
+    },
+    {
+      "drills": {
+        "acc-statements-060": {
+          "verdict": "almost",
+          "at": 1700230000432,
+          "attempts": [
+            { "at": 1700230000432, "verdict": "almost", "points": ["missed", "partial", "hit"] }
+          ]
+        },
+        "acc-analysis-031": {
+          "verdict": "needs-work",
+          "at": 1700230001583,
+          "attempts": [
+            { "at": 1700230001583, "verdict": "needs-work", "points": ["missed", "partial", "hit"] }
+          ]
+        },
+        "acc-analysis-014": {
+          "verdict": "needs-work",
+          "at": 1700230004812,
+          "attempts": [
+            { "at": 1700230004812, "verdict": "needs-work", "points": ["missed", "partial", "hit"] }
+          ]
+        },
+        "acc-statements-059": {
+          "verdict": "needs-work",
+          "at": 1700230052708,
+          "attempts": [
+            {
+              "at": 1700230005831,
+              "verdict": "needs-work",
+              "points": ["partial", "hit", "hit", "hit"]
+            },
+            {
+              "at": 1700230052708,
+              "verdict": "needs-work",
+              "points": ["partial", "missed", "hit", "hit"],
+              "helped": false,
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "acc-analysis-012": {
+          "verdict": "almost",
+          "at": 1700230007295,
+          "attempts": [
+            {
+              "at": 1700230007295,
+              "verdict": "almost",
+              "points": ["hit", "hit", "missed", "hit"],
+              "helped": false,
+              "takeaway": "Forgot working capital; it ties up cash"
+            }
+          ]
+        },
+        "acc-statements-031": {
+          "verdict": "needs-work",
+          "at": 1700230043141,
+          "attempts": [
+            {
+              "at": 1700230008831,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "hit", "missed"],
+              "helped": false
+            },
+            {
+              "at": 1700230022732,
+              "verdict": "almost",
+              "points": ["missed", "hit", "missed", "partial"],
+              "takeaway": "No terminal value.."
+            },
+            {
+              "at": 1700230043141,
+              "verdict": "needs-work",
+              "points": ["partial", "missed", "missed", "missed"]
+            }
+          ]
+        },
+        "acc-analysis-034": {
+          "verdict": "almost",
+          "at": 1700230010906,
+          "attempts": [
+            {
+              "at": 1700230010906,
+              "verdict": "almost",
+              "points": ["hit", "missed", "missed"],
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "acc-statements-029": {
+          "verdict": "needs-work",
+          "at": 1700230031843,
+          "attempts": [
+            {
+              "at": 1700230014872,
+              "verdict": "needs-work",
+              "points": ["hit", "partial", "missed", "hit"],
+              "takeaway": "Missed the tax shield: depreciation lowers taxes."
+            },
+            {
+              "at": 1700230031843,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "hit", "hit"],
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "acc-analysis-008": {
+          "verdict": "ready",
+          "at": 1700230018574,
+          "attempts": [
+            { "at": 1700230018574, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "acc-statements-046": {
+          "verdict": "needs-work",
+          "at": 1700230024991,
+          "attempts": [
+            {
+              "at": 1700230024991,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "missed"],
+              "helped": false,
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "acc-statements-067": {
+          "verdict": "needs-work",
+          "at": 1700230026803,
+          "attempts": [
+            {
+              "at": 1700230026803,
+              "verdict": "needs-work",
+              "points": ["partial", "missed", "hit", "hit"],
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "acc-statements-047": {
+          "verdict": "needs-work",
+          "at": 1700230027431,
+          "attempts": [
+            {
+              "at": 1700230027431,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "hit", "missed"]
+            }
+          ]
+        },
+        "acc-analysis-050": {
+          "verdict": "needs-work",
+          "at": 1700230030508,
+          "attempts": [
+            {
+              "at": 1700230030508,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "missed", "hit"]
+            }
+          ]
+        },
+        "acc-analysis-035": {
+          "verdict": "needs-work",
+          "at": 1700230032567,
+          "attempts": [
+            {
+              "at": 1700230032567,
+              "verdict": "needs-work",
+              "points": ["missed", "hit", "partial", "missed"],
+              "takeaway": "Close, but no bridge to equity value,"
+            }
+          ]
+        },
+        "acc-analysis-032": {
+          "verdict": "needs-work",
+          "at": 1700230033718,
+          "attempts": [
+            {
+              "at": 1700230033718,
+              "verdict": "needs-work",
+              "points": ["missed", "partial", "partial", "hit"],
+              "takeaway": ""
+            }
+          ]
+        },
+        "acc-analysis-049": {
+          "verdict": "needs-work",
+          "at": 1700230038436,
+          "attempts": [
+            {
+              "at": 1700230038436,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "missed", "hit"]
+            }
+          ]
+        },
+        "acc-statements-066": {
+          "verdict": "needs-work",
+          "at": 1700230046187,
+          "attempts": [
+            {
+              "at": 1700230046187,
+              "verdict": "needs-work",
+              "points": ["partial", "hit", "hit", "hit"],
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "acc-statements-083": {
+          "verdict": "needs-work",
+          "at": 1700230050642,
+          "attempts": [
+            {
+              "at": 1700230050642,
+              "verdict": "needs-work",
+              "points": ["missed", "missed", "partial", "hit"],
+              "helped": false
+            }
+          ]
+        },
+        "mine-2": {
+          "verdict": "almost",
+          "at": 1700230067600,
+          "attempts": [{ "at": 1700230067600, "verdict": "almost", "points": ["missed"] }]
+        }
+      },
+      "sessions": {
+        "acc-fsa-3": { "working-capital-peg": { "status": "shaky", "at": 1700230070225 } },
+        "ind-dj-3": { "stock-based-comp": { "status": "shaky", "at": 1700230071791 } }
+      },
+      "weak": [
+        ["acc-fsa-2", ["Seasonal working capital", "Working capital peg in M&A"]],
+        ["acc-fs-5", ["Stock-based compensation"]]
+      ]
+    },
+    {
+      "drills": {
+        "ma-accretion-066": {
+          "verdict": "almost",
+          "at": 1700240000452,
+          "attempts": [
+            { "at": 1700240000452, "verdict": "almost", "points": ["missed", "hit", "hit", "hit"] }
+          ]
+        },
+        "ma-concepts-015": {
+          "verdict": "ready",
+          "at": 1700240005279,
+          "attempts": [{ "at": 1700240005279, "verdict": "ready", "points": ["hit", "hit", "hit"] }]
+        },
+        "ma-accretion-008": {
+          "verdict": "needs-work",
+          "at": 1700240007288,
+          "attempts": [
+            {
+              "at": 1700240007288,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "hit", "partial"],
+              "takeaway": ""
+            }
+          ]
+        },
+        "ma-accretion-072": {
+          "verdict": "ready",
+          "at": 1700240008917,
+          "attempts": [
+            {
+              "at": 1700240008917,
+              "verdict": "ready",
+              "points": ["hit", "hit", "hit", "hit"],
+              "takeaway": "Ends with a comma, then space ,\t"
+            }
+          ]
+        },
+        "ma-accretion-053": {
+          "verdict": "ready",
+          "at": 1700240012445,
+          "attempts": [
+            {
+              "at": 1700240012445,
+              "verdict": "ready",
+              "points": ["hit", "hit"],
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "ma-concepts-012": {
+          "verdict": "ready",
+          "at": 1700240016484,
+          "attempts": [
+            { "at": 1700240016484, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "ma-accretion-093": {
+          "verdict": "almost",
+          "at": 1700240018212,
+          "attempts": [
+            {
+              "at": 1700240018212,
+              "verdict": "almost",
+              "points": ["hit", "partial", "missed", "hit"],
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "ma-accretion-048": {
+          "verdict": "needs-work",
+          "at": 1700240019589,
+          "attempts": [
+            { "at": 1700240019589, "verdict": "needs-work", "points": ["missed", "hit"] }
+          ]
+        },
+        "ma-accretion-035": {
+          "verdict": "almost",
+          "at": 1700240020646,
+          "attempts": [
+            {
+              "at": 1700240020646,
+              "verdict": "almost",
+              "points": ["hit", "missed", "hit", "hit"],
+              "takeaway": "Good structure.  "
+            }
+          ]
+        },
+        "ma-accretion-062": {
+          "verdict": "needs-work",
+          "at": 1700240023166,
+          "attempts": [
+            {
+              "at": 1700240023166,
+              "verdict": "needs-work",
+              "points": ["partial", "hit", "hit", "missed"],
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "ma-accretion-028": {
+          "verdict": "ready",
+          "at": 1700240027094,
+          "attempts": [{ "at": 1700240027094, "verdict": "ready", "points": ["hit", "hit", "hit"] }]
+        },
+        "ma-concepts-064": {
+          "verdict": "needs-work",
+          "at": 1700240031626,
+          "attempts": [
+            {
+              "at": 1700240031626,
+              "verdict": "needs-work",
+              "points": ["partial", "hit", "hit", "hit"]
+            }
+          ]
+        },
+        "ma-accretion-007": {
+          "verdict": "needs-work",
+          "at": 1700240033116,
+          "attempts": [
+            {
+              "at": 1700240033116,
+              "verdict": "needs-work",
+              "points": ["hit", "missed", "hit", "hit"]
+            }
+          ]
+        },
+        "ma-accretion-076": {
+          "verdict": "needs-work",
+          "at": 1700240033822,
+          "attempts": [
+            {
+              "at": 1700240033822,
+              "verdict": "needs-work",
+              "points": ["hit", "hit", "missed", "hit"],
+              "takeaway": "No terminal value.."
+            }
+          ]
+        },
+        "ma-accretion-054": {
+          "verdict": "ready",
+          "at": 1700240040968,
+          "attempts": [
+            {
+              "at": 1700240038536,
+              "verdict": "almost",
+              "points": ["missed", "hit", "missed", "hit"],
+              "takeaway": "Ends with a comma, then space ,\t"
+            },
+            { "at": 1700240040968, "verdict": "ready", "points": ["hit", "hit", "hit", "hit"] }
+          ]
+        },
+        "ma-accretion-010": {
+          "verdict": "almost",
+          "at": 1700240043438,
+          "attempts": [
+            {
+              "at": 1700240043438,
+              "verdict": "almost",
+              "points": ["hit", "hit", "partial", "hit"],
+              "takeaway": "Ends with a comma, then space ,\t"
+            }
+          ]
+        },
+        "ma-accretion-032": {
+          "verdict": "almost",
+          "at": 1700240046181,
+          "attempts": [
+            {
+              "at": 1700240046181,
+              "verdict": "almost",
+              "points": ["hit", "missed", "hit", "missed"]
+            }
+          ]
+        },
+        "ma-accretion-015": {
+          "verdict": "almost",
+          "at": 1700240049090,
+          "attempts": [
+            {
+              "at": 1700240046298,
+              "verdict": "almost",
+              "points": ["missed", "hit", "hit", "hit"],
+              "helped": true
+            },
+            {
+              "at": 1700240049090,
+              "verdict": "almost",
+              "points": ["hit", "hit", "hit", "hit"],
+              "helped": true,
+              "takeaway": "Close, but no bridge to equity value,"
+            }
+          ]
+        },
+        "ma-concepts-057": {
+          "verdict": "almost",
+          "at": 1700240049113,
+          "attempts": [
+            {
+              "at": 1700240049113,
+              "verdict": "almost",
+              "points": ["partial", "partial", "hit", "partial"],
+              "helped": false,
+              "takeaway": "Left out the discount rate. 　"
+            }
+          ]
+        },
+        "ma-concepts-037": {
+          "verdict": "needs-work",
+          "at": 1700240051328,
+          "attempts": [
+            {
+              "at": 1700240051328,
+              "verdict": "needs-work",
+              "points": ["partial", "hit", "hit", "hit"],
+              "takeaway": "Good structure.  "
+            }
+          ]
+        }
+      },
+      "sessions": {
+        "acc-fsa-2": { "ma-strategic-value": { "status": "shaky", "at": 1700240055102 } }
+      },
+      "weak": [
+        ["ma-ad-6", ["Reps, warranties and indemnification"]],
+        ["ma-c-1", ["Standalone vs strategic value"]],
+        ["ma-ad-1", ["Accretion over time"]]
+      ]
+    }
+  ]
+}

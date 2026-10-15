@@ -101,6 +101,12 @@ struct WaveformView: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var reel = Reel()
 
+    /// Explicit, because the private `reel` would make the memberwise init file-private.
+    init(heard: String, level: @escaping @MainActor () -> Double? = { nil }) {
+        self.heard = heard
+        self.level = level
+    }
+
     var body: some View {
         GeometryReader { geo in
             TimelineView(.animation) { timeline in
