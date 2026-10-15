@@ -469,6 +469,13 @@ struct ChatView: View {
             take()
             model.deliver(in: catalog)
         }
+        // How a turn ended is read out once, when it ends, and only while the Chat is showing (a
+        // reply stopped by leaving isn't).
+        .onChange(of: model.end) { _, end in
+            guard showing, let end else { return }
+            let failure: String? = if case .failed(let f) = end { f.message } else { nil }
+            FailedReplyRow.announce(failure: failure)
+        }
         .onChange(of: speech.transcript) {
             if speech.listening { model.draft = speech.transcript }
         }

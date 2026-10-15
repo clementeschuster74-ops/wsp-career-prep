@@ -751,6 +751,10 @@ private struct SessionScreen: View {
                 guard let last = model.messages.last, last.from == .coach else { return }
                 AccessibilityNotification.Announcement(last.text).post()
             }
+            // A failed reply is read out too, as the reply it stands in for would have been.
+            .onChange(of: model.failed) { _, failed in
+                if failed { FailedReplyRow.announce(failure: CoachAPI.Failure.other.message) }
+            }
         }
         .frame(maxWidth: .infinity)
     }
@@ -787,8 +791,7 @@ private struct SessionScreen: View {
         .motion(Motion.reveal, value: model.typing)
     }
 
-    /// A tutor call that failed: the Chat's failed-reply row and its Retry response, read out as
-    /// the reply it stands in for would have been.
+    /// A tutor call that failed: the Chat's failed-reply row and its Retry response.
     private var failure: some View {
         FailedReplyRow(failure: CoachAPI.Failure.other.message) { model.retry() }
     }
