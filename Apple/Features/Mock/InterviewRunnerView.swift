@@ -605,41 +605,26 @@ private struct RunningInterview: View {
 }
 
 /// "Show interview setup" (round one only, M-40): the coordinator conversation that set this
-/// interview up, collapsed until asked for.
+/// interview up, collapsed until asked for. The system disclosure: its label keeps still while the
+/// thread opens under it.
 private struct SetupDisclosure: View {
     let turns: [Progress.SetupTurn]
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var open = false
-    @State private var hovering = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Button {
-                withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { open.toggle() }
-            } label: {
-                HStack(spacing: 10) {
-                    Image(systemName: open ? "minus" : "plus")
-                        .font(.system(size: 13, weight: .regular))
-                        .frame(width: 15, height: 15)
-                        .accessibilityHidden(true)
-                    Text(open ? "Hide interview setup" : "Show interview setup")
-                        .font(inter(.medium, 13, .footnote))
-                }
-                .foregroundStyle(hovering ? Color.ink : Color.muted)
-                .frame(minHeight: summaryHeight)
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .onHover { hovering = $0 }
-            if open {
-                VStack(alignment: .leading, spacing: 20) {
-                    SetupThread(turns: turns)
-                }
+        DisclosureGroup(isExpanded: $open) {
+            SetupThread(turns: turns)
                 .padding(.top, 20)
-                .transition(Motion.transition(reduceMotion: reduceMotion))
-            }
+        } label: {
+            Text(open ? "Hide interview setup" : "Show interview setup")
+                .font(inter(.medium, 13, .footnote))
+                .foregroundStyle(.muted)
+                // The words swap in place; only the thread below moves.
+                .animation(nil, value: open)
+                .frame(minHeight: summaryHeight)
         }
+        .tint(.muted)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 

@@ -30,7 +30,7 @@ import SwiftUI
 //
 // Native touches: the system back button with its long-press history; the page's name as the bar
 // title (the Mac's window title). No match shows the web's line as the title of the system
-// empty-state layout (`EmptyState`, PlaceholderPage.swift; senior review finding 10), centered in
+// empty-state layout (`EmptyState`, Shared/Components/EmptyState.swift; senior review finding 10), centered in
 // the list's place on every width; VoiceOver reads it as a header, and the change is still announced.
 
 /// The All interviews page (M-01).
