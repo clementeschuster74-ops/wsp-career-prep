@@ -285,7 +285,7 @@ private struct RailContent: View {
             }
             if let new = props.onNewConversation {
                 Button("New conversation", systemImage: "plus.bubble") { new() }
-                    .buttonStyle(.secondary)
+                    .pillButton(.secondary)
             }
         }
         .padding(.top, 14)
@@ -469,9 +469,9 @@ private struct ConversationRowBody: View {
 
 private extension View {
     /// Inter at a text style's size with another weight (the web's regular and medium lines),
-    /// still scaling with Dynamic Type, as PillButtonStyle does.
+    /// still scaling with Dynamic Type, as `pillButton` does.
     func inter(_ style: TextStyle, _ weight: TextStyle.Weight, relativeTo: Font.TextStyle) -> some View {
-        font(.custom(weight.postScriptName, size: style.size, relativeTo: relativeTo)).tracking(style.tracking)
+        font(.inter(weight, size: style.size, relativeTo: relativeTo)).tracking(style.tracking)
     }
 }
 
