@@ -1122,7 +1122,11 @@ private struct QuestionCard: View {
     private var revealButton: some View {
         Button { onReveal(!revealed) } label: {
             Label {
-                Text(verbatim: revealed ? "Hide answer" : "Reveal answer")
+                // Sized to the wider label, so Reveal then Hide never moves the marks.
+                ZStack(alignment: .leading) {
+                    Text(verbatim: "Reveal answer").hidden()
+                    Text(verbatim: revealed ? "Hide answer" : "Reveal answer")
+                }
             } icon: {
                 // Eye and EyeOff, 18 px at a 2 stroke.
                 MetaSymbol(revealed ? "eye.slash" : "eye", size: 18, weight: .medium)
@@ -1356,27 +1360,18 @@ private struct StepButton: View {
 }
 
 extension View {
-    /// The card's Reveal and Back / Next: a system filled capsule, Bankers' Green when it is the
-    /// step to take (Reveal answer, Next once the answer shows), otherwise quiet: Hide answer the
-    /// web's Row Tint pill, Back and Next (`outlined`) its white pill with a Card Border Hover rule
-    /// (QuestionDetail.tsx:229-231). One style that changes only its tint, so a button keeps
-    /// keyboard focus as it flips. Not `.pillButton(prominent ? .brand : .secondary)`: switching its
-    /// kind swaps the button for another (focus is lost) and its label's weight (the label widens as
-    /// it flips).
+    /// The card's Reveal and Back / Next on the shared outline: Bankers' Green when it is the step
+    /// to take (Reveal answer, Next once the answer shows), otherwise quiet: Hide answer the web's
+    /// Row Tint pill, Back and Next (`outlined`) its white pill with a Card Border Hover rule
+    /// (QuestionDetail.tsx:229-231). Only the colours change, so a button keeps keyboard focus as
+    /// it flips and its label never widens.
     fileprivate func studyPill(prominent: Bool, outlined: Bool = false) -> some View {
-        buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
-            #if os(iOS)
-            .controlSize(.large)
-            #endif
-            .tint(prominent ? Color.brand : outlined ? .surface : .row)
-            .foregroundStyle(prominent ? Color.page : .inkStrong)
-            .overlay {
-                Capsule()
-                    .strokeBorder(Color.cardBorderHover)
-                    .opacity(outlined && !prominent ? 1 : 0)
-                    .allowsHitTesting(false)
-            }
+        outlineButton(
+            .capsule,
+            fill: prominent ? Color.brand : outlined ? .surface : .row,
+            border: prominent ? Color.brand : outlined ? .cardBorderHover : .row,
+            foreground: prominent ? Color.page : .inkStrong
+        )
     }
 }
 
@@ -1752,8 +1747,9 @@ private struct ContentsPanel: View {
             .contentShape(.rect)
         }
         #if os(macOS)
-        // A List on the Mac draws a push button otherwise; the row is the target.
-        .buttonStyle(.plain)
+        // A List on the Mac draws a push button otherwise; the row is the target, borderless keeping
+        // the focus ring.
+        .buttonStyle(.borderless)
         #endif
         // The web marks the current row with the Tab fill.
         .listRowBackground(current ? Color.tab : nil)
