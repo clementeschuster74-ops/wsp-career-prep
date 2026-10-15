@@ -502,7 +502,10 @@ private struct PlacementAsk: View {
     }
 
     /// The Dictate pill inside the answer box ("Listening · Stop" while it listens), a system
-    /// button-style toggle.
+    /// button-style toggle. While it listens the web fills it Brand Soft with Brand text
+    /// (PlacementTest.tsx:363-370), which the system's button toggle draws from its tint; the pill
+    /// is `pillButton(.secondary)`'s bordered capsule, written here because that modifier sets its
+    /// own Ink tint inside.
     private var dictate: some View {
         Toggle(isOn: Binding(
             get: { speech.listening },
@@ -519,14 +522,20 @@ private struct PlacementAsk: View {
                 Label {
                     Text(verbatim: "Listening · Stop")
                 } icon: {
-                    Image(systemName: "circle.fill").imageScale(.small).foregroundStyle(Color.brand)
+                    Image(systemName: "circle.fill").imageScale(.small)
                 }
             } else {
                 Label { Text(verbatim: "Dictate") } icon: { Image(systemName: "mic") }
             }
         }
         .toggleStyle(.button)
-        .pillButton(.secondary)
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
+        .tint(speech.listening ? .brand : .ink)
+        #if os(iOS)
+        .controlSize(.large)
+        #endif
+        .font(.inter(.regular, size: TextStyle.label.size, relativeTo: .footnote))
         .motion(Motion.control, value: speech.listening)
     }
 }
