@@ -171,7 +171,7 @@ struct Sidebar: View {
             .contentShape(.rect)
         }
         // Its own hit area, not the whole row's, as the chat rows' "…" buttons need.
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         .popover(
             isPresented: Binding(get: { panel == p }, set: { if !$0, panel == p { panel = nil } }),
             arrowEdge: .trailing
@@ -383,7 +383,7 @@ private struct ProfileSettingsLink: View {
         SettingsLink {
             ProfileAvatar(name: name)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         .accessibilityLabel("\(name), \(roleStore.role): profile and settings")
         .help("Profile and settings")
     }
@@ -420,7 +420,7 @@ struct ChatListRow: View {
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         .accessibilityAddTraits(active ? [.isSelected] : [])
         .overlay(alignment: .trailing) {
             if let pin { more(pin) }
@@ -454,7 +454,7 @@ struct ChatListRow: View {
                     .contentShape(.rect(cornerRadius: 8))
             }
             .menuStyle(.button)
-            .buttonStyle(.plain)
+            .buttonStyle(.borderless)
             .menuIndicator(.hidden)
             .fixedSize()
             .focused(focus, equals: .more(row.id))
