@@ -18,7 +18,7 @@ import SwiftUI
 // - The selects are the system's menu pickers, named "Topic" and "Difficulty" as the web's are,
 //   44 pt tall (a wheel would hide the list behind it).
 // - At accessibility sizes the two selects stack, and a row's number, topic and meta stack above
-//   its wording, so nothing truncates. No match is the system empty-state layout with the web's line.
+//   its wording, so nothing truncates. No match is the web's plain line.
 // - The attached question keeps the web's chip above the field: number · topic, two lines of
 //   wording, Show/Hide answer and Remove; opened, Full answer | Key points (the system's segmented
 //   control, in its own type) over the answer, which scrolls inside at most 200 pt.
@@ -316,7 +316,14 @@ private struct Chooser: View {
         .scrollDismissesKeyboard(.interactively)
         .overlay {
             if let empty = result.empty {
-                EmptyState(empty) { EmptyView() }
+                // The web's plain line: 13 pt Card Body, centred, 24 from the top.
+                Text(empty)
+                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                    .foregroundStyle(.cardBody)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 24)
+                    .frame(maxHeight: .infinity, alignment: .top)
             }
         }
     }

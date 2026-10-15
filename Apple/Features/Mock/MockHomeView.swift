@@ -26,9 +26,8 @@ import SwiftUI
 // - Scrolling the list dismisses the keyboard interactively.
 //
 // Native touches: the system back button with its long-press history; the page's name as the bar
-// title (the Mac's window title); the system search field with its own Clear and Cancel. No match shows the web's line as the title of the system
-// empty-state layout (`EmptyState`, Shared/Components/EmptyState.swift; senior review finding 10), centered in
-// the list's place on every width; VoiceOver reads it as a header, and the change is still announced.
+// title (the Mac's window title); the system search field with its own Clear and Cancel. No match shows the web's plain line in
+// the list's place on every width (polish P-27), and the change is still announced.
 
 /// The All interviews page (M-01).
 struct MockHomeView: View {
@@ -112,10 +111,11 @@ private struct InterviewCatalog: View {
         VStack(alignment: .leading, spacing: 0) {
             Group {
                 if shown.isEmpty {
-                    // The system empty-state layout with the web's line as its title (the web
-                    // shows no icon), in the list's place under the search.
-                    EmptyState(noResults(query)) { EmptyView() }
-                        .frame(maxWidth: .infinity)
+                    // `.interview-no-results`: a plain 14 pt Muted line in the list's place.
+                    Text(noResults(query))
+                        .font(.inter(.regular, size: 14, relativeTo: .subheadline))
+                        .foregroundStyle(.muted)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.vertical, 24)
                 } else if twoColumns {
                     Grid(alignment: .topLeading, horizontalSpacing: 12, verticalSpacing: 12) {
