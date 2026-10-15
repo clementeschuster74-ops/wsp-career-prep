@@ -24,7 +24,8 @@ import AppKit
 // window's `Router.goToPage` as the sidebar does (an iPad with a hardware keyboard lists them when
 // ⌘ is held). On iPhone width ⌘1 to ⌘6 select the destination's tab, or Explore for the three
 // under it. After them, the system's Show or Hide Sidebar (⌃⌘S, `SidebarCommands`) in place of
-// the web's sidebar toggle.
+// the web's sidebar toggle, and Show or Hide Inspector (⌃⌘I, `InspectorCommands`) for a study
+// session's "In this session" panel.
 // Native touches: the View menu's destinations and their ⌘-number shortcuts (the standard Mac way
 // to reach the sidebar's rows; nothing new is reachable).
 
@@ -49,6 +50,8 @@ struct WSPPrepApp: App {
         .commands {
             // View › Show or Hide Sidebar, ⌃⌘S: the system sidebar's own command.
             SidebarCommands()
+            // View › Show or Hide Inspector, ⌃⌘I: a study session's "In this session".
+            InspectorCommands()
             AppCommands()
         }
         #if os(macOS)

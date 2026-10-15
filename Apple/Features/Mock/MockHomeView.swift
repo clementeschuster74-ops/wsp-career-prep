@@ -7,8 +7,8 @@ import SwiftUI
 //
 // Look, from the React markup and src/index.css (`.interview-suggestion*`, `.interview-no-results`):
 // each interview a card (Card fill, Card Border, 12 pt corners, 16 pt padding) with the title (15
-// medium), detail (13, Card Body), "time · difficulty" (12, Muted) and a muted arrow, Row fill and
-// the hover border under the pointer. The list rises in once (`enter-rise`), not at all with Reduce Motion.
+// medium), detail (13, Card Body), "time · difficulty" (12, Muted) and a muted arrow; the system's
+// press and pointer highlight stand in for the web's hover. The list rises in once (`enter-rise`), not at all with Reduce Motion.
 //
 // What moved and why, on every width: the web's breadcrumb row (back box, "AI Coach / Study /
 // Mock / All interviews") and the page's h1 are the system navigation
@@ -196,33 +196,17 @@ private struct SuggestionRow: View {
             }
             .padding(16)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            // `.interview-suggestion`: Card fill, Card Border, 12 pt corners.
+            .background(Color.card, in: .rect(cornerRadius: 12, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.cardBorder, lineWidth: 1) }
+            .contentShape(.rect(cornerRadius: 12, style: .continuous))
         }
-        .buttonStyle(SuggestionCardStyle())
+        // The system's press and focus effect, and (iPad) its pointer highlight for the web's hover.
+        .buttonStyle(.plain)
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
         .accessibilityLabel(Text(verbatim: "\(item.title). \(item.detail). \(meta)"))
-    }
-}
-
-/// `.interview-suggestion`: a Card with a Card Border, the hover border and Row fill under the
-/// pointer or while pressed.
-private struct SuggestionCardStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        SuggestionCard(configuration: configuration)
-    }
-}
-
-private struct SuggestionCard: View {
-    let configuration: ButtonStyleConfiguration
-    @State private var hovering = false
-
-    var body: some View {
-        let lit = hovering || configuration.isPressed
-        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
-        configuration.label
-            .background(lit ? Color.row : Color.card, in: shape)
-            .overlay(shape.strokeBorder(lit ? Color.cardBorderHover : Color.cardBorder, lineWidth: 1))
-            .contentShape(shape)
-            .onHover { hovering = $0 }
-            .motion(Motion.feedback, value: lit)
     }
 }
 

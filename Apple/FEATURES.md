@@ -426,9 +426,9 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | S-32 | Handoff from start screen sent as opening turn, consumed once | src/components/session/SessionView.tsx:119-129,321-327 | Same | Same | 4 | built |
 | S-33 | Session voice (GPT-Live; auto-start from handoff once) | src/components/session/SessionView.tsx:69-70,185,191-202 | Voice view (§8 item 5) | Same | 4 | planned |
 | S-34 | Session dictation (editing stops it; errors) | src/components/session/SessionView.tsx:516-531 | Composer mic | Same | 4 | built |
-| S-35 | "In this session" rail (N of M understood · K shaky; marks; current highlighted) | src/components/session/SessionRail.tsx:95-162,205-249 | Concept sheet (S-37) | The web's 320 pt rail at the chat's right (≥1100 pt) | 4 | built |
+| S-35 | "In this session" rail (N of M understood · K shaky; marks; current highlighted) | src/components/session/SessionRail.tsx:95-162,205-249 | Concept sheet (S-37) | The inspector's trailing column (320 pt, the web's rail), shown on open | 4 | built |
 | S-36 | Rail conversations list + New conversation (after student spoke) | src/components/session/SessionRail.tsx:163-199 | In concept sheet | In the rail | 4 | built |
-| S-37 | Concept sheet "Concept X of Y" (bottom sheet on phones) | src/components/session/SessionRail.tsx:35-90 | Toolbar button → sheet with detents | n/a (inspector) | 4 | built |
+| S-37 | Concept sheet "Concept X of Y" (bottom sheet on phones) | src/components/session/SessionRail.tsx:35-90 | Toolbar button → the inspector as a sheet with detents | Toolbar button at every width, showing and hiding the inspector column | 4 | built |
 | S-38 | Rail only for tutored lessons | src/components/session/SessionView.tsx:100,444-456 | Same | Same | 4 | built |
 | S-39 | Reliability: abort on leave, reset wins, double submit sends one | src/components/session/SessionView.tsx:171-177,364-406 | Task cancellation + guards | Same | 4 | built |
 | S-40 | Custom session build steps and plan (dormant; switched off) | src/components/session/SessionView.tsx:583-668; src/App.tsx:59-63 | Kept off, as on web | Same | 4 | built |

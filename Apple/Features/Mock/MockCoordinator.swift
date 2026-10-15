@@ -18,17 +18,17 @@ import SwiftUI
 // guidelines: the system back button and edge swipe at every depth): Back, with the rest of the
 // stack in its long-press list, the Mock chip and "Setup" as the title (the Mac's window title).
 // "AI Coach" is the AI Coach tab or sidebar item.
-// iPhone presentation, against the web at 375 px (shot mobile/35-mock-new): the rest keeps the
-// web's phone layout and order: the coordinator's lines and the student's bubbles, then the open
-// question's card in the flow of the page (filling the screen when the thread is short, so the card
-// sits at the bottom, as the web's stage does), then "Type instead". As on the web the card
-// replaces the composer; "Type instead" (or "Something else" in the card) swaps in the composer,
-// which rides above the keyboard in the bottom safe-area inset with "Show choices" over it. Nothing
-// is hidden or reordered. iPad and Mac follow Laptop L (laptop-l/35-mock-new): the thread in an
-// 820 pt column, and the card docked above the composer at the bottom, both always shown (no
-// switch). At accessibility text sizes, or in a window too short for the docked card, the card goes
-// into the page flow as on the phone (the web's stage scrolls as one piece at 200% zoom) while the
-// composer stays docked.
+// iPhone presentation, against the web at 375 px (shot mobile/35-mock-new): the web's phone order:
+// the coordinator's lines and the student's bubbles, then the open question's card, then "Type
+// instead". The card is docked in the bottom bar, in thumb reach, rather than at the end of the
+// page (native spec, Mock interviews; web-fixes row). As on the web the card replaces the composer;
+// "Type instead" (or "Something else" in the card) swaps in the composer, which rides above the
+// keyboard in the same bar with "Show choices" over it. Nothing is hidden or reordered. iPad and Mac
+// follow Laptop L (laptop-l/35-mock-new): the thread in an 820 pt column, and the card docked above
+// the composer at the bottom, both always shown (no switch). On every width, at accessibility text
+// sizes or when the card is taller than 60% of the screen, the card goes into the page flow
+// (filling the screen when the thread is short, so the card sits at the bottom, as the web's stage
+// does; the web's stage scrolls as one piece at 200% zoom) while the composer stays docked.
 // Native touches: the system back button with its long-press history and edge swipe at every
 // depth; the Mock chip as a bar item after Back (the Mac's centre item); the dock in the system's
 // safe-area bar, with the scroll edge effect in place of a painted fade.
@@ -589,7 +589,9 @@ private struct MockSetupScreen: View {
     @State private var audio = ConversationVoice()
     /// On a phone the open card replaces the composer; "Type instead" swaps them.
     @State private var ownWords = false
-    @State private var size: CGSize = .zero
+    @State private var width: CGFloat = 0
+    /// The screen's height without the keyboard, so raising it can't move the card out of the bar.
+    @State private var height: CGFloat = 0
     @State private var viewport: CGFloat = 0
     @State private var cardHeight: CGFloat = 0
     @FocusState private var field: Bool
@@ -602,10 +604,11 @@ private struct MockSetupScreen: View {
     /// The composer is in use: typing, dictating or voice (the web's `data-own-words`).
     private var inOwnWords: Bool { ownWords || audio.voiceActive || dictating }
     /// The workspace's gutter (`clamp(28px, 3.5vw, 64px)`, 12 px on phones).
-    private var gutter: CGFloat { regular ? min(64, max(28, size.width * 0.035)) : 12 }
-    /// iPad and Mac dock the card above the composer, as at Laptop L, while it fits.
+    private var gutter: CGFloat { regular ? min(64, max(28, width * 0.035)) : 12 }
+    /// The card docks in the bottom bar while it fits in 60% of the screen: above the composer on
+    /// iPad and Mac (Laptop L), in the composer's place on iPhone.
     private var docked: Bool {
-        regular && !typeSize.isAccessibilitySize && (size.height == 0 || cardHeight <= size.height * 0.6)
+        !typeSize.isAccessibilitySize && (height == 0 || cardHeight <= height * 0.6)
     }
     /// The phone's swap between the card and the composer (the web at 700 px and below).
     private var swaps: Bool { !regular }
@@ -653,7 +656,12 @@ private struct MockSetupScreen: View {
             // Again once the new card has been measured (the web's effect runs after layout).
             .onChange(of: cardHeight) { follow(proxy) }
         }
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .background {
+            Color.clear
+                .ignoresSafeArea(.keyboard)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        }
         .background(.page)
         .coachBreadcrumb(.mock, current: "Setup")
         .conversationVoice(audio, draft: $model.draft, reply: model.lastAgentText, active: active)
@@ -734,34 +742,28 @@ private struct MockSetupScreen: View {
             // keyboard once the composer lets it go).
             if wasOwnWords { field = false } else { Task { field = true } }
         } label: {
-            HStack(spacing: 8) {
-                Image(systemName: ownWords ? "checklist" : "keyboard")
-                    .font(.system(size: 15, weight: .regular))
-                    .accessibilityHidden(true)
-                Text(ownWords ? "Show choices" : "Type instead")
-                    .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13.5, relativeTo: .footnote))
-            }
-            .padding(.horizontal, 12)
-            .frame(minHeight: 44)
-            .contentShape(.rect(cornerRadius: 8))
+            Label(ownWords ? "Show choices" : "Type instead", systemImage: ownWords ? "checklist" : "keyboard")
         }
-        .buttonStyle(DockSwitchStyle())
+        // `.mock-dock-switch`: the app's quiet text button.
+        .pillButton(.quiet)
         .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
-    /// iPad and Mac: the composer (and the docked card). iPhone: the composer only while it's in
-    /// use, with "Show choices" over it; otherwise the card in the page stands in for it.
+    /// iPad and Mac: the composer and the docked card. iPhone: the docked card with "Type
+    /// instead", or, while it's in use, the composer with "Show choices" over it; with the card in
+    /// the page and the composer not in use, nothing.
     @ViewBuilder private var dock: some View {
-        if !swaps || inOwnWords {
+        if !swaps || inOwnWords || docked {
             dockContent
         }
     }
 
     private var dockContent: some View {
-        VStack(spacing: 0) {
-            if docked { card }
+        let typing = swaps && inOwnWords
+        return VStack(spacing: 0) {
+            if docked && !typing { card }
             if swaps { switchButton.padding(.bottom, 8) }
-            composer
+            if !swaps || typing { composer }
         }
         .frame(maxWidth: 820)
         .padding(.top, 12)
@@ -814,26 +816,6 @@ private struct MockSetupScreen: View {
         let awaiting = message != nil && model.turns.count == 1
         if let message { Task { await model.say(message) } }
         if voice && active { audio.onVoice(awaitingReply: awaiting) }
-    }
-}
-
-/// "Type instead" / "Show choices": Muted text, Row and Ink Strong on hover (`.mock-dock-switch`).
-private struct DockSwitchStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        DockSwitch(configuration: configuration)
-    }
-}
-
-private struct DockSwitch: View {
-    let configuration: ButtonStyleConfiguration
-    @State private var hovering = false
-
-    var body: some View {
-        let lit = hovering || configuration.isPressed
-        configuration.label
-            .foregroundStyle(lit ? Color.inkStrong : .muted)
-            .background(lit ? Color.row : .clear, in: .rect(cornerRadius: 8))
-            .onHover { hovering = $0 }
     }
 }
 
