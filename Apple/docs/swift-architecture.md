@@ -6,7 +6,8 @@ says which web file becomes which Swift file; the web file is the spec for behav
 
 ## 1. Ground rules
 
-- **Read first:** your web file and its tests, its rows in `Apple/FEATURES.md`, `DESIGN.md`,
+- **Read first:** your web file and its tests, its rows in `Apple/FEATURES.md`, `Apple/DESIGN.md`
+  (the native look; it points into `DESIGN.md` for each web component), `DESIGN.md`,
   `Apple/docs/questions-spec.md` for anything in Questions, and the Swift files of everything your
   web file imports (port-map's "Imports" column). Those Swift files exist when your wave starts;
   read them and call what they actually declare.
@@ -265,11 +266,12 @@ you need in your report. Live voice (GPT-Live) is deferred.
 - **Checks:** reviewers check every view against the React file and `src/index.css`; the Mac
   thread compares running screens with the web side by side and reports mismatches and web
   breakage.
-- **Look:** `DESIGN.md` translated to native. Paper background (`.page`), ink text, Bankers'
-  Green (`.brand`) only for selected, current or improving. Colors only through the `Token`
-  `ShapeStyle`s (`.ink`, `.muted`, `.brand`, `.cardBorder`, …), never literals. Text through
-  `.textStyle(.title)` etc. (Inter scaled with Dynamic Type); numbers `.monospacedDigit()`.
-  Rows between dividers, not boxed cards. Liquid Glass only on system chrome.
+- **Look:** `Apple/DESIGN.md`, which is `DESIGN.md` translated to native. Paper background
+  (`.page`), ink text, Bankers' Green (`.brand`) only for selected, current or improving.
+  Colors only through the `Token` `ShapeStyle`s (`.ink`, `.muted`, `.brand`, `.cardBorder`, …),
+  never literals. Text through `.textStyle(.title)` etc. (Inter scaled with Dynamic Type);
+  numbers `.monospacedDigit()`. Rows between dividers, not boxed cards. Liquid Glass only on
+  system chrome.
 - **Motion:** `Motion.navigation`, `.control`, `.reveal`, `.disclosure`, `.morph`, `.grow` via
   `.motion(_:value:)` or `withAnimation(Motion.resolved(…, reduceMotion:))`; transitions via
   `Motion.transition(reduceMotion:)`. Read `@Environment(\.accessibilityReduceMotion)`. Scores
@@ -303,10 +305,12 @@ you need in your report. Live voice (GPT-Live) is deferred.
   `.fullScreenCover` on iPhone only.
 - **Composers** (drill, Chat, study, mock) sit in `.safeAreaInset(edge: .bottom)` so they ride
   above the keyboard, with `.scrollDismissesKeyboard(.interactively)`; never an overlay.
-- **Impeccable:** before you finish, run the critique, adapt and polish passes in your head
-  against your screen: hierarchy (the question and the next action outrank everything), one
-  primary action, nothing decorative, every state (empty, loading, error, offline, long text,
-  AX5, dark) handled.
+- **Impeccable:** its context for the native app is `Apple/PRODUCT.md` and `Apple/DESIGN.md`
+  (platform `ios`, so its iOS rules apply), which it reads when the target is under `Apple/`.
+  Before you finish, run the critique, adapt and polish passes in your head against your
+  screen: hierarchy (the question and the next action outrank everything), one primary action,
+  nothing decorative, every state (empty, loading, error, offline, long text, AX5, dark)
+  handled.
 - Give each screen a `#Preview` that loads the real catalog:
   `.environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))`
   plus the stores it reads (`.environment(ProgressStore.shared)`).

@@ -41,6 +41,20 @@ struct TokenTests {
         #expect(Token.scrimOpacity == 0.25)
     }
 
+    /// Apple/DESIGN.md's color tokens, which Impeccable reads, match `Token`: `name` is the light
+    /// value and `name-dark` the dark one.
+    @Test func designDocMatchesTokens() throws {
+        let doc = try String(contentsOf: URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../DESIGN.md"), encoding: .utf8)
+        let colors = doc.matches(of: /\n  ([a-z0-9-]+): '#([0-9a-f]{6})'/)
+        #expect(colors.count > 40)
+        for color in colors {
+            let name = String(color.1)
+            let isDark = name.hasSuffix("-dark")
+            let token = try #require(Token(rawValue: isDark ? String(name.dropLast(5)) : name), "\(name) is not a Token")
+            #expect((isDark ? token.hex.dark : token.hex.light) == UInt32(color.2, radix: 16), "\(name)")
+        }
+    }
+
     @Test func interIsRegistered() {
         TextStyle.registerFonts()
         for weight in [TextStyle.Weight.regular, .medium, .semibold, .bold] {
