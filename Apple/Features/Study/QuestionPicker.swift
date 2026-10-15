@@ -238,9 +238,12 @@ private struct Chooser: View {
             searchText: { index[$0.id] ?? Questions.searchText($0) }
         )
         page(result)
-            // The count line is the web's `role="status"`: each new count is read out.
+            // The count line is the web's polite `role="status"`: each new count is read out at
+            // low priority, so it doesn't cut off VoiceOver's echo of the typing.
             .onChange(of: result.status) { _, now in
-                AccessibilityNotification.Announcement(now).post()
+                var line = AttributedString(now)
+                line.accessibilitySpeechAnnouncementPriority = .low
+                AccessibilityNotification.Announcement(line).post()
             }
             .task(id: ObjectIdentifier(catalog)) {
                 let catalog = self.catalog
