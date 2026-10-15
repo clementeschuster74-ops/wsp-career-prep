@@ -22,7 +22,9 @@ import AppKit
 //
 // View menu: the six destinations in the web's sidebar order, ⌘1 to ⌘6, through the focused
 // window's `Router.goToPage` as the sidebar does (an iPad with a hardware keyboard lists them when
-// ⌘ is held). On iPhone width ⌘1 to ⌘6 select the destination's tab, or More for the three under it.
+// ⌘ is held). On iPhone width ⌘1 to ⌘6 select the destination's tab, or Explore for the three
+// under it. After them, the system's Show or Hide Sidebar (⌃⌘S, `SidebarCommands`) in place of
+// the web's sidebar toggle.
 // Native touches: the View menu's destinations and their ⌘-number shortcuts (the standard Mac way
 // to reach the sidebar's rows; nothing new is reachable).
 
@@ -44,7 +46,11 @@ struct WSPPrepApp: App {
         WindowGroup {
             RootView()
         }
-        .commands { AppCommands() }
+        .commands {
+            // View › Show or Hide Sidebar, ⌃⌘S: the system sidebar's own command.
+            SidebarCommands()
+            AppCommands()
+        }
         #if os(macOS)
         .defaultSize(width: 1280, height: 800)
         #endif
