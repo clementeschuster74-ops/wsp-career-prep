@@ -5,6 +5,8 @@ nearest SF Symbol. Run after `npm ci`; picosvg outlines Lucide's strokes, which 
     uv run --with picosvg==0.23.0 python3 Apple/scripts/make-symbols.py
 
 Writes Apple/App/Assets.xcassets/{Lucide,Phosphor}/<name>.symbolset, used as `Image("lucide.save")`.
+The symbols are derived from those packages, so their licenses ship in
+Apple/App/THIRD_PARTY_NOTICES.md.
 Each is a static template with all 27 variants. The icon's box is the point size, so
 `.font(.system(size: 16, weight: .medium))` draws the web's 16 px icon. The weight picks Lucide's
 strokeWidth: Regular 1.75, Medium 2 (Lucide's default), Semibold 2.25, Bold 2.5. Phosphor keeps its
