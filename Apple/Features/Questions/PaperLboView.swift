@@ -9,30 +9,37 @@ import SwiftUI
 /// It scrolls itself, so the Question Bank shows it as the tab's whole content, not inside another
 /// vertical scroll view.
 struct PaperLboView: View {
-    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.isRegularWidth) private var isRegularWidth
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var draft: PaperLbo.LboDraft
     /// The saved case as UserDefaults holds it, watched so another window's save replaces this one's.
-    @AppStorage(PaperLbo.LBO_KEY) private var saved: String?
+    @AppStorage private var saved: String?
     @State private var saveFailed = false
     @State private var errors = LboEstimateErrors()
     /// The level a new case is waiting to replace the typed estimates with, while that is confirmed.
     @State private var confirming: PaperLbo.LboLevel?
+    /// The control that asked for the new case (New case or Difficulty), to get focus back on Keep working.
+    @State private var askedFrom: LboAsker?
     @State private var timer = PaperLboTimer()
     @State private var assumptionsOpen = false
     @FocusState private var focus: LboFocus?
     @AccessibilityFocusState private var spoken: LboSpoken?
 
-    init() {
-        _draft = State(initialValue: PaperLbo.readDraft())
+    /// Where the case is saved: the standard defaults, or a throwaway suite in previews.
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = .standard) {
+        self.defaults = defaults
+        _draft = State(initialValue: PaperLbo.readDraft(from: defaults))
+        _saved = AppStorage(PaperLbo.LBO_KEY, store: defaults)
     }
 
     private var lboCase: PaperLbo.LboCase { PaperLbo.caseFor(draft.caseId) ?? PaperLbo.LBO_CASES[0] }
     private var level: PaperLbo.LboLevel { PaperLbo.levelOf(lboCase.id) }
     private var solved: Bool { draft.status != .draft }
-    private var compact: Bool { sizeClass != .regular }
+    private var compact: Bool { !isRegularWidth }
     private var large: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
@@ -108,6 +115,7 @@ struct PaperLboView: View {
         .onDisappear {
             timer = PaperLboTimer()
             confirming = nil
+            askedFrom = nil
             errors = LboEstimateErrors()
         }
         .onChange(of: saveFailed) { _, failed in
@@ -142,8 +150,10 @@ struct PaperLboView: View {
                 let buttons = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
                     : AnyLayout(HStackLayout(spacing: 10))
                 buttons {
-                    Button { askNextCase(level) } label: { Text(verbatim: "New case") }
+                    Button { askNextCase(level, from: .newCase) } label: { Text(verbatim: "New case") }
                         .buttonStyle(.secondary)
+                        .focused($focus, equals: .asker(.newCase))
+                        .accessibilityFocused($spoken, equals: .asker(.newCase))
                     Button { toggleTimer() } label: {
                         Text(verbatim: timer.status == .running ? "Pause timer"
                             : timer.status == .paused ? "Resume timer" : "Start timer")
@@ -187,7 +197,7 @@ struct PaperLboView: View {
         let blurb = PaperLbo.LBO_LEVELS.first { $0.id == level }?.blurb ?? ""
         let selection = Binding<PaperLbo.LboLevel>(
             get: { level },
-            set: { if $0 != level { askNextCase($0) } }
+            set: { if $0 != level { askNextCase($0, from: .difficulty) } }
         )
         return VStack(alignment: .leading, spacing: 10) {
             Text(verbatim: "Difficulty")
@@ -208,6 +218,8 @@ struct PaperLboView: View {
                 }
             }
             .accessibilityHint(Text(verbatim: blurb))
+            .focused($focus, equals: .asker(.difficulty))
+            .accessibilityFocused($spoken, equals: .asker(.difficulty))
             Text(verbatim: blurb)
                 .textStyle(.body)
                 .foregroundStyle(.muted)
@@ -236,7 +248,7 @@ struct PaperLboView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityFocused($spoken, equals: .confirm)
             layout {
-                Button { confirming = nil } label: { Text(verbatim: "Keep working") }
+                Button { keepWorking() } label: { Text(verbatim: "Keep working") }
                     .buttonStyle(.secondary)
                     .focused($focus, equals: .keep)
                 Button { nextCase(to) } label: { Text(verbatim: "Replace") }
@@ -308,7 +320,7 @@ struct PaperLboView: View {
 
     private func update(_ next: PaperLbo.LboDraft) {
         draft = next
-        saveFailed = !PaperLbo.saveDraft(next)
+        saveFailed = !PaperLbo.saveDraft(next, to: defaults)
     }
 
     private func estimate(_ kind: PaperLbo.EstimateKind, _ value: String) {
@@ -325,6 +337,7 @@ struct PaperLboView: View {
         update(PaperLbo.newDraft(PaperLbo.nextCaseId(to, after: to == level ? lboCase.id : nil)))
         errors = LboEstimateErrors()
         confirming = nil
+        askedFrom = nil
         timer = PaperLboTimer()
         assumptionsOpen = false
         // A keyboard user lands in the first field, as on the web; a phone keeps its keyboard down
@@ -333,20 +346,33 @@ struct PaperLboView: View {
     }
 
     /// Typed estimates are only replaced once confirmed.
-    private func askNextCase(_ to: PaperLbo.LboLevel) {
+    private func askNextCase(_ to: PaperLbo.LboLevel, from asker: LboAsker) {
         if solved || (Utils.trim(draft.moicInput).isEmpty && Utils.trim(draft.irrInput).isEmpty) {
             return nextCase(to)
         }
         confirming = to
+        askedFrom = asker
         Task {
             focus = .keep
             spoken = .confirm
         }
     }
 
+    /// Keeps the estimates and gives focus back to the control that asked (PaperLbo.tsx:258).
+    private func keepWorking() {
+        confirming = nil
+        guard let asker = askedFrom else { return }
+        askedFrom = nil
+        Task {
+            focus = .asker(asker)
+            spoken = .asker(asker)
+        }
+    }
+
     private func finish(_ status: PaperLbo.LboDraft.Status) {
         timer = timer.halted(.stopped)
         confirming = nil
+        askedFrom = nil
         focus = nil
         var next = draft
         next.status = status
@@ -436,8 +462,9 @@ enum PaperLboFormat {
 
 // MARK: - Pieces
 
-private enum LboFocus: Hashable { case moic, irr, keep }
-private enum LboSpoken: Hashable { case confirm, solution }
+private enum LboAsker: Hashable { case newCase, difficulty }
+private enum LboFocus: Hashable { case moic, irr, keep, asker(LboAsker) }
+private enum LboSpoken: Hashable { case confirm, solution, asker(LboAsker) }
 private enum LboAnchor: Hashable { case top }
 
 private struct LboEstimateErrors: Equatable {
@@ -447,7 +474,7 @@ private struct LboEstimateErrors: Equatable {
 
 /// The case as one tinted paragraph, its figures in strong ink.
 private struct LboBrief: View {
-    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.isRegularWidth) private var isRegularWidth
     let c: PaperLbo.LboCase
 
     var body: some View {
@@ -457,8 +484,8 @@ private struct LboBrief: View {
             .foregroundStyle(.cardBody)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, sizeClass == .regular ? 24 : 16)
-            .padding(.vertical, sizeClass == .regular ? 20 : 16)
+            .padding(.horizontal, isRegularWidth ? 24 : 16)
+            .padding(.vertical, isRegularWidth ? 20 : 16)
             .background(.surface, in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.cardBorder))
     }
@@ -554,7 +581,7 @@ private struct LboEstimateField: View {
 
 /// The solution: returns first, the grade, the workings, the sensitivity grid and Next case.
 private struct LboSolution: View {
-    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.isRegularWidth) private var isRegularWidth
     @Environment(\.dynamicTypeSize) private var typeSize
 
     let c: PaperLbo.LboCase
@@ -569,7 +596,7 @@ private struct LboSolution: View {
 
     @State private var calculationsOpen = false
 
-    private var compact: Bool { sizeClass != .regular }
+    private var compact: Bool { !isRegularWidth }
     private var large: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
@@ -1040,5 +1067,5 @@ private extension View {
 }
 
 #Preview {
-    PaperLboView()
+    PaperLboView(defaults: UserDefaults(suiteName: "PaperLboView preview") ?? .standard)
 }

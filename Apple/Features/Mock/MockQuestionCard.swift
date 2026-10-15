@@ -119,37 +119,35 @@ struct MockQuestionCard: View {
         .opacity(shown ? (busy ? 0.5 : 1) : 0)
         .offset(y: shown || reduceMotion ? 0 : 8)
         .motion(Motion.feedback, value: busy)
+        // Out of reach while the coordinator replies (the web's inert). Inside the focusable card,
+        // so a card that has focus keeps it through the reply instead of dropping it to nowhere;
+        // its keys stay off meanwhile (keysOn).
         .disabled(busy)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(title)
         .onHover { pointerInside = $0 }
-        .focusable(keysOn)
+        .focusable(active)
         .focusEffectDisabled()
         .focused($keyboardFocused)
+        // Takes keyboard focus as it opens only when nothing else has it: default focus never pulls
+        // focus out of the composer (and so never drops the iPhone keyboard).
+        .defaultFocus($keyboardFocused, true)
         .onKeyPress { press in handle(press) }
         .sensoryFeedback(.selection, trigger: multi?.selected)
-        .task(id: keysOn) { keyboardFocused = keysOn }
         .onAppear {
             withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { shown = true }
         }
     }
 
     private var header: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(title)
-                .textStyle(.body)
-                .foregroundStyle(.inkStrong)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityAddTraits(.isHeader)
-            if busy {
-                ProgressView()
-                    .controlSize(.small)
-                    .tint(.muted)
-            }
-        }
-        .padding(.horizontal, 8)
-        .padding(.top, 6)
-        .padding(.bottom, 8)
+        Text(title)
+            .textStyle(.body)
+            .foregroundStyle(.inkStrong)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+            .padding(.horizontal, 8)
+            .padding(.top, 6)
+            .padding(.bottom, 8)
     }
 
     private var hairline: some View {
@@ -254,7 +252,7 @@ struct MockQuestionCard: View {
             .onHover { hoveringOther = $0 }
             if let multi {
                 Button("Done", action: multi.onDone)
-                    .buttonStyle(.brand)
+                    .buttonStyle(PillButtonStyle(kind: .brand, disabled: .waiting))
                     .disabled(multi.selected.isEmpty)
             } else if let onSkip {
                 Button("Skip", action: onSkip)

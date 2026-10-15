@@ -73,6 +73,7 @@ struct ChatStoreTests {
         store.update(quick.id) { $0.messages.append(.init(id: "m2", role: .user, content: "Walk me through a DCF.")) }
         #expect(store.chats.map(\.id).contains(quick.id))
 
+        store.flush()
         let reopened = ChatStore(fileURL: url)
         #expect(reopened.threads == store.threads)
         #expect(reopened.chats == store.chats)
@@ -95,17 +96,56 @@ struct ChatStoreTests {
         #expect(store.thread(b.id) == nil)
 
         store.eraseAll()
+        store.flush()
         #expect(store.threads.isEmpty && store.chats.isEmpty)
         #expect(ChatStore(fileURL: url).threads.isEmpty)
     }
 
-    @Test func anUnreadableFileIsMovedAsideAndListsNothing() throws {
-        let url = temporaryFile()
+    /// The files set aside next to `url` (`coach-chats.unreadable-<ms>.json`).
+    private func setAside(next url: URL) throws -> [URL] {
+        try FileManager.default.contentsOfDirectory(at: url.deletingLastPathComponent(), includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix("coach-chats.unreadable-") && $0.pathExtension == "json" }
+    }
+
+    private func write(_ text: String, to url: URL) throws {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        try Data("not json".utf8).write(to: url)
+        try Data(text.utf8).write(to: url)
+    }
+
+    @Test func anUnreadableFileIsMovedAsideUnderItsOwnNameAndListsNothing() throws {
+        let url = temporaryFile()
+        try write("not json", to: url)
         let store = ChatStore(fileURL: url)
         #expect(store.chats.isEmpty)
-        let aside = url.deletingPathExtension().appendingPathExtension("unreadable.json")
-        #expect(FileManager.default.fileExists(atPath: aside.path(percentEncoded: false)))
+        #expect(try setAside(next: url).count == 1)
+        #expect(!FileManager.default.fileExists(atPath: url.path(percentEncoded: false)))
+
+        // A second one never replaces the first.
+        try write("still not json", to: url)
+        _ = ChatStore(fileURL: url)
+        let asides = try setAside(next: url)
+        #expect(Set(try asides.map { try String(contentsOf: $0, encoding: .utf8) }) == ["not json", "still not json"])
+    }
+
+    @Test func aFileWithAThreadOrMessageThatDoesNotReadIsCopiedAsideBeforeTheNextSave() throws {
+        let url = temporaryFile()
+        let text = #"""
+        [{"id":"a","title":"Kept","createdAt":"2026-10-01T10:00:00.000Z","updatedAt":"2026-10-02T10:00:00.000Z",
+          "messages":[{"id":"m1","role":"user","content":"Hi"},{"id":"m2","role":"system"}]},
+         {"title":"No id"}]
+        """#
+        try write(text, to: url)
+        let store = ChatStore(fileURL: url)
+        #expect(store.threads.map(\.id) == ["a"])
+        #expect(store.thread("a")?.messages.map(\.id) == ["m1"])
+        let asides = try setAside(next: url)
+        #expect(asides.count == 1)
+        #expect(try String(contentsOf: try #require(asides.first), encoding: .utf8) == text)
+
+        store.update("a") { $0.title = "Renamed" }
+        store.flush()
+        // Its own file reads whole, so nothing more goes aside.
+        #expect(ChatStore(fileURL: url).thread("a")?.title == "Renamed")
+        #expect(try setAside(next: url).count == 1)
     }
 }

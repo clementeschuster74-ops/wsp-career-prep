@@ -30,7 +30,8 @@ enum CoachChats {
 
     /// A Coach thread, with the Coach's own record keys (`createdAt` and `updatedAt` are ISO 8601
     /// strings, as the Coach stores them). `questionId` is set on a chat about one bank question.
-    struct Thread: Codable, Hashable, Sendable, Identifiable {
+    /// Encodable only: a saved thread is read by `readThread`, which tolerates missing fields.
+    struct Thread: Encodable, Hashable, Sendable, Identifiable {
         var id: String
         var title: String
         var createdAt: String
@@ -112,29 +113,46 @@ enum CoachChats {
 }
 
 /// The Coach's threads, one copy for the whole app (so every window lists the same chats, SH-31),
-/// saved after every change to `Application Support/coach-chats.json` as an array of thread records.
-/// `chats` changes only when the listed chats do, so lists don't redraw while a reply is saved. A
-/// missing file is no chats, and the file is only created by a change. If the file can't be read or
-/// written, changes stay in memory for this run and a warning is logged without any chat text.
+/// saved after every change to `coach-chats.json` in the app's folder of Application Support, as an
+/// array of thread records. The file is written on a background queue that keeps only the latest
+/// save; `flush()` (called by the shell when the scene goes inactive) finishes it. `chats` changes
+/// only when the listed chats do, so lists don't redraw while a reply is saved. A missing file is no
+/// chats, and the file is only created by a change. If the file can't be read or written, changes
+/// stay in memory for this run and a warning is logged without any chat text.
 @MainActor @Observable final class ChatStore {
     static let shared = ChatStore(fileURL: ChatStore.defaultURL)
 
-    nonisolated static let defaultURL: URL = .applicationSupportDirectory.appending(path: "coach-chats.json")
+    nonisolated static let defaultURL: URL = StoreFiles.folder.appending(path: "coach-chats.json")
 
     /// Every thread, oldest first, including archived and untouched ones.
     private(set) var threads: [CoachChats.Thread] = []
     /// The listable chats, newest first.
     private(set) var chats: [CoachChats.Chat] = []
-    @ObservationIgnored private var memoryOnly = false
-    @ObservationIgnored private var warned = false
-    /// nil keeps everything in memory (previews).
-    private let url: URL?
+    /// nil keeps everything in memory: previews, or a file this run can't safely write.
+    private let writer: StoreWriter<[CoachChats.Thread]>?
 
-    private static let logger = Logger(subsystem: "WSPPrep", category: "chats")
+    private nonisolated static let logger = Logger(subsystem: "WSPPrep", category: "chats")
+    private nonisolated static let warning = "Coach chat storage unavailable; changes remain in memory."
 
     init(fileURL: URL?) {
-        url = fileURL
-        load()
+        guard let fileURL else {
+            writer = nil
+            return
+        }
+        let loaded = Self.load(fileURL)
+        threads = loaded.threads
+        chats = CoachChats.chatsFrom(loaded.threads.map(\.listing))
+        writer = loaded.writable
+            ? StoreWriter<[CoachChats.Thread]>(url: fileURL, logger: Self.logger, warning: Self.warning) { threads in
+                try? JSONEncoder().encode(threads)
+            }
+            : nil
+    }
+
+    /// Writes any save still on its way. The shell calls it when the scene goes inactive or to the
+    /// background, so nothing is lost when the app is suspended or quit.
+    func flush() {
+        writer?.flush()
     }
 
     func thread(_ id: String) -> CoachChats.Thread? {
@@ -192,55 +210,46 @@ enum CoachChats {
         threads = next
         let listed = CoachChats.chatsFrom(next.map(\.listing))
         if listed != chats { chats = listed }
-        save()
+        writer?.save(next)
     }
 
-    private func save() {
-        guard let url, !memoryOnly else { return }
-        do {
-            let data = try JSONEncoder().encode(threads)
-            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try data.write(to: url, options: .atomic)
-        } catch {
-            // After a failed write, keep this run's changes in memory rather than overwrite the file later.
-            memoryOnly = true
-            unavailable()
-        }
+    private struct Loaded {
+        var threads: [CoachChats.Thread] = []
+        var writable = true
     }
 
     /// Reads the saved file. A missing or empty one is no chats. One that can't be read stays
-    /// untouched (changes stay in memory); one that isn't a list of records is moved aside first.
-    private func load() {
-        guard let url, FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) else { return }
-        let data: Data
-        do {
-            data = try Data(contentsOf: url)
-        } catch {
-            memoryOnly = true
-            unavailable()
-            return
+    /// untouched and this run stays in memory. One that isn't a list of records is moved aside
+    /// first, and one with a thread or message that doesn't read (or a repeated thread) is copied
+    /// aside, each under its own name, so the next save never loses the only copy.
+    private static func load(_ url: URL) -> Loaded {
+        guard FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) else { return Loaded() }
+        guard let data = try? Data(contentsOf: url) else {
+            Self.logger.warning("\(Self.warning, privacy: .public)")
+            return Loaded(writable: false)
         }
-        if data.isEmpty { return }
+        if data.isEmpty { return Loaded() }
         guard let records = Progress.parse(data)?.arrayValue else {
-            let aside = url.deletingPathExtension().appendingPathExtension("unreadable.json")
-            do {
-                if FileManager.default.fileExists(atPath: aside.path(percentEncoded: false)) {
-                    try FileManager.default.removeItem(at: aside)
-                }
-                try FileManager.default.moveItem(at: url, to: aside)
-            } catch {
-                memoryOnly = true
-            }
-            unavailable()
-            return
+            let moved = StoreFiles.setAside(url, keepingOriginal: false)
+            Self.logger.warning("\(Self.warning, privacy: .public)")
+            return Loaded(writable: moved)
         }
         var seen = Set<String>()
-        threads = records.compactMap(CoachChats.readThread).filter { seen.insert($0.id).inserted }
-        chats = CoachChats.chatsFrom(threads.map(\.listing))
-    }
-
-    private func unavailable() {
-        if !warned { Self.logger.warning("Coach chat storage unavailable; changes remain in memory.") }
-        warned = true
+        var threads: [CoachChats.Thread] = []
+        var dropped = false
+        for record in records {
+            guard let thread = CoachChats.readThread(record), seen.insert(thread.id).inserted else {
+                dropped = true
+                continue
+            }
+            let messages = record["messages"]
+            if thread.messages.count != (messages?.arrayValue?.count ?? 0) || (messages != nil && messages?.arrayValue == nil) {
+                dropped = true
+            }
+            threads.append(thread)
+        }
+        let safe = !dropped || StoreFiles.setAside(url, keepingOriginal: true)
+        if !safe { Self.logger.warning("\(Self.warning, privacy: .public)") }
+        return Loaded(threads: threads, writable: safe)
     }
 }

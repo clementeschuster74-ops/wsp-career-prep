@@ -174,8 +174,8 @@ final class ReportProblemModel {
 
     /// One ID per report as written, so a retry of the same report isn't counted twice.
     @ObservationIgnored private var submission: (key: String, id: String)?
-    @ObservationIgnored private let transport: ReportProblem.Transport
-    @ObservationIgnored private let defaults: UserDefaults
+    private let transport: ReportProblem.Transport
+    private let defaults: UserDefaults
 
     init(question: Question, transport: @escaping ReportProblem.Transport = ReportProblem.live, defaults: UserDefaults = .standard) {
         self.question = question
@@ -298,6 +298,7 @@ struct ReportProblemSheet: View {
         #if os(macOS)
         .frame(minWidth: 440, idealWidth: 440, minHeight: 440, idealHeight: 480)
         #endif
+        .presentationSizing(.form)
     }
 
     @ToolbarContentBuilder
@@ -339,10 +340,11 @@ struct ReportProblemSheet: View {
 
     private var reasons: some View {
         VStack(alignment: .leading, spacing: 6) {
+            // The web's legend: VoiceOver hears it as the group's name, so the text itself is hidden.
             Text("What’s wrong?")
                 .textStyle(.label)
                 .foregroundStyle(.inkStrong)
-                .accessibilityAddTraits(.isHeader)
+                .accessibilityHidden(true)
             VStack(spacing: 0) {
                 ForEach(ReportProblem.Reason.allCases, id: \.self) { reason in
                     if reason != ReportProblem.Reason.allCases.first {
@@ -352,6 +354,8 @@ struct ReportProblemSheet: View {
                 }
             }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("What’s wrong?")
     }
 
     private func reasonRow(_ reason: ReportProblem.Reason) -> some View {

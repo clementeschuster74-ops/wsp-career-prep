@@ -244,7 +244,7 @@ enum Drill {
     /// A non-answer: "I don't know", "no idea", "pass". The AI decides when it's set up; this is the
     /// rule-based stand-in, for short replies only (a longer reply is an attempt, even if unsure).
     static func isStuck(_ text: String) -> Bool {
-        text.unicodeScalars.split(whereSeparator: isJSSpace).count <= 8
+        text.unicodeScalars.split(whereSeparator: Utils.isJSSpace).count <= 8
             && matches(
                 #"(?:i\#(space)*(?:really\#(space)*)?(?:don'?t|do not|dunno)\#(space)*know|idk|no idea|not sure|no clue|pass|skip|i'?m stuck|stuck)"#,
                 text
@@ -280,14 +280,6 @@ enum Drill {
     /// JavaScript's `\s`: ECMAScript WhiteSpace and LineTerminator, as an ICU class.
     private static let space = #"[\t\n\x{0B}\x{0C}\r \x{A0}\x{1680}\x{2000}-\x{200A}\x{2028}\x{2029}\x{202F}\x{205F}\x{3000}\x{FEFF}]"#
 
-    /// The same set, scalar by scalar.
-    private static func isJSSpace(_ s: Unicode.Scalar) -> Bool {
-        switch s.value {
-        case 0x09...0x0D, 0x20, 0xA0, 0x1680, 0x2000...0x200A, 0x2028, 0x2029, 0x202F, 0x205F, 0x3000, 0xFEFF: true
-        default: false
-        }
-    }
-
     private static func lowerASCII(_ byte: UInt8) -> UInt8 { (0x41...0x5A).contains(byte) ? byte + 0x20 : byte }
 
     /// The web's `/\b(alternatives)\b/i.test(text)`. Without the `u` flag JavaScript's `\b` sees ASCII
@@ -309,7 +301,7 @@ enum Drill {
         var previous: Unicode.Scalar?
         var inBreak = false
         for s in text.unicodeScalars {
-            if isJSSpace(s) {
+            if Utils.isJSSpace(s) {
                 if inBreak {
                     previous = s
                     continue

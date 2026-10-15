@@ -30,7 +30,6 @@ struct QuestionView: Codable, Hashable, Sendable {
     /// A concept drill: only the questions that test this concept.
     var concept: String?
     var sort: QuestionMeta.SortId = .number
-    var page = 1
     /// The Sets tab: "" for the list of sets, else the set shown; nil off the Sets tab.
     var set: String?
 }
@@ -84,6 +83,9 @@ enum Route: Codable, Hashable, Sendable {
     /// (FEATURES Q-27, Q-28). The shell sets it from `isRegularWidth`. The stacks don't
     /// change with it, so a size change, a link and a restored place all land the same way.
     var questionBesideList = false
+    /// Payloads waiting for the screen they were pushed with (DeepLinks.swift, SH-38): the web's
+    /// history-entry `state`. This window's only, memory only, and not observed.
+    @ObservationIgnored var entryStates: [Route: any Sendable] = [:]
 
     /// The question shown beside the list: the Questions stack's first screen, in regular width.
     var besideQuestion: Route? {
@@ -92,8 +94,19 @@ enum Route: Codable, Hashable, Sendable {
     }
 
     /// Shows `route` in its destination, on top of what's there. A question opened while one is
-    /// beside the list takes its place.
+    /// beside the list takes its place. Already the destination's top screen, it is only selected,
+    /// as the web's `navigate` does nothing for the address already showing.
     func open(_ route: Route) {
+        guard paths[route.page]?.last != route else {
+            page = route.page
+            return
+        }
+        push(route)
+    }
+
+    /// `open` without the check for the screen already showing: `open(_:state:)` uses it, since the
+    /// web always navigates when there is state.
+    func push(_ route: Route) {
         page = route.page
         if case .question = route, besideQuestion != nil, paths[.questions]?.count == 1 {
             paths[.questions] = [route]
@@ -108,8 +121,18 @@ enum Route: Codable, Hashable, Sendable {
         page = next
     }
 
-    /// Replaces the top screen (the web's `navigate(…, { replace: true })`).
+    /// Replaces the top screen (the web's `navigate(…, { replace: true })`); nothing changes when it
+    /// is already the top screen.
     func replace(with route: Route) {
+        guard paths[route.page]?.last != route else {
+            page = route.page
+            return
+        }
+        replaceTop(with: route)
+    }
+
+    /// `replace(with:)` without that check, for `replace(with:state:)`.
+    func replaceTop(with route: Route) {
         page = route.page
         var path = paths[route.page, default: []]
         if !path.isEmpty { path.removeLast() }

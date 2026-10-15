@@ -22,7 +22,7 @@ import Observation
     /// Every saved draft by its caller's key (without the prefix).
     private var drafts: [String: String]
     /// nil keeps everything in memory (previews).
-    @ObservationIgnored private let defaults: UserDefaults?
+    private let defaults: UserDefaults?
 
     init(defaults: UserDefaults?) {
         self.defaults = defaults
@@ -46,5 +46,13 @@ import Observation
                 defaults?.set(newValue, forKey: Self.PREFIX + key)
             }
         }
+    }
+
+    /// Clears every draft, with Reset on Progress: natively drafts outlive the app (the web's end
+    /// with the tab), so unsent text never survives erasing the progress it was about.
+    func removeAll() {
+        let saved = defaults?.dictionaryRepresentation().keys.filter { $0.hasPrefix(Self.PREFIX) } ?? []
+        for name in saved { defaults?.removeObject(forKey: name) }
+        drafts = [:]
     }
 }

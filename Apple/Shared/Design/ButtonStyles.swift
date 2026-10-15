@@ -18,10 +18,18 @@ struct PillButtonStyle: ButtonStyle {
         case quiet
     }
 
+    /// How a disabled pill looks: dimmed to half (the web's `disabled:opacity-50`), or, for an
+    /// action that waits on a choice (the mock card's Done), a Tab-filled pill with a Card Border
+    /// outline and Muted text at full opacity.
+    enum Disabled: Sendable {
+        case faded, waiting
+    }
+
     let kind: Kind
+    var disabled: Disabled = .faded
 
     func makeBody(configuration: Configuration) -> some View {
-        PillButton(kind: kind, configuration: configuration)
+        PillButton(kind: kind, disabledLook: disabled, configuration: configuration)
     }
 }
 
@@ -34,6 +42,7 @@ extension ButtonStyle where Self == PillButtonStyle {
 
 private struct PillButton: View {
     let kind: PillButtonStyle.Kind
+    let disabledLook: PillButtonStyle.Disabled
     let configuration: ButtonStyleConfiguration
 
     @Environment(\.isEnabled) private var isEnabled
@@ -43,18 +52,25 @@ private struct PillButton: View {
     var body: some View {
         // Pointer hover (Mac, iPad) and a finger's press both show the hover state.
         let lit = isEnabled && (hovering || configuration.isPressed)
+        let waiting = !isEnabled && disabledLook == .waiting
         configuration.label
             .labelStyle(PillLabelStyle(spacing: kind == .quiet ? 4 : 6))
-            .textStyle(.label)
+            .font(font)
             .multilineTextAlignment(.center)
-            .foregroundStyle(textColor(lit))
+            .foregroundStyle(waiting ? Color.muted : textColor(lit))
             .padding(.horizontal, kind == .quiet ? 10 : 14)
             .padding(.vertical, 6)
             // At least as wide as tall, so a one-word label still gets the full target.
             .frame(minWidth: minHeight, minHeight: minHeight)
-            .background { pill(lit) }
+            .background {
+                if waiting {
+                    Capsule().fill(.tab).overlay { Capsule().strokeBorder(.cardBorder, lineWidth: 1) }
+                } else {
+                    pill(lit)
+                }
+            }
             .contentShape(.capsule)
-            .opacity(isEnabled ? 1 : 0.5)
+            .opacity(isEnabled || waiting ? 1 : 0.5)
             .motion(Motion.feedback, value: lit)
             // DESIGN.md's ring: 2 pt Progress Green, 3 pt outside the pill, never animated.
             .overlay {
@@ -64,6 +80,15 @@ private struct PillButton: View {
             }
             .focusEffectDisabled()
             .onHover { hovering = $0 }
+    }
+
+    /// The label style's size: medium for the filled kinds, regular for secondary and quiet, as on
+    /// the web. The label style has no tracking, so the font is all of it.
+    private var font: Font {
+        switch kind {
+        case .primary, .brand: TextStyle.label.font
+        case .secondary, .quiet: .custom(TextStyle.Weight.regular.postScriptName, size: TextStyle.label.size, relativeTo: .footnote)
+        }
     }
 
     private var minHeight: CGFloat {
@@ -119,6 +144,7 @@ private struct PillLabelStyle: LabelStyle {
         Button("Edit goals") {}.buttonStyle(.quiet)
         Button("Stop for now") {}.buttonStyle(.quiet).disabled(true)
         Button("Check answer") {}.buttonStyle(.primary).disabled(true)
+        Button("Done") {}.buttonStyle(PillButtonStyle(kind: .brand, disabled: .waiting)).disabled(true)
     }
     .padding(24)
     .frame(maxWidth: .infinity, maxHeight: .infinity)

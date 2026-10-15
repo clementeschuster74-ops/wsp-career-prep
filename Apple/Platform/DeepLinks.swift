@@ -50,11 +50,37 @@ enum DeepLinks {
         private static func decode(_ query: String) -> [Param] {
             query.split(separator: "&").map { pair in
                 let halves = pair.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
-                func text(_ raw: Substring) -> String {
-                    let spaced = raw.replacingOccurrences(of: "+", with: " ")
-                    return spaced.removingPercentEncoding ?? spaced
-                }
                 return Param(name: text(halves[0]), value: halves.count > 1 ? text(halves[1]) : "")
+            }
+        }
+
+        /// One name or value: "+" is a space, then each valid `%XX` becomes its byte on its own and
+        /// anything else stays as written (`a%2Fb%zz` is `a/b%zz`), and the bytes read as UTF-8 with
+        /// U+FFFD for a broken sequence, as the URL standard's percent-decode does.
+        private static func text(_ raw: Substring) -> String {
+            let units = Array(raw.utf8)
+            var bytes: [UInt8] = []
+            bytes.reserveCapacity(units.count)
+            var i = 0
+            while i < units.count {
+                if units[i] == UInt8(ascii: "%"), i + 2 < units.count,
+                   let high = hexValue(units[i + 1]), let low = hexValue(units[i + 2]) {
+                    bytes.append(high << 4 | low)
+                    i += 3
+                } else {
+                    bytes.append(units[i] == UInt8(ascii: "+") ? UInt8(ascii: " ") : units[i])
+                    i += 1
+                }
+            }
+            return String(decoding: bytes, as: UTF8.self)
+        }
+
+        private static func hexValue(_ unit: UInt8) -> UInt8? {
+            switch unit {
+            case UInt8(ascii: "0")...UInt8(ascii: "9"): unit - UInt8(ascii: "0")
+            case UInt8(ascii: "A")...UInt8(ascii: "F"): unit - UInt8(ascii: "A") + 10
+            case UInt8(ascii: "a")...UInt8(ascii: "f"): unit - UInt8(ascii: "a") + 10
+            default: nil
             }
         }
     }
@@ -116,48 +142,35 @@ private extension Route {
 
 // MARK: - History-entry state (SH-38)
 
-/// Payloads waiting for their screen, per router and pushed route. Memory only, like the web's
-/// entry state once its screen has read it: a first message is sent once, never again on return.
-@MainActor private enum EntryStates {
-    struct Key: Hashable {
-        let router: ObjectIdentifier
-        let route: Route
-    }
-
-    static var waiting: [Key: any Sendable] = [:]
-}
-
 extension Router {
     /// `navigate(to, { state })`: shows `route` with a payload its screen reads once with
     /// `takeState(_:for:)`, such as a study session's first message, files and attached question,
     /// or the voice flag (coachMode.ts `openStudy`, `openMockSetup`). Unlike a plain `open`, it
     /// always pushes, as the web always navigates when there is state.
     func open(_ route: Route, state: any Sendable) {
-        EntryStates.waiting[EntryStates.Key(router: ObjectIdentifier(self), route: route)] = state
-        open(route)
+        entryStates[route] = state
+        push(route)
     }
 
     /// `navigate(to, { replace: true, state })`.
     func replace(with route: Route, state: any Sendable) {
-        EntryStates.waiting[EntryStates.Key(router: ObjectIdentifier(self), route: route)] = state
-        replace(with: route)
+        entryStates[route] = state
+        replaceTop(with: route)
     }
 
     /// The payload `route` was opened with, handed over once: a second call returns nil. A payload
     /// of another type is left in place.
     func takeState<T>(_ type: T.Type, for route: Route) -> T? {
-        let key = EntryStates.Key(router: ObjectIdentifier(self), route: route)
-        guard let state = EntryStates.waiting[key] as? T else { return nil }
-        EntryStates.waiting[key] = nil
+        guard let state = entryStates[route] as? T else { return nil }
+        entryStates[route] = nil
         return state
     }
 
     /// Drops payloads whose screen is no longer on any stack, so a later visit to the same screen
     /// can't pick up a message the student didn't send this time.
     func dropStaleStates() {
-        let me = ObjectIdentifier(self)
         let shown = Set(paths.values.joined())
-        EntryStates.waiting = EntryStates.waiting.filter { $0.key.router != me || shown.contains($0.key.route) }
+        entryStates = entryStates.filter { shown.contains($0.key) }
     }
 }
 

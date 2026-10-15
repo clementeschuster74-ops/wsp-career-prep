@@ -227,7 +227,7 @@ private struct ProfileAvatar: View {
         .environment(RoleStore(defaults: nil))
         .environment(GoalsStore(defaults: nil))
         .environment(LearnerStore(defaults: nil))
-        .environment(AppearanceStore.shared)
+        .environment(AppearanceStore(defaults: nil))
 }
 
 #Preview("Sidebar button") {
@@ -237,5 +237,5 @@ private struct ProfileAvatar: View {
         .environment(RoleStore(defaults: nil))
         .environment(GoalsStore(defaults: nil))
         .environment(LearnerStore(defaults: nil))
-        .environment(AppearanceStore.shared)
+        .environment(AppearanceStore(defaults: nil))
 }
