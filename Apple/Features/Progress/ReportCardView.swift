@@ -187,7 +187,7 @@ struct ReportCardView: View {
         // actions belonging in the toolbar (HIG toolbars). On iPhone the profile's initials follow,
         // a fixed space apart, without glass of their own; iPad and Mac have the sidebar's.
         .toolbar {
-            ToolbarItem(placement: .primaryAction) { ProgressMenu() }
+            ScreenControls { ProgressMenu() }
             #if os(iOS)
             if !isRegularWidth {
                 ToolbarSpacer(.fixed, placement: .primaryAction)
