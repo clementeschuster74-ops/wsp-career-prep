@@ -8,9 +8,6 @@ import SwiftUI
 // depth). A study set and My questions show their questions the same way, labeled with their name.
 // One continuous list, no pages (Q-29): the caller passes every question, not a page.
 //
-// EmptyListView: an empty list (no sets, no questions of your own, a set with nothing in it):
-// what's missing, one line on how to fill it, and its one action.
-//
 // iPhone presentation (web at 375 px): nothing moved. The web's phone list is already one column of
 // full-width rows between `card-border` rules inside a 12 pt gutter, so the rows, their order and
 // the top and bottom rules stay as they are. What adapts is interaction only: the list is a native
@@ -140,57 +137,6 @@ private struct ListColumn: ViewModifier {
     }
 }
 
-/// `EmptyList`: a centered title (`h2`, 15 px semibold, ink-strong), an optional line on how to
-/// fill the list (13.5 px at 1.5 line height, card-body) and an optional action, `mt-12`, at most
-/// 448 pt wide. The web's sizes on every device, not the iOS text styles' 17 and 16.
-struct EmptyListView<Action: View>: View {
-    let title: String
-    let text: String?
-    let action: Action
-
-    init(title: String, text: String? = nil, @ViewBuilder action: () -> Action) {
-        self.title = title
-        self.text = text
-        self.action = action()
-    }
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Text(title)
-                .font(.custom(TextStyle.Weight.semibold.postScriptName, size: 15, relativeTo: .headline))
-                // `.app-workspace h2`: -0.015em.
-                .tracking(-0.225)
-                // The page's 1.5 line height: 22.5 pt, on every line when it wraps.
-                .lineSpacing(4)
-                .padding(.vertical, 2)
-                .foregroundStyle(.inkStrong)
-                .accessibilityAddTraits(.isHeader)
-            if let text {
-                Text(text)
-                    .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13.5, relativeTo: .subheadline))
-                    .foregroundStyle(.cardBody)
-                    .lineSpacing(4)
-                    .padding(.vertical, 2)
-                    .padding(.top, 6)
-            }
-            if Action.self != EmptyView.self {
-                action.padding(.top, 20)
-            }
-        }
-        .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: 448)
-        .frame(maxWidth: .infinity)
-        .padding(.top, 48)
-    }
-}
-
-extension EmptyListView where Action == EmptyView {
-    init(title: String, text: String? = nil) {
-        self.init(title: title, text: text, action: { EmptyView() })
-    }
-}
-
 #Preview("Your list") {
     @Previewable @State var quickId: String? = nil
     let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
@@ -206,10 +152,4 @@ extension EmptyListView where Action == EmptyView {
     .environment(ProgressStore(fileURL: nil))
     .environment(RoleStore(defaults: nil))
     .environment(Router())
-}
-
-#Preview("Empty") {
-    EmptyListView(title: "No study sets yet", text: "A set is your own list of questions to practice in order. Make one with AI, or open any question and choose Add to set from its ⋯ menu.")
-        .padding(.horizontal, 12)
-        .background(.page)
 }
