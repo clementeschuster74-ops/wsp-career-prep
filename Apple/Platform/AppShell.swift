@@ -579,9 +579,8 @@ private struct RegularShell: View {
     _ query: String, progress: ProgressStore, chats: ChatStore, in catalog: Catalog,
     router: Router, bridge: CoachBridge, openLesson: (String) -> Void
 ) {
-    let rows = SearchResults.groups(query, progress.state, chats.chats, in: catalog).flatMap(\.rows)
-    if let first = rows.first {
-        SearchResults.open(first.target, router: router, bridge: bridge, openLesson: openLesson)
+    if let target = SearchResults.firstTarget(query, progress.state, chats.chats, in: catalog) {
+        SearchResults.open(target, router: router, bridge: bridge, openLesson: openLesson)
     }
 }
 
