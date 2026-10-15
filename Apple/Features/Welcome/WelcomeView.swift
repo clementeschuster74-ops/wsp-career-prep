@@ -72,6 +72,10 @@ struct WelcomeView: View {
                 }
             }
         }
+        // A modal over the app: VoiceOver and the accessibility audit keep to the welcome, not the
+        // app and its bars behind it.
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
         .onAppear {
             guard firstRun == nil else { return }
             firstRun = Welcome.isNew(name: learner.learner.name, declined: learner.learner.declined, saved: saved)
