@@ -25,6 +25,8 @@ import SwiftUI
 //   haptic. The Mac's is the system radio group.
 // - The date is the system's calendar shown inline (from today on), not the web's date input:
 //   nothing is saved until the student picks a day, so Continue waits as on the web.
+// - The name is the system TextField with standard modifiers in the web's 48 pt Control Border
+//   box: `.roundedBorder` would come out under the 44 pt touch rule (P-35, won't change).
 // - Back is an arrow alone up to 400 pt wide, as on the web, and reads "Back" to VoiceOver.
 // - Enter goes on and Escape follows the web's rules on a hardware keyboard (W-17); focus starts
 //   on each step's field, chosen role or main button (W-22).
