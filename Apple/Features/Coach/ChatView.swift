@@ -268,9 +268,10 @@ import AppKit
         }
     }
 
-    /// The composer's Send: the Coach composer refuses a message longer than `MAX_REQUEST`, files
-    /// or not (the bundle measures the trimmed text, in UTF-16 code units), before `send`. A request
-    /// handed over from elsewhere in the app isn't measured again, as on the web.
+    /// The composer's Send. The Coach composer refuses a request over `MAX_REQUEST` UTF-16 code
+    /// units: the trimmed text alone here, or with files staged the text and files together, which
+    /// `send` measures (`CoachBridge.tooLarge`, the bundle's `ux`). A request handed over from
+    /// elsewhere in the app isn't measured again, as on the web.
     func submit(_ text: String, in catalog: Catalog) {
         if files.isEmpty, CoachAPI.jsTrim(text).utf16.count > Self.MAX_REQUEST {
             fileNotice = CoachBridge.TOO_LARGE
