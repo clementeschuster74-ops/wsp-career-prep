@@ -16,12 +16,18 @@ import WebKit
 //
 // iPhone layout (compared with the web at 375 px): the web's 52 px top bar and menu become the
 // system navigation bar of the More tab's stack, titled "Resume Builder" or "Networking", because
-// both pages are rows under More (contract section 4). Below it nothing moves: the state is the
-// web's full-width centered card (icon, title, copy, Reconnect, the recovery link) on the page
-// background, scrolling instead of clipping at AX5; once the gateway's editor opens it fills the
-// whole screen under the navigation bar, as the web's iframe fills the workspace. iPad and Mac
-// show the same card and editor in the workspace beside the sidebar, as Laptop L does, with no
-// navigation bar on iPad (Laptop L has no top bar; the title stays for VoiceOver and history).
+// both pages are rows under More (contract section 4). Below it the opening and recovery state is
+// the system empty-state layout (`EmptyState`, PlaceholderPage.swift) filled with the web's icon,
+// heading, copy, Reconnect and the recovery link, centered in the space on the page background and
+// scrolling instead of clipping at AX5; once the gateway's editor opens it fills the whole screen
+// under the navigation bar, as the web's iframe fills the workspace. iPad and Mac show the same
+// state, centered in the workspace beside the sidebar where the web's overlay sits, and the same
+// editor, as Laptop L does, with no navigation bar on iPad (Laptop L has no top bar; the title
+// stays for VoiceOver and history).
+//
+// Native touches: the opening and recovery state uses the system's `ContentUnavailableView`
+// layout (senior review finding 10), the web's copy and buttons unchanged; VoiceOver reads the
+// heading as a header, then the message, Reconnect and the link.
 //
 // Native differences, each because the native app is not a page that can frame the editor:
 // - The web's "origin" is the page's own; here it is the gateway (`GatewaySettings.baseURL`).
@@ -84,8 +90,6 @@ struct ResumeBuilderView: View {
     /// On screen in its stack; with `router.page` it says whether this page is the one showing
     /// (iPad and Mac keep a visited page alive while hidden).
     @State private var appeared = false
-    /// Lucide FileText `size-8`, scaling with Dynamic Type.
-    @ScaledMetric(relativeTo: .title) private var stateIcon: CGFloat = 26
     /// RefreshCw `size={16}`.
     @ScaledMetric(relativeTo: .body) private var reconnectIcon: CGFloat = 16
 
@@ -135,34 +139,19 @@ struct ResumeBuilderView: View {
         ResumeEditor.heading(editor.status, title: view.title, hosted: editor.hosted)
     }
 
-    /// Centered when it fits, scrolling when it doesn't (AX5).
+    /// The system empty-state layout (`EmptyState`) with the web's FileText icon, heading, copy,
+    /// Reconnect and the recovery link; centered in the workspace, scrolling when it doesn't fit
+    /// (AX5), on the page background as the web's `bg-page` overlay.
     private var stateCard: some View {
-        ViewThatFits(in: .vertical) {
-            stateContent.frame(maxWidth: .infinity, maxHeight: .infinity)
-            ScrollView { stateContent.frame(maxWidth: .infinity) }
-        }
-        .background(.page)
-    }
-
-    private var stateContent: some View {
-        VStack(spacing: 16) {
-            // Lucide FileText, size-8, Muted.
-            Image(systemName: "doc.text")
-                .font(.system(size: stateIcon, weight: .regular))
-                .foregroundStyle(.muted)
-                .frame(minWidth: 32, minHeight: 32)
-                .accessibilityHidden(true)
-            // The workspace's page title: 28 pt semibold, -0.035 em (index.css `.app-workspace h1`).
-            Text(heading)
-                .textStyle(.headline)
-                .foregroundStyle(.ink)
-                .accessibilityAddTraits(.isHeader)
+        EmptyState(
+            heading,
+            message: editor.status == .unavailable
+                ? ResumeEditor.message(hosted: editor.hosted, regularWidth: isRegularWidth) : nil
+        ) {
+            // Lucide FileText, text-muted.
+            Image(systemName: "doc.text").foregroundStyle(.muted)
+        } actions: {
             if editor.status == .unavailable {
-                Text(ResumeEditor.message(hosted: editor.hosted, regularWidth: isRegularWidth))
-                    .font(Self.small(.regular))
-                    .lineSpacing(7)
-                    .foregroundStyle(.muted)
-                    .frame(maxWidth: 448)
                 // primaryButton with the call site's `min-h-11 gap-2 px-4 text-sm`: 44 pt tall on
                 // every platform (the pill's own Mac height is 36), 16 pt in, 8 pt gap, 14 pt.
                 Button {
@@ -183,11 +172,10 @@ struct ResumeBuilderView: View {
                 }
             }
         }
-        .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
+        // The web's `px-10` on every width.
         .padding(.horizontal, 40)
-        .padding(.vertical, 24)
-        .accessibilityElement(children: .contain)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.page)
     }
 
     /// The web's `text-sm` (14 px; no TextStyle has it), scaling with Dynamic Type.

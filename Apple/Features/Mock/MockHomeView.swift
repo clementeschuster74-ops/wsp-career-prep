@@ -30,6 +30,10 @@ import SwiftUI
 //   rather than `.searchable` (contract section 4: the web's component wins over the FEATURES
 //   row's native column), so it sits where the web has it, above the list.
 // - Scrolling the list dismisses the keyboard interactively.
+//
+// Native touches: no match shows the web's line as the title of the system empty-state layout
+// (`EmptyState`, PlaceholderPage.swift; senior review finding 10), centered in the list's place on
+// every width; VoiceOver reads it as a header, and the change is still announced.
 
 /// The All interviews page (M-01).
 struct MockHomeView: View {
@@ -114,11 +118,10 @@ private struct InterviewCatalog: View {
             header
             Group {
                 if shown.isEmpty {
-                    Text(noResults(query))
-                        .font(.custom(TextStyle.Weight.regular.postScriptName, size: 14, relativeTo: .subheadline))
-                        .foregroundStyle(.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    // The system empty-state layout with the web's line as its title (the web
+                    // shows no icon), in the list's place under the search.
+                    EmptyState(noResults(query)) { EmptyView() }
+                        .frame(maxWidth: .infinity)
                         .padding(.vertical, 24)
                 } else if twoColumns {
                     Grid(alignment: .topLeading, horizontalSpacing: 12, verticalSpacing: 12) {

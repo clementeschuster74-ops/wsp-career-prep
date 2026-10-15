@@ -17,6 +17,10 @@ import SwiftUI
 // column is 768 pt wide (the web's `@3xl` container query), one below that. At accessibility text
 // sizes the cards stay in one column so titles and intros keep room to read, and the lesson icon
 // stops growing at AX1.
+//
+// Native touches: when nothing matches, the web's one line is the title of the system empty-state
+// layout (`EmptyState`, PlaceholderPage.swift; senior review finding 10), in the list's place under
+// the filters on every width; VoiceOver reads it as a header.
 
 /// The sessions of `curriculum`, grouped by section, filtered by the search `query` and the Status
 /// filter (`status`); a card opens its session through `onOpen`.
@@ -54,12 +58,13 @@ struct CurriculumSections: View {
         let sections = Self.shown(curriculum, query, only: status, status: statusOf)
 
         if sections.isEmpty {
-            Text(topic.isEmpty ? "No sessions here match that filter." : "No session covers “\(topic)” yet.")
-                .font(interFont(13.5, .regular, relativeTo: .footnote))
-                .foregroundStyle(.cardBody)
-                .multilineTextAlignment(.center)
-                .frame(maxWidth: .infinity)
-                .padding(.top, 48)
+            // The system empty-state layout with the web's line as its title; the web shows no
+            // icon, so none is drawn.
+            EmptyState(topic.isEmpty ? "No sessions here match that filter." : "No session covers “\(topic)” yet.") {
+                EmptyView()
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.top, 48)
         } else {
             let columns = width >= 768 && !dynamicTypeSize.isAccessibilitySize ? 2 : 1
             VStack(alignment: .leading, spacing: 0) {
