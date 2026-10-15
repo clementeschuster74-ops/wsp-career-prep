@@ -537,7 +537,7 @@ struct QuestionBankView: View {
         }
         #endif
         .sheet(isPresented: $adding) {
-            MyQuestionSheet().presentationSizing(.form)
+            MyQuestionSheet()
         }
     }
 
