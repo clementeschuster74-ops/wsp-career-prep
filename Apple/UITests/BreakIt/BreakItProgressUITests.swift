@@ -60,6 +60,21 @@ private extension XCUIApplication {
         descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH %@", text)).firstMatch
     }
 
+    /// The control showing `text`, whatever its element type: a link in a List row can come back
+    /// as the row's own button or cell, its label joined with the row's other text.
+    func shown(_ text: String) -> XCUIElement {
+        let kinds = [XCUIElement.ElementType.button, .cell, .link, .staticText].map { NSNumber(value: $0.rawValue) }
+        return descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@ AND elementType IN %@", text, kinds)).firstMatch
+    }
+
+    /// What This week shows about the interview and the plan, for a failure message.
+    func planWords() -> [String] {
+        descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS[c] 'interview' OR label CONTAINS[c] 'plan' OR label CONTAINS[c] 'placement'"))
+            .allElementsBoundByIndex.prefix(20).map { $0.label }
+    }
+
     /// Scrolls down until `element` is hittable, up to `tries` times (`swipeUp()` is iOS's; the
     /// Mac scrolls the window with the wheel).
     func reveal(_ element: XCUIElement, tries: Int = 8) -> Bool {
@@ -238,8 +253,9 @@ final class BreakItProgressGoalsUITests: XCTestCase {
         let clear = app.buttons["Clear interview date"]
         XCTAssertTrue(clear.waitForExistence(timeout: 5), "tapping the empty date did not set one (no Clear)")
         #if os(iOS)
-        XCTAssertGreaterThanOrEqual(clear.frame.height, 44, "Clear interview date is shorter than 44 pt")
-        XCTAssertGreaterThanOrEqual(clear.frame.width, 44, "Clear interview date is narrower than 44 pt")
+        // 43.5: frames come back as 43.99999999999997 for a 44 pt control (break-it run 3).
+        XCTAssertGreaterThanOrEqual(clear.frame.height, 43.5, "Clear interview date is \(clear.frame.height) pt tall")
+        XCTAssertGreaterThanOrEqual(clear.frame.width, 43.5, "Clear interview date is \(clear.frame.width) pt wide")
         #endif
         clear.hit()
         XCTAssertTrue(dateField(app).waitForExistence(timeout: 5), "one tap on Clear did not empty the date")
@@ -272,8 +288,14 @@ final class BreakItProgressPlacementUITests: XCTestCase {
         openEditGoals(app)
         dateField(app).hit()
         app.buttons["Save"].hit()
-        let link = app.button(beginning: "Plan it: take the placement test")
-        XCTAssertTrue(app.reveal(link), "Home has no \"Plan it: take the placement test\" line after saving a date")
+        let link = app.shown("Plan it: take the placement test")
+        if !app.reveal(link) {
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "Home after saving today as the interview date"
+            shot.lifetime = .keepAlways
+            add(shot)
+            XCTFail("Home has no \"Plan it: take the placement test\" line after saving a date; Home shows: \(app.planWords())")
+        }
         link.hit()
         let start = app.button(beginning: "Start the test")
         XCTAssertTrue(start.waitForExistence(timeout: 10), "no start page")
@@ -299,7 +321,7 @@ final class BreakItProgressPlacementUITests: XCTestCase {
         XCTAssertTrue(app.tabBars.firstMatch.goes(), "the tab bar is visible while a question is up")
         app.buttons["Stop for now"].hit()
         XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 10), "the tab bar did not return after Stop for now")
-        let resume = app.button(beginning: "Finish the placement test")
+        let resume = app.shown("Finish the placement test")
         XCTAssertTrue(app.reveal(resume), "after Stop for now the plan line does not offer to finish the test")
         resume.hit()
         XCTAssertTrue(app.buttons["Stop for now"].waitForExistence(timeout: 10), "the line did not reopen the runner")
