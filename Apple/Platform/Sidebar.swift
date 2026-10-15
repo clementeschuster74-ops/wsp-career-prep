@@ -198,6 +198,7 @@ struct Sidebar: View {
                 pin: pin,
                 focus: $focus
             )
+            .listRowBackground(chatRowBackground(active: isActive(row)))
             .swipeActions(edge: .trailing) {
                 if let pin {
                     PinItem(pinned: row.pinned, pin: pin).tint(.brand)
@@ -392,7 +393,8 @@ private struct ProfileSettingsLink: View {
 // MARK: - Rows
 
 /// A chat, study session or mock in the sidebar (and the iPhone Search tab): its title,
-/// left-aligned, in medium Ink Strong while it's open. A chat also has a "…" button that opens Pin
+/// left-aligned, in Ink Strong on Row Tint while it's open (`chatRowBackground`), one weight so
+/// opening it never reflows the title. A chat also has a "…" button that opens Pin
 /// or Unpin (on hover or keyboard focus on the Mac, always on touch screens) and the same item in
 /// its context menu, with a pin mark while pinned. The list draws the row; the button keeps its own
 /// hit area so the "…" button beside it gets its taps.
@@ -410,7 +412,7 @@ struct ChatListRow: View {
     var body: some View {
         Button(action: open) {
             Text(row.title)
-                .font(.inter(active ? .medium : .regular, size: 14, relativeTo: .body))
+                .font(.inter(.regular, size: 14, relativeTo: .body))
                 .foregroundStyle(active ? Color.inkStrong : .ink)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                 .padding(.leading, 16)
@@ -462,6 +464,12 @@ struct ChatListRow: View {
         .frame(width: 44, height: 44)
         .motion(Motion.feedback, value: showsMore)
     }
+}
+
+/// The open chat's Row Tint, as the web's `bg-row` (Sidebar.tsx:225), as the list's row background
+/// so the title keeps its place.
+private func chatRowBackground(active: Bool) -> some View {
+    RoundedRectangle(cornerRadius: 8).fill(active ? Color.row : .clear)
 }
 
 /// Pin or Unpin, with Lucide's Pin and PinOff.
@@ -657,16 +665,17 @@ struct ChatHistorySections: View {
     private func rows(_ rows: [Sidebar.Row]) -> some View {
         ForEach(rows) { row in
             let pin: (() -> Void)? = row.kind == .chat ? { self.pin(row) } : nil
+            let active = Sidebar.isActive(row, page: router.page, top: router.paths[.coach]?.last)
             ChatListRow(
                 row: row,
-                active: Sidebar.isActive(row, page: router.page, top: router.paths[.coach]?.last),
+                active: active,
                 open: { Sidebar.open(row, router: router, bridge: bridge, openLesson: onOpenLesson) },
                 pin: pin,
                 focus: $focus
             )
             .listRowInsets(EdgeInsets())
             .listRowSeparator(.hidden)
-            .listRowBackground(Color.clear)
+            .listRowBackground(chatRowBackground(active: active))
             .swipeActions(edge: .trailing) {
                 if let pin {
                     PinItem(pinned: row.pinned, pin: pin).tint(.brand)
