@@ -259,6 +259,11 @@ report instead.
   (`Mock.Setup.count`, `whole`): a backup round trip must not lose data.
 - Only take keyboard focus when nothing else has it, and give focus back to the control that
   opened a dialog when it closes.
+- From the Mac compile of wave 1: an `init` with default arguments on a `@MainActor` class whose
+  `static let shared` calls it must be `nonisolated init` (it only stores its arguments). Never
+  nest `#require` inside `#require` or `#expect`: unwrap into a `let` first.
+- A goldens file whose base case the web rejects proves nothing. Check each golden set has both
+  accepted and rejected cases; if the web rejects real data, say so in your report, don't copy it.
 
 ## 9. Your report
 
