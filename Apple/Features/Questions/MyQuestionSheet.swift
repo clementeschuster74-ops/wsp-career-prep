@@ -135,6 +135,8 @@ final class MyQuestionModel {
     var topic: String
     private(set) var errors: [MyQuestionForm.Key: String] = [:]
     private(set) var saving = false
+    /// Set once saved: the sheet is closing, so a second Save (a double tap) adds nothing.
+    private(set) var saved = false
 
     init(question: Progress.MyQuestion? = nil) {
         editing = question
@@ -147,10 +149,12 @@ final class MyQuestionModel {
         topic = question?.topic ?? ""
     }
 
-    /// Anything typed: true when it would be lost by closing.
+    /// Any field off what the sheet opened with: true when it would be lost by closing.
     var changed: Bool {
         let keyPoints = MyQuestionForm.pointsOf(points.map(\.text))
-        guard let editing else { return !q.isEmpty || !a.isEmpty || !keyPoints.isEmpty }
+        guard let editing else {
+            return !q.isEmpty || !a.isEmpty || !keyPoints.isEmpty || difficulty != .medium || !topic.isEmpty
+        }
         return q != editing.q || a != editing.a || keyPoints != editing.keyPoints
             || difficulty != editing.difficulty || topic != (editing.topic ?? "")
     }
@@ -222,10 +226,10 @@ final class MyQuestionModel {
         points.remove(at: i)
     }
 
-    /// Checks every field, then saves once: a second submit while saving is ignored, and the
-    /// caller closes the sheet only on `.saved`, after the store has the question.
+    /// Checks every field, then saves once: a second submit while or after saving is ignored,
+    /// and the caller closes the sheet only on `.saved`, after the store has the question.
     func save(to store: ProgressStore, in catalog: Catalog) -> Outcome {
-        guard !saving else { return .busy }
+        guard !saving, !saved else { return .busy }
         let keyPoints = MyQuestionForm.pointsOf(points.map(\.text))
         errors = MyQuestionForm.errors(q: q, a: a, keyPoints: keyPoints)
         if let first = MyQuestionForm.first(errors) { return .invalid(first) }
@@ -236,7 +240,9 @@ final class MyQuestionModel {
             difficulty: difficulty, topic: topic.isEmpty ? nil : topic
         )
         do {
-            return .saved(try store.saveMine(draft, in: catalog))
+            let mine = try store.saveMine(draft, in: catalog)
+            saved = true
+            return .saved(mine)
         } catch {
             // Only a wording the store can't keep gets here; say so where the web would.
             errors[.q] = "Write the question."
@@ -286,6 +292,7 @@ struct MyQuestionSheet: View {
     @State private var model: MyQuestionModel
     @State private var failures = 0
     @State private var saves = 0
+    @State private var confirmDiscard = false
     @FocusState private var focus: Field?
     /// The Answer's minimum height, the web's three-line `.question-note`.
     @ScaledMetric(relativeTo: .body) private var answerHeight: CGFloat = 88
@@ -358,12 +365,19 @@ struct MyQuestionSheet: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
-            Button("Cancel") { dismiss() }
-                .keyboardShortcut(.cancelAction)
+            // A changed question asks first, since the swipe down is blocked then.
+            Button("Cancel") {
+                if model.changed { confirmDiscard = true } else { dismiss() }
+            }
+            .keyboardShortcut(.cancelAction)
+            .confirmationDialog(Text(verbatim: "Discard this question?"), isPresented: $confirmDiscard, titleVisibility: .visible) {
+                Button(role: .destructive) { dismiss() } label: { Text(verbatim: "Discard") }
+                Button(role: .cancel) {} label: { Text(verbatim: "Keep editing") }
+            }
         }
         ToolbarItem(placement: .confirmationAction) {
             Button(MyQuestionForm.submitLabel(model.editing), action: save)
-                .disabled(model.saving)
+                .disabled(model.saving || model.saved)
                 // Return breaks lines in the fields, so ⌘Return saves.
                 .keyboardShortcut(.return, modifiers: .command)
         }

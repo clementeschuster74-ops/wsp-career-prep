@@ -527,7 +527,7 @@ struct QuestionDetailView: View {
         guard let own = progress.state.mine[walk.open.id] else { return }
         confirm = Confirm(
             title: "Delete \(own.number)?",
-            message: "It goes from this browser with your note, marks, sets and drill history on it.",
+            message: "It goes from this device with your note, marks, sets and drill history on it.",
             action: "Delete",
             role: .destructive
         ) {
@@ -1815,7 +1815,6 @@ private struct CoachDock<Content: View>: View {
     @State private var dragFrom: CGFloat?
     @State private var dragging: CGFloat?
     @State private var hovering = false
-    @FocusState private var gripFocused: Bool
 
     private var maxWidth: CGFloat { CoachWidth.maxWidth(pageWidth) }
     private func fit(_ w: CGFloat) -> CGFloat { CoachWidth.fit(w, window: pageWidth) }
@@ -1833,7 +1832,8 @@ private struct CoachDock<Content: View>: View {
     }
 
     private var grip: some View {
-        let lit = hovering || gripFocused || dragging != nil
+        // The rule lights for the pointer; keyboard focus shows the system's ring.
+        let lit = hovering || dragging != nil
         return ZStack(alignment: .leading) {
             Rectangle().fill(lit ? Color.focus : .clear).frame(width: 3)
             RoundedRectangle(cornerRadius: 1)
@@ -1863,8 +1863,6 @@ private struct CoachDock<Content: View>: View {
         )
         .onTapGesture(count: 2) { saved = nil }
         .focusable()
-        .focused($gripFocused)
-        .focusEffectDisabled()
         .onKeyPress(keys: [.leftArrow, .rightArrow, .home, .end, .return]) { press in
             let step: CGFloat = press.modifiers.contains(.shift) ? 48 : 16
             switch press.key {
@@ -1943,7 +1941,8 @@ enum QuestionMoreAction: Hashable, Sendable {
 
 /// "Leave a note" (or edit it): a private note on the question, as a system Form like Report a
 /// problem: the vertical text field with the web's placeholder, its hint below, and Delete note
-/// once one is saved. Saved on Save; saving it blank removes it.
+/// once one is saved. Saved on Save; saving it blank removes it. Cancel with a changed note asks
+/// first, since the swipe down is blocked then.
 private struct NoteSheet: View {
     let question: Question
     let note: String
@@ -1952,6 +1951,7 @@ private struct NoteSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.isRegularWidth) private var regular
     @State private var draft: String
+    @State private var confirmDiscard = false
     @FocusState private var focused: Bool
 
     init(question: Question, note: String) {
@@ -2000,7 +2000,13 @@ private struct NoteSheet: View {
             #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel") {
+                        if draft == note { dismiss() } else { confirmDiscard = true }
+                    }
+                    .confirmationDialog(Text(verbatim: "Discard this note?"), isPresented: $confirmDiscard, titleVisibility: .visible) {
+                        Button(role: .destructive) { dismiss() } label: { Text(verbatim: "Discard") }
+                        Button(role: .cancel) {} label: { Text(verbatim: "Keep editing") }
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") { save(draft) }

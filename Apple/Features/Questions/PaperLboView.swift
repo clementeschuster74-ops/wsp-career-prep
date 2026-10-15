@@ -382,6 +382,9 @@ struct PaperLboView: View {
     }
 
     private func estimate(_ kind: PaperLbo.EstimateKind, _ value: String) {
+        // The typed value first, then the clamp (as MyQuestionModel): storing only the clamped
+        // text, unchanged from the 81st character on, would leave the field showing more.
+        if kind == .moic { draft.moicInput = value } else { draft.irrInput = value }
         var next = draft
         var text = value
         // The web's maxLength of 80 counts UTF-16 units, as `parseDraft` does.
