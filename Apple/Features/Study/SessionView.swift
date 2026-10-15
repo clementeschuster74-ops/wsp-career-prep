@@ -35,21 +35,21 @@ import SwiftUI
 // the session title truncating, the "1 of 10" pill) is the system navigation bar
 // (`.coachBreadcrumb`; Apple's guidelines: the system back button and edge swipe at every depth):
 // Back pops one level (to the start screen or the Study library), with the rest of the stack in its
-// long-press list; the session title is the inline title (the Mac's window title); and the pill,
-// whenever the rail isn't beside the chat, is the bar's primary action, opening "In this session"
-// as a sheet with detents (SessionRail's SessionSheetButton). "AI Coach" is the AI Coach tab or
-// sidebar item.
+// long-press list; the session title is the inline title (the Mac's window title); and the pill is
+// the bar's primary action at every width, showing and hiding "In this session", the screen's
+// inspector (SessionRail's SessionRailButton and SessionRailInspector). "AI Coach" is the AI Coach
+// tab or sidebar item.
 // iPhone presentation, against the web at 375 px: the transcript and the composer keep the web's
 // order and look (coach text full width, the student's bubbles at the right, at most 88% wide); the
 // composer rides above the keyboard in the bottom safe-area inset. Nothing is hidden or reordered.
 // The field isn't focused on open: a phone browser doesn't raise the keyboard for the web's
 // programmatic focus either, so the transcript stays visible.
-// iPad and Mac follow Laptop L: the 720 pt chat column, and the 320 pt "In this session" rail
-// beside it when the workspace is wide enough (the web's 1,100 px viewport less its 240 px
-// sidebar); narrower, the pill in the bar opens the same content as a sheet.
+// iPad and Mac follow Laptop L: the 720 pt chat column, and "In this session" as the inspector's
+// trailing column (320 pt, the web's rail), shown when the session opens; the pill hides it. On
+// iPhone and in iPad Split View the inspector is a sheet with detents, opened from the pill.
 // Native touches: the system back button with its long-press history; the pill as a system toolbar
-// button; the composer in the system's safe-area bar, with the scroll edge effect in place of a
-// painted fade.
+// button; "In this session" as the system inspector; the composer in the system's safe-area bar,
+// with the scroll edge effect in place of a painted fade.
 
 /// One study session: the AI Coach destination's `Route.studySession`. The shell passes the route's
 /// values; custom sessions take a `.custom` ref (dormant, S-40).
@@ -621,6 +621,9 @@ private struct SessionScreen: View {
     @State private var speech = SpeechRecognizer()
     @State private var importing = false
     @State private var width: CGFloat = 0
+    /// "In this session" shown or hidden by the student; until then, shown at regular width (the
+    /// web's rail beside the chat) and hidden on iPhone.
+    @State private var railChoice: Bool?
     /// The transcript column's width, for the student's bubbles.
     @State private var column: CGFloat = 0
     @FocusState private var field: Bool
@@ -630,14 +633,15 @@ private struct SessionScreen: View {
     private var draft: String { drafts[draftKey] }
     private var shown: String { speech.listening ? speech.transcript : draft }
 
-    /// The rail beside the chat: the web's 1,100 px viewport less its 240 px sidebar.
-    private var wide: Bool { regular && width >= 860 }
     /// The workspace's gutter around the session (`.app-workspace`: `clamp(28px, 3.5vw, 64px)`,
     /// 12 px on phones), as CoachStartView measures it.
     private var gutter: CGFloat { regular ? min(64, max(28, width * 0.035)) : 12 }
-    /// `.study-session`'s own padding inside its 820 (1,180 with the rail) box: `clamp(12px, 4vw,
-    /// 48px)`, none on phones.
+    /// `.study-session`'s own padding inside its 820 pt box: `clamp(12px, 4vw, 48px)`, none on
+    /// phones.
     private var inset: CGFloat { regular ? min(48, max(12, width * 0.04)) : 0 }
+
+    /// Whether "In this session" is shown: the student's choice, else open at regular width.
+    private var railShown: Bool { railChoice ?? regular }
 
     /// "In this session" (lessons with a tutor only, S-38).
     private var rail: SessionRail.Props? {
@@ -659,8 +663,6 @@ private struct SessionScreen: View {
     var body: some View {
         // Until connected there's no rail or pill: nothing in this session to show or start.
         let props = model.connected ? rail : nil
-        let beside = wide && props != nil
-        let box: CGFloat = beside ? 1180 : 820
         Group {
             switch model.connection {
             case .checking:
@@ -668,31 +670,24 @@ private struct SessionScreen: View {
             case .unavailable:
                 notConnected
             case .connected:
-                HStack(spacing: 0) {
-                    chat
-                    if beside, let props {
-                        SessionRail(props)
-                            .frame(width: 320)
-                            .overlay(alignment: .leading) {
-                                Rectangle().fill(.cardBorder).frame(width: 1)
-                            }
-                            .padding(.leading, 24)
-                    }
-                }
-                // The box holds its padding (border-box); with the rail beside, none on the right.
-                .padding(.leading, inset)
-                .padding(.trailing, beside ? 0 : inset)
-                .frame(maxWidth: box)
-                .frame(maxWidth: .infinity)
-                .padding(.horizontal, gutter)
+                // The box holds its padding (border-box).
+                chat
+                    .padding(.horizontal, inset)
+                    .frame(maxWidth: 820)
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, gutter)
             }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .background(.page)
-        // AI Coach / Study / title as the navigation bar. The "1 of 10" pill rides in it whenever
-        // the rail isn't beside the chat (S-16, S-37).
+        // AI Coach / Study / title as the navigation bar, with the "Concept n of m" pill, which
+        // shows and hides "In this session" (S-16, S-37).
         .coachBreadcrumb(.study, current: model.title) {
-            if !beside, let props { SessionSheetButton(props) }
+            if let props { SessionRailButton(props) { railChoice = !railShown } }
+        }
+        // "In this session" (S-35, S-37): a trailing column on iPad and Mac, a sheet on iPhone.
+        .inspector(isPresented: Binding(get: { props != nil && railShown }, set: { railChoice = $0 })) {
+            if let props { SessionRailInspector(props) { railChoice = false } }
         }
         .composerFileImporter(isPresented: $importing, files: $model.files, text: shown, notice: $model.notice, field: $field)
         // The picker presents its own sheet and hands the question back after it closes (S-29).

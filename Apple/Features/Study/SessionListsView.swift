@@ -227,7 +227,7 @@ private struct JumpBackInList: View, Equatable {
             if let empty = list.empty {
                 // `.coach-action-empty`: 12/14 padding, 13.5 pt Card Body.
                 Text(empty)
-                    .font(sessionFont(13.5, .regular, .subheadline))
+                    .font(.inter(.regular, size: 13.5, relativeTo: .subheadline))
                     .foregroundStyle(.cardBody)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.vertical, 12)
@@ -236,8 +236,10 @@ private struct JumpBackInList: View, Equatable {
             }
         } action: {
             if let seeAll = list.seeAll {
-                Button("See all") { router.open(seeAll) }
-                    .buttonStyle(SessionLinkStyle())
+                Button { router.open(seeAll) } label: {
+                    Text("See all").frame(minHeight: 44).contentShape(.rect)
+                }
+                .sessionLink()
             }
         }
     }
@@ -318,8 +320,10 @@ struct SessionsOverview: View {
                         // "Show all 5" and "Show fewer" swap in place.
                         Text(SessionLists.toggle(all: all, count: items.count))
                             .animation(nil, value: all)
+                            .frame(minHeight: 44)
+                            .contentShape(.rect)
                     }
-                    .buttonStyle(SessionLinkStyle())
+                    .sessionLink()
                 }
             }
         }
@@ -381,14 +385,14 @@ private struct SessionOverviewSection<Content: View>: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(title)
-                    .font(sessionFont(13, .semibold, .footnote))
+                    .font(.inter(.semibold, size: 13, relativeTo: .footnote))
                     .foregroundStyle(.cardBody)
                     .fixedSize(horizontal: false, vertical: true)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
                 if let aside {
                     Text(aside)
-                        .font(sessionFont(12.5, .regular, .footnote))
+                        .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
                         .monospacedDigit()
                         .foregroundStyle(.cardBody)
                 }
@@ -410,7 +414,7 @@ private struct SessionEmptyLine: View {
 
     var body: some View {
         Text(text)
-            .font(sessionFont(13.5, .regular, .subheadline))
+            .font(.inter(.regular, size: 13.5, relativeTo: .subheadline))
             .foregroundStyle(.cardBody)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -472,13 +476,17 @@ private struct SessionPickUpRow: View {
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(Rectangle())
         }
-        .buttonStyle(SessionRowStyle())
+        // The system's press and focus effect, and (iPad) its pointer highlight for the web's hover.
+        .buttonStyle(.plain)
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
     }
 
     /// `.study-badge`: a Row-filled pill, 12 pt medium Bankers' Green.
     private var badge: some View {
         Text(SessionLists.badge(item.kind))
-            .font(sessionFont(12, .medium, .caption))
+            .font(.inter(.medium, size: 12, relativeTo: .caption))
             .foregroundStyle(.brand)
             .padding(.vertical, 3)
             .padding(.horizontal, 9)
@@ -489,11 +497,11 @@ private struct SessionPickUpRow: View {
     private var titles: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(item.title)
-                .font(sessionFont(14, .semibold, .subheadline))
+                .font(.inter(.semibold, size: 14, relativeTo: .subheadline))
                 .foregroundStyle(.inkStrong)
                 .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
             Text(item.next)
-                .font(sessionFont(12.5, .regular, .footnote))
+                .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
                 .foregroundStyle(.cardBody)
                 .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
         }
@@ -504,7 +512,7 @@ private struct SessionPickUpRow: View {
     private var meter: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(item.progress)
-                .font(sessionFont(12, .regular, .caption))
+                .font(.inter(.regular, size: 12, relativeTo: .caption))
                 .monospacedDigit()
                 .foregroundStyle(.cardBody)
             Capsule()
@@ -525,7 +533,7 @@ private struct SessionPickUpRow: View {
 
     private var whenText: some View {
         Text(when)
-            .font(sessionFont(12.5, .regular, .footnote))
+            .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
             .foregroundStyle(.cardBody)
             .multilineTextAlignment(.trailing)
     }
@@ -552,7 +560,7 @@ private struct SessionForYouCard: View {
                     }
                 }
                 Text(lesson.intro)
-                    .font(sessionFont(13, .regular, .footnote))
+                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
                     .lineSpacing(13 * 0.24)
                     .foregroundStyle(.cardBody)
                     .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
@@ -561,20 +569,28 @@ private struct SessionForYouCard: View {
             .padding(.vertical, 14)
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            // `.study-card`: Card fill, Card Border, 12 pt corners.
+            .background(Color.card, in: .rect(cornerRadius: 12, style: .continuous))
+            .overlay { RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.cardBorder, lineWidth: 1) }
+            .contentShape(.rect(cornerRadius: 12, style: .continuous))
         }
-        .buttonStyle(SessionCardStyle())
+        // The system's press and focus effect, and (iPad) its pointer highlight for the web's hover.
+        .buttonStyle(.plain)
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
     }
 
     private var title: some View {
         Text(lesson.title)
-            .font(sessionFont(14, .semibold, .subheadline))
+            .font(.inter(.semibold, size: 14, relativeTo: .subheadline))
             .foregroundStyle(.inkStrong)
             .fixedSize(horizontal: false, vertical: true)
     }
 
     private var count: some View {
         Text(concepts)
-            .font(sessionFont(12, .regular, .caption))
+            .font(.inter(.regular, size: 12, relativeTo: .caption))
             .monospacedDigit()
             .foregroundStyle(.cardBody)
             .fixedSize()
@@ -630,7 +646,7 @@ private struct SessionFinishedRow: View {
     /// wraps only when the check, meta and pill don't fit, and the title wraps in what is left.
     private var title: some View {
         Text(item.title)
-            .font(sessionFont(14, .regular, .subheadline))
+            .font(.inter(.regular, size: 14, relativeTo: .subheadline))
             .foregroundStyle(.inkStrong)
             .fixedSize(horizontal: false, vertical: true)
             .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
@@ -638,153 +654,36 @@ private struct SessionFinishedRow: View {
 
     private var meta: some View {
         Text(item.meta)
-            .font(sessionFont(12.5, .regular, .footnote))
+            .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
             .foregroundStyle(.cardBody)
             .fixedSize(horizontal: typeSize.isAccessibilitySize ? false : true, vertical: true)
     }
 
-    /// `.study-done-action`: a hairline pill, 12.5 pt medium; 36 pt tall on the Mac, 44 pt on touch.
+    /// `.study-done-action`: the app's secondary pill, 12.5 pt medium.
     private var button: some View {
         Button(action: action) {
             Text(item.action)
-                .font(sessionFont(12.5, .medium, .footnote))
+                .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
                 .foregroundStyle(.inkStrong)
                 .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                 .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
         }
-        .buttonStyle(SessionDoneStyle())
+        .pillButton(.secondary)
         .accessibilityLabel("\(item.action): \(item.title)")
     }
 }
 
 // MARK: - Styles
 
-/// The web's Inter at an exact size, scaled with Dynamic Type.
-private func sessionFont(_ size: CGFloat, _ weight: TextStyle.Weight, _ style: Font.TextStyle) -> Font {
-    .custom(weight.postScriptName, size: size, relativeTo: style)
-}
-
-/// `.coach-start-link`: 13 pt medium Bankers' Green, underlined on hover, with a 44 pt hit area
-/// that doesn't push the line apart (`min-height: 44px; margin-block: -12px`).
-private struct SessionLinkStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        SessionLinkBody(configuration: configuration)
-    }
-}
-
-private struct SessionLinkBody: View {
-    let configuration: ButtonStyleConfiguration
-
-    @Environment(\.isFocused) private var isFocused
-    @State private var hovering = false
-
-    var body: some View {
-        configuration.label
-            .font(sessionFont(13, .medium, .footnote))
-            .foregroundStyle(.brand)
-            .underline(hovering || configuration.isPressed)
-            .frame(minHeight: 44)
-            // The 44 pt hit area is set before the negative padding, so it keeps its full height.
-            .contentShape(Rectangle())
+private extension View {
+    /// `.coach-start-link`: 13 pt medium Bankers' Green on the system's borderless button. The label
+    /// carries the 44 pt hit area; the negative margin keeps it from pushing the line apart
+    /// (`min-height: 44px; margin-block: -12px`).
+    func sessionLink() -> some View {
+        buttonStyle(.borderless)
+            .tint(.brand)
+            .font(.inter(.medium, size: 13, relativeTo: .footnote))
             .padding(.vertical, -12)
-            .overlay {
-                if isFocused {
-                    RoundedRectangle(cornerRadius: 6).inset(by: -3).strokeBorder(Color.focus, lineWidth: 2)
-                }
-            }
-            .focusEffectDisabled()
-            .onHover { hovering = $0 }
-    }
-}
-
-/// A Pick up row: Row fill on hover and press, the focus ring inside the list.
-private struct SessionRowStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        SessionRowBody(configuration: configuration)
-    }
-}
-
-private struct SessionRowBody: View {
-    let configuration: ButtonStyleConfiguration
-
-    @Environment(\.isFocused) private var isFocused
-    @State private var hovering = false
-
-    var body: some View {
-        configuration.label
-            .background(hovering || configuration.isPressed ? Color.row : Color.clear)
-            .overlay {
-                if isFocused { Rectangle().inset(by: 2).strokeBorder(Color.focus, lineWidth: 2) }
-            }
-            .focusEffectDisabled()
-            .onHover { hovering = $0 }
-            .motion(Motion.feedback, value: hovering || configuration.isPressed)
-    }
-}
-
-/// A For you card: Card fill and Card Border, Row fill and Card Border Hover on hover and press.
-private struct SessionCardStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        SessionCardBody(configuration: configuration)
-    }
-}
-
-private struct SessionCardBody: View {
-    let configuration: ButtonStyleConfiguration
-
-    @Environment(\.isFocused) private var isFocused
-    @State private var hovering = false
-
-    var body: some View {
-        let shape = RoundedRectangle(cornerRadius: 12, style: .continuous)
-        let lit = hovering || configuration.isPressed
-        configuration.label
-            .background(lit ? Color.row : Color.card, in: shape)
-            .overlay { shape.strokeBorder(lit ? Color.cardBorderHover : Color.cardBorder, lineWidth: 1) }
-            .contentShape(shape)
-            .overlay {
-                if isFocused { shape.inset(by: -5).strokeBorder(Color.focus, lineWidth: 2) }
-            }
-            .focusEffectDisabled()
-            .onHover { hovering = $0 }
-            .motion(Motion.feedback, value: lit)
-    }
-}
-
-/// A Finished row's action pill.
-private struct SessionDoneStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        SessionDoneBody(configuration: configuration)
-    }
-}
-
-private struct SessionDoneBody: View {
-    let configuration: ButtonStyleConfiguration
-
-    @Environment(\.isFocused) private var isFocused
-    @State private var hovering = false
-
-    private var height: CGFloat {
-        #if os(macOS)
-        36
-        #else
-        44
-        #endif
-    }
-
-    var body: some View {
-        configuration.label
-            .padding(.horizontal, 14)
-            .frame(minHeight: height)
-            .background(hovering || configuration.isPressed ? Color.row : Color.clear, in: Capsule())
-            .overlay { Capsule().strokeBorder(Color.cardBorderHover, lineWidth: 1) }
-            .contentShape(Capsule())
-            .overlay {
-                if isFocused { Capsule().inset(by: -3).strokeBorder(Color.focus, lineWidth: 2) }
-            }
-            .focusEffectDisabled()
-            .onHover { hovering = $0 }
-            .motion(Motion.feedback, value: hovering || configuration.isPressed)
     }
 }
 

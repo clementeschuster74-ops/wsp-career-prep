@@ -82,13 +82,10 @@ struct InterviewRunnerView: View {
                     .id(m.id)
             }
         } else {
-            // M-33
-            Text("This mock interview isn’t here.")
-                .font(inter(.regular, 14, .subheadline))
-                .foregroundStyle(.muted)
-                .padding(.top, 48)
-                .padding(.horizontal, 16)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            // M-33: the web's line as the title of the system empty-state layout (the web shows
+            // no icon), as the app's other missing and no-match states.
+            EmptyState("This mock interview isn’t here.") { EmptyView() }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(.page)
         }
     }
@@ -859,7 +856,11 @@ private struct InterviewResults: View {
                     } label: {
                         ResultRow(answer: a, stacked: typeSize.isAccessibilitySize)
                     }
-                    .buttonStyle(ResultRowStyle())
+                    .buttonStyle(.plain)
+                    #if os(iOS)
+                    // The system's pointer highlight (iPad) for the web's `hover:bg-row`.
+                    .hoverEffect(.highlight)
+                    #endif
                     .accessibilityHint("Opens the question")
                 }
             }
@@ -905,6 +906,9 @@ private struct ResultRow: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 12)
         .frame(maxWidth: .infinity, alignment: .leading)
+        // The whole row is the button; its 8 pt inset hangs into the margin (the web's `-mx-2 px-2`).
+        .contentShape(.rect)
+        .padding(.horizontal, -8)
         .accessibilityElement(children: .combine)
     }
 
@@ -933,29 +937,6 @@ private struct ResultRow: View {
         }
         .foregroundStyle(.muted)
         .fixedSize()
-    }
-}
-
-/// A results row: the web's `-mx-2 rounded-lg px-2 hover:bg-row` button.
-private struct ResultRowStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        Hovering { hovering in
-            configuration.label
-                .background((hovering || configuration.isPressed) ? Color.row : .clear, in: .rect(cornerRadius: 8, style: .continuous))
-                .contentShape(.rect)
-        }
-        .padding(.horizontal, -8)
-    }
-}
-
-/// A pointer over the content (Mac, iPad): button styles keep no state of their own, so this view
-/// holds it for them.
-private struct Hovering<Content: View>: View {
-    @ViewBuilder let content: (Bool) -> Content
-    @State private var hovering = false
-
-    var body: some View {
-        content(hovering).onHover { hovering = $0 }
     }
 }
 

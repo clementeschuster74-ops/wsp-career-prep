@@ -9,7 +9,7 @@ import SwiftUI
 //
 //     SessionScreen()
 //         .coachBreadcrumb(.study, current: title) {
-//             SessionSheetButton(…)
+//             SessionRailButton(props) { … }
 //         }
 //
 // What moved and why:
