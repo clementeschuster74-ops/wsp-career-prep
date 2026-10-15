@@ -12,7 +12,7 @@ struct NavTests {
         }
         #expect(web.count == 6)
         #expect(Page.allCases.map(\.rawValue) == web.map { $0.id })
-        #expect(Page.allCases.map(\.label) == web.map { $0.id == "progress" ? "Home" : $0.label })
+        #expect(Page.allCases.map(\.label) == web.map { $0.id == Page.progress.rawValue ? "Home" : $0.label })
         #expect(Page.allCases.map(\.blurb) == web.map { $0.blurb })
     }
 
