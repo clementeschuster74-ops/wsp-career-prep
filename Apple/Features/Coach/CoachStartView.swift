@@ -313,15 +313,7 @@ struct CoachStartView: View {
             ),
             error: notice.isEmpty ? speech.error : notice,
             mode: tab == .sessions
-                ? AnyView(SessionPicker(value: type) { next in
-                    switch next {
-                    case .study: pick(.study)
-                    case .mock: pick(.mock)
-                    case .ask:
-                        showTab(.chat)
-                        field = true
-                    }
-                })
+                ? AnyView(SessionPicker(value: type) { pick($0) })
                 : nil,
             attachment: attachment,
             sendEmpty: mode == .ask && attached != nil,
