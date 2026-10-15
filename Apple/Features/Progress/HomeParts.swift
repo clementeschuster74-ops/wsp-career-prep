@@ -62,26 +62,26 @@ struct RoleCard: View {
             .accessibilityLabel("Preparing for \(roles.role)")
             .accessibilityValue(level)
             .accessibilityAddTraits(.isButton)
+            .sheet(isPresented: $open) {
+                NavigationStack {
+                    // The sheet's title is the section's heading, so the section has none.
+                    Form { ProfileRoleChoice(titled: false) }
+                        .formStyle(.grouped)
+                        .sensoryFeedback(.selection, trigger: roles.role)
+                        .navigationTitle("Preparing for")
+                        #if os(iOS)
+                        .navigationBarTitleDisplayMode(.inline)
+                        #endif
+                        .toolbar {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button(role: .close) { open = false }
+                            }
+                        }
+                }
+                .presentationDetents([.medium, .large])
+            }
         }
         .listRowBackground(Color.brand)
-        .sheet(isPresented: $open) {
-            NavigationStack {
-                // The sheet's title is the section's heading, so the section has none.
-                Form { ProfileRoleChoice(titled: false) }
-                    .formStyle(.grouped)
-                    .sensoryFeedback(.selection, trigger: roles.role)
-                    .navigationTitle("Preparing for")
-                    #if os(iOS)
-                    .navigationBarTitleDisplayMode(.inline)
-                    #endif
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button(role: .close) { open = false }
-                        }
-                    }
-            }
-            .presentationDetents([.medium, .large])
-        }
     }
 }
 
