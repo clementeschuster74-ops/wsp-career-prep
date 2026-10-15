@@ -111,12 +111,16 @@ struct AppCommands: Commands {
         }
     }
 
-    /// Runs a window command unless a sheet is up over the window (the key window is a sheet), as
-    /// AppKit's window commands wait for a sheet: on the Mac, going elsewhere would tear down the
-    /// screen under it with the sheet's unsaved text (break-it round 1, a Note sheet's draft).
+    /// Runs a window command unless a sheet is up over the window, as AppKit's window commands wait
+    /// for a sheet: going elsewhere would tear down the screen under it with the sheet's unsaved
+    /// text (break-it round 1, a Note sheet's draft). On the Mac the key window is then a sheet; on
+    /// an iPad with a keyboard the key window's root presents it (P-54).
     private func unlessSheet(_ action: () -> Void) {
         #if os(macOS)
         if NSApp.keyWindow?.sheetParent != nil { return }
+        #else
+        let key = UIApplication.shared.connectedScenes.lazy.compactMap { ($0 as? UIWindowScene)?.keyWindow }.first
+        if key?.rootViewController?.presentedViewController != nil { return }
         #endif
         action()
     }
