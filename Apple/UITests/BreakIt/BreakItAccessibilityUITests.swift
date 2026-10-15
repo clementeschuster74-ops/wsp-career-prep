@@ -84,7 +84,8 @@ final class BreakItAccessibilityTargetsUITests: XCTestCase {
         #if os(iOS)
         let app = launch()
         enterApp(app, self) { button, title in
-            XCTAssertGreaterThanOrEqual(button.frame.height, 44, "\"\(title)\" is \(button.frame.height) pt tall")
+            // 43.5: frames come back as 43.99999999999997 for a 44 pt control.
+            XCTAssertGreaterThanOrEqual(button.frame.height, 43.5, "\"\(title)\" is \(button.frame.height) pt tall")
         }
         #else
         throw XCTSkip("44 pt touch targets are an iPhone and iPad rule; the Mac keeps the system size.")
@@ -107,11 +108,12 @@ final class BreakItAccessibilityTargetsUITests: XCTestCase {
         enterApp(app, self)
         let edit = app.buttons["Edit goals"]
         XCTAssertTrue(reveal(edit, in: app), "Edit goals is not on Home")
-        XCTAssertGreaterThanOrEqual(edit.frame.height, 44, "Edit goals is \(edit.frame.height) pt tall")
+        // 43.5: frames come back as 43.99999999999997 for a 44 pt control (break-it run 3).
+        XCTAssertGreaterThanOrEqual(edit.frame.height, 43.5, "Edit goals is \(edit.frame.height) pt tall")
         let info = app.buttons["How your level is worked out"]
         XCTAssertTrue(reveal(info, in: app), "The level info button is not on Home")
-        XCTAssertGreaterThanOrEqual(info.frame.width, 44, "info button is \(info.frame.width) pt wide")
-        XCTAssertGreaterThanOrEqual(info.frame.height, 44, "info button is \(info.frame.height) pt tall")
+        XCTAssertGreaterThanOrEqual(info.frame.width, 43.5, "info button is \(info.frame.width) pt wide")
+        XCTAssertGreaterThanOrEqual(info.frame.height, 43.5, "info button is \(info.frame.height) pt tall")
         #else
         throw XCTSkip("iPhone and iPad rule.")
         #endif
@@ -156,8 +158,11 @@ final class BreakItAccessibilityLabelsUITests: XCTestCase {
         openQuestions(app)
         XCTAssertFalse(app.segmentedControls.firstMatch.waitForExistence(timeout: 5), "the view tabs are segments on iPhone; clemente chose the menu")
         let all = ["Your list", "All questions", "My questions", "Sets", "Paper LBO"]
-        // Not `label == 'Questions'`: that is also the tab bar's Questions tab.
-        let menu = app.buttons.matching(NSPredicate(format: "label IN %@ OR value IN %@", all, all)).firstMatch
+        // The menu button reads the tab showing as its label or value, or "Questions, <tab>". Not
+        // `label == 'Questions'`: that is also the tab bar's Questions tab.
+        let menu = app.buttons.matching(NSPredicate(
+            format: "label IN %@ OR value IN %@ OR label BEGINSWITH 'Questions, '", all, all
+        )).firstMatch
         XCTAssertTrue(menu.waitForExistence(timeout: 15), "no view menu on the Questions page")
         menu.tap()
         XCTAssertTrue(app.buttons["All questions"].waitForExistence(timeout: 5), "the menu does not read \"All questions\"")

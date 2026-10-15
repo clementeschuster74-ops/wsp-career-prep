@@ -3,7 +3,8 @@ import XCTest
 // Break-it, area 1 (Shell and navigation), UI tests.
 //
 // Needs identifier (the app has none; these tests find elements by label and type):
-// - the question row in the Questions list ("question-row-<number>")
+// - the question row's Open button in the Questions list ("question-row-<number>"; today the
+//   label "Open question <number>", QuestionRow.swift:238)
 // - the search tab bar item ("tab-search") and the profile button ("profile-button")
 // - the Note sheet's text field ("note-field")
 
@@ -41,9 +42,18 @@ private extension XCUIApplication {
         descendants(matching: .any).matching(NSPredicate(format: "value CONTAINS %@ OR label CONTAINS %@", text, text)).firstMatch
     }
 
-    /// The first question row in the Questions list (needs identifier "question-row-<number>").
+    /// The first question row's Open question button, which opens the question page (a tap on the
+    /// row itself only shows its answer; the List's cells carry no label).
     var firstQuestionRow: XCUIElement {
-        cells.matching(NSPredicate(format: "label MATCHES %@", ".*[A-Z]+-[0-9]+.*")).firstMatch
+        button(beginning: "Open question ")
+    }
+
+    /// A menu entry showing `text` (a button on iOS 26, a menu item on the Mac), matched on its
+    /// words, so whatever the system adds around the title doesn't hide it.
+    func menuEntry(_ text: String) -> XCUIElement {
+        let kinds = [XCUIElement.ElementType.button, .menuItem].map { NSNumber(value: $0.rawValue) }
+        return descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@ AND elementType IN %@", text, kinds)).firstMatch
     }
 }
 
@@ -60,7 +70,8 @@ private func enterApp(_ app: XCUIApplication, _ test: XCTestCase) {
 
 @MainActor
 private func openQuestions(_ app: XCUIApplication) {
-    if app.tabBars.buttons["Questions"].exists {
+    // Waits: right after the Welcome the tab bar may still be on its way in.
+    if app.tabBars.buttons["Questions"].waitForExistence(timeout: 10) {
         app.tabBars.buttons["Questions"].hit()
     } else {
         app.typeKey("2", modifierFlags: .command)
@@ -155,7 +166,7 @@ final class BreakItShellBackUITests: XCTestCase {
         try XCTSkipUnless(app.tabBars.firstMatch.waitForExistence(timeout: 10), "iPhone layout only")
         openQuestions(app)
         let row = app.firstQuestionRow
-        XCTAssertTrue(row.waitForExistence(timeout: 30), "no question row (needs identifier)")
+        XCTAssertTrue(row.waitForExistence(timeout: 30), "no Open question button in the Questions list")
         row.tap()
         XCTAssertTrue(app.labelled("More actions").waitForExistence(timeout: 10), "the question page did not open")
 
@@ -188,13 +199,13 @@ final class BreakItShellCommandsBehindSheetUITests: XCTestCase {
     private func typeNote(_ app: XCUIApplication) {
         openQuestions(app)
         let row = app.firstQuestionRow
-        XCTAssertTrue(row.waitForExistence(timeout: 30), "no question row (needs identifier)")
+        XCTAssertTrue(row.waitForExistence(timeout: 30), "no Open question button in the Questions list")
         row.hit()
         let more = app.labelled("More actions")
         XCTAssertTrue(more.waitForExistence(timeout: 10), "no More actions on the question page")
         more.hit()
-        let leave = app.labelled("Leave a note")
-        XCTAssertTrue(leave.waitForExistence(timeout: 5), "no Leave a note")
+        let leave = app.menuEntry("Leave a note")
+        XCTAssertTrue(leave.waitForExistence(timeout: 5), "no Leave a note in the More actions menu")
         leave.hit()
         XCTAssertTrue(app.labelled("Cancel").waitForExistence(timeout: 5), "note sheet did not open")
         app.typeText(token)
@@ -216,8 +227,8 @@ final class BreakItShellCommandsBehindSheetUITests: XCTestCase {
             }
             if more.waitForExistence(timeout: 5) {
                 more.hit()
-                let edit = app.labelled("Edit your note")
-                let leave = app.labelled("Leave a note")
+                let edit = app.menuEntry("Edit your note")
+                let leave = app.menuEntry("Leave a note")
                 if edit.waitForExistence(timeout: 2) { edit.hit() } else if leave.exists { leave.hit() }
             }
         }

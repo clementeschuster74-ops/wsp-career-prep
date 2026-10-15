@@ -81,12 +81,12 @@ final class BreakItQuestionsUITests: XCTestCase {
         let direct = control(app, names)
         if direct.waitForExistence(timeout: 3) { direct.hit(); return }
         // The menu picker (320 pt, accessibility sizes): open it through its current value.
-        // iOS 26's menu button shows the tab as its label or value. Not `label == 'Questions'`: that is
-        // also the tab bar's Questions tab.
+        // iOS 26's menu button shows the tab as its label or value, or reads "Questions, <tab>". Not
+        // `label == 'Questions'`: that is also the tab bar's Questions tab.
         let all = ["Your list", "All questions", "My questions", "Sets", "Paper LBO"]
         let kinds = types([.button, .menuButton, .popUpButton])
         let menu = app.descendants(matching: .any).matching(NSPredicate(
-            format: "elementType IN %@ AND (label IN %@ OR value IN %@)", kinds, all, all
+            format: "elementType IN %@ AND (label IN %@ OR value IN %@ OR label BEGINSWITH 'Questions, ')", kinds, all, all
         )).firstMatch
         XCTAssertTrue(menu.waitForExistence(timeout: 5), "No view tabs found.")
         menu.hit()
@@ -312,8 +312,19 @@ final class BreakItQuestionsUITests: XCTestCase {
         let more = app.buttons["More actions"]
         XCTAssertTrue(more.waitForExistence(timeout: 10))
         more.hit()
-        let addToSet = control(app, ["Add to set…"])
-        XCTAssertTrue(addToSet.waitForExistence(timeout: 5))
+        // "Add to set…" as the menu shows it, matched on its words, so the ellipsis (… or ...) and
+        // anything the menu adds around them don't matter.
+        let kinds = types([.button, .menuItem, .menuButton, .popUpButton])
+        let addToSet = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS 'Add to set' AND elementType IN %@", kinds)).firstMatch
+        if !addToSet.waitForExistence(timeout: 5) {
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "More actions menu without Add to set"
+            shot.lifetime = .keepAlways
+            add(shot)
+            let shown = app.buttons.allElementsBoundByIndex.prefix(40).map { $0.label }.filter { !$0.isEmpty }
+            XCTFail("\"Add to set…\" is not in the More actions menu; buttons on screen: \(shown)")
+        }
         addToSet.hit()
         // The field's label is hidden; it shows its prompt, "Name it" (StudySetsView.swift:779).
         var nameField = field(app, "New set")

@@ -26,6 +26,14 @@ private extension XCUIApplication {
         descendants(matching: .any).matching(NSPredicate(format: "label == %@ OR identifier == %@", label, label)).firstMatch
     }
 
+    /// A menu entry showing `text` (a button on iOS 26, a menu item on the Mac), matched on its
+    /// words, so whatever the system adds around the title doesn't hide it.
+    func menuEntry(_ text: String) -> XCUIElement {
+        let kinds = [XCUIElement.ElementType.button, .menuItem].map { NSNumber(value: $0.rawValue) }
+        return descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS %@ AND elementType IN %@", text, kinds)).firstMatch
+    }
+
     /// The note field is a vertical TextField: a text view on iOS, a text field on the Mac.
     var textEntry: XCUIElement {
         textViews.firstMatch.exists ? textViews.firstMatch : textFields.firstMatch
@@ -62,8 +70,15 @@ private func openMoreItem(_ item: String, _ app: XCUIApplication, _ test: XCTest
     let more = app.any("More actions")
     XCTAssertTrue(more.waitForExistence(timeout: 15), "The question page never showed its More actions menu.")
     more.tap()
-    let entry = app.any(item)
-    XCTAssertTrue(entry.waitForExistence(timeout: 10), "\"\(item)\" is not in the More actions menu.")
+    let entry = app.menuEntry(item)
+    if !entry.waitForExistence(timeout: 10) {
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "More actions menu without \(item)"
+        shot.lifetime = .keepAlways
+        test.add(shot)
+        let shown = app.buttons.allElementsBoundByIndex.prefix(40).map { $0.label }.filter { !$0.isEmpty }
+        XCTFail("\"\(item)\" is not in the More actions menu; buttons on screen: \(shown)")
+    }
     entry.tap()
 }
 
