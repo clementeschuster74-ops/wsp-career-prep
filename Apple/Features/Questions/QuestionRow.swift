@@ -539,9 +539,10 @@ private struct QuickOpenPeek: View {
     }
 }
 
-/// One of the row's 44 pt buttons: a mark (a toggle, with its pressed state) or Open. A pressed
-/// mark is a little larger (`markGrow`) and its symbol fills in with the system's replace effect.
-private struct MarkButton<Icon: View>: View {
+/// One of the row's 44 pt buttons, and the question card's: a mark (a toggle, with its pressed
+/// state), Open or Ask Coach. A pressed mark is a little larger (`markGrow`) and its symbol fills in
+/// with the system's replace effect.
+struct MarkButton<Icon: View>: View {
     let label: String
     let tooltip: String
     /// The pressed state of a mark; nil for Open, which isn't a toggle.
