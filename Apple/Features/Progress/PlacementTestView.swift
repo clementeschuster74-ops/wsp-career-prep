@@ -962,7 +962,11 @@ private struct AnswerRow: View {
     /// task for a typed answer (tests wait on it).
     @discardableResult
     func submit(_ x: Question, _ answer: String?, progress: ProgressStore) -> Task<Void, Never>? {
-        let valid = progress.progressWriteGuard(x.id)
+        let guarded = progress.progressWriteGuard(x.id)
+        // A reply that lands after the test restarted belongs to the old test: it is dropped, not
+        // counted in the new one (the web has the same race; web-fixes.md).
+        let test = progress.state.placement?.startedAt
+        let valid = { guarded() && progress.state.placement?.startedAt == test }
         pending.append(x.id)
         submitted += 1
         guard let answer else {
