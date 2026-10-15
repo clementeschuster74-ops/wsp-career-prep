@@ -1541,7 +1541,7 @@ private struct BrowsingLine: View {
     var onShowAll: (() -> Void)? = nil
 
     var body: some View {
-        FilterFlow(spacing: 8) {
+        Flow(spacing: 8) {
             Text(verbatim: "Browsing:")
             Text(verbatim: scope).font(.inter(.medium, size: 12.5, relativeTo: .caption)).foregroundStyle(.inkStrong)
             ForEach(filters, id: \.key) { f in
