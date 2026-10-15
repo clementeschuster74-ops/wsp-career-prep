@@ -915,6 +915,8 @@ private struct DisplayText: View {
         let points = long ? Welcome.clamp(40, size.width * 0.07, 80) : Welcome.clamp(52, size.width * 0.09, 96)
         Text(verbatim: text)
             .font(.inter(.semibold, size: points, relativeTo: .largeTitle))
+            // `leading-[1.02]`: Inter's own leading is about 1.21.
+            .lineHeight(.multiple(factor: 1.02))
             .tracking(-0.04 * points)
             .foregroundStyle(.inkStrong)
             .fixedSize(horizontal: false, vertical: true)
@@ -945,6 +947,8 @@ private struct QuestionHeading: View {
         let points = Welcome.clamp(34, size.width * 0.05, 56)
         Text(verbatim: text)
             .font(.inter(.semibold, size: points, relativeTo: .largeTitle))
+            // `leading-[1.08]`.
+            .lineHeight(.multiple(factor: 1.08))
             .tracking(-0.035 * points)
             .foregroundStyle(.inkStrong)
             .fixedSize(horizontal: false, vertical: true)
