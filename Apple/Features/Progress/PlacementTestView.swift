@@ -966,7 +966,7 @@ private struct AnswerRow: View {
         // A reply that lands after the test restarted belongs to the old test: it is dropped, not
         // counted in the new one (the web has the same race; web-fixes.md).
         let test = progress.state.placement?.startedAt
-        let valid = { guarded() && progress.state.placement?.startedAt == test }
+        let valid: @MainActor () -> Bool = { guarded() && progress.state.placement?.startedAt == test }
         pending.append(x.id)
         submitted += 1
         guard let answer else {
