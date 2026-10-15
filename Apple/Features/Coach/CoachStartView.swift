@@ -578,7 +578,7 @@ struct ActionRow: View {
             .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
         // The system's press, focus effect and (iPad) pointer highlight for the web's row hover.
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         #if os(iOS)
         .hoverEffect(.highlight)
         #endif

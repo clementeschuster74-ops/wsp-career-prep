@@ -856,7 +856,7 @@ private struct InterviewResults: View {
                     } label: {
                         ResultRow(answer: a, stacked: typeSize.isAccessibilitySize)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.borderless)
                     #if os(iOS)
                     // The system's pointer highlight (iPad) for the web's `hover:bg-row`.
                     .hoverEffect(.highlight)
