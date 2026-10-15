@@ -709,6 +709,9 @@ private struct CompactShell: View {
             switch next {
             case .search:
                 searchOn = true
+                // The field takes focus every time: after Cancel the system's tab activation
+                // alone leaves it unfocused on the next visit (break-it run 3).
+                searchPresented = true
             case .explore:
                 searchOn = false
                 switch ShellRules.exploreTap(selected: now, left: explorePage, page: router.page) {
