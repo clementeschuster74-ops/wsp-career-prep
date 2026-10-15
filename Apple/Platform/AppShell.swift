@@ -64,9 +64,10 @@ import SwiftUI
 //   demo data).
 // - Progress is Home (clemente's mockup, owner question H1), with the large title "Home": no
 //   wordmark in its bar, since Apple's guidelines say not to title a screen with the app's name.
-// - Focus screens (the question page, the Chat, a study session, mock setup and a mock interview)
-//   hide the tab bar, as the web at 375 px shows no menu bar there; their own bottom bar is the
-//   only one.
+// - Focus screens (the question page, the Chat, a study session, mock setup, and a mock interview
+//   or the placement test while it runs) hide the tab bar, as the web at 375 px shows no menu bar
+//   there; their own bottom bar is the only one. A mock's Results and the placement results keep
+//   it.
 // Native touches: the tab bar minimizes while scrolling down (iOS 26) and comes back scrolling up;
 // the Search tab's field sits in the bottom glass bar, focused as the tab opens.
 
@@ -323,13 +324,15 @@ enum ShellRules {
         (link.path == "/" || link.path == Routes.WebPage.reportCard.path) && link.params.isEmpty
     }
 
-    /// The screens that hide the iPhone tab bar: the question page, the Chat, a study session (an
-    /// unknown one shows the library, which keeps it), mock setup and a mock interview.
+    /// The screens the shell hides the iPhone tab bar on: the question page, the Chat, a study
+    /// session (an unknown one shows the library, which keeps it) and mock setup. A mock interview
+    /// and the placement test aren't: each hides the bar while it runs and keeps it for its results
+    /// (InterviewRunnerView, PlacementTestView), so the shell leaves their bar alone.
     static func isFocusScreen(_ route: Route, in catalog: Catalog) -> Bool {
         switch route {
-        case .question, .chat, .mockSetup, .mock: true
+        case .question, .chat, .mockSetup: true
         case .studySession(let lesson, _, _, _, _): Sessions.findLesson(lesson, in: catalog) != nil
-        case .paperLbo, .placementTest, .studyLibrary, .mockHome: false
+        case .paperLbo, .placementTest, .studyLibrary, .mockHome, .mock: false
         }
     }
 
@@ -389,11 +392,18 @@ private struct RouteDestination: View {
     @Environment(\.content) private var content
 
     var body: some View {
+        #if os(iOS)
+        // Focus screens hide the iPhone tab bar (no bar at regular width anyway). Elsewhere the
+        // shell sets nothing, so a screen that hides it while it runs is the only rule; a route
+        // never changes, so neither does the branch.
+        if ShellRules.isFocusScreen(route, in: content) {
+            screen.toolbarVisibility(.hidden, for: .tabBar)
+        } else {
+            screen
+        }
+        #else
         screen
-            #if os(iOS)
-            // Focus screens hide the iPhone tab bar (no bar at regular width anyway).
-            .toolbarVisibility(ShellRules.isFocusScreen(route, in: content) ? .hidden : .automatic, for: .tabBar)
-            #endif
+        #endif
     }
 
     @ViewBuilder private var screen: some View {
