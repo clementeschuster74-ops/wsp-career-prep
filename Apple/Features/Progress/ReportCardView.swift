@@ -622,17 +622,13 @@ private struct HowItWorks: View {
     @State private var open = false
 
     var body: some View {
-        // The system's icon button; 44 pt on iPhone and iPad (index.css's touch rule), the Mac's own
-        // size there.
+        // The quiet pill as an icon: 44 pt on iPhone and iPad (index.css's touch rule), the Mac's
+        // own size there.
         Button("How your level is worked out", systemImage: "info.circle") {
             open.toggle()
         }
         .labelStyle(.iconOnly)
-        .buttonStyle(.borderless)
-        .tint(.iconMuted)
-        #if os(iOS)
-        .frame(minWidth: 44, minHeight: 44)
-        #endif
+        .pillButton(.quiet)
         .popover(isPresented: Binding(get: { open && isRegularWidth }, set: { open = $0 }), arrowEdge: .bottom) {
             ScrollView {
                 LevelExplanation(role: role).padding(16)

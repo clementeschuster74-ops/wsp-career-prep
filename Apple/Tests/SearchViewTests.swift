@@ -6,7 +6,8 @@ import Testing
 /// (search-dialog.json, written by Apple/scripts/goldens/search-dialog.goldens.tsx): for real
 /// lessons, saved conversations, mock interviews and Coach chats, each query's groups and counts,
 /// every row's icon, highlighted title, topic or role, date, highlighted snippet and what it opens,
-/// the empty states, the announcement, and where the arrow keys, Home, End and Enter go. Time zone
+/// the empty states, the announcement, and what Enter opens. The arrow keys are the system
+/// selection list's on iPad and Mac (SR-09), so the golden's key moves aren't replayed. Time zone
 /// UTC, locale en-US, as the golden was rendered.
 struct SearchViewTests {
     struct Golden: Decodable {
@@ -36,9 +37,6 @@ struct SearchViewTests {
             let groups: [GroupCase]
             let empty: [String]?
             let live: String
-            let keys: [String]
-            let moves: [Int?]
-            let enter: [[Progress.Raw]]
         }
         struct Dated: Decodable {
             let at: Double
@@ -87,6 +85,11 @@ struct SearchViewTests {
             )
             let q = SearchResults.query(c.query)
             let rows = groups.flatMap(\.rows)
+            // The Search key opens the row the list marks current, the first.
+            let first = SearchResults.firstTarget(
+                c.query, withData ? golden.state : Progress.State(), withData ? chats : [], in: catalog
+            )
+            #expect(first == rows.first?.target, "\(label)")
             #expect(groups.map(\.label) == c.groups.map(\.label), "\(label)")
             for (group, gold) in zip(groups, c.groups) {
                 #expect((q.isEmpty ? nil : String(group.rows.count)) == gold.count, "\(label) \(group.label)")
@@ -108,19 +111,6 @@ struct SearchViewTests {
             let empty = SearchResults.empty(c.query)
             #expect((rows.isEmpty ? [empty.title, empty.detail] : nil) == c.empty, "\(label)")
             #expect(SearchResults.announcement(c.query, count: rows.count) == c.live, "\(label)")
-
-            var active = 0
-            var moves: [Int?] = []
-            for name in c.keys {
-                let key = try #require(SearchResults.Key(rawValue: name))
-                if let to = SearchResults.move(key, from: min(active, rows.count - 1), count: rows.count) { active = to }
-                let current = min(active, rows.count - 1)
-                moves.append(current >= 0 ? current : nil)
-            }
-            #expect(moves == c.moves, "\(label)")
-            let current = min(active, rows.count - 1)
-            let entered: [SearchResults.Target?] = rows.indices.contains(current) ? [rows[current].target] : []
-            #expect(entered == c.enter.map(target), "\(label)")
         }
     }
 

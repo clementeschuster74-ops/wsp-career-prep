@@ -24,21 +24,24 @@ import SwiftUI
 // phone layout, the row's topic or role is hidden (the date always shows, the title gets the room;
 // the topic shows on the session itself, one tap away), the first row is the current one and the
 // keyboard's Search key opens it, as Enter does on the web. At accessibility text sizes a row's
-// title wraps to three lines and its date moves under it. The field is the tab's own (the shell's
-// `searchable` on the tab's NavigationStack), so iOS 26 shows it in the bottom glass bar, and it
-// is focused as the tab opens (⌘K too), as the web's palette always opens on a focused field.
+// title wraps to three lines and its date moves under it. The field is the tab view's (the shell's
+// `searchable` with `.tabViewSearchActivation(.searchTabSelection)` on the `TabView`), so iOS 26
+// shows it in the bottom glass bar, focused as the Search tab opens (⌘K too), as the web's palette
+// always opens on a focused field; dismissing it returns to the tab it came from.
 // Nothing yet, and no match, use the system empty-state layout (`ContentUnavailableView`) with the
-// web's copy and the dialog's search icon, here and in the palette.
+// web's copy and the dialog's search icon, at every width.
 // Native touches: the bottom search field; the system empty state.
 //
-// iPad and Mac (the web at Laptop L): the web's palette, `searchPalette()` on the shell's root
-// while `Router.searching` (the sidebar's Search row, ⌘K): a 640 pt card 15% from the top over a
-// dimmed backdrop, at most 560 pt or 70% of the window tall, the field with its search icon, the
-// results, and on the Mac the `esc` hint and the footer's key hints (↑ ↓ navigate, ↵ open, esc
-// close, SR-17). On iPad, a touch screen, the web's pointer-coarse rules apply: a 44 pt Close
-// button in place of the `esc` hint, no footer. Arrow keys move (wrapping), Home and End jump,
-// Return opens, Escape and a click on the backdrop close (SR-09); the pointer over a row makes it
-// current, as on the web.
+// iPad and Mac (the web at Laptop L): the sidebar's Search row, ⌘K and Home's "See all" show this
+// list in the detail column under the system search field in the toolbar, focused as it opens, in
+// place of the web's palette (AppShell's `searchStack`; web-fixes, "iPad and Mac, Search"). The
+// rows show the topic or role as the palette's do, at most 40% of the title line. The sidebar
+// lists Pinned and History, so with nothing typed the list is the palette's Recent alone. Return
+// in the field opens the first row, as Enter does on the web. The results are a system selection
+// list in place of the palette's own keys (SR-09): Tab from the field, then the arrow keys, Home
+// and End move the selection, and Return opens it, as a double click does on the Mac and a tap on
+// iPad; the first row is tinted until a row is selected. The palette's key-hint footer goes
+// (SR-17): the Mac's menus show the shortcuts, and the list's keys are the system's.
 
 /// The search's results and rules, pure: what the web's SearchDialog computes on each render.
 enum SearchResults {
@@ -90,11 +93,6 @@ enum SearchResults {
     struct Part: Hashable, Sendable {
         let text: String
         let mark: Bool
-    }
-
-    /// The keys that move the current row, by the web's `KeyboardEvent.key` names.
-    enum Key: String, Hashable, Sendable {
-        case down = "ArrowDown", up = "ArrowUp", home = "Home", end = "End"
     }
 
     static let GROUPS: [(Kind, String)] = [
@@ -228,19 +226,6 @@ enum SearchResults {
         return day(at).formatted(style)
     }
 
-    /// Where `key` moves the current row of `count`: down and up wrap, Home and End jump. nil when
-    /// there are no rows.
-    static func move(_ key: Key, from current: Int, count: Int) -> Int? {
-        let last = count - 1
-        guard last >= 0 else { return nil }
-        switch key {
-        case .down: return current < last ? current + 1 : 0
-        case .up: return current > 0 ? current - 1 : last
-        case .home: return 0
-        case .end: return last
-        }
-    }
-
     /// What VoiceOver hears as the results change: nothing with nothing typed.
     static func announcement(_ rawQuery: String, count: Int) -> String {
         query(rawQuery).isEmpty ? "" : "\(count) \(count == 1 ? "result" : "results")"
@@ -254,12 +239,23 @@ enum SearchResults {
             : ("No matches for “\(q)”", "Try a topic, a session title or a word from one of your answers.")
     }
 
-    /// Opens a row's target and closes the palette (App.tsx's `SearchDialog` handlers). A study
-    /// session opens through `openLesson`, the shell's (fresh, as App.tsx's `openLesson`).
+    /// What the Search key opens, as Enter does on the web before any arrow key: the first row
+    /// listed, the one the list marks current. nil when nothing is listed.
+    static func firstTarget(
+        _ rawQuery: String,
+        _ progress: Progress.State,
+        _ chats: [CoachChats.Chat],
+        in catalog: Catalog
+    ) -> Target? {
+        groups(rawQuery, progress, chats, in: catalog).first?.rows.first?.target
+    }
+
+    /// Opens a row's target (App.tsx's `SearchDialog` handlers); the navigation closes Search
+    /// (`Router.navigations`). A study session opens through `openLesson`, the shell's (fresh, as
+    /// App.tsx's `openLesson`).
     @MainActor static func open(
         _ target: Target, router: Router, bridge: CoachBridge, openLesson: (String) -> Void
     ) {
-        router.searching = false
         switch target {
         case .session(let lesson): openLesson(lesson)
         case .conversation(let lesson, let id, let at): router.open(.studySession(lesson: lesson, conversation: id, at: at))
@@ -269,13 +265,14 @@ enum SearchResults {
     }
 }
 
-// MARK: - iPhone: the Search tab
+// MARK: - The list
 
-/// The Search tab's content (iPhone, and iPad in a compact window). The shell puts it in the
-/// tab's `NavigationStack` and owns the field: `.searchable` on that stack, bound to `query`, with
-/// its Search key opening the first row (AppShell's CompactShell).
+/// Search's list: the Search tab at compact width, the detail column at regular width. The shell
+/// puts it in a `NavigationStack` and owns the field (`.searchable` on the `TabView`, or in the
+/// detail column's toolbar), bound to `query`, with its Search key or Return opening
+/// `SearchResults.firstTarget` (AppShell).
 struct SearchView: View {
-    /// The tab's search field text.
+    /// The search field's text.
     @Binding var query: String
     /// Opens a study session fresh: the shell's `openLesson`. Without one, the session's route opens.
     let onOpenLesson: ((String) -> Void)?
@@ -290,23 +287,32 @@ struct SearchView: View {
     @Environment(Router.self) private var router
     @Environment(CoachBridge.self) private var bridge
     @Environment(\.content) private var content
+    @Environment(\.isRegularWidth) private var regular
+
+    /// The list's width, for the topic or role's 40% of a row's title line.
+    @State private var width: CGFloat?
+    /// The row the iPad and Mac list selects (a row's id); nil until a click or an arrow key.
+    @State private var selected: String?
 
     var body: some View {
         let groups = SearchResults.groups(query, progress.state, chatStore.chats, in: content)
         let rows = groups.flatMap(\.rows)
         let q = SearchResults.query(query)
-        List {
-            if q.isEmpty { ChatHistorySections(onOpenLesson: { openLesson($0) }) }
+        // The title line: the list less the row's insets and padding, its icon and the gap.
+        let metaMax: CGFloat = width.map { max(0, ($0 - 12 - 20 - 16 - 12) * 0.4) } ?? .infinity
+        // iPad and Mac: a selection list, so the system moves the selection with the arrow keys
+        // (Home and End too) and opens it with Return, a double click on the Mac or a tap on iPad.
+        List(selection: regular ? $selected : nil) {
+            // iPhone: the phone menu's Pinned and History. On iPad and Mac the sidebar lists them.
+            if q.isEmpty && !regular { ChatHistorySections(onOpenLesson: { openLesson($0) }) }
             ForEach(searchGroupsIndexed(groups)) { entry in
                 SwiftUI.Section {
                     ForEach(Array(entry.group.rows.enumerated()), id: \.element.id) { offset, row in
-                        // The first row is the current one: the Search key opens it.
-                        SearchRowView(
-                            row: row, query: q, current: entry.start + offset == 0, showsMeta: false
-                        ) { SearchResults.open(row.target, router: router, bridge: bridge, openLesson: { openLesson($0) }) }
-                        .listRowInsets(EdgeInsets(top: 0, leading: 6, bottom: 0, trailing: 6))
-                        .listRowSeparator(.hidden)
-                        .listRowBackground(Color.clear)
+                        result(row, first: entry.start + offset == 0, query: q, metaMax: metaMax)
+                            .tag(row.id)
+                            .listRowInsets(EdgeInsets(top: 0, leading: 6, bottom: 0, trailing: 6))
+                            .listRowSeparator(.hidden)
+                            .listRowBackground(Color.clear)
                     }
                 } header: {
                     SearchGroupHeader(label: entry.group.label, count: q.isEmpty ? nil : entry.group.rows.count)
@@ -315,6 +321,11 @@ struct SearchView: View {
             }
         }
         .listStyle(.plain)
+        .contextMenu(forSelectionType: String.self, menu: { _ in EmptyView() }) { ids in
+            if let row = rows.first(where: { ids.contains($0.id) }) { open(row.target) }
+        }
+        .onChange(of: q) { selected = nil }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.interactively)
         .background(.page)
@@ -327,6 +338,32 @@ struct SearchView: View {
         .onChange(of: SearchResults.announcement(query, count: rows.count)) { _, text in
             if !text.isEmpty { AccessibilityNotification.Announcement(text).post() }
         }
+    }
+
+    /// One result: a button on iPhone, the selection list's row on iPad and Mac.
+    @ViewBuilder
+    private func result(_ row: SearchResults.Row, first: Bool, query q: String, metaMax: CGFloat) -> some View {
+        if regular {
+            SearchRowLabel(row: row, query: q, current: isCurrent(row, first: first), showsMeta: true, metaMax: metaMax)
+                .accessibilityElement(children: .combine)
+        } else {
+            SearchRowView(row: row, query: q, current: first, showsMeta: false) { open(row.target) }
+        }
+    }
+
+    /// The tinted row: the first, the one the Search key or Return in the field opens, until a row
+    /// is selected; then the selected row on iPad, and none on the Mac, where the system draws the
+    /// selection.
+    private func isCurrent(_ row: SearchResults.Row, first: Bool) -> Bool {
+        #if os(macOS)
+        return selected == nil && first
+        #else
+        return selected.map { $0 == row.id } ?? first
+        #endif
+    }
+
+    private func open(_ target: SearchResults.Target) {
+        SearchResults.open(target, router: router, bridge: bridge, openLesson: { openLesson($0) })
     }
 
     private func openLesson(_ id: String) {
@@ -349,250 +386,9 @@ private func searchGroupsIndexed(_ groups: [SearchResults.ResultGroup]) -> [Inde
     }
 }
 
-// MARK: - iPad and Mac: the palette
-
-extension View {
-    /// The web's search palette over this view while `Router.searching`, at regular width (iPad,
-    /// Mac). The shell applies it to its root, so it covers the sidebar and the workspace;
-    /// `onOpenLesson` is the shell's `openLesson` (without one, the session's route opens).
-    func searchPalette(onOpenLesson: ((String) -> Void)? = nil) -> some View {
-        modifier(SearchPaletteModifier(onOpenLesson: onOpenLesson))
-    }
-}
-
-private struct SearchPaletteModifier: ViewModifier {
-    let onOpenLesson: ((String) -> Void)?
-    @Environment(Router.self) private var router
-    @Environment(\.isRegularWidth) private var regularWidth
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var colorScheme
-
-    func body(content: Content) -> some View {
-        let showing = regularWidth && router.searching
-        content
-            .overlay {
-                GeometryReader { geo in
-                    ZStack(alignment: .top) {
-                        if showing {
-                            // The web's backdrop: ink at 30% (black at 50% in dark mode). `onInk` is
-                            // the web's ink (#0f1318) in dark mode, `inkStrong` in light.
-                            Rectangle()
-                                .fill(colorScheme == .dark ? Color(.onInk).opacity(0.5) : Color(.inkStrong).opacity(0.3))
-                                .ignoresSafeArea()
-                                .onTapGesture { router.searching = false }
-                                .accessibilityHidden(true)
-                                .transition(.opacity)
-                            SearchPalette(windowHeight: geo.size.height, windowWidth: geo.size.width, onOpenLesson: onOpenLesson)
-                                .padding(.horizontal, 16)
-                                .padding(.top, geo.size.height * 0.15)
-                                .transition(reduceMotion ? AnyTransition.opacity : AnyTransition.opacity.combined(with: .scale(scale: 0.98)))
-                        }
-                    }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-                }
-                .allowsHitTesting(showing)
-            }
-            .animation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion), value: showing)
-    }
-}
-
-/// The palette's card: the field, the results (or the empty text) and, on the Mac, the key hints.
-private struct SearchPalette: View {
-    let windowHeight: CGFloat
-    let windowWidth: CGFloat
-    let onOpenLesson: ((String) -> Void)?
-
-    @Environment(ProgressStore.self) private var progress
-    @Environment(ChatStore.self) private var chatStore
-    @Environment(Router.self) private var router
-    @Environment(CoachBridge.self) private var bridge
-    @Environment(\.content) private var content
-    @Environment(\.colorScheme) private var colorScheme
-
-    @State private var query = ""
-    @State private var active = 0
-    @State private var listHeight: CGFloat = 0
-    @FocusState private var fieldFocused: Bool
-
-    var body: some View {
-        let groups = SearchResults.groups(query, progress.state, chatStore.chats, in: content)
-        let rows = groups.flatMap(\.rows)
-        let current = min(active, rows.count - 1)
-        let q = SearchResults.query(query)
-        let maxHeight = min(560, windowHeight * 0.7)
-        let cardWidth = min(640, windowWidth - 32)
-        // The title line's width (card, list and row padding, icon and gap); the topic or role takes
-        // at most 40% of it, as on the web.
-        let metaMax = max(0, (cardWidth - 16 - 20 - 16 - 12) * 0.4)
-        // The web's rgb(15 19 24): `inkStrong` in light mode, `onInk` in dark.
-        let shade = colorScheme == .dark ? Color(.onInk) : Color(.inkStrong)
-
-        VStack(spacing: 0) {
-            field(rows: rows, current: current)
-            Rectangle().fill(.cardBorder).frame(height: 1)
-            if rows.isEmpty {
-                // As tall as its content in the card, not the card's full height.
-                SearchEmptyView(query: query)
-                    .fixedSize(horizontal: false, vertical: true)
-            } else {
-                ScrollViewReader { proxy in
-                    ScrollView {
-                        VStack(alignment: .leading, spacing: 8) {
-                            ForEach(searchGroupsIndexed(groups)) { entry in
-                                VStack(alignment: .leading, spacing: 0) {
-                                    SearchGroupHeader(label: entry.group.label, count: q.isEmpty ? nil : entry.group.rows.count)
-                                    ForEach(Array(entry.group.rows.enumerated()), id: \.element.id) { offset, row in
-                                        let i = entry.start + offset
-                                        SearchRowView(row: row, query: q, current: i == current, showsMeta: true, metaMax: metaMax) {
-                                            open(row.target)
-                                        }
-                                        .id(row.id)
-                                        // The web's onMouseMove: the pointer moving over a row makes it current.
-                                        .onContinuousHover { phase in
-                                            if case .active = phase, i != current { active = i }
-                                        }
-                                    }
-                                }
-                                .accessibilityElement(children: .contain)
-                                .accessibilityLabel(entry.group.label)
-                            }
-                        }
-                        .padding(8)
-                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { listHeight = $0 }
-                    }
-                    .scrollBounceBehavior(.basedOnSize)
-                    .frame(maxHeight: listHeight)
-                    .onChange(of: current) { _, now in
-                        if rows.indices.contains(now) { proxy.scrollTo(rows[now].id) }
-                    }
-                }
-                .accessibilityLabel("Results")
-            }
-            #if os(macOS)
-            footer
-            #endif
-        }
-        .frame(maxWidth: 640)
-        .background(.surface, in: RoundedRectangle(cornerRadius: 12))
-        .clipShape(RoundedRectangle(cornerRadius: 12))
-        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.cardBorder))
-        .shadow(color: shade.opacity(0.28), radius: 20, y: 16)
-        .shadow(color: shade.opacity(0.06), radius: 3, y: 2)
-        // Caps the card's height; the card itself hugs its content.
-        .frame(maxHeight: maxHeight, alignment: .top)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Search your study history")
-        .accessibilityAddTraits(.isModal)
-        .onChange(of: SearchResults.announcement(query, count: rows.count)) { _, text in
-            if !text.isEmpty { AccessibilityNotification.Announcement(text).post() }
-        }
-        #if os(macOS)
-        .onExitCommand { router.searching = false }
-        #endif
-        .task { fieldFocused = true }
-    }
-
-    private func open(_ target: SearchResults.Target) {
-        SearchResults.open(target, router: router, bridge: bridge) { id in
-            if let onOpenLesson { onOpenLesson(id) } else { router.open(.studySession(lesson: id)) }
-        }
-    }
-
-    private func field(rows: [SearchResults.Row], current: Int) -> some View {
-        HStack(spacing: 12) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(.searchIcon)
-                .frame(width: 18)
-                .accessibilityHidden(true)
-            TextField("", text: $query, prompt: Text("Search your history").foregroundStyle(.searchPlaceholder))
-                .textFieldStyle(.plain)
-                .font(.inter(.regular, size: 16, relativeTo: .body))
-                .foregroundStyle(.inkStrong)
-                .autocorrectionDisabled()
-                #if os(iOS)
-                .textInputAutocapitalization(.never)
-                #endif
-                .focused($fieldFocused)
-                .accessibilityLabel("Search")
-                .onChange(of: query) { active = 0 }
-                .onKeyPress(keys: [.downArrow, .upArrow, .home, .end]) { press in
-                    let key: SearchResults.Key = switch press.key {
-                    case .downArrow: .down
-                    case .upArrow: .up
-                    case .home: .home
-                    default: .end
-                    }
-                    guard let to = SearchResults.move(key, from: current, count: rows.count) else { return .ignored }
-                    active = to
-                    return .handled
-                }
-                .onKeyPress(.escape) {
-                    router.searching = false
-                    return .handled
-                }
-                .onSubmit {
-                    if rows.indices.contains(current) { open(rows[current].target) }
-                }
-            #if os(macOS)
-            Kbd("esc").padding(.trailing, 8)
-            #else
-            Button {
-                router.searching = false
-            } label: {
-                Image(systemName: "xmark")
-                    .font(.system(size: 16))
-                    .frame(width: 44, height: 44)
-                    .contentShape(.rect(cornerRadius: 8))
-            }
-            .buttonStyle(.plain)
-            .foregroundStyle(.muted)
-            .hoverEffect(.highlight)
-            .keyboardShortcut(.cancelAction)
-            .accessibilityLabel("Close search")
-            #endif
-        }
-        .padding(.leading, 16)
-        .padding(.trailing, 8)
-        .frame(minHeight: 52)
-    }
-
-    #if os(macOS)
-    /// ↑ ↓ navigate, ↵ open, esc close.
-    private var footer: some View {
-        VStack(spacing: 0) {
-            Rectangle().fill(.cardBorder).frame(height: 1)
-            HStack(spacing: 16) {
-                HStack(spacing: 6) {
-                    HStack(spacing: 2) {
-                        Kbd("↑")
-                        Kbd("↓")
-                    }
-                    Text("navigate")
-                }
-                HStack(spacing: 6) {
-                    Kbd("↵")
-                    Text("open")
-                }
-                HStack(spacing: 6) {
-                    Kbd("esc")
-                    Text("close")
-                }
-                Spacer(minLength: 0)
-            }
-            .font(.inter(.regular, size: 12, relativeTo: .caption))
-            .foregroundStyle(.muted)
-            .padding(.horizontal, 16)
-            .frame(minHeight: 36)
-        }
-    }
-    #endif
-}
-
 // MARK: - Pieces
 
-/// One result: the kind's icon, the title, the topic or role (wide screens), the date, and the
-/// matching snippet under them; tinted while it is the current row. Also Home's Recent (HomeParts).
+/// One result as a button: the Search tab's rows and Home's Recent (HomeParts).
 struct SearchRowView: View {
     let row: SearchResults.Row
     let query: String
@@ -601,65 +397,83 @@ struct SearchRowView: View {
     var metaMax: CGFloat = .infinity
     let open: () -> Void
 
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    // Explicit: the private environment value would make the memberwise init file-private.
-    init(
-        row: SearchResults.Row, query: String, current: Bool, showsMeta: Bool,
-        metaMax: CGFloat = .infinity, open: @escaping () -> Void
-    ) {
-        self.row = row
-        self.query = query
-        self.current = current
-        self.showsMeta = showsMeta
-        self.metaMax = metaMax
-        self.open = open
-    }
-
     var body: some View {
-        let stacked = dynamicTypeSize.isAccessibilitySize
         Button(action: open) {
-            HStack(spacing: 12) {
-                Image(systemName: row.kind.symbol)
-                    .font(.system(size: 14))
-                    .foregroundStyle(.iconMuted)
-                    .frame(width: 16)
-                    .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    if stacked {
-                        VStack(alignment: .leading, spacing: 2) {
-                            title(lines: 3)
-                            details
-                        }
-                    } else {
-                        HStack(alignment: .firstTextBaseline, spacing: 12) {
-                            title(lines: 1)
-                            details
-                        }
-                    }
-                    if let snippet = row.snippet {
-                        marked(snippet)
-                            .font(.inter(.regular, size: 12.5, relativeTo: .caption))
-                            .foregroundStyle(.muted)
-                            .lineLimit(stacked ? 3 : 1)
-                    }
-                }
-            }
-            .padding(.horizontal, 10)
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .background(current ? Color(.tab) : Color.clear, in: RoundedRectangle(cornerRadius: 8))
-            .contentShape(RoundedRectangle(cornerRadius: 8))
+            SearchRowLabel(row: row, query: query, current: current, showsMeta: showsMeta, metaMax: metaMax)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(current ? [.isSelected] : [])
     }
+}
+
+/// One result: the kind's icon, the title, the topic or role (wide screens), the date, and the
+/// matching snippet under them; tinted while it is the current row. A row of the iPad and Mac
+/// selection list, and the inside of `SearchRowView`.
+struct SearchRowLabel: View {
+    let row: SearchResults.Row
+    let query: String
+    let current: Bool
+    let showsMeta: Bool
+    var metaMax: CGFloat = .infinity
+
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+    /// Increased on the Mac's selected row, the system's vivid highlight.
+    @Environment(\.backgroundProminence) private var prominence
+
+    // Explicit: the private environment values would make the memberwise init file-private.
+    init(row: SearchResults.Row, query: String, current: Bool, showsMeta: Bool, metaMax: CGFloat = .infinity) {
+        self.row = row
+        self.query = query
+        self.current = current
+        self.showsMeta = showsMeta
+        self.metaMax = metaMax
+    }
+
+    var body: some View {
+        let stacked = dynamicTypeSize.isAccessibilitySize
+        HStack(spacing: 12) {
+            Image(systemName: row.kind.symbol)
+                .font(.system(size: 14))
+                .foregroundStyle(style(.iconMuted, .secondary))
+                .frame(width: 16)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                if stacked {
+                    VStack(alignment: .leading, spacing: 2) {
+                        title(lines: 3)
+                        details
+                    }
+                } else {
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        title(lines: 1)
+                        details
+                    }
+                }
+                if let snippet = row.snippet {
+                    marked(snippet)
+                        .font(.inter(.regular, size: 12.5, relativeTo: .caption))
+                        .foregroundStyle(style(.muted, .secondary))
+                        .lineLimit(stacked ? 3 : 1)
+                }
+            }
+        }
+        .padding(.horizontal, 10)
+        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+        .background(current ? Color(.tab) : Color.clear, in: RoundedRectangle(cornerRadius: 8))
+        .contentShape(RoundedRectangle(cornerRadius: 8))
+    }
+
+    /// The web's token, or on the system's vivid selection the system style, which adapts to it.
+    private func style(_ token: Color, _ system: HierarchicalShapeStyle) -> AnyShapeStyle {
+        prominence == .increased ? AnyShapeStyle(system) : AnyShapeStyle(token)
+    }
 
     private func title(lines: Int) -> some View {
         marked(row.title)
             .font(.inter(.regular, size: 14, relativeTo: .subheadline))
-            .foregroundStyle(.inkStrong)
+            .foregroundStyle(style(.inkStrong, .primary))
             .lineLimit(lines)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -679,7 +493,7 @@ struct SearchRowView: View {
             }
         }
         .font(.inter(.regular, size: 12, relativeTo: .caption))
-        .foregroundStyle(.muted)
+        .foregroundStyle(style(.muted, .secondary))
     }
 
     /// The text with every word of the query on Bankers' Green Soft.
@@ -739,23 +553,6 @@ private struct SearchEmptyView: View {
     }
 }
 
-/// A key cap, as the web's `Kbd`.
-private struct Kbd: View {
-    let key: String
-
-    init(_ key: String) { self.key = key }
-
-    var body: some View {
-        Text(key)
-            .font(.inter(.medium, size: 11, relativeTo: .caption2))
-            .foregroundStyle(.muted)
-            .padding(.horizontal, 4)
-            .frame(minWidth: 20, minHeight: 20)
-            .background(.page, in: RoundedRectangle(cornerRadius: 5))
-            .overlay(RoundedRectangle(cornerRadius: 5).strokeBorder(.cardBorder))
-    }
-}
-
 #Preview("Search tab") {
     @Previewable @State var query = ""
     let router = Router()
@@ -769,17 +566,4 @@ private struct Kbd: View {
     .environment(chats)
     .environment(router)
     .environment(CoachBridge(router: router, chats: chats))
-}
-
-#Preview("Palette") {
-    let router = Router()
-    let chats = ChatStore(fileURL: nil)
-    Color(.page)
-        .searchPalette()
-        .onAppear { router.searching = true }
-        .environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))
-        .environment(ProgressStore(fileURL: nil))
-        .environment(chats)
-        .environment(router)
-        .environment(CoachBridge(router: router, chats: chats))
 }

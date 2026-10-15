@@ -73,7 +73,7 @@ struct DeepLinksTests {
     @Test @MainActor func entryStatesStayWithTheirWindow() {
         let first = Router()
         let second = Router()
-        let chat = Route.chat(thread: nil)
+        let chat = Route.chat
         first.open(chat, state: "What is WACC?")
         second.open(chat)
         #expect(second.takeState(String.self, for: chat) == nil)

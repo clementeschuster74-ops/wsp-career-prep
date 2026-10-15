@@ -389,15 +389,12 @@ private struct DateField: View {
                 )
                 .datePickerStyle(.compact)
                 .labelsHidden()
+                // The quiet pill as an icon: 44 pt on iPhone and iPad.
                 Button("Clear interview date", systemImage: "xmark.circle.fill") {
                     date = ""
                 }
                 .labelStyle(.iconOnly)
-                .buttonStyle(.borderless)
-                .tint(.iconMuted)
-                #if os(iOS)
-                .frame(minWidth: 44, minHeight: 44)
-                #endif
+                .pillButton(.quiet)
             }
         } else {
             Button {
