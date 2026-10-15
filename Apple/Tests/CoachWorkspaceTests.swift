@@ -129,6 +129,29 @@ struct CoachWorkspaceTests {
         #expect(CoachNotConnected.copy(gateway: false, place: "in Settings › Gateway", mac: true).contains("set its address in Settings › Gateway"))
     }
 
+    /// The Coach composer's `bC`: one message over 8,000 code units is refused with the Coach's
+    /// copy and kept, with or without files; at the limit it goes.
+    @Test func theComposerRefusesAMessageOverTheCoachsLimitAndKeepsIt() async throws {
+        let (model, _, gateway, catalog) = try await setUp()
+        gateway.status.withLock { $0 = Self.ready }
+        await model.connect()
+        let long = String(repeating: "a", count: ChatModel.MAX_REQUEST + 1)
+        model.draft = long
+        model.submit(long, in: catalog)
+        #expect(model.fileNotice == CoachBridge.TOO_LARGE)
+        #expect(model.draft == long)
+        #expect(gateway.messages.isEmpty)
+        model.submit(String(long.dropLast()), in: catalog)
+        await settle(model)
+        #expect(gateway.messages.count == 1)
+    }
+
+    @Test func startersSendTheRolesPlanOrTheirWordsAndTheMockDrillSendsNothing() {
+        #expect(ChatModel.starterMessage("Build a prep plan", role: "Private Equity") == "Build a Private Equity interview preparation plan.")
+        #expect(ChatModel.starterMessage("Quiz a weak area", role: "Private Equity") == "Quiz a weak area")
+        #expect(ChatModel.starterMessage("Run a mock drill", role: "Private Equity") == nil)
+    }
+
     @Test func gatewayPlaceFollowsTheLayout() {
         #expect(GatewaySettings.place(regularWidth: true, mac: true) == "in Settings › Gateway")
         #expect(GatewaySettings.place(regularWidth: false, mac: true) == "in Settings › Gateway")
