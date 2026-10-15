@@ -98,7 +98,7 @@ struct CoachModeTests {
     @Test func backToTheStartSavesThePlaceAsTheWebsOpenStart() throws {
         // One screen of each mode, directly above the start screen.
         let screens: [CoachMode: Route] = [
-            .ask: .chat(thread: "t1"),
+            .ask: .chat,
             .study: .studySession(lesson: "acc-fs-1", conversation: "new"),
             .mock: .mock(id: "m1"),
         ]
@@ -174,7 +174,7 @@ struct CoachModeTests {
 
     @Test func goToStartAlwaysEmptiesTheCoachStack() {
         let router = Router()
-        router.open(.chat(thread: nil))
+        router.open(.chat)
         router.open(.paperLbo)
         CoachMode.goToStart(router)
         #expect(router.page == .coach)

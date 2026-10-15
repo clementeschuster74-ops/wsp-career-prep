@@ -48,8 +48,8 @@ enum Route: Codable, Hashable, Sendable {
     /// test already taken (Retake the test, Start again). Build it as `.placementTest()`.
     case placementTest(new: Bool = false)
     // AI Coach
-    /// The Chat (the web's /ask); nil starts a new conversation.
-    case chat(thread: String?)
+    /// The Chat (the web's /ask), on the conversation the Chat has open.
+    case chat
     /// The Study library (the web's /sessions), on a topic tab, with a status filter and search.
     case studyLibrary(topic: String?, status: String?, q: String)
     /// One study session (/sessions/<lesson>): `from` is a question just drilled, `conversation`

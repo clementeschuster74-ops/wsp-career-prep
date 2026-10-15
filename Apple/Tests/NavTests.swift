@@ -23,7 +23,7 @@ struct NavTests {
 
     /// The web's isAIPage and Paper LBO grouping: these screens keep their destination current.
     @Test func routesKeepTheirDestinationCurrent() {
-        let coach: [Route] = [.chat(thread: nil), .studyLibrary(topic: nil, status: nil, q: ""), .studySession(lesson: "x"), .mockHome, .mockSetup(), .mock(id: "x")]
+        let coach: [Route] = [.chat, .studyLibrary(topic: nil, status: nil, q: ""), .studySession(lesson: "x"), .mockHome, .mockSetup(), .mock(id: "x")]
         #expect(Route.placementTest().page == .progress)
         #expect(Route.placementTest(new: true).page == .progress)
         #expect(coach.allSatisfy { $0.page == .coach })

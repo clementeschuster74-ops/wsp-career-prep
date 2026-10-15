@@ -69,7 +69,7 @@ struct AppShellTests {
         let once = ShellRules.reopening(route, top: route, keys: [:])
         #expect(once[route] == 1)
         #expect(ShellRules.reopening(route, top: route, keys: once)[route] == 2)
-        #expect(ShellRules.reopening(route, top: .chat(thread: nil), keys: once) == once)
+        #expect(ShellRules.reopening(route, top: .chat, keys: once) == once)
         #expect(ShellRules.reopening(route, top: nil, keys: [:]).isEmpty)
     }
 
@@ -112,7 +112,7 @@ struct AppShellTests {
         #expect(ShellRules.welcomeDue(seen: false, linked: false, page: .progress, paths: [.questions: []]))
         #expect(ShellRules.welcomeDue(
             seen: false, linked: false, page: .progress,
-            paths: [.progress: [], .questions: [.paperLbo], .coach: [.chat(thread: nil), .mockHome]]))
+            paths: [.progress: [], .questions: [.paperLbo], .coach: [.chat, .mockHome]]))
         #expect(!ShellRules.welcomeDue(seen: false, linked: false, page: .progress, paths: [:], plan: true))
         #expect(!ShellRules.welcomeDue(seen: true, linked: false, page: .progress, paths: [:]))
         #expect(!ShellRules.welcomeDue(seen: false, linked: true, page: .progress, paths: [:]))
@@ -135,7 +135,7 @@ struct AppShellTests {
     @Test func focusScreensHideTheTabBar() async throws {
         let catalog = try await ContentStore.shared.content()
         #expect(ShellRules.isFocusScreen(.question(number: "ACC-1", list: QuestionView()), in: catalog))
-        #expect(ShellRules.isFocusScreen(.chat(thread: nil), in: catalog))
+        #expect(ShellRules.isFocusScreen(.chat, in: catalog))
         #expect(ShellRules.isFocusScreen(.studySession(lesson: "acc-fs-1"), in: catalog))
         #expect(ShellRules.isFocusScreen(.mockSetup(), in: catalog))
         // A mock interview and the placement test hide the bar themselves while they run.
