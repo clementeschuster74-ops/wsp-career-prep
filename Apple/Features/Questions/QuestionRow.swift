@@ -417,7 +417,7 @@ private struct RowMeta: View {
             if hasNote {
                 HStack(spacing: 6) {
                     // lucide NotebookPen, `size-3.5` at a 1.75 stroke.
-                    MetaSymbol("square.and.pencil", weight: .medium)
+                    MetaSymbol("lucide.notebook-pen", weight: .regular)
                     Text(verbatim: "Your note")
                 }
                 .font(QuestionMetaLine.font)
@@ -425,7 +425,7 @@ private struct RowMeta: View {
                 .accessibilityElement(children: .combine)
             }
             if let label = MetaIcons.wordingsLabel(question) {
-                ToggleChip(icon: "bubble.left.and.bubble.right", label: label, open: waysOpen, onToggle: onWays)
+                ToggleChip(icon: "lucide.messages-square", label: label, open: waysOpen, onToggle: onWays)
             }
         }
     }
