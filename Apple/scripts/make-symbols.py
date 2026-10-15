@@ -4,8 +4,9 @@ nearest SF Symbol. Run after `npm ci`; picosvg outlines Lucide's strokes, which 
 
     uv run --with picosvg==0.23.0 python3 Apple/scripts/make-symbols.py
 
-Also the study marks the web draws itself (MetaIcons.tsx `mark(...)`: the crown, star and weak
-triangle), stroked as Lucide's are, read from that file.
+Also the marks the web draws itself, read from their files and stroked as Lucide's are: the study
+marks (MetaIcons.tsx `mark(...)`: the crown, star and weak triangle) and the AI Coach mark
+(CoachMark.tsx: its stroked bubble and filled sparkles, in a 32 box).
 
 Writes Apple/App/Assets.xcassets/{Lucide,Phosphor,Web}/<name>.symbolset, used as
 `Image(icon: "lucide.save")`.
@@ -49,7 +50,8 @@ WEIGHTS = ["Ultralight", "Thin", "Light", "Regular", "Medium", "Semibold", "Bold
 STROKES = [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3]
 COLUMNS = [559.711, 856.422, 1153.13, 1449.84, 1746.56, 2043.27, 2339.98, 2636.69, 2933.4]
 SCALES = {"S": (0.783, 696), "M": (1.0, 1126), "L": (1.29, 1556)}  # Apple's factor; template baseline
-SOURCES = {"Lucide": "lucide-react", "Phosphor": "@phosphor-icons/react", "Web": "MetaIcons.tsx"}
+SOURCES = {"Lucide": "lucide-react", "Phosphor": "@phosphor-icons/react", "Web": "own"}
+BOXES = {"Phosphor": 256, "web.coach-mark": 32}  # viewBox sizes other than Lucide's 24
 CAP = 70.459  # San Francisco's cap height at 100 pt; the system centres a symbol on it
 
 # Prints each icon's elements as [tag, attributes]: Lucide's node list, and Phosphor's regular and
@@ -94,6 +96,13 @@ def marks():
     return out
 
 
+def coach_mark():
+    """CoachMark.tsx's two paths: the stroked bubble, then the sparkles it fills."""
+    paths = re.findall(r'd="([^"]+)"', (ROOT / "src/components/shared/CoachMark.tsx").read_text())
+    assert len(paths) == 2, "CoachMark.tsx is not a bubble and its sparkles"
+    return {"web.coach-mark": ([["path", {"d": paths[0]}], ["path", {"d": paths[1], "fill": "black", "stroke": "none"}]], False)}
+
+
 def template(name, elements, box, kind, fill_first=False):
     guides, symbols = [], []
     for scale, (factor, baseline) in SCALES.items():
@@ -135,7 +144,7 @@ def template(name, elements, box, kind, fill_first=False):
 
 def main():
     icons = json.loads(subprocess.check_output(["node", "--input-type=module", "-e", DUMP, json.dumps([LUCIDE, PHOSPHOR])], cwd=ROOT, text=True))
-    symbols = {name: (elements, False) for name, elements in icons.items()} | marks()
+    symbols = {name: (elements, False) for name, elements in icons.items()} | marks() | coach_mark()
     contents = {"info": {"author": "xcode", "version": 1}}
     for folder in SOURCES:
         shutil.rmtree(ASSETS / folder, ignore_errors=True)
@@ -145,7 +154,7 @@ def main():
         kind = name.split(".")[0].capitalize()
         folder = ASSETS / kind / f"{name}.symbolset"
         folder.mkdir()
-        box = 256 if kind == "Phosphor" else 24
+        box = BOXES.get(name, BOXES.get(kind, 24))
         (folder / f"{name}.svg").write_text(template(name, elements, box, kind, fill_first))
         symbol = {**contents, "symbols": [{"filename": f"{name}.svg", "idiom": "universal"}]}
         (folder / "Contents.json").write_text(json.dumps(symbol, indent=2) + "\n")

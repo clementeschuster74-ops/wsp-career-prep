@@ -24,13 +24,13 @@ extension Page {
 
     /// The web's icon (nav.ts): an SF Symbol where one has the Lucide glyph's shape, the web's own
     /// glyph otherwise (Assets.xcassets/Lucide, from Apple/scripts/make-symbols.py), and the Coach
-    /// mark for AI Coach, as the web's menu shows it (SH-04). Home keeps Progress's chart (clemente,
-    /// 2026-10-15).
+    /// mark for AI Coach (its symbol, web.coach-mark, so it scales as the others do), as the web's
+    /// menu shows it (SH-04). Home keeps Progress's chart (clemente, 2026-10-15).
     @MainActor var icon: Image {
         switch self {
         case .progress: Image(icon: "lucide.chart-column-increasing")
         case .questions: Image(icon: "lucide.library-big")
-        case .coach: CoachMark.image()
+        case .coach: Image(icon: "web.coach-mark")
         case .resume: Image(systemName: "doc.text")
         case .networking: Image(icon: "lucide.users-round")
         case .books: Image(systemName: "book")
