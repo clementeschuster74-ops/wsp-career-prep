@@ -182,12 +182,18 @@ struct FilterMenu: View {
             } icon: {
                 Image(systemName: "slider.horizontal.3")
             }
+            // In the bank's List row the automatic style is the row's (an accent icon in the row's
+            // icon column), which shrank the button to its icon with the title hidden.
+            .labelStyle(.titleAndIcon)
             .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
         }
         .buttonStyle(.bordered)
         #if os(iOS)
         .controlSize(.large)
         #endif
+        // Never squeezed: with too little room left beside the bank's toggles, the menu starts the
+        // next line (ToolbarFlow), as the web's Filters button wraps.
+        .fixedSize(horizontal: true, vertical: false)
         .tint(Color.ink)
         .accessibilityLabel(Text(verbatim: FilterControls.buttonLabel(on: on)))
         .popover(isPresented: $open) {
