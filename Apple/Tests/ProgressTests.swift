@@ -1,4 +1,6 @@
 import Foundation
+import os
+import Synchronization
 import Testing
 @testable import WSPPrep
 
@@ -298,13 +300,39 @@ struct ProgressTests {
         #expect(try setAside(next: url).count == 1)
     }
 
+    /// The cleaned state is written as soon as the copy is made, so a relaunch with no change in
+    /// between reads the file whole and doesn't copy it aside again.
+    @Test func aFileWithRecordsTheReaderLeavesOutIsCopiedAsideOnlyOnce() throws {
+        let url = temporaryFile()
+        try write(#"{"starred":{"a":true},"drills":{"broken":{"verdict":"ready"}},"v":1}"#, to: url)
+        ProgressStore(fileURL: url).flush()
+        #expect(try json(url)["_sync"] != nil)
+        let again = ProgressStore(fileURL: url)
+        again.flush()
+        #expect(try setAside(next: url).count == 1)
+        #expect(again.state.starred == ["a": true] && again.state.drills.isEmpty)
+    }
+
+    /// Saves that arrive while one is being written collapse to the newest: with the first write
+    /// held on the writer's queue, 50 more saves make one more write, of the last.
     @Test func savesCoalesceOnTheWriterAndFlushWritesTheLatest() throws {
         let url = temporaryFile()
-        let p = ProgressStore(fileURL: url)
-        for i in 0..<50 { p.setNote("q", "note \(i)") }
-        p.flush()
-        #expect((try json(url)["notes"] as? [String: String]) == ["q": "note 49"])
-        #expect(ProgressStore(fileURL: url).state == p.state)
+        let encoded = Encoded()
+        let started = DispatchSemaphore(value: 0), proceed = DispatchSemaphore(value: 0)
+        let writer = StoreWriter<Int>(url: url, logger: Logger(subsystem: "WSPPrep", category: "tests"), warning: "test") { n in
+            if encoded.append(n) == 1 {
+                started.signal()
+                proceed.wait()
+            }
+            return Data("\(n)".utf8)
+        }
+        writer.save(0)
+        started.wait()
+        for i in 1...50 { writer.save(i) }
+        proceed.signal()
+        writer.flush()
+        #expect(encoded.all == [0, 50])
+        #expect(try String(contentsOf: url, encoding: .utf8) == "50")
     }
 
     @Test func storeFilesLiveInTheAppsOwnFolder() {
@@ -348,6 +376,39 @@ struct ProgressTests {
         let p = ProgressStore(fileURL: nil)
         try p.restoreBackup(backup(#"{"notes":{"q":"\ufeffRemember"}}"#), in: catalog)
         #expect(p.state.notes == ["q": "\u{FEFF}Remember"])
+    }
+
+    /// A backup file saved with a UTF-8 byte order mark still reads: the web's `file.text()` drops it.
+    @Test func aByteOrderMarkBeforeTheJSONIsDropped() throws {
+        let data = Data([0xEF, 0xBB, 0xBF] + Array(#"{"notes":{"q":"\ufeffKept"}}"#.utf8))
+        let saved = try #require(P.parse(data))
+        #expect(P.read(saved).notes == ["q": "\u{FEFF}Kept"])
+        let p = ProgressStore(fileURL: nil)
+        try p.restoreBackup("\u{FEFF}" + backup(#"{"notes":{"q":"x"}}"#), in: catalog)
+        #expect(p.state.notes == ["q": "x"])
+    }
+
+    /// As JSON.parse: numbers stay numbers (`1` is never true), and `true` stays a Bool.
+    @Test func numbersAndBoolsReadAsJSONParseReadsThem() throws {
+        #expect(P.parse(Data("[1, true, 0, false, 2.5, null]".utf8))
+            == .array([.number(1), .bool(true), .number(0), .bool(false), .number(2.5), .null]))
+        let saved = try #require(P.parse(Data(#"{"starred":{"a":1,"b":true}}"#.utf8)))
+        #expect(P.read(saved).starred == ["b": true])
+    }
+
+    /// JSON.parse keeps the last of a repeated key.
+    @Test func aRepeatedKeyKeepsItsLastValue() throws {
+        #expect(P.parse(Data(#"{"a":1,"a":2}"#.utf8))?["a"] == .number(2))
+        #expect(try notes(#"{"notes":{"q":"first","q":"last"}}"#) == ["q": "last"])
+    }
+
+    /// JSON.parse reads `1e400` as Infinity; the reader then drops only the record that holds it.
+    @Test func aNumberTooBigForADoubleDropsOnlyItsRecord() throws {
+        #expect(P.parse(Data("[1e400]".utf8)) == .array([.number(.infinity)]))
+        let saved = try #require(P.parse(Data(#"{"focus":{"a":1e400,"b":5},"starred":{"q":true}}"#.utf8)))
+        let state = P.read(saved)
+        #expect(state.focus == ["b": 5])
+        #expect(state.starred == ["q": true])
     }
 
     @Test func mockSetupKeepsCountAndWhole() throws {
@@ -580,4 +641,12 @@ struct ProgressTests {
         #expect(p.state.notes["q"] == nil)
         #expect(throws: P.Invalid(message: "A set needs a name.")) { try p.saveSet(name: " ") }
     }
+}
+
+/// What a test writer was asked to encode, in order (the writer's queue appends, the test reads).
+private final class Encoded: Sendable {
+    private let list = Mutex<[Int]>([])
+    /// Appends `n` and returns how many there are now.
+    func append(_ n: Int) -> Int { list.withLock { $0.append(n); return $0.count } }
+    var all: [Int] { list.withLock { $0 } }
 }

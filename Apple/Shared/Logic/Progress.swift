@@ -593,9 +593,11 @@ enum Progress {
     }
 
     /// JSONDecoder, not JSONSerialization: JSONSerialization drops a U+FEFF that starts a string,
-    /// which JavaScript keeps (a note starting with one, or the plan check's trim of a role).
+    /// which JavaScript keeps (a note starting with one, or the plan check's trim of a role). A UTF-8
+    /// byte order mark before the JSON is dropped, as the web's `file.text()` drops it from a backup.
     static func parse(_ data: Data) -> Raw? {
-        try? JSONDecoder().decode(Raw.self, from: repairingLoneSurrogates(data))
+        let text = data.starts(with: [0xEF, 0xBB, 0xBF]) ? Data(data.dropFirst(3)) : data
+        return try? JSONDecoder().decode(Raw.self, from: repairingLoneSurrogates(text))
     }
 
     /// JSON text with each unpaired `\uD800`–`\uDFFF` escape replaced by `\uFFFD`. JavaScript keeps a
@@ -699,20 +701,27 @@ enum Progress {
         case array([Raw])
         case object([String: Raw])
 
+        /// The commonest values are tried first, so few attempts fail. JSONDecoder never reads `1`
+        /// as a Bool or `true` as a number, so the order can't turn one into the other.
         init(from decoder: any Decoder) throws {
             let c = try decoder.singleValueContainer()
             if c.decodeNil() {
                 self = .null
-            } else if let b = try? c.decode(Bool.self) {
-                self = .bool(b)
-            } else if let n = try? c.decode(Double.self) {
-                self = .number(n)
             } else if let s = try? c.decode(String.self) {
                 self = .string(s)
+            } else if let o = try? c.decode([String: Raw].self) {
+                self = .object(o)
+            } else if let n = try? c.decode(Double.self) {
+                self = .number(n)
+            } else if let b = try? c.decode(Bool.self) {
+                self = .bool(b)
             } else if let a = try? c.decode([Raw].self) {
                 self = .array(a)
             } else {
-                self = .object(try c.decode([String: Raw].self))
+                // The document has already parsed, so a value that is none of these is a number too
+                // big for a Double (`1e400`), which JSON.parse reads as Infinity. The reader then drops
+                // just the record holding it, as the web's does, instead of the whole file failing.
+                self = .number(.infinity)
             }
         }
 

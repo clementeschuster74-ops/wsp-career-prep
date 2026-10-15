@@ -63,6 +63,9 @@ struct MockQuestionCard: View {
     /// "Something else": answer in the composer instead.
     let onOther: () -> Void
     let onSkip: (() -> Void)?
+    /// Whether the composer has keyboard focus (the host's FocusState). While it does, typing goes
+    /// there and the card's keys stay off, as on the web.
+    let composerFocused: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -81,7 +84,8 @@ struct MockQuestionCard: View {
         multi: Multi? = nil,
         onPick: @escaping (CardOption) -> Void,
         onOther: @escaping () -> Void,
-        onSkip: (() -> Void)? = nil
+        onSkip: (() -> Void)? = nil,
+        composerFocused: Bool = false
     ) {
         self.title = title
         self.active = active
@@ -91,6 +95,7 @@ struct MockQuestionCard: View {
         self.onPick = onPick
         self.onOther = onOther
         self.onSkip = onSkip
+        self.composerFocused = composerFocused
         _focus = State(initialValue: CardKeys.first(options))
     }
 
@@ -129,9 +134,12 @@ struct MockQuestionCard: View {
         .focusable(active)
         .focusEffectDisabled()
         .focused($keyboardFocused)
-        // Takes keyboard focus as it opens only when nothing else has it: default focus never pulls
-        // focus out of the composer (and so never drops the iPhone keyboard).
-        .defaultFocus($keyboardFocused, true)
+        // The web listens on the window, so its keys work anywhere but while typing. Here the card
+        // takes keyboard focus as it opens mid-conversation, and again when typing stops, but never
+        // from the composer (so never drops the iPhone keyboard).
+        .task(id: keysOn && !composerFocused) {
+            if keysOn && !composerFocused { keyboardFocused = true }
+        }
         .onKeyPress { press in handle(press) }
         .sensoryFeedback(.selection, trigger: multi?.selected)
         .onAppear {

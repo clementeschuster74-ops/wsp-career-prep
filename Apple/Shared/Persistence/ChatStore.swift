@@ -147,6 +147,9 @@ enum CoachChats {
                 try? JSONEncoder().encode(threads)
             }
             : nil
+        // Once a file's left-out threads or messages are copied aside, what was kept is written at
+        // once, so the next launch reads it whole instead of copying it aside again.
+        if loaded.copied { writer?.save(threads) }
     }
 
     /// Writes any save still on its way. The shell calls it when the scene goes inactive or to the
@@ -216,6 +219,8 @@ enum CoachChats {
     private struct Loaded {
         var threads: [CoachChats.Thread] = []
         var writable = true
+        /// Copied aside for threads or messages that didn't read; the store then writes what it kept.
+        var copied = false
     }
 
     /// Reads the saved file. A missing or empty one is no chats. One that can't be read stays
@@ -248,8 +253,9 @@ enum CoachChats {
             }
             threads.append(thread)
         }
-        let safe = !dropped || StoreFiles.setAside(url, keepingOriginal: true)
-        if !safe { Self.logger.warning("\(Self.warning, privacy: .public)") }
-        return Loaded(threads: threads, writable: safe)
+        guard dropped else { return Loaded(threads: threads) }
+        let copied = StoreFiles.setAside(url, keepingOriginal: true)
+        if !copied { Self.logger.warning("\(Self.warning, privacy: .public)") }
+        return Loaded(threads: threads, writable: copied, copied: copied)
     }
 }
