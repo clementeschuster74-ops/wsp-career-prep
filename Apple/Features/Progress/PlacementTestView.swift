@@ -878,7 +878,7 @@ private struct AnswerRow: View {
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         .accessibilityElement(children: .combine)
         #if os(iOS)
         .hoverEffect(.highlight)
