@@ -22,7 +22,7 @@ import SwiftUI
 //   you just did one tap from launch. So the greeting, then the role card ("Preparing for", the
 //   role, the level from Your level; it opens the role choice in a sheet, HomeParts), then
 //   Recommended next step (text over its button), then Recent (the search's three newest, with
-//   "See all" opening Search; the search's empty copy with no history), then every Progress panel in the iPhone
+//   "See all" opening Search; the search's empty line with no history), then every Progress panel in the iPhone
 //   Progress order: This week, Practice, Your level (level, ladder, goal line, then the two gauges
 //   side by side), Score trend, Mock interviews, Weak spots, By topic. The next step and This week
 //   stay above Practice (the senior review's decision 3, clemente, 2026-10-15): for a new student
@@ -185,13 +185,13 @@ struct ReportCardView: View {
         #endif
         // The "…" Progress actions are the bar's trailing item (the Mac's toolbar), page-level
         // actions belonging in the toolbar (HIG toolbars). On iPhone the profile's initials follow,
-        // a fixed space apart (text beside a symbol, HIG toolbars); iPad and Mac have the sidebar's.
+        // a fixed space apart, without glass of their own; iPad and Mac have the sidebar's.
         .toolbar {
             ToolbarItem(placement: .primaryAction) { ProgressMenu() }
             #if os(iOS)
             if !isRegularWidth {
                 ToolbarSpacer(.fixed, placement: .primaryAction)
-                ToolbarItem(placement: .primaryAction) { ProfileButton() }
+                ProfileBarItem()
             }
             #endif
         }

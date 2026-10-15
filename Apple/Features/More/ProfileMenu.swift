@@ -84,6 +84,15 @@ struct ProfileMenu: View {
     }
 }
 
+/// The profile button as a tab root's bar item on iPhone: the initials alone, without the bar's
+/// glass behind them.
+struct ProfileBarItem: ToolbarContent {
+    @ToolbarContentBuilder var body: some ToolbarContent {
+        ToolbarItem(placement: .primaryAction) { ProfileButton() }
+            .sharedBackgroundVisibility(.hidden)
+    }
+}
+
 /// iPhone: the web's profile button as the student's initials in a tab root's bar, opening Profile
 /// and settings in a sheet: the card's sections, AI connection (the Gateway, pushed) and About.
 struct ProfileButton: View {
@@ -93,16 +102,15 @@ struct ProfileButton: View {
 
     var body: some View {
         let name = Student.studentName(learnerStore.learner.name)
+        // The avatar alone, not a Label: a bar shows a Label's title when its icon isn't an image.
         Button {
             open = true
         } label: {
-            Label {
-                Text(name)
-            } icon: {
-                ProfileAvatar(name: name)
-            }
-            .labelStyle(.iconOnly)
+            ProfileAvatar(name: name)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(.rect)
         }
+        .buttonStyle(.plain)
         .accessibilityLabel("\(name), \(roleStore.role): profile and settings")
         .sheet(isPresented: $open) {
             NavigationStack {
@@ -328,9 +336,11 @@ private struct ProfileDetails: View {
 }
 
 /// "Preparing for": the six roles as the system's one-of choice (the app's one role setting), also
-/// the sheet Home's role card opens on iPhone (HomeParts).
+/// the sheet Home's role card opens on iPhone (HomeParts), which is titled "Preparing for" itself,
+/// so there the section has no heading (`titled: false`).
 struct ProfileRoleChoice: View {
     var focusesRole = false
+    var titled = true
     @Environment(RoleStore.self) private var roleStore
 
     var body: some View {
@@ -338,7 +348,8 @@ struct ProfileRoleChoice: View {
             title: "Preparing for",
             sub: "Questions, your plan and Progress follow this role.",
             selection: Binding(get: { roleStore.role }, set: { roleStore.setRole($0) }),
-            focusesOnOpen: focusesRole
+            focusesOnOpen: focusesRole,
+            titled: titled
         ) {
             ForEach(Curriculum.ROLES, id: \.self) { role in
                 Text(role)
@@ -383,6 +394,8 @@ private struct ProfileChoice<Value: Hashable, Options: View>: View {
     @Binding var selection: Value
     /// Opening moves keyboard focus to the choice, as the web's card does.
     var focusesOnOpen = false
+    /// Without the heading (a sheet titled with it), the caller gives the haptic.
+    var titled = true
     @ViewBuilder let options: Options
 
     @FocusState private var focused: Bool
@@ -396,7 +409,7 @@ private struct ProfileChoice<Value: Hashable, Options: View>: View {
         SwiftUI.Section {
             picker.pickerStyle(.inline)
         } header: {
-            heading
+            if titled { heading }
         } footer: {
             if let sub { subLine(sub) }
         }

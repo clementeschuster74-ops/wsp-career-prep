@@ -635,7 +635,7 @@ private struct CompactShell: View {
             .background(.page)
             .navigationTitle("Explore")
             .toolbar {
-                ToolbarItem(placement: .primaryAction) { ProfileButton() }
+                ProfileBarItem()
             }
             .navigationDestination(for: MoreStep.self) { step in
                 switch step {

@@ -149,7 +149,7 @@ struct CoachStartView: View {
             // The tab root's profile initials on iPhone, a fixed space after New conversation.
             if !regular {
                 ToolbarSpacer(.fixed, placement: .primaryAction)
-                ToolbarItem(placement: .primaryAction) { ProfileButton() }
+                ProfileBarItem()
             }
             #endif
         }
