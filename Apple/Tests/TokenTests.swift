@@ -3,8 +3,25 @@ import Foundation
 import Testing
 @testable import WSPPrep
 
-/// Every color token matches src/index.css, light (`@theme`) and dark (`.dark`).
+/// Every color token matches src/index.css, light (`@theme`) and dark (`.dark`), except the light
+/// text tokens `darkened` takes one step darker for 4.5:1 (web-fixes.md).
 struct TokenTests {
+    /// The web's light value of each text token the app darkens, so the CSS is still checked.
+    static let darkened: [Token: UInt32] = [.muted: 0x606e65]
+
+    /// WCAG relative luminance contrast of two sRGB colors.
+    static func contrast(_ a: UInt32, _ b: UInt32) -> Double {
+        func luminance(_ c: UInt32) -> Double {
+            let rgb = [16, 8, 0].map { shift -> Double in
+                let v = Double(c >> UInt32(shift) & 0xff) / 255
+                return v <= 0.03928 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4)
+            }
+            return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]
+        }
+        let (x, y) = (luminance(a), luminance(b))
+        return (max(x, y) + 0.05) / (min(x, y) + 0.05)
+    }
+
     static func block(_ css: String, _ opener: String) -> [String: UInt32] {
         guard let start = css.range(of: opener), let end = css[start.upperBound...].range(of: "\n}") else { return [:] }
         var out: [String: UInt32] = [:]
@@ -21,8 +38,19 @@ struct TokenTests {
         #expect(light.count > 30 && dark.count > 30)
         for token in Token.allCases {
             let expectedLight = try #require(light[token.rawValue], "--color-\(token.rawValue) is not in @theme")
-            #expect(token.hex.light == expectedLight, "--color-\(token.rawValue)")
+            #expect((Self.darkened[token] ?? token.hex.light) == expectedLight, "--color-\(token.rawValue)")
             #expect(token.hex.dark == dark[token.rawValue] ?? expectedLight, "--color-\(token.rawValue) (dark)")
+        }
+    }
+
+    /// Each darkened token is at least 4.5:1 on the light fills text sits on (Tab, Brand Soft,
+    /// Row, and the composer pill: Page with 6% Ink, AIComposer.css:21).
+    @Test func darkenedTextPassesContrast() {
+        let fills: [UInt32] = [Token.tab.hex.light, Token.brandSoft.hex.light, Token.row.hex.light, 0xedeeee]
+        for token in Self.darkened.keys {
+            for fill in fills {
+                #expect(Self.contrast(token.hex.light, fill) >= 4.5, "--color-\(token.rawValue) on \(String(fill, radix: 16))")
+            }
         }
     }
 
