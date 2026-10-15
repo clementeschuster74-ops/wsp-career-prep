@@ -830,15 +830,21 @@ struct QuestionBankView: View {
     /// A study state as the system's button toggle, tinted in the state's colour when on (the web's
     /// pressed state) and in Ink when off, its tooltip saying what it shows. The system picks the
     /// label's colour against its fill. iPhone and iPad take the large size, as the pill buttons do,
-    /// for the web's 44 pt touch target.
+    /// for the web's 44 pt touch target. Icon and title sit in a stack, as the chips' do, not in a
+    /// Label: in a List row a Label takes the row's style (an accent icon in the row's icon column),
+    /// which shrank these buttons to their icons with the title hidden.
     private func stateToggle(_ label: String, hint: String, symbol: String, on: Bool, color: Color, toggle: @escaping () -> Void) -> some View {
         Toggle(isOn: Binding(get: { on }, set: { _ in
             picks += 1
             toggle()
         })) {
-            Label(label, systemImage: symbol)
-                .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
-                .contentTransition(.symbolEffect(.replace))
+            HStack(spacing: 6) {
+                Image(systemName: symbol)
+                    .contentTransition(.symbolEffect(.replace))
+                    .accessibilityHidden(true)
+                Text(verbatim: label)
+            }
+            .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
         }
         .toggleStyle(.button)
         .buttonStyle(.bordered)
@@ -976,10 +982,14 @@ struct QuestionBankView: View {
             .rolling(count, reduceMotion: reduceMotion)
     }
 
-    /// The web's primary pill with its plus.
+    /// The web's primary pill with its plus. A stack, not a Label, as in `stateToggle`: it sits in a
+    /// List row.
     private var addButton: some View {
         Button { adding = true } label: {
-            Label("Add question", systemImage: "plus")
+            HStack(spacing: 6) {
+                Image(systemName: "plus").accessibilityHidden(true)
+                Text(verbatim: "Add question")
+            }
         }
         .pillButton(.primary)
     }
