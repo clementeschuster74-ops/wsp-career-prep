@@ -46,7 +46,7 @@ enum Matching {
     struct LessonMatch: Hashable, Sendable {
         /// The topic's name, as `Chapter.name`.
         var chapter: String
-        var section: Section
+        var section: CurriculumSection
         var lesson: Lesson
         var score: Int
         /// Most of what they typed is covered by this lesson (enough to ask before building a custom one).

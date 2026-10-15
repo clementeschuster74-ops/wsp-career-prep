@@ -15,11 +15,11 @@ import AppKit
 //
 // iPhone presentation, against the Coach at 375 px: one column with the system navigation bar in
 // place of the Coach's own sidebar and header; the composer rides above the keyboard in the bottom
-// safe-area inset with the starters under it, as the Coach's phone layout has them; the Coach's
-// context ledger shrinks to one card above the conversation (question, answer access and its
-// switch). iPad and Mac: the Coach's 820 pt reading column and its full intro line. Not connected,
-// every width shows the system empty-state layout centered in the space under the bar, where the
-// web's overlay sits.
+// safe-area bar with the starters under it, and a new or short chat sits on it, as the Coach's
+// phone layout has them; the Coach's context ledger shrinks to one card above the conversation
+// (question, answer access and its switch). iPad and Mac: the Coach's 820 pt reading column and its
+// full intro line naming the role. Not connected, every width shows the system empty-state layout
+// centered in the space under the bar, where the web's overlay sits.
 //
 // What moved and why: the web's Ask breadcrumb bar ("‹ Chat" / "AI Coach / Chat", App.tsx:226-230)
 // is the system navigation bar on every width (`coachBreadcrumb(.ask)`; Apple's guidelines: the
@@ -29,9 +29,12 @@ import AppKit
 // primary action); the shell's New conversation isn't repeated beside it.
 //
 // Native touches: the system back button with its long-press history and edge swipe; New chat as a
-// system toolbar button. The not-connected state uses the system's `ContentUnavailableView` layout
-// (`EmptyState`, senior review finding 10) with the web's Coach mark, copy, held message and
-// Reconnect; VoiceOver reads the heading as a header, then the message, the held text and Reconnect.
+// system toolbar button; the system's safe-area bar for the composer, with the scroll edge effect
+// in place of a painted dock; Stop in Send's place while a reply comes in (Esc stops, ⌘↩ sends);
+// Jump to latest message as a system glass button.
+// Not connected, the Chat shows the Coach's shared state
+// (`CoachNotConnected`: the web's mark, copy, held message, Reconnect and workspace link in the
+// system's `ContentUnavailableView` layout); VoiceOver hears the heading when it shows.
 
 // MARK: - Model
 
@@ -71,15 +74,10 @@ import AppKit
             title: { await CoachAPI.title($0) })
     }
 
-    /// The web points to its local launcher ("Start WSP Workspace.command"); natively the Coach is
-    /// reached through the gateway address, set in `place` (GatewaySettings.place).
-    nonisolated static func notConnectedCopy(gateway: Bool, place: String) -> String {
-        gateway
-            ? "The gateway didn’t answer. Check that the Wall Street Prep workspace is running, then reconnect. Your saved work stays on this device."
-            : "Start the Wall Street Prep workspace on your computer and set its address \(place), then reconnect. Your saved work stays on this device."
-    }
-
-    static let STARTERS = ["Build an IB prep plan", "Quiz a weak area", "Run a mock drill"]
+    /// The Coach's conversation starters (embedded.js:547-550, the bundle's `coach.starter.*`).
+    nonisolated static let STARTERS = ["Build a prep plan", "Quiz a weak area", "Run a mock drill"]
+    /// The Coach composer's own limit on one message with its files (the bundle's `bC`).
+    nonisolated static let MAX_REQUEST = 8000
     nonisolated static let QUESTION_MISSING = "That question is unavailable and was not added."
     nonisolated static let CONTEXT_UNAVAILABLE = "Question context is unavailable for this conversation."
 
@@ -260,6 +258,28 @@ import AppKit
         return .question(context)
     }
 
+    /// What a starter sends: the plan names the role being prepared for, the quiz sends its words,
+    /// and "Run a mock drill" sends nothing (it opens Mock setup, C-40).
+    nonisolated static func starterMessage(_ starter: String, role: String) -> String? {
+        switch starter {
+        case STARTERS[0]: CoachStartView.prepPlan(role)
+        case STARTERS[2]: nil
+        default: starter
+        }
+    }
+
+    /// The composer's Send. The Coach composer refuses a request over `MAX_REQUEST` UTF-16 code
+    /// units: the trimmed text alone here, or with files staged the text and files together, which
+    /// `send` measures (`CoachBridge.tooLarge`, the bundle's `ux`). A request handed over from
+    /// elsewhere in the app isn't measured again, as on the web.
+    func submit(_ text: String, in catalog: Catalog) {
+        if files.isEmpty, CoachAPI.jsTrim(text).utf16.count > Self.MAX_REQUEST {
+            fileNotice = CoachBridge.TOO_LARGE
+            return
+        }
+        send(text, in: catalog)
+    }
+
     /// Sends `text` (with the staged files) as the next message and streams the Coach's reply. With
     /// the Coach up but no AI key, nothing is sent and the draft stays.
     func send(_ text: String, in catalog: Catalog) {
@@ -413,7 +433,10 @@ struct ChatView: View {
     /// (iPad keeps a visited destination alive while hidden).
     @State private var visible = false
     @State private var copied = 0
-    @State private var heldHeight: CGFloat = 0
+    /// Where the conversation is scrolled, for Jump to latest message.
+    @State private var position = ScrollPosition(edge: .bottom)
+    /// Scrolled up more than a screen from the end.
+    @State private var farFromEnd = false
     @FocusState private var focused: Bool
 
     @Environment(ChatModel.self) private var model
@@ -439,7 +462,7 @@ struct ChatView: View {
     var body: some View {
         Group {
             switch model.status {
-            case .loading: ChatLoading()
+            case .loading: CoachLoading()
             case .unavailable: notConnected
             case .ready: conversation
             }
@@ -478,6 +501,13 @@ struct ChatView: View {
             take()
             model.deliver(in: catalog)
         }
+        // How a turn ended is read out once, when it ends, and only while the Chat is showing (a
+        // reply stopped by leaving isn't).
+        .onChange(of: model.end) { _, end in
+            guard showing, let end else { return }
+            let failure: String? = if case .failed(let f) = end { f.message } else { nil }
+            FailedReplyRow.announce(failure: failure)
+        }
         .onChange(of: speech.transcript) {
             if speech.listening { model.draft = speech.transcript }
         }
@@ -507,48 +537,16 @@ struct ChatView: View {
 
     // MARK: Not connected (C-35, C-37)
 
-    /// The system empty-state layout (`EmptyState`) with the web's Coach mark, heading, copy, the
-    /// held message and Reconnect; centered, scrolling when it doesn't fit (AX5, a long unsent
-    /// message).
+    /// The Coach's not-connected state with the Ask it holds, unsent.
     private var notConnected: some View {
-        EmptyState(
-            "Coach is not connected",
-            message: ChatModel.notConnectedCopy(gateway: GatewaySettings.baseURL != nil, place: GatewaySettings.place(regularWidth: regular))
-        ) {
-            CoachMark(size: 48).foregroundStyle(.ink)
-        } detail: {
-            if case .ask(let text, _)? = model.held {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("Not sent yet. It goes to the Coach when it reconnects:")
-                        .foregroundStyle(.muted)
-                    // The web's `max-h-40` blockquote: as tall as the text, scrolling past 160 pt.
-                    ScrollView {
-                        Text(text)
-                            .foregroundStyle(.ink)
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                            .textSelection(.enabled)
-                            .padding(12)
-                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heldHeight = $0 }
-                    }
-                    .frame(height: min(heldHeight, 160))
-                    .scrollBounceBehavior(.basedOnSize)
-                    .background(.surface, in: .rect(cornerRadius: 8))
-                    .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(.cardBorder, lineWidth: 1) }
-                }
-                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 14, relativeTo: .body))
-                .multilineTextAlignment(.leading)
-                .frame(maxWidth: 448, alignment: .leading)
-            }
-        } actions: {
-            Button {
-                Task { await model.connect() }
-            } label: {
-                Label("Reconnect", systemImage: "arrow.clockwise")
-            }
-            .buttonStyle(.primary)
+        CoachNotConnected(held: heldAsk) {
+            Task { await model.connect() }
         }
-        .padding(.horizontal, regular ? 40 : 16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+    }
+
+    private var heldAsk: String? {
+        if case .ask(let text, _)? = model.held { return text }
+        return nil
     }
 
     // MARK: Conversation (C-33)
@@ -592,24 +590,60 @@ struct ChatView: View {
             .padding(.vertical, 16)
             .frame(maxWidth: .infinity)
         }
+        // A new or short chat sits on the composer, as the Coach's phone layout puts it.
         .defaultScrollAnchor(.bottom)
+        .defaultScrollAnchor(.bottom, for: .alignment)
         .defaultScrollAnchor(.bottom, for: .sizeChanges)
+        .scrollPosition($position)
+        .onScrollGeometryChange(for: Bool.self) { geometry in
+            geometry.contentSize.height - geometry.visibleRect.maxY > geometry.containerSize.height
+        } action: { _, far in
+            farFromEnd = far
+        }
         .scrollDismissesKeyboard(.interactively)
-        .safeAreaInset(edge: .bottom, spacing: 0) { dock }
+        .overlay(alignment: .bottom) {
+            if farFromEnd { jumpToLatest }
+        }
+        .motion(Motion.reveal, value: farFromEnd)
+        .safeAreaBar(edge: .bottom, spacing: 0) { dock }
         .sensoryFeedback(.success, trigger: copied)
+    }
+
+    /// The Coach's Jump to latest message (embedded.css:880-947): a round button floating centered
+    /// over the end of the conversation once it's scrolled up more than a screen. While a reply
+    /// streams, three dots replace its arrow.
+    private var jumpToLatest: some View {
+        Button {
+            withAnimation(Motion.resolved(Motion.reveal, reduceMotion: reduceMotion)) {
+                position.scrollTo(edge: .bottom)
+            }
+        } label: {
+            Image(systemName: model.replying ? "ellipsis" : "arrow.down")
+                .font(.system(size: 16, weight: .semibold))
+                .symbolEffect(.variableColor.iterative, isActive: model.replying && !reduceMotion)
+                .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
+        }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
+        // The web's 44 px round button.
+        .controlSize(.large)
+        .accessibilityLabel("Jump to latest message")
+        .help("Jump to latest message")
+        .padding(.bottom, 12)
+        .transition(.opacity)
     }
 
     private var emptyHeading: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(general ? "What can I help you work through?" : "Work through this question")
-                .font(.custom(TextStyle.Weight.semibold.postScriptName, size: 26, relativeTo: .title))
+                .font(.inter(.semibold, size: 26, relativeTo: .title))
                 .tracking(-0.025 * 26)
                 .foregroundStyle(.ink)
                 .accessibilityAddTraits(.isHeader)
             // The Coach's intro: its full line at laptop width, the compact one on phones.
             Text(general
                 ? (regular
-                    ? "Practice technical and behavioral answers, plan your prep, or run a mock drill."
+                    ? "Work through \(roles.role) questions, strengthen an answer, or plan your prep."
                     : "Work through a concept, plan practice, or refine an answer.")
                 : "Use the attached canonical question to work through a precise interview answer.")
                 .textStyle(.body)
@@ -643,7 +677,7 @@ struct ChatView: View {
                 Button(revealed ? "Hide answer from Coach" : "Include revealed answer") {
                     model.setAnswerShown(!revealed)
                 }
-                .buttonStyle(.quiet)
+                .pillButton(.quiet)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -654,44 +688,14 @@ struct ChatView: View {
     }
 
     private func endRow(_ end: ChatModel.TurnEnd) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            switch end {
-            case .stopped:
-                Text("Response stopped")
-                    .textStyle(.label)
-                    .foregroundStyle(.muted)
-            case .failed(let failure):
-                Label(failure.message, systemImage: "exclamationmark.circle")
-                    .textStyle(.label)
-                    .foregroundStyle(.ink)
-            }
-            if ChatModel.retries(end) {
-                Button {
-                    model.retry(in: catalog)
-                } label: {
-                    Label("Retry response", systemImage: "arrow.clockwise")
-                }
-                .buttonStyle(.secondary)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .contain)
+        let failure: String? = if case .failed(let f) = end { f.message } else { nil }
+        return FailedReplyRow(failure: failure, onRetry: ChatModel.retries(end) ? { model.retry(in: catalog) } : nil)
     }
 
     // MARK: Composer
 
     private var dock: some View {
         VStack(spacing: 8) {
-            if model.replying {
-                Button {
-                    model.stop()
-                } label: {
-                    Label("Stop", systemImage: "stop.fill")
-                }
-                .buttonStyle(.secondary)
-                .keyboardShortcut(.escape, modifiers: [])
-                .transition(Motion.transition(reduceMotion: reduceMotion))
-            }
             AIComposer(
                 value: model.draft,
                 onChange: { text in
@@ -699,6 +703,8 @@ struct ChatView: View {
                     model.fileNotice = ""
                 },
                 onSend: { send() },
+                // While a reply comes in, Stop takes Send's place (the Coach's `.coach-stop`).
+                onStop: { model.stop() },
                 label: "Message Coach",
                 placeholder: general ? "Ask Coach" : "Ask anything about this question.",
                 field: $focused,
@@ -706,6 +712,10 @@ struct ChatView: View {
                 dictating: speech.listening,
                 level: { speech.level() },
                 onDictate: { dictate() },
+                // The Coach's voice is the web's GPT-Live, deferred: the button shows its
+                // unavailable state, as on the start screen.
+                onVoice: { speech.stop() },
+                voiceReady: false,
                 actions: [.addFiles { importing = true }],
                 error: micError ?? (model.fileNotice.isEmpty ? nil : model.fileNotice),
                 attachment: model.files.isEmpty
@@ -715,20 +725,18 @@ struct ChatView: View {
                 starters
             }
         }
-        .motion(Motion.reveal, value: model.replying)
+        .motion(Motion.reveal, value: empty)
         .frame(maxWidth: 820)
         .padding(.horizontal, gutter)
         .padding(.top, 8)
         .padding(.bottom, 12)
         .frame(maxWidth: .infinity)
-        .background(.page)
         .composerFileImporter(
             isPresented: $importing, files: Bindable(model).files, text: model.draft,
             notice: Bindable(model).fileNotice, field: $focused)
     }
 
-    /// The Coach's conversation starters, under the composer in a new chat. "Run a mock drill"
-    /// opens the Mock interview setup (C-40); the others send their words.
+    /// The Coach's conversation starters, under the composer in a new chat (`starterMessage`).
     private var starters: some View {
         ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) { starterButtons }
@@ -742,13 +750,13 @@ struct ChatView: View {
     @ViewBuilder private var starterButtons: some View {
         ForEach(ChatModel.STARTERS, id: \.self) { starter in
             Button(starter) {
-                if starter == ChatModel.STARTERS[2] {
-                    router.open(.mockSetup())
+                if let message = ChatModel.starterMessage(starter, role: roles.role) {
+                    model.send(message, in: catalog)
                 } else {
-                    model.send(starter, in: catalog)
+                    router.open(.mockSetup())
                 }
             }
-            .buttonStyle(.secondary)
+            .pillButton(.secondary)
         }
     }
 
@@ -768,14 +776,15 @@ struct ChatView: View {
             speech.stop()
             model.draft = speech.transcript
         }
-        model.send(model.draft, in: catalog)
+        model.submit(model.draft, in: catalog)
     }
 }
 
 // MARK: - Pieces
 
 /// "Loading Coach" (C-34): the heading, its line and the composer as quiet bars where they'll be.
-private struct ChatLoading: View {
+/// The Chat and a study session show it while they check that the Coach answers.
+struct CoachLoading: View {
     var body: some View {
         VStack(spacing: 16) {
             RoundedRectangle(cornerRadius: 8).fill(.row).frame(height: 32).padding(.horizontal, 48)

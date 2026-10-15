@@ -115,13 +115,49 @@ struct CoachWorkspaceTests {
         #expect(gateway.sent.withLock { $0.last?.questionContexts.first?.answerAccess } == "revealed")
     }
 
-    @Test func notConnectedCopyNamesTheGatewayNotTheWebLauncher() {
+    @Test func notConnectedCopyNamesTheGatewayAndTheWebLineOnlyOnAMacWithOne() {
         for gateway in [true, false] {
-            let copy = ChatModel.notConnectedCopy(gateway: gateway, place: "in Settings › Gateway")
+            let copy = CoachNotConnected.copy(gateway: gateway, place: "in Profile › Gateway", mac: false)
             #expect(!copy.contains("WSP"))
             #expect(copy.hasSuffix("Your saved work stays on this device."))
         }
-        #expect(ChatModel.notConnectedCopy(gateway: false, place: "in Profile › Gateway").contains("set its address in Profile › Gateway, then reconnect"))
+        #expect(CoachNotConnected.copy(gateway: false, place: "in Profile › Gateway", mac: false).contains("set its address in Profile › Gateway, then reconnect"))
+        // The Mac runs the workspace: the web's own line (CoachWorkspace.tsx:119-120), once there is
+        // an address to reconnect to.
+        #expect(CoachNotConnected.copy(gateway: true, place: "in Settings › Gateway", mac: true)
+            == "Open “Start WSP Workspace.command” in the interview folder, then reconnect. Your saved work stays on this computer.")
+        #expect(CoachNotConnected.copy(gateway: false, place: "in Settings › Gateway", mac: true).contains("set its address in Settings › Gateway"))
+    }
+
+    /// The Coach composer's `bC`: one message over 8,000 code units is refused with the Coach's
+    /// copy and kept, with or without files; at the limit it goes.
+    @Test func theComposerRefusesAMessageOverTheCoachsLimitAndKeepsIt() async throws {
+        let (model, _, gateway, catalog) = try await setUp()
+        gateway.status.withLock { $0 = Self.ready }
+        await model.connect()
+        let long = String(repeating: "a", count: ChatModel.MAX_REQUEST + 1)
+        model.draft = long
+        model.submit(long, in: catalog)
+        #expect(model.fileNotice == CoachBridge.TOO_LARGE)
+        #expect(model.draft == long)
+        #expect(gateway.messages.isEmpty)
+        model.submit(String(long.dropLast()), in: catalog)
+        await settle(model)
+        #expect(gateway.messages.count == 1)
+        // With a file staged, the text and the file are measured together.
+        let note = CoachBridge.CoachFile(name: "notes.md", type: "text/markdown", size: 16, content: "D&A is non-cash.")
+        model.files = [note]
+        let near = String(repeating: "b", count: ChatModel.MAX_REQUEST - 10)
+        model.submit(near, in: catalog)
+        #expect(model.fileNotice == CoachBridge.TOO_LARGE)
+        #expect(model.files == [note])
+        #expect(gateway.messages.count == 1)
+    }
+
+    @Test func startersSendTheRolesPlanOrTheirWordsAndTheMockDrillSendsNothing() {
+        #expect(ChatModel.starterMessage("Build a prep plan", role: "Private Equity") == "Build a Private Equity interview preparation plan.")
+        #expect(ChatModel.starterMessage("Quiz a weak area", role: "Private Equity") == "Quiz a weak area")
+        #expect(ChatModel.starterMessage("Run a mock drill", role: "Private Equity") == nil)
     }
 
     @Test func gatewayPlaceFollowsTheLayout() {
