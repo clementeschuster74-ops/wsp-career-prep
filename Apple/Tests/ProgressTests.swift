@@ -122,6 +122,18 @@ struct ProgressTests {
         #expect(p.state.mine["my-1"]?.q == "Why?")
     }
 
+    /// A backup whose progress is missing or not an object is refused, not restored as nothing; a
+    /// stored field this version doesn't know makes the store keep a copy before it saves.
+    @Test func nothingIsLostToAnEmptyBackupOrAnUnknownField() throws {
+        for progress in ["", #","progress":null"#, #","progress":[]"#, #","progress":"x""#] {
+            let json = #"{"kind":""# + P.BACKUP + #"","version":1"# + progress + "}"
+            #expect(throws: (any Error).self) { try P.readBackup(json, in: catalog) }
+        }
+        let saved = try #require(P.parse(Data(#"{"v":1,"_sync":{},"later":{"a":1}}"#.utf8)))
+        #expect(!P.keepsEverything(saved, P.State()))
+        #expect(P.keepsEverything(try #require(P.parse(Data(#"{"v":1,"_sync":{}}"#.utf8))), P.State()))
+    }
+
     @Test func aRestoredBackupWithBrokenPartsKeepsOnlyWhatIsWellFormed() throws {
         let p = ProgressStore(fileURL: nil)
         try p.restoreBackup(backup(#"""
