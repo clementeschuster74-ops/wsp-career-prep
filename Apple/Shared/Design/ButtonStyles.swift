@@ -41,9 +41,9 @@ private struct PillButtonModifier: ViewModifier {
 
     @ViewBuilder private func styled(_ content: Content) -> some View {
         switch kind {
-        case .primary: content.buttonStyle(.borderedProminent).tint(.inkStrong).foregroundStyle(.onInk)
+        case .primary: content.buttonStyle(Prominent(foreground: .onInk)).tint(.inkStrong)
         // Page, not white: white on the dark theme's lighter green fails contrast.
-        case .brand: content.buttonStyle(.borderedProminent).tint(.brand).foregroundStyle(.page)
+        case .brand: content.buttonStyle(Prominent(foreground: .page)).tint(.brand)
         case .secondary: content.outlineButton()
         case .quiet:
             #if os(iOS)
@@ -52,6 +52,20 @@ private struct PillButtonModifier: ViewModifier {
             content.buttonStyle(.borderless).tint(.cardBody)
             #endif
         }
+    }
+}
+
+/// The system's `.borderedProminent` with the label's color set inside the label: the Mac's
+/// prominent bezel draws its own white text over a `foregroundStyle` from outside, which is 1.4:1
+/// on the dark theme's light Brand (polish P-05).
+private struct Prominent: PrimitiveButtonStyle {
+    let foreground: Color
+
+    func makeBody(configuration: Configuration) -> some View {
+        Button(role: configuration.role, action: configuration.trigger) {
+            configuration.label.foregroundStyle(foreground)
+        }
+        .buttonStyle(.borderedProminent)
     }
 }
 
