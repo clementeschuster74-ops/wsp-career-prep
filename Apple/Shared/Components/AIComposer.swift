@@ -18,7 +18,8 @@ import AppKit
 // 16 px field on 24 px lines growing to min(192 px, 25% of the visible height), its 13 px status
 // line and 20 px icons in 44 pt circles. What adapts is interaction only: the + menu is the
 // system menu, and the on-screen keyboard's Return starts a new line (Send sends; a hardware
-// keyboard's Return sends, as on the web).
+// keyboard's Return sends, as on the web). With a keyboard, ⌘↩ also sends, and Esc stops a reply
+// where Stop has taken Send's place (`onStop`).
 
 /// One row of the + menu: an icon, the title, and a short line under it.
 struct ComposerAction {
@@ -121,6 +122,7 @@ struct AIComposer: View {
     let value: String
     let onChange: (String) -> Void
     let onSend: () -> Void
+    let onStop: (() -> Void)?
     let label: String
     let placeholder: String
     let field: FocusState<Bool>.Binding?
@@ -143,6 +145,8 @@ struct AIComposer: View {
     let popover: AnyView?
 
     /// - Parameters:
+    ///   - onStop: stops the reply in progress: while `busy`, Send's slot is Stop (the web's
+    ///     `.coach-stop`), and Esc stops. Without it, Send stays, disabled while busy.
     ///   - field: the host's focus for the field, to focus it itself (after removing a file or an
     ///     attachment); without it the composer keeps its own.
     ///   - level: the mic's level for the recorder's waveform: pass `{ speech.level() }`.
@@ -159,6 +163,7 @@ struct AIComposer: View {
         value: String,
         onChange: @escaping (String) -> Void,
         onSend: @escaping () -> Void,
+        onStop: (() -> Void)? = nil,
         label: String,
         placeholder: String = "Ask Coach",
         field: FocusState<Bool>.Binding? = nil,
@@ -183,6 +188,7 @@ struct AIComposer: View {
         self.value = value
         self.onChange = onChange
         self.onSend = onSend
+        self.onStop = onStop
         self.label = label
         self.placeholder = placeholder
         self.field = field
@@ -487,12 +493,19 @@ struct AIComposer: View {
             .composerHover()
         }
 
-        Button(action: send) {
-            Image(systemName: "arrow.up")
+        // While a reply comes in, Stop takes Send's place; ⌘↩ sends, Esc stops.
+        let stopping = busy && onStop != nil
+        Button {
+            if stopping { onStop?() } else { send() }
+        } label: {
+            Image(systemName: stopping ? "stop.fill" : "arrow.up")
+                .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
         }
+        .motion(Motion.control, value: stopping)
         .buttonStyle(RoundControl(kind: .send))
-        .disabled(!ready)
-        .accessibilityLabel("Send")
+        .disabled(!stopping && !ready)
+        .keyboardShortcut(stopping ? KeyboardShortcut(.escape, modifiers: []) : KeyboardShortcut(.return, modifiers: .command))
+        .accessibilityLabel(stopping ? "Stop" : "Send")
         .composerHover()
     }
 
