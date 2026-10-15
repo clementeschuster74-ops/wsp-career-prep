@@ -81,8 +81,12 @@ final class BreakItQuestionsUITests: XCTestCase {
         let direct = control(app, names)
         if direct.waitForExistence(timeout: 3) { direct.hit(); return }
         // The menu picker (320 pt, accessibility sizes): open it through its current value.
+        // iOS 26's menu button is named by the Picker ("Questions") and shows the tab as its value.
         let all = ["Your list", "All questions", "My questions", "Sets", "Paper LBO"]
-        let menu = control(app, all)
+        let kinds = types([.button, .menuButton, .popUpButton])
+        let menu = app.descendants(matching: .any).matching(NSPredicate(
+            format: "elementType IN %@ AND (label IN %@ OR value IN %@ OR label == 'Questions')", kinds, all, all
+        )).firstMatch
         XCTAssertTrue(menu.waitForExistence(timeout: 5), "No view tabs found.")
         menu.hit()
         let item = control(app, names)
@@ -310,8 +314,10 @@ final class BreakItQuestionsUITests: XCTestCase {
         let addToSet = control(app, ["Add to set…"])
         XCTAssertTrue(addToSet.waitForExistence(timeout: 5))
         addToSet.hit()
-        let nameField = field(app, "New set")
-        XCTAssertTrue(nameField.waitForExistence(timeout: 5))
+        // The field's label is hidden; it shows its prompt, "Name it" (StudySetsView.swift:779).
+        var nameField = field(app, "New set")
+        if !nameField.waitForExistence(timeout: 3) { nameField = field(app, "Name it") }
+        XCTAssertTrue(nameField.waitForExistence(timeout: 5), "no New set field in Add to set")
         nameField.hit()
         nameField.typeText(name)
         control(app, ["Add"]).hit()
