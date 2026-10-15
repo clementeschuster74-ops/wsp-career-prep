@@ -257,10 +257,17 @@ final class BreakItAccessibilityAuditUITests: XCTestCase {
 }
 
 /// The system audit, with each issue recorded as its own failure naming the element (label,
-/// identifier, frame) and the audit's description, so a run says what to fix.
+/// identifier, frame) and the audit's description, so a run says what to fix. iOS 26's audit also
+/// reports elements of tabs that aren't showing, which the accessibility tree doesn't hold (the Mac
+/// checked "Start drill" from Home with Questions showing, 23:24Z): an issue whose element doesn't
+/// exist on screen is skipped, and logged.
 @MainActor
 private func auditNamingEachIssue(_ app: XCUIApplication) throws {
     try app.performAccessibilityAudit { issue in
+        if let ghost = issue.element, !ghost.exists {
+            print("Audit skipped an element not on screen: '\(ghost.label)'. \(issue.compactDescription)")
+            return true
+        }
         let element = issue.element.map { "'\($0.label)' id '\($0.identifier)' at \($0.frame)" } ?? "no element"
         XCTFail("\(issue.compactDescription): \(element). \(issue.detailedDescription)")
         return true
