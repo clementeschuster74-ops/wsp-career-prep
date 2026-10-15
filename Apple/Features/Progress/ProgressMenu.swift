@@ -33,10 +33,15 @@ struct ProgressMenu: View {
 
     var body: some View {
         Menu("Progress actions", systemImage: "ellipsis") {
-            // Lucide's Download and Upload are a tray with an arrow; `square.and.arrow.up` is the
-            // system's Share.
-            Button("Download backup", systemImage: "tray.and.arrow.down", action: download)
-            Button("Restore from backup…", systemImage: "tray.and.arrow.up") { importing = true }
+            // The web's own Download and Upload glyphs: `square.and.arrow.up` is the system's Share.
+            Button(action: download) {
+                Label { Text("Download backup") } icon: { Image(icon: "lucide.download") }
+            }
+            Button {
+                importing = true
+            } label: {
+                Label { Text("Restore from backup…") } icon: { Image(icon: "lucide.upload") }
+            }
             Button("Reset progress…", systemImage: "arrow.counterclockwise") { confirm = resetConfirm }
         }
         // The web's bare "…" in Icon Muted, not the app's Bankers' Green tint; no pop-up arrow
