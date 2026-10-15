@@ -82,7 +82,6 @@ struct MockQuestionCard: View {
     @ScaledMetric(relativeTo: .footnote) private var badgeSize: CGFloat = 28
     @State private var focus: Int
     @State private var shown = false
-    @State private var hoveringOther = false
     @State private var pointerInside = false
     @FocusState private var keyboardFocused: Bool
 
@@ -261,13 +260,16 @@ struct MockQuestionCard: View {
                         .accessibilityHidden(true)
                     Text("Something else")
                         .textStyle(.body)
-                        .foregroundStyle(hoveringOther ? Color.inkStrong : Color.muted)
+                        .foregroundStyle(.muted)
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .onHover { hoveringOther = $0 }
+            #if os(iOS)
+            // The system's pointer highlight (iPad) in place of the web's hover colour.
+            .hoverEffect(.highlight)
+            #endif
             if let multi {
                 // Before a pick, the system's disabled look (web-fixes: pill buttons).
                 Button("Done", action: multi.onDone)
