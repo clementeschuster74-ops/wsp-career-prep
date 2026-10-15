@@ -265,6 +265,9 @@ private struct FilterList: View {
     let onClear: () -> Void
 
     @Environment(\.dismiss) private var dismiss
+    /// The web's `size-4` header icons at a 1.75 stroke (QuestionBank.tsx:302-325), as MetaSymbol
+    /// maps a web box to a symbol size.
+    @ScaledMetric(relativeTo: .footnote) private var headerIcon: CGFloat = 14
 
     var body: some View {
         NavigationStack {
@@ -291,12 +294,17 @@ private struct FilterList: View {
                             row(o.label, icon: o.icon, on: o.id == sort.value) { sort.onChange(o.id) }
                         }
                     } header: {
-                        header("Sort by", icon: nil)
+                        // ArrowDownUp, mirrored as the bank's Sort chip draws it.
+                        header("Sort by", icon: AnyView(Image(systemName: "arrow.up.arrow.down").scaleEffect(x: -1, y: 1)))
                     }
                 }
                 SwiftUI.Section {
-                    Button("Clear all", role: .destructive, action: onClear)
-                        .disabled(!anyOn)
+                    Button(role: .destructive, action: onClear) {
+                        Text(verbatim: "Clear all")
+                            // The web's Level Hard, Icon Faint while nothing is on, not the system red.
+                            .foregroundStyle(anyOn ? Color.levelHard : .iconFaint)
+                    }
+                    .disabled(!anyOn)
                 }
             }
             .formStyle(.grouped)
@@ -326,7 +334,12 @@ private struct FilterList: View {
 
     private func header(_ title: String, icon: AnyView?) -> some View {
         HStack(spacing: 6) {
-            if let icon { icon.foregroundStyle(Color.iconMuted).accessibilityHidden(true) }
+            if let icon {
+                icon
+                    .font(.system(size: headerIcon, weight: .regular))
+                    .foregroundStyle(Color.iconMuted)
+                    .accessibilityHidden(true)
+            }
             Text(verbatim: title)
         }
         .font(.inter(.medium, size: 11.5, relativeTo: .footnote))

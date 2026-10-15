@@ -1097,8 +1097,9 @@ private struct LboDisclosure<Content: View>: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 4)
             } label: {
+                // `text-[14px] font-semibold` (PaperLbo.tsx:582).
                 Text(verbatim: title)
-                    .textStyle(.title)
+                    .font(.inter(.semibold, size: 14, relativeTo: .subheadline))
                     .foregroundStyle(.inkStrong)
                     .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
             }

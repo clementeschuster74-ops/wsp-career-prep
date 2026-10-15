@@ -1148,9 +1148,8 @@ private struct DrillHeader: View {
                         if label {
                             Text("Open in AI Coach").fixedSize()
                         }
-                        Image(systemName: "arrow.up.right")
-                            .font(.system(size: 11, weight: .semibold))
-                            .accessibilityHidden(true)
+                        // ArrowUpRight, 14 px at a 2 stroke.
+                        MetaSymbol("arrow.up.right", size: 14, weight: .medium)
                     }
                     .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
                     .foregroundStyle(.brand)
@@ -1162,8 +1161,8 @@ private struct DrillHeader: View {
                 .accessibilityLabel("Open in AI Coach")
             }
             Button(action: onClose) {
-                Image(systemName: "xmark")
-                    .font(.system(size: 14, weight: .medium))
+                // The web's X, 18 px at a 2 stroke.
+                MetaSymbol("xmark", size: 18, weight: .medium)
                     .foregroundStyle(.iconMuted)
                     .frame(width: 44, height: 44)
                     .contentShape(.rect)
