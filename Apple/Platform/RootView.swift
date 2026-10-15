@@ -15,15 +15,14 @@ import SwiftUI
 
 /// One window's root: loads the bundled content off the main thread, then shows the navigation
 /// shell. It owns the window's `Router`, `CoachBridge`, `ChatModel`, `ResumeEditor` and
-/// `MockRetention` (one per window, so Mac ⌘N and iPad Stage Manager windows navigate on their own,
-/// and the Chat outlives its screen as the web's kept CoachWorkspace does) and injects them with
-/// every shared store.
+/// `MockRetention` (one per window, so Mac ⌘N and iPad Stage Manager windows navigate on their own)
+/// and injects them with every shared store.
 struct RootView: View {
     @State private var content: Catalog?
     @State private var failed = false
     @State private var router: Router
     @State private var bridge: CoachBridge
-    @State private var chat = ChatModel(chats: .shared, drafts: .shared)
+    @State private var chat: ChatModel
     @State private var resumeEditor: ResumeEditor
     @State private var mockRetention = MockRetention()
     @Environment(\.scenePhase) private var scenePhase
@@ -32,6 +31,7 @@ struct RootView: View {
         let router = Router()
         _router = State(initialValue: router)
         _bridge = State(initialValue: CoachBridge(router: router, chats: .shared))
+        _chat = State(initialValue: ChatModel(chats: .shared, drafts: .shared))
         _resumeEditor = State(initialValue: ResumeEditor(router: router))
     }
 
