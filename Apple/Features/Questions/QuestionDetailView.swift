@@ -1941,7 +1941,8 @@ enum QuestionMoreAction: Hashable, Sendable {
 
 /// "Leave a note" (or edit it): a private note on the question, as a system Form like Report a
 /// problem: the vertical text field with the web's placeholder, its hint below, and Delete note
-/// once one is saved. Saved on Save; saving it blank removes it.
+/// once one is saved. Saved on Save; saving it blank removes it. Cancel with a changed note asks
+/// first, since the swipe down is blocked then.
 private struct NoteSheet: View {
     let question: Question
     let note: String
@@ -1950,6 +1951,7 @@ private struct NoteSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.isRegularWidth) private var regular
     @State private var draft: String
+    @State private var confirmDiscard = false
     @FocusState private var focused: Bool
 
     init(question: Question, note: String) {
@@ -1998,7 +2000,13 @@ private struct NoteSheet: View {
             #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel") {
+                        if draft == note { dismiss() } else { confirmDiscard = true }
+                    }
+                    .confirmationDialog(Text(verbatim: "Discard this note?"), isPresented: $confirmDiscard, titleVisibility: .visible) {
+                        Button(role: .destructive) { dismiss() } label: { Text(verbatim: "Discard") }
+                        Button(role: .cancel) {} label: { Text(verbatim: "Keep editing") }
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") { save(draft) }
