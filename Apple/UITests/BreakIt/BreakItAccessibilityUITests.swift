@@ -140,30 +140,35 @@ final class BreakItAccessibilityLabelsUITests: XCTestCase {
         #endif
     }
 
-    /// BREAKS (suspected): the segmented view tabs show the web's short phone labels ("All",
-    /// "Mine") and rely on `.accessibilityLabel` on the Text inside a segmented Picker, which the
-    /// system's segmented control may not honour, so VoiceOver reads "All" and "Mine".
-    /// STEPS: Questions tab on iPhone at the default size; read the segmented control's buttons.
-    /// EXPECTED: buttons labelled "All questions" and "My questions" (backlog "2 Questions:
-    /// VoiceOver on the segmented view tabs at 375 pt reads All questions and My questions", review
-    /// questions 7eaa1cb; src/components/questions/QuestionBank.tsx:636-641, the full name stays
-    /// for screen readers).
-    /// SUSPECT: Apple/Features/Questions/QuestionBankView.swift:560-566.
+    /// GUARD (clemente's card 22:12Z, "Menu"): on iPhone the five view tabs are the system menu
+    /// picker, not segments, and every choice reads its full name (backlog "2 Questions: VoiceOver
+    /// on the view tabs at 375 pt reads All questions and My questions", review questions 7eaa1cb;
+    /// src/components/questions/QuestionBank.tsx:636-641 keeps the full name for screen readers).
+    /// STEPS: Questions tab on iPhone at the default size; open the view menu.
+    /// EXPECTED: no segmented control; the menu lists "All questions" and "My questions".
+    /// SUSPECT: Apple/Features/Questions/QuestionBankView.swift:551-578.
     @MainActor
-    func testSegmentedViewTabsReadFullNames() throws {
+    func testViewTabsAreAMenuWithFullNamesOnIPhone() throws {
         #if os(iOS)
         let app = launch()
         enterApp(app, self)
-        try XCTSkipUnless(app.tabBars.firstMatch.waitForExistence(timeout: 10), "Short labels are the iPhone layout")
+        try XCTSkipIf(isRegularWidth(app), "The menu is the iPhone layout")
         openQuestions(app)
-        let control = app.segmentedControls.firstMatch
-        XCTAssertTrue(control.waitForExistence(timeout: 15), "The view tabs are not a segmented control at the default size")
-        let labels = control.buttons.allElementsBoundByIndex.map { $0.label }
-        XCTAssertTrue(control.buttons["All questions"].exists, "segments read: \(labels)")
-        XCTAssertTrue(control.buttons["My questions"].exists, "segments read: \(labels)")
+        XCTAssertFalse(app.segmentedControls.firstMatch.waitForExistence(timeout: 5), "the view tabs are segments on iPhone; clemente chose the menu")
+        let all = ["Your list", "All questions", "My questions", "Sets", "Paper LBO"]
+        let menu = app.buttons.matching(NSPredicate(format: "label IN %@ OR value IN %@ OR label == 'Questions'", all, all)).firstMatch
+        XCTAssertTrue(menu.waitForExistence(timeout: 15), "no view menu on the Questions page")
+        menu.tap()
+        XCTAssertTrue(app.buttons["All questions"].waitForExistence(timeout: 5), "the menu does not read \"All questions\"")
+        XCTAssertTrue(app.buttons["My questions"].exists, "the menu does not read \"My questions\"")
         #else
-        throw XCTSkip("Segmented tabs with short labels are the iPhone layout.")
+        throw XCTSkip("The view menu is the iPhone layout.")
         #endif
+    }
+
+    @MainActor
+    private func isRegularWidth(_ app: XCUIApplication) -> Bool {
+        app.windows.firstMatch.frame.width >= 700
     }
 }
 
