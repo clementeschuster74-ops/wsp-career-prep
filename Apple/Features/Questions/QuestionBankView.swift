@@ -19,10 +19,13 @@ import SwiftUI
 // - The h1 "Questions" with its icon becomes the navigation bar's large title (the system bar
 //   replaces the web's phone top bar); "Preparing for [role]" stays on its own line under it, as
 //   the web's phone header has it.
-// - The search box moves into the navigation bar (`.searchable`, "Search your list" / "Search all
-//   questions"): search fields are the system's (owner, "Native controls"), and this is the
-//   platform's place for a list's search. The toolbar line keeps Mastered, Weak, Starred and
-//   Filters, wrapping as the web's does, and the Filters chips after them.
+// - The search box stays where the web's phone has it: the toolbar's first item, full width under
+//   the Topic select ("Search your list" / "Search all questions"), 44 pt tall with 16 pt text,
+//   scrolling with the page, with the web's × clear button inside it. It is the list's filter
+//   field, part of the page, so it isn't the navigation bar's `.searchable` drawer, which sat above
+//   "Preparing for" and made the header jump between the tabs that have it and those that don't
+//   (senior review, finding 9). Mastered, Weak, Starred and Filters follow on the next line,
+//   wrapping as the web's do, and the Filters chips after them.
 // - The view tabs keep the web's short labels (All, Mine) up to 480 pt wide, and its ≤360 pt
 //   13 pt labels with 8 pt gaps, and stay on one line, scrolling sideways if they ever don't fit
 //   (web fix: at 375 px the web wraps Paper LBO onto a second line). The topic chips are
@@ -671,7 +674,7 @@ struct QuestionBankView: View {
     private var listPage: some View {
         let lists = QuestionBank.lists(view, role, depth, progress.state, in: content, haystack: haystacks.text)
         let ids = lists.questions.map(\.id)
-        let page = ScrollViewReader { proxy in
+        return ScrollViewReader { proxy in
             List {
                 VStack(alignment: .leading, spacing: 0) {
                     header(lists.scope.tab)
@@ -725,25 +728,6 @@ struct QuestionBankView: View {
                 proxy.scrollTo(QuestionBank.topID, anchor: .top)
             }
         }
-        return withSearch(page, label: lists.scope.yours ? "Search your list" : "Search all questions",
-                          shown: lists.scope.tab != .mine)
-    }
-
-    /// iPhone's search lives in the navigation bar; iPad and Mac keep the web's box in the toolbar.
-    @ViewBuilder private func withSearch(_ page: some View, label: String, shown: Bool) -> some View {
-        #if os(iOS)
-        if shown && !isRegularWidth {
-            page.searchable(
-                text: Binding(get: { router.questionView.q }, set: { setQuery($0) }),
-                placement: .navigationBarDrawer(displayMode: .always),
-                prompt: Text(label)
-            )
-        } else {
-            page
-        }
-        #else
-        page
-        #endif
     }
 
     private func headerBottom(_ lists: QuestionBank.Lists) -> CGFloat {
@@ -868,13 +852,26 @@ struct QuestionBankView: View {
         }
     }
 
-    /// Search (iPad and Mac), the study states, then one Filters menu with what's on as chips.
-    private var toolbar: some View {
+    /// Search, the study states, then one Filters menu with what's on as chips. On iPhone the search
+    /// takes the full width with the rest on the lines under it (`max-[700px]:w-full`, `gap-1.5`).
+    @ViewBuilder private var toolbar: some View {
+        let label = scope.yours ? "Search your list" : "Search all questions"
+        if isRegularWidth {
+            toolbarItems(search: label)
+        } else {
+            VStack(alignment: .leading, spacing: 6) {
+                searchField(label)
+                toolbarItems(search: nil)
+            }
+        }
+    }
+
+    /// The toolbar's flowing items, led by the search box when `search` (its label) is given.
+    private func toolbarItems(search: String?) -> some View {
         let compact = !isRegularWidth
-        return ToolbarFlow(spacing: compact ? 6 : 8, flexibleFirst: !compact) {
-            if !compact {
-                searchField(scope.yours ? "Search your list" : "Search all questions")
-                    .frame(minWidth: QuestionBank.searchBasis, maxWidth: QuestionBank.searchMax)
+        return ToolbarFlow(spacing: compact ? 6 : 8, flexibleFirst: search != nil) {
+            if let search {
+                searchField(search).frame(minWidth: QuestionBank.searchBasis, maxWidth: QuestionBank.searchMax)
             }
             ForEach(QuestionMeta.TAGS, id: \.id) { option in
                 tagToggle(option.id, label: option.label)
@@ -965,10 +962,11 @@ struct QuestionBankView: View {
         return Difficulty(rawValue: key).map { AnyView(DifficultyIcon(level: $0)) }
     }
 
-    /// The web's ListSearch (iPad and Mac): a magnifier, the field and, with text in it, Clear
-    /// search; Escape clears. The focus ring rings the whole box.
+    /// The web's ListSearch: a magnifier, the field and, with text in it, Clear search; Escape clears.
+    /// 16 pt text on iPhone (the web's phone inputs), 13 pt wider; the focus ring rings the whole box.
     private func searchField(_ label: String) -> some View {
-        HStack(spacing: 6) {
+        let compact = !isRegularWidth
+        return HStack(spacing: 6) {
             Image(systemName: "magnifyingglass")
                 .font(.system(size: 12, weight: .medium))
                 .foregroundStyle(.searchIcon)
@@ -976,7 +974,7 @@ struct QuestionBankView: View {
             TextField(label, text: Binding(get: { router.questionView.q }, set: { setQuery($0) }),
                       prompt: Text(label).foregroundStyle(Color.searchPlaceholder))
                 .textFieldStyle(.plain)
-                .font(bankFont(13, relativeTo: .footnote))
+                .font(bankFont(compact ? 16 : 13, relativeTo: compact ? .body : .footnote))
                 .foregroundStyle(.ink)
                 .autocorrectionDisabled()
                 #if os(iOS)
