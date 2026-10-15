@@ -17,6 +17,8 @@ struct KeyPointsTests {
         expect("watch out:no space", true, "no space")
         expect("Watch out:\u{00A0}\tmixed", true, "mixed")
         expect("Watch out:", true, "")
+        expect("Watch out:\u{2028}\r\nline breaks go too", true, "line breaks go too")
+        expect("Watch out:\u{0085}kept", true, "\u{0085}kept")
     }
 
     private func expect(_ point: String, _ warn: Bool, _ text: String, sourceLocation: SourceLocation = #_sourceLocation) {

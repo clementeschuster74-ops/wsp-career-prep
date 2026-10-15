@@ -103,8 +103,13 @@ struct PaperLboView: View {
             if incoming != draft { draft = incoming }
         }
         .modifier(LboPausesInBackground { if timer.status == .running { timer = timer.halted(.paused) } })
-        // "It resets when you leave."
-        .onDisappear { timer = PaperLboTimer() }
+        // "It resets when you leave", with the rest of what the web loses on leaving: a pending
+        // confirmation and the field errors. The case itself is saved.
+        .onDisappear {
+            timer = PaperLboTimer()
+            confirming = nil
+            errors = LboEstimateErrors()
+        }
         .onChange(of: saveFailed) { _, failed in
             if failed {
                 AccessibilityNotification.Announcement("This case couldn’t be saved on this device. Your work stays here until you leave.").post()
@@ -112,8 +117,8 @@ struct PaperLboView: View {
         }
         .sensoryFeedback(trigger: solved) { _, nowSolved in
             guard nowSolved else { return nil }
-            if let grade { return grade.moic && grade.irr ? .success : .impact(weight: .medium) }
-            return .impact(weight: .light)
+            if let grade { return grade.moic && grade.irr ? SensoryFeedback.success : SensoryFeedback.impact(weight: .medium) }
+            return SensoryFeedback.impact(weight: .light)
         }
     }
 
@@ -121,15 +126,17 @@ struct PaperLboView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 12) {
-            let row = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
-            row {
-                Text(verbatim: "Paper LBO")
-                    .textStyle(.headline)
-                    .foregroundStyle(.inkStrong)
-                    .accessibilityAddTraits(.isHeader)
-                if !large { Spacer(minLength: 0) }
-                if timer.status != .idle { timerReadout }
+            // The title and a running timer share a line while both fit (not at 320 pt or AX sizes).
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    title
+                    Spacer(minLength: 0)
+                    if timer.status != .idle { timerReadout }
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    title
+                    if timer.status != .idle { timerReadout }
+                }
             }
             if !solved {
                 let buttons = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
@@ -146,6 +153,13 @@ struct PaperLboView: View {
                 }
             }
         }
+    }
+
+    private var title: some View {
+        Text(verbatim: "Paper LBO")
+            .textStyle(.headline)
+            .foregroundStyle(.inkStrong)
+            .accessibilityAddTraits(.isHeader)
     }
 
     private var timerReadout: some View {
@@ -190,7 +204,7 @@ struct PaperLboView: View {
                     Picker(selection: selection) { levelOptions } label: { Text(verbatim: "Difficulty") }
                         .pickerStyle(.segmented)
                         .labelsHidden()
-                        .frame(maxWidth: compact ? .infinity : 420)
+                        .frame(maxWidth: compact ? CGFloat.infinity : 420)
                 }
             }
             .accessibilityHint(Text(verbatim: blurb))
@@ -275,7 +289,7 @@ struct PaperLboView: View {
             }
             .padding(.top, 24)
 
-            let actions = large ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+            let actions = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
             actions {
                 Button { check() } label: {
                     Text(verbatim: "Check answer").frame(maxWidth: compact ? CGFloat.infinity : nil)
@@ -433,6 +447,7 @@ private struct LboEstimateErrors: Equatable {
 
 /// The case as one tinted paragraph, its figures in strong ink.
 private struct LboBrief: View {
+    @Environment(\.horizontalSizeClass) private var sizeClass
     let c: PaperLbo.LboCase
 
     var body: some View {
@@ -442,7 +457,8 @@ private struct LboBrief: View {
             .foregroundStyle(.cardBody)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
+            .padding(.horizontal, sizeClass == .regular ? 24 : 16)
+            .padding(.vertical, sizeClass == .regular ? 20 : 16)
             .background(.surface, in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.cardBorder))
     }
@@ -673,10 +689,13 @@ private struct LboFigure: View {
             Text(verbatim: label)
                 .textStyle(.label)
                 .foregroundStyle(.muted)
+            // The answer outranks the page title, as on the web (44 px, 34 px on phones).
             Text(verbatim: value)
-                .textStyle(.headline)
+                .textStyle(.display)
                 .monospacedDigit()
                 .foregroundStyle(.inkStrong)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .contentTransition(.numericText())
         }
         .frame(maxWidth: .infinity, alignment: .leading)

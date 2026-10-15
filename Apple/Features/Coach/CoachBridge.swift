@@ -5,12 +5,13 @@ import UniformTypeIdentifiers
 /// Hands a request to the Chat (the AI Coach's Ask mode) from elsewhere in the app: the AI Coach
 /// start screen, a question page or the sidebar (src/lib/coachBridge.ts). The Chat takes it once it
 /// is showing, so each request is delivered exactly once and never resent (C-38). Memory only.
+/// Pins don't wait for the Chat: natively `ChatStore` holds the chats, so a pin is saved at once.
 ///
 /// The web's window globals for the Coach frame (`wspCoachContext`, `wspWaveform`, `wspLiveVoice`,
 /// `wspOrb`) have no counterpart: the native Chat is in-process and calls `CoachContext`, the
 /// waveform and the orb directly, and live voice is deferred.
 @MainActor @Observable final class CoachBridge {
-    static let shared = CoachBridge(router: .shared)
+    static let shared = CoachBridge(router: .shared, chats: .shared)
 
     /// The web's Ask path, for links and deep links; in the app it is `Route.chat`.
     nonisolated static let ASK_PATH = "/ask"
@@ -23,21 +24,6 @@ import UniformTypeIdentifiers
         case question(id: String, answerShown: Bool)
         /// One of the Chat's own conversations (the sidebar's).
         case thread(id: String)
-        /// Pin or unpin one, from wherever the student is.
-        case pin(id: String, pinned: Bool)
-
-        enum Kind: String, Hashable, Sendable, CaseIterable {
-            case ask, question, thread, pin
-        }
-
-        var kind: Kind {
-            switch self {
-            case .ask: .ask
-            case .question: .question
-            case .thread: .thread
-            case .pin: .pin
-            }
-        }
     }
 
     /// A file sent with an Ask message, staged as the Chat's composer stages them: .txt, .md, .csv
@@ -59,10 +45,9 @@ import UniformTypeIdentifiers
 
     /// For `.fileImporter(allowedContentTypes:)` and drops: the web's
     /// `.txt,.md,.csv,.json,text/plain,text/markdown,text/csv,application/json`.
-    nonisolated static var COACH_FILE_ACCEPT: [UTType] {
-        let markdown: UTType? = UTType(filenameExtension: "md", conformingTo: .plainText)
-        return [.plainText, .commaSeparatedText, .json] + (markdown.map { [$0] } ?? [])
-    }
+    /// Markdown is looked up by extension: the system's declared type when it has one.
+    nonisolated static let COACH_FILE_ACCEPT: [UTType] =
+        [.plainText, .commaSeparatedText, .json] + [UTType(filenameExtension: "md")].compactMap { $0 }
 
     private nonisolated static let MAX_FILES = 3
     private nonisolated static let MAX_FILE_BYTES = 12 * 1024
@@ -117,14 +102,17 @@ import UniformTypeIdentifiers
         return tooLarge(text, next) ? .notice(TOO_LARGE) : .files(next)
     }
 
-    /// The request waiting for the Chat. The Chat watches it (`.onChange(of:)`) and also takes it
-    /// when it becomes active, the web's `wsp-coach-request` event.
+    /// The request waiting for the Chat. The Chat takes it while it is the screen showing: when it
+    /// appears or becomes active, and on `.onChange(of:)` (the web's `wsp-coach-request` event). A
+    /// Chat kept alive in a hidden tab leaves it for when it shows.
     private(set) var pending: CoachRequest?
 
     private let router: Router
+    private let chats: ChatStore
 
-    init(router: Router) {
+    init(router: Router, chats: ChatStore) {
         self.router = router
+        self.chats = chats
     }
 
     /// Opens the Chat with `request`. When the Chat is already the AI Coach's top screen it only
@@ -138,18 +126,18 @@ import UniformTypeIdentifiers
         }
     }
 
-    /// Pins or unpins a chat without leaving the screen: whoever holds the chats takes it, even
-    /// while the Chat isn't showing.
+    /// Pins or unpins a chat without leaving the screen. The web hands this to the Coach frame,
+    /// loaded in the background if need be; natively the chats are in `ChatStore`, so it is saved
+    /// now, once, and every list showing the chat follows.
     func pinCoachChat(_ id: String, _ pinned: Bool) {
-        pending = .pin(id: id, pinned: pinned)
+        chats.update(id) { $0.pinned = pinned }
     }
 
-    /// The pending request, if it's one of `kinds` (any kind when nil); taking it clears it.
-    func takeCoachRequest(_ kinds: [CoachRequest.Kind]? = nil) -> CoachRequest? {
-        let request = pending
-        if let request, let kinds, !kinds.contains(request.kind) { return nil }
-        pending = nil
-        return request
+    /// The pending request; taking it clears it, so it is delivered once. (The web's `kinds` filter
+    /// only let a hidden Coach take pins, which natively never wait here.)
+    func takeCoachRequest() -> CoachRequest? {
+        defer { pending = nil }
+        return pending
     }
 
     // MARK: Helpers

@@ -572,12 +572,6 @@ enum Progress {
         )
     }
 
-    /// `p` with only what the reader keeps (limits applied, broken records dropped), as every write
-    /// on the web passes through it.
-    static func validated(_ p: State) -> State {
-        read(raw(p))
-    }
-
     private static func revision(_ x: Raw?) -> Int? {
         guard let n = x?.numberValue, n >= 0, n <= 9_007_199_254_740_991, n == n.rounded(.towardZero) else { return nil }
         return Int(n)
@@ -917,9 +911,10 @@ enum Progress {
         )
     }
 
-    /// "my-" and digits.
+    /// "my-" and ASCII digits, as the web's `/^my-\d+$/`.
     private static func isOwnID(_ id: String) -> Bool {
-        id.hasPrefix("my-") && id.count > 3 && id.dropFirst(3).allSatisfy { ("0"..."9").contains($0) }
+        let digits = id.utf8.dropFirst(3)
+        return id.hasPrefix("my-") && !digits.isEmpty && digits.allSatisfy { (UInt8(ascii: "0")...UInt8(ascii: "9")).contains($0) }
     }
 
     /// Own questions: an "my-N" key matching the id, the wording (cut to 500, trimmed) and a

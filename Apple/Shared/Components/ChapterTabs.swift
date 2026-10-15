@@ -60,7 +60,8 @@ struct ChapterTabs: View {
 
     /// What's selected, if it's one of the choices shown: a topic in `order`, or All when `value` is nil.
     private var selected: Choice? {
-        if let value { topics.contains(value) ? .topic(value) : nil } else { all != nil ? .all : nil }
+        guard let value else { return all == nil ? nil : .all }
+        return topics.contains(value) ? .topic(value) : nil
     }
 
     private var choices: [Choice] { topics.map(Choice.topic) + (all != nil ? [Choice.all] : []) }

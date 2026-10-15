@@ -12,10 +12,10 @@ import AppKit
 /// first-paint script: no saved theme follows `prefers-color-scheme`). One copy for the whole app,
 /// so every window follows a change at once.
 ///
-/// Saved to UserDefaults under the web's key `theme`, as `"light"` or `"dark"`. As on the web, any
-/// saved value other than `"dark"` reads as light. Choosing System (nil) removes the key, which the
-/// web has no control for. With no defaults (previews) the choice still applies for this run, as the
-/// web's does when storage is blocked.
+/// Saved to UserDefaults under the web's key `theme`, as `"light"` or `"dark"`. As on the web, an
+/// empty value follows the system and any saved value other than `"dark"` reads as light. Choosing
+/// System (nil) removes the key, which the web has no control for. With no defaults (previews) the
+/// choice still applies for this run, as the web's does when storage is blocked.
 ///
 /// RootView applies it to its outermost view with `.preferredColorScheme(store.colorScheme)`. The
 /// store loads synchronously, so the first frame already has the right theme (no flash), and every
@@ -47,7 +47,10 @@ import AppKit
 
     init(defaults: UserDefaults?) {
         self.defaults = defaults
-        theme = defaults?.string(forKey: Self.KEY).map { $0 == Theme.dark.rawValue ? Theme.dark : Theme.light }
+        // index.html: `saved ? saved === 'dark' : system`, so an empty value follows the system too.
+        theme = defaults?.string(forKey: Self.KEY).flatMap { saved -> Theme? in
+            saved.isEmpty ? nil : saved == Theme.dark.rawValue ? Theme.dark : Theme.light
+        }
     }
 
     /// theme.ts `setTheme`: one quick crossfade of every window (instant with Reduce Motion on), then

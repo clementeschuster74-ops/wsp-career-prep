@@ -81,7 +81,7 @@ enum Drill {
     }
 
     /// Scored by AI, or by the local rules (which match key terms).
-    enum ScoredBy: String, Codable, Hashable, Sendable {
+    enum ScoredBy: String, Codable, Hashable, Sendable, CaseIterable {
         case ai, rules
     }
 

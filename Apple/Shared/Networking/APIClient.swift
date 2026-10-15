@@ -236,13 +236,16 @@ enum OwnerKey {
     /// Saves `key` for `origin`, replacing any key saved before. False when the Keychain refuses.
     static func save(_ key: String, for origin: URL) -> Bool {
         guard isValid(key), remove() else { return false }
-        let item: [String: Any] = [
+        var item: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
             kSecAttrAccount as String: origin.absoluteString,
-            kSecAttrAccessible as String: kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly,
             kSecValueData as String: Data(key.utf8),
         ]
+        #if os(iOS)
+        // The Mac's login keychain never syncs; this only matters on iPhone and iPad.
+        item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        #endif
         return SecItemAdd(item as CFDictionary, nil) == errSecSuccess
     }
 

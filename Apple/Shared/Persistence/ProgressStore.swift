@@ -289,7 +289,8 @@ import os
             if let deletedMine { sync.deleted["mine:\(deletedMine)"] = sync.revision }
         }
         let data = Progress.fileData(next, sync)
-        let checked = data.flatMap(Progress.parse).map { Progress.read($0) } ?? Progress.validated(next)
+        // Unreadable output (never expected) keeps `next` rather than an empty state; the write then fails.
+        let checked = data.flatMap(Progress.parse).map { Progress.read($0) } ?? next
         self.sync = sync
         state = checked
         save(checked == next ? data : Progress.fileData(checked, sync))

@@ -46,6 +46,12 @@ struct ChatStoreTests {
         #expect(chats.map(\.title) == ["Accretion", "New Coach conversation"])
     }
 
+    @Test func stampsAsToISOStringAndParsesBack() {
+        #expect(CoachChats.stamp(1_791_021_600_123) == "2026-10-03T10:00:00.123Z")
+        #expect(CoachChats.stamp(1_791_021_600_000) == "2026-10-03T10:00:00.000Z")
+        #expect(CoachChats.dateParse(.string(CoachChats.stamp(1_791_021_600_123))) == 1_791_021_600_123)
+    }
+
     @Test func aStartedChatIsListedOnceUsedAndSurvivesARelaunch() throws {
         let url = temporaryFile()
         let store = ChatStore(fileURL: url)
@@ -61,6 +67,11 @@ struct ChatStoreTests {
         store.update(started.id) { $0.pinned = true }
         #expect(store.chats.map(\.title) == ["Depreciation and cash"])
         #expect(store.chats.first?.pinned == true)
+
+        // Used the moment it was opened, with its title unchanged: still listed.
+        let quick = store.startThread()
+        store.update(quick.id) { $0.messages.append(.init(id: "m2", role: .user, content: "Walk me through a DCF.")) }
+        #expect(store.chats.map(\.id).contains(quick.id))
 
         let reopened = ChatStore(fileURL: url)
         #expect(reopened.threads == store.threads)

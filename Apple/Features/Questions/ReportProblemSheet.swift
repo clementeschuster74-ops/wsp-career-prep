@@ -108,8 +108,10 @@ enum ReportProblem {
             clientCreatedAt: now.ISO8601Format(Date.ISO8601FormatStyle(includingFractionalSeconds: true)),
             deliveryPseudonym: pseudonym
         ))
-        guard let body = try? JSONEncoder().encode(payload) else { return nil }
-        var request = URLRequest(url: baseURL.appending(path: ENDPOINT.dropFirst()))
+        guard let body = try? JSONEncoder().encode(payload),
+              let url = URL(string: ENDPOINT, relativeTo: baseURL)?.absoluteURL
+        else { return nil }
+        var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -225,43 +227,55 @@ struct ReportProblemSheet: View {
     @FocusState private var noteFocused: Bool
     @ScaledMetric(relativeTo: .body) private var noteHeight: CGFloat = 96
 
+    private static let failureID = "failure"
+
     init(question: Question) {
         _model = State(initialValue: ReportProblemModel(question: question))
     }
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    Text("Report a problem with \(model.question.number)")
-                        .textStyle(.title)
-                        .foregroundStyle(.inkStrong)
-                        .accessibilityAddTraits(.isHeader)
-                    if model.sent {
-                        sentMessage
-                            .transition(Motion.transition(reduceMotion: reduceMotion))
-                    } else {
-                        reasons
-                        noteField
-                        if let failure = model.failure {
-                            Label {
-                                Text(failure)
-                            } icon: {
-                                Image(systemName: "exclamationmark.circle")
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 24) {
+                        Text("Report a problem with \(model.question.number)")
+                            .textStyle(.title)
+                            .foregroundStyle(.inkStrong)
+                            .accessibilityAddTraits(.isHeader)
+                        if model.sent {
+                            sentMessage
+                                .transition(Motion.transition(reduceMotion: reduceMotion))
+                        } else {
+                            reasons
+                            noteField
+                            if let failure = model.failure {
+                                Label {
+                                    Text(failure)
+                                } icon: {
+                                    Image(systemName: "exclamationmark.circle")
+                                }
+                                .textStyle(.label)
+                                .foregroundStyle(.weak)
+                                .id(Self.failureID)
+                                .transition(Motion.transition(reduceMotion: reduceMotion))
                             }
-                            .textStyle(.label)
-                            .foregroundStyle(.weak)
-                            .transition(Motion.transition(reduceMotion: reduceMotion))
                         }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
+                    .motion(Motion.reveal, value: model.phase)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 12)
-                .motion(Motion.reveal, value: model.phase)
+                .scrollDismissesKeyboard(.interactively)
+                .background(.surface)
+                // Send sits in the toolbar, away from the form's end: bring a failure into view.
+                .onChange(of: model.phase) {
+                    guard model.failure != nil else { return }
+                    withAnimation(Motion.resolved(Motion.reveal, reduceMotion: reduceMotion)) {
+                        proxy.scrollTo(Self.failureID, anchor: .bottom)
+                    }
+                }
             }
-            .scrollDismissesKeyboard(.interactively)
-            .background(.surface)
             .toolbar { toolbar }
         }
         .tint(.brand)
@@ -300,6 +314,7 @@ struct ReportProblemSheet: View {
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button {
+                    noteFocused = false
                     Task { [model] in await model.submit(baseURL: GatewaySettings.baseURL) }
                 } label: {
                     Text(model.phase == .sending ? "Sending…" : "Send")

@@ -10,9 +10,9 @@ struct NavTests {
             (id: String($0.1), label: String($0.2), blurb: String($0.3 ?? $0.4 ?? ""))
         }
         #expect(web.count == 6)
-        #expect(Page.allCases.map(\.rawValue) == web.map(\.id))
-        #expect(Page.allCases.map(\.label) == web.map(\.label))
-        #expect(Page.allCases.map(\.blurb) == web.map(\.blurb))
+        #expect(Page.allCases.map(\.rawValue) == web.map { $0.id })
+        #expect(Page.allCases.map(\.label) == web.map { $0.label })
+        #expect(Page.allCases.map(\.blurb) == web.map { $0.blurb })
     }
 
     @Test func tabsAndAvailablePages() {

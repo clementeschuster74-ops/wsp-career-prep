@@ -134,10 +134,11 @@ enum Utils {
         func midnight(_ x: Double) -> Double {
             calendar.startOfDay(for: Date(timeIntervalSince1970: x / 1000)).timeIntervalSince1970 * 1000
         }
-        let days = Int(((midnight(now) - midnight(t)) / 86_400_000 + 0.5).rounded(.down))
+        // Kept a Double, as on the web: Int(_:) would trap on a far-off or corrupt timestamp.
+        let days = ((midnight(now) - midnight(t)) / 86_400_000 + 0.5).rounded(.down)
         if days <= 0 { return "Today" }
         if days == 1 { return "Yesterday" }
-        if days < 7 { return "\(days) days ago" }
+        if days < 7 { return "\(Int(days)) days ago" }
         // toLocaleDateString('en-US', { month: 'short', day: 'numeric' }): "Oct 9".
         let formatter = DateFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")

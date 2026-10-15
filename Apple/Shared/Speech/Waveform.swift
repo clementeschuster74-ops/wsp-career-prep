@@ -96,7 +96,7 @@ enum Waveform {
 /// from VoiceOver; the composer says "Listening".
 struct WaveformView: View {
     var heard: String
-    var level: () -> Double? = { nil }
+    var level: @MainActor () -> Double? = { nil }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var reel = Reel()

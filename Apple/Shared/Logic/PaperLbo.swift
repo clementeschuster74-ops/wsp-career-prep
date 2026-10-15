@@ -215,7 +215,7 @@ enum PaperLbo {
         })
     }
 
-    enum EstimateKind: String, Hashable, Sendable {
+    enum EstimateKind: String, Codable, CaseIterable, Hashable, Sendable {
         case moic, irr
     }
 
@@ -263,7 +263,7 @@ enum PaperLbo {
     /// The saved case: one per device, in the Coach release's shape and JSON keys (answerLocale
     /// stays "en").
     struct LboDraft: Codable, Hashable, Sendable {
-        enum Status: String, Codable, Hashable, Sendable {
+        enum Status: String, Codable, CaseIterable, Hashable, Sendable {
             case draft, checked, revealed
         }
 

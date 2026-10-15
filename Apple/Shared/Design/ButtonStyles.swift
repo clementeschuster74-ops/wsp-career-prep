@@ -50,7 +50,8 @@ private struct PillButton: View {
             .foregroundStyle(textColor(lit))
             .padding(.horizontal, kind == .quiet ? 10 : 14)
             .padding(.vertical, 6)
-            .frame(minHeight: minHeight)
+            // At least as wide as tall, so a one-word label still gets the full target.
+            .frame(minWidth: minHeight, minHeight: minHeight)
             .background { pill(lit) }
             .contentShape(.capsule)
             .opacity(isEnabled ? 1 : 0.5)
@@ -115,8 +116,9 @@ private struct PillLabelStyle: LabelStyle {
         Button("Start a mock interview") {}.buttonStyle(.brand)
         Button("Check answer") {}.buttonStyle(.primary)
         Button("Show solution") {}.buttonStyle(.secondary)
-        Button("Cancel") {}.buttonStyle(.quiet)
-        Button("Done") {}.buttonStyle(.brand).disabled(true)
+        Button("Edit goals") {}.buttonStyle(.quiet)
+        Button("Stop for now") {}.buttonStyle(.quiet).disabled(true)
+        Button("Check answer") {}.buttonStyle(.primary).disabled(true)
     }
     .padding(24)
     .frame(maxWidth: .infinity, maxHeight: .infinity)

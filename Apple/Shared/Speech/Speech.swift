@@ -285,9 +285,24 @@ import Speech
         let job = Job(onEnd: onEnd)
         current = job
         speaking = true
+        // The task holds the voice only between awaits, so a screen that goes away mid-fetch is
+        // released (its deinit cancels the line) instead of speaking later.
+        let gateway = self.gateway
         let task = Task { [weak self] in
-            guard let self else { return }
-            await self.run(job, text)
+            if await gateway.ready() {
+                guard self?.current === job else { return }
+                let audio = await gateway.speech(text)
+                if Task.isCancelled { return }
+                if let audio {
+                    if let self, self.current === job { self.play(audio, job) }
+                    return
+                }
+                // Anything else (network, server, deadline): fall back to the system voice.
+                gateway.invalidate()
+            }
+            guard let self, self.current === job else { return }
+            self.current = nil
+            self.systemSay(text, job.onEnd)
         }
         job.task = task
         return task
@@ -299,28 +314,14 @@ import Speech
         speaking = false
     }
 
-    private func run(_ job: Job, _ text: String) async {
-        if await gateway.ready() {
-            guard current === job else { return }
-            let audio = await gateway.speech(text)
-            if Task.isCancelled { return }
-            if let audio {
-                if current === job { play(audio, job) }
-                return
-            }
-            // Anything else (network, server, deadline): fall back to the system voice.
-            gateway.invalidate()
-        }
-        guard current === job else { return }
-        current = nil
-        systemSay(text, job.onEnd)
-    }
-
     private func play(_ audio: Data, _ job: Job) {
         Native.preparePlayback()
         // Audio that won't decode or play: the line is on screen; carry on so the mic still opens.
         guard let player = try? AVAudioPlayer(data: audio) else { return finishAudio(job) }
-        let events = PlayerEvents { [weak self] in self?.finishAudio(job) }
+        // Weak, since the job keeps these events alive: a strong capture would leak every line.
+        let events = PlayerEvents { [weak self, weak job] in
+            if let job { self?.finishAudio(job) }
+        }
         player.delegate = events
         job.player = player
         job.playerEvents = events

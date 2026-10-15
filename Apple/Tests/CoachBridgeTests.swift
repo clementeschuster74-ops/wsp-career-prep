@@ -89,7 +89,7 @@ struct CoachBridgeTests {
 
     @Test func openCoachPushesTheChatOnceAndItTakesTheRequestOnce() {
         let router = Router()
-        let bridge = CoachBridge(router: router)
+        let bridge = CoachBridge(router: router, chats: ChatStore(fileURL: nil))
         bridge.openCoach(.ask(text: "What is WACC?"))
         #expect(router.page == .coach)
         #expect(router.paths[.coach] == [.chat(thread: nil)])
@@ -102,17 +102,19 @@ struct CoachBridgeTests {
         #expect(bridge.takeCoachRequest() == nil)
     }
 
-    @Test func aPinStaysOnTheCurrentScreenAndAHiddenChatTakesOnlyPins() {
+    @Test func aPinIsSavedAtOnceWithoutLeavingTheScreen() {
         let router = Router()
-        let bridge = CoachBridge(router: router)
-        bridge.openCoach(.thread(id: "t2"))
-        #expect(bridge.takeCoachRequest([.pin]) == nil)
-        #expect(bridge.takeCoachRequest() == .thread(id: "t2"))
+        let chats = ChatStore(fileURL: nil)
+        let bridge = CoachBridge(router: router, chats: chats)
+        let thread = chats.startThread()
+        bridge.openCoach(.thread(id: thread.id))
         router.page = .questions
-        bridge.pinCoachChat("t2", true)
+        bridge.pinCoachChat(thread.id, true)
         #expect(router.page == .questions)
-        #expect(bridge.pending == .pin(id: "t2", pinned: true))
-        #expect(bridge.takeCoachRequest([.pin]) == .pin(id: "t2", pinned: true))
-        #expect(bridge.pending == nil)
+        #expect(chats.thread(thread.id)?.pinned == true)
+        // The pin doesn't replace the request the Chat hasn't taken yet.
+        #expect(bridge.takeCoachRequest() == .thread(id: thread.id))
+        bridge.pinCoachChat(thread.id, false)
+        #expect(chats.thread(thread.id)?.pinned == false)
     }
 }

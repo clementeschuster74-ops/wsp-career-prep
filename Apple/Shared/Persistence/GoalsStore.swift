@@ -134,10 +134,13 @@ import Observation
         return calendar
     }
 
-    /// `new Date(y, m - 1, d)`: local midnight; an out-of-range month or day rolls over, as there.
+    /// `new Date(y, m - 1, d)`: local midnight; an out-of-range month or day rolls over, and a year
+    /// from 0 to 99 means 1900 to 1999, as there.
     private nonisolated static func localDate(_ date: String, _ calendar: Calendar) -> Date {
         let parts = date.split(separator: "-", omittingEmptySubsequences: false).map { Int($0) ?? 0 }
-        let first = calendar.date(from: DateComponents(year: parts.first ?? 0, month: 1, day: 1)) ?? .distantPast
+        let y = parts.first ?? 0
+        let year = (0...99).contains(y) ? 1900 + y : y
+        let first = calendar.date(from: DateComponents(year: year, month: 1, day: 1)) ?? .distantPast
         let month = calendar.date(byAdding: .month, value: (parts.count > 1 ? parts[1] : 0) - 1, to: first) ?? first
         return calendar.date(byAdding: .day, value: (parts.count > 2 ? parts[2] : 0) - 1, to: month) ?? month
     }

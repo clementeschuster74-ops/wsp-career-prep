@@ -30,6 +30,9 @@ struct AppearanceStoreTests {
         // index.html: `saved ? saved === 'dark' : system`, so an unknown value is light.
         defaults.set("sepia", forKey: "theme")
         #expect(AppearanceStore(defaults: defaults).theme == .light)
+        // An empty string is falsy there, so it follows the system.
+        defaults.set("", forKey: "theme")
+        #expect(AppearanceStore(defaults: defaults).theme == nil)
     }
 
     @Test func savesUnderTheWebKeyAndSystemRemovesIt() {
