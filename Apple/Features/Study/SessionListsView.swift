@@ -454,7 +454,7 @@ private struct SessionPickUpRow: View {
                         meter.frame(width: 140)
                         whenText.frame(width: 88, alignment: .trailing)
                         Image(systemName: "arrow.right")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.system(size: 15, weight: .medium))
                             .foregroundStyle(.iconMuted)
                             .frame(width: 16)
                             .accessibilityHidden(true)
@@ -635,11 +635,12 @@ private struct SessionFinishedRow: View {
         .accessibilityElement(children: .contain)
     }
 
+    /// The curriculum's Done mark at the web's 18 pt, read as the web's "Finished".
     private var check: some View {
-        Image(systemName: "checkmark.circle.fill")
-            .font(.system(size: 18))
-            .foregroundStyle(.status)
+        StatusIcon(status: .complete, size: 18)
+            .accessibilityElement(children: .ignore)
             .accessibilityLabel("Finished")
+            .accessibilityAddTraits(.isImage)
     }
 
     /// `min-w-0 flex-1`: no width of its own when the line is measured (flex-basis 0), so the pill
@@ -659,21 +660,44 @@ private struct SessionFinishedRow: View {
             .fixedSize(horizontal: typeSize.isAccessibilitySize ? false : true, vertical: true)
     }
 
-    /// `.study-done-action`: the app's secondary pill, 12.5 pt medium.
+    /// `.study-done-action`: the web's outlined pill, 12.5 pt medium.
     private var button: some View {
         Button(action: action) {
             Text(item.action)
                 .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
-                .foregroundStyle(.inkStrong)
                 .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                 .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
+                .outlinedPill()
         }
-        .pillButton(.secondary)
+        .buttonStyle(.plain)
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
         .accessibilityLabel("\(item.action): \(item.title)")
     }
 }
 
 // MARK: - Styles
+
+extension View {
+    /// The web's outlined pill (`.study-done-action`, `.study-rail-new`), drawn on a plain button's
+    /// label: Ink Strong text, 14 pt sides, a Card Border Hover capsule outline and no fill, 36 pt
+    /// tall on the Mac and 44 pt on iPhone and iPad (the web's touch size). The system's press and
+    /// focus, and on iPad its pointer highlight, stand in for the web's row-fill hover.
+    func outlinedPill() -> some View {
+        foregroundStyle(.inkStrong)
+            .padding(.horizontal, 14)
+            .frame(minHeight: outlinedPillHeight)
+            .overlay { Capsule().strokeBorder(Color.cardBorderHover, lineWidth: 1) }
+            .contentShape(.capsule)
+    }
+}
+
+#if os(macOS)
+private let outlinedPillHeight: CGFloat = 36
+#else
+private let outlinedPillHeight: CGFloat = 44
+#endif
 
 private extension View {
     /// `.coach-start-link`: 13 pt medium Bankers' Green on the system's borderless button. The label

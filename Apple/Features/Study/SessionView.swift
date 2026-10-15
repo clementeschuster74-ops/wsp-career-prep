@@ -953,7 +953,7 @@ private struct BuildingSteps: View {
                         Group {
                             if i < step {
                                 Image(systemName: "checkmark")
-                                    .font(.system(size: 13, weight: .semibold))
+                                    .font(.system(size: 15, weight: .semibold))
                                     .foregroundStyle(.inkStrong)
                             } else if i == step {
                                 SwiftUI.ProgressView().controlSize(.small).tint(.iconMuted)
