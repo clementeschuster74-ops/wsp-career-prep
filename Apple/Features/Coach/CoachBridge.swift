@@ -49,12 +49,12 @@ import UniformTypeIdentifiers
     nonisolated static let COACH_FILE_ACCEPT: [UTType] =
         [.plainText, .commaSeparatedText, .json] + [UTType(filenameExtension: "md")].compactMap { $0 }
 
-    private nonisolated static let MAX_FILES = 3
+    nonisolated static let MAX_FILES = 3
     private nonisolated static let MAX_FILE_BYTES = 12 * 1024
     private nonisolated static let WRAPPER = 200
     nonisolated static let TOO_LARGE =
         "Attached text is too large for one Coach request. Remove a file or shorten your message."
-    private nonisolated static let TOO_MANY = "Attach up to \(MAX_FILES) files at a time."
+    nonisolated static let TOO_MANY = "Attach up to \(MAX_FILES) files at a time."
     private nonisolated static let UNSUPPORTED =
         "Supported files are .txt, .md, .csv, and .json up to 12 KB each."
     private nonisolated static let UNREADABLE =
