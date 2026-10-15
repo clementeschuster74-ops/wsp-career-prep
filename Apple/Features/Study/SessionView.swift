@@ -7,11 +7,13 @@ import SwiftUI
 // Focus Areas, S-19); `from` is a question just drilled (S-20).
 //
 // No AI (owner decision 28, on purpose unlike the web, which answers from a scripted opener and four
-// canned replies and saves them, S-18): with no gateway set the session shows the Chat's
-// not-connected state (`CoachNotConnected`, with any message held from the start screen) in place of
-// the conversation, and nothing is sent or saved: no progress, no conversation, so no "In progress"
-// status, Search or Recent entry. With a gateway set, a tutor call that fails (the opening or a
-// reply) shows the Chat's failed-reply row (`FailedReplyRow`) with Retry response, which sends the
+// canned replies and saves them, S-18): the session first checks that the Coach answers through the
+// gateway, as the Chat does (`CoachAPI.status`, the Chat's loading bars meanwhile). When it doesn't
+// (no gateway set, or the gateway down), the session shows the Chat's not-connected state
+// (`CoachNotConnected`, with any message held from the start screen; Reconnect checks again) in
+// place of the conversation, and nothing is sent or saved: no progress, no conversation, so no
+// "In progress" status, Search or Recent entry. Connected, a tutor call that fails (the opening or
+// a reply) shows the Chat's failed-reply row (`FailedReplyRow`) with Retry response, which sends the
 // same turn again; the student's line stays saved as it was.
 //
 // Each time the student studies is a conversation, saved as it goes (ProgressStore, S-23): opening
@@ -105,8 +107,8 @@ struct SessionView: View {
     private func appear() {
         if let model, !model.left {
             model.owner = token
-            // Never started (not connected): a gateway set while away opens it now.
-            model.reconnect()
+            // Never opened (not connected, or left while checking): check again.
+            model.start()
             return
         }
         let router = self.router, from = self.from, focus = self.focus, at = self.at
@@ -157,6 +159,11 @@ struct SessionView: View {
 @MainActor @Observable final class SessionModel {
     /// One tutor call; nil when AI isn't available. Replaceable in tests.
     typealias Tutor = @Sendable (SessionAI.Request) async -> SessionAI.SessionReply?
+
+    /// Whether the Coach answers through the gateway (the Chat's check, `CoachAPI.status`).
+    enum Connection: Equatable, Sendable {
+        case checking, connected, unavailable
+    }
 
     nonisolated static let BUILD_STEPS = [
         "Understanding your question",
@@ -211,9 +218,9 @@ struct SessionView: View {
     /// The saved conversation this one resumed, if any.
     let resumedId: String?
 
-    /// A gateway is set. Without one the screen shows "not connected" and nothing is sent or saved
-    /// (owner decision 28).
-    private(set) var connected: Bool
+    /// Until the Coach answers the screen shows it loading; when it doesn't, "not connected", and
+    /// nothing is sent or saved (owner decision 28).
+    private(set) var connection: Connection = .checking
     private(set) var context: Context
     private(set) var covered: [String]
     private(set) var current: String?
@@ -245,11 +252,14 @@ struct SessionView: View {
     @ObservationIgnored private var record: Record?
     @ObservationIgnored private var openAt: Int?
     @ObservationIgnored private var begun = false
+    /// Counts checks, so one that finishes after a newer one or after leaving changes nothing.
+    @ObservationIgnored private var attempt = 0
     @ObservationIgnored private var tasks: [Task<Void, Never>] = []
 
     private let catalog: Catalog
     private let progress: ProgressStore
     private let tutorCall: Tutor
+    private let reach: @Sendable () async -> Bool
 
     init(
         session: Sessions.SessionRef,
@@ -260,10 +270,10 @@ struct SessionView: View {
         entry: CoachMode.StudyEntry? = nil,
         catalog: Catalog,
         progress: ProgressStore,
-        connected: Bool = GatewaySettings.baseURL != nil,
+        reach: @escaping @Sendable () async -> Bool = { await CoachAPI.status() != nil },
         tutor: @escaping Tutor = { await SessionAI.aiSession($0) }
     ) {
-        self.connected = connected
+        self.reach = reach
         self.session = session
         self.focus = focus
         self.from = from
@@ -319,13 +329,14 @@ struct SessionView: View {
         } else {
             messages = opensWithTutor ? [] : opening.messages
         }
-        typing = connected && opensWithTutor
+        typing = opensWithTutor
         highlight = at
         openAt = at
     }
 
     // MARK: Derived
 
+    var connected: Bool { connection == .connected }
     var tutored: Bool { !checklist.isEmpty }
     var building: Bool { buildStep < Self.BUILD_STEPS.count }
     /// How each concept stands, from the saved quick checks.
@@ -363,10 +374,23 @@ struct SessionView: View {
 
     // MARK: Lifetime
 
-    /// Starts the build steps and the tutor's opening (or the start screen's first message) once,
-    /// when connected.
+    /// Checks that the Coach answers, then opens the session once (Reconnect and coming back run it
+    /// again until it has opened).
     func start() {
-        guard !begun, connected else { return }
+        guard !begun else { return }
+        attempt += 1
+        let mine = attempt
+        connection = .checking
+        run {
+            let answers = await self.reach()
+            guard mine == self.attempt else { return }
+            self.connection = answers ? .connected : .unavailable
+            if answers { self.open() }
+        }
+    }
+
+    /// Starts the build steps and the tutor's opening (or the start screen's first message).
+    private func open() {
         begun = true
         if building {
             run {
@@ -377,23 +401,16 @@ struct SessionView: View {
                 }
             }
         }
-        run { self.begin() }
+        begin()
     }
 
-    /// Reconnect on the not-connected screen: a gateway set since then opens the session. Nothing
-    /// once it has started.
-    func reconnect() {
-        guard !begun else { return }
-        connected = GatewaySettings.baseURL != nil
-        start()
-    }
-
-    /// The screen is gone: cancel what's on its way. A session that never started (not connected)
-    /// has nothing on its way, and keeps its held message for coming back (a tab switch).
+    /// The screen is gone: cancel what's on its way. A session that never opened (still checking,
+    /// or not connected) has nothing on its way, and keeps its held message for coming back (a tab
+    /// switch), which checks again.
     func leave() {
-        guard begun else { return }
-        left = true
+        attempt += 1
         for task in tasks { task.cancel() }
+        if begun { left = true }
     }
 
     /// Waits for every turn in flight (tests).
@@ -632,12 +649,17 @@ private struct SessionScreen: View {
     }
 
     var body: some View {
-        // Not connected, there's no rail or pill: nothing in this session to show or start.
+        // Until connected there's no rail or pill: nothing in this session to show or start.
         let props = model.connected ? rail : nil
         let beside = wide && props != nil
         let box: CGFloat = beside ? 1180 : 820
         Group {
-            if model.connected {
+            switch model.connection {
+            case .checking:
+                CoachLoading()
+            case .unavailable:
+                notConnected
+            case .connected:
                 HStack(spacing: 0) {
                     chat
                     if beside, let props {
@@ -655,8 +677,6 @@ private struct SessionScreen: View {
                 .frame(maxWidth: box)
                 .frame(maxWidth: .infinity)
                 .padding(.horizontal, gutter)
-            } else {
-                notConnected
             }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
@@ -693,7 +713,7 @@ private struct SessionScreen: View {
 
     /// The Chat's not-connected state, holding the start screen's first message.
     private var notConnected: some View {
-        CoachNotConnected(held: model.held) { model.reconnect() }
+        CoachNotConnected(held: model.held) { model.start() }
     }
 
     // MARK: Chat column
