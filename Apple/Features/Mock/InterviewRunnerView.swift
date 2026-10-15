@@ -35,7 +35,8 @@ import SwiftUI
 // iPad and Mac follow Laptop L: an 820 pt stage, the summary's two lists side by side.
 // Native touches: the system back button with its long-press history; End as a system toolbar
 // button; the round counter as the navigation subtitle; on iPhone the tab bar hides while the
-// interview runs (a focus screen) and comes back for Results.
+// interview runs (a focus screen) and comes back for Results; the composer in the system's
+// safe-area bar, with the scroll edge effect in place of a painted fade.
 
 /// One mock interview: the AI Coach destination's `Route.mock(id:)`. `active` is false while the
 /// screen is kept but not shown (the web's kept-mounted MockInterviews); `onNew` opens a new setup.
@@ -495,7 +496,7 @@ private struct RunningInterview: View {
             .scrollDismissesKeyboard(.interactively)
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Interview")
-            .safeAreaInset(edge: .bottom, spacing: 0) { dock }
+            .safeAreaBar(edge: .bottom, spacing: 0) { dock }
             .onAppear { proxy.scrollTo(Self.bottom, anchor: .bottom) }
             .onChange(of: turns.count) {
                 follow(proxy)
@@ -567,17 +568,6 @@ private struct RunningInterview: View {
         // pb-4; 8 pt on a short screen.
         .padding(.bottom, short ? 8 : 16)
         .frame(maxWidth: .infinity)
-        // No rule above the composer: the conversation fades out as it scrolls under it.
-        .background(alignment: .top) {
-            VStack(spacing: 0) {
-                LinearGradient(colors: [Color.page.opacity(0), Color.page], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 24)
-                Color.page
-            }
-            .padding(.top, -24)
-            .ignoresSafeArea(edges: .bottom)
-            .allowsHitTesting(false)
-        }
     }
 
     private func send() {

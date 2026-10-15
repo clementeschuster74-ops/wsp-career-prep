@@ -48,7 +48,8 @@ import SwiftUI
 // beside it when the workspace is wide enough (the web's 1,100 px viewport less its 240 px
 // sidebar); narrower, the pill in the bar opens the same content as a sheet.
 // Native touches: the system back button with its long-press history; the pill as a system toolbar
-// button.
+// button; the composer in the system's safe-area bar, with the scroll edge effect in place of a
+// painted fade.
 
 /// One study session: the AI Coach destination's `Route.studySession`. The shell passes the route's
 /// values; custom sessions take a `.custom` ref (dormant, S-40).
@@ -741,7 +742,7 @@ private struct SessionScreen: View {
                 }
             }
             .scrollDismissesKeyboard(.interactively)
-            .safeAreaInset(edge: .bottom, spacing: 0) { dock }
+            .safeAreaBar(edge: .bottom, spacing: 0) { dock }
             .onAppear {
                 // Opened at a message: show it once, then follow the conversation as usual (S-24).
                 if let at = model.takeOpenAt(), model.messages.indices.contains(at) {
@@ -856,17 +857,6 @@ private struct SessionScreen: View {
         .padding(.top, 12)
         .padding(.bottom, regular ? 24 : 12)
         .frame(maxWidth: .infinity)
-        // No rule above the composer: the conversation fades out as it scrolls under it.
-        .background(alignment: .top) {
-            VStack(spacing: 0) {
-                LinearGradient(colors: [Color.page.opacity(0), Color.page], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 24)
-                Color.page
-            }
-            .padding(.top, -24)
-            .ignoresSafeArea(edges: .bottom)
-            .allowsHitTesting(false)
-        }
     }
 
     /// The attached question (showing its answer tells the tutor) and the staged files.
