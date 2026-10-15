@@ -166,32 +166,37 @@ struct CoachWorkspaceTests {
         #expect(!model.answerIsShown)
     }
 
-    /// SH-33: the window's model outlives the Chat screen. Leaving (the screen's `stop`) and coming
-    /// back to the route with no thread (`follow(nil)`, then `take`) keeps the held Ask, which goes
-    /// once on Reconnect; the route's thread opens once, so coming back to it keeps a new chat.
-    @Test func leavingTheChatKeepsTheHeldAskAndSendsItOnce() async throws {
-        let (model, bridge, gateway, catalog) = try await setUp()
+    /// SH-33: a held Ask isn't lost when the next request is taken; it waits, unsent, in the new
+    /// chat's draft with its files.
+    @Test func aHeldAskMovesIntoTheNewChatsDraftWhenTheNextRequestArrives() async throws {
+        let (model, bridge, _, catalog) = try await setUp()
         await model.connect()
-        model.follow(nil)
-        bridge.openCoach(.ask(text: "What is WACC?", files: [.init(name: "a.txt", type: "text/plain", size: 1, content: "x")]))
+        let file = CoachBridge.CoachFile(name: "a.txt", type: "text/plain", size: 1, content: "x")
+        bridge.openCoach(.ask(text: "What is WACC?", files: [file]))
         model.take(from: bridge, in: catalog)
-        model.stop()
-        model.follow(nil)
+        bridge.openCoach(.thread(id: "t1"))
         model.take(from: bridge, in: catalog)
-        #expect(model.held == .ask(text: "What is WACC?", files: [.init(name: "a.txt", type: "text/plain", size: 1, content: "x")]))
+        #expect(model.held == .thread(id: "t1"))
+        #expect(model.threadId == nil)
+        #expect(model.draft == "What is WACC?")
+        #expect(model.files == [file])
+    }
+
+    /// Staged files belong to their chat, as the draft does.
+    @Test func stagedFilesStayWithTheirChat() async throws {
+        let (model, bridge, gateway, catalog) = try await setUp()
         gateway.status.withLock { $0 = Self.ready }
         await model.connect()
+        let file = CoachBridge.CoachFile(name: "notes.md", type: "text/markdown", size: 1, content: "x")
+        model.files = [file]
+        model.fileNotice = "Some files were not added."
+        bridge.openCoach(.question(id: "ACC-12", answerShown: false))
         model.take(from: bridge, in: catalog)
-        model.deliver(in: catalog)
-        await settle(model)
-        model.deliver(in: catalog)
-        #expect(gateway.messages.count == 1)
-        #expect(gateway.messages.first?.hasSuffix("What is WACC?") == true)
-        let sent = try #require(model.threadId)
-        model.follow(sent)
+        #expect(model.threadId != nil)
+        #expect(model.files.isEmpty)
+        #expect(model.fileNotice.isEmpty)
         model.newChat()
-        model.follow(sent)
-        #expect(model.threadId == nil)
+        #expect(model.files == [file])
     }
 
     @Test func neverReadyThenReconnectedSendsTheHeldAsk() async throws {

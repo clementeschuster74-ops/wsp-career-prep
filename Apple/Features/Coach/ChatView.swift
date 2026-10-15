@@ -32,18 +32,18 @@ import AppKit
 // system toolbar button. The not-connected state uses the system's `ContentUnavailableView` layout
 // (`EmptyState`, senior review finding 10) with the web's Coach mark, copy, held message and
 // Reconnect; VoiceOver reads the heading as a header, then the message, the held text and Reconnect.
-//
-// One Chat per window, as the web keeps one CoachWorkspace mounted once visited (App.tsx
-// `coachVisited`, CoachWorkspace.tsx:36-55): RootView owns the window's `ChatModel` and injects
-// it, and every Chat screen shows that one model. Leaving the Chat (the AI Coach tab, another
-// destination on the Mac) and coming back finds the same chat, held request, staged files, Retry or
-// Stopped state and answer switch, on iPhone, iPad and Mac alike (C-11, C-37, SH-33).
 
 // MARK: - Model
 
 /// The Chat's state: whether the Coach is reachable, the open thread, the request the Chat holds
-/// until it can send it, and the reply on its way. One per window, like `Router`: RootView owns it
-/// as `@State` and injects it; the Chat reads it with `@Environment(ChatModel.self)`.
+/// until it can send it, and the reply on its way.
+///
+/// One per window, as the web keeps one CoachWorkspace mounted once visited (App.tsx `coachVisited`;
+/// SH-33): RootView owns it and injects it, and every Chat screen reads it with
+/// `@Environment(ChatModel.self)`. Leaving the Chat and coming back keeps the open chat, the held
+/// request, and each chat's draft, staged files and answer switch; leaving stops a reply (Retry).
+/// Any request taken on the way back opens its own chat, and a held Ask it replaces moves into the
+/// new chat's draft, unsent.
 @MainActor @Observable final class ChatModel {
     /// The web's `loading | ready | unavailable`. Ready carries the Coach server's catalog, or nil
     /// when the server is up without its AI key (it can't reply yet).
@@ -96,19 +96,26 @@ import AppKit
     private(set) var notice: String?
     /// Counts sends, for the send haptic.
     private(set) var sent = 0
-    /// Files staged for the next message (C-11), and why some couldn't be (C-12).
-    var files: [CoachBridge.CoachFile] = []
-    var fileNotice = ""
+    /// Files staged for the open chat's next message (C-11), and why some couldn't be (C-12).
+    var files: [CoachBridge.CoachFile] {
+        get { staged[draftKey] ?? [] }
+        set { staged[draftKey] = newValue }
+    }
+    var fileNotice: String {
+        get { fileNotices[draftKey] ?? "" }
+        set { fileNotices[draftKey] = newValue }
+    }
     /// The student's progress summary for each turn (src/lib/coachContext.ts).
     @ObservationIgnored var studentContext: @MainActor () -> String? = { nil }
 
     private var answerShown: [String: Bool] = [:]
+    /// Per chat, keyed like the draft.
+    private var staged: [String: [CoachBridge.CoachFile]] = [:]
+    private var fileNotices: [String: String] = [:]
     @ObservationIgnored private var attempt = 0
     @ObservationIgnored private var turn = 0
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var replyThread: String?
-    /// The thread the route last named, opened once (`follow`).
-    @ObservationIgnored private var routed: String?
 
     private let chats: ChatStore
     private let drafts: DraftStore
@@ -131,7 +138,8 @@ import AppKit
         set { drafts[draftKey] = newValue }
     }
 
-    private var draftKey: String { "chat:\(threadId ?? "new")" }
+    private var draftKey: String { Self.key(threadId) }
+    private nonisolated static func key(_ thread: String?) -> String { "chat:\(thread ?? "new")" }
 
     // MARK: Connection
 
@@ -156,6 +164,8 @@ import AppKit
     /// view calls this only while the Chat is showing (a Chat in a hidden tab leaves it waiting).
     func take(from bridge: CoachBridge, in catalog: Catalog) {
         guard status != .loading, bridge.pending != nil, let request = bridge.takeCoachRequest() else { return }
+        // A held Ask is never dropped: the request after it moves it into the new chat's draft.
+        if case .ask(let text, let files)? = held { keep(text, files) }
         held = request
         deliver(in: catalog)
     }
@@ -165,15 +175,14 @@ import AppKit
         guard case .ready = status, let request = held else { return }
         held = nil
         switch request {
-        case .ask(let text, let staged):
+        case .ask(let text, let added):
             newChat()
             // A new chat that already holds a draft keeps both, unsent.
             if !CoachAPI.jsTrim(draft).isEmpty {
-                draft += "\n\n" + text
-                files += staged
+                keep(text, added)
             } else {
                 draft = text
-                files = staged
+                files = added
                 send(text, in: catalog)
             }
         case .question(let id, let shown):
@@ -183,14 +192,14 @@ import AppKit
         }
     }
 
-    // MARK: Threads
-
-    /// The Chat shows for a route: a thread it names opens the first time it is named, so coming
-    /// back to the same route keeps what the Chat shows (a new chat, Retry); no thread keeps it all.
-    func follow(_ thread: String?) {
-        defer { routed = thread }
-        if let thread, thread != routed { open(thread) }
+    /// Adds an Ask to the new chat's draft and staged files, unsent.
+    private func keep(_ text: String, _ files: [CoachBridge.CoachFile]) {
+        let key = Self.key(nil)
+        drafts[key] = CoachAPI.jsTrim(drafts[key]).isEmpty ? text : drafts[key] + "\n\n" + text
+        staged[key, default: []] += files
     }
+
+    // MARK: Threads
 
     func newChat() {
         stop()
@@ -273,13 +282,14 @@ import AppKit
             return
         }
         let key = draftKey
+        let attachments = files
         let id = threadId ?? chats.startThread().id
         threadId = id
         guard let thread = chats.thread(id) else { return }
         let first = thread.messages.isEmpty
         let user = CoachChats.Message(
             id: UUID().uuidString.lowercased(), role: .user,
-            content: CoachAPI.userMessage(message, files: files))
+            content: CoachAPI.userMessage(message, files: attachments))
         let provisional = first
             ? CoachAPI.provisionalTitle(context.map { "\($0.questionId) · \($0.prompt)" } ?? message) : nil
         chats.update(id) {
@@ -287,8 +297,8 @@ import AppKit
             if let provisional { $0.title = provisional }
         }
         drafts[key] = ""
-        files = []
-        fileNotice = ""
+        staged[key] = nil
+        fileNotices[key] = nil
         notice = nil
         sent += 1
         respond(in: id, to: user, context: context, catalogVersion: catalogVersion)
@@ -394,14 +404,13 @@ import AppKit
 
 // MARK: - Screen
 
-/// The Chat for `Route.chat(thread:)`: a route naming a thread opens it; with none, the window's
-/// Chat shows what it last showed. The web's Ask breadcrumb is the navigation bar, with New chat
-/// in it.
+/// The Chat for `Route.chat`, showing the window's `ChatModel`. The web's Ask breadcrumb is the
+/// navigation bar, with New chat in it.
 struct ChatView: View {
-    let thread: String?
-
     @State private var speech = SpeechRecognizer()
     @State private var importing = false
+    /// On screen in its stack; with `router.page` it says whether the Chat is the page showing
+    /// (iPad keeps a visited destination alive while hidden).
     @State private var visible = false
     @State private var copied = 0
     @State private var heldHeight: CGFloat = 0
@@ -418,9 +427,11 @@ struct ChatView: View {
     @Environment(\.isRegularWidth) private var regular
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    init(thread: String?) {
-        self.thread = thread
-    }
+    /// Explicit, because the private state above would make the memberwise init file-private and
+    /// the shell builds this view from AppShell.swift.
+    init() {}
+
+    private var showing: Bool { visible && router.page == .coach }
 
     /// The web's reading column: 820 pt at most, 12 pt gutters on phones.
     private var gutter: CGFloat { regular ? 20 : 12 }
@@ -450,17 +461,17 @@ struct ChatView: View {
         }
         .onAppear {
             visible = true
-            model.follow(thread)
             take()
         }
-        .onChange(of: thread) { model.follow(thread) }
-        // Out of view, the Chat stops what it's doing (the web's inactive Coach, embedded.js
-        // `stopActivity`): the words so far stay as a stopped reply with Retry on the window's
-        // model, dictation ends, the draft and chat stay.
+        // Out of view or behind another destination, the Chat stops what it's doing (the web's
+        // inactive Coach, embedded.js `stopActivity`): the words so far stay as a stopped reply
+        // with Retry, dictation ends, the draft and chat stay.
         .onDisappear {
             visible = false
-            model.stop()
-            speech.stop()
+            pause()
+        }
+        .onChange(of: router.page) {
+            if showing { take() } else { pause() }
         }
         .onChange(of: bridge.pending) { take() }
         .onChange(of: model.status) {
@@ -484,8 +495,13 @@ struct ChatView: View {
         .disabled(model.threadId == nil && model.notice == nil)
     }
 
+    private func pause() {
+        model.stop()
+        speech.stop()
+    }
+
     private func take() {
-        guard visible else { return }
+        guard showing else { return }
         model.take(from: bridge, in: catalog)
     }
 
@@ -930,7 +946,7 @@ struct CoachRichText: View {
     let chats = ChatStore(fileURL: nil)
     let drafts = DraftStore(defaults: nil)
     NavigationStack {
-        ChatView(thread: nil)
+        ChatView()
     }
     .environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))
     .environment(chats)

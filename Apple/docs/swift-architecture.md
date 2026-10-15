@@ -79,7 +79,7 @@ reading the store; Observation re-renders.
 window, never `.shared`.** Mac ⌘N and iPad Stage Manager open several windows of one app; a shared router would
 move every window at once and its per-window restored place (DeepLinks `restoresNavigation()`)
 would fight. `RootView` owns them as `@State` (`Router()`, then `CoachBridge(router:)` and
-`ResumeEditor(router:)` with it, `ChatModel`, the window's one Chat, and `MockRetention()`, its
+`ResumeEditor(router:)` with it, `ChatModel`, and `MockRetention()`, its
 kept mock setup and interview models) and injects them with `.environment`. Stores hold the student's data, so they stay shared
 across windows.
 
@@ -156,7 +156,8 @@ across windows.
     destination's stack alive while hidden; the Mac builds only the destination showing (its
     toolbar and title are the window's), so what the web keeps mounted lives outside the views,
     one per window: the mock models (`MockRetention`), the Resume/Networking editor
-    (`ResumeEditor`) and the Chat (`ChatModel`).
+    (`ResumeEditor`) and the Chat (`ChatModel`: the open chat, the held request and each chat's
+    staged files and answer switch; drafts are in `DraftStore`).
   - All six destinations are shown (owner, 2026-10-15). On iPhone, Resume Builder, Networking
     and Books are rows under More; on iPad and Mac they are sidebar rows in the web's order. Each
     shows the web's real state: Resume Builder and Networking open the gateway's editor

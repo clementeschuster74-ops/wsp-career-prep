@@ -422,9 +422,9 @@ private struct RouteDestination: View {
             QuestionBankView(paperLbo: true)
         case .placementTest(let new):
             PlacementTestView(new: new)
-        case .chat(let thread):
+        case .chat:
             // The web's Ask breadcrumb is the Chat's navigation bar (SH-44, `.ask-crumb`).
-            ChatView(thread: thread)
+            ChatView()
         case .studyLibrary(let topic, let status, let q):
             StudyLibraryView(route: route, topic: topic, status: status, q: q, gutter: gutter) { openLesson($0, nil) }
         case .studySession(let lesson, let from, let conversation, let focus, let at):
