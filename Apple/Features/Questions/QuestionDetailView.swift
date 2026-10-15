@@ -1814,7 +1814,6 @@ private struct CoachDock<Content: View>: View {
     @AppStorage("coach-panel-width") private var saved: Double?
     @State private var dragFrom: CGFloat?
     @State private var dragging: CGFloat?
-    @State private var hovering = false
 
     private var maxWidth: CGFloat { CoachWidth.maxWidth(pageWidth) }
     private func fit(_ w: CGFloat) -> CGFloat { CoachWidth.fit(w, window: pageWidth) }
@@ -1832,21 +1831,19 @@ private struct CoachDock<Content: View>: View {
     }
 
     private var grip: some View {
-        // The rule lights for the pointer; keyboard focus shows the system's ring.
-        let lit = hovering || dragging != nil
-        return ZStack(alignment: .leading) {
-            Rectangle().fill(lit ? Color.focus : .clear).frame(width: 3)
-            RoundedRectangle(cornerRadius: 1)
-                .fill(.cardBorderHover)
-                .frame(width: 2, height: 28)
-                .offset(x: 5)
-        }
+        // The web lights the edge on hover, focus and drag; here the system shows it: the resize
+        // pointer on the Mac, the pointer's highlight on iPad, and the focus ring for the keyboard.
+        RoundedRectangle(cornerRadius: 1)
+            .fill(.cardBorderHover)
+            .frame(width: 2, height: 28)
+            .offset(x: 5)
         .frame(width: 12)
         .frame(maxHeight: .infinity, alignment: .leading)
         .contentShape(Rectangle())
-        .onHover { hovering = $0 }
         #if os(macOS)
         .pointerStyle(.columnResize)
+        #else
+        .hoverEffect(.highlight)
         #endif
         .gesture(
             DragGesture(minimumDistance: 1, coordinateSpace: .global)
