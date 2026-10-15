@@ -24,11 +24,11 @@ import SwiftUI
 //   Back and its long-press list.
 // - Title: where you are (`current`), or the place ("Chat") on Ask's chat; inline on iOS (these are
 //   pushed screens), the window title on the Mac. `subtitle` (the mock's round counter) is the
-//   window subtitle on the Mac and the principal item's second line on iOS.
-// - Mock interviews: the Mock chip sits in the bar's principal slot. On iOS it carries the title
-//   (and subtitle) after it, since a principal item takes the title's place; the chip is icon only
-//   on iPhone, as at 430 px and below on the web, and shows "Mock" on iPad. On the Mac the window
-//   title already names the page, so the chip stands alone, with its word.
+//   system subtitle under it on iOS and the window subtitle on the Mac.
+// - Mock interviews: the Mock chip. On iOS it is a bar item after Back, so the system title and
+//   subtitle keep the bar's middle (with the large content viewer at accessibility sizes); it is
+//   icon only on iPhone, as at 430 px and below on the web, and shows "Mock" on iPad. On the Mac
+//   the window title already names the page, so the chip sits in the principal slot, with its word.
 // - The screen's own bar controls (`trailing`) sit at the bar's trailing end on every platform
 //   (`ScreenControls`), where the web's top row has them.
 // - New conversation (the web's phone top bar on every AI Coach page) follows them on iPhone, from
@@ -77,53 +77,39 @@ private struct CoachBreadcrumbModifier<Trailing: View>: ViewModifier {
     private var title: String { current ?? BreadcrumbCopy.place(mode) }
 
     func body(content: Content) -> some View {
-        content
-            .navigationTitle(title)
+        subtitled(content.navigationTitle(title))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
-            #else
-            // iOS draws the subtitle in the principal item, which takes the title's place.
-            .navigationSubtitle(subtitle ?? "")
             #endif
             .toolbar { items }
     }
 
+    /// The subtitle where the screen has one. A screen passes one always or never, so the branch
+    /// never flips under it.
+    @ViewBuilder private func subtitled(_ view: some View) -> some View {
+        if let subtitle { view.navigationSubtitle(subtitle) } else { view }
+    }
+
     @ToolbarContentBuilder private var items: some ToolbarContent {
         if mode == .mock {
-            ToolbarItem(placement: .principal) { principal }
+            #if os(iOS)
+            ToolbarItem(placement: .topBarLeading) {
+                BreadcrumbModeChip(mode: mode, showsWord: isRegularWidth)
+                    .fixedSize()
+            }
+            // The chip is its own Brand Soft capsule, not a glass button.
+            .sharedBackgroundVisibility(.hidden)
+            #else
+            ToolbarItem(placement: .principal) {
+                BreadcrumbModeChip(mode: mode, showsWord: true)
+                    .fixedSize()
+            }
+            #endif
         }
         ScreenControls { trailing }
         if let newConversation, mode != .ask {
             NewConversationItem(action: newConversation)
         }
-    }
-
-    @ViewBuilder private var principal: some View {
-        #if os(iOS)
-        VStack(spacing: 0) {
-            HStack(spacing: 8) {
-                BreadcrumbModeChip(mode: mode, showsWord: isRegularWidth)
-                    .fixedSize()
-                Text(title)
-                    .textStyle(.title)
-                    .foregroundStyle(.inkStrong)
-                    .lineLimit(1)
-                    .truncationMode(.tail)
-            }
-            if let subtitle {
-                Text(verbatim: subtitle)
-                    .font(.custom(TextStyle.Weight.regular.postScriptName, size: 12.5, relativeTo: .caption))
-                    .foregroundStyle(.muted)
-                    .monospacedDigit()
-                    .lineLimit(1)
-            }
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
-        #else
-        BreadcrumbModeChip(mode: mode, showsWord: true)
-            .fixedSize()
-        #endif
     }
 }
 
@@ -144,7 +130,7 @@ private struct BreadcrumbModeChip: View {
                 .accessibilityHidden(true)
             if showsWord {
                 Text(BreadcrumbCopy.chipWord(mode))
-                    .font(.custom(TextStyle.Weight.medium.postScriptName, size: 12.5, relativeTo: .footnote))
+                    .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
                     .lineLimit(1)
             }
         }
