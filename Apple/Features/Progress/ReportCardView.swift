@@ -660,8 +660,9 @@ private struct HowItWorks: View {
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
                 .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { open = false }
+                    // The system's close button, as the plan sheet has (Esc presses it).
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .close) { open = false }
                     }
                 }
             }
@@ -862,7 +863,7 @@ private struct TopicRow: View {
                     } else if avg == nil && !started {
                         pairRow(levelCell(concepts), next(action))
                     } else {
-                        pairRow(levelCell(concepts), average(avg, label: true).opacity(avg == nil ? 0 : 1))
+                        pairRow(levelCell(concepts), average(avg, label: true).opacity(avg == nil ? 0 : 1).accessibilityHidden(avg == nil))
                         pairRow(SwiftUI.Group { if started { goal } }, next(action))
                     }
                 }
@@ -913,7 +914,7 @@ private struct TopicRow: View {
                 .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
                 .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
     }
 
     /// The milestone reached, with how many of the topic's questions are practiced under it.
@@ -1028,7 +1029,7 @@ private struct ConceptsNote: View {
                 .contentShape(.rect)
                 #endif
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         .help(ReportCardRules.CONCEPTS_NOTE)
         .accessibilityHint(ReportCardRules.CONCEPTS_NOTE)
         .popover(isPresented: $shown, arrowEdge: .bottom) {
