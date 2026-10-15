@@ -76,10 +76,23 @@ enum Route: Codable, Hashable, Sendable {
 /// `@Environment(Router.self)`, menu commands with `@FocusedValue(Router.self)`.
 @MainActor @Observable final class Router {
     var page: Page = .progress {
-        // The plan's dialog belongs to Progress: going anywhere else closes it, as leaving
-        // /progress?plan does on the web.
-        didSet { if page != .progress, showsPlan { showsPlan = false } }
+        didSet {
+            // Every navigation sets the destination, the one showing too (`open` of the top
+            // screen, `goToStart`, `openLink`, `CoachBridge.openCoach`), so each one counts here.
+            navigations &+= 1
+            // The plan's dialog belongs to Progress: going anywhere else closes it, as leaving
+            // /progress?plan does on the web.
+            if page != .progress, showsPlan { showsPlan = false }
+        }
     }
+    /// How many times this window has navigated, counted on every assignment of `page`, even to the
+    /// destination already showing. The iPhone shell closes Search and More when it changes, as the
+    /// web's search dialog always closes and shows its target (App.tsx:173-193), even when the
+    /// target is the page already showing. A system Back (the stack's binding) doesn't count.
+    private(set) var navigations = 0
+    /// How many times a destination's `NavigationStack` popped through its binding: the system back
+    /// button or swipe, never `goToStart` or a link. Read when a screen leaves, so not observed.
+    @ObservationIgnored private(set) var backPops = 0
     var paths: [Page: [Route]] = [:] {
         // A screen moved on in place only while it is still its destination's top screen.
         didSet {
@@ -181,7 +194,10 @@ enum Route: Codable, Hashable, Sendable {
 
     /// The stack a destination's `NavigationStack` shows.
     func path(for page: Page) -> Binding<[Route]> {
-        Binding { self.paths[page, default: []] } set: { self.paths[page] = $0 }
+        Binding { self.paths[page, default: []] } set: {
+            if $0.count < self.paths[page, default: []].count { self.backPops &+= 1 }
+            self.paths[page] = $0
+        }
     }
 }
 

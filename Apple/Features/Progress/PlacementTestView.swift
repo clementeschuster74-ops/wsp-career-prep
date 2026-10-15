@@ -23,11 +23,13 @@ import SwiftUI
 // - At accessibility text sizes, rows that sit side by side (the answer buttons, the status and its
 //   button, a topic's name and counts) stack, so nothing clips.
 //
-// Navigation, as the web's addresses: Retake the test pushes `.placementTest(new: true)` (the web's
-// /progress/test?new, the start page over a finished test; Back returns to the results), and
-// starting records `.placementTest()` as the window's place in place (`Router.replaceInPlace`), as
-// the web replaces the address without remounting the test. "See your plan" goes
-// back to the Progress root with `Router.showsPlan` set (/progress?plan), which opens the plan.
+// Navigation, as the web's addresses: Retake the test replaces this screen with
+// `.placementTest(new: true)` (the web's /progress/test?new, the start page over a finished test),
+// so no second screen with its own model waits under it and Back returns to Progress; on a screen
+// that is already ?new it shows the start page again in place. Starting records
+// `.placementTest()` as the window's place in place (`Router.replaceInPlace`), as the web replaces
+// the address without remounting the test. "See your plan" goes back to the Progress root with
+// `Router.showsPlan` set (/progress?plan), which opens the plan.
 //
 // Logic that tests read lives on `PlacementTestModel` and `PlacementCopy` below.
 
@@ -84,7 +86,7 @@ struct PlacementTestView: View {
                         if let test { PlacementRunner(test: test, model: model, onStop: { toProgress() }) }
                     case .results:
                         if let test {
-                            PlacementResults(test: test, onRetake: { router.open(.placementTest(new: true)) }, onBack: { toProgress() })
+                            PlacementResults(test: test, onRetake: { retake() }, onBack: { toProgress() })
                         }
                     }
                 }
@@ -121,6 +123,19 @@ struct PlacementTestView: View {
         fresh = false
         guard new else { return }
         router.replaceInPlace(.placementTest(new: true), with: .placementTest())
+    }
+
+    /// Retake the test: the start page in this screen's place. Pushing it would leave this screen,
+    /// with its own model, under it, so Back after starting would land on a stale runner.
+    private func retake() {
+        if new {
+            // Already /progress/test?new (started in place): the same route can't replace itself,
+            // so show the start page again and forget the in-place move.
+            fresh = true
+            router.replaceInPlace(.placementTest(new: true), with: .placementTest(new: true))
+        } else {
+            router.replaceTop(with: .placementTest(new: true))
+        }
     }
 
     /// The web's `navigate(PAGE_PATH['report-card'])`: Progress, with nothing pushed.

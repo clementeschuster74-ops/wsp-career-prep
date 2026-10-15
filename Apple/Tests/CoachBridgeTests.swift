@@ -102,6 +102,18 @@ struct CoachBridgeTests {
         #expect(bridge.takeCoachRequest() == nil)
     }
 
+    /// With the Chat already showing, openCoach still counts as navigation, so the iPhone's Search
+    /// tab closes onto the Chat (SearchResults.open of a chat).
+    @Test func openCoachOnTheChatShowingStillNavigates() {
+        let router = Router()
+        let bridge = CoachBridge(router: router, chats: ChatStore(fileURL: nil))
+        bridge.openCoach()
+        let before = router.navigations
+        bridge.openCoach(.thread(id: "t1"))
+        #expect(router.navigations != before)
+        #expect(router.paths[.coach] == [.chat(thread: nil)])
+    }
+
     @Test func aPinIsSavedAtOnceWithoutLeavingTheScreen() {
         let router = Router()
         let chats = ChatStore(fileURL: nil)

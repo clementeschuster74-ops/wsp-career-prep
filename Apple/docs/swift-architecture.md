@@ -74,11 +74,13 @@ is `ReportCardView`.
 with `@Environment(X.self) private var x`. Web hooks like `useProgress()` / `useRole()` become
 reading the store; Observation re-renders.
 
-**Except `Router` and `CoachBridge`: one per window, never `.shared`.** Mac ⌘N and iPad Stage
-Manager open several windows of one app; a shared router would move every window at once and its
-per-window restored place (DeepLinks `restoresNavigation()`) would fight. `RootView` owns both as
-`@State` (`Router()`, then `CoachBridge(router:)` with it) and injects them with `.environment`.
-Stores hold the student's data, so they stay shared across windows.
+**Except `Router`, `CoachBridge`, `ResumeEditor` and `MockRetention`: one per window, never
+`.shared`.** Mac ⌘N and iPad Stage Manager open several windows of one app; a shared router would
+move every window at once and its per-window restored place (DeepLinks `restoresNavigation()`)
+would fight. `RootView` owns them as `@State` (`Router()`, then `CoachBridge(router:)` and
+`ResumeEditor(router:)` with it, and `MockRetention()`, the window's kept mock setup and interview
+models) and injects them with `.environment`. Stores hold the student's data, so they stay shared
+across windows.
 
 | Store | Web | File | Persists to |
 |---|---|---|---|

@@ -47,12 +47,4 @@ import Observation
             }
         }
     }
-
-    /// Clears every draft, with Reset on Progress: natively drafts outlive the app (the web's end
-    /// with the tab), so unsent text never survives erasing the progress it was about.
-    func removeAll() {
-        let saved = defaults?.dictionaryRepresentation().keys.filter { $0.hasPrefix(Self.PREFIX) } ?? []
-        for name in saved { defaults?.removeObject(forKey: name) }
-        drafts = [:]
-    }
 }

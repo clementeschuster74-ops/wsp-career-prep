@@ -19,8 +19,8 @@ extension Page {
         }
     }
 
-    /// SF Symbols for the web's Lucide icons. The AI Coach's sidebar row shows the Coach mark on
-    /// the web; the symbol stands in where a system tab needs a symbol.
+    /// SF Symbols for the web's Lucide icons. AI Coach shows the Coach mark on the web: the iPhone
+    /// tab draws it (`CoachMark.image()`); the symbol stands in where only a symbol fits.
     var symbol: String {
         switch self {
         case .progress: "chart.bar.xaxis.ascending"

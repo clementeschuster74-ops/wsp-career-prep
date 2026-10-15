@@ -6,8 +6,8 @@ import UniformTypeIdentifiers
 /// (here or on another device, a web backup included), or start over. Restore and Reset replace
 /// what's here, so each asks first; a file that isn't a backup says so.
 ///
-/// Natively drafts outlive the app (the web's end with the tab), so Reset also clears every draft
-/// (`DraftStore.removeAll()`); restoring a backup leaves drafts alone.
+/// Reset clears progress only, as the web's `resetProgress` (progress.ts:806): unsent drafts stay,
+/// chat drafts among them, whose chats survive the reset too. Restoring a backup leaves them as well.
 ///
 /// iPhone layout (compared with the web at 375 px): nothing moved. ReportCardView puts "…" beside
 /// the full-width role select at the top of the page, as the web does. Its three items are a native menu (the web's
@@ -17,7 +17,6 @@ import UniformTypeIdentifiers
 /// and open panel in place of the browser's download and file input).
 struct ProgressMenu: View {
     @Environment(ProgressStore.self) private var progress
-    @Environment(DraftStore.self) private var drafts
     @Environment(\.content) private var content
 
     @State private var confirm: Confirm?
@@ -88,9 +87,8 @@ struct ProgressMenu: View {
             message: "This clears your drills, marks, notes, your own questions, study sessions and mock interviews from this device. Download a backup first to keep a copy.",
             action: "Reset",
             role: .destructive
-        ) { [progress = self.progress, drafts = self.drafts] in
+        ) { [progress = self.progress] in
             progress.resetProgress()
-            drafts.removeAll()
         }
     }
 
@@ -249,5 +247,4 @@ extension View {
         .background(.page)
         .environment(\.content, catalog)
         .environment(ProgressStore(fileURL: nil))
-        .environment(DraftStore(defaults: nil))
 }

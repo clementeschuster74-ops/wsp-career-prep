@@ -85,10 +85,25 @@ struct AppShellTests {
         #expect(ShellRules.tab(page: .questions, search: false, more: true) == .more)
     }
 
-    /// Welcome.tsx: only on a plain landing on Progress, once.
+    /// More reopens where the student left it after another tab; the More tab again goes to its list.
+    @Test func moreReopensWhereItWasLeft() {
+        #expect(ShellRules.moreTap(selected: .page(.progress), left: .resume, page: .progress) == .reopen(.resume))
+        #expect(ShellRules.moreTap(selected: .search, left: .books, page: .questions) == .reopen(.books))
+        #expect(ShellRules.moreTap(selected: .search, left: .resume, page: .resume) == .show)
+        #expect(ShellRules.moreTap(selected: .page(.coach), left: nil, page: .coach) == .show)
+        #expect(ShellRules.moreTap(selected: .more, left: .networking, page: .networking) == .list)
+        #expect(ShellRules.moreTap(selected: .more, left: nil, page: .progress) == .list)
+    }
+
+    /// Welcome.tsx: only on a plain landing on Progress, once. Like the web, which reads only the
+    /// current address, screens left open in the other destinations don't count.
     @Test func welcomeOnlyOnAPlainLanding() {
         #expect(ShellRules.welcomeDue(seen: false, linked: false, page: .progress, paths: [:]))
         #expect(ShellRules.welcomeDue(seen: false, linked: false, page: .progress, paths: [.questions: []]))
+        #expect(ShellRules.welcomeDue(
+            seen: false, linked: false, page: .progress,
+            paths: [.progress: [], .questions: [.paperLbo], .coach: [.chat(thread: nil), .mockHome]]))
+        #expect(!ShellRules.welcomeDue(seen: false, linked: false, page: .progress, paths: [:], plan: true))
         #expect(!ShellRules.welcomeDue(seen: true, linked: false, page: .progress, paths: [:]))
         #expect(!ShellRules.welcomeDue(seen: false, linked: true, page: .progress, paths: [:]))
         #expect(!ShellRules.welcomeDue(seen: false, linked: false, page: .questions, paths: [:]))

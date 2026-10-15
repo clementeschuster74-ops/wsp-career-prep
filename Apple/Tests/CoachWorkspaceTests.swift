@@ -117,10 +117,18 @@ struct CoachWorkspaceTests {
 
     @Test func notConnectedCopyNamesTheGatewayNotTheWebLauncher() {
         for gateway in [true, false] {
-            let copy = ChatModel.notConnectedCopy(gateway: gateway)
+            let copy = ChatModel.notConnectedCopy(gateway: gateway, place: "in Settings › Gateway")
             #expect(!copy.contains("WSP"))
             #expect(copy.hasSuffix("Your saved work stays on this device."))
         }
+        #expect(ChatModel.notConnectedCopy(gateway: false, place: "in More › Gateway").contains("set its address in More › Gateway, then reconnect"))
+    }
+
+    @Test func gatewayPlaceFollowsTheLayout() {
+        #expect(GatewaySettings.place(regularWidth: true, mac: true) == "in Settings › Gateway")
+        #expect(GatewaySettings.place(regularWidth: false, mac: true) == "in Settings › Gateway")
+        #expect(GatewaySettings.place(regularWidth: true, mac: false) == "under Gateway in the profile menu")
+        #expect(GatewaySettings.place(regularWidth: false, mac: false) == "in More › Gateway")
     }
 
     // MARK: Requests (C-37, C-38)
