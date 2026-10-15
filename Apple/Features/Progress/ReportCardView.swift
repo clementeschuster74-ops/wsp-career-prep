@@ -18,9 +18,11 @@ import SwiftUI
 //   item, then, a fixed space apart, the student's initials (the web's profile button), which open
 //   Profile and settings in a sheet with a close button. No wordmark: the bar isn't titled with
 //   the app's name (HIG toolbars).
-// - One column. What moved, and why: the mockup puts who you are preparing as, what to do and what
+// - One column, as the system's inset grouped list: each panel is a section, its heading the
+//   section's header and its card the section's rows (Weak spots, By topic and Recent a row each).
+//   What moved, and why: the mockup puts who you are preparing as, what to do and what
 //   you just did one tap from launch. So the greeting, then the role card ("Preparing for", the
-//   role, the level from Your level; it opens the role choice in a sheet, HomeParts), then
+//   role, the level from Your level, a row on Brand; it opens the role choice in a sheet, HomeParts), then
 //   Recommended next step (text over its button), then Recent (the search's three newest, with
 //   "See all" opening Search; the search's empty line with no history), then every Progress panel in the iPhone
 //   Progress order: This week, Practice, Your level (level, ladder, goal line, then the two gauges
@@ -56,7 +58,8 @@ import SwiftUI
 // pointer tooltips (`.help`). The level popover is the system's (its Liquid Glass, no painted
 // background); the concepts line keeps the web's dark Tooltip (Ink Strong) as its popover.
 //
-// Native touches: the large title "Home", bar items, system sheets and popovers; scores roll.
+// Native touches: the large title "Home", the iPhone list, `GroupBox` cards on iPad and Mac, bar
+// items, system sheets and popovers, system meters; scores roll.
 struct ReportCardView: View {
     @Environment(ProgressStore.self) private var progressStore
     @Environment(RoleStore.self) private var roles
@@ -95,6 +98,34 @@ struct ReportCardView: View {
     private var gutter: CGFloat { isRegularWidth ? min(64, max(28, viewport * 0.035)) : 12 }
 
     var body: some View {
+        page
+            .onGeometryChange(for: CGFloat.self) {
+                $0.size.width - $0.safeAreaInsets.leading - $0.safeAreaInsets.trailing
+            } action: { width = $0 }
+            .background(.page)
+            // Leaving Progress leaves /progress?plan on the web: a plan dialog asked for and not shown
+            // yet (no plan, or no date) doesn't open later by surprise.
+            .onDisappear { router.showsPlan = false }
+            .navigationTitle(Page.progress.label)
+            #if os(iOS)
+            // The tab root's large title on iPhone; inline in the iPad's detail column.
+            .navigationBarTitleDisplayMode(isRegularWidth ? .inline : .large)
+            #endif
+            // The "…" Progress actions are the bar's trailing item (the Mac's toolbar), page-level
+            // actions belonging in the toolbar (HIG toolbars). On iPhone the profile's initials follow,
+            // a fixed space apart, without glass of their own; iPad and Mac have the sidebar's.
+            .toolbar {
+                ScreenControls { ProgressMenu() }
+                #if os(iOS)
+                if !isRegularWidth {
+                    ToolbarSpacer(.fixed, placement: .primaryAction)
+                    ProfileBarItem()
+                }
+                #endif
+            }
+    }
+
+    @ViewBuilder private var page: some View {
         let progress = progressStore.state
         let role = roles.role
         let card = Readiness.reportCard(role, roles.depth, progress.drills, in: content)
@@ -103,7 +134,56 @@ struct ReportCardView: View {
         let first = ReportCardRules.firstName(Student.studentName(learnerStore.learner.name))
         let steps = NextStep.nextSteps(card, progress, role, goalsStore.goals, weak, in: content)
         let learner = NextStep.learnerSummary(card, progress, role, goalsStore.goals, weak, in: content)
+        let nextStep = NextStepPanel(steps: steps, body: NextStep.requestBody(steps, learner), wide: isRegularWidth)
 
+        #if os(iOS)
+        if !isRegularWidth {
+            // iPhone Home (clemente's mockup): one grouped list. The greeting, the role, the next step
+            // and recent work lead, then This week and Practice (decision 3) and the rest in order.
+            List {
+                SwiftUI.Section {
+                    greeting(returning: returning, first: first)
+                }
+                .listRowBackground(Color.clear)
+                RoleCard(level: card.overall.level.rawValue)
+                nextStep
+                RecentActivity(onOpenLesson: onOpenLesson)
+                ThisWeek(progress: progress)
+                PracticeView(progress: progress)
+                Panel(title: "Your level", action: {
+                    HowItWorks(role: role)
+                }, content: {
+                    LevelBody(measure: card.overall, twoColumns: false)
+                })
+                ScoreTrendView(progress: progress)
+                MockSummary(progress: progress)
+                WeakSpots(weak: weak)
+                Panel(title: "By topic") {
+                    TopicTable(
+                        grades: card.topics,
+                        progress: progress,
+                        table: false,
+                        rowWidth: 0,
+                        actionColumn: Self.actionColumn(card: width - 32)
+                    )
+                }
+            }
+            .listStyle(.insetGrouped)
+            .scrollContentBackground(.hidden)
+            .environment(\.panelsInList, true)
+        } else {
+            cards(progress: progress, role: role, card: card, weak: weak, returning: returning, first: first, nextStep: nextStep)
+        }
+        #else
+        cards(progress: progress, role: role, card: card, weak: weak, returning: returning, first: first, nextStep: nextStep)
+        #endif
+    }
+
+    /// iPad and Mac: the web's page at Laptop L, the panels as cards in its order and columns.
+    private func cards(
+        progress: Progress.State, role: String, card: Readiness.ReportCard, weak: [WeakLessons.Entry],
+        returning: Bool, first: String, nextStep: NextStepPanel
+    ) -> some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Color.clear
@@ -111,24 +191,11 @@ struct ReportCardView: View {
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { column = $0 }
                 greeting(returning: returning, first: first)
 
-                let nextStep = NextStepPanel(steps: steps, body: NextStep.requestBody(steps, learner), wide: isRegularWidth)
-                if isRegularWidth {
-                    // The web's order on iPad and Mac: Practice, then the next step beside this week.
-                    PracticeView(progress: progress)
-                    pair(lead: { nextStep }, trail: { ThisWeek(progress: progress) })
-                        .padding(.top, 32)
-                } else {
-                    // iPhone Home (clemente's mockup): the role, the next step and recent work
-                    // lead, then This week and Practice (decision 3) and the rest in order.
-                    RoleCard(level: card.overall.level.rawValue)
-                        .padding(.top, 24)
-                    nextStep
-                        .padding(.top, 32)
-                    RecentActivity(onOpenLesson: onOpenLesson)
-                    ThisWeek(progress: progress)
-                        .padding(.top, 32)
-                    PracticeView(progress: progress)
-                }
+                // The web's order on iPad and Mac: Practice, then the next step beside this week.
+                PracticeView(progress: progress)
+                    .padding(.top, 40)
+                pair(lead: { nextStep }, trail: { ThisWeek(progress: progress) })
+                    .padding(.top, 32)
 
                 // Where you stand: the level for the role, always with what it's based on.
                 Panel(title: "Your level", action: {
@@ -149,17 +216,15 @@ struct ReportCardView: View {
                 WeakSpots(weak: weak)
                     .padding(.top, 48)
 
-                Panel(title: "By topic", action: { EmptyView() }, content: {
+                Panel(title: "By topic") {
                     TopicTable(
                         grades: card.topics,
                         progress: progress,
-                        table: isRegularWidth && column >= 702,
+                        table: column >= 702,
                         rowWidth: max(0, column - 42),
-                        // The stacked row's steady action column: 10rem, 8.5rem when the card is
-                        // 381 pt or narrower, none at 335 or narrower (index.css's container rules).
-                        actionColumn: column <= 335 ? nil : column <= 381 ? 136 : 160
+                        actionColumn: Self.actionColumn(card: column)
                     )
-                })
+                }
                 .padding(.top, 32)
             }
             // Both bounds on each frame: the column takes the width offered (at most 1120) even if
@@ -167,34 +232,16 @@ struct ReportCardView: View {
             // hold it there through the measured widths (the Mac's cut-off Progress).
             .frame(minWidth: 0, maxWidth: 1120, alignment: .leading)
             .padding(.horizontal, gutter)
-            .padding(.top, isRegularWidth ? 40 : 24)
+            .padding(.top, 40)
             .padding(.bottom, 64)
             .frame(minWidth: 0, maxWidth: .infinity)
         }
-        .onGeometryChange(for: CGFloat.self) {
-            $0.size.width - $0.safeAreaInsets.leading - $0.safeAreaInsets.trailing
-        } action: { width = $0 }
-        .background(.page)
-        // Leaving Progress leaves /progress?plan on the web: a plan dialog asked for and not shown
-        // yet (no plan, or no date) doesn't open later by surprise.
-        .onDisappear { router.showsPlan = false }
-        .navigationTitle(Page.progress.label)
-        #if os(iOS)
-        // The tab root's large title on iPhone; inline in the iPad's detail column.
-        .navigationBarTitleDisplayMode(isRegularWidth ? .inline : .large)
-        #endif
-        // The "…" Progress actions are the bar's trailing item (the Mac's toolbar), page-level
-        // actions belonging in the toolbar (HIG toolbars). On iPhone the profile's initials follow,
-        // a fixed space apart, without glass of their own; iPad and Mac have the sidebar's.
-        .toolbar {
-            ScreenControls { ProgressMenu() }
-            #if os(iOS)
-            if !isRegularWidth {
-                ToolbarSpacer(.fixed, placement: .primaryAction)
-                ProfileBarItem()
-            }
-            #endif
-        }
+    }
+
+    /// The stacked By topic row's steady action column: 10rem, 8.5rem when the card is 381 pt or
+    /// narrower, none at 335 or narrower (index.css's container rules).
+    private static func actionColumn(card: CGFloat) -> CGFloat? {
+        card <= 335 ? nil : card <= 381 ? 136 : 160
     }
 
     // MARK: Greeting
@@ -487,13 +534,13 @@ private struct LevelBody: View {
 
         // What the level rests on.
         let gauges = HStack(alignment: .top, spacing: 24) {
-            Gauge(
+            LevelFigure(
                 label: "Coverage",
                 value: ReportCardRules.coverage(measure),
                 share: measure.coverage,
                 detail: ReportCardRules.coverageDetail(measure)
             )
-            Gauge(
+            LevelFigure(
                 label: "Strength",
                 value: ReportCardRules.strength(measure),
                 share: (measure.strength ?? 0) / 10,
@@ -577,7 +624,7 @@ private struct Rung: View {
 }
 
 /// A figure with a thin bar under it: the number says how it's going, the bar how full (P-48).
-private struct Gauge: View {
+private struct LevelFigure: View {
     let label: String
     let value: String
     let share: Double
@@ -704,26 +751,21 @@ private struct LevelExplanation: View {
 private struct WeakSpots: View {
     let weak: [WeakLessons.Entry]
     @Environment(Router.self) private var router
+    @Environment(\.panelsInList) private var inList
 
     var body: some View {
-        Panel(title: "Weak spots", action: { EmptyView() }, content: {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(ReportCardRules.weakNote(any: !weak.isEmpty))
-                    .font(inter(.regular, 12, .caption))
-                    .foregroundStyle(.cardBody)
-                    .fixedSize(horizontal: false, vertical: true)
-                if !weak.isEmpty {
-                    VStack(spacing: 0) {
-                        ForEach(Array(weak.enumerated()), id: \.element.lesson) { i, entry in
-                            if i > 0 { Hairline() }
-                            row(entry)
-                        }
-                    }
-                    .padding(.top, 8)
-                }
+        Panel(title: "Weak spots") {
+            Text(ReportCardRules.weakNote(any: !weak.isEmpty))
+                .font(inter(.regular, 12, .caption))
+                .foregroundStyle(.cardBody)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            if !weak.isEmpty {
+                // The web's mt-2 in a card; in the list, the system's row spacing.
+                PanelRows(weak, id: \.lesson, row: row)
+                    .padding(.top, inList ? 0 : 8)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        })
+        }
     }
 
     private func row(_ entry: WeakLessons.Entry) -> some View {
@@ -752,14 +794,16 @@ private struct WeakSpots: View {
                 study
             }
         }
-        .padding(.vertical, 10)
+        // In the list, the system's row insets.
+        .padding(.vertical, inList ? 0 : 10)
     }
 }
 
 // MARK: - By topic
 
 /// Each topic on the list and its next step toward the goal (P-58 to P-62): the web's table where
-/// its card is wide enough, its stacked phone rows otherwise.
+/// its card is wide enough, its stacked phone rows otherwise. The note, the header and the rows are
+/// separate views, so in the iPhone Home list each is its own row.
 private struct TopicTable: View {
     let grades: [Readiness.TopicGrade]
     let progress: Progress.State
@@ -774,35 +818,33 @@ private struct TopicTable: View {
         return TopicColumns(name: max(144, free * 2 / 3), goal: max(104, free / 3))
     }
 
+    @Environment(\.panelsInList) private var inList
+
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(ReportCardRules.topicsNote)
-                .font(inter(.regular, 12, .caption))
-                .foregroundStyle(.cardBody)
-                .fixedSize(horizontal: false, vertical: true)
-            if table {
-                HStack(spacing: 16) {
-                    Text("Topic").frame(width: columns.name, alignment: .leading)
-                    Text("Level").frame(width: 132, alignment: .leading)
-                    Text("Avg").frame(width: 56, alignment: .leading)
-                    Text("To goal").frame(width: columns.goal, alignment: .leading)
-                    Text("Next step").frame(width: 160, alignment: .trailing)
-                }
-                .font(inter(.regular, 11.5, .caption))
-                .foregroundStyle(.muted)
-                .padding(.top, 12)
-                .padding(.bottom, 8)
-                .accessibilityHidden(true)
+        Text(ReportCardRules.topicsNote)
+            .font(inter(.regular, 12, .caption))
+            .foregroundStyle(.cardBody)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        if table {
+            HStack(spacing: 16) {
+                Text("Topic").frame(width: columns.name, alignment: .leading)
+                Text("Level").frame(width: 132, alignment: .leading)
+                Text("Avg").frame(width: 56, alignment: .leading)
+                Text("To goal").frame(width: columns.goal, alignment: .leading)
+                Text("Next step").frame(width: 160, alignment: .trailing)
             }
-            VStack(spacing: 0) {
-                ForEach(Array(grades.enumerated()), id: \.element.topic) { i, grade in
-                    if i > 0 { Hairline() }
-                    TopicRow(grade: grade, progress: progress, columns: table ? columns : nil, actionColumn: actionColumn)
-                }
-            }
-            .padding(.bottom, -8)
+            .font(inter(.regular, 11.5, .caption))
+            .foregroundStyle(.muted)
+            .padding(.top, 12)
+            .padding(.bottom, 8)
+            .accessibilityHidden(true)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        PanelRows(grades, id: \.topic) { grade in
+            TopicRow(grade: grade, progress: progress, columns: table ? columns : nil, actionColumn: actionColumn)
+        }
+        // The last row's padding sits on the card's own in a card.
+        .padding(.bottom, inList ? 0 : -8)
     }
 }
 
@@ -828,6 +870,7 @@ private struct TopicRow: View {
     @Environment(Router.self) private var router
     @Environment(\.content) private var content
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.panelsInList) private var inList
     @State private var hovering = false
 
     private var t: Readiness.TopicGrade { grade }
@@ -870,7 +913,8 @@ private struct TopicRow: View {
                         pairRow(SwiftUI.Group { if started { goal } }, next(action))
                     }
                 }
-                .padding(.vertical, 14)
+                // In the list, the system's row insets.
+                .padding(.vertical, inList ? 0 : 14)
             }
         }
         .padding(.horizontal, 8)
@@ -1048,13 +1092,6 @@ private struct ConceptsNote: View {
                 .presentationBackground(.inkStrong)
                 .presentationCompactAdaptation(.popover)
         }
-    }
-}
-
-/// The web's `divide-card-border`.
-private struct Hairline: View {
-    var body: some View {
-        Rectangle().fill(.cardBorder).frame(height: 1).accessibilityHidden(true)
     }
 }
 

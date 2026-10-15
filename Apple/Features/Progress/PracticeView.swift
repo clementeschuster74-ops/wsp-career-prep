@@ -44,33 +44,20 @@ struct PracticeView: View {
     var body: some View {
         let days = Activity.activityByDay(progress, in: content)
         let empty = days.isEmpty
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Practice")
-                .textStyle(.title)
-                .foregroundStyle(.inkStrong)
-                .frame(minHeight: 32, alignment: .leading)
-                .accessibilityAddTraits(.isHeader)
+        Panel(title: "Practice") {
             VStack(alignment: .leading, spacing: 0) {
                 if empty {
                     Text(PracticeRules.EMPTY)
                         .font(inter(.regular, 13, .footnote))
                         .foregroundStyle(.cardBody)
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.vertical, 12)
                 } else {
                     PracticeHeader(panel: panel, range: range, onView: { select(panel: $0) }, onRange: { select(range: $0) })
                 }
                 panelContent(days: days, empty: empty)
             }
-            .padding(.horizontal, 20)
-            .padding(.top, 4)
-            .padding(.bottom, 20)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(.surface, in: RoundedRectangle(cornerRadius: 12))
-            .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.cardBorder))
-            .padding(.top, 12)
         }
-        .padding(.top, 40)
     }
 
     @ViewBuilder

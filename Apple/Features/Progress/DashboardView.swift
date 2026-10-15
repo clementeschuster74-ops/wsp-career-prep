@@ -26,11 +26,21 @@ import SwiftUI
 
 // MARK: - Panel and Bar
 
-/// A section: its heading (with an optional action on the right) over one card.
+extension EnvironmentValues {
+    /// True inside the iPhone Home list: each `Panel` is then one of its `Section`s.
+    @Entry var panelsInList = false
+}
+
+/// A section of the page: its heading (with an optional action on the right) over one card, the
+/// web's Panel. On the iPhone Home list (`panelsInList`) it is a `Section` with the heading as its
+/// header and Surface rows; on iPad and Mac the heading sits over a `GroupBox` in the web's card
+/// colours (Surface, a Card Border hairline, 12 pt corners).
 struct Panel<Action: View, Content: View>: View {
     let title: String
     let action: Action
     let content: Content
+
+    @Environment(\.panelsInList) private var inList
 
     init(title: String, @ViewBuilder action: () -> Action, @ViewBuilder content: () -> Content) {
         self.title = title
@@ -39,28 +49,44 @@ struct Panel<Action: View, Content: View>: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 12) {
-                Text(title)
-                    .textStyle(.title)
-                    .foregroundStyle(.inkStrong)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                Spacer(minLength: 0)
-                action
+        if inList {
+            SwiftUI.Section {
+                content
+            } header: {
+                heading
             }
-            .frame(minHeight: 32)
-            content
-                .padding(.horizontal, 20)
-                .padding(.vertical, 16)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                .background(.surface, in: RoundedRectangle(cornerRadius: 12))
+            .listRowBackground(Color.surface)
+            .listRowSeparatorTint(Color.cardBorder)
+        } else {
+            VStack(alignment: .leading, spacing: 12) {
+                heading
+                GroupBox {
+                    // One stack, so the frame holds the content as a whole, not each of its views.
+                    VStack(alignment: .leading, spacing: 0) { content }
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                }
+                .backgroundStyle(.surface)
+                .clipShape(.rect(cornerRadius: 12))
                 .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.cardBorder))
-                .padding(.top, 12)
+            }
+            // The web's `aria-labelledby`: the section is named by its heading.
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(title)
         }
-        // The web's `aria-labelledby`: the section is named by its heading.
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(title)
+    }
+
+    private var heading: some View {
+        HStack(spacing: 12) {
+            Text(title)
+                .textStyle(.title)
+                .foregroundStyle(.inkStrong)
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityAddTraits(.isHeader)
+            Spacer(minLength: 0)
+            action
+        }
+        .textCase(nil)
+        .frame(minHeight: 32)
     }
 }
 
@@ -70,43 +96,49 @@ extension Panel where Action == EmptyView {
     }
 }
 
-/// A thin meter: the number beside it says how it's going, the fill just how full. It grows in on
-/// first appearance and eases to a new value (the web's `.meter-fill`); with Reduce Motion it just
-/// shows. Decorative, as on the web: the figure beside it is what VoiceOver reads.
-struct Bar: View {
-    let value: Double
-    /// The web's `h-1.5` (6) by default; the placement test's is `h-1` (4).
-    var height: CGFloat = 6
+/// A panel's rows (Weak spots, By topic, Recent): `List` rows with the system separators in the
+/// iPhone Home list; in a card, between the web's Card Border hairlines.
+struct PanelRows<Item, ID: Hashable, Row: View>: View {
+    let items: [Item]
+    let id: KeyPath<Item, ID>
+    let row: (Item) -> Row
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var shown = false
+    @Environment(\.panelsInList) private var inList
 
-    // Explicit: the private @State would make the memberwise init file-private.
-    init(value: Double, height: CGFloat = 6) {
-        self.value = value
-        self.height = height
+    init(_ items: [Item], id: KeyPath<Item, ID>, @ViewBuilder row: @escaping (Item) -> Row) {
+        self.items = items
+        self.id = id
+        self.row = row
     }
 
     var body: some View {
-        Capsule()
-            .fill(Color.ink.opacity(0.1))
-            .overlay(alignment: .leading) {
-                GeometryReader { g in
-                    Capsule()
-                        .fill(.meter)
-                        .frame(width: g.size.width * Double(shown ? DashboardRules.fill(value) : 0) / 100)
+        if inList {
+            ForEach(items, id: id, content: row)
+        } else {
+            let first = items.first?[keyPath: id]
+            VStack(spacing: 0) {
+                ForEach(items, id: id) { item in
+                    if item[keyPath: id] != first {
+                        Divider().overlay(Color.cardBorder)
+                    }
+                    row(item)
                 }
             }
-            .clipShape(Capsule())
-            .frame(height: height)
+        }
+    }
+}
+
+/// A thin meter, the system's linear progress view in Meter green: the number beside it says how
+/// it's going, the fill just how full. Decorative, as on the web: the figure beside it is what
+/// VoiceOver reads.
+struct Bar: View {
+    let value: Double
+
+    var body: some View {
+        ProgressView(value: Double(DashboardRules.fill(value)), total: 100)
+            .progressViewStyle(.linear)
+            .tint(.meter)
             .motion(Motion.morph, value: value)
-            .onAppear {
-                if reduceMotion {
-                    shown = true
-                } else {
-                    withAnimation(Motion.grow) { shown = true }
-                }
-            }
             .accessibilityHidden(true)
     }
 }
@@ -189,7 +221,7 @@ struct ThisWeek: View {
                 .monospacedDigit()
                 .contentTransition(.numericText())
                 .fixedSize(horizontal: false, vertical: true)
-            Bar(value: Double(done) / Double(goals.weeklyGoal), height: 6)
+            Bar(value: Double(done) / Double(goals.weeklyGoal))
                 .padding(.top, 8)
             Text(left > 0 ? "\(left) to go by Saturday." : "Weekly goal reached.")
                 .font(inter(.regular, 12, .caption))
