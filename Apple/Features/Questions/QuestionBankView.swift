@@ -802,13 +802,13 @@ struct QuestionBankView: View {
         }
     }
 
-    /// The study-state toggles as one group ("Your tags"), then Filters and its chips, wrapping. The
-    /// group wraps too, so a narrow screen or large text puts them two and one, not one per line.
+    /// The study-state toggles, then Filters and its chips, in one flow as the web's flex-wrap: a
+    /// narrow screen or large text puts them two and one, Filters after Starred. The web's "Your
+    /// tags" group has no container here (a layout can't flow a container's children); each toggle
+    /// keeps its name and hint.
     private var toolbarItems: some View {
         ToolbarFlow(spacing: isRegularWidth ? 8 : 6) {
-            FilterFlow(spacing: isRegularWidth ? 8 : 6) { stateToggles }
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel("Your tags")
+            stateToggles
             filterMenu
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1089,9 +1089,11 @@ private struct ToolbarSearch: ViewModifier {
 }
 
 /// The toolbar's items left to right, wrapping onto new lines, each line centered vertically (the
-/// web's `flex-wrap items-center`; SwiftUI has no wrapping layout). The last item (Filters with its
-/// chips) takes the rest of its line, so its chips flow beside it; the Filters button keeps its own
-/// width, so where it doesn't fit there the menu starts the next line.
+/// web's `flex-wrap items-center`; SwiftUI has no wrapping layout). Each takes its own width, the
+/// next line when that doesn't fit beside the others, and the line's when it is wider (large text).
+/// The last item (Filters with its chips) takes the rest of its line, so its chips flow beside it;
+/// the Filters button keeps its own width, so where it doesn't fit there the menu starts the next
+/// line.
 private struct ToolbarFlow: Layout {
     var spacing: CGFloat
 
@@ -1117,7 +1119,8 @@ private struct ToolbarFlow: Layout {
                 let ideal = view.sizeThatFits(.unspecified)
                 return ideal.width > room ? view.sizeThatFits(proposal) : ideal
             }
-            var size = measure(width - x)
+            // Beside others an item is measured at its own width, so it wraps rather than squeezes.
+            var size = measure(x > 0 && !last ? .infinity : width - x)
             if x > 0 && x + size.width > width + 0.5 {
                 y += lineHeight + spacing
                 x = 0
