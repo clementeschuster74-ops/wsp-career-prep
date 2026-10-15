@@ -5,8 +5,9 @@ import Testing
 /// src/lib/coachMode.ts has no web test; this pins it to what the web module does
 /// (Apple/scripts/goldens/coach-mode.json, written by coach-mode.goldens.ts in jsdom): every mode's
 /// copy with the role line for every real role, what each remembered choice reads back for valid
-/// and unknown saved values, where `openStart` leaves the choices and the screen, and the screen
-/// and one-time payload `openMockSetup` and `openStudy` push (a real bank question attached).
+/// and unknown saved values, where Back to the start screen (the web's `openStart`) leaves the
+/// choices and the screen, and the screen and one-time payload `openMockSetup` and `openStudy` push
+/// (a real bank question attached).
 @MainActor
 struct CoachModeTests {
     struct Golden: Decodable {
@@ -94,18 +95,24 @@ struct CoachModeTests {
         #expect(CoachMode.sessionType.key == "coach-session-type")
     }
 
-    @Test func openStartSavesThePlaceAndShowsTheStartScreen() {
+    @Test func backToTheStartSavesThePlaceAsTheWebsOpenStart() throws {
+        // One screen of each mode, directly above the start screen.
+        let screens: [CoachMode: Route] = [
+            .ask: .chat(thread: "t1"),
+            .study: .studySession(lesson: "acc-fs-1", conversation: "new"),
+            .mock: .mock(id: "m1"),
+        ]
         for g in golden.starts {
             let (defaults, name) = suite()
             defer { defaults.removePersistentDomain(forName: name) }
-            // The web case starts from the other place and type, inside a study session.
+            // The web case starts from the other place and type, inside a conversation.
             CoachMode.coachTab.set(g.tab == .chat ? .sessions : .chat, defaults)
             CoachMode.sessionType.set(g.mode == .study ? .mock : .study, defaults)
-            let router = Router()
-            router.open(.studySession(lesson: "acc-fs-1", conversation: "new"))
-            router.page = .questions
+            let router = Router(defaults: defaults)
+            router.open(try #require(screens[g.mode]))
 
-            CoachMode.openStart(g.mode, router: router, defaults: defaults)
+            // The system back button.
+            router.path(for: .coach).wrappedValue = []
 
             #expect(CoachMode.coachTab.get(defaults) == g.tab)
             #expect(CoachMode.sessionType.get(defaults) == g.type)

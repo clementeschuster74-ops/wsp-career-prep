@@ -100,7 +100,7 @@ import Testing
 
     /// Every navigation counts, the screen already showing too (the iPhone shell closes Search and
     /// More on it, as the web's search dialog always closes onto its target); a system Back
-    /// through the stack's binding doesn't, and is counted as a back pop instead.
+    /// through the stack's binding doesn't.
     @Test func everyNavigationCountsButNotASystemBack() {
         let router = Router()
         let chat = Route.chat(thread: "t1")
@@ -122,15 +122,39 @@ import Testing
             #expect(router.navigations != before, "step \(index)")
         }
 
-        let before = (navigations: router.navigations, pops: router.backPops)
+        let before = router.navigations
         router.path(for: .questions).wrappedValue = []
         #expect(router.paths[.questions] == [])
-        #expect(router.navigations == before.navigations)
-        #expect(router.backPops == before.pops + 1)
-        // Emptied by the AI Coach tab, not popped: no back pop.
+        #expect(router.navigations == before)
+    }
+
+    /// A system Back onto the AI Coach start screen, from any depth (its long-press list), leaves
+    /// it on the place and type of the screen above it, as the web's Back (`openStart`) does. One
+    /// level down, the AI Coach tab (`goToStart`) and another destination's Back leave them.
+    @Test func aBackOntoTheCoachStartRemembersThePlace() throws {
+        let name = "RouterTests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let router = Router(defaults: defaults)
+        let saved = { [defaults.string(forKey: "coach-tab"), defaults.string(forKey: "coach-session-type")] }
+
         router.open(.mockHome)
+        router.push(.mock(id: "m1"))
+        router.path(for: .coach).wrappedValue = [.mockHome]
+        #expect(saved() == [nil, nil])
+        router.push(.mock(id: "m1"))
+        router.path(for: .coach).wrappedValue = []
+        #expect(saved() == ["sessions", "mock"])
+
+        router.open(.chat(thread: "t1"))
         CoachMode.goToStart(router)
-        #expect(router.backPops == before.pops + 1)
+        router.open(.paperLbo)
+        router.path(for: .questions).wrappedValue = []
+        #expect(saved() == ["sessions", "mock"])
+
+        router.open(.chat(thread: "t1"))
+        router.path(for: .coach).wrappedValue = []
+        #expect(saved() == ["chat", "mock"])
     }
 
     /// The Mac rebuilds a destination it comes back to (AppShell's `mountedPages`), so the question

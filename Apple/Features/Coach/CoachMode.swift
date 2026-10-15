@@ -7,7 +7,7 @@ import SwiftUI
 /// app's Chat / Work split: Chat (the general Coach, Ask) and Sessions (structured practice), where
 /// the composer's picker chooses Study or Mock interview. The start screen remembers which place
 /// and which session type were last chosen (C-03). Inside a conversation its mode is fixed; Back
-/// returns to the start screen on that place and type (`openStart`).
+/// returns to the start screen on that place and type (`remember(_:defaults:)`).
 enum CoachMode: String, Codable, CaseIterable, Sendable {
     case ask, study, mock
 
@@ -100,14 +100,22 @@ enum CoachMode: String, Codable, CaseIterable, Sendable {
         router.page = .coach
     }
 
-    /// The start screen on a mode's place (and session type): Back from a conversation or a
-    /// library.
-    @MainActor static func openStart(
-        _ mode: CoachMode, router: Router, defaults: UserDefaults = StoreFiles.defaults
-    ) {
+    /// The web's `openStart` without its navigation: the start screen's place (and session type)
+    /// for a mode. The router calls it when a system Back reaches the start screen
+    /// (`Router.path(for:)`), which is already the navigation.
+    static func remember(_ mode: CoachMode, defaults: UserDefaults = StoreFiles.defaults) {
         coachTab.set(mode == .ask ? .chat : .sessions, defaults)
         if let type = SessionType(rawValue: mode.rawValue) { sessionType.set(type, defaults) }
-        goToStart(router)
+    }
+
+    /// The mode of an AI Coach screen; nil for another destination's.
+    init?(_ route: Route) {
+        switch route {
+        case .chat: self = .ask
+        case .studyLibrary, .studySession: self = .study
+        case .mockHome, .mockSetup, .mock: self = .mock
+        case .question, .paperLbo, .placementTest: return nil
+        }
     }
 
     /// The payload a new mock's setup is opened with (SH-38): the student's own first message to

@@ -15,10 +15,10 @@ import SwiftUI
 // What moved and why:
 // - Back: the system back button. It pops one level, which is one of the web's crumbs (a study
 //   session back to the Study library, a mock back to Mock interviews), and its long-press menu
-//   lists the stack back to the start screen. A system Back that reaches the start screen sets the
-//   remembered place and type, as the web's Back (`openStart`) does. Changed from the web, whose
-//   Back always jumps to the start screen (owner question 15's default, changed for Apple's
-//   guidelines).
+//   lists the stack back to the start screen. A system Back that reaches the start screen, from any
+//   depth, sets the remembered place and type, as the web's Back (`openStart`) does
+//   (`Router.path(for:)`). Changed from the web, whose Back always jumps to the start screen (owner
+//   question 15's default, changed for Apple's guidelines).
 // - "AI Coach": the AI Coach tab (iPhone) or sidebar item (iPad, Mac), which opens the start
 //   screen as it was left. The middle "Study" crumb, a second link to the start screen, folds into
 //   Back and its long-press list.
@@ -71,16 +71,10 @@ private struct CoachBreadcrumbModifier<Trailing: View>: ViewModifier {
     let trailing: Trailing
 
     @Environment(\.isRegularWidth) private var isRegularWidth
-    @Environment(Router.self) private var router
     /// iPhone: the top bar's New conversation, on every AI Coach screen (nil elsewhere).
     @Environment(\.shellNewConversation) private var newConversation
-    /// This screen's depth in the AI Coach stack, read when it shows.
-    @State private var depth = 0
-    /// `Router.backPops` when it showed: a system Back since then is what took it away.
-    @State private var pops = 0
 
     private var title: String { current ?? BreadcrumbCopy.place(mode) }
-    private var stackDepth: Int { router.paths[.coach]?.count ?? 0 }
 
     func body(content: Content) -> some View {
         content
@@ -92,22 +86,6 @@ private struct CoachBreadcrumbModifier<Trailing: View>: ViewModifier {
             .navigationSubtitle(subtitle ?? "")
             #endif
             .toolbar { items }
-            .onAppear {
-                depth = stackDepth
-                pops = router.backPops
-            }
-            .onDisappear {
-                // Popped off the stack by the system back button from directly above the start
-                // screen (deeper, Back pops to a screen that remembers nothing): the start screen
-                // opens on this mode's place and type, as the web's Back (`openStart`) leaves it.
-                // Not when the stack was emptied otherwise (the AI Coach tab's `goToStart`, a
-                // link), nor when the Mac shell unbuilds a hidden destination (the path is kept).
-                if CoachBreadcrumbRules.backReachedStart(
-                    depth: depth, nowDepth: stackDepth, popsThen: pops, popsNow: router.backPops)
-                {
-                    remember()
-                }
-            }
     }
 
     @ToolbarContentBuilder private var items: some ToolbarContent {
@@ -147,22 +125,6 @@ private struct CoachBreadcrumbModifier<Trailing: View>: ViewModifier {
             .fixedSize()
         #endif
     }
-
-    /// `openStart`'s remembered choices without its navigation (the pop already went there).
-    private func remember() {
-        CoachMode.coachTab.set(mode == .ask ? .chat : .sessions)
-        if let type = CoachMode.SessionType(rawValue: mode.rawValue) { CoachMode.sessionType.set(type) }
-    }
-}
-
-/// When a screen leaving the AI Coach stack was popped by the system Back onto the start screen.
-enum CoachBreadcrumbRules {
-    /// `depth` and `popsThen` are the stack's depth and `Router.backPops` when the screen showed;
-    /// `nowDepth` and `popsNow` are read as it goes. True only for a Back pop (the count moved and
-    /// the stack shrank) from directly above the start screen.
-    static func backReachedStart(depth: Int, nowDepth: Int, popsThen: Int, popsNow: Int) -> Bool {
-        depth <= 1 && nowDepth < depth && popsNow != popsThen
-    }
 }
 
 /// The Mock chip (`.wsp-crumb-mode`): the mode's icon and first word on Brand Soft, Brand text,
@@ -196,12 +158,10 @@ private struct BreadcrumbModeChip: View {
 }
 
 #Preview("Mock") {
-    @Previewable @State var router = Router()
     NavigationStack {
         ScrollView {
             Text(verbatim: "")
         }
         .coachBreadcrumb(.mock, current: "Technical · Valuation · 8 questions", subtitle: "Round 1 of 4 · 1 of 12")
     }
-    .environment(router)
 }
