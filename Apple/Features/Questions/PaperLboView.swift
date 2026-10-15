@@ -189,7 +189,7 @@ struct PaperLboView: View {
                 let buttons = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
                     : AnyLayout(HStackLayout(spacing: 10))
                 buttons {
-                    Button { askNextCase(level, from: .newCase) } label: { Text(verbatim: "New case") }
+                    Button { askNextCase(level, from: .newCase) } label: { Text(verbatim: "New case").lboPill() }
                         .pillButton(.secondary)
                         .focused($focus, equals: .newCase)
                         .accessibilityFocused($spoken, equals: .newCase)
@@ -197,6 +197,7 @@ struct PaperLboView: View {
                     Button { toggleTimer() } label: {
                         Text(verbatim: timer.status == .running ? "Pause timer"
                             : timer.status == .paused ? "Resume timer" : "Start timer")
+                            .lboPill()
                     }
                     .pillButton(.secondary)
                     .accessibilityHint(Text(verbatim: "Optional. It resets when you leave and pauses when this window is in the background."))
@@ -362,11 +363,14 @@ struct PaperLboView: View {
             let actions = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
             actions {
                 Button { check() } label: {
-                    Text(verbatim: "Check answer").frame(maxWidth: compact ? CGFloat.infinity : nil)
+                    // The system's filled pill keeps its own sides; only the size is the web's.
+                    Text(verbatim: "Check answer").lboPill(.medium, sides: 0)
+                        .frame(maxWidth: compact ? CGFloat.infinity : nil)
                 }
                 .pillButton(.brand)
                 Button { finish(.revealed) } label: {
-                    Text(verbatim: "Show solution").frame(maxWidth: compact ? CGFloat.infinity : nil)
+                    Text(verbatim: "Show solution").lboPill()
+                        .frame(maxWidth: compact ? CGFloat.infinity : nil)
                 }
                 .pillButton(.secondary)
             }
@@ -1085,7 +1089,7 @@ private struct LboSensitivityView: View {
 
     @ViewBuilder private func resetButton(_ sel: PaperLbo.SensitivityCell) -> some View {
         if !sel.base {
-            Button { picked = nil } label: { Text(verbatim: "Reset to base case") }
+            Button { picked = nil } label: { Text(verbatim: "Reset to base case").lboPill(size: 13.5, sides: 2) }
                 .pillButton(.secondary)
         }
     }
@@ -1157,4 +1161,14 @@ private extension View {
 
 #Preview {
     PaperLboView(defaults: UserDefaults(suiteName: "PaperLboView preview") ?? .standard)
+}
+
+private extension Text {
+    /// Paper LBO's pills at the web's own size (`min-h-11 px-5 text-[14px]`, PaperLbo.tsx:43), set
+    /// inside the label, where it wins over the pill's label size; `sides` widens the outline's
+    /// 14 pt to the web's 20 (`px-5`), or 16 (`px-4`) with 2.
+    func lboPill(_ weight: WSPPrep.TextStyle.Weight = .regular, size: CGFloat = 14, sides: CGFloat = 6) -> some View {
+        font(.inter(weight, size: size, relativeTo: .subheadline))
+            .padding(.horizontal, sides)
+    }
 }
