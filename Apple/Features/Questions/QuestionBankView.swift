@@ -815,15 +815,13 @@ struct QuestionBankView: View {
         }
     }
 
-    /// The study-state toggles as one group ("Your tags"), then Filters and its chips, wrapping.
+    /// The study-state toggles as one group ("Your tags"), then Filters and its chips, wrapping. The
+    /// group wraps too, so a narrow screen or large text puts them two and one, not one per line.
     private var toolbarItems: some View {
         ToolbarFlow(spacing: isRegularWidth ? 8 : 6) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: isRegularWidth ? 8 : 6) { stateToggles }
-                VStack(alignment: .leading, spacing: 6) { stateToggles }
-            }
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("Your tags")
+            FilterFlow(spacing: isRegularWidth ? 8 : 6) { stateToggles }
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("Your tags")
             filterMenu
         }
         .frame(maxWidth: .infinity, alignment: .leading)
