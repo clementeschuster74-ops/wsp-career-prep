@@ -48,12 +48,13 @@ enum SearchResults {
     enum Kind: String, Hashable, Sendable {
         case study, mock, chat
 
-        /// Lucide's BookOpen, MessagesSquare and MessageSquareText, as the sidebar draws them.
+        /// Lucide's BookOpen, MessagesSquare and MessageSquareText, as the sidebar draws them: the
+        /// open book is the SF Symbol, the two bubbles the web's own glyphs (`Image(icon:)`).
         var symbol: String {
             switch self {
             case .study: "book"
-            case .mock: "bubble.left.and.bubble.right"
-            case .chat: "text.bubble"
+            case .mock: "lucide.messages-square"
+            case .chat: "lucide.message-square-text"
             }
         }
     }
@@ -433,11 +434,9 @@ struct SearchRowLabel: View {
     var body: some View {
         let stacked = dynamicTypeSize.isAccessibilitySize
         HStack(spacing: 12) {
-            Image(systemName: row.kind.symbol)
-                .font(.system(size: 14))
+            // The web's 16 px icon at stroke 1.75 (SearchDialog.tsx:257-259).
+            MetaSymbol(row.kind.symbol, size: 16, weight: .regular)
                 .foregroundStyle(style(.iconMuted, .secondary))
-                .frame(width: 16)
-                .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 if stacked {
                     VStack(alignment: .leading, spacing: 2) {
