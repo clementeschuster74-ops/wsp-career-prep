@@ -300,7 +300,10 @@ private struct PlacementStart: View {
             PlacementTestModel.start(role, items, progress: progress)
             onStarted()
         } label: {
+            // The web's `text-[14px]` on this pill (PlacementTest.tsx:176), set on the label because
+            // the pill sets its own size inside.
             ArrowLabel(title: last == nil ? "Start the test" : "Start again")
+                .font(.inter(.medium, size: 14, relativeTo: .subheadline))
         }
         .pillButton(.primary)
         if let last {
