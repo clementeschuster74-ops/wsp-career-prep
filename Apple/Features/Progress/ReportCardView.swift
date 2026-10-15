@@ -486,10 +486,11 @@ private struct NextStepPanel: View {
                 Image(systemName: "arrow.right")
                     .accessibilityHidden(true)
             }
+            // The web's `text-[14px]` on this one button, where the other pills are 13. It sits on
+            // the label, because `pillButton` sets the pill's own font inside itself.
+            .font(.inter(.medium, size: 14, relativeTo: .subheadline))
         }
         .pillButton(.primary)
-        // The web's `text-[14px]` on this one button, where the other pills are 13.
-        .font(.inter(.medium, size: 14, relativeTo: .subheadline))
 
         // The web's `flex-wrap`: the text's 320 px basis beside the button where there's room.
         if wide {
