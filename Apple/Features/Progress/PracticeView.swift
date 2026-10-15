@@ -450,7 +450,6 @@ private struct ActivityGrid: View {
         let gridHeight = PracticeRules.MONTH_ROW + 7 * step
         let totals = grid.cells.map { Activity.total(days[PracticeRules.dayKey($0, calendar: calendar)]) }
         let shades = (0...4).map { Self.shade($0) }
-        let isFocused = focused
 
         HStack(alignment: .top, spacing: 8) {
             dayNames(cell: cell)
@@ -482,19 +481,6 @@ private struct ActivityGrid: View {
                 .chartLegend(.hidden)
                 .frame(width: gridWidth, height: 7 * step - PracticeRules.GAP)
                 .padding(.top, PracticeRules.MONTH_ROW + PracticeRules.GAP)
-                .overlay(alignment: .topLeading) {
-                    if isFocused {
-                        RoundedRectangle(cornerRadius: 4)
-                            .stroke(.focus, lineWidth: 2)
-                            .frame(width: cell + 4, height: cell + 4)
-                            .offset(
-                                x: CGFloat(current / 7 - (PracticeRules.WEEKS - weeks)) * step - 2,
-                                y: PracticeRules.MONTH_ROW + PracticeRules.GAP + CGFloat(current % 7) * step - 2
-                            )
-                            .allowsHitTesting(false)
-                            .accessibilityHidden(true)
-                    }
-                }
                 .contentShape(.rect)
                 .onContinuousHover { phase in
                     switch phase {
@@ -521,8 +507,8 @@ private struct ActivityGrid: View {
                     tip.show(tip.shown == i ? nil : i)
                     #endif
                 })
+                // The system's focus ring around the grid; the label marks the day.
                 .focusable()
-                .focusEffectDisabled()
                 .focused($focused)
                 .onKeyPress(keys: [.upArrow, .downArrow, .leftArrow, .rightArrow, .home, .end]) { press in
                     let name: String = switch press.key {

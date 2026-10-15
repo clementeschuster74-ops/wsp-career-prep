@@ -554,8 +554,9 @@ private struct PlanRow: View {
                 .foregroundStyle(.meter)
                 .frame(width: 14, height: 14)
         } else {
-            RoundedRectangle(cornerRadius: 4)
-                .strokeBorder(.cardBorderHover, lineWidth: 1.5)
+            Image(systemName: "square")
+                .font(.system(size: 14, weight: .regular))
+                .foregroundStyle(.cardBorderHover)
                 .frame(width: 14, height: 14)
         }
     }

@@ -559,7 +559,7 @@ private struct LevelBody: View {
 }
 
 /// The four levels in a row, the current one marked and filled as far as they've come toward the
-/// next (P-45). Each rung grows in after the one before it.
+/// next (P-45). Each rung is the system meter (`Bar`).
 private struct Ladder: View {
     let index: Int
     let progress: Double
@@ -568,10 +568,7 @@ private struct Ladder: View {
         HStack(alignment: .top, spacing: 6) {
             ForEach(Array(Readiness.LEVELS.enumerated()), id: \.element) { i, level in
                 VStack(alignment: .leading, spacing: 6) {
-                    Rung(
-                        fill: Double(ReportCardRules.ladderFill(i, index: index, progress: progress)) / 100,
-                        delay: Double(i) * 0.06
-                    )
+                    Bar(value: Double(ReportCardRules.ladderFill(i, index: index, progress: progress)) / 100)
                     Text(verbatim: level.rawValue)
                         .font(.inter(i == index ? .medium : .regular, size: 11.5, relativeTo: .caption))
                         .foregroundStyle(i == index ? Color.inkStrong : Color.muted)
@@ -584,38 +581,6 @@ private struct Ladder: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Levels")
-    }
-}
-
-/// One rung's 6 pt track and fill, growing from zero when first shown, then easing to new values.
-private struct Rung: View {
-    let fill: Double
-    let delay: Double
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var shown = false
-
-    var body: some View {
-        Capsule()
-            .fill(Color.ink.opacity(0.1))
-            .frame(height: 6)
-            .overlay(alignment: .leading) {
-                GeometryReader { g in
-                    Capsule()
-                        .fill(.meter)
-                        .frame(width: g.size.width * (shown ? fill : 0))
-                }
-            }
-            .clipShape(.capsule)
-            .motion(Motion.morph, value: fill)
-            .onAppear {
-                guard !shown else { return }
-                if reduceMotion {
-                    shown = true
-                } else {
-                    withAnimation(Motion.grow.delay(delay)) { shown = true }
-                }
-            }
-            .accessibilityHidden(true)
     }
 }
 
