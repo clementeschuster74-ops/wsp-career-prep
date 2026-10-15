@@ -22,7 +22,7 @@ import SwiftUI
 //   then the two gauges side by side), Score trend, Mock interviews, Weak spots, By topic. At 375 px
 //   the web puts Practice first; for a new student its grid is empty and it pushes the next step
 //   and its Start button under the tab bar, so on iPhone the primary action comes first (the
-//   senior review's decision 3, pending clemente; its own commit). Whole sections move, each with
+//   senior review's decision 3, which clemente chose on 2026-10-15). Whole sections move, each with
 //   its own spacing, copy and behavior; VoiceOver reads them in the order shown, and the greeting
 //   keeps its one-time focus (P-03).
 // - By topic is the web's own stacked phone row (its ≤701 px container rules), not the table: the
