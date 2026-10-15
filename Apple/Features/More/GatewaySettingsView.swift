@@ -2,15 +2,15 @@ import SwiftUI
 
 // A native-only screen: the web has no counterpart, since it reaches the gateway at its own
 // origin. iPhone: the "AI connection" row of the profile sheet (a tab root's initials), pushed in
-// that sheet's navigation stack with Save in the navigation bar. Mac: a tab of the Settings window
-// (⌘,), with its own Save. iPad at full width (the sidebar, no tab bar): the "Gateway" row of the
-// sidebar's profile card
-// opens it in a form sheet, Save in its bar and Done to close (ProfileMenu.swift); there it paints
-// no background, so the system draws the sheet. Nothing moved from a web screen, so there is no
-// 375 px reference to compare.
+// that sheet's navigation stack with Save in the navigation bar. iPad at full width (the sidebar,
+// no tab bar): the same row of the sidebar's profile popover pushes it inside the popover's own
+// stack (ProfileMenu.swift's `ProfileSections`); there it paints no background, so the system
+// draws the popover. Mac: a tab of the Settings window (⌘,), with its own Save. Nothing moved from
+// a web screen, so there is no 375 px reference to compare.
 //
-// Native touches: a grouped form of system text fields, the system sheet on the iPad, Save in the
-// navigation bar (iOS) or ⌘S (Mac), the result read out to VoiceOver, a success haptic on save.
+// Native touches: a grouped form of system text fields, pushed with the system back button, Save
+// in the navigation bar (iOS) or ⌘S (Mac), the result read out to VoiceOver, a success haptic on
+// save.
 
 extension GatewaySettings {
     /// This build runs on the Mac, where the Settings window holds the gateway.
@@ -37,11 +37,11 @@ extension GatewaySettings {
 /// key set by hand in `localStorage`; natively they're set here. With no address, drills, study
 /// sessions, mocks and the plan use their offline paths (X-52).
 ///
-/// Pushed in the iPhone profile sheet, shown in a sheet from the iPad's profile card and in the Mac
-/// Settings window; it has no route of its own.
+/// Pushed in the iPhone profile sheet and the iPad's profile popover, and a tab of the Mac Settings
+/// window; it has no route of its own.
 struct GatewaySettingsView: View {
     /// Pushed in the profile sheet and in the Settings window it paints Page, as the profile's list
-    /// does; in the iPad's sheet it paints nothing, so the system draws the sheet.
+    /// does; in the iPad's popover it paints nothing, so the system draws the popover.
     private let paintsPage: Bool
 
     @State private var model = GatewaySettingsModel()
@@ -105,7 +105,7 @@ struct GatewaySettingsView: View {
             // The Settings window has no navigation bar for the toolbar's Save.
             SwiftUI.Section {
                 Button("Save", action: save)
-                    .buttonStyle(.primary)
+                    .pillButton(.primary)
                     .disabled(!model.changed)
                     .keyboardShortcut("s", modifiers: .command)
                     .frame(maxWidth: .infinity, alignment: .trailing)
