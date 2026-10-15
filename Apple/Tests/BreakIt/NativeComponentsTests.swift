@@ -195,8 +195,8 @@ struct BreakItNativeComponentsTests {
     /// `.buttonStyle(.bordered / .borderless / .plain)`, `.buttonBorderShape(.capsule)`, `.tint` and
     /// `.controlSize` replaces them (break-it-plan.md "The YAGNI check"; CLAUDE.md "How to work";
     /// open-findings: ChipStyle, TopRowStyle, outlinedPill, SignDisclosureStyle were all removed as YAGNI).
-    /// SUSPECT today: Apple/Platform/Sidebar.swift:689 (PanelRowStyle; leaves with the sidebar under
-    /// the 16:15Z tab-bar decision), Apple/Shared/Components/AIComposer.swift:631 (RoundControl),
+    /// SUSPECT today: Apple/Platform/Sidebar.swift:689 (PanelRowStyle),
+    /// Apple/Shared/Components/AIComposer.swift:631 (RoundControl),
     /// Apple/Shared/Components/VoiceView.swift:225 (OrbButtonStyle).
     @Test(.enabled(if: BreakItNativeComponentsSources.found, BreakItNativeComponentsSources.skip))
     func noCustomControlStyleConformances() {
@@ -222,7 +222,7 @@ struct BreakItNativeComponentsTests {
     /// EXPECTED: none. Use the system control and its own focus effect (drop `.focusEffectDisabled()`
     /// and the overlay); the web's ring is the system's (DESIGN.md focus: 2 pt Progress Green is
     /// the app tint via `.tint`, spec "Native components first").
-    /// SUSPECT today: Apple/Platform/Sidebar.swift:718 (leaves with the sidebar), Apple/Shared/Components/AIComposer.swift:672,
+    /// SUSPECT today: Apple/Platform/Sidebar.swift:718, Apple/Shared/Components/AIComposer.swift:672,
     /// Apple/Shared/Components/VoiceView.swift:165, Apple/Shared/Components/ChapterTabs.swift:258,
     /// Apple/Features/Mock/MockQuestionCard.swift:208, Apple/Features/Questions/QuestionDetailView.swift:1821.
     @Test(.enabled(if: BreakItNativeComponentsSources.found, BreakItNativeComponentsSources.skip))

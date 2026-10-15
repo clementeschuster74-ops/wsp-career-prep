@@ -70,6 +70,38 @@ private let roles = [
     "Hedge Fund / Equity Research", "Corporate FP&A", "Sales & Trading",
 ]
 
+final class BreakItParityBooksUITests: XCTestCase {
+    /// BREAKS: on iPad and Mac the Books page never says "Your book library is empty." The web's
+    /// Books page says both lines (the card: icon, "No books loaded", "Your book library is
+    /// empty."). Apple/docs/web-fixes.md (row "Books, every width") drops the second line on the
+    /// page because it is "Explore's Books row, one tap before", but Explore is an iPhone tab only:
+    /// the iPad and Mac sidebar rows (Books under Explore) carry no blurb, so the sentence is
+    /// shown nowhere on those platforms. FEATURES RB-13 lists both strings as built.
+    /// STEPS: skip through Welcome; on iPad or Mac choose Books in the sidebar.
+    /// EXPECTED: "No books loaded" and "Your book library is empty." both on screen (web:
+    /// src/App.tsx:292-298 passes message "No books loaded"; src/components/home/PlaceholderPage.tsx
+    /// renders the blurb from src/data/nav.ts:61-66 under it). iPhone is skipped: its Explore row
+    /// shows the sentence.
+    /// SUSPECT: Apple/Shared/Components/PlaceholderPage.swift:21-30 (shows the message only) and
+    /// Apple/Platform/Sidebar.swift (rows have no blurb).
+    @MainActor
+    func testBooksPageSaysTheLibraryIsEmptyOnRegularWidth() throws {
+        let app = launch()
+        skipThroughWelcome(app, self)
+        try XCTSkipIf(app.tabBars.firstMatch.waitForExistence(timeout: 10), "iPhone: Explore's row shows the blurb")
+        let window = app.windows.firstMatch
+        XCTAssertTrue(window.waitForExistence(timeout: 10))
+        let books = window.parityAny("Books")
+        XCTAssertTrue(books.waitForExistence(timeout: 10), "no Books row in the sidebar (needs identifier)")
+        books.parityHit()
+        XCTAssertTrue(window.parityShows("No books loaded").waitForExistence(timeout: 10), "Books page did not open")
+        XCTAssertTrue(
+            window.parityShows("Your book library is empty.").exists,
+            "the Books page (and the sidebar row) never say \"Your book library is empty.\""
+        )
+    }
+}
+
 final class BreakItParityProfileUITests: XCTestCase {
     /// GUARD for backlog row "8 Parity, Mac 05:47Z": skip the name step on Welcome. The profile
     /// button, footer and sheet show the web's placeholder "John Doe" (src/lib/student.ts:6) and its
