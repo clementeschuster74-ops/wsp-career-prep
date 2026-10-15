@@ -20,15 +20,17 @@ import SwiftUI
 // - The buttons sit under the step and pin to the bottom edge, above the home indicator and the
 //   keyboard, when the step and its buttons don't fit (the web's sticky action bar, W-07): with
 //   the name's keyboard up, Continue stays in reach.
-// - The role choices are the web's bordered rows with a check on the chosen one, as buttons (the
-//   web's radios); choosing one sets the role at once and taps a selection haptic.
+// - The role choice is the system's picker, as in the profile: checkmark rows in one list with the
+//   web's border (the web's radios), a radio group on the Mac; choosing one sets the role at once
+//   and taps a selection haptic.
 // - The date is the system's calendar shown inline (from today on), not the web's date input:
 //   nothing is saved until the student picks a day, so Continue waits as on the web.
 // - Back is an arrow alone up to 400 pt wide, as on the web, and reads "Back" to VoiceOver.
 // - Enter goes on and Escape follows the web's rules on a hardware keyboard (W-17); focus starts
 //   on each step's field, chosen role or main button (W-22).
 // iPad and Mac follow Laptop L: the same column with the web's wider sizes (the clamp()s read the
-// window's width), two columns of roles from 640 pt, the labelled Back.
+// window's width) and the labelled Back. The roles stay one column (the web's two from 640 px),
+// since the system's picker lists its options in one.
 //
 // Native touches: the system calendar; the system keyboard's Continue on the name; a selection
 // haptic on each role; the system's large pills, pinned in the system's bottom bar (its scroll
@@ -277,7 +279,7 @@ private struct WelcomeSetup: View {
         .task(id: at) {
             switch step {
             case .name: focus = .name
-            case .role: focus = .role(roles.role)
+            case .role: focus = .role
             case .date: focus = .date
             case .done: focus = .main
             }
@@ -404,7 +406,7 @@ private struct WelcomeReturn: View {
             switch showing {
             // On arrival Let's go takes focus; back from a change, the button that opened it.
             case .greet: focus = from == .role ? .changeRole : from == .name ? .changeName : .main
-            case .role: focus = .role(roles.role)
+            case .role: focus = .role
             case .name: focus = .name
             }
         }
@@ -522,7 +524,6 @@ private struct NameField: View {
                 .frame(maxWidth: 320, minHeight: 48)
                 .background(RoundedRectangle(cornerRadius: 8).fill(.surface))
                 .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.controlBorder, lineWidth: 1))
-                .focusRing(focus.wrappedValue == .name, cornerRadius: 8)
                 .accessibilityLabel("What should we call you?")
                 .accessibilityHint(hint)
                 .padding(.top, 32)
@@ -548,72 +549,65 @@ private struct RoleQuestion: View {
     @Environment(\.welcomeSize) private var size
 
     var body: some View {
-        let wide = size.width >= 640
-        let gap: CGFloat = wide ? 8 : 6
         VStack(alignment: .leading, spacing: 0) {
             QuestionHeading(text: "What are you preparing for?")
             Subline(text: "It shapes your question list and your level. You can change it any time.")
                 .padding(.top, 16)
-            LazyVGrid(
-                columns: Array(repeating: GridItem(.flexible(), spacing: gap, alignment: .leading), count: wide ? 2 : 1),
-                alignment: .leading,
-                spacing: gap
-            ) {
-                ForEach(Curriculum.ROLES, id: \.self) { role in
-                    RoleChoice(role: role, chosen: role == roles.role, tall: wide,
-                               focused: focus.wrappedValue == .role(role)) {
-                        roles.setRole(role)
-                    }
-                    .focused(focus, equals: .role(role))
-                }
-            }
-            .frame(maxWidth: 560, alignment: .leading)
-            .padding(.top, wide ? 32 : 24)
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("What are you preparing for?")
-            .sensoryFeedback(.selection, trigger: roles.role)
+            RoleList(focus: focus)
+                .frame(maxWidth: 560, alignment: .leading)
+                .padding(.top, size.width >= 640 ? 32 : 24)
+                .sensoryFeedback(.selection, trigger: roles.role)
         }
     }
 }
 
-/// One role: a bordered row, Bankers' Green Soft with a check when chosen.
-private struct RoleChoice: View {
-    let role: String
-    let chosen: Bool
-    let tall: Bool
-    let focused: Bool
-    let choose: () -> Void
+/// The six roles as the system's one-of picker: checkmark rows on iOS, which need a list, so the
+/// list takes its rows' height and leaves scrolling to the welcome; a radio group on the Mac.
+private struct RoleList: View {
+    var focus: FocusState<WelcomeFocus?>.Binding
 
-    @State private var hovering = false
+    @Environment(RoleStore.self) private var roles
+    #if os(iOS)
+    /// The rows' height, read from the list; a row each until it's measured.
+    @State private var height = CGFloat(Curriculum.ROLES.count) * 44
+    #endif
 
     var body: some View {
-        Button(action: choose) {
-            HStack(spacing: 12) {
+        let picker = Picker(
+            "What are you preparing for?",
+            selection: Binding(get: { roles.role }, set: { roles.setRole($0) })
+        ) {
+            ForEach(Curriculum.ROLES, id: \.self) { role in
                 Text(verbatim: role)
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if chosen {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 13, weight: .semibold))
-                        .accessibilityHidden(true)
-                }
+                    .font(.inter(.regular, size: 15, relativeTo: .body))
+                    .foregroundStyle(.ink)
+                    .tag(role)
             }
-            .font(.inter(chosen ? .medium : .regular, size: 15, relativeTo: .body))
-            .foregroundStyle(chosen ? Color.brand : Color.ink)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .frame(minHeight: tall ? 48 : 44)
-            .background(RoundedRectangle(cornerRadius: 8).fill(chosen ? Color.brandSoft : hovering ? Color.row : Color.surface))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(chosen ? Color.brand : Color.cardBorder, lineWidth: 1))
-            .contentShape(.rect(cornerRadius: 8))
-            .motion(Motion.feedback, value: chosen)
         }
-        .buttonStyle(.plain)
-        .focusEffectDisabled()
-        .focusRing(focused, cornerRadius: 8)
-        .onHover { hovering = $0 }
-        .accessibilityLabel(role)
-        .accessibilityAddTraits(chosen ? [.isSelected] : [])
+        .labelsHidden()
+        .focused(focus, equals: .role)
+        #if os(iOS)
+        List {
+            picker
+                .pickerStyle(.inline)
+                .listRowBackground(Color.surface)
+                .listRowSeparatorTint(Color.cardBorder)
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .scrollDisabled(true)
+        .tint(.brand)
+        .frame(height: height)
+        .onScrollGeometryChange(for: CGFloat.self) { geometry in
+            geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom
+        } action: { _, rows in
+            height = rows
+        }
+        .clipShape(.rect(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.cardBorder))
+        #else
+        picker.pickerStyle(.radioGroup)
+        #endif
     }
 }
 
@@ -679,7 +673,7 @@ private struct DateField: View {
 
 /// What can hold focus on the welcome.
 private enum WelcomeFocus: Hashable {
-    case main, name, date, role(String), changeRole, changeName
+    case main, name, date, role, changeRole, changeName
 }
 
 extension EnvironmentValues {
@@ -1041,18 +1035,6 @@ private extension View {
             insertion: reduceMotion ? .opacity : .opacity.combined(with: .offset(x: CGFloat(from) * 12)),
             removal: .identity
         ))
-    }
-
-    /// DESIGN.md's focus ring: 2 pt Progress Green, 3 pt outside the control, never animated.
-    func focusRing(_ on: Bool, cornerRadius: CGFloat) -> some View {
-        overlay {
-            if on {
-                RoundedRectangle(cornerRadius: cornerRadius + 5)
-                    .strokeBorder(.focus, lineWidth: 2)
-                    .padding(-5)
-                    .allowsHitTesting(false)
-            }
-        }
     }
 
     /// Escape on a hardware keyboard runs `action`; nil leaves Escape alone.
