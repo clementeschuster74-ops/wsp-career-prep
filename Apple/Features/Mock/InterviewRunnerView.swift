@@ -82,13 +82,10 @@ struct InterviewRunnerView: View {
                     .id(m.id)
             }
         } else {
-            // M-33
-            Text("This mock interview isn’t here.")
-                .font(inter(.regular, 14, .subheadline))
-                .foregroundStyle(.muted)
-                .padding(.top, 48)
-                .padding(.horizontal, 16)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            // M-33: the web's line as the title of the system empty-state layout (the web shows
+            // no icon), as the app's other missing and no-match states.
+            EmptyState("This mock interview isn’t here.") { EmptyView() }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(.page)
         }
     }
