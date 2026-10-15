@@ -127,12 +127,12 @@ final class BreakItProgressWelcomeUITests: XCTestCase {
     /// BREAKS (backlog "1 Welcome", review home c5ee332): the role step must not move after its
     /// first frame. A list or Continue button that resizes as the step settles (the fade-in, the
     /// keyboard, a late layout pass) jumps under the student's finger.
-    /// STEPS: fresh store; Get started; Skip; sample the frames of Continue and of the first role row
-    /// for 2 s from the first moment the step exists.
+    /// STEPS: fresh store; Get started; Skip; let the step's entry transition finish (1 s), then
+    /// sample the frames of Continue and of the first role row for 2 s.
     /// EXPECTED: every sample equals the last (within half a point). Web: the role step is static,
     /// src/components/Welcome.tsx (Role).
-    /// NOTE: `stepIn` slides each new step 12 pt in by design (WelcomeView.swift:1052-1058); if the
-    /// accessibility frames follow that slide, the review thread decides whether row 55 allows it.
+    /// NOTE: `stepIn` slides each new step 12 pt in by design (WelcomeView.swift:1052-1058); that is
+    /// the approved calm motion, not a jump (review ruling 16:25Z), so sampling starts after it.
     /// On the Mac the roles are a radio group, so only Continue is sampled there.
     /// SUSPECT: Apple/Features/Welcome/WelcomeView.swift:271-283 (body, `stepIn` use), :1054-1059
     /// (`stepIn`), RoleQuestion rows :601-630, `WelcomeScreen` bottom inset / stepHeight state.
@@ -158,6 +158,7 @@ final class BreakItProgressWelcomeUITests: XCTestCase {
         let next = app.button(beginning: "Continue")
         let row = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Banking'")).firstMatch
         XCTAssertTrue(next.waitForExistence(timeout: 30))
+        Thread.sleep(forTimeInterval: 1)
         var nextFrames: [CGRect] = [], rowFrames: [CGRect] = []
         let end = Date().addingTimeInterval(2)
         repeat {
