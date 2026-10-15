@@ -11,16 +11,16 @@ import SwiftUI
 //   opens `ProfileCard` in the system's popover above it; the system gives Escape, outside clicks
 //   and the return of focus to the button, and the card moves focus to the role choice.
 // - `ProfileCard`: the web's card on its own, for that popover and the Mac Settings window.
-// - `ProfileSections`: the same pieces as `Form` sections, for the iPhone More tab and the iPad card.
+// - `ProfileSections`: the same pieces as `Form` sections, for the iPhone Explore tab and the iPad card.
 //
 // Native only: on iOS the card also ends with a "Gateway" row that opens GatewaySettingsView in a
 // sheet. The card shows on iOS only from the iPad sidebar, and the iPad has neither the iPhone's
-// More tab nor the Mac's Settings window, so without it an iPad could never set the gateway.
+// Explore tab nor the Mac's Settings window, so without it an iPad could never set the gateway.
 //
 // iPhone, against the web at 375 px: the web's full-screen profile sheet (opened from the menu's
-// footer button, closed with "Close profile") is the More tab's profile sections, so there is no
+// footer button, closed with "Close profile") is the Explore tab's profile sections, so there is no
 // button to open it and no Close: the tab bar is the way in and out (SD-09). The card's sections
-// become grouped sections in More's list, in the same order with the same copy.
+// become grouped sections in Explore's list, in the same order with the same copy.
 // iPad: the popover holds the same sections as More (a list, so the choices are rows with the
 // system checkmark), then the Gateway row. Mac: the web's card, its sections between hairlines,
 // with the choices as the system's radio groups.
@@ -80,7 +80,7 @@ struct ProfileMenu: View {
 }
 
 /// The web's "Profile and settings" card: the sidebar's popover and the Mac Settings window. On the
-/// iPad it is More's sections in a list (rows with the system checkmark need one); on the Mac the
+/// iPad it is Explore's sections in a list (rows with the system checkmark need one); on the Mac the
 /// web's card with the system's radio groups and toggle. The popover is the card, so it paints no
 /// background of its own.
 struct ProfileCard: View {
@@ -103,7 +103,7 @@ struct ProfileCard: View {
         Form {
             ProfileSections(focusesRole: focusesRole)
             // Native only, below the web's rows: on iOS this card shows only from the iPad
-            // sidebar, which has no More tab and no Settings window, so the gateway's settings
+            // sidebar, which has no Explore tab and no Settings window, so the gateway's settings
             // open from here (the iPhone has its More row, the Mac its Settings tab).
             SwiftUI.Section {
                 ProfileGatewayRow { gatewayOpen = true }
@@ -161,10 +161,12 @@ struct ProfileCard: View {
     #endif
 }
 
-/// The card's pieces as `Form` sections: the iPhone More tab and the iPad's card. "Preparing for"
-/// and "Depth" are each a section of rows with the system checkmark under the web's heading.
+/// The card's pieces as `Form` sections: the iPhone Explore tab and the iPad's card. "Preparing
+/// for" and "Depth" are each a section of rows with the system checkmark under the web's heading.
 struct ProfileSections: View {
     var focusesRole = false
+    /// The group's name over the first section (Explore's "Account and settings").
+    var heading: String? = nil
 
     @Environment(LearnerStore.self) private var learnerStore
 
@@ -172,6 +174,8 @@ struct ProfileSections: View {
         SwiftUI.Section {
             ProfileIdentity(name: Student.studentName(learnerStore.learner.name))
             ProfileDetails()
+        } header: {
+            if let heading { Text(heading) }
         }
         .listRowBackground(Color(Token.surface))
 
@@ -371,7 +375,7 @@ private struct ProfileThemeToggle: View {
 }
 
 #if os(iOS)
-/// "Gateway" on the iPad's profile card: the section title's type, the More row's network icon, and
+/// "Gateway" on the iPad's profile card: the section title's type, the Explore row's network icon, and
 /// a chevron, as a 44 pt row that opens the gateway's settings.
 private struct ProfileGatewayRow: View {
     let open: () -> Void

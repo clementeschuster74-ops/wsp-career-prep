@@ -73,9 +73,8 @@ struct AppShellTests {
     }
 
     /// The iPhone tab bar follows the destination; Resume Builder, Networking and Books sit under
-    /// More, in the web's order.
+    /// Explore.
     @Test func compactTabs() {
-        #expect(ShellRules.moreRows == [.resume, .networking, .books])
         #expect(ShellRules.tab(page: .progress, search: false, more: false) == .page(.progress))
         #expect(ShellRules.tab(page: .coach, search: false, more: false) == .page(.coach))
         #expect(ShellRules.tab(page: .books, search: false, more: false) == .more)
