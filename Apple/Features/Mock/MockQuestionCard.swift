@@ -208,7 +208,7 @@ struct MockQuestionCard: View {
                 if lit { RoundedRectangle(cornerRadius: 8).fill(.row) }
             }
             .overlay {
-                if lit { RoundedRectangle(cornerRadius: 8).strokeBorder(.focus, lineWidth: 1) }
+                if lit { RoundedRectangle(cornerRadius: 8).strokeBorder(Color.searchBorderFocus, lineWidth: 1) }
             }
             .contentShape(.rect(cornerRadius: 8))
         }

@@ -31,12 +31,13 @@ enum CoachMode: String, Codable, CaseIterable, Sendable {
         }
     }
 
-    /// The web's Lucide glyph as the closest SF Symbol: MessageSquareText, BookOpen, UsersRound.
+    /// The web's Lucide glyph, as an `Image(icon:)` name: its own MessageSquareText and UsersRound,
+    /// and SF's book for BookOpen (the same shape).
     var symbol: String {
         switch self {
-        case .ask: "text.bubble"
+        case .ask: "lucide.message-square-text"
         case .study: "book"
-        case .mock: "person.2"
+        case .mock: "lucide.users-round"
         }
     }
 

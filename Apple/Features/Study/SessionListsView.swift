@@ -171,9 +171,10 @@ enum SessionLists {
         )
     }
 
-    /// The row's icon: Lucide BookOpen for a study session, UsersRound for a mock.
-    static func systemImage(_ kind: SessionItems.Kind) -> String {
-        kind == .study ? "book" : "person.2"
+    /// The row's icon (an `Image(icon:)` name): BookOpen (SF's book) for a study session, the
+    /// web's UsersRound for a mock.
+    static func icon(_ kind: SessionItems.Kind) -> String {
+        kind == .study ? "book" : "lucide.users-round"
     }
 }
 
@@ -218,7 +219,7 @@ private struct JumpBackInList: View, Equatable {
         ActionList(title: list.title) {
             ForEach(list.rows) { row in
                 ActionRow(
-                    systemImage: SessionLists.systemImage(row.kind),
+                    icon: SessionLists.icon(row.kind),
                     title: row.title,
                     meta: row.meta,
                     suggestion: row.suggestion
@@ -660,44 +661,21 @@ private struct SessionFinishedRow: View {
             .fixedSize(horizontal: typeSize.isAccessibilitySize ? false : true, vertical: true)
     }
 
-    /// `.study-done-action`: the web's outlined pill, 12.5 pt medium.
+    /// `.study-done-action`: the web's outlined pill (the app's secondary), 12.5 pt medium.
     private var button: some View {
         Button(action: action) {
             Text(item.action)
                 .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
+                .foregroundStyle(.inkStrong)
                 .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
                 .fixedSize(horizontal: !typeSize.isAccessibilitySize, vertical: true)
-                .outlinedPill()
         }
-        .buttonStyle(.plain)
-        #if os(iOS)
-        .hoverEffect(.highlight)
-        #endif
+        .pillButton(.secondary)
         .accessibilityLabel("\(item.action): \(item.title)")
     }
 }
 
 // MARK: - Styles
-
-extension View {
-    /// The web's outlined pill (`.study-done-action`, `.study-rail-new`), drawn on a plain button's
-    /// label: Ink Strong text, 14 pt sides, a Card Border Hover capsule outline and no fill, 36 pt
-    /// tall on the Mac and 44 pt on iPhone and iPad (the web's touch size). The system's press and
-    /// focus, and on iPad its pointer highlight, stand in for the web's row-fill hover.
-    func outlinedPill() -> some View {
-        foregroundStyle(.inkStrong)
-            .padding(.horizontal, 14)
-            .frame(minHeight: outlinedPillHeight)
-            .overlay { Capsule().strokeBorder(Color.cardBorderHover, lineWidth: 1) }
-            .contentShape(.capsule)
-    }
-}
-
-#if os(macOS)
-private let outlinedPillHeight: CGFloat = 36
-#else
-private let outlinedPillHeight: CGFloat = 44
-#endif
 
 private extension View {
     /// `.coach-start-link`: 13 pt medium Bankers' Green on the system's borderless button. The label

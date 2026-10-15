@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 #if canImport(UIKit)
 import UIKit
@@ -144,8 +145,8 @@ struct CurriculumSectionsTests {
         }
     }
 
-    /// Every lesson symbol, and its `.fill` twin where the card colors one, is an SF Symbol on this
-    /// system: a wrong name draws nothing.
+    /// Every lesson icon, and its `.fill` twin where the card colors one, is an SF Symbol on this
+    /// system or one of the web's glyphs in the app's assets: a wrong name draws nothing.
     @Test func everyLessonSymbolExists() async throws {
         let catalog = try await ContentStore.shared.content()
         let icons = Set(catalog.chapters.flatMap { $0.sections.flatMap { $0.lessons.map(\.icon) } })
@@ -159,9 +160,11 @@ struct CurriculumSectionsTests {
 
     private static func symbolExists(_ name: String) -> Bool {
         #if canImport(UIKit)
-        UIImage(systemName: name) != nil
+        Image.isWebGlyph(name) ? UIImage(named: name) != nil : UIImage(systemName: name) != nil
         #else
-        NSImage(systemSymbolName: name, accessibilityDescription: nil) != nil
+        Image.isWebGlyph(name)
+            ? NSImage(named: name) != nil
+            : NSImage(systemSymbolName: name, accessibilityDescription: nil) != nil
         #endif
     }
 }
