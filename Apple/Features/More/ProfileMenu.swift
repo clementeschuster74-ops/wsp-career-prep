@@ -296,9 +296,12 @@ struct ProfileRoleChoice: View {
             titled: titled
         ) {
             ForEach(Curriculum.ROLES, id: \.self) { role in
+                // The chosen one in Ink Strong with the checkmark, as `.profile-option:has(:checked)`
+                // (index.css:2048-2051). The weight stays regular, as Welcome's roles, so a tap
+                // changes no width and nothing bounces.
                 Text(role)
                     .font(.inter(.regular, size: 14.5, relativeTo: .subheadline))
-                    .foregroundStyle(.ink)
+                    .foregroundStyle(role == roleStore.role ? Color.inkStrong : Color.ink)
                     .tag(role)
             }
         }
@@ -318,7 +321,7 @@ private struct ProfileDepthChoice: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(depth.label)
                         .font(.inter(.regular, size: 14.5, relativeTo: .subheadline))
-                        .foregroundStyle(.ink)
+                        .foregroundStyle(depth.id == roleStore.depth ? Color.inkStrong : Color.ink)
                     Text(depth.detail)
                         .font(.inter(.regular, size: 13, relativeTo: .footnote))
                         .foregroundStyle(.muted)

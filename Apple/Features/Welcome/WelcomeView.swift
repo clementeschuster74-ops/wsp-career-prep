@@ -561,9 +561,9 @@ private struct RoleQuestion: View {
     }
 }
 
-/// The six roles, one tap each. On iOS, checkmark rows in one bordered list: plain buttons, so the
-/// welcome's scroll view holds them at their own height (a `List` here would need measuring). On
-/// the Mac, the system's radio group.
+/// The six roles, one tap each. On iOS, the web's six bordered cards, 6 pt apart (`gap-1.5`,
+/// Welcome.tsx:347-352): plain buttons, so the welcome's scroll view holds them at their own height
+/// (a `List` here would need measuring). On the Mac, the system's radio group.
 private struct RoleList: View {
     var focus: FocusState<WelcomeFocus?>.Binding
 
@@ -571,14 +571,11 @@ private struct RoleList: View {
 
     var body: some View {
         #if os(iOS)
-        VStack(spacing: 0) {
-            ForEach(Array(Curriculum.ROLES.enumerated()), id: \.element) { i, role in
-                if i > 0 { Divider().overlay(Color.cardBorder).padding(.leading, 16) }
+        VStack(spacing: 6) {
+            ForEach(Curriculum.ROLES, id: \.self) { role in
                 row(role)
             }
         }
-        .background(.surface, in: .rect(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.cardBorder))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("What are you preparing for?")
         #else
@@ -600,7 +597,8 @@ private struct RoleList: View {
     }
 
     #if os(iOS)
-    /// One role: its name, checked and in Bankers' Green when chosen. The weight and the check's
+    /// One role: its own card, filled Brand Soft with a Bankers' Green border and name when chosen
+    /// (`border-brand bg-brand-soft text-brand`, Welcome.tsx:352-371). The weight and the check's
     /// room never change, so choosing a role never rewraps its name.
     private func row(_ role: String) -> some View {
         let chosen = role == roles.role
@@ -622,7 +620,9 @@ private struct RoleList: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
             .frame(minHeight: 44)
-            .contentShape(.rect)
+            .background(chosen ? Color.brandSoft : Color.surface, in: .rect(cornerRadius: 8))
+            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(chosen ? Color.brand : Color.cardBorder))
+            .contentShape(.rect(cornerRadius: 8))
         }
         .buttonStyle(.plain)
         .hoverEffect(.highlight)
