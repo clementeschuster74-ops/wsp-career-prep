@@ -24,8 +24,8 @@ import SwiftUI
 //
 // Native, against the web: the conversation scrolls between a top and the composer, which rides
 // in `safeAreaBar(edge: .bottom)`: above the keyboard, with the system's scroll-edge effect under
-// it. Buttons are the system's (`.borderless` in the header, prominent option rows on the result in
-// the web's outlined box, the brand pill for the study handoff), with the system's hover, press and
+// it. Buttons are the system's (`.borderless` in the header, the option rows on the result in the
+// shared outline's box, the brand pill for the study handoff), with the system's hover, press and
 // focus ring.
 //
 // What moved, at compact width (the iPhone cover): the web's panel header gives way to the system
@@ -1265,12 +1265,12 @@ struct DrillResultCard: View {
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            // The web's py-2.5 over the system's own inset.
-                            .padding(.vertical, 4)
+                            // `py-2.5`.
+                            .padding(.vertical, 10)
                         }
-                        // The web's outlined option row: a Card Border Hover rule, no fill
-                        // (DrillPanel.tsx:805).
-                        .outlinedBox(fill: .page, rule: .cardBorderHover)
+                        // The web's outlined option row: a Card Border Hover rule, no fill (Page
+                        // here), DrillPanel.tsx:805.
+                        .outlineButton(.box, fill: .page)
                     }
                 }
             }

@@ -188,9 +188,10 @@ struct FilterMenu: View {
             }
             .labelStyle(.chip)
             .font(.inter(.regular, size: 13, relativeTo: .footnote))
+            .foregroundStyle(open ? Color.onInk : .ink)
         }
-        .outlinedBox(fill: open ? .inkStrong : .page, rule: open ? .inkStrong : .controlBorder)
-        .foregroundStyle(open ? Color.onInk : .ink)
+        // Page at rest, the web's no fill.
+        .outlineButton(.box, fill: open ? .inkStrong : .page, border: open ? .inkStrong : .controlBorder)
         // Never squeezed: with too little room left beside the bank's toggles, the menu starts the
         // next line (ToolbarFlow), as the web's Filters button wraps.
         .fixedSize(horizontal: true, vertical: false)
@@ -416,28 +417,7 @@ struct FilterButtons: View {
     }
 }
 
-// MARK: - Outlined box and chip label
-
-extension View {
-    /// The web's outlined box (`rounded-lg border`) on the system's prominent button, as
-    /// `.pillButton(.secondary)` draws its pill: `fill` inside a 1 pt `rule`, with the system's
-    /// press, hover and focus, the large control size on iPhone and iPad (the web's 44 pt touch
-    /// rule). The caller colours the label. The bank's study toggles and Filters, and the drill's
-    /// next-step rows.
-    func outlinedBox(fill: Color, rule: Color) -> some View {
-        buttonStyle(.borderedProminent)
-            .buttonBorderShape(.roundedRectangle(radius: 8))
-            #if os(iOS)
-            .controlSize(.large)
-            #endif
-            .tint(fill)
-            .overlay {
-                RoundedRectangle(cornerRadius: 8)
-                    .strokeBorder(rule)
-                    .allowsHitTesting(false)
-            }
-    }
-}
+// MARK: - Chip label
 
 /// A Label as the web's chips and buttons lay theirs out: the icon, then the title `gap-1.5`
 /// (6 pt) after it. In a List row `.titleAndIcon` keeps the row's icon column, a wide gap, and the

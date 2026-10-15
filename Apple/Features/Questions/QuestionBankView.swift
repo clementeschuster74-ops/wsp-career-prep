@@ -28,8 +28,9 @@ import SwiftUI
 //   the list's filter field, so it isn't the bar's `.searchable` drawer, which sat above the view
 //   tabs and made the header jump between the tabs that have it and those that don't (senior
 //   review, finding 9). Mastered, Weak, Starred and Filters follow, wrapping as the web's do, then
-//   the Filters chips: the system's prominent buttons in the web's outlined boxes and Tab
-//   capsules, 44 pt on touch screens, with a little more room than the web's 6 px around them.
+//   the Filters chips: system toggles and buttons in the shared outline's boxes (`outlineButton`)
+//   and Tab capsules, 44 pt on touch screens, with a little more room than the web's 6 px around
+//   them.
 // - The view tabs keep the web's short labels (All, Mine) up to 480 pt wide. The topic chips are
 //   ChapterTabs' phone "Topic" select, as on the web.
 // - The empty state's "Search all questions" and "Clear filters" sit under the message as 44 pt
@@ -831,12 +832,12 @@ struct QuestionBankView: View {
         }
     }
 
-    /// A study state as the system's button toggle in the web's outlined box (`stateGroup`,
-    /// QuestionBank.tsx:577-583): Ink on Surface inside a Control Border rule; on, the state's soft
-    /// tint under the state's colour (the web's pressed state). Only its colours change. Its tooltip
-    /// says what it shows. Its Label is `.chip`: in a List row the automatic style is the row's (an
-    /// accent icon in the row's icon column), which shrank these buttons to their icons with the
-    /// title hidden.
+    /// A study state as the system's button toggle in the shared outline's box (the web's
+    /// `stateGroup`, QuestionBank.tsx:577-583): Ink on Surface inside a Control Border rule; on, the
+    /// state's soft tint under the state's colour (the web's pressed state). Only its colours
+    /// change. Its tooltip says what it shows. Its Label is `.chip`: in a List row the automatic
+    /// style is the row's (an accent icon in the row's icon column), which shrank these buttons to
+    /// their icons with the title hidden.
     private func stateToggle<Icon: View>(_ label: String, hint: String, on: Bool, color: Color, tint: Color, toggle: @escaping () -> Void, @ViewBuilder icon: () -> Icon) -> some View {
         let image = icon()
         return Toggle(isOn: Binding(get: { on }, set: { _ in
@@ -847,10 +848,11 @@ struct QuestionBankView: View {
                 .labelStyle(.chip)
                 .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
                 .contentTransition(.symbolEffect(.replace))
+                // Inside the label: the outline sets Ink on it.
+                .foregroundStyle(on ? color : Color.ink)
         }
         .toggleStyle(.button)
-        .outlinedBox(fill: on ? tint : .surface, rule: .controlBorder)
-        .foregroundStyle(on ? color : Color.ink)
+        .outlineButton(.box, fill: on ? tint : nil, border: .controlBorder)
         .help(hint)
         .accessibilityHint(Text(verbatim: hint))
     }
