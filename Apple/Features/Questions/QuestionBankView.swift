@@ -5,14 +5,14 @@ import SwiftUI
 // questions, Sets, Paper LBO), then the tab's content: Your list and All questions with their topic
 // chips, search, the Mastered, Weak and Starred toggles, the Filters menu and its chips, and the
 // questions as one continuous list with their count at the top (no pages or page size, Q-29); My
-// questions with Add question; Sets (StudySetsView); Paper LBO (PaperLboView). Everything the list
-// shows lives in `router.questionView`, as the web keeps it in the URL: a filter, search, sort or
-// topic change replaces it (no push) and takes the list back to its top (Q-95). Opening a question
-// (a row's Open) pushes `.question(number:list:)` with the list it steps through (QuestionRow does
-// the push); coming back finds the list where it was, even if this root was re-created meanwhile
-// (Q-28: the top row is kept per window in SceneStorage as the list scrolls). The rules are
-// `enum QuestionBank` below, pinned to the web's rendered page by QuestionBankTests
-// (Apple/scripts/goldens/question-bank.goldens.tsx).
+// questions with Add question; Sets (StudySetsView, each set pushed as StudySetScreen); Paper LBO
+// (PaperLboView). Everything the list shows lives in `router.questionView`, as the web keeps it in
+// the URL: a filter, search, sort or topic change replaces it (no push) and takes the list back to
+// its top (Q-95). Opening a question (a row's Open) pushes `.question(number:list:)` with the list
+// it steps through (QuestionRow does the push); coming back finds the list where it was, even if
+// this root was re-created meanwhile (Q-28: the top row is kept per window in SceneStorage as the
+// list scrolls). The rules are `enum QuestionBank` below, pinned to the web's rendered page by
+// QuestionBankTests (Apple/scripts/goldens/question-bank.goldens.tsx).
 //
 // Built from SwiftUI's own controls, styled to the web: the view tabs are a segmented Picker (a menu
 // Picker where five segments don't fit: 320 pt, accessibility sizes), the study states are
@@ -34,8 +34,8 @@ import SwiftUI
 //   ChapterTabs' phone "Topic" select, as on the web.
 // - The empty state's "Search all questions" and "Clear filters" sit under the message as 44 pt
 //   text buttons instead of running inline in the sentence (SwiftUI text can't hold buttons inline).
-// - Paper LBO is pushed (Route.paperLbo, as the /paper-lbo link opens it), so the bar gets a back
-//   button to the list; its header and tabs scroll with the tool, as on the web.
+// - Paper LBO is the fifth tab in place (`view.paperLbo`), as the web's tab swaps the page under
+//   the tabs: its header and tabs scroll with the tool, as on the web.
 // iPad and Mac (the web at Laptop L): the web's page in its 1120 pt column: the tabs with full
 // labels, the topic chips, then the toggles and Filters on one line. What moved and why: on Your
 // list and All questions the search is the window toolbar's system field
@@ -145,7 +145,7 @@ enum QuestionBank {
     }
 
     private static func scope(_ view: QuestionView, fullList: [Relevance.ListTopic]) -> Scope {
-        let tab: ViewTab = view.set != nil ? .sets : view.mine ? .mine : view.yours ? .yours : .all
+        let tab: ViewTab = view.paperLbo == true ? .lbo : view.set != nil ? .sets : view.mine ? .mine : view.yours ? .yours : .all
         // All questions shows one topic at a time (an old link's topic=all falls back to the
         // default); on your list a topic is a filter, and the list opens on its first topic.
         let urlTopic = view.topic == "all" ? nil : view.topic
@@ -399,9 +399,10 @@ enum QuestionBank {
         tab != selected || (tab == .sets && !(view.set ?? "").isEmpty)
     }
 
-    /// Where a view tab goes (Paper LBO is its own screen, nil here): Your list fresh; All questions
-    /// keeps the search, filters and sort on the current topic; My questions; the list of sets.
-    static func tabView(_ tab: ViewTab, _ view: QuestionView, _ scope: Scope) -> QuestionView? {
+    /// Where a view tab goes: Your list fresh; All questions keeps the search, filters and sort on
+    /// the current topic (fresh from Paper LBO, as from the web's /paper-lbo); My questions; the
+    /// list of sets; Paper LBO.
+    static func tabView(_ tab: ViewTab, _ view: QuestionView, _ scope: Scope) -> QuestionView {
         switch tab {
         case .yours:
             return QuestionView(yours: true)
@@ -411,13 +412,14 @@ enum QuestionBank {
             next.mine = false
             next.topic = scope.chapter
             next.set = nil
+            next.paperLbo = nil
             return next
         case .mine:
             return QuestionView(yours: false, mine: true)
         case .sets:
             return QuestionView(yours: false, set: "")
         case .lbo:
-            return nil
+            return QuestionView(yours: false, paperLbo: true)
         }
     }
 
@@ -468,13 +470,6 @@ enum QuestionBank {
 // MARK: - The page
 
 struct QuestionBankView: View {
-    /// The Paper LBO tab, which the shell shows for `Route.paperLbo` (the /paper-lbo link).
-    let paperLbo: Bool
-
-    init(paperLbo: Bool = false) {
-        self.paperLbo = paperLbo
-    }
-
     @Environment(Router.self) private var router
     @Environment(ProgressStore.self) private var progress
     @Environment(RoleStore.self) private var roleStore
@@ -507,12 +502,10 @@ struct QuestionBankView: View {
 
     var body: some View {
         Group {
-            if paperLbo {
+            if view.paperLbo == true {
                 lboPage
             } else if view.set != nil {
-                StudySetsView(view: Binding(get: { router.questionView }, set: { router.questionView = $0 })) {
-                    header(.sets)
-                }
+                StudySetsView { header(.sets) }
             } else {
                 listPage
                     // iPad and Mac: Your list's and All questions' search is the toolbar's field.
@@ -529,9 +522,9 @@ struct QuestionBankView: View {
         .navigationTitle("Questions")
         #if os(iOS)
         .navigationBarTitleDisplayMode(isRegularWidth ? .inline : .large)
-        // The tab root's profile initials on iPhone (not on Paper LBO, pushed over it).
+        // The tab root's profile initials on iPhone.
         .toolbar {
-            if !isRegularWidth && !paperLbo {
+            if !isRegularWidth {
                 ProfileBarItem()
             }
         }
@@ -587,13 +580,7 @@ struct QuestionBankView: View {
 
     private func press(_ tab: QuestionBank.ViewTab, _ selected: QuestionBank.ViewTab) {
         guard QuestionBank.tabActs(tab, selected: selected, view) else { return }
-        guard let next = QuestionBank.tabView(tab, view, scope) else {
-            router.open(.paperLbo)
-            return
-        }
-        // From the Paper LBO screen, back to the list under it.
-        if paperLbo { router.select(.questions) }
-        router.questionView = next
+        router.questionView = QuestionBank.tabView(tab, view, scope)
     }
 
     // MARK: Paper LBO
@@ -815,15 +802,13 @@ struct QuestionBankView: View {
         }
     }
 
-    /// The study-state toggles as one group ("Your tags"), then Filters and its chips, wrapping.
+    /// The study-state toggles as one group ("Your tags"), then Filters and its chips, wrapping. The
+    /// group wraps too, so a narrow screen or large text puts them two and one, not one per line.
     private var toolbarItems: some View {
         ToolbarFlow(spacing: isRegularWidth ? 8 : 6) {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: isRegularWidth ? 8 : 6) { stateToggles }
-                VStack(alignment: .leading, spacing: 6) { stateToggles }
-            }
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("Your tags")
+            FilterFlow(spacing: isRegularWidth ? 8 : 6) { stateToggles }
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("Your tags")
             filterMenu
         }
         .frame(maxWidth: .infinity, alignment: .leading)

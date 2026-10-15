@@ -93,13 +93,4 @@ struct SessionsTests {
         let missing = Sessions.openSession(.lesson(lessonId: "nope"), in: catalog)
         #expect(missing == Sessions.Opening(title: "", messages: [], plan: nil))
     }
-
-    @Test func coachReplyCyclesThroughFour() {
-        let replies = (0..<6).map(Sessions.coachReply)
-        #expect(replies[0] == "Good start. Can you walk me through a quick example to show how that works in practice?")
-        #expect(replies[1] == "That's part of it. What would change if the company had a lot more debt?")
-        #expect(replies[2] == "Nice. Now flip it around: when would that reasoning break down?")
-        #expect(replies[3] == "Exactly. How would you explain that to a colleague in two sentences?")
-        #expect(replies[4] == replies[0] && replies[5] == replies[1])
-    }
 }

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The app's destinations (src/data/nav.ts `PAGES`): the iPhone tabs and the iPad and Mac sidebar.
 /// Raw values are the web's page ids. The web's other pages live inside these: AI Coach holds the
-/// start screen, Chat, Study sessions and mock interviews; Questions holds Paper LBO.
+/// start screen, Chat, Study sessions and mock interviews; Questions holds Paper LBO as a tab.
 enum Page: String, Codable, Hashable, CaseIterable, Sendable {
     case progress = "report-card"
     case questions = "question-bank"
@@ -42,7 +42,8 @@ enum Route: Codable, Hashable, Sendable {
     // Questions
     /// One question, stepping through `list`; `drill` opens it with the drill started.
     case question(number: String, list: QuestionView, drill: Bool = false)
-    case paperLbo
+    /// One study set (the web's `?list=set&set=<id>`), pushed from the Sets tab.
+    case studySet(id: String)
     // Progress
     /// The placement test (/progress/test); `new` is the web's `?new`: its start page, even over a
     /// test already taken (Retake the test, Start again). Build it as `.placementTest()`.
@@ -65,7 +66,7 @@ enum Route: Codable, Hashable, Sendable {
     /// The destination this screen belongs to.
     var page: Page {
         switch self {
-        case .question, .paperLbo: .questions
+        case .question, .studySet: .questions
         case .placementTest: .progress
         case .chat, .studyLibrary, .studySession, .mockHome, .mockSetup, .mock: .coach
         }
@@ -77,7 +78,7 @@ enum Route: Codable, Hashable, Sendable {
         case .chat: .ask
         case .studyLibrary, .studySession: .study
         case .mockHome, .mockSetup, .mock: .mock
-        case .question, .paperLbo, .placementTest: nil
+        case .question, .studySet, .placementTest: nil
         }
     }
 }

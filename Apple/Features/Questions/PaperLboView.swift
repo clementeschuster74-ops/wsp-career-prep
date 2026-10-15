@@ -365,12 +365,10 @@ struct PaperLboView: View {
                     Text(verbatim: "Check answer").frame(maxWidth: compact ? CGFloat.infinity : nil)
                 }
                 .pillButton(.brand)
-                .controlSize(compact ? .large : .regular)
                 Button { finish(.revealed) } label: {
                     Text(verbatim: "Show solution").frame(maxWidth: compact ? CGFloat.infinity : nil)
                 }
                 .pillButton(.secondary)
-                .controlSize(compact ? .large : .regular)
             }
             .padding(.top, 24)
         }
@@ -757,7 +755,6 @@ private struct LboSolution: View {
                 Text(verbatim: "Next case").frame(maxWidth: compact ? CGFloat.infinity : nil)
             }
             .pillButton(.brand)
-            .controlSize(compact ? .large : .regular)
             .padding(.top, 28)
         }
     }

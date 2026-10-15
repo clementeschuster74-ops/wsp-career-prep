@@ -43,7 +43,6 @@ struct SessionsGoldenTests {
         let titleFromTopic: [Title]
         let customSessions: [Custom]
         let openLesson: [Open]
-        let coachReply: [String]
     }
 
     static func texts(_ messages: [Sessions.Message]) -> [[String]] {
@@ -94,8 +93,6 @@ struct SessionsGoldenTests {
             #expect(opened.messages.isEmpty, "\(o.lessonId)")
             #expect(opened.plan == nil)
         }
-        // Still the drill's in-place study fallback (DrillPanel)
-        #expect((0..<golden.coachReply.count).map(Sessions.coachReply) == golden.coachReply)
     }
 }
 

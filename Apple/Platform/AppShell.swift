@@ -10,7 +10,7 @@ import SwiftUI
 // SH-40): RootView's `onOpenURL` holds one on the router (`pendingLink`) and the shell applies it
 // once it shows; the welcome shows over a plain launch (W-01, main.tsx's `<Welcome>` wrapper), and
 // a link that comes while it is up waits until the student enters. Paper LBO is the Question
-// Bank's tab (`QuestionBankView(paperLbo:)`), pushed as the /paper-lbo link opens it. The Study
+// Bank's fifth tab in place (`QuestionView.paperLbo`), as the /paper-lbo link opens it. The Study
 // library (the web's /sessions, App.tsx:299-388) is Features/Study/StudyLibraryView.swift.
 //
 // iPad and Mac (regular width, the web at Laptop L): Apple's sidebar (owner, 2026-10-15), a
@@ -332,7 +332,7 @@ enum ShellRules {
         switch route {
         case .question, .chat, .mockSetup: true
         case .studySession(let lesson, _, _, _, _): Sessions.findLesson(lesson, in: catalog) != nil
-        case .paperLbo, .placementTest, .studyLibrary, .mockHome, .mock: false
+        case .studySet, .placementTest, .studyLibrary, .mockHome, .mock: false
         }
     }
 
@@ -414,9 +414,8 @@ private struct RouteDestination: View {
                 #if os(iOS)
                 .navigationTransition(.zoom(sourceID: number, in: zoom))
                 #endif
-        case .paperLbo:
-            // The Question Bank on its Paper LBO tab (App.tsx: /paper-lbo is the bank's tab).
-            QuestionBankView(paperLbo: true)
+        case .studySet(let id):
+            StudySetScreen(id: id)
         case .placementTest(let new):
             PlacementTestView(new: new)
         case .chat:

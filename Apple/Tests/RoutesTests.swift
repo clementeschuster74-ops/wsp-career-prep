@@ -167,7 +167,19 @@ struct RoutesTests {
         legacy.tiers = [.always]
         #expect(try await Self.target("/questions?list=yours&tier=must-know&page=4") == Routes.Target(page: .questions, questionView: legacy))
 
-        #expect(try await Self.target("/paper-lbo") == Routes.Target(page: .questions, path: [.paperLbo]))
+        // Paper LBO is the bank's tab in place, and its list's link is the web's own page.
+        let lbo = QuestionView(yours: false, paperLbo: true)
+        #expect(try await Self.target("/paper-lbo") == Routes.Target(page: .questions, questionView: lbo))
+        #expect(Routes.questionsUrl(lbo) == "/paper-lbo")
+
+        // A set is its own screen over the Sets tab, and a question in it opens over that screen.
+        let sets = StudySets.setView("")
+        #expect(try await Self.target("/questions?list=sets") == Routes.Target(page: .questions, questionView: sets))
+        #expect(try await Self.target("/questions?list=set&set=s-1") == Routes.Target(
+            page: .questions, path: [.studySet(id: "s-1")], questionView: sets))
+        #expect(try await Self.target("/questions/acc-1?list=set&set=s-1") == Routes.Target(
+            page: .questions, path: [.studySet(id: "s-1"), .question(number: "ACC-1", list: StudySets.setView("s-1"))],
+            questionView: sets))
     }
 
     @Test func coachLinks() async throws {
@@ -200,7 +212,7 @@ struct RoutesTests {
         let catalog = try await ContentStore.shared.content()
         let router = Router()
         router.paths[.coach] = [.mockHome]
-        router.paths[.questions] = [.paperLbo]
+        router.paths[.questions] = [.question(number: "ACC-2", list: QuestionView())]
         router.questionView.q = "ebitda"
 
         let landed = router.openLink(DeepLinks.Location("/questions/ACC-1?list=yours"), in: catalog)
@@ -212,8 +224,8 @@ struct RoutesTests {
         #expect(router.paths[.coach] == [.mockHome])
 
         router.openLink(DeepLinks.Location("/paper-lbo"), in: catalog)
-        #expect(router.paths[.questions] == [.paperLbo])
-        #expect(router.questionView == yours)
+        #expect(router.paths[.questions] == [])
+        #expect(router.questionView == QuestionView(yours: false, paperLbo: true))
 
         #expect(router.openLink(DeepLinks.Location("/progress?plan"), in: catalog).plan)
         #expect(router.page == .progress)

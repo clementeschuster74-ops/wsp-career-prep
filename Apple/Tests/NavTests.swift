@@ -27,6 +27,6 @@ struct NavTests {
         #expect(Route.placementTest().page == .progress)
         #expect(Route.placementTest(new: true).page == .progress)
         #expect(coach.allSatisfy { $0.page == .coach })
-        #expect(Route.paperLbo.page == .questions)
+        #expect(Route.question(number: "ACC-1", list: QuestionView()).page == .questions)
     }
 }

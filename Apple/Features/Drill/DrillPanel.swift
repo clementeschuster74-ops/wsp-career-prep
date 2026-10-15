@@ -10,6 +10,13 @@ import SwiftUI
 // Wandering past the question twice earns an offer to continue in the question's study session,
 // which then runs right here (D-25), saved as one of that session's conversations.
 //
+// The study step follows the study session (owner decision 28, unlike the web, which answers from
+// four canned replies and saves them): it first checks that the Coach answers (the session's
+// check). When it doesn't, the step shows the Coach's not-connected state (`CoachNotConnected`,
+// Reconnect checks again) at the end of the conversation, and nothing is started or saved; the
+// drill goes on with its own rules. Connected, a tutor call that fails shows the failed-reply row
+// (`FailedReplyRow`) with Retry response, which sends the same turn again.
+//
 // The host (QuestionDetailView) places it: docked beside the card on iPad and Mac (D-01), a
 // full-screen cover on iPhone. The host also owns its model, one per question as the web keys the
 // panel, so moving between the dock and the cover (an iPad crossing compact and regular in Split
@@ -97,13 +104,17 @@ import SwiftUI
         var chat: @MainActor (Question, [Drill.DrillScore.Point], [DrillAI.Turn], String) async -> DrillAI.ChatReply?
         var explain: @MainActor (Question, [DrillAI.Turn]) async -> DrillAI.ExplainReply?
         var study: @MainActor (SessionAI.Request) async -> SessionAI.SessionReply?
+        /// Whether the Coach answers with its AI ready: the study session's check, run before the
+        /// study step starts.
+        var reach: @MainActor () async -> Bool
 
         static func live(_ progress: ProgressStore) -> AI {
             AI(
                 attempt: { x, turn in await DrillAI.aiAttempt(x, turn, progress: progress) },
                 chat: { x, points, history, text in await DrillAI.aiChat(x, points, history, text, progress: progress) },
                 explain: { x, history in await DrillAI.aiExplain(x, history, progress: progress) },
-                study: { body in await SessionAI.aiSession(body) })
+                study: { body in await SessionAI.aiSession(body) },
+                reach: { await SessionModel.answers(CoachAPI.status()) })
         }
     }
 
@@ -115,6 +126,17 @@ import SwiftUI
         let startedAt: Double
         let allowed: @MainActor () -> Bool
         let messageStart: Int
+    }
+
+    /// One study tutor call, kept so Retry response can send it again: the opening (no text) or a
+    /// student turn, with the conversation as it stood.
+    struct StudyTurn {
+        let text: String
+        let current: String?
+        let start: Int
+        let snapshot: [Message]
+        let allowed: @MainActor () -> Bool
+        var opening: Bool { text.isEmpty }
     }
 
     nonisolated static let PAUSE: Duration = .milliseconds(2500)
@@ -139,10 +161,17 @@ import SwiftUI
     private(set) var busy = false
     private(set) var studyConvo: StudyConversation?
     private(set) var studyCovered: [String] = []
+    /// The Coach didn't answer when the student asked to study: the step shows the Coach's
+    /// not-connected state, and nothing was started or saved (owner decision 28).
+    private(set) var studyUnavailable = false
+    /// The study tutor call that failed, which Retry response sends again.
+    private var failedStudy: StudyTurn?
+    /// A study conversation that isn't saved yet: one the drill just turned into, until the tutor's
+    /// opening lands or the student says something (no empty conversation in History or Search).
+    @ObservationIgnored private var unsavedStudy: String?
 
     @ObservationIgnored private var voiceLive: Bool
     @ObservationIgnored private var playback = 0
-    @ObservationIgnored private var studyTurns = 0
     @ObservationIgnored private var nextId = 0
     @ObservationIgnored private var began = false
     @ObservationIgnored private var tasks: [UUID: Task<Void, Never>] = [:]
@@ -220,9 +249,15 @@ import SwiftUI
 
     var results: Int { messages.count(where: { $0.from == .result }) }
 
+    /// The last study tutor call failed, and no reset or deletion has dropped it since.
+    var studyFailed: Bool { failedStudy?.allowed() == true }
+
     // MARK: Turns
 
     private func add(_ from: Message.From, _ text: String, score: Drill.DrillScore? = nil) {
+        // Whatever comes next, a failed or unreachable study step is behind it.
+        failedStudy = nil
+        studyUnavailable = false
         nextId += 1
         messages.append(Message(id: nextId, from: from, text: text, score: score))
         persistStudy()
@@ -251,7 +286,8 @@ import SwiftUI
     }
 
     /// One student turn, from any mode. AI scores and replies when it's set up; otherwise the local
-    /// rules do. nil when a reset (or deleting the question or its conversation) made it stale.
+    /// rules do. nil when a reset (or deleting the question or its conversation) made it stale, or
+    /// when the study tutor's reply failed (the chat then offers Retry response).
     func respond(_ text: String) async -> Next? {
         let stage = self.stage
         let before = messages
@@ -262,6 +298,8 @@ import SwiftUI
         let allowed: @MainActor () -> Bool = { questionAllowed() && (convo?.allowed() ?? true) && !Task.isCancelled }
         guard allowed() else { return nil }
         if renewed, stage.isStudy { move(to: .study(current: nil)) }
+        // A line said to the tutor is saved, whatever the tutor does with it.
+        if stage.isStudy { unsavedStudy = nil }
         add(.student, text)
         busy = true
         defer { busy = false }
@@ -272,18 +310,8 @@ import SwiftUI
         case .done(let score, let drift):
             return await followUp(text, score: score, drift: drift, x: x, before: before, start: start, allowed: allowed)
         case .study(let current):
-            let reply = await studyTurn(text, current: renewed ? nil : current, allowed: allowed, start: start, snapshot: before)
-            guard allowed() else { return nil }
-            let say: String
-            if let said = reply?.reply, !said.isEmpty {
-                say = said
-            } else {
-                say = Sessions.coachReply(studyTurns)
-                studyTurns += 1
-            }
-            add(.coach, say)
-            if let reply { move(to: .study(current: reply.current)) }
-            return Next(say: say)
+            return await sendStudy(
+                StudyTurn(text: text, current: renewed ? nil : current, start: start, snapshot: before, allowed: allowed))
         }
     }
 
@@ -443,7 +471,9 @@ import SwiftUI
         return reply
     }
 
-    private func startStudyConversation(_ messageStart: Int) -> StudyConversation {
+    /// A new study conversation from `messageStart`, saved at once unless `unsaved` (the drill
+    /// turning into one, saved once the tutor's opening lands).
+    private func startStudyConversation(_ messageStart: Int, unsaved: Bool = false) -> StudyConversation {
         let convo = Progress.newConversation()
         let questionAllowed = progress.progressWriteGuard(base.id)
         let conversationAllowed = progress.progressWriteGuard(convo.id)
@@ -452,9 +482,9 @@ import SwiftUI
             allowed: { questionAllowed() && conversationAllowed() }, messageStart: messageStart)
         let previous = studyConvo?.messageStart
         studyConvo = next
+        unsavedStudy = unsaved ? next.id : nil
         if messageStart != previous {
             studyCovered = []
-            studyTurns = 0
         }
         persistStudy()
         return next
@@ -462,7 +492,7 @@ import SwiftUI
 
     /// Saves the study conversation as it stands (the web's effect on its parts).
     private func persistStudy() {
-        guard let convo = studyConvo, let lesson, convo.allowed() else { return }
+        guard let convo = studyConvo, convo.id != unsavedStudy, let lesson, convo.allowed() else { return }
         progress.saveConversation(
             Progress.Conversation(
                 id: convo.id, lessonId: lesson.id, startedAt: convo.startedAt, updatedAt: convo.startedAt,
@@ -472,30 +502,77 @@ import SwiftUI
                 current: stage.studyCurrent, covered: studyCovered))
     }
 
-    /// "Study the concepts" and the handoff's button: the drill switches to the question's study
-    /// session right here, the conversation so far staying above.
+    /// "Study the concepts", the handoff's button and Reconnect: once the Coach answers, the drill
+    /// switches to the question's study session right here, the conversation so far staying above.
+    /// When it doesn't, the step shows the Coach's not-connected state and nothing is started or
+    /// saved (owner decision 28); the drill itself goes on with its own rules.
     @discardableResult
     func becomeStudy() -> Task<Void, Never>? {
-        guard let lesson else { return nil }
-        let start = (studyConvo.map { !$0.allowed() } ?? false) ? messages.count : (studyConvo?.messageStart ?? 0)
-        let convo = startStudyConversation(start)
-        move(to: .study(current: nil))
+        guard lesson != nil, !busy else { return nil }
+        studyUnavailable = false
         busy = true
-        let snapshot = messages
         return run { [self] in
-            let reply = await studyTurn("", current: nil, allowed: convo.allowed, start: convo.messageStart, snapshot: snapshot)
+            let answers = await ai.reach()
+            guard !Task.isCancelled else { return }
+            guard answers else {
+                studyUnavailable = true
+                busy = false
+                return
+            }
+            let start = (studyConvo.map { !$0.allowed() } ?? false) ? messages.count : (studyConvo?.messageStart ?? 0)
+            let convo = startStudyConversation(start, unsaved: true)
+            move(to: .study(current: nil))
+            let next = await sendStudy(
+                StudyTurn(
+                    text: "", current: nil, start: convo.messageStart, snapshot: messages,
+                    allowed: { convo.allowed() && !Task.isCancelled }))
             busy = false
-            guard convo.allowed(), !Task.isCancelled else { return }
-            // Says first that this is one of the real study sessions, also under Study Sessions,
-            // started here; the coach (or, without AI, a plain question) picks up from there.
-            let lead = "OK, this question is covered in our \(lesson.title) study session. You can always find it under Study Sessions, but we'll start it right here."
-            let opener = reply.flatMap { $0.reply.isEmpty ? nil : $0.reply }
-                ?? "Before we get into it, what do you already know about this, and which part feels least clear?"
-            let say = "\(lead) \(opener)"
-            add(.coach, say)
-            move(to: .study(current: reply?.current))
-            if showing == .voice { ask(say) }
+            if let next, showing == .voice { ask(next.say) }
         }
+    }
+
+    /// Retry response: sends the failed study tutor call again.
+    @discardableResult
+    func retryStudy() -> Task<Void, Never>? {
+        guard let turn = failedStudy, turn.allowed(), !busy else { return nil }
+        failedStudy = nil
+        busy = true
+        return run { [self] in
+            let next = await sendStudy(turn)
+            busy = false
+            if let next, showing == .voice { ask(next.say) }
+        }
+    }
+
+    /// One study tutor call and its reply in the chat; nil when it's stale or failed. A failed call
+    /// is kept for Retry response, which lives in the chat, so voice mode steps aside for it.
+    private func sendStudy(_ turn: StudyTurn) async -> Next? {
+        guard let lesson else { return nil }
+        let reply = await studyTurn(
+            turn.text, current: turn.current, allowed: turn.allowed, start: turn.start, snapshot: turn.snapshot)
+        guard turn.allowed() else { return nil }
+        guard let reply, !reply.reply.isEmpty else {
+            failedStudy = turn
+            if voiceLive {
+                playback += 1
+                voiceLive = false
+                speech.stop()
+                speech.transcript = ""
+                showing = .chat
+                focusOrb = false
+            }
+            return nil
+        }
+        // The tutor answered: the conversation is saved from here on.
+        unsavedStudy = nil
+        // The opening says first that this is one of the real study sessions, also under Study
+        // Sessions, started here; the tutor picks up from there.
+        let say = turn.opening
+            ? "OK, this question is covered in our \(lesson.title) study session. You can always find it under Study Sessions, but we'll start it right here. \(reply.reply)"
+            : reply.reply
+        add(.coach, say)
+        move(to: .study(current: reply.current))
+        return Next(say: say)
     }
 
     // MARK: Voice mode. Mute turns off only the mic: the interviewer still speaks.
@@ -866,6 +943,16 @@ struct DrillPanel: View {
                     }
                 }
             }
+            // A failed study reply, or the Coach not connected, shows at the end of the
+            // conversation: kept in view, and a failed reply read out, as the reply it stands in
+            // for would have been (the not-connected state reads its own heading).
+            .onChange(of: model.studyFailed || model.studyUnavailable) { _, shown in
+                guard shown else { return }
+                if model.studyFailed { FailedReplyRow.announce(failure: CoachAPI.Failure.other.message) }
+                withAnimation(Motion.resolved(Motion.navigation, reduceMotion: reduceMotion)) {
+                    proxy.scrollTo(End.id, anchor: .bottom)
+                }
+            }
         }
     }
 
@@ -889,6 +976,13 @@ struct DrillPanel: View {
         VStack(alignment: .leading, spacing: 16) {
             ForEach(model.messages) { message in
                 row(message)
+            }
+            if model.studyFailed {
+                FailedReplyRow(failure: CoachAPI.Failure.other.message) { _ = model.retryStudy() }
+            }
+            if model.studyUnavailable {
+                CoachNotConnected(held: nil) { _ = model.becomeStudy() }
+                    .padding(.vertical, 24)
             }
             if model.busy {
                 Typing(label: "Coach is thinking")

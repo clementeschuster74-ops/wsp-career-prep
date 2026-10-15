@@ -112,7 +112,7 @@ struct AppShellTests {
         #expect(ShellRules.welcomeDue(seen: false, linked: false, page: .progress, paths: [.questions: []]))
         #expect(ShellRules.welcomeDue(
             seen: false, linked: false, page: .progress,
-            paths: [.progress: [], .questions: [.paperLbo], .coach: [.chat, .mockHome]]))
+            paths: [.progress: [], .questions: [.question(number: "ACC-1", list: QuestionView())], .coach: [.chat, .mockHome]]))
         #expect(!ShellRules.welcomeDue(seen: false, linked: false, page: .progress, paths: [:], plan: true))
         #expect(!ShellRules.welcomeDue(seen: true, linked: false, page: .progress, paths: [:]))
         #expect(!ShellRules.welcomeDue(seen: false, linked: true, page: .progress, paths: [:]))
@@ -144,7 +144,6 @@ struct AppShellTests {
         #expect(!ShellRules.isFocusScreen(.studySession(lesson: "no-such-session"), in: catalog))
         #expect(!ShellRules.isFocusScreen(.studyLibrary(topic: nil, status: nil, q: ""), in: catalog))
         #expect(!ShellRules.isFocusScreen(.mockHome, in: catalog))
-        #expect(!ShellRules.isFocusScreen(.paperLbo, in: catalog))
         #expect(!ShellRules.isFocusScreen(.placementTest(), in: catalog))
     }
 

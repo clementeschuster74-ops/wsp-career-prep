@@ -92,10 +92,12 @@ import Testing
         func clean() { UserDefaults().removePersistentDomain(forName: suite) }
     }
 
-    /// No AI here (every call fails), so this is the rule-based flow, as the web's test setup.
+    /// No AI here (every call fails, the Coach doesn't answer), so this is the rule-based flow, as
+    /// the web's test setup.
     static func offline() -> DrillPanelModel.AI {
         DrillPanelModel.AI(
-            attempt: { _, _ in nil }, chat: { _, _, _, _ in nil }, explain: { _, _ in nil }, study: { _ in nil })
+            attempt: { _, _ in nil }, chat: { _, _, _, _ in nil }, explain: { _, _ in nil }, study: { _ in nil },
+            reach: { false })
     }
 
     static func acc5() async throws -> (Catalog, Question) {
@@ -296,6 +298,7 @@ import Testing
         let fresh = Gate<SessionAI.SessionReply?>()
         let requests = Recorder<SessionAI.Request>()
         let priorCalls = established ? 2 : 1
+        h.ai.reach = { true }
         h.ai.study = { body in
             requests.add(body)
             let n = requests.items.count
@@ -318,8 +321,9 @@ import Testing
         }
         await until { requests.items.count == priorCalls }
         #expect(requests.items.count == priorCalls)
-        #expect(h.progress.state.conversations.count == 1)
-        let previousId = try #require(h.progress.state.conversations.keys.first)
+        // A study conversation is saved once the tutor's opening lands, not while it's on its way.
+        #expect(h.progress.state.conversations.count == (established ? 1 : 0))
+        let previousId = h.progress.state.conversations.keys.first
 
         h.progress.resetProgress()
         pending.open(
@@ -366,6 +370,87 @@ import Testing
         #expect(saved.first?.current == "fresh")
         #expect(h.progress.state.sessions.values.first?.mapValues(\.status) == ["fresh": .understood])
         #expect(h.progress.state.drills.isEmpty)
+    }
+
+    // MARK: The study step without AI (owner decision 28)
+
+    /// The Coach doesn't answer: the step shows not connected, nothing is started or saved, and
+    /// the drill goes on with its own rules. Reconnect checks again.
+    @Test func studyWithTheCoachNotConnectedStartsAndSavesNothing() async throws {
+        let (catalog, x) = try await Self.acc5()
+        var h = Harness(catalog: catalog)
+        defer { h.clean() }
+        h.ai.attempt = { _, _ in Self.scored }
+        let studied = Recorder<SessionAI.Request>()
+        h.ai.study = { body in
+            studied.add(body)
+            return nil
+        }
+        let m = h.model(x, .chat)
+        await say(m, "Synthetic answer")
+        let before = m.messages
+        await m.becomeStudy()?.value
+        #expect(m.studyUnavailable)
+        #expect(!m.stage.isStudy)
+        #expect(!m.busy)
+        #expect(m.messages == before)
+        #expect(studied.items.isEmpty)
+        #expect(h.progress.state.conversations.isEmpty)
+        #expect(h.progress.state.sessions.isEmpty)
+
+        // The student carries on with the drill: the state goes, the drill answers as before.
+        await say(m, "Synthetic follow-up")
+        #expect(!m.studyUnavailable)
+        #expect(!m.stage.isStudy)
+        #expect(m.messages.last?.from != .student)
+        #expect(h.progress.state.conversations.isEmpty)
+    }
+
+    /// Connected, a tutor call that fails shows Retry response (no canned reply), which sends the
+    /// same turn again; the student's line stays saved as it was.
+    @Test func aFailedStudyReplyOffersRetryWithTheSameTurn() async throws {
+        let (catalog, x) = try await Self.acc5()
+        var h = Harness(catalog: catalog)
+        defer { h.clean() }
+        h.ai.attempt = { _, _ in Self.scored }
+        h.ai.reach = { true }
+        // Every other call fails: the opening, its retry, a student turn, its retry.
+        let requests = Recorder<SessionAI.Request>()
+        h.ai.study = { body in
+            requests.add(body)
+            return requests.items.count.isMultiple(of: 2)
+                ? SessionAI.SessionReply(reply: "Synthetic tutor reply", current: "c1", updates: []) : nil
+        }
+        let m = h.model(x, .chat)
+        await say(m, "Synthetic answer")
+
+        // The opening fails: Retry, no coach line, and no conversation saved (nothing in History
+        // or Search); it's saved once the opening lands.
+        let count = m.messages.count
+        await m.becomeStudy()?.value
+        #expect(m.stage.isStudy)
+        #expect(m.studyFailed)
+        #expect(m.messages.count == count)
+        #expect(h.progress.state.conversations.isEmpty)
+        await m.retryStudy()?.value
+        #expect(!m.studyFailed)
+        #expect(h.progress.state.conversations.count == 1)
+        #expect(requests.items.count == 2)
+        #expect(requests.items[1].text.isEmpty)
+        #expect(m.messages.last?.text.hasSuffix("Synthetic tutor reply") == true)
+        #expect(m.messages.last?.text.hasPrefix("OK, this question is covered in our") == true)
+
+        // A student turn fails: their line is saved, Retry sends the same words.
+        await say(m, "Synthetic study question")
+        #expect(m.studyFailed)
+        #expect(m.messages.last?.text == "Synthetic study question")
+        let saved = try #require(h.progress.state.conversations.values.first)
+        #expect(saved.messages.last == WSPPrep.Progress.Message(from: .student, text: "Synthetic study question"))
+        await m.retryStudy()?.value
+        #expect(!m.studyFailed)
+        #expect(requests.items.last?.text == "Synthetic study question")
+        #expect(m.messages.last?.text == "Synthetic tutor reply")
+        #expect(h.progress.state.conversations.values.first?.messages.last == WSPPrep.Progress.Message(from: .coach, text: "Synthetic tutor reply"))
     }
 
     // MARK: DrillPanel.test.tsx (voice)
