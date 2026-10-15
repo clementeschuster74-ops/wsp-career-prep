@@ -367,10 +367,8 @@ struct FilterButtons: View {
     var body: some View {
         FilterFlow(spacing: 8) {
             ForEach(facets) { f in
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 6) { options(f) }
-                    VStack(alignment: .leading, spacing: 6) { options(f) }
-                }
+                // Its options wrap as they need to, so a facet never flips between a row and a column.
+                FilterFlow(spacing: 6) { options(f) }
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel(Text(verbatim: f.label))
             }
@@ -399,7 +397,8 @@ struct FilterButtons: View {
             #if os(iOS)
             .controlSize(.large)
             #endif
-            .font(.inter(on ? .medium : .regular, size: 12.5, relativeTo: .footnote))
+            // One weight on and off: the fill shows the change, and the label never widens.
+            .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
             .tint(on ? color : Color.ink)
     }
 }
