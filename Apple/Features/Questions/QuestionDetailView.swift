@@ -16,14 +16,19 @@ import SwiftUI
 // N wordings chips and what they open), the action row (Reveal answer at the left; Mastered, Star,
 // Weak, Ask Coach and … at the right), then Back / N of M / Next. The card's side edges step too.
 //
-// iPhone (the web at 375 px): what moved and why.
-// - The web's top row (‹ Questions, the Filters and Contents icons, already icon-only at 375 px)
-//   becomes the system navigation bar: its back button is "‹ Questions", and Filters and Contents
-//   are its two trailing buttons with the web's icons and badge. The page's content then starts
-//   with the card, so the question is the first thing under the bar.
-// - Filters opens a sheet (medium and large detents) with the web panel's content (the Browsing
-//   line, the filter buttons, Clear all) in place of the web's popover; Contents opens a sheet
-//   with the web drawer's content (full width on the web's phone too).
+// Every width: what moved and why. The web's top row is the system navigation bar, per Apple's
+// guidelines (the system back button and its edge swipe at every depth, the page's name as the
+// title). Its "‹ Questions" is the bar's back button (its long-press history lists the levels
+// under it); the title is the question's number, the web's aria-current crumb, inline on iOS,
+// with the topic as the Mac window's subtitle; Filters and Contents are the bar's trailing items.
+// The page's content then starts with the card, so the question is the first thing under the bar.
+// The card's own breadcrumb stays as the web draws it.
+//
+// iPhone (the web at 375 px):
+// - Filters and Contents are the web's icons (already icon-only at 375 px), Filters with its
+//   count badge. Filters opens a sheet (medium and large detents) with the web panel's content
+//   (the Browsing line, the filter buttons, Clear all) in place of the web's popover; Contents
+//   opens a sheet with the web drawer's content (full width on the web's phone too).
 // - Back / N of M / Next is a bar fixed at the bottom (`.safeAreaInset`), as the web fixes it
 //   under 640 px, in the thumb's reach, above the home indicator.
 // - The difficulty takes its own line under the breadcrumb when they don't fit side by side, as
@@ -33,25 +38,28 @@ import SwiftUI
 // Nothing else moved: the card's own components (the reveal button full width, the marks, the
 // chips, the … menu) are the web's at 375 px.
 //
-// iPad and Mac follow the web at Laptop L: the web's top row inside the page (the system back
-// button is hidden, the web's ‹ Questions takes its place), the Filters popover, the Contents
-// drawer sliding in from the right edge (420 pt), Shortcuts, the card's edges on pointer hover, and
-// the drill docked at the right edge beside the card, its left edge dragging it wider or narrower
-// (340 pt to 60% of the window, arrow keys, Home and End, Return or a double click to reset; the
-// width is remembered). Keys on every device with a keyboard: ← → step, Space or Return reveals or
-// hides the answer, Escape closes the docked Coach; none while Contents is open or a field types.
+// iPad and Mac follow the web at Laptop L: Filters and Contents are the bar's text items (the
+// web's labels, Filters with its count), the Filters popover, the Contents drawer sliding in from
+// the right edge (420 pt), Shortcuts, the card's edges on pointer hover, and the drill docked at
+// the right edge beside the card, its left edge dragging it wider or narrower (340 pt to 60% of
+// the window, arrow keys, Home and End, Return or a double click to reset; the width is
+// remembered). Keys on every device with a keyboard: ← → step, Space or Return reveals or hides
+// the answer, Escape closes the docked Coach; none while Contents is open or a field types. The
+// Mac's back is also ⌘[.
 //
 // Previous, Next, Contents and filter changes stay on this screen (the web replaces its address):
 // the route keeps the question first opened, and `router.replaceInPlace` records the one shown as
-// the window's place, so a relaunch reopens it. Back (the web's button or the system's) returns to the list:
-// opened from the list it is a plain pop that keeps the list as it was; otherwise the list shows
-// the walk's own view, as the web navigates to the list's address.
+// the window's place, so a relaunch reopens it. Back (the system's button or swipe) returns to the
+// list (`departed`): opened from the list it is a plain pop that keeps the list as it was;
+// otherwise the list shows the walk's own view, as the web navigates to the list's address. A
+// deleted question leaves with `leave(to:back:)`.
 //
-// Native touches: the Filters and Contents sheets, the note sheet and the Filters and Shortcuts
-// popovers are the system's (no painted background: Liquid Glass at the medium detent and in
-// popovers on iOS 26 and macOS 26); the panels, rows and fields inside keep the web look. The
-// Contents drawer on iPad and Mac is the web's own and keeps its Surface; its topic select is the
-// system's (`systemSelect()`).
+// Native touches: the system navigation bar on every width (back, the number as title, the Mac's
+// topic subtitle, Filters and Contents as bar items); the Filters and Contents sheets, the note
+// sheet and the Filters and Shortcuts popovers are the system's (no painted background: Liquid
+// Glass at the medium detent and in popovers on iOS 26 and macOS 26); the panels, rows and fields
+// inside keep the web look. The Contents drawer on iPad and Mac is the web's own and keeps its
+// Surface; its topic select is the system's (`systemSelect()`).
 struct QuestionDetailView: View {
     let number: String
     let list: QuestionView
@@ -181,16 +189,19 @@ struct QuestionDetailView: View {
         }
         .onChange(of: x.id) { stepped() }
         .onChange(of: DrillSlot.Key(question: x.id, open: drillMode != nil), initial: true) { syncDrill(x) }
-        #if os(iOS)
-        .toolbar(regular ? .hidden : .automatic, for: .navigationBar)
+        // The bar names the question (the web's aria-current crumb); the Mac adds its topic.
+        .navigationTitle(Text(verbatim: x.number))
+        #if os(macOS)
+        .navigationSubtitle(Text(verbatim: walk.chapterOf(x)))
+        #endif
         .toolbar {
-            if !regular {
-                ToolbarItemGroup(placement: .primaryAction) {
-                    filtersButton(walk, compact: true)
-                    contentsButton(compact: true)
-                }
+            ToolbarItemGroup(placement: .primaryAction) {
+                filtersButton(walk)
+                contentsButton()
             }
         }
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
         .sheet(isPresented: Binding(get: { contentsOpen && !regular }, set: { contentsOpen = $0 })) {
             contents(walk, chrome: true)
                 .presentationDetents([.medium, .large])
@@ -199,7 +210,6 @@ struct QuestionDetailView: View {
             if let drillModel { drillPanel(walk, drillModel) }
         }
         #endif
-        .navigationBarBackButtonHidden(regular)
         .sheet(item: $dialog) { which in
             switch which {
             case .note: NoteSheet(question: x, note: progress.noteOf(x.id) ?? "")
@@ -215,14 +225,13 @@ struct QuestionDetailView: View {
         .sensoryFeedback(.impact(weight: .light), trigger: shownFor)
     }
 
-    /// The question's column: the top row, the card centered in the room under it, and on iPhone
+    /// The question's column: the card centered in the room under the bar, and on iPhone
     /// the bottom bar.
     @ViewBuilder private func main(_ walk: QuestionWalk) -> some View {
         GeometryReader { outer in
             ScrollViewReader { scroller in
                 ScrollView {
                     VStack(spacing: 0) {
-                        if regular { topRow(walk) }
                         QuestionCard(
                             walk: walk,
                             revealed: shownFor == walk.open.id,
@@ -241,10 +250,10 @@ struct QuestionDetailView: View {
                             onDialog: { dialog = $0 },
                             onDelete: { askDelete(walk) }
                         )
-                        // The card sits centered in the room under the top row, as the web's
+                        // The card sits centered in the room under the bar, as the web's
                         // `margin-block: auto`; a revealed answer grows it from there.
-                        .frame(minHeight: max(0, outer.size.height - (regular ? 68 + 48 : 24)))
-                        .padding(.vertical, regular ? 0 : 12)
+                        .frame(minHeight: max(0, outer.size.height - 24 - (regular ? 48 : 0)))
+                        .padding(.vertical, 12)
                     }
                     .id("top")
                     .frame(maxWidth: 900)
@@ -274,43 +283,23 @@ struct QuestionDetailView: View {
         }
     }
 
-    /// The web's top row (iPad and Mac): ‹ Questions at the left, Filters and Contents at the right.
-    private func topRow(_ walk: QuestionWalk) -> some View {
-        HStack(spacing: 4) {
-            Button { leave(to: walk.backView, back: true) } label: {
-                HStack(spacing: 6) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 13, weight: .semibold))
-                        .accessibilityHidden(true)
-                    Text(verbatim: "Questions")
-                }
-                .font(webFont(13.5, .medium))
-                .padding(.leading, 6)
-                .padding(.trailing, 12)
-                .frame(minHeight: 44)
-            }
-            .buttonStyle(TopRowStyle(muted: true))
-            .accessibilityLabel(Text(verbatim: "Back to Questions"))
-            .padding(.leading, -6)
-            Spacer(minLength: 0)
-            filtersButton(walk, compact: false)
-            contentsButton(compact: false)
-                .padding(.trailing, -12)
-        }
-        .frame(minHeight: 56)
-        .padding(.vertical, 6)
-    }
-
     // MARK: - Filters and Contents
 
-    private func filtersButton(_ walk: QuestionWalk, compact: Bool) -> some View {
+    /// The bar's Filters: the web's icon on iPhone (as at 375 px), its "Filters" label on iPad and
+    /// Mac, with the count of filters on either way.
+    private func filtersButton(_ walk: QuestionWalk) -> some View {
         let on = walk.filters.count
-        return Button { filtersOpen.toggle() } label: {
+        return barButton(open: filtersOpen) {
+            filtersOpen.toggle()
+        } label: {
             HStack(spacing: 8) {
-                Image(systemName: "slider.horizontal.3")
-                    .font(.system(size: compact ? 17 : 14, weight: .medium))
-                    .accessibilityHidden(true)
-                if !compact { Text(verbatim: "Filters") }
+                if regular {
+                    Text(verbatim: "Filters")
+                } else {
+                    Image(systemName: "slider.horizontal.3")
+                        .font(.system(size: 17, weight: .medium))
+                        .accessibilityHidden(true)
+                }
                 if on > 0 {
                     Text(verbatim: "\(on)")
                         .font(webFont(10.5, .semibold))
@@ -323,11 +312,7 @@ struct QuestionDetailView: View {
                         .accessibilityHidden(true)
                 }
             }
-            .font(webFont(13.5))
-            .padding(.horizontal, compact ? 0 : 12)
-            .frame(minWidth: 44, minHeight: 44)
         }
-        .buttonStyle(TopRowStyle(muted: false, open: filtersOpen))
         .accessibilityLabel(Text(verbatim: on > 0 ? "Filters (\(on) on)" : "Filters"))
         .accessibilityValue(Text(verbatim: filtersOpen ? "Expanded" : "Collapsed"))
         .popover(isPresented: Binding(get: { filtersOpen && regular }, set: { filtersOpen = $0 }), arrowEdge: .top) {
@@ -357,20 +342,35 @@ struct QuestionDetailView: View {
         }
     }
 
-    private func contentsButton(compact: Bool) -> some View {
-        Button { contentsOpen = true } label: {
-            HStack(spacing: 8) {
+    /// The bar's Contents: the web's icon on iPhone, its "Contents" label on iPad and Mac.
+    private func contentsButton() -> some View {
+        barButton(open: false) {
+            contentsOpen = true
+        } label: {
+            if regular {
+                Text(verbatim: "Contents")
+            } else {
                 Image(systemName: "list.number")
-                    .font(.system(size: compact ? 17 : 14, weight: .medium))
+                    .font(.system(size: 17, weight: .medium))
                     .accessibilityHidden(true)
-                if !compact { Text(verbatim: "Contents") }
             }
-            .font(webFont(13.5))
-            .padding(.horizontal, compact ? 0 : 12)
-            .frame(minWidth: 44, minHeight: 44)
         }
-        .buttonStyle(TopRowStyle(muted: false))
         .accessibilityLabel(Text(verbatim: "Contents"))
+    }
+
+    /// A bar button: the system's text item on iPad and Mac; on iPhone the web's icon button as
+    /// built (44 pt, the top row's tint when pressed or open).
+    @ViewBuilder private func barButton<Face: View>(open: Bool, action: @escaping () -> Void, @ViewBuilder label: () -> Face) -> some View {
+        if regular {
+            Button(action: action, label: label)
+        } else {
+            Button(action: action) {
+                label()
+                    .font(webFont(13.5))
+                    .frame(minWidth: 44, minHeight: 44)
+            }
+            .buttonStyle(TopRowStyle(muted: false, open: open))
+        }
     }
 
     private func contents(_ walk: QuestionWalk, chrome: Bool) -> some View {
@@ -2120,7 +2120,7 @@ private struct NoteSheet: View {
 
 // MARK: - Styles and pieces
 
-/// The page's top-row buttons (‹ Questions, Filters, Contents, Shortcuts): no fill at rest, Row Tint
+/// The iPhone bar's Filters and Contents and the card's Shortcuts (the web's top-row buttons): no fill at rest, Row Tint
 /// and Ink Strong under the pointer or a finger, a 10 pt radius.
 private struct TopRowStyle: ButtonStyle {
     let muted: Bool

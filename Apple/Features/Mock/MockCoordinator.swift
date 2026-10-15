@@ -13,20 +13,24 @@ import SwiftUI
 // this screen with it (M-26). Voice (M-28) is the web's browser speech: on-device recognition and
 // spoken replies through `ConversationVoice`, opened once when the start screen asked for it.
 //
-// iPhone presentation, against the web at 375 px (shot mobile/35-mock-new): the web's breadcrumb row
-// (back box, "Study /", the Mock chip, "Setup") becomes the system navigation bar through
-// `.coachBreadcrumb` (Back, the Mock chip and "Setup" as the title); "AI Coach /" is already hidden
-// on the web at this width. The rest keeps the web's phone layout and order: the coordinator's lines
-// and the student's bubbles, then the open question's card in the flow of the page (filling the
-// screen when the thread is short, so the card sits at the bottom, as the web's stage does), then
-// "Type instead". As on the web the card replaces the composer; "Type instead" (or "Something else"
-// in the card) swaps in the composer, which rides above the keyboard in the bottom safe-area inset
-// with "Show choices" over it. Nothing is hidden or reordered. iPad and Mac follow Laptop L
-// (laptop-l/35-mock-new): the web's breadcrumb bar pinned at the top, the thread in an 820 pt
-// column, and the card docked above the composer at the bottom, both always shown (no switch). At
-// accessibility text sizes, or in a window too short for the docked card, the card goes into the
-// page flow as on the phone (the web's stage scrolls as one piece at 200% zoom) while the composer
-// stays docked.
+// What moved and why, on every width: the web's breadcrumb row (back box, "AI Coach / Study /",
+// the Mock chip, "Setup") is the system navigation bar through `.coachBreadcrumb` (Apple's
+// guidelines: the system back button and edge swipe at every depth): Back, with the rest of the
+// stack in its long-press list, the Mock chip and "Setup" as the title (the Mac's window title).
+// "AI Coach" is the AI Coach tab or sidebar item.
+// iPhone presentation, against the web at 375 px (shot mobile/35-mock-new): the rest keeps the
+// web's phone layout and order: the coordinator's lines and the student's bubbles, then the open
+// question's card in the flow of the page (filling the screen when the thread is short, so the card
+// sits at the bottom, as the web's stage does), then "Type instead". As on the web the card
+// replaces the composer; "Type instead" (or "Something else" in the card) swaps in the composer,
+// which rides above the keyboard in the bottom safe-area inset with "Show choices" over it. Nothing
+// is hidden or reordered. iPad and Mac follow Laptop L (laptop-l/35-mock-new): the thread in an
+// 820 pt column, and the card docked above the composer at the bottom, both always shown (no
+// switch). At accessibility text sizes, or in a window too short for the docked card, the card goes
+// into the page flow as on the phone (the web's stage scrolls as one piece at 200% zoom) while the
+// composer stays docked.
+// Native touches: the system back button with its long-press history and edge swipe at every
+// depth; the Mock chip in the bar's principal slot.
 
 /// One new mock interview's setup: the AI Coach destination's `Route.mockSetup`. `start` is a
 /// suggested interview's id (or an old link's list), `message` the student's first message from
@@ -650,7 +654,7 @@ private struct MockSetupScreen: View {
         }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
         .background(.page)
-        .coachBreadcrumb(.mock, current: "Setup", maxWidth: 820, gutter: gutter)
+        .coachBreadcrumb(.mock, current: "Setup")
         .conversationVoice(audio, draft: $model.draft, reply: model.lastAgentText, active: active)
         .onChange(of: active, initial: true) { _, on in model.active = on }
         .onAppear {

@@ -11,12 +11,12 @@ import SwiftUI
 // once it shows; the welcome shows over a plain launch (W-01, main.tsx's `<Welcome>` wrapper), and
 // a link that comes while it is up waits until the student enters. Paper LBO is the Question
 // Bank's tab (`QuestionBankView(paperLbo:)`), pushed as the /paper-lbo link opens it. The Study library (the web's /sessions, App.tsx:299-388) is drawn here
-// too, as on the web: breadcrumb and role, "Study sessions", the overview, then All sessions with
-// its search, topic tabs with counts and Status filter (S-01, S-09, S-10, S-11).
+// too, as on the web: "Study sessions" (the bar title), the role, the overview, then All sessions
+// with its search, topic tabs with counts and Status filter (S-01, S-09, S-10, S-11).
 //
 // iPad and Mac (regular width, the web at Laptop L): the web's sidebar (Platform/Sidebar.swift)
 // beside the workspace in an HStack, the search palette over both while `router.searching`
-// (Features/Search, ⌘K), the web's breadcrumb on AI Coach pages. On iPad every destination opened
+// (Features/Search, ⌘K). On iPad every destination opened
 // so far stays alive while hidden, so a mock, the Resume/Networking editor and the Chat keep their
 // state and an unfinished setup keeps its draft (SH-33, M-09); a hidden one is inert (no hits, no
 // shortcuts, hidden from VoiceOver). On the Mac only the destination showing is built
@@ -28,6 +28,11 @@ import SwiftUI
 // that lay out against it. On the Mac the window toolbar has no background of its own, so the
 // sidebar's wash and the page run the window's full height under the window controls (no grey
 // title strip); the window title is the page's own navigation title.
+// Every width: the web's in-page breadcrumb on AI Coach pages, its back box and its crumb links,
+// are the system navigation bar (`coachBreadcrumb`, Breadcrumb.swift): the system back button with
+// its long-press history and edge swipe at every depth (Apple's guidelines), and the page's name as
+// the bar title. The Study library's "Study sessions" heading is its bar title, and at regular width
+// its role picker (the web's breadcrumb row's end) is a toolbar item.
 //
 // iPhone (compact width), against the web at 375 px: what moved and why.
 // - The web's 52 px top bar and its full-screen Menu become the system bottom tab bar (owner,
@@ -39,16 +44,15 @@ import SwiftUI
 //   a hardware keyboard selects it. A result opens in its own tab (the selection follows
 //   `router.page`; any navigation, `Router.navigations`, closes Search and More).
 // - The top bar's New conversation (shown on AI Coach pages) is a toolbar button in the navigation
-//   bar of every AI Coach screen: the start screen's, and `coachBreadcrumb`'s on the others.
+//   bar of every AI Coach screen: the start screen's, and `coachBreadcrumb`'s on the others except
+//   the Chat, whose New chat is its one pencil (spec, Chat bars).
 // - The menu's Resume Builder, Networking and Books rows, and its profile footer (role, Depth,
 //   Dark theme), are the More tab: those three rows first, in the web's order, then the profile
 //   sections (ProfileSections) and the gateway's settings. A link to one of the three selects More
 //   with that page pushed over the list, so Back returns to More; the editor moving between Resume
 //   Builder and Networking swaps that page in place, without leaving More. More reopens on the page
 //   left open there after another tab; tapping the More tab while it shows returns to its list.
-// - The web's in-page breadcrumb on AI Coach pages is the system navigation bar (back button and
-//   title; `coachBreadcrumb`); the Study library keeps its "Study sessions" heading in the page.
-//   The library's role picker is hidden, as the web hides it at 600 px and below.
+// - The library's role picker is hidden, as the web hides it at 600 px and below.
 // - The Progress "…" menu stays on the Progress page. The Demo flask is deferred (owner sign-off on
 //   demo data).
 // - Progress's navigation bar shows the Wall Street Prep wordmark (the web's phone top bar logo)
@@ -421,8 +425,8 @@ private struct RouteDestination: View {
         case .placementTest(let new):
             PlacementTestView(new: new)
         case .chat(let thread):
-            // The Chat draws the web's Ask breadcrumb bar itself (SH-44, `.ask-crumb`).
-            ChatView(thread: thread, gutter: gutter)
+            // The web's Ask breadcrumb is the Chat's navigation bar (SH-44, `.ask-crumb`).
+            ChatView(thread: thread)
         case .studyLibrary(let topic, let status, let q):
             StudyLibraryView(route: route, topic: topic, status: status, q: q, gutter: gutter) { openLesson($0, nil) }
         case .studySession(let lesson, let from, let conversation, let focus, let at):
@@ -702,8 +706,8 @@ extension EnvironmentValues {
 
 // MARK: - Study library
 
-/// The Study sessions library (App.tsx:299-388): the breadcrumb with the role picker, "Study
-/// sessions", the overview (only with no search and no Status filter), then All sessions: the
+/// The Study sessions library (App.tsx:299-388): "Study sessions" as the bar title with the role
+/// picker in the toolbar at regular width, the overview (only with no search and no Status filter), then All sessions: the
 /// search, the topic tabs with counts, the Status filter and the sessions. The search, topic and
 /// filter start from the route and then live on this screen (S-09, S-10, S-11); the window keeps
 /// them as its saved place, so a relaunch reopens the library as it was left.
@@ -737,19 +741,12 @@ private struct StudyLibraryView: View {
         let searching = !Utils.trim(query).isEmpty
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                // Regular width only; on iPhone the navigation bar is the breadcrumb, and the role
-                // picker is hidden as at 600 px and below.
-                Breadcrumb(.study, current: "All sessions") { RolePicker() }
-                Text("Study sessions")
-                    .textStyle(.headline)
-                    .foregroundStyle(.inkStrong)
-                    .accessibilityAddTraits(.isHeader)
-                    .padding(.top, 16)
                 if !searching && status == nil {
                     SessionsOverview(onOpenLesson: onOpenLesson)
                 }
+                // 40 pt below the overview; at the top when it is hidden (the h1 is the bar's now).
                 toolbar
-                    .padding(.top, 40)
+                    .padding(.top, !searching && status == nil ? 40 : 0)
                 ChapterTabs(
                     value: topic,
                     onChange: { topic = $0 },
@@ -783,7 +780,11 @@ private struct StudyLibraryView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background(.page)
-        .coachBreadcrumb(.study, current: "All sessions", pinned: false)
+        // The web's breadcrumb and h1 as the bar ("Study sessions"); the role picker in it at
+        // regular width only, as the web hides it at 600 px and below.
+        .coachBreadcrumb(.study, current: "Study sessions") {
+            if regular { RolePicker() }
+        }
         .onChange(of: ShellRules.LibraryPlace(topic: topic, status: status, q: query)) { _, place in
             router.replaceInPlace(route, with: .studyLibrary(topic: place.topic, status: place.status?.rawValue, q: place.q))
         }
@@ -918,8 +919,8 @@ private struct StudyLibraryView: View {
 // MARK: - AI Coach toolbar (iPhone)
 
 /// New conversation in the AI Coach tab's navigation bar, on every AI Coach screen: the start
-/// screen's toolbar and `coachBreadcrumb`'s (iPhone: the compact shell sets `shellNewConversation`;
-/// at regular width it is nil and the sidebar has it). A fixed spacer before it keeps it its own
+/// screen's toolbar and `coachBreadcrumb`'s, except the Chat's, which has New chat (iPhone: the
+/// compact shell sets `shellNewConversation`; at regular width it is nil and the sidebar has it). A fixed spacer before it keeps it its own
 /// glass button instead of sharing one with the items before it (the role picker, a screen's own
 /// controls), as iOS 26 groups adjacent bar items.
 struct NewConversationItem: ToolbarContent {

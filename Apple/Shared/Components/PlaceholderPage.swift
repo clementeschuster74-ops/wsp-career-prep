@@ -4,9 +4,9 @@ import SwiftUI
 // nothing to show yet: the page title with its icon, then a dashed card with the icon, the message
 // and the destination's blurb (RB-14). Books is the only destination that uses it today: the shell
 // draws `PlaceholderPage(page: .books, message: "No books loaded")` (App.tsx:292-298, RB-13).
-// Sizes come from the rendered web, where `.app-workspace h1` (index.css:192-202) overrides the
-// component's own classes: the title is 28 px semibold at -0.035em (TextStyle.headline) with a
-// 25 px brand-colored icon; the column is 1120 px wide (index.css:188).
+// The web's in-page title row (28 px semibold with a 25 px brand icon) is not drawn: the page's
+// name is the system navigation bar's title instead (below). The column is 1120 px wide
+// (index.css:188).
 //
 // This file also holds `EmptyState`, the app's one empty and not-connected layout (senior review
 // finding 10, "native chrome, web content"): the system's `ContentUnavailableView` filled with the
@@ -14,30 +14,34 @@ import SwiftUI
 // Resume Builder and Networking's opening and recovery state, and the Coach's not-connected state
 // all use it.
 //
-// iPhone presentation, against the web at 375 px: the web's phone top bar and menu become the
-// system navigation bar (with More's back button, as Books is a row under More) and the tab bar.
-// The contract gives the navigation bar the web's breadcrumb, not the page heading, so the in-page
-// heading stays, with its icon, exactly as at 375 px; the bar keeps `page.label` as the screen's
-// title (back-button history, VoiceOver) without drawing it a second time. The web's 375 px
-// spacing is kept: 12 pt gutter, 24 pt above the heading (index.css:2307-2312). The dashed card
-// fills the rest of the screen so the empty state centers in the space below the heading.
-// iPad and Mac follow Laptop L: no navigation bar on iOS, the workspace gutter
-// clamp(28, 3.5% of the width, 64), 47 pt above the heading, and the card at its own height under
-// the heading in the page column, where the web's sits.
+// What moved and why: the web's phone top bar and its in-page heading become the system
+// navigation bar on every width, titled `page.label` ("Books"), because Apple's guidelines keep the
+// system bar, its back button and its title on every screen (native spec chrome rule 3, "Back
+// works everywhere", and Appendix C N18: an in-page heading that only repeats the page's name
+// becomes the bar title). The bar used to be hidden at regular width and its title removed on
+// iPhone so the heading could stay; now the bar shows the title and the duplicate heading is gone.
+//
+// iPhone presentation, against the web at 375 px: Books is pushed over More with the inline title
+// "Books", the system back button (and edge swipe) to More, and the tab bar. The web's 375 px
+// spacing is kept: 12 pt gutter, 24 pt top (index.css:2307-2312). The dashed card fills the rest
+// of the screen so the empty state centers under the bar.
+// iPad and Mac: a sidebar destination with the system bar and the inline title "Books" (the Mac's
+// window title), the workspace gutter clamp(28, 3.5% of the width, 64), 47 pt top, and the card at
+// its own height in the page column, where the web's sits.
 // At large Dynamic Type sizes the page scrolls; the card's text wraps inside its 384 pt measure.
 //
-// Native touches: the card's contents are the system empty-state layout (`ContentUnavailableView`)
-// inside the web's own dashed outline; VoiceOver reads the title as a header, then the message.
+// Native touches: the system navigation bar with the page's title on every width; the card's
+// contents are the system empty-state layout (`ContentUnavailableView`) inside the web's own dashed
+// outline; VoiceOver reads the card's title as a header, then the message.
 
-/// A destination's placeholder: its title row, then the dashed card with `message` and the
-/// destination's blurb.
+/// A destination's placeholder: the dashed card with `message` and the destination's blurb, under
+/// the system bar titled with the destination's name.
 struct PlaceholderPage: View {
     let page: Page
     var message: String = "Coming soon"
 
     @Environment(\.isRegularWidth) private var regular
     @State private var size: CGSize = .zero
-    @ScaledMetric(relativeTo: .title) private var titleIcon: CGFloat = 25
 
     /// Explicit, because the private state above would make the memberwise init file-private and
     /// the shell builds this page from AppShell.swift.
@@ -53,41 +57,22 @@ struct PlaceholderPage: View {
 
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 32) {
-                heading
-                card
-            }
-            .frame(maxWidth: 1120, alignment: .leading)
-            // On iPhone at least the visible height, so the card can fill it; taller content
-            // (AX5) still scrolls.
-            .frame(minHeight: regular ? nil : max(0, size.height - top - bottom), alignment: .top)
-            .padding(.top, top)
-            .padding(.bottom, bottom)
-            .padding(.horizontal, gutter)
-            .frame(maxWidth: .infinity)
+            card
+                .frame(maxWidth: 1120, alignment: .leading)
+                // On iPhone at least the visible height, so the card can fill it; taller content
+                // (AX5) still scrolls.
+                .frame(minHeight: regular ? nil : max(0, size.height - top - bottom), alignment: .top)
+                .padding(.top, top)
+                .padding(.bottom, bottom)
+                .padding(.horizontal, gutter)
+                .frame(maxWidth: .infinity)
         }
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
         .background(.page)
         .navigationTitle(page.label)
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(removing: .title)
-        .toolbar(regular ? .hidden : .automatic, for: .navigationBar)
         #endif
-    }
-
-    private var heading: some View {
-        HStack(spacing: 12) {
-            Image(systemName: page.symbol)
-                .font(.system(size: titleIcon))
-                .foregroundStyle(.brand)
-                .accessibilityHidden(true)
-            Text(page.label)
-                .textStyle(.headline)
-                .foregroundStyle(.inkStrong)
-        }
-        .accessibilityElement(children: .combine)
-        .accessibilityAddTraits(.isHeader)
     }
 
     /// The system empty state inside the web's dashed outline (`rounded-xl border-dashed

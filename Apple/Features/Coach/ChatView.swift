@@ -13,17 +13,23 @@ import AppKit
 // streams the reply with Stop and Retry, and keeps the threads in `ChatStore`. Theme and role need
 // no syncing here (C-39): the Chat reads the same environment as every other screen.
 //
-// iPhone presentation, against the Coach at 375 px: one column with the system navigation bar
-// (the web's Ask breadcrumb, `coachBreadcrumb(.ask)`: Back and "Chat", New chat in its trailing
-// slot) in place of the Coach's own sidebar and header; the composer rides above the keyboard in
-// the bottom safe-area inset with the starters under it, as the Coach's phone layout has them; the
-// Coach's context ledger shrinks to one card above the conversation (question, answer access and
-// its switch). iPad and Mac keep the web's breadcrumb bar ("AI Coach / Chat", App.tsx:226-230)
-// pinned above the Coach's 820 pt reading column, with New chat (the Coach's own header control)
-// at its trailing end, and the Coach's full intro line. Not connected, both show the system
-// empty-state layout centered in the space under the bar, where the web's overlay sits.
+// iPhone presentation, against the Coach at 375 px: one column with the system navigation bar in
+// place of the Coach's own sidebar and header; the composer rides above the keyboard in the bottom
+// safe-area inset with the starters under it, as the Coach's phone layout has them; the Coach's
+// context ledger shrinks to one card above the conversation (question, answer access and its
+// switch). iPad and Mac: the Coach's 820 pt reading column and its full intro line. Not connected,
+// every width shows the system empty-state layout centered in the space under the bar, where the
+// web's overlay sits.
 //
-// Native touches: the not-connected state uses the system's `ContentUnavailableView` layout
+// What moved and why: the web's Ask breadcrumb bar ("‹ Chat" / "AI Coach / Chat", App.tsx:226-230)
+// is the system navigation bar on every width (`coachBreadcrumb(.ask)`; Apple's guidelines: the
+// system back button and edge swipe at every depth). Back pops to the start screen on its Chat tab,
+// "AI Coach" is the AI Coach tab or sidebar item, and the title is "Chat" (the window title on the
+// Mac). New chat (the Coach header's control) is the bar's one trailing button (the Mac toolbar's
+// primary action); the shell's New conversation isn't repeated beside it.
+//
+// Native touches: the system back button with its long-press history and edge swipe; New chat as a
+// system toolbar button. The not-connected state uses the system's `ContentUnavailableView` layout
 // (`EmptyState`, senior review finding 10) with the web's Coach mark, copy, held message and
 // Reconnect; VoiceOver reads the heading as a header, then the message, the held text and Reconnect.
 //
@@ -389,9 +395,8 @@ import AppKit
 // MARK: - Screen
 
 /// The Chat for `Route.chat(thread:)`: a route naming a thread opens it; with none, the window's
-/// Chat shows what it last showed. It draws its own Ask breadcrumb (the web's `.ask-crumb` bar,
-/// App.tsx:226-230), `gutter` in from each side of the workspace, so New chat can sit at its
-/// trailing end.
+/// Chat shows what it last showed. The web's Ask breadcrumb is the navigation bar, with New chat
+/// in it.
 struct ChatView: View {
     let thread: String?
 
@@ -413,12 +418,8 @@ struct ChatView: View {
     @Environment(\.isRegularWidth) private var regular
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// The workspace's gutter, for the breadcrumb bar.
-    private let workspaceGutter: CGFloat
-
-    init(thread: String?, gutter: CGFloat = 0) {
+    init(thread: String?) {
         self.thread = thread
-        workspaceGutter = gutter
     }
 
     /// The web's reading column: 820 pt at most, 12 pt gutters on phones.
@@ -434,13 +435,10 @@ struct ChatView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.page)
-        // The web's Ask breadcrumb ("AI Coach / Chat"; the navigation bar on iPhone), with the
-        // Coach header's New chat at its trailing end (the bar's primary action on iPhone).
-        .coachBreadcrumb(.ask, maxWidth: 1120, gutter: workspaceGutter) {
-            if case .ready = model.status {
-                // A pill in the web's bar; the system's own toolbar button in the navigation bar.
-                if regular { newChat.buttonStyle(.secondary) } else { newChat }
-            }
+        // The web's Ask breadcrumb as the navigation bar ("Chat"), with the Coach header's New chat
+        // as its primary action.
+        .coachBreadcrumb(.ask) {
+            if case .ready = model.status { newChat }
         }
         .task {
             model.studentContext = { [progress, goals, learner, roles, catalog] in

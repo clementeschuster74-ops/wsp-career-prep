@@ -38,15 +38,22 @@ import SwiftUI
 //   hover, and takes a 44 pt tall tap area without changing its look.
 // - The info button beside "Your level" is 44 pt on iPhone and iPad, as the web's touch rule makes
 //   every workspace button (index.css, `pointer: coarse`); the Mac keeps its 32.
-// iPad and Mac follow Laptop L, in the web's order (Practice before the next step): the role and
-// "…" at the top right of the page, the 1120 pt column,
+// iPad and Mac follow Laptop L, in the web's order (Practice before the next step), with one move:
+// the system navigation bar shows (no longer hidden to draw the web's own header row, per Apple's
+// guidelines that the system bar and its back button stay on every screen), with the inline title
+// "Progress" (the Mac's window title), and the role ("Preparing for", `RolePicker(.toolbar)`) and
+// the "…" Progress actions move from the page's top-right row into its trailing items, page-level
+// actions belonging in the toolbar (HIG toolbars). The greeting stays the page's first heading
+// (h1, its one-time VoiceOver focus kept). Then the 1120 pt column,
 // Next step two thirds beside This week, Your level's two columns, Score trend beside Mock
 // interviews, and By topic as the web's five-column table (Topic, Level, Avg, To goal, Next step)
 // once its card is as wide as the web's container rule (702 pt); the explainers are popovers and
 // pointer tooltips (`.help`). The level popover is the system's (its Liquid Glass, no painted
 // background); the concepts line keeps the web's dark Tooltip (Ink Strong) as its popover.
 //
-// Native touches: system sheet and popovers for the explainers; scores roll (`.numericText()`).
+// Native touches: the system navigation bar on every device, its title "Progress" and, on iPad and
+// Mac, the role menu and "…" as bar items with a fixed spacer between them; system sheet and
+// popovers for the explainers; scores roll (`.numericText()`).
 struct ReportCardView: View {
     @Environment(ProgressStore.self) private var progressStore
     @Environment(RoleStore.self) private var roles
@@ -91,18 +98,16 @@ struct ReportCardView: View {
                 Color.clear
                     .frame(height: 0)
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { column = $0 }
-                // The header row: at the top right on iPad and Mac, full width on iPhone (P-04).
-                HStack(alignment: .bottom, spacing: 4) {
-                    if isRegularWidth {
-                        Spacer(minLength: 0)
-                        RolePicker()
-                    } else {
+                // The web's phone header row, full width on iPhone (P-04); iPad and Mac carry the
+                // role and "…" in the bar.
+                if !isRegularWidth {
+                    HStack(alignment: .bottom, spacing: 4) {
                         RolePicker(.stacked)
+                        ProgressMenu()
                     }
-                    ProgressMenu()
+                    .padding(.bottom, 16)
                 }
                 greeting(returning: returning, first: first)
-                    .padding(.top, 16)
 
                 let practice = PracticeView(progress: progress)
                 // Today: the next step beside this week.
@@ -172,9 +177,16 @@ struct ReportCardView: View {
         .navigationTitle("Progress")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
-        // iPad shows the web's own header row, as at Laptop L.
-        .toolbar(isRegularWidth ? .hidden : .automatic, for: .navigationBar)
         #endif
+        .toolbar {
+            // iPad and Mac: the role and "…" in the bar's trailing items (the Mac's toolbar),
+            // a fixed spacer between them so the text item and the symbol item read as two.
+            if isRegularWidth {
+                ToolbarItem(placement: .primaryAction) { RolePicker(.toolbar) }
+                ToolbarSpacer(.fixed, placement: .primaryAction)
+                ToolbarItem(placement: .primaryAction) { ProgressMenu() }
+            }
+        }
     }
 
     // MARK: Greeting

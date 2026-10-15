@@ -84,8 +84,7 @@ struct SessionPicker: View {
 
     private func pill(showName: Bool) -> some View {
         HStack(spacing: 6) {
-            // The type crossfades as it changes. Lucide size-4 at stroke 2 is SF 15 medium, as in
-            // Breadcrumb.
+            // The type crossfades as it changes. Lucide size-4 at stroke 2 is SF 15 medium.
             Image(systemName: current.symbol)
                 .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(.brand)
