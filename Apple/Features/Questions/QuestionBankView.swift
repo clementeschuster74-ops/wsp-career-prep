@@ -818,12 +818,16 @@ struct QuestionBankView: View {
         ForEach(QuestionMeta.TAGS, id: \.id) { option in
             let ui = TagUI.of(option.id)
             let on = view.tags.contains(option.id)
-            stateToggle(option.label, hint: ui.hint, symbol: ui.icon.symbol(filled: on && ui.filled), on: on, color: Color(ui.color)) {
+            stateToggle(option.label, hint: ui.hint, on: on, color: Color(ui.color)) {
                 update { $0.tags = QuestionBank.toggleTag(option.id, in: $0.tags) }
+            } icon: {
+                Image(systemName: ui.icon.symbol(filled: on && ui.filled))
             }
         }
-        stateToggle("Starred", hint: "Your saved questions", symbol: StudyMark.star.symbol(filled: view.starred), on: view.starred, color: .star) {
+        stateToggle("Starred", hint: "Your saved questions", on: view.starred, color: .star) {
             update { $0.starred.toggle() }
+        } icon: {
+            StarMark(on: view.starred)
         }
     }
 
@@ -833,12 +837,13 @@ struct QuestionBankView: View {
     /// for the web's 44 pt touch target. Its Label is `.titleAndIcon`: in a List row the automatic
     /// style is the row's (an accent icon in the row's icon column), which shrank these buttons to
     /// their icons with the title hidden.
-    private func stateToggle(_ label: String, hint: String, symbol: String, on: Bool, color: Color, toggle: @escaping () -> Void) -> some View {
-        Toggle(isOn: Binding(get: { on }, set: { _ in
+    private func stateToggle<Icon: View>(_ label: String, hint: String, on: Bool, color: Color, toggle: @escaping () -> Void, @ViewBuilder icon: () -> Icon) -> some View {
+        let image = icon()
+        return Toggle(isOn: Binding(get: { on }, set: { _ in
             picks += 1
             toggle()
         })) {
-            Label(label, systemImage: symbol)
+            Label { Text(verbatim: label) } icon: { image }
                 .labelStyle(.titleAndIcon)
                 .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
                 .contentTransition(.symbolEffect(.replace))

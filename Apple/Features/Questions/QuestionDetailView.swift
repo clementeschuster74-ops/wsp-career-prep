@@ -1756,8 +1756,7 @@ private struct ContentsPanel: View {
     /// Starred: narrows the rows to the starred ones, a button Toggle as the bank's.
     private var starredToggle: some View {
         Toggle(isOn: $starredOnly) {
-            Label("Starred", systemImage: StudyMark.star.symbol(filled: starredOnly))
-                .contentTransition(.symbolEffect(.replace))
+            Label { Text(verbatim: "Starred") } icon: { StarMark(on: starredOnly) }
         }
         .toggleStyle(.button)
         .buttonStyle(.bordered)
