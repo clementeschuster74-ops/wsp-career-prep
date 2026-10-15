@@ -11,7 +11,8 @@ import UniformTypeIdentifiers
 ///
 /// Where it sits: Home's bar on every device (ReportCardView, web-fixes "Progress, iPad and Mac"),
 /// as the system's toolbar menu with the "…" symbol, named "Progress actions". Its three items are
-/// the web's ActionMenu (same labels and icons); the confirms are system alerts with the web's copy
+/// the web's ActionMenu (same labels; the icons are the system's closest: Lucide's Download and
+/// Upload are the tray symbols, until the web's own glyphs land as custom symbols); the confirms are system alerts with the web's copy
 /// (Cancel and the action, or OK); Download backup opens the Files sheet (the Mac's save panel),
 /// Restore the file picker (the Mac's open panel).
 struct ProgressMenu: View {
@@ -32,11 +33,15 @@ struct ProgressMenu: View {
 
     var body: some View {
         Menu("Progress actions", systemImage: "ellipsis") {
-            Button("Download backup", systemImage: "square.and.arrow.down", action: download)
-            Button("Restore from backup…", systemImage: "square.and.arrow.up") { importing = true }
+            // Lucide's Download and Upload are a tray with an arrow; `square.and.arrow.up` is the
+            // system's Share.
+            Button("Download backup", systemImage: "tray.and.arrow.down", action: download)
+            Button("Restore from backup…", systemImage: "tray.and.arrow.up") { importing = true }
             Button("Reset progress…", systemImage: "arrow.counterclockwise") { confirm = resetConfirm }
         }
-        // The web's bare "…": no pop-up arrow beside it on the Mac.
+        // The web's bare "…" in Icon Muted, not the app's Bankers' Green tint; no pop-up arrow
+        // beside it on the Mac.
+        .tint(.iconMuted)
         .menuIndicator(.hidden)
         .help("More")
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json], allowsMultipleSelection: false) { result in

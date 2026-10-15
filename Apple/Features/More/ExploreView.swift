@@ -53,9 +53,11 @@ struct ExploreView: View {
                         .foregroundStyle(.muted)
                 }
             } icon: {
-                // Icon Muted, as every row icon in the app (Profile and settings, Search).
-                Image(systemName: page.symbol)
-                    .foregroundStyle(.iconMuted)
+                // The web's menu rows: the icon inherits Ink at 20 px, stroke 1.75
+                // (Sidebar.tsx:650-654), unlike the Icon Muted rows in Profile and Search.
+                page.icon
+                    .font(.system(size: 20, weight: .regular))
+                    .foregroundStyle(.ink)
             }
         }
         .listRowBackground(Color(Token.surface))

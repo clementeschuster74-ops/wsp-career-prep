@@ -159,7 +159,7 @@ struct ResumeBuilderView: View {
             }
             .background(.page)
         } else {
-            EmptyState(heading, titleStyle: .headline) {
+            EmptyState(heading, titleStyle: .page) {
                 fileIcon
             }
             // NotConnectedState's padding, so nothing moves between the two.
@@ -169,9 +169,11 @@ struct ResumeBuilderView: View {
         }
     }
 
-    /// Lucide FileText, text-muted.
+    /// Lucide FileText at the web's `size-8`, text-muted.
     private var fileIcon: some View {
-        Image(systemName: "doc.text").foregroundStyle(.muted)
+        Image(systemName: "doc.text")
+            .font(.system(size: 32))
+            .foregroundStyle(.muted)
     }
 }
 

@@ -623,11 +623,18 @@ private struct CompactShell: View {
                         stack(page)
                     }
                 } label: {
-                    Label { Text(page.label) } icon: { tabIcon(page) }
+                    // Outline, as the web's menu draws every icon: iOS fills tab symbols otherwise.
+                    Label { Text(page.label) } icon: { page.icon }
+                        .environment(\.symbolVariants, .none)
                 }
             }
-            Tab("Explore", systemImage: "safari", value: ShellRules.CompactTab.explore) {
+            Tab(value: ShellRules.CompactTab.explore) {
                 exploreStack
+            } label: {
+                // The web's phone menu button (Lucide Menu), where Explore's pages live on the web
+                // (clemente, 2026-10-15).
+                Label { Text("Explore") } icon: { Image(icon: "lucide.menu") }
+                    .environment(\.symbolVariants, .none)
             }
             // Declared last, so it sits at the trailing end whatever iOS pins.
             Tab(value: ShellRules.CompactTab.search, role: .search) {
@@ -720,11 +727,6 @@ private struct CompactShell: View {
             holding = true
             router.page = lastTab
         }
-    }
-
-    /// The tab's icon: the Coach mark for AI Coach (SH-04), the destination's symbol otherwise.
-    private func tabIcon(_ page: Page) -> Image {
-        page == .coach ? CoachMark.image() : Image(systemName: page.symbol)
     }
 
     /// AI Coach with New conversation in its toolbar (the web's phone top bar, SH-13).

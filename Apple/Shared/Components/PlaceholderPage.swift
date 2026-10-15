@@ -18,10 +18,20 @@ import SwiftUI
 struct PlaceholderPage: View {
     let page: Page
     let message: String
+    /// The web's `size-7` icon.
+    @ScaledMetric(relativeTo: .title2) private var iconSize: CGFloat = 28
+
+    // Explicit: the private @ScaledMetric would make the memberwise init file-private.
+    init(page: Page, message: String) {
+        self.page = page
+        self.message = message
+    }
 
     var body: some View {
-        EmptyState(message) {
-            Image(systemName: page.symbol).foregroundStyle(.iconMuted)
+        EmptyState(message, titleStyle: .placeholder) {
+            page.icon
+                .font(.system(size: iconSize))
+                .foregroundStyle(.iconMuted)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.page)
