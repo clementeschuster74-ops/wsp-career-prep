@@ -660,8 +660,9 @@ private struct HowItWorks: View {
                 .navigationBarTitleDisplayMode(.inline)
                 #endif
                 .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { open = false }
+                    // The system's close button, as the plan sheet has (Esc presses it).
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .close) { open = false }
                     }
                 }
             }
