@@ -16,9 +16,10 @@ import SwiftUI
 // - `ProfileSections`: the same pieces as `Form` sections, for that sheet and the iPad card.
 //
 // Native only, after the web's sections (the spec's Profile sheet): "AI connection", the Gateway
-// row (GatewaySettingsView: pushed in the iPhone sheet, a sheet from the iPad card; the Mac has its
-// Settings tab), since the native app sets the gateway by hand; then "About", the web's own two
-// notices word for word (CoachStart.tsx:321, Welcome.tsx:305) and nothing else (owner question H3).
+// row (GatewaySettingsView, pushed in the iPhone sheet's and the iPad popover's own stack; the Mac
+// has its Settings tab), since the native app sets the gateway by hand; then "About", the web's own
+// two notices word for word (CoachStart.tsx:321, Welcome.tsx:305) and nothing else (owner question
+// H3).
 //
 // iPhone, against the web at 375 px: the web's footer button and its full-screen profile sheet
 // (closed with "Close profile") become the initials in each tab root's bar and a system sheet,
@@ -26,9 +27,9 @@ import SwiftUI
 // profile at the top"). The card's sections become grouped sections, in the same order with the
 // same copy (SD-09); the role's sub line is the role section's footer. Home's role card opens
 // `ProfileRoleChoice` alone in a sheet, so the app keeps one role picker.
-// iPad: the popover holds the same sections (a list, so the choices are rows with the system
-// checkmark). Mac: the web's card, its sections between hairlines, with the choices as the
-// system's radio groups.
+// iPad: the popover holds the same sections in its own navigation stack (a list, so the choices
+// are rows with the system checkmark, and Gateway pushes inside the popover). Mac: the web's card,
+// its sections between hairlines, with the choices as the system's radio groups and its switch.
 //
 // Native touches: the system popover (Liquid Glass, no background of its own); the web's radios
 // are the system's one-of choice (checkmark rows on iOS, radio groups on the Mac) and its switch
@@ -39,7 +40,6 @@ struct ProfileMenu: View {
     @Environment(RoleStore.self) private var roleStore
     @Environment(LearnerStore.self) private var learnerStore
     @State private var open = false
-    @State private var hovering = false
 
     var body: some View {
         let name = Student.studentName(learnerStore.learner.name)
@@ -50,10 +50,10 @@ struct ProfileMenu: View {
                 ProfileAvatar(name: name)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(name)
-                        .font(ProfileFont.medium(13, .footnote))
+                        .font(.inter(.medium, size: 13, relativeTo: .footnote))
                         .foregroundStyle(.inkStrong)
                     Text(roleStore.role)
-                        .font(ProfileFont.regular(12, .caption))
+                        .font(.inter(.regular, size: 12, relativeTo: .caption))
                         .foregroundStyle(.muted)
                 }
                 .lineLimit(1)
@@ -68,12 +68,13 @@ struct ProfileMenu: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 6)
             .frame(minHeight: 48)
-            .background(Color(Token.row).opacity(open || hovering ? 1 : 0), in: .rect(cornerRadius: 12))
+            .background(Color(Token.row).opacity(open ? 1 : 0), in: .rect(cornerRadius: 12))
             .contentShape(.rect(cornerRadius: 12))
         }
         .buttonStyle(.plain)
-        .onHover { hovering = $0 }
-        .motion(Motion.feedback, value: hovering)
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
         .accessibilityLabel("\(name), \(roleStore.role): profile and settings")
         .accessibilityValue(open ? "Expanded" : "Collapsed")
         .popover(isPresented: $open, arrowEdge: .top) {
@@ -114,39 +115,20 @@ struct ProfileButton: View {
         .accessibilityLabel("\(name), \(roleStore.role): profile and settings")
         .sheet(isPresented: $open) {
             NavigationStack {
-                Form {
-                    ProfileSections()
-                    SwiftUI.Section {
-                        NavigationLink {
-                            GatewaySettingsView()
-                        } label: {
-                            Label {
-                                ProfileHeading("Gateway")
-                                    .accessibilityRemoveTraits(.isHeader)
-                            } icon: {
-                                Image(systemName: "network")
-                                    .foregroundStyle(.iconMuted)
-                            }
+                Form { ProfileSections(gatewayPaintsPage: true) }
+                    .formStyle(.grouped)
+                    .scrollContentBackground(.hidden)
+                    .background(.page)
+                    .navigationTitle("Profile and settings")
+                    #if os(iOS)
+                    .navigationBarTitleDisplayMode(.inline)
+                    #endif
+                    .toolbar {
+                        ToolbarItem(placement: .cancellationAction) {
+                            Button(role: .close) { open = false }
+                                .accessibilityLabel("Close profile")
                         }
-                    } header: {
-                        ProfileHeading("AI connection").textCase(nil)
                     }
-                    .listRowBackground(Color(Token.surface))
-                    ProfileAbout()
-                }
-                .formStyle(.grouped)
-                .scrollContentBackground(.hidden)
-                .background(.page)
-                .navigationTitle("Profile and settings")
-                #if os(iOS)
-                .navigationBarTitleDisplayMode(.inline)
-                #endif
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(role: .close) { open = false }
-                            .accessibilityLabel("Close profile")
-                    }
-                }
             }
             .presentationDetents([.large])
         }
@@ -154,17 +136,14 @@ struct ProfileButton: View {
 }
 
 /// The web's "Profile and settings" card: the sidebar's popover and the Mac Settings window. On the
-/// iPad it is the profile's sections in a list (rows with the system checkmark need one); on the Mac the
-/// web's card with the system's radio groups and toggle. The popover is the card, so it paints no
-/// background of its own.
+/// iPad it is the profile's sections in a list (rows with the system checkmark need one) in the
+/// popover's own navigation stack, so Gateway pushes inside it; on the Mac the web's card with the
+/// system's radio groups and switch. The popover is the card, so it paints no background of its own.
 struct ProfileCard: View {
     /// Opening moves keyboard focus to the role choice, as the web's card does.
     var focusesRole = false
 
-    #if os(iOS)
-    /// The Gateway settings sheet (iPad only, below).
-    @State private var gatewayOpen = false
-    #else
+    #if os(macOS)
     @Environment(LearnerStore.self) private var learnerStore
     #endif
 
@@ -174,30 +153,14 @@ struct ProfileCard: View {
 
     var body: some View {
         #if os(iOS)
-        Form {
-            ProfileSections(focusesRole: focusesRole)
-            // Native only, below the web's rows: on iOS this card shows only from the iPad
-            // sidebar, which has no Settings window, so the gateway's settings open from here.
-            SwiftUI.Section {
-                ProfileGatewayRow { gatewayOpen = true }
-            } header: {
-                ProfileHeading("AI connection").textCase(nil)
-            }
-            .listRowBackground(Color(Token.surface))
-            ProfileAbout()
-        }
-        .formStyle(.grouped)
-        .scrollContentBackground(.hidden)
-        .sheet(isPresented: $gatewayOpen) {
-            NavigationStack {
-                GatewaySettingsView(paintsPage: false)
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button("Done") { gatewayOpen = false }
-                        }
-                    }
-            }
-            .presentationSizing(.form)
+        // On iOS this card shows only from the iPad sidebar, which has no Settings window, so the
+        // gateway's settings push from here.
+        NavigationStack {
+            Form { ProfileSections(focusesRole: focusesRole, gatewayPaintsPage: false) }
+                .formStyle(.grouped)
+                .scrollContentBackground(.hidden)
+                .navigationTitle("Profile and settings")
+                .navigationBarTitleDisplayMode(.inline)
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Profile and settings")
@@ -241,11 +204,21 @@ struct ProfileCard: View {
 }
 
 /// The card's pieces as `Form` sections: the iPhone profile sheet and the iPad's card. "Preparing
-/// for" and "Depth" are each a section of rows with the system checkmark under the web's heading.
+/// for" and "Depth" are each a section of rows with the system checkmark under the web's heading;
+/// then AI connection and About.
 struct ProfileSections: View {
     var focusesRole = false
+    /// The pushed Gateway paints Page under the iPhone sheet's Page list; in the iPad popover the
+    /// system draws both.
+    let gatewayPaintsPage: Bool
 
     @Environment(LearnerStore.self) private var learnerStore
+
+    // Explicit: the private environment value would make the memberwise init file-private.
+    init(focusesRole: Bool = false, gatewayPaintsPage: Bool) {
+        self.focusesRole = focusesRole
+        self.gatewayPaintsPage = gatewayPaintsPage
+    }
 
     var body: some View {
         SwiftUI.Section {
@@ -262,23 +235,31 @@ struct ProfileSections: View {
             ProfileThemeToggle()
         }
         .listRowBackground(Color(Token.surface))
+
+        // Native only: the gateway's settings, pushed in this list's own stack.
+        SwiftUI.Section {
+            NavigationLink {
+                GatewaySettingsView(paintsPage: gatewayPaintsPage)
+            } label: {
+                Label {
+                    Text("Gateway")
+                        .textStyle(.body)
+                        .foregroundStyle(.ink)
+                } icon: {
+                    Image(systemName: "network")
+                        .foregroundStyle(.iconMuted)
+                }
+            }
+        } header: {
+            ProfileHeading("AI connection").textCase(nil)
+        }
+        .listRowBackground(Color(Token.surface))
+
+        ProfileAbout()
     }
 }
 
 // MARK: - Pieces
-
-/// The web's exact px sizes in Inter, scaled with Dynamic Type.
-private enum ProfileFont {
-    static func regular(_ size: CGFloat, _ style: Font.TextStyle) -> Font {
-        .custom(TextStyle.Weight.regular.postScriptName, size: size, relativeTo: style)
-    }
-    static func medium(_ size: CGFloat, _ style: Font.TextStyle) -> Font {
-        .custom(TextStyle.Weight.medium.postScriptName, size: size, relativeTo: style)
-    }
-    static func semibold(_ size: CGFloat, _ style: Font.TextStyle) -> Font {
-        .custom(TextStyle.Weight.semibold.postScriptName, size: size, relativeTo: style)
-    }
-}
 
 /// The large avatar and the name; stacked at accessibility sizes.
 private struct ProfileIdentity: View {
@@ -292,7 +273,7 @@ private struct ProfileIdentity: View {
         layout {
             ProfileAvatar(name: name, large: true)
             Text(name)
-                .font(ProfileFont.semibold(16, .callout))
+                .font(.inter(.semibold, size: 16, relativeTo: .callout))
                 .foregroundStyle(.inkStrong)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -329,7 +310,7 @@ private struct ProfileDetails: View {
                 .frame(width: 16)
                 .accessibilityHidden(true)
             Text(text)
-                .font(ProfileFont.regular(14, .subheadline))
+                .font(.inter(.regular, size: 14, relativeTo: .subheadline))
                 .foregroundStyle(.cardBody)
         }
     }
@@ -353,7 +334,7 @@ struct ProfileRoleChoice: View {
         ) {
             ForEach(Curriculum.ROLES, id: \.self) { role in
                 Text(role)
-                    .font(ProfileFont.regular(14.5, .subheadline))
+                    .font(.inter(.regular, size: 14.5, relativeTo: .subheadline))
                     .foregroundStyle(.ink)
                     .tag(role)
             }
@@ -373,10 +354,10 @@ private struct ProfileDepthChoice: View {
             ForEach(RoleStore.DEPTHS, id: \.id) { depth in
                 VStack(alignment: .leading, spacing: 0) {
                     Text(depth.label)
-                        .font(ProfileFont.regular(14.5, .subheadline))
+                        .font(.inter(.regular, size: 14.5, relativeTo: .subheadline))
                         .foregroundStyle(.ink)
                     Text(depth.detail)
-                        .font(ProfileFont.regular(13, .footnote))
+                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
                         .foregroundStyle(.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -437,7 +418,7 @@ private struct ProfileChoice<Value: Hashable, Options: View>: View {
 
     private func subLine(_ text: String) -> some View {
         Text(text)
-            .font(ProfileFont.regular(13, .footnote))
+            .font(.inter(.regular, size: 13, relativeTo: .footnote))
             .foregroundStyle(.muted)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -455,6 +436,8 @@ private struct ProfileThemeToggle: View {
             ProfileHeading("Dark theme")
                 .accessibilityRemoveTraits(.isHeader)
         }
+        // The Mac's default is a checkbox; the web's control is a switch, as iOS draws it.
+        .toggleStyle(.switch)
         .frame(minHeight: 44)
         .sensoryFeedback(.selection, trigger: dark)
     }
@@ -487,43 +470,11 @@ private struct ProfileAbout: View {
 
     private func line(_ text: String) -> some View {
         Text(text)
-            .font(ProfileFont.regular(14, .subheadline))
+            .font(.inter(.regular, size: 14, relativeTo: .subheadline))
             .foregroundStyle(.cardBody)
             .fixedSize(horizontal: false, vertical: true)
     }
 }
-
-#if os(iOS)
-/// "Gateway" on the iPad's profile card: the section title's type, the Explore row's network icon, and
-/// a chevron, as a 44 pt row that opens the gateway's settings.
-private struct ProfileGatewayRow: View {
-    let open: () -> Void
-
-    var body: some View {
-        Button(action: open) {
-            HStack(spacing: 10) {
-                Image(systemName: "network")
-                    .font(.system(size: 13, weight: .regular))
-                    .foregroundStyle(.iconMuted)
-                    .frame(width: 16)
-                    .accessibilityHidden(true)
-                ProfileHeading("Gateway")
-                    .accessibilityRemoveTraits(.isHeader)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.right")
-                    .font(.system(size: 12, weight: .semibold))
-                    .foregroundStyle(.iconMuted)
-                    .accessibilityHidden(true)
-            }
-            .frame(minHeight: 44)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .hoverEffect(.highlight)
-        .accessibilityLabel("Gateway")
-    }
-}
-#endif
 
 /// A card section's title: 14 px semibold Ink Strong.
 private struct ProfileHeading: View {
@@ -532,7 +483,7 @@ private struct ProfileHeading: View {
 
     var body: some View {
         Text(text)
-            .font(ProfileFont.semibold(14, .subheadline))
+            .font(.inter(.semibold, size: 14, relativeTo: .subheadline))
             .foregroundStyle(.inkStrong)
             .accessibilityAddTraits(.isHeader)
     }
@@ -555,7 +506,7 @@ struct ProfileAvatar: View {
     var body: some View {
         let size = large ? big : small
         Text(Student.initials(name))
-            .font(large ? ProfileFont.semibold(14, .subheadline) : ProfileFont.semibold(12, .caption))
+            .font(large ? Font.inter(.semibold, size: 14, relativeTo: .subheadline) : Font.inter(.semibold, size: 12, relativeTo: .caption))
             .foregroundStyle(.inkStrong)
             .lineLimit(1)
             .minimumScaleFactor(0.5)
@@ -575,12 +526,14 @@ struct ProfileAvatar: View {
 }
 
 #Preview("Profile sections") {
-    Form { ProfileSections() }
-        .formStyle(.grouped)
-        .environment(RoleStore(defaults: nil))
-        .environment(GoalsStore(defaults: nil))
-        .environment(LearnerStore(defaults: nil))
-        .environment(AppearanceStore(defaults: nil))
+    NavigationStack {
+        Form { ProfileSections(gatewayPaintsPage: true) }
+            .formStyle(.grouped)
+    }
+    .environment(RoleStore(defaults: nil))
+    .environment(GoalsStore(defaults: nil))
+    .environment(LearnerStore(defaults: nil))
+    .environment(AppearanceStore(defaults: nil))
 }
 
 #Preview("Sidebar button") {
