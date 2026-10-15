@@ -249,7 +249,7 @@ struct PlanLine: View {
     private func row(_ line: StudyPlanRules.Line) -> some View {
         HStack(alignment: .center, spacing: 8) {
             Image(systemName: "checklist")
-                .font(.system(size: 14, weight: .regular))
+                .font(.system(size: 14, weight: .medium))
                 .frame(width: 16, height: 16)
                 .foregroundStyle(.iconMuted)
                 .accessibilityHidden(true)

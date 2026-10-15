@@ -127,18 +127,34 @@ struct PanelRows<Item, ID: Hashable, Row: View>: View {
     }
 }
 
-/// A thin meter, the system's linear progress view in Meter green: the number beside it says how
-/// it's going, the fill just how full. Decorative, as on the web: the figure beside it is what
-/// VoiceOver reads.
+/// A thin meter, the system's progress view in the web's bar: a 6 pt round track in ink at 10%
+/// with a Meter green fill (`h-1.5 rounded-full bg-ink/10` and `bg-meter`, Dashboard.tsx:51-53).
+/// The system's linear style draws its own grey track at its own height, so the bar carries the
+/// web's. Decorative, as on the web: the figure beside it is what VoiceOver reads.
 struct Bar: View {
     let value: Double
 
     var body: some View {
         ProgressView(value: Double(DashboardRules.fill(value)), total: 100)
-            .progressViewStyle(.linear)
-            .tint(.meter)
+            .progressViewStyle(MeterStyle())
             .motion(Motion.morph, value: value)
             .accessibilityHidden(true)
+    }
+}
+
+/// The web's meter: the track and the fill, both capsules, 6 pt tall.
+private struct MeterStyle: ProgressViewStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Capsule()
+            .fill(Color.ink.opacity(0.1))
+            .frame(height: 6)
+            .overlay(alignment: .leading) {
+                GeometryReader { geo in
+                    Capsule()
+                        .fill(.meter)
+                        .frame(width: geo.size.width * (configuration.fractionCompleted ?? 0))
+                }
+            }
     }
 }
 
@@ -204,7 +220,7 @@ struct ThisWeek: View {
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
                     Image(systemName: "calendar")
-                        .font(.system(size: 14, weight: .regular))
+                        .font(.system(size: 14, weight: .medium))
                         .frame(width: 16, height: 16)
                         .foregroundStyle(.iconMuted)
                         .accessibilityHidden(true)
@@ -475,12 +491,15 @@ struct MockSummary: View {
                     HStack(spacing: 8) {
                         Text(s.button)
                         Image(systemName: "arrow.right")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.system(size: 13, weight: .medium))
                             .accessibilityHidden(true)
                     }
                     .frame(maxWidth: .infinity)
                 }
+                // The web's `font-medium text-ink-strong` on this one secondary pill.
                 .pillButton(.secondary)
+                .fontWeight(.medium)
+                .foregroundStyle(.inkStrong)
                 .controlSize(.large)
                 .padding(.top, 16)
             }
