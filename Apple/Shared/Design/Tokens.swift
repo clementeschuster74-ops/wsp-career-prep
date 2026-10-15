@@ -14,7 +14,6 @@ enum Token: String, CaseIterable, Sendable {
     case mutedFaint = "muted-faint", report
     case levelEasy = "level-easy", levelMedium = "level-medium", levelHard = "level-hard"
     case searchIcon = "search-icon", searchPlaceholder = "search-placeholder"
-    case searchBorderFocus = "search-border-focus"
 
     var hex: (light: UInt32, dark: UInt32) {
         switch self {
@@ -62,7 +61,6 @@ enum Token: String, CaseIterable, Sendable {
         case .levelHard: (0xe0605a, 0xe0605a)
         case .searchIcon: (0x747474, 0xb9c8be)
         case .searchPlaceholder: (0x69756d, 0xb9c8be)
-        case .searchBorderFocus: (0xb9bec4, 0x75c59c)
         }
     }
 
@@ -146,7 +144,6 @@ extension ShapeStyle where Self == Color {
     static var levelHard: Color { Color(.levelHard) }
     static var searchIcon: Color { Color(.searchIcon) }
     static var searchPlaceholder: Color { Color(.searchPlaceholder) }
-    static var searchBorderFocus: Color { Color(.searchBorderFocus) }
     /// The web's dialog backdrop (Modal.tsx `backdrop:bg-black/25`), the same in light and dark.
     static var scrim: Color { Color.black.opacity(Token.scrimOpacity) }
 }
