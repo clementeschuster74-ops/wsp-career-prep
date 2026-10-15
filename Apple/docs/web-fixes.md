@@ -7,5 +7,5 @@ content, tap targets under 44 pt, or text that wraps badly, the native screen fi
 smallest change that keeps the look. Every such fix is listed here for the owner to review.
 Anything that looks different for any other reason is a bug.
 
-| Screen | Size | What breaks on the web | What the native app does | Native file |
-| --- | --- | --- | --- | --- |
+| Screen | Web file:line | Size | Reference shot | What breaks on the web | What the native app does | Native file |
+| --- | --- | --- | --- | --- | --- | --- |
