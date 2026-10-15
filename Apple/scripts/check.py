@@ -5,6 +5,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import sys
+import time
 from datetime import datetime
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -15,14 +16,21 @@ def run(*args):
     return subprocess.check_output(args, cwd=ROOT, text=True).strip()
 
 
-def capacity():
-    load = os.getloadavg()[0]
+def capacity(wait=0):
+    """Load and free disk may settle for up to `wait` seconds: a new simulator's first boot pushes the
+    1-minute load past 200, and a deleted simulator's space comes back a little later."""
     cpus = os.cpu_count() or 1
-    free = shutil.disk_usage(ROOT).free / 1024**3
-    # Leave headroom for Xcode and one simulator; never stop another session to obtain it.
-    if load > cpus * 2 or free < 10:
-        raise RuntimeError(f"Host busy: load {load:.1f} on {cpus} CPUs, {free:.1f} GiB free. "
-                           "Need load <= twice CPU count and >= 10 GiB free before native checks.")
+    deadline = time.monotonic() + wait
+    while True:
+        load = os.getloadavg()[0]
+        free = shutil.disk_usage(ROOT).free / 1024**3
+        # Leave headroom for Xcode and one simulator; never stop another session to obtain it.
+        if free >= 10 and load <= cpus * 2:
+            return
+        if time.monotonic() >= deadline:
+            raise RuntimeError(f"Host busy: load {load:.1f} on {cpus} CPUs, {free:.1f} GiB free. "
+                               "Need load <= twice CPU count and >= 10 GiB free before native checks.")
+        time.sleep(15)
 
 
 def destinations(devices):
@@ -39,7 +47,6 @@ def destinations(devices):
 
 
 def test(destination, label, output):
-    capacity()
     log = output / f"{label}.log"
     print(f"Testing {label}; log: {log}", flush=True)
     with log.open('w') as stream:
@@ -64,7 +71,7 @@ def main():
     output.mkdir(parents=True)
     test('platform=macOS', 'macOS', output)
     for index, (name, kind, runtime) in enumerate(refs):
-        capacity()
+        capacity(wait=900)
         # Reuse only the reference device's type/runtime, never its data or running process.
         device = run('xcrun', 'simctl', 'create', f'WSPPrep check {output.name} {index}', kind, runtime)
         try:

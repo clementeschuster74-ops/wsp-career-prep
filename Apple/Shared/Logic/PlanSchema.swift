@@ -1,7 +1,7 @@
 import Foundation
 
-/// The study plan's contract (src/data/planSchema.ts): the request the app sends `/api/plan`, the
-/// rule-based plan and the check every plan must pass, whether DeepSeek or the rules made it.
+/// The study plan's contract (src/data/planSchema.ts): the request the app sends `/api/plan` and
+/// the check every plan must pass, whether DeepSeek or the rules (Plan.swift) made it.
 /// Pure functions only. JSON values are read as `Progress.Raw`, the way the web reads `unknown`.
 enum PlanSchema {
     static let WEEKLY_GOALS = [10, 20, 30, 50]
@@ -238,12 +238,14 @@ enum PlanSchema {
             && isDigits(parts[1], 1...4)
     }
 
-    /// /^[a-z]+(-[a-z]+)*-\d{1,3}$/, like "accounting-basics-1".
+    /// /^[a-z0-9]+(-[a-z0-9]+)*-\d{1,3}$/, like "acc-fs-1" or "fm-3s-2".
     private static func isSessionID(_ s: String) -> Bool {
         let parts = s.split(separator: "-", omittingEmptySubsequences: false)
         guard parts.count >= 2, let last = parts.last else { return false }
         return isDigits(last, 1...3)
-            && parts.dropLast().allSatisfy { isLetters($0, UInt8(ascii: "a")...UInt8(ascii: "z")) }
+            && parts.dropLast().allSatisfy { part in
+                !part.utf8.isEmpty && part.utf8.allSatisfy { isDigit($0) || (UInt8(ascii: "a")...UInt8(ascii: "z")).contains($0) }
+            }
     }
 
     private static func isDigit(_ b: UInt8) -> Bool {

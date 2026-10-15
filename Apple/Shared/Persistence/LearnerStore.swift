@@ -11,7 +11,7 @@ import Observation
 /// declined; a saved name is cleaned on load. With no defaults (previews) the name still applies
 /// for this run, as the web's does when storage is blocked.
 @MainActor @Observable final class LearnerStore {
-    static let shared = LearnerStore(defaults: .standard)
+    static let shared = LearnerStore(defaults: StoreFiles.defaults)
 
     /// learner.ts `Learner`.
     struct Learner: Codable, Sendable, Equatable {

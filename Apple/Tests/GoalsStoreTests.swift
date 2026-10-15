@@ -8,11 +8,12 @@ import Testing
 /// the test runs, as the web reads them in the browser's time zone.
 @MainActor
 struct GoalsStoreTests {
-    private func suite() -> UserDefaults {
+    /// Runs `body` with a throwaway UserDefaults suite, removed when it ends.
+    private func withSuite(_ body: (UserDefaults) throws -> Void) rethrows {
         let name = "GoalsStoreTests-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
-        return defaults
+        defer { defaults.removePersistentDomain(forName: name) }
+        try body(defaults)
     }
 
     /// Milliseconds since 1970 at a local time on 2026-10-14.
@@ -24,16 +25,19 @@ struct GoalsStoreTests {
     }
 
     @Test func defaultsWhenNothingIsSaved() {
-        let store = GoalsStore(defaults: suite())
-        #expect(store.goals == GoalsStore.Goals(interviewDate: nil, bank: "", weeklyGoal: 20))
-        #expect(GoalsStore.MAX_BANK == 60)
-        #expect(GoalsStore.WEEKLY_GOALS == [10, 20, 30, 50])
+        withSuite { defaults in
+            let store = GoalsStore(defaults: defaults)
+            #expect(store.goals == GoalsStore.Goals(interviewDate: nil, bank: "", weeklyGoal: 20))
+            #expect(GoalsStore.MAX_BANK == 60)
+            #expect(GoalsStore.WEEKLY_GOALS == [10, 20, 30, 50])
+        }
     }
 
     @Test func readsAValidSavedValue() {
-        let defaults = suite()
-        defaults.set(#"{"interviewDate":"2026-11-02","bank":"Goldman Sachs","weeklyGoal":50}"#, forKey: "goals")
-        #expect(GoalsStore(defaults: defaults).goals == .init(interviewDate: "2026-11-02", bank: "Goldman Sachs", weeklyGoal: 50))
+        withSuite { defaults in
+            defaults.set(#"{"interviewDate":"2026-11-02","bank":"Goldman Sachs","weeklyGoal":50}"#, forKey: "goals")
+            #expect(GoalsStore(defaults: defaults).goals == .init(interviewDate: "2026-11-02", bank: "Goldman Sachs", weeklyGoal: 50))
+        }
     }
 
     @Test func checksEachSavedFieldAsTheWebDoes() {
@@ -60,20 +64,35 @@ struct GoalsStoreTests {
     }
 
     @Test func savesTheWebJSONUnderTheWebKeyAndReadsItBack() throws {
-        let defaults = suite()
-        let store = GoalsStore(defaults: defaults)
-        store.setGoals(.init(interviewDate: "2026-11-02", bank: "J.P. Morgan / Chase", weeklyGoal: 30))
-        let text = try #require(defaults.string(forKey: "goals"))
-        let json = try #require(JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any])
-        #expect(json["interviewDate"] as? String == "2026-11-02")
-        #expect(json["bank"] as? String == "J.P. Morgan / Chase")
-        #expect(json["weeklyGoal"] as? Int == 30)
-        #expect(GoalsStore(defaults: defaults).goals == store.goals)
+        try withSuite { defaults in
+            let store = GoalsStore(defaults: defaults)
+            store.setGoals(.init(interviewDate: "2026-11-02", bank: "J.P. Morgan / Chase", weeklyGoal: 30))
+            let text = try #require(defaults.string(forKey: "goals"))
+            let json = try #require(JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any])
+            #expect(json["interviewDate"] as? String == "2026-11-02")
+            #expect(json["bank"] as? String == "J.P. Morgan / Chase")
+            #expect(json["weeklyGoal"] as? Int == 30)
+            #expect(GoalsStore(defaults: defaults).goals == store.goals)
 
-        store.setGoals(.init(interviewDate: nil, bank: "", weeklyGoal: 10))
-        let cleared = try #require(defaults.string(forKey: "goals"))
-        #expect(cleared.contains(#""interviewDate":null"#))
-        #expect(GoalsStore(defaults: defaults).goals == .init(interviewDate: nil, bank: "", weeklyGoal: 10))
+            store.setGoals(.init(interviewDate: nil, bank: "", weeklyGoal: 10))
+            let cleared = try #require(defaults.string(forKey: "goals"))
+            #expect(cleared.contains(#""interviewDate":null"#))
+            #expect(GoalsStore(defaults: defaults).goals == .init(interviewDate: nil, bank: "", weeklyGoal: 10))
+        }
+    }
+
+    /// The web stores `next` as given; only reading it back checks it.
+    @Test func setGoalsStoresWhatItIsGiven() throws {
+        try withSuite { defaults in
+            let store = GoalsStore(defaults: defaults)
+            store.setGoals(.init(interviewDate: "2026-11-02", bank: "  Evercore ", weeklyGoal: 25))
+            #expect(store.goals == .init(interviewDate: "2026-11-02", bank: "  Evercore ", weeklyGoal: 25))
+            let text = try #require(defaults.string(forKey: "goals"))
+            let json = try #require(JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any])
+            #expect(json["bank"] as? String == "  Evercore ")
+            #expect(json["weeklyGoal"] as? Int == 25)
+            #expect(GoalsStore(defaults: defaults).goals == .init(interviewDate: "2026-11-02", bank: "Evercore", weeklyGoal: 20))
+        }
     }
 
     @Test func goalsApplyWithoutStorage() {
@@ -92,6 +111,8 @@ struct GoalsStoreTests {
             #expect(GoalsStore.daysUntil("2027-01-05", at) == 83)
             // new Date(2026, 9, 32) rolls over to Nov 1.
             #expect(GoalsStore.daysUntil("2026-10-32", at) == 18)
+            // new Date(50, 0, 1) is Jan 1, 1950.
+            #expect(GoalsStore.daysUntil("0050-01-01", at) == -28045)
         }
     }
 
@@ -104,5 +125,6 @@ struct GoalsStoreTests {
         #expect(GoalsStore.interviewLine("2026-10-14", "Lazard", at) == "Interview today. Good luck.")
         #expect(GoalsStore.interviewLine("2026-10-13", "Lazard", at) == "Your interview on Tue, Oct 13 has passed. Update the date.")
         #expect(GoalsStore.interviewLine("2027-01-05", "", at) == "Interview in 83 days · Tue, Jan 5")
+        #expect(GoalsStore.interviewLine("0050-01-01", "", at) == "Your interview on Sun, Jan 1 has passed. Update the date.")
     }
 }

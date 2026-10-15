@@ -110,9 +110,14 @@ struct InterviewAITests {
 
         let summary = try object(InterviewAI.SummaryRequest(
             role: "Investment Banking", answers: [.init(q: x.q, score: 7, takeaway: "")]))
+        #expect(Set(summary.keys) == ["kind", "role", "answers"])
         #expect(summary["kind"] as? String == "summary")
+        #expect(keys((summary["answers"] as? [Any])?.first) == ["q", "score", "takeaway"])
 
         let setup = try object(coordinator)
+        #expect(Set(setup.keys) == [
+            "kind", "message", "answering", "role", "setup", "roles", "topics", "lists", "history",
+        ])
         #expect(setup["kind"] as? String == "coordinator")
         #expect(setup["answering"] is NSNull)
         #expect(keys(setup["lists"]) == ["needs-work", "starred", "not-tried"])

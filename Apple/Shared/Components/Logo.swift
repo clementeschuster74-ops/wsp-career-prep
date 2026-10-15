@@ -1,12 +1,11 @@
 import SwiftUI
 
-/// The Wall Street Prep logo (src/assets/wsp-logo.svg, dark: wsp-logo-dark.svg). The asset catalog
-/// picks the light or dark artwork, so it follows the color scheme by itself. Its height is fixed,
-/// as on the web (18 in the sidebar, 24 on Welcome): a wide wordmark scaled with Dynamic Type would
-/// overflow narrow screens, and VoiceOver reads the label. A button wrapping it (the sidebar's
-/// "Wall Street Prep, go to Progress") sets its own label, which replaces this one.
+/// The Wall Street Prep logo (src/assets/wsp-logo.svg, dark: wsp-logo-dark.svg), on the welcome.
+/// The asset catalog picks the light or dark artwork, so it follows the color scheme by itself. Its
+/// height is fixed, as on the web (24, 28 on wide screens): a wide wordmark scaled with Dynamic Type
+/// would overflow narrow screens, and VoiceOver reads the label.
 struct Logo: View {
-    var height: CGFloat = 18
+    let height: CGFloat
 
     var body: some View {
         Image("Logo", label: Text("Wall Street Prep"))
@@ -18,8 +17,8 @@ struct Logo: View {
 
 #Preview {
     VStack(spacing: 24) {
-        Logo()
         Logo(height: 24)
+        Logo(height: 28)
     }
     .padding()
     .background(.page)

@@ -1,0 +1,314 @@
+{
+ "now": 1792065600000,
+ "day": 86400000,
+ "summaries": [
+  {
+   "name": "none",
+   "mocks": [],
+   "completed": null,
+   "latestLine": null,
+   "title": null,
+   "score": null,
+   "intro": "A realistic interview for your role, with feedback at the end.",
+   "button": "Start a mock interview"
+  },
+  {
+   "name": "only ongoing",
+   "mocks": [
+    {
+     "id": "a",
+     "ago": 0,
+     "done": false,
+     "mix": "full",
+     "topics": [],
+     "length": "interview",
+     "scores": [
+      [
+       6
+      ]
+     ]
+    }
+   ],
+   "completed": null,
+   "latestLine": null,
+   "title": null,
+   "score": null,
+   "intro": "A realistic interview for your role, with feedback at the end.",
+   "button": "Resume your mock interview"
+  },
+  {
+   "name": "today",
+   "mocks": [
+    {
+     "id": "a",
+     "ago": 0,
+     "done": true,
+     "mix": "full",
+     "topics": [],
+     "length": "interview",
+     "scores": [
+      [
+       7,
+       8
+      ],
+      [
+       9
+      ]
+     ]
+    }
+   ],
+   "completed": "1 completed",
+   "latestLine": "Latest · Today",
+   "title": "Full interview · Standard length",
+   "score": "8.0",
+   "intro": null,
+   "button": "Start a mock interview"
+  },
+  {
+   "name": "yesterday, no answers",
+   "mocks": [
+    {
+     "id": "a",
+     "ago": 1,
+     "done": true,
+     "mix": "technical",
+     "topics": [
+      "Accounting",
+      "Valuation"
+     ],
+     "length": "quick",
+     "scores": []
+    }
+   ],
+   "completed": "1 completed",
+   "latestLine": "Latest · Yesterday",
+   "title": "Accounting, Valuation · Quick round",
+   "score": "—",
+   "intro": null,
+   "button": "Start a mock interview"
+  },
+  {
+   "name": "tie 7.25",
+   "mocks": [
+    {
+     "id": "a",
+     "ago": 3,
+     "done": true,
+     "mix": "behavioral",
+     "topics": [],
+     "length": "interview",
+     "scores": [
+      [
+       7,
+       7,
+       7,
+       8
+      ]
+     ]
+    }
+   ],
+   "completed": "1 completed",
+   "latestLine": "Latest · 3 days ago",
+   "title": "Behavioral & fit · Standard length",
+   "score": "7.3",
+   "intro": null,
+   "button": "Start a mock interview"
+  },
+  {
+   "name": "tie 6.75",
+   "mocks": [
+    {
+     "id": "a",
+     "ago": 6,
+     "done": true,
+     "mix": "full",
+     "topics": [],
+     "length": "superday",
+     "scores": [
+      [
+       6,
+       7,
+       7,
+       7
+      ]
+     ]
+    }
+   ],
+   "completed": "1 completed",
+   "latestLine": "Latest · 6 days ago",
+   "title": "Superday · Full interview",
+   "score": "6.8",
+   "intro": null,
+   "button": "Start a mock interview"
+  },
+  {
+   "name": "a week ago",
+   "mocks": [
+    {
+     "id": "a",
+     "ago": 7,
+     "done": true,
+     "mix": "full",
+     "topics": [],
+     "length": "interview",
+     "scores": [
+      [
+       5.5
+      ]
+     ]
+    }
+   ],
+   "completed": "1 completed",
+   "latestLine": "Latest · Oct 8",
+   "title": "Full interview · Standard length",
+   "score": "5.5",
+   "intro": null,
+   "button": "Start a mock interview"
+  },
+  {
+   "name": "long ago",
+   "mocks": [
+    {
+     "id": "a",
+     "ago": 40,
+     "done": true,
+     "mix": "technical",
+     "topics": [
+      "M&A"
+     ],
+     "length": "interview",
+     "scores": [
+      [
+       10,
+       3,
+       4
+      ]
+     ]
+    }
+   ],
+   "completed": "1 completed",
+   "latestLine": "Latest · Sep 5",
+   "title": "M&A · Standard length",
+   "score": "5.7",
+   "intro": null,
+   "button": "Start a mock interview"
+  },
+  {
+   "name": "ongoing and finished",
+   "mocks": [
+    {
+     "id": "new",
+     "ago": 0,
+     "done": false,
+     "mix": "full",
+     "topics": [],
+     "length": "interview",
+     "scores": [
+      [
+       4
+      ]
+     ]
+    },
+    {
+     "id": "old",
+     "ago": 2,
+     "done": true,
+     "mix": "full",
+     "topics": [],
+     "length": "interview",
+     "scores": [
+      [
+       8
+      ]
+     ]
+    },
+    {
+     "id": "older",
+     "ago": 9,
+     "done": true,
+     "mix": "full",
+     "topics": [],
+     "length": "interview",
+     "scores": [
+      [
+       2
+      ]
+     ]
+    }
+   ],
+   "completed": "2 completed",
+   "latestLine": "Latest · 2 days ago",
+   "title": "Full interview · Standard length",
+   "score": "8.0",
+   "intro": null,
+   "button": "Resume your mock interview"
+  },
+  {
+   "name": "technical quick",
+   "mocks": [
+    {
+     "id": "a",
+     "ago": 5,
+     "done": true,
+     "mix": "technical",
+     "topics": [],
+     "length": "quick",
+     "scores": [
+      [
+       1,
+       2
+      ]
+     ]
+    }
+   ],
+   "completed": "1 completed",
+   "latestLine": "Latest · 5 days ago",
+   "title": "Technical · Quick round",
+   "score": "1.5",
+   "intro": null,
+   "button": "Start a mock interview"
+  }
+ ],
+ "bars": [
+  {
+   "value": 0,
+   "width": "0%"
+  },
+  {
+   "value": 0.05,
+   "width": "5%"
+  },
+  {
+   "value": 0.333,
+   "width": "33%"
+  },
+  {
+   "value": 0.5,
+   "width": "50%"
+  },
+  {
+   "value": 0.995,
+   "width": "100%"
+  },
+  {
+   "value": 1,
+   "width": "100%"
+  },
+  {
+   "value": 1.4,
+   "width": "100%"
+  },
+  {
+   "value": -0.2,
+   "width": "0%"
+  },
+  {
+   "value": 0.35,
+   "width": "35%"
+  },
+  {
+   "value": 0.43333333333333335,
+   "width": "43%"
+  }
+ ]
+}

@@ -2,7 +2,7 @@ import SwiftUI
 
 /// The app's destinations (src/data/nav.ts `PAGES`): the iPhone tabs and the iPad and Mac sidebar.
 /// Raw values are the web's page ids. The web's other pages live inside these: AI Coach holds the
-/// start screen, Chat, Study sessions and mock interviews; Questions holds Paper LBO.
+/// start screen, Chat, Study sessions and mock interviews; Questions holds Paper LBO as a tab.
 enum Page: String, Codable, Hashable, CaseIterable, Sendable {
     case progress = "report-card"
     case questions = "question-bank"
@@ -30,9 +30,11 @@ struct QuestionView: Codable, Hashable, Sendable {
     /// A concept drill: only the questions that test this concept.
     var concept: String?
     var sort: QuestionMeta.SortId = .number
-    var page = 1
     /// The Sets tab: "" for the list of sets, else the set shown; nil off the Sets tab.
     var set: String?
+    /// The Paper LBO tab (the web's /paper-lbo page, the bank's fifth tab in place): true on it.
+    /// Optional so a window's saved list from before it decodes (nil is off the tab).
+    var paperLbo: Bool?
 }
 
 /// Every screen pushed inside a destination. A destination's root screen is not a route.
@@ -40,12 +42,15 @@ enum Route: Codable, Hashable, Sendable {
     // Questions
     /// One question, stepping through `list`; `drill` opens it with the drill started.
     case question(number: String, list: QuestionView, drill: Bool = false)
-    case paperLbo
+    /// One study set (the web's `?list=set&set=<id>`), pushed from the Sets tab.
+    case studySet(id: String)
     // Progress
-    case placementTest
+    /// The placement test (/progress/test); `new` is the web's `?new`: its start page, even over a
+    /// test already taken (Retake the test, Start again). Build it as `.placementTest()`.
+    case placementTest(new: Bool = false)
     // AI Coach
-    /// The Chat (the web's /ask); nil starts a new conversation.
-    case chat(thread: String?)
+    /// The Chat (the web's /ask), on the conversation the Chat has open.
+    case chat
     /// The Study library (the web's /sessions), on a topic tab, with a status filter and search.
     case studyLibrary(topic: String?, status: String?, q: String)
     /// One study session (/sessions/<lesson>): `from` is a question just drilled, `conversation`
@@ -61,9 +66,19 @@ enum Route: Codable, Hashable, Sendable {
     /// The destination this screen belongs to.
     var page: Page {
         switch self {
-        case .question, .paperLbo: .questions
+        case .question, .studySet: .questions
         case .placementTest: .progress
         case .chat, .studyLibrary, .studySession, .mockHome, .mockSetup, .mock: .coach
+        }
+    }
+
+    /// The AI Coach mode this screen belongs to; nil outside the AI Coach.
+    var coachMode: CoachMode? {
+        switch self {
+        case .chat: .ask
+        case .studyLibrary, .studySession: .study
+        case .mockHome, .mockSetup, .mock: .mock
+        case .question, .studySet, .placementTest: nil
         }
     }
 }
@@ -74,64 +89,139 @@ enum Route: Codable, Hashable, Sendable {
 /// injects it with `.environment(router)` and `.focusedSceneValue(router)`; views read it with
 /// `@Environment(Router.self)`, menu commands with `@FocusedValue(Router.self)`.
 @MainActor @Observable final class Router {
-    var page: Page = .progress
-    var paths: [Page: [Route]] = [:]
+    var page: Page = .progress {
+        didSet {
+            // Every navigation sets the destination, the one showing too (`open` of the top
+            // screen, `goToStart`, `openLink`, `CoachBridge.openCoach`), so each one counts here.
+            navigations &+= 1
+            // The plan's dialog belongs to Progress: going anywhere else closes it, as leaving
+            // /progress?plan does on the web.
+            if page != .progress, showsPlan { showsPlan = false }
+        }
+    }
+    /// How many times this window has navigated, counted on every assignment of `page`, even to the
+    /// destination already showing. The iPhone shell closes Search and More when it changes, as the
+    /// web's search dialog always closes and shows its target (App.tsx:173-193), even when the
+    /// target is the page already showing. A system Back (the stack's binding) doesn't count.
+    private(set) var navigations = 0
+    var paths: [Page: [Route]] = [:] {
+        // A screen moved on in place only while it is still its destination's top screen.
+        didSet {
+            let kept = inPlace.filter { paths[$0.key]?.last == $0.value.pushed }
+            if kept.count != inPlace.count { inPlace = kept }
+        }
+    }
     /// The Question Bank's list state; filter changes replace it, they don't push.
     var questionView = QuestionView()
     /// History search (the web's ⌘K dialog) is showing.
     var searching = false
-    /// Regular width (iPad, Mac): the open question shows beside the list instead of covering it
-    /// (FEATURES Q-27, Q-28). The shell sets it from `isRegularWidth`. The stacks don't
-    /// change with it, so a size change, a link and a restored place all land the same way.
-    var questionBesideList = false
+    /// The study plan's dialog is open on Progress (the web's /progress?plan). Links set it
+    /// (`openLink`); Progress's PlanLine binds its sheet to it.
+    var showsPlan = false
+    /// A link that opened or reached this window before its shell could show it (the content still
+    /// loading, the welcome up). RootView holds it here; AppShell applies it once it shows.
+    var pendingLink: DeepLinks.Location?
+    /// Top screens that moved on without a push (the question page's Back and Next, the Study
+    /// library's filters): what each shows now, for saving the window's place. The stack itself is
+    /// left alone, so the screen showing is not rebuilt.
+    private(set) var inPlace: [Page: InPlace] = [:]
 
-    /// The question shown beside the list: the Questions stack's first screen, in regular width.
-    var besideQuestion: Route? {
-        guard let first = paths[.questions]?.first, showsBeside(.questions, [first]) else { return nil }
-        return first
+    struct InPlace: Hashable, Sendable {
+        /// The route the screen was pushed with, still on the stack.
+        var pushed: Route
+        /// What the screen shows now.
+        var shown: Route
     }
 
-    /// Shows `route` in its destination, on top of what's there. A question opened while one is
-    /// beside the list takes its place.
+    /// Payloads waiting for the screen they were pushed with (DeepLinks.swift, SH-38): the web's
+    /// history-entry `state`. This window's only, memory only, and not observed.
+    @ObservationIgnored var entryStates: [Route: any Sendable] = [:]
+
+    /// Shows `route` in its destination, on top of what's there. Already the destination's top
+    /// screen, it is only selected, as the web's `navigate` does nothing for the address already
+    /// showing.
     func open(_ route: Route) {
-        page = route.page
-        if case .question = route, besideQuestion != nil, paths[.questions]?.count == 1 {
-            paths[.questions] = [route]
-        } else {
-            paths[route.page, default: []].append(route)
+        guard paths[route.page]?.last != route else {
+            page = route.page
+            return
         }
+        push(route)
     }
 
-    /// Selects a destination. Selecting the current one again goes back to its root.
+    /// `open` without the check for the screen already showing: `open(_:state:)` uses it, since the
+    /// web always navigates when there is state.
+    func push(_ route: Route) {
+        page = route.page
+        paths[route.page, default: []].append(route)
+    }
+
+    /// Selects a destination. Selecting the current one again goes back to its root. The tab bar and
+    /// the sidebar use `goToPage(_:)` (LastPlace.swift), which adds the web's sidebar rules.
     func select(_ next: Page) {
         if next == page { paths[next] = [] }
         page = next
     }
 
-    /// Replaces the top screen (the web's `navigate(…, { replace: true })`).
+    /// Replaces the top screen (the web's `navigate(…, { replace: true })`); nothing changes when it
+    /// is already the top screen.
     func replace(with route: Route) {
+        guard paths[route.page]?.last != route else {
+            page = route.page
+            return
+        }
+        replaceTop(with: route)
+    }
+
+    /// `replace(with:)` without that check, for `replace(with:state:)`. Only the top entry changes,
+    /// so the screens under it stay as they are; the top screen itself is a new screen. A screen
+    /// that moves on by itself and must not be rebuilt uses `replaceInPlace(_:with:)`.
+    func replaceTop(with route: Route) {
         page = route.page
         var path = paths[route.page, default: []]
-        if !path.isEmpty { path.removeLast() }
-        path.append(route)
+        if path.isEmpty { path.append(route) } else { path[path.count - 1] = route }
         paths[route.page] = path
     }
 
-    /// The stack a destination's `NavigationStack` shows. Beside the list, the first question isn't
-    /// pushed: the Question Bank shows it in its detail pane.
-    func path(for page: Page) -> Binding<[Route]> {
-        Binding {
-            let path = self.paths[page, default: []]
-            return self.showsBeside(page, path) ? Array(path.dropFirst()) : path
-        } set: { pushed in
-            let path = self.paths[page, default: []]
-            self.paths[page] = self.showsBeside(page, path) ? [path[0]] + pushed : pushed
-        }
+    /// The web's `navigate(…, { replace: true })` for a screen that moves on by itself (the question
+    /// page's Back and Next, the Study library's filters): the window remembers `shown` as that
+    /// screen's place, so a relaunch reopens it, without rebuilding the screen. Only while `pushed`
+    /// is still the top screen of its destination; `shown` equal to `pushed` forgets the move.
+    func replaceInPlace(_ pushed: Route, with shown: Route) {
+        guard pushed.page == shown.page, paths[pushed.page]?.last == pushed else { return }
+        let next = shown == pushed ? nil : InPlace(pushed: pushed, shown: shown)
+        if inPlace[pushed.page] != next { inPlace[pushed.page] = next }
     }
 
-    private func showsBeside(_ page: Page, _ path: [Route]) -> Bool {
-        guard questionBesideList, page == .questions, case .question? = path.first else { return false }
-        return true
+    /// Each destination's stack as it shows now: the in-place moves applied to the top screens.
+    var shownPaths: [Page: [Route]] {
+        var shown = paths
+        for (page, move) in inPlace {
+            guard var path = shown[page], path.last == move.pushed else { continue }
+            path[path.count - 1] = move.shown
+            shown[page] = path
+        }
+        return shown
+    }
+
+    /// Where the AI Coach start screen's remembered place and type are saved.
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = StoreFiles.defaults) {
+        self.defaults = defaults
+    }
+
+    /// The stack a destination's `NavigationStack` shows; the system back button, its swipe and its
+    /// long-press list pop it through here.
+    func path(for page: Page) -> Binding<[Route]> {
+        Binding { self.paths[page, default: []] } set: { next in
+            // A Back onto the AI Coach start screen, from any depth, opens it on the place and type
+            // of the screen above it, as the web's Back (`openStart`) does. The AI Coach tab
+            // (`goToStart`) and links empty the stack without this binding, so they leave them.
+            if page == .coach, next.isEmpty, let mode = self.paths[page]?.first?.coachMode {
+                CoachMode.remember(mode, defaults: self.defaults)
+            }
+            self.paths[page] = next
+        }
     }
 }
 

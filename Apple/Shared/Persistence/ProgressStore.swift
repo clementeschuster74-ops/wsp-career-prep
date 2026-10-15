@@ -1,31 +1,62 @@
 import Foundation
 import Observation
 import os
+import Synchronization
 
 /// The student's progress (src/data/progress.ts's module store): one copy for the whole app, so
-/// every window shows the same data, saved after every change to
-/// `Application Support/question-progress.json` in the web's `question-progress` JSON (with `v: 1`
-/// and `_sync`). Each change is applied to the latest state, checked by the web's reader (limits,
-/// broken records dropped), and written atomically before the method returns. If the file can't be
-/// read or written, changes stay in memory for this run and a warning is logged without any of the
-/// student's text; nothing is shown to them (SD-37).
+/// every window shows the same data, saved after every change to `question-progress.json` in the
+/// app's folder of Application Support, in the web's `question-progress` JSON (with `v: 1` and
+/// `_sync`). Each change is checked by the web's reader where it touches (limits, broken records
+/// dropped) and applied at once; the file is written on a background queue that keeps only the
+/// latest save, and `flush()` (called by the shell when the scene goes inactive) finishes it. If the
+/// file can't be read or written, changes stay in memory for this run and a warning is logged
+/// without any of the student's text; nothing is shown to them (SD-37).
 @MainActor @Observable final class ProgressStore {
     static let shared = ProgressStore(fileURL: ProgressStore.defaultURL)
 
-    nonisolated static let defaultURL: URL = .applicationSupportDirectory.appending(path: "\(Progress.KEY).json")
+    nonisolated static let defaultURL: URL = StoreFiles.folder.appending(path: "\(Progress.KEY).json")
 
     private(set) var state = Progress.State()
     @ObservationIgnored private var sync = Progress.Sync()
-    @ObservationIgnored private var memoryOnly = false
-    @ObservationIgnored private var warned = false
-    /// nil keeps everything in memory (previews).
-    private let url: URL?
+    /// nil keeps everything in memory: previews, or a file this run can't safely write.
+    private let writer: StoreWriter<Progress.Stored>?
 
-    private static let logger = Logger(subsystem: "WSPPrep", category: "progress")
+    private nonisolated static let logger = Logger(subsystem: "WSPPrep", category: "progress")
+    private nonisolated static let warning = "Progress storage unavailable; changes remain in memory."
 
     init(fileURL: URL?) {
-        url = fileURL
-        load()
+        guard let fileURL else {
+            writer = nil
+            return
+        }
+        let loaded = Self.load(fileURL)
+        state = loaded.state
+        sync = loaded.sync
+        writer = loaded.writable
+            ? StoreWriter<Progress.Stored>(url: fileURL, logger: Self.logger, warning: Self.warning) { stored in
+                Progress.fileData(stored.progress, stored.sync)
+            }
+            : nil
+        // Once a file's left-out records are copied aside, the cleaned state is written at once, so
+        // the next launch reads it whole instead of copying it aside again.
+        if loaded.copied { writer?.save(Progress.Stored(progress: state, sync: sync)) }
+    }
+
+    /// Writes any save still on its way. The shell calls it when the scene goes inactive or to the
+    /// background, so nothing is lost when the app is suspended or quit.
+    func flush() {
+        writer?.flush()
+    }
+
+    /// Drops own questions' topics that aren't the catalog's (the web checks them on every read).
+    /// The shell calls it once the catalog has loaded; the saved file follows on the next change.
+    func validateTopics(in catalog: Catalog) {
+        let topics = Set(catalog.chapters.map(\.name))
+        let stale = state.mine.filter { m in m.value.topic.map { !topics.contains($0) } ?? false }.keys
+        guard !stale.isEmpty else { return }
+        var next = state
+        for id in stale { next.mine[id]?.topic = nil }
+        state = next
     }
 
     // MARK: Reading
@@ -59,7 +90,7 @@ import os
         let was = next.starred.removeValue(forKey: id) != nil
         if !was { next.starred[id] = true }
         next.log = logged(was ? .unstar : .star, id)
-        update(next)
+        update(next, removed: was ? ["starred:\(id)"] : [])
     }
 
     /// Tags a question Mastered or Weak (replacing the other), or clears the tag it already has.
@@ -68,7 +99,7 @@ import os
         let cleared = next.tags[id] == tag
         next.tags[id] = cleared ? nil : tag
         next.log = logged(cleared ? .untag : tag == .mastered ? .mastered : .weak, id)
-        update(next)
+        update(next, removed: cleared ? ["tags:\(id)"] : [])
     }
 
     /// An answer revealed; showing the same one again within a minute isn't another read.
@@ -83,15 +114,17 @@ import os
     func setNote(_ id: String, _ note: String) {
         var next = state
         let kept = Progress.slice(note, Progress.LIMITS.note)
+        let had = next.notes[id] != nil
         next.notes[id] = Utils.trim(kept).isEmpty ? nil : kept
         next.log = logged(.note, id)
-        update(next)
+        update(next, removed: had && next.notes[id] == nil ? ["notes:\(id)"] : [])
     }
 
     func toggleFocus(_ id: String) {
         var next = state
-        next.focus[id] = next.focus[id] == nil ? Progress.now() : nil
-        update(next)
+        let had = next.focus[id] != nil
+        next.focus[id] = had ? nil : Progress.now()
+        update(next, removed: had ? ["focus:\(id)"] : [])
     }
 
     func recordSessionConcept(_ lessonId: String, _ concept: String, _ status: Syllabus.SessionStatus) {
@@ -127,16 +160,17 @@ import os
     }
 
     /// From the latest saved test, so answers scored late (AI replies arrive after the next
-    /// question) don't overwrite each other.
+    /// question) don't overwrite each other. A test the reader wouldn't keep is dropped, as there.
     func savePlacement(_ change: (Progress.Placement?) -> Progress.Placement) {
         var next = state
-        next.placement = change(state.placement)
+        next.placement = Progress.checked(change(state.placement))
         update(next)
     }
 
+    /// A plan the reader wouldn't keep (no weeks, a date that isn't one) is dropped, as there.
     func savePlan(_ plan: Progress.StudyPlan) {
         var next = state
-        next.plan = plan
+        next.plan = Progress.checked(plan)
         update(next)
     }
 
@@ -160,7 +194,7 @@ import os
     // MARK: Own questions
 
     /// Adds or edits one of the student's own questions; a new one takes the next number. Throws when
-    /// it has no wording. Saved (and on disk) when it returns.
+    /// it has no wording.
     @discardableResult
     func saveMine(_ draft: Progress.MineDraft, in catalog: Catalog) throws -> Progress.MyQuestion {
         let at = Progress.now()
@@ -188,19 +222,19 @@ import os
     /// drills, Focus Areas entry, place in every set and logged actions. Logs the deletion.
     func deleteMine(_ id: String) {
         var next = state
+        // Dated as the web dates them: the question itself always, the rest when there was one.
+        var removed = ["mine:\(id)"]
+        if next.notes.removeValue(forKey: id) != nil { removed.append("notes:\(id)") }
+        if next.starred.removeValue(forKey: id) != nil { removed.append("starred:\(id)") }
+        if next.tags.removeValue(forKey: id) != nil { removed.append("tags:\(id)") }
+        if next.drills.removeValue(forKey: id) != nil { removed.append("drills:\(id)") }
         next.mine[id] = nil
-        next.notes[id] = nil
-        next.starred[id] = nil
-        next.tags[id] = nil
-        next.drills[id] = nil
         next.focus[id] = nil
-        next.sets = next.sets.mapValues { set in
-            var set = set
-            set.items.removeAll { $0 == id }
-            return set
+        for (setId, set) in next.sets where set.items.contains(id) {
+            next.sets[setId]?.items.removeAll { $0 == id }
         }
         next.log = logged(.mineDelete, id).filter { $0.id != id || $0.type == .mineDelete }
-        update(next, deletedMine: id)
+        update(next, removed: removed)
     }
 
     // MARK: Study sets
@@ -227,9 +261,9 @@ import os
 
     func deleteSet(_ id: String) {
         var next = state
-        next.sets[id] = nil
+        let had = next.sets.removeValue(forKey: id) != nil
         next.log = logged(.setDelete, id)
-        update(next)
+        update(next, removed: had ? ["sets:\(id)"] : [])
     }
 
     /// Adds a question to the end of a set, or takes it out.
@@ -246,99 +280,204 @@ import os
     // MARK: Study conversations and mock interviews
 
     /// Saves a study conversation (new or continued), stamped with now as `updatedAt`. Reopening one
-    /// without changing it isn't activity, so it keeps its time.
+    /// without changing it isn't activity, so it keeps its time. One the reader wouldn't keep is
+    /// dropped, as there.
     func saveConversation(_ c: Progress.Conversation) {
         if let was = state.conversations[c.id], was.messages == c.messages, was.current == c.current,
            was.covered == c.covered { return }
         var saved = c
         saved.updatedAt = Progress.now()
         var next = state
-        next.conversations[c.id] = saved
+        next.conversations[c.id] = Progress.checked(saved)
         update(next)
     }
 
-    /// Saves a mock interview as it goes, stamped with now as `updatedAt`.
+    /// Saves a mock interview as it goes, stamped with now as `updatedAt`. One the reader wouldn't
+    /// keep (a score out of range) is dropped, as there.
     func saveMock(_ m: Progress.MockInterview) {
         var saved = m
         saved.updatedAt = Progress.now()
         var next = state
-        next.mocks[m.id] = saved
+        next.mocks[m.id] = Progress.checked(saved)
         update(next)
     }
 
     // MARK: Saving
 
-    /// The log with one more action, the last 500 kept.
+    /// The log with one more action (unless the reader would drop it), the last 500 kept.
     private func logged(_ type: Progress.ActivityType, _ id: String, set: String? = nil) -> [Progress.Activity] {
-        Array((state.log + [Progress.Activity(at: Progress.now(), type: type, id: id, set: set)]).suffix(Progress.KEEP_LOG))
+        guard let entry = Progress.activity(at: Progress.now(), type, id, set: set) else { return state.log }
+        return Array((state.log + [entry]).suffix(Progress.KEEP_LOG))
     }
 
-    /// Commits `next`: dates what it removed (or the reset), keeps only what the reader keeps, and
-    /// writes the file.
-    private func update(_ next: Progress.State, reset: Bool = false, deletedMine: String? = nil) {
-        var sync = self.sync
+    /// Commits `next`, already checked where it changed: dates what it removed (`field:id` paths) or
+    /// the reset, and hands the snapshot to the background writer.
+    private func update(_ next: Progress.State, removed: [String] = [], reset: Bool = false) {
         sync.revision += 1
         if reset {
             sync.reset = sync.revision
             sync.deleted = [:]
-        } else {
-            for (field, ids) in Progress.recordFields {
-                let kept = Set(ids(next))
-                for id in ids(state) where !kept.contains(id) { sync.deleted["\(field):\(id)"] = sync.revision }
-            }
-            if let deletedMine { sync.deleted["mine:\(deletedMine)"] = sync.revision }
         }
-        let data = Progress.fileData(next, sync)
-        let checked = data.flatMap(Progress.parse).map { Progress.read($0) } ?? Progress.validated(next)
-        self.sync = sync
-        state = checked
-        save(checked == next ? data : Progress.fileData(checked, sync))
+        for path in removed { sync.deleted[path] = sync.revision }
+        state = next
+        writer?.save(Progress.Stored(progress: next, sync: sync))
     }
 
-    private func save(_ data: Data?) {
-        guard let url, !memoryOnly else { return }
-        do {
-            guard let data else { throw CocoaError(.fileWriteUnknown) }
-            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try data.write(to: url, options: .atomic)
-        } catch {
-            // After a failed write, keep this run's changes in memory rather than overwrite the file later.
-            memoryOnly = true
-            unavailable()
-        }
+    private struct Loaded {
+        var state = Progress.State()
+        var sync = Progress.Sync()
+        var writable = true
+        /// Copied aside for records the reader left out; the store then writes what it kept.
+        var copied = false
     }
 
     /// Reads the saved file. A missing or empty one is a fresh start. One that can't be read stays
-    /// untouched (changes stay in memory); one that isn't JSON is moved aside, next to it, first.
-    private func load() {
-        guard let url, FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) else { return }
-        let data: Data
-        do {
-            data = try Data(contentsOf: url)
-        } catch {
-            memoryOnly = true
-            unavailable()
-            return
+    /// untouched and this run stays in memory. One that isn't JSON is moved aside first, and one
+    /// with records the reader leaves out is copied aside, each under its own name, so the next
+    /// save never loses the only copy.
+    private static func load(_ url: URL) -> Loaded {
+        guard FileManager.default.fileExists(atPath: url.path(percentEncoded: false)) else { return Loaded() }
+        guard let data = try? Data(contentsOf: url) else {
+            Self.logger.warning("\(Self.warning, privacy: .public)")
+            return Loaded(writable: false)
         }
-        if data.isEmpty { return }
+        if data.isEmpty { return Loaded() }
         guard let saved = Progress.parse(data) else {
-            let aside = url.deletingPathExtension().appendingPathExtension("unreadable.json")
-            do {
-                if FileManager.default.fileExists(atPath: aside.path(percentEncoded: false)) {
-                    try FileManager.default.removeItem(at: aside)
-                }
-                try FileManager.default.moveItem(at: url, to: aside)
-            } catch {
-                memoryOnly = true
-            }
-            unavailable()
-            return
+            let moved = StoreFiles.setAside(url, keepingOriginal: false)
+            Self.logger.warning("\(Self.warning, privacy: .public)")
+            return Loaded(writable: moved)
         }
-        (state, sync) = Progress.load(saved)
+        let (state, sync) = Progress.load(saved)
+        if Progress.keepsEverything(saved, state) { return Loaded(state: state, sync: sync) }
+        let copied = StoreFiles.setAside(url, keepingOriginal: true)
+        if !copied { Self.logger.warning("\(Self.warning, privacy: .public)") }
+        return Loaded(state: state, sync: sync, writable: copied, copied: copied)
+    }
+}
+
+/// Where the stores keep their data (the settings and the folder for files), and what happens to a
+/// file that can't be kept as it is.
+enum StoreFiles {
+    /// The app's own folder in Application Support (on an unsandboxed Mac, that folder is shared);
+    /// a new temporary folder on each fresh-store launch.
+    static let folder: URL = launchSuite == nil
+        ? URL.applicationSupportDirectory
+            .appending(path: Bundle.main.bundleIdentifier ?? "WSPPrep", directoryHint: .isDirectory)
+        : FileManager.default.temporaryDirectory
+            .appending(path: "UITestFreshStore-\(UUID().uuidString)", directoryHint: .isDirectory)
+
+    /// The settings every store and `@AppStorage` read: `.standard`, or on a fresh-store launch a
+    /// suite of its own, emptied as the launch starts.
+    static var defaults: UserDefaults {
+        // The suite's name is fixed and valid, so it always makes a store.
+        launchSuite.map { UserDefaults(suiteName: $0)! } ?? .standard
     }
 
-    private func unavailable() {
-        if !warned { Self.logger.warning("Progress storage unavailable; changes remain in memory.") }
-        warned = true
+    /// A DEBUG build launched with `-UITestFreshStore` (the break-it UI tests) starts as a fresh
+    /// install every time and never reads or changes the student's real progress or settings.
+    static let freshStoreArgument = "-UITestFreshStore"
+
+    /// The fresh-store launch's settings suite, nil for a normal launch. A name, not a
+    /// `UserDefaults`, so it can be a shared constant.
+    private static let launchSuite: String? = freshSuite(ProcessInfo.processInfo.arguments)
+
+    /// The suite for a launch with these arguments, emptied once here; nil unless it's a DEBUG
+    /// build with `-UITestFreshStore`.
+    static func freshSuite(_ arguments: [String]) -> String? {
+        #if DEBUG
+        guard arguments.contains(freshStoreArgument) else { return nil }
+        let suite = "WSPPrep.UITestFreshStore"
+        UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite)
+        return suite
+        #else
+        return nil
+        #endif
+    }
+
+    /// Moves (or copies) `url` aside next to it as `<name>.unreadable-<ms>.json`, a name no earlier
+    /// one has, never replacing or deleting anything. False when that fails.
+    static func setAside(_ url: URL, keepingOriginal: Bool) -> Bool {
+        let name = url.deletingPathExtension().lastPathComponent
+        let folder = url.deletingLastPathComponent()
+        var ms = Int(Progress.now())
+        var aside = folder.appending(path: "\(name).unreadable-\(ms).json")
+        while FileManager.default.fileExists(atPath: aside.path(percentEncoded: false)) {
+            ms += 1
+            aside = folder.appending(path: "\(name).unreadable-\(ms).json")
+        }
+        do {
+            if keepingOriginal {
+                try FileManager.default.copyItem(at: url, to: aside)
+            } else {
+                try FileManager.default.moveItem(at: url, to: aside)
+            }
+            return true
+        } catch {
+            return false
+        }
+    }
+}
+
+/// Writes a store's latest snapshot to its file on a serial background queue. Saves that arrive
+/// while one is waiting or being written collapse to the newest, and the main actor never encodes
+/// or writes. After a failed write it stops for this run, so a file that comes back later isn't
+/// overwritten with this run's changes, and logs one warning.
+final class StoreWriter<Snapshot: Sendable>: Sendable {
+    private struct Pending {
+        var next: Snapshot?
+        var scheduled = false
+        var stopped = false
+    }
+
+    private let url: URL
+    private let logger: Logger
+    private let warning: String
+    private let encode: @Sendable (Snapshot) -> Data?
+    private let queue = DispatchQueue(label: "WSPPrep.StoreWriter", qos: .utility)
+    private let pending = Mutex(Pending())
+
+    init(url: URL, logger: Logger, warning: String, encode: @escaping @Sendable (Snapshot) -> Data?) {
+        self.url = url
+        self.logger = logger
+        self.warning = warning
+        self.encode = encode
+    }
+
+    func save(_ snapshot: Snapshot) {
+        let start = pending.withLock { p -> Bool in
+            guard !p.stopped else { return false }
+            p.next = snapshot
+            guard !p.scheduled else { return false }
+            p.scheduled = true
+            return true
+        }
+        if start { queue.async { self.drain() } }
+    }
+
+    /// Waits until everything saved so far is on disk (or has failed).
+    func flush() {
+        queue.sync { drain() }
+    }
+
+    private func drain() {
+        let next = pending.withLock { p -> Snapshot? in
+            let taken = p.next
+            p.next = nil
+            p.scheduled = false
+            return taken
+        }
+        guard let next else { return }
+        do {
+            guard let data = encode(next) else { throw CocoaError(.fileWriteUnknown) }
+            try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try data.write(to: url, options: .atomic)
+        } catch {
+            pending.withLock { p in
+                p.stopped = true
+                p.next = nil
+            }
+            let message = self.warning
+            logger.warning("\(message, privacy: .public)")
+        }
     }
 }

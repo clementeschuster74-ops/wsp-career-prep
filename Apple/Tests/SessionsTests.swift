@@ -82,33 +82,15 @@ struct SessionsTests {
         ])
     }
 
-    @Test func openSessionMatchesTheWeb() async throws {
+    @Test func aLessonOpensWithNoScriptedLines() async throws {
         let catalog = try await ContentStore.shared.content()
         let generic = Sessions.openSession(.lesson(lessonId: "acc-fs-1"), in: catalog)
-        #expect(generic.title == "The Three Financial Statements")
-        #expect(generic.plan == nil)
-        #expect(generic.messages.map(\.from) == [.coach])
-        #expect(generic.messages.map(\.text) == [
-            "Hey there! Let's dive into The Three Financial Statements. Before we get into it, what do you already know about this topic, and which part feels least clear?",
-        ])
-
+        #expect(generic == Sessions.Opening(title: "The Three Financial Statements", messages: [], plan: nil))
+        // The web seeds a student line here; natively the tutor writes the opening (owner decision 28)
         let seeded = Sessions.openSession(.lesson(lessonId: "acc-fsa-1"), in: catalog)
-        #expect(seeded.title == "Margins, EBITDA & Non-Recurring Items")
-        #expect(seeded.messages.map(\.from) == [.coach, .student, .coach])
-        #expect(seeded.messages[1].text == "it's a better proxy for cashflow")
-        #expect(seeded.messages.allSatisfy { $0.id.hasPrefix("m") })
-        #expect(Set(seeded.messages.map(\.id)).count == 3)
+        #expect(seeded == Sessions.Opening(title: "Margins, EBITDA & Non-Recurring Items", messages: [], plan: nil))
 
         let missing = Sessions.openSession(.lesson(lessonId: "nope"), in: catalog)
         #expect(missing == Sessions.Opening(title: "", messages: [], plan: nil))
-    }
-
-    @Test func coachReplyCyclesThroughFour() {
-        let replies = (0..<6).map(Sessions.coachReply)
-        #expect(replies[0] == "Good start. Can you walk me through a quick example to show how that works in practice?")
-        #expect(replies[1] == "That's part of it. What would change if the company had a lot more debt?")
-        #expect(replies[2] == "Nice. Now flip it around: when would that reasoning break down?")
-        #expect(replies[3] == "Exactly. How would you explain that to a colleague in two sentences?")
-        #expect(replies[4] == replies[0] && replies[5] == replies[1])
     }
 }

@@ -13,7 +13,7 @@ import Observation
 /// JSON reads as the defaults. With no defaults (previews) the goals still apply for this run, as
 /// the web's do when storage is blocked.
 @MainActor @Observable final class GoalsStore {
-    static let shared = GoalsStore(defaults: .standard)
+    static let shared = GoalsStore(defaults: StoreFiles.defaults)
 
     /// goals.ts `Goals`. Written with the web's keys, the date as `null` when there is none.
     struct Goals: Encodable, Hashable, Sendable {
@@ -42,21 +42,17 @@ import Observation
     private(set) var goals: Goals
 
     /// nil keeps everything in memory (previews).
-    @ObservationIgnored private let defaults: UserDefaults?
+    private let defaults: UserDefaults?
 
     init(defaults: UserDefaults?) {
         self.defaults = defaults
         goals = Self.read(defaults?.string(forKey: Self.KEY))
     }
 
-    /// Replaces the goals and saves them. They pass the same checks as a saved value, so a stored
-    /// date is always `YYYY-MM-DD` (the web's forms only ever give values that pass them).
+    /// Replaces the goals and saves them as given, as the web does; the saved value is checked when
+    /// it's read back.
     func setGoals(_ next: Goals) {
-        goals = Goals(
-            interviewDate: next.interviewDate.flatMap(Self.validDate),
-            bank: Self.validBank(next.bank),
-            weeklyGoal: Self.validGoal(Double(next.weeklyGoal)) ?? Self.DEFAULT.weeklyGoal
-        )
+        goals = next
         let encoder = JSONEncoder()
         encoder.outputFormatting = .withoutEscapingSlashes
         guard let data = try? encoder.encode(goals) else { return }
@@ -134,10 +130,13 @@ import Observation
         return calendar
     }
 
-    /// `new Date(y, m - 1, d)`: local midnight; an out-of-range month or day rolls over, as there.
+    /// `new Date(y, m - 1, d)`: local midnight; an out-of-range month or day rolls over, and a year
+    /// from 0 to 99 means 1900 to 1999, as there.
     private nonisolated static func localDate(_ date: String, _ calendar: Calendar) -> Date {
         let parts = date.split(separator: "-", omittingEmptySubsequences: false).map { Int($0) ?? 0 }
-        let first = calendar.date(from: DateComponents(year: parts.first ?? 0, month: 1, day: 1)) ?? .distantPast
+        let y = parts.first ?? 0
+        let year = (0...99).contains(y) ? 1900 + y : y
+        let first = calendar.date(from: DateComponents(year: year, month: 1, day: 1)) ?? .distantPast
         let month = calendar.date(byAdding: .month, value: (parts.count > 1 ? parts[1] : 0) - 1, to: first) ?? first
         return calendar.date(byAdding: .day, value: (parts.count > 2 ? parts[2] : 0) - 1, to: month) ?? month
     }

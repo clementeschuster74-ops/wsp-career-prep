@@ -4,7 +4,9 @@
 
 ## Platform
 
-web; Apple (iPhone, iPad and Mac native app)
+web
+
+The native iPhone, iPad and Mac app has its own record, `Apple/PRODUCT.md` (platform `ios`).
 
 ## Users
 

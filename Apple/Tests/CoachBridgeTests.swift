@@ -89,30 +89,44 @@ struct CoachBridgeTests {
 
     @Test func openCoachPushesTheChatOnceAndItTakesTheRequestOnce() {
         let router = Router()
-        let bridge = CoachBridge(router: router)
+        let bridge = CoachBridge(router: router, chats: ChatStore(fileURL: nil))
         bridge.openCoach(.ask(text: "What is WACC?"))
         #expect(router.page == .coach)
-        #expect(router.paths[.coach] == [.chat(thread: nil)])
+        #expect(router.paths[.coach] == [.chat])
         router.page = .questions
         bridge.openCoach(.question(id: "ACC-12", answerShown: false))
         // The Chat is already open: it is shown again, not pushed again, and the newer request wins.
         #expect(router.page == .coach)
-        #expect(router.paths[.coach] == [.chat(thread: nil)])
+        #expect(router.paths[.coach] == [.chat])
         #expect(bridge.takeCoachRequest() == .question(id: "ACC-12", answerShown: false))
         #expect(bridge.takeCoachRequest() == nil)
     }
 
-    @Test func aPinStaysOnTheCurrentScreenAndAHiddenChatTakesOnlyPins() {
+    /// With the Chat already showing, openCoach still counts as navigation, so the iPhone's Search
+    /// tab closes onto the Chat (SearchResults.open of a chat).
+    @Test func openCoachOnTheChatShowingStillNavigates() {
         let router = Router()
-        let bridge = CoachBridge(router: router)
-        bridge.openCoach(.thread(id: "t2"))
-        #expect(bridge.takeCoachRequest([.pin]) == nil)
-        #expect(bridge.takeCoachRequest() == .thread(id: "t2"))
+        let bridge = CoachBridge(router: router, chats: ChatStore(fileURL: nil))
+        bridge.openCoach()
+        let before = router.navigations
+        bridge.openCoach(.thread(id: "t1"))
+        #expect(router.navigations != before)
+        #expect(router.paths[.coach] == [.chat])
+    }
+
+    @Test func aPinIsSavedAtOnceWithoutLeavingTheScreen() {
+        let router = Router()
+        let chats = ChatStore(fileURL: nil)
+        let bridge = CoachBridge(router: router, chats: chats)
+        let thread = chats.startThread()
+        bridge.openCoach(.thread(id: thread.id))
         router.page = .questions
-        bridge.pinCoachChat("t2", true)
+        bridge.pinCoachChat(thread.id, true)
         #expect(router.page == .questions)
-        #expect(bridge.pending == .pin(id: "t2", pinned: true))
-        #expect(bridge.takeCoachRequest([.pin]) == .pin(id: "t2", pinned: true))
-        #expect(bridge.pending == nil)
+        #expect(chats.thread(thread.id)?.pinned == true)
+        // The pin doesn't replace the request the Chat hasn't taken yet.
+        #expect(bridge.takeCoachRequest() == .thread(id: thread.id))
+        bridge.pinCoachChat(thread.id, false)
+        #expect(chats.thread(thread.id)?.pinned == false)
     }
 }

@@ -27,8 +27,8 @@ One row per file under `src/` (the web app, the spec). Generated from the source
 | `src/App.tsx` | 394 | port | `Platform/AppShell.swift` | 0 | 3 | SH-01, SH-05, SH-06, SH-13, SH-33, SH-34 +16 | App.test.tsx | components/home/ChapterTabs, components/home/CurriculumSections, data/sessionStatus, components/questions/FilterControls, data/curriculum, components/coach/CoachWorkspace, components/coach/CoachStart, components/shared/Breadcrumb, components/shared/RolePicker, components/search/SearchDialog, components/session/SessionView, components/sidebar/Sidebar, data/nav, data/sessions, lib/lastPlace, lib/coachMode, lib/coachBridge, lib/router, lib/routes |  |
 | `src/assets/wsp-logo-dark.svg` | 106 | covered | App/Assets.xcassets/Logo.imageset (dark appearance) | 0 |  |  |  |  | Ported with wsp-logo.svg by one agent. |
 | `src/assets/wsp-logo.svg` | 105 | port | `App/Assets.xcassets/Logo.imageset` | 0 | 1 |  |  |  |  |
-| `src/components/home/PlaceholderPage.tsx` | 29 | deferred |  | 5 |  | RB-14 |  |  | Only Books uses it; Books is out of scope this round (HANDOFF.md). |
-| `src/components/resume/ResumeBuilder.tsx` | 222 | deferred |  | 5 |  | RB-02, RB-03, RB-04, RB-05, RB-06, RB-07 +4 | ResumeBuilder.test.tsx | lib/router, lib/goals, lib/role, data/progress, lib/utils, components/shared/buttons | Resume Builder and Networking are out of scope this round (HANDOFF.md). |
+| `src/components/home/PlaceholderPage.tsx` | 29 | port | `Shared/Components/PlaceholderPage.swift` | 5 | 3 | RB-13, RB-14 |  |  | Books: "No books loaded" (App.tsx:292-298). |
+| `src/components/resume/ResumeBuilder.tsx` | 222 | port | `Features/Resume/ResumeBuilderView.swift` | 5 | 3 | RB-02, RB-03, RB-04, RB-05, RB-06, RB-07 +4 | ResumeBuilder.test.tsx | lib/router, lib/goals, lib/role, data/progress, lib/utils, components/shared/buttons | Resume Builder and Networking: the gateway editor in a web view, or its not-connected state. |
 | `src/components/shared/ActionMenu.tsx` | 107 | n/a |  |  |  | X-17 |  | components/questions/MetaIcons, lib/utils | The "…" menu; SwiftUI Menu and context menus. |
 | `src/components/shared/CoachMark.tsx` | 27 | port | `Shared/Components/CoachMark.swift` | 0 | 1 | SH-04 |  | lib/utils |  |
 | `src/components/shared/ListSearch.tsx` | 39 | n/a |  |  |  | Q-08, SR-02, X-13 |  |  | Search field; `.searchable` in each list. |
@@ -71,7 +71,7 @@ One row per file under `src/` (the web app, the spec). Generated from the source
 | `src/components/questions/ReportProblem.tsx` | 205 | port | `Features/Questions/ReportProblemSheet.swift` | 2 | 1 | Q-76, Q-77, Q-78, Q-79 | ReportProblem.test.tsx | lib/utils, components/shared/buttons |  |
 | `src/components/questions/StudySets.tsx` | 507 | port | `Features/Questions/StudySetsView.swift` | 1 | 3 | Q-41, Q-42, Q-43, Q-44, Q-45, Q-46 +5 | StudySets.test.tsx | components/questions/YourList, components/shared/CoachMark, components/shared/buttons, components/report/ProgressMenu, data/progress, lib/role, lib/router, lib/routes, lib/utils |  |
 | `src/components/questions/YourList.tsx` | 70 | port | `Features/Questions/YourListView.swift` | 1 | 2 |  |  | components/questions/QuestionRow, data/curriculum, data/progress, lib/role |  |
-| `src/components/shared/RolePicker.tsx` | 32 | port | `Shared/Components/RolePicker.swift` | 1 | 1 | SD-10 |  | data/curriculum, lib/role |  |
+| `src/components/shared/RolePicker.tsx` | 32 | port | none: the role is chosen in `Features/More/ProfileMenu.swift` (clemente, 2026-10-15) | 1 | 1 | SD-10 |  | data/curriculum, lib/role |  |
 | `src/data/curriculum.ts` | 167 | extend | `Shared/Logic/Curriculum.swift` | 1 | 1 | X-03, X-08 |  |  |  |
 | `src/data/matching.ts` | 75 | done | `Shared/Logic/Matching.swift` | 1 |  |  |  | data/curriculum | Phase 1a, with parity tests. |
 | `src/data/progress.ts` | 1053 | extend | `Shared/Logic/Progress.swift`, `Shared/Persistence/ProgressStore.swift` | 1 | 1 | Q-17, Q-26, Q-39, Q-40, Q-60, D-04 +22 | progress.ssr.test.ts, progress.storage.test.ts, progress.test.ts | data/curriculum, data/drill, data/planSchema, data/syllabus |  |
@@ -158,7 +158,7 @@ One row per file under `src/` (the web app, the spec). Generated from the source
 | `src/components/coach/CoachWorkspace.tsx` | 182 | port | `Features/Coach/ChatView.swift`, `Shared/Networking/CoachAPI.swift` | 4 | 2 | C-33, C-34, C-35, C-36, C-37, C-39 +1 | CoachWorkspace.test.tsx | lib/router, lib/utils, components/shared/buttons, components/shared/CoachMark, lib/role, lib/coachBridge |  |
 | `src/components/coach/ModePicker.tsx` | 166 | port | `Features/Coach/ModePicker.swift` | 4 | 2 | C-22, C-23, C-53 |  | lib/coachMode, lib/utils |  |
 | `src/components/search/SearchDialog.tsx` | 362 | port | `Features/Search/SearchView.swift` | 4 | 2 | SR-03, SR-04, SR-08, SR-09, SR-10, SR-11 +5 |  | data/coachChats, data/historySearch, data/progress, lib/utils |  |
-| `src/components/shared/Breadcrumb.tsx` | 89 | port | `Shared/Components/CoachNavigationTitle.swift` | 4 | 2 | SH-42, SH-43, M-32 |  | lib/coachMode |  |
+| `src/components/shared/Breadcrumb.tsx` | 89 | port | `Shared/Components/Breadcrumb.swift` | 4 | 2 | SH-42, SH-43, M-32 |  | lib/coachMode |  |
 | `src/components/shared/LiveVoice.tsx` | 38 | deferred |  | 4 |  | X-66 |  | components/shared/VoiceView | Live voice (GPT-Live) is out of scope this round (HANDOFF.md). |
 | `src/data/coachChats.ts` | 93 | port | `Shared/Persistence/ChatStore.swift` | 4 | 1 | SH-31, SH-32, SD-42 |  |  |  |
 | `src/data/historySearch.ts` | 155 | port | `Shared/Logic/HistorySearch.swift` | 4 | 2 | SR-05, SR-06, SR-07, SR-08 | historySearch.test.ts | data/coachChats, data/curriculum, data/progress, data/sessionStatus |  |

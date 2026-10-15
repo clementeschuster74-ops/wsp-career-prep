@@ -51,5 +51,7 @@ struct SyllabusTests {
 
         let lone = try Catalog(data: Data(json.replacingOccurrences(of: #"{"concept": "x", "goal": "Know it."}, "#, with: "").utf8))
         #expect(Syllabus.conceptItem("x", in: lone) == Syllabus.SyllabusItem(id: "x", title: "Goodwill", goal: "Understand Goodwill."))
+        // The index is cached per catalog: switching back never reads the other catalog's tables.
+        #expect(Syllabus.conceptItem("x", in: catalog)?.goal == "Know it.")
     }
 }

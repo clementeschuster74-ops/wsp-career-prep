@@ -1,4 +1,5 @@
 import Foundation
+import Speech
 import Synchronization
 import Testing
 @testable import WSPPrep
@@ -52,8 +53,52 @@ struct SpeechTests {
     @Test func recognizerErrorsUseTheWebCopy() {
         #expect(SpeechRecognizer.errorKey(NSError(domain: "kAFAssistantErrorDomain", code: 1110)) == "no-speech")
         #expect(SpeechRecognizer.errorKey(NSError(domain: NSURLErrorDomain, code: NSURLErrorNotConnectedToInternet)) == "network")
+        #expect(SpeechRecognizer.errorKey(NSError(domain: "kLSRErrorDomain", code: 301)) == "aborted")
+        #expect(SpeechRecognizer.errorKey(NSError(domain: "kLSRErrorDomain", code: 201)) == "service-not-allowed")
         #expect(SpeechRecognizer.message(for: "no-speech") == "Didn’t catch anything. Try again, a little closer to the mic.")
         #expect(SpeechRecognizer.message(for: SpeechRecognizer.errorKey(NSError(domain: "x", code: 1))) == "Something went wrong with the mic.")
+    }
+
+    /// Permission turned off for the app is the web's blocked mic, whose copy points to Settings; a
+    /// policy that forbids recognition is the unavailable service.
+    @Test func permissionAnswersUseTheWebNames() {
+        #expect(SpeechRecognizer.permissionKey(speech: .authorized, microphone: true) == nil)
+        #expect(SpeechRecognizer.permissionKey(speech: .authorized, microphone: false) == "not-allowed")
+        #expect(SpeechRecognizer.permissionKey(speech: .denied, microphone: true) == "not-allowed")
+        #expect(SpeechRecognizer.permissionKey(speech: .restricted, microphone: true) == "service-not-allowed")
+        #expect(SpeechRecognizer.message(for: "not-allowed") == "Microphone access is blocked. Allow it in Settings, or switch to typing.")
+    }
+
+    /// A call or alarm mid-line ends it like a hush: the mic must not open while the call holds the
+    /// audio, so `onEnd` never runs, not even once the stopped system voice reports in.
+    @Test func anInterruptionEndsTheLineWithoutCallingOnEnd() async {
+        let gateway = SpeechVoice.Gateway(status: { false }, audio: { _ in nil })
+        let voice = SpeechVoice(gateway: gateway, watchdog: .seconds(60))
+        let ended = Ended()
+        let line = voice.say("A line the call cuts off") { ended.count += 1 }
+        await line.value
+        #expect(voice.speaking)
+        voice.interrupted()
+        #expect(!voice.speaking)
+        try? await Task.sleep(for: .milliseconds(300))
+        #expect(ended.count == 0)
+        voice.hush()
+    }
+
+    /// A buffer that lands while not listening (before a start, after a stop) leaves no level, so
+    /// the waveform falls back to the recognizer's words; while listening the latest one is read.
+    @Test func theMicLevelOnlyHoldsWhileListening() {
+        let meter = MicMeter()
+        meter.hear(0.5)
+        #expect(meter.level == nil)
+        meter.listen(true)
+        meter.hear(0.5)
+        #expect(meter.level == 0.5)
+        meter.listen(false)
+        #expect(meter.level == nil)
+        meter.hear(0.7)
+        #expect(meter.level == nil)
+        #expect(SpeechRecognizer().level() == nil)
     }
 }
 

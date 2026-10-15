@@ -8,32 +8,71 @@ import SwiftUI
 ///
 /// It scrolls itself, so the Question Bank shows it as the tab's whole content, not inside another
 /// vertical scroll view.
+///
+/// iPhone (the web at 375 px, mobile/*/24-paper-lbo): nothing moved or hidden; it is the web's phone
+/// card (20 pt sides), one column: the title and timer, New case and Start timer, the Difficulty
+/// picker filling its row (the web's `.lbo-levels` phone rule) with the blurb under it, the brief,
+/// then the two estimates stacked (the web's two columns start at 640 px) and the solution, its
+/// actions full width. The keyboard rides under the fields (the scroll view dismisses it
+/// interactively). At accessibility sizes the buttons and fields stack and Difficulty becomes a
+/// menu picker, so no label truncates.
+/// iPad and Mac (Laptop L): the web's 960 pt card, the estimates and the solution figures side by side.
+///
+/// Custom, because SwiftUI has none: the sensitivity worksheet is a `Grid` of buttons (a `Table`
+/// collapses to its first column in compact widths and can't hold row headers or picked cells).
+///
+/// Native touches:
+/// - Difficulty is a segmented `Picker` in Bankers' Green. With estimates typed, picking a level
+///   asks first; Keep working puts the picker back on the case's level.
+/// - "Replace your estimates with a new … case?" (New case or another level with estimates typed)
+///   is a system confirmation dialog anchored to the control that asked (a popover from it on iPad),
+///   with the web's copy and its two buttons: Replace, destructive, and Keep working, the cancel
+///   and the default action, so Return and Escape keep the estimates as the web's focused Keep
+///   working does. Closing it any way but Replace gives focus back to the control that asked.
+/// - The estimates are system text fields with the web's border and the system's focus.
+/// - "Assumptions & scoring", "Show calculations" and "See returns sensitivity" are `DisclosureGroup`s
+///   (the web's `<details>`); the grid's cells are borderless buttons.
 struct PaperLboView: View {
-    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.isRegularWidth) private var isRegularWidth
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     @State private var draft: PaperLbo.LboDraft
     /// The saved case as UserDefaults holds it, watched so another window's save replaces this one's.
-    @AppStorage(PaperLbo.LBO_KEY) private var saved: String?
+    @AppStorage private var saved: String?
     @State private var saveFailed = false
     @State private var errors = LboEstimateErrors()
-    /// The level a new case is waiting to replace the typed estimates with, while that is confirmed.
-    @State private var confirming: PaperLbo.LboLevel?
+    /// The question asking to replace the typed estimates with a new case.
+    @State private var replacing = LboReplaceQuestion()
+    /// The level the Difficulty picker shows while it asks; nil shows the case's own.
+    @State private var levelChoice: PaperLbo.LboLevel?
     @State private var timer = PaperLboTimer()
     @State private var assumptionsOpen = false
+    @State private var width: CGFloat = 0
     @FocusState private var focus: LboFocus?
     @AccessibilityFocusState private var spoken: LboSpoken?
 
-    init() {
-        _draft = State(initialValue: PaperLbo.readDraft())
+    /// Where the case is saved: the standard defaults, or a throwaway suite in previews.
+    private let defaults: UserDefaults
+
+    /// What the page shows above the card, scrolling with it (the Question Bank's title, role and
+    /// tabs, as the web's /paper-lbo page has them over the tool).
+    private let top: AnyView?
+
+    init(defaults: UserDefaults = StoreFiles.defaults, top: AnyView? = nil) {
+        self.defaults = defaults
+        self.top = top
+        _draft = State(initialValue: PaperLbo.readDraft(from: defaults))
+        _saved = AppStorage(PaperLbo.LBO_KEY, store: defaults)
     }
 
     private var lboCase: PaperLbo.LboCase { PaperLbo.caseFor(draft.caseId) ?? PaperLbo.LBO_CASES[0] }
     private var level: PaperLbo.LboLevel { PaperLbo.levelOf(lboCase.id) }
     private var solved: Bool { draft.status != .draft }
-    private var compact: Bool { sizeClass != .regular }
+    private var compact: Bool { !isRegularWidth }
     private var large: Bool { typeSize.isAccessibilitySize }
+    /// The web's `--workspace-gutter`: 12 pt on phones, clamp(28, 3.5vw, 64) wider.
+    private var gutter: CGFloat { compact ? 12 : min(max(28, width * 0.035), 64) }
 
     var body: some View {
         let c = lboCase
@@ -46,6 +85,8 @@ struct PaperLboView: View {
 
         ScrollViewReader { proxy in
             ScrollView {
+                VStack(spacing: 0) {
+                if let top { top }
                 VStack(alignment: .leading, spacing: 0) {
                     header
                         .id(LboAnchor.top)
@@ -56,11 +97,6 @@ struct PaperLboView: View {
                             .textStyle(.body)
                             .foregroundStyle(.cardBody)
                             .lboNotice()
-                            .padding(.top, 16)
-                            .transition(Motion.transition(reduceMotion: reduceMotion))
-                    }
-                    if let confirming {
-                        confirmation(confirming)
                             .padding(.top, 16)
                             .transition(Motion.transition(reduceMotion: reduceMotion))
                     }
@@ -80,14 +116,23 @@ struct PaperLboView: View {
                             .padding(.top, 32)
                     }
                 }
-                .padding(.horizontal, compact ? 16 : 32)
-                .padding(.top, compact ? 20 : 32)
-                .padding(.bottom, 40)
+                // The web's `card` (`rounded-2xl border border-card-border bg-surface`), `px-11 pt-9
+                // pb-10`, on phones `px-5 pt-5 pb-6`, at most 960 pt, centered in the page's
+                // 1120 pt column with its gutter, `mt-6` under the tabs and the page's `pb-16`.
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, compact ? 20 : 44)
+                .padding(.top, compact ? 20 : 36)
+                .padding(.bottom, compact ? 24 : 40)
+                .background(.surface, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.cardBorder))
                 .frame(maxWidth: 960, alignment: .leading)
                 .frame(maxWidth: .infinity)
+                .padding(.horizontal, gutter)
+                .padding(.top, 24)
+                .padding(.bottom, 64)
                 .motion(Motion.disclosure, value: solved)
-                .motion(Motion.reveal, value: confirming)
                 .motion(Motion.reveal, value: saveFailed)
+                }
             }
             .scrollDismissesKeyboard(.interactively)
             .onChange(of: draft.caseId) {
@@ -97,14 +142,21 @@ struct PaperLboView: View {
             }
         }
         .background(.page)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         // Another window's save replaces this one's case, so the two never disagree.
         .onChange(of: saved) { _, raw in
             let incoming = PaperLbo.parseDraft(raw) ?? PaperLbo.newDraft()
             if incoming != draft { draft = incoming }
         }
         .modifier(LboPausesInBackground { if timer.status == .running { timer = timer.halted(.paused) } })
-        // "It resets when you leave."
-        .onDisappear { timer = PaperLboTimer() }
+        // "It resets when you leave", with the rest of what the web loses on leaving: a pending
+        // confirmation and the field errors. The case itself is saved.
+        .onDisappear {
+            timer = PaperLboTimer()
+            replacing = LboReplaceQuestion()
+            levelChoice = nil
+            errors = LboEstimateErrors()
+        }
         .onChange(of: saveFailed) { _, failed in
             if failed {
                 AccessibilityNotification.Announcement("This case couldn’t be saved on this device. Your work stays here until you leave.").post()
@@ -112,8 +164,8 @@ struct PaperLboView: View {
         }
         .sensoryFeedback(trigger: solved) { _, nowSolved in
             guard nowSolved else { return nil }
-            if let grade { return grade.moic && grade.irr ? .success : .impact(weight: .medium) }
-            return .impact(weight: .light)
+            if let grade { return grade.moic && grade.irr ? SensoryFeedback.success : SensoryFeedback.impact(weight: .medium) }
+            return SensoryFeedback.impact(weight: .light)
         }
     }
 
@@ -121,31 +173,43 @@ struct PaperLboView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 12) {
-            let row = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
-                : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
-            row {
-                Text(verbatim: "Paper LBO")
-                    .textStyle(.headline)
-                    .foregroundStyle(.inkStrong)
-                    .accessibilityAddTraits(.isHeader)
-                if !large { Spacer(minLength: 0) }
-                if timer.status != .idle { timerReadout }
+            // The title and a running timer share a line while both fit (not at 320 pt or AX sizes).
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: 12) {
+                    title
+                    Spacer(minLength: 0)
+                    if timer.status != .idle { timerReadout }
+                }
+                VStack(alignment: .leading, spacing: 8) {
+                    title
+                    if timer.status != .idle { timerReadout }
+                }
             }
             if !solved {
                 let buttons = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
                     : AnyLayout(HStackLayout(spacing: 10))
                 buttons {
-                    Button { askNextCase(level) } label: { Text(verbatim: "New case") }
-                        .buttonStyle(.secondary)
+                    Button { askNextCase(level, from: .newCase) } label: { Text(verbatim: "New case") }
+                        .pillButton(.secondary)
+                        .focused($focus, equals: .newCase)
+                        .accessibilityFocused($spoken, equals: .newCase)
+                        .modifier(replaceQuestion { $0 == .newCase })
                     Button { toggleTimer() } label: {
                         Text(verbatim: timer.status == .running ? "Pause timer"
                             : timer.status == .paused ? "Resume timer" : "Start timer")
                     }
-                    .buttonStyle(.secondary)
+                    .pillButton(.secondary)
                     .accessibilityHint(Text(verbatim: "Optional. It resets when you leave and pauses when this window is in the background."))
                 }
             }
         }
+    }
+
+    private var title: some View {
+        Text(verbatim: "Paper LBO")
+            .textStyle(.headline)
+            .foregroundStyle(.inkStrong)
+            .accessibilityAddTraits(.isHeader)
     }
 
     private var timerReadout: some View {
@@ -169,68 +233,88 @@ struct PaperLboView: View {
 
     // MARK: Difficulty
 
+    /// "Difficulty", the web's three-level switch (Foundation, Standard, Advanced) as a segmented
+    /// picker, and the level's blurb, flowing as the web's `flex-wrap` row: one line at Laptop L
+    /// when it fits; on iPhone the picker fills its own row, as the web's phone rule has it.
     private var difficulty: some View {
         let blurb = PaperLbo.LBO_LEVELS.first { $0.id == level }?.blurb ?? ""
-        let selection = Binding<PaperLbo.LboLevel>(
-            get: { level },
-            set: { if $0 != level { askNextCase($0) } }
+        let title = Text(verbatim: "Difficulty")
+            .font(.inter(.medium, size: 13.5, relativeTo: .subheadline))
+            .foregroundStyle(.inkStrong)
+            .accessibilityHidden(true)
+        let about = Text(verbatim: blurb)
+            .font(.inter(.regular, size: 13.5, relativeTo: .subheadline))
+            .foregroundStyle(.muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityHidden(true)
+        // The picker shows the level picked while it asks, then the case's own: the new one after
+        // Replace, the old one after Keep working (a real state change, so the control follows).
+        let picked = Binding<PaperLbo.LboLevel>(
+            get: { levelChoice ?? level },
+            set: { to in
+                guard to != level else { return }
+                levelChoice = to
+                askNextCase(to, from: .level(to))
+                if replacing.ask == nil { levelChoice = nil }
+            }
         )
-        return VStack(alignment: .leading, spacing: 10) {
+        let picker = Picker(selection: picked) {
+            ForEach(PaperLbo.LBO_LEVELS) { l in
+                Text(verbatim: l.label).tag(l.id)
+            }
+        } label: {
             Text(verbatim: "Difficulty")
-                .textStyle(.label)
-                .foregroundStyle(.inkStrong)
-                .accessibilityHidden(true)
-            Group {
-                if large {
-                    // A segmented control truncates at accessibility sizes; a menu keeps every label whole.
-                    Picker(selection: selection) { levelOptions } label: { Text(verbatim: "Difficulty") }
-                        .pickerStyle(.menu)
-                        .tint(.inkStrong)
-                } else {
-                    Picker(selection: selection) { levelOptions } label: { Text(verbatim: "Difficulty") }
-                        .pickerStyle(.segmented)
-                        .labelsHidden()
-                        .frame(maxWidth: compact ? .infinity : 420)
+        }
+        .labelsHidden()
+        let levels = Group {
+            // At accessibility sizes three segments would truncate, so the same picker is a menu.
+            if large {
+                picker.pickerStyle(.menu)
+            } else {
+                picker.pickerStyle(.segmented)
+                    .fixedSize(horizontal: !compact, vertical: false)
+            }
+        }
+        .tint(.brand)
+        .focused($focus, equals: .levels)
+        .accessibilityFocused($spoken, equals: .levels)
+        .accessibilityHint(Text(verbatim: blurb))
+        .sensoryFeedback(.selection, trigger: level)
+        .modifier(replaceQuestion { $0 != .newCase })
+        return Group {
+            if compact {
+                VStack(alignment: .leading, spacing: 10) {
+                    title
+                    levels
+                    about
+                }
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 16) {
+                        title
+                        levels
+                        about.fixedSize()
+                    }
+                    VStack(alignment: .leading, spacing: 10) {
+                        HStack(spacing: 16) {
+                            title
+                            levels
+                        }
+                        about
+                    }
                 }
             }
-            .accessibilityHint(Text(verbatim: blurb))
-            Text(verbatim: blurb)
-                .textStyle(.body)
-                .foregroundStyle(.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityHidden(true)
-        }
-    }
-
-    private var levelOptions: some View {
-        ForEach(PaperLbo.LBO_LEVELS) { l in
-            Text(verbatim: l.label).tag(l.id)
         }
     }
 
     // MARK: Replace confirmation
 
-    private func confirmation(_ to: PaperLbo.LboLevel) -> some View {
+    /// The web's question: "Replace your estimates with a new case?", naming the level when it's
+    /// another one ("… a new Advanced case?").
+    nonisolated static func replaceTitle(_ to: PaperLbo.LboLevel, current: PaperLbo.LboLevel) -> String {
         let label = PaperLbo.LBO_LEVELS.first { $0.id == to }?.label ?? ""
-        let named = to == level ? "" : "\(label) "
-        let layout = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-            : AnyLayout(HStackLayout(spacing: 10))
-        return VStack(alignment: .leading, spacing: 12) {
-            Text(verbatim: "Replace your estimates with a new \(named)case?")
-                .textStyle(.body)
-                .foregroundStyle(.cardBody)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityFocused($spoken, equals: .confirm)
-            layout {
-                Button { confirming = nil } label: { Text(verbatim: "Keep working") }
-                    .buttonStyle(.secondary)
-                    .focused($focus, equals: .keep)
-                Button { nextCase(to) } label: { Text(verbatim: "Replace") }
-                    .buttonStyle(.secondary)
-            }
-        }
-        .lboNotice()
-        .accessibilityElement(children: .contain)
+        let named = to == current ? "" : "\(label) "
+        return "Replace your estimates with a new \(named)case?"
     }
 
     // MARK: Estimates form
@@ -275,16 +359,16 @@ struct PaperLboView: View {
             }
             .padding(.top, 24)
 
-            let actions = large ? AnyLayout(VStackLayout(spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
+            let actions = large ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10)) : AnyLayout(HStackLayout(spacing: 10))
             actions {
                 Button { check() } label: {
                     Text(verbatim: "Check answer").frame(maxWidth: compact ? CGFloat.infinity : nil)
                 }
-                .buttonStyle(.brand)
+                .pillButton(.brand)
                 Button { finish(.revealed) } label: {
                     Text(verbatim: "Show solution").frame(maxWidth: compact ? CGFloat.infinity : nil)
                 }
-                .buttonStyle(.secondary)
+                .pillButton(.secondary)
             }
             .padding(.top, 24)
         }
@@ -294,7 +378,7 @@ struct PaperLboView: View {
 
     private func update(_ next: PaperLbo.LboDraft) {
         draft = next
-        saveFailed = !PaperLbo.saveDraft(next)
+        saveFailed = !PaperLbo.saveDraft(next, to: defaults)
     }
 
     private func estimate(_ kind: PaperLbo.EstimateKind, _ value: String) {
@@ -310,7 +394,6 @@ struct PaperLboView: View {
     private func nextCase(_ to: PaperLbo.LboLevel) {
         update(PaperLbo.newDraft(PaperLbo.nextCaseId(to, after: to == level ? lboCase.id : nil)))
         errors = LboEstimateErrors()
-        confirming = nil
         timer = PaperLboTimer()
         assumptionsOpen = false
         // A keyboard user lands in the first field, as on the web; a phone keeps its keyboard down
@@ -319,20 +402,42 @@ struct PaperLboView: View {
     }
 
     /// Typed estimates are only replaced once confirmed.
-    private func askNextCase(_ to: PaperLbo.LboLevel) {
+    private func askNextCase(_ to: PaperLbo.LboLevel, from asker: LboAsker) {
         if solved || (Utils.trim(draft.moicInput).isEmpty && Utils.trim(draft.irrInput).isEmpty) {
             return nextCase(to)
         }
-        confirming = to
-        Task {
-            focus = .keep
-            spoken = .confirm
-        }
+        // The web's inline Keep working / Replace group, as the system's confirmation dialog.
+        replacing.open(to, from: asker)
+    }
+
+    /// The replace question, shown from the control that asked when `asked` matches it.
+    private func replaceQuestion(asked matches: @escaping (LboAsker) -> Bool) -> LboReplaceDialog {
+        LboReplaceDialog(
+            title: replacing.ask.map { Self.replaceTitle($0.level, current: level) } ?? "",
+            isPresented: Binding(
+                get: { replacing.ask.map { matches($0.asker) } ?? false },
+                // Keep working, Escape or a tap outside: focus goes back to the control that asked,
+                // as the web's Keep working does (PaperLbo.tsx:258). After Replace there is none.
+                set: { shown in
+                    guard !shown else { return }
+                    levelChoice = nil
+                    guard let asker = replacing.close() else { return }
+                    Task {
+                        focus = asker == .newCase ? LboFocus.newCase : LboFocus.levels
+                        spoken = asker == .newCase ? LboSpoken.newCase : LboSpoken.levels
+                    }
+                }
+            ),
+            onReplace: {
+                levelChoice = nil
+                if let to = replacing.replace() { nextCase(to) }
+            }
+        )
     }
 
     private func finish(_ status: PaperLbo.LboDraft.Status) {
         timer = timer.halted(.stopped)
-        confirming = nil
+        replacing = LboReplaceQuestion()
         focus = nil
         var next = draft
         next.status = status
@@ -422,8 +527,54 @@ enum PaperLboFormat {
 
 // MARK: - Pieces
 
-private enum LboFocus: Hashable { case moic, irr, keep }
-private enum LboSpoken: Hashable { case confirm, solution }
+/// The control that asked for a new case: New case, or the Difficulty picker set to a level.
+enum LboAsker: Hashable { case newCase, level(PaperLbo.LboLevel) }
+
+/// "Replace your estimates with a new … case?" while it's open: the level asked for and the
+/// control that asked. Replace takes the level and leaves nothing to refocus; any other close
+/// hands back the control that asked. The dialog runs a button's action before it closes, so
+/// Replace always comes first.
+struct LboReplaceQuestion {
+    struct Ask: Equatable {
+        let level: PaperLbo.LboLevel
+        let asker: LboAsker
+    }
+
+    private(set) var ask: Ask?
+
+    mutating func open(_ level: PaperLbo.LboLevel, from asker: LboAsker) {
+        ask = Ask(level: level, asker: asker)
+    }
+
+    /// Replace: the level to start.
+    mutating func replace() -> PaperLbo.LboLevel? {
+        defer { ask = nil }
+        return ask?.level
+    }
+
+    /// Closed without Replace: the control that asked, to get focus back.
+    mutating func close() -> LboAsker? {
+        defer { ask = nil }
+        return ask?.asker
+    }
+}
+
+/// The replace question as the system's confirmation dialog on the control it's attached to.
+private struct LboReplaceDialog: ViewModifier {
+    let title: String
+    let isPresented: Binding<Bool>
+    let onReplace: @MainActor () -> Void
+
+    func body(content: Content) -> some View {
+        content.confirmationDialog(Text(verbatim: title), isPresented: isPresented, titleVisibility: .visible) {
+            Button("Replace", role: .destructive, action: onReplace)
+            Button("Keep working", role: .cancel) {}
+                .keyboardShortcut(.defaultAction)
+        }
+    }
+}
+private enum LboFocus: Hashable { case moic, irr, newCase, levels }
+private enum LboSpoken: Hashable { case solution, newCase, levels }
 private enum LboAnchor: Hashable { case top }
 
 private struct LboEstimateErrors: Equatable {
@@ -433,6 +584,7 @@ private struct LboEstimateErrors: Equatable {
 
 /// The case as one tinted paragraph, its figures in strong ink.
 private struct LboBrief: View {
+    @Environment(\.isRegularWidth) private var isRegularWidth
     let c: PaperLbo.LboCase
 
     var body: some View {
@@ -442,7 +594,8 @@ private struct LboBrief: View {
             .foregroundStyle(.cardBody)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(16)
+            .padding(.horizontal, isRegularWidth ? 24 : 16)
+            .padding(.vertical, isRegularWidth ? 20 : 16)
             .background(.surface, in: RoundedRectangle(cornerRadius: 12))
             .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(.cardBorder))
     }
@@ -481,8 +634,6 @@ private struct LboEstimateField: View {
     var focus: FocusState<LboFocus?>.Binding
     let submit: @MainActor () -> Void
 
-    private var focused: Bool { focus.wrappedValue == field }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(verbatim: label)
@@ -519,11 +670,8 @@ private struct LboEstimateField: View {
                     .accessibilityHidden(true)
             }
             .background(.surface, in: RoundedRectangle(cornerRadius: 10))
-            .overlay(
-                RoundedRectangle(cornerRadius: 10)
-                    .strokeBorder(error != nil ? Color.weak : focused ? Color.focus : Color.controlBorder,
-                                  lineWidth: focused ? 2 : 1)
-            )
+            // The web's field border (Weak while invalid); focus is the system's.
+            .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(error != nil ? Color.weak : Color.controlBorder))
             if let error {
                 Text(verbatim: error)
                     .textStyle(.caption)
@@ -538,7 +686,7 @@ private struct LboEstimateField: View {
 
 /// The solution: returns first, the grade, the workings, the sensitivity grid and Next case.
 private struct LboSolution: View {
-    @Environment(\.horizontalSizeClass) private var sizeClass
+    @Environment(\.isRegularWidth) private var isRegularWidth
     @Environment(\.dynamicTypeSize) private var typeSize
 
     let c: PaperLbo.LboCase
@@ -553,7 +701,7 @@ private struct LboSolution: View {
 
     @State private var calculationsOpen = false
 
-    private var compact: Bool { sizeClass != .regular }
+    private var compact: Bool { !isRegularWidth }
     private var large: Bool { typeSize.isAccessibilitySize }
 
     var body: some View {
@@ -606,7 +754,7 @@ private struct LboSolution: View {
             Button { next() } label: {
                 Text(verbatim: "Next case").frame(maxWidth: compact ? CGFloat.infinity : nil)
             }
-            .buttonStyle(.brand)
+            .pillButton(.brand)
             .padding(.top, 28)
         }
     }
@@ -673,10 +821,13 @@ private struct LboFigure: View {
             Text(verbatim: label)
                 .textStyle(.label)
                 .foregroundStyle(.muted)
+            // The answer outranks the page title, as on the web (44 px, 34 px on phones).
             Text(verbatim: value)
-                .textStyle(.headline)
+                .textStyle(.display)
                 .monospacedDigit()
                 .foregroundStyle(.inkStrong)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .contentTransition(.numericText())
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -888,10 +1039,9 @@ private struct LboSensitivityView: View {
             }
             .contentShape(RoundedRectangle(cornerRadius: 8))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         .disabled(x.result == nil)
         .opacity(x.result == nil ? 0.5 : 1)
-        .lboPointerHover()
         .accessibilityLabel(Text(verbatim: "Exit \(f.multiple(x.exitMultiple)), \(f.pct(x.repaymentPercent)) repaid: \(reading(x.result))\(x.base ? ", base case" : "")"))
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
@@ -926,15 +1076,14 @@ private struct LboSensitivityView: View {
     @ViewBuilder private func resetButton(_ sel: PaperLbo.SensitivityCell) -> some View {
         if !sel.base {
             Button { picked = nil } label: { Text(verbatim: "Reset to base case") }
-                .buttonStyle(.secondary)
+                .pillButton(.secondary)
         }
     }
 }
 
-/// The web's `<details>`: a 48 pt row with a hairline above (and below, for the form's one) that
-/// opens its content with the disclosure motion.
+/// The web's `<details>`, a system disclosure group: its 48 pt summary row under a hairline (and
+/// over one, for the form's).
 private struct LboDisclosure<Content: View>: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let title: String
     @Binding var isExpanded: Bool
     let closingRule: Bool
@@ -943,31 +1092,15 @@ private struct LboDisclosure<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             LboHairline()
-            Button {
-                withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { isExpanded.toggle() }
-            } label: {
-                HStack(spacing: 8) {
-                    Text(verbatim: title)
-                        .textStyle(.title)
-                        .foregroundStyle(.inkStrong)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: "chevron.down")
-                        .font(TextStyle.label.font)
-                        .foregroundStyle(.iconMuted)
-                        .rotationEffect(.degrees(isExpanded ? 180 : 0))
-                        .accessibilityHidden(true)
-                }
-                .frame(minHeight: 48)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .lboPointerHover()
-            .accessibilityValue(Text(verbatim: isExpanded ? "Expanded" : "Collapsed"))
-            .accessibilityAddTraits(.isHeader)
-            if isExpanded {
+            DisclosureGroup(isExpanded: $isExpanded) {
                 content
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 4)
-                    .transition(Motion.transition(reduceMotion: reduceMotion))
+            } label: {
+                Text(verbatim: title)
+                    .textStyle(.title)
+                    .foregroundStyle(.inkStrong)
+                    .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
             }
             if closingRule { LboHairline() }
         }
@@ -1009,17 +1142,8 @@ private extension View {
             .padding(.vertical, 12)
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.cardBorder))
     }
-
-    /// The pointer highlight on iPad; the Mac shows none for plain rows.
-    @ViewBuilder func lboPointerHover() -> some View {
-        #if os(iOS)
-        hoverEffect(.highlight)
-        #else
-        self
-        #endif
-    }
 }
 
 #Preview {
-    PaperLboView()
+    PaperLboView(defaults: UserDefaults(suiteName: "PaperLboView preview") ?? .standard)
 }
