@@ -135,6 +135,8 @@ final class MyQuestionModel {
     var topic: String
     private(set) var errors: [MyQuestionForm.Key: String] = [:]
     private(set) var saving = false
+    /// Set once saved: the sheet is closing, so a second Save (a double tap) adds nothing.
+    private(set) var saved = false
 
     init(question: Progress.MyQuestion? = nil) {
         editing = question
@@ -222,10 +224,10 @@ final class MyQuestionModel {
         points.remove(at: i)
     }
 
-    /// Checks every field, then saves once: a second submit while saving is ignored, and the
-    /// caller closes the sheet only on `.saved`, after the store has the question.
+    /// Checks every field, then saves once: a second submit while or after saving is ignored,
+    /// and the caller closes the sheet only on `.saved`, after the store has the question.
     func save(to store: ProgressStore, in catalog: Catalog) -> Outcome {
-        guard !saving else { return .busy }
+        guard !saving, !saved else { return .busy }
         let keyPoints = MyQuestionForm.pointsOf(points.map(\.text))
         errors = MyQuestionForm.errors(q: q, a: a, keyPoints: keyPoints)
         if let first = MyQuestionForm.first(errors) { return .invalid(first) }
@@ -236,7 +238,9 @@ final class MyQuestionModel {
             difficulty: difficulty, topic: topic.isEmpty ? nil : topic
         )
         do {
-            return .saved(try store.saveMine(draft, in: catalog))
+            let mine = try store.saveMine(draft, in: catalog)
+            saved = true
+            return .saved(mine)
         } catch {
             // Only a wording the store can't keep gets here; say so where the web would.
             errors[.q] = "Write the question."
@@ -363,7 +367,7 @@ struct MyQuestionSheet: View {
         }
         ToolbarItem(placement: .confirmationAction) {
             Button(MyQuestionForm.submitLabel(model.editing), action: save)
-                .disabled(model.saving)
+                .disabled(model.saving || model.saved)
                 // Return breaks lines in the fields, so ⌘Return saves.
                 .keyboardShortcut(.return, modifiers: .command)
         }
