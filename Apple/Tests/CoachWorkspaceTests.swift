@@ -56,7 +56,7 @@ struct CoachWorkspaceTests {
     private func setUp() async throws -> (ChatModel, CoachBridge, Gateway, Catalog) {
         let chats = ChatStore(fileURL: nil)
         let gateway = Gateway()
-        let model = ChatModel(thread: nil, chats: chats, drafts: DraftStore(defaults: nil), client: gateway.client)
+        let model = ChatModel(chats: chats, drafts: DraftStore(defaults: nil), client: gateway.client)
         let bridge = CoachBridge(router: Router(), chats: chats)
         let catalog = try await ContentStore.shared.content()
         return (model, bridge, gateway, catalog)
@@ -86,7 +86,7 @@ struct CoachWorkspaceTests {
     /// connected": it stays loading, so the next appearance checks again.
     @Test func aCheckCutShortByLeavingStaysLoading() async {
         let model = ChatModel(
-            thread: nil, chats: ChatStore(fileURL: nil), drafts: DraftStore(defaults: nil),
+            chats: ChatStore(fileURL: nil), drafts: DraftStore(defaults: nil),
             client: ChatModel.Client(
                 status: {
                     try? await Task.sleep(for: .seconds(30))
@@ -164,6 +164,34 @@ struct CoachWorkspaceTests {
         model.take(from: bridge, in: catalog)
         #expect(model.questionId == "ACC-12")
         #expect(!model.answerIsShown)
+    }
+
+    /// SH-33: the window's model outlives the Chat screen. Leaving (the screen's `stop`) and coming
+    /// back to the route with no thread (`follow(nil)`, then `take`) keeps the held Ask, which goes
+    /// once on Reconnect; the route's thread opens once, so coming back to it keeps a new chat.
+    @Test func leavingTheChatKeepsTheHeldAskAndSendsItOnce() async throws {
+        let (model, bridge, gateway, catalog) = try await setUp()
+        await model.connect()
+        model.follow(nil)
+        bridge.openCoach(.ask(text: "What is WACC?", files: [.init(name: "a.txt", type: "text/plain", size: 1, content: "x")]))
+        model.take(from: bridge, in: catalog)
+        model.stop()
+        model.follow(nil)
+        model.take(from: bridge, in: catalog)
+        #expect(model.held == .ask(text: "What is WACC?", files: [.init(name: "a.txt", type: "text/plain", size: 1, content: "x")]))
+        gateway.status.withLock { $0 = Self.ready }
+        await model.connect()
+        model.take(from: bridge, in: catalog)
+        model.deliver(in: catalog)
+        await settle(model)
+        model.deliver(in: catalog)
+        #expect(gateway.messages.count == 1)
+        #expect(gateway.messages.first?.hasSuffix("What is WACC?") == true)
+        let sent = try #require(model.threadId)
+        model.follow(sent)
+        model.newChat()
+        model.follow(sent)
+        #expect(model.threadId == nil)
     }
 
     @Test func neverReadyThenReconnectedSendsTheHeldAsk() async throws {
