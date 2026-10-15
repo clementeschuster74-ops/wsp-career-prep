@@ -158,7 +158,7 @@ One row per file under `src/` (the web app, the spec). Generated from the source
 | `src/components/coach/CoachWorkspace.tsx` | 182 | port | `Features/Coach/ChatView.swift`, `Shared/Networking/CoachAPI.swift` | 4 | 2 | C-33, C-34, C-35, C-36, C-37, C-39 +1 | CoachWorkspace.test.tsx | lib/router, lib/utils, components/shared/buttons, components/shared/CoachMark, lib/role, lib/coachBridge |  |
 | `src/components/coach/ModePicker.tsx` | 166 | port | `Features/Coach/ModePicker.swift` | 4 | 2 | C-22, C-23, C-53 |  | lib/coachMode, lib/utils |  |
 | `src/components/search/SearchDialog.tsx` | 362 | port | `Features/Search/SearchView.swift` | 4 | 2 | SR-03, SR-04, SR-08, SR-09, SR-10, SR-11 +5 |  | data/coachChats, data/historySearch, data/progress, lib/utils |  |
-| `src/components/shared/Breadcrumb.tsx` | 89 | port | `Shared/Components/CoachNavigationTitle.swift` | 4 | 2 | SH-42, SH-43, M-32 |  | lib/coachMode |  |
+| `src/components/shared/Breadcrumb.tsx` | 89 | port | `Shared/Components/Breadcrumb.swift` | 4 | 2 | SH-42, SH-43, M-32 |  | lib/coachMode |  |
 | `src/components/shared/LiveVoice.tsx` | 38 | deferred |  | 4 |  | X-66 |  | components/shared/VoiceView | Live voice (GPT-Live) is out of scope this round (HANDOFF.md). |
 | `src/data/coachChats.ts` | 93 | port | `Shared/Persistence/ChatStore.swift` | 4 | 1 | SH-31, SH-32, SD-42 |  |  |  |
 | `src/data/historySearch.ts` | 155 | port | `Shared/Logic/HistorySearch.swift` | 4 | 2 | SR-05, SR-06, SR-07, SR-08 | historySearch.test.ts | data/coachChats, data/curriculum, data/progress, data/sessionStatus |  |
