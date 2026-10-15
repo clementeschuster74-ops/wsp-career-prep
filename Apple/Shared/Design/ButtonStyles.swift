@@ -3,9 +3,10 @@ import SwiftUI
 /// The web's four pill buttons (src/components/shared/buttons.ts) as the system's buttons, in the
 /// web's colours and type: Ink Strong and Bankers' Green filled (`.borderedProminent`), the hairline
 /// one (`outlineButton()`) and the bare one (`.borderless`), all capsules. Disabled, hover, press
-/// and focus are the system's. On iPhone and iPad they are the web's 44 pt touch target (the large
-/// control size; the bare one, which has no sizes, gets a 44 pt minimum); the Mac keeps the
-/// system size. A caller can set another size inside the modifier.
+/// and focus are the system's. They take the large control size: on iPhone and iPad the web's 44 pt
+/// touch target (the bare one, which has no sizes, gets a 44 pt minimum), on the Mac toward the
+/// web's 36 pt pill (`h-9`) where the regular bezel sits under it (P-62). A caller can set another
+/// size inside the modifier.
 ///
 ///     Button("Start a mock interview", action: start).pillButton(.brand)
 enum PillKind: Sendable {
@@ -32,9 +33,7 @@ private struct PillButtonModifier: ViewModifier {
     func body(content: Content) -> some View {
         styled(content)
             .buttonBorderShape(.capsule)
-            #if os(iOS)
             .controlSize(.large)
-            #endif
             // Medium for the filled kinds, regular for the others, at the label size, as on the web.
             .font(.inter(kind == .primary || kind == .brand ? .medium : .regular, size: TextStyle.label.size, relativeTo: .footnote))
     }
