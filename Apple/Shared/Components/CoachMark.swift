@@ -1,7 +1,7 @@
 import SwiftUI
 
-// iPhone (the web at 375 px): nothing moved. The mark is also the AI Coach tab's icon in the
-// iPhone tab bar (`image(size:)`), where the web's phone menu showed it beside the label.
+// iPhone (the web at 375 px): nothing moved. Where an `Image` is needed (the AI Coach tab and
+// sidebar row), the mark is the `web.coach-mark` symbol make-symbols.py draws from the same SVG.
 
 /// The AI Coach mark (src/components/shared/CoachMark.tsx): a speech bubble with two sparkles, drawn
 /// in the current foreground style (the web's `currentColor`), so the caller's `.foregroundStyle`
@@ -20,17 +20,6 @@ struct CoachMark: View {
         CoachMarkShape()
             .frame(width: size, height: size)
             .accessibilityHidden(true)
-    }
-
-    /// The mark as a template image, for places that take an `Image` rather than a view (the
-    /// iPhone's AI Coach tab, SH-04): the tab bar tints it, gray when not current and Bankers'
-    /// Green when current.
-    static func image(size: CGFloat = 24) -> Image {
-        let mark = CoachMarkShape().path(in: CGRect(x: 0, y: 0, width: size, height: size))
-        return Image(size: CGSize(width: size, height: size)) { context in
-            context.fill(mark, with: .foreground)
-        }
-        .renderingMode(.template)
     }
 }
 
@@ -85,7 +74,7 @@ struct CoachMarkShape: Shape {
         .foregroundStyle(.ink)
         HStack(spacing: 16) {
             CoachMark().foregroundStyle(.brand)
-            CoachMark.image().foregroundStyle(.muted)
+            Image(icon: "web.coach-mark").foregroundStyle(.muted)
         }
     }
     .padding()
