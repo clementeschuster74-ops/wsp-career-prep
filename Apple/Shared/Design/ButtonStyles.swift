@@ -4,7 +4,8 @@ import SwiftUI
 /// web's colours and type: Ink Strong and Bankers' Green filled (`.borderedProminent`), the hairline
 /// one (`.bordered`) and the bare one (`.borderless`), all capsules. Disabled, hover, press and focus
 /// are the system's. On iPhone and iPad they are the large control size, the web's 44 pt touch
-/// target; the Mac keeps the system size. A caller can set another size inside the modifier.
+/// target (the bare one, which has no sizes, gets a 44 pt minimum); the Mac keeps the system size.
+/// A caller can set another size inside the modifier.
 ///
 ///     Button("Start a mock interview", action: start).pillButton(.brand)
 enum PillKind: Sendable {
@@ -44,10 +45,31 @@ private struct PillButtonModifier: ViewModifier {
         // Page, not white: white on the dark theme's lighter green fails contrast.
         case .brand: content.buttonStyle(.borderedProminent).tint(.brand).foregroundStyle(.page)
         case .secondary: content.buttonStyle(.bordered).tint(.ink)
-        case .quiet: content.buttonStyle(.borderless).tint(.cardBody)
+        case .quiet:
+            #if os(iOS)
+            content.buttonStyle(TouchTargetBorderless()).tint(.cardBody)
+            #else
+            content.buttonStyle(.borderless).tint(.cardBody)
+            #endif
         }
     }
 }
+
+#if os(iOS)
+/// The system's `.borderless` button with the 44 pt touch target: that style ignores
+/// `controlSize`, so the label inside the system button gets the minimum size and a full-rect hit
+/// shape (senior review on 4292150). Look, press and pointer hover stay the system's.
+private struct TouchTargetBorderless: PrimitiveButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button(role: configuration.role, action: configuration.trigger) {
+            configuration.label
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.borderless)
+    }
+}
+#endif
 
 /// The app's text buttons (src/components/shared/buttons.ts): one pill shape, sized to its label,
 /// 36 pt tall on the Mac and 44 pt on iPhone and iPad (the web's touch size). A call site that

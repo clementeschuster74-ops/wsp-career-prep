@@ -87,11 +87,12 @@ struct DashboardTests {
         }
     }
 
+    /// The date field reads and writes the stored day with the Welcome's helpers.
     @Test func dateFieldRoundTripsTheStoredDay() {
         for key in ["2026-10-15", "2027-01-01", "2026-03-08"] {
-            let date = DashboardRules.date(from: key)
-            #expect(date.map(DashboardRules.dayKey) == key)
+            let date = Welcome.day(key)
+            #expect(date.map(Welcome.dayText) == key)
         }
-        #expect(DashboardRules.date(from: "") == nil)
+        #expect(Welcome.day("") == nil)
     }
 }

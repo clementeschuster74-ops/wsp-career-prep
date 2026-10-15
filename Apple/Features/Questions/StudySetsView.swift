@@ -8,43 +8,34 @@ import SwiftUI
 // Sets are made here (New set, or Make a set with AI through the Coach) or from a question's ⋯ menu
 // (AddToSetSheet, Q-52, which QuestionDetailView presents).
 //
-// The Question Bank owns the screen's header (title, role, the tabs) and passes it in `header`; it
-// rides in the list's first row so the whole screen scrolls as one, as YourListView does.
+// The Question Bank owns the screen's header (title, the tabs) and passes it in `header`; it rides
+// in the list's first row so the whole screen scrolls as one, as YourListView does.
 //
 // iPhone presentation (the web at 375 px, shot mobile/*/21-questions-sets): the same one column.
 // - List of sets: nothing moved. "New set" and "Make a set with AI" stay right-aligned above the
-//   rows (they stack, still right-aligned, only when they no longer fit side by side at large text
-//   sizes); each row is the web's title, meta line and chevron between `card-border` rules, in a
-//   native `List`.
-// - One set: "‹ All sets" stays the web's in-page button, not the navigation bar's back: a set is
-//   a state of the Questions list (`QuestionView.set`, like a filter), not a pushed screen, so the
-//   bar's back would leave Questions. The heading takes the full width and "Practice in order"
-//   with the Set actions ⋯ wrap onto the next line, as the web's `flex-wrap` does at 375 px (an
-//   empty set keeps the ⋯ beside the name, as there). The questions are YourListView's rows.
-// - Dialogs become native sheets with the web dialog's title, fields and copy; their footer
-//   buttons (Cancel / Save, Cancel / Make set, Done) move to the sheet's toolbar, as every sheet in
-//   the app does, and the web's two selects become the system's menu pickers under their labels.
-//   Add to set's checkboxes are rows with a checkmark (the system checkbox on the Mac).
-//   Delete's confirm is the system alert (`Confirm`).
+//   rows (stacked, still right-aligned, when they don't fit side by side at large text sizes). Each
+//   set is a system `List` row: the web's name, meta line and chevron, `card-border` separators.
+// - One set: still a state of the Questions list (`QuestionView.set`), opened in place with the
+//   in-page "‹ All sets" (a borderless system button) until the push to `Route.studySet` lands.
+//   The heading takes the full width and "Practice in order" with the Set actions menu wrap onto
+//   the next line, as the web's `flex-wrap` does at 375 px. The questions are YourListView's rows.
+// - Dialogs are system sheets holding a `Form` (title in the bar, Cancel / Save or Make set in the
+//   toolbar, Done alone in Add to set). Make a set with AI's Questions and Mix are two menu
+//   pickers on their own rows, not the web's 1 : 2 pair of selects. Delete asks with the system
+//   alert (`Confirm`).
 // iPad and Mac follow Laptop L: the same column at up to 1120 pt inside the page gutter, and the
 // heading, Practice in order and ⋯ on one line.
 //
-// Type is the web's own sizes (13.5 pt pills, 15 pt row names, the 20 pt heading), not the shared
-// pill's 13 pt, so the pills here set their label size and `min-h-11` (WebPill).
-//
 // Native touches:
-// - Liquid Glass system chrome: the dialogs are system sheets with their toolbars, drawn by the
-//   system (no painted background); Add to set opens at the medium detent and pulls up to large;
-//   New set and Rename the same.
-// - Form controls are the system's: Make a set with AI's Questions and Mix are menu pickers
-//   (`systemSelect()`, Brand tint, the system's focus and hover); Add to set's sets are
-//   checkmark rows on iPhone and iPad and `.toggleStyle(.checkbox)` on the Mac.
-// - Add to set's per-set count rolls with `.numericText()` as a box is checked (a fade with Reduce
-//   Motion), with a selection haptic.
-// - Hover on iPad and Mac: the set row's and All sets' row fill, the ⋯'s ink; a finger's press
-//   shows the same fill.
-// - No swipe actions or context menu on a set row: the web row's only button opens the set, and
-//   Rename and Delete live in the set's own ⋯ menu.
+// - A set row has a trailing swipe "Delete…" and a context menu Rename… / Delete…, the same actions
+//   as the set's own ⋯ menu (gestures add to it, never replace it).
+// - Set actions is a system `Menu` (`ellipsis.circle`); empty and missing states are
+//   `ContentUnavailableView` with the web's copy and buttons.
+// - Add to set's sets are system toggles: the switch on iPhone and iPad, a checkbox on the Mac; the
+//   per-set count rolls with `.numericText()` (a fade with Reduce Motion), with a selection haptic.
+// - Sheets can't be swiped away while they hold an edit (`interactiveDismissDisabled`); Cancel
+//   still closes them. New set and Rename open at the medium detent.
+// - System focus, hover and press everywhere; no hand-drawn rings or fills.
 struct StudySetsView<Header: View>: View {
     @Binding var view: QuestionView
     let header: Header
@@ -65,16 +56,27 @@ struct StudySetsView<Header: View>: View {
     @State private var quickId: String?
     @State private var width: CGFloat = 0
 
-    /// The web's `dialog` state, less Delete, which is the `Confirm` alert.
-    enum Dialog: String, Identifiable {
-        case new, ai, rename
-        var id: String { rawValue }
+    /// The web's `dialog` state, less Delete, which is the `Confirm` alert. Rename names its set,
+    /// so a row's context menu can rename a set that isn't open.
+    private enum Dialog: Identifiable {
+        case new, ai
+        case rename(String)
+
+        var id: String {
+            switch self {
+            case .new: "new"
+            case .ai: "ai"
+            case .rename(let id): "rename-\(id)"
+            }
+        }
     }
 
     private var setId: String { view.set ?? "" }
     private var set: Progress.StudySet? { setId.isEmpty ? nil : progress.state.sets[setId] }
     /// The web's `--workspace-gutter`: 12 pt on phones, clamp(28, 3.5vw, 64) wider.
     private var gutter: CGFloat { isRegularWidth ? min(max(28, width * 0.035), 64) : 12 }
+    /// A set row's side inset: the gutter, or more to keep the 1120 pt column centered.
+    private var side: CGFloat { max(gutter, (width - 1120) / 2) }
 
     var body: some View {
         Group {
@@ -93,65 +95,108 @@ struct StudySetsView<Header: View>: View {
 
     private var setsPage: some View {
         let sets = Progress.setsByDate(progress.state)
-        return pageList {
-            header.modifier(SetsColumn(gutter: gutter))
-            if sets.isEmpty {
-                EmptyListView(
-                    title: "No study sets yet",
-                    text: "A set is your own list of questions to practice in order. Make one with AI, or open any question and choose Add to set from its ⋯ menu."
-                ) {
-                    aiButton(large: true)
-                }
-                .modifier(SetsColumn(gutter: gutter))
-            } else {
-                setsActions
-                    .padding(.top, 20)
-                    .padding(.bottom, 20)
-                    .modifier(SetsColumn(gutter: gutter))
-                // The web's `<ul aria-label="Your sets">`: one container VoiceOver names.
-                VStack(spacing: 0) {
-                    ForEach(sets) { s in
-                        SetRow(
-                            set: s,
-                            count: StudySets.questionsByIds(s.items, progress.state, in: content).count,
-                            open: { view = StudySets.setView(s.id) }
-                        )
-                        // `divide-y border-y border-card-border`: a rule under every row, and over the first.
-                        .overlay(alignment: .bottom) { rule }
+        return pageList(label: "Your sets") {
+            SwiftUI.Section {
+                header.modifier(SetsColumn(gutter: gutter))
+                if sets.isEmpty {
+                    ContentUnavailableView {
+                        emptyTitle("No study sets yet")
+                    } description: {
+                        emptyText("A set is your own list of questions to practice in order. Make one with AI, or open any question and choose Add to set from its ⋯ menu.")
+                    } actions: {
+                        aiButton
                     }
+                    .modifier(SetsColumn(gutter: gutter))
+                } else {
+                    setsActions
+                        .padding(.vertical, 20)
+                        .modifier(SetsColumn(gutter: gutter))
                 }
-                .overlay(alignment: .top) { rule }
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel("Your sets")
-                .modifier(SetsColumn(gutter: gutter))
+            }
+            .listSectionSeparator(.hidden)
+            if !sets.isEmpty {
+                SwiftUI.Section {
+                    ForEach(sets) { s in setRow(s) }
+                }
+                .listSectionSeparator(.hidden)
             }
         }
     }
 
     /// `flex flex-wrap items-center justify-end gap-2`: New set, then Make a set with AI.
     private var setsActions: some View {
-        let newSet = Button { dialog = .new } label: { WebPill("New set", weight: .regular) }
-            .buttonStyle(.secondary)
+        let newSet = Button("New set") { dialog = .new }.pillButton(.secondary)
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
                 Spacer(minLength: 0)
                 newSet
-                aiButton(large: false)
+                aiButton
             }
             VStack(alignment: .trailing, spacing: 8) {
                 newSet
-                aiButton(large: false)
+                aiButton
             }
             .frame(maxWidth: .infinity, alignment: .trailing)
         }
     }
 
-    /// Above the rows `min-h-11 px-4 text-[13.5px]`; as the empty state's action `px-5 text-[14px]`.
-    private func aiButton(large: Bool) -> some View {
+    private var aiButton: some View {
         Button { dialog = .ai } label: {
-            WebPill("Make a set with AI", size: large ? 14 : 13.5, inset: large ? 6 : 2) { CoachMark(size: 16) }
+            Label { Text("Make a set with AI") } icon: { CoachMark(size: 16) }
         }
-        .buttonStyle(.primary)
+        .pillButton(.primary)
+    }
+
+    /// One set, laid out like a question's row: its name, its meta line, the chevron (`px-3`,
+    /// `py-5`), between `card-border` separators (`divide-y border-y`).
+    private func setRow(_ s: Progress.StudySet) -> some View {
+        let count = StudySets.questionsByIds(s.items, progress.state, in: content).count
+        let meta = StudySets.countLabel(count) + (s.by == .ai ? " · Made by the Coach" : "") + " · " + Utils.relativeDay(s.at)
+        return Button { view = StudySets.setView(s.id) } label: {
+            HStack(spacing: 4) {
+                VStack(alignment: .leading, spacing: 2) {
+                    // 15 pt medium at `leading-[1.55]`, break-words.
+                    Text(s.name)
+                        .font(.inter(.medium, size: 15, relativeTo: .body))
+                        .lineSpacing(5)
+                        .foregroundStyle(.inkStrong)
+                    Text(meta)
+                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                        .foregroundStyle(.muted)
+                }
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.trailing, 8)
+                MetaSymbol("chevron.right", size: 20, weight: .medium)
+                    .foregroundStyle(.iconMuted)
+                    .frame(width: 44, height: 44)
+            }
+            .padding(.horizontal, 12)
+            .padding(.vertical, 20)
+            .contentShape(.rect)
+        }
+        #if os(iOS)
+        // The system row: the whole row highlights under a finger and the pointer.
+        .buttonStyle(.automatic)
+        #else
+        .buttonStyle(.plain)
+        #endif
+        .accessibilityElement(children: .combine)
+        .listRowInsets(EdgeInsets(top: 0, leading: side, bottom: 0, trailing: side))
+        .listRowBackground(Color.page)
+        .listRowSeparator(.visible)
+        .listRowSeparatorTint(.cardBorder)
+        .alignmentGuide(.listRowSeparatorLeading) { _ in 0 }
+        .alignmentGuide(.listRowSeparatorTrailing) { $0.width }
+        // No `.destructive` role: it animates the row away before the confirm answers.
+        .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+            Button("Delete…", systemImage: "trash") { askDelete(s) }
+                .tint(.weak)
+        }
+        .contextMenu {
+            Button("Rename…", systemImage: "pencil") { dialog = .rename(s.id) }
+            Button("Delete…", systemImage: "trash", role: .destructive) { askDelete(s) }
+        }
     }
 
     // MARK: - One set (Q-44 to Q-48)
@@ -160,17 +205,16 @@ struct StudySetsView<Header: View>: View {
         if let set {
             let questions = StudySets.questionsByIds(set.items, progress.state, in: content)
             if questions.isEmpty {
-                pageList {
+                pageList(label: set.name) {
                     header.modifier(SetsColumn(gutter: gutter))
                     setTop(set, questions: questions).modifier(SetsColumn(gutter: gutter))
-                    EmptyListView(
-                        title: "No questions in this set yet",
-                        text: "Open any question and choose Add to set from its ⋯ menu."
-                    ) {
-                        Button { view = QuestionView() } label: {
-                            WebPill("Browse questions", size: 14, inset: 6)
-                        }
-                        .buttonStyle(.primary)
+                    ContentUnavailableView {
+                        emptyTitle("No questions in this set yet")
+                    } description: {
+                        emptyText("Open any question and choose Add to set from its ⋯ menu.")
+                    } actions: {
+                        Button("Browse questions") { view = QuestionView() }
+                            .pillButton(.primary)
                     }
                     .modifier(SetsColumn(gutter: gutter))
                 }
@@ -191,11 +235,17 @@ struct StudySetsView<Header: View>: View {
                 )
             }
         } else {
-            pageList {
+            pageList(label: nil) {
                 header.modifier(SetsColumn(gutter: gutter))
                 VStack(alignment: .leading, spacing: 0) {
                     backButton
-                    EmptyListView(title: "This set no longer exists")
+                    ContentUnavailableView {
+                        emptyTitle("This set no longer exists")
+                    } description: {
+                        EmptyView()
+                    } actions: {
+                        EmptyView()
+                    }
                 }
                 .padding(.top, 16)
                 .modifier(SetsColumn(gutter: gutter))
@@ -214,7 +264,7 @@ struct StudySetsView<Header: View>: View {
                 name: set.name,
                 meta: StudySets.countLabel(questions.count) + (set.by == .ai ? " · Made by the Coach" : ""),
                 practice: practice,
-                rename: { dialog = .rename },
+                rename: { dialog = .rename(set.id) },
                 delete: { askDelete(set) }
             )
             .padding(.top, 8)
@@ -223,8 +273,15 @@ struct StudySetsView<Header: View>: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// "‹ All sets" (13.5 pt medium, muted). It goes when opening a set becomes a push.
     private var backButton: some View {
-        BackToSets { view = StudySets.setView("") }
+        Button { view = StudySets.setView("") } label: {
+            Label("All sets", systemImage: "chevron.left")
+                .font(.inter(.medium, size: 13.5, relativeTo: .footnote))
+                .frame(minHeight: 44)
+        }
+        .buttonStyle(.borderless)
+        .foregroundStyle(.muted)
     }
 
     private func askDelete(_ set: Progress.StudySet) {
@@ -251,10 +308,10 @@ struct StudySetsView<Header: View>: View {
             }
         case .ai:
             AISetSheet { made in view = StudySets.setView(made.id) }
-        case .rename:
-            if let set {
-                NameSheet(title: "Rename set", name: set.name) { name in
-                    (try? progress.saveSet(id: set.id, name: name)) != nil
+        case .rename(let id):
+            if let s = progress.state.sets[id] {
+                NameSheet(title: "Rename set", name: s.name) { name in
+                    (try? progress.saveSet(id: s.id, name: name)) != nil
                 }
             }
         }
@@ -262,10 +319,23 @@ struct StudySetsView<Header: View>: View {
 
     // MARK: - Layout
 
-    /// A `List` drawn as the web's page (page background, no system separators or insets), so the
-    /// header and the rows scroll as one.
-    private func pageList<Rows: View>(@ViewBuilder _ rows: () -> Rows) -> some View {
-        List {
+    /// The empty state's `h2` (15 pt semibold, ink-strong) and its line (13.5 pt, card-body).
+    private func emptyTitle(_ text: String) -> some View {
+        Text(text)
+            .font(.inter(.semibold, size: 15, relativeTo: .headline))
+            .foregroundStyle(.inkStrong)
+    }
+
+    private func emptyText(_ text: String) -> some View {
+        Text(text)
+            .font(.inter(.regular, size: 13.5, relativeTo: .subheadline))
+            .foregroundStyle(.cardBody)
+    }
+
+    /// A plain `List` on the page colour, so the header and the rows scroll as one; VoiceOver
+    /// hears it as one container named `label` (the web's `<ul aria-label>`).
+    @ViewBuilder private func pageList<Rows: View>(label: String?, @ViewBuilder _ rows: () -> Rows) -> some View {
+        let list = List {
             rows()
         }
         .listStyle(.plain)
@@ -276,10 +346,11 @@ struct StudySetsView<Header: View>: View {
         .contentMargins(.bottom, 64, for: .scrollContent)
         // A List row with several default-styled buttons fires all of them on one tap (iOS).
         .buttonStyle(.plain)
-    }
-
-    private var rule: some View {
-        Rectangle().fill(.cardBorder).frame(height: 1).accessibilityHidden(true)
+        if let label {
+            list.accessibilityElement(children: .contain).accessibilityLabel(label)
+        } else {
+            list
+        }
     }
 }
 
@@ -538,165 +609,7 @@ final class AISetModel {
     }
 }
 
-// MARK: - Rows and heading
-
-/// Inter at a web call site's own size, scaling with Dynamic Type.
-private func inter(_ weight: TextStyle.Weight, _ size: CGFloat, _ style: Font.TextStyle) -> Font {
-    .custom(weight.postScriptName, size: size, relativeTo: style)
-}
-
-/// A pill's label at its web call site's size (`min-h-11 px-4 text-[13.5px]`, or `px-5 text-[14px]`)
-/// over the shared pill, which pads 14 pt, sets 13 pt (12 on the Mac) and is 36 pt tall on the Mac.
-/// Medium for the filled pills, regular for the outlined one, as on the web.
-private struct WebPill<Icon: View>: View {
-    let title: String
-    let size: CGFloat
-    let weight: TextStyle.Weight
-    /// The call site's padding beyond the pill's 14 pt: 2 for `px-4`, 6 for `px-5`.
-    let inset: CGFloat
-    let icon: Icon
-
-    init(_ title: String, size: CGFloat = 13.5, weight: TextStyle.Weight = .medium, inset: CGFloat = 2, @ViewBuilder icon: () -> Icon) {
-        self.title = title
-        self.size = size
-        self.weight = weight
-        self.inset = inset
-        self.icon = icon()
-    }
-
-    var body: some View {
-        Label { Text(title).font(inter(weight, size, .footnote)) } icon: { icon }
-            .padding(.horizontal, inset)
-            // `min-h-11` everywhere: 44 with the pill's 6 pt above and below.
-            .frame(minHeight: 32)
-    }
-}
-
-extension WebPill where Icon == EmptyView {
-    init(_ title: String, size: CGFloat = 13.5, weight: TextStyle.Weight = .medium, inset: CGFloat = 2) {
-        self.init(title, size: size, weight: weight, inset: inset) { EmptyView() }
-    }
-}
-
-/// One set, laid out like a question's row: its name, its meta line, the chevron (`px-3`, `py-5`).
-private struct SetRow: View {
-    let set: Progress.StudySet
-    let count: Int
-    let open: () -> Void
-
-    var body: some View {
-        Button(action: open) {
-            HStack(spacing: 4) {
-                VStack(alignment: .leading, spacing: 2) {
-                    // 15 pt medium at `leading-[1.55]` (23 pt lines), break-words.
-                    Text(set.name)
-                        .font(inter(.medium, 15, .body))
-                        .lineSpacing(5)
-                        .padding(.vertical, 2.5)
-                        .foregroundStyle(.inkStrong)
-                    // 13 pt at the page's 1.5 line height.
-                    Text(meta)
-                        .font(inter(.regular, 13, .footnote))
-                        .padding(.vertical, 2)
-                        .foregroundStyle(.muted)
-                }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.vertical, 20)
-                .padding(.trailing, 8)
-                // Lucide ChevronRight, size-5, stroke 1.75, in a 44 pt box.
-                MetaSymbol("chevron.right", size: 20, weight: .medium)
-                    .foregroundStyle(.iconMuted)
-                    // Icon-only: it stops growing at xxxLarge so it stays inside its 44 pt box.
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                    .frame(width: 44, height: 44)
-            }
-            .padding(.horizontal, 12)
-            .contentShape(.rect)
-        }
-        .buttonStyle(SetRowStyle())
-        .accessibilityElement(children: .combine)
-    }
-
-    private var meta: String {
-        StudySets.countLabel(count) + (set.by == .ai ? " · Made by the Coach" : "") + " · " + Utils.relativeDay(set.at)
-    }
-}
-
-/// The set row's states: a row fill under the pointer and under a finger (`hover:bg-row`,
-/// `transition-colors`), and the focus ring (2 pt focus color) inside the row's rules.
-private struct SetRowStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        Look(configuration: configuration)
-    }
-
-    private struct Look: View {
-        let configuration: ButtonStyleConfiguration
-        @Environment(\.isFocused) private var isFocused
-        @State private var hovering = false
-
-        var body: some View {
-            let lit = hovering || configuration.isPressed
-            configuration.label
-                .background(lit ? Color.row : Color.clear)
-                .motion(Motion.feedback, value: lit)
-                .overlay {
-                    if isFocused { Rectangle().inset(by: 2).strokeBorder(Color.focus, lineWidth: 2) }
-                }
-                .focusEffectDisabled()
-                .onHover { hovering = $0 }
-        }
-    }
-}
-
-/// "‹ All sets" (`h-11`, 13.5 pt medium, muted; ink-strong on a row fill under the pointer, with
-/// the 10 pt rounded focus ring 3 pt outside).
-private struct BackToSets: View {
-    let action: () -> Void
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 6) {
-                // Lucide ChevronLeft, size-4, stroke 2.
-                MetaSymbol("chevron.left", size: 16, weight: .semibold)
-                Text("All sets")
-                    .font(inter(.medium, 13.5, .footnote))
-            }
-            .padding(.leading, 6)
-            .padding(.trailing, 12)
-            .frame(minHeight: 44)
-        }
-        .buttonStyle(BackStyle())
-        .padding(.leading, -6)
-    }
-
-    private struct BackStyle: ButtonStyle {
-        func makeBody(configuration: Configuration) -> some View {
-            Look(configuration: configuration)
-        }
-
-        private struct Look: View {
-            let configuration: ButtonStyleConfiguration
-            @Environment(\.isFocused) private var isFocused
-            @State private var hovering = false
-
-            var body: some View {
-                let lit = hovering || configuration.isPressed
-                configuration.label
-                    .foregroundStyle(lit ? Color.inkStrong : Color.muted)
-                    .background(lit ? Color.row : Color.clear, in: .rect(cornerRadius: 10))
-                    .contentShape(.rect(cornerRadius: 10))
-                    .motion(Motion.feedback, value: lit)
-                    .overlay {
-                        if isFocused { RoundedRectangle(cornerRadius: 13).strokeBorder(Color.focus, lineWidth: 2).padding(-5) }
-                    }
-                    .focusEffectDisabled()
-                    .onHover { hovering = $0 }
-            }
-        }
-    }
-}
+// MARK: - Heading
 
 /// The set's name (`h2`, 20 pt semibold on 28 pt lines), its count, then Practice in order and Set
 /// actions. They share a line while the name keeps at least 240 pt (the web's `flex-[1_1_240px]`
@@ -725,16 +638,14 @@ private struct SetHeading: View {
     private var title: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(name)
-                .font(inter(.semibold, 20, .title3))
+                .font(.inter(.semibold, size: 20, relativeTo: .title3))
                 // `.app-workspace h2` (unlayered) sets -0.015em over the class's -0.02em.
                 .tracking(-0.3)
                 .lineSpacing(4)
-                .padding(.vertical, 2)
                 .foregroundStyle(.inkStrong)
                 .accessibilityAddTraits(.isHeader)
             Text(meta)
-                .font(inter(.regular, 13, .footnote))
-                .padding(.vertical, 2)
+                .font(.inter(.regular, size: 13, relativeTo: .footnote))
                 .foregroundStyle(.muted)
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -744,57 +655,31 @@ private struct SetHeading: View {
         HStack(spacing: 12) {
             if let practice {
                 Button(action: practice) {
-                    // Lucide Play, size-3.5, stroke 2.
-                    WebPill("Practice in order") { MetaSymbol("play", size: 14, weight: .semibold) }
+                    Label("Practice in order", systemImage: "play")
                 }
-                .buttonStyle(.primary)
+                .pillButton(.primary)
             }
-            // ActionMenu: the web's own menu, Rename… and Delete… with their icons.
             Menu {
                 Button("Rename…", systemImage: "pencil", action: rename)
-                Button("Delete…", systemImage: "trash", action: delete)
+                Button("Delete…", systemImage: "trash", role: .destructive, action: delete)
             } label: {
-                // Lucide Ellipsis, size-7, stroke 1.75, in a 44 pt circle.
-                MetaSymbol("ellipsis", size: 23, weight: .regular)
-                    .frame(width: 44, height: 44)
-                    .contentShape(.circle)
+                Label("Set actions", systemImage: "ellipsis.circle")
+                    .labelStyle(.iconOnly)
+                    .font(.title2)
+                    .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(.rect)
             }
             .menuStyle(.button)
-            .buttonStyle(MenuTriggerStyle())
+            .buttonStyle(.borderless)
             .menuIndicator(.hidden)
+            .foregroundStyle(.iconMuted)
             .fixedSize()
             // Icon-only: it stops growing here; the Large Content Viewer names it.
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
             .help("More")
-            .accessibilityLabel("Set actions")
             #if os(iOS)
             .accessibilityShowsLargeContentViewer { Text("Set actions") }
             #endif
-        }
-    }
-
-    /// The ⋯ trigger: icon-muted, ink-strong under the pointer or a finger, the round focus ring.
-    private struct MenuTriggerStyle: ButtonStyle {
-        func makeBody(configuration: Configuration) -> some View {
-            Look(configuration: configuration)
-        }
-
-        private struct Look: View {
-            let configuration: ButtonStyleConfiguration
-            @Environment(\.isFocused) private var isFocused
-            @State private var hovering = false
-
-            var body: some View {
-                let lit = hovering || configuration.isPressed
-                configuration.label
-                    .foregroundStyle(lit ? Color.inkStrong : Color.iconMuted)
-                    .motion(Motion.feedback, value: lit)
-                    .overlay {
-                        if isFocused { Circle().strokeBorder(Color.focus, lineWidth: 2).padding(-5) }
-                    }
-                    .focusEffectDisabled()
-                    .onHover { hovering = $0 }
-            }
         }
     }
 }
@@ -812,66 +697,16 @@ private struct SetsColumn: ViewModifier {
             .listRowInsets(EdgeInsets())
             .listRowBackground(Color.page)
             .listRowSeparator(.hidden)
-            .listSectionSeparator(.hidden)
     }
 }
 
 // MARK: - Sheets (the web's DialogCard dialogs)
 
-/// The dialog's `h2` (16 pt semibold, ink-strong).
-private struct DialogTitle: View {
-    let text: String
-
-    var body: some View {
-        Text(text)
-            .font(.custom(TextStyle.Weight.semibold.postScriptName, size: 16, relativeTo: .headline))
-            .foregroundStyle(.inkStrong)
-            .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 10)
-            .accessibilityAddTraits(.isHeader)
-    }
-}
-
-/// A field's label (13 pt semibold, ink-strong). VoiceOver hears it as the field's own label.
-private struct FieldLabel: View {
-    let text: String
-
-    var body: some View {
-        Text(text)
-            .font(.custom(TextStyle.Weight.semibold.postScriptName, size: 13, relativeTo: .footnote))
-            .foregroundStyle(.inkStrong)
-            .accessibilityHidden(true)
-    }
-}
-
-/// The web's `field`: an 8 pt rounded box, control border (the focus color, 2 pt, while focused),
-/// surface fill, 14 pt ink text, 12 pt inside, at least 44 pt tall.
-private struct FieldLook: ViewModifier {
-    let focused: Bool
-
-    func body(content: Content) -> some View {
-        content
-            .textFieldStyle(.plain)
-            .font(.custom(TextStyle.Weight.regular.postScriptName, size: 14, relativeTo: .subheadline))
-            .foregroundStyle(.ink)
-            .padding(.horizontal, 12)
-            .frame(minHeight: 44)
-            .background(.surface, in: .rect(cornerRadius: 8))
-            .overlay {
-                RoundedRectangle(cornerRadius: 8)
-                    .strokeBorder(focused ? Color.focus : Color.controlBorder, lineWidth: focused ? 2 : 1)
-            }
-    }
-}
-
-private func placeholder(_ text: String) -> Text {
-    Text(text).foregroundStyle(Color.placeholder)
-}
-
 /// New set or Rename (Q-43, Q-47): one name field, up to 60 characters. A blank name saves nothing
 /// and the sheet stays; `onSave` gets the trimmed name and says whether it saved.
 private struct NameSheet: View {
     let title: String
+    let original: String
     let onSave: @MainActor (String) -> Bool
 
     @Environment(\.dismiss) private var dismiss
@@ -880,27 +715,30 @@ private struct NameSheet: View {
 
     init(title: String, name: String, onSave: @escaping @MainActor (String) -> Bool) {
         self.title = title
+        self.original = name
         self.onSave = onSave
         _draft = State(initialValue: name)
     }
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    DialogTitle(text: title)
-                    FieldLabel(text: "Name").padding(.top, 12)
-                    TextField("Name", text: $draft, prompt: placeholder("e.g. Before Friday’s superday"))
+            Form {
+                SwiftUI.Section {
+                    TextField("Name", text: $draft, prompt: Text("e.g. Before Friday’s superday"))
+                        .labelsHidden()
+                        .font(.inter(.regular, size: 14, relativeTo: .subheadline))
                         .focused($focused)
                         .onSubmit(save)
                         .submitLabel(.done)
-                        .modifier(FieldLook(focused: focused))
-                        .padding(.top, 6)
-                        .accessibilityLabel("Name")
+                } header: {
+                    Text("Name")
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(20)
             }
+            .formStyle(.grouped)
+            .navigationTitle(title)
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
@@ -913,8 +751,9 @@ private struct NameSheet: View {
             }
         }
         .tint(.brand)
-        .presentationDetents([.medium, .large])
+        .presentationDetents([.medium])
         .presentationSizing(.form)
+        .interactiveDismissDisabled(draft != original)
         .onChange(of: draft) { _, text in
             let clamped = StudySets.clamp(text, Progress.LIMITS.name)
             if clamped != text { draft = clamped }
@@ -929,9 +768,9 @@ private struct NameSheet: View {
     }
 }
 
-/// "Add to set…" from a question's ⋯ menu (Q-52): every set with a checkbox (checking adds the
-/// question at the set's end, unchecking takes it out, at once), and a new set made with this
-/// question in it. QuestionDetailView presents it as a sheet; Done closes it.
+/// "Add to set…" from a question's ⋯ menu (Q-52): every set with a toggle (on adds the question at
+/// the set's end, off takes it out, at once), and a new set made with this question in it.
+/// QuestionDetailView presents it as a sheet; Done closes it.
 struct AddToSetSheet: View {
     let question: Question
 
@@ -941,42 +780,47 @@ struct AddToSetSheet: View {
 
     @Environment(ProgressStore.self) private var progress
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var name = ""
-    @FocusState private var nameFocused: Bool
 
     var body: some View {
         let sets = Progress.setsByDate(progress.state)
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    DialogTitle(text: "Add \(question.number) to a set")
-                    if !sets.isEmpty {
-                        VStack(spacing: 0) {
-                            ForEach(sets) { s in
-                                SetCheckRow(set: s, checked: s.items.contains(question.id)) {
-                                    progress.toggleInSet(s.id, question.id)
-                                }
+            Form {
+                if !sets.isEmpty {
+                    SwiftUI.Section {
+                        ForEach(sets) { s in
+                            let inSet = s.items.contains(question.id)
+                            Toggle(isOn: Binding(
+                                get: { inSet },
+                                set: { on in if on != inSet { progress.toggleInSet(s.id, question.id) } }
+                            )) {
+                                setLabel(s)
                             }
+                            #if os(macOS)
+                            .toggleStyle(.checkbox)
+                            #endif
                         }
-                        .padding(.top, 8)
-                        .accessibilityElement(children: .contain)
-                        .accessibilityLabel("Your sets")
                     }
-                    FieldLabel(text: "New set").padding(.top, 16)
-                    HStack(spacing: 8) {
-                        TextField("New set", text: $name, prompt: placeholder("Name it"))
-                            .focused($nameFocused)
-                            .onSubmit(add)
-                            .modifier(FieldLook(focused: nameFocused))
-                            .accessibilityLabel("New set")
-                        Button("Add", action: add)
-                            .buttonStyle(.secondary)
-                    }
-                    .padding(.top, 6)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(20)
+                SwiftUI.Section {
+                    HStack(spacing: 8) {
+                        TextField("New set", text: $name, prompt: Text("Name it"))
+                            .labelsHidden()
+                            .font(.inter(.regular, size: 14, relativeTo: .subheadline))
+                            .onSubmit(add)
+                        Button("Add", action: add)
+                            .pillButton(.secondary)
+                    }
+                } header: {
+                    Text("New set")
+                }
             }
+            .formStyle(.grouped)
+            .navigationTitle("Add \(question.number) to a set")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
@@ -987,6 +831,7 @@ struct AddToSetSheet: View {
         .tint(.brand)
         .presentationDetents([.medium, .large])
         .presentationSizing(.form)
+        .interactiveDismissDisabled(!name.isEmpty)
         .onChange(of: name) { _, text in
             let clamped = StudySets.clamp(text, Progress.LIMITS.name)
             if clamped != text { name = clamped }
@@ -994,60 +839,25 @@ struct AddToSetSheet: View {
         .sensoryFeedback(.selection, trigger: progress.state.sets.values.filter { $0.items.contains(question.id) }.count)
     }
 
-    private func add() {
-        if StudySets.makeSet(named: name, with: question.id, progress: progress) { name = "" }
-    }
-}
-
-/// One set in Add to set: its name and question count, checked when the question is in it. A
-/// system checkbox on the Mac; on iPhone and iPad a row with the system's list checkmark in
-/// Bankers' Green, as iOS shows a multiple choice. VoiceOver hears a selected button.
-private struct SetCheckRow: View {
-    let set: Progress.StudySet
-    let checked: Bool
-    let toggle: () -> Void
-
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
-    var body: some View {
-        #if os(macOS)
-        Toggle(isOn: Binding(get: { checked }, set: { _ in toggle() })) { label }
-            .toggleStyle(.checkbox)
-            .padding(.vertical, 4)
-        #else
-        Button(action: toggle) {
-            HStack(spacing: 12) {
-                label
-                // Hidden, not removed, while unchecked, so the count doesn't shift.
-                Image(systemName: "checkmark")
-                    .font(.body.weight(.semibold))
-                    .foregroundStyle(.brand)
-                    .opacity(checked ? 1 : 0)
-                    .accessibilityHidden(true)
-            }
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityAddTraits(checked ? .isSelected : [])
-        #endif
-    }
-
-    private var label: some View {
+    /// The set's name and question count; the count rolls to its new value (a fade with Reduce
+    /// Motion).
+    private func setLabel(_ s: Progress.StudySet) -> some View {
         HStack(spacing: 12) {
-            Text(set.name)
-                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 14, relativeTo: .subheadline))
+            Text(s.name)
+                .font(.inter(.regular, size: 14, relativeTo: .subheadline))
                 .foregroundStyle(.ink)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                .fixedSize(horizontal: false, vertical: true)
-            Text(StudySets.countLabel(set.items.count))
-                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 12.5, relativeTo: .caption))
+            Text(StudySets.countLabel(s.items.count))
+                .font(.inter(.regular, size: 12.5, relativeTo: .caption))
                 .monospacedDigit()
                 .foregroundStyle(.muted)
-                // The count rolls to its new value (a fade with Reduce Motion).
-                .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(set.items.count)))
-                .motion(Motion.control, value: set.items.count)
+                .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(s.items.count)))
+                .motion(Motion.control, value: s.items.count)
         }
+    }
+
+    private func add() {
+        if StudySets.makeSet(named: name, with: question.id, progress: progress) { name = "" }
     }
 }
 
@@ -1062,9 +872,7 @@ private struct AISetSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var model: AISetModel
-    @State private var formWidth: CGFloat = 0
     @FocusState private var focused: Bool
-    @ScaledMetric(relativeTo: .subheadline) private var descriptionHeight: CGFloat = 76
 
     private static let hint = "The Coach picks questions from the bank and orders them from foundations to advanced."
     private static let errorID = "error"
@@ -1077,47 +885,50 @@ private struct AISetSheet: View {
     var body: some View {
         NavigationStack {
             ScrollViewReader { proxy in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        DialogTitle(text: "Make a set with AI")
-                        FieldLabel(text: "What do you want to practice?").padding(.top, 12)
+                Form {
+                    SwiftUI.Section {
                         TextField(
                             "What do you want to practice?",
                             text: $model.practice,
-                            prompt: placeholder("e.g. LBO basics for a first-round interview"),
+                            prompt: Text("e.g. LBO basics for a first-round interview"),
                             axis: .vertical
                         )
+                        .labelsHidden()
                         .lineLimit(3...)
+                        .font(.inter(.regular, size: 14, relativeTo: .subheadline))
                         .focused($focused)
-                        .padding(.vertical, 10)
-                        .frame(minHeight: descriptionHeight, alignment: .top)
-                        .modifier(FieldLook(focused: focused))
-                        .padding(.top, 6)
-                        .accessibilityLabel("What do you want to practice?")
                         .accessibilityHint(Self.hint)
+                    } header: {
+                        Text("What do you want to practice?")
+                    } footer: {
                         Text(Self.hint)
-                            .font(.custom(TextStyle.Weight.regular.postScriptName, size: 12, relativeTo: .caption))
+                            .font(.inter(.regular, size: 12, relativeTo: .caption))
                             .foregroundStyle(.muted)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.top, 6)
                             .accessibilityHidden(true)
-                        selects.padding(.top, 16)
-                        if !model.error.isEmpty {
-                            Text(model.error)
-                                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .footnote))
-                                .lineSpacing(2)
-                                .foregroundStyle(.weak)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .padding(.top, 16)
-                                .id(Self.errorID)
-                                .transition(Motion.transition(reduceMotion: reduceMotion))
+                    }
+                    SwiftUI.Section {
+                        Picker("Questions", selection: $model.count) {
+                            ForEach(StudySetAI.SIZES, id: \.self) { n in
+                                Text("\(n)").tag(n)
+                            }
+                        }
+                        Picker("Mix", selection: $model.mix) {
+                            ForEach(StudySetAI.Mix.allCases, id: \.self) { mix in
+                                Text(mix.label).tag(mix)
+                            }
                         }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { formWidth = $0 }
-                    .padding(20)
-                    .motion(Motion.reveal, value: model.error)
+                    .pickerStyle(.menu)
+                    if !model.error.isEmpty {
+                        SwiftUI.Section {
+                            Text(model.error)
+                                .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                                .foregroundStyle(.weak)
+                                .id(Self.errorID)
+                        }
+                    }
                 }
+                .formStyle(.grouped)
                 .scrollDismissesKeyboard(.interactively)
                 // Make set sits in the toolbar, away from the form's end: bring a failure into view.
                 .onChange(of: model.error) { _, error in
@@ -1127,6 +938,10 @@ private struct AISetSheet: View {
                     }
                 }
             }
+            .navigationTitle("Make a set with AI")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
@@ -1140,6 +955,7 @@ private struct AISetSheet: View {
         }
         .tint(.brand)
         .presentationSizing(.form)
+        .interactiveDismissDisabled(!model.practice.isEmpty)
         .onChange(of: model.practice) { _, text in
             let clamped = StudySets.clamp(text, StudySetAI.MAX_DESCRIPTION)
             if clamped != text { model.practice = clamped }
@@ -1162,37 +978,6 @@ private struct AISetSheet: View {
             dismiss()
             onMade(made)
         }
-    }
-
-    /// Questions (`min-w-[120px] flex-1`) and Mix (`min-w-[160px] flex-[2]`), side by side 1 : 2
-    /// while both fit, else one under the other.
-    @ViewBuilder private var selects: some View {
-        let count = select("Questions", selection: $model.count, options: StudySetAI.SIZES.map { ($0, "\($0)") })
-        let mix = select("Mix", selection: $model.mix, options: StudySetAI.Mix.allCases.map { ($0, $0.label) })
-        if formWidth >= 120 + 12 + 160 {
-            HStack(alignment: .top, spacing: 12) {
-                count.frame(width: max(120, (formWidth - 12) / 3))
-                mix.frame(maxWidth: .infinity)
-            }
-        } else {
-            VStack(alignment: .leading, spacing: 12) {
-                count
-                mix
-            }
-        }
-    }
-
-    private func select<V: Hashable>(_ label: String, selection: Binding<V>, options: [(V, String)]) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
-            FieldLabel(text: label)
-            Picker(label, selection: selection) {
-                ForEach(options, id: \.0) { option in
-                    Text(option.1).tag(option.0)
-                }
-            }
-            .systemSelect()
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

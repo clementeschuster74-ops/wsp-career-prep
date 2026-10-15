@@ -507,7 +507,7 @@ private struct SearchPalette: View {
                 .accessibilityHidden(true)
             TextField("", text: $query, prompt: Text("Search your history").foregroundStyle(.searchPlaceholder))
                 .textFieldStyle(.plain)
-                .font(Sidebar.inter(.regular, 16))
+                .font(.inter(.regular, size: 16, relativeTo: .body))
                 .foregroundStyle(.inkStrong)
                 .autocorrectionDisabled()
                 #if os(iOS)
@@ -580,7 +580,7 @@ private struct SearchPalette: View {
                 }
                 Spacer(minLength: 0)
             }
-            .font(Sidebar.inter(.regular, 12, relativeTo: .caption))
+            .font(.inter(.regular, size: 12, relativeTo: .caption))
             .foregroundStyle(.muted)
             .padding(.horizontal, 16)
             .frame(minHeight: 36)
@@ -639,7 +639,7 @@ struct SearchRowView: View {
                     }
                     if let snippet = row.snippet {
                         marked(snippet)
-                            .font(Sidebar.inter(.regular, 12.5, relativeTo: .caption))
+                            .font(.inter(.regular, size: 12.5, relativeTo: .caption))
                             .foregroundStyle(.muted)
                             .lineLimit(stacked ? 3 : 1)
                     }
@@ -658,7 +658,7 @@ struct SearchRowView: View {
 
     private func title(lines: Int) -> some View {
         marked(row.title)
-            .font(Sidebar.inter(.regular, 14, relativeTo: .subheadline))
+            .font(.inter(.regular, size: 14, relativeTo: .subheadline))
             .foregroundStyle(.inkStrong)
             .lineLimit(lines)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -678,7 +678,7 @@ struct SearchRowView: View {
                     .fixedSize()
             }
         }
-        .font(Sidebar.inter(.regular, 12, relativeTo: .caption))
+        .font(.inter(.regular, size: 12, relativeTo: .caption))
         .foregroundStyle(.muted)
     }
 
@@ -705,11 +705,11 @@ private struct SearchGroupHeader: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             Text(label)
-                .font(Sidebar.inter(.medium, 12, relativeTo: .caption))
+                .font(.inter(.medium, size: 12, relativeTo: .caption))
                 .foregroundStyle(.muted)
             if let count {
                 Text(String(count))
-                    .font(Sidebar.inter(.regular, 12, relativeTo: .caption))
+                    .font(.inter(.regular, size: 12, relativeTo: .caption))
                     .foregroundStyle(.mutedFaint)
                     .monospacedDigit()
             }
@@ -747,7 +747,7 @@ private struct Kbd: View {
 
     var body: some View {
         Text(key)
-            .font(Sidebar.inter(.medium, 11, relativeTo: .caption2))
+            .font(.inter(.medium, size: 11, relativeTo: .caption2))
             .foregroundStyle(.muted)
             .padding(.horizontal, 4)
             .frame(minWidth: 20, minHeight: 20)

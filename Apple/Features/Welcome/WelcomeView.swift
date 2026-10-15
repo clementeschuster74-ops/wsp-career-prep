@@ -20,18 +20,21 @@ import SwiftUI
 // - The buttons sit under the step and pin to the bottom edge, above the home indicator and the
 //   keyboard, when the step and its buttons don't fit (the web's sticky action bar, W-07): with
 //   the name's keyboard up, Continue stays in reach.
-// - The role choices are the web's bordered rows with a check on the chosen one, as buttons (the
-//   web's radios); choosing one sets the role at once and taps a selection haptic.
+// - The role choice is the system's picker, as in the profile: checkmark rows in one list with the
+//   web's border (the web's radios), a radio group on the Mac; choosing one sets the role at once
+//   and taps a selection haptic.
 // - The date is the system's calendar shown inline (from today on), not the web's date input:
 //   nothing is saved until the student picks a day, so Continue waits as on the web.
 // - Back is an arrow alone up to 400 pt wide, as on the web, and reads "Back" to VoiceOver.
 // - Enter goes on and Escape follows the web's rules on a hardware keyboard (W-17); focus starts
 //   on each step's field, chosen role or main button (W-22).
 // iPad and Mac follow Laptop L: the same column with the web's wider sizes (the clamp()s read the
-// window's width), two columns of roles from 640 pt, the labelled Back.
+// window's width) and the labelled Back. The roles stay one column (the web's two from 640 px),
+// since the system's picker lists its options in one.
 //
 // Native touches: the system calendar; the system keyboard's Continue on the name; a selection
-// haptic on each role; the buttons pinned above the keyboard when the step doesn't fit.
+// haptic on each role; the system's large pills, pinned in the system's bottom bar (its scroll
+// edge effect, no band of its own) above the keyboard when the step doesn't fit.
 
 /// What the shell shows over the app until the student goes in: setup for a new student, or the
 /// welcome back.
@@ -228,7 +231,7 @@ private struct WelcomeLanding: View {
         } actions: {
             StepActions {
                 Button(action: onStart) { PillText(title: "Get started", kind: .big, arrow: true) }
-                    .buttonStyle(.primary)
+                    .pillButton(.primary)
                     .keyboardShortcut(.defaultAction)
                     .focused($focus, equals: .main)
             }
@@ -276,7 +279,7 @@ private struct WelcomeSetup: View {
         .task(id: at) {
             switch step {
             case .name: focus = .name
-            case .role: focus = .role(roles.role)
+            case .role: focus = .role
             case .date: focus = .date
             case .done: focus = .main
             }
@@ -302,7 +305,7 @@ private struct WelcomeSetup: View {
             switch step {
             case .name:
                 Button(action: saveName) { PillText(title: "Continue", kind: .big) }
-                    .buttonStyle(.primary)
+                    .pillButton(.primary)
                     .disabled(LearnerStore.cleanName(draft).isEmpty)
                 Button {
                     name = ""
@@ -310,7 +313,7 @@ private struct WelcomeSetup: View {
                 } label: {
                     PillText(title: "Skip", kind: .small)
                 }
-                .buttonStyle(.quiet)
+                .pillButton(.quiet)
             case .role:
                 Button {
                     // Continuing keeps the role shown, even the default.
@@ -319,18 +322,18 @@ private struct WelcomeSetup: View {
                 } label: {
                     PillText(title: "Continue", kind: .big)
                 }
-                .buttonStyle(.primary)
+                .pillButton(.primary)
                 .keyboardShortcut(.defaultAction)
             case .date:
                 Button { saveDate(date) } label: { PillText(title: "Continue", kind: .big) }
-                    .buttonStyle(.primary)
+                    .pillButton(.primary)
                     .keyboardShortcut(.defaultAction)
                     .disabled(date.isEmpty)
                 Button { saveDate(nil) } label: { PillText(title: "Not sure yet", kind: .small) }
-                    .buttonStyle(.quiet)
+                    .pillButton(.quiet)
             case .done:
                 Button(action: onEnter) { PillText(title: "Go to Progress", kind: .big, arrow: true) }
-                    .buttonStyle(.primary)
+                    .pillButton(.primary)
                     .keyboardShortcut(.defaultAction)
                     .focused($focus, equals: .main)
             }
@@ -403,7 +406,7 @@ private struct WelcomeReturn: View {
             switch showing {
             // On arrival Let's go takes focus; back from a change, the button that opened it.
             case .greet: focus = from == .role ? .changeRole : from == .name ? .changeName : .main
-            case .role: focus = .role(roles.role)
+            case .role: focus = .role
             case .name: focus = .name
             }
         }
@@ -433,30 +436,30 @@ private struct WelcomeReturn: View {
                 } label: {
                     PillText(title: "Continue", kind: .big)
                 }
-                .buttonStyle(.primary)
+                .pillButton(.primary)
                 .keyboardShortcut(.defaultAction)
             case .name:
                 Button(action: saveName) { PillText(title: "Continue", kind: .big) }
-                    .buttonStyle(.primary)
+                    .pillButton(.primary)
                     .disabled(LearnerStore.cleanName(draft).isEmpty)
                 // Escape is Cancel here too.
                 Button(action: back) { PillText(title: "Cancel", kind: .small) }
-                    .buttonStyle(.quiet)
+                    .pillButton(.quiet)
                     .keyboardShortcut(.cancelAction)
             case .greet:
                 Button(action: onEnter) { PillText(title: "Let’s go", kind: .big, arrow: true) }
-                    .buttonStyle(.primary)
+                    .pillButton(.primary)
                     .keyboardShortcut(.defaultAction)
                     .focused($focus, equals: .main)
                 // Outlined, so they read as buttons; together when a narrow screen wraps them.
                 ChangeButtons {
                     Button { open(.role) } label: { PillText(title: "Change role", kind: .change) }
-                        .buttonStyle(.secondary)
+                        .pillButton(.secondary)
                         .focused($focus, equals: .changeRole)
                     Button { open(.name) } label: {
                         PillText(title: Welcome.nameButton(learner.learner.name), kind: .change)
                     }
-                    .buttonStyle(.secondary)
+                    .pillButton(.secondary)
                     .focused($focus, equals: .changeName)
                 }
             }
@@ -507,7 +510,7 @@ private struct NameField: View {
             QuestionHeading(text: "What should we call you?")
             TextField("", text: $draft)
                 .textFieldStyle(.plain)
-                .font(interFont(.regular, 18, .title3))
+                .font(.inter(.regular, size: 18, relativeTo: .title3))
                 .foregroundStyle(.inkStrong)
                 .autocorrectionDisabled()
                 #if os(iOS)
@@ -521,7 +524,6 @@ private struct NameField: View {
                 .frame(maxWidth: 320, minHeight: 48)
                 .background(RoundedRectangle(cornerRadius: 8).fill(.surface))
                 .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.controlBorder, lineWidth: 1))
-                .focusRing(focus.wrappedValue == .name, cornerRadius: 8)
                 .accessibilityLabel("What should we call you?")
                 .accessibilityHint(hint)
                 .padding(.top, 32)
@@ -530,7 +532,7 @@ private struct NameField: View {
                     if cut != next { draft = cut }
                 }
             Text(verbatim: hint)
-                .font(interFont(.regular, 13, .footnote))
+                .font(.inter(.regular, size: 13, relativeTo: .footnote))
                 .foregroundStyle(.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 12)
@@ -547,72 +549,65 @@ private struct RoleQuestion: View {
     @Environment(\.welcomeSize) private var size
 
     var body: some View {
-        let wide = size.width >= 640
-        let gap: CGFloat = wide ? 8 : 6
         VStack(alignment: .leading, spacing: 0) {
             QuestionHeading(text: "What are you preparing for?")
             Subline(text: "It shapes your question list and your level. You can change it any time.")
                 .padding(.top, 16)
-            LazyVGrid(
-                columns: Array(repeating: GridItem(.flexible(), spacing: gap, alignment: .leading), count: wide ? 2 : 1),
-                alignment: .leading,
-                spacing: gap
-            ) {
-                ForEach(Curriculum.ROLES, id: \.self) { role in
-                    RoleChoice(role: role, chosen: role == roles.role, tall: wide,
-                               focused: focus.wrappedValue == .role(role)) {
-                        roles.setRole(role)
-                    }
-                    .focused(focus, equals: .role(role))
-                }
-            }
-            .frame(maxWidth: 560, alignment: .leading)
-            .padding(.top, wide ? 32 : 24)
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("What are you preparing for?")
-            .sensoryFeedback(.selection, trigger: roles.role)
+            RoleList(focus: focus)
+                .frame(maxWidth: 560, alignment: .leading)
+                .padding(.top, size.width >= 640 ? 32 : 24)
+                .sensoryFeedback(.selection, trigger: roles.role)
         }
     }
 }
 
-/// One role: a bordered row, Bankers' Green Soft with a check when chosen.
-private struct RoleChoice: View {
-    let role: String
-    let chosen: Bool
-    let tall: Bool
-    let focused: Bool
-    let choose: () -> Void
+/// The six roles as the system's one-of picker: checkmark rows on iOS, which need a list, so the
+/// list takes its rows' height and leaves scrolling to the welcome; a radio group on the Mac.
+private struct RoleList: View {
+    var focus: FocusState<WelcomeFocus?>.Binding
 
-    @State private var hovering = false
+    @Environment(RoleStore.self) private var roles
+    #if os(iOS)
+    /// The rows' height, read from the list; a row each until it's measured.
+    @State private var height = CGFloat(Curriculum.ROLES.count) * 44
+    #endif
 
     var body: some View {
-        Button(action: choose) {
-            HStack(spacing: 12) {
+        let picker = Picker(
+            "What are you preparing for?",
+            selection: Binding(get: { roles.role }, set: { roles.setRole($0) })
+        ) {
+            ForEach(Curriculum.ROLES, id: \.self) { role in
                 Text(verbatim: role)
-                    .multilineTextAlignment(.leading)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if chosen {
-                    Image(systemName: "checkmark")
-                        .font(.system(size: 13, weight: .semibold))
-                        .accessibilityHidden(true)
-                }
+                    .font(.inter(.regular, size: 15, relativeTo: .body))
+                    .foregroundStyle(.ink)
+                    .tag(role)
             }
-            .font(interFont(chosen ? .medium : .regular, 15))
-            .foregroundStyle(chosen ? Color.brand : Color.ink)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 8)
-            .frame(minHeight: tall ? 48 : 44)
-            .background(RoundedRectangle(cornerRadius: 8).fill(chosen ? Color.brandSoft : hovering ? Color.row : Color.surface))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(chosen ? Color.brand : Color.cardBorder, lineWidth: 1))
-            .contentShape(.rect(cornerRadius: 8))
-            .motion(Motion.feedback, value: chosen)
         }
-        .buttonStyle(.plain)
-        .focusEffectDisabled()
-        .focusRing(focused, cornerRadius: 8)
-        .onHover { hovering = $0 }
-        .accessibilityLabel(role)
-        .accessibilityAddTraits(chosen ? [.isSelected] : [])
+        .labelsHidden()
+        .focused(focus, equals: .role)
+        #if os(iOS)
+        List {
+            picker
+                .pickerStyle(.inline)
+                .listRowBackground(Color.surface)
+                .listRowSeparatorTint(Color.cardBorder)
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .scrollDisabled(true)
+        .tint(.brand)
+        .frame(height: height)
+        .onScrollGeometryChange(for: CGFloat.self) { geometry in
+            geometry.contentSize.height + geometry.contentInsets.top + geometry.contentInsets.bottom
+        } action: { _, rows in
+            height = rows
+        }
+        .clipShape(.rect(cornerRadius: 8))
+        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.cardBorder))
+        #else
+        picker.pickerStyle(.radioGroup)
+        #endif
     }
 }
 
@@ -620,8 +615,9 @@ private struct RoleChoice: View {
 /// system's calendar, shown inline, writes only the student's own pick, so Continue waits for it as
 /// the web's empty input does. On iOS it is the multiple-date calendar keeping one day, the one
 /// system calendar with nothing chosen until a tap (tapping the chosen day clears it). The Mac has
-/// no such calendar: its calendar always shows a day (today until the student picks one), so a tap
-/// while nothing is chosen records the day it shows.
+/// no such calendar: its calendar always shows a day (today until the student picks one) and
+/// records only a change, so while nothing is chosen a "Today" link under it picks today in one
+/// click; the month arrows only browse.
 private struct DateField: View {
     @Binding var date: String
     var focus: FocusState<WelcomeFocus?>.Binding
@@ -651,18 +647,24 @@ private struct DateField: View {
             .focused(focus, equals: .date)
             .accessibilityHint(explainer)
         #else
-        return DatePicker(
-            "When is your interview?",
-            selection: Binding(get: { Welcome.day(date) ?? today }, set: { date = Welcome.dayText($0) }),
-            in: today...,
-            displayedComponents: .date
-        )
-        .datePickerStyle(.graphical)
-        .labelsHidden()
-        .simultaneousGesture(TapGesture().onEnded { if date.isEmpty { date = Welcome.dayText(today) } })
-        .frame(maxWidth: 400)
-        .focused(focus, equals: .date)
-        .accessibilityHint(explainer)
+        return VStack(alignment: .leading, spacing: 8) {
+            DatePicker(
+                "When is your interview?",
+                selection: Binding(get: { Welcome.day(date) ?? today }, set: { date = Welcome.dayText($0) }),
+                in: today...,
+                displayedComponents: .date
+            )
+            .datePickerStyle(.graphical)
+            .labelsHidden()
+            .focused(focus, equals: .date)
+            .accessibilityHint(explainer)
+            // The calendar shows today already chosen, so clicking it changes nothing.
+            if date.isEmpty {
+                Button("Today") { date = Welcome.dayText(today) }
+                    .buttonStyle(.link)
+            }
+        }
+        .frame(maxWidth: 400, alignment: .leading)
         #endif
     }
 }
@@ -671,7 +673,7 @@ private struct DateField: View {
 
 /// What can hold focus on the welcome.
 private enum WelcomeFocus: Hashable {
-    case main, name, date, role(String), changeRole, changeName
+    case main, name, date, role, changeRole, changeName
 }
 
 extension EnvironmentValues {
@@ -733,7 +735,8 @@ private struct WelcomeScreen<Aside: View, Content: View, Actions: View>: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        // The system's bottom bar: the step scrolls under it with the scroll edge effect.
+        .safeAreaBar(edge: .bottom, spacing: 0) {
             if pinned {
                 bar
                     .padding(.top, 16)
@@ -742,7 +745,6 @@ private struct WelcomeScreen<Aside: View, Content: View, Actions: View>: View {
                     .frame(maxWidth: 760, alignment: .leading)
                     .padding(.horizontal, gutter)
                     .frame(maxWidth: .infinity)
-                    .background(.page)
             }
         }
         .opacity(shown ? 1 : 0)
@@ -791,7 +793,7 @@ private struct StepCount: View {
             .motion(Motion.feedback, value: at)
             .accessibilityHidden(true)
             Text(verbatim: "\(min(at + 1, Welcome.ASKED)) of \(Welcome.ASKED)")
-                .font(interFont(.regular, 13, .footnote))
+                .font(.inter(.regular, size: 13, relativeTo: .footnote))
                 .foregroundStyle(.muted)
                 .monospacedDigit()
                 .lineLimit(1)
@@ -810,7 +812,9 @@ private struct StepActions<Content: View>: View {
     @Environment(\.welcomeSize) private var size
 
     var body: some View {
+        // The web's 48 pt pills: the system's large buttons.
         WrapRow(spacing: size.width >= 640 ? 12 : 8) { content }
+            .controlSize(.large)
     }
 }
 
@@ -838,32 +842,27 @@ private struct BackButton: View {
                     .accessibilityHidden(true)
                 if !narrow { Text(verbatim: "Back") }
             }
-            .font(interFont(.regular, 15))
-            // px-4, or px-3.5 when narrow, over the quiet pill's own 10.
-            .padding(.horizontal, narrow ? 4 : 6)
-            .frame(minHeight: 36)
+            .font(.inter(.regular, size: 15, relativeTo: .body))
         }
-        .buttonStyle(.quiet)
+        .pillButton(.quiet)
         .accessibilityLabel("Back")
     }
 }
 
-/// A pill's label at the welcome's size: 48 pt tall, 15 pt text.
+/// A pill's label at the welcome's 15 pt (medium for the main action), with its arrow.
 private struct PillText: View {
     enum Kind {
-        /// The main action (`big`): medium, 20 to the side (24 from 640 pt).
+        /// The main action: medium.
         case big
-        /// The quiet ones beside it (Skip, Not sure yet, Cancel): 16 to the side.
+        /// The quiet ones beside it (Skip, Not sure yet, Cancel).
         case small
-        /// Change role and Change name, outlined: 20 to the side.
+        /// Change role and Change name, outlined.
         case change
     }
 
     let title: String
     let kind: Kind
     var arrow = false
-
-    @Environment(\.welcomeSize) private var size
 
     var body: some View {
         HStack(spacing: 8) {
@@ -874,19 +873,7 @@ private struct PillText: View {
                     .accessibilityHidden(true)
             }
         }
-        .font(interFont(kind == .big ? .medium : .regular, 15))
-        .padding(.horizontal, sidePadding)
-        // With the pill's own 6 above and below, 48 tall.
-        .frame(minHeight: 36)
-    }
-
-    /// The web's padding less what the pill style already adds (14, or 10 for quiet).
-    private var sidePadding: CGFloat {
-        switch kind {
-        case .big: (size.width >= 640 ? 24 : 20) - 14
-        case .small: 16 - 10
-        case .change: 20 - 14
-        }
+        .font(.inter(kind == .big ? .medium : .regular, size: 15, relativeTo: .body))
     }
 }
 
@@ -901,7 +888,7 @@ private struct DisplayText: View {
     var body: some View {
         let points = long ? Welcome.clamp(40, size.width * 0.07, 80) : Welcome.clamp(52, size.width * 0.09, 96)
         Text(verbatim: text)
-            .font(interFont(.semibold, points, .largeTitle))
+            .font(.inter(.semibold, size: points, relativeTo: .largeTitle))
             .tracking(-0.04 * points)
             .foregroundStyle(.inkStrong)
             .fixedSize(horizontal: false, vertical: true)
@@ -933,7 +920,7 @@ private struct QuestionHeading: View {
     var body: some View {
         let points = Welcome.clamp(34, size.width * 0.05, 56)
         Text(verbatim: text)
-            .font(interFont(.semibold, points, .largeTitle))
+            .font(.inter(.semibold, size: points, relativeTo: .largeTitle))
             .tracking(-0.035 * points)
             .foregroundStyle(.inkStrong)
             .fixedSize(horizontal: false, vertical: true)
@@ -964,7 +951,7 @@ private struct Subline: View {
     var body: some View {
         let points = Welcome.clamp(18, size.width * 0.02, 22)
         line(points)
-            .font(interFont(.regular, points, .title3))
+            .font(.inter(.regular, size: points, relativeTo: .title3))
             .foregroundStyle(.cardBody)
             .lineSpacing(points * (1.375 - 1.21))
             .fixedSize(horizontal: false, vertical: true)
@@ -974,14 +961,9 @@ private struct Subline: View {
 
     private func line(_ points: CGFloat) -> Text {
         guard let role else { return Text(verbatim: text) }
-        let chosen = Text(verbatim: role).font(interFont(.medium, points, .title3)).foregroundStyle(.brand)
+        let chosen = Text(verbatim: role).font(.inter(.medium, size: points, relativeTo: .title3)).foregroundStyle(.brand)
         return Text("Preparing for \(chosen).")
     }
-}
-
-/// Inter at an exact size, scaling with Dynamic Type relative to `style`.
-private func interFont(_ weight: TextStyle.Weight, _ size: CGFloat, _ style: Font.TextStyle = .body) -> Font {
-    .custom(weight.postScriptName, size: size, relativeTo: style)
 }
 
 // MARK: - Layout and helpers
@@ -1053,18 +1035,6 @@ private extension View {
             insertion: reduceMotion ? .opacity : .opacity.combined(with: .offset(x: CGFloat(from) * 12)),
             removal: .identity
         ))
-    }
-
-    /// DESIGN.md's focus ring: 2 pt Progress Green, 3 pt outside the control, never animated.
-    func focusRing(_ on: Bool, cornerRadius: CGFloat) -> some View {
-        overlay {
-            if on {
-                RoundedRectangle(cornerRadius: cornerRadius + 5)
-                    .strokeBorder(.focus, lineWidth: 2)
-                    .padding(-5)
-                    .allowsHitTesting(false)
-            }
-        }
     }
 
     /// Escape on a hardware keyboard runs `action`; nil leaves Escape alone.

@@ -1,26 +1,32 @@
+import Accessibility
+import Charts
 import SwiftUI
 
 /// src/components/report/ScoreTrend.tsx. Whether the student is improving: their average drill
-/// score for each of the last 12 weeks, one column per week out of 10. Weeks without a scored drill
-/// stay empty rather than reading as 0. Under the chart, one line describes the week shown ("This
-/// week: average 8.2 across 66 answers"); a short Bankers' Green mark sits under that week's column.
-/// Until the first scored drill the card holds the web's empty copy instead. ReportCardView places
-/// it on Progress (two thirds of the row beside Mock interviews on iPad and Mac).
+/// score for each of the last 12 weeks, one Swift Charts bar per week out of 10. Weeks without a
+/// scored drill get no bar rather than reading as 0. Under the chart, one line describes the week
+/// shown ("This week: average 8.2 across 66 answers"); a short Bankers' Green rule sits under that
+/// week's bar. Until the first scored drill the card holds the web's empty copy instead.
+/// ReportCardView places it on Progress (two thirds of the row beside Mock interviews on iPad and
+/// Mac).
 ///
 /// iPhone layout (compared with the web at 375 px): the web's phone layout is already one column
 /// and the card is small, so nothing moves or hides: the "Score trend" heading with "Average drill
-/// score by week" beside it, then the card with the 0 / 5 / 10 scale, the twelve columns over their
-/// hairlines, the axis labels (every fourth week's date, then "Now") and the week line. What adapts
-/// is the interaction: a tap on a column selects that week and shows it in the line, in place of
-/// hover, which a touch screen doesn't have; VoiceOver reads each column as a button named the way
-/// the web's `aria-label` names it. A column stays a column, not a 44 pt control (twelve of those
-/// would not fit the card, as the web's own comment says); VoiceOver and the keyboard reach every
-/// week. iPad and Mac follow Laptop L: the same card, wider; the pointer resting on a column shows
-/// its week, a click selects it, and the arrow keys, Home and End move the selection, as on the web.
-/// The heading and card are DashboardView's shared Panel. At accessibility text sizes the heading,
-/// its note and the week line wrap; the scale and axis labels stay 11 pt, tied to the plot's
-/// geometry. On the Mac a click focuses the plot so the arrow keys carry on from it; the focus ring
-/// shows only for keyboard focus, as the web's `:focus-visible` does.
+/// score by week" beside it, then the card with the 0 / 5 / 10 scale and its grid lines, the twelve
+/// weeks' bars (24 pt at most), the axis labels (every fourth week's date, then "Now") and the week
+/// line. What adapts is the interaction: a tap on a week selects it and shows it in the line, in
+/// place of hover, which a touch screen doesn't have. iPad and Mac follow Laptop L: the same card,
+/// wider; the pointer resting on a week shows it, a click selects it, and the arrow keys, Home and
+/// End move the selection, as on the web. The heading and card are DashboardView's shared Panel.
+/// At accessibility text sizes the heading, its note and the week line wrap; the scale and axis
+/// labels stay 11 pt, tied to the plot's geometry. On the Mac a click focuses the chart so the
+/// arrow keys carry on from it; the system's focus ring goes around the chart, and the week line
+/// and the mark under the shown week say which week the keys are on.
+///
+/// Native touches: Swift Charts (`BarMark`, `RuleMark`, `chartXSelection`), so VoiceOver reads each
+/// bar by the web's `aria-label` and offers Audio Graphs through the chart descriptor; one
+/// `.selection` haptic when a tap picks a new week (not on hover or keys); the bars grow in once
+/// and ease to new averages, both instant with Reduce Motion.
 struct ScoreTrendView: View {
     let progress: Progress.State
 
@@ -75,7 +81,8 @@ enum ScoreTrendRules {
     /// A bar's height in percent of the plot; at least 2 so a low score still shows.
     static func barPercent(_ average: Double) -> Double { max(2, average * 10) }
 
-    /// Bars grow left to right, counting only weeks with a bar (`--i`).
+    /// The web staggers its bars left to right, counting only weeks with a bar (`--i`). Swift Charts
+    /// grows the bars together, so only the tests read this now.
     static func stagger(_ weeks: [Activity.Week], _ i: Int) -> Int {
         weeks[..<i].filter { $0.average != nil }.count
     }
@@ -104,7 +111,7 @@ private struct ScoreTrendCard: View {
     var body: some View {
         Panel(title: "Score trend") {
             Text("Average drill score by week")
-                .font(inter(.regular, 12, .caption))
+                .font(.inter(.regular, size: 12, relativeTo: .caption))
                 .foregroundStyle(.cardBody)
                 .multilineTextAlignment(.trailing)
                 .fixedSize(horizontal: false, vertical: true)
@@ -113,7 +120,7 @@ private struct ScoreTrendCard: View {
                 ScoreTrendChart(weeks: weeks)
             } else {
                 Text(ScoreTrendRules.EMPTY)
-                    .font(inter(.regular, 13, .footnote))
+                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
                     .foregroundStyle(.cardBody)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -129,41 +136,38 @@ private struct ScoreTrendChart: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The week the arrow keys move from (the web's roving tab stop).
     @State private var selected = ScoreTrendRules.LAST
-    /// The week the line under the chart describes, and the mark sits under.
+    /// The week the line under the chart describes, and the rule sits under.
     @State private var shown = ScoreTrendRules.LAST
     @State private var hovered: Int?
+    /// What a tap or click picks (`chartXSelection`); it may clear when the touch ends, so only a
+    /// new week is acted on.
+    @State private var picked: Double?
+    /// The week a tap last picked: the haptic's trigger.
+    @State private var tapped: Int?
     @State private var grown = false
-    @State private var plotWidth: CGFloat = 0
+    /// The plot's frame in the chart's own space, for hover.
+    @State private var plot: CGRect = .zero
     @FocusState private var focused: Bool
-    /// The web's `:focus-visible`: the ring shows for keyboard focus, not after a click.
-    @State private var keyboardFocus = false
-    @State private var clickFocus = false
 
     private static let gap: CGFloat = 4
+    nonisolated private static let space = "scoreTrend"
     /// The scale and axis labels stay 11pt: they're tied to the plot, and VoiceOver reads each week
     /// in full.
     private static let axisFont = Font.custom(TextStyle.Weight.regular.postScriptName, fixedSize: 11)
 
-    private var columnWidth: CGFloat {
-        max(0, (plotWidth - Self.gap * CGFloat(ScoreTrendRules.LAST)) / CGFloat(ScoreTrendRules.WEEKS))
-    }
+    /// One week's slot across the plot (the x scale runs -0.5…11.5).
+    private var step: CGFloat { plot.width / CGFloat(ScoreTrendRules.WEEKS) }
+    /// The web's column (its slot less the 4pt gap) and the bar in it, 24 at most.
+    private var columnWidth: CGFloat { max(1, step - Self.gap) }
 
     var body: some View {
         let calendar = ScoreTrendRules.calendar
         let line = ScoreTrendRules.describe(weeks, shown, calendar: calendar)
         VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top, spacing: 8) {
-                scale
-                VStack(alignment: .leading, spacing: 0) {
-                    plot(calendar)
-                    axis(calendar)
-                        .padding(.top, 8)
-                }
-                .frame(maxWidth: .infinity)
-            }
-            .padding(.top, 8)
+            chart(calendar)
+                .padding(.top, 8)
             Text(line)
-                .font(inter(.regular, 12, .caption))
+                .font(.inter(.regular, size: 12, relativeTo: .caption))
                 .monospacedDigit()
                 .foregroundStyle(.cardBody)
                 .fixedSize(horizontal: false, vertical: true)
@@ -171,66 +175,94 @@ private struct ScoreTrendChart: View {
         }
         // The web's `aria-live="polite"` line.
         .onChange(of: line) { _, text in AccessibilityNotification.Announcement(text).post() }
-        .onAppear { grown = true }
+        .onAppear {
+            withAnimation(reduceMotion ? nil : Motion.grow) { grown = true }
+        }
     }
 
-    /// 10, 5 and 0 beside the plot, each centered on its hairline.
-    private var scale: some View {
-        Color.clear
-            .frame(width: 20, height: ScoreTrendRules.PLOT)
-            .overlay(alignment: .topTrailing) {
-                scaleLabel("10").alignmentGuide(.top) { $0[VerticalAlignment.center] }
-            }
-            .overlay(alignment: .trailing) { scaleLabel("5") }
-            .overlay(alignment: .bottomTrailing) {
-                scaleLabel("0").alignmentGuide(.bottom) { $0[VerticalAlignment.center] }
-            }
-            .accessibilityHidden(true)
-    }
-
-    private func scaleLabel(_ text: String) -> some View {
-        Text(text)
-            .font(Self.axisFont)
-            .monospacedDigit()
-            .foregroundStyle(.muted)
-            .fixedSize()
-    }
-
-    private func plot(_ calendar: Calendar) -> some View {
-        let width = columnWidth
-        let step = width + Self.gap
-        return HStack(spacing: Self.gap) {
+    private func chart(_ calendar: Calendar) -> some View {
+        let half = Double(columnWidth / max(step, 1)) / 2
+        let labelled = weeks.indices.filter { !ScoreTrendRules.axisLabel(weeks, $0, calendar: calendar).isEmpty }
+        return Chart {
             ForEach(weeks.indices, id: \.self) { i in
-                column(i, calendar)
+                if let average = weeks[i].average {
+                    BarMark(
+                        x: .value("Week", Double(i)),
+                        y: .value("Average", grown || reduceMotion ? ScoreTrendRules.barPercent(average) / 10 : 0),
+                        width: .fixed(min(24, columnWidth))
+                    )
+                    .foregroundStyle(Color.chart)
+                    .clipShape(UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4))
+                    .opacity(hovered == i ? 0.8 : 1)
+                    .accessibilityLabel(ScoreTrendRules.describe(weeks, i, calendar: calendar))
+                }
+            }
+            // A short mark under the week the line below describes.
+            RuleMark(
+                xStart: .value("Week", Double(shown) - half),
+                xEnd: .value("Week", Double(shown) + half),
+                y: .value("Average", 0)
+            )
+            .lineStyle(StrokeStyle(lineWidth: 2))
+            .foregroundStyle(Color.brand)
+            .offset(y: 2)
+            .accessibilityHidden(true)
+        }
+        .chartXScale(domain: -0.5...(Double(ScoreTrendRules.LAST) + 0.5))
+        .chartYScale(domain: 0...10)
+        .chartYAxis {
+            // 0, 5 and 10 beside the plot, the hairlines across it, the baseline stronger.
+            AxisMarks(position: .leading, values: [0.0, 5, 10]) { value in
+                AxisGridLine(stroke: StrokeStyle(lineWidth: 1))
+                    .foregroundStyle(value.index == 0 ? Color.cardBorderHover : Color.cardBorder)
+                AxisValueLabel {
+                    Text(verbatim: "\(Int(value.as(Double.self) ?? 0))")
+                        .font(Self.axisFont)
+                        .monospacedDigit()
+                        .foregroundStyle(.muted)
+                }
             }
         }
-        .frame(height: ScoreTrendRules.PLOT)
-        .background { hairlines }
-        .overlay(alignment: .topLeading) {
-            if width > 0 {
-                // A short mark under the week the line below describes.
-                Rectangle()
-                    .fill(.brand)
-                    .frame(width: width, height: 2)
-                    .offset(x: CGFloat(shown) * step, y: ScoreTrendRules.PLOT + 2)
-                    .animation(reduceMotion ? nil : Motion.reveal, value: shown)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
+        .chartXAxis {
+            // Every fourth week's date, then "Now"; a date overflows its narrow column.
+            AxisMarks(values: labelled.map(Double.init)) { value in
+                AxisValueLabel(collisionResolution: .disabled) {
+                    Text(ScoreTrendRules.axisLabel(weeks, labelled[value.index], calendar: calendar))
+                        .font(Self.axisFont)
+                        .foregroundStyle(.muted)
+                        .lineLimit(1)
+                        .fixedSize()
+                }
             }
         }
-        .overlay(alignment: .topLeading) {
-            if focused && keyboardFocus && width > 0 {
-                RoundedRectangle(cornerRadius: 8)
-                    .strokeBorder(.focus, lineWidth: 2)
-                    .frame(width: width + 8, height: ScoreTrendRules.PLOT + 8)
-                    .offset(x: CGFloat(selected) * step - 4, y: -4)
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
+        .chartLegend(.hidden)
+        .chartPlotStyle { area in
+            area
+                .frame(height: ScoreTrendRules.PLOT)
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.space)) } action: { plot = $0 }
+        }
+        .animation(Motion.resolved(Motion.morph, reduceMotion: reduceMotion), value: weeks)
+        .animation(reduceMotion ? nil : Motion.reveal, value: shown)
+        .animation(reduceMotion ? nil : Motion.feedback, value: hovered)
+        .coordinateSpace(.named(Self.space))
+        .chartXSelection(value: $picked)
+        .onChange(of: picked) { _, value in
+            guard let value else { return }
+            click(ScoreTrendRules.clamp(Int(value.rounded())))
+        }
+        .sensoryFeedback(.selection, trigger: tapped)
+        .onContinuousHover { phase in
+            switch phase {
+            case .active(let point):
+                guard plot.width > 0, point.x >= plot.minX, point.x < plot.maxX else { return }
+                let i = ScoreTrendRules.clamp(Int((point.x - plot.minX) / step))
+                hovered = i
+                shown = i
+            case .ended:
+                hovered = nil
             }
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { plotWidth = $0 }
         .focusable()
-        .focusEffectDisabled()
         .focused($focused)
         .onKeyPress(keys: [.leftArrow, .rightArrow, .home, .end]) { press in
             let name: String = switch press.key {
@@ -240,79 +272,14 @@ private struct ScoreTrendChart: View {
             default: "End"
             }
             guard let to = ScoreTrendRules.target(name, from: selected) else { return .ignored }
-            keyboardFocus = true
             move(to)
             return .handled
         }
         // Focus arriving shows the selected week, as the web's button focus does.
         .onChange(of: focused) { _, now in
             if now { shown = selected }
-            keyboardFocus = now && !clickFocus
-            clickFocus = false
         }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Average score by week")
-    }
-
-    /// Top and middle hairlines, and the stronger baseline.
-    private var hairlines: some View {
-        Color.clear
-            .overlay(alignment: .top) { Rectangle().fill(.cardBorder).frame(height: 1) }
-            .overlay(alignment: .center) { Rectangle().fill(.cardBorder).frame(height: 1) }
-            .overlay(alignment: .bottom) { Rectangle().fill(.cardBorderHover).frame(height: 1) }
-            .accessibilityHidden(true)
-    }
-
-    private func column(_ i: Int, _ calendar: Calendar) -> some View {
-        let average = weeks[i].average
-        return ZStack(alignment: .bottom) {
-            Color.clear
-            if let average {
-                let full = ScoreTrendRules.PLOT * ScoreTrendRules.barPercent(average) / 100
-                UnevenRoundedRectangle(topLeadingRadius: 4, topTrailingRadius: 4)
-                    .fill(.chart)
-                    .frame(maxWidth: 24)
-                    .frame(height: grown || reduceMotion ? full : 0)
-                    .opacity(hovered == i ? 0.8 : 1)
-                    // Grows in once, staggered left to right; a new average eases to its height.
-                    .animation(
-                        reduceMotion ? nil : Motion.grow.delay(Double(ScoreTrendRules.stagger(weeks, i)) * 0.02),
-                        value: grown
-                    )
-                    .animation(Motion.resolved(Motion.morph, reduceMotion: reduceMotion), value: average)
-                    .animation(Motion.feedback, value: hovered == i)
-            }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .contentShape(.rect)
-        .onHover { inside in
-            if inside {
-                hovered = i
-                shown = i
-            } else if hovered == i {
-                hovered = nil
-            }
-        }
-        .onTapGesture { click(i) }
-        .accessibilityElement()
-        .accessibilityLabel(ScoreTrendRules.describe(weeks, i, calendar: calendar))
-        .accessibilityAddTraits(.isButton)
-        .accessibilityAction { move(i) }
-    }
-
-    /// The labels under the columns; a date overflows its narrow column rather than widening it.
-    private func axis(_ calendar: Calendar) -> some View {
-        HStack(spacing: Self.gap) {
-            ForEach(weeks.indices, id: \.self) { i in
-                Text(ScoreTrendRules.axisLabel(weeks, i, calendar: calendar))
-                    .font(Self.axisFont)
-                    .foregroundStyle(.muted)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .frame(width: columnWidth)
-            }
-        }
-        .accessibilityHidden(true)
+        .accessibilityChartDescriptor(ScoreTrendDescriptor(weeks: weeks))
     }
 
     private func move(_ i: Int) {
@@ -323,21 +290,61 @@ private struct ScoreTrendChart: View {
 
     private func click(_ i: Int) {
         move(i)
+        tapped = i
         #if os(macOS)
-        // A click focuses the plot, so the arrow keys carry on from it (the web's click), without
-        // the keyboard ring.
-        keyboardFocus = false
-        if !focused {
-            clickFocus = true
-            focused = true
-        }
+        // A click focuses the chart, so the arrow keys carry on from it (the web's click).
+        focused = true
         #endif
     }
 }
 
-/// Inter at one of the web's exact sizes, scaling with Dynamic Type.
-private func inter(_ weight: TextStyle.Weight, _ size: CGFloat, _ relativeTo: Font.TextStyle) -> Font {
-    .custom(weight.postScriptName, size: size, relativeTo: relativeTo)
+/// The chart for Audio Graphs and VoiceOver's chart rotor: "Average score by week", one point per
+/// week with a scored drill, each named as its bar is.
+private struct ScoreTrendDescriptor: AXChartDescriptorRepresentable {
+    let weeks: [Activity.Week]
+
+    func makeChartDescriptor() -> AXChartDescriptor {
+        AXChartDescriptor(
+            title: "Average score by week",
+            summary: nil,
+            xAxis: xAxis,
+            yAxis: AXNumericDataAxisDescriptor(
+                title: "Average score",
+                range: 0...10,
+                gridlinePositions: [0, 5, 10],
+                valueDescriptionProvider: Mock.toFixed1
+            ),
+            additionalAxes: [],
+            series: series
+        )
+    }
+
+    func updateChartDescriptor(_ descriptor: AXChartDescriptor) {
+        descriptor.xAxis = xAxis
+        descriptor.series = series
+    }
+
+    private var names: [String] {
+        let calendar = ScoreTrendRules.calendar
+        return weeks.indices.map { i in
+            i == ScoreTrendRules.LAST ? "This week" : "Week of \(ScoreTrendRules.date(weeks[i].start, calendar: calendar))"
+        }
+    }
+
+    private var xAxis: AXCategoricalDataAxisDescriptor {
+        AXCategoricalDataAxisDescriptor(title: "Week", categoryOrder: names)
+    }
+
+    private var series: [AXDataSeriesDescriptor] {
+        let calendar = ScoreTrendRules.calendar
+        let labels = names
+        let points = weeks.indices.compactMap { i in
+            weeks[i].average.map {
+                AXDataPoint(x: labels[i], y: $0, label: ScoreTrendRules.describe(weeks, i, calendar: calendar))
+            }
+        }
+        return [AXDataSeriesDescriptor(name: "Average score", isContinuous: false, dataPoints: points)]
+    }
 }
 
 #Preview {

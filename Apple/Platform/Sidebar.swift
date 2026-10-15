@@ -1,47 +1,67 @@
 import SwiftUI
 
-/// src/components/sidebar/Sidebar.tsx: the web's sidebar at Laptop L, drawn beside the workspace on
-/// iPad (regular width) and the Mac. The shell (AppShell, wave 3) places it in an `HStack` before
-/// the workspace, not in a `NavigationSplitView`, so it keeps the web's look, its 240 pt width and
-/// its 56 pt icon rail (SH-08):
-///
-///     HStack(spacing: 0) {
-///         Sidebar(collapsed: $collapsed, onNewConversation: newConversation, onOpenLesson: openLesson)
-///         workspace
-///     }
-///
-/// Top to bottom, as on the web: the brand row (the three-bar toggle, then the logo), the
-/// destinations with the current page's sliding Bankers' Green Soft highlight (SH-03, SH-45), the
-/// Chats group (New conversation, Search with its ⌘K hint, Pinned and History, each listing the
-/// rows that fit under it, SH-11, SH-19, SH-20) and the profile footer. Collapsed, it is the icon
-/// rail: every destination and the four chat controls as 44 pt icons named by tooltip (`.help`),
-/// the logo and footer hidden and inert (SH-10). Pinned and History open the web's flyout as a
-/// system popover beside the control (SH-26 to SH-30), drawn by iOS 26 and macOS 26 (its Liquid
-/// Glass, no painted background; the rows inside keep the web look). On the Mac its wash runs the
-/// window's full height, under the window controls (the shell hides the window toolbar's
-/// background). Rows light up under the pointer (Mac, iPad) and take the web's 2 pt focus ring
-/// from the keyboard.
-///
-/// All six destinations are listed, in the web's order. Choosing one goes through
-/// `Router.goToPage` (LastPlace.swift, SH-05): the current one goes back to its top, another reopens
-/// where the student left it, AI Coach always opens its start screen. The web's Demo progress
-/// button (DemoMenu.tsx) is deferred (port-map: it loads made-up progress).
-///
-/// iPhone (compact width) has no sidebar and no phone menu (SH-14 to SH-17 are replaced): the
-/// bottom tab bar holds the destinations, More holds the profile, New conversation is the AI Coach
-/// tab's toolbar button, and the Search tab shows what the phone menu listed under Search: up to
-/// three Pinned and three History rows under small labels, each list hidden when empty, with
-/// Search finding the rest (`ChatHistorySections`, list content for the Search tab's `List`).
-/// Moved compared with the web at 375 px: the menu's links went to the tab bar (one tap, always
-/// visible, instead of behind the Menu button), its short lists to the Search tab, where the
-/// search that finds the rest already is; a chat row's Pin and Unpin are also a swipe action and a
-/// context menu there, beside the row's visible "…" button.
-///
-/// Native touches: the Pinned and History flyouts are system popovers; Pin and Unpin are also a
-/// context menu (and a swipe action on iPhone's Search tab).
+// src/components/sidebar/Sidebar.tsx: the web's sidebar at Laptop L, as Apple's sidebar on iPad
+// (regular width) and the Mac (owner, 2026-10-15): the leading column of the shell's
+// `NavigationSplitView`, a system `List` in the sidebar style.
+//
+//     NavigationSplitView(columnVisibility: $columns) {
+//         Sidebar(selection: $item, onNewConversation: newConversation, onOpenLesson: openLesson)
+//     } detail: { … }
+//
+// Top to bottom: Home, Questions and AI Coach; "Explore" with Resume Builder, Networking and Books
+// (the iPhone's Explore tab, the last destinations there too); "Chats" with Search, Pinned and
+// History, each listing its latest under it (SH-11, SH-19, SH-20). New conversation is the
+// sidebar's bar button (SH-13), and the student's initials beside it open Profile and settings
+// (the web's footer button; on the Mac, the Settings window). Pinned and History open the web's
+// flyout as a system popover beside the control (SH-26 to SH-30). Choosing a destination goes
+// through the shell's selection binding to `Router.goToPage` (LastPlace.swift): another one
+// reopens where the student left it, AI Coach always opens its start screen, and the one showing
+// goes back to its top (SH-05, SH-06).
+// The web's Demo progress button (DemoMenu.tsx) stays deferred (port-map: it loads made-up
+// progress).
+//
+// What moved and why (web-fixes rows):
+// - The web's own drawing (the 240 px wash, the sliding Bankers' Green Soft highlight, row tints,
+//   the focus ring) is the system sidebar's: its selection tinted Bankers' Green, hover, focus and
+//   width (240 pt to start, as on the web; the student can drag it).
+// - The 56 px icon rail and its three-bar toggle are the system's hidden sidebar: its sidebar
+//   button, the edge swipe on iPad and View › Hide Sidebar ⌃⌘S (SidebarCommands), kept per window
+//   by the shell (SH-08, SH-46). The rail's tooltips go with it (SH-09, SH-10).
+// - The logo row goes: Home is the first row, and Apple's guidelines don't title a window with the
+//   app's name (SH-07). The logo stays on the welcome.
+// - The profile footer is the initials in the sidebar's bar (on the Mac they open the Settings
+//   window, as ⌘, does): Apple's guidelines keep critical actions out of a sidebar's foot.
+// - Search is a sidebar row: the shell shows Search in the detail column with its field in the
+//   toolbar, in place of the web's palette, and ⌘K selects it. Its ⌘K hint is the menu bar's
+//   (Mac) and the ⌘ overlay's (iPad) (SH-12).
+// - Pinned lists every pinned chat and History up to the web's 8 rows; the sidebar scrolls, in place
+//   of the web's lists cut to the rows that fit (spec, Shell).
+// A chat row's Pin and Unpin are its "…" button (on hover or keyboard focus on the Mac, always on
+// touch screens), a swipe action and a context menu.
+//
+// iPhone (compact width) has no sidebar and no phone menu (SH-14 to SH-17 are replaced): the
+// bottom tab bar holds the destinations, the profile is the initials on every tab root, New
+// conversation is the AI Coach screens' bar button, and the Search tab shows what the phone menu
+// listed under Search: up to three Pinned and three History rows under small labels, each list
+// hidden when empty, with Search finding the rest (`ChatHistorySections`, list content for the
+// Search tab's `List`). Moved compared with the web at 375 px: the menu's links went to the tab bar
+// (one tap, always visible, instead of behind the Menu button), its short lists to the Search tab,
+// where the search that finds the rest already is; a chat row's Pin and Unpin are also a swipe
+// action and a context menu there, beside the row's visible "…" button.
+//
+// Native touches: the system sidebar, its selection and its hide button; the Pinned and History
+// flyouts are system popovers; Pin and Unpin are also a swipe action and a context menu.
+
+/// What the sidebar selects: a destination, or Search.
+enum SidebarItem: Hashable, Sendable {
+    case page(Page)
+    case search
+}
+
+/// The sidebar column of the iPad and Mac shell. See the file's header.
 struct Sidebar: View {
-    /// The rail (true) or the full sidebar. The shell owns it so it survives the sidebar's redraws.
-    @Binding var collapsed: Bool
+    /// The selected row. The shell's binding turns a choice into `Router.goToPage` or Search.
+    @Binding var selection: SidebarItem?
     /// The AI Coach start on its last tab, fresh and ready to type (App.tsx `newConversation`,
     /// SH-13): the shell's, as on the web.
     let onNewConversation: () -> Void
@@ -51,8 +71,12 @@ struct Sidebar: View {
 
     /// Explicit, because the private state below would make the memberwise init file-private and
     /// AppShell builds the sidebar from another file.
-    init(collapsed: Binding<Bool>, onNewConversation: @escaping () -> Void, onOpenLesson: @escaping (String) -> Void) {
-        _collapsed = collapsed
+    init(
+        selection: Binding<SidebarItem?>,
+        onNewConversation: @escaping () -> Void,
+        onOpenLesson: @escaping (String) -> Void
+    ) {
+        _selection = selection
         self.onNewConversation = onNewConversation
         self.onOpenLesson = onOpenLesson
     }
@@ -62,258 +86,120 @@ struct Sidebar: View {
     @Environment(ProgressStore.self) private var progress
     @Environment(ChatStore.self) private var chatStore
     @Environment(\.content) private var content
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// The flyout open beside its control, one at a time.
     @State private var panel: Panel?
-    /// A chat just pinned or unpinned stays listed in its new list until the page or the layout
-    /// changes (SH-47).
+    /// A chat just pinned or unpinned stays listed in its new list until the page changes (SH-47).
     @State private var kept: Kept?
     /// The chat whose "…" button keyboard focus follows into its new list (SH-25).
     @State private var refocus: String?
-    /// The search palette was opened from Search here, so focus comes back to it when it closes
-    /// (Modal.tsx restores focus to its opener).
-    @State private var searchOpener = false
-    @State private var bodyHeight: CGFloat = 0
-    @State private var measured = Measured()
-    @State private var rowHeight: CGFloat = 44
     @FocusState private var focus: Focus?
-    @Namespace private var indicator
 
     var body: some View {
         let lists = currentLists
-        let shown = lists.pinned.count + lists.recents.count
-        VStack(alignment: .leading, spacing: 0) {
-            brand
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    nav
-                    chats(lists)
-                }
-                .frame(width: 224, alignment: .leading)
-                .padding(.horizontal, 8)
-                .padding(.bottom, 16)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
-                    measured = Measured(content: height, shown: shown)
-                }
+        List(selection: $selection) {
+            SwiftUI.Section {
+                ForEach(Page.allCases.filter(\.isTab), id: \.self) { destination($0) }
             }
-            .scrollBounceBehavior(.basedOnSize)
-            .frame(maxHeight: .infinity)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { bodyHeight = $0 }
-            footer
+            SwiftUI.Section("Explore") {
+                ForEach(Page.allCases.filter { !$0.isTab }, id: \.self) { destination($0) }
+            }
+            SwiftUI.Section("Chats") {
+                NavigationLink(value: SidebarItem.search) {
+                    Label { rowTitle("Search") } icon: { Image(systemName: "magnifyingglass") }
+                }
+                flyout(.pinned)
+                rows(lists.pinned)
+                flyout(.history)
+                rows(lists.recents)
+            }
         }
-        .padding(.top, 20)
-        .frame(width: Self.width, alignment: .leading)
-        .frame(width: collapsed ? Self.railWidth : Self.width, alignment: .leading)
-        .frame(maxHeight: .infinity, alignment: .top)
-        .clipped()
-        .background(.sidebar)
-        .overlay(alignment: .trailing) {
-            Rectangle().fill(.sidebarBorder).frame(width: 1).ignoresSafeArea()
+        .listStyle(.sidebar)
+        // The web's 240 px to start.
+        .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 320)
+        .toolbar {
+            NewConversationItem(action: onNewConversation)
+            ToolbarSpacer(.fixed, placement: .primaryAction)
+            #if os(iOS)
+            ProfileBarItem()
+            #else
+            ToolbarItem(placement: .primaryAction) { ProfileSettingsLink() }
+                .sharedBackgroundVisibility(.hidden)
+            #endif
         }
-        .onChange(of: viewKey) { kept = nil }
+        .onChange(of: router.page) { kept = nil }
         .onChange(of: chatStore.chats) { followPinned() }
-        .onChange(of: router.searching) { _, on in
-            guard !on, searchOpener else { return }
-            searchOpener = false
-            focus = .search
-        }
     }
 
-    // MARK: Brand row
+    // MARK: Rows
 
-    /// The toggle lines up with the nav icons below, and the logo with their labels.
-    private var brand: some View {
-        HStack(spacing: 8) {
-            toggle
-            logo
-        }
-        .frame(width: 216, height: 32, alignment: .leading)
-        .padding(.leading, 6)
-    }
-
-    private var toggle: some View {
-        let label = collapsed ? "Expand sidebar" : "Collapse sidebar"
-        return Button {
-            withAnimation(reduceMotion ? nil : Motion.reveal) { collapsed.toggle() }
-        } label: {
-            // Lucide's Menu, drawn so its bars can turn a quarter while the sidebar is the rail.
-            MenuBars()
-                .stroke(style: StrokeStyle(lineWidth: 1.75, lineCap: .round))
-                .frame(width: 24, height: 24)
-                .rotationEffect(.degrees(collapsed ? 90 : 0))
-        }
-        .buttonStyle(SidebarToggleStyle())
-        .accessibilityLabel(label)
-        .help(label)
-        .keyboardShortcut("s", modifiers: [.control, .command])
-    }
-
-    private var logo: some View {
-        Button {
-            navigate(.progress)
-        } label: {
-            Logo()
-                .frame(minHeight: 44)
-                .contentShape(.rect(cornerRadius: 6))
-        }
-        .buttonStyle(.plain)
-        .accessibilityLabel("Wall Street Prep, go to Progress")
-        .opacity(collapsed ? 0 : 1)
-        .allowsHitTesting(!collapsed)
-        .disabled(collapsed)
-        .accessibilityHidden(collapsed)
-    }
-
-    // MARK: Destinations
-
-    private var nav: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            ForEach(Page.allCases, id: \.self) { page in
-                let current = router.page == page
-                Button {
-                    navigate(page)
-                } label: {
-                    ItemLabel(title: page.label, rail: collapsed) {
-                        if page == .coach {
-                            CoachMark().grayscale(current ? 0 : 1)
-                        } else {
-                            Image(systemName: page.symbol).font(.system(size: 17))
-                        }
-                    }
-                }
-                .buttonStyle(SidebarRowStyle(current: current))
-                .background {
-                    if current {
-                        RoundedRectangle(cornerRadius: 8)
-                            .fill(.brandSoft)
-                            .matchedGeometryEffect(id: "current", in: indicator)
-                    }
-                }
-                .padding(.leading, collapsed ? -2 : 0)
-                .accessibilityLabel(page.label)
-                .accessibilityAddTraits(current ? [.isSelected] : [])
-                .help(collapsed ? page.label : "")
+    /// A destination: its name and icon (the Coach mark for AI Coach, SH-04).
+    private func destination(_ page: Page) -> some View {
+        NavigationLink(value: SidebarItem.page(page)) {
+            Label {
+                rowTitle(page.label)
+            } icon: {
+                if page == .coach { CoachMark.image() } else { Image(systemName: page.symbol) }
             }
         }
-        .padding(.top, 24)
-        .animation(reduceMotion ? nil : Motion.reveal, value: router.page)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Main")
     }
 
-    /// App.tsx's `onNavigate`: AI Coach always opens its start screen (SH-06); the others reopen
-    /// where they were left, and the current one goes back to its top (SH-05). `goToPage` does both.
-    private func navigate(_ page: Page) {
-        router.goToPage(page)
+    /// A row's name in the web's 15 px Inter, scaled with Dynamic Type.
+    private func rowTitle(_ text: String) -> some View {
+        Text(text).font(.inter(.regular, size: 15, relativeTo: .body))
     }
 
-    // MARK: Chats
-
-    /// New conversation, Search (⌘K), Pinned and History: the same four in the rail, as icons named
-    /// by tooltip; expanded, Pinned and History each list their latest under them.
-    private func chats(_ lists: (pinned: [Row], recents: [Row])) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            VStack(alignment: .leading, spacing: 6) {
-                control("New conversation", symbol: "square.and.pencil", action: onNewConversation)
-                control("Search", symbol: "magnifyingglass", hint: collapsed ? nil : "⌘K") {
-                    searchOpener = true
-                    router.searching = true
-                }
-                .focused($focus, equals: .search)
-                if collapsed {
-                    flyout(.pinned)
-                    flyout(.history)
-                }
-            }
-            if !collapsed {
-                rowSection(.pinned, rows: lists.pinned)
-                rowSection(.history, rows: lists.recents)
-            }
-        }
-        .padding(.top, 20)
-        .overlay(alignment: .top) { Rectangle().fill(.sidebarBorder).frame(height: 1) }
-        .padding(.top, 24)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Chats")
-    }
-
-    /// One chat control, a row like the nav links (an icon square in the rail).
-    private func control(
-        _ title: String, symbol: String, hint: String? = nil, action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            ItemLabel(title: title, rail: collapsed, hint: hint) {
-                Image(systemName: symbol).font(.system(size: 17))
-            }
-        }
-        .buttonStyle(SidebarRowStyle())
-        .padding(.leading, collapsed ? -2 : 0)
-        .accessibilityLabel(title)
-        .help(collapsed ? title : "")
-    }
-
-    /// Pinned or History: its control opens the whole list in a popover beside it.
+    /// Pinned or History: its control opens the whole list in a popover beside it. Neither title
+    /// is a heading, so the sidebar's lists never come before the page's own heading.
     private func flyout(_ p: Panel) -> some View {
-        control(p.title, symbol: p.symbol) { panel = p }
-            .popover(
-                isPresented: Binding(get: { panel == p }, set: { if !$0, panel == p { panel = nil } }),
-                arrowEdge: .trailing
-            ) {
-                ChatPanelView(
-                    panel: p,
-                    groups: Self.groups(p, chats: Self.chatRows(chatStore.chats), study: studyRows, mocks: mockRows),
-                    isActive: { isActive($0) }
-                ) { row in
-                    panel = nil
-                    Self.open(row, router: router, bridge: bridge, openLesson: onOpenLesson)
+        Button {
+            panel = p
+        } label: {
+            Label {
+                rowTitle(p.title).foregroundStyle(.primary)
+            } icon: {
+                Image(systemName: p.symbol).foregroundStyle(.tint)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(.rect)
+        }
+        // Its own hit area, not the whole row's, as the chat rows' "…" buttons need.
+        .buttonStyle(.plain)
+        .popover(
+            isPresented: Binding(get: { panel == p }, set: { if !$0, panel == p { panel = nil } }),
+            arrowEdge: .trailing
+        ) {
+            ChatPanelView(
+                panel: p,
+                groups: Self.groups(p, chats: Self.chatRows(chatStore.chats), study: studyRows, mocks: mockRows),
+                isActive: { isActive($0) }
+            ) { row in
+                panel = nil
+                Self.open(row, router: router, bridge: bridge, openLesson: onOpenLesson)
+            }
+        }
+    }
+
+    /// The rows under Pinned or History.
+    private func rows(_ rows: [Row]) -> some View {
+        ForEach(rows) { row in
+            let pin: (() -> Void)? = row.kind == .chat ? { self.pin(row) } : nil
+            ChatListRow(
+                row: row,
+                active: isActive(row),
+                open: { Self.open(row, router: router, bridge: bridge, openLesson: onOpenLesson) },
+                pin: pin,
+                focus: $focus
+            )
+            .swipeActions(edge: .trailing) {
+                if let pin {
+                    PinItem(pinned: row.pinned, pin: pin).tint(.brand)
                 }
             }
-    }
-
-    /// A list under its control. Neither title is a heading, so the sidebar's lists never come
-    /// before the page's own heading.
-    private func rowSection(_ p: Panel, rows: [Row]) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            flyout(p)
-            ForEach(rows) { row in
-                ChatListRow(
-                    row: row,
-                    active: isActive(row),
-                    open: { Self.open(row, router: router, bridge: bridge, openLesson: onOpenLesson) },
-                    pin: row.kind == .chat ? { pin(row) } : nil,
-                    focus: $focus
-                )
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowHeight = $0 }
-            }
         }
-        .padding(.top, 6)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(p.title)
-    }
-
-    // MARK: Footer
-
-    /// The student's profile (with the appearance inside it), pinned below the sidebar.
-    private var footer: some View {
-        HStack(spacing: 8) {
-            ProfileMenu()
-        }
-        .padding(.leading, 8)
-        .padding(.trailing, 20)
-        .frame(width: 240, alignment: .leading)
-        .frame(minHeight: 64)
-        .overlay(alignment: .top) { Rectangle().fill(.sidebarBorder).frame(height: 1) }
-        .opacity(collapsed ? 0 : 1)
-        .allowsHitTesting(!collapsed)
-        .disabled(collapsed)
-        .accessibilityHidden(collapsed)
     }
 
     // MARK: State
-
-    /// The page and the layout: a kept chat is let go when either changes.
-    private var viewKey: String { "\(router.page.rawValue) \(collapsed)" }
 
     private var studyRows: [Row] {
         HistorySearch.studyHistory(progress.state, in: content).map {
@@ -328,10 +214,9 @@ struct Sidebar: View {
     }
 
     private var currentLists: (pinned: [Row], recents: [Row]) {
-        let room = Self.room(available: bodyHeight, content: measured.content, shown: measured.shown, row: rowHeight)
-        return Self.lists(
+        Self.lists(
             chats: Self.chatRows(chatStore.chats), study: studyRows, mocks: mockRows,
-            phone: false, room: room, kept: kept?.view == viewKey ? kept?.id : nil
+            phone: false, kept: kept?.page == router.page ? kept?.id : nil
         )
     }
 
@@ -342,39 +227,28 @@ struct Sidebar: View {
     /// Pins or unpins through the Coach, keeping the chat listed and focus on its "…" button.
     private func pin(_ row: Row) {
         refocus = row.id
-        kept = Kept(id: row.id, view: viewKey)
+        kept = Kept(id: row.id, page: router.page)
         bridge.pinCoachChat(row.itemId, !row.pinned)
     }
 
     /// Focus follows a pinned or unpinned chat to its new "…" button; gone from both lists (deleted
-    /// in the Coach), it stays in the sidebar, on Search.
+    /// in the Coach), it stays where it was.
     private func followPinned() {
         guard let id = refocus else { return }
         refocus = nil
         let lists = currentLists
-        focus = (lists.pinned + lists.recents).contains(where: { $0.id == id }) ? .more(id) : .search
+        if (lists.pinned + lists.recents).contains(where: { $0.id == id }) { focus = .more(id) }
     }
 
     private struct Kept: Equatable {
         let id: String
-        let view: String
-    }
-
-    /// The sidebar body's content height, and how many rows it held when measured.
-    private struct Measured: Equatable {
-        var content: CGFloat = 0
-        var shown = 0
+        let page: Page
     }
 }
 
 // MARK: - Lists (pure, pinned by SidebarTests)
 
 extension Sidebar {
-    /// The open sidebar's width and the rail's (the shell publishes the one showing as
-    /// `\.sidebarWidth`).
-    nonisolated static let width: CGFloat = 240
-    nonisolated static let railWidth: CGFloat = 56
-
     /// One chat, study session or mock in a list. `id` is the row's identity in its list: the web's
     /// "chat <id>" for chats, and the kind and id for the others.
     struct Row: Identifiable, Hashable, Sendable {
@@ -429,9 +303,8 @@ extension Sidebar {
         var id: String { label }
     }
 
-    /// Where keyboard focus goes after a pin.
+    /// Where keyboard focus goes after a pin: the chat's "…" button in its new list.
     enum Focus: Hashable, Sendable {
-        case search
         case more(String)
     }
 
@@ -440,18 +313,18 @@ extension Sidebar {
     }
 
     /// Pinned, then History: everything unpinned (chats, study sessions, mocks), newest first. The
-    /// sidebar lists as many rows as fit (`room`), History eight at most; the phone's lists (the
-    /// iPhone Search tab) keep three of each. A chat just pinned or unpinned (`kept`) stays listed
-    /// even past them.
+    /// sidebar lists every pinned chat and History eight at most; the phone's lists (the iPhone
+    /// Search tab) keep three of each. A chat just pinned or unpinned (`kept`) stays listed even
+    /// past them.
     nonisolated static func lists(
-        chats: [Row], study: [Row], mocks: [Row], phone: Bool, room: Int, kept: String?
+        chats: [Row], study: [Row], mocks: [Row], phone: Bool, kept: String?
     ) -> (pinned: [Row], recents: [Row]) {
         func short(_ rows: [Row], _ n: Int) -> [Row] {
             rows.enumerated().filter { $0.offset < n || $0.element.id == kept }.map(\.element)
         }
-        let pinned = short(chats.filter(\.pinned), phone ? 3 : room)
+        let pinned = short(chats.filter(\.pinned), phone ? 3 : .max)
         let recent = (chats.filter { !$0.pinned } + study + mocks).stableSorted { $0.at > $1.at }
-        return (pinned, short(recent, phone ? 3 : min(8, max(0, room - pinned.count))))
+        return (pinned, short(recent, phone ? 3 : 8))
     }
 
     /// The flyout's groups: Pinned holds the pinned chats; History the study sessions, mock
@@ -467,15 +340,6 @@ extension Sidebar {
                 HistoryGroup(label: "Chats", symbol: "text.bubble", rows: chats.filter { !$0.pinned }),
             ]
         }
-    }
-
-    /// How many rows fit, so the sidebar never scrolls unless even its links don't fit (a short
-    /// window, large text). `content` is the body's height measured while it held `shown` rows of
-    /// height `row`; unmeasured, there is no limit (the web's `Infinity`).
-    nonisolated static func room(available: CGFloat, content: CGFloat, shown: Int, row: CGFloat) -> Int {
-        guard available > 0, content > 0, row > 0 else { return .max }
-        let fixed = content - CGFloat(shown) * row
-        return max(0, Int(((available - fixed) / row).rounded(.down)))
     }
 
     /// The open study session or mock is marked (the web's path check); chats never are.
@@ -497,21 +361,34 @@ extension Sidebar {
         case .mock: router.open(.mock(id: row.itemId))
         }
     }
+}
 
-    /// Inter at the web's exact pixel size, scaled with Dynamic Type.
-    nonisolated static func inter(
-        _ weight: TextStyle.Weight, _ size: CGFloat, relativeTo style: Font.TextStyle = .body
-    ) -> Font {
-        .custom(weight.postScriptName, size: size, relativeTo: style)
+#if os(macOS)
+/// The Mac's profile entry, as the initials on iPad and iPhone: the student's initials in the
+/// sidebar's bar, opening the Settings window, whose first tab is Profile and settings (⌘, too).
+private struct ProfileSettingsLink: View {
+    @Environment(RoleStore.self) private var roleStore
+    @Environment(LearnerStore.self) private var learnerStore
+
+    var body: some View {
+        let name = Student.studentName(learnerStore.learner.name)
+        SettingsLink {
+            ProfileAvatar(name: name)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(name), \(roleStore.role): profile and settings")
+        .help("Profile and settings")
     }
 }
+#endif
 
 // MARK: - Rows
 
-/// A chat, study session or mock in the expanded sidebar (and the iPhone Search tab): its title,
-/// left-aligned, marked when open. A chat also has a "…" button that opens Pin or Unpin (on hover
-/// or keyboard focus on the Mac, always on touch screens) and the same item in its context menu,
-/// with a pin mark while pinned.
+/// A chat, study session or mock in the sidebar (and the iPhone Search tab): its title,
+/// left-aligned, in medium Ink Strong while it's open. A chat also has a "…" button that opens Pin
+/// or Unpin (on hover or keyboard focus on the Mac, always on touch screens) and the same item in
+/// its context menu, with a pin mark while pinned. The list draws the row; the button keeps its own
+/// hit area so the "…" button beside it gets its taps.
 struct ChatListRow: View {
     let row: Sidebar.Row
     let active: Bool
@@ -526,12 +403,15 @@ struct ChatListRow: View {
     var body: some View {
         Button(action: open) {
             Text(row.title)
+                .font(.inter(active ? .medium : .regular, size: 14, relativeTo: .body))
+                .foregroundStyle(active ? Color.inkStrong : .ink)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
                 .padding(.leading, 16)
                 .padding(.trailing, pin == nil ? 16 : 44)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(.rect)
         }
-        .buttonStyle(SidebarRowStyle(size: 14, active: active))
+        .buttonStyle(.plain)
         .accessibilityAddTraits(active ? [.isSelected] : [])
         .overlay(alignment: .trailing) {
             if let pin { more(pin) }
@@ -619,14 +499,14 @@ struct ChatPanelView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text(panel.title)
-                    .font(Sidebar.inter(.semibold, 15, relativeTo: .headline))
+                    .font(.inter(.semibold, size: 15, relativeTo: .headline))
                     .foregroundStyle(.inkStrong)
                     .padding(.horizontal, 10)
                     .frame(minHeight: 36, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
                 if shown.isEmpty {
                     Text(panel.empty)
-                        .font(Sidebar.inter(.regular, 13, relativeTo: .footnote))
+                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
                         .lineSpacing(13 * (1.625 - 1.21))
                         .foregroundStyle(.cardBody)
                         .fixedSize(horizontal: false, vertical: true)
@@ -644,7 +524,7 @@ struct ChatPanelView: View {
                                     .foregroundStyle(.mutedFaint)
                                     .monospacedDigit()
                             }
-                            .font(Sidebar.inter(.medium, 12, relativeTo: .caption))
+                            .font(.inter(.medium, size: 12, relativeTo: .caption))
                             .foregroundStyle(.muted)
                             .padding(.horizontal, 10)
                             .frame(minHeight: 32)
@@ -688,14 +568,14 @@ private struct HistoryRow: View {
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(Utils.relativeDay(row.at))
-                    .font(Sidebar.inter(.regular, 12, relativeTo: .caption))
+                    .font(.inter(.regular, size: 12, relativeTo: .caption))
                     .foregroundStyle(.muted)
                     .monospacedDigit()
             }
             .padding(.horizontal, 10)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
         }
-        .buttonStyle(SidebarRowStyle(size: 14, active: active))
+        .buttonStyle(PanelRowStyle(active: active))
         .accessibilityAddTraits(active ? [.isSelected] : [])
     }
 }
@@ -754,7 +634,7 @@ struct ChatHistorySections: View {
         }
         return Sidebar.lists(
             chats: Sidebar.chatRows(chatStore.chats), study: study, mocks: mocks,
-            phone: true, room: .max, kept: kept
+            phone: true, kept: kept
         )
     }
 
@@ -788,7 +668,7 @@ struct ChatHistorySections: View {
 
     private func header(_ text: String) -> some View {
         Text(text)
-            .font(Sidebar.inter(.medium, 12, relativeTo: .caption))
+            .font(.inter(.medium, size: 12, relativeTo: .caption))
             .foregroundStyle(.muted)
             .textCase(nil)
             .padding(.horizontal, 16)
@@ -801,56 +681,22 @@ struct ChatHistorySections: View {
     }
 }
 
+
 // MARK: - Pieces
 
-/// An item's icon square and label; in the rail, the icon alone in a 44 pt square (its name is the
-/// button's label and tooltip).
-private struct ItemLabel<Icon: View>: View {
-    let title: String
-    let rail: Bool
-    var hint: String?
-    @ViewBuilder let icon: Icon
-
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
-
-    var body: some View {
-        HStack(spacing: 12) {
-            icon
-                .frame(minWidth: 24, minHeight: 24)
-                .accessibilityHidden(true)
-            if !rail {
-                Text(title)
-                    .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
-                Spacer(minLength: 0)
-                if let hint {
-                    Text(hint)
-                        .font(Sidebar.inter(.regular, 12, relativeTo: .caption))
-                        .foregroundStyle(.muted)
-                        .accessibilityHidden(true)
-                }
-            }
-        }
-        .padding(.horizontal, rail ? 0 : 16)
-        .frame(width: rail ? 44 : nil)
-        .frame(maxWidth: rail ? 44 : .infinity, minHeight: 44, alignment: rail ? .center : .leading)
-    }
-}
-
-/// A sidebar row's look: Row Tint on hover (and while open, `active`, in medium Ink Strong); the
-/// current page in semibold Bankers' Green over its sliding highlight, drawn by the nav. The focus
-/// ring is DESIGN.md's 2 pt Progress Green.
-private struct SidebarRowStyle: ButtonStyle {
-    var size: CGFloat = 15
-    var current = false
+/// A flyout row's look: Row Tint on hover (and while open, `active`, in medium Ink Strong). The
+/// focus ring is DESIGN.md's 2 pt Progress Green.
+private struct PanelRowStyle: ButtonStyle {
+    var size: CGFloat = 14
     var active = false
 
     func makeBody(configuration: Configuration) -> some View {
-        RowBody(style: self, configuration: configuration)
+        PanelRowBody(style: self, configuration: configuration)
     }
 }
 
-private struct RowBody: View {
-    let style: SidebarRowStyle
+private struct PanelRowBody: View {
+    let style: PanelRowStyle
     let configuration: ButtonStyleConfiguration
 
     @Environment(\.isFocused) private var isFocused
@@ -858,12 +704,11 @@ private struct RowBody: View {
 
     var body: some View {
         let lit = hovering || configuration.isPressed
-        let weight: TextStyle.Weight = style.current ? .semibold : style.active ? .medium : .regular
         configuration.label
-            .font(Sidebar.inter(weight, style.size))
-            .foregroundStyle(style.current ? Color.brand : lit || style.active ? Color.inkStrong : Color.ink)
+            .font(.inter(style.active ? .medium : .regular, size: style.size, relativeTo: .body))
+            .foregroundStyle(lit || style.active ? Color.inkStrong : Color.ink)
             .background {
-                if !style.current && (lit || style.active) {
+                if lit || style.active {
                     RoundedRectangle(cornerRadius: 8).fill(.row)
                 }
             }
@@ -879,58 +724,13 @@ private struct RowBody: View {
     }
 }
 
-/// The toggle: a bare three-bar icon in a 44 pt square, Muted, Tab-filled and Ink on hover.
-private struct SidebarToggleStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        ToggleBody(configuration: configuration)
-    }
-}
-
-private struct ToggleBody: View {
-    let configuration: ButtonStyleConfiguration
-
-    @Environment(\.isFocused) private var isFocused
-    @State private var hovering = false
-
-    var body: some View {
-        let lit = hovering || configuration.isPressed
-        configuration.label
-            .foregroundStyle(lit ? Color.ink : Color.muted)
-            .frame(width: 44, height: 44)
-            .background {
-                if lit { RoundedRectangle(cornerRadius: 6).fill(.tab) }
-            }
-            .contentShape(.rect(cornerRadius: 6))
-            .overlay {
-                if isFocused {
-                    RoundedRectangle(cornerRadius: 6).strokeBorder(.focus, lineWidth: 2)
-                }
-            }
-            .focusEffectDisabled()
-            .onHover { hovering = $0 }
-            .motion(Motion.feedback, value: lit)
-    }
-}
-
-/// Lucide's Menu: three bars across a 24-unit square.
-private struct MenuBars: Shape {
-    nonisolated func path(in rect: CGRect) -> Path {
-        let unit = min(rect.width, rect.height) / 24
-        var path = Path()
-        for y: CGFloat in [5, 12, 19] {
-            path.move(to: CGPoint(x: rect.minX + 4 * unit, y: rect.minY + y * unit))
-            path.addLine(to: CGPoint(x: rect.minX + 20 * unit, y: rect.minY + y * unit))
-        }
-        return path
-    }
-}
-
 #Preview {
-    @Previewable @State var collapsed = false
+    @Previewable @State var selection: SidebarItem? = .page(.progress)
     @Previewable @State var router = Router()
     let chats = ChatStore(fileURL: nil)
-    HStack(spacing: 0) {
-        Sidebar(collapsed: $collapsed, onNewConversation: {}, onOpenLesson: { router.open(.studySession(lesson: $0)) })
+    NavigationSplitView {
+        Sidebar(selection: $selection, onNewConversation: {}, onOpenLesson: { router.open(.studySession(lesson: $0)) })
+    } detail: {
         Color(Token.page)
     }
     .frame(width: 900, height: 700)
