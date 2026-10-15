@@ -26,27 +26,18 @@ import AppKit
 // Native touches: the not-connected state uses the system's `ContentUnavailableView` layout
 // (`EmptyState`, senior review finding 10) with the web's Coach mark, copy, held message and
 // Reconnect; VoiceOver reads the heading as a header, then the message, the held text and Reconnect.
-
-/// The Chat for `Route.chat(thread:)`: a thread from the sidebar or Search, or nil for a new chat.
-/// It draws its own Ask breadcrumb (the web's `.ask-crumb` bar, App.tsx:226-230), `gutter` in from
-/// each side of the workspace, so New chat can sit at its trailing end.
-struct ChatView: View {
-    let thread: String?
-    var gutter: CGFloat = 0
-
-    @Environment(ChatStore.self) private var chats
-    @Environment(DraftStore.self) private var drafts
-
-    var body: some View {
-        ChatScreen(thread: thread, gutter: gutter, chats: chats, drafts: drafts)
-            .id(thread)
-    }
-}
+//
+// One Chat per window, as the web keeps one CoachWorkspace mounted once visited (App.tsx
+// `coachVisited`, CoachWorkspace.tsx:36-55): RootView owns the window's `ChatModel` and injects
+// it, and every Chat screen shows that one model. Leaving the Chat (the AI Coach tab, another
+// destination on the Mac) and coming back finds the same chat, held request, staged files, Retry or
+// Stopped state and answer switch, on iPhone, iPad and Mac alike (C-11, C-37, SH-33).
 
 // MARK: - Model
 
 /// The Chat's state: whether the Coach is reachable, the open thread, the request the Chat holds
-/// until it can send it, and the reply on its way.
+/// until it can send it, and the reply on its way. One per window, like `Router`: RootView owns it
+/// as `@State` and injects it; the Chat reads it with `@Environment(ChatModel.self)`.
 @MainActor @Observable final class ChatModel {
     /// The web's `loading | ready | unavailable`. Ready carries the Coach server's catalog, or nil
     /// when the server is up without its AI key (it can't reply yet).
@@ -110,16 +101,17 @@ struct ChatView: View {
     @ObservationIgnored private var turn = 0
     @ObservationIgnored private var task: Task<Void, Never>?
     @ObservationIgnored private var replyThread: String?
+    /// The thread the route last named, opened once (`follow`).
+    @ObservationIgnored private var routed: String?
 
     private let chats: ChatStore
     private let drafts: DraftStore
     private let client: Client
 
-    init(thread: String?, chats: ChatStore, drafts: DraftStore, client: Client = .live) {
+    init(chats: ChatStore, drafts: DraftStore, client: Client = .live) {
         self.chats = chats
         self.drafts = drafts
         self.client = client
-        threadId = thread.flatMap { chats.thread($0) == nil ? nil : $0 }
     }
 
     var thread: CoachChats.Thread? { threadId.flatMap { chats.thread($0) } }
@@ -186,6 +178,13 @@ struct ChatView: View {
     }
 
     // MARK: Threads
+
+    /// The Chat shows for a route: a thread it names opens the first time it is named, so coming
+    /// back to the same route keeps what the Chat shows (a new chat, Retry); no thread keeps it all.
+    func follow(_ thread: String?) {
+        defer { routed = thread }
+        if let thread, thread != routed { open(thread) }
+    }
 
     func newChat() {
         stop()
@@ -389,8 +388,13 @@ struct ChatView: View {
 
 // MARK: - Screen
 
-private struct ChatScreen: View {
-    @State private var model: ChatModel
+/// The Chat for `Route.chat(thread:)`: a route naming a thread opens it; with none, the window's
+/// Chat shows what it last showed. It draws its own Ask breadcrumb (the web's `.ask-crumb` bar,
+/// App.tsx:226-230), `gutter` in from each side of the workspace, so New chat can sit at its
+/// trailing end.
+struct ChatView: View {
+    let thread: String?
+
     @State private var speech = SpeechRecognizer()
     @State private var importing = false
     @State private var visible = false
@@ -398,6 +402,7 @@ private struct ChatScreen: View {
     @State private var heldHeight: CGFloat = 0
     @FocusState private var focused: Bool
 
+    @Environment(ChatModel.self) private var model
     @Environment(\.content) private var catalog
     @Environment(CoachBridge.self) private var bridge
     @Environment(Router.self) private var router
@@ -411,9 +416,9 @@ private struct ChatScreen: View {
     /// The workspace's gutter, for the breadcrumb bar.
     private let workspaceGutter: CGFloat
 
-    init(thread: String?, gutter: CGFloat, chats: ChatStore, drafts: DraftStore) {
+    init(thread: String?, gutter: CGFloat = 0) {
+        self.thread = thread
         workspaceGutter = gutter
-        _model = State(initialValue: ChatModel(thread: thread, chats: chats, drafts: drafts))
     }
 
     /// The web's reading column: 820 pt at most, 12 pt gutters on phones.
@@ -447,10 +452,13 @@ private struct ChatScreen: View {
         }
         .onAppear {
             visible = true
+            model.follow(thread)
             take()
         }
-        // Out of view, the Chat stops what it's doing (the web's inactive Coach): the reply and
-        // dictation end, the draft and chat stay.
+        .onChange(of: thread) { model.follow(thread) }
+        // Out of view, the Chat stops what it's doing (the web's inactive Coach, embedded.js
+        // `stopActivity`): the words so far stay as a stopped reply with Retry on the window's
+        // model, dictation ends, the draft and chat stay.
         .onDisappear {
             visible = false
             model.stop()
@@ -688,7 +696,7 @@ private struct ChatScreen: View {
                 error: micError ?? (model.fileNotice.isEmpty ? nil : model.fileNotice),
                 attachment: model.files.isEmpty
                     ? nil
-                    : AnyView(ComposerFileChips(files: $model.files, notice: $model.fileNotice, field: $focused)))
+                    : AnyView(ComposerFileChips(files: Bindable(model).files, notice: Bindable(model).fileNotice, field: $focused)))
             if empty, general, model.notice == nil {
                 starters
             }
@@ -701,8 +709,8 @@ private struct ChatScreen: View {
         .frame(maxWidth: .infinity)
         .background(.page)
         .composerFileImporter(
-            isPresented: $importing, files: $model.files, text: model.draft,
-            notice: $model.fileNotice, field: $focused)
+            isPresented: $importing, files: Bindable(model).files, text: model.draft,
+            notice: Bindable(model).fileNotice, field: $focused)
     }
 
     /// The Coach's conversation starters, under the composer in a new chat. "Run a mock drill"
@@ -922,12 +930,14 @@ struct CoachRichText: View {
 #Preview {
     let router = Router()
     let chats = ChatStore(fileURL: nil)
+    let drafts = DraftStore(defaults: nil)
     NavigationStack {
         ChatView(thread: nil)
     }
     .environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))
     .environment(chats)
-    .environment(DraftStore(defaults: nil))
+    .environment(drafts)
+    .environment(ChatModel(chats: chats, drafts: drafts))
     .environment(router)
     .environment(CoachBridge(router: router, chats: chats))
     .environment(ProgressStore(fileURL: nil))
