@@ -197,14 +197,14 @@ you need in your report. Live voice (GPT-Live) is deferred.
   `Token` colors and `TextStyle`, or an exact `Font.custom` size where no style matches. The
   reference, constantly, is the web's rendered HTML: on iPhone, the web at Mobile width (375 px,
   its `max-sm` / phone rules); on iPad and Mac, the web at Laptop L (1440 × 900). What adapts is
-  only the shell and interaction (section 4: the iPhone tab bar and navigation bar, native sheets,
-  swipe actions, context menus, pull to refresh, full-width screens, the keyboard), the way
-  Instagram's app differs from its website; the screen's own components (the web's tabs with
+  the shell and interaction (section 4: the iPhone tab bar and navigation bar, native sheets,
+  swipe actions, context menus, pull to refresh, full-width screens, the keyboard) and how
+  information is laid out per device (next bullet), the way Instagram's app differs from its
+  website; the screen's own components (the web's tabs with
   their underline, chips, buttons, rows, cards, empty states) stay the web's. Never "improve" on
   the web on your own initiative. Two exceptions only: genuine breakage (next bullet) and
   something that genuinely can't work natively, which gets the closest match and goes in your
-  report as a question for the owner. Icons: the web's Lucide
-  or Phosphor glyph, or the closest SF Symbol at the same size and stroke weight. Decisions the
+  report as a question for the owner. Icons: the web's Lucide or Phosphor glyph, or the closest SF Symbol at the same size and stroke weight. Decisions the
   owner already made still stand (one continuous question list, Q-29).
 - **How information is displayed adapts to the device** (owner, 2026-10-15: "I am more talking
   about information is displayed"). The web screen at each size is the reference for what
@@ -224,8 +224,10 @@ you need in your report. Live voice (GPT-Live) is deferred.
   44 pt, text that wraps badly or overflows, a control that can't be reached), fix it natively
   with the smallest change that keeps the look, and list it in your report under "Web fixes"
   (screen, size, what breaks on the web, what native does instead). Taste is not breakage. The
-  integrator copies every fix into `Apple/docs/web-fixes.md`, which the owner reads. Reviewers check every view against the React file and `src/index.css`;
-  the Mac thread compares running screens with the web side by side and reports mismatches.
+  integrator copies every fix into `Apple/docs/web-fixes.md`, which the owner reads.
+- **Checks:** reviewers check every view against the React file and `src/index.css`; the Mac
+  thread compares running screens with the web side by side and reports mismatches and web
+  breakage.
 - **Look:** `DESIGN.md` translated to native. Paper background (`.page`), ink text, Bankers'
   Green (`.brand`) only for selected, current or improving. Colors only through the `Token`
   `ShapeStyle`s (`.ink`, `.muted`, `.brand`, `.cardBorder`, …), never literals. Text through
