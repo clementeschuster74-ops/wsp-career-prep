@@ -3,7 +3,7 @@ import Testing
 
 /// src/components/sidebar/Sidebar.test.tsx's list rules, with the same inputs and outputs: what the
 /// expanded sidebar lists under Pinned and History, what the phone's short lists keep (the iPhone
-/// Search tab), a chat kept after a pin, the flyout's groups, the open row and the rows that fit.
+/// Search tab), a chat kept after a pin, the flyout's groups and the open row.
 /// The DOM-only assertions (focus order, inert, aria attributes, scroll lock) are in the report.
 struct SidebarTests {
     private typealias Row = Sidebar.Row
@@ -23,29 +23,29 @@ struct SidebarTests {
         let chats = [chat("t3", "LBO returns", 3_000, pinned: true), chat("t2", "DCF basics", 2_000, pinned: false)]
             + (0..<8).map { chat("old\($0)", "Old chat \($0)", Double(100 - $0), pinned: false) }
         let study = [Row(kind: .study, itemId: "acc-fs-4", title: "Started lesson", at: 1_500)]
-        let lists = Sidebar.lists(chats: chats, study: study, mocks: [], phone: false, room: .max, kept: nil)
+        let lists = Sidebar.lists(chats: chats, study: study, mocks: [], phone: false, kept: nil)
         #expect(lists.pinned.map(\.title) == ["LBO returns"])
         #expect(lists.recents.map(\.title) == ["DCF basics", "Started lesson"] + (0..<6).map { "Old chat \($0)" })
 
         // Once the Coach moves the chat to Pinned it lists there, newest first.
         let pinned = chats.map { $0.itemId == "t2" ? chat("t2", "DCF basics", 2_000, pinned: true) : $0 }
-        let after = Sidebar.lists(chats: pinned, study: study, mocks: [], phone: false, room: .max, kept: "chat t2")
+        let after = Sidebar.lists(chats: pinned, study: study, mocks: [], phone: false, kept: "chat t2")
         #expect(after.pinned.map(\.title) == ["LBO returns", "DCF basics"])
         #expect(after.recents.first?.title == "Started lesson")
     }
 
-    @Test func expandedListsOnlyTheRowsThatFitPinnedFirst() {
-        let lists = Sidebar.lists(chats: ten, study: [], mocks: [], phone: false, room: 5, kept: nil)
-        #expect(lists.pinned.map(\.itemId) == ["c0", "c1", "c2", "c3"])
-        #expect(lists.recents.map(\.itemId) == ["c4"])
-        let none = Sidebar.lists(chats: ten, study: [], mocks: [], phone: false, room: 0, kept: nil)
-        #expect(none.pinned.isEmpty && none.recents.isEmpty)
+    @Test func expandedListsEveryPinnedChatAndEightHistoryRows() {
+        // Twenty chats, the first five pinned: the system sidebar scrolls, so nothing is cut to fit.
+        let twenty = (0..<20).map { chat("c\($0)", "Chat \($0)", Double(100 - $0), pinned: $0 < 5) }
+        let lists = Sidebar.lists(chats: twenty, study: [], mocks: [], phone: false, kept: nil)
+        #expect(lists.pinned.map(\.itemId) == (0..<5).map { "c\($0)" })
+        #expect(lists.recents.map(\.itemId) == (5..<13).map { "c\($0)" })
     }
 
     // MARK: The phone's short lists (iPhone Search tab)
 
     @Test func phoneKeepsThreePinnedAndThreeRecent() {
-        let lists = Sidebar.lists(chats: ten, study: [], mocks: [], phone: true, room: .max, kept: nil)
+        let lists = Sidebar.lists(chats: ten, study: [], mocks: [], phone: true, kept: nil)
         #expect(lists.pinned.map(\.title) == ["Chat 0", "Chat 1", "Chat 2"])
         #expect(lists.recents.map(\.title) == ["Chat 4", "Chat 5", "Chat 6"])
     }
@@ -53,10 +53,10 @@ struct SidebarTests {
     @Test func aChatPinnedStaysListedPastTheThreeShownUntilLetGo() {
         // The Coach pins it without touching its time: it's older than the three pinned rows shown.
         let chats = ten.map { $0.itemId == "c6" ? chat("c6", "Chat 6", 94, pinned: true) : $0 }
-        let kept = Sidebar.lists(chats: chats, study: [], mocks: [], phone: true, room: .max, kept: "chat c6")
+        let kept = Sidebar.lists(chats: chats, study: [], mocks: [], phone: true, kept: "chat c6")
         #expect(kept.pinned.map(\.title) == ["Chat 0", "Chat 1", "Chat 2", "Chat 6"])
         // Let go (the menu closed, the page or layout changed), the list is back to three rows.
-        let back = Sidebar.lists(chats: chats, study: [], mocks: [], phone: true, room: .max, kept: nil)
+        let back = Sidebar.lists(chats: chats, study: [], mocks: [], phone: true, kept: nil)
         #expect(back.pinned.map(\.title) == ["Chat 0", "Chat 1", "Chat 2"])
     }
 
@@ -90,7 +90,7 @@ struct SidebarTests {
         #expect(groups[0].rows.map(\.title) == ["LBO returns"])
     }
 
-    // MARK: The open row, the logo, the rows that fit
+    // MARK: The open row
 
     @Test func theOpenSessionOrMockIsMarked() {
         let done = Row(kind: .study, itemId: "acc-fs-1", title: "Done", at: 1)
@@ -109,16 +109,5 @@ struct SidebarTests {
         let rows = Sidebar.chatRows([CoachChats.Chat(id: "t1", title: "DCF basics", at: 1, pinned: true)])
         #expect(rows.map(\.id) == ["chat t1"])
         #expect(rows[0].pinned)
-    }
-
-    @Test func roomCountsTheRowsThatFitBelowTheLinks() {
-        // Unmeasured: no limit, as the web's Infinity.
-        #expect(Sidebar.room(available: 0, content: 0, shown: 0, row: 44) == .max)
-        // 480 pt of links and controls, five 44 pt rows: 600 pt holds two rows.
-        #expect(Sidebar.room(available: 600, content: 700, shown: 5, row: 44) == 2)
-        // Spare room adds rows.
-        #expect(Sidebar.room(available: 700, content: 568, shown: 2, row: 44) == 5)
-        // Not even the links fit: no rows, and the body scrolls.
-        #expect(Sidebar.room(available: 300, content: 700, shown: 5, row: 44) == 0)
     }
 }
