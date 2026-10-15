@@ -140,18 +140,21 @@ struct FilterMenu: View {
         FilterFlow(spacing: 8) {
             filtersButton
             ForEach(chips) { chip in
-                ChipButton(chip: chip).transition(.opacity)
+                FilterChipButton(chip: chip).transition(.opacity)
             }
             if FilterControls.showsClearLink(chips: chips.count) {
-                Button("Clear all", action: onClear)
-                    .buttonStyle(.borderless)
-                    .font(.inter(.regular, size: 12, relativeTo: .footnote))
-                    .tint(Color.muted)
-                    #if os(iOS)
-                    .frame(minHeight: 44)
-                    .contentShape(Rectangle())
-                    #endif
-                    .transition(.opacity)
+                Button(action: onClear) {
+                    Text(verbatim: "Clear all")
+                        // The target, 44 pt on touch screens, is the label's frame.
+                        #if os(iOS)
+                        .frame(minHeight: 44)
+                        .contentShape(.rect)
+                        #endif
+                }
+                .buttonStyle(.borderless)
+                .font(.inter(.regular, size: 12, relativeTo: .footnote))
+                .tint(Color.muted)
+                .transition(.opacity)
             }
         }
         // With Reduce Motion the row takes its new layout at once, as the web's does.
@@ -203,8 +206,9 @@ struct FilterMenu: View {
     }
 }
 
-/// A chip of what's on. Removable: one bordered button, the whole chip its target ("Remove Hard").
-private struct ChipButton: View {
+/// A chip of what's on (here and in the question page's Browsing line). Removable: one bordered
+/// button, the whole chip its target ("Remove Hard"); otherwise the web's Tab capsule, read only.
+struct FilterChipButton: View {
     let chip: FilterControls.FilterChip
 
     var body: some View {
@@ -228,6 +232,9 @@ private struct ChipButton: View {
             .accessibilityLabel(Text(verbatim: FilterControls.removeLabel(chip.label)))
         } else {
             face
+                .padding(.horizontal, 10)
+                .frame(minHeight: 24)
+                .background(Color.tab, in: .capsule)
         }
     }
 
@@ -400,8 +407,9 @@ struct FilterButtons: View {
 // MARK: - Layout
 
 /// Lays the controls out left to right, centered on each line, and wraps them (the web's
-/// `flex flex-wrap items-center`). One wider than the line gets the line's width.
-private struct FilterFlow: Layout {
+/// `flex flex-wrap items-center`), here and in the question page's Browsing line. One wider than
+/// the line gets the line's width.
+struct FilterFlow: Layout {
     var spacing: CGFloat
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
