@@ -4,15 +4,21 @@ nearest SF Symbol. Run after `npm ci`; picosvg outlines Lucide's strokes, which 
 
     uv run --with picosvg==0.23.0 python3 Apple/scripts/make-symbols.py
 
-Writes Apple/App/Assets.xcassets/{Lucide,Phosphor}/<name>.symbolset, used as `Image("lucide.save")`.
+Also the study marks the web draws itself (MetaIcons.tsx `mark(...)`: the crown, star and weak
+triangle), stroked as Lucide's are, read from that file.
+
+Writes Apple/App/Assets.xcassets/{Lucide,Phosphor,Web}/<name>.symbolset, used as
+`Image(icon: "lucide.save")`.
 The symbols are derived from those packages, so their licenses ship in
 Apple/App/THIRD_PARTY_NOTICES.md.
 Each is a static template with all 27 variants. The icon's box is the point size, so
 `.font(.system(size: 16, weight: .medium))` draws the web's 16 px icon. The weight picks Lucide's
 strokeWidth: Regular 1.75, Medium 2 (Lucide's default), Semibold 2.25, Bold 2.5. Phosphor keeps its
 regular outline at every weight; its `.fill` twin adds the duotone fill area, for LessonIcon to lay
-under the outline as it does an SF Symbol's .fill (the web's .icon-duotone, index.css)."""
+under the outline as it does an SF Symbol's .fill (the web's .icon-duotone, index.css). A mark's
+`.fill` twin adds its first path filled (the web's `.mark-fill`), for MarkIcon to lay under it."""
 import json
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -37,10 +43,13 @@ PHOSPHOR = {
     "Factory": "factory", "Handshake": "handshake", "RocketLaunch": "rocket-launch", "Scales": "scales",
     "Strategy": "strategy",
 }
+# The web's own mark components (src/components/questions/MetaIcons.tsx) and their symbol names.
+MARKS = {"Crown": "crown", "Star": "star", "Weak": "weak"}
 WEIGHTS = ["Ultralight", "Thin", "Light", "Regular", "Medium", "Semibold", "Bold", "Heavy", "Black"]
 STROKES = [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3]
 COLUMNS = [559.711, 856.422, 1153.13, 1449.84, 1746.56, 2043.27, 2339.98, 2636.69, 2933.4]
 SCALES = {"S": (0.783, 696), "M": (1.0, 1126), "L": (1.29, 1556)}  # Apple's factor; template baseline
+SOURCES = {"Lucide": "lucide-react", "Phosphor": "@phosphor-icons/react", "Web": "MetaIcons.tsx"}
 CAP = 70.459  # San Francisco's cap height at 100 pt; the system centres a symbol on it
 
 # Prints each icon's elements as [tag, attributes]: Lucide's node list, and Phosphor's regular and
@@ -70,7 +79,22 @@ def outline(elements, box, stroke):
     return list(union(shapes, ["nonzero"] * len(shapes)))
 
 
-def template(name, elements, box, lucide):
+def marks():
+    """Each `export const <X>Icon = mark([...paths], fill?)` as elements; a filling mark also gets
+    its `.fill` twin, marked by the third value."""
+    src = (ROOT / "src/components/questions/MetaIcons.tsx").read_text()
+    out = {}
+    for component, name in MARKS.items():
+        found = re.search(rf"export const {component}Icon = mark\(\s*\[(.*?)\]\s*(,\s*true)?\s*,?\s*\)", src, re.S)
+        assert found, f"{component}Icon is not a mark() in MetaIcons.tsx"
+        elements = [["path", {"d": d}] for d in re.findall(r"'([^']+)'", found.group(1))]
+        out["web." + name] = (elements, False)
+        if found.group(2):
+            out["web." + name + ".fill"] = (elements, True)
+    return out
+
+
+def template(name, elements, box, kind, fill_first=False):
     guides, symbols = [], []
     for scale, (factor, baseline) in SCALES.items():
         guides.append(f'  <g id="H-reference" style="fill:#27AAE1;stroke:none;" transform="matrix(1 0 0 1 339 {baseline})">\n   <path d="M0.993654 0L3.63775 0L29.3281-67.1323L30.0303-67.1323L30.0303-70.459L28.1226-70.459ZM11.6885-24.4799L46.9815-24.4799L46.2315-26.7285L12.4385-26.7285ZM55.1196 0L57.7637 0L30.6382-70.459L29.4326-70.459L29.4326-67.1323Z"/>\n  </g>')
@@ -83,13 +107,16 @@ def template(name, elements, box, lucide):
             for side, x in (("left", left), ("right", round(left + width, 3))):
                 guides.append(f'  <line id="{side}-margin-{weight}-{scale}" style="fill:none;stroke:#00AEEF;stroke-width:0.5;opacity:1.0;" x1="{x}" x2="{x}" y1="{round(baseline - 95.216, 3)}" y2="{round(baseline + 24.121, 3)}"/>')
             top = -CAP / 2 - width / 2
-            cmds = list(transform(outline(elements, box, stroke if lucide else 0), Affine2D(unit, 0, 0, unit, 0, top)))
+            shape = outline(elements, box, 0 if kind == "Phosphor" else stroke)
+            if fill_first:
+                shape = list(union([shape, outline(elements[:1], box, 0)], ["nonzero"] * 2))
+            cmds = list(transform(shape, Affine2D(unit, 0, 0, unit, 0, top)))
             x0, y0, x1, y1 = bounding_box(cmds)
             assert -0.01 <= x0 and x1 <= width + 0.01 and top - 0.01 <= y0 and y1 <= top + width + 0.01, f"{name} {weight}-{scale} leaves its box"
             symbols.append(f'  <g id="{weight}-{scale}" transform="matrix(1 0 0 1 {left} {baseline})">\n   <path d="{SVGPath.from_commands(cmds).round_floats(3).d}"/>\n  </g>')
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
-<!--Generated by Apple/scripts/make-symbols.py from the web's {"lucide-react" if lucide else "@phosphor-icons/react"} icon; don't edit by hand.-->
+<!--Generated by Apple/scripts/make-symbols.py from the web's {SOURCES[kind]} icon; don't edit by hand.-->
 <svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="3300" height="2200">
  <g id="Notes">
   <rect height="2200" id="artboard" style="fill:white;opacity:1" width="3300" x="0" y="0"/>
@@ -108,19 +135,21 @@ def template(name, elements, box, lucide):
 
 def main():
     icons = json.loads(subprocess.check_output(["node", "--input-type=module", "-e", DUMP, json.dumps([LUCIDE, PHOSPHOR])], cwd=ROOT, text=True))
+    symbols = {name: (elements, False) for name, elements in icons.items()} | marks()
     contents = {"info": {"author": "xcode", "version": 1}}
-    for folder in ("Lucide", "Phosphor"):
+    for folder in SOURCES:
         shutil.rmtree(ASSETS / folder, ignore_errors=True)
         (ASSETS / folder).mkdir()
         (ASSETS / folder / "Contents.json").write_text(json.dumps(contents, indent=2) + "\n")
-    for name, elements in icons.items():
-        lucide = name.startswith("lucide.")
-        folder = ASSETS / ("Lucide" if lucide else "Phosphor") / f"{name}.symbolset"
+    for name, (elements, fill_first) in symbols.items():
+        kind = name.split(".")[0].capitalize()
+        folder = ASSETS / kind / f"{name}.symbolset"
         folder.mkdir()
-        (folder / f"{name}.svg").write_text(template(name, elements, 24 if lucide else 256, lucide))
+        box = 256 if kind == "Phosphor" else 24
+        (folder / f"{name}.svg").write_text(template(name, elements, box, kind, fill_first))
         symbol = {**contents, "symbols": [{"filename": f"{name}.svg", "idiom": "universal"}]}
         (folder / "Contents.json").write_text(json.dumps(symbol, indent=2) + "\n")
-    print(f"{len(icons)} symbols written to {ASSETS.relative_to(ROOT)}")
+    print(f"{len(symbols)} symbols written to {ASSETS.relative_to(ROOT)}")
 
 
 main()
