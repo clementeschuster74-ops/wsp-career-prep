@@ -296,9 +296,11 @@ struct ProfileRoleChoice: View {
             titled: titled
         ) {
             ForEach(Curriculum.ROLES, id: \.self) { role in
+                // The chosen one in medium Ink Strong, as `.profile-option:has(:checked)`
+                // (index.css:2048-2051); each row is its own line, so the weight can't rewrap it.
                 Text(role)
-                    .font(.inter(.regular, size: 14.5, relativeTo: .subheadline))
-                    .foregroundStyle(.ink)
+                    .font(.inter(role == roleStore.role ? .medium : .regular, size: 14.5, relativeTo: .subheadline))
+                    .foregroundStyle(role == roleStore.role ? Color.inkStrong : Color.ink)
                     .tag(role)
             }
         }
@@ -317,8 +319,8 @@ private struct ProfileDepthChoice: View {
             ForEach(RoleStore.DEPTHS, id: \.id) { depth in
                 VStack(alignment: .leading, spacing: 0) {
                     Text(depth.label)
-                        .font(.inter(.regular, size: 14.5, relativeTo: .subheadline))
-                        .foregroundStyle(.ink)
+                        .font(.inter(depth.id == roleStore.depth ? .medium : .regular, size: 14.5, relativeTo: .subheadline))
+                        .foregroundStyle(depth.id == roleStore.depth ? Color.inkStrong : Color.ink)
                     Text(depth.detail)
                         .font(.inter(.regular, size: 13, relativeTo: .footnote))
                         .foregroundStyle(.muted)
