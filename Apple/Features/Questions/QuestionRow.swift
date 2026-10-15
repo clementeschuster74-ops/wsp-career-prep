@@ -196,7 +196,7 @@ struct QuestionRow: View {
                 }
             }
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         .focused($rowFocused)
         .accessibilityValue(Text(verbatim: quickOpen ? "Expanded" : "Collapsed"))
         // The swipe actions and the context menu's marks, for VoiceOver.
