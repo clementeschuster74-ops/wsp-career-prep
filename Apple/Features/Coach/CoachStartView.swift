@@ -37,7 +37,8 @@ import SwiftUI
 // Native touches: large title on iPhone; New conversation as its own glass bar item; the web's
 // Chat | Study switch (CoachSwitch.tsx, C-02) is the system's segmented control, tinted Bankers'
 // Green, with a selection haptic; on iPad and Mac the title and the switch in the system bar
-// instead of an in-page header row.
+// instead of an in-page header row; the composer in the system's safe-area bar, with the scroll
+// edge effect in place of a painted fade.
 
 /// The AI Coach start screen: the AI Coach destination's root.
 struct CoachStartView: View {
@@ -131,7 +132,7 @@ struct CoachStartView: View {
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .scrollDismissesKeyboard(.interactively)
-        .safeAreaInset(edge: .bottom, spacing: 0) { dock }
+        .safeAreaBar(edge: .bottom, spacing: 0) { dock }
         .background(.page)
         .navigationTitle("AI Coach")
         #if os(iOS)
@@ -265,17 +266,6 @@ struct CoachStartView: View {
         .padding(.horizontal, gutter)
         .padding(.bottom, regular ? 20 : 12)
         .frame(maxWidth: .infinity)
-        // The page under the composer, the rows above fading out as they scroll under it.
-        .background(alignment: .top) {
-            VStack(spacing: 0) {
-                LinearGradient(colors: [Color.page.opacity(0), Color.page], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 24)
-                Color.page
-            }
-            .padding(.top, -24)
-            .ignoresSafeArea(edges: .bottom)
-            .allowsHitTesting(false)
-        }
     }
 
     private var composer: some View {

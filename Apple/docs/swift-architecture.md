@@ -63,9 +63,9 @@ this already; extend them in place when port-map says **extend**.
 question numbers (`"ACC-12"`). Timestamps are `Double` milliseconds since 1970, as the web stores
 them. Functions that need content take `in catalog: Catalog` as the last parameter.
 
-**Don't shadow SwiftUI.** `Shared/Content` declares `Section`, so in views write
-`SwiftUI.Section` for list sections. Never declare types named `Tab`, `Menu`, `Label`, `Text`,
-`Group`, `Form`, `Grid`, `Table`, `Link`, `ProgressView`, `Toggle` or `Picker`. The Progress page
+**Don't shadow SwiftUI.** Never declare types named `Section`, `Tab`, `Menu`, `Label`, `Text`,
+`Group`, `Form`, `Grid`, `Table`, `Link`, `ProgressView`, `Toggle` or `Picker`; the curriculum's
+section is `CurriculumSection` (`Shared/Content`). The Progress page
 is `ReportCardView`.
 
 ## 3. State

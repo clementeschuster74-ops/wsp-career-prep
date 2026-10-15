@@ -32,6 +32,9 @@ struct QuestionView: Codable, Hashable, Sendable {
     var sort: QuestionMeta.SortId = .number
     /// The Sets tab: "" for the list of sets, else the set shown; nil off the Sets tab.
     var set: String?
+    /// The Paper LBO tab (the web's /paper-lbo page, the bank's fifth tab in place): true on it.
+    /// Optional so a window's saved list from before it decodes (nil is off the tab).
+    var paperLbo: Bool?
 }
 
 /// Every screen pushed inside a destination. A destination's root screen is not a route.

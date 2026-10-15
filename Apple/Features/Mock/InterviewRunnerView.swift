@@ -34,7 +34,9 @@ import SwiftUI
 //   on").
 // iPad and Mac follow Laptop L: an 820 pt stage, the summary's two lists side by side.
 // Native touches: the system back button with its long-press history; End as a system toolbar
-// button; the round counter as the navigation subtitle.
+// button; the round counter as the navigation subtitle; on iPhone the tab bar hides while the
+// interview runs (a focus screen) and comes back for Results; the composer in the system's
+// safe-area bar, with the scroll edge effect in place of a painted fade.
 
 /// One mock interview: the AI Coach destination's `Route.mock(id:)`. `active` is false while the
 /// screen is kept but not shown (the web's kept-mounted MockInterviews); `onNew` opens a new setup.
@@ -60,6 +62,14 @@ struct InterviewRunnerView: View {
             content
         }
         .onAppear { retention.show(runner: id) }
+        // The run is a focus screen, so the tab bar hides; Results keep it.
+        #if os(iOS)
+        .toolbarVisibility(running ? .hidden : .automatic, for: .tabBar)
+        #endif
+    }
+
+    private var running: Bool {
+        progress.mockById(id).map { !$0.done && !$0.rounds.isEmpty } ?? false
     }
 
     @ViewBuilder private var content: some View {
@@ -486,7 +496,7 @@ private struct RunningInterview: View {
             .scrollDismissesKeyboard(.interactively)
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Interview")
-            .safeAreaInset(edge: .bottom, spacing: 0) { dock }
+            .safeAreaBar(edge: .bottom, spacing: 0) { dock }
             .onAppear { proxy.scrollTo(Self.bottom, anchor: .bottom) }
             .onChange(of: turns.count) {
                 follow(proxy)
@@ -558,17 +568,6 @@ private struct RunningInterview: View {
         // pb-4; 8 pt on a short screen.
         .padding(.bottom, short ? 8 : 16)
         .frame(maxWidth: .infinity)
-        // No rule above the composer: the conversation fades out as it scrolls under it.
-        .background(alignment: .top) {
-            VStack(spacing: 0) {
-                LinearGradient(colors: [Color.page.opacity(0), Color.page], startPoint: .top, endPoint: .bottom)
-                    .frame(height: 24)
-                Color.page
-            }
-            .padding(.top, -24)
-            .ignoresSafeArea(edges: .bottom)
-            .allowsHitTesting(false)
-        }
     }
 
     private func send() {
@@ -596,41 +595,26 @@ private struct RunningInterview: View {
 }
 
 /// "Show interview setup" (round one only, M-40): the coordinator conversation that set this
-/// interview up, collapsed until asked for.
+/// interview up, collapsed until asked for. The system disclosure: its label keeps still while the
+/// thread opens under it.
 private struct SetupDisclosure: View {
     let turns: [Progress.SetupTurn]
 
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var open = false
-    @State private var hovering = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Button {
-                withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { open.toggle() }
-            } label: {
-                HStack(spacing: 10) {
-                    Image(systemName: open ? "minus" : "plus")
-                        .font(.system(size: 13, weight: .regular))
-                        .frame(width: 15, height: 15)
-                        .accessibilityHidden(true)
-                    Text(open ? "Hide interview setup" : "Show interview setup")
-                        .font(inter(.medium, 13, .footnote))
-                }
-                .foregroundStyle(hovering ? Color.ink : Color.muted)
-                .frame(minHeight: summaryHeight)
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .onHover { hovering = $0 }
-            if open {
-                VStack(alignment: .leading, spacing: 20) {
-                    SetupThread(turns: turns)
-                }
+        DisclosureGroup(isExpanded: $open) {
+            SetupThread(turns: turns)
                 .padding(.top, 20)
-                .transition(Motion.transition(reduceMotion: reduceMotion))
-            }
+        } label: {
+            Text(open ? "Hide interview setup" : "Show interview setup")
+                .font(inter(.medium, 13, .footnote))
+                .foregroundStyle(.muted)
+                // The words swap in place; only the thread below moves.
+                .animation(nil, value: open)
+                .frame(minHeight: summaryHeight)
         }
+        .tint(.muted)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -737,10 +721,10 @@ private struct RoundBreak: View {
 
     @ViewBuilder private var buttons: some View {
         Button(action: onNext) { Text(verbatim: "Start round \(round + 2)") }
-            .buttonStyle(.brand)
+            .pillButton(.brand)
             .disabled(busy)
         Button("End here and see results", action: onEnd)
-            .buttonStyle(.secondary)
+            .pillButton(.secondary)
             .disabled(busy)
     }
 }
@@ -788,7 +772,8 @@ private struct InterviewResults: View {
                             .accessibilityHidden(true)
                     }
                 }
-                .buttonStyle(InterviewPrimaryStyle())
+                // `.interview-primary`: the Bankers' Green pill with an arrow.
+                .pillButton(.brand)
                 .padding(.top, 32)
             }
             .frame(maxWidth: 820, alignment: .leading)
@@ -960,22 +945,6 @@ private struct ResultRowStyle: ButtonStyle {
                 .contentShape(.rect)
         }
         .padding(.horizontal, -8)
-    }
-}
-
-/// `.interview-primary`: the Bankers' Green pill with an arrow, 14 px semibold, 12 × 20 padding.
-private struct InterviewPrimaryStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        Hovering { hovering in
-            configuration.label
-                .font(inter(.semibold, 14, .subheadline))
-                .foregroundStyle(.page)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 12)
-                .frame(minHeight: 44)
-                .background(Capsule().fill(.brand).brightness((hovering || configuration.isPressed) ? -0.05 : 0))
-                .contentShape(.capsule)
-        }
     }
 }
 
