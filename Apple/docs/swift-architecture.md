@@ -70,6 +70,12 @@ is `ReportCardView`.
 with `@Environment(X.self) private var x`. Web hooks like `useProgress()` / `useRole()` become
 reading the store; Observation re-renders.
 
+**Except `Router` and `CoachBridge`: one per window, never `.shared`.** Mac ⌘N and iPad Stage
+Manager open several windows of one app; a shared router would move every window at once and its
+per-window restored place (DeepLinks `restoresNavigation()`) would fight. `RootView` owns both as
+`@State` (`Router()`, then `CoachBridge(router:)` with it) and injects them with `.environment`.
+Stores hold the student's data, so they stay shared across windows.
+
 | Store | Web | File | Persists to |
 |---|---|---|---|
 | `ProgressStore` | `data/progress.ts` | `Shared/Persistence/ProgressStore.swift` | `Application Support/question-progress.json`, the web's `question-progress` JSON exactly |
@@ -80,7 +86,7 @@ reading the store; Observation re-renders.
 | `DraftStore` | `lib/composerDraft.ts` | `DraftStore.swift` | UserDefaults, the web's keys |
 | `ChatStore` | `data/coachChats.ts` + Chat | `ChatStore.swift` | `Application Support/coach-chats.json` |
 | `Router` | `lib/router.ts`, `lastPlace.ts` | `Platform/Navigation.swift` (done) | `SceneStorage` (deep-link agent) |
-| `CoachBridge` | `lib/coachBridge.ts` | `Features/Coach/CoachBridge.swift` | memory only |
+| `CoachBridge` | `lib/coachBridge.ts` | `Features/Coach/CoachBridge.swift` | memory only, one per window |
 
 - **ProgressStore** holds `private(set) var state: Progress.State` (the web's `Progress` type, in
   `Shared/Logic/Progress.swift`, all fields with the web's keys and defaults so an old or partial
@@ -114,6 +120,19 @@ reading the store; Observation re-renders.
   never create their own `NavigationStack` for routes.
 - Sheets, alerts and menus are local view state, not routes (the web's dialogs).
 - If your screen needs a `Route` case that doesn't exist, report it; the shell integrator adds it.
+- **iPad and Mac show the open question beside the list** (FEATURES Q-27, Q-28). The shell sets
+  `router.questionBesideList = isRegularWidth`. Callers never branch on size: `router.open(.question…)`
+  works everywhere. At regular width `router.path(for: .questions)` leaves the first question out
+  and the Question Bank's root shows the list with `router.besideQuestion` in a detail pane beside
+  it (an empty state when nil), its row highlighted.
+- **Zoom into a question** (plan §2, iOS only): each destination root declares `@Namespace` and
+  sets `.environment(\.questionZoom, ns)`; question rows add `.matchedTransitionSource(id: number,
+  in: ns)` when it's set, and the shell's `.question` destination adds
+  `.navigationTransition(.zoom(sourceID: number, in: ns))`.
+- **Menu commands and shortcuts** act on the focused window: `RootView` adds
+  `.focusedSceneValue(router)`; `WSPPrepApp`'s `.commands` read `@FocusedValue(Router.self)`
+  (⌘K search, ⌘N new conversation, the question page's ← → Space). The Mac also gets a `Settings`
+  scene (⌘,) with More's settings (FEATURES SD-01).
 - iPhone: `TabView` with Progress, Questions, AI Coach, Search (`Tab(role: .search)`) and More.
   iPad and Mac (regular width): `NavigationSplitView` with `Platform/Sidebar.swift`. Resume
   Builder, Networking and Books are deferred this round: not shown (HANDOFF: don't show controls
@@ -164,12 +183,27 @@ you need in your report. Live voice (GPT-Live) is deferred.
 - **Accessibility:** every control has a label (the web's `aria-label` text), 44 pt minimum hit
   area (`.contentShape` + frame), works at AX5 (stack vertically with `ViewThatFits` or
   `@Environment(\.dynamicTypeSize)`), keyboard and pointer on iPad and Mac
-  (`.keyboardShortcut` for the web's shortcuts, `.focusable`, `.hoverEffect`), VoiceOver order
+  (`.keyboardShortcut` for the web's shortcuts, `.focusable`, `.hoverEffect` on iOS), VoiceOver order
   and grouping (`.accessibilityElement(children: .combine)` on rows), light and dark.
-- **Platforms:** one source. Wrap iOS-only API in `#if os(iOS)` (e.g.
-  `.navigationBarTitleDisplayMode`, `UIApplication`), macOS-only in `#if os(macOS)`. Prefer
-  cross-platform placements (`.primaryAction`, `.automatic`, `.confirmationAction`). Use
-  `@Environment(\.horizontalSizeClass)` for iPhone vs iPad layouts.
+- **Platforms:** one source. Wrap iOS-only API in `#if os(iOS)`, macOS-only in `#if os(macOS)`.
+  iOS-only, so they break the Mac build unwrapped: `.hoverEffect`, `.keyboardType`,
+  `.textInputAutocapitalization`, `.textContentType(.URL/.password…)`,
+  `.navigationBarTitleDisplayMode`, `.fullScreenCover`, `EditButton`, the `.topBarLeading`,
+  `.topBarTrailing` and `.bottomBar` placements, `AVAudioSession`, `UIApplication` and other UIKit
+  types, and `horizontalSizeClass`. Prefer cross-platform placements (`.primaryAction`,
+  `.automatic`, `.cancellationAction`, `.confirmationAction`). For iPhone vs iPad and Mac layouts
+  read `@Environment(\.isRegularWidth)` (Navigation.swift).
+- **Lists:** a list with swipe actions or many rows (the bank, Your list, Sets, chats) is a `List`
+  (`.listStyle(.plain)`, hidden scroll background, page-colored rows, `.cardBorder` separators):
+  `.swipeActions` does nothing in a `ScrollView` or `LazyVStack`. Question rows: Star on the
+  leading swipe, Mastered and Weak on the trailing one, the same marks in `.contextMenu`, and its
+  `preview:` showing the answer (the peek).
+- **Sheets:** a sheet may have its own `NavigationStack` for its title and toolbar (sheets aren't
+  routes). Every sheet has Cancel (`.cancellationAction`) and its action
+  (`.confirmationAction`): a Mac sheet can't be swiped away. Size forms with
+  `.presentationSizing(.form)`. Full-screen drill and mock use `.fullScreenCover` on iPhone only.
+- **Composers** (drill, Chat, study, mock) sit in `.safeAreaInset(edge: .bottom)` so they ride
+  above the keyboard, with `.scrollDismissesKeyboard(.interactively)`; never an overlay.
 - **Impeccable:** before you finish, run the critique, adapt and polish passes in your head
   against your screen: hierarchy (the question and the next action outrank everything), one
   primary action, nothing decorative, every state (empty, loading, error, offline, long text,

@@ -9,9 +9,9 @@ import UniformTypeIdentifiers
 /// The web's window globals for the Coach frame (`wspCoachContext`, `wspWaveform`, `wspLiveVoice`,
 /// `wspOrb`) have no counterpart: the native Chat is in-process and calls `CoachContext`, the
 /// waveform and the orb directly, and live voice is deferred.
+///
+/// One per window, made with that window's Router and owned beside it by RootView.
 @MainActor @Observable final class CoachBridge {
-    static let shared = CoachBridge(router: .shared)
-
     /// The web's Ask path, for links and deep links; in the app it is `Route.chat`.
     nonisolated static let ASK_PATH = "/ask"
 
