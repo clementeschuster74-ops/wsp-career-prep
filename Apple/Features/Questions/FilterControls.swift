@@ -361,8 +361,9 @@ private struct FilterList: View {
             .contentShape(Rectangle())
         }
         #if os(macOS)
-        // A Form draws a push button otherwise; the row is the target.
-        .buttonStyle(.plain)
+        // A Form draws a push button otherwise; the row is the target, borderless keeping the
+        // focus ring.
+        .buttonStyle(.borderless)
         #endif
         .accessibilityAddTraits(on ? .isSelected : [])
     }
