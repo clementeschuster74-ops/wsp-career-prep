@@ -165,7 +165,7 @@ enum GatewaySettings {
     static let key = "gatewayURL"
 
     static var baseURL: URL? {
-        UserDefaults.standard.string(forKey: key).flatMap(origin)
+        StoreFiles.defaults.string(forKey: key).flatMap(origin)
     }
 
     /// Hosts plain http may reach: this device itself, where nothing crosses a network.
@@ -202,9 +202,9 @@ enum GatewaySettings {
 
     static func save(_ origin: URL?) {
         if let origin {
-            UserDefaults.standard.set(origin.absoluteString, forKey: key)
+            StoreFiles.defaults.set(origin.absoluteString, forKey: key)
         } else {
-            UserDefaults.standard.removeObject(forKey: key)
+            StoreFiles.defaults.removeObject(forKey: key)
         }
     }
 }

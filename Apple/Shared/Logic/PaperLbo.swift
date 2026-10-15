@@ -313,14 +313,14 @@ enum PaperLbo {
         return draft
     }
 
-    static func readDraft(from defaults: UserDefaults = .standard) -> LboDraft {
+    static func readDraft(from defaults: UserDefaults = StoreFiles.defaults) -> LboDraft {
         parseDraft(defaults.string(forKey: LBO_KEY)) ?? newDraft()
     }
 
     /// False when this device can't save. UserDefaults reports no write failures, so only a draft
     /// that can't be encoded returns false.
     @discardableResult
-    static func saveDraft(_ d: LboDraft, to defaults: UserDefaults = .standard) -> Bool {
+    static func saveDraft(_ d: LboDraft, to defaults: UserDefaults = StoreFiles.defaults) -> Bool {
         guard let data = try? JSONEncoder().encode(d), let text = String(data: data, encoding: .utf8) else { return false }
         defaults.set(text, forKey: LBO_KEY)
         return true

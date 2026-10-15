@@ -10,7 +10,7 @@ import Observation
 /// that isn't one of the allowed ones reads as the default. With no defaults (previews) the choice
 /// still applies for this run, as the web's does when storage is blocked.
 @MainActor @Observable final class RoleStore {
-    static let shared = RoleStore(defaults: .standard)
+    static let shared = RoleStore(defaults: StoreFiles.defaults)
 
     /// role.ts `Depth`: `"focused"` or `"comprehensive"`, a plain string as `Relevance` takes it.
     struct Depth: Sendable, Identifiable, Equatable {

@@ -13,7 +13,7 @@ import Observation
 /// JSON reads as the defaults. With no defaults (previews) the goals still apply for this run, as
 /// the web's do when storage is blocked.
 @MainActor @Observable final class GoalsStore {
-    static let shared = GoalsStore(defaults: .standard)
+    static let shared = GoalsStore(defaults: StoreFiles.defaults)
 
     /// goals.ts `Goals`. Written with the web's keys, the date as `null` when there is none.
     struct Goals: Encodable, Hashable, Sendable {

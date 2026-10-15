@@ -18,7 +18,7 @@ enum DrillMode: String, Codable, CaseIterable, Sendable {
     /// interview-like), falling back to the chat where the device can't talk. Switching inside the
     /// drill updates it (`saveDrillMode`). Earlier saves of "type" or "dictate" both mean the chat.
     nonisolated static func loadDrillMode(
-        _ defaults: UserDefaults = .standard,
+        _ defaults: UserDefaults = StoreFiles.defaults,
         voiceAvailable: Bool = DrillMode.voiceAvailable
     ) -> DrillMode {
         if let saved = defaults.string(forKey: MODE_KEY), !saved.isEmpty, saved != DrillMode.voice.rawValue {
@@ -27,7 +27,7 @@ enum DrillMode: String, Codable, CaseIterable, Sendable {
         return voiceAvailable ? .voice : .chat
     }
 
-    nonisolated static func saveDrillMode(_ mode: DrillMode, _ defaults: UserDefaults = .standard) {
+    nonisolated static func saveDrillMode(_ mode: DrillMode, _ defaults: UserDefaults = StoreFiles.defaults) {
         defaults.set(mode.rawValue, forKey: MODE_KEY)
     }
 }

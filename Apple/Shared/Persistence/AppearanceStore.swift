@@ -21,7 +21,7 @@ import AppKit
 /// store loads synchronously, so the first frame already has the right theme (no flash), and every
 /// token has its dark twin in `Token`.
 @MainActor @Observable final class AppearanceStore {
-    static let shared = AppearanceStore(defaults: .standard)
+    static let shared = AppearanceStore(defaults: StoreFiles.defaults)
 
     /// theme.ts `Theme`.
     enum Theme: String, Codable, CaseIterable, Sendable {

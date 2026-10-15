@@ -49,7 +49,7 @@ struct PaperLboView: View {
     /// tabs, as the web's /paper-lbo page has them over the tool).
     private let top: AnyView?
 
-    init(defaults: UserDefaults = .standard, top: AnyView? = nil) {
+    init(defaults: UserDefaults = StoreFiles.defaults, top: AnyView? = nil) {
         self.defaults = defaults
         self.top = top
         _draft = State(initialValue: PaperLbo.readDraft(from: defaults))

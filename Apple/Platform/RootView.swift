@@ -104,6 +104,8 @@ private struct AppStores: ViewModifier {
             .environment(DraftStore.shared)
             .environment(ChatStore.shared)
             .environment(Plan.Builder.shared)
+            // `@AppStorage` reads the same settings as the stores (a fresh-store launch's own).
+            .defaultAppStorage(StoreFiles.defaults)
             .preferredColorScheme(AppearanceStore.shared.colorScheme)
     }
 }
