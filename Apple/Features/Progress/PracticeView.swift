@@ -1,29 +1,36 @@
+import Charts
 import SwiftUI
 
 /// src/components/report/Practice.tsx. Practice over time, in one card. Overview: the figures for a
-/// range, and a grid of the past year, one square per day, shaded by how much was practiced
-/// (narrower cards show the last 26 or 13 weeks, as `.practice-grid` in index.css does). Topics:
-/// where that practice went. ReportCardView places it on Progress with the student's progress.
+/// range, and a Swift Charts heat map of the past year, one square per day, shaded by how much was
+/// practiced (narrower cards show the last 26 or 13 weeks, as `.practice-grid` in index.css does).
+/// Topics: where that practice went, each topic's share a system linear progress view. ReportCardView
+/// places it on Progress with the student's progress.
 ///
 /// iPhone layout (compared with the web at 375 px): the web's phone layout is already one column
 /// and nothing in it is secondary, so the order and hierarchy stay as they are: the "Practice"
-/// heading, then the card with the Overview / Topics underline tabs full width over their rule, the
-/// range pills on their own row below, the figures 2 × 2, then the grid at 13 weeks (26 in
+/// heading with the range menu ("7 days", "30 days", "All time") on its right, then the card with
+/// the Overview / Topics segmented control, the figures 2 × 2, then the grid at 13 weeks (26 in
 /// landscape, by the card's width, the web's container rule). What adapts is the interaction: a
 /// day's label shows on a tap (tap the same square again to hide it) in place of hover and focus,
 /// which a touch screen doesn't have; VoiceOver reads the grid as one adjustable element ("Practice
 /// by day", the selected day's description as its value, swipe up or down to move a week) instead
-/// of 364 buttons. The range pills keep the web's 44 px touch height on iPhone and iPad (its
-/// `pointer: coarse` rule). iPad and Mac follow Laptop L: tabs and ranges share one row over the
-/// rule, the figures four across, the full 52-week grid, a topic's details inline beside its name;
-/// the day label shows when the pointer rests on a day (350 ms) or at once on keyboard focus or a
-/// click (Mac), and the arrow keys, Home and End move between days, as on the web.
-/// At accessibility text sizes the range pills stack and the figures go one (iPhone) or two (iPad,
-/// Mac) across, so nothing is cut off; the grid's 11pt axis labels stay fixed to the squares.
+/// of 364 squares. iPad and Mac follow Laptop L: the figures four across, the full 52-week grid, a
+/// topic's details inline beside its name; the day label shows when the pointer rests on a day
+/// (350 ms) or at once on keyboard focus or a click (Mac), and the arrow keys, Home and End move
+/// between days, as on the web. At accessibility text sizes the figures go one (iPhone) or two
+/// (iPad, Mac) across, so nothing is cut off; the grid's 11pt axis labels stay fixed to the squares.
+/// The heading and card are DashboardView's shared Panel; the range and view controls hide while
+/// there is no practice, as on the web.
 ///
 /// The range and view survive leaving the page and coming back (the web keeps them on the history
 /// entry, so Back from a question returns to them) through `SceneStorage`; a first visit shows
 /// 30 days and Overview.
+///
+/// Native touches: the range is the system menu picker in the heading (it replaces the web's pill
+/// row and saves a line), the view the system segmented control (its own arrow keys and selected
+/// state), the topic meters the system linear progress view, the grid `RectangleMark`s; the card
+/// eases between views and ranges, a crossfade with Reduce Motion.
 struct PracticeView: View {
     let progress: Progress.State
 
@@ -45,14 +52,32 @@ struct PracticeView: View {
         let days = Activity.activityByDay(progress, in: content)
         let empty = days.isEmpty
         Panel(title: "Practice") {
+            if !empty {
+                Picker("Range", selection: Binding(get: { range }, set: { select(range: $0) })) {
+                    ForEach(PracticeRules.RANGES, id: \.self) { r in
+                        Text(r.label).tag(r.id)
+                    }
+                }
+                .systemSelect()
+                .fixedSize()
+            }
+        } content: {
             VStack(alignment: .leading, spacing: 0) {
                 if empty {
                     Text(PracticeRules.EMPTY)
-                        .font(inter(.regular, 13, .footnote))
+                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
                         .foregroundStyle(.cardBody)
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
-                    PracticeHeader(panel: panel, range: range, onView: { select(panel: $0) }, onRange: { select(range: $0) })
+                    Picker("Practice view", selection: Binding(get: { panel }, set: { select(panel: $0) })) {
+                        ForEach(PracticeRules.Panel.allCases, id: \.self) { v in
+                            Text(v.label).tag(v)
+                        }
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
+                    .frame(maxWidth: 320)
+                    .padding(.bottom, 8)
                 }
                 panelContent(days: days, empty: empty)
             }
@@ -60,7 +85,6 @@ struct PracticeView: View {
         }
     }
 
-    @ViewBuilder
     private func panelContent(days: [String: Activity.Day], empty: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if panel == .topics && !empty {
@@ -246,163 +270,6 @@ enum PracticeRules {
     }
 }
 
-// MARK: - Header: view tabs and ranges
-
-private struct PracticeHeader: View {
-    let panel: PracticeRules.Panel
-    let range: Int?
-    let onView: (PracticeRules.Panel) -> Void
-    let onRange: (Int?) -> Void
-
-    @Environment(\.isRegularWidth) private var isRegularWidth
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @Namespace private var indicator
-    @FocusState private var focused: PracticeRules.Panel?
-
-    var body: some View {
-        if isRegularWidth && !typeSize.isAccessibilitySize {
-            // One row over the rule (the ranges wrap below on the web only when they don't fit,
-            // which at accessibility sizes they don't: then the phone layout below).
-            HStack(alignment: .bottom, spacing: 16) {
-                tabs
-                Spacer(minLength: 0)
-                ranges.padding(.bottom, 8)
-            }
-            .background(alignment: .bottom) { rule }
-        } else {
-            // On phones the range sits on its own row, so the tabs keep the dividing line.
-            VStack(alignment: .leading, spacing: 0) {
-                tabs
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(alignment: .bottom) { rule }
-                ranges.padding(.top, 12).padding(.bottom, 8)
-            }
-        }
-    }
-
-    private var rule: some View {
-        Rectangle().fill(.cardBorder).frame(height: 1).accessibilityHidden(true)
-    }
-
-    private var tabs: some View {
-        HStack(spacing: 20) {
-            ForEach(PracticeRules.Panel.allCases, id: \.self) { v in
-                PracticeTab(label: v.label, selected: v == panel, indicator: indicator) { onView(v) }
-                    .focused($focused, equals: v)
-            }
-        }
-        .motion(Motion.reveal, value: panel)
-        .onKeyPress(keys: [.leftArrow, .rightArrow, .home, .end]) { press in
-            guard focused != nil else { return .ignored }
-            let other: PracticeRules.Panel = panel == .overview ? .topics : .overview
-            let to: PracticeRules.Panel = press.key == .home ? .overview : press.key == .end ? .topics : other
-            onView(to)
-            focused = to
-            return .handled
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Practice view")
-    }
-
-    private var ranges: some View {
-        // At accessibility sizes the three pills stack, so none is cut off on a phone.
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 0))
-            : AnyLayout(HStackLayout(spacing: 0))
-        return layout {
-            ForEach(PracticeRules.RANGES, id: \.self) { r in
-                RangeButton(label: r.label, pressed: r.id == range, indicator: indicator) { onRange(r.id) }
-            }
-        }
-        .padding(2)
-        .background(.tab, in: RoundedRectangle(cornerRadius: 8))
-        .motion(Motion.reveal, value: range)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Range")
-    }
-}
-
-/// One underline tab: 44 tall, the selected one ink-strong with the 2pt Bankers' Green bar sliding
-/// under it, over the rule.
-private struct PracticeTab: View {
-    let label: String
-    let selected: Bool
-    let indicator: Namespace.ID
-    let action: () -> Void
-    @State private var hovering = false
-
-    // Touch gets the web's `pointer: coarse` 44px minimum width; the Mac keeps the text's width.
-    #if os(macOS)
-    private let minWidth: CGFloat? = nil
-    #else
-    private let minWidth: CGFloat? = 44
-    #endif
-
-    var body: some View {
-        Button(action: action) {
-            Text(label)
-                .font(inter(.medium, 13, .footnote))
-                .foregroundStyle(selected || hovering ? Color.inkStrong : Color.cardBody)
-                .frame(minWidth: minWidth, minHeight: 44)
-                .overlay(alignment: .bottom) {
-                    if selected {
-                        Rectangle()
-                            .fill(.brand)
-                            .frame(height: 2)
-                            .matchedGeometryEffect(id: "tab", in: indicator)
-                    }
-                }
-                .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
-        .motion(Motion.feedback, value: hovering)
-        .accessibilityAddTraits(selected ? [.isSelected] : [])
-    }
-}
-
-/// One range pill: the selected one sits on the sliding surface pill. 44 tall on touch (the web's
-/// `pointer: coarse` minimum), 32 with a 44pt hit area on the Mac.
-private struct RangeButton: View {
-    let label: String
-    let pressed: Bool
-    let indicator: Namespace.ID
-    let action: () -> Void
-    @State private var hovering = false
-    @Environment(\.colorScheme) private var scheme
-
-    #if os(macOS)
-    private let height: CGFloat = 32
-    #else
-    private let height: CGFloat = 44
-    #endif
-
-    var body: some View {
-        Button(action: action) {
-            Text(label)
-                .font(inter(.medium, 12.5, .footnote))
-                .foregroundStyle(pressed || hovering ? Color.inkStrong : Color.cardBody)
-                .padding(.horizontal, 12)
-                .frame(minHeight: height)
-                .background {
-                    if pressed {
-                        RoundedRectangle(cornerRadius: 6)
-                            .fill(.surface)
-                            .shadow(color: shadowInk(scheme).opacity(0.05), radius: 1, y: 1)
-                            .matchedGeometryEffect(id: "range", in: indicator)
-                    }
-                }
-                .padding(.vertical, (44 - height) / 2)
-                .contentShape(.rect)
-                .padding(.vertical, -(44 - height) / 2)
-        }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
-        .motion(Motion.feedback, value: hovering)
-        .accessibilityAddTraits(pressed ? [.isSelected] : [])
-    }
-}
-
 // MARK: - Figures
 
 private struct PracticeFigures: View {
@@ -424,10 +291,10 @@ private struct PracticeFigures: View {
             ForEach(figures, id: \.label) { f in
                 VStack(alignment: .leading, spacing: 2) {
                     Text(f.label)
-                        .font(inter(.regular, 12, .caption))
+                        .font(.inter(.regular, size: 12, relativeTo: .caption))
                         .foregroundStyle(.cardBody)
                     Text(f.value)
-                        .font(inter(.semibold, 20, .title3))
+                        .font(.inter(.semibold, size: 20, relativeTo: .title3))
                         .monospacedDigit()
                         .foregroundStyle(.inkStrong)
                         .contentTransition(.numericText())
@@ -453,7 +320,7 @@ private struct TopicShares: View {
     var body: some View {
         if topics.isEmpty {
             Text(PracticeRules.topicsEmpty(range))
-                .font(inter(.regular, 13, .footnote))
+                .font(.inter(.regular, size: 13, relativeTo: .footnote))
                 .foregroundStyle(.cardBody)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: .infinity)
@@ -486,11 +353,11 @@ private struct TopicRow: View {
         VStack(alignment: .leading, spacing: 6) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 let name = Text(topic.topic)
-                    .font(inter(.medium, 13.5, .subheadline))
+                    .font(.inter(.medium, size: 13.5, relativeTo: .subheadline))
                     .foregroundStyle(.inkStrong)
                     .fixedSize(horizontal: false, vertical: true)
                 let details = Text(detail)
-                    .font(inter(.regular, 12, .caption))
+                    .font(.inter(.regular, size: 12, relativeTo: .caption))
                     .monospacedDigit()
                     .foregroundStyle(.cardBody)
                     .fixedSize(horizontal: false, vertical: true)
@@ -507,43 +374,15 @@ private struct TopicRow: View {
                 }
                 Spacer(minLength: 0)
                 Text(percent)
-                    .font(inter(.regular, 13, .footnote))
+                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
                     .monospacedDigit()
                     .foregroundStyle(.ink)
             }
-            TopicMeter(share: share)
+            Bar(value: share)
         }
         .padding(.vertical, 12)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: [topic.topic, detail, percent].filter { !$0.isEmpty }.joined(separator: ", ")))
-    }
-}
-
-/// The share as a meter: grows in from zero when first shown, then eases to new values; neither
-/// moves with Reduce Motion on.
-private struct TopicMeter: View {
-    let share: Double
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var grown = false
-
-    var body: some View {
-        Capsule()
-            .fill(.ink.opacity(0.1))
-            .frame(height: 6)
-            .overlay(alignment: .leading) {
-                GeometryReader { geo in
-                    Capsule()
-                        .fill(.meter)
-                        .frame(width: geo.size.width * (grown || reduceMotion ? share : 0))
-                        .animation(reduceMotion ? nil : Motion.morph, value: share)
-                }
-            }
-            .clipShape(.capsule)
-            .accessibilityHidden(true)
-            .onAppear {
-                guard !reduceMotion, !grown else { return }
-                withAnimation(Motion.grow) { grown = true }
-            }
     }
 }
 
@@ -617,27 +456,45 @@ private struct ActivityGrid: View {
             dayNames(cell: cell)
             ZStack(alignment: .topLeading) {
                 months(grid: grid, weeks: weeks, step: step, calendar: calendar)
-                Canvas { context, _ in
-                    for col in 0..<weeks {
-                        for row in 0..<7 {
-                            let i = (PracticeRules.WEEKS - weeks + col) * 7 + row
-                            guard i <= grid.lastIndex else { continue }
-                            let rect = CGRect(
-                                x: CGFloat(col) * step,
-                                y: PracticeRules.MONTH_ROW + PracticeRules.GAP + CGFloat(row) * step,
-                                width: cell, height: cell
-                            )
-                            context.fill(Path(roundedRect: rect, cornerRadius: 3), with: .color(shades[PracticeRules.shade(totals[i])]))
-                            if isFocused && i == current {
-                                context.stroke(
-                                    Path(roundedRect: rect.insetBy(dx: -2, dy: -2), cornerRadius: 4),
-                                    with: .color(Color(Token.focus)), lineWidth: 2
-                                )
-                            }
-                        }
+                // Each shown week a column, Sunday on top; the scales count in squares plus their
+                // gap, so a square lands exactly where `PracticeRules.index(at:)` looks for it.
+                let side = Double(cell / step)
+                let top = 7 - (1 - side)
+                Chart {
+                    ForEach(Array(firstShown...grid.lastIndex), id: \.self) { i in
+                        let col = Double(i / 7 - (PracticeRules.WEEKS - weeks))
+                        let row = Double(i % 7)
+                        RectangleMark(
+                            xStart: .value("Week", col),
+                            xEnd: .value("Week", col + side),
+                            yStart: .value("Day", top - row - side),
+                            yEnd: .value("Day", top - row)
+                        )
+                        .foregroundStyle(shades[PracticeRules.shade(totals[i])])
+                        .cornerRadius(3)
                     }
                 }
-                .frame(width: gridWidth, height: gridHeight)
+                // The web shows no axes or grid lines: the day and month names sit outside.
+                .chartXScale(domain: 0...(Double(weeks) - (1 - side)))
+                .chartYScale(domain: 0...top)
+                .chartXAxis(.hidden)
+                .chartYAxis(.hidden)
+                .chartLegend(.hidden)
+                .frame(width: gridWidth, height: 7 * step - PracticeRules.GAP)
+                .padding(.top, PracticeRules.MONTH_ROW + PracticeRules.GAP)
+                .overlay(alignment: .topLeading) {
+                    if isFocused {
+                        RoundedRectangle(cornerRadius: 4)
+                            .stroke(.focus, lineWidth: 2)
+                            .frame(width: cell + 4, height: cell + 4)
+                            .offset(
+                                x: CGFloat(current / 7 - (PracticeRules.WEEKS - weeks)) * step - 2,
+                                y: PracticeRules.MONTH_ROW + PracticeRules.GAP + CGFloat(current % 7) * step - 2
+                            )
+                            .allowsHitTesting(false)
+                            .accessibilityHidden(true)
+                    }
+                }
                 .contentShape(.rect)
                 .onContinuousHover { phase in
                     switch phase {
@@ -696,7 +553,7 @@ private struct ActivityGrid: View {
                     // A label whose day is no longer shown goes.
                     if let shown = tip.shown, shown < firstShown { tip.show(nil) }
                 }
-                .accessibilityElement()
+                .accessibilityElement(children: .ignore)
                 .accessibilityLabel("Practice by day")
                 .accessibilityValue(PracticeRules.describe(grid.cells[current], days[PracticeRules.dayKey(grid.cells[current], calendar: calendar)], calendar: calendar))
                 .accessibilityAdjustableAction { direction in
@@ -715,7 +572,7 @@ private struct ActivityGrid: View {
                 let x = max(0, min(boxWidth - tipSize.width, center - tipSize.width / 2))
                 let y = PracticeRules.MONTH_ROW + PracticeRules.GAP + row * step - tipSize.height - 6
                 Text(PracticeRules.tip(grid.cells[i], totals[i], calendar: calendar))
-                    .font(inter(.medium, 13, .footnote))
+                    .font(.inter(.medium, size: 13, relativeTo: .footnote))
                     .monospacedDigit()
                     .foregroundStyle(.onInk)
                     .lineLimit(1)
@@ -792,11 +649,6 @@ private struct ActivityGrid: View {
 
 /// The web's shadows are black in both themes: the darkest ink token of each.
 private func shadowInk(_ scheme: ColorScheme) -> Color { scheme == .dark ? .onInk : .inkStrong }
-
-/// Inter at one of the web's exact sizes, scaling with Dynamic Type.
-private func inter(_ weight: TextStyle.Weight, _ size: CGFloat, _ relativeTo: Font.TextStyle) -> Font {
-    .custom(weight.postScriptName, size: size, relativeTo: relativeTo)
-}
 
 #Preview {
     ScrollView {
