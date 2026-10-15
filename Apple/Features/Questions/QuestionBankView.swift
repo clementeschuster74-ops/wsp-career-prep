@@ -17,13 +17,13 @@ import SwiftUI
 // iPhone (the web at 375 px, shots mobile/*/20-questions, 22-questions-mine, 24-paper-lbo), what
 // moved and why:
 // - The h1 "Questions" with its icon becomes the navigation bar's large title (the system bar
-//   replaces the web's phone top bar); "Preparing for [role]" stays on its own line under it, as
-//   the web's phone header has it.
+//   replaces the web's phone top bar). "Preparing for [role]" is set in Profile and settings, not
+//   on this page (clemente, 2026-10-15).
 // - The search box stays where the web's phone has it: the toolbar's first item, full width under
 //   the Topic select ("Search your list" / "Search all questions"), 44 pt tall with 16 pt text,
 //   scrolling with the page, with the web's × clear button inside it. It is the list's filter
 //   field, part of the page, so it isn't the navigation bar's `.searchable` drawer, which sat above
-//   "Preparing for" and made the header jump between the tabs that have it and those that don't
+//   the view tabs and made the header jump between the tabs that have it and those that don't
 //   (senior review, finding 9). Mastered, Weak, Starred and Filters follow on the next line,
 //   wrapping as the web's do, and the Filters chips after them.
 // - The view tabs keep the web's short labels (All, Mine) up to 480 pt wide, and its ≤360 pt
@@ -38,14 +38,13 @@ import SwiftUI
 // Nothing else moved: the rows (QuestionRow's phone row), their order and the copy are the web's.
 // The "N questions" line over the list stands in for the web's pager on every device (Q-29, the
 // owner's one continuous list).
-// iPad and Mac (the web at Laptop L): the web's page in its 1120 pt column: the role picker at the
-// right, the underline tabs with full labels, topic chips, then the search box (200 to 340 pt: it
+// iPad and Mac (the web at Laptop L): the web's page in its 1120 pt column: the underline tabs with full labels, topic chips, then the search box (200 to 340 pt: it
 // gives up width before anything wraps, as the web's `flex: 1 1 200px` does), the toggles and
 // Filters on one line. What moved and why: the system navigation bar shows on iPad's root too (no
 // longer hidden to draw the web's header, per Apple's guidelines that the system bar and its back
 // button stay on every screen), with the inline title "Questions" (the Mac's window title), so the
 // web's h1 with its books icon is gone at every width: the bar's title is the page's heading. The
-// role stays on its line under the bar. The view tabs and topic chips take the web's roving arrow
+// view tabs and topic chips take the web's roving arrow
 // keys (Home, End); every control shows the web's focus ring.
 //
 // Native touches:
@@ -550,27 +549,11 @@ struct QuestionBankView: View {
 
     // MARK: Header
 
-    /// The role and the view tabs, over every view, under the bar's title "Questions" (the page's
-    /// heading on every device).
+    /// The view tabs, over every view, under the bar's title "Questions" (the page's heading on
+    /// every device).
     private func header(_ selected: QuestionBank.ViewTab) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            if isRegularWidth {
-                // The role at the right, where it sat beside the web's h1.
-                RolePicker()
-                    .frame(maxWidth: .infinity, alignment: .trailing)
-            } else {
-                roleLine
-            }
-            viewTabs(selected)
-                .padding(.top, isRegularWidth ? 24 : 16)
-        }
-        .padding(.top, isRegularWidth ? 24 : 4)
-    }
-
-    /// The phone header's "Preparing for [role]", on its own line under the bar's title
-    /// (`.question-bank-header .role-picker`: one line, the select taking the rest).
-    private var roleLine: some View {
-        RolePicker(.field)
+        viewTabs(selected)
+            .padding(.top, isRegularWidth ? 24 : 4)
     }
 
     /// The web's underline tabs; the underline slides to the selected one (none with Reduce Motion).

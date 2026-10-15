@@ -13,16 +13,16 @@ import SwiftUI
 // the hover border under the pointer. The list rises in once (`enter-rise`), not at all with Reduce Motion.
 //
 // What moved and why, on every width: the web's breadcrumb row (back box, "AI Coach / Study /
-// Mock / All interviews", "Preparing for" at its end) and the page's h1 are the system navigation
+// Mock / All interviews") and the page's h1 are the system navigation
 // bar (Breadcrumb.swift; Apple's guidelines: the system back button and edge swipe at every
 // depth): Back to the start screen (its long-press list has the rest), the Mock chip and "All
 // interviews" as the bar's title. "AI Coach" is the AI Coach tab or sidebar item.
-// - iPad and Mac, against the web at Laptop L: the role picker ("Preparing for") is a toolbar item;
-//   the search sits at the top of the page, then the cards in two columns of equal-height rows. The
+// - The role ("Preparing for", at the web's breadcrumb row's end) is set in Profile and settings,
+//   not on this page (clemente, 2026-10-15).
+// - iPad and Mac, against the web at Laptop L: the search sits at the top of the page, then the cards in two columns of equal-height rows. The
 //   web drops to one column at a 900 px viewport; natively that is a column narrower than 598 pt
 //   (900 less the 240 pt sidebar and the gutters), and one column at accessibility sizes too.
-// - iPhone, against the web at 375 px: the web hides the role picker at 600 px and below, so the
-//   bar has none either; the role is changed from More, as on the web's phone menu. The search at
+// - iPhone, against the web at 375 px: the search at
 //   full width (the web's 700 px rule), then the cards in one column. The search stays the web's
 //   in-page box rather than `.searchable` (contract section 4: the web's component wins over the
 //   FEATURES row's native column), so it sits where the web has it, above the list.
@@ -68,10 +68,7 @@ struct MockHomeView: View {
         .scrollDismissesKeyboard(.interactively)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .background(.page)
-        // "Preparing for" in the bar at regular width; the web hides it at 600 px and below.
-        .coachBreadcrumb(.mock, current: "All interviews") {
-            if regular { RolePicker() }
-        }
+        .coachBreadcrumb(.mock, current: "All interviews")
     }
 }
 

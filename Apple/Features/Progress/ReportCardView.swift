@@ -13,10 +13,10 @@ import SwiftUI
 // topic).
 //
 // iPhone presentation, against the web at 375 px:
-// - The web's top row stays in the page, as at 375 px (P-04): "Preparing for" above the full-width
-//   role select (`RolePicker(.stacked)`), the "…" Progress actions beside it. The system navigation
-//   bar only carries the inline title "Progress" (also the back button's label on the placement
-//   test, the web's "‹ Progress"), so the role shows once.
+// - The web's top row (P-04) leaves the page: the "…" Progress actions are the navigation bar's
+//   item, beside the inline title "Progress" (also the back button's label on the placement test,
+//   the web's "‹ Progress"), and the role ("Preparing for") is set in Profile and settings, not on
+//   this page (clemente, 2026-10-15).
 // - One column, in the web's phone order but for one move: the greeting, Recommended next step
 //   (text over its button), This week, then Practice, then Your level (level, ladder, goal line,
 //   then the two gauges side by side), Score trend, Mock interviews, Weak spots, By topic. At 375 px
@@ -41,9 +41,9 @@ import SwiftUI
 // iPad and Mac follow Laptop L, in the web's order (Practice before the next step), with one move:
 // the system navigation bar shows (no longer hidden to draw the web's own header row, per Apple's
 // guidelines that the system bar and its back button stay on every screen), with the inline title
-// "Progress" (the Mac's window title), and the role ("Preparing for", `RolePicker(.toolbar)`) and
-// the "…" Progress actions move from the page's top-right row into its trailing items, page-level
-// actions belonging in the toolbar (HIG toolbars). The greeting stays the page's first heading
+// "Progress" (the Mac's window title), and the "…" Progress actions move from the page's top-right
+// row into its trailing item, page-level actions belonging in the toolbar (HIG toolbars); the role
+// is set in Profile and settings, as on iPhone. The greeting stays the page's first heading
 // (h1, its one-time VoiceOver focus kept). Then the 1120 pt column,
 // Next step two thirds beside This week, Your level's two columns, Score trend beside Mock
 // interviews, and By topic as the web's five-column table (Topic, Level, Avg, To goal, Next step)
@@ -98,15 +98,6 @@ struct ReportCardView: View {
                 Color.clear
                     .frame(height: 0)
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { column = $0 }
-                // The web's phone header row, full width on iPhone (P-04); iPad and Mac carry the
-                // role and "…" in the bar.
-                if !isRegularWidth {
-                    HStack(alignment: .bottom, spacing: 4) {
-                        RolePicker(.stacked)
-                        ProgressMenu()
-                    }
-                    .padding(.bottom, 16)
-                }
                 greeting(returning: returning, first: first)
 
                 let practice = PracticeView(progress: progress)
@@ -178,14 +169,10 @@ struct ReportCardView: View {
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
+        // The "…" Progress actions are the bar's trailing item (the Mac's toolbar), page-level
+        // actions belonging in the toolbar (HIG toolbars).
         .toolbar {
-            // iPad and Mac: the role and "…" in the bar's trailing items (the Mac's toolbar),
-            // a fixed spacer between them so the text item and the symbol item read as two.
-            if isRegularWidth {
-                ToolbarItem(placement: .primaryAction) { RolePicker(.toolbar) }
-                ToolbarSpacer(.fixed, placement: .primaryAction)
-                ToolbarItem(placement: .primaryAction) { ProgressMenu() }
-            }
+            ToolbarItem(placement: .primaryAction) { ProgressMenu() }
         }
     }
 

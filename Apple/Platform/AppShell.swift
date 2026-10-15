@@ -31,8 +31,8 @@ import SwiftUI
 // Every width: the web's in-page breadcrumb on AI Coach pages, its back box and its crumb links,
 // are the system navigation bar (`coachBreadcrumb`, Breadcrumb.swift): the system back button with
 // its long-press history and edge swipe at every depth (Apple's guidelines), and the page's name as
-// the bar title. The Study library's "Study sessions" heading is its bar title, and at regular width
-// its role picker (the web's breadcrumb row's end) is a toolbar item.
+// the bar title. The Study library's "Study sessions" heading is its bar title. No page carries the
+// role ("Preparing for"): it is set in Profile and settings (clemente, 2026-10-15).
 //
 // iPhone (compact width), against the web at 375 px: what moved and why.
 // - The web's 52 px top bar and its full-screen Menu become the system bottom tab bar (owner,
@@ -52,8 +52,7 @@ import SwiftUI
 //   with that page pushed over the list, so Back returns to More; the editor moving between Resume
 //   Builder and Networking swaps that page in place, without leaving More. More reopens on the page
 //   left open there after another tab; tapping the More tab while it shows returns to its list.
-// - The library's role picker is hidden, as the web hides it at 600 px and below.
-// - The Progress "…" menu stays on the Progress page. The Demo flask is deferred (owner sign-off on
+// - The Progress "…" menu is the Progress bar's item. The Demo flask is deferred (owner sign-off on
 //   demo data).
 // - Progress's navigation bar shows the Wall Street Prep wordmark (the web's phone top bar logo)
 //   in place of the "Progress" text; "Progress" stays its navigation title for VoiceOver and Back.
@@ -780,11 +779,8 @@ private struct StudyLibraryView: View {
         }
         .scrollDismissesKeyboard(.interactively)
         .background(.page)
-        // The web's breadcrumb and h1 as the bar ("Study sessions"); the role picker in it at
-        // regular width only, as the web hides it at 600 px and below.
-        .coachBreadcrumb(.study, current: "Study sessions") {
-            if regular { RolePicker() }
-        }
+        // The web's breadcrumb and h1 as the bar ("Study sessions").
+        .coachBreadcrumb(.study, current: "Study sessions")
         .onChange(of: ShellRules.LibraryPlace(topic: topic, status: status, q: query)) { _, place in
             router.replaceInPlace(route, with: .studyLibrary(topic: place.topic, status: place.status?.rawValue, q: place.q))
         }
@@ -921,8 +917,8 @@ private struct StudyLibraryView: View {
 /// New conversation in the AI Coach tab's navigation bar, on every AI Coach screen: the start
 /// screen's toolbar and `coachBreadcrumb`'s, except the Chat's, which has New chat (iPhone: the
 /// compact shell sets `shellNewConversation`; at regular width it is nil and the sidebar has it). A fixed spacer before it keeps it its own
-/// glass button instead of sharing one with the items before it (the role picker, a screen's own
-/// controls), as iOS 26 groups adjacent bar items.
+/// glass button instead of sharing one with the items before it (a screen's own controls), as
+/// iOS 26 groups adjacent bar items.
 struct NewConversationItem: ToolbarContent {
     let action: () -> Void
 
