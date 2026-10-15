@@ -11,11 +11,12 @@ import SwiftUI
 // Top to bottom: Home, Questions and AI Coach; "Explore" with Resume Builder, Networking and Books
 // (the iPhone's Explore tab, the last destinations there too); "Chats" with Search, Pinned and
 // History, each listing its latest under it (SH-11, SH-19, SH-20). New conversation is the
-// sidebar's bar button (SH-13), and on iPad the student's initials beside it open Profile and
-// settings (the web's footer button). Pinned and History open the web's flyout as a system popover
-// beside the control (SH-26 to SH-30). Choosing a destination goes through the shell's selection
-// binding to `Router.goToPage` (LastPlace.swift): another one reopens where the student left it,
-// AI Coach always opens its start screen, and the one showing goes back to its top (SH-05, SH-06).
+// sidebar's bar button (SH-13), and the student's initials beside it open Profile and settings
+// (the web's footer button; on the Mac, the Settings window). Pinned and History open the web's
+// flyout as a system popover beside the control (SH-26 to SH-30). Choosing a destination goes
+// through the shell's selection binding to `Router.goToPage` (LastPlace.swift): another one
+// reopens where the student left it, AI Coach always opens its start screen, and the one showing
+// goes back to its top (SH-05, SH-06).
 // The web's Demo progress button (DemoMenu.tsx) stays deferred (port-map: it loads made-up
 // progress).
 //
@@ -28,8 +29,8 @@ import SwiftUI
 //   by the shell (SH-08, SH-46). The rail's tooltips go with it (SH-09, SH-10).
 // - The logo row goes: Home is the first row, and Apple's guidelines don't title a window with the
 //   app's name (SH-07). The logo stays on the welcome.
-// - The profile footer is the initials in the sidebar's bar on iPad and the Settings window on the
-//   Mac (⌘,): Apple's guidelines keep critical actions out of a sidebar's foot.
+// - The profile footer is the initials in the sidebar's bar (on the Mac they open the Settings
+//   window, as ⌘, does): Apple's guidelines keep critical actions out of a sidebar's foot.
 // - Search is a sidebar row: the shell shows Search in the detail column with its field in the
 //   toolbar, in place of the web's palette, and ⌘K selects it. Its ⌘K hint is the menu bar's
 //   (Mac) and the ⌘ overlay's (iPad) (SH-12).
@@ -118,9 +119,12 @@ struct Sidebar: View {
         .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 320)
         .toolbar {
             NewConversationItem(action: onNewConversation)
-            #if os(iOS)
             ToolbarSpacer(.fixed, placement: .primaryAction)
+            #if os(iOS)
             ProfileBarItem()
+            #else
+            ToolbarItem(placement: .primaryAction) { ProfileSettingsLink() }
+                .sharedBackgroundVisibility(.hidden)
             #endif
         }
         .onChange(of: router.page) { kept = nil }
@@ -357,14 +361,26 @@ extension Sidebar {
         case .mock: router.open(.mock(id: row.itemId))
         }
     }
+}
 
-    /// Inter at the web's exact pixel size, scaled with Dynamic Type.
-    nonisolated static func inter(
-        _ weight: TextStyle.Weight, _ size: CGFloat, relativeTo style: Font.TextStyle = .body
-    ) -> Font {
-        .custom(weight.postScriptName, size: size, relativeTo: style)
+#if os(macOS)
+/// The Mac's profile entry, as the initials on iPad and iPhone: the student's initials in the
+/// sidebar's bar, opening the Settings window, whose first tab is Profile and settings (⌘, too).
+private struct ProfileSettingsLink: View {
+    @Environment(RoleStore.self) private var roleStore
+    @Environment(LearnerStore.self) private var learnerStore
+
+    var body: some View {
+        let name = Student.studentName(learnerStore.learner.name)
+        SettingsLink {
+            ProfileAvatar(name: name)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(name), \(roleStore.role): profile and settings")
+        .help("Profile and settings")
     }
 }
+#endif
 
 // MARK: - Rows
 
@@ -483,14 +499,14 @@ struct ChatPanelView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Text(panel.title)
-                    .font(Sidebar.inter(.semibold, 15, relativeTo: .headline))
+                    .font(.inter(.semibold, size: 15, relativeTo: .headline))
                     .foregroundStyle(.inkStrong)
                     .padding(.horizontal, 10)
                     .frame(minHeight: 36, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
                 if shown.isEmpty {
                     Text(panel.empty)
-                        .font(Sidebar.inter(.regular, 13, relativeTo: .footnote))
+                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
                         .lineSpacing(13 * (1.625 - 1.21))
                         .foregroundStyle(.cardBody)
                         .fixedSize(horizontal: false, vertical: true)
@@ -508,7 +524,7 @@ struct ChatPanelView: View {
                                     .foregroundStyle(.mutedFaint)
                                     .monospacedDigit()
                             }
-                            .font(Sidebar.inter(.medium, 12, relativeTo: .caption))
+                            .font(.inter(.medium, size: 12, relativeTo: .caption))
                             .foregroundStyle(.muted)
                             .padding(.horizontal, 10)
                             .frame(minHeight: 32)
@@ -552,7 +568,7 @@ private struct HistoryRow: View {
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(Utils.relativeDay(row.at))
-                    .font(Sidebar.inter(.regular, 12, relativeTo: .caption))
+                    .font(.inter(.regular, size: 12, relativeTo: .caption))
                     .foregroundStyle(.muted)
                     .monospacedDigit()
             }
@@ -652,7 +668,7 @@ struct ChatHistorySections: View {
 
     private func header(_ text: String) -> some View {
         Text(text)
-            .font(Sidebar.inter(.medium, 12, relativeTo: .caption))
+            .font(.inter(.medium, size: 12, relativeTo: .caption))
             .foregroundStyle(.muted)
             .textCase(nil)
             .padding(.horizontal, 16)
@@ -689,7 +705,7 @@ private struct PanelRowBody: View {
     var body: some View {
         let lit = hovering || configuration.isPressed
         configuration.label
-            .font(Sidebar.inter(style.active ? .medium : .regular, style.size))
+            .font(.inter(style.active ? .medium : .regular, size: style.size, relativeTo: .body))
             .foregroundStyle(lit || style.active ? Color.inkStrong : Color.ink)
             .background {
                 if lit || style.active {

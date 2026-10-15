@@ -47,7 +47,7 @@ struct CurriculumSectionsTests {
 
     /// What CurriculumSections shows, as the golden's blocks.
     private static func sections(
-        _ curriculum: [Section], _ query: String, _ only: SessionStatus.LessonStatus?,
+        _ curriculum: [CurriculumSection], _ query: String, _ only: SessionStatus.LessonStatus?,
         _ statusOf: (Lesson) -> SessionStatus.LessonStatus
     ) -> [Golden.Block] {
         let shown = CurriculumSections.shown(curriculum, query, only: only, status: statusOf)
