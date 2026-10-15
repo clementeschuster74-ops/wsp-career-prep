@@ -796,7 +796,7 @@ private struct MockSetupScreen: View {
             onDictate: { audio.onDictate() },
             onVoice: { audio.onVoice() },
             actions: [
-                ComposerAction(systemImage: "lucide.sliders-horizontal", label: "Adjust interview setup") {
+                ComposerAction(icon: "lucide.sliders-horizontal", label: "Adjust interview setup") {
                     model.adjust()
                 }
             ],
