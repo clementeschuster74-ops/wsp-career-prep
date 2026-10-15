@@ -7,12 +7,13 @@ import SwiftUI
 // Focused and Comprehensive and their descriptions; "Dark theme". The type is the web's px
 // (index.css .profile-card, .profile-option), scaled with Dynamic Type.
 //
-// - `ProfileMenu`: the button at the foot of the iPad and Mac sidebar (the web at Laptop L). It
-//   opens `ProfileCard` in the system's popover above it; the system gives Escape, outside clicks
-//   and the return of focus to the button, and the card moves focus to the role choice.
+// - `ProfileButton`: the web's footer button as the student's initials alone in a bar: on iPhone
+//   at the trailing edge of every tab root's bar (Home, Questions, AI Coach, Explore), opening the
+//   card's sections in a sheet; on iPad beside New conversation in the sidebar's bar (the web at
+//   Laptop L), opening `ProfileCard` in the system's popover under it. The system gives Escape,
+//   outside taps and the return of focus to the button, and the card moves focus to the role
+//   choice. The Mac's profile is its Settings window (⌘,).
 // - `ProfileCard`: the web's card on its own, for that popover and the Mac Settings window.
-// - `ProfileButton`: the same button on iPhone, the initials alone at the trailing edge of every
-//   tab root's bar (Home, Questions, AI Coach, Explore), opening the card's sections in a sheet.
 // - `ProfileSections`: the same pieces as `Form` sections, for that sheet and the iPad card.
 //
 // Native only, after the web's sections (the spec's Profile sheet): "AI connection", the Gateway
@@ -35,68 +36,25 @@ import SwiftUI
 // are the system's one-of choice (checkmark rows on iOS, radio groups on the Mac) and its switch
 // the system toggle, tinted Bankers' Green; a selection haptic on each change.
 
-/// The sidebar footer's profile button and its card.
-struct ProfileMenu: View {
-    @Environment(RoleStore.self) private var roleStore
-    @Environment(LearnerStore.self) private var learnerStore
-    @State private var open = false
-
-    var body: some View {
-        let name = Student.studentName(learnerStore.learner.name)
-        Button {
-            open.toggle()
-        } label: {
-            HStack(spacing: 10) {
-                ProfileAvatar(name: name)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(name)
-                        .font(.inter(.medium, size: 13, relativeTo: .footnote))
-                        .foregroundStyle(.inkStrong)
-                    Text(roleStore.role)
-                        .font(.inter(.regular, size: 12, relativeTo: .caption))
-                        .foregroundStyle(.muted)
-                }
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.up")
-                    .font(.system(size: 13, weight: .medium))
-                    .foregroundStyle(.iconMuted)
-                    .rotationEffect(.degrees(open ? 0 : 180))
-                    .motion(Motion.control, value: open)
-                    .accessibilityHidden(true)
-            }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 6)
-            .frame(minHeight: 48)
-            .background(Color(Token.row).opacity(open ? 1 : 0), in: .rect(cornerRadius: 12))
-            .contentShape(.rect(cornerRadius: 12))
-        }
-        .buttonStyle(.plain)
-        #if os(iOS)
-        .hoverEffect(.highlight)
-        #endif
-        .accessibilityLabel("\(name), \(roleStore.role): profile and settings")
-        .accessibilityValue(open ? "Expanded" : "Collapsed")
-        .popover(isPresented: $open, arrowEdge: .top) {
-            ProfileCard(focusesRole: true)
-                .frame(minWidth: 300, idealWidth: 320, minHeight: 420, idealHeight: 640)
-                .presentationCompactAdaptation(.popover)
-        }
-    }
-}
-
-/// The profile button as a tab root's bar item on iPhone: the initials alone, without the bar's
-/// glass behind them.
+/// The profile button as a bar item (a tab root's on iPhone, the sidebar's on iPad): the initials
+/// alone, without the bar's glass behind them.
 struct ProfileBarItem: ToolbarContent {
+    /// The iPad sidebar's: the card opens in a popover, not the sheet.
+    var inSidebar = false
+
     @ToolbarContentBuilder var body: some ToolbarContent {
-        ToolbarItem(placement: .primaryAction) { ProfileButton() }
+        ToolbarItem(placement: .primaryAction) { ProfileButton(inSidebar: inSidebar) }
             .sharedBackgroundVisibility(.hidden)
     }
 }
 
-/// iPhone: the web's profile button as the student's initials in a tab root's bar, opening Profile
-/// and settings in a sheet: the card's sections, AI connection (the Gateway, pushed) and About.
+/// The web's profile button as the student's initials in a bar, opening Profile and settings: the
+/// card's sections, AI connection (the Gateway, pushed) and About. A sheet from a tab root, the
+/// card in a popover from the iPad sidebar, which passes `inSidebar`: a split view's sidebar column
+/// may read compact width, so the size class can't tell the two apart.
 struct ProfileButton: View {
+    let inSidebar: Bool
+
     @Environment(RoleStore.self) private var roleStore
     @Environment(LearnerStore.self) private var learnerStore
     @State private var open = false
@@ -113,7 +71,12 @@ struct ProfileButton: View {
         }
         .buttonStyle(.plain)
         .accessibilityLabel("\(name), \(roleStore.role): profile and settings")
-        .sheet(isPresented: $open) {
+        .popover(isPresented: Binding(get: { open && inSidebar }, set: { open = $0 })) {
+            ProfileCard(focusesRole: true)
+                .frame(minWidth: 300, idealWidth: 320, minHeight: 420, idealHeight: 640)
+                .presentationCompactAdaptation(.popover)
+        }
+        .sheet(isPresented: Binding(get: { open && !inSidebar }, set: { open = $0 })) {
             NavigationStack {
                 Form { ProfileSections(gatewayPaintsPage: true) }
                     .formStyle(.grouped)
@@ -476,8 +439,8 @@ private struct ProfileAbout: View {
     }
 }
 
-/// A card section's title: 14 px semibold Ink Strong.
-private struct ProfileHeading: View {
+/// A card section's title: 14 px semibold Ink Strong (Profile's sections and Explore's groups).
+struct ProfileHeading: View {
     let text: String
     init(_ text: String) { self.text = text }
 
@@ -534,14 +497,4 @@ struct ProfileAvatar: View {
     .environment(GoalsStore(defaults: nil))
     .environment(LearnerStore(defaults: nil))
     .environment(AppearanceStore(defaults: nil))
-}
-
-#Preview("Sidebar button") {
-    ProfileMenu()
-        .padding()
-        .frame(width: 280)
-        .environment(RoleStore(defaults: nil))
-        .environment(GoalsStore(defaults: nil))
-        .environment(LearnerStore(defaults: nil))
-        .environment(AppearanceStore(defaults: nil))
 }
