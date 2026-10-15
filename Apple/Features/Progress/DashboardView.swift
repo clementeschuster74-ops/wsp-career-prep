@@ -133,22 +133,26 @@ struct PanelRows<Item, ID: Hashable, Row: View>: View {
 /// web's. Decorative, as on the web: the figure beside it is what VoiceOver reads.
 struct Bar: View {
     let value: Double
+    /// The web's `h-1.5`; the placement runner's is `h-1`.
+    var height: CGFloat = 6
 
     var body: some View {
         ProgressView(value: Double(DashboardRules.fill(value)), total: 100)
-            .progressViewStyle(MeterStyle())
+            .progressViewStyle(MeterStyle(height: height))
             .motion(Motion.morph, value: value)
             .accessibilityHidden(true)
     }
 }
 
-/// The web's meter: the track and the fill, both capsules, 6 pt tall. Where a meter isn't hidden,
-/// VoiceOver reads it as the system's progress view, with the same value as a percent.
+/// The web's meter: the track and the fill, both capsules, `height` tall. Where a meter isn't
+/// hidden, VoiceOver reads it as the system's progress view, with the same value as a percent.
 private struct MeterStyle: ProgressViewStyle {
+    let height: CGFloat
+
     func makeBody(configuration: Configuration) -> some View {
         Capsule()
             .fill(Color.ink.opacity(0.1))
-            .frame(height: 6)
+            .frame(height: height)
             .overlay(alignment: .leading) {
                 GeometryReader { geo in
                     Capsule()
