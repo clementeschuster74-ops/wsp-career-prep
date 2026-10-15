@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The `--color-*` tokens of src/index.css: `@theme` for light, `.dark` for dark (a token the dark
-/// block doesn't redefine keeps its light value). TokenTests checks every value against the CSS.
+/// block doesn't redefine keeps its light value). TokenTests checks every value against the CSS;
+/// the light Muted, Muted Faint and Placeholder are a step darker for 4.5:1 (web-fixes.md).
 enum Token: String, CaseIterable, Sendable {
     case page, surface, sidebar, tab, row, card, student, crumb, status, ink, muted, placeholder, brand, focus, meter, chart, shaky, weak, star
     case onInk = "on-ink", sidebarBorder = "sidebar-border", inkStrong = "ink-strong"
@@ -24,7 +25,7 @@ enum Token: String, CaseIterable, Sendable {
         case .sidebarBorder: (0xdfe5e1, 0x2b3730)
         case .inkStrong: (0x0f1318, 0xf4f7f5)
         case .ink: (0x1f242b, 0xe8efe9)
-        case .muted: (0x606e65, 0xc4d0c7)
+        case .muted: (0x5f6d64, 0xc4d0c7)
         case .mutedFaint: (0x626f66, 0xb9c8be)
         case .placeholder: (0x657269, 0xb9c8be)
         case .iconMuted: (0x66756c, 0xb9c8be)
