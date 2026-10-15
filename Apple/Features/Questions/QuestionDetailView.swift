@@ -272,7 +272,7 @@ struct QuestionDetailView: View {
             filtersOpen.toggle()
         } label: {
             HStack(spacing: 8) {
-                Label("Filters", systemImage: "slider.horizontal.3")
+                Label { Text(verbatim: "Filters") } icon: { Image(icon: "lucide.sliders-horizontal") }
                 if on > 0 {
                     Text(verbatim: "\(on)")
                         .font(.inter(.semibold, size: 10.5, relativeTo: .caption2))
@@ -1064,7 +1064,7 @@ private struct QuestionCard: View {
             HStack(spacing: 8) {
                 ToggleChip(icon: "doc.text", label: "Full answer", open: fullOpen, onToggle: onFull)
                 if let label = MetaIcons.wordingsLabel(x) {
-                    ToggleChip(icon: "bubble.left.and.bubble.right", label: label, open: waysOpen, onToggle: onWays)
+                    ToggleChip(icon: "lucide.messages-square", label: label, open: waysOpen, onToggle: onWays)
                 }
             }
             .padding(.top, 20)
@@ -1184,7 +1184,7 @@ private struct QuestionCard: View {
         Menu {
             ForEach(QuestionMoreAction.actions(own: progress.state.mine[x.id] != nil), id: \.self) { action in
                 if action == .delete { Divider() }
-                Button(action.label(hasNote: !note.isEmpty), systemImage: action.symbol, role: action == .delete ? .destructive : nil) {
+                Button(role: action == .delete ? .destructive : nil) {
                     switch action {
                     case .note: onDialog(.note)
                     case .set: onDialog(.set)
@@ -1192,6 +1192,8 @@ private struct QuestionCard: View {
                     case .delete: onDelete()
                     case .report: onDialog(.report)
                     }
+                } label: {
+                    Label { Text(verbatim: action.label(hasNote: !note.isEmpty)) } icon: { Image(icon: action.icon) }
                 }
             }
         } label: {
@@ -1566,7 +1568,8 @@ private struct BrowsingLine: View {
 
     private func icon(_ chip: QuestionWalk.Chip) -> AnyView? {
         switch chip {
-        case .concept: AnyView(Image(systemName: "scope").fontWeight(.semibold).imageScale(.small))
+        // Goal, 14 px at a 2 stroke.
+        case .concept: AnyView(MetaSymbol("lucide.goal"))
         case .query: nil
         case .tier(let t): AnyView(TierIcon(tier: t))
         case .difficulty(let d): AnyView(DifficultyIcon(level: d))
@@ -1924,10 +1927,11 @@ enum QuestionMoreAction: Hashable, Sendable {
         }
     }
 
-    var symbol: String {
+    /// Its `Image(icon:)`: the web's NotebookPen and ListPlus, the others SF Symbols of the same shape.
+    var icon: String {
         switch self {
-        case .note: "square.and.pencil"
-        case .set: "text.badge.plus"
+        case .note: "lucide.notebook-pen"
+        case .set: "lucide.list-plus"
         case .edit: "pencil.line"
         case .delete: "trash"
         case .report: "flag"
