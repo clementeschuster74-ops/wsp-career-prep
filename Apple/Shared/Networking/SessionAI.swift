@@ -1,8 +1,9 @@
 import Foundation
 
 /// Calls the study-session tutor (server/session.ts) at `/api/session` (src/lib/sessionAI.ts).
-/// Returns nil when AI isn't available (no gateway, offline, an error, a malformed or slow reply),
-/// so the session falls back to its scripted replies (X-52). Cancel a call by cancelling its task
+/// Returns nil when AI isn't available (no gateway, offline, an error, a malformed or slow reply).
+/// SessionView shows that as a failed reply with Retry, and with no gateway doesn't call at all
+/// (owner decision 28: no scripted replies). Cancel a call by cancelling its task
 /// (the web's `AbortSignal`); `APIClient` drops a reply that arrives after it.
 ///
 /// No view: this is the route family only (SessionView and DrillPanel's inline session call it).

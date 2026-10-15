@@ -32,10 +32,11 @@ struct SessionsGoldenTests {
             /// [from, text].
             let messages: [[String]]
         }
+        /// The web's scripted opening messages are in the file too, but not ported: a lesson opens
+        /// with no scripted lines (owner decision 28).
         struct Open: Decodable {
             let lessonId: String
             let title: String
-            let messages: [[String]]
         }
         let matchingLessons: [Match]
         let findLesson: [Find]
@@ -83,16 +84,17 @@ struct SessionsGoldenTests {
         }
     }
 
-    @Test func lessonsOpenAsOnTheWeb() async throws {
+    @Test func lessonsOpenWithTheWebTitlesAndNoScriptedLines() async throws {
         let catalog = try await ContentStore.shared.content()
         let golden = try Wave1Goldens.load(Golden.self, "sessions")
         #expect(golden.openLesson.count > 20)
         for o in golden.openLesson {
             let opened = Sessions.openSession(.lesson(lessonId: o.lessonId), in: catalog)
             #expect(opened.title == o.title, "\(o.lessonId)")
-            #expect(Self.texts(opened.messages) == o.messages, "\(o.lessonId)")
+            #expect(opened.messages.isEmpty, "\(o.lessonId)")
             #expect(opened.plan == nil)
         }
+        // Still the drill's in-place study fallback (DrillPanel)
         #expect((0..<golden.coachReply.count).map(Sessions.coachReply) == golden.coachReply)
     }
 }

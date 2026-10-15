@@ -60,7 +60,7 @@ struct GatewaySettingsView: View {
             } header: {
                 heading("Gateway address")
             } footer: {
-                footnote(model.addressProblem, otherwise: "The Wall Street Prep workspace this app sends AI requests to. Leave it empty to use the app without AI: drills score by matching key terms, and study sessions and mocks use scripted replies.")
+                footnote(model.addressProblem, otherwise: "The Wall Street Prep workspace this app sends AI requests to. Leave it empty to use the app without AI: drills score by matching key terms, mocks use scripted replies, and study sessions show that the Coach is not connected.")
             }
             .listRowBackground(Color(Token.surface))
 

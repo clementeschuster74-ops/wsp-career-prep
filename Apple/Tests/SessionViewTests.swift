@@ -69,14 +69,18 @@ import Testing
         _ progress: ProgressStore,
         _ tutor: FakeTutor,
         focus: String? = nil,
-        conversation: String? = nil
+        conversation: String? = nil,
+        entry: CoachMode.StudyEntry? = nil,
+        connected: Bool = true
     ) -> SessionModel {
         SessionModel(
             session: .lesson(lessonId: lessonId),
             focus: focus,
             conversation: conversation,
+            entry: entry,
             catalog: catalog,
             progress: progress,
+            connected: connected,
             tutor: { request in await tutor.call(request) })
     }
 
@@ -422,19 +426,56 @@ import Testing
         #expect(texts(m).contains("First answer"))
     }
 
-    @Test func withoutATutorReplyTheScriptedRepliesAnswerInTurn() async throws {
-        let (catalog, _, progress) = try await setup()
-        let tutor = FakeTutor { _ in nil }
+    @Test func withNoGatewayNothingIsSentOrSavedAndNoStatusOrHistoryAppears() async throws {
+        let (catalog, syllabus, progress) = try await setup()
+        let tutor = standard(syllabus)
+        let saves = Saves()
+        let before = progress.state
+        // Opened from the start screen with a first message, as well as typed into
+        let entry = CoachMode.StudyEntry(message: "Where do I start?", files: [], attached: nil, voice: false)
+        let m = model(catalog, progress, tutor, entry: entry, connected: false)
+        m.onFirstSave = { saves.ids.append($0) }
+        m.start()
+        await m.settle()
+        // No scripted opener: the screen shows "not connected", holding the start screen's message
+        #expect(!m.connected)
+        #expect(m.messages.isEmpty)
+        #expect(m.held == "Where do I start?")
+        #expect(!m.send("Is EBITDA a proxy for cash flow?"))
+        await m.settle()
+        #expect(m.messages.isEmpty)
+        #expect(tutor.calls.isEmpty)
+        #expect(saves.ids.isEmpty)
+        // Nothing written, so no "In progress" status and no Search or Recent entry
+        #expect(progress.state == before)
+        let lesson = try #require(Sessions.findLesson(lessonId, in: catalog)?.lesson)
+        #expect(SessionStatus.sessionStatus(lesson, progress.state, in: catalog) == .notStarted)
+        #expect(HistorySearch.studyHistory(progress.state, in: catalog).isEmpty)
+        // A tab switch away and back keeps the held message (the start screen has cleared its own)
+        m.leave()
+        #expect(!m.left)
+        #expect(m.held == "Where do I start?")
+    }
+
+    @Test func aFailedTutorReplyShowsRetryWhichSendsTheSameTurnAgain() async throws {
+        let (catalog, syllabus, progress) = try await setup()
+        let tutor = standard(syllabus)
         let m = model(catalog, progress, tutor)
         m.start()
         await m.settle()
-        // The scripted opener stands in for the tutor's
-        let opening = Sessions.openSession(.lesson(lessonId: lessonId), in: catalog).messages.map(\.text)
-        #expect(texts(m) == opening)
-        m.send("One")
+        tutor.answer = { _ in nil }
+        #expect(m.send("No cash leaves."))
         await m.settle()
-        m.send("Two")
+        // No canned reply: the failure, with the student's line kept and saved
+        #expect(m.failed)
+        #expect(texts(m).last == "No cash leaves.")
+        #expect(WSPPrep.Progress.conversationsFor(progress.state, lessonId).first?.messages.last?.text == "No cash leaves.")
+        tutor.answer = standard(syllabus).answer
+        m.retry()
         await m.settle()
-        #expect(Array(texts(m).suffix(3)) == [Sessions.coachReply(0), "Two", Sessions.coachReply(1)])
+        #expect(!m.failed)
+        #expect(tutor.calls.suffix(2).map(\.text) == ["No cash leaves.", "No cash leaves."])
+        #expect(Array(texts(m).suffix(2)) == ["No cash leaves.", "Exactly. Next, the tax shield: what does it save?"])
+        #expect(progress.state.sessions[lessonId]?[syllabus[0].id]?.status == .understood)
     }
 }

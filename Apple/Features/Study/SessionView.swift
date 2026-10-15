@@ -3,9 +3,16 @@ import SwiftUI
 // A study session (src/components/session/SessionView.tsx). With AI set up and a syllabus for the
 // session, a tutor works through its concepts one at a time (`/api/session`, SessionAI), and each
 // concept's quick check is saved as understood or shaky (S-21). The concepts aren't shown in the
-// transcript; the tutor says what the session covers. Without a tutor reply the coach answers from
-// the scripted list (S-18). `focus` is a concept to start with (from Focus Areas, S-19); `from` is a
-// question just drilled (S-20).
+// transcript; the tutor says what the session covers. `focus` is a concept to start with (from
+// Focus Areas, S-19); `from` is a question just drilled (S-20).
+//
+// No AI (owner decision 28, on purpose unlike the web, which answers from a scripted opener and four
+// canned replies and saves them, S-18): with no gateway set the session shows the Chat's
+// not-connected state (`EmptyState`, the Coach mark, "Coach is not connected", the Chat's copy, any
+// message held from the start screen, Reconnect) in place of the conversation, and nothing is sent
+// or saved: no progress, no conversation, so no "In progress" status, Search or Recent entry. With a
+// gateway set, a tutor call that fails (the opening or a reply) shows the Chat's failed-reply row
+// with Retry response, which sends the same turn again; the student's line stays saved as it was.
 //
 // Each time the student studies is a conversation, saved as it goes (ProgressStore, S-23): opening
 // the session resumes the latest unfinished one, `conversation` picks one (or "new"), and coming
@@ -94,6 +101,8 @@ struct SessionView: View {
     private func appear() {
         if let model, !model.left {
             model.owner = token
+            // Never started (not connected): a gateway set while away opens it now.
+            model.reconnect()
             return
         }
         let router = self.router, from = self.from, focus = self.focus, at = self.at
@@ -174,6 +183,16 @@ struct SessionView: View {
         var attached: CoachMode.Attached?
     }
 
+    /// One tutor call, kept so Retry can send it again: the opening (no text) or a student turn.
+    private struct Turn {
+        var history: [Sessions.Message]
+        var text: String
+        var sent: CoachMode.Attached?
+        var files: [CoachBridge.CoachFile]
+        var context: Context
+        var fresh: Bool
+    }
+
     let session: Sessions.SessionRef
     let focus: String?
     let from: String?
@@ -188,6 +207,9 @@ struct SessionView: View {
     /// The saved conversation this one resumed, if any.
     let resumedId: String?
 
+    /// A gateway is set. Without one the screen shows "not connected" and nothing is sent or saved
+    /// (owner decision 28).
+    private(set) var connected: Bool
     private(set) var context: Context
     private(set) var covered: [String]
     private(set) var current: String?
@@ -196,6 +218,8 @@ struct SessionView: View {
     private(set) var buildStep: Int
     /// The message opened at, highlighted until the student replies (S-24).
     private(set) var highlight: Int?
+    /// The tutor call that failed, which Retry sends again.
+    private var failedTurn: Turn? = nil
     var attached: CoachMode.Attached?
     var files: [CoachBridge.CoachFile] = []
     var notice = ""
@@ -207,7 +231,6 @@ struct SessionView: View {
     /// The screen went away: nothing on its way may land (S-39).
     @ObservationIgnored private(set) var left = false
 
-    private let initial: [Sessions.Message]
     private let handoff: Handoff?
     private let resumed: Bool
     /// Saved once the student says something (just opening a session isn't a conversation yet).
@@ -215,7 +238,6 @@ struct SessionView: View {
     /// Tutor replies spent on the current concept, so a tutor going in circles is told to move on.
     @ObservationIgnored private var onCurrent = 0
     @ObservationIgnored private var busy = false
-    @ObservationIgnored private var turn = 0
     @ObservationIgnored private var record: Record?
     @ObservationIgnored private var openAt: Int?
     @ObservationIgnored private var begun = false
@@ -234,8 +256,10 @@ struct SessionView: View {
         entry: CoachMode.StudyEntry? = nil,
         catalog: Catalog,
         progress: ProgressStore,
+        connected: Bool = GatewaySettings.baseURL != nil,
         tutor: @escaping Tutor = { await SessionAI.aiSession($0) }
     ) {
+        self.connected = connected
         self.session = session
         self.focus = focus
         self.from = from
@@ -253,7 +277,6 @@ struct SessionView: View {
         // From Focus Areas, `focus` is a concept id (older links carried its title).
         let focusItem = focus.flatMap { Syllabus.conceptItem($0, in: catalog) }
         self.focusItem = focusItem
-        let focusTitle = focusItem?.title ?? focus
         let checklist = (focusItem.map { f in syllabus.contains { $0.id == f.id } ? [] : [f] } ?? []) + syllabus
         self.checklist = checklist
         let status = Self.status(progress, lessonId)
@@ -283,22 +306,16 @@ struct SessionView: View {
         // A new conversation starts on the focus, else the first concept not yet understood; the
         // tutor's opening only suggests where to go, so the student's answer is what moves it.
         current = saved?.current ?? focusItem?.id ?? checklist.first { status[$0.id] != .understood }?.id
-        let initial = focusTitle.map { title in
-            [Sessions.message(.coach, "Let's start with \(Utils.midSentence(title)), since that's what's been tripping you up. Once you've got it, we can keep going with the rest of this session, or you can test yourself on it from the Report Card.")]
-                + opening.messages
-        } ?? opening.messages
-        self.initial = initial
         // A just-built custom session plays a short "building" step before the plan.
         buildStep = if case .custom(_, true) = session { 0 } else { Self.BUILD_STEPS.count }
-        // A tutor writes the opening, so until it lands there's only the typing mark (the scripted
-        // opener is its fallback, never shown above it).
+        // A tutor writes the opening, so until it lands there's only the typing mark.
         let opensWithTutor = saved == nil && (handed != nil || !checklist.isEmpty)
         if let saved {
             messages = saved.messages.map { line in Sessions.message(Self.side(line.from), line.text) }
         } else {
-            messages = opensWithTutor ? [] : initial
+            messages = opensWithTutor ? [] : opening.messages
         }
-        typing = opensWithTutor
+        typing = connected && opensWithTutor
         highlight = at
         openAt = at
     }
@@ -313,6 +330,10 @@ struct SessionView: View {
     var spoke: Bool { messages.contains { $0.from == .student } }
     /// Only a tutor can take an attached question or files (S-28).
     var takesAttachments: Bool { tutored && lesson != nil }
+    /// The last tutor call failed, and no reset or deletion has dropped it since; Retry sends it again.
+    var failed: Bool { failedTurn?.context.valid() == true }
+    /// The start screen's first message, held while not connected.
+    var held: String? { handoff?.message }
 
     private static func status(_ progress: ProgressStore, _ lessonId: String?) -> [String: Syllabus.SessionStatus] {
         guard let lessonId else { return [:] }
@@ -338,9 +359,10 @@ struct SessionView: View {
 
     // MARK: Lifetime
 
-    /// Starts the build steps and the tutor's opening (or the start screen's first message) once.
+    /// Starts the build steps and the tutor's opening (or the start screen's first message) once,
+    /// when connected.
     func start() {
-        guard !begun else { return }
+        guard !begun, connected else { return }
         begun = true
         if building {
             run {
@@ -351,11 +373,21 @@ struct SessionView: View {
                 }
             }
         }
-        run { await self.begin() }
+        run { self.begin() }
     }
 
-    /// The screen is gone: cancel what's on its way.
+    /// Reconnect on the not-connected screen: a gateway set since then opens the session. Nothing
+    /// once it has started.
+    func reconnect() {
+        guard !begun else { return }
+        connected = GatewaySettings.baseURL != nil
+        start()
+    }
+
+    /// The screen is gone: cancel what's on its way. A session that never started (not connected)
+    /// has nothing on its way, and keeps its held message for coming back (a tab switch).
     func leave() {
+        guard begun else { return }
         left = true
         for task in tasks { task.cancel() }
     }
@@ -381,27 +413,23 @@ struct SessionView: View {
 
     // MARK: Turns
 
-    /// With a tutor, the session opens on its first concept (or the focus) instead of the scripted
-    /// opener, which stays as the fallback. A resumed conversation just carries on.
-    private func begin() async {
+    /// With a tutor, the session opens on its first concept (or the focus). A resumed conversation
+    /// just carries on.
+    private func begin() {
         if let handoff {
             respond(handoff.message, handoff.attached, handoff.files)
             return
         }
-        guard tutored, !resumed else { return }
-        busy = true
-        let valid = progress.progressWriteGuard(context.id)
-        let reply = await tutor([], "")
-        if valid(), !left { messages = reply.map { [Sessions.message(.coach, $0)] } ?? initial }
-        busy = false
-        if !left { typing = false }
+        // Not while a turn sent just after Reconnect is on its way.
+        guard tutored, !resumed, !busy else { return }
+        ask(Turn(history: [], text: "", sent: nil, files: [], context: context, fresh: false))
     }
 
     /// Sends the composer's words with what's attached; false when nothing goes (busy, empty, or
     /// too large, which the status line then says).
     @discardableResult func send(_ raw: String) -> Bool {
         let text = Utils.trim(raw)
-        guard !text.isEmpty, !typing, !building, !busy else { return false }
+        guard connected, !text.isEmpty, !typing, !building, !busy else { return false }
         if CoachBridge.tooLarge(text, files) {
             notice = CoachBridge.TOO_LARGE
             return false
@@ -414,10 +442,9 @@ struct SessionView: View {
         return true
     }
 
-    /// One turn: saved, answered (by the tutor, else the scripted list), and saved again.
-    func respond(_ text: String, _ sent: CoachMode.Attached? = nil, _ files: [CoachBridge.CoachFile] = []) {
+    /// One turn: saved, answered by the tutor, and saved again.
+    private func respond(_ text: String, _ sent: CoachMode.Attached?, _ files: [CoachBridge.CoachFile]) {
         guard !busy, !left else { return }
-        busy = true
         // A fresh explicit turn after a reset or deletion gets its own identity and save boundary.
         // Keep the transcript on screen, but never replay or save its invalidated prefix.
         let fresh = !self.context.valid()
@@ -433,37 +460,43 @@ struct SessionView: View {
         started = true
         highlight = nil
         messages.append(Sessions.message(.student, Self.studentLine(text, attached: sent?.question, files: files.map(\.name))))
-        typing = true
         save()
+        ask(Turn(history: history, text: text, sent: sent, files: files, context: context, fresh: fresh))
+    }
+
+    /// Retry response: sends the failed tutor call again.
+    func retry() {
+        guard failed, let failedTurn, !busy, !left else { return }
+        ask(failedTurn)
+    }
+
+    /// Asks the tutor and shows its reply (saved once the student has spoken), or the failure with
+    /// Retry. A reset or deletion since drops either.
+    private func ask(_ turn: Turn) {
+        busy = true
+        typing = true
+        failedTurn = nil
         run {
-            var reply = await self.tutor(history, text, sent, files, context: context, fresh: fresh)
-            if reply == nil { reply = self.scripted() }
-            if !self.left, context.valid() {
-                self.messages.append(Sessions.message(.coach, reply ?? ""))
-                self.save()
+            let reply = await self.tutor(turn)
+            if !self.left, turn.context.valid() {
+                if let reply {
+                    self.messages.append(Sessions.message(.coach, reply))
+                    self.save()
+                } else {
+                    self.failedTurn = turn
+                }
             }
             self.busy = false
             if !self.left { self.typing = false }
         }
     }
 
-    private func scripted() -> String {
-        defer { turn += 1 }
-        return Sessions.coachReply(turn)
-    }
-
     /// One tutor turn: the reply, the concept it's on now, and any quick checks just finished. Nil
-    /// when AI isn't available, the screen is gone, or a reset made the turn stale.
-    private func tutor(
-        _ history: [Sessions.Message],
-        _ text: String,
-        _ attachment: CoachMode.Attached? = nil,
-        _ files: [CoachBridge.CoachFile] = [],
-        context: Context? = nil,
-        fresh: Bool = false
-    ) async -> String? {
+    /// when the call fails, the screen is gone, or a reset made the turn stale.
+    private func tutor(_ turn: Turn) async -> String? {
         guard tutored, let lesson, let lessonId, !left else { return nil }
-        let valid = (context ?? self.context).valid
+        let (history, text, fresh) = (turn.history, turn.text, turn.fresh)
+        let valid = turn.context.valid
         if self.record == nil { self.record = fresh ? Record(concepts: [], fromDrill: nil) : drillRecord() }
         let record = self.record ?? Record(concepts: [], fromDrill: nil)
         let current = self.current
@@ -478,10 +511,10 @@ struct SessionView: View {
             fromDrill: record.fromDrill,
             history: history.map { Progress.Message(from: Self.speaker($0.from), text: $0.text) },
             text: text,
-            attached: attachment.map {
+            attached: turn.sent.map {
                 SessionAI.Attached(number: $0.question.number, q: $0.question.q, a: $0.question.a, answerShown: $0.shown)
             },
-            files: files.isEmpty ? nil : files.map { SessionAI.File(name: $0.name, content: $0.content) }
+            files: turn.files.isEmpty ? nil : turn.files.map { SessionAI.File(name: $0.name, content: $0.content) }
         )
         guard let reply = await tutorCall(request), !left, valid() else { return nil }
         onCurrent = !fresh && reply.current == current ? onCurrent + 1 : 0
@@ -561,6 +594,8 @@ private struct SessionScreen: View {
     @State private var width: CGFloat = 0
     /// The transcript column's width, for the student's bubbles.
     @State private var column: CGFloat = 0
+    /// The held message's height, for its box (as the Chat's not-connected state).
+    @State private var heldHeight: CGFloat = 0
     @FocusState private var field: Bool
 
     private static let end = "session-end"
@@ -593,26 +628,33 @@ private struct SessionScreen: View {
     }
 
     var body: some View {
-        let props = rail
+        // Not connected, there's no rail or pill: nothing in this session to show or start.
+        let props = model.connected ? rail : nil
         let beside = wide && props != nil
         let box: CGFloat = beside ? 1180 : 820
-        HStack(spacing: 0) {
-            chat
-            if beside, let props {
-                SessionRail(props)
-                    .frame(width: 320)
-                    .overlay(alignment: .leading) {
-                        Rectangle().fill(.cardBorder).frame(width: 1)
+        Group {
+            if model.connected {
+                HStack(spacing: 0) {
+                    chat
+                    if beside, let props {
+                        SessionRail(props)
+                            .frame(width: 320)
+                            .overlay(alignment: .leading) {
+                                Rectangle().fill(.cardBorder).frame(width: 1)
+                            }
+                            .padding(.leading, 24)
                     }
-                    .padding(.leading, 24)
+                }
+                // The box holds its padding (border-box); with the rail beside, none on the right.
+                .padding(.leading, inset)
+                .padding(.trailing, beside ? 0 : inset)
+                .frame(maxWidth: box)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, gutter)
+            } else {
+                notConnected
             }
         }
-        // The box holds its padding (border-box); with the rail beside, none on the right.
-        .padding(.leading, inset)
-        .padding(.trailing, beside ? 0 : inset)
-        .frame(maxWidth: box)
-        .frame(maxWidth: .infinity)
-        .padding(.horizontal, gutter)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .background(.page)
         // AI Coach / Study / title: the web's bar on iPad and the Mac, the navigation bar on
@@ -637,7 +679,57 @@ private struct SessionScreen: View {
         .onChange(of: model.building) { _, building in
             if regular, !building { field = true }
         }
+        // Reconnected: the composer takes the keyboard, as on open.
+        .onChange(of: model.connected) { _, connected in
+            if regular, connected, !model.building { field = true }
+        }
         .onDisappear { speech.stop() }
+    }
+
+    // MARK: Not connected (owner decision 28)
+
+    /// The Chat's not-connected state: the system empty-state layout (`EmptyState`) with the Coach
+    /// mark, heading, copy, the start screen's held message and Reconnect. It only shows with no
+    /// gateway set, so the copy is the Chat's no-gateway sentence.
+    private var notConnected: some View {
+        EmptyState(
+            "Coach is not connected",
+            message: ChatModel.notConnectedCopy(gateway: false, place: GatewaySettings.place(regularWidth: regular))
+        ) {
+            CoachMark(size: 48).foregroundStyle(.ink)
+        } detail: {
+            if let text = model.held {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("Not sent yet. It goes to the Coach when it reconnects:")
+                        .foregroundStyle(.muted)
+                    // The Chat's `max-h-40` blockquote: as tall as the text, scrolling past 160 pt.
+                    ScrollView {
+                        Text(text)
+                            .foregroundStyle(.ink)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .textSelection(.enabled)
+                            .padding(12)
+                            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { heldHeight = $0 }
+                    }
+                    .frame(height: min(heldHeight, 160))
+                    .scrollBounceBehavior(.basedOnSize)
+                    .background(.surface, in: .rect(cornerRadius: 8))
+                    .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(.cardBorder, lineWidth: 1) }
+                }
+                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 14, relativeTo: .body))
+                .multilineTextAlignment(.leading)
+                .frame(maxWidth: 448, alignment: .leading)
+            }
+        } actions: {
+            Button {
+                model.reconnect()
+            } label: {
+                Label("Reconnect", systemImage: "arrow.clockwise")
+            }
+            .buttonStyle(.primary)
+        }
+        .padding(.horizontal, regular ? 40 : 16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 
     // MARK: Chat column
@@ -675,6 +767,10 @@ private struct SessionScreen: View {
                 guard let last = model.messages.last, last.from == .coach else { return }
                 AccessibilityNotification.Announcement(last.text).post()
             }
+            // A failed reply is read out too, as the reply it stands in for would have been.
+            .onChange(of: model.failed) { _, failed in
+                if failed { AccessibilityNotification.Announcement(CoachAPI.Failure.other.message).post() }
+            }
         }
         .frame(maxWidth: .infinity)
     }
@@ -703,9 +799,29 @@ private struct SessionScreen: View {
                 Typing(label: "Coach is typing")
                     .transition(.opacity)
             }
+            if model.failed {
+                failure
+            }
         }
         .motion(Motion.reveal, value: model.messages.count)
         .motion(Motion.reveal, value: model.typing)
+    }
+
+    /// A tutor call that failed: the Chat's failed-reply row and its Retry response.
+    private var failure: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Label(CoachAPI.Failure.other.message, systemImage: "exclamationmark.circle")
+                .textStyle(.label)
+                .foregroundStyle(.ink)
+            Button {
+                model.retry()
+            } label: {
+                Label("Retry response", systemImage: "arrow.clockwise")
+            }
+            .buttonStyle(.secondary)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .contain)
     }
 
     /// The student's bubble: at most 68% of the column (38rem); 88% on phones.
