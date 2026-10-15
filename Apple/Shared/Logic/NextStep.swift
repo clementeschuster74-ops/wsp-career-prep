@@ -476,7 +476,7 @@ enum NextStep {
     /// Where the cache lives: the app's own defaults, or a named suite (tests). A name, not a
     /// `UserDefaults`, crosses into the async call.
     private static func defaults(_ suite: String?) -> UserDefaults {
-        suite.flatMap { UserDefaults(suiteName: $0) } ?? .standard
+        suite.flatMap { UserDefaults(suiteName: $0) } ?? StoreFiles.defaults
     }
 
     private struct Candidate: Encodable {

@@ -649,6 +649,15 @@ struct ProgressTests {
         #expect(p.state.notes["q"] == nil)
         #expect(throws: P.Invalid(message: "A set needs a name.")) { try p.saveSet(name: " ") }
     }
+
+    @Test func aFreshStoreLaunchStartsEmptyAndANormalLaunchKeepsTheRealSettings() throws {
+        #expect(StoreFiles.freshSuite([]) == nil)
+        let suite = "WSPPrep.UITestFreshStore"
+        let leftover = try #require(UserDefaults(suiteName: suite))
+        leftover.set("left by the last run", forKey: "wsp-role")
+        #expect(StoreFiles.freshSuite(["-UITestFreshStore"]) == suite)
+        #expect(leftover.string(forKey: "wsp-role") == nil)
+    }
 }
 
 /// What a test writer was asked to encode, in order (the writer's queue appends, the test reads).

@@ -25,7 +25,7 @@ enum Student {
 
     /// The month they joined, as the web's `toLocaleDateString('en-US', { month: 'short',
     /// year: 'numeric' })`: "Oct 2026". Read once per launch, as the web reads it once per load.
-    static let STUDENT_JOINED = joinedMonth(joinedAt(.standard))
+    static let STUDENT_JOINED = joinedMonth(joinedAt(StoreFiles.defaults))
 
     private static let JOINED_KEY = "joined"
 

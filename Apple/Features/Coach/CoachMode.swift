@@ -78,11 +78,11 @@ enum CoachMode: String, Codable, CaseIterable, Sendable {
         let key: String
         let fallback: Value
 
-        func get(_ defaults: UserDefaults = .standard) -> Value {
+        func get(_ defaults: UserDefaults = StoreFiles.defaults) -> Value {
             defaults.string(forKey: key).flatMap(Value.init(rawValue:)) ?? fallback
         }
 
-        func set(_ next: Value, _ defaults: UserDefaults = .standard) {
+        func set(_ next: Value, _ defaults: UserDefaults = StoreFiles.defaults) {
             defaults.set(next.rawValue, forKey: key)
         }
     }
@@ -103,7 +103,7 @@ enum CoachMode: String, Codable, CaseIterable, Sendable {
     /// The start screen on a mode's place (and session type): Back from a conversation or a
     /// library.
     @MainActor static func openStart(
-        _ mode: CoachMode, router: Router, defaults: UserDefaults = .standard
+        _ mode: CoachMode, router: Router, defaults: UserDefaults = StoreFiles.defaults
     ) {
         coachTab.set(mode == .ask ? .chat : .sessions, defaults)
         if let type = SessionType(rawValue: mode.rawValue) { sessionType.set(type, defaults) }

@@ -160,7 +160,7 @@ import SwiftUI
         speech: any ConversationSpeech = SpeechRecognizer(),
         voice: any ConversationSpeaker = SpeechVoice(),
         ai: AI? = nil,
-        defaults: UserDefaults = .standard,
+        defaults: UserDefaults = StoreFiles.defaults,
         voiceAvailable: Bool = DrillMode.voiceAvailable
     ) {
         base = question

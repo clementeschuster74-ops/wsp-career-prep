@@ -177,7 +177,7 @@ final class ReportProblemModel {
     private let transport: ReportProblem.Transport
     private let defaults: UserDefaults
 
-    init(question: Question, transport: @escaping ReportProblem.Transport = ReportProblem.live, defaults: UserDefaults = .standard) {
+    init(question: Question, transport: @escaping ReportProblem.Transport = ReportProblem.live, defaults: UserDefaults = StoreFiles.defaults) {
         self.question = question
         self.transport = transport
         self.defaults = defaults

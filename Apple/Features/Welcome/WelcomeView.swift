@@ -82,7 +82,7 @@ struct WelcomeView: View {
         if FileManager.default.fileExists(atPath: ProgressStore.defaultURL.path(percentEncoded: false)) {
             keys.insert(Progress.KEY)
         }
-        if UserDefaults.standard.object(forKey: GoalsStore.KEY) != nil { keys.insert(GoalsStore.KEY) }
+        if StoreFiles.defaults.object(forKey: GoalsStore.KEY) != nil { keys.insert(GoalsStore.KEY) }
         if roles.roleChosen { keys.insert(RoleStore.KEY) }
         return keys
     }

@@ -355,11 +355,44 @@ import Synchronization
     }
 }
 
-/// Where the stores keep their files, and what happens to one that can't be kept as it is.
+/// Where the stores keep their data (the settings and the folder for files), and what happens to a
+/// file that can't be kept as it is.
 enum StoreFiles {
-    /// The app's own folder in Application Support (on an unsandboxed Mac, that folder is shared).
-    static let folder: URL = URL.applicationSupportDirectory
-        .appending(path: Bundle.main.bundleIdentifier ?? "WSPPrep", directoryHint: .isDirectory)
+    /// The app's own folder in Application Support (on an unsandboxed Mac, that folder is shared);
+    /// a new temporary folder on each fresh-store launch.
+    static let folder: URL = launchSuite == nil
+        ? URL.applicationSupportDirectory
+            .appending(path: Bundle.main.bundleIdentifier ?? "WSPPrep", directoryHint: .isDirectory)
+        : FileManager.default.temporaryDirectory
+            .appending(path: "UITestFreshStore-\(UUID().uuidString)", directoryHint: .isDirectory)
+
+    /// The settings every store and `@AppStorage` read: `.standard`, or on a fresh-store launch a
+    /// suite of its own, emptied as the launch starts.
+    static var defaults: UserDefaults {
+        // The suite's name is fixed and valid, so it always makes a store.
+        launchSuite.map { UserDefaults(suiteName: $0)! } ?? .standard
+    }
+
+    /// A DEBUG build launched with `-UITestFreshStore` (the break-it UI tests) starts as a fresh
+    /// install every time and never reads or changes the student's real progress or settings.
+    static let freshStoreArgument = "-UITestFreshStore"
+
+    /// The fresh-store launch's settings suite, nil for a normal launch. A name, not a
+    /// `UserDefaults`, so it can be a shared constant.
+    private static let launchSuite: String? = freshSuite(ProcessInfo.processInfo.arguments)
+
+    /// The suite for a launch with these arguments, emptied once here; nil unless it's a DEBUG
+    /// build with `-UITestFreshStore`.
+    static func freshSuite(_ arguments: [String]) -> String? {
+        #if DEBUG
+        guard arguments.contains(freshStoreArgument) else { return nil }
+        let suite = "WSPPrep.UITestFreshStore"
+        UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite)
+        return suite
+        #else
+        return nil
+        #endif
+    }
 
     /// Moves (or copies) `url` aside next to it as `<name>.unreadable-<ms>.json`, a name no earlier
     /// one has, never replacing or deleting anything. False when that fails.
