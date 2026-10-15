@@ -742,9 +742,17 @@ private struct MockSetupScreen: View {
             // keyboard once the composer lets it go).
             if wasOwnWords { field = false } else { Task { field = true } }
         } label: {
-            Label(ownWords ? "Show choices" : "Type instead", systemImage: ownWords ? "checklist" : "keyboard")
+            // `.mock-dock-switch`: 13.5 pt Muted, its 16 px icon at stroke 1.75, 8 pt apart.
+            HStack(spacing: 8) {
+                Image(systemName: ownWords ? "checklist" : "keyboard")
+                    .font(.system(size: 15, weight: .regular))
+                    .accessibilityHidden(true)
+                Text(ownWords ? "Show choices" : "Type instead")
+                    .font(.inter(.regular, size: 13.5, relativeTo: .footnote))
+            }
+            .foregroundStyle(.muted)
         }
-        // `.mock-dock-switch`: the app's quiet text button.
+        // The app's quiet text button.
         .pillButton(.quiet)
         .frame(maxWidth: .infinity, alignment: .trailing)
     }

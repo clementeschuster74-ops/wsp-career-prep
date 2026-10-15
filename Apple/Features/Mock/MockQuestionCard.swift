@@ -11,12 +11,13 @@ import SwiftUI
 // iPhone presentation, against the web at 375 px (shot mobile/35-mock-new): nothing moves. The card
 // is the web's phone card: the question, then one full-width row per option (number badge, label
 // and tag, the detail or the reason it's disabled under it), "Something else" with Skip or Done at
-// the end. Where it sits is the coordinator's call (MockCoordinator.swift): in the page in place of
-// the composer on iPhone, docked above the composer on iPad and Mac. The keyboard highlight, its ring
-// and the Return hint show only with a hardware keyboard or a pointer (the web lights the first
-// option at every size), so a touch-only iPhone shows plain numbered rows: on touch nothing can move
-// the highlight or press Return. Every row and button is at least 44 pt tall; at
-// accessibility sizes Skip/Done go under "Something else" instead of beside it.
+// the end, in the web's type (title 14.5 pt, options and "Something else" 14, details and numbers
+// 12.5) on every device. Where it sits is the coordinator's call (MockCoordinator.swift): in the
+// page in place of the composer on iPhone, docked above the composer on iPad and Mac. The keyboard
+// highlight, its ring and the Return hint show only with a hardware keyboard or a pointer (the web
+// lights the first option at every size), so a touch-only iPhone shows plain numbered rows: on
+// touch nothing can move the highlight or press Return. Every row and button is at least 44 pt
+// tall; at accessibility sizes Skip/Done go under "Something else" instead of beside it.
 
 /// One choice on the card.
 struct CardOption: Identifiable, Hashable, Sendable {
@@ -158,7 +159,8 @@ struct MockQuestionCard: View {
 
     private var header: some View {
         Text(title)
-            .textStyle(.body)
+            .font(.inter(.regular, size: 14.5, relativeTo: .subheadline))
+            .lineSpacing(14.5 * (1.375 - 1.21))
             .foregroundStyle(.inkStrong)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
@@ -183,18 +185,19 @@ struct MockQuestionCard: View {
                 badge(number: i + 1, on: on, focused: focused)
                 VStack(alignment: .leading, spacing: 2) {
                     optionText(option)
-                        .textStyle(.body)
+                        .font(.inter(.regular, size: 14, relativeTo: .subheadline))
                         .foregroundStyle(.inkStrong)
                     if let line = option.disabled ?? option.detail {
                         Text(line)
-                            .textStyle(.label)
+                            .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
+                            .lineSpacing(12.5 * (1.375 - 1.21))
                             .foregroundStyle(.cardBody)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if lit && multi == nil {
                     Image(systemName: "arrow.turn.down.left")
-                        .font(TextStyle.caption.font)
+                        .font(.system(.footnote, weight: .medium))
                         .foregroundStyle(.iconMuted)
                         .accessibilityHidden(true)
                 }
@@ -230,10 +233,10 @@ struct MockQuestionCard: View {
         ZStack {
             if multi != nil {
                 if on {
-                    Image(systemName: "checkmark").font(TextStyle.caption.font.weight(.bold))
+                    Image(systemName: "checkmark").font(.system(.footnote, weight: .bold))
                 }
             } else {
-                Text("\(number)").textStyle(.label).monospacedDigit()
+                Text("\(number)").font(.inter(.regular, size: 12.5, relativeTo: .footnote)).monospacedDigit()
             }
         }
         .frame(width: badgeSize, height: badgeSize)
@@ -253,13 +256,13 @@ struct MockQuestionCard: View {
             Button(action: onOther) {
                 HStack(spacing: 12) {
                     Image(systemName: "pencil")
-                        .font(TextStyle.label.font)
+                        .font(.system(.footnote, weight: .regular))
                         .foregroundStyle(.muted)
                         .frame(width: badgeSize, height: badgeSize)
                         .background(.row, in: .rect(cornerRadius: 6))
                         .accessibilityHidden(true)
                     Text("Something else")
-                        .textStyle(.body)
+                        .font(.inter(.regular, size: 14, relativeTo: .subheadline))
                         .foregroundStyle(.muted)
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
