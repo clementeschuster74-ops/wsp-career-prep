@@ -31,8 +31,8 @@ import SwiftUI
 //   the Filters chips: system toggles and buttons in the shared outline's boxes (`outlineButton`)
 //   and Tab capsules, 44 pt on touch screens, with a little more room than the web's 6 px around
 //   them.
-// - The view tabs keep the web's short labels (All, Mine) up to 480 pt wide. The topic chips are
-//   ChapterTabs' phone "Topic" select, as on the web.
+// - The view tabs are the system menu picker on phones (clemente, 22:12Z), with the full names.
+//   The topic chips are ChapterTabs' phone "Topic" select, as on the web.
 // - The empty state's "Search all questions" and "Clear filters" sit under the message as 44 pt
 //   text buttons instead of running inline in the sentence (SwiftUI text can't hold buttons inline).
 // - Paper LBO is the fifth tab in place (`view.paperLbo`), as the web's tab swaps the page under
@@ -547,11 +547,12 @@ struct QuestionBankView: View {
     }
 
     /// The web's view tabs as the system's segmented control, or its menu picker where five
-    /// segments don't fit (320 pt, accessibility sizes). Phones show the web's short labels; each
-    /// segment still reads its full name.
+    /// segments don't fit (accessibility sizes). Phones always show the menu, with the full names
+    /// (clemente, 22:12Z); a narrow regular width keeps the web's short labels, each segment still
+    /// reading its full name.
     private func viewTabs(_ selected: QuestionBank.ViewTab) -> some View {
         // The web's breakpoint for the short labels: ≤480 px.
-        let narrow = width > 0 ? width <= 480 : !isRegularWidth
+        let narrow = isRegularWidth && width > 0 && width <= 480
         let picked = Binding<QuestionBank.ViewTab>(
             get: { selected },
             set: { tab in
@@ -567,13 +568,16 @@ struct QuestionBankView: View {
             }
         }
         .labelsHidden()
-        return ViewThatFits(in: .horizontal) {
-            picker
-                .pickerStyle(.segmented)
-                // iPhone: the full width, as the web's tabs fill the phone's line; wider, the
-                // web's tabs keep their own widths at the column's leading edge.
-                .fixedSize(horizontal: isRegularWidth, vertical: false)
-            picker.pickerStyle(.menu)
+        return Group {
+            if isRegularWidth {
+                // The web's tabs keep their own widths at the column's leading edge.
+                ViewThatFits(in: .horizontal) {
+                    picker.pickerStyle(.segmented).fixedSize(horizontal: true, vertical: false)
+                    picker.pickerStyle(.menu)
+                }
+            } else {
+                picker.pickerStyle(.menu)
+            }
         }
         .tint(.brand)
         .frame(maxWidth: .infinity, alignment: .leading)
