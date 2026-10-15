@@ -1768,7 +1768,7 @@ private struct ContentsPanel: View {
         return Picker("Topic", selection: Binding(get: { topic }, set: { shownTopic = $0 })) {
             ForEach(options, id: \.self) { Text(verbatim: $0).tag($0) }
         }
-        .systemSelect()
+        .systemSelect("Topic", value: topic)
     }
 
     /// Starred: narrows the rows to the starred ones, a button Toggle as the bank's.
