@@ -149,10 +149,12 @@ final class MyQuestionModel {
         topic = question?.topic ?? ""
     }
 
-    /// Anything typed: true when it would be lost by closing.
+    /// Any field off what the sheet opened with: true when it would be lost by closing.
     var changed: Bool {
         let keyPoints = MyQuestionForm.pointsOf(points.map(\.text))
-        guard let editing else { return !q.isEmpty || !a.isEmpty || !keyPoints.isEmpty }
+        guard let editing else {
+            return !q.isEmpty || !a.isEmpty || !keyPoints.isEmpty || difficulty != .medium || !topic.isEmpty
+        }
         return q != editing.q || a != editing.a || keyPoints != editing.keyPoints
             || difficulty != editing.difficulty || topic != (editing.topic ?? "")
     }
@@ -290,6 +292,7 @@ struct MyQuestionSheet: View {
     @State private var model: MyQuestionModel
     @State private var failures = 0
     @State private var saves = 0
+    @State private var confirmDiscard = false
     @FocusState private var focus: Field?
     /// The Answer's minimum height, the web's three-line `.question-note`.
     @ScaledMetric(relativeTo: .body) private var answerHeight: CGFloat = 88
@@ -362,8 +365,15 @@ struct MyQuestionSheet: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
-            Button("Cancel") { dismiss() }
-                .keyboardShortcut(.cancelAction)
+            // A changed question asks first, since the swipe down is blocked then.
+            Button("Cancel") {
+                if model.changed { confirmDiscard = true } else { dismiss() }
+            }
+            .keyboardShortcut(.cancelAction)
+            .confirmationDialog(Text(verbatim: "Discard this question?"), isPresented: $confirmDiscard, titleVisibility: .visible) {
+                Button(role: .destructive) { dismiss() } label: { Text(verbatim: "Discard") }
+                Button(role: .cancel) {} label: { Text(verbatim: "Keep editing") }
+            }
         }
         ToolbarItem(placement: .confirmationAction) {
             Button(MyQuestionForm.submitLabel(model.editing), action: save)
