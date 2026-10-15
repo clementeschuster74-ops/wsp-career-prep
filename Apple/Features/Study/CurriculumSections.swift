@@ -356,8 +356,10 @@ struct LessonCard<Icon: View>: View {
 }
 
 /// The web's LessonIcon: the session's Phosphor duotone glyph, ink outline over a solid fill in the
-/// section row's color (`.icon-duotone`), in a 47 pt box. SF Symbols stand in: the outline symbol in
-/// Ink Strong over its `.fill` twin in the row color; a symbol without a fill twin is outline only.
+/// section row's color (`.icon-duotone`), in a 47 pt box: the outline in Ink Strong over its `.fill`
+/// twin in the row color, a glyph without a fill twin outline only. Where no SF Symbol has the
+/// Phosphor shape, the web's own glyph (`phosphor.…`) draws at the web's 36 pt; SF Symbols, which
+/// draw larger, at 30.
 struct LessonIcon: View {
     /// The web's Phosphor icon name (`Lesson.icon`).
     let icon: String
@@ -370,40 +372,42 @@ struct LessonIcon: View {
 
     @ScaledMetric(relativeTo: .body) private var box: CGFloat = 47
     @ScaledMetric(relativeTo: .body) private var glyph: CGFloat = 30
+    @ScaledMetric(relativeTo: .body) private var webGlyph: CGFloat = 36
 
     var body: some View {
         let symbol = Self.symbol(icon)
         ZStack {
             if symbol.fills {
-                Image(systemName: symbol.name + ".fill").foregroundStyle(fill)
+                Image(icon: symbol.name + ".fill").foregroundStyle(fill)
             }
-            Image(systemName: symbol.name).foregroundStyle(.inkStrong)
+            Image(icon: symbol.name).foregroundStyle(.inkStrong)
         }
-        .font(.system(size: glyph, weight: .regular))
+        .font(.system(size: Image.isWebGlyph(symbol.name) ? webGlyph : glyph, weight: .regular))
         .frame(width: box, height: box)
         .accessibilityHidden(true)
     }
 
-    /// The closest SF Symbol to each Phosphor icon the bundled lessons use, and whether it has a
-    /// `.fill` twin to color.
+    /// The `Image(icon:)` name for each Phosphor icon the bundled lessons use (the closest SF Symbol,
+    /// or the web's own glyph), and whether it has a `.fill` twin to color. A line glyph the web draws bare stays bare (no `.circle` ring), so it
+    /// is outline only.
     nonisolated static func symbol(_ phosphor: String) -> (name: String, fills: Bool) {
         switch phosphor {
         case "ArrowFatDown": ("arrowshape.down", true)
         case "ArrowsClockwise": ("arrow.triangle.2.circlepath.circle", true)
-        case "ArrowsCounterClockwise": ("arrow.counterclockwise.circle", true)
-        case "ArrowsLeftRight": ("arrow.left.arrow.right.circle", true)
+        case "ArrowsCounterClockwise": ("arrow.2.circlepath.circle", true)
+        case "ArrowsLeftRight": ("arrow.left.arrow.right", false)
         case "ArrowsMerge": ("arrow.triangle.merge", false)
         case "ArrowsSplit": ("arrow.triangle.branch", false)
         case "Bank": ("building.columns", true)
         case "Barbell": ("dumbbell", true)
         case "Bell": ("bell", true)
-        case "Bridge": ("point.topleft.down.to.point.bottomright.curvepath", true)
+        case "Bridge": ("phosphor.bridge", true)
         case "Briefcase": ("briefcase", true)
         case "Broadcast": ("dot.radiowaves.left.and.right", false)
         case "Bug": ("ladybug", true)
         case "BuildingOffice": ("building", true)
         case "Buildings": ("building.2", true)
-        case "Calculator": ("plus.forwardslash.minus", false)
+        case "Calculator": ("phosphor.calculator", true)
         case "CalendarDots": ("calendar", false)
         case "ChartBar": ("chart.bar", true)
         case "ChartLine": ("chart.xyaxis.line", false)
@@ -412,8 +416,8 @@ struct LessonIcon: View {
         case "CheckSquare": ("checkmark.square", true)
         case "Clock": ("clock", true)
         case "Cloud": ("cloud", true)
-        case "CoinVertical": ("dollarsign.circle", true)
-        case "Coins": ("centsign.circle", true)
+        case "CoinVertical": ("phosphor.coin-vertical", true)
+        case "Coins": ("phosphor.coins", true)
         case "Compass": ("safari", true)
         case "Crosshair": ("scope", false)
         case "CurrencyDollar": ("dollarsign", false)
@@ -421,27 +425,28 @@ struct LessonIcon: View {
         case "DiceFive": ("die.face.5", true)
         case "Drop": ("drop", true)
         case "Equals": ("equal.square", true)
-        case "Factory": ("building.2.crop.circle", true)
+        case "Factory": ("phosphor.factory", true)
         case "FastForward": ("forward", true)
         case "FileText": ("doc.text", true)
         case "Files": ("doc.on.doc", true)
         case "FirstAidKit": ("cross.case", true)
-        case "FlowArrow": ("arrow.triangle.turn.up.right.diamond", true)
+        case "FlowArrow": ("point.bottomleft.forward.to.arrow.triangle.scurvepath", true)
         case "Function": ("function", false)
         case "GasPump": ("fuelpump", true)
-        case "Gauge": ("speedometer", false)
+        case "Gauge": ("gauge.with.needle", true)
         case "Gavel": ("hammer", true)
         case "Gear": ("gearshape", true)
         case "GridFour": ("square.grid.2x2", true)
+        // No SF handshake on iOS 27 or macOS; the web's Phosphor glyph comes as a custom symbol.
         case "Handshake": ("hands.clap", true)
         case "Hourglass": ("hourglass", false)
         case "HourglassMedium": ("hourglass.bottomhalf.filled", false)
         case "HouseLine": ("house", true)
-        case "Infinity": ("infinity.circle", true)
+        case "Infinity": ("infinity", false)
         case "Lightbulb": ("lightbulb", true)
-        case "Link": ("link.circle", true)
-        case "ListBullets": ("list.bullet.rectangle", true)
-        case "MagnifyingGlass": ("magnifyingglass.circle", true)
+        case "Link": ("link", false)
+        case "ListBullets": ("list.bullet", false)
+        case "MagnifyingGlass": ("magnifyingglass", false)
         case "MapTrifold": ("map", true)
         case "Megaphone": ("megaphone", true)
         case "Money": ("banknote", true)
@@ -449,10 +454,10 @@ struct LessonIcon: View {
         case "Package": ("shippingbox", true)
         case "PaintBrush": ("paintbrush", true)
         case "Percent": ("percent", false)
-        case "Receipt": ("doc.plaintext", true)
-        case "RocketLaunch": ("paperplane", true)
+        case "Receipt": ("receipt", true)
+        case "RocketLaunch": ("phosphor.rocket-launch", true)
         case "Ruler": ("ruler", true)
-        case "Scales": ("scalemass", true)
+        case "Scales": ("phosphor.scales", true)
         case "Shapes": ("square.on.circle", true)
         case "ShieldCheck": ("checkmark.shield", true)
         case "ShieldWarning": ("exclamationmark.shield", true)
@@ -460,18 +465,18 @@ struct LessonIcon: View {
         case "SignOut": ("rectangle.portrait.and.arrow.right", true)
         case "Signature": ("signature", false)
         case "SlidersHorizontal": ("slider.horizontal.3", false)
-        case "Stack": ("square.stack.3d.up", true)
+        case "Stack": ("square.3.layers.3d", false)
         case "Storefront": ("storefront", true)
-        case "Strategy": ("flag", true)
+        case "Strategy": ("phosphor.strategy", true)
         case "Target": ("target", false)
-        case "TreeStructure": ("list.bullet.indent", false)
-        case "TrendDown": ("chart.line.downtrend.xyaxis.circle", true)
+        case "TreeStructure": ("flowchart", true)
+        case "TrendDown": ("chart.line.downtrend.xyaxis", false)
         case "Trophy": ("trophy", true)
         case "User": ("person", true)
         case "UsersThree": ("person.3", true)
         case "Warning": ("exclamationmark.triangle", true)
         case "WarningCircle": ("exclamationmark.circle", true)
-        case "Waveform": ("waveform.circle", true)
+        case "Waveform": ("waveform", false)
         case "Wrench": ("wrench.adjustable", true)
         default: ("book.closed", true)
         }
@@ -479,7 +484,7 @@ struct LessonIcon: View {
 }
 
 /// Status is shown by shape, not color, so it never competes with the colored section icons. Not
-/// started shows nothing.
+/// started shows nothing; in progress is a circle with its right half filled (Phosphor's CircleHalf).
 struct StatusIcon: View {
     let status: SessionStatus.LessonStatus
     @ScaledMetric private var size: CGFloat
@@ -491,7 +496,7 @@ struct StatusIcon: View {
 
     var body: some View {
         if let label = Self.label(status) {
-            Image(systemName: status == .complete ? "checkmark.circle.fill" : "circle.lefthalf.filled")
+            Image(systemName: status == .complete ? "checkmark.circle.fill" : "circle.righthalf.filled")
                 .font(.system(size: size * 0.9))
                 .frame(width: size, height: size)
                 .foregroundStyle(.status)

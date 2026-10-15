@@ -1,5 +1,10 @@
 import Foundation
 import Testing
+#if canImport(UIKit)
+import UIKit
+#else
+import AppKit
+#endif
 @testable import WSPPrep
 
 /// MetaIcons matches src/components/questions/MetaIcons.tsx: the meta line's items for every bank
@@ -121,6 +126,20 @@ struct MetaIconsTests {
         #expect(StudyMark.star.tooltip(on: false) == "Star")
         #expect(StudyMark.star.tooltip(on: true) == "Unstar")
         #expect(StudyMark.allCases.filter(\.fills) == [.crown, .star])
+    }
+
+    /// Each mark's symbol, and the `.fill` twin of those that fill, is in the app's assets: a wrong
+    /// name draws nothing.
+    @Test func everyMarkSymbolExists() {
+        for mark in StudyMark.allCases {
+            for name in mark.fills ? [mark.symbol, mark.symbol + ".fill"] : [mark.symbol] {
+                #if canImport(UIKit)
+                #expect(UIImage(named: name) != nil, "\(name)")
+                #else
+                #expect(NSImage(named: name) != nil, "\(name)")
+                #endif
+            }
+        }
     }
 
     /// index.css `.mark-icon`: pressed 1.18, pointed-at or open 1.12 (winning over pressed), none

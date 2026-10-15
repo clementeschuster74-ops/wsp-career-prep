@@ -390,8 +390,14 @@ private struct RouteDestination: View {
     let openLesson: (String, String?) -> Void
 
     @Environment(\.content) private var content
+    @Environment(Router.self) private var router
 
     var body: some View {
+        // A link to the route this screen was pushed with, after it moved on in place, rebuilds it.
+        withTabBarRule.id(router.rebuilds[route, default: 0])
+    }
+
+    @ViewBuilder private var withTabBarRule: some View {
         #if os(iOS)
         // Focus screens hide the iPhone tab bar (no bar at regular width anyway). Elsewhere the
         // shell sets nothing, so a screen that hides it while it runs is the only rule; a route

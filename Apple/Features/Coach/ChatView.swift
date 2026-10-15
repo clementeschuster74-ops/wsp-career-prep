@@ -620,6 +620,8 @@ struct ChatView: View {
         } label: {
             Image(systemName: model.replying ? "ellipsis" : "arrow.down")
                 .font(.system(size: 16, weight: .semibold))
+                // The web's muted arrow, not the app tint.
+                .foregroundStyle(.muted)
                 .symbolEffect(.variableColor.iterative, isActive: model.replying && !reduceMotion)
                 .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
         }

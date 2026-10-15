@@ -765,7 +765,7 @@ private struct InterviewResults: View {
                     HStack(spacing: 16) {
                         Text("New mock interview")
                         Image(systemName: "arrow.right")
-                            .font(.system(size: 15, weight: .semibold))
+                            .font(.system(size: 15, weight: .medium))
                             .accessibilityHidden(true)
                     }
                 }
@@ -932,7 +932,7 @@ private struct ResultRow: View {
             Text(verbatim: answer.number)
                 .font(inter(.regular, 12, .caption))
             Image(systemName: "chevron.right")
-                .font(.system(size: 12, weight: .regular))
+                .font(.system(size: 15, weight: .regular))
                 .accessibilityHidden(true)
         }
         .foregroundStyle(.muted)
