@@ -27,7 +27,7 @@ enum Token: String, CaseIterable, Sendable {
         case .ink: (0x1f242b, 0xe8efe9)
         case .muted: (0x5f6d64, 0xc4d0c7)
         case .mutedFaint: (0x606c63, 0xb9c8be)
-        case .placeholder: (0x657269, 0xb9c8be)
+        case .placeholder: (0x5f6c63, 0xb9c8be)
         case .iconMuted: (0x66756c, 0xb9c8be)
         case .iconFaint: (0x7c8780, 0xa8bbae)
         case .fieldBorder: (0xd9e0dc, 0x344239)
