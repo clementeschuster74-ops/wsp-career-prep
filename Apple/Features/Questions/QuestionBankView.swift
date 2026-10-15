@@ -1,63 +1,56 @@
 import SwiftUI
 
 // src/components/questions/QuestionBank.tsx: the Questions destination's root (the shell owns the
-// NavigationStack and its `.navigationDestination`). The title and the role everything here is
-// tailored to, the view tabs (Your list, All questions, My questions, Sets, Paper LBO), then the
-// tab's content: Your list and All questions with their topic chips, search, the Mastered, Weak and
-// Starred toggles, the Filters menu and its chips, and the questions as one continuous list with
-// their count at the top (no pages or page size, Q-29); My questions with Add question; Sets
-// (StudySetsView); Paper LBO (PaperLboView). Everything the list shows lives in
-// `router.questionView`, as the web keeps it in the URL: a filter, search, sort or topic change
-// replaces it (no push) and takes the list back to its top (Q-95). Opening a question (a row's
-// Open) pushes `.question(number:list:)` with the list it steps through (QuestionRow does the push);
-// coming back finds the list where it was, even if this root was re-created meanwhile (Q-28: the
-// top row is kept per window in SceneStorage as the list scrolls). The rules are `enum QuestionBank` below, pinned to
-// the web's rendered page by QuestionBankTests (Apple/scripts/goldens/question-bank.goldens.tsx).
+// NavigationStack and its `.navigationDestination`). The view tabs (Your list, All questions, My
+// questions, Sets, Paper LBO), then the tab's content: Your list and All questions with their topic
+// chips, search, the Mastered, Weak and Starred toggles, the Filters menu and its chips, and the
+// questions as one continuous list with their count at the top (no pages or page size, Q-29); My
+// questions with Add question; Sets (StudySetsView); Paper LBO (PaperLboView). Everything the list
+// shows lives in `router.questionView`, as the web keeps it in the URL: a filter, search, sort or
+// topic change replaces it (no push) and takes the list back to its top (Q-95). Opening a question
+// (a row's Open) pushes `.question(number:list:)` with the list it steps through (QuestionRow does
+// the push); coming back finds the list where it was, even if this root was re-created meanwhile
+// (Q-28: the top row is kept per window in SceneStorage as the list scrolls). The rules are
+// `enum QuestionBank` below, pinned to the web's rendered page by QuestionBankTests
+// (Apple/scripts/goldens/question-bank.goldens.tsx).
+//
+// Built from SwiftUI's own controls, styled to the web: the view tabs are a segmented Picker (a menu
+// Picker where five segments don't fit: 320 pt, accessibility sizes), the study states are
+// button-style Toggles tinted in their colours when on, the empty states are ContentUnavailableView
+// with the web's copy, and the list is a plain List. Layout, order, copy and colours stay the web's.
 //
 // iPhone (the web at 375 px, shots mobile/*/20-questions, 22-questions-mine, 24-paper-lbo), what
 // moved and why:
-// - The h1 "Questions" with its icon becomes the navigation bar's large title (the system bar
-//   replaces the web's phone top bar). "Preparing for [role]" is set in Profile and settings, not
-//   on this page (clemente, 2026-10-15).
-// - The search box stays where the web's phone has it: the toolbar's first item, full width under
-//   the Topic select ("Search your list" / "Search all questions"), 44 pt tall with 16 pt text,
-//   scrolling with the page, with the web's × clear button inside it. It is the list's filter
-//   field, part of the page, so it isn't the navigation bar's `.searchable` drawer, which sat above
-//   the view tabs and made the header jump between the tabs that have it and those that don't
-//   (senior review, finding 9). Mastered, Weak, Starred and Filters follow on the next line,
-//   wrapping as the web's do, and the Filters chips after them.
-// - The view tabs keep the web's short labels (All, Mine) up to 480 pt wide, and its ≤360 pt
-//   13 pt labels with 8 pt gaps, and stay on one line, scrolling sideways if they ever don't fit
-//   (web fix: at 375 px the web wraps Paper LBO onto a second line). The topic chips are
+// - The h1 "Questions" becomes the navigation bar's large title. "Preparing for [role]" is set in
+//   Profile and settings, not on this page (clemente, 2026-10-15).
+// - The search box stays where the web's phone has it: full width under the Topic select, 44 pt
+//   tall with 16 pt text, scrolling with the page, with the web's × clear button inside it. It is
+//   the list's filter field, so it isn't the bar's `.searchable` drawer, which sat above the view
+//   tabs and made the header jump between the tabs that have it and those that don't (senior
+//   review, finding 9). Mastered, Weak, Starred and Filters follow, wrapping as the web's do, then
+//   the Filters chips, with a little more room than the web's 6 px around them (the system
+//   controls are taller than the web's chips).
+// - The view tabs keep the web's short labels (All, Mine) up to 480 pt wide. The topic chips are
 //   ChapterTabs' phone "Topic" select, as on the web.
-// - The empty state's "Search all questions" and "Clear filters" sit on their own line under the
-//   message as 44 pt text buttons instead of running inline in the sentence (SwiftUI text can't
-//   hold focusable buttons inline; the web's are 44 px buttons inside the line).
+// - The empty state's "Search all questions" and "Clear filters" sit under the message as 44 pt
+//   text buttons instead of running inline in the sentence (SwiftUI text can't hold buttons inline).
 // - Paper LBO is pushed (Route.paperLbo, as the /paper-lbo link opens it), so the bar gets a back
 //   button to the list; its header and tabs scroll with the tool, as on the web.
-// Nothing else moved: the rows (QuestionRow's phone row), their order and the copy are the web's.
-// The "N questions" line over the list stands in for the web's pager on every device (Q-29, the
-// owner's one continuous list).
-// iPad and Mac (the web at Laptop L): the web's page in its 1120 pt column: the underline tabs with full labels, topic chips, then the search box (200 to 340 pt: it
-// gives up width before anything wraps, as the web's `flex: 1 1 200px` does), the toggles and
-// Filters on one line. What moved and why: the system navigation bar shows on iPad's root too (no
-// longer hidden to draw the web's header, per Apple's guidelines that the system bar and its back
-// button stay on every screen), with the inline title "Questions" (the Mac's window title), so the
-// web's h1 with its books icon is gone at every width: the bar's title is the page's heading. The
-// view tabs and topic chips take the web's roving arrow
-// keys (Home, End); every control shows the web's focus ring.
+// iPad and Mac (the web at Laptop L): the web's page in its 1120 pt column: the tabs with full
+// labels, the topic chips, then the toggles and Filters on one line. What moved and why: on Your
+// list and All questions the search is the window toolbar's system field
+// (`.searchable(placement: .toolbar)`), where iPad and Mac apps keep search; the system bar shows on
+// iPad's root too, with the inline title "Questions" (the Mac's window title), so the web's h1 with
+// its books icon is gone at every width.
 //
 // Native touches:
-// - The system navigation bar on every device: the large title on iPhone, the inline title on
-//   iPad (the window title on the Mac), and the shell's Liquid Glass tab bar.
-// - The view tabs' underline slides to the selected tab (`matchedGeometryEffect`), as the web's
-//   sliding indicator does; ChapterTabs' selected chip slides the same way. With Reduce Motion
-//   both just change, as on the web.
+// - The system navigation bar on every device and the shell's Liquid Glass tab bar.
 // - The questions count, My questions' count and the topic counts roll to a new number
-//   (`.contentTransition(.numericText())`; a fade with Reduce Motion).
-// - A selection tick (`.sensoryFeedback(.selection)`) on a view tab and a study-state toggle.
-// - Pointer hover on iPad (`.hoverEffect`) and the Mac; re-selecting Questions scrolls back to
-//   the top (LastPlace).
+//   (`.contentTransition(.numericText())`; a fade with Reduce Motion); a toggle's symbol fills in
+//   with `.symbolEffect(.replace)`.
+// - A selection tick (`.sensoryFeedback(.selection)`) when the student picks a view tab or a study
+//   state (a tap counter, so a change made elsewhere never ticks).
+// - Re-selecting Questions scrolls back to the top (LastPlace).
 
 // MARK: - Rules
 
@@ -447,16 +440,6 @@ enum QuestionBank {
         }
     }
 
-    /// The toolbar's search box on iPad and Mac: 200 pt when its line is laid out (the web's
-    /// `flex-basis`), then growing into what's left of the line, up to 340 pt.
-    static let searchBasis: CGFloat = 200
-    static let searchMax: CGFloat = 340
-
-    /// The search box's width with `leftover` points free on its line.
-    static func searchWidth(leftover: CGFloat) -> CGFloat {
-        min(searchMax, searchBasis + max(0, leftover))
-    }
-
     /// "1 question", "315 questions".
     static func countLabel(_ n: Int) -> String {
         "\(n.formatted()) \(n == 1 ? "question" : "questions")"
@@ -508,14 +491,12 @@ struct QuestionBankView: View {
     @State private var visible = VisibleRows()
     @State private var haystacks = SearchTexts()
     @State private var restored = false
+    /// Counts the student's own picks (a view tab, a study-state toggle), so the selection tick
+    /// never fires on a change made elsewhere (a link, Clear filters, a fresh Your list).
+    @State private var picks = 0
     /// The list's top row as last scrolled (empty at the list's top), per window, so a re-created
     /// list (a size change, the shell rebuilt) comes back to the same place (Q-28).
     @SceneStorage("questionBank.top") private var savedTop = ""
-    @Namespace private var underline
-    @FocusState private var searchFocused: Bool
-    /// The view tab with keyboard focus, and the one the arrow keys moved to (the web's roving tabs).
-    @FocusState private var tabFocus: QuestionBank.ViewTab?
-    @State private var tabRoving: QuestionBank.ViewTab?
 
     private var view: QuestionView { router.questionView }
     private var role: String { roleStore.role }
@@ -534,10 +515,17 @@ struct QuestionBankView: View {
                 }
             } else {
                 listPage
+                    // iPad and Mac: Your list's and All questions' search is the toolbar's field.
+                    .modifier(ToolbarSearch(
+                        enabled: isRegularWidth && (scope.tab == .yours || scope.tab == .all),
+                        prompt: searchLabel,
+                        text: Binding(get: { router.questionView.q }, set: { setQuery($0) })
+                    ))
             }
         }
         .background(.page)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .sensoryFeedback(.selection, trigger: picks)
         .navigationTitle("Questions")
         #if os(iOS)
         .navigationBarTitleDisplayMode(isRegularWidth ? .inline : .large)
@@ -549,9 +537,11 @@ struct QuestionBankView: View {
         }
         #endif
         .sheet(isPresented: $adding) {
-            MyQuestionSheet().presentationSizing(.form)
+            MyQuestionSheet()
         }
     }
+
+    private var searchLabel: String { scope.yours ? "Search your list" : "Search all questions" }
 
     // MARK: Header
 
@@ -562,59 +552,37 @@ struct QuestionBankView: View {
             .padding(.top, isRegularWidth ? 24 : 4)
     }
 
-    /// The web's underline tabs; the underline slides to the selected one (none with Reduce Motion).
-    /// Only the selected tab (or the one the arrows reached) is a Tab stop; the arrow keys, Home and
-    /// End move focus along the tabs, wrapping, without selecting (the web's `rovingTabs`).
+    /// The web's view tabs as the system's segmented control, or its menu picker where five
+    /// segments don't fit (320 pt, accessibility sizes). Phones show the web's short labels; each
+    /// segment still reads its full name.
     private func viewTabs(_ selected: QuestionBank.ViewTab) -> some View {
-        let tabs = QuestionBank.ViewTab.allCases
-        // The web's breakpoints by width: short labels ≤480 px, 13 px labels 8 px apart ≤360 px.
+        // The web's breakpoint for the short labels: ≤480 px.
         let narrow = width > 0 ? width <= 480 : !isRegularWidth
-        let small = width > 0 && width <= 360
-        let stop = tabRoving ?? selected
-        let row = HStack(spacing: small ? 8 : 24) {
-            ForEach(tabs) { tab in
-                ViewTabButton(
-                    label: tab.label,
-                    shown: narrow ? tab.short ?? tab.label : tab.label,
-                    on: tab == selected,
-                    small: small,
-                    underline: underline
-                ) { press(tab, selected) }
-                .focusable(tab == stop || tab == tabFocus, interactions: .activate)
-                .focused($tabFocus, equals: tab)
-                .focusEffectDisabled()
+        let picked = Binding<QuestionBank.ViewTab>(
+            get: { selected },
+            set: { tab in
+                picks += 1
+                press(tab, selected)
+            }
+        )
+        let picker = Picker("Questions", selection: picked) {
+            ForEach(QuestionBank.ViewTab.allCases) { tab in
+                Text(verbatim: narrow ? tab.short ?? tab.label : tab.label)
+                    .accessibilityLabel(Text(verbatim: tab.label))
+                    .tag(tab)
             }
         }
-        .onKeyPress(keys: [.leftArrow, .rightArrow, .upArrow, .downArrow, .home, .end]) { key in
-            let step: ChapterTabRules.Step = switch key.key {
-            case .rightArrow, .downArrow: .next
-            case .leftArrow, .upArrow: .previous
-            case .home: .first
-            default: .last
-            }
-            guard let focused = tabFocus, let i = tabs.firstIndex(of: focused),
-                  let to = ChapterTabRules.move(from: i, step, count: tabs.count) else { return .ignored }
-            if tabs[to] == tabRoving { tabFocus = tabs[to] } else { tabRoving = tabs[to] }
-            return .handled
+        .labelsHidden()
+        return ViewThatFits(in: .horizontal) {
+            picker
+                .pickerStyle(.segmented)
+                // iPhone: the full width, as the web's tabs fill the phone's line; wider, the
+                // web's tabs keep their own widths at the column's leading edge.
+                .fixedSize(horizontal: isRegularWidth, vertical: false)
+            picker.pickerStyle(.menu)
         }
-        .onChange(of: tabRoving) { _, target in
-            if let target { tabFocus = target }
-        }
-        .onChange(of: tabFocus) { _, now in
-            if now == nil { tabRoving = nil }
-        }
-        .animation(reduceMotion ? nil : Motion.reveal, value: selected)
-        .sensoryFeedback(.selection, trigger: selected)
-        // One line, scrolling sideways only if it can't fit (the web wraps Paper LBO at 375 px).
-        // Unclipped, so a focused tab's ring shows whole.
-        return ScrollView(.horizontal, showsIndicators: false) { row }
-        .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-        .scrollClipDisabled()
+        .tint(.brand)
         .frame(maxWidth: .infinity, alignment: .leading)
-        // The hairline under the tabs; the selected tab's underline covers it (`-mb-px`).
-        .background(alignment: .bottom) { rule }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Questions")
     }
 
     private func press(_ tab: QuestionBank.ViewTab, _ selected: QuestionBank.ViewTab) {
@@ -658,18 +626,20 @@ struct QuestionBankView: View {
                             .padding(.top, isRegularWidth ? 16 : 12)
                         if !lists.questions.isEmpty {
                             Text(verbatim: QuestionBank.countLabel(lists.questions.count))
-                                .font(bankFont(12.5, relativeTo: .footnote))
+                                .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
                                 .monospacedDigit()
                                 .foregroundStyle(.cardBody)
                                 .rolling(lists.questions.count, reduceMotion: reduceMotion)
-                                .padding(.top, 4)
+                                .padding(.top, 8)
                         }
                     }
                 }
                 // The toolbar's `pb-4` (`pb-3` on phones), then Your list's `mt-5` over its rows
                 // (All questions' sections bring their own, an empty list its `mt-12`).
                 .padding(.bottom, headerBottom(lists))
-                .buttonStyle(.plain)
+                // A List row with several default-styled buttons fires all of them on one tap
+                // (iOS); borderless keeps each of the header's controls its own target.
+                .buttonStyle(.borderless)
                 .onAppear { visible.ids.insert(QuestionBank.topID) }
                 .onDisappear { visible.ids.remove(QuestionBank.topID) }
                 .id(QuestionBank.topID)
@@ -711,10 +681,18 @@ struct QuestionBankView: View {
         switch lists.scope.tab {
         case .mine:
             if lists.own.isEmpty {
-                EmptyListView(
-                    title: "No questions of your own yet",
-                    text: "Add ones from your interviews or notes. They work like the bank’s: reveal the answer, drill it with the Coach, mark it and leave notes."
-                ) { addButton(14, padding: 20) }
+                ContentUnavailableView {
+                    Text(verbatim: "No questions of your own yet")
+                        .font(.inter(.semibold, size: 15, relativeTo: .headline))
+                        .foregroundStyle(.inkStrong)
+                } description: {
+                    Text(verbatim: "Add ones from your interviews or notes. They work like the bank’s: reveal the answer, drill it with the Coach, mark it and leave notes.")
+                        .font(.inter(.regular, size: 13.5, relativeTo: .subheadline))
+                        .foregroundStyle(.cardBody)
+                } actions: {
+                    addButton
+                }
+                .frame(maxWidth: 448)
                 .modifier(BankColumn(gutter: gutter))
             } else {
                 rows(lists.own, lists.scope)
@@ -762,12 +740,12 @@ struct QuestionBankView: View {
             // larger one is the gap: 20 over "No matches", 32 over a first "Also in other topics".
             if group.noMatches {
                 Text("No matches in \(chapter).")
-                    .font(bankFont(13, relativeTo: .footnote))
+                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
                     .foregroundStyle(.cardBody)
             }
             if group.alsoIn {
                 Text("Also in other topics")
-                    .font(bankFont(12, .medium, relativeTo: .caption))
+                    .font(.inter(.medium, size: 12, relativeTo: .caption))
                     .foregroundStyle(.muted)
                     .padding(.top, group.noMatches ? 32 : 0)
                     .padding(.bottom, 4)
@@ -788,14 +766,14 @@ struct QuestionBankView: View {
 
     @ViewBuilder private func groupTitle(_ group: QuestionBank.TopicGroup) -> some View {
         Text(verbatim: group.chapter)
-            .font(bankFont(15, .semibold, relativeTo: .subheadline))
+            .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
             // `.app-workspace h2`: -0.015em.
             .tracking(-0.225)
             .foregroundStyle(.inkStrong)
             .accessibilityAddTraits(.isHeader)
         Spacer(minLength: 0)
         Text(verbatim: QuestionBank.countLabel(group.questions.count))
-            .font(bankFont(11.5, relativeTo: .caption))
+            .font(.inter(.regular, size: 11.5, relativeTo: .caption))
             .monospacedDigit()
             .foregroundStyle(.cardBody)
     }
@@ -823,62 +801,68 @@ struct QuestionBankView: View {
         }
     }
 
-    /// Search, the study states, then one Filters menu with what's on as chips. On iPhone the search
-    /// takes the full width with the rest on the lines under it (`max-[700px]:w-full`, `gap-1.5`).
+    /// The study states, then one Filters menu with what's on as chips. On iPhone the search leads,
+    /// at the full width with the rest on the lines under it (`max-[700px]:w-full`); on iPad and Mac
+    /// it's the toolbar's search field.
     @ViewBuilder private var toolbar: some View {
-        let label = scope.yours ? "Search your list" : "Search all questions"
         if isRegularWidth {
-            toolbarItems(search: label)
+            toolbarItems
         } else {
-            VStack(alignment: .leading, spacing: 6) {
-                searchField(label)
-                toolbarItems(search: nil)
+            VStack(alignment: .leading, spacing: 10) {
+                searchField(searchLabel)
+                toolbarItems
             }
         }
     }
 
-    /// The toolbar's flowing items, led by the search box when `search` (its label) is given.
-    private func toolbarItems(search: String?) -> some View {
-        let compact = !isRegularWidth
-        return ToolbarFlow(spacing: compact ? 6 : 8, flexibleFirst: search != nil) {
-            if let search {
-                searchField(search).frame(minWidth: QuestionBank.searchBasis, maxWidth: QuestionBank.searchMax)
+    /// The study-state toggles as one group ("Your tags"), then Filters and its chips, wrapping.
+    private var toolbarItems: some View {
+        ToolbarFlow(spacing: isRegularWidth ? 8 : 6) {
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: isRegularWidth ? 8 : 6) { stateToggles }
+                VStack(alignment: .leading, spacing: 6) { stateToggles }
             }
-            ForEach(QuestionMeta.TAGS, id: \.id) { option in
-                tagToggle(option.id, label: option.label)
-            }
-            StateToggle(
-                label: "Starred",
-                hint: "Your saved questions",
-                on: view.starred,
-                color: .star,
-                tint: Color.star.opacity(0.1),
-                compact: compact
-            ) {
-                MarkIcon(.star, size: 14, filled: view.starred)
-            } action: {
-                update { $0.starred.toggle() }
-            }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel("Your tags")
             filterMenu
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private func tagToggle(_ tag: QuestionMeta.Tag, label: String) -> some View {
-        let ui = TagUI.of(tag)
-        let on = view.tags.contains(tag)
-        return StateToggle(
-            label: label,
-            hint: ui.hint,
-            on: on,
-            color: Color(ui.color),
-            tint: Color(ui.tint).opacity(ui.tintOpacity),
-            compact: !isRegularWidth
-        ) {
-            MarkIcon(ui.icon, size: 14, filled: on && ui.filled)
-        } action: {
-            update { $0.tags = QuestionBank.toggleTag(tag, in: $0.tags) }
+    @ViewBuilder private var stateToggles: some View {
+        ForEach(QuestionMeta.TAGS, id: \.id) { option in
+            let ui = TagUI.of(option.id)
+            let on = view.tags.contains(option.id)
+            stateToggle(option.label, hint: ui.hint, symbol: ui.icon.symbol(filled: on && ui.filled), on: on, color: Color(ui.color)) {
+                update { $0.tags = QuestionBank.toggleTag(option.id, in: $0.tags) }
+            }
         }
+        stateToggle("Starred", hint: "Your saved questions", symbol: StudyMark.star.symbol(filled: view.starred), on: view.starred, color: .star) {
+            update { $0.starred.toggle() }
+        }
+    }
+
+    /// A study state as the system's button toggle, tinted in the state's colour when on (the web's
+    /// pressed state) and in Ink when off, its tooltip saying what it shows. The system picks the
+    /// label's colour against its fill. iPhone and iPad take the large size, as the pill buttons do,
+    /// for the web's 44 pt touch target.
+    private func stateToggle(_ label: String, hint: String, symbol: String, on: Bool, color: Color, toggle: @escaping () -> Void) -> some View {
+        Toggle(isOn: Binding(get: { on }, set: { _ in
+            picks += 1
+            toggle()
+        })) {
+            Label(label, systemImage: symbol)
+                .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
+                .contentTransition(.symbolEffect(.replace))
+        }
+        .toggleStyle(.button)
+        .buttonStyle(.bordered)
+        #if os(iOS)
+        .controlSize(.large)
+        #endif
+        .tint(on ? color : Color.ink)
+        .help(hint)
+        .accessibilityHint(Text(verbatim: hint))
     }
 
     private var filterMenu: some View {
@@ -933,19 +917,19 @@ struct QuestionBankView: View {
         return Difficulty(rawValue: key).map { AnyView(DifficultyIcon(level: $0)) }
     }
 
-    /// The web's ListSearch: a magnifier, the field and, with text in it, Clear search; Escape clears.
-    /// 16 pt text on iPhone (the web's phone inputs), 13 pt wider; the focus ring rings the whole box.
+    /// iPhone's search, in the page where the web's phone has it (the web's ListSearch): a
+    /// magnifier, the field and, with text in it, the clear button; Escape clears. 44 pt tall with
+    /// the web's 16 pt phone text; a search field to VoiceOver.
     private func searchField(_ label: String) -> some View {
-        let compact = !isRegularWidth
-        return HStack(spacing: 6) {
+        HStack(spacing: 6) {
             Image(systemName: "magnifyingglass")
-                .font(.system(size: 12, weight: .medium))
+                .font(.footnote.weight(.medium))
                 .foregroundStyle(.searchIcon)
                 .accessibilityHidden(true)
             TextField(label, text: Binding(get: { router.questionView.q }, set: { setQuery($0) }),
                       prompt: Text(label).foregroundStyle(Color.searchPlaceholder))
                 .textFieldStyle(.plain)
-                .font(bankFont(compact ? 16 : 13, relativeTo: compact ? .body : .footnote))
+                .font(.inter(.regular, size: 16, relativeTo: .body))
                 .foregroundStyle(.ink)
                 .autocorrectionDisabled()
                 #if os(iOS)
@@ -953,44 +937,30 @@ struct QuestionBankView: View {
                 #endif
                 .submitLabel(.search)
                 .accessibilityLabel(label)
-                .focused($searchFocused)
-                .focusEffectDisabled()
+                .accessibilityAddTraits(.isSearchField)
                 .onKeyPress(.escape) {
                     guard !view.q.isEmpty else { return .ignored }
                     setQuery("")
                     return .handled
                 }
-                .frame(maxWidth: .infinity, minHeight: fieldHeight)
+                .frame(maxWidth: .infinity, minHeight: 44)
             if !view.q.isEmpty {
                 Button { setQuery("") } label: {
-                    // The web's × (lucide X, size-3.5) at every size.
-                    Image(systemName: "xmark")
-                        .font(.system(size: 11, weight: .semibold))
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.body)
+                        .foregroundStyle(.searchIcon)
+                        .frame(width: 44, height: 44)
+                        .contentShape(Rectangle())
                 }
-                .buttonStyle(ClearSearchStyle(height: fieldHeight))
-                .focusEffectDisabled()
+                .buttonStyle(.borderless)
                 .accessibilityLabel("Clear search")
-                // `enter-pop`: in from 0.92 with a fade (only the fade with Reduce Motion); it
-                // goes at once, as the web's does.
-                .transition(.asymmetric(
-                    insertion: reduceMotion ? .opacity : .scale(scale: 0.92).combined(with: .opacity),
-                    removal: .identity
-                ))
+                .transition(.opacity)
             }
         }
         .padding(.leading, 10)
         .background(.surface, in: RoundedRectangle(cornerRadius: 8))
         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.controlBorder))
-        .focusRing(searchFocused, cornerRadius: 8)
         .motion(Motion.reveal, value: view.q.isEmpty)
-    }
-
-    private var fieldHeight: CGFloat {
-        #if os(macOS)
-        38
-        #else
-        44
-        #endif
     }
 
     // MARK: My questions
@@ -1002,11 +972,11 @@ struct QuestionBankView: View {
                 HStack(spacing: 16) {
                     mineCount(count)
                     Spacer(minLength: 0)
-                    addButton(13.5, padding: 16)
+                    addButton
                 }
                 VStack(alignment: .leading, spacing: 12) {
                     mineCount(count)
-                    addButton(13.5, padding: 16)
+                    addButton
                 }
             }
             .padding(.top, 20)
@@ -1016,70 +986,52 @@ struct QuestionBankView: View {
 
     private func mineCount(_ count: Int) -> some View {
         Text(verbatim: QuestionBank.mineLine(count))
-            .font(bankFont(13, relativeTo: .footnote))
+            .font(.inter(.regular, size: 13, relativeTo: .footnote))
             .foregroundStyle(.cardBody)
             .rolling(count, reduceMotion: reduceMotion)
     }
 
-    /// The primary pill at the web's `min-h-11` (44 pt on the Mac too), with its own text size and
-    /// side padding: 13.5 pt and 16 pt over the list, 14 pt and 20 pt in the empty state.
-    private func addButton(_ size: CGFloat, padding: CGFloat) -> some View {
+    /// The web's primary pill with its plus.
+    private var addButton: some View {
         Button { adding = true } label: {
-            SwiftUI.Label("Add question", systemImage: "plus")
-                .font(bankFont(size, .medium, relativeTo: .subheadline))
-                // The pill's own 14 pt sides and 6 pt top and bottom, made up to the web's.
-                .padding(.horizontal, padding - 14)
-                .frame(minHeight: 32)
+            Label("Add question", systemImage: "plus")
         }
-        .buttonStyle(.primary)
+        .pillButton(.primary)
     }
 
     // MARK: Empty
 
+    /// The web's sentence for what emptied the list (no title or icon, as on the web), with its
+    /// Search all questions and Clear filters.
     private func emptyState(_ scope: QuestionBank.Scope) -> some View {
         let empty = QuestionBank.empty(view, scope, progress.state, in: content)
-        return VStack(spacing: 4) {
+        return ContentUnavailableView {
+            EmptyView()
+        } description: {
             Text(verbatim: empty.text)
-                .font(bankFont(13.5, relativeTo: .subheadline))
+                .font(.inter(.regular, size: 13.5, relativeTo: .subheadline))
                 .foregroundStyle(.cardBody)
-                // `leading-normal`: 1.5 × 13.5 pt.
-                .lineSpacing(4)
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 4) { emptyActions(empty, scope, separated: true) }
-                VStack(spacing: 0) { emptyActions(empty, scope, separated: false) }
+        } actions: {
+            if empty.searchAll {
+                emptyAction("Search all questions") { router.questionView = QuestionBank.searchAll(view, scope) }
+            }
+            if empty.clearFilters {
+                emptyAction("Clear filters") { router.questionView = QuestionBank.clearFilters(view, scope, in: content) }
             }
         }
-        .multilineTextAlignment(.center)
-        .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: 448)
-        .frame(maxWidth: .infinity)
-        .padding(.top, 48)
         .modifier(BankColumn(gutter: gutter))
     }
 
-    @ViewBuilder private func emptyActions(_ empty: QuestionBank.Empty, _ scope: QuestionBank.Scope, separated: Bool) -> some View {
-        if empty.searchAll {
-            linkButton("Search all questions") { router.questionView = QuestionBank.searchAll(view, scope) }
-        }
-        if separated && empty.searchAll && empty.clearFilters {
-            Text(verbatim: "·").foregroundStyle(.cardBody).accessibilityHidden(true)
-        }
-        if empty.clearFilters {
-            linkButton("Clear filters") { router.questionView = QuestionBank.clearFilters(view, scope, in: content) }
-        }
-    }
-
-    private func linkButton(_ title: String, action: @escaping () -> Void) -> some View {
+    private func emptyAction(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             Text(title)
-                .font(bankFont(13.5, .medium, relativeTo: .subheadline))
+                .font(.inter(.medium, size: 13.5, relativeTo: .subheadline))
                 .foregroundStyle(.inkStrong)
                 .underline()
                 .frame(minHeight: 44)
-                .contentShape(Rectangle())
         }
-        .buttonStyle(RingStyle(cornerRadius: 0))
-        .focusEffectDisabled()
+        .buttonStyle(.borderless)
     }
 
     // MARK: Changes
@@ -1126,187 +1078,26 @@ private final class SearchTexts {
     }
 }
 
-/// One view tab (`viewTab`): medium 14 (13 at ≤360 pt), Ink Strong when selected, Muted otherwise
-/// (Ink Strong under the pointer), its text in the top 29 pt (30 on touch) over the `pb-[14px]`,
-/// and the 2 pt Bankers' Green underline that slides between tabs along its bottom: 43 pt tall, 44
-/// on touch, where it's also at least 44 pt wide (the web's touch rule).
-private struct ViewTabButton: View {
-    let label: String
-    let shown: String
-    let on: Bool
-    let small: Bool
-    let underline: Namespace.ID
-    let action: () -> Void
+/// The system search field in the toolbar (iPad, Mac), on the views that search; none elsewhere.
+private struct ToolbarSearch: ViewModifier {
+    let enabled: Bool
+    let prompt: String
+    let text: Binding<String>
 
-    @State private var hovering = false
-
-    private var touch: Bool {
-        #if os(macOS)
-        false
-        #else
-        true
-        #endif
-    }
-
-    var body: some View {
-        Button(action: action) {
-            VStack(spacing: 0) {
-                Text(verbatim: shown)
-                    .font(bankFont(small ? 13 : 14, .medium, relativeTo: .subheadline))
-                    .foregroundStyle(on || hovering ? Color.inkStrong : .muted)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .frame(minWidth: touch ? 44 : nil, minHeight: touch ? 30 : 29)
-                Color.clear.frame(height: 12)
-                ZStack {
-                    Color.clear.frame(height: 2)
-                    if on {
-                        Rectangle().fill(.brand).frame(height: 2)
-                            .matchedGeometryEffect(id: "underline", in: underline)
-                    }
-                }
-            }
-            .contentShape(Rectangle())
+    func body(content: Content) -> some View {
+        if enabled {
+            content.searchable(text: text, placement: .toolbar, prompt: Text(verbatim: prompt))
+        } else {
+            content
         }
-        .buttonStyle(RingStyle(cornerRadius: 0))
-        .onHover { hovering = $0 }
-        .motion(Motion.feedback, value: hovering)
-        #if os(iOS)
-        .hoverEffect(.highlight)
-        #endif
-        .accessibilityLabel(Text(verbatim: label))
-        .accessibilityAddTraits(on ? [.isSelected, .isButton] : .isButton)
     }
 }
 
-/// A study-state toggle in its bordered group (Mastered, Weak, Starred): colored with a tint when
-/// on, ink otherwise with the row hover; its tooltip says what it shows.
-private struct StateToggle<Icon: View>: View {
-    let label: String
-    let hint: String
-    let on: Bool
-    let color: Color
-    let tint: Color
-    let compact: Bool
-    @ViewBuilder let icon: () -> Icon
-    let action: () -> Void
-
-    @State private var hovering = false
-
-    /// 44 pt on iPhone (the web's touch rule, no group padding); on iPad 38 pt in a 3 pt group,
-    /// 44 pt in all, and its hit area takes the group's padding too; the web's 30 pt on the Mac.
-    private var height: CGFloat {
-        #if os(macOS)
-        30
-        #else
-        compact ? 44 : 38
-        #endif
-    }
-
-    /// The group's `p-[3px]` inside its 1 pt border (`p-0` on phones). The border is drawn inside
-    /// the group here, so the Mac adds it to the padding to keep the web's 38 pt group.
-    private var groupPadding: CGFloat {
-        #if os(macOS)
-        4
-        #else
-        compact ? 0 : 3
-        #endif
-    }
-
-    var body: some View {
-        Button(action: action) {
-            HStack(spacing: 6) {
-                icon()
-                Text(verbatim: label)
-                    .font(bankFont(12.5, .medium, relativeTo: .footnote))
-                    .lineLimit(1)
-                    .fixedSize()
-            }
-            .padding(.horizontal, compact ? 8 : 10)
-            .frame(minHeight: height)
-            .foregroundStyle(on ? color : hovering ? Color.inkStrong : .ink)
-            .background(on ? tint : hovering ? Color.row : .clear, in: RoundedRectangle(cornerRadius: 6))
-            #if os(iOS)
-            .contentShape(Rectangle().inset(by: -groupPadding))
-            #else
-            .contentShape(Rectangle())
-            #endif
-        }
-        .buttonStyle(RingStyle(cornerRadius: 6))
-        .focusEffectDisabled()
-        .onHover { hovering = $0 }
-        .motion(Motion.feedback, value: hovering)
-        .padding(groupPadding)
-        .background(.surface, in: RoundedRectangle(cornerRadius: 8))
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.controlBorder))
-        .help(hint)
-        .accessibilityHint(Text(verbatim: hint))
-        .accessibilityAddTraits(on ? [.isToggle, .isSelected] : .isToggle)
-        .sensoryFeedback(.selection, trigger: on)
-    }
-}
-
-/// A button drawn by its label alone (no press dimming, as on the web), with DESIGN.md's focus
-/// ring around it when it has keyboard focus.
-private struct RingStyle: ButtonStyle {
-    let cornerRadius: CGFloat
-
-    func makeBody(configuration: Configuration) -> some View {
-        RingFace(label: configuration.label, cornerRadius: cornerRadius)
-    }
-}
-
-private struct RingFace<Label: View>: View {
-    let label: Label
-    let cornerRadius: CGFloat
-    @Environment(\.isFocused) private var isFocused
-
-    var body: some View {
-        label.focusRing(isFocused, cornerRadius: cornerRadius)
-    }
-}
-
-/// The search box's clear button: 28 pt with a rounded Row hover (`size-7`, `mr-1` on the Mac), a
-/// 44 pt target on touch.
-private struct ClearSearchStyle: ButtonStyle {
-    let height: CGFloat
-
-    func makeBody(configuration: Configuration) -> some View {
-        ClearSearchFace(label: configuration.label, height: height)
-    }
-}
-
-private struct ClearSearchFace<Label: View>: View {
-    let label: Label
-    let height: CGFloat
-    @Environment(\.isFocused) private var isFocused
-    @State private var hovering = false
-
-    var body: some View {
-        label
-            .foregroundStyle(hovering ? Color.inkStrong : .searchIcon)
-            .frame(width: 28, height: 28)
-            .background(hovering ? Color.row : .clear, in: RoundedRectangle(cornerRadius: 4))
-            .focusRing(isFocused, cornerRadius: 4)
-            .motion(Motion.feedback, value: hovering)
-            .onHover { hovering = $0 }
-            #if os(macOS)
-            .padding(.trailing, 4)
-            .frame(height: height)
-            #else
-            .frame(width: 44, height: height)
-            #endif
-            .contentShape(Rectangle())
-    }
-}
-
-/// The toolbar's items left to right, wrapping onto new lines, each line centered vertically. The
-/// last item (Filters with its chips) takes the rest of its line, so its chips flow beside it. With
-/// `flexibleFirst` (iPad and Mac), the first item, the search box, is laid out at its 200 pt basis
-/// and then grows into what's left of its line, up to 340 pt (the web's `flex: 1 1 200px`).
+/// The toolbar's items left to right, wrapping onto new lines, each line centered vertically (the
+/// web's `flex-wrap items-center`; SwiftUI has no wrapping layout). The last item (Filters with its
+/// chips) takes the rest of its line, so its chips flow beside it.
 private struct ToolbarFlow: Layout {
     var spacing: CGFloat
-    var flexibleFirst = false
 
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         arrange(proposal.width ?? .infinity, subviews).size
@@ -1319,27 +1110,12 @@ private struct ToolbarFlow: Layout {
     }
 
     private func arrange(_ width: CGFloat, _ subviews: Subviews) -> (frames: [CGRect], size: CGSize) {
-        guard flexibleFirst, width.isFinite, !subviews.isEmpty else {
-            let plain = lay(width, subviews, first: nil)
-            return (plain.frames, plain.size)
-        }
-        // The first line's right edge with the search at its basis; what's left of it goes to the search.
-        let basis = lay(width, subviews, first: QuestionBank.searchBasis)
-        let line = basis.lines.first ?? []
-        let right = line.map { basis.frames[$0].maxX }.max() ?? 0
-        let grown = lay(width, subviews, first: QuestionBank.searchWidth(leftover: width - right))
-        return (grown.frames, grown.size)
-    }
-
-    /// The items in lines, the first one proposed `first` wide when given.
-    private func lay(_ width: CGFloat, _ subviews: Subviews, first: CGFloat?) -> (frames: [CGRect], size: CGSize, lines: [[Int]]) {
         var frames: [CGRect] = []
         var lines: [[Int]] = [[]]
         var x: CGFloat = 0, y: CGFloat = 0, lineHeight: CGFloat = 0, widest: CGFloat = 0
         for (i, view) in subviews.enumerated() {
             let last = i == subviews.count - 1
             func measure(_ room: CGFloat) -> CGSize {
-                if i == 0, let first { return view.sizeThatFits(ProposedViewSize(width: first, height: nil)) }
                 let proposal = ProposedViewSize(width: room.isFinite ? room : nil, height: nil)
                 if last { return view.sizeThatFits(proposal) }
                 let ideal = view.sizeThatFits(.unspecified)
@@ -1365,7 +1141,7 @@ private struct ToolbarFlow: Layout {
             for i in line { frames[i].origin.y += (height - frames[i].height) / 2 }
         }
         let bottom = frames.map(\.maxY).max() ?? 0
-        return (frames, CGSize(width: width.isFinite ? width : widest, height: bottom), lines)
+        return (frames, CGSize(width: width.isFinite ? width : widest, height: bottom))
     }
 }
 
@@ -1387,28 +1163,11 @@ private struct BankColumn: ViewModifier {
 }
 
 private extension View {
-    /// DESIGN.md's focus ring: 2 pt Progress Green, 3 pt outside the control, never animated.
-    func focusRing(_ on: Bool, cornerRadius: CGFloat) -> some View {
-        overlay {
-            if on {
-                RoundedRectangle(cornerRadius: cornerRadius == 0 ? 0 : cornerRadius + 5)
-                    .strokeBorder(.focus, lineWidth: 2)
-                    .padding(-5)
-                    .allowsHitTesting(false)
-            }
-        }
-    }
-
     /// A count that rolls to its new number, or fades with Reduce Motion.
     func rolling(_ value: Int, reduceMotion: Bool) -> some View {
         contentTransition(reduceMotion ? .opacity : .numericText(value: Double(value)))
             .motion(Motion.control, value: value)
     }
-}
-
-/// Inter at an exact web size, scaling with Dynamic Type.
-private func bankFont(_ size: CGFloat, _ weight: TextStyle.Weight = .regular, relativeTo style: Font.TextStyle) -> Font {
-    .custom(weight.postScriptName, size: size, relativeTo: style)
 }
 
 #Preview {

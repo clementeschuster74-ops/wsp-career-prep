@@ -202,13 +202,4 @@ struct QuestionBankTests {
         QuestionBank.removing("sort", in: &view)
         #expect(view.difficulties.isEmpty && view.scores.isEmpty && view.sort == .number)
     }
-
-    /// The toolbar's search box (`flex: 1 1 200px`, `max-w-[340px]`): 200 pt with nothing left on
-    /// its line, growing into what is, up to 340 pt.
-    @Test func searchBoxWidth() {
-        #expect(QuestionBank.searchWidth(leftover: -30) == 200)
-        #expect(QuestionBank.searchWidth(leftover: 0) == 200)
-        #expect(QuestionBank.searchWidth(leftover: 96) == 296)
-        #expect(QuestionBank.searchWidth(leftover: 500) == 340)
-    }
 }

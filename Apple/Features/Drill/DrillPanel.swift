@@ -10,23 +10,28 @@ import SwiftUI
 // Wandering past the question twice earns an offer to continue in the question's study session,
 // which then runs right here (D-25), saved as one of that session's conversations.
 //
-// The host (QuestionDetailView) places it: docked beside the card on iPad and Mac (D-01), full
-// screen on iPhone. The host also owns its model, one per question as the web keys the panel, so
-// moving between the dock and the cover (an iPad crossing compact and regular in Split View or
-// Stage Manager) keeps the conversation, the voice and a reply on its way. The panel itself is the
-// same everywhere: the web's header (Coach mark, Coach,
-// the number, Open in AI Coach, Close), the conversation scrolling between, the composer pinned at
-// the bottom in `.safeAreaInset(edge: .bottom)` so it rides above the keyboard.
+// The host (QuestionDetailView) places it: docked beside the card on iPad and Mac (D-01), a
+// full-screen cover on iPhone. The host also owns its model, one per question as the web keys the
+// panel, so moving between the dock and the cover (an iPad crossing compact and regular in Split
+// View or Stage Manager) keeps the conversation, the voice and a reply on its way.
 //
-// iPhone presentation, against the web at 375 px (the panel is full screen there too): nothing is
-// moved or hidden. The web's own panel header stays in place of a system navigation bar, since it
-// is the drill's component (its Close, its Open in AI Coach and the question's number) and the
-// drill is a full-screen cover with no stack to navigate. One column as on the web; the student's
-// bubbles keep the web's phone width (88%). Adaptations: the number drops out of the header when
-// it doesn't fit (the web hides it under 360 px; at accessibility sizes it is the same rule), and
-// at the largest sizes Open in AI Coach becomes its arrow alone, keeping its label for VoiceOver.
-// A chat drill doesn't raise the keyboard on open on iPhone (iOS Safari doesn't either, the web's
-// focus there only places the caret); iPad and Mac focus the message box as the web does.
+// Native, against the web: the conversation scrolls between a top and the composer, which rides
+// in `safeAreaBar(edge: .bottom)`: above the keyboard, with the system's scroll-edge effect under
+// it. Buttons are the system's (`.borderless` in the header, `.bordered` option rows on the result,
+// the brand pill for the study handoff), with the system's hover, press and focus ring.
+//
+// What moved, at compact width (the iPhone cover): the web's panel header gives way to the system
+// navigation bar, since a full-screen cover is a modal task and the HIG gives it a bar with a
+// standard Close. Close (`xmark`, "Close Coach", Esc on a hardware keyboard) leads, the Coach mark
+// and Coach take the title with the number as its subtitle, and "Open in AI Coach ↗" trails, for
+// bank questions only. The drill has no Stop (the web's neither), so Esc always means Close. The
+// docked panel keeps the web's header (`DrillHeader`): Coach mark, Coach, the number where it
+// fits, Open in AI Coach, Close; it drops the number, then Open's label (kept for VoiceOver), when
+// they don't fit, as the web hides the number under 360 px.
+//
+// One column as on the web; the student's bubbles keep the web's phone width (88%) at compact
+// width. A chat drill doesn't raise the keyboard on open on iPhone (iOS Safari doesn't either, the
+// web's focus there only places the caret); iPad and Mac focus the message box as the web does.
 // The Practice a different question picker is a sheet (the web's dialog, full screen at 375 px).
 
 // MARK: - Model
@@ -715,49 +720,107 @@ struct DrillPanel: View {
     }
 
     var body: some View {
+        panel
+            .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { bottomSafeArea = $0 }
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(model.stage.isStudy ? "Study session" : "Drill")
+            .task {
+                model.begin()
+                // Only take keyboard focus when nothing else has it; an iPhone keeps its keyboard down.
+                if model.startMode == .chat && regular { field = true }
+            }
+            // Ask Coach with the drill already open: focus goes into the message box (Q-66).
+            .onChange(of: focusComposer) { field = true }
+            .onChange(of: Heard(transcript: model.speech.transcript, error: model.speech.error, dictating: model.dictating)) {
+                model.rememberDictation()
+            }
+            .onChange(of: model.speech.transcript) { model.heard() }
+            .task(id: PauseKey(on: model.pauseEndsTurn, transcript: model.speech.transcript)) {
+                guard model.pauseEndsTurn else { return }
+                try? await Task.sleep(for: DrillPanelModel.PAUSE)
+                if !Task.isCancelled { model.finishTurn() }
+            }
+            .sensoryFeedback(.success, trigger: model.results)
+            // The picker presents its own sheet and hands the question back after it closes.
+            .background {
+                if picking {
+                    QuestionPicker(
+                        lessonId: model.base.lesson,
+                        title: "Practice a different question",
+                        note: "The Coach asks it here next. Its answer stays hidden."
+                    ) { picked in
+                        picking = false
+                        if let picked, picked.id != model.base.id {
+                            onSwitchQuestion?(picked)
+                        } else {
+                            field = true
+                        }
+                    }
+                }
+            }
+    }
+
+    /// Docked (regular width), the web's panel header; in the iPhone cover (compact width, the only
+    /// place the host presents it), the system navigation bar.
+    @ViewBuilder private var panel: some View {
+        #if os(iOS)
+        if regular {
+            docked
+        } else {
+            NavigationStack {
+                conversation
+                    .background(.page)
+                    .navigationTitle("Coach")
+                    .navigationSubtitle(model.base.number)
+                    .navigationBarTitleDisplayMode(.inline)
+                    .toolbar { coverToolbar }
+            }
+        }
+        #else
+        docked
+        #endif
+    }
+
+    private var docked: some View {
         VStack(spacing: 0) {
             DrillHeader(number: model.base.number, onOpenInCoach: openInCoach, onClose: onClose)
             conversation
         }
         .background(.page)
-        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { bottomSafeArea = $0 }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(model.stage.isStudy ? "Study session" : "Drill")
-        .task {
-            model.begin()
-            // Only take keyboard focus when nothing else has it; an iPhone keeps its keyboard down.
-            if model.startMode == .chat && regular { field = true }
+    }
+
+    #if os(iOS)
+    /// The cover's bar: the standard Close (Esc on a hardware keyboard), the Coach mark with Coach
+    /// over the number, and Open in AI Coach for bank questions.
+    @ToolbarContentBuilder private var coverToolbar: some ToolbarContent {
+        ToolbarItem(placement: .cancellationAction) {
+            Button(role: .close, action: onClose)
+                // The picker's sheet has its own Esc (its Cancel) while it's up.
+                .keyboardShortcut(picking ? nil : .cancelAction)
+                .accessibilityLabel("Close Coach")
         }
-        // Ask Coach with the drill already open: focus goes into the message box (Q-66).
-        .onChange(of: focusComposer) { field = true }
-        .onChange(of: Heard(transcript: model.speech.transcript, error: model.speech.error, dictating: model.dictating)) {
-            model.rememberDictation()
+        // `.title`, not `.principal`: it replaces only the title, so the number stays as the
+        // navigation subtitle under it.
+        ToolbarItem(placement: .title) {
+            Label {
+                Text("Coach").font(.inter(.semibold, size: 15, relativeTo: .headline)).foregroundStyle(.inkStrong)
+            } icon: {
+                CoachMark(size: 22).foregroundStyle(.brand)
+            }
+            .labelStyle(.titleAndIcon)
+            .accessibilityAddTraits(.isHeader)
         }
-        .onChange(of: model.speech.transcript) { model.heard() }
-        .task(id: PauseKey(on: model.pauseEndsTurn, transcript: model.speech.transcript)) {
-            guard model.pauseEndsTurn else { return }
-            try? await Task.sleep(for: DrillPanelModel.PAUSE)
-            if !Task.isCancelled { model.finishTurn() }
-        }
-        .sensoryFeedback(.success, trigger: model.results)
-        // The picker presents its own sheet and hands the question back after it closes.
-        .background {
-            if picking {
-                QuestionPicker(
-                    lessonId: model.base.lesson,
-                    title: "Practice a different question",
-                    note: "The Coach asks it here next. Its answer stays hidden."
-                ) { picked in
-                    picking = false
-                    if let picked, picked.id != model.base.id {
-                        onSwitchQuestion?(picked)
-                    } else {
-                        field = true
-                    }
+        if let openInCoach {
+            ToolbarItem(placement: .primaryAction) {
+                Button(action: openInCoach) {
+                    Text("Open in AI Coach \(Image(systemName: "arrow.up.right"))")
                 }
+                .tint(.brand)
+                .accessibilityLabel("Open in AI Coach")
             }
         }
     }
+    #endif
 
     /// Open in AI Coach: the mic and the voice stop first, then the question goes to the Coach.
     private var openInCoach: (() -> Void)? {
@@ -788,7 +851,9 @@ struct DrillPanel: View {
             } action: { _, height in
                 viewport = height
             }
-            .safeAreaInset(edge: .bottom, spacing: 0) { composer }
+            // A bar, not an inset: it rides above the keyboard the same way, and the conversation
+            // gets the system's scroll-edge effect under it.
+            .safeAreaBar(edge: .bottom, spacing: 0) { composer }
             // The conversation is part of the page: as it grows, the newest message stays in view
             // above the message box. A result is read from the top, so it scrolls to the score.
             .onChange(of: model.messages.count) {
@@ -878,7 +943,7 @@ struct DrillPanel: View {
         case .handoff:
             VStack(alignment: .leading, spacing: 12) {
                 Text(m.text)
-                    .font(Inter.font(.regular, 15, .body))
+                    .font(.inter(.regular, size: 15, relativeTo: .body))
                     .lineSpacing(Inter.leading(15, 1.6))
                     .foregroundStyle(.ink)
                     .fixedSize(horizontal: false, vertical: true)
@@ -886,15 +951,11 @@ struct DrillPanel: View {
                     Button {
                         _ = model.becomeStudy()
                     } label: {
-                        // The web's px-4 py-2 over the pill's own 14 and 6.
                         Text("Continue as study session: \(lesson.title)")
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, 2)
-                            .padding(.vertical, 2)
-                            .frame(minHeight: 44)
                     }
-                    .buttonStyle(.brand)
+                    .pillButton(.brand)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -924,7 +985,7 @@ struct DrillPanel: View {
             level: { model.speech.level() },
             onDictate: { model.toggleDictate() },
             onVoice: { model.enterVoice() },
-            // Next and closing live on the card and the panel's header; files have no place in a
+            // Next and closing live on the card and the bar (or header); files have no place in a
             // spoken answer's scoring, so the one action is another question.
             actions: onSwitchQuestion == nil ? [] : [switchQuestion],
             error: model.showing == .chat ? model.speech.error : nil,
@@ -942,7 +1003,6 @@ struct DrillPanel: View {
             .padding(.bottom, max(0, 20 - bottomSafeArea))
             .frame(maxWidth: 768)
             .frame(maxWidth: .infinity)
-            .background(.page)
     }
 
     private var switchQuestion: ComposerAction {
@@ -977,13 +1037,13 @@ private struct DrillHeader: View {
         HStack(spacing: 10) {
             CoachMark(size: 22).foregroundStyle(.brand)
             Text("Coach")
-                .font(Inter.font(.semibold, 15, .headline))
+                .font(.inter(.semibold, size: 15, relativeTo: .headline))
                 .foregroundStyle(.inkStrong)
                 .accessibilityAddTraits(.isHeader)
                 .fixedSize()
             if showsNumber {
                 Text(number)
-                    .font(Inter.font(.regular, 13, .footnote))
+                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
                     .foregroundStyle(.muted)
                     .fixedSize()
             }
@@ -998,20 +1058,23 @@ private struct DrillHeader: View {
                             .font(.system(size: 11, weight: .semibold))
                             .accessibilityHidden(true)
                     }
-                    .font(Inter.font(.medium, 12.5, .footnote))
+                    .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
                     .foregroundStyle(.brand)
                     .padding(.horizontal, 8)
                     .frame(minWidth: 44, minHeight: 44)
+                    .contentShape(.rect)
                 }
-                .buttonStyle(PanelButtonStyle())
+                .buttonStyle(.borderless)
                 .accessibilityLabel("Open in AI Coach")
             }
             Button(action: onClose) {
                 Image(systemName: "xmark")
                     .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(.iconMuted)
                     .frame(width: 44, height: 44)
+                    .contentShape(.rect)
             }
-            .buttonStyle(PanelButtonStyle(hoverInk: true))
+            .buttonStyle(.borderless)
             .accessibilityLabel("Close Coach")
             .help("Close")
         }
@@ -1068,7 +1131,7 @@ struct DrillResultCard: View {
             }
             if !missed.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
-                    Text("What you missed").font(Inter.font(.semibold, 14.5, .body))
+                    Text("What you missed").font(.inter(.semibold, size: 14.5, relativeTo: .body))
                     VStack(alignment: .leading, spacing: 4) {
                         ForEach(Array(missed.enumerated()), id: \.offset) { _, line in
                             HStack(alignment: .firstTextBaseline, spacing: 8) {
@@ -1090,36 +1153,41 @@ struct DrillResultCard: View {
                 }
             }
             VStack(alignment: .leading, spacing: 8) {
-                Text("What do you want to do next?").font(Inter.font(.semibold, 14.5, .body))
+                Text("What do you want to do next?").font(.inter(.semibold, size: 14.5, relativeTo: .body))
                 VStack(spacing: 8) {
                     ForEach(Self.options(ten: ten, study: onStudy != nil, next: onNext != nil), id: \.label) { option in
                         Button {
                             act(option.label)
                         } label: {
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(option.label).font(Inter.font(.medium, 13.5, .subheadline))
+                                Text(option.label)
+                                    .font(.inter(.medium, size: 13.5, relativeTo: .subheadline))
+                                    .foregroundStyle(.inkStrong)
                                 Text(option.detail)
-                                    .font(Inter.font(.regular, 12.5, .footnote))
+                                    .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
                                     .lineSpacing(Inter.leading(12.5, 1.375))
                                     .foregroundStyle(.cardBody)
                             }
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.horizontal, 12)
-                            .padding(.vertical, 10)
+                            // The web's py-2.5 over the system's own inset.
+                            .padding(.vertical, 4)
                         }
-                        .buttonStyle(PanelButtonStyle(bordered: true))
+                        // The web's outlined option row (rounded-lg) as the system's bordered button.
+                        .buttonStyle(.bordered)
+                        .buttonBorderShape(.roundedRectangle(radius: 8))
+                        .tint(.ink)
                     }
                 }
             }
             if score.by == .rules {
                 Text(Self.RULES)
-                    .font(Inter.font(.regular, 11, .caption2))
+                    .font(.inter(.regular, size: 11, relativeTo: .caption2))
                     .foregroundStyle(.muted)
             }
         }
-        .font(Inter.font(.regular, 14.5, .body))
+        .font(.inter(.regular, size: 14.5, relativeTo: .body))
         .lineSpacing(Inter.leading(14.5, 1.6))
         .foregroundStyle(.inkStrong)
         .fixedSize(horizontal: false, vertical: true)
@@ -1129,10 +1197,10 @@ struct DrillResultCard: View {
     }
 
     private func scoreLine(_ ten: Int) -> some View {
-        let main = Text("Score: \(ten)/10").font(Inter.font(.semibold, 15, .headline))
+        let main = Text("Score: \(ten)/10").font(.inter(.semibold, size: 15, relativeTo: .headline))
         // The web's `ml-2` before First try: an en space.
         let first = score.first.map {
-            Text("\u{2002}First try: \($0)/10").font(Inter.font(.regular, 13, .footnote)).foregroundStyle(.muted)
+            Text("\u{2002}First try: \($0)/10").font(.inter(.regular, size: 13, relativeTo: .footnote)).foregroundStyle(.muted)
         } ?? Text(verbatim: "")
         return Text("\(main)\(first)")
             .monospacedDigit()
@@ -1158,7 +1226,7 @@ private struct ConversationText: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .font(Inter.font(.regular, 16, .body))
+            .font(.inter(.regular, size: 16, relativeTo: .body))
             .lineSpacing(Inter.leading(16, student ? 1.6 : 1.68))
             .foregroundStyle(.ink)
             .fixedSize(horizontal: false, vertical: true)
@@ -1166,53 +1234,8 @@ private struct ConversationText: ViewModifier {
     }
 }
 
-/// The panel's quiet buttons: Row Tint on hover or press, 8 pt corners, DESIGN.md's focus ring.
-/// `hoverInk` turns Icon Muted to Ink Strong on hover (Close); `bordered` adds the result card's
-/// Card Border Hover outline.
-private struct PanelButtonStyle: ButtonStyle {
-    var hoverInk = false
-    var bordered = false
-
-    func makeBody(configuration: Configuration) -> some View {
-        PanelButton(configuration: configuration, hoverInk: hoverInk, bordered: bordered)
-    }
-}
-
-private struct PanelButton: View {
-    let configuration: ButtonStyleConfiguration
-    let hoverInk: Bool
-    let bordered: Bool
-
-    @Environment(\.isFocused) private var isFocused
-    @State private var hovering = false
-
-    var body: some View {
-        let lit = hovering || configuration.isPressed
-        configuration.label
-            .foregroundStyle(hoverInk ? (lit ? Color.inkStrong : Color.iconMuted) : Color.inkStrong)
-            .background {
-                if lit { RoundedRectangle(cornerRadius: 8).fill(.row) }
-            }
-            .overlay {
-                if bordered { RoundedRectangle(cornerRadius: 8).strokeBorder(.cardBorderHover, lineWidth: 1) }
-            }
-            .contentShape(.rect(cornerRadius: 8))
-            .motion(Motion.feedback, value: lit)
-            .overlay {
-                if isFocused { RoundedRectangle(cornerRadius: 11).strokeBorder(.focus, lineWidth: 2).padding(-3) }
-            }
-            .focusEffectDisabled()
-            .onHover { hovering = $0 }
-    }
-}
-
-/// Inter at the web's exact pixel sizes where no text style matches, scaling with Dynamic Type.
+/// The extra space a CSS line height adds over Inter's own (about 1.21 of the size).
 private enum Inter {
-    static func font(_ weight: TextStyle.Weight, _ size: CGFloat, _ relativeTo: Font.TextStyle) -> Font {
-        .custom(weight.postScriptName, size: size, relativeTo: relativeTo)
-    }
-
-    /// The extra space a CSS line height adds over Inter's own (about 1.21 of the size).
     static func leading(_ size: CGFloat, _ lineHeight: CGFloat) -> CGFloat {
         max(0, (lineHeight - 1.21) * size)
     }
