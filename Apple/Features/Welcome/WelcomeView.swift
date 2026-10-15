@@ -167,6 +167,14 @@ enum Welcome {
         formatted(date, "yyyy-MM-dd")
     }
 
+    /// The date after a tap on the iOS calendar, which holds a set of days with at most the chosen
+    /// one in it: the day just added (the later one, should there be two), or none when the chosen
+    /// day was tapped again.
+    static func pick(_ days: Set<DateComponents>, previous: String, calendar: Calendar = .current) -> String {
+        let texts = Set(days.compactMap { calendar.date(from: $0).map(dayText) })
+        return texts.subtracting([previous]).max() ?? (texts.isEmpty ? "" : previous)
+    }
+
     /// CSS `clamp(low, preferred, high)`.
     static func clamp(_ low: CGFloat, _ preferred: CGFloat, _ high: CGFloat) -> CGFloat {
         min(max(low, preferred), high)
@@ -609,12 +617,15 @@ private struct RoleChoice: View {
 }
 
 /// The interview date, the same one Progress counts down to, from today on; optional (W-11). The
-/// system's calendar, shown inline. It always shows a day (today until the student picks one), so
-/// only the student's own pick writes the date, and Continue waits for it as the web's empty input
-/// does. Today itself is picked by choosing another day first.
+/// system's calendar, shown inline, writes only the student's own pick, so Continue waits for it as
+/// the web's empty input does. On iOS it is the multiple-date calendar keeping one day, the one
+/// system calendar with nothing chosen until a tap (tapping the chosen day clears it). The Mac has
+/// no such calendar: its calendar always shows a day (today until the student picks one), so a tap
+/// while nothing is chosen records the day it shows.
 private struct DateField: View {
     @Binding var date: String
     var focus: FocusState<WelcomeFocus?>.Binding
+    @Environment(\.calendar) private var calendar
 
     private let explainer = "Progress counts down to it, and the placement test plans your weeks around it."
 
@@ -623,13 +634,23 @@ private struct DateField: View {
             QuestionHeading(text: "When is your interview?")
             Subline(text: explainer)
                 .padding(.top, 16)
-            calendar
+            picker
                 .padding(.top, 32)
         }
     }
 
-    private var calendar: some View {
-        let today = Calendar.current.startOfDay(for: Date(timeIntervalSince1970: Progress.now() / 1000))
+    private var picker: some View {
+        let today = calendar.startOfDay(for: Date(timeIntervalSince1970: Progress.now() / 1000))
+        #if os(iOS)
+        let days = Binding(
+            get: { Set(Welcome.day(date).map { [calendar.dateComponents([.calendar, .era, .year, .month, .day], from: $0)] } ?? []) },
+            set: { date = Welcome.pick($0, previous: date, calendar: calendar) })
+        return MultiDatePicker("When is your interview?", selection: days, in: today...)
+            .labelsHidden()
+            .frame(maxWidth: 400)
+            .focused(focus, equals: .date)
+            .accessibilityHint(explainer)
+        #else
         return DatePicker(
             "When is your interview?",
             selection: Binding(get: { Welcome.day(date) ?? today }, set: { date = Welcome.dayText($0) }),
@@ -638,9 +659,11 @@ private struct DateField: View {
         )
         .datePickerStyle(.graphical)
         .labelsHidden()
+        .simultaneousGesture(TapGesture().onEnded { if date.isEmpty { date = Welcome.dayText(today) } })
         .frame(maxWidth: 400)
         .focused(focus, equals: .date)
         .accessibilityHint(explainer)
+        #endif
     }
 }
 
