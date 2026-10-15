@@ -819,7 +819,6 @@ private struct StepCount: View {
                 .monospacedDigit()
                 .lineLimit(1)
                 .fixedSize()
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         }
         .opacity(counted ? 1 : 0)
         .accessibilityHidden(!counted)
@@ -944,7 +943,6 @@ private struct QuestionHeading: View {
             .foregroundStyle(.inkStrong)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 }
 
