@@ -53,7 +53,7 @@ enum Sessions {
     struct Found: Hashable, Sendable {
         /// The topic's name, as `Chapter.name`.
         var chapter: String
-        var section: Section
+        var section: CurriculumSection
         var lesson: Lesson
     }
 
