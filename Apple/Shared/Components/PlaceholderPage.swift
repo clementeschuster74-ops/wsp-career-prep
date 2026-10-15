@@ -103,6 +103,9 @@ struct PlaceholderPage: View {
 struct EmptyState<Icon: View, Detail: View, Actions: View>: View {
     let title: String
     let message: String?
+    /// The title's style where the web uses a page heading (`.headline`, the not-connected pages'
+    /// 28 pt); nil is the web's 22 pt empty-state title.
+    let titleStyle: TextStyle?
     let icon: Icon
     let detail: Detail
     let actions: Actions
@@ -110,12 +113,14 @@ struct EmptyState<Icon: View, Detail: View, Actions: View>: View {
     init(
         _ title: String,
         message: String? = nil,
+        titleStyle: TextStyle? = nil,
         @ViewBuilder icon: () -> Icon,
         @ViewBuilder detail: () -> Detail = { EmptyView() },
         @ViewBuilder actions: () -> Actions = { EmptyView() }
     ) {
         self.title = title
         self.message = message
+        self.titleStyle = titleStyle
         self.icon = icon()
         self.detail = detail()
         self.actions = actions()
@@ -132,8 +137,8 @@ struct EmptyState<Icon: View, Detail: View, Actions: View>: View {
         ContentUnavailableView {
             Label {
                 Text(title)
-                    .font(.custom(TextStyle.Weight.semibold.postScriptName, size: 22, relativeTo: .title2))
-                    .tracking(-0.015 * 22)
+                    .font(titleStyle?.font ?? .inter(.semibold, size: 22, relativeTo: .title2))
+                    .tracking(titleStyle?.tracking ?? -0.015 * 22)
                     .foregroundStyle(.ink)
                     .accessibilityAddTraits(.isHeader)
             } icon: {
@@ -144,7 +149,7 @@ struct EmptyState<Icon: View, Detail: View, Actions: View>: View {
                 if let message {
                     // The web's `max-w-md text-sm leading-6 text-muted`.
                     Text(message)
-                        .font(.custom(TextStyle.Weight.regular.postScriptName, size: 14, relativeTo: .body))
+                        .font(.inter(.regular, size: 14, relativeTo: .body))
                         .lineSpacing(7)
                         .foregroundStyle(.muted)
                         .frame(maxWidth: 448)
