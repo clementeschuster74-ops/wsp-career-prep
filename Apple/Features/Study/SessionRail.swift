@@ -321,13 +321,14 @@ private struct RailContent: View {
             if let new = props.onNewConversation {
                 // `.study-rail-new`: the web's outlined pill, 13 pt, its icon 16 px at stroke 1.75.
                 Button { new() } label: {
-                    HStack(spacing: 6) {
-                        Image(systemName: "plus.bubble")
-                            .font(.system(size: 15, weight: .regular))
-                            .accessibilityHidden(true)
+                    Label {
                         Text("New conversation")
                             .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                    } icon: {
+                        Image(systemName: "plus.bubble")
+                            .font(.system(size: 15, weight: .regular))
                     }
+                    .labelStyle(.titleAndIcon)
                     .outlinedPill()
                 }
                 .buttonStyle(.plain)
