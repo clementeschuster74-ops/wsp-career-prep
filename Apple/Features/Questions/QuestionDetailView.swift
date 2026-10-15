@@ -25,8 +25,8 @@ import SwiftUI
 // The card's own breadcrumb stays as the web draws it.
 //
 // iPhone (the web at 375 px):
-// - Filters and Contents are the web's icons (already icon-only at 375 px), Filters with its
-//   count badge. Filters opens a sheet (medium and large detents) with the web panel's content
+// - Filters and Contents are system bar buttons with the web's icons and labels (the bar shows the
+//   icons, as the web's 375 px row does), Filters with its count beside it. Filters opens a sheet (medium and large detents) with the web panel's content
 //   (the Browsing line, the filter buttons, Clear all) in place of the web's popover; Contents
 //   opens a sheet with the web drawer's content (full width on the web's phone too).
 // - Back / N of M / Next is a bar fixed at the bottom (`.safeAreaInset`), as the web fixes it
@@ -38,8 +38,8 @@ import SwiftUI
 // Nothing else moved: the card's own components (the reveal button full width, the marks, the
 // chips, the … menu) are the web's at 375 px.
 //
-// iPad and Mac follow the web at Laptop L: Filters and Contents are the bar's text items (the
-// web's labels, Filters with its count), the Filters popover, the Contents drawer sliding in from
+// iPad and Mac follow the web at Laptop L: Filters and Contents are the same bar buttons (the
+// icon, and the label where the toolbar shows titles), the Filters popover, the Contents drawer sliding in from
 // the right edge (420 pt), Shortcuts, the card's edges on pointer hover, and the drill docked at
 // the right edge beside the card, its left edge dragging it wider or narrower (340 pt to 60% of
 // the window, arrow keys, Home and End, Return or a double click to reset; the width is
@@ -288,21 +288,16 @@ struct QuestionDetailView: View {
 
     // MARK: - Filters and Contents
 
-    /// The bar's Filters: the web's icon on iPhone (as at 375 px), its "Filters" label on iPad and
-    /// Mac, with the count of filters on either way.
+    /// The bar's Filters: the web's sliders icon and "Filters" as a system bar button (the icon in
+    /// an iOS bar, the icon and title where the toolbar shows titles), with the count of filters on
+    /// beside it (toolbar items have no system badge).
     private func filtersButton(_ walk: QuestionWalk) -> some View {
         let on = walk.filters.count
-        return barButton(open: filtersOpen) {
+        return Button {
             filtersOpen.toggle()
         } label: {
             HStack(spacing: 8) {
-                if regular {
-                    Text(verbatim: "Filters")
-                } else {
-                    Image(systemName: "slider.horizontal.3")
-                        .font(.system(size: 17, weight: .medium))
-                        .accessibilityHidden(true)
-                }
+                Label("Filters", systemImage: "slider.horizontal.3")
                 if on > 0 {
                     Text(verbatim: "\(on)")
                         .font(webFont(10.5, .semibold))
@@ -345,34 +340,10 @@ struct QuestionDetailView: View {
         }
     }
 
-    /// The bar's Contents: the web's icon on iPhone, its "Contents" label on iPad and Mac.
+    /// The bar's Contents: the web's list icon and "Contents" as a system bar button.
     private func contentsButton() -> some View {
-        barButton(open: false) {
+        Button("Contents", systemImage: "list.number") {
             contentsOpen = true
-        } label: {
-            if regular {
-                Text(verbatim: "Contents")
-            } else {
-                Image(systemName: "list.number")
-                    .font(.system(size: 17, weight: .medium))
-                    .accessibilityHidden(true)
-            }
-        }
-        .accessibilityLabel(Text(verbatim: "Contents"))
-    }
-
-    /// A bar button: the system's text item on iPad and Mac; on iPhone the web's icon button as
-    /// built (44 pt, the top row's tint when pressed or open).
-    @ViewBuilder private func barButton<Face: View>(open: Bool, action: @escaping () -> Void, @ViewBuilder label: () -> Face) -> some View {
-        if regular {
-            Button(action: action, label: label)
-        } else {
-            Button(action: action) {
-                label()
-                    .font(webFont(13.5))
-                    .frame(minWidth: 44, minHeight: 44)
-            }
-            .buttonStyle(TopRowStyle(muted: false, open: open))
         }
     }
 
