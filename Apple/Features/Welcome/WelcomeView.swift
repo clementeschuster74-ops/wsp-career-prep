@@ -20,8 +20,8 @@ import SwiftUI
 // - The buttons sit under the step and pin to the bottom edge, above the home indicator and the
 //   keyboard, when the step and its buttons don't fit (the web's sticky action bar, W-07): with
 //   the name's keyboard up, Continue stays in reach.
-// - The role choices are checkmark rows in one list with the web's border (the web's radios), as
-//   the profile's "Preparing for" reads; choosing one sets the role at once and taps a selection
+// - The role choices are the web's six bordered cards (its radios), the chosen one Brand Soft
+//   with a Brand border and a checkmark; choosing one sets the role at once and taps a selection
 //   haptic. The Mac's is the system radio group.
 // - The date is the system's calendar shown inline (from today on), not the web's date input:
 //   nothing is saved until the student picks a day, so Continue waits as on the web.
@@ -29,8 +29,8 @@ import SwiftUI
 // - Enter goes on and Escape follows the web's rules on a hardware keyboard (W-17); focus starts
 //   on each step's field, chosen role or main button (W-22).
 // iPad and Mac follow Laptop L: the same column with the web's wider sizes (the clamp()s read the
-// window's width) and the labelled Back. The roles stay one list (the web's two columns from
-// 640 px), as the profile's.
+// window's width) and the labelled Back. On iPad the role cards are two columns from 640 pt, as
+// the web's.
 //
 // Native touches: the system calendar; the system keyboard's Continue on the name; a selection
 // haptic on each role; the system's large pills, pinned in the system's bottom bar (its scroll
