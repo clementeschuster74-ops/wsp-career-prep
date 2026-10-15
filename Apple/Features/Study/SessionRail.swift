@@ -375,8 +375,10 @@ private struct ConceptRow: View {
         HStack(alignment: .top, spacing: 10) {
             ConceptMark(mark: mark)
             VStack(alignment: .leading, spacing: 4) {
+                // One weight, so the title never reflows as the tutor moves on (the web's semibold
+                // current concept is the band, the mark and Ink Strong here).
                 Text(verbatim: item.title)
-                    .font(.inter(now ? .semibold : .regular, size: 13.5, relativeTo: .subheadline))
+                    .font(.inter(.regular, size: 13.5, relativeTo: .subheadline))
                     // The web's 1.35 line height over Inter's natural 1.21.
                     .lineSpacing(13.5 * (1.35 - 1.21))
                     .foregroundStyle(now ? Color.inkStrong : Color.ink)
@@ -462,13 +464,15 @@ private struct ConversationRow: View {
         Button {
             if !isOpen { onOpen(conversation.id) }
         } label: {
+            // One weight (the web's medium open row is Ink Strong and " · open" here), so switching
+            // conversations never reflows a row.
             layout {
                 Text(verbatim: SessionRail.date(conversation.updatedAt))
-                    .font(.inter(isOpen ? .medium : .regular, size: 12.5, relativeTo: .footnote))
+                    .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
                     .foregroundStyle(isOpen ? Color.inkStrong : Color.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(verbatim: SessionRail.conversationDetail(conversation, open: open))
-                    .font(.inter(isOpen ? .medium : .regular, size: 12.5, relativeTo: .footnote))
+                    .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
                     .foregroundStyle(.cardBody)
                     .monospacedDigit()
             }
