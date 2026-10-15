@@ -167,7 +167,7 @@ struct StudySetsView<Header: View>: View {
         // The system row: the whole row highlights under a finger and the pointer.
         .buttonStyle(.automatic)
         #else
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         #endif
         .accessibilityElement(children: .combine)
         .listRowInsets(EdgeInsets(top: 0, leading: side, bottom: 0, trailing: side))

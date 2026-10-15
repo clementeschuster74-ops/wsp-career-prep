@@ -1756,8 +1756,9 @@ private struct ContentsPanel: View {
             .contentShape(.rect)
         }
         #if os(macOS)
-        // A List on the Mac draws a push button otherwise; the row is the target.
-        .buttonStyle(.plain)
+        // A List on the Mac draws a push button otherwise; the row is the target, borderless keeping
+        // the focus ring.
+        .buttonStyle(.borderless)
         #endif
         // The web marks the current row with the Tab fill.
         .listRowBackground(current ? Color.tab : nil)
