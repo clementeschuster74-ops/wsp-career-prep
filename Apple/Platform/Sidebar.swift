@@ -23,7 +23,8 @@ import SwiftUI
 // What moved and why (web-fixes rows):
 // - The web's own drawing (the 240 px wash, the sliding Bankers' Green Soft highlight, row tints,
 //   the focus ring) is the system sidebar's: its selection tinted Bankers' Green, hover, focus and
-//   width (240 pt to start, as on the web; the student can drag it).
+//   width (240 pt to start, as on the web; the student can drag it). Only the unselected rows'
+//   icons stay the web's Ink (clemente, 16:11Z); the selected row keeps the system's contrast.
 // - The 56 px icon rail and its three-bar toggle are the system's hidden sidebar: its sidebar
 //   button, the edge swipe on iPad and View › Hide Sidebar ⌃⌘S (SidebarCommands), kept per window
 //   by the shell (SH-08, SH-46). The rail's tooltips go with it (SH-09, SH-10).
@@ -106,7 +107,9 @@ struct Sidebar: View {
             }
             SwiftUI.Section("Chats") {
                 NavigationLink(value: SidebarItem.search) {
-                    Label { rowTitle("Search") } icon: { Image(systemName: "magnifyingglass") }
+                    Label { rowTitle("Search") } icon: {
+                        rowIcon(Image(systemName: "magnifyingglass"), for: .search)
+                    }
                 }
                 flyout(.pinned)
                 rows(lists.pinned)
@@ -138,8 +141,14 @@ struct Sidebar: View {
     /// A destination: its name and icon (the Coach mark for AI Coach, SH-04).
     private func destination(_ page: Page) -> some View {
         NavigationLink(value: SidebarItem.page(page)) {
-            Label { rowTitle(page.label) } icon: { page.icon }
+            Label { rowTitle(page.label) } icon: { rowIcon(page.icon, for: .page(page)) }
         }
+    }
+
+    /// A destination's icon in the web's Ink, except in the selected row, where the system colors
+    /// it against its highlight.
+    @ViewBuilder private func rowIcon(_ icon: Image, for item: SidebarItem) -> some View {
+        if selection == item { icon } else { icon.foregroundStyle(.ink) }
     }
 
     /// A row's name in the web's 15 px Inter, scaled with Dynamic Type.
