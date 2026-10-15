@@ -333,7 +333,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | ID | Feature or state | Web source | Native home (iPhone) | iPad / Mac | Phase | Status |
 |---|---|---|---|---|---|---|
 | C-01 | Start screen: "AI Coach" + Coach mark, Chat/Study switch, role picker; tabpanel | src/components/coach/CoachStart.tsx:148-158 | Coach tab root: the "AI Coach" large title, the web's Chat/Study switch at the top of the page, New conversation in the bar; the role is set in Profile and settings (clemente, 2026-10-15) | The bar: title "AI Coach", the Chat/Study switch as its centre item, New conversation trailing; at accessibility sizes or in a narrow window the switch is the page's first row; the role is set in Profile and settings (clemente, 2026-10-15) | 4 | built |
-| C-02 | Chat/Study switch (arrows, Home/End, sliding pill) | src/components/coach/CoachSwitch.tsx:5-52 | The web's Chat/Study switch: bordered track, sliding Bankers' Green Soft pill | Same; arrows, Home/End | 4 | built |
+| C-02 | Chat/Study switch (arrows, Home/End, sliding pill) | src/components/coach/CoachSwitch.tsx:5-52 | The system's segmented control (Chat, Study), full width, tinted Bankers' Green, with a selection haptic; arrows from the system | The bar's centre item (in the page at accessibility sizes) | 4 | built |
 | C-03 | Remembered tab and session type; Back returns there | src/lib/coachMode.ts:50-79 | `@AppStorage` | Same | 4 | built |
 | C-04 | Mode greeting copy (Chat, Study, Mock with role line), crossfade | src/lib/coachMode.ts:14-48 | Greeting header | Same | 4 | built |
 | C-05 | Action rows rise in once, then crossfade | src/components/coach/CoachStart.tsx:60-61,161-168 | Same; crossfade under Reduce Motion | Same | 4 | built |
