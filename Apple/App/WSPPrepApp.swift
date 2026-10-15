@@ -3,6 +3,23 @@ import SwiftUI
 import AppKit
 #endif
 
+// src/main.tsx: the app's entry. The web mounts `<Welcome><App /></Welcome>`; here every window is a
+// RootView (the stores, its Router and the bundled content), whose AppShell shows the welcome over
+// the app (W-01). Nothing on screen is drawn here, so there is no iPhone layout to adapt: the menu
+// commands below are the iPad hardware-keyboard menu (hold ⌘) and the Mac menu bar.
+//
+// What main.tsx does that has no native counterpart:
+// - X-22, the reload once per deploy when a page file the new build replaced fails to load: the app
+//   ships as one bundled build, so nothing is fetched that a deploy can replace.
+// - X-21, the iOS visual-viewport sizing that keeps a full-screen panel's header and composer in
+//   view over the keyboard: SwiftUI's keyboard safe area does it, with every composer in
+//   `.safeAreaInset(edge: .bottom)` (contract section 7).
+//
+// Shortcuts (App.tsx): ⌘K toggles history search in the focused window, as the web's ⌘K / Ctrl+K
+// does (on iPhone width the shell answers by selecting the Search tab). The web gives New
+// conversation no shortcut; ⌘N is New Window on the Mac, so it takes ⇧⌘O, the shortcut chat apps
+// use for a new chat.
+
 @main
 struct WSPPrepApp: App {
     init() {
@@ -21,6 +38,7 @@ struct WSPPrepApp: App {
         WindowGroup {
             RootView()
         }
+        .commands { AppCommands() }
         #if os(macOS)
         .defaultSize(width: 1280, height: 800)
         #endif
@@ -42,4 +60,32 @@ struct WSPPrepApp: App {
         }
         #endif
     }
+}
+
+/// The menu commands, acting on the focused window (contract section 4).
+struct AppCommands: Commands {
+    /// App.tsx's ⌘K / Ctrl+K.
+    static let search = KeyboardShortcut("k", modifiers: .command)
+    /// New conversation: ⌘N stays New Window.
+    static let newConversation = KeyboardShortcut("o", modifiers: [.command, .shift])
+
+    @FocusedValue(Router.self) private var router
+    @FocusedValue(\.newConversation) private var startConversation
+
+    var body: some Commands {
+        CommandGroup(after: .newItem) {
+            Button("New conversation") { startConversation?() }
+                .keyboardShortcut(Self.newConversation)
+                .disabled(startConversation == nil)
+            Button("Search") { router?.searching.toggle() }
+                .keyboardShortcut(Self.search)
+                .disabled(router == nil)
+        }
+    }
+}
+
+extension FocusedValues {
+    /// The focused window's New conversation (App.tsx `newConversation`): the AI Coach start on its
+    /// last tab, fresh. The shell publishes it with `.focusedSceneValue(\.newConversation, …)`.
+    @Entry var newConversation: (@MainActor () -> Void)?
 }

@@ -1,0 +1,1272 @@
+import SwiftUI
+
+// The drill (src/components/questions/DrillPanel.tsx): one chat about one question, beside it.
+// Three ways in, all into the same thread:
+//   voice   the orb; the interviewer asks out loud, the student answers out loud, words stay hidden
+//           until the exchange ends (like an interview), then the whole thing shows up in the chat
+//   dictate the mic fills the message box as the student talks; edit, then send
+//   type    the message box
+// The flow: answer, at most one follow-up, a scored result, then questions about this one answer.
+// Wandering past the question twice earns an offer to continue in the question's study session,
+// which then runs right here (D-25), saved as one of that session's conversations.
+//
+// The host (QuestionDetailView) places it: docked beside the card on iPad and Mac (D-01), full
+// screen on iPhone. The panel itself is the same everywhere: the web's header (Coach mark, Coach,
+// the number, Open in AI Coach, Close), the conversation scrolling between, the composer pinned at
+// the bottom in `.safeAreaInset(edge: .bottom)` so it rides above the keyboard.
+//
+// iPhone presentation, against the web at 375 px (the panel is full screen there too): nothing is
+// moved or hidden. The web's own panel header stays in place of a system navigation bar, since it
+// is the drill's component (its Close, its Open in AI Coach and the question's number) and the
+// drill is a full-screen cover with no stack to navigate. One column as on the web; the student's
+// bubbles keep the web's phone width (88%). Adaptations: the number drops out of the header when
+// it doesn't fit (the web hides it under 360 px; at accessibility sizes it is the same rule), and
+// at the largest sizes Open in AI Coach becomes its arrow alone, keeping its label for VoiceOver.
+// A chat drill doesn't raise the keyboard on open on iPhone (iOS Safari doesn't either, the web's
+// focus there only places the caret); iPad and Mac focus the message box as the web does.
+// The Practice a different question picker is a sheet (the web's dialog, full screen at 375 px).
+
+struct DrillPanel: View {
+    let question: Question
+    let startMode: DrillMode
+    let onClose: () -> Void
+    /// Takes this question to the AI Coach for an open conversation about it (the header's link).
+    var onOpenInCoach: (() -> Void)? = nil
+    var onNext: (() -> Void)? = nil
+    /// Moves the drill to another question, picked from the bank (the + menu).
+    var onSwitchQuestion: ((Question) -> Void)? = nil
+    /// Each change moves focus into the message box (Q-66: Ask Coach while the drill is open).
+    var focusComposer: Int = 0
+
+    var body: some View {
+        DrillHost(
+            question: question, startMode: startMode, onClose: onClose, onOpenInCoach: onOpenInCoach,
+            onNext: onNext, onSwitchQuestion: onSwitchQuestion, focusComposer: focusComposer)
+            // The web keys the panel by question: another question is a new drill.
+            .id(question.id)
+    }
+}
+
+/// Makes the drill's model once, on first appearance, so the speech objects and the wording pick
+/// happen once per drill and not on every render of the page around it.
+private struct DrillHost: View {
+    let question: Question
+    let startMode: DrillMode
+    let onClose: () -> Void
+    let onOpenInCoach: (() -> Void)?
+    let onNext: (() -> Void)?
+    let onSwitchQuestion: ((Question) -> Void)?
+    let focusComposer: Int
+
+    @Environment(\.content) private var catalog
+    @Environment(ProgressStore.self) private var progress
+    @Environment(DraftStore.self) private var drafts
+    @State private var model: DrillPanelModel?
+
+    var body: some View {
+        if let model {
+            DrillScreen(
+                model: model, onClose: onClose, onOpenInCoach: onOpenInCoach, onNext: onNext,
+                onSwitchQuestion: onSwitchQuestion, focusComposer: focusComposer)
+        } else {
+            Color.page
+                .onAppear {
+                    model = DrillPanelModel(
+                        question: question, startMode: startMode, catalog: catalog, progress: progress, drafts: drafts)
+                }
+        }
+    }
+}
+
+// MARK: - Model
+
+/// The drill's state and its flow: one student turn at a time from any mode, AI scoring and
+/// replies when the gateway is set up, the local rules otherwise.
+@MainActor @Observable final class DrillPanelModel {
+    struct Message: Identifiable, Equatable {
+        enum From: Equatable { case coach, student, result, handoff }
+        let id: Int
+        let from: From
+        let text: String
+        var score: Drill.DrillScore? = nil
+    }
+
+    /// While answering: `attempt` 1, or 2 after coaching (`first` is how attempt 1 scored).
+    /// `reasked` once a non-answer got the question again; `helped` once they were taught it and are
+    /// saying it back; `nudged` once asked for the whole answer after a retry that gave a piece of
+    /// it. The app caps it there: at most two scored attempts.
+    struct Answering: Equatable {
+        var attempt: DrillAI.Attempt = .first
+        var reasked = false
+        var helped = false
+        var nudged = false
+        var first: Drill.DrillScore? = nil
+    }
+
+    enum Stage: Equatable {
+        case answer(Answering)
+        case done(score: Drill.DrillScore, drift: Int)
+        /// Switched in place to the question's study session; `current` is the concept being taught.
+        case study(current: String?)
+
+        var isStudy: Bool {
+            if case .study = self { return true }
+            return false
+        }
+
+        var isAnswer: Bool {
+            if case .answer = self { return true }
+            return false
+        }
+
+        /// The concept the study session is on, nil outside one.
+        var studyCurrent: String? {
+            if case .study(let current) = self { return current }
+            return nil
+        }
+    }
+
+    enum Showing: Equatable { case chat, voice }
+
+    /// What the interviewer says next, and whether the drill just finished (results are for
+    /// reading, so voice mode steps aside for them).
+    struct Next: Equatable {
+        var say: String
+        var finished = false
+    }
+
+    /// The gateway calls, replaceable in tests. Each returns nil when AI isn't available.
+    struct AI {
+        var attempt: @MainActor (Question, DrillAI.AttemptTurn) async -> DrillAI.AIAttempt?
+        var chat: @MainActor (Question, [Drill.DrillScore.Point], [DrillAI.Turn], String) async -> DrillAI.ChatReply?
+        var explain: @MainActor (Question, [DrillAI.Turn]) async -> DrillAI.ExplainReply?
+        var study: @MainActor (SessionAI.Request) async -> SessionAI.SessionReply?
+
+        static func live(_ progress: ProgressStore) -> AI {
+            AI(
+                attempt: { x, turn in await DrillAI.aiAttempt(x, turn, progress: progress) },
+                chat: { x, points, history, text in await DrillAI.aiChat(x, points, history, text, progress: progress) },
+                explain: { x, history in await DrillAI.aiExplain(x, history, progress: progress) },
+                study: { body in await SessionAI.aiSession(body) })
+        }
+    }
+
+    /// The study conversation this drill turned into, saved as one of the session's conversations
+    /// (from this drill), drill exchange included, so it can be reopened from the session page.
+    /// Messages before `messageStart` belong to an earlier one a reset deleted.
+    struct StudyConversation {
+        let id: String
+        let startedAt: Double
+        let allowed: @MainActor () -> Bool
+        let messageStart: Int
+    }
+
+    nonisolated static let PAUSE: Duration = .milliseconds(2500)
+
+    let base: Question
+    let startMode: DrillMode
+    let lesson: Lesson?
+    let speech: any ConversationSpeech
+    let voice: any ConversationSpeaker
+
+    /// The wording asked this time (the main one or a variant). Everything sees the question as
+    /// asked, so scoring and replies follow the interviewer's actual words.
+    private(set) var asked: String
+    private(set) var messages: [Message] = []
+    private(set) var stage: Stage = .answer(Answering())
+    private(set) var showing: Showing
+    private(set) var phase: VoicePhase = .thinking
+    private(set) var voiceMuted = false
+    /// A drill that opens talking has no focused control left: the orb takes focus, once.
+    private(set) var focusOrb: Bool
+    private(set) var dictating = false
+    private(set) var busy = false
+    private(set) var studyConvo: StudyConversation?
+    private(set) var studyCovered: [String] = []
+
+    @ObservationIgnored private var voiceLive: Bool
+    @ObservationIgnored private var playback = 0
+    @ObservationIgnored private var studyTurns = 0
+    @ObservationIgnored private var nextId = 0
+    @ObservationIgnored private var began = false
+    @ObservationIgnored private var tasks: [UUID: Task<Void, Never>] = [:]
+    /// When the recognizer last brought words, for the orb's swell without a mic level.
+    @ObservationIgnored private var heardAt = Date.distantPast
+
+    private let catalog: Catalog
+    private let progress: ProgressStore
+    private let drafts: DraftStore
+    private let ai: AI
+    private let defaults: UserDefaults
+    private let voiceAvailable: Bool
+
+    init(
+        question: Question,
+        startMode: DrillMode,
+        catalog: Catalog,
+        progress: ProgressStore,
+        drafts: DraftStore,
+        speech: any ConversationSpeech = SpeechRecognizer(),
+        voice: any ConversationSpeaker = SpeechVoice(),
+        ai: AI? = nil,
+        defaults: UserDefaults = .standard,
+        voiceAvailable: Bool = DrillMode.voiceAvailable
+    ) {
+        base = question
+        self.startMode = startMode
+        self.catalog = catalog
+        self.progress = progress
+        self.drafts = drafts
+        self.speech = speech
+        self.voice = voice
+        self.ai = ai ?? .live(progress)
+        self.defaults = defaults
+        self.voiceAvailable = voiceAvailable
+        lesson = Sessions.findLesson(question.lesson, in: catalog)?.lesson
+        let first = Drill.pickWording(question, progress.drillHistory(question.id)?.asked ?? [])
+        asked = first
+        showing = startMode == .voice ? .voice : .chat
+        voiceLive = startMode == .voice
+        focusOrb = startMode == .voice
+        nextId = 1
+        messages = [Message(id: 1, from: .coach, text: first)]
+    }
+
+    /// The question as asked.
+    var x: Question {
+        var x = base
+        x.q = asked
+        return x
+    }
+
+    /// The unsent answer, per question (`drill:<id>`).
+    var draft: String {
+        get { drafts["drill:\(base.id)"] }
+        set { drafts["drill:\(base.id)"] = newValue }
+    }
+
+    /// Dictation writes into the message box as the student talks.
+    var shown: String { dictating ? speech.transcript : draft }
+
+    /// The interviewer's latest line, asked out loud and shown as a caption under the orb.
+    var lastLine: String? { messages.last(where: { $0.from == .coach || $0.from == .handoff })?.text }
+
+    /// The mic is off when muted, or closed on the student's turn (nothing heard, a mic error, an
+    /// audio interruption); the toggle shows that, and pressing it then opens the mic.
+    var micOff: Bool { voiceMuted || (!speech.listening && (phase == .listening || phase == .missed)) }
+
+    /// The student is being heard: the orb swells with their voice.
+    var hearing: Bool { showing == .voice && phase == .listening && !voiceMuted }
+
+    /// A pause of a couple of seconds ends the student's turn, as it would in conversation. Only
+    /// while the mic is really open: after an interruption the words wait for the student.
+    var pauseEndsTurn: Bool { hearing && speech.listening && !speech.transcript.isEmpty }
+
+    var results: Int { messages.count(where: { $0.from == .result }) }
+
+    // MARK: Turns
+
+    private func add(_ from: Message.From, _ text: String, score: Drill.DrillScore? = nil) {
+        nextId += 1
+        messages.append(Message(id: nextId, from: from, text: text, score: score))
+        persistStudy()
+    }
+
+    private func move(to stage: Stage) {
+        self.stage = stage
+        persistStudy()
+    }
+
+    /// The conversation so far as plain turns, for the AI's context.
+    private func history(_ messages: [Message], from start: Int) -> [DrillAI.Turn] {
+        messages.dropFirst(start).map { Progress.Message(from: $0.from == .student ? .student : .coach, text: $0.text) }
+    }
+
+    /// Work that outlives the tap that started it, cancelled when the drill goes away.
+    @discardableResult
+    func run(_ work: @escaping @MainActor () async -> Void) -> Task<Void, Never> {
+        let id = UUID()
+        let task = Task { @MainActor [weak self] in
+            await work()
+            self?.tasks[id] = nil
+        }
+        tasks[id] = task
+        return task
+    }
+
+    /// One student turn, from any mode. AI scores and replies when it's set up; otherwise the local
+    /// rules do. nil when a reset (or deleting the question or its conversation) made it stale.
+    func respond(_ text: String) async -> Next? {
+        let stage = self.stage
+        let before = messages
+        let x = self.x
+        let renewed = studyConvo.map { !$0.allowed() } ?? false
+        let convo = renewed ? startStudyConversation(messages.count) : studyConvo
+        let questionAllowed = progress.progressWriteGuard(base.id)
+        let allowed: @MainActor () -> Bool = { questionAllowed() && (convo?.allowed() ?? true) && !Task.isCancelled }
+        guard allowed() else { return nil }
+        if renewed, stage.isStudy { move(to: .study(current: nil)) }
+        add(.student, text)
+        busy = true
+        defer { busy = false }
+        let start = convo?.messageStart ?? 0
+        switch stage {
+        case .answer(let s):
+            return await answer(text, s, x: x, before: before, start: start, allowed: allowed)
+        case .done(let score, let drift):
+            return await followUp(text, score: score, drift: drift, x: x, before: before, start: start, allowed: allowed)
+        case .study(let current):
+            let reply = await studyTurn(text, current: renewed ? nil : current, allowed: allowed, start: start, snapshot: before)
+            guard allowed() else { return nil }
+            let say: String
+            if let said = reply?.reply, !said.isEmpty {
+                say = said
+            } else {
+                say = Sessions.coachReply(studyTurns)
+                studyTurns += 1
+            }
+            add(.coach, say)
+            if let reply { move(to: .study(current: reply.current)) }
+            return Next(say: say)
+        }
+    }
+
+    private func answer(
+        _ text: String, _ s: Answering, x: Question, before: [Message], start: Int, allowed: @MainActor () -> Bool
+    ) async -> Next? {
+        let isFinal = s.attempt == .second || s.helped
+        let ai = await self.ai.attempt(
+            x,
+            DrillAI.AttemptTurn(
+                attempt: s.attempt, final: isFinal, helped: s.helped, nudged: s.nudged,
+                history: history(before, from: start), answer: text))
+        guard allowed() else { return nil }
+        let fromAI = ai.flatMap {
+            Drill.scoreFromAI(
+                x, results: $0.results, notes: $0.notes, fellIntoTrap: $0.fell_into_trap,
+                takeaway: $0.takeaway, missed: $0.missed)
+        }
+        var score = fromAI ?? Drill.scoreAnswer(x, text)
+        let quality: DrillAI.AttemptQuality
+        if fromAI != nil, let ai {
+            quality = ai.quality
+        } else {
+            quality = Self.quality(Drill.qualityOf(score, text))
+        }
+        // The AI's own words, when it scored this answer (the web's `fromAI && ai.reply`).
+        let said: String? = fromAI == nil ? nil : ai.flatMap { $0.reply.isEmpty ? nil : $0.reply }
+
+        // Not an answer: ask again (in another wording when there is one), once. Still nothing:
+        // teach it briefly and have them say it back. Neither counts as an attempt.
+        if quality == .nonAnswer && !s.helped {
+            var next = s
+            if !s.reasked {
+                let wording = Drill.pickWording(base, progress.drillHistory(base.id)?.asked ?? [], asked)
+                asked = wording
+                let line = "\(said ?? "No problem, let’s try that again.") \(wording)"
+                add(.coach, line)
+                next.reasked = true
+                move(to: .answer(next))
+                return Next(say: line)
+            }
+            let explained = await self.ai.explain(x, history(before, from: start))?.explanation
+            let taught = explained.flatMap { $0.isEmpty ? nil : $0 } ?? Drill.explainFromKeyPoints(x)
+            guard allowed() else { return nil }
+            let sayBack = "\(taught) Now give me the answer in your own words."
+            add(.coach, sayBack)
+            next.helped = true
+            move(to: .answer(next))
+            return Next(say: sayBack)
+        }
+
+        // A retry that only adds the missing piece isn't the whole answer. What gets scored is one
+        // complete answer, so ask for it once more; the answer after that is scored as is.
+        if quality == .fragment && !s.nudged {
+            let line = said ?? Drill.WHOLE_ANSWER
+            add(.coach, line)
+            var next = s
+            next.nudged = true
+            move(to: .answer(next))
+            return Next(say: line)
+        }
+
+        // Short of strong on the first try: one piece of coaching, then one more full attempt.
+        if !isFinal && quality != .strong {
+            let coaching = said ?? Drill.RETRY_COACHING
+            add(.coach, coaching)
+            move(to: .answer(Answering(attempt: .second, reasked: s.reasked, first: score)))
+            return Next(say: coaching)
+        }
+
+        if let first = s.first { score.first = Drill.outOf10(first.points.map(\.result)) }
+        if s.helped { score = Drill.markHelped(score) }
+        progress.recordDrill(
+            x.id,
+            Progress.DrillResult(
+                verdict: score.verdict, points: score.points.map(\.result), helped: score.helped,
+                takeaway: score.takeaway),
+            wording: asked)
+        let close = said ?? (s.helped ? "Good, that’s the answer in your own words." : "Here’s how you did.")
+        add(.result, close, score: score)
+        move(to: .done(score: score, drift: 0))
+        return Next(say: close, finished: true)
+    }
+
+    private func followUp(
+        _ text: String, score: Drill.DrillScore, drift: Int, x: Question, before: [Message], start: Int,
+        allowed: @MainActor () -> Bool
+    ) async -> Next? {
+        let ai = await self.ai.chat(x, score.points, history(before, from: start), text)
+        guard allowed() else { return nil }
+        if ai?.wants_retry ?? Drill.wantsRetry(text) {
+            let again = "Sure. From the top: \(x.q)"
+            add(.coach, again)
+            move(to: .answer(Answering()))
+            return Next(say: again)
+        }
+        // Off topic once: a nudge back (the AI's own reply). Off topic again: the handoff.
+        let turn: Drill.CoachTurn
+        if let ai {
+            turn = ai.off_topic && drift >= 1
+                ? Drill.coachTurn(x, score, "", 1)
+                : Drill.CoachTurn(kind: ai.off_topic ? .redirect : .explain, text: ai.reply)
+        } else {
+            turn = Drill.coachTurn(x, score, text, drift)
+        }
+        add(turn.kind == .handoff ? .handoff : .coach, turn.text)
+        move(to: .done(score: score, drift: turn.kind == .explain ? drift : drift + 1))
+        return Next(say: turn.text)
+    }
+
+    /// The rule-based reading as the AI's kinds of answer.
+    private static func quality(_ q: Drill.Quality) -> DrillAI.AttemptQuality {
+        switch q {
+        case .strong: .strong
+        case .partial: .partial
+        case .wrong: .wrong
+        case .nonAnswer: .nonAnswer
+        }
+    }
+
+    // MARK: Study session, in place
+
+    /// The same tutor as the session page (server/session.ts), tracking concepts and saving
+    /// progress, opening knowing this drill and the student's record on the session's concepts.
+    private func studyTurn(
+        _ text: String, current: String?, allowed: @MainActor () -> Bool, start: Int, snapshot: [Message]
+    ) async -> SessionAI.SessionReply? {
+        guard let lesson else { return nil }
+        let syllabus = Syllabus.syllabusFor(lesson.id, in: catalog)
+        guard !syllabus.isEmpty else { return nil }
+        let last = snapshot.dropFirst(start).last(where: { $0.from == .result })?.score
+        let reply = await ai.study(
+            SessionAI.Request(
+                lesson: SessionAI.Lesson(title: lesson.title, intro: lesson.intro),
+                syllabus: syllabus,
+                status: (progress.state.sessions[lesson.id] ?? [:]).mapValues(\.status),
+                current: current,
+                focus: nil,
+                record: Focus.conceptRecords(syllabus.map(\.id), progress.state.drills, in: catalog),
+                fromDrill: last.map {
+                    SessionAI.FromDrill(
+                        number: base.number, q: x.q,
+                        score: Double(Drill.outOf10($0.points.map(\.result), $0.helped ?? false)),
+                        takeaway: $0.takeaway ?? "")
+                },
+                inline: true,
+                history: history(snapshot, from: start),
+                text: text))
+        guard let reply, allowed() else { return nil }
+        for u in reply.updates { progress.recordSessionConcept(lesson.id, u.concept, u.status) }
+        let marked = reply.updates.map(\.concept)
+        if !marked.isEmpty {
+            let covered = studyCovered
+            studyCovered = covered + marked.filter { !covered.contains($0) }
+            persistStudy()
+        }
+        return reply
+    }
+
+    private func startStudyConversation(_ messageStart: Int) -> StudyConversation {
+        let convo = Progress.newConversation()
+        let questionAllowed = progress.progressWriteGuard(base.id)
+        let conversationAllowed = progress.progressWriteGuard(convo.id)
+        let next = StudyConversation(
+            id: convo.id, startedAt: convo.startedAt,
+            allowed: { questionAllowed() && conversationAllowed() }, messageStart: messageStart)
+        let previous = studyConvo?.messageStart
+        studyConvo = next
+        if messageStart != previous {
+            studyCovered = []
+            studyTurns = 0
+        }
+        persistStudy()
+        return next
+    }
+
+    /// Saves the study conversation as it stands (the web's effect on its parts).
+    private func persistStudy() {
+        guard let convo = studyConvo, let lesson, convo.allowed() else { return }
+        progress.saveConversation(
+            Progress.Conversation(
+                id: convo.id, lessonId: lesson.id, startedAt: convo.startedAt, updatedAt: convo.startedAt,
+                origin: .drill(number: base.number),
+                // Earlier messages remain visible after a reset, but belong to the deleted conversation.
+                messages: history(messages, from: convo.messageStart),
+                current: stage.studyCurrent, covered: studyCovered))
+    }
+
+    /// "Study the concepts" and the handoff's button: the drill switches to the question's study
+    /// session right here, the conversation so far staying above.
+    @discardableResult
+    func becomeStudy() -> Task<Void, Never>? {
+        guard let lesson else { return nil }
+        let start = (studyConvo.map { !$0.allowed() } ?? false) ? messages.count : (studyConvo?.messageStart ?? 0)
+        let convo = startStudyConversation(start)
+        move(to: .study(current: nil))
+        busy = true
+        let snapshot = messages
+        return run { [self] in
+            let reply = await studyTurn("", current: nil, allowed: convo.allowed, start: convo.messageStart, snapshot: snapshot)
+            busy = false
+            guard convo.allowed(), !Task.isCancelled else { return }
+            // Says first that this is one of the real study sessions, also under Study Sessions,
+            // started here; the coach (or, without AI, a plain question) picks up from there.
+            let lead = "OK, this question is covered in our \(lesson.title) study session. You can always find it under Study Sessions, but we'll start it right here."
+            let opener = reply.flatMap { $0.reply.isEmpty ? nil : $0.reply }
+                ?? "Before we get into it, what do you already know about this, and which part feels least clear?"
+            let say = "\(lead) \(opener)"
+            add(.coach, say)
+            move(to: .study(current: reply?.current))
+            if showing == .voice { ask(say) }
+        }
+    }
+
+    // MARK: Voice mode. Mute turns off only the mic: the interviewer still speaks.
+
+    private func ask(_ text: String) {
+        guard voiceLive else { return }
+        playback += 1
+        let turn = playback
+        speech.stop()
+        phase = .speaking
+        voice.say(text) { [weak self] in
+            guard let self, turn == self.playback, self.voiceLive else { return }
+            self.phase = .listening
+            if !self.voiceMuted { self.speech.start(from: "") }
+        }
+    }
+
+    /// The student's turn ends (a pause, a tap on the orb, or a typed message sent from the
+    /// composer) and goes straight to the interviewer; the chat shows it afterward.
+    func endTurn(_ typed: String = "") async {
+        guard voiceLive, !busy, !(voiceMuted && typed.isEmpty) else { return }
+        speech.stop()
+        let said = [Utils.trim(speech.transcript), typed].filter { !$0.isEmpty }.joined(separator: " ")
+        if said.isEmpty {
+            phase = .missed
+            return
+        }
+        if !typed.isEmpty { draft = "" }
+        // A typed answer can arrive while the interviewer is still talking: cut the line off, so
+        // its end doesn't open the mic while the interviewer is thinking.
+        playback += 1
+        voice.hush()
+        phase = .thinking
+        guard let next = await respond(said), voiceLive else { return }
+        speech.transcript = ""
+        if next.finished {
+            voice.say(next.say, onEnd: nil)
+            voiceLive = false
+            showing = .chat
+        } else {
+            ask(next.say)
+        }
+    }
+
+    func finishTurn() { run { [self] in await endTurn() } }
+
+    /// The composer's Send while talking: the typed words end the turn.
+    func sendInVoice() {
+        let typed = Utils.trim(draft)
+        run { [self] in await endTurn(typed) }
+    }
+
+    func toggleMute() {
+        voiceMuted = !micOff
+        if voiceMuted {
+            speech.stop()
+        } else if !busy && !voice.speaking {
+            phase = .listening
+            speech.start(from: speech.transcript)
+        }
+    }
+
+    func enterVoice() {
+        voiceLive = true
+        voiceMuted = false
+        DrillMode.saveDrillMode(.voice, defaults)
+        if dictating { draft = speech.transcript }
+        speech.transcript = ""
+        dictating = false
+        speech.stop()
+        showing = .voice
+        ask(lastLine ?? x.q)
+    }
+
+    /// Words said and not yet sent go to the message box.
+    private func keepSpoken() {
+        let spoken = Utils.trim(speech.transcript)
+        if !spoken.isEmpty { draft = [Utils.trim(draft), spoken].filter { !$0.isEmpty }.joined(separator: " ") }
+    }
+
+    /// End voice: the words go to the message box, which the view then focuses.
+    func leaveVoice() {
+        playback += 1
+        voiceLive = false
+        DrillMode.saveDrillMode(.chat, defaults)
+        keepSpoken()
+        speech.stop()
+        voice.hush()
+        showing = .chat
+        focusOrb = false
+    }
+
+    /// Starting the question over (Try again, another wording). If they'd been talking, it goes
+    /// back to voice mode and asks out loud; otherwise it stays in the chat.
+    private func restart(with line: String) {
+        add(.coach, line)
+        move(to: .answer(Answering()))
+        if DrillMode.loadDrillMode(defaults, voiceAvailable: voiceAvailable) == .voice && voiceAvailable {
+            voiceLive = true
+            showing = .voice
+            ask(line)
+        }
+    }
+
+    /// Try again: asked in one of the question's other wordings, when it has them (D-30).
+    func retry() {
+        let next = Drill.pickWording(base, progress.drillHistory(base.id)?.asked ?? [], asked)
+        asked = next
+        restart(with: "Sure. From the top: \(next)")
+    }
+
+    /// The orb's swell: the mic's level, or a little while words are arriving without one.
+    func level(at date: Date) -> Double {
+        if let rms = speech.level() { return rms.squareRoot() }
+        return date.timeIntervalSince(heardAt) < 0.35 ? 1 : 0
+    }
+
+    // MARK: Chat
+
+    /// Copies the recognizer's words into the draft while dictating; an error ends dictation.
+    func rememberDictation() {
+        guard dictating else { return }
+        draft = speech.transcript
+        if speech.error != nil { dictating = false }
+    }
+
+    func heard() {
+        if !speech.transcript.isEmpty { heardAt = .now }
+    }
+
+    func toggleDictate() {
+        if dictating {
+            speech.stop()
+            draft = speech.transcript
+            dictating = false
+        } else {
+            dictating = true
+            speech.start(from: draft)
+        }
+    }
+
+    @discardableResult
+    func send() -> Task<Void, Never>? {
+        let text = Utils.trim(shown)
+        if dictating {
+            speech.stop()
+            dictating = false
+        }
+        guard !text.isEmpty, !busy else { return nil }
+        draft = ""
+        speech.transcript = ""
+        return run { [self] in _ = await respond(text) }
+    }
+
+    func setDraft(_ text: String) { draft = text }
+
+    // MARK: Lifetime
+
+    /// Start the way the student last answered: talking, or in the chat. Once per drill.
+    func begin() {
+        guard !began else { return }
+        began = true
+        if startMode == .voice { ask(x.q) }
+    }
+
+    /// Leaving: what was said goes to the draft, the mic and the voice stop, work in flight ends.
+    func end() {
+        playback += 1
+        if voiceLive { keepSpoken() }
+        voiceLive = false
+        speech.stop()
+        voice.hush()
+        dictating = false
+        if showing == .voice {
+            showing = .chat
+            focusOrb = false
+        }
+        for task in tasks.values { task.cancel() }
+        tasks = [:]
+        busy = false
+    }
+
+    /// Before Open in AI Coach hands the question over.
+    func quiet() {
+        speech.stop()
+        voice.hush()
+    }
+}
+
+// MARK: - Screen
+
+private struct DrillScreen: View {
+    let model: DrillPanelModel
+    let onClose: () -> Void
+    let onOpenInCoach: (() -> Void)?
+    let onNext: (() -> Void)?
+    let onSwitchQuestion: ((Question) -> Void)?
+    let focusComposer: Int
+
+    @State private var picking = false
+    @State private var column: CGFloat = 0
+    @State private var viewport: CGFloat = 0
+    @State private var bottomSafeArea: CGFloat = 0
+    @FocusState private var field: Bool
+    @Environment(\.isRegularWidth) private var regular
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private struct Heard: Equatable {
+        var transcript: String
+        var error: String?
+        var dictating: Bool
+    }
+
+    private struct PauseKey: Equatable {
+        var on: Bool
+        var transcript: String
+    }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            DrillHeader(number: model.base.number, onOpenInCoach: openInCoach, onClose: onClose)
+            conversation
+        }
+        .background(.page)
+        .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { bottomSafeArea = $0 }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(model.stage.isStudy ? "Study session" : "Drill")
+        .task {
+            model.begin()
+            // Only take keyboard focus when nothing else has it; an iPhone keeps its keyboard down.
+            if model.startMode == .chat && regular { field = true }
+        }
+        .onDisappear { model.end() }
+        // Ask Coach with the drill already open: focus goes into the message box (Q-66).
+        .onChange(of: focusComposer) { field = true }
+        .onChange(of: Heard(transcript: model.speech.transcript, error: model.speech.error, dictating: model.dictating)) {
+            model.rememberDictation()
+        }
+        .onChange(of: model.speech.transcript) { model.heard() }
+        .task(id: PauseKey(on: model.pauseEndsTurn, transcript: model.speech.transcript)) {
+            guard model.pauseEndsTurn else { return }
+            try? await Task.sleep(for: DrillPanelModel.PAUSE)
+            if !Task.isCancelled { model.finishTurn() }
+        }
+        .sensoryFeedback(.success, trigger: model.results)
+        // The picker presents its own sheet and hands the question back after it closes.
+        .background {
+            if picking {
+                QuestionPicker(
+                    lessonId: model.base.lesson,
+                    title: "Practice a different question",
+                    note: "The Coach asks it here next. Its answer stays hidden."
+                ) { picked in
+                    picking = false
+                    if let picked, picked.id != model.base.id {
+                        onSwitchQuestion?(picked)
+                    } else {
+                        field = true
+                    }
+                }
+            }
+        }
+    }
+
+    /// Open in AI Coach: the mic and the voice stop first, then the question goes to the Coach.
+    private var openInCoach: (() -> Void)? {
+        guard let onOpenInCoach else { return nil }
+        let model = self.model
+        return {
+            model.quiet()
+            onOpenInCoach()
+        }
+    }
+
+    // MARK: Conversation
+
+    private var conversation: some View {
+        ScrollViewReader { proxy in
+            ScrollView {
+                if model.showing == .voice {
+                    voiceStage.frame(maxWidth: .infinity, minHeight: viewport, alignment: .bottom)
+                } else {
+                    chat
+                }
+            }
+            .defaultScrollAnchor(.bottom, for: .initialOffset)
+            .scrollDismissesKeyboard(.interactively)
+            // The room the orb's stage fills: the visible height, less the composer's inset.
+            .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                max(0, geometry.containerSize.height - geometry.contentInsets.top - geometry.contentInsets.bottom)
+            } action: { _, height in
+                viewport = height
+            }
+            .safeAreaInset(edge: .bottom, spacing: 0) { composer }
+            // The conversation is part of the page: as it grows, the newest message stays in view
+            // above the message box. A result is read from the top, so it scrolls to the score.
+            .onChange(of: model.messages.count) {
+                guard model.showing == .chat else { return }
+                withAnimation(Motion.resolved(Motion.navigation, reduceMotion: reduceMotion)) {
+                    if let last = model.messages.last, last.from == .result {
+                        proxy.scrollTo(last.id, anchor: .top)
+                    } else if model.messages.count > 1 {
+                        proxy.scrollTo(End.id, anchor: .bottom)
+                    }
+                }
+            }
+        }
+    }
+
+    private enum End { static let id = "drill-end" }
+
+    /// Voice mode: the orb, the interviewer's line as a caption, one short status line.
+    private var voiceStage: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !model.hearing)) { timeline in
+            VoiceView(
+                autoFocus: model.focusOrb,
+                line: model.lastLine,
+                phase: model.phase,
+                level: model.level(at: timeline.date),
+                onDone: { model.finishTurn() },
+                muted: model.voiceMuted,
+                error: model.speech.error)
+        }
+    }
+
+    private var chat: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            ForEach(model.messages) { message in
+                row(message)
+            }
+            if model.busy {
+                Typing(label: "Coach is thinking")
+            }
+            // Kept in view as the conversation grows.
+            Color.clear.frame(height: 0).id(End.id)
+        }
+        // Messages fade in as they arrive; opening the chat (or coming back from voice) shows the
+        // conversation as it stands, since the whole list appears at once then.
+        .motion(Motion.reveal, value: model.messages.count)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { column = $0 }
+        .padding(.horizontal, 24)
+        .padding(.top, 24)
+        .padding(.bottom, 16)
+        .frame(maxWidth: 768)
+        .frame(maxWidth: .infinity)
+    }
+
+    /// The student's bubble at most min(68%, 38rem) of the column; 88% on phones (the web's
+    /// max-width: 700px rule is the window's width, not the panel's, so a docked iPad panel keeps 68%).
+    private var bubbleWidth: CGFloat {
+        guard column > 0 else { return .infinity }
+        return regular ? min(column * 0.68, 608) : column * 0.88
+    }
+
+    @ViewBuilder private func row(_ m: DrillPanelModel.Message) -> some View {
+        switch m.from {
+        case .coach:
+            Text(m.text)
+                .modifier(ConversationText())
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .transition(Motion.transition(reduceMotion: reduceMotion))
+        case .student:
+            Text(m.text)
+                .modifier(ConversationText(student: true))
+                .padding(.horizontal, 16)
+                .padding(.vertical, 11)
+                .background(.row, in: .rect(cornerRadius: 16))
+                .frame(maxWidth: bubbleWidth, alignment: .trailing)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(x: 8)))
+        case .result:
+            if let score = m.score {
+                DrillResultCard(
+                    score: score, debrief: m.text, ideal: model.x.a,
+                    onRetry: { model.retry() },
+                    onStudy: model.lesson == nil ? nil : { _ = model.becomeStudy() },
+                    onNext: onNext)
+                    .id(m.id)
+                    .transition(Motion.transition(reduceMotion: reduceMotion))
+            }
+        case .handoff:
+            VStack(alignment: .leading, spacing: 12) {
+                Text(m.text)
+                    .font(Inter.font(.regular, 15, .body))
+                    .lineSpacing(Inter.leading(15, 1.6))
+                    .foregroundStyle(.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                if let lesson = model.lesson, !model.stage.isStudy {
+                    Button {
+                        _ = model.becomeStudy()
+                    } label: {
+                        // The web's px-4 py-2 over the pill's own 14 and 6.
+                        Text("Continue as study session: \(lesson.title)")
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 2)
+                            .padding(.vertical, 2)
+                            .frame(minHeight: 44)
+                    }
+                    .buttonStyle(.brand)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .transition(Motion.transition(reduceMotion: reduceMotion))
+        }
+    }
+
+    // MARK: Composer
+
+    /// Pinned to the bottom of the panel; the same bar in chat and voice.
+    private var composer: some View {
+        AIComposer(
+            value: model.shown,
+            onChange: { model.setDraft($0) },
+            onSend: {
+                if model.showing == .voice {
+                    model.sendInVoice()
+                } else {
+                    model.send()
+                }
+            },
+            label: "Message",
+            placeholder: model.stage.isAnswer ? "Type your answer…" : "Ask Coach",
+            field: $field,
+            busy: model.busy,
+            dictating: model.dictating,
+            level: { model.speech.level() },
+            onDictate: { model.toggleDictate() },
+            onVoice: { model.enterVoice() },
+            // Next and closing live on the card and the panel's header; files have no place in a
+            // spoken answer's scoring, so the one action is another question.
+            actions: onSwitchQuestion == nil ? [] : [switchQuestion],
+            error: model.showing == .chat ? model.speech.error : nil,
+            voiceActive: model.showing == .voice,
+            voiceMicOff: model.micOff,
+            onMuteVoice: { model.toggleMute() },
+            onEndVoice: {
+                model.leaveVoice()
+                // End voice leaves with the voice view: focus goes on to the message box.
+                Task { @MainActor in field = true }
+            })
+            .padding(.horizontal, 16)
+            .padding(.top, 8)
+            // The web's max(20px, the home indicator's inset): the safe area already holds the inset.
+            .padding(.bottom, max(0, 20 - bottomSafeArea))
+            .frame(maxWidth: 768)
+            .frame(maxWidth: .infinity)
+            .background(.page)
+    }
+
+    private var switchQuestion: ComposerAction {
+        var action = ComposerAction.attachQuestion { picking = true }
+        action.detail = "Choose a different question"
+        return action
+    }
+}
+
+// MARK: - Header
+
+/// The Coach's panel header (D-03): the Coach mark, Coach, the question's number where there is
+/// room, Open in AI Coach (bank questions only) and Close.
+private struct DrillHeader: View {
+    let number: String
+    let onOpenInCoach: (() -> Void)?
+    let onClose: () -> Void
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            row(number: true, label: true)
+            row(number: false, label: true)
+            row(number: false, label: false)
+        }
+        .padding(.leading, 20)
+        .padding(.trailing, 8)
+        .frame(minHeight: 60)
+        .overlay(alignment: .bottom) { Rectangle().fill(.cardBorder).frame(height: 1) }
+    }
+
+    private func row(number showsNumber: Bool, label: Bool) -> some View {
+        HStack(spacing: 10) {
+            CoachMark(size: 22).foregroundStyle(.brand)
+            Text("Coach")
+                .font(Inter.font(.semibold, 15, .headline))
+                .foregroundStyle(.inkStrong)
+                .accessibilityAddTraits(.isHeader)
+                .fixedSize()
+            if showsNumber {
+                Text(number)
+                    .font(Inter.font(.regular, 13, .footnote))
+                    .foregroundStyle(.muted)
+                    .fixedSize()
+            }
+            Spacer(minLength: 0)
+            if let onOpenInCoach {
+                Button(action: onOpenInCoach) {
+                    HStack(spacing: 4) {
+                        if label {
+                            Text("Open in AI Coach").fixedSize()
+                        }
+                        Image(systemName: "arrow.up.right")
+                            .font(.system(size: 11, weight: .semibold))
+                            .accessibilityHidden(true)
+                    }
+                    .font(Inter.font(.medium, 12.5, .footnote))
+                    .foregroundStyle(.brand)
+                    .padding(.horizontal, 8)
+                    .frame(minWidth: 44, minHeight: 44)
+                }
+                .buttonStyle(PanelButtonStyle())
+                .accessibilityLabel("Open in AI Coach")
+            }
+            Button(action: onClose) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 14, weight: .medium))
+                    .frame(width: 44, height: 44)
+            }
+            .buttonStyle(PanelButtonStyle(hoverInk: true))
+            .accessibilityLabel("Close Coach")
+            .help("Close")
+        }
+    }
+}
+
+// MARK: - Result
+
+/// The scored result, written like a chat reply (D-21): the score, the coach's debrief, what was
+/// missed, how a stronger answer sounds, and what to do next.
+struct DrillResultCard: View {
+    let score: Drill.DrillScore
+    let debrief: String
+    let ideal: String
+    let onRetry: () -> Void
+    let onStudy: (() -> Void)?
+    let onNext: (() -> Void)?
+
+    struct Option: Hashable, Sendable {
+        var label: String
+        var detail: String
+    }
+
+    // MARK: Pure rules (pinned by DrillPanelTests)
+
+    /// What was missed: the AI's sentences, or (scored without AI) the key points that fell short.
+    nonisolated static func missed(_ score: Drill.DrillScore) -> [String] {
+        score.missed ?? score.points.filter { $0.result != .hit }.map(\.point)
+    }
+
+    nonisolated static func ten(_ score: Drill.DrillScore) -> Int {
+        Drill.outOf10(score.points.map(\.result), score.helped ?? false)
+    }
+
+    /// What to do next, in order; Study and Next only where the drill has them.
+    nonisolated static func options(ten: Int, study: Bool, next: Bool) -> [Option] {
+        var options = [Option(label: "Try again", detail: ten == 10 ? "Redo it to lock it in." : "Redo it and aim for a 10.")]
+        if study { options.append(Option(label: "Study the concepts", detail: "Learn this question’s concepts in a guided study session.")) }
+        if next { options.append(Option(label: "Next question", detail: "Move on to the next one.")) }
+        return options
+    }
+
+    nonisolated static let HELPED = "Since you needed help on this one, it’s capped at 4 for now. Drill it again later to raise it."
+    nonisolated static let RULES = "Scored without AI (it isn’t set up here), by checking for each key point’s main terms, so wording matters more than it would with a real interviewer."
+
+    var body: some View {
+        let ten = Self.ten(score)
+        let missed = Self.missed(score)
+        VStack(alignment: .leading, spacing: 16) {
+            scoreLine(ten)
+            Text(debrief)
+            if score.helped == true {
+                Text(Self.HELPED).foregroundStyle(.cardBody)
+            }
+            if !missed.isEmpty {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text("What you missed").font(Inter.font(.semibold, 14.5, .body))
+                    VStack(alignment: .leading, spacing: 4) {
+                        ForEach(Array(missed.enumerated()), id: \.offset) { _, line in
+                            HStack(alignment: .firstTextBaseline, spacing: 8) {
+                                Text("•").foregroundStyle(.iconMuted).accessibilityHidden(true)
+                                Text(line).fixedSize(horizontal: false, vertical: true)
+                            }
+                            .padding(.leading, 8)
+                        }
+                    }
+                }
+            }
+            if ten < 10 {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("A stronger version would sound like:")
+                    AnswerText(text: ideal)
+                        .foregroundStyle(.ink)
+                        .padding(.leading, 16)
+                        .overlay(alignment: .leading) { Rectangle().fill(.cardBorderHover).frame(width: 3) }
+                }
+            }
+            VStack(alignment: .leading, spacing: 8) {
+                Text("What do you want to do next?").font(Inter.font(.semibold, 14.5, .body))
+                VStack(spacing: 8) {
+                    ForEach(Self.options(ten: ten, study: onStudy != nil, next: onNext != nil), id: \.label) { option in
+                        Button {
+                            act(option.label)
+                        } label: {
+                            VStack(alignment: .leading, spacing: 2) {
+                                Text(option.label).font(Inter.font(.medium, 13.5, .subheadline))
+                                Text(option.detail)
+                                    .font(Inter.font(.regular, 12.5, .footnote))
+                                    .lineSpacing(Inter.leading(12.5, 1.375))
+                                    .foregroundStyle(.cardBody)
+                            }
+                            .multilineTextAlignment(.leading)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 12)
+                            .padding(.vertical, 10)
+                        }
+                        .buttonStyle(PanelButtonStyle(bordered: true))
+                    }
+                }
+            }
+            if score.by == .rules {
+                Text(Self.RULES)
+                    .font(Inter.font(.regular, 11, .caption2))
+                    .foregroundStyle(.muted)
+            }
+        }
+        .font(Inter.font(.regular, 14.5, .body))
+        .lineSpacing(Inter.leading(14.5, 1.6))
+        .foregroundStyle(.inkStrong)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Drill result")
+    }
+
+    private func scoreLine(_ ten: Int) -> some View {
+        let main = Text("Score: \(ten)/10").font(Inter.font(.semibold, 15, .headline))
+        // The web's `ml-2` before First try: an en space.
+        let first = score.first.map {
+            Text("\u{2002}First try: \($0)/10").font(Inter.font(.regular, 13, .footnote)).foregroundStyle(.muted)
+        } ?? Text(verbatim: "")
+        return Text("\(main)\(first)")
+            .monospacedDigit()
+            .contentTransition(.numericText(value: Double(ten)))
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private func act(_ label: String) {
+        switch label {
+        case "Try again": onRetry()
+        case "Study the concepts": onStudy?()
+        default: onNext?()
+        }
+    }
+}
+
+// MARK: - Pieces
+
+/// The web's `.wsp-conversation-message`: 16 pt Inter, line height 1.68 (1.6 in the student's
+/// bubble), Ink, wrapping anywhere, selectable.
+private struct ConversationText: ViewModifier {
+    var student = false
+
+    func body(content: Content) -> some View {
+        content
+            .font(Inter.font(.regular, 16, .body))
+            .lineSpacing(Inter.leading(16, student ? 1.6 : 1.68))
+            .foregroundStyle(.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .textSelection(.enabled)
+    }
+}
+
+/// The panel's quiet buttons: Row Tint on hover or press, 8 pt corners, DESIGN.md's focus ring.
+/// `hoverInk` turns Icon Muted to Ink Strong on hover (Close); `bordered` adds the result card's
+/// Card Border Hover outline.
+private struct PanelButtonStyle: ButtonStyle {
+    var hoverInk = false
+    var bordered = false
+
+    func makeBody(configuration: Configuration) -> some View {
+        PanelButton(configuration: configuration, hoverInk: hoverInk, bordered: bordered)
+    }
+}
+
+private struct PanelButton: View {
+    let configuration: ButtonStyleConfiguration
+    let hoverInk: Bool
+    let bordered: Bool
+
+    @Environment(\.isFocused) private var isFocused
+    @State private var hovering = false
+
+    var body: some View {
+        let lit = hovering || configuration.isPressed
+        configuration.label
+            .foregroundStyle(hoverInk ? (lit ? Color.inkStrong : Color.iconMuted) : Color.inkStrong)
+            .background {
+                if lit { RoundedRectangle(cornerRadius: 8).fill(.row) }
+            }
+            .overlay {
+                if bordered { RoundedRectangle(cornerRadius: 8).strokeBorder(.cardBorderHover, lineWidth: 1) }
+            }
+            .contentShape(.rect(cornerRadius: 8))
+            .motion(Motion.feedback, value: lit)
+            .overlay {
+                if isFocused { RoundedRectangle(cornerRadius: 11).strokeBorder(.focus, lineWidth: 2).padding(-3) }
+            }
+            .focusEffectDisabled()
+            .onHover { hovering = $0 }
+    }
+}
+
+/// Inter at the web's exact pixel sizes where no text style matches, scaling with Dynamic Type.
+private enum Inter {
+    static func font(_ weight: TextStyle.Weight, _ size: CGFloat, _ relativeTo: Font.TextStyle) -> Font {
+        .custom(weight.postScriptName, size: size, relativeTo: relativeTo)
+    }
+
+    /// The extra space a CSS line height adds over Inter's own (about 1.21 of the size).
+    static func leading(_ size: CGFloat, _ lineHeight: CGFloat) -> CGFloat {
+        max(0, (lineHeight - 1.21) * size)
+    }
+}
+
+#Preview("Chat") {
+    let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
+    DrillPanel(question: catalog.question(number: "ACC-5")!, startMode: .chat, onClose: {}, onOpenInCoach: {}, onNext: {})
+        .environment(\.content, catalog)
+        .environment(ProgressStore(fileURL: nil))
+        .environment(DraftStore(defaults: nil))
+}

@@ -89,6 +89,12 @@ struct ResumeBuilderView: View {
     /// RefreshCw `size={16}`.
     @ScaledMetric(relativeTo: .body) private var reconnectIcon: CGFloat = 16
 
+    /// Explicit, because the private state above would make the memberwise init file-private and
+    /// the shell builds this view from AppShell.swift.
+    init(view: Kind) {
+        self.view = view
+    }
+
     private var active: Bool { appeared && router.page == view.page }
     private var theme: ResumeEditor.Theme { colorScheme == .dark ? .dark : .light }
 

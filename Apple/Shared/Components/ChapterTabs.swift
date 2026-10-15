@@ -4,6 +4,14 @@ import SwiftUI
 /// in Bankers' Green. They wrap onto another row when they don't fit; iPhone (compact width) gets a
 /// "Topic" menu instead, as the web's phones get a select.
 ///
+/// iPhone (the web at 375 px, its `max-width: 900px` `.mobile-topic-picker`): nothing moved. The
+/// web's phone shows its "Topic" label and a full-width bordered select (16 px, 44 px tall) in
+/// place of the chips; native draws that same box, and the select's option list is the system menu
+/// it opens (the platform's picker, as iOS Safari's select is). Options read "Accounting (120)".
+/// At accessibility sizes the label goes above the box so the topic's name keeps the width.
+/// iPad and Mac: the web's chip row at Laptop L (12 px, 34 px chips, `gap-2`, wrapping, the
+/// selected chip Brand Soft with a Brand border), with the web's roving arrow keys.
+///
 /// `order` puts the topics in another order (e.g. by role; every topic in catalog order when nil).
 /// `all` adds a last choice for every topic, selected when `value` is nil. `count` puts a number
 /// beside each topic's name.
@@ -94,8 +102,9 @@ struct ChapterTabs: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
             : AnyLayout(HStackLayout(spacing: 10))
         return layout {
+            // `.mobile-topic-picker`: 13 px Muted, regular weight.
             Text("Topic")
-                .textStyle(.label)
+                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .footnote))
                 .foregroundStyle(.muted)
                 .accessibilityHidden(true)
             SwiftUI.Menu {
@@ -210,7 +219,8 @@ private struct Chip: View {
                         .foregroundStyle(selected ? Color.brand : Color.muted)
                 }
             }
-            .textStyle(.caption)
+            // `text-[12px]`, `font-medium` when selected.
+            .font(.custom((selected ? TextStyle.Weight.medium : .regular).postScriptName, size: 12, relativeTo: .caption))
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
             .frame(minHeight: 34)

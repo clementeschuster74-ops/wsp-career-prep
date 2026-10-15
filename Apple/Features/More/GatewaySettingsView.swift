@@ -1,11 +1,19 @@
 import SwiftUI
 
+// A native-only screen: the web has no counterpart, since it reaches the gateway at its own
+// origin. iPhone: a row at the foot of the More tab, pushed in More's navigation stack with Save
+// in the navigation bar. Mac: a tab of the Settings window (⌘,), with its own Save. iPad at full
+// width (the sidebar, no More tab): the "Gateway" row at the foot of the sidebar's profile card
+// opens it in a form sheet, Save in its bar and Done to close (ProfileMenu.swift). Nothing moved
+// from a web screen, so there is no 375 px reference to compare.
+
 /// More › Gateway: where the app reaches AI (the workspace gateway's address) and the optional owner
 /// key it sends to that gateway's paid paths. The web reads both from the page's own origin and a
 /// key set by hand in `localStorage`; natively they're set here. With no address, drills, study
 /// sessions, mocks and the plan use their offline paths (X-52).
 ///
-/// Pushed from the More tab and shown in the Mac Settings window; it has no route of its own.
+/// Pushed from the More tab, shown in a sheet from the iPad's profile card and in the Mac Settings
+/// window; it has no route of its own.
 struct GatewaySettingsView: View {
     @State private var model = GatewaySettingsModel()
     @FocusState private var focus: Field?

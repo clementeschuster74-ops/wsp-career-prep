@@ -39,4 +39,50 @@ import Testing
         #expect(router.paths[.coach] == [chat, chat])
         #expect(router.takeState(String.self, for: chat) == "Walk me through a DCF.")
     }
+
+    /// Replacing the top screen changes only that entry; the screens under it stay as they were.
+    @Test func replaceChangesOnlyTheTop() {
+        let router = Router()
+        let library = Route.studyLibrary(topic: nil, status: nil, q: "")
+        router.open(library)
+        router.open(.studySession(lesson: "acc-fs-1"))
+        router.replace(with: .studySession(lesson: "acc-fs-1", conversation: "c1"))
+        #expect(router.paths[.coach] == [library, .studySession(lesson: "acc-fs-1", conversation: "c1")])
+        router.paths[.progress] = []
+        router.replaceTop(with: .placementTest(new: true))
+        #expect(router.paths[.progress] == [.placementTest(new: true)])
+    }
+
+    /// A screen that moves on by itself (the question page's Next, the library's filters) is
+    /// remembered without touching its stack, only while it is the top screen.
+    @Test func replaceInPlaceLeavesTheStackAlone() {
+        let router = Router()
+        let first = Route.question(number: "ACC-1", list: QuestionView())
+        let next = Route.question(number: "ACC-2", list: QuestionView())
+        router.open(first)
+        router.replaceInPlace(first, with: next)
+        #expect(router.paths[.questions] == [first])
+        #expect(router.shownPaths[.questions] == [next])
+        // Back to the first question: nothing left to remember.
+        router.replaceInPlace(first, with: first)
+        #expect(router.inPlace.isEmpty)
+        // A pushed screen over it, or a pop, ends the move.
+        router.replaceInPlace(first, with: next)
+        router.open(.paperLbo)
+        #expect(router.shownPaths[.questions] == [first, .paperLbo])
+        #expect(router.inPlace.isEmpty)
+        // Only the top screen can move in place.
+        router.replaceInPlace(first, with: next)
+        #expect(router.inPlace.isEmpty)
+    }
+
+    /// The plan's dialog belongs to Progress: going anywhere else closes it.
+    @Test func leavingProgressClosesThePlan() {
+        let router = Router()
+        router.showsPlan = true
+        router.page = .progress
+        #expect(router.showsPlan)
+        router.goToPage(.questions)
+        #expect(!router.showsPlan)
+    }
 }

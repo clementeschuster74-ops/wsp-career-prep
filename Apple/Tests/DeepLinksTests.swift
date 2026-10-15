@@ -135,4 +135,20 @@ struct DeepLinksTests {
         #expect(DeepLinks.Place(Data("not json".utf8)) == nil)
         #expect(DeepLinks.Place(nil) == nil)
     }
+
+    /// A question page that moved on with Next (`replaceInPlace`) is saved as the question it
+    /// shows, while its stack keeps the pushed one so the screen isn't rebuilt.
+    @Test @MainActor func placeKeepsTheQuestionShownNow() throws {
+        let router = Router()
+        let pushed = Route.question(number: "ACC-1", list: QuestionView())
+        let shown = Route.question(number: "ACC-2", list: QuestionView())
+        router.open(pushed)
+        router.replaceInPlace(pushed, with: shown)
+        #expect(router.paths[.questions] == [pushed])
+
+        let place = try #require(DeepLinks.Place(DeepLinks.Place(router).data))
+        let restored = Router()
+        place.apply(to: restored)
+        #expect(restored.paths[.questions] == [shown])
+    }
 }

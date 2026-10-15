@@ -12,6 +12,7 @@ enum Token: String, CaseIterable, Sendable {
     case tierAlways = "tier-always", tierUsually = "tier-usually"
     case mutedFaint = "muted-faint", report
     case levelEasy = "level-easy", levelMedium = "level-medium", levelHard = "level-hard"
+    case searchIcon = "search-icon", searchPlaceholder = "search-placeholder"
 
     var hex: (light: UInt32, dark: UInt32) {
         switch self {
@@ -57,8 +58,13 @@ enum Token: String, CaseIterable, Sendable {
         case .levelEasy: (0x3fb27f, 0x3fb27f)
         case .levelMedium: (0xe0a42c, 0xe0a42c)
         case .levelHard: (0xe0605a, 0xe0605a)
+        case .searchIcon: (0x747474, 0xb9c8be)
+        case .searchPlaceholder: (0x69756d, 0xb9c8be)
         }
     }
+
+    /// Opacity of `.scrim`, the web's `backdrop:bg-black/25`.
+    static let scrimOpacity = 0.25
 
     fileprivate static let colors = Dictionary(uniqueKeysWithValues: allCases.map { ($0, $0.makeColor()) })
 
@@ -135,4 +141,8 @@ extension ShapeStyle where Self == Color {
     static var levelEasy: Color { Color(.levelEasy) }
     static var levelMedium: Color { Color(.levelMedium) }
     static var levelHard: Color { Color(.levelHard) }
+    static var searchIcon: Color { Color(.searchIcon) }
+    static var searchPlaceholder: Color { Color(.searchPlaceholder) }
+    /// The web's dialog backdrop (Modal.tsx `backdrop:bg-black/25`), the same in light and dark.
+    static var scrim: Color { Color.black.opacity(Token.scrimOpacity) }
 }

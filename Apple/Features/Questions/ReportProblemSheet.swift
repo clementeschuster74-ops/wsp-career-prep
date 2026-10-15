@@ -219,13 +219,23 @@ final class ReportProblemModel {
 
 /// A small sheet: what's wrong, an optional note, Send. It says plainly whether the report went.
 /// Present it for bank questions only; it closes itself with Cancel or Done.
+///
+/// The web's `DialogCard` content inside a native sheet: the 16 px semibold title, "What’s wrong?"
+/// (13 px semibold) over the four 44 pt radio rows (14 px Ink, Row Tint under the pointer), "Note
+/// (optional)", the three-line note box and its 12 px hint, then the 13 px Weak failure line; sent,
+/// "Report sent. Thanks for flagging {id}." alone. iPhone, what moved and why: the dialog's footer
+/// buttons (Cancel, Send / Sending…, Done) are the sheet's toolbar buttons, since a sheet's actions
+/// live there and a Mac sheet can't be swiped away; the web's Close × is the toolbar's Cancel. The
+/// note's text is 16 px on iPhone, as the web sets fields on phones, 14 px on iPad and Mac.
 struct ReportProblemSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isRegularWidth) private var regular
     @State private var model: ReportProblemModel
     @State private var hovered: ReportProblem.Reason?
     @FocusState private var noteFocused: Bool
-    @ScaledMetric(relativeTo: .body) private var noteHeight: CGFloat = 96
+    /// The web's `rows={3}` at 14 px `leading-normal`, plus the box's 8 pt padding.
+    @ScaledMetric(relativeTo: .body) private var noteHeight: CGFloat = 80
 
     private static let failureID = "failure"
 
@@ -233,37 +243,45 @@ struct ReportProblemSheet: View {
         _model = State(initialValue: ReportProblemModel(question: question))
     }
 
+    /// Inter at a web pixel size, scaling with Dynamic Type.
+    private static func font(_ size: CGFloat, _ weight: TextStyle.Weight = .regular) -> Font {
+        .custom(weight.postScriptName, size: size, relativeTo: size >= 15 ? .body : size >= 13 ? .subheadline : .caption)
+    }
+
     var body: some View {
         NavigationStack {
             ScrollViewReader { proxy in
                 ScrollView {
-                    VStack(alignment: .leading, spacing: 24) {
+                    VStack(alignment: .leading, spacing: 0) {
                         Text("Report a problem with \(model.question.number)")
-                            .textStyle(.title)
+                            .font(Self.font(16, .semibold))
                             .foregroundStyle(.inkStrong)
+                            .fixedSize(horizontal: false, vertical: true)
                             .accessibilityAddTraits(.isHeader)
                         if model.sent {
-                            sentMessage
+                            Text(ReportProblem.sentMessage(model.question.number))
+                                .font(Self.font(14))
+                                .lineSpacing(14 * 0.625 - 3)
+                                .foregroundStyle(.ink)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.top, 8)
                                 .transition(Motion.transition(reduceMotion: reduceMotion))
                         } else {
-                            reasons
-                            noteField
+                            reasons.padding(.top, 12)
+                            noteField.padding(.top, 16)
                             if let failure = model.failure {
-                                Label {
-                                    Text(failure)
-                                } icon: {
-                                    Image(systemName: "exclamationmark.circle")
-                                }
-                                .textStyle(.label)
-                                .foregroundStyle(.weak)
-                                .id(Self.failureID)
-                                .transition(Motion.transition(reduceMotion: reduceMotion))
+                                Text(failure)
+                                    .font(Self.font(13))
+                                    .foregroundStyle(.weak)
+                                    .fixedSize(horizontal: false, vertical: true)
+                                    .padding(.top, 16)
+                                    .id(Self.failureID)
+                                    .transition(Motion.transition(reduceMotion: reduceMotion))
                             }
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, 20)
-                    .padding(.vertical, 12)
+                    .padding(20)
                     .motion(Motion.reveal, value: model.phase)
                 }
                 .scrollDismissesKeyboard(.interactively)
@@ -276,6 +294,9 @@ struct ReportProblemSheet: View {
                     }
                 }
             }
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
             .toolbar { toolbar }
         }
         .tint(.brand)
@@ -325,31 +346,15 @@ struct ReportProblemSheet: View {
         }
     }
 
-    private var sentMessage: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(TextStyle.body.font)
-                .foregroundStyle(.brand)
-                .accessibilityHidden(true)
-            Text(ReportProblem.sentMessage(model.question.number))
-                .textStyle(.body)
-                .foregroundStyle(.ink)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
     private var reasons: some View {
         VStack(alignment: .leading, spacing: 6) {
             // The web's legend: VoiceOver hears it as the group's name, so the text itself is hidden.
             Text("What’s wrong?")
-                .textStyle(.label)
+                .font(Self.font(13, .semibold))
                 .foregroundStyle(.inkStrong)
                 .accessibilityHidden(true)
             VStack(spacing: 0) {
                 ForEach(ReportProblem.Reason.allCases, id: \.self) { reason in
-                    if reason != ReportProblem.Reason.allCases.first {
-                        Divider().overlay(.cardBorder)
-                    }
                     reasonRow(reason)
                 }
             }
@@ -358,6 +363,8 @@ struct ReportProblemSheet: View {
         .accessibilityLabel("What’s wrong?")
     }
 
+    /// `-mx-2 flex min-h-11 items-center gap-3 rounded-lg px-2 text-[14px] text-ink hover:bg-row`,
+    /// the radio a 16 pt circle in Bankers' Green when picked.
     private func reasonRow(_ reason: ReportProblem.Reason) -> some View {
         let selected = model.reason == reason
         return Button {
@@ -365,11 +372,11 @@ struct ReportProblemSheet: View {
         } label: {
             HStack(spacing: 12) {
                 Image(systemName: selected ? "largecircle.fill.circle" : "circle")
-                    .font(TextStyle.body.font)
+                    .font(.system(size: 16))
                     .foregroundStyle(selected ? Color.brand : Color.controlBorder)
                     .accessibilityHidden(true)
                 Text(reason.label)
-                    .textStyle(.body)
+                    .font(Self.font(14))
                     .foregroundStyle(.ink)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -391,17 +398,17 @@ struct ReportProblemSheet: View {
 
     private var noteField: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Note \(Text("(optional)").foregroundStyle(.muted))")
-                .textStyle(.label)
+            Text("Note \(Text("(optional)").font(Self.font(13)).foregroundStyle(.muted))")
+                .font(Self.font(13, .semibold))
                 .foregroundStyle(.inkStrong)
                 .accessibilityHidden(true)
             TextEditor(text: $model.note)
-                .textStyle(.body)
+                .font(Self.font(regular ? 14 : 16))
                 .foregroundStyle(.ink)
                 .scrollContentBackground(.hidden)
                 .focused($noteFocused)
                 .padding(.horizontal, 8)
-                .padding(.vertical, 6)
+                .padding(.vertical, 4)
                 .frame(minHeight: noteHeight)
                 .background(.surface, in: .rect(cornerRadius: 8))
                 .overlay {
@@ -411,7 +418,7 @@ struct ReportProblemSheet: View {
                 .accessibilityLabel("Note (optional)")
                 .accessibilityHint(ReportProblem.noteHint)
             Text(ReportProblem.noteHint)
-                .textStyle(.caption)
+                .font(Self.font(12))
                 .foregroundStyle(.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityHidden(true)

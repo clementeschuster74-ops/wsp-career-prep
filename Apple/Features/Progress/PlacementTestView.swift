@@ -1,0 +1,1179 @@
+import SwiftUI
+
+// The placement test, inside Progress at /progress/test (src/components/report/PlacementTest.tsx;
+// docs/CURRENT_STATE.md): a start page, then one question at a time, then the results and the plan
+// built from them. It reuses the drill's scoring and saving: each answer is an ordinary drill, so
+// the rest of Progress, Weak spots and the Question Bank all see it (P-90). The test is per role
+// (P-84): another role's test shows that role's start page.
+//
+// Layout. iPad and Mac follow the web at Laptop L: the web's "‹ Progress" back button above an
+// 820 pt column centred in the workspace; the start page's facts as icon | title | detail rows; the
+// runner's card; the results' summary card with its status and action side by side, By topic rows
+// as name | split bar | counts, and the "Every answer" disclosure.
+//
+// iPhone (compared with the web at 375 px):
+// - The web's in-page "‹ Progress" moves into the system navigation bar (its back button, with the
+//   screen's title inline), as on every pushed screen of the iPhone shell. The page's own title
+//   with its icon stays, as the web's h1 does.
+// - Everything else is already one column on the web at 375 px and keeps that order: the facts
+//   stack (title, then the detail under it), I don't know and Submit answer share their row 1 : 1.4,
+//   the results' status sits above its button, each By topic row shows the name and counts on one
+//   line with the bar under them, and Every answer stays collapsed behind its disclosure. Nothing
+//   moved behind a tap that the web shows.
+// - At accessibility text sizes, rows that sit side by side (the answer buttons, the status and its
+//   button, a topic's name and counts) stack, so nothing clips.
+//
+// Navigation, as the web's addresses: Retake the test pushes `.placementTest(new: true)` (the web's
+// /progress/test?new, the start page over a finished test; Back returns to the results), and
+// starting records `.placementTest()` as the window's place in place (`Router.replaceInPlace`), as
+// the web replaces the address without remounting the test. "See your plan" goes
+// back to the Progress root with `Router.showsPlan` set (/progress?plan), which opens the plan.
+//
+// Logic that tests read lives on `PlacementTestModel` and `PlacementCopy` below.
+
+/// The test's start page, runner or results, with the web's back button on iPad and Mac.
+struct PlacementTestView: View {
+    @Environment(\.content) private var catalog
+    @Environment(ProgressStore.self) private var progress
+    @Environment(RoleStore.self) private var roles
+    @Environment(Router.self) private var router
+    @Environment(\.isRegularWidth) private var regular
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// The web's `?new` (`Route.placementTest(new:)`): the start page over a test there is (Retake
+    /// the test, from the results or the plan).
+    private let new: Bool
+    /// Cleared once the test starts, so the runner shows at once.
+    @State private var fresh: Bool
+    @State private var model = PlacementTestModel()
+    @State private var width: CGFloat = 0
+
+    init(new: Bool = false) {
+        self.new = new
+        _fresh = State(initialValue: new)
+    }
+
+    private enum Screen: Hashable { case start, runner, results }
+    private static let top = "placement-top"
+
+    var body: some View {
+        let role = roles.role
+        let test = PlacementTestModel.test(progress.state.placement, role: role)
+        let screen: Screen = test == nil || fresh ? .start : (test?.finishedAt ?? 0) == 0 ? .runner : .results
+        ScrollViewReader { proxy in
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                Color.clear.frame(height: 0).id(Self.top)
+                if regular {
+                    Button { toProgress() } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "chevron.left")
+                                .font(.system(size: 11, weight: .semibold))
+                                .accessibilityHidden(true)
+                            Text(verbatim: "Progress")
+                        }
+                    }
+                    .buttonStyle(.quiet)
+                    .padding(.leading, -10)
+                }
+                Group {
+                    switch screen {
+                    case .start:
+                        PlacementStart(role: role, last: test) { started() }
+                    case .runner:
+                        if let test { PlacementRunner(test: test, model: model, onStop: { toProgress() }) }
+                    case .results:
+                        if let test {
+                            PlacementResults(test: test, onRetake: { router.open(.placementTest(new: true)) }, onBack: { toProgress() })
+                        }
+                    }
+                }
+                .transition(Motion.transition(reduceMotion: reduceMotion))
+            }
+            .frame(maxWidth: 820, alignment: .leading)
+            .padding(.horizontal, regular ? ShellRules.gutter(width: width) : 12)
+            .padding(.top, regular ? 40 : 24)
+            .padding(.bottom, 64)
+            .frame(maxWidth: .infinity)
+            .motion(Motion.reveal, value: screen)
+        }
+        // A new screen opens at its top, as the web's navigation does.
+        .onChange(of: screen) { proxy.scrollTo(Self.top, anchor: .top) }
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .background(Color.page)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        // The test just finished: its results replace the runner.
+        .sensoryFeedback(trigger: screen) { old, new in old == .runner && new == .results ? .success : nil }
+        .navigationTitle(Text(verbatim: screen == .results ? "Placement test results" : "Placement test"))
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        // iPad shows the web's own back button, as at Laptop L; iPhone keeps the system bar.
+        .toolbar(regular ? .hidden : .automatic, for: .navigationBar)
+        #endif
+        .navigationBarBackButtonHidden(regular)
+    }
+
+    /// The test began: the web's `navigate(TEST_PATH, { replace: true })`, so the address no longer
+    /// asks for the start page (a restored window shows the runner). In place, as the web's same
+    /// mounted component carries on: swapping the route would rebuild this screen and its model.
+    private func started() {
+        fresh = false
+        guard new else { return }
+        router.replaceInPlace(.placementTest(new: true), with: .placementTest())
+    }
+
+    /// The web's `navigate(PAGE_PATH['report-card'])`: Progress, with nothing pushed.
+    private func toProgress() {
+        router.openLink(DeepLinks.Location(Routes.WebPage.reportCard.path), in: catalog)
+    }
+}
+
+// MARK: - Shared pieces
+
+/// Inter at an exact web size where no `TextStyle` matches, scaling with Dynamic Type.
+private func placementFont(_ size: CGFloat, _ weight: TextStyle.Weight = .regular, relativeTo style: Font.TextStyle = .footnote) -> Font {
+    .custom(weight.postScriptName, size: size, relativeTo: style)
+}
+
+/// The workspace's h1 with the test's icon (index.css: 28/36, 25 pt Bankers' Green icon).
+private struct PlacementTitle: View {
+    let text: String
+
+    var body: some View {
+        HStack(alignment: .center, spacing: 12) {
+            Image(systemName: "list.clipboard")
+                .font(.system(size: 22, weight: .regular))
+                .foregroundStyle(Color.brand)
+                .frame(width: 25, height: 25)
+                .accessibilityHidden(true)
+            Text(text)
+                .textStyle(.headline)
+                .foregroundStyle(Color.inkStrong)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.top, 12)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// A primary button with the web's label then arrow, at the test's size (min-h-10, 13.5 pt) or the
+/// start page's (min-h-11, 14 pt).
+private struct ArrowLabel: View {
+    let title: String
+    var arrow = true
+    var big = false
+
+    var body: some View {
+        HStack(spacing: 8) {
+            Text(verbatim: title)
+            if arrow {
+                Image(systemName: "arrow.right")
+                    .font(.system(size: 13, weight: .semibold))
+                    .accessibilityHidden(true)
+            }
+        }
+        .font(placementFont(big ? 14 : 13.5, .medium))
+        .padding(.horizontal, big ? 6 : 4)
+        // The pill adds 6 pt above and below: 44 pt and 40 pt in all.
+        .frame(minHeight: big ? 32 : 28)
+    }
+}
+
+/// Right, partly right and wrong as one thin bar (labelled in words beside it).
+private struct SplitBar: View {
+    let right: Int
+    let partly: Int
+    let total: Int
+
+    var body: some View {
+        GeometryReader { geo in
+            HStack(spacing: 2) {
+                Rectangle().fill(Color.meter)
+                    .frame(width: total > 0 ? geo.size.width * Double(right) / Double(total) : 0)
+                Rectangle().fill(Color.meter.opacity(0.45))
+                    .frame(width: total > 0 ? geo.size.width * Double(partly) / Double(total) : 0)
+            }
+        }
+        .background(Color.ink.opacity(0.1))
+        .clipShape(.capsule)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The lists' rule above, between and below rows (`divide-y border-y border-card-border`).
+private struct Rule: View {
+    var body: some View {
+        Rectangle().fill(Color.cardBorder).frame(height: 1)
+    }
+}
+
+// MARK: - Start
+
+private struct PlacementStart: View {
+    let role: String
+    /// The role's last test, which starting again replaces; its answers stay as practice.
+    let last: Progress.Placement?
+    let onStarted: () -> Void
+
+    @Environment(\.content) private var catalog
+    @Environment(ProgressStore.self) private var progress
+    @Environment(GoalsStore.self) private var goals
+    @Environment(\.isRegularWidth) private var regular
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let items = Placement.selectTest(role, progress.state.drills, in: catalog)
+        let facts = PlacementCopy.facts(items, in: catalog)
+        VStack(alignment: .leading, spacing: 0) {
+            PlacementTitle(text: "Placement test")
+            Text(verbatim: PlacementCopy.intro(count: items.count, role: role, interviewDate: goals.goals.interviewDate))
+                .font(placementFont(14, relativeTo: .body))
+                .lineSpacing(6)
+                .foregroundStyle(Color.ink)
+                .frame(maxWidth: 560, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 12)
+
+            // One fact per row: what it is, then the detail; side by side when there's room.
+            VStack(spacing: 0) {
+                Rule()
+                ForEach(facts, id: \.title) { fact in
+                    factRow(fact)
+                    Rule()
+                }
+            }
+            .padding(.top, 32)
+
+            startRow(items)
+                .padding(.top, 32)
+        }
+    }
+
+    private var sideBySide: Bool { regular && !typeSize.isAccessibilitySize }
+
+    private func factRow(_ fact: PlacementCopy.Fact) -> some View {
+        let title = Text(verbatim: fact.title)
+            .font(placementFont(13.5, .medium))
+            .foregroundStyle(Color.inkStrong)
+            .fixedSize(horizontal: false, vertical: true)
+        let detail = Text(verbatim: fact.detail)
+            .font(placementFont(13))
+            .lineSpacing(4)
+            .foregroundStyle(Color.cardBody)
+            .fixedSize(horizontal: false, vertical: true)
+        return HStack(alignment: .top, spacing: 12) {
+            Image(systemName: fact.icon)
+                .font(.system(size: 13, weight: .medium))
+                .foregroundStyle(Color.iconMuted)
+                .frame(width: 16, height: 20)
+                .accessibilityHidden(true)
+            if sideBySide {
+                title.frame(width: 190, alignment: .leading)
+                detail.frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                VStack(alignment: .leading, spacing: 4) {
+                    title
+                    detail
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+        .padding(.vertical, 14)
+        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private func startRow(_ items: [String]) -> some View {
+        let button = Button {
+            PlacementTestModel.start(role, items, progress: progress)
+            onStarted()
+        } label: {
+            ArrowLabel(title: last == nil ? "Start the test" : "Start again", big: true)
+        }
+        .buttonStyle(.primary)
+        if let last {
+            let note = Text(verbatim: PlacementCopy.replaceNote(last.startedAt))
+                .font(placementFont(12.5))
+                .lineSpacing(4)
+                .foregroundStyle(Color.cardBody)
+                .fixedSize(horizontal: false, vertical: true)
+            if sideBySide {
+                HStack(spacing: 20) {
+                    button
+                    note.frame(maxWidth: .infinity, alignment: .leading)
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 12) {
+                    button
+                    note
+                }
+            }
+        } else {
+            button
+        }
+    }
+}
+
+// MARK: - Runner
+
+private struct PlacementRunner: View {
+    let test: Progress.Placement
+    let model: PlacementTestModel
+    let onStop: () -> Void
+
+    @Environment(\.content) private var catalog
+    @Environment(ProgressStore.self) private var progress
+    @Environment(RoleStore.self) private var roles
+    @Environment(GoalsStore.self) private var goals
+    /// RootView injects `Plan.Builder.shared` with the other stores; a preview without it falls
+    /// back to the shared one (the same instance) rather than trapping.
+    @Environment(Plan.Builder.self) private var injectedPlanner: Plan.Builder?
+
+    var body: some View {
+        let run = PlacementTestModel.run(Placement.testItems(test, progress.state.drills, in: catalog), pending: model.pending)
+        VStack(alignment: .leading, spacing: 0) {
+            PlacementTitle(text: "Placement test")
+            HStack(alignment: .center, spacing: 12) {
+                Text(verbatim: PlacementCopy.runLine(run))
+                    .font(placementFont(13))
+                    .monospacedDigit()
+                    .foregroundStyle(Color.cardBody)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Button("Stop for now", action: onStop)
+                    .buttonStyle(.quiet)
+                    .fixedSize()
+            }
+            .padding(.top, 16)
+            Bar(value: run.asked > 0 ? Double(run.answered) / Double(run.asked) : 0, height: 4)
+                .padding(.top, 8)
+            if let next = run.next {
+                PlacementAsk(item: next, role: roles.role) { x, answer in
+                    _ = model.submit(x, answer, progress: progress)
+                }
+                .id(next.question.id)
+            } else {
+                let line = PlacementCopy.scoringLine(pending: model.pending.count)
+                Text(verbatim: line)
+                    .font(placementFont(13))
+                    .foregroundStyle(Color.cardBody)
+                    .padding(.top, 24)
+                    // The web's role="status": read when it shows and when the count changes.
+                    .onAppear { AccessibilityNotification.Announcement(line).post() }
+                    .onChange(of: line) { _, now in AccessibilityNotification.Announcement(now).post() }
+            }
+            Text(verbatim: "Answers save as you go. Results and your plan come at the end.")
+                .font(placementFont(12, relativeTo: .caption))
+                .foregroundStyle(Color.cardBody)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 12)
+        }
+        .sensoryFeedback(.impact(weight: .light), trigger: model.submitted)
+        // Every question answered and scored: the test is done (the results replace this screen),
+        // and the plan is built from it.
+        .onChange(of: run.finished, initial: true) { _, finished in
+            guard finished, (test.finishedAt ?? 0) == 0 else { return }
+            PlacementTestModel.finish(
+                test, role: roles.role, goals: goals.goals, progress: progress,
+                planner: injectedPlanner ?? .shared, in: catalog
+            )
+        }
+    }
+}
+
+private struct PlacementAsk: View {
+    let item: Placement.TestItem
+    let role: String
+    let onAnswer: (Question, String?) -> Void
+
+    @Environment(\.content) private var catalog
+    @Environment(\.isRegularWidth) private var regular
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    @State private var text = ""
+    @State private var left = Placement.SECONDS_PER_QUESTION
+    @State private var speech = SpeechRecognizer()
+    @State private var rowWidth: CGFloat = 0
+    @State private var dictateHover = false
+    @FocusState private var focused: Bool
+
+    private var x: Question { item.question }
+    private var answer: String { Utils.trim(speech.listening ? speech.transcript : text) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(alignment: .firstTextBaseline, spacing: 12) {
+                Text(verbatim: PlacementCopy.askMeta(
+                    item.topic, always: Relevance.tierOf(role, "focused", x, in: catalog) == .always, in: catalog))
+                    .font(placementFont(12, relativeTo: .caption))
+                    .foregroundStyle(Color.cardBody)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text(verbatim: PlacementCopy.timer(left))
+                    .font(placementFont(13, left > 0 ? .regular : .medium))
+                    .monospacedDigit()
+                    .foregroundStyle(left > 0 ? Color.cardBody : Color.inkStrong)
+                    .accessibilityLabel(Text(verbatim: PlacementCopy.timerLabel(left)))
+            }
+            Text(verbatim: x.q)
+                .font(placementFont(regular ? 20 : 18, .semibold, relativeTo: .title3))
+                .tracking((regular ? 20 : 18) * -0.015)
+                .lineSpacing(regular ? 4 : 3)
+                .foregroundStyle(Color.inkStrong)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 6)
+                .accessibilityAddTraits(.isHeader)
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text(verbatim: "Your answer")
+                    .font(placementFont(12, relativeTo: .caption))
+                    .foregroundStyle(Color.cardBody)
+                    .accessibilityHidden(true)
+                answerBox
+            }
+            .padding(.top, 20)
+
+            if let error = speech.error {
+                Text(verbatim: error)
+                    .font(placementFont(12.5))
+                    .foregroundStyle(Color.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
+                    .onAppear { AccessibilityNotification.Announcement(error).post() }
+            }
+
+            buttons
+                .padding(.top, 16)
+        }
+        .padding(.horizontal, regular ? 24 : 16)
+        .padding(.vertical, 20)
+        .background(RoundedRectangle(cornerRadius: 12).fill(Color.surface))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.cardBorder, lineWidth: 1))
+        .padding(.top, 24)
+        // The countdown is a pace, never a cut-off: it stops at 0:00 and the question stays.
+        .task {
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                if Task.isCancelled { return }
+                left = max(0, left - 1)
+            }
+        }
+        // Each question starts in the answer box.
+        .onAppear { focused = true }
+        .onDisappear { speech.stop() }
+    }
+
+    private var answerBox: some View {
+        TextField(
+            "",
+            text: Binding(
+                get: { speech.listening ? speech.transcript : text },
+                // Read-only while listening, as the web's textarea is.
+                set: { if !speech.listening { text = $0 } }
+            ),
+            prompt: Text(verbatim: "Say it the way you would in the interview.").foregroundStyle(Color.placeholder),
+            axis: .vertical
+        )
+        .lineLimit(5...)
+        .textFieldStyle(.plain)
+        .font(placementFont(regular ? 14 : 16, relativeTo: .body))
+        .lineSpacing(4)
+        .foregroundStyle(Color.ink)
+        .focused($focused)
+        .accessibilityLabel(Text(verbatim: "Your answer"))
+        .accessibilityHint(Text(verbatim: x.q))
+        .padding(.horizontal, 14)
+        .padding(.top, 12)
+        .padding(.bottom, SpeechRecognizer.speechSupported ? 56 : 12)
+        .background(RoundedRectangle(cornerRadius: 8).fill(Color.surface))
+        .overlay(
+            RoundedRectangle(cornerRadius: 8)
+                .strokeBorder(focused ? Color.focus : Color.fieldBorder, lineWidth: 1)
+        )
+        .overlay(alignment: .bottomLeading) {
+            if SpeechRecognizer.speechSupported { dictate.padding(10) }
+        }
+    }
+
+    /// The pill's `h-8`, which the web's touch rule raises to 44 on phones and touch screens.
+    private static var pillHeight: CGFloat {
+        #if os(macOS)
+        32
+        #else
+        44
+        #endif
+    }
+
+    /// The Dictate pill inside the answer box ("Listening · Stop" while it listens).
+    private var dictate: some View {
+        Button {
+            if speech.listening {
+                speech.stop()
+                text = speech.transcript
+            } else {
+                speech.start(from: text)
+            }
+        } label: {
+            HStack(spacing: 6) {
+                if speech.listening {
+                    Circle().fill(Color.brand).frame(width: 8, height: 8).accessibilityHidden(true)
+                    Text(verbatim: "Listening · Stop")
+                } else {
+                    Image(systemName: "mic").font(.system(size: 14, weight: .medium)).accessibilityHidden(true)
+                    Text(verbatim: "Dictate")
+                }
+            }
+            .font(placementFont(12.5, .medium))
+            .foregroundStyle(speech.listening ? Color.brand : Color.ink)
+            .padding(.horizontal, 12)
+            .frame(minHeight: Self.pillHeight)
+            .background(Capsule().fill(speech.listening ? Color.brandSoft : dictateHover ? Color.row : Color.surface))
+            .overlay(Capsule().strokeBorder(Color.cardBorderHover, lineWidth: 1))
+            .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .onHover { dictateHover = $0 }
+        .accessibilityAddTraits(.isToggle)
+        .accessibilityAddTraits(speech.listening ? .isSelected : [])
+        .motion(Motion.control, value: speech.listening)
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
+    }
+
+    @ViewBuilder private var buttons: some View {
+        let dontKnow = Button { done(nil) } label: {
+            Text(verbatim: "I don’t know")
+                .font(placementFont(13))
+                .frame(maxWidth: regular ? nil : .infinity, minHeight: 28)
+        }
+        .buttonStyle(.secondary)
+        let submit = Button { if !answer.isEmpty { done(answer) } } label: {
+            ArrowLabel(title: "Submit answer")
+                .frame(maxWidth: regular ? nil : .infinity)
+        }
+        .buttonStyle(.primary)
+        .disabled(answer.isEmpty)
+        .keyboardShortcut(.return, modifiers: .command)
+        if typeSize.isAccessibilitySize {
+            VStack(alignment: .leading, spacing: 8) {
+                dontKnow
+                submit
+            }
+        } else if regular {
+            HStack(spacing: 8) {
+                dontKnow
+                Spacer(minLength: 0)
+                submit
+            }
+        } else {
+            // The web's phone grid: minmax(0, 1fr) and minmax(0, 1.4fr).
+            let room = max(0, rowWidth - 8)
+            HStack(spacing: 8) {
+                dontKnow.frame(width: room / 2.4)
+                submit.frame(width: room * 1.4 / 2.4)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { rowWidth = $0 }
+        }
+    }
+
+    private func done(_ value: String?) {
+        speech.stop()
+        onAnswer(x, value)
+    }
+}
+
+// MARK: - Results
+
+private struct PlacementResults: View {
+    let test: Progress.Placement
+    let onRetake: () -> Void
+    let onBack: () -> Void
+
+    @Environment(\.content) private var catalog
+    @Environment(ProgressStore.self) private var progress
+    @Environment(RoleStore.self) private var roles
+    @Environment(GoalsStore.self) private var goals
+    @Environment(Router.self) private var router
+    @Environment(\.isRegularWidth) private var regular
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(Plan.Builder.self) private var injectedPlanner: Plan.Builder?
+
+    @State private var everyOpen = false
+
+    private var planner: Plan.Builder { injectedPlanner ?? .shared }
+    private var sideBySide: Bool { regular && !typeSize.isAccessibilitySize }
+
+    var body: some View {
+        let role = roles.role
+        let items = Placement.testItems(test, progress.state.drills, in: catalog)
+        let topics = Placement.testTopics(items)
+        let tally = PlacementCopy.Tally(topics)
+        let building = planner.building
+        let plan = Plan.planApplies(progress.state.plan, role, goals.goals.interviewDate) ? progress.state.plan : nil
+        VStack(alignment: .leading, spacing: 0) {
+            PlacementTitle(text: "Placement test results")
+            Text(verbatim: PlacementCopy.resultsMeta(test, role: role, topics: topics, in: catalog))
+                .font(placementFont(12.5))
+                .foregroundStyle(Color.cardBody)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 6)
+
+            summaryCard(tally, building: building, plan: plan)
+                .padding(.top, 24)
+
+            Text(verbatim: "By topic")
+                .font(placementFont(15, .semibold, relativeTo: .headline))
+                .tracking(15 * -0.015)
+                .foregroundStyle(Color.inkStrong)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.top, 32)
+            VStack(spacing: 0) {
+                Rule()
+                ForEach(topics, id: \.topic) { t in
+                    topicRow(t)
+                    Rule()
+                }
+            }
+            .padding(.top, 12)
+
+            everyAnswer(items)
+                .padding(.top, 24)
+
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { bottomButtons }
+                VStack(alignment: .leading, spacing: 8) { bottomButtons }
+            }
+            .padding(.top, 32)
+        }
+    }
+
+    private func summaryCard(_ tally: PlacementCopy.Tally, building: Bool, plan: Progress.StudyPlan?) -> some View {
+        let date = goals.goals.interviewDate
+        let statusLine = PlacementCopy.statusLine(building: building, plan: plan, interviewDate: date)
+        let status = Text(verbatim: statusLine)
+            .font(placementFont(13))
+            .foregroundStyle(Color.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // The web's role="status": "Building your plan…" then "Your plan … is ready" is read out.
+            .onChange(of: statusLine) { _, now in AccessibilityNotification.Announcement(now).post() }
+        let action = PlacementCopy.action(building: building, plan: plan, interviewDate: date)
+        return VStack(alignment: .leading, spacing: 0) {
+            summaryLine(tally)
+            SplitBar(right: tally.right, partly: tally.partly, total: tally.answered)
+                .frame(height: 8)
+                .padding(.top, 8)
+            Rule().padding(.top, 16)
+            Group {
+                if sideBySide {
+                    HStack(spacing: 12) {
+                        status
+                        if let action { actionButton(action) }
+                    }
+                } else {
+                    VStack(alignment: .leading, spacing: 12) {
+                        status
+                        if let action { actionButton(action) }
+                    }
+                }
+            }
+            .padding(.top, 12)
+        }
+        .padding(.horizontal, 20)
+        .padding(.vertical, 16)
+        .background(RoundedRectangle(cornerRadius: 12).fill(Color.surface))
+        .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.cardBorder, lineWidth: 1))
+        .motion(Motion.morph, value: building)
+    }
+
+    /// "7 right · 7 partly right · 10 wrong", the right count large.
+    private func summaryLine(_ tally: PlacementCopy.Tally) -> some View {
+        let strong = Text(verbatim: "\(tally.partly)").font(placementFont(13, .semibold)).foregroundStyle(Color.inkStrong)
+        let wrong = Text(verbatim: "\(tally.wrong)").font(placementFont(13, .semibold)).foregroundStyle(Color.inkStrong)
+        let right = Text(verbatim: "\(tally.right)").font(placementFont(20, .semibold, relativeTo: .title3)).foregroundStyle(Color.inkStrong)
+        return Text("\(right) right · \(strong) partly right · \(wrong) wrong")
+            .font(placementFont(13))
+            .foregroundStyle(Color.cardBody)
+            .monospacedDigit()
+            .contentTransition(.numericText())
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityLabel(Text(verbatim: PlacementCopy.summary(tally)))
+    }
+
+    private func actionButton(_ action: PlacementCopy.Action) -> some View {
+        Button {
+            switch action {
+            case .seePlan:
+                // The web's link to /progress?plan: Progress, with its plan dialog open.
+                // openLink sets `showsPlan` from the link's ?plan.
+                router.openLink(DeepLinks.Location(Routes.PLAN_PATH), in: catalog)
+            case .buildPlan:
+                planner.replan(roles.role, goals.goals, in: catalog)
+            }
+        } label: {
+            ArrowLabel(title: action.label, arrow: action == .seePlan)
+        }
+        .buttonStyle(.primary)
+        .fixedSize()
+    }
+
+    private func topicRow(_ t: Placement.TestTopic) -> some View {
+        let name = VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: t.topic)
+                .font(placementFont(13.5, .medium))
+                .foregroundStyle(Color.inkStrong)
+            if t.stopped {
+                Text(verbatim: "Stopped early: study it before more questions")
+                    .font(placementFont(12, relativeTo: .caption))
+                    .foregroundStyle(Color.cardBody)
+            }
+        }
+        .fixedSize(horizontal: false, vertical: true)
+        let counts = Text(verbatim: PlacementCopy.topicCounts(t))
+            .font(placementFont(12.5))
+            .monospacedDigit()
+            .foregroundStyle(Color.cardBody)
+            .multilineTextAlignment(.trailing)
+        let split = SplitBar(right: t.right, partly: t.partly, total: t.right + t.partly + t.wrong)
+            .frame(height: 6)
+        return Group {
+            if sideBySide {
+                HStack(spacing: 16) {
+                    name.frame(maxWidth: .infinity, alignment: .leading)
+                    split.frame(minWidth: 120, maxWidth: 200)
+                    counts.frame(width: 170, alignment: .trailing)
+                }
+            } else if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: 8) {
+                    name
+                    counts.multilineTextAlignment(.leading)
+                    split
+                }
+            } else {
+                VStack(spacing: 8) {
+                    HStack(alignment: .center, spacing: 8) {
+                        name.frame(maxWidth: .infinity, alignment: .leading)
+                        counts.fixedSize()
+                    }
+                    split
+                }
+            }
+        }
+        .padding(.horizontal, 4)
+        .padding(.vertical, 12)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The summary's `min-h-9`; 44 on iPhone and iPad, where the web's 36 px is under a touch target.
+    private static var summaryHeight: CGFloat {
+        #if os(macOS)
+        36
+        #else
+        44
+        #endif
+    }
+
+    /// The web's `<details>`: "Every answer", collapsed, rows that open the question.
+    private func everyAnswer(_ items: [Placement.TestItem]) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button { everyOpen.toggle() } label: {
+                Text(verbatim: "Every answer")
+                    .font(placementFont(15, .semibold, relativeTo: .headline))
+                    .tracking(15 * -0.015)
+                    .foregroundStyle(Color.inkStrong)
+                    .frame(maxWidth: .infinity, minHeight: Self.summaryHeight, alignment: .leading)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.plain)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityValue(Text(verbatim: everyOpen ? "Expanded" : "Collapsed"))
+            if everyOpen {
+                VStack(spacing: 0) {
+                    Rule()
+                    ForEach(items.filter { $0.result != nil }, id: \.question.id) { item in
+                        AnswerRow(item: item) {
+                            router.openLink(
+                                DeepLinks.Location("\(Routes.WebPage.questionBank.path)/\(item.question.number)"),
+                                in: catalog)
+                        }
+                        Rule()
+                    }
+                }
+                .padding(.top, 8)
+                .transition(.opacity)
+            }
+        }
+        .motion(Motion.disclosure, value: everyOpen)
+    }
+
+    @ViewBuilder private var bottomButtons: some View {
+        Button("Retake the test", action: onRetake).buttonStyle(.secondary)
+        Button("Back to Progress", action: onBack).buttonStyle(.secondary)
+    }
+}
+
+/// One row of Every answer: number, question, result. Opens the question.
+private struct AnswerRow: View {
+    let item: Placement.TestItem
+    let open: () -> Void
+
+    @State private var hovering = false
+
+    var body: some View {
+        let result = item.result ?? .wrong
+        Button(action: open) {
+            HStack(spacing: 12) {
+                Text(verbatim: item.question.number)
+                    .font(placementFont(11.5, relativeTo: .caption))
+                    .tracking(11.5 * 0.02)
+                    .foregroundStyle(Color.muted)
+                    .frame(width: 56, alignment: .leading)
+                Text(verbatim: item.question.q)
+                    .font(placementFont(13))
+                    .foregroundStyle(Color.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 8)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 4) {
+                    Image(systemName: PlacementCopy.resultIcon(result))
+                        .font(.system(size: 11, weight: .bold))
+                        .foregroundStyle(result == .right ? Color.meter : Color.iconMuted)
+                        .accessibilityHidden(true)
+                    Text(verbatim: PlacementCopy.resultLabel(result))
+                        .font(placementFont(12, relativeTo: .caption))
+                        .foregroundStyle(Color.ink)
+                }
+                .fixedSize()
+            }
+            .padding(.horizontal, 4)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .background(hovering ? Color.row : Color.clear)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .onHover { hovering = $0 }
+        .motion(Motion.feedback, value: hovering)
+        .accessibilityElement(children: .combine)
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
+    }
+}
+
+// MARK: - Logic
+
+/// The runner's state and the test's writes (PlacementTest.tsx `Start`, `Runner`). Answers are
+/// scored in the background, so the next question comes up at once; a scoring that finishes after
+/// a reset (or after its question was deleted) is dropped (P-78). Scoring is not cancelled when the
+/// screen goes away: "Stop for now" keeps answers already given, as on the web.
+@MainActor @Observable final class PlacementTestModel {
+    /// The drill's AI call; replaceable in tests. nil when AI isn't available.
+    typealias Scorer = @MainActor (Question, String) async -> DrillAI.AIAttempt?
+
+    /// Questions answered whose score isn't saved yet.
+    private(set) var pending: [String] = []
+    /// Answers given on this screen, for the submit haptic.
+    private(set) var submitted = 0
+    private let scorer: Scorer?
+
+    nonisolated init(scorer: Scorer? = nil) {
+        self.scorer = scorer
+    }
+
+    /// The role's test, if it has one (P-84).
+    nonisolated static func test(_ placement: Progress.Placement?, role: String) -> Progress.Placement? {
+        placement?.role == role ? placement : nil
+    }
+
+    /// Where the runner is: the next question to ask, how many are asked (dropped ones aren't) and
+    /// answered (scored or scoring), and whether everything answered is scored.
+    struct Run: Equatable {
+        var next: Placement.TestItem?
+        var asked: Int
+        var answered: Int
+        var finished: Bool
+    }
+
+    nonisolated static func run(_ items: [Placement.TestItem], pending: [String]) -> Run {
+        let next = items.first { $0.result == nil && !$0.dropped && !pending.contains($0.question.id) }
+        return Run(
+            next: next,
+            asked: items.filter { !$0.dropped }.count,
+            answered: items.filter { $0.result != nil || pending.contains($0.question.id) }.count,
+            finished: next == nil && pending.isEmpty
+        )
+    }
+
+    /// Starts the role's test; starting again replaces its last test, whose answers stay as practice.
+    static func start(_ role: String, _ items: [String], progress: ProgressStore) {
+        progress.savePlacement { _ in
+            Progress.Placement(role: role, items: items, startedAt: Progress.now(), finishedAt: nil, byRules: 0)
+        }
+    }
+
+    /// Marks the test done and rebuilds the plan from it when the interview date is ahead (P-77).
+    static func finish(
+        _ test: Progress.Placement, role: String, goals: GoalsStore.Goals, progress: ProgressStore,
+        planner: Plan.Builder, in catalog: Catalog
+    ) {
+        var done = test
+        done.finishedAt = Progress.now()
+        let saved = done
+        progress.savePlacement { _ in saved }
+        planner.replan(role, goals, in: catalog)
+    }
+
+    /// A drill score for "I don't know": every key point missed (P-72).
+    nonisolated static func blank(_ x: Question) -> Drill.DrillScore {
+        Drill.DrillScore(
+            points: (x.keyPoints ?? []).filter { !Drill.isWatchOut($0) }.map { Drill.DrillScore.Point(point: $0, result: .missed) },
+            verdict: .needsWork,
+            by: .rules
+        )
+    }
+
+    /// Saves an answer as an ordinary drill. `answer` nil is "I don't know". Returns the scoring
+    /// task for a typed answer (tests wait on it).
+    @discardableResult
+    func submit(_ x: Question, _ answer: String?, progress: ProgressStore) -> Task<Void, Never>? {
+        let valid = progress.progressWriteGuard(x.id)
+        pending.append(x.id)
+        submitted += 1
+        guard let answer else {
+            save(x, Self.blank(x), byRules: false, valid: valid, progress: progress)
+            return nil
+        }
+        let scorer = self.scorer
+        return Task { @MainActor in
+            let ai: DrillAI.AIAttempt?
+            if let scorer {
+                ai = await scorer(x, answer)
+            } else {
+                ai = await DrillAI.aiAttempt(
+                    x, DrillAI.AttemptTurn(attempt: .first, final: false, helped: false, history: [], answer: answer),
+                    progress: progress)
+            }
+            if let ai, ai.quality == .nonAnswer {
+                self.save(x, Self.blank(x), byRules: false, valid: valid, progress: progress)
+                return
+            }
+            let fromAI = ai.flatMap {
+                Drill.scoreFromAI(
+                    x, results: $0.results, notes: $0.notes, fellIntoTrap: $0.fell_into_trap,
+                    takeaway: $0.takeaway, missed: $0.missed)
+            }
+            self.save(x, fromAI ?? Drill.scoreAnswer(x, answer), byRules: fromAI == nil, valid: valid, progress: progress)
+        }
+    }
+
+    private func save(
+        _ x: Question, _ score: Drill.DrillScore, byRules: Bool, valid: @MainActor () -> Bool, progress: ProgressStore
+    ) {
+        defer { pending.removeAll { $0 == x.id } }
+        guard valid() else { return }
+        progress.recordDrill(
+            x.id,
+            Progress.DrillResult(verdict: score.verdict, points: score.points.map(\.result), takeaway: score.takeaway),
+            wording: x.q
+        )
+        if byRules, progress.state.placement != nil {
+            progress.savePlacement { current in
+                var t = current!
+                t.byRules += 1
+                return t
+            }
+        }
+    }
+}
+
+/// The test's visible copy, the web's exact strings, as plain values the parity test reads.
+enum PlacementCopy {
+    struct Fact: Hashable, Sendable {
+        let icon: String
+        let title: String
+        let detail: String
+    }
+
+    /// The topics a test covers, in the order first asked, with how many questions each.
+    struct TopicCount: Hashable, Sendable {
+        let label: String
+        let count: Int
+    }
+
+    static func topicCounts(_ ids: [String], in catalog: Catalog) -> [TopicCount] {
+        var order: [String] = []
+        var counts: [String: Int] = [:]
+        for id in ids {
+            guard let x = catalog.question(id: id), let topic = catalog.topic(of: x) else { continue }
+            if counts[topic] == nil { order.append(topic) }
+            counts[topic, default: 0] += 1
+        }
+        return order.map { TopicCount(label: Curriculum.short($0, in: catalog), count: counts[$0]!) }
+    }
+
+    /// "Accounting 12 · EV & Cap Structure 7 · …"; a topic and its count never split across lines.
+    static func topicsLine(_ counts: [TopicCount], keepTogether: Bool = true) -> String {
+        counts.map { c in
+            let chunk = "\(c.label) \(c.count)"
+            return keepTogether ? chunk.replacingOccurrences(of: " ", with: "\u{00A0}") : chunk
+        }
+        .joined(separator: " · ")
+    }
+
+    static func facts(_ items: [String], in catalog: Catalog) -> [Fact] {
+        [
+            Fact(icon: "books.vertical", title: "\(items.count) questions",
+                 detail: topicsLine(topicCounts(items, in: catalog))),
+            Fact(icon: "clock", title: "About an hour",
+                 detail: "Each question has a \(Placement.SECONDS_PER_QUESTION)-second guide; it never cuts you off."),
+            Fact(icon: "mic", title: "Out loud or typed",
+                 detail: "Speak your answer with dictation, or type it. Two to four sentences is enough."),
+            Fact(icon: "checklist", title: "Scored at the end",
+                 detail: "Each answer is scored against the question’s key points: right, partly right or wrong. There’s no feedback until you finish."),
+            Fact(icon: "square.and.arrow.down", title: "Stop whenever you like",
+                 detail: "Every answer is saved as you go and counts as practice."),
+        ]
+    }
+
+    static func intro(count: Int, role: String, interviewDate: String?, now: Double = Progress.now()) -> String {
+        let days = interviewDate.map { GoalsStore.daysUntil($0, now) } ?? -1
+        let then = if let interviewDate, days >= 0 {
+            "Then your plan for the \(days == 1 ? "day" : "\(days) days") to \(Plan.formatDay(interviewDate)) is built from what you got right."
+        } else {
+            "Then, with your interview date set on Progress, your plan is built from what you got right."
+        }
+        return "\(count) questions from your \(role) list, each answered once, the way you would in the interview. \(then)"
+    }
+
+    static func replaceNote(_ startedAt: Double) -> String {
+        "This replaces your test from \(Plan.formatDay(startedAt)). Its answers stay in your practice."
+    }
+
+    static func runLine(_ run: PlacementTestModel.Run) -> String {
+        run.next != nil ? "Question \(run.answered + 1) of \(run.asked)" : "Scoring your last answers"
+    }
+
+    static func scoringLine(pending: Int) -> String {
+        "Scoring your last \(pending == 1 ? "answer" : "\(pending) answers")…"
+    }
+
+    /// "Accounting · Always asked": the topic's short label and whether the role always asks it.
+    static func askMeta(_ topic: String, always: Bool, in catalog: Catalog) -> String {
+        let tier = QuestionMeta.TIER_LABEL[always ? .always : .usually]?.label ?? ""
+        return "\(Curriculum.short(topic, in: catalog)) · \(tier)"
+    }
+
+    static func timer(_ left: Int) -> String {
+        let seconds = left % 60
+        return "\(left / 60):\(seconds < 10 ? "0" : "")\(seconds)"
+    }
+
+    static func timerLabel(_ left: Int) -> String {
+        "Time left on this question: \(timer(left))"
+    }
+
+    /// Right, partly right and wrong across the test.
+    struct Tally: Hashable, Sendable {
+        var right = 0
+        var partly = 0
+        var wrong = 0
+        var answered: Int { right + partly + wrong }
+
+        init(_ topics: [Placement.TestTopic]) {
+            for t in topics {
+                right += t.right
+                partly += t.partly
+                wrong += t.wrong
+            }
+        }
+    }
+
+    static func summary(_ tally: Tally) -> String {
+        "\(tally.right) right · \(tally.partly) partly right · \(tally.wrong) wrong"
+    }
+
+    /// "Thu, Oct 15 · Investment Banking · 24 answered (Accounting stopped early) · scored by AI".
+    static func resultsMeta(
+        _ test: Progress.Placement, role: String, topics: [Placement.TestTopic], in catalog: Catalog
+    ) -> String {
+        let stopped = topics.filter(\.stopped).map { Curriculum.short($0.topic, in: catalog) }
+        let scored = test.byRules > 0 ? "\(test.byRules) scored by key terms, AI wasn’t available" : "scored by AI"
+        return "\(Plan.formatDay(test.startedAt)) · \(role) · \(Tally(topics).answered) answered"
+            + (stopped.isEmpty ? "" : " (\(stopped.joined(separator: ", ")) stopped early)")
+            + " · \(scored)"
+    }
+
+    static func statusLine(
+        building: Bool, plan: Progress.StudyPlan?, interviewDate: String?, now: Double = Progress.now()
+    ) -> String {
+        // The web formats the date even when there is none ("Invalid Date"), as formatDay("") does.
+        if building { return "Building your plan to \(Plan.formatDay(interviewDate ?? ""))…" }
+        if let plan {
+            let weeks = plan.weeks.count
+            return "Your plan to \(Plan.formatDay(plan.interviewDate)) is ready: \(weeks) \(weeks == 1 ? "week" : "weeks") at \(number(plan.weeklyGoal)) a week."
+        }
+        if let interviewDate, GoalsStore.daysUntil(interviewDate, now) >= 0 { return "Your plan isn’t built yet." }
+        return "Add your interview date on Progress to get a plan from these results."
+    }
+
+    enum Action: Hashable, Sendable {
+        case seePlan, buildPlan
+
+        var label: String {
+            switch self {
+            case .seePlan: "See your plan"
+            case .buildPlan: "Build my plan"
+            }
+        }
+    }
+
+    static func action(
+        building: Bool, plan: Progress.StudyPlan?, interviewDate: String?, now: Double = Progress.now()
+    ) -> Action? {
+        if building { return nil }
+        if plan != nil { return .seePlan }
+        if let interviewDate, GoalsStore.daysUntil(interviewDate, now) >= 0 { return .buildPlan }
+        return nil
+    }
+
+    static func topicCounts(_ t: Placement.TestTopic) -> String {
+        "\(t.right) right · \(t.partly) partly · \(t.wrong) wrong"
+    }
+
+    static func resultLabel(_ r: PlanSchema.TestResult) -> String {
+        switch r {
+        case .right: "Right"
+        case .partly: "Partly right"
+        case .wrong: "Wrong"
+        }
+    }
+
+    static func resultIcon(_ r: PlanSchema.TestResult) -> String {
+        switch r {
+        case .right: "checkmark"
+        case .partly: "minus"
+        case .wrong: "xmark"
+        }
+    }
+
+    /// A number as JavaScript writes it in a template ("20", "2.5").
+    static func number(_ x: Double) -> String {
+        x.isFinite && x == x.rounded() && abs(x) < 1e15 ? String(Int(x)) : "\(x)"
+    }
+}
+
+#Preview {
+    let progress = ProgressStore(fileURL: nil)
+    let goals = GoalsStore(defaults: nil)
+    NavigationStack {
+        PlacementTestView()
+    }
+    .environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))
+    .environment(progress)
+    .environment(RoleStore(defaults: nil))
+    .environment(goals)
+    .environment(Router())
+    .environment(Plan.Builder(progress: progress, goals: goals, client: .shared))
+}

@@ -1,5 +1,8 @@
 import SwiftUI
 
+// iPhone (the web at 375 px): nothing moved. The orb, its caption and the status line keep the
+// web's order above the composer; the orb's size follows the room the screen leaves (64-180 pt).
+
 /// Voice-mode steps (src/components/shared/VoiceView.tsx): the interviewer talking, the student
 /// talking, between turns, or nothing heard.
 enum VoicePhase: String, Sendable, CaseIterable {

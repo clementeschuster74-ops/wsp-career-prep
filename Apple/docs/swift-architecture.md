@@ -134,8 +134,9 @@ Stores hold the student's data, so they stay shared across windows.
   `.navigationTransition(.zoom(sourceID: number, in: ns))`.
 - **Menu commands and shortcuts** act on the focused window: `RootView` adds
   `.focusedSceneValue(router)`; `WSPPrepApp`'s `.commands` read `@FocusedValue(Router.self)`
-  (⌘K search, ⌘N new conversation, the question page's ← → Space). The Mac also gets a `Settings`
-  scene (⌘,) with More's settings (FEATURES SD-01).
+  (⌘K search, ⇧⌘O new conversation, the question page's ← → Space). ⌘N stays the system's New
+  Window; the shell publishes New conversation with `.focusedSceneValue(\.newConversation, …)`.
+  The Mac also gets a `Settings` scene (⌘,) with More's settings (FEATURES SD-01).
 - **The shell adapts per platform, like Instagram's app vs instagram.com** (owner, 2026-10-15).
   - Compact width (iPhone): a bottom `TabView` with Progress, Questions, AI Coach, Search
     (`Tab(role: .search)`) and More, in place of the web's phone top bar and menu. Each tab is a

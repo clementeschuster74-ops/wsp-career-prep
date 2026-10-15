@@ -4,6 +4,8 @@ import SwiftUI
 /// with 12 pt between paragraphs (the web's `space-y-3`). Like the web, it sets no type or color of
 /// its own; callers apply them, e.g. `.textStyle(.body).foregroundStyle(.ink)`, and `.lineSpacing`
 /// for the web's `leading-*`.
+///
+/// iPhone (the web at 375 px): nothing moved; paragraphs run full width in one column everywhere.
 struct AnswerText: View {
     let text: String
 

@@ -108,11 +108,12 @@ enum DeepLinks {
         var paths: [Page: [Route]]
         var questionView: QuestionView
 
-        /// The router's place. A running drill isn't kept: coming back reopens the question, not
-        /// its drill (lastPlace.ts drops `drill` the same way).
+        /// The router's place, as each top screen shows it now (`Router.replaceInPlace`). A running
+        /// drill isn't kept: coming back reopens the question, not its drill (lastPlace.ts drops
+        /// `drill` the same way).
         @MainActor init(_ router: Router) {
             page = router.page
-            paths = router.paths.mapValues { $0.map(\.withoutDrill) }
+            paths = router.shownPaths.mapValues { $0.map(\.withoutDrill) }
             questionView = router.questionView
         }
 
@@ -195,7 +196,8 @@ private struct NavigationRestoration: ViewModifier {
             .onAppear {
                 guard !restored else { return }
                 restored = true
-                // A link that opened the window has already moved the router; it wins.
+                // Only a window that hasn't moved yet. A link that opened it waits on the router
+                // (`pendingLink`) and is applied over the restored place by AppShell, so it wins.
                 guard router.page == .progress, router.paths.values.allSatisfy(\.isEmpty) else { return }
                 DeepLinks.Place(saved)?.apply(to: router)
             }

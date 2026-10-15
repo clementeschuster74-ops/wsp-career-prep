@@ -29,6 +29,13 @@ struct PlaceholderPage: View {
     @ScaledMetric(relativeTo: .title) private var titleIcon: CGFloat = 25
     @ScaledMetric(relativeTo: .body) private var cardIcon: CGFloat = 28
 
+    /// Explicit, because the private state above would make the memberwise init file-private and
+    /// the shell builds this page from AppShell.swift.
+    init(page: Page, message: String = "Coming soon") {
+        self.page = page
+        self.message = message
+    }
+
     /// The web's workspace gutter: 12 pt on phones, clamp(28px, 3.5vw, 64px) wider.
     private var gutter: CGFloat { regular ? min(64, max(28, width * 0.035)) : 12 }
 
