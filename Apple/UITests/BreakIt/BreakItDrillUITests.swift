@@ -48,11 +48,14 @@ private func enterApp(_ app: XCUIApplication, _ test: XCTestCase) {
 /// the question page's "More actions" menu is open on `item`.
 @MainActor
 private func openMoreItem(_ item: String, _ app: XCUIApplication, _ test: XCTestCase) {
-    if app.tabBars.buttons["Questions"].exists {
-        app.tabBars.buttons["Questions"].tap()
-    } else {
-        app.typeKey("2", modifierFlags: .command)
-    }
+    #if os(iOS)
+    // iOS 26's tab bar may not answer to `tabBars`; its Questions tab is a button either way.
+    let tab = app.tabBars.buttons["Questions"].exists ? app.tabBars.buttons["Questions"] : app.buttons["Questions"].firstMatch
+    XCTAssertTrue(tab.waitForExistence(timeout: 10), "No Questions tab.")
+    tab.tap()
+    #else
+    app.typeKey("2", modifierFlags: .command)
+    #endif
     let open = app.button(beginning: "Open question ")
     XCTAssertTrue(open.waitForExistence(timeout: 30), "The question list never loaded.")
     open.tap()

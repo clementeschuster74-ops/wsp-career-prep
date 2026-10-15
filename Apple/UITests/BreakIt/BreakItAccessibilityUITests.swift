@@ -178,7 +178,7 @@ final class BreakItAccessibilityAuditUITests: XCTestCase {
     func testHomePassesTheAuditInLight() throws {
         let app = launch()
         enterApp(app, self)
-        try app.performAccessibilityAudit()
+        try auditNamingEachIssue(app)
     }
 
     /// BREAKS (suspected): Home fails the audit in the dark theme (contrast of muted tokens on
@@ -191,7 +191,7 @@ final class BreakItAccessibilityAuditUITests: XCTestCase {
     func testHomePassesTheAuditInDark() throws {
         let app = launch(dark: true)
         enterApp(app, self)
-        try app.performAccessibilityAudit()
+        try auditNamingEachIssue(app)
     }
 
     /// BREAKS (suspected): Questions fails the audit at the largest Dynamic Type (clipped or
@@ -206,7 +206,7 @@ final class BreakItAccessibilityAuditUITests: XCTestCase {
         enterApp(app, self)
         openQuestions(app)
         XCTAssertTrue(app.cells.firstMatch.waitForExistence(timeout: 30), "The question bank never loaded.")
-        try app.performAccessibilityAudit()
+        try auditNamingEachIssue(app)
         #else
         throw XCTSkip("The Dynamic Type launch argument is an iOS setting.")
         #endif
@@ -224,7 +224,7 @@ final class BreakItAccessibilityAuditUITests: XCTestCase {
         enterApp(app, self)
         openQuestions(app)
         XCTAssertTrue(app.cells.firstMatch.waitForExistence(timeout: 30), "The question bank never loaded.")
-        try app.performAccessibilityAudit()
+        try auditNamingEachIssue(app)
     }
 
     /// BREAKS (suspected): the Welcome's first screen fails the audit at the largest Dynamic Type
@@ -238,9 +238,20 @@ final class BreakItAccessibilityAuditUITests: XCTestCase {
         #if os(iOS)
         let app = launch(largestType: true)
         XCTAssertTrue(app.button(beginning: "Get started").waitForExistence(timeout: 30))
-        try app.performAccessibilityAudit()
+        try auditNamingEachIssue(app)
         #else
         throw XCTSkip("The Dynamic Type launch argument is an iOS setting.")
         #endif
+    }
+}
+
+/// The system audit, with each issue recorded as its own failure naming the element (label,
+/// identifier, frame) and the audit's description, so a run says what to fix.
+@MainActor
+private func auditNamingEachIssue(_ app: XCUIApplication) throws {
+    try app.performAccessibilityAudit { issue in
+        let element = issue.element.map { "'\($0.label)' id '\($0.identifier)' at \($0.frame)" } ?? "no element"
+        XCTFail("\(issue.compactDescription): \(element). \(issue.detailedDescription)")
+        return true
     }
 }
