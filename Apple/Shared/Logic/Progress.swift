@@ -531,7 +531,9 @@ enum Progress {
     /// topic only when it's one of the catalog's.
     static func readBackup(_ json: String, in catalog: Catalog) throws -> Backup {
         let file = parse(Data(json.utf8)) ?? .null
-        guard file["kind"]?.stringValue == BACKUP, file["version"]?.numberValue == 1 else {
+        // A backup without a progress object would restore an empty state over the student's.
+        guard file["kind"]?.stringValue == BACKUP, file["version"]?.numberValue == 1,
+              case .object = file["progress"] else {
             throw Invalid(message: "This file isn’t a backup from Wall Street Prep Interview Prep.")
         }
         let savedAt = text(file["savedAt"], 40)
@@ -665,19 +667,14 @@ enum Progress {
 
     // MARK: Validation (the web's reader)
 
-    /// The fields of the web's `Progress`, as stored.
-    static let STATE_KEYS: Set<String> = [
-        "starred", "tags", "drills", "focus", "sessions", "conversations", "mocks", "placement", "plan",
-        "notes", "mine", "sets", "log",
-    ]
-
     /// Whether `kept`, what `read` kept of `saved`, still holds everything `saved` did. When it
     /// doesn't (a broken record, a field this version doesn't know), the next save would lose it, so
     /// the store keeps a copy of the file first.
     static func keepsEverything(_ saved: Raw, _ kept: State) -> Bool {
         guard case .object(let fields) = saved else { return false }
         let written = raw(kept).fields
-        return fields.allSatisfy { key, value in !STATE_KEYS.contains(key) || written[key] == value }
+        // Every field but the file's own `v` and `_sync`: one this version doesn't know is lost too.
+        return fields.allSatisfy { key, value in key == "v" || key == "_sync" || written[key] == value }
     }
 
     /// The reader's check of one changed record: what it keeps of it, or nil where it drops it. A
