@@ -24,9 +24,10 @@ import SwiftUI
 // phone layout, the row's topic or role is hidden (the date always shows, the title gets the room;
 // the topic shows on the session itself, one tap away), the first row is the current one and the
 // keyboard's Search key opens it, as Enter does on the web. At accessibility text sizes a row's
-// title wraps to three lines and its date moves under it. The field is the tab's own (the shell's
-// `searchable` on the tab's NavigationStack), so iOS 26 shows it in the bottom glass bar, and it
-// is focused as the tab opens (⌘K too), as the web's palette always opens on a focused field.
+// title wraps to three lines and its date moves under it. The field is the tab view's (the shell's
+// `searchable` with `.tabViewSearchActivation(.searchTabSelection)` on the `TabView`), so iOS 26
+// shows it in the bottom glass bar, focused as the Search tab opens (⌘K too), as the web's palette
+// always opens on a focused field; dismissing it returns to the tab it came from.
 // Nothing yet, and no match, use the system empty-state layout (`ContentUnavailableView`) with the
 // web's copy and the dialog's search icon, here and in the palette.
 // Native touches: the bottom search field; the system empty state.
@@ -254,6 +255,17 @@ enum SearchResults {
             : ("No matches for “\(q)”", "Try a topic, a session title or a word from one of your answers.")
     }
 
+    /// What the Search key opens, as Enter does on the web before any arrow key: the first row
+    /// listed, the one the list marks current. nil when nothing is listed.
+    static func firstTarget(
+        _ rawQuery: String,
+        _ progress: Progress.State,
+        _ chats: [CoachChats.Chat],
+        in catalog: Catalog
+    ) -> Target? {
+        groups(rawQuery, progress, chats, in: catalog).first?.rows.first?.target
+    }
+
     /// Opens a row's target and closes the palette (App.tsx's `SearchDialog` handlers). A study
     /// session opens through `openLesson`, the shell's (fresh, as App.tsx's `openLesson`).
     @MainActor static func open(
@@ -272,8 +284,8 @@ enum SearchResults {
 // MARK: - iPhone: the Search tab
 
 /// The Search tab's content (iPhone, and iPad in a compact window). The shell puts it in the
-/// tab's `NavigationStack` and owns the field: `.searchable` on that stack, bound to `query`, with
-/// its Search key opening the first row (AppShell's CompactShell).
+/// tab's `NavigationStack` and owns the field: `.searchable` on the `TabView`, bound to `query`,
+/// with its Search key opening `SearchResults.firstTarget` (AppShell's CompactShell).
 struct SearchView: View {
     /// The tab's search field text.
     @Binding var query: String

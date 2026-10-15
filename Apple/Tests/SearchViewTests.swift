@@ -87,6 +87,11 @@ struct SearchViewTests {
             )
             let q = SearchResults.query(c.query)
             let rows = groups.flatMap(\.rows)
+            // The Search key opens the row the list marks current, the first.
+            let first = SearchResults.firstTarget(
+                c.query, withData ? golden.state : Progress.State(), withData ? chats : [], in: catalog
+            )
+            #expect(first == rows.first?.target, "\(label)")
             #expect(groups.map(\.label) == c.groups.map(\.label), "\(label)")
             for (group, gold) in zip(groups, c.groups) {
                 #expect((q.isEmpty ? nil : String(group.rows.count)) == gold.count, "\(label) \(group.label)")
