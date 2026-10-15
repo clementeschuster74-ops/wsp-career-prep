@@ -53,6 +53,18 @@ import Testing
         #expect(router.paths[.progress] == [.placementTest(new: true)])
     }
 
+    /// Switching conversations in a study session, then New conversation, keeps one session screen
+    /// on the stack, so Back goes straight to the library (native spec N15).
+    @Test func switchingConversationsKeepsOneSessionScreen() {
+        let router = Router()
+        let library = Route.studyLibrary(topic: nil, status: nil, q: "")
+        router.open(library)
+        router.open(.studySession(lesson: "acc-fs-1", conversation: "c1"))
+        router.replace(with: .studySession(lesson: "acc-fs-1", conversation: "c2"))
+        router.replace(with: .studySession(lesson: "acc-fs-1", conversation: "new"))
+        #expect(router.paths[.coach] == [library, .studySession(lesson: "acc-fs-1", conversation: "new")])
+    }
+
     /// A screen that moves on by itself (the question page's Next, the library's filters) is
     /// remembered without touching its stack, only while it is the top screen.
     @Test func replaceInPlaceLeavesTheStackAlone() {
