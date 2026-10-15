@@ -1,7 +1,7 @@
 import SwiftUI
 
 // The AI Coach start screen (src/components/coach/CoachStart.tsx, the web's /coach), laid out like
-// a chat app's: the title, the small Chat | Study switch and the role on top; then the greeting with
+// a chat app's: the title and the small Chat | Study switch on top; then the greeting with
 // a short list of actions under it, and the composer at the bottom, where it stays in a
 // conversation.
 //   Chat: the general Coach. Sending, or a starter, opens the Chat with that message (C-06, C-07).
@@ -18,8 +18,8 @@ import SwiftUI
 // iPhone presentation, against the web at 375 px: the web's phone header puts "AI Coach" and the
 // role on one row and the switch on a row under them (the Coach mark already drops below 400 px).
 // Natively that header is the system navigation bar: "AI Coach" as the tab root's large title
-// (collapsing on scroll, like the web's page heading), the role picker in the bar beside it, and
-// New conversation as its own bar button after it (the web's phone top bar pencil); the switch
+// (collapsing on scroll, like the web's page heading), and New conversation as its bar button
+// (the web's phone top bar pencil); the role ("Preparing for") is set in Profile and settings, not on this page (clemente, 2026-10-15). The switch
 // keeps its own full-width row at the top of the screen. The greeting, the starters directly
 // above the composer (within thumb reach), and the composer with the disclaimer under it keep the
 // web's order; the composer sits in the bottom safe-area inset above the tab bar and the keyboard,
@@ -28,15 +28,14 @@ import SwiftUI
 // iPad and Mac: the web's Laptop L header row (the title with its mark, the switch centred, the
 // role at the end) moved into the system navigation bar, per Apple's guidelines, so the bar and its
 // back button show at every depth: "AI Coach" is the bar title (the window title on the Mac) in
-// place of the in-page h1, the switch is the bar's centre item on its own Surface track, and the
-// role select and New conversation are its trailing items. At accessibility sizes, or when the bar
+// place of the in-page h1, the switch is the bar's centre item on its own Surface track, and New
+// conversation is its trailing item. At accessibility sizes, or when the bar
 // has no room for the switch (a narrow Split View window), the switch drops back into the page as
 // its first row. The 760 pt column stays, with the starters just above the composer as on the web.
 // Layout: the gap between the greeting and the starters is the screen's height less what's above
 // and below it, measured (the web's `margin-top: auto`); a Spacer can't grow inside a ScrollView.
-// Native touches: large title on iPhone; New conversation and the role picker as separate glass
-// bar items (a fixed `ToolbarSpacer` keeps iOS 26 from grouping them); on iPad and Mac the title,
-// the switch and the role in the system bar instead of an in-page header row.
+// Native touches: large title on iPhone; New conversation as its own glass bar item; on iPad and
+// Mac the title and the switch in the system bar instead of an in-page header row.
 
 /// The AI Coach start screen: the AI Coach destination's root.
 struct CoachStartView: View {
@@ -142,12 +141,6 @@ struct CoachStartView: View {
             if regular && !typeSize.isAccessibilitySize {
                 ToolbarItem(placement: .principal) { barSwitch }
                     .sharedBackgroundVisibility(.hidden)
-            }
-            // The bar's menu on iPhone, the web's labelled select (`.field`) on iPad and Mac; at
-            // accessibility sizes the bar's menu everywhere (its label capped, with the large
-            // content viewer), since the stacked select doesn't fit in a bar.
-            ToolbarItem(placement: .primaryAction) {
-                RolePicker(regular && typeSize.isAccessibilitySize ? .toolbar : .automatic)
             }
             if let newConversation {
                 NewConversationItem(action: newConversation)

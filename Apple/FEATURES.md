@@ -92,7 +92,7 @@ Native IA (owner, 2026-10-15: same functions and the web's visual identity every
 | P-01 | Routes: /progress, /progress/test, /progress?plan, legacy redirects | src/components/report/ReportCard.tsx:38-41; src/lib/routes.ts:27-53 | Progress tab root; test = fullScreenCover; plan = sheet; router maps links | Progress page in the workspace; the test is its own page; plan in a sheet styled as the web's dialog card | 3 | built |
 | P-02 | Greeting "Welcome, {first}" / "Welcome back, {first}" + subline | src/components/report/ReportCard.tsx:50-53,70-79 | Large title area on Progress | Same | 3 | built |
 | P-03 | Greeting takes focus on landing (not from sidebar) | src/components/report/ReportCard.tsx:54-59 | VoiceOver focus to greeting after Welcome | Same | 3 | built |
-| P-04 | "Preparing for [role]" picker on Progress (app-wide) | src/components/report/ReportCard.tsx:64-69 | The web's "Preparing for" select (bordered field, full width, label above) + … Progress actions at the top of the page | "Preparing for [role]" and … as the bar's trailing items, the title "Progress" | 3 | built |
+| P-04 | "Preparing for [role]" picker on Progress (app-wide) | src/components/report/ReportCard.tsx:64-69 | … Progress actions as the bar's trailing item; the role is set in Profile and settings (clemente, 2026-10-15) | Same; the title "Progress" | 3 | built |
 | P-05 | Practice card empty: one-square-per-day explainer, empty grid | src/components/report/Practice.tsx:56,82-85 | Empty card copy | Same | 3 | built |
 | P-06 | Practice view tabs Overview/Topics (arrow keys, sliding underline) | src/components/report/Practice.tsx:89-118 | The web's underline tabs Overview / Topics, full width over a rule; underline slides | Same, inline with the ranges; arrow keys | 3 | built |
 | P-07 | Ranges 7 days / 30 days (default) / All time | src/components/report/Practice.tsx:22-26,119-136 | The web's range pill group (sliding surface pill on a tinted track) on its own row | Inline with the tabs | 3 | built |
@@ -188,7 +188,7 @@ Phase 1 also carries Paper LBO (a Questions tab on web, not named in plan §5; p
 
 | ID | Feature or state | Web source | Native home (iPhone) | iPad / Mac | Phase | Status |
 |---|---|---|---|---|---|---|
-| Q-01 | Header "Questions" + role picker; role/depth tailor every list | src/components/questions/QuestionBank.tsx:586-595 | Questions tab nav title; the web's "Preparing for [role]" select on one line under it | The bar title "Questions" (the Mac's window title); "Preparing for [role]" on its own line under the bar | 1 | built |
+| Q-01 | Header "Questions" + role picker; role/depth tailor every list | src/components/questions/QuestionBank.tsx:586-595 | Questions tab nav title; the role is set in Profile and settings (clemente, 2026-10-15) | The bar title "Questions" (the Mac's window title); the role is set in Profile and settings (clemente, 2026-10-15) | 1 | built |
 | Q-02 | View tabs Your list / All questions / My questions / Sets / Paper LBO (arrows, short labels ≤480px) | src/components/questions/QuestionBank.tsx:596-648 | The web's underline tabs Your list / All / Mine / Sets / Paper LBO (short labels ≤480 px) at the top of the list | The same underline tabs with full labels | 1 | built |
 | Q-03 | Sets tab re-press returns to list of sets | src/components/questions/QuestionBank.tsx:596-648 | Re-select Sets pops to sets list | Same | 1 | built |
 | Q-04 | List state restorable (view, topic, search, filters, sort, page, set, open question); legacy tier ids and multi-value links | src/lib/routes.ts:85-175; src/data/relevance.test.ts:43 | SceneStorage + router; must-know/essential → always/usually | Same per window | 1 | built |
@@ -332,7 +332,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 
 | ID | Feature or state | Web source | Native home (iPhone) | iPad / Mac | Phase | Status |
 |---|---|---|---|---|---|---|
-| C-01 | Start screen: "AI Coach" + Coach mark, Chat/Study switch, role picker; tabpanel | src/components/coach/CoachStart.tsx:148-158 | Coach tab root; "AI Coach" heading with Coach mark, the web's Chat/Study switch and role select in the page header | The bar: title "AI Coach", the Chat/Study switch as its centre item, the role select and New conversation trailing; at accessibility sizes or in a narrow window the switch is the page's first row | 4 | built |
+| C-01 | Start screen: "AI Coach" + Coach mark, Chat/Study switch, role picker; tabpanel | src/components/coach/CoachStart.tsx:148-158 | Coach tab root: the "AI Coach" large title, the web's Chat/Study switch at the top of the page, New conversation in the bar; the role is set in Profile and settings (clemente, 2026-10-15) | The bar: title "AI Coach", the Chat/Study switch as its centre item, New conversation trailing; at accessibility sizes or in a narrow window the switch is the page's first row; the role is set in Profile and settings (clemente, 2026-10-15) | 4 | built |
 | C-02 | Chat/Study switch (arrows, Home/End, sliding pill) | src/components/coach/CoachSwitch.tsx:5-52 | The web's Chat/Study switch: bordered track, sliding Bankers' Green Soft pill | Same; arrows, Home/End | 4 | built |
 | C-03 | Remembered tab and session type; Back returns there | src/lib/coachMode.ts:50-79 | `@AppStorage` | Same | 4 | built |
 | C-04 | Mode greeting copy (Chat, Study, Mock with role line), crossfade | src/lib/coachMode.ts:14-48 | Greeting header | Same | 4 | built |
@@ -392,7 +392,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 
 | ID | Feature or state | Web source | Native home (iPhone) | iPad / Mac | Phase | Status |
 |---|---|---|---|---|---|---|
-| S-01 | Library page "Study sessions" (breadcrumb, role picker; overview only without search/filter) | src/App.tsx:299-328 | Coach › Study › All sessions | The bar title "Study sessions", the role select as a bar item; overview only without search or filter | 4 | built |
+| S-01 | Library page "Study sessions" (breadcrumb, role picker; overview only without search/filter) | src/App.tsx:299-328 | Coach › Study › All sessions | The bar title "Study sessions"; overview only without search or filter; the role is set in Profile and settings (clemente, 2026-10-15) | 4 | built |
 | S-02 | Library overview loading skeleton | src/App.tsx:311-326 | Placeholder | Same | 4 | planned |
 | S-03 | Pick up where you left off (badge, next step, meter; 3 then Show all) | src/components/coach/SessionLists.tsx:123-200 | Section | Same | 4 | built |
 | S-04 | Pick up empty: "Sessions you start show up here." | src/components/coach/SessionLists.tsx:123-200 | Empty row | Same | 4 | built |
@@ -444,7 +444,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 
 | ID | Feature or state | Web source | Native home (iPhone) | iPad / Mac | Phase | Status |
 |---|---|---|---|---|---|---|
-| M-01 | All interviews page (suggested first, then catalog) | src/components/mock/MockHome.tsx:11-59 | Coach › Mock › All interviews | The bar title "All interviews" with the Mock chip; the role select as a bar item | 4 | built |
+| M-01 | All interviews page (suggested first, then catalog) | src/components/mock/MockHome.tsx:11-59 | Coach › Mock › All interviews | The bar title "All interviews" with the Mock chip; the role is set in Profile and settings (clemente, 2026-10-15) | 4 | built |
 | M-02 | Loading skeleton "Loading interviews" | src/App.tsx:279-290 | Placeholder | Same | 4 | planned |
 | M-03 | Find an interview search | src/components/mock/MockHome.tsx:18-21,32-55 | The web's in-page "Find an interview" box | The web's "Find an interview" search box | 4 | built |
 | M-04 | No results: "No interviews match "q". Try a topic or interview type." | src/components/mock/MockHome.tsx:32-55 | The web's line under the list | Same | 4 | built |
@@ -534,7 +534,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | SD-07 | Theme crossfade (instant under reduced motion) | src/lib/theme.ts:12-19 | `preferredColorScheme` change with animation | Same | 1 | planned |
 | SD-08 | Profile card open/close (focus to checked role; Escape; exit slide) | src/components/sidebar/ProfileMenu.tsx:32-45 | n/a (More tab) | Popover from sidebar footer | 1 | planned |
 | SD-09 | Profile full-screen sheet on phones (Close profile) | src/components/sidebar/ProfileMenu.tsx:79-87 | More tab | n/a | 1 | planned |
-| SD-10 | Role picker on pages (same single setting) | src/components/shared/RolePicker.tsx:1-31 | The web's "Preparing for [role]" select on Progress, Questions, AI Coach | Same | 1 | planned |
+| SD-10 | Role picker on pages (same single setting) | src/components/shared/RolePicker.tsx:1-31 | Not on pages: the one role setting is chosen in Profile and settings (More; the profile on iPad, Settings on the Mac), clemente 2026-10-15 | Same | 1 | built |
 | SD-11 | Name and interview date in settings | src/lib/learner.ts:1-48; src/lib/goals.ts:7-42 | More › Settings › Name, Interview date | Same | 3 | planned |
 | SD-12 | Progress actions menu (Download backup, Restore…, Reset…) | src/components/report/ProgressMenu.tsx:17-48 | Progress toolbar … menu + More › Progress data | Same | 3 | planned |
 | SD-13 | Download backup JSON (wsp-interview-prep-progress-YYYY-MM-DD.json; kind, v1, savedAt) | src/components/report/ProgressMenu.tsx:20-27; src/data/progress.ts:808-812 | ShareLink / `fileExporter`, same format | Same; Mac save panel | 3 | built |

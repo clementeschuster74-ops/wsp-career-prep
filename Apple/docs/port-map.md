@@ -71,7 +71,7 @@ One row per file under `src/` (the web app, the spec). Generated from the source
 | `src/components/questions/ReportProblem.tsx` | 205 | port | `Features/Questions/ReportProblemSheet.swift` | 2 | 1 | Q-76, Q-77, Q-78, Q-79 | ReportProblem.test.tsx | lib/utils, components/shared/buttons |  |
 | `src/components/questions/StudySets.tsx` | 507 | port | `Features/Questions/StudySetsView.swift` | 1 | 3 | Q-41, Q-42, Q-43, Q-44, Q-45, Q-46 +5 | StudySets.test.tsx | components/questions/YourList, components/shared/CoachMark, components/shared/buttons, components/report/ProgressMenu, data/progress, lib/role, lib/router, lib/routes, lib/utils |  |
 | `src/components/questions/YourList.tsx` | 70 | port | `Features/Questions/YourListView.swift` | 1 | 2 |  |  | components/questions/QuestionRow, data/curriculum, data/progress, lib/role |  |
-| `src/components/shared/RolePicker.tsx` | 32 | port | `Shared/Components/RolePicker.swift` | 1 | 1 | SD-10 |  | data/curriculum, lib/role |  |
+| `src/components/shared/RolePicker.tsx` | 32 | port | none: the role is chosen in `Features/More/ProfileMenu.swift` (clemente, 2026-10-15) | 1 | 1 | SD-10 |  | data/curriculum, lib/role |  |
 | `src/data/curriculum.ts` | 167 | extend | `Shared/Logic/Curriculum.swift` | 1 | 1 | X-03, X-08 |  |  |  |
 | `src/data/matching.ts` | 75 | done | `Shared/Logic/Matching.swift` | 1 |  |  |  | data/curriculum | Phase 1a, with parity tests. |
 | `src/data/progress.ts` | 1053 | extend | `Shared/Logic/Progress.swift`, `Shared/Persistence/ProgressStore.swift` | 1 | 1 | Q-17, Q-26, Q-39, Q-40, Q-60, D-04 +22 | progress.ssr.test.ts, progress.storage.test.ts, progress.test.ts | data/curriculum, data/drill, data/planSchema, data/syllabus |  |
