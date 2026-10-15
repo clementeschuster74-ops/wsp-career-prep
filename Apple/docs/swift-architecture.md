@@ -149,8 +149,14 @@ Stores hold the student's data, so they stay shared across windows.
     keeps the web's look, width and 56 pt icon rail when collapsed, SH-08), with its Chats group,
     flyouts as popovers and profile footer; the web's breadcrumb on AI Coach pages; search is the
     web's palette (⌘K). The Mac also keeps its Settings scene (⌘,).
-  - Resume Builder, Networking and Books are deferred this round: not shown (HANDOFF: don't show
-    controls that don't work yet).
+  - All six destinations are shown (owner, 2026-10-15). On iPhone, Resume Builder, Networking
+    and Books are rows under More; on iPad and Mac they are sidebar rows in the web's order. Each
+    shows the web's real state: Resume Builder and Networking open the gateway's editor
+    (`Features/Resume/ResumeBuilderView.swift`) or show "… is not connected" with a working
+    Reconnect (re-probes the gateway) and "Open the full local workspace" (opens the gateway's
+    workspace in the default browser); Books is the web's placeholder ("No books loaded").
+    A control that can't work natively is left out and listed as an owner question, never faked.
+    The Demo flask and Live voice stay deferred.
 - Inside the shell every screen keeps the web's functions and visual identity (section 7). Where
   a FEATURES.md row's native column swaps a web on-screen component for a system one (segmented
   picker for the web's tabs, a Menu picker for its chips, ContentUnavailableView for its empty
