@@ -41,6 +41,11 @@ the abbreviation; no third-party packages, fake data or stubs.
     (`InterVariable` PostScript names, OFL), and `Motion.swift` names the springs (no overshoot;
     crossfade under Reduce Motion).
   - `ContentTests` and `TokenTests` pass on macOS, and the app builds for the iOS Simulator.
+- **Web icons** (`Apple/scripts/make-symbols.py`): the Lucide and Phosphor icons no SF Symbol
+  matches are custom symbols in `Assets.xcassets/Lucide` and `/Phosphor`, generated from the web's
+  pinned icon packages; never hand-edit them. Use `Image(icon: "lucide.save")`. Their licenses ship
+  in `Apple/App/THIRD_PARTY_NOTICES.md`. The Mac icon sizes (`AppIcon-mac-*.png`) are
+  `AppIcon.png` on Apple's macOS grid (824 pt rounded square in 1024).
 - **`dfedb16`**: `Apple/FEATURES.md` is a draft; its completeness pass was stopped, so re-check it
   against `src/components/`. `Apple/docs/questions-spec.md` is the Questions spec.
 - **Simulators**: "WSPPrep iPhone 17e", "WSPPrep iPhone 18 Pro Max", "WSPPrep iPad mini" and

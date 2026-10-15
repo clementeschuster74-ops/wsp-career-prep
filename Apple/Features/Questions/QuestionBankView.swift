@@ -802,13 +802,13 @@ struct QuestionBankView: View {
         }
     }
 
-    /// The study-state toggles as one group ("Your tags"), then Filters and its chips, wrapping. The
-    /// group wraps too, so a narrow screen or large text puts them two and one, not one per line.
+    /// The study-state toggles, then Filters and its chips, in one flow as the web's flex-wrap: a
+    /// narrow screen or large text puts them two and one, Filters after Starred. The web's "Your
+    /// tags" group has no container here (a layout can't flow a container's children); each toggle
+    /// keeps its name and hint.
     private var toolbarItems: some View {
         ToolbarFlow(spacing: isRegularWidth ? 8 : 6) {
-            FilterFlow(spacing: isRegularWidth ? 8 : 6) { stateToggles }
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel("Your tags")
+            stateToggles
             filterMenu
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -818,25 +818,33 @@ struct QuestionBankView: View {
         ForEach(QuestionMeta.TAGS, id: \.id) { option in
             let ui = TagUI.of(option.id)
             let on = view.tags.contains(option.id)
-            stateToggle(option.label, hint: ui.hint, symbol: ui.icon.symbol(filled: on && ui.filled), on: on, color: Color(ui.color)) {
+            stateToggle(option.label, hint: ui.hint, on: on, color: Color(ui.color)) {
                 update { $0.tags = QuestionBank.toggleTag(option.id, in: $0.tags) }
+            } icon: {
+                Image(systemName: ui.icon.symbol(filled: on && ui.filled))
             }
         }
-        stateToggle("Starred", hint: "Your saved questions", symbol: StudyMark.star.symbol(filled: view.starred), on: view.starred, color: .star) {
+        stateToggle("Starred", hint: "Your saved questions", on: view.starred, color: .star) {
             update { $0.starred.toggle() }
+        } icon: {
+            StarMark(on: view.starred)
         }
     }
 
     /// A study state as the system's button toggle, tinted in the state's colour when on (the web's
     /// pressed state) and in Ink when off, its tooltip saying what it shows. The system picks the
     /// label's colour against its fill. iPhone and iPad take the large size, as the pill buttons do,
-    /// for the web's 44 pt touch target.
-    private func stateToggle(_ label: String, hint: String, symbol: String, on: Bool, color: Color, toggle: @escaping () -> Void) -> some View {
-        Toggle(isOn: Binding(get: { on }, set: { _ in
+    /// for the web's 44 pt touch target. Its Label is `.titleAndIcon`: in a List row the automatic
+    /// style is the row's (an accent icon in the row's icon column), which shrank these buttons to
+    /// their icons with the title hidden.
+    private func stateToggle<Icon: View>(_ label: String, hint: String, on: Bool, color: Color, toggle: @escaping () -> Void, @ViewBuilder icon: () -> Icon) -> some View {
+        let image = icon()
+        return Toggle(isOn: Binding(get: { on }, set: { _ in
             picks += 1
             toggle()
         })) {
-            Label(label, systemImage: symbol)
+            Label { Text(verbatim: label) } icon: { image }
+                .labelStyle(.titleAndIcon)
                 .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
                 .contentTransition(.symbolEffect(.replace))
         }
@@ -931,8 +939,8 @@ struct QuestionBankView: View {
                 .frame(maxWidth: .infinity, minHeight: 44)
             if !view.q.isEmpty {
                 Button { setQuery("") } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.body)
+                    // The web's plain X, 14 px at a 2 stroke (ListSearch.tsx:33).
+                    MetaSymbol("xmark", size: 14, weight: .medium)
                         .foregroundStyle(.searchIcon)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())
@@ -976,10 +984,12 @@ struct QuestionBankView: View {
             .rolling(count, reduceMotion: reduceMotion)
     }
 
-    /// The web's primary pill with its plus.
+    /// The web's primary pill with its plus, title and icon as in `stateToggle` (it sits in a List
+    /// row).
     private var addButton: some View {
         Button { adding = true } label: {
             Label("Add question", systemImage: "plus")
+                .labelStyle(.titleAndIcon)
         }
         .pillButton(.primary)
     }
@@ -1079,8 +1089,11 @@ private struct ToolbarSearch: ViewModifier {
 }
 
 /// The toolbar's items left to right, wrapping onto new lines, each line centered vertically (the
-/// web's `flex-wrap items-center`; SwiftUI has no wrapping layout). The last item (Filters with its
-/// chips) takes the rest of its line, so its chips flow beside it.
+/// web's `flex-wrap items-center`; SwiftUI has no wrapping layout). Each takes its own width, the
+/// next line when that doesn't fit beside the others, and the line's when it is wider (large text).
+/// The last item (Filters with its chips) takes the rest of its line, so its chips flow beside it;
+/// the Filters button keeps its own width, so where it doesn't fit there the menu starts the next
+/// line.
 private struct ToolbarFlow: Layout {
     var spacing: CGFloat
 
@@ -1106,7 +1119,8 @@ private struct ToolbarFlow: Layout {
                 let ideal = view.sizeThatFits(.unspecified)
                 return ideal.width > room ? view.sizeThatFits(proposal) : ideal
             }
-            var size = measure(width - x)
+            // Beside others an item is measured at its own width, so it wraps rather than squeezes.
+            var size = measure(x > 0 && !last ? .infinity : width - x)
             if x > 0 && x + size.width > width + 0.5 {
                 y += lineHeight + spacing
                 x = 0

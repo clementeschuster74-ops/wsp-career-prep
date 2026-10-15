@@ -11,8 +11,8 @@ Anything that looks different for any other reason is a bug.
 | --- | --- | --- | --- | --- | --- | --- |
 | Question page | src/components/questions/QuestionDetail.tsx:118 | Any size | laptop-l/*/23-question-ACC-1.png, mobile/*/23-question-ACC-1.png | A link to a question outside its linked topic (for example /questions/ACC-5?topic=valuation) gives index -1, and the page breaks. | Walks that question alone: "1 of 1", with Back and Next off. | Apple/Features/Questions/QuestionDetailView.swift:667 |
 | Questions list, view tabs | src/components/questions/QuestionBank.tsx:599-606 | Mobile 375 | mobile/*/20-questions.png | The five tabs are meant to fit one line, but Paper LBO wraps onto a second line under Your list. | Keeps the tabs on one line as a segmented control (short names on a phone); where even that can't fit (accessibility sizes) it becomes a menu picker. | Apple/Features/Questions/QuestionBankView.swift:570 |
-| Questions list, toolbar | src/components/questions/QuestionBank.tsx:752 | Mobile 375 at 200% zoom | mobile/*/20-questions.png | Mastered, Weak and Starred are one group that never wraps, so at 200% zoom on a phone it runs past the screen's edge. | The toggles wrap within their group (two and one when narrow), with the Filters button after them. | Apple/Features/Questions/QuestionBankView.swift:820 |
-| Question page, Filters panel | src/index.css:2252-2263, 2281 | Laptop L (iPad, touch) | laptop-l/*/23-question-ACC-1.png | The .filter-options groups stay 30 px tall with overflow hidden while touch buttons are 44 px, so the buttons are clipped and their labels sit off-center. | Each option is its own system button toggle, 44 pt on iPhone and iPad and the Mac's control size, so nothing clips. | Apple/Features/Questions/FilterControls.swift:393 |
+| Questions list, toolbar | src/components/questions/QuestionBank.tsx:752 | Mobile 375 at 200% zoom | mobile/*/20-questions.png | Mastered, Weak and Starred are one group that never wraps, so at 200% zoom on a phone it runs past the screen's edge. | The toggles and the Filters button wrap in one flow (two and one when narrow, Filters after Starred). | Apple/Features/Questions/QuestionBankView.swift:818 |
+| Question page, Filters panel | src/index.css:2252-2263, 2281 | Laptop L (iPad, touch) | laptop-l/*/23-question-ACC-1.png | The .filter-options groups stay 30 px tall with overflow hidden while touch buttons are 44 px, so the buttons are clipped and their labels sit off-center. | Each option is its own system button toggle, 44 pt on iPhone and iPad and the Mac's control size, so nothing clips. | Apple/Features/Questions/FilterControls.swift:412 |
 | AI Coach Sessions lists (Jump back in, Study sessions library) | src/data/sessionItems.ts:62; src/data/mock.ts:38 | Any size | laptop-l/*/30-coach.png, laptop-l/*/32-sessions.png, mobile/*/30-coach.png, mobile/*/32-sessions.png | A stored mock whose length is not quick, interview or superday throws, and the whole list fails to render. | Reads such a mock with the default length (Interview, 15 questions) and lists it. | Apple/Shared/Logic/SessionItems.swift:107 |
 | Mock run, Superday | src/components/mock/InterviewRunner.tsx:153-157 | Any size | none | After a round's last answer the web checks the round that just ended for a question, which is always used up, so every Superday ends after round one. The round break and rounds 2 to 4 can't be reached. | Checks whether the next round has a question, so the break shows and all rounds run. | Apple/Features/Mock/InterviewRunnerView.swift:268 |
 | Mock run, interview setup | src/index.css:535-541 | Mobile 375 | none | The "Show interview setup" summary is 36 px tall, under 44. | 44 pt on iPhone and iPad; 36 on the Mac. | Apple/Features/Mock/InterviewRunnerView.swift:631 |
@@ -31,6 +31,14 @@ system buttons (`pillButton`, clemente's native-components rule) they take the M
 height, not the web's 36 px, and a disabled pill takes the system's dimmed look: the mock setup
 card's Done before a pick, which the web draws as a grey Tab pill with Muted text
 (MockQuestionCard.swift).
+
+Also not listed, because they keep the web's look on purpose: the Progress meters are the web's
+6 px bar (`h-1.5 rounded-full bg-ink/10` with a `bg-meter` fill, Dashboard.tsx:48-56), drawn as a
+style on the system progress view rather than the system's own bar (`MeterStyle`,
+Apple/Features/Progress/DashboardView.swift). One web detail is left out by the no-bounce rule:
+Profile and settings marks the chosen role and depth with Ink Strong and the checkmark but keeps
+regular weight, where the web also sets 500 (`.profile-option:has(:checked)`,
+`src/index.css:2048-2051`), so a tap never changes a row's width (ProfileMenu.swift).
 
 ## Navigation changes
 
@@ -107,3 +115,5 @@ Each difference is listed here.
 | Question page, the crumb's topic, Shortcuts, Clear all, Show all | Underlined or tinted under the pointer | Borderless system buttons, with no hover underline on the Mac | Apple/Features/Questions/QuestionDetailView.swift |
 | Dialogs: Leave a note, Add a question, Report a problem, sets | Hand-built forms, radio rows and checkboxes | System Forms with section headers; Add to set uses switches on iPhone and iPad and checkboxes on the Mac; a set row also has a swipe Delete | Apple/Features/Questions/ |
 | The drill | An opaque strip under the composer; the result's options as white outlined rows | The composer floats in the system's bottom bar with the scroll-edge effect; the options are bordered system buttons with a light Ink fill | Apple/Features/Drill/DrillPanel.swift |
+| Mock interview, Show interview setup | A leading + (− when open) before "Show interview setup", in 13 px medium Muted | The system disclosure group: the same words in Muted with its trailing chevron, which turns when open; VoiceOver hears it expanded or collapsed | Apple/Features/Mock/InterviewRunnerView.swift |
+| Study session, "In this session" rows | The current concept in semibold, the open conversation in medium | One weight throughout, so no row reflows as the tutor moves on or the student switches conversation (clemente, 06:24Z: text must not bounce): the current concept keeps its band, its mark and Ink Strong; the open conversation keeps Ink Strong and " · open" | Apple/Features/Study/SessionRail.swift |

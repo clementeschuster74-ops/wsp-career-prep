@@ -2,7 +2,7 @@ import SwiftUI
 
 // The web's not-connected page for a module that runs in the workspace
 // (src/components/coach/CoachWorkspace.tsx:108-160, the same shape as ResumeBuilder.tsx:145-200):
-// the module's mark, "{title} is not connected" as the page heading (28 pt), the copy, any message
+// the module's mark, "{title} is not connected" as the page heading (24 pt), the copy, any message
 // held for the Coach in a scrolling quote, Reconnect, and the link that opens the full local
 // workspace. One layout for every such page (senior review a097c6d 2): the Chat, a study session
 // and the drill's study step show the Coach's (`CoachNotConnected`).
@@ -47,7 +47,7 @@ struct NotConnectedState<Icon: View>: View {
     }
 
     var body: some View {
-        EmptyState(title, message: message, titleStyle: .headline) {
+        EmptyState(title, message: message, titleStyle: .page) {
             icon
         } detail: {
             if let held {

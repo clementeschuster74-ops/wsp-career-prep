@@ -385,13 +385,14 @@ struct LessonIcon: View {
     }
 
     /// The closest SF Symbol to each Phosphor icon the bundled lessons use, and whether it has a
-    /// `.fill` twin to color.
+    /// `.fill` twin to color. A line glyph the web draws bare stays bare (no `.circle` ring), so it
+    /// is outline only.
     nonisolated static func symbol(_ phosphor: String) -> (name: String, fills: Bool) {
         switch phosphor {
         case "ArrowFatDown": ("arrowshape.down", true)
         case "ArrowsClockwise": ("arrow.triangle.2.circlepath.circle", true)
-        case "ArrowsCounterClockwise": ("arrow.counterclockwise.circle", true)
-        case "ArrowsLeftRight": ("arrow.left.arrow.right.circle", true)
+        case "ArrowsCounterClockwise": ("arrow.2.circlepath.circle", true)
+        case "ArrowsLeftRight": ("arrow.left.arrow.right", false)
         case "ArrowsMerge": ("arrow.triangle.merge", false)
         case "ArrowsSplit": ("arrow.triangle.branch", false)
         case "Bank": ("building.columns", true)
@@ -426,22 +427,23 @@ struct LessonIcon: View {
         case "FileText": ("doc.text", true)
         case "Files": ("doc.on.doc", true)
         case "FirstAidKit": ("cross.case", true)
-        case "FlowArrow": ("arrow.triangle.turn.up.right.diamond", true)
+        case "FlowArrow": ("point.bottomleft.forward.to.arrow.triangle.scurvepath", true)
         case "Function": ("function", false)
         case "GasPump": ("fuelpump", true)
-        case "Gauge": ("speedometer", false)
+        case "Gauge": ("gauge.with.needle", true)
         case "Gavel": ("hammer", true)
         case "Gear": ("gearshape", true)
         case "GridFour": ("square.grid.2x2", true)
+        // No SF handshake on iOS 27 or macOS; the web's Phosphor glyph comes as a custom symbol.
         case "Handshake": ("hands.clap", true)
         case "Hourglass": ("hourglass", false)
         case "HourglassMedium": ("hourglass.bottomhalf.filled", false)
         case "HouseLine": ("house", true)
-        case "Infinity": ("infinity.circle", true)
+        case "Infinity": ("infinity", false)
         case "Lightbulb": ("lightbulb", true)
-        case "Link": ("link.circle", true)
-        case "ListBullets": ("list.bullet.rectangle", true)
-        case "MagnifyingGlass": ("magnifyingglass.circle", true)
+        case "Link": ("link", false)
+        case "ListBullets": ("list.bullet", false)
+        case "MagnifyingGlass": ("magnifyingglass", false)
         case "MapTrifold": ("map", true)
         case "Megaphone": ("megaphone", true)
         case "Money": ("banknote", true)
@@ -449,7 +451,7 @@ struct LessonIcon: View {
         case "Package": ("shippingbox", true)
         case "PaintBrush": ("paintbrush", true)
         case "Percent": ("percent", false)
-        case "Receipt": ("doc.plaintext", true)
+        case "Receipt": ("receipt", true)
         case "RocketLaunch": ("paperplane", true)
         case "Ruler": ("ruler", true)
         case "Scales": ("scalemass", true)
@@ -460,18 +462,18 @@ struct LessonIcon: View {
         case "SignOut": ("rectangle.portrait.and.arrow.right", true)
         case "Signature": ("signature", false)
         case "SlidersHorizontal": ("slider.horizontal.3", false)
-        case "Stack": ("square.stack.3d.up", true)
+        case "Stack": ("square.3.layers.3d", false)
         case "Storefront": ("storefront", true)
         case "Strategy": ("flag", true)
         case "Target": ("target", false)
-        case "TreeStructure": ("list.bullet.indent", false)
-        case "TrendDown": ("chart.line.downtrend.xyaxis.circle", true)
+        case "TreeStructure": ("flowchart", true)
+        case "TrendDown": ("chart.line.downtrend.xyaxis", false)
         case "Trophy": ("trophy", true)
         case "User": ("person", true)
         case "UsersThree": ("person.3", true)
         case "Warning": ("exclamationmark.triangle", true)
         case "WarningCircle": ("exclamationmark.circle", true)
-        case "Waveform": ("waveform.circle", true)
+        case "Waveform": ("waveform", false)
         case "Wrench": ("wrench.adjustable", true)
         default: ("book.closed", true)
         }
@@ -479,7 +481,7 @@ struct LessonIcon: View {
 }
 
 /// Status is shown by shape, not color, so it never competes with the colored section icons. Not
-/// started shows nothing.
+/// started shows nothing; in progress is a circle with its right half filled (Phosphor's CircleHalf).
 struct StatusIcon: View {
     let status: SessionStatus.LessonStatus
     @ScaledMetric private var size: CGFloat
@@ -491,7 +493,7 @@ struct StatusIcon: View {
 
     var body: some View {
         if let label = Self.label(status) {
-            Image(systemName: status == .complete ? "checkmark.circle.fill" : "circle.lefthalf.filled")
+            Image(systemName: status == .complete ? "checkmark.circle.fill" : "circle.righthalf.filled")
                 .font(.system(size: size * 0.9))
                 .frame(width: size, height: size)
                 .foregroundStyle(.status)

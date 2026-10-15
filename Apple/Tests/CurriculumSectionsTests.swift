@@ -1,5 +1,10 @@
 import Foundation
 import Testing
+#if canImport(UIKit)
+import UIKit
+#else
+import AppKit
+#endif
 @testable import WSPPrep
 
 /// The Study library (src/components/home/CurriculumSections.tsx) against what the web rendered
@@ -137,5 +142,26 @@ struct CurriculumSectionsTests {
         for icon in icons where icon != "Notebook" {
             #expect(LessonIcon.symbol(icon).name != LessonIcon.symbol("NotAnIcon").name, "\(icon)")
         }
+    }
+
+    /// Every lesson symbol, and its `.fill` twin where the card colors one, is an SF Symbol on this
+    /// system: a wrong name draws nothing.
+    @Test func everyLessonSymbolExists() async throws {
+        let catalog = try await ContentStore.shared.content()
+        let icons = Set(catalog.chapters.flatMap { $0.sections.flatMap { $0.lessons.map(\.icon) } })
+        for icon in icons {
+            let symbol = LessonIcon.symbol(icon)
+            for name in symbol.fills ? [symbol.name, symbol.name + ".fill"] : [symbol.name] {
+                #expect(Self.symbolExists(name), "\(icon): \(name)")
+            }
+        }
+    }
+
+    private static func symbolExists(_ name: String) -> Bool {
+        #if canImport(UIKit)
+        UIImage(systemName: name) != nil
+        #else
+        NSImage(systemSymbolName: name, accessibilityDescription: nil) != nil
+        #endif
     }
 }

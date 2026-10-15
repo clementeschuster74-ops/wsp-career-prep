@@ -182,12 +182,18 @@ struct FilterMenu: View {
             } icon: {
                 Image(systemName: "slider.horizontal.3")
             }
+            // In the bank's List row the automatic style is the row's (an accent icon in the row's
+            // icon column), which shrank the button to its icon with the title hidden.
+            .labelStyle(.titleAndIcon)
             .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
         }
         .buttonStyle(.bordered)
         #if os(iOS)
         .controlSize(.large)
         #endif
+        // Never squeezed: with too little room left beside the bank's toggles, the menu starts the
+        // next line (ToolbarFlow), as the web's Filters button wraps.
+        .fixedSize(horizontal: true, vertical: false)
         .tint(Color.ink)
         .accessibilityLabel(Text(verbatim: FilterControls.buttonLabel(on: on)))
         .popover(isPresented: $open) {
@@ -259,6 +265,9 @@ private struct FilterList: View {
     let onClear: () -> Void
 
     @Environment(\.dismiss) private var dismiss
+    /// The web's `size-4` header icons at a 1.75 stroke (QuestionBank.tsx:302-325), as MetaSymbol
+    /// maps a web box to a symbol size.
+    @ScaledMetric(relativeTo: .footnote) private var headerIcon: CGFloat = 14
 
     var body: some View {
         NavigationStack {
@@ -285,12 +294,17 @@ private struct FilterList: View {
                             row(o.label, icon: o.icon, on: o.id == sort.value) { sort.onChange(o.id) }
                         }
                     } header: {
-                        header("Sort by", icon: nil)
+                        // ArrowDownUp, mirrored as the bank's Sort chip draws it.
+                        header("Sort by", icon: AnyView(Image(systemName: "arrow.up.arrow.down").scaleEffect(x: -1, y: 1)))
                     }
                 }
                 SwiftUI.Section {
-                    Button("Clear all", role: .destructive, action: onClear)
-                        .disabled(!anyOn)
+                    Button(role: .destructive, action: onClear) {
+                        Text(verbatim: "Clear all")
+                            // The web's Level Hard, Icon Faint while nothing is on, not the system red.
+                            .foregroundStyle(anyOn ? Color.levelHard : .iconFaint)
+                    }
+                    .disabled(!anyOn)
                 }
             }
             .formStyle(.grouped)
@@ -320,7 +334,12 @@ private struct FilterList: View {
 
     private func header(_ title: String, icon: AnyView?) -> some View {
         HStack(spacing: 6) {
-            if let icon { icon.foregroundStyle(Color.iconMuted).accessibilityHidden(true) }
+            if let icon {
+                icon
+                    .font(.system(size: headerIcon, weight: .regular))
+                    .foregroundStyle(Color.iconMuted)
+                    .accessibilityHidden(true)
+            }
             Text(verbatim: title)
         }
         .font(.inter(.medium, size: 11.5, relativeTo: .footnote))
@@ -373,7 +392,7 @@ struct FilterButtons: View {
                 .accessibilityLabel(Text(verbatim: f.label))
             }
             toggle(on: starred, color: .star, action: onStarred) {
-                Label("Starred", systemImage: StudyMark.star.symbol(filled: starred))
+                Label { Text(verbatim: "Starred") } icon: { StarMark(on: starred) }
             }
         }
     }

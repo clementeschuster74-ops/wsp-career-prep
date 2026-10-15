@@ -22,9 +22,9 @@ import SwiftUI
 // first line, the answer indented under the question.
 //
 // Built from SwiftUI's own controls: the row is a plain List row, the number and question its
-// `.plain` button, the marks SF Symbols (crown, star, triangle, filled in their colours when on) in
-// borderless buttons, with the system's focus effect and pointer hover. The web draws its own
-// outlines; the symbols are the closest system ones.
+// `.plain` button, the marks SF Symbols (crown, star, triangle, filled in their colours when on, the
+// star's gold fill under its outline as the web's) in borderless buttons, with the system's focus
+// effect and pointer hover. The web draws its own outlines; the symbols are the closest system ones.
 //
 // Native touches:
 // - Swipe actions (iOS): Star on the leading edge, Mastered and Weak on the trailing one, titled
@@ -465,7 +465,8 @@ private struct RowAnswer: View {
 }
 
 /// The row's mark symbols, drawn the same on the row and in its peek: a tag in its mark colour
-/// when on (the crown filled), else Ink; the star filled in Star when on; the chevron in Icon Muted.
+/// when on (the crown filled), else Ink; the star gold when on (`StarMark`); the chevron in Icon
+/// Muted.
 @MainActor private enum RowMarks {
     static func tag(_ id: QuestionMeta.Tag, on: Bool) -> some View {
         let ui = TagUI.of(id)
@@ -474,15 +475,33 @@ private struct RowAnswer: View {
     }
 
     static func star(on: Bool) -> some View {
-        Image(systemName: StudyMark.star.symbol(filled: on))
-            .foregroundStyle(on ? Color.markStar : .ink)
+        StarMark(on: on).foregroundStyle(.ink)
     }
 
-    /// lucide ChevronRight at a 1.75 stroke.
+    /// lucide ChevronRight at a 1.75 stroke (regular).
     static var open: some View {
         Image(systemName: "chevron.right")
-            .fontWeight(.medium)
+            .fontWeight(.regular)
             .foregroundStyle(.iconMuted)
+    }
+}
+
+/// The web's `.star-fill` star (index.css:1435-1443), on the rows, the bank's and Contents' Starred
+/// toggles and the question page's Filters: on, a Mark Star outline over a Mark Star Fill fill; off,
+/// the outline alone in the surrounding colour. Two SF Symbols, as no star symbol has two layers.
+struct StarMark: View {
+    let on: Bool
+
+    var body: some View {
+        Image(systemName: StudyMark.star.symbol(filled: false))
+            .foregroundStyle(on ? AnyShapeStyle(Color.markStar) : AnyShapeStyle(HierarchicalShapeStyle.primary))
+            .background {
+                if on {
+                    Image(systemName: StudyMark.star.symbol(filled: true))
+                        .foregroundStyle(Color.markStarFill)
+                        .accessibilityHidden(true)
+                }
+            }
     }
 }
 
