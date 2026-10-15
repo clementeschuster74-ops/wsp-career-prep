@@ -12,8 +12,8 @@ import SwiftUI
 // the overview, and in the toolbar on the Mac (native spec, Study sessions).
 // iPhone presentation, against the web at 375 px: one column in the web's order, 12 pt gutters.
 // iPad and Mac: the 1,120 pt page column in the workspace gutter.
-// Native touches: the system search field (its Cancel and Esc clear it); Filters is a system menu
-// with the Status choices checked in place.
+// Native touches: the system search field (its Cancel and Esc clear it); Filters is a system menu,
+// Status a submenu with its choice checked, as the web's menu opens Status beside it.
 
 /// The Study sessions library (App.tsx:299-388): "Study sessions" as the bar title, the overview
 /// (only with no search and no Status filter), then All sessions: the topic tabs with counts, the
@@ -109,25 +109,32 @@ struct StudyLibraryView: View {
             }
     }
 
-    /// The web's Filters (App.tsx:342-367): a system menu with the Status choices (In progress, Not
-    /// started, Done; choosing the one on turns it off), and what's on as a chip that removes it.
+    /// The web's Filters (App.tsx:342-367, FilterControls.tsx:276-420): a system menu holding Status
+    /// (its choice under its name, the options beside it: In progress, Not started, Done; choosing
+    /// the one on turns it off) and Clear all, with what's on as a chip that removes it.
     private var statusFilter: some View {
         HStack(spacing: 8) {
             Menu {
-                Picker("Status", selection: Binding(
+                Picker(selection: Binding(
                     get: { status },
                     set: { status = ShellRules.toggled(status, $0?.rawValue ?? "") }
                 )) {
                     ForEach(SessionStatus.SESSION_STATUSES, id: \.id) { f in
                         Label(f.label, systemImage: Self.symbol(f.id)).tag(Optional(f.id))
                     }
+                } label: {
+                    Label("Status", systemImage: Self.symbol(.inProgress))
                 }
-                .pickerStyle(.inline)
+                .pickerStyle(.menu)
+                Divider()
+                Button("Clear all", role: .destructive) { status = nil }
+                    .disabled(status == nil)
             } label: {
                 Label("Filters", systemImage: "line.3.horizontal.decrease")
             }
             .menuStyle(.button)
             .pillButton(.secondary)
+            .accessibilityLabel(status == nil ? "Filters" : "Filters (1 on)")
             if let on = SessionStatus.SESSION_STATUSES.first(where: { $0.id == status }) {
                 Button {
                     status = nil
