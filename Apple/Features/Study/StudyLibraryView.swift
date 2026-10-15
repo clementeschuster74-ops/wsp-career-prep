@@ -118,7 +118,7 @@ struct StudyLibraryView: View {
                 Menu {
                     // One Toggle per status, not a Picker: a toggle fires when the one already on
                     // is chosen again, which turns it off (the web's `onToggle`).
-                    Section("Filter by") {
+                    SwiftUI.Section("Filter by") {
                         ForEach(SessionStatus.SESSION_STATUSES, id: \.id) { f in
                             Toggle(isOn: Binding(
                                 get: { status == f.id },
