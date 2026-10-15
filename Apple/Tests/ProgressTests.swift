@@ -341,6 +341,15 @@ struct ProgressTests {
         #expect(p.state.notes == ["q": "x\u{FFFD}"])
     }
 
+    /// JavaScript keeps a U+FEFF that starts a string, escaped or not; so does reading progress.
+    @Test func aLeadingByteOrderMarkInANoteIsKept() throws {
+        #expect(try notes(#"{"notes":{"q":"\ufeffRemember"}}"#) == ["q": "\u{FEFF}Remember"])
+        #expect(try notes("{\"notes\":{\"q\":\"\u{FEFF}Remember\"}}") == ["q": "\u{FEFF}Remember"])
+        let p = ProgressStore(fileURL: nil)
+        try p.restoreBackup(backup(#"{"notes":{"q":"\ufeffRemember"}}"#), in: catalog)
+        #expect(p.state.notes == ["q": "\u{FEFF}Remember"])
+    }
+
     @Test func mockSetupKeepsCountAndWhole() throws {
         let url = temporaryFile()
         let p = ProgressStore(fileURL: url)
