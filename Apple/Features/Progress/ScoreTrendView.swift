@@ -151,8 +151,8 @@ private struct ScoreTrendChart: View {
 
     private static let gap: CGFloat = 4
     nonisolated private static let space = "scoreTrend"
-    /// The scale and axis labels stay 11pt: they're tied to the plot, and VoiceOver reads each week
-    /// in full.
+    /// The scale and axis labels stay 11pt: they're tied to the plot. They're hidden from
+    /// VoiceOver, which reads each week in full from the chart's descriptor.
     private static let axisFont = Font.custom(TextStyle.Weight.regular.postScriptName, fixedSize: 11)
 
     /// One week's slot across the plot (the x scale runs -0.5…11.5).
@@ -220,6 +220,7 @@ private struct ScoreTrendChart: View {
                         .font(Self.axisFont)
                         .monospacedDigit()
                         .foregroundStyle(.muted)
+                        .accessibilityHidden(true)
                 }
             }
         }
@@ -232,6 +233,7 @@ private struct ScoreTrendChart: View {
                         .foregroundStyle(.muted)
                         .lineLimit(1)
                         .fixedSize()
+                        .accessibilityHidden(true)
                 }
             }
         }
