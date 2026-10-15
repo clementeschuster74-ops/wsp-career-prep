@@ -136,10 +136,26 @@ Stores hold the student's data, so they stay shared across windows.
   `.focusedSceneValue(router)`; `WSPPrepApp`'s `.commands` read `@FocusedValue(Router.self)`
   (⌘K search, ⌘N new conversation, the question page's ← → Space). The Mac also gets a `Settings`
   scene (⌘,) with More's settings (FEATURES SD-01).
-- iPhone: `TabView` with Progress, Questions, AI Coach, Search (`Tab(role: .search)`) and More.
-  iPad and Mac (regular width): `NavigationSplitView` with `Platform/Sidebar.swift`. Resume
-  Builder, Networking and Books are deferred this round: not shown (HANDOFF: don't show controls
-  that don't work yet).
+- **The shell is the web's own (owner, 2026-10-15: "We want the most similar UI possible"; this
+  replaces the earlier TabView plan).** No tab bar, no More tab, no Search tab.
+  - Compact width (iPhone; the web's phone layout, `max-width: 900px`): the web's phone top bar
+    (Menu toggle, logo; the New conversation pencil only on AI Coach pages, SH-14) above the
+    current destination's `NavigationStack`. Menu opens the web's full-screen navigation (SH-15:
+    the sidebar's nav items, the Chats group with New conversation, Search, Pinned 3 and History
+    3, and the profile footer), modal, Escape and Close navigation close it with focus back on
+    Menu, the workspace behind is hidden from VoiceOver; a choice closes it, then acts (SH-16).
+  - Regular width (iPad, Mac; the web at Laptop L): the web's sidebar drawn by
+    `Platform/Sidebar.swift` beside the workspace (an `HStack`, not `NavigationSplitView`, so it
+    keeps the web's paper look, width and 56 pt icon rail when collapsed, SH-08).
+  - Search is the web's search dialog (SR-*), a sheet on iPhone and a palette on iPad and Mac,
+    opened from the sidebar or menu Search row and ⌘K. Profile and settings are the web's
+    profile card (SD-*): a full-screen sheet on iPhone, a popover from the sidebar footer on iPad
+    and Mac; the Mac also keeps its Settings scene (⌘,).
+  - Resume Builder, Networking and Books are deferred this round: not shown (HANDOFF: don't show
+    controls that don't work yet).
+- Where a FEATURES.md row's native column still names a native substitute (tab bar, Search tab,
+  More tab, segmented picker, system menu) that differs from the web, the visual fidelity rule in
+  section 7 wins: build the web's pattern, and report the row.
 
 ## 5. Networking (the gateway)
 

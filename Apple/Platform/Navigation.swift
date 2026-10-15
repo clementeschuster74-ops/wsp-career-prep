@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// The app's destinations (src/data/nav.ts `PAGES`): the iPhone tabs and the iPad and Mac sidebar.
+/// The app's destinations (src/data/nav.ts `PAGES`): the web's nav items, in the iPhone menu and
+/// the iPad and Mac sidebar.
 /// Raw values are the web's page ids. The web's other pages live inside these: AI Coach holds the
 /// start screen, Chat, Study sessions and mock interviews; Questions holds Paper LBO.
 enum Page: String, Codable, Hashable, CaseIterable, Sendable {
