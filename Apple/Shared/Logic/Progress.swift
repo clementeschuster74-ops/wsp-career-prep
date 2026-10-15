@@ -595,6 +595,8 @@ enum Progress {
     /// JSONDecoder, not JSONSerialization: JSONSerialization drops a U+FEFF that starts a string,
     /// which JavaScript keeps (a note starting with one, or the plan check's trim of a role). A UTF-8
     /// byte order mark before the JSON is dropped, as the web's `file.text()` drops it from a backup.
+    /// A repeated key keeps its first value (JSON.parse keeps the last); only a hand-edited file
+    /// has one.
     static func parse(_ data: Data) -> Raw? {
         let text = data.starts(with: [0xEF, 0xBB, 0xBF]) ? Data(data.dropFirst(3)) : data
         return try? JSONDecoder().decode(Raw.self, from: repairingLoneSurrogates(text))

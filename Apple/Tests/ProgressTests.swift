@@ -396,10 +396,12 @@ struct ProgressTests {
         #expect(P.read(saved).starred == ["b": true])
     }
 
-    /// JSON.parse keeps the last of a repeated key.
-    @Test func aRepeatedKeyKeepsItsLastValue() throws {
-        #expect(P.parse(Data(#"{"a":1,"a":2}"#.utf8))?["a"] == .number(2))
-        #expect(try notes(#"{"notes":{"q":"first","q":"last"}}"#) == ["q": "last"])
+    /// A repeated key reads without failing the file, keeping its first value: Foundation's JSON
+    /// readers keep the first, JSON.parse the last. Neither the app nor the web writes a repeated
+    /// key, so only a hand-edited file can tell them apart; pinned so a change in Foundation shows.
+    @Test func aRepeatedKeyKeepsItsFirstValue() throws {
+        #expect(P.parse(Data(#"{"a":1,"a":2}"#.utf8))?["a"] == .number(1))
+        #expect(try notes(#"{"notes":{"q":"first","q":"last"}}"#) == ["q": "first"])
     }
 
     /// JSON.parse reads `1e400` as Infinity; the reader then drops only the record that holds it.
