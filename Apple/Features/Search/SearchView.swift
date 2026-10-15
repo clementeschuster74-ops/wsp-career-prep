@@ -592,8 +592,8 @@ private struct SearchPalette: View {
 // MARK: - Pieces
 
 /// One result: the kind's icon, the title, the topic or role (wide screens), the date, and the
-/// matching snippet under them; tinted while it is the current row.
-private struct SearchRowView: View {
+/// matching snippet under them; tinted while it is the current row. Also Home's Recent (HomeParts).
+struct SearchRowView: View {
     let row: SearchResults.Row
     let query: String
     let current: Bool
@@ -602,6 +602,19 @@ private struct SearchRowView: View {
     let open: () -> Void
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
+
+    // Explicit: the private environment value would make the memberwise init file-private.
+    init(
+        row: SearchResults.Row, query: String, current: Bool, showsMeta: Bool,
+        metaMax: CGFloat = .infinity, open: @escaping () -> Void
+    ) {
+        self.row = row
+        self.query = query
+        self.current = current
+        self.showsMeta = showsMeta
+        self.metaMax = metaMax
+        self.open = open
+    }
 
     var body: some View {
         let stacked = dynamicTypeSize.isAccessibilitySize

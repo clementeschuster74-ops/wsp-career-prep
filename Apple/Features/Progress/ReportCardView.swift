@@ -1,6 +1,6 @@
 import SwiftUI
 
-// Progress, the landing page (src/components/report/ReportCard.tsx): the next thing to do, practice
+// Home (the web's Progress), the landing page (src/components/report/ReportCard.tsx): the next thing to do, practice
 // over time (Activity), and how ready the student is for the role they're preparing for, from how
 // they've drilled (Readiness). Low scores themselves are found with the Question Bank's Score
 // filter; this page stays high level. The placement test (/progress/test) is its own screen, the
@@ -8,23 +8,27 @@ import SwiftUI
 // window's `Router.showsPlan`, opened from This week's plan line.
 //
 // Order, as on the web (P-65), in three groups set apart by space: the greeting; today (Practice,
-// the recommended next step, This week; on iPhone the next step and This week lead, see below);
+// the recommended next step, This week; on iPhone the role, the next step and Recent lead, below);
 // where you stand (Your level, Score trend, Mock interviews); what to work on (Weak spots, By
 // topic).
 //
-// iPhone presentation, against the web at 375 px:
+// iPhone presentation, against the web at 375 px: this page is the Home tab (clemente's mockup;
+// the spec's "Home and Explore", owner questions H1 and H2), titled "Home" as a large title.
 // - The web's top row (P-04) leaves the page: the "…" Progress actions are the navigation bar's
-//   item, beside the inline title "Progress" (also the back button's label on the placement test,
-//   the web's "‹ Progress"), and the role ("Preparing for") is set in Profile and settings, not on
-//   this page (clemente, 2026-10-15).
-// - One column, in the web's phone order but for one move: the greeting, Recommended next step
-//   (text over its button), This week, then Practice, then Your level (level, ladder, goal line,
-//   then the two gauges side by side), Score trend, Mock interviews, Weak spots, By topic. At 375 px
-//   the web puts Practice first; for a new student its grid is empty and it pushes the next step
-//   and its Start button under the tab bar, so on iPhone the primary action comes first (the
-//   senior review's decision 3, which clemente chose on 2026-10-15). Whole sections move, each with
-//   its own spacing, copy and behavior; VoiceOver reads them in the order shown, and the greeting
-//   keeps its one-time focus (P-03).
+//   item, then, a fixed space apart, the student's initials (the web's profile button), which open
+//   Profile and settings in a sheet with a close button. No wordmark: the bar isn't titled with
+//   the app's name (HIG toolbars).
+// - One column. What moved, and why: the mockup puts who you are preparing as, what to do and what
+//   you just did one tap from launch. So the greeting, then the role card ("Preparing for", the
+//   role, the level from Your level; it opens the role choice in a sheet, HomeParts), then
+//   Recommended next step (text over its button), then Recent (the search's three newest, with
+//   "See all" opening Search; the search's empty copy with no history), then every Progress panel in the iPhone
+//   Progress order: This week, Practice, Your level (level, ladder, goal line, then the two gauges
+//   side by side), Score trend, Mock interviews, Weak spots, By topic. The next step and This week
+//   stay above Practice (the senior review's decision 3, clemente, 2026-10-15): for a new student
+//   the grid is empty and pushed the Start button under the tab bar. Whole sections move, each with its own spacing, copy
+//   and behavior; VoiceOver reads them in the order shown, and the greeting keeps its one-time
+//   focus (P-03).
 // - By topic is the web's own stacked phone row (its ≤701 px container rules), not the table: the
 //   topic name, then the level cell with "Avg" on the right, then the to-goal bar with the next
 //   step's pill on the right in a steady 8.5rem / 10rem column; with nothing practiced the score and
@@ -38,12 +42,13 @@ import SwiftUI
 //   hover, and takes a 44 pt tall tap area without changing its look.
 // - The info button beside "Your level" is 44 pt on iPhone and iPad, as the web's touch rule makes
 //   every workspace button (index.css, `pointer: coarse`); the Mac keeps its 32.
-// iPad and Mac follow Laptop L, in the web's order (Practice before the next step), with one move:
+// iPad and Mac follow Laptop L, in the web's order (Practice before the next step), with no role
+// card, Recent or profile button (the sidebar has the profile), and one move:
 // the system navigation bar shows (no longer hidden to draw the web's own header row, per Apple's
 // guidelines that the system bar and its back button stay on every screen), with the inline title
-// "Progress" (the Mac's window title), and the "…" Progress actions move from the page's top-right
+// "Home" (the Mac's window title), and the "…" Progress actions move from the page's top-right
 // row into its trailing item, page-level actions belonging in the toolbar (HIG toolbars); the role
-// is set in Profile and settings, as on iPhone. The greeting stays the page's first heading
+// is set in Profile and settings. The greeting stays the page's first heading
 // (h1, its one-time VoiceOver focus kept). Then the 1120 pt column,
 // Next step two thirds beside This week, Your level's two columns, Score trend beside Mock
 // interviews, and By topic as the web's five-column table (Topic, Level, Avg, To goal, Next step)
@@ -51,9 +56,7 @@ import SwiftUI
 // pointer tooltips (`.help`). The level popover is the system's (its Liquid Glass, no painted
 // background); the concepts line keeps the web's dark Tooltip (Ink Strong) as its popover.
 //
-// Native touches: the system navigation bar on every device, its title "Progress" and, on iPad and
-// Mac, the role menu and "…" as bar items with a fixed spacer between them; system sheet and
-// popovers for the explainers; scores roll (`.numericText()`).
+// Native touches: the large title "Home", bar items, system sheets and popovers; scores roll.
 struct ReportCardView: View {
     @Environment(ProgressStore.self) private var progressStore
     @Environment(RoleStore.self) private var roles
@@ -74,6 +77,14 @@ struct ReportCardView: View {
     /// The greeting takes VoiceOver focus once, when the page first shows (P-03).
     @State private var greeted = false
     @AccessibilityFocusState private var greetingFocused: Bool
+
+    /// The shell's `openLesson`, for Recent's study sessions (as the Search tab opens them).
+    let onOpenLesson: ((String) -> Void)?
+
+    // Explicit: the private state would make the memberwise init file-private.
+    init(onOpenLesson: ((String) -> Void)? = nil) {
+        self.onOpenLesson = onOpenLesson
+    }
 
     /// The web's breakpoints are on the viewport, which beside the sidebar is the workspace plus
     /// the sidebar's 240 pt.
@@ -100,21 +111,23 @@ struct ReportCardView: View {
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { column = $0 }
                 greeting(returning: returning, first: first)
 
-                let practice = PracticeView(progress: progress)
-                // Today: the next step beside this week.
-                let next = pair(lead: {
-                    NextStepPanel(steps: steps, body: NextStep.requestBody(steps, learner), wide: isRegularWidth)
-                }, trail: {
-                    ThisWeek(progress: progress)
-                })
-                .padding(.top, 32)
-                // The web's order on iPad and Mac; on iPhone the next step leads (decision 3).
+                let nextStep = NextStepPanel(steps: steps, body: NextStep.requestBody(steps, learner), wide: isRegularWidth)
                 if isRegularWidth {
-                    practice
-                    next
+                    // The web's order on iPad and Mac: Practice, then the next step beside this week.
+                    PracticeView(progress: progress)
+                    pair(lead: { nextStep }, trail: { ThisWeek(progress: progress) })
+                        .padding(.top, 32)
                 } else {
-                    next
-                    practice
+                    // iPhone Home (clemente's mockup): the role, the next step and recent work
+                    // lead, then This week and Practice (decision 3) and the rest in order.
+                    RoleCard(level: card.overall.level.rawValue)
+                        .padding(.top, 24)
+                    nextStep
+                        .padding(.top, 32)
+                    RecentActivity(onOpenLesson: onOpenLesson)
+                    ThisWeek(progress: progress)
+                        .padding(.top, 32)
+                    PracticeView(progress: progress)
                 }
 
                 // Where you stand: the level for the role, always with what it's based on.
@@ -165,14 +178,22 @@ struct ReportCardView: View {
         // Leaving Progress leaves /progress?plan on the web: a plan dialog asked for and not shown
         // yet (no plan, or no date) doesn't open later by surprise.
         .onDisappear { router.showsPlan = false }
-        .navigationTitle("Progress")
+        .navigationTitle(Page.progress.label)
         #if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
+        // The tab root's large title on iPhone; inline in the iPad's detail column.
+        .navigationBarTitleDisplayMode(isRegularWidth ? .inline : .large)
         #endif
         // The "…" Progress actions are the bar's trailing item (the Mac's toolbar), page-level
-        // actions belonging in the toolbar (HIG toolbars).
+        // actions belonging in the toolbar (HIG toolbars). On iPhone the profile's initials follow,
+        // a fixed space apart (text beside a symbol, HIG toolbars); iPad and Mac have the sidebar's.
         .toolbar {
             ToolbarItem(placement: .primaryAction) { ProgressMenu() }
+            #if os(iOS)
+            if !isRegularWidth {
+                ToolbarSpacer(.fixed, placement: .primaryAction)
+                ToolbarItem(placement: .primaryAction) { HomeProfileButton() }
+            }
+            #endif
         }
     }
 
@@ -181,12 +202,14 @@ struct ReportCardView: View {
     /// "Welcome, John" / "Welcome back, John" and the line under it (P-02). The web's
     /// clamp(36px, 8vw, 60px) and clamp(20px, 3.4vw, 26px).
     private func greeting(returning: Bool, first: String) -> some View {
-        let big = isRegularWidth ? min(60, max(36, viewport * 0.08)) : 36
+        let big = min(60, max(36, viewport * 0.08))
         let sub = isRegularWidth ? min(26, max(20, viewport * 0.034)) : 20
         return VStack(alignment: .leading, spacing: 8) {
+            // On iPhone the headline style under the large title "Home", so two display-size
+            // headings don't stack (the spec's Progress title decision).
             Text(verbatim: ReportCardRules.greeting(returning: returning, first: first))
-                .font(inter(.semibold, big, .largeTitle))
-                .tracking(-0.025 * big)
+                .font(isRegularWidth ? inter(.semibold, big, .largeTitle) : TextStyle.headline.font)
+                .tracking(isRegularWidth ? -0.025 * big : TextStyle.headline.tracking)
                 .foregroundStyle(.inkStrong)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityAddTraits(.isHeader)
@@ -1041,6 +1064,8 @@ private func inter(_ weight: TextStyle.Weight, _ size: CGFloat, _ relativeTo: Fo
 }
 
 #Preview {
+    @Previewable @State var router = Router()
+    let chats = ChatStore(fileURL: nil)
     NavigationStack {
         ReportCardView()
     }
@@ -1050,5 +1075,8 @@ private func inter(_ weight: TextStyle.Weight, _ size: CGFloat, _ relativeTo: Fo
     .environment(GoalsStore(defaults: nil))
     .environment(LearnerStore(defaults: nil))
     .environment(DraftStore(defaults: nil))
-    .environment(Router())
+    .environment(AppearanceStore(defaults: nil))
+    .environment(chats)
+    .environment(CoachBridge(router: router, chats: chats))
+    .environment(router)
 }

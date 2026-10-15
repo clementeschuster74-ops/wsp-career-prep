@@ -2,7 +2,8 @@ import Foundation
 import Testing
 @testable import WSPPrep
 
-/// The destinations match src/data/nav.ts `PAGES`: same ids, order, labels and blurbs.
+/// The destinations match src/data/nav.ts `PAGES`: same ids, order, labels and blurbs, but for
+/// Progress, named "Home" (owner question H1).
 struct NavTests {
     @Test func pagesMatchTheWeb() throws {
         let ts = try String(contentsOf: URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../src/data/nav.ts"), encoding: .utf8)
@@ -11,7 +12,7 @@ struct NavTests {
         }
         #expect(web.count == 6)
         #expect(Page.allCases.map(\.rawValue) == web.map { $0.id })
-        #expect(Page.allCases.map(\.label) == web.map { $0.label })
+        #expect(Page.allCases.map(\.label) == web.map { $0.id == "progress" ? "Home" : $0.label })
         #expect(Page.allCases.map(\.blurb) == web.map { $0.blurb })
     }
 
