@@ -476,10 +476,6 @@ private struct CompactShell: View {
     /// That Back's own navigation, which must not leave More.
     @State private var holding = false
 
-    private enum MoreStep: Hashable {
-        case page(Page)
-    }
-
     var body: some View {
         TabView(selection: selection) {
             ForEach(Page.allCases.filter(\.isTab), id: \.self) { page in
@@ -602,16 +598,16 @@ private struct CompactShell: View {
 
     // MARK: More
 
-    private var morePath: Binding<[MoreStep]> {
+    /// Explore's stack: the page open under it, if any. Its rows are `NavigationLink(value: page)`.
+    private var morePath: Binding<[Page]> {
         Binding {
-            router.page.isTab ? [] : [.page(router.page)]
+            router.page.isTab ? [] : [router.page]
         } set: { path in
-            switch path.last {
-            case .page(let page)?:
+            if let page = path.last {
                 if page != router.page { router.goToPage(page) }
-            case nil:
+            } else if ShellRules.tab(page: router.page, search: searchOn, more: moreOn) == .more {
                 // Only while Explore shows: a hidden stack's write leaves its place for next time.
-                if ShellRules.tab(page: router.page, search: searchOn, more: moreOn) == .more { backToMoreList() }
+                backToMoreList()
             }
         }
     }
@@ -621,12 +617,12 @@ private struct CompactShell: View {
             Form {
                 SwiftUI.Section("Career tools") {
                     ForEach([Page.resume, .networking], id: \.self) { page in
-                        NavigationLink(value: MoreStep.page(page)) { ExploreRow(page: page) }
+                        NavigationLink(value: page) { ExploreRow(page: page) }
                     }
                 }
                 .listRowBackground(Color(Token.surface))
                 SwiftUI.Section("Learning resources") {
-                    NavigationLink(value: MoreStep.page(.books)) { ExploreRow(page: .books) }
+                    NavigationLink(value: Page.books) { ExploreRow(page: .books) }
                 }
                 .listRowBackground(Color(Token.surface))
             }
@@ -637,11 +633,7 @@ private struct CompactShell: View {
             .toolbar {
                 ProfileBarItem()
             }
-            .navigationDestination(for: MoreStep.self) { step in
-                switch step {
-                case .page(let page): root(page)
-                }
-            }
+            .navigationDestination(for: Page.self) { page in root(page) }
         }
     }
 }

@@ -67,6 +67,16 @@ enum Route: Codable, Hashable, Sendable {
         case .chat, .studyLibrary, .studySession, .mockHome, .mockSetup, .mock: .coach
         }
     }
+
+    /// The AI Coach mode this screen belongs to; nil outside the AI Coach.
+    var coachMode: CoachMode? {
+        switch self {
+        case .chat: .ask
+        case .studyLibrary, .studySession: .study
+        case .mockHome, .mockSetup, .mock: .mock
+        case .question, .paperLbo, .placementTest: nil
+        }
+    }
 }
 
 /// Where the student is in one window: the selected destination and each destination's stack, so
@@ -203,7 +213,7 @@ enum Route: Codable, Hashable, Sendable {
             // A Back onto the AI Coach start screen, from any depth, opens it on the place and type
             // of the screen above it, as the web's Back (`openStart`) does. The AI Coach tab
             // (`goToStart`) and links empty the stack without this binding, so they leave them.
-            if page == .coach, next.isEmpty, let first = self.paths[page]?.first, let mode = CoachMode(first) {
+            if page == .coach, next.isEmpty, let mode = self.paths[page]?.first?.coachMode {
                 CoachMode.remember(mode, defaults: self.defaults)
             }
             self.paths[page] = next

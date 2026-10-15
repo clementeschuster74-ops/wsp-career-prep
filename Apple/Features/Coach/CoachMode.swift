@@ -108,16 +108,6 @@ enum CoachMode: String, Codable, CaseIterable, Sendable {
         if let type = SessionType(rawValue: mode.rawValue) { sessionType.set(type, defaults) }
     }
 
-    /// The mode of an AI Coach screen; nil for another destination's.
-    init?(_ route: Route) {
-        switch route {
-        case .chat: self = .ask
-        case .studyLibrary, .studySession: self = .study
-        case .mockHome, .mockSetup, .mock: self = .mock
-        case .question, .paperLbo, .placementTest: return nil
-        }
-    }
-
     /// The payload a new mock's setup is opened with (SH-38): the student's own first message to
     /// the coordinator, and whether it opens in voice. Read once with
     /// `router.takeState(CoachMode.MockEntry.self, for: route)`.
