@@ -90,9 +90,6 @@ enum Route: Codable, Hashable, Sendable {
     /// web's search dialog always closes and shows its target (App.tsx:173-193), even when the
     /// target is the page already showing. A system Back (the stack's binding) doesn't count.
     private(set) var navigations = 0
-    /// How many times a destination's `NavigationStack` popped through its binding: the system back
-    /// button or swipe, never `goToStart` or a link. Read when a screen leaves, so not observed.
-    @ObservationIgnored private(set) var backPops = 0
     var paths: [Page: [Route]] = [:] {
         // A screen moved on in place only while it is still its destination's top screen.
         didSet {
@@ -192,11 +189,24 @@ enum Route: Codable, Hashable, Sendable {
         return shown
     }
 
-    /// The stack a destination's `NavigationStack` shows.
+    /// Where the AI Coach start screen's remembered place and type are saved.
+    private let defaults: UserDefaults
+
+    init(defaults: UserDefaults = StoreFiles.defaults) {
+        self.defaults = defaults
+    }
+
+    /// The stack a destination's `NavigationStack` shows; the system back button, its swipe and its
+    /// long-press list pop it through here.
     func path(for page: Page) -> Binding<[Route]> {
-        Binding { self.paths[page, default: []] } set: {
-            if $0.count < self.paths[page, default: []].count { self.backPops &+= 1 }
-            self.paths[page] = $0
+        Binding { self.paths[page, default: []] } set: { next in
+            // A Back onto the AI Coach start screen, from any depth, opens it on the place and type
+            // of the screen above it, as the web's Back (`openStart`) does. The AI Coach tab
+            // (`goToStart`) and links empty the stack without this binding, so they leave them.
+            if page == .coach, next.isEmpty, let first = self.paths[page]?.first, let mode = CoachMode(first) {
+                CoachMode.remember(mode, defaults: self.defaults)
+            }
+            self.paths[page] = next
         }
     }
 }
