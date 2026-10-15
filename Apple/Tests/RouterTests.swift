@@ -90,6 +90,22 @@ import Testing
         #expect(router.inPlace.isEmpty)
     }
 
+    /// A link to the route a screen was pushed with, after that screen moved on in place, keeps the
+    /// stack and rebuilds the screen; a link that changes the stack needs no rebuild.
+    @Test func aLinkBackToThePushedRouteRebuildsTheScreen() throws {
+        let router = Router()
+        let link = DeepLinks.Location("/questions/ACC-1")
+        router.openLink(link, in: .empty)
+        let pushed = try #require(router.paths[.questions]?.last)
+        router.replaceInPlace(pushed, with: .question(number: "ACC-2", list: QuestionView()))
+        router.openLink(link, in: .empty)
+        #expect(router.shownPaths[.questions] == [pushed])
+        #expect(router.rebuilds[pushed] == 1)
+        router.replaceInPlace(pushed, with: .question(number: "ACC-2", list: QuestionView()))
+        router.openLink(DeepLinks.Location("/questions"), in: .empty)
+        #expect(router.rebuilds[pushed] == 1)
+    }
+
     /// The plan's dialog belongs to Progress: going anywhere else closes it.
     @Test func leavingProgressClosesThePlan() {
         let router = Router()

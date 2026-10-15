@@ -331,6 +331,7 @@ extension Router {
     func openLink(_ location: DeepLinks.Location, in catalog: Catalog) -> Routes.Target {
         let target = Routes.target(of: location, in: catalog)
         page = target.page
+        forgetMove(on: target.page, keeping: target.path)
         paths[target.page] = target.path
         if let view = target.questionView { questionView = view }
         showsPlan = target.plan
