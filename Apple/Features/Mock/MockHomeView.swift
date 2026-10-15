@@ -5,10 +5,8 @@ import SwiftUI
 // suggested ones from the student's record first, then the role's catalog, with a search. Picking
 // one opens the setup prefilled (`CoachMode.openMockSetup(id)`).
 //
-// Look, from the React markup and src/index.css (`.interview-suggestion*`, `.interview-catalog-
-// search`, `.interview-no-results`): the search box a Field Border outline, 8 pt corners, a 16 pt
-// magnifier, 340 pt wide, 38 pt tall on the Mac (44 pt touch height on iPhone and iPad); each
-// interview a card (Card fill, Card Border, 12 pt corners, 16 pt padding) with the title (15
+// Look, from the React markup and src/index.css (`.interview-suggestion*`, `.interview-no-results`):
+// each interview a card (Card fill, Card Border, 12 pt corners, 16 pt padding) with the title (15
 // medium), detail (13, Card Body), "time · difficulty" (12, Muted) and a muted arrow, Row fill and
 // the hover border under the pointer. The list rises in once (`enter-rise`), not at all with Reduce Motion.
 //
@@ -19,17 +17,16 @@ import SwiftUI
 // interviews" as the bar's title. "AI Coach" is the AI Coach tab or sidebar item.
 // - The role ("Preparing for", at the web's breadcrumb row's end) is set in Profile and settings,
 //   not on this page (clemente, 2026-10-15).
-// - iPad and Mac, against the web at Laptop L: the search sits at the top of the page, then the cards in two columns of equal-height rows. The
+// - The web's "Find an interview" box is the system search field: pinned under the bar title on
+//   iPhone and iPad, in the toolbar on the Mac (native spec, Mock interviews; web-fixes row).
+// - iPad and Mac, against the web at Laptop L: the cards in two columns of equal-height rows. The
 //   web drops to one column at a 900 px viewport; natively that is a column narrower than 598 pt
 //   (900 less the 240 pt sidebar and the gutters), and one column at accessibility sizes too.
-// - iPhone, against the web at 375 px: the search at
-//   full width (the web's 700 px rule), then the cards in one column. The search stays the web's
-//   in-page box rather than `.searchable` (contract section 4: the web's component wins over the
-//   FEATURES row's native column), so it sits where the web has it, above the list.
+// - iPhone, against the web at 375 px: the cards in one column.
 // - Scrolling the list dismisses the keyboard interactively.
 //
 // Native touches: the system back button with its long-press history; the page's name as the bar
-// title (the Mac's window title). No match shows the web's line as the title of the system
+// title (the Mac's window title); the system search field with its own Clear and Cancel. No match shows the web's line as the title of the system
 // empty-state layout (`EmptyState`, Shared/Components/EmptyState.swift; senior review finding 10), centered in
 // the list's place on every width; VoiceOver reads it as a header, and the change is still announced.
 
@@ -40,12 +37,12 @@ struct MockHomeView: View {
     @Environment(RoleStore.self) private var roleStore
     @Environment(\.isRegularWidth) private var regular
     @State private var width: CGFloat = 0
+    @State private var query = ""
 
     /// The web's workspace gutter: 12 pt on phones, clamp(28px, 3.5vw, 64px) wider.
     private var gutter: CGFloat { regular ? min(64, max(28, width * 0.035)) : 12 }
 
     var body: some View {
-        // Read here, so a search keystroke (state of the list below) doesn't rebuild them.
         let role = roleStore.role
         let lists = Mock.Lists(drills: progress.state.drills, starred: progress.state.starred)
         let all = MockSuggestions.suggestionsFor(
@@ -57,7 +54,7 @@ struct MockHomeView: View {
 
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                InterviewCatalog(all: all, columnWidth: max(0, width - 2 * gutter))
+                InterviewCatalog(all: all, query: query, columnWidth: max(0, width - 2 * gutter))
                     .padding(.top, 16)
             }
             .frame(maxWidth: 1120, alignment: .leading)
@@ -68,23 +65,30 @@ struct MockHomeView: View {
         .scrollDismissesKeyboard(.interactively)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .background(.page)
+        // The web's catalog search (MockHome.tsx:36-37) as the system search field.
+        .searchable(text: $query, placement: Self.searchPlacement, prompt: "Find an interview")
         .coachBreadcrumb(.mock, current: "All interviews")
     }
+
+    #if os(iOS)
+    private static let searchPlacement = SearchFieldPlacement.navigationBarDrawer(displayMode: .always)
+    #else
+    private static let searchPlacement = SearchFieldPlacement.automatic
+    #endif
 }
 
-/// The search and the cards, with the search's own state.
+/// The cards that match the search.
 private struct InterviewCatalog: View {
     let all: [MockSuggestions.Suggestion]
+    /// The search field's text, as typed.
+    let query: String
     /// The content column's width, for the web's two columns.
     let columnWidth: CGFloat
 
     @Environment(\.isRegularWidth) private var regular
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var query = ""
     @State private var risen = false
-    @FocusState private var searching: Bool
-    @ScaledMetric(relativeTo: .body) private var searchIcon: CGFloat = 16
 
     /// The web's filter: title and detail, lowercased, containing the trimmed, lowercased query.
     private var shown: [MockSuggestions.Suggestion] {
@@ -106,7 +110,6 @@ private struct InterviewCatalog: View {
     var body: some View {
         let shown = shown
         VStack(alignment: .leading, spacing: 0) {
-            header
             Group {
                 if shown.isEmpty {
                     // The system empty-state layout with the web's line as its title (the web
@@ -131,8 +134,6 @@ private struct InterviewCatalog: View {
                     }
                 }
             }
-            // `mt-6`, after the search's own 16 pt bottom margin (flex margins don't collapse): 40 in all.
-            .padding(.top, 24)
             .opacity(risen || reduceMotion ? 1 : 0)
             .offset(y: risen || reduceMotion ? 0 : 8)
         }
@@ -140,76 +141,14 @@ private struct InterviewCatalog: View {
             guard !risen else { return }
             withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { risen = true }
         }
-        // The web's `role="status"`: the no-results line is read out when it appears or changes.
+        // The web's polite `role="status"`: the no-results line is read out when it appears or
+        // changes, at low priority, so it doesn't cut off VoiceOver's echo of the typing.
         .onChange(of: shown.isEmpty ? query : nil) { _, q in
-            if let q { AccessibilityNotification.Announcement(noResults(q)).post() }
+            guard let q else { return }
+            var line = AttributedString(noResults(q))
+            line.accessibilitySpeechAnnouncementPriority = .low
+            AccessibilityNotification.Announcement(line).post()
         }
-    }
-
-    // MARK: Search
-
-    /// The search, 340 pt wide where the web's sits beside the title (the title is the bar's now).
-    private var header: some View {
-        search.frame(maxWidth: regular ? 340 : .infinity)
-    }
-
-    /// The web's 38 px box on the Mac; the 44 pt touch height on iPhone and iPad.
-    private var fieldHeight: CGFloat {
-        #if os(macOS)
-        38
-        #else
-        44
-        #endif
-    }
-
-    /// 13 px, 16 px at phone width (the web's 700 px rule keeps iOS from zooming the field).
-    private var fieldSize: CGFloat { regular ? 13 : 16 }
-
-    /// `.interview-catalog-search`: the magnifier and the field in a Field Border box, the focus
-    /// ring 3 pt out around it (`margin: 8px 0 16px`).
-    private var search: some View {
-        HStack(spacing: 10) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: searchIcon * 0.85, weight: .regular))
-                .frame(width: searchIcon, height: searchIcon)
-                .foregroundStyle(.iconMuted)
-                .accessibilityHidden(true)
-            // The web's field sets no placeholder color, so it is Tailwind's preflight one: the
-            // field's Ink at 50%. (The magnifier is the box's Icon Muted, not the search-icon
-            // token, which only ListSearch and the search palette use.)
-            TextField(
-                "Find an interview", text: $query,
-                prompt: Text("Find an interview").foregroundStyle(Color.ink.opacity(0.5))
-            )
-            .textFieldStyle(.plain)
-            .font(.custom(TextStyle.Weight.regular.postScriptName, size: fieldSize, relativeTo: .body))
-            .foregroundStyle(.ink)
-            .autocorrectionDisabled()
-            #if os(iOS)
-            .textInputAutocapitalization(.never)
-            #endif
-            .submitLabel(.search)
-            .focused($searching)
-            .accessibilityLabel("Find an interview")
-            .frame(maxWidth: .infinity, minHeight: fieldHeight)
-        }
-        .padding(.horizontal, 12)
-        .frame(minHeight: fieldHeight)
-        .contentShape(.rect)
-        .onTapGesture { searching = true }
-        .overlay(RoundedRectangle(cornerRadius: 8, style: .continuous).strokeBorder(.fieldBorder, lineWidth: 1))
-        .overlay {
-            if searching {
-                // `.app-workspace label:has(> input[type='search']:focus-visible)` outranks the
-                // class's own outline: 2 pt wide, 3 pt out.
-                RoundedRectangle(cornerRadius: 13, style: .continuous)
-                    .strokeBorder(.focus, lineWidth: 2)
-                    .padding(-5)
-                    .accessibilityHidden(true)
-            }
-        }
-        .padding(.top, 8)
-        .padding(.bottom, 16)
     }
 }
 
