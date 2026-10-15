@@ -14,9 +14,9 @@ import SwiftUI
 //   keyboard up an iPhone has almost no room there, so it's a sheet with medium and large detents
 //   instead (FEATURES C-13), with the same chooser inside. Nothing is dropped or hidden: every
 //   control is on screen, the 50 rows scroll.
-// - The selects are menus with the web's bordered select look (a native select's wheel would hide
-//   the list behind it). The search and the selects use the web's phone size, 16 pt (13 pt on
-//   iPad and the Mac); the search field is 44 pt tall here and on iPad, 38 pt on the Mac.
+// - The selects are the system's menu pickers, named "Topic" and "Difficulty" as the web's are,
+//   44 pt tall (a wheel would hide the list behind it). The search uses the web's phone size, 16 pt
+//   (13 pt on iPad and the Mac), in its bordered field, 44 pt tall here and on iPad, 38 pt on the Mac.
 // - At accessibility sizes the two selects stack, and a row's number, topic and meta stack above
 //   its wording, so nothing truncates.
 // - The attached question keeps the web's chip above the field: number · topic, two lines of
@@ -25,6 +25,11 @@ import SwiftUI
 // iPad and Mac follow Laptop L: the dialog is a form sheet (the web's 560 × 640 card, 24 pt
 // gutters); the Coach's panel is a system popover as wide as the composer and no taller than the
 // room above it (at most 560 pt), which gives the web's Escape and click-outside closing.
+//
+// Native touches: the sheet and the popover are the system's own, in its material (Liquid Glass
+// at the medium detent and in the popover), with no background of their own; the Topic and
+// Difficulty selects are the system's (iOS 26's menu button with up-down chevrons in the app's
+// tint, macOS 26's pop-up button), which draw their own hover and keyboard focus.
 
 // MARK: - Rules (pinned by QuestionPickerTests)
 
@@ -140,7 +145,6 @@ struct QuestionPicker: View {
                 .frame(minWidth: 460, idealWidth: 560, minHeight: 420, idealHeight: 640)
                 #endif
                 .presentationSizing(.form)
-                .presentationBackground(.surface)
             }
     }
 }
@@ -197,7 +201,6 @@ struct QuestionPopover: View {
                 )
                 .presentationCompactAdaptation(.sheet)
                 .presentationDetents([.medium, .large])
-                .presentationBackground(.surface)
             }
             .onChange(of: presented) { _, now in
                 if !now { onClose(picked) }
@@ -229,7 +232,7 @@ private struct Chooser: View {
     @FocusState private var searching: Bool
 
     private var gutter: CGFloat { wide ? 24 : 16 }
-    /// The search and the selects are 13 pt, 16 pt on phones (index.css ≤700 px inputs and selects).
+    /// The search is 13 pt, 16 pt on phones (index.css ≤700 px inputs).
     private var fieldSize: CGFloat { wide ? 13 : 16 }
 
     var body: some View {
@@ -256,7 +259,6 @@ private struct Chooser: View {
             rows(result)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(.surface)
         // The count line is the web's `role="status"`: each new count is read out.
         .onChange(of: result.status) { _, now in
             AccessibilityNotification.Announcement(now).post()
@@ -317,14 +319,12 @@ private struct Chooser: View {
     @ViewBuilder private var selects: some View {
         FilterSelect(
             label: "Topic",
-            size: fieldSize,
             value: $topic,
             options: [QuestionMeta.Option<String?>(id: nil, label: "All topics")]
                 + catalog.chapters.map { QuestionMeta.Option<String?>(id: $0.name, label: $0.name) }
         )
         FilterSelect(
             label: "Difficulty",
-            size: fieldSize,
             value: $difficulty,
             options: [QuestionMeta.Option<Difficulty?>(id: nil, label: "All difficulties")]
                 + QuestionMeta.DIFFICULTIES.map { QuestionMeta.Option<Difficulty?>(id: $0.id, label: $0.label) }
@@ -460,57 +460,21 @@ private struct Chooser: View {
     }
 }
 
-/// A filter under the search, styled like the role picker's select: the choice and a chevron in a
-/// bordered field; it opens a menu of the options, the current one checked.
+/// A filter under the search: the system's select, named `label` as the web's `aria-label`, its
+/// options in order with the current one checked. 44 pt tall on iPhone and iPad.
 private struct FilterSelect<Value: Hashable & Sendable>: View {
     let label: String
-    /// 13 pt, 16 pt on phones.
-    let size: CGFloat
     @Binding var value: Value
     let options: [QuestionMeta.Option<Value>]
 
-    @State private var hovering = false
-
-    private var current: String { options.first { $0.id == value }?.label ?? "" }
-
     var body: some View {
-        SwiftUI.Menu {
-            Picker(label, selection: $value) {
-                ForEach(options, id: \.id) { option in
-                    Text(option.label).tag(option.id)
-                }
+        Picker(label, selection: $value) {
+            ForEach(options, id: \.id) { option in
+                Text(option.label).tag(option.id)
             }
-            .pickerStyle(.inline)
-            .labelsHidden()
-        } label: {
-            // The whole bordered box opens the menu, chevron included.
-            Text(current)
-                .font(inter(size, relativeTo: .body))
-                .foregroundStyle(.inkStrong)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .padding(.leading, 12)
-                .padding(.trailing, 36)
-                .padding(.vertical, 8)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .overlay(alignment: .trailing) {
-                    Image(systemName: "chevron.down")
-                        .font(.system(size: 12, weight: .regular))
-                        .foregroundStyle(.iconMuted)
-                        .padding(.trailing, 10)
-                        .accessibilityHidden(true)
-                }
-                .background(hovering ? Color.row : Color.surface, in: RoundedRectangle(cornerRadius: 8))
-                .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.controlBorder))
-                .contentShape(RoundedRectangle(cornerRadius: 8))
         }
-        .menuStyle(.button)
-        .buttonStyle(.plain)
-        .menuIndicator(.hidden)
-        .frame(maxWidth: .infinity)
-        .onHover { hovering = $0 }
-        .accessibilityLabel(label)
-        .accessibilityValue(current)
+        .systemSelect()
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 

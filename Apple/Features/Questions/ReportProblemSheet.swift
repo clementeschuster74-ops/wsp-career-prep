@@ -221,18 +221,29 @@ final class ReportProblemModel {
 /// Present it for bank questions only; it closes itself with Cancel or Done.
 ///
 /// The web's `DialogCard` content inside a native sheet: the 16 px semibold title, "What’s wrong?"
-/// (13 px semibold) over the four 44 pt radio rows (14 px Ink, Row Tint under the pointer), "Note
-/// (optional)", the three-line note box and its 12 px hint, then the 13 px Weak failure line; sent,
-/// "Report sent. Thanks for flagging {id}." alone. iPhone, what moved and why: the dialog's footer
-/// buttons (Cancel, Send / Sending…, Done) are the sheet's toolbar buttons, since a sheet's actions
-/// live there and a Mac sheet can't be swiped away; the web's Close × is the toolbar's Cancel. The
-/// note's text is 16 px on iPhone, as the web sets fields on phones, 14 px on iPad and Mac.
+/// (13 px semibold) over the four reasons, "Note (optional)", the three-line note box (Surface,
+/// as the web's field) and its 12 px hint, then the 13 px Weak failure line; sent, "Report sent.
+/// Thanks for flagging {id}." alone. The note's text is 16 px on iPhone, as the web sets fields on
+/// phones, 14 px on iPad and Mac.
+/// iPhone and iPad: the reasons are the system's one-of rows, an inline Picker in a plain List
+/// (the system checkmark on the picked one, 44 pt rows), so the whole sheet is that List. What
+/// moved and why: the dialog's footer buttons (Cancel, Send / Sending…, Done) are the sheet's
+/// toolbar buttons, since a sheet's actions live there; the web's Close × is the toolbar's Cancel.
+/// Mac: the reasons are the system's radio group; the toolbar buttons sit at the sheet's bottom
+/// right, since a Mac sheet can't be swiped away.
+///
+/// Native touches:
+/// - Liquid Glass system chrome: the sheet (its own background, no painted one) and its toolbar
+///   as iOS 26 and macOS 26 draw them.
+/// - The reasons are the system's Picker (`.inline` rows on iOS, `.radioGroup` on the Mac) with
+///   the system's hover and keyboard focus.
+/// - Motion through Motion.swift (`Motion.reveal`), a failure scrolled into view; `.sensoryFeedback`
+///   success or error once it's sent or failed.
 struct ReportProblemSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.isRegularWidth) private var regular
     @State private var model: ReportProblemModel
-    @State private var hovered: ReportProblem.Reason?
     @FocusState private var noteFocused: Bool
     /// The web's `rows={3}` at 14 px `leading-normal`, plus the box's 8 pt padding.
     @ScaledMetric(relativeTo: .body) private var noteHeight: CGFloat = 80
@@ -251,48 +262,16 @@ struct ReportProblemSheet: View {
     var body: some View {
         NavigationStack {
             ScrollViewReader { proxy in
-                ScrollView {
-                    VStack(alignment: .leading, spacing: 0) {
-                        Text("Report a problem with \(model.question.number)")
-                            .font(Self.font(16, .semibold))
-                            .foregroundStyle(.inkStrong)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .accessibilityAddTraits(.isHeader)
-                        if model.sent {
-                            Text(ReportProblem.sentMessage(model.question.number))
-                                .font(Self.font(14))
-                                .lineSpacing(14 * 0.625 - 3)
-                                .foregroundStyle(.ink)
-                                .fixedSize(horizontal: false, vertical: true)
-                                .padding(.top, 8)
-                                .transition(Motion.transition(reduceMotion: reduceMotion))
-                        } else {
-                            reasons.padding(.top, 12)
-                            noteField.padding(.top, 16)
-                            if let failure = model.failure {
-                                Text(failure)
-                                    .font(Self.font(13))
-                                    .foregroundStyle(.weak)
-                                    .fixedSize(horizontal: false, vertical: true)
-                                    .padding(.top, 16)
-                                    .id(Self.failureID)
-                                    .transition(Motion.transition(reduceMotion: reduceMotion))
-                            }
+                form
+                    .scrollDismissesKeyboard(.interactively)
+                    .motion(Motion.reveal, value: model.phase)
+                    // Send sits in the toolbar, away from the form's end: bring a failure into view.
+                    .onChange(of: model.phase) {
+                        guard model.failure != nil else { return }
+                        withAnimation(Motion.resolved(Motion.reveal, reduceMotion: reduceMotion)) {
+                            proxy.scrollTo(Self.failureID, anchor: .bottom)
                         }
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(20)
-                    .motion(Motion.reveal, value: model.phase)
-                }
-                .scrollDismissesKeyboard(.interactively)
-                .background(.surface)
-                // Send sits in the toolbar, away from the form's end: bring a failure into view.
-                .onChange(of: model.phase) {
-                    guard model.failure != nil else { return }
-                    withAnimation(Motion.resolved(Motion.reveal, reduceMotion: reduceMotion)) {
-                        proxy.scrollTo(Self.failureID, anchor: .bottom)
-                    }
-                }
             }
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -300,7 +279,6 @@ struct ReportProblemSheet: View {
             .toolbar { toolbar }
         }
         .tint(.brand)
-        .presentationBackground(.surface)
         // A half-written report isn't lost to a stray swipe; Cancel still closes it.
         .interactiveDismissDisabled(model.phase == .sending || (!model.sent && !model.note.isEmpty))
         .sensoryFeedback(trigger: model.phase) { _, phase in
@@ -320,6 +298,86 @@ struct ReportProblemSheet: View {
         .frame(minWidth: 440, idealWidth: 440, minHeight: 440, idealHeight: 480)
         #endif
         .presentationSizing(.form)
+    }
+
+    #if os(macOS)
+    /// The Mac's form: the web's column in a scroll view, the reasons a radio group.
+    private var form: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                heading
+                if model.sent {
+                    sentText.padding(.top, 8)
+                } else {
+                    legend.padding(.top, 12)
+                    reasonPicker.padding(.top, 6)
+                    noteField.padding(.top, 16)
+                    failureText
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(20)
+        }
+    }
+    #else
+    /// iPhone and iPad: a plain List, so the reasons are the system's checkmark rows; the other
+    /// rows keep the web's column, 20 pt in, with no separators or row fill.
+    private var form: some View {
+        List {
+            Group {
+                heading.padding(.top, 20)
+                if model.sent {
+                    sentText.padding(.top, 8)
+                } else {
+                    legend.padding(.top, 12).padding(.bottom, 6)
+                }
+            }
+            .webRow()
+            if !model.sent {
+                // The system's rows and separators, lined up with the column.
+                reasonPicker
+                    .listRowInsets(.horizontal, 20)
+                    .listRowBackground(Color.clear)
+                Group {
+                    noteField.padding(.top, 16)
+                    failureText
+                }
+                .webRow()
+            }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+    }
+    #endif
+
+    private var heading: some View {
+        Text("Report a problem with \(model.question.number)")
+            .font(Self.font(16, .semibold))
+            .foregroundStyle(.inkStrong)
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityAddTraits(.isHeader)
+    }
+
+    private var sentText: some View {
+        Text(ReportProblem.sentMessage(model.question.number))
+            .font(Self.font(14))
+            .lineSpacing(14 * 0.625 - 3)
+            .foregroundStyle(.ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .transition(Motion.transition(reduceMotion: reduceMotion))
+    }
+
+    @ViewBuilder
+    private var failureText: some View {
+        if let failure = model.failure {
+            Text(failure)
+                .font(Self.font(13))
+                .foregroundStyle(.weak)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 16)
+                .id(Self.failureID)
+                .transition(Motion.transition(reduceMotion: reduceMotion))
+        }
     }
 
     @ToolbarContentBuilder
@@ -346,54 +404,36 @@ struct ReportProblemSheet: View {
         }
     }
 
-    private var reasons: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            // The web's legend: VoiceOver hears it as the group's name, so the text itself is hidden.
-            Text("What’s wrong?")
-                .font(Self.font(13, .semibold))
-                .foregroundStyle(.inkStrong)
-                .accessibilityHidden(true)
-            VStack(spacing: 0) {
-                ForEach(ReportProblem.Reason.allCases, id: \.self) { reason in
-                    reasonRow(reason)
-                }
-            }
-        }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("What’s wrong?")
+    /// The web's legend. On the Mac the radio group carries it as its name, so the text is hidden
+    /// there; on iPhone and iPad VoiceOver reads it as the heading over the reason rows.
+    private var legend: some View {
+        Text("What’s wrong?")
+            .font(Self.font(13, .semibold))
+            .foregroundStyle(.inkStrong)
+            #if os(macOS)
+            .accessibilityHidden(true)
+            #else
+            .accessibilityAddTraits(.isHeader)
+            #endif
     }
 
-    /// `-mx-2 flex min-h-11 items-center gap-3 rounded-lg px-2 text-[14px] text-ink hover:bg-row`,
-    /// the radio a 16 pt circle in Bankers' Green when picked.
-    private func reasonRow(_ reason: ReportProblem.Reason) -> some View {
-        let selected = model.reason == reason
-        return Button {
-            model.reason = reason
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: selected ? "largecircle.fill.circle" : "circle")
-                    .font(.system(size: 16))
-                    .foregroundStyle(selected ? Color.brand : Color.controlBorder)
-                    .accessibilityHidden(true)
+    /// The web's four radios as the system's one-of choice; none is picked until one is chosen,
+    /// and Send waits for it.
+    private var reasonPicker: some View {
+        Picker("What’s wrong?", selection: $model.reason) {
+            ForEach(ReportProblem.Reason.allCases, id: \.self) { reason in
                 Text(reason.label)
                     .font(Self.font(14))
                     .foregroundStyle(.ink)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .tag(Optional(reason))
             }
-            .padding(.horizontal, 8)
-            .frame(minHeight: 44)
-            .background {
-                if hovered == reason {
-                    RoundedRectangle(cornerRadius: 8).fill(.row)
-                }
-            }
-            .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        .padding(.horizontal, -8)
-        .onHover { hovered = $0 ? reason : (hovered == reason ? nil : hovered) }
-        .motion(Motion.control, value: selected)
-        .accessibilityAddTraits(selected ? .isSelected : [])
+        #if os(macOS)
+        .pickerStyle(.radioGroup)
+        #else
+        .pickerStyle(.inline)
+        #endif
+        .labelsHidden()
     }
 
     private var noteField: some View {
@@ -425,6 +465,17 @@ struct ReportProblemSheet: View {
         }
     }
 }
+
+#if os(iOS)
+private extension View {
+    /// A List row in the web's column: 20 pt in, no separator, no row fill.
+    func webRow() -> some View {
+        listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+            .listRowSeparator(.hidden)
+            .listRowBackground(Color.clear)
+    }
+}
+#endif
 
 #Preview {
     let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)

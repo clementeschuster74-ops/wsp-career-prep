@@ -206,8 +206,6 @@ struct WelcomeViewTests {
     @Test func dateFieldReadsAndWritesTheWebsValue() throws {
         let day = try #require(Welcome.day("2099-11-20"))
         #expect(Welcome.dayText(day) == "2099-11-20")
-        #expect(Welcome.fieldText("2099-11-20") == "11/20/2099")
-        #expect(Welcome.fieldText("") == "mm/dd/yyyy")
         #expect(Welcome.day("2099-13-01") == nil)
         #expect(Welcome.day("") == nil)
         // This year's date drops the year.

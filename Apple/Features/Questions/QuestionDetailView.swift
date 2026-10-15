@@ -44,6 +44,12 @@ import SwiftUI
 // the window's place, so a relaunch reopens it. Back (the web's button or the system's) returns to the list:
 // opened from the list it is a plain pop that keeps the list as it was; otherwise the list shows
 // the walk's own view, as the web navigates to the list's address.
+//
+// Native touches: the Filters and Contents sheets, the note sheet and the Filters and Shortcuts
+// popovers are the system's (no painted background: Liquid Glass at the medium detent and in
+// popovers on iOS 26 and macOS 26); the panels, rows and fields inside keep the web look. The
+// Contents drawer on iPad and Mac is the web's own and keeps its Surface; its topic select is the
+// system's (`systemSelect()`).
 struct QuestionDetailView: View {
     let number: String
     let list: QuestionView
@@ -174,7 +180,6 @@ struct QuestionDetailView: View {
         .sheet(isPresented: Binding(get: { contentsOpen && !regular }, set: { contentsOpen = $0 })) {
             contents(walk, chrome: true)
                 .presentationDetents([.medium, .large])
-                .presentationBackground(.surface)
         }
         .fullScreenCover(isPresented: Binding(get: { drillMode != nil && !regular }, set: { if !$0 { drillMode = nil } })) {
             if let mode = drillMode { drillPanel(walk, mode: mode) }
@@ -316,7 +321,6 @@ struct QuestionDetailView: View {
                 .padding(16)
                 .frame(width: min(640, max(300, pageWidth - 48)), alignment: .leading)
                 .presentationCompactAdaptation(.popover)
-                .presentationBackground(.surface)
         }
         .sheet(isPresented: Binding(get: { filtersOpen && !regular }, set: { filtersOpen = $0 })) {
             NavigationStack {
@@ -325,7 +329,6 @@ struct QuestionDetailView: View {
                         .padding(16)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .background(.surface)
                 .navigationTitle(Text(verbatim: "Filters"))
                 #if os(iOS)
                 .navigationBarTitleDisplayMode(.inline)
@@ -337,7 +340,6 @@ struct QuestionDetailView: View {
                 }
             }
             .presentationDetents([.medium, .large])
-            .presentationBackground(.surface)
         }
     }
 
@@ -1388,7 +1390,6 @@ private struct ShortcutsButton: View {
             .padding(16)
             .fixedSize()
             .presentationCompactAdaptation(.popover)
-            .presentationBackground(.surface)
             .accessibilityElement(children: .contain)
             .accessibilityLabel(Text(verbatim: "Keyboard shortcuts"))
         }
@@ -1628,6 +1629,7 @@ private struct ContentsPanel: View {
                 .padding(.bottom, 12)
                 panel
             }
+            .background(.surface)
             .task { findFocused = true }
         }
     }
@@ -1700,7 +1702,6 @@ private struct ContentsPanel: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.surface)
     }
 
     private func row(_ x: Question, current: Bool, action: @escaping () -> Void) -> some View {
@@ -1733,39 +1734,16 @@ private struct ContentsPanel: View {
         .accessibilityAddTraits(current ? .isSelected : [])
     }
 
-    /// The web's topic `<select>`: the walk's own scope first when it isn't a topic (My questions),
-    /// then every topic in order.
+    /// The web's topic `<select>` (named "Topic") as the system's: the walk's own scope first when
+    /// it isn't a topic (My questions), then every topic in order, the current one checked.
     private var topicPicker: some View {
         let topics = walk.catalog.chapters.map(\.name)
         let options = (topics.contains(walk.topic) ? [] : [walk.topic]) + topics
-        return Menu {
-            Picker(selection: Binding(get: { topic }, set: { shownTopic = $0 })) {
-                ForEach(options, id: \.self) { Text(verbatim: $0).tag($0) }
-            } label: { EmptyView() }
-            .pickerStyle(.inline)
-        } label: {
-            HStack(spacing: 8) {
-                Text(verbatim: topic)
-                    .lineLimit(1)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "chevron.up.chevron.down")
-                    .font(.system(size: 10, weight: .semibold))
-                    .foregroundStyle(.iconMuted)
-                    .accessibilityHidden(true)
-            }
-            .font(webFont(13, .medium))
-            .foregroundStyle(.inkStrong)
-            .padding(.horizontal, 10)
-            .frame(minHeight: touchScreen ? 44 : 36)
-            .background(RoundedRectangle(cornerRadius: 8).fill(.surface))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.controlBorder, lineWidth: 1))
-            .contentShape(Rectangle())
+        return Picker("Topic", selection: Binding(get: { topic }, set: { shownTopic = $0 })) {
+            ForEach(options, id: \.self) { Text(verbatim: $0).tag($0) }
         }
-        .menuStyle(.button)
-        .buttonStyle(.plain)
-        .menuIndicator(.hidden)
-        .accessibilityLabel(Text(verbatim: "Topic"))
-        .accessibilityValue(Text(verbatim: topic))
+        .systemSelect()
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private var findField: some View {
@@ -2058,7 +2036,6 @@ private struct NoteSheet: View {
                 .padding(20)
             }
             .scrollDismissesKeyboard(.interactively)
-            .background(.surface)
             .navigationTitle(Text(verbatim: "Your note on \(question.number)"))
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
@@ -2074,7 +2051,6 @@ private struct NoteSheet: View {
             }
         }
         .tint(.brand)
-        .presentationBackground(.surface)
         .presentationSizing(.form)
         .interactiveDismissDisabled(draft != note)
         .task { if !focused { focused = true } }

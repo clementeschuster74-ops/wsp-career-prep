@@ -23,8 +23,9 @@ import SwiftUI
 //   empty set keeps the ⋯ beside the name, as there). The questions are YourListView's rows.
 // - Dialogs become native sheets with the web dialog's title, fields and copy; their footer
 //   buttons (Cancel / Save, Cancel / Make set, Done) move to the sheet's toolbar, as every sheet in
-//   the app does, and the web's two selects become menu pickers in the same field boxes. Delete's
-//   confirm is the system alert (`Confirm`).
+//   the app does, and the web's two selects become the system's menu pickers under their labels.
+//   Add to set's checkboxes are rows with the system checkmark (the system checkbox on the Mac).
+//   Delete's confirm is the system alert (`Confirm`).
 // iPad and Mac follow Laptop L: the same column at up to 1120 pt inside the page gutter, and the
 // heading, Practice in order and ⋯ on one line.
 //
@@ -32,8 +33,12 @@ import SwiftUI
 // pill's 13 pt, so the pills here set their label size and `min-h-11` (WebPill).
 //
 // Native touches:
-// - Liquid Glass system chrome: the dialogs are system sheets with their toolbars; Add to set
-//   opens at the medium detent and pulls up to large; New set and Rename the same.
+// - Liquid Glass system chrome: the dialogs are system sheets with their toolbars, drawn by the
+//   system (no painted background); Add to set opens at the medium detent and pulls up to large;
+//   New set and Rename the same.
+// - Form controls are the system's: Make a set with AI's Questions and Mix are menu pickers
+//   (`systemSelect()`, Brand tint, the system's focus and hover); Add to set's sets are
+//   checkmark rows on iPhone and iPad and `.toggleStyle(.checkbox)` on the Mac.
 // - Add to set's per-set count rolls with `.numericText()` as a box is checked (a fade with Reduce
 //   Motion), with a selection haptic.
 // - Hover on iPad and Mac: the set row's and All sets' row fill, the ⋯'s ink; a finger's press
@@ -896,7 +901,6 @@ private struct NameSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(20)
             }
-            .background(.surface)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
@@ -909,7 +913,6 @@ private struct NameSheet: View {
             }
         }
         .tint(.brand)
-        .presentationBackground(.surface)
         .presentationDetents([.medium, .large])
         .presentationSizing(.form)
         .onChange(of: draft) { _, text in
@@ -970,7 +973,12 @@ struct AddToSetSheet: View {
                                             .motion(Motion.control, value: s.items.count)
                                     }
                                 }
+                                #if os(macOS)
+                                .toggleStyle(.checkbox)
+                                .padding(.vertical, 4)
+                                #else
                                 .toggleStyle(CheckRowStyle())
+                                #endif
                             }
                         }
                         .padding(.top, 8)
@@ -992,7 +1000,6 @@ struct AddToSetSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(20)
             }
-            .background(.surface)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Done") { dismiss() }
@@ -1001,7 +1008,6 @@ struct AddToSetSheet: View {
             }
         }
         .tint(.brand)
-        .presentationBackground(.surface)
         .presentationDetents([.medium, .large])
         .presentationSizing(.form)
         .onChange(of: name) { _, text in
@@ -1016,8 +1022,10 @@ struct AddToSetSheet: View {
     }
 }
 
-/// A checkbox row (`min-h-11`, `gap-3`, a row fill under the pointer): the box in Bankers' Green
-/// when checked, then the label. VoiceOver hears a toggle.
+#if os(iOS)
+/// A multi-select row on iPhone and iPad (`min-h-11`, `gap-3`, a row fill under the pointer): the
+/// label, then the system's list checkmark in Bankers' Green while checked. VoiceOver hears a
+/// toggle. The Mac uses the system checkbox (`.toggleStyle(.checkbox)`).
 private struct CheckRowStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
         CheckRow(configuration: configuration)
@@ -1030,11 +1038,13 @@ private struct CheckRowStyle: ToggleStyle {
         var body: some View {
             Button { configuration.isOn.toggle() } label: {
                 HStack(spacing: 12) {
-                    Image(systemName: configuration.isOn ? "checkmark.square.fill" : "square")
-                        .font(.system(size: 16, weight: .regular))
-                        .foregroundStyle(configuration.isOn ? Color.brand : Color.controlBorder)
-                        .accessibilityHidden(true)
                     configuration.label
+                    // Hidden, not removed, while unchecked, so the count doesn't shift.
+                    Image(systemName: "checkmark")
+                        .font(.body.weight(.semibold))
+                        .foregroundStyle(Color.brand)
+                        .opacity(configuration.isOn ? 1 : 0)
+                        .accessibilityHidden(true)
                 }
                 .padding(.horizontal, 8)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -1050,6 +1060,7 @@ private struct CheckRowStyle: ToggleStyle {
         }
     }
 }
+#endif
 
 /// Make a set with AI (Q-50, Q-51): what to practice (up to 1,000 characters), how many questions
 /// and the mix; Make set asks the Coach and opens the set it makes. Every failure shows in place
@@ -1119,7 +1130,6 @@ private struct AISetSheet: View {
                     .motion(Motion.reveal, value: model.error)
                 }
                 .scrollDismissesKeyboard(.interactively)
-                .background(.surface)
                 // Make set sits in the toolbar, away from the form's end: bring a failure into view.
                 .onChange(of: model.error) { _, error in
                     guard !error.isEmpty else { return }
@@ -1140,7 +1150,6 @@ private struct AISetSheet: View {
             }
         }
         .tint(.brand)
-        .presentationBackground(.surface)
         .presentationSizing(.form)
         .onChange(of: model.practice) { _, text in
             let clamped = StudySets.clamp(text, StudySetAI.MAX_DESCRIPTION)
@@ -1192,17 +1201,9 @@ private struct AISetSheet: View {
                     Text(option.1).tag(option.0)
                 }
             }
-            .pickerStyle(.menu)
-            .labelsHidden()
-            .tint(.ink)
-            .padding(.horizontal, 4)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .background(.surface, in: .rect(cornerRadius: 8))
-            .overlay {
-                RoundedRectangle(cornerRadius: 8).strokeBorder(Color.controlBorder, lineWidth: 1)
-            }
-            .accessibilityLabel(label)
+            .systemSelect()
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
