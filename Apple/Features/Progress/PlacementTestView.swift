@@ -170,8 +170,9 @@ private struct PlacementTitle: View {
 
     var body: some View {
         HStack(alignment: .center, spacing: 12) {
-            Image(systemName: "list.clipboard")
-                .font(.system(size: 22, weight: .regular))
+            // Lucide's ClipboardCheck at stroke 1.75, the web's own glyph filling its box.
+            Image(icon: "lucide.clipboard-check")
+                .font(.system(size: 25, weight: .regular))
                 .foregroundStyle(Color.brand)
                 .frame(width: 25, height: 25)
                 .accessibilityHidden(true)
@@ -275,11 +276,10 @@ private struct PlacementStart: View {
             .foregroundStyle(Color.cardBody)
             .fixedSize(horizontal: false, vertical: true)
         return HStack(alignment: .top, spacing: 12) {
-            Image(systemName: fact.icon)
-                .font(.system(size: 13, weight: .medium))
+            // The web's 16 px icon at stroke 2, on the first line's 20 pt height.
+            MetaSymbol(fact.icon, size: 16)
                 .foregroundStyle(Color.iconMuted)
-                .frame(width: 16, height: 20)
-                .accessibilityHidden(true)
+                .frame(minHeight: 20)
             if sideBySide {
                 title.frame(width: 190, alignment: .leading)
                 detail.frame(maxWidth: .infinity, alignment: .leading)
@@ -1048,7 +1048,7 @@ enum PlacementCopy {
 
     static func facts(_ items: [String], in catalog: Catalog) -> [Fact] {
         [
-            Fact(icon: "books.vertical", title: "\(items.count) questions",
+            Fact(icon: "lucide.library-big", title: "\(items.count) questions",
                  detail: topicsLine(topicCounts(items, in: catalog))),
             Fact(icon: "clock", title: "About an hour",
                  detail: "Each question has a \(Placement.SECONDS_PER_QUESTION)-second guide; it never cuts you off."),
@@ -1056,7 +1056,7 @@ enum PlacementCopy {
                  detail: "Speak your answer with dictation, or type it. Two to four sentences is enough."),
             Fact(icon: "checklist", title: "Scored at the end",
                  detail: "Each answer is scored against the question’s key points: right, partly right or wrong. There’s no feedback until you finish."),
-            Fact(icon: "square.and.arrow.down", title: "Stop whenever you like",
+            Fact(icon: "lucide.save", title: "Stop whenever you like",
                  detail: "Every answer is saved as you go and counts as practice."),
         ]
     }
