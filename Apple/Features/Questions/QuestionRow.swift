@@ -21,23 +21,26 @@ import SwiftUI
 // it, the meta line and wordings under the question, the marks at the right on the question's
 // first line, the answer indented under the question.
 //
+// Built from SwiftUI's own controls: the row is a plain List row, the number and question its
+// `.plain` button, the marks SF Symbols (crown, star, triangle, filled in their colours when on) in
+// borderless buttons, with the system's focus effect and pointer hover. The web draws its own
+// outlines; the symbols are the closest system ones.
+//
 // Native touches:
 // - Swipe actions (iOS): Star on the leading edge, Mastered and Weak on the trailing one, titled
 //   with the buttons' own tooltips. A context menu offers Star, Mastered and Weak, the swipe
 //   actions in their order (HIG: match top menu actions to swipe actions), then Open question
 //   after a divider. On iOS its preview is the row as the web's quick open shows it (the tinted
-//   question with its marks and meta line over the Ideal answer and note), at the phone's 375 pt.
-//   Every one of these stays a visible button on the row.
+//   question with its marks and meta line over the Ideal answer and note), up to the phone's
+//   375 pt. VoiceOver gets the same three as actions on the row. Every one of these stays a
+//   visible button on the row.
 // - One `.sensoryFeedback(.selection)` per mark the student changes, from the button, the swipe or
 //   the menu alike (a tap counter, so a change made elsewhere, or a second trigger, never buzzes).
-// - "Last score" counts with `.numericText()` when a drill changes it.
+// - A mark's symbol fills in with `.symbolEffect(.replace)`, and a pressed mark is a little larger
+//   (the web's `.mark-icon`, 1 to 1.18). "Last score" counts with `.numericText()`.
 // - Motion through Shared/Design/Motion.swift: the answer opens with the disclosure spring, a mark
-//   grows with the snappy control spring; with Reduce Motion both only fade.
+//   changes with the snappy control spring; with Reduce Motion both only fade.
 // - The row is the `navigationTransition(.zoom)` source of its page on iPhone (`\.questionZoom`).
-// - No system hover platter on the marks (iPadOS): the web's own hover (the icon grows, the row
-//   tints) is the pointer effect, as index.css says the row's icons have no hover circle.
-// The marks are the web's own outlines (MarkIcon), not SF Symbols, so symbol effects can't run on
-// them; a pressed mark grows instead (`.mark-icon`, 1 to 1.18).
 //
 // In a `List` the row draws its own insets, page-colored background and full-width `.cardBorder`
 // divider (the web's `divide-y`); the list gives the page gutter (BankColumn's padding) and the
@@ -193,10 +196,15 @@ struct QuestionRow: View {
                 }
             }
         }
-        .buttonStyle(BareButtonStyle(ring: Rectangle()))
+        .buttonStyle(.plain)
         .focused($rowFocused)
-        .focusEffectDisabled()
         .accessibilityValue(Text(verbatim: quickOpen ? "Expanded" : "Collapsed"))
+        // The swipe actions and the context menu's marks, for VoiceOver.
+        .accessibilityActions {
+            starAction
+            tagAction(.mastered)
+            tagAction(.weak)
+        }
     }
 
     private var metaLine: some View {
@@ -229,10 +237,11 @@ struct QuestionRow: View {
             }
             MarkButton(label: "Open question \(x.number)", tooltip: "Open question", toggle: nil) {
                 openQuestion()
-            } icon: { lit in
-                RowMarks.open(lit: lit)
+            } icon: {
+                RowMarks.open
             }
         }
+        .font(RowType.mark)
         // Icon-only controls stop growing here; VoiceOver and the Large Content Viewer name them.
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { actionsWidth = $0 }
@@ -243,16 +252,16 @@ struct QuestionRow: View {
         let ui = TagUI.of(id)
         return MarkButton(label: ui.icon.accessibilityLabel(on: on), tooltip: ui.icon.tooltip(on: on), toggle: on) {
             toggleTag(id)
-        } icon: { lit in
-            RowMarks.tag(id, on: on, lit: lit)
+        } icon: {
+            RowMarks.tag(id, on: on)
         }
     }
 
     private var starButton: some View {
         MarkButton(label: StudyMark.star.accessibilityLabel(on: starred), tooltip: StudyMark.star.tooltip(on: starred), toggle: starred) {
             toggleStar()
-        } icon: { lit in
-            RowMarks.star(on: starred, lit: lit)
+        } icon: {
+            RowMarks.star(on: starred)
         }
     }
 
@@ -268,11 +277,12 @@ struct QuestionRow: View {
         }
     }
 
-    /// The swipe and context-menu twin of a tag button, with its tooltip as the title.
+    /// The swipe and context-menu twin of a tag button, with its tooltip as the title and the
+    /// symbol of what it does: filled to mark, the outline to unmark (as Star and its slash).
     private func tagAction(_ id: QuestionMeta.Tag) -> some View {
         let on = tag == id
         let ui = TagUI.of(id)
-        let symbol = id == .mastered ? (on ? "crown" : "crown.fill") : "exclamationmark.triangle"
+        let symbol = ui.icon.symbol(filled: false) + (on ? "" : ".fill")
         return Button { toggleTag(id) } label: {
             Label(ui.icon.tooltip(on: on), systemImage: symbol)
         }
@@ -343,6 +353,8 @@ private enum RowType {
     /// `text-[15px] leading-[1.55] font-medium`: the question (Inter's own line is 1.21 em).
     static let question = Font.custom(TextStyle.Weight.medium.postScriptName, size: 15, relativeTo: .body)
     static let questionLineSpacing: CGFloat = 5
+    /// The marks: the web's 26 px icons at a 1.75 stroke, as SF Symbols at 22 pt (title2), regular.
+    static let mark = Font.title2
     /// `text-[15px] leading-relaxed`: the answer and the note.
     static let answer = Font.custom(TextStyle.Weight.regular.postScriptName, size: 15, relativeTo: .body)
     static let answerLineSpacing: CGFloat = 6
@@ -452,25 +464,25 @@ private struct RowAnswer: View {
     }
 }
 
-/// The row's mark icons, drawn the same on the row and in its peek.
+/// The row's mark symbols, drawn the same on the row and in its peek: a tag in its mark colour
+/// when on (the crown filled), else Ink; the star filled in Star when on; the chevron in Icon Muted.
 @MainActor private enum RowMarks {
-    /// A tag in its mark color when on (the crown filled), else Ink, Ink Strong under the pointer.
-    static func tag(_ id: QuestionMeta.Tag, on: Bool, lit: Bool) -> some View {
+    static func tag(_ id: QuestionMeta.Tag, on: Bool) -> some View {
         let ui = TagUI.of(id)
-        return MarkIcon(ui.icon, size: 26, filled: on && ui.filled)
-            .foregroundStyle(on ? Color(ui.mark) : lit ? Color.inkStrong : .ink)
+        return Image(systemName: ui.icon.symbol(filled: on && ui.filled))
+            .foregroundStyle(on ? Color(ui.mark) : .ink)
     }
 
-    /// The star, filled in Star Fill with a Star outline when on (`.star-fill`).
-    static func star(on: Bool, lit: Bool) -> some View {
-        MarkIcon(.star, size: 26, filled: on, fillColor: Color.markStarFill)
-            .foregroundStyle(on ? Color.markStar : lit ? Color.inkStrong : .ink)
+    static func star(on: Bool) -> some View {
+        Image(systemName: StudyMark.star.symbol(filled: on))
+            .foregroundStyle(on ? Color.markStar : .ink)
     }
 
-    /// lucide ChevronRight, `size-6` at a 1.75 stroke, Icon Muted (Ink Strong under the pointer).
-    static func open(lit: Bool) -> some View {
-        MetaSymbol("chevron.right", size: 24, weight: .medium)
-            .foregroundStyle(lit ? Color.inkStrong : .iconMuted)
+    /// lucide ChevronRight at a 1.75 stroke.
+    static var open: some View {
+        Image(systemName: "chevron.right")
+            .fontWeight(.medium)
+            .foregroundStyle(.iconMuted)
     }
 }
 
@@ -496,11 +508,12 @@ private struct QuickOpenPeek: View {
                         .padding(.trailing, 2)
                     // Only the icons stop growing at xxxLarge, as on the row; the number scales on.
                     HStack(spacing: 2) {
-                        mark(RowMarks.tag(.mastered, on: tag == .mastered, lit: false).markGrow(pressed: tag == .mastered))
-                        mark(RowMarks.star(on: starred, lit: false).markGrow(pressed: starred))
-                        mark(RowMarks.tag(.weak, on: tag == .weak, lit: false).markGrow(pressed: tag == .weak))
-                        mark(RowMarks.open(lit: false))
+                        mark(RowMarks.tag(.mastered, on: tag == .mastered).markGrow(pressed: tag == .mastered))
+                        mark(RowMarks.star(on: starred).markGrow(pressed: starred))
+                        mark(RowMarks.tag(.weak, on: tag == .weak).markGrow(pressed: tag == .weak))
+                        mark(RowMarks.open)
                     }
+                    .font(RowType.mark)
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 }
                 RowWording(text: question.q).padding(.top, 4)
@@ -516,7 +529,8 @@ private struct QuickOpenPeek: View {
                 .padding(.top, 12)
                 .padding(.bottom, 24)
         }
-        .frame(idealWidth: 375, maxWidth: 375, alignment: .leading)
+        // Up to the phone's 375 pt, narrower on a zoomed 320 pt screen.
+        .frame(maxWidth: 375, alignment: .leading)
         .background(Color.page)
     }
 
@@ -525,61 +539,31 @@ private struct QuickOpenPeek: View {
     }
 }
 
-/// One of the row's 44 pt round buttons: a mark (a toggle, with its pressed state) or Open. Under
-/// the pointer its icon grows (the web's `.question-row-actions button:hover > .mark-icon`) and an
-/// unpressed one darkens; a pressed mark grows a little more (`markGrow`). No system hover platter:
-/// index.css gives the row's icons no hover circle.
+/// One of the row's 44 pt buttons: a mark (a toggle, with its pressed state) or Open. A pressed
+/// mark is a little larger (`markGrow`) and its symbol fills in with the system's replace effect.
 private struct MarkButton<Icon: View>: View {
     let label: String
     let tooltip: String
     /// The pressed state of a mark; nil for Open, which isn't a toggle.
     let toggle: Bool?
     let action: () -> Void
-    @ViewBuilder let icon: (_ lit: Bool) -> Icon
-
-    @State private var hovering = false
+    @ViewBuilder let icon: () -> Icon
 
     var body: some View {
         Button(action: action) {
-            icon(hovering)
-                .markGrow(pressed: toggle == true, lit: hovering)
-                .motion(Motion.feedback, value: hovering)
+            icon()
+                .contentTransition(.symbolEffect(.replace))
+                .markGrow(pressed: toggle == true)
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(Circle())
         }
-        .buttonStyle(BareButtonStyle(ring: Circle()))
-        .focusEffectDisabled()
-        #if os(iOS)
-        .hoverEffectDisabled()
-        #endif
-        .onHover { hovering = $0 }
+        .buttonStyle(.borderless)
         .help(tooltip)
         .accessibilityLabel(Text(verbatim: label))
         .accessibilityAddTraits(toggle == nil ? [] : toggle == true ? [.isToggle, .isSelected] : .isToggle)
         #if os(iOS)
         .accessibilityShowsLargeContentViewer { Text(verbatim: label) }
         #endif
-    }
-}
-
-/// A button that draws only its label, so each control in a `List` row takes its own taps, with
-/// DESIGN.md's focus ring (2 pt Progress Green, 3 pt outside, never animated) in `ring`'s shape.
-private struct BareButtonStyle<Ring: InsettableShape>: ButtonStyle {
-    let ring: Ring
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label.modifier(FocusRing(ring: ring))
-    }
-}
-
-private struct FocusRing<Ring: InsettableShape>: ViewModifier {
-    let ring: Ring
-    @Environment(\.isFocused) private var isFocused
-
-    func body(content: Content) -> some View {
-        content.overlay {
-            if isFocused { ring.strokeBorder(Color.focus, lineWidth: 2).padding(-5) }
-        }
     }
 }
 
