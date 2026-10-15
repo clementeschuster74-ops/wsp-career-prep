@@ -10,26 +10,26 @@ import SwiftUI
 /// with View plan at the end), each link a full 44 pt tall, as the web's touch rule makes it. At
 /// accessibility text sizes View plan drops under the week instead of squeezing it. The plan
 /// dialog, which the web shows full screen at this width (its `max-[700px]` rule), becomes a native
-/// sheet at the large detent with the same three bands: the header (title, "N weeks at G a week ·
-/// made … · planned by …", the X), the scrolling body (summary, then the week rows between
-/// hairlines, the current week's items under it with no indent, the web's `max-[430px]` rule) and
-/// the footer (Retake the test, Update plan, Done) pinned under the scroll. Nothing moves behind a
-/// tap that the web shows: the plan is already the detail behind View plan, and the current week's
-/// first six items with "Show N more" are the web's own disclosure. At accessibility sizes a week's
-/// label, focus and count stack, an item's number sits over its title, and the footer buttons stack,
-/// right-aligned, as the web's footer row wraps. Swipe the sheet down or press the X or Done to close it.
+/// sheet at the large detent in the system's bar: the title "Your plan to …" with "N weeks at G a
+/// week · made … · planned by …" as its subtitle, the close button on the left and Done on the
+/// right (the HIG pair for the web's X and Done); then the scrolling body (summary, then the week
+/// rows between hairlines, the current week's items under it with no indent, the web's
+/// `max-[430px]` rule); and Retake the test and Update plan in the bottom bar over the scroll. The
+/// plan is already the detail behind View plan, and the current week's first six items with "Show
+/// N more" are the web's own disclosure. At accessibility sizes a week's label, focus and count
+/// stack, an item's number sits over its title, and the two buttons stack, right-aligned, as the
+/// web's footer row wraps. Swipe the sheet down, or press close or Done, to close it.
 ///
 /// iPad and Mac follow Laptop L: a 620 pt sheet with 24 pt side padding, items indented under their
-/// week (76 pt), Show more at 66 pt; the X closes on Esc. Opening an item closes the sheet and
-/// pushes the question (drill started) or the study session, as the web's links leave the dialog.
+/// week (76 pt), Show more at 66 pt; Esc presses close. Opening an item closes the sheet and pushes
+/// the question (drill started) or the study session, as the web's links leave the dialog.
 ///
 /// The web keys the line on `${building} ${!!plan}` so the building state and the plan fade in;
 /// here the row is re-identified on the same key and fades in (Reduce Motion: the same fade, which
 /// travels nowhere). "Building your plan…" is the web's live status: VoiceOver announces it.
 ///
-/// Native touches: the plan sheet is the system's (no painted background; iOS 26 and macOS 26 draw
-/// it), with swipe-down to close on iPhone and Esc on the X on iPad and Mac. Its bands, rows and
-/// buttons inside keep the web look.
+/// Native touches: the system sheet, its bar (title, subtitle, close and Done) and bottom bar, the
+/// system pills and link buttons; swipe-down to close on iPhone.
 
 // MARK: - Rules
 
@@ -267,7 +267,7 @@ struct PlanLine: View {
                 }
             }
         }
-        .font(inter(.regular, 13, .footnote))
+        .font(.inter(.regular, size: 13, relativeTo: .footnote))
         .foregroundStyle(.ink)
     }
 
@@ -301,39 +301,34 @@ struct PlanLine: View {
     }
 }
 
-/// The plan line's links: ink text with a Card Border Hover underline that turns ink on hover.
+/// The plan line's links: the system's borderless button in Ink, the web's Card Border Hover
+/// underline under the text, 44 pt tall on iPhone and iPad.
 private struct PlanLink: View {
     let title: String
     var size: CGFloat = 13
     let action: () -> Void
 
-    @State private var hovering = false
-
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(inter(.regular, size, .footnote))
-                .foregroundStyle(.ink)
-                .underline(color: hovering ? Color.ink : Color.cardBorderHover)
+                .font(.inter(.regular, size: size, relativeTo: .footnote))
+                .underline(color: .cardBorderHover)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 #if os(iOS)
                 .frame(minHeight: 44)
                 #endif
-                .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
-        .motion(Motion.feedback, value: hovering)
-        #if os(iOS)
-        .hoverEffect(.highlight)
-        #endif
+        .buttonStyle(.borderless)
+        .tint(.ink)
     }
 }
 
 // MARK: - Plan sheet
 
-/// The whole plan (`PlanDialog`): header, the weeks with the current one's items, and the footer.
+/// The whole plan (`PlanDialog`): the system bar (the title, the plan's line as its subtitle, the
+/// close button and Done), the weeks with the current one's items, and Retake the test and Update
+/// plan in the bottom bar.
 private struct StudyPlanSheet: View {
     let plan: Progress.StudyPlan
     let onClose: () -> Void
@@ -368,12 +363,11 @@ private struct StudyPlanSheet: View {
 
     var body: some View {
         let weeks = StudyPlanRules.weeks(plan, progress.state, in: content)
-        VStack(spacing: 0) {
-            header
+        NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(plan.summary)
-                        .font(inter(.regular, 13, .footnote))
+                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
                         .lineSpacing(3)
                         .foregroundStyle(.ink)
                         .fixedSize(horizontal: false, vertical: true)
@@ -390,11 +384,23 @@ private struct StudyPlanSheet: View {
                 .padding(.bottom, 8)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .overlay(alignment: .top) { hairline }
-            footer
-                .overlay(alignment: .top) { hairline }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .navigationTitle(StudyPlanRules.title(plan))
+            .navigationSubtitle(StudyPlanRules.meta(plan))
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                // The web's X and Done, as the system's pair (Esc presses the close button).
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .close, action: onClose)
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done", action: onClose)
+                }
+            }
+            .safeAreaBar(edge: .bottom) { footer }
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         #if os(iOS)
         .presentationDetents([.large])
         #else
@@ -405,30 +411,6 @@ private struct StudyPlanSheet: View {
 
     private var hairline: some View {
         Rectangle().fill(.cardBorder).frame(height: 1)
-    }
-
-    // MARK: Header
-
-    private var header: some View {
-        HStack(alignment: .top, spacing: 16) {
-            VStack(alignment: .leading, spacing: 4) {
-                Text(StudyPlanRules.title(plan))
-                    .font(inter(.semibold, 18, .headline))
-                    .tracking(-0.015 * 18)
-                    .foregroundStyle(.inkStrong)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .accessibilityAddTraits(.isHeader)
-                Text(StudyPlanRules.meta(plan))
-                    .font(inter(.regular, 12.5, .caption))
-                    .foregroundStyle(.cardBody)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            CloseButton(action: onClose)
-        }
-        .padding(.horizontal, gutter)
-        .padding(.top, 20)
-        .padding(.bottom, 16)
     }
 
     // MARK: Weeks
@@ -449,27 +431,27 @@ private struct StudyPlanSheet: View {
                     Button(more) {
                         withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { all.toggle() }
                     }
-                    .buttonStyle(.quiet)
+                    .pillButton(.quiet)
                     .padding(.top, 4)
                     .padding(.leading, narrow || stacked ? -2 : 66)
                 }
             }
         }
         .padding(.vertical, 12)
-        .font(inter(.regular, 13, .footnote))
+        .font(.inter(.regular, size: 13, relativeTo: .footnote))
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     @ViewBuilder private func weekHeader(_ w: StudyPlanRules.WeekRow) -> some View {
         let label = Text(w.label)
-            .font(inter(w.current ? .semibold : .regular, 13, .footnote))
+            .font(.inter(w.current ? .semibold : .regular, size: 13, relativeTo: .footnote))
             .foregroundStyle(w.current ? Color.inkStrong : Color.muted)
         let focus = Text(w.focus)
-            .font(inter(w.current ? .medium : .regular, 13, .footnote))
+            .font(.inter(w.current ? .medium : .regular, size: 13, relativeTo: .footnote))
             .foregroundStyle(w.current ? Color.inkStrong : Color.ink)
             .fixedSize(horizontal: false, vertical: true)
         let status = Text(w.status)
-            .font(inter(.regular, 12, .caption))
+            .font(.inter(.regular, size: 12, relativeTo: .caption))
             .foregroundStyle(.cardBody)
             .monospacedDigit()
         Group {
@@ -492,6 +474,7 @@ private struct StudyPlanSheet: View {
 
     // MARK: Footer
 
+    /// The web's footer less Done, which is the bar's: its two secondary pills on the right.
     private var footer: some View {
         let buttons = Group {
             Button("Retake the test") {
@@ -499,14 +482,12 @@ private struct StudyPlanSheet: View {
                 // The web's /progress/test?new: the start page, even over a finished test.
                 router.open(.placementTest(new: true))
             }
-            .buttonStyle(.secondary)
+            .pillButton(.secondary)
             Button(planner.building ? "Updating…" : "Update plan") {
                 planner.replan(roles.role, goals.goals, in: content)
             }
-            .buttonStyle(.secondary)
+            .pillButton(.secondary)
             .disabled(planner.building)
-            Button("Done", action: onClose)
-                .buttonStyle(.primary)
         }
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
@@ -525,38 +506,6 @@ private struct StudyPlanSheet: View {
     private func open(_ item: Plan.PlanItem) {
         onClose()
         router.open(StudyPlanRules.destination(item))
-    }
-}
-
-/// The header's X: a 32 pt square (44 pt on iPhone and iPad) that fills on hover; Esc presses it.
-private struct CloseButton: View {
-    let action: () -> Void
-    @State private var hovering = false
-
-    var body: some View {
-        Button(action: action) {
-            Image(systemName: "xmark")
-                .font(.system(size: 13, weight: .medium))
-                .foregroundStyle(hovering ? Color.inkStrong : Color.iconMuted)
-                .frame(width: side, height: side)
-                .background {
-                    if hovering { RoundedRectangle(cornerRadius: 6).fill(.row) }
-                }
-                .contentShape(.rect(cornerRadius: 6))
-        }
-        .buttonStyle(.plain)
-        .keyboardShortcut(.cancelAction)
-        .accessibilityLabel("Close")
-        .onHover { hovering = $0 }
-        .motion(Motion.feedback, value: hovering)
-    }
-
-    private var side: CGFloat {
-        #if os(macOS)
-        32
-        #else
-        44
-        #endif
     }
 }
 
@@ -616,14 +565,14 @@ private struct PlanRow: View {
 
     private func numberText(_ number: String) -> some View {
         Text(number)
-            .font(inter(.regular, 11.5, .caption))
+            .font(.inter(.regular, size: 11.5, relativeTo: .caption))
             .tracking(0.02 * 11.5)
             .foregroundStyle(.muted)
     }
 
     private func titleText(_ title: String) -> some View {
         Text(title)
-            .font(inter(.regular, 13, .footnote))
+            .font(.inter(.regular, size: 13, relativeTo: .footnote))
             .strikethrough(item.done, color: Color.cardBorderHover)
             .foregroundStyle(item.done ? Color.muted : Color.ink)
             .multilineTextAlignment(.leading)
@@ -639,10 +588,6 @@ private struct PlanRow: View {
         44
         #endif
     }
-}
-
-private func inter(_ weight: TextStyle.Weight, _ size: CGFloat, _ relativeTo: Font.TextStyle) -> Font {
-    .custom(weight.postScriptName, size: size, relativeTo: relativeTo)
 }
 
 #Preview {
