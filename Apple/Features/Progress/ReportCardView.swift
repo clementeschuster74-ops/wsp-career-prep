@@ -488,6 +488,8 @@ private struct NextStepPanel: View {
             }
         }
         .pillButton(.primary)
+        // The web's `text-[14px]` on this one button, where the other pills are 13.
+        .font(.inter(.medium, size: 14, relativeTo: .subheadline))
 
         // The web's `flex-wrap`: the text's 320 px basis beside the button where there's room.
         if wide {
@@ -624,8 +626,17 @@ private struct HowItWorks: View {
     var body: some View {
         // The quiet pill as an icon: 44 pt on iPhone and iPad (index.css's touch rule), the Mac's
         // own size there.
-        Button("How your level is worked out", systemImage: "info.circle") {
+        Button {
             open.toggle()
+        } label: {
+            Label {
+                Text("How your level is worked out")
+            } icon: {
+                // The web's Info at 16 px, stroke 2, in Icon Muted.
+                Image(systemName: "info.circle")
+                    .font(.system(size: 16, weight: .medium))
+                    .foregroundStyle(.iconMuted)
+            }
         }
         .labelStyle(.iconOnly)
         .pillButton(.quiet)
