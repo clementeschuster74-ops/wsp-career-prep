@@ -859,19 +859,19 @@ struct QuestionBankView: View {
         typealias Option = FilterControls.FacetOption
         let facets = [
             FilterControls.Facet(
-                key: "tiers", label: "Frequency", icon: AnyView(Image(systemName: "flame")),
+                key: "tiers", label: "Frequency", icon: AnyView(MetaSymbol("flame", size: 16, weight: .regular)),
                 options: QuestionBank.tierOptions(depth).map { t in
                     Option(id: t.id.rawValue, label: t.label, icon: AnyView(TierIcon(tier: t.id)))
                 },
                 selected: view.tiers.map(\.rawValue)),
             FilterControls.Facet(
-                key: "difficulties", label: "Difficulty", icon: AnyView(Image(systemName: "chart.bar")),
+                key: "difficulties", label: "Difficulty", icon: AnyView(MetaSymbol("lucide.chart-no-axes-column-increasing", size: 16, weight: .regular)),
                 options: QuestionMeta.DIFFICULTIES.map { d in
                     Option(id: d.id.rawValue, label: d.label, icon: AnyView(DifficultyIcon(level: d.id)))
                 },
                 selected: view.difficulties.map(\.rawValue)),
             FilterControls.Facet(
-                key: "scores", label: "Score", icon: AnyView(Image(systemName: "gauge.with.dots.needle.33percent")),
+                key: "scores", label: "Score", icon: AnyView(MetaSymbol("lucide.gauge", size: 16, weight: .regular)),
                 options: QuestionMeta.SCORE_BANDS.map { b in
                     Option(id: b.id.rawValue, label: b.label, icon: AnyView(ScoreDot(band: b.id)))
                 },
@@ -895,7 +895,7 @@ struct QuestionBankView: View {
     }
 
     private func chipIcon(_ key: String) -> AnyView? {
-        if key == "concept" { return AnyView(Image(systemName: "scope")) }
+        if key == "concept" { return AnyView(MetaSymbol("lucide.goal")) }
         // Mirrored, as the Filters menu draws it: Lucide ArrowDownUp has the down arrow first.
         if key == "sort" { return AnyView(Image(systemName: "arrow.up.arrow.down").scaleEffect(x: -1, y: 1)) }
         if let tier = QuestionMeta.ListTier.allCases.first(where: { "tier-\($0.rawValue)" == key }) {

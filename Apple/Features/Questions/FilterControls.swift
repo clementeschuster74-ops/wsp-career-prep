@@ -267,9 +267,6 @@ private struct FilterList: View {
     let onClear: () -> Void
 
     @Environment(\.dismiss) private var dismiss
-    /// The web's `size-4` header icons at a 1.75 stroke (QuestionBank.tsx:302-325), as MetaSymbol
-    /// maps a web box to a symbol size.
-    @ScaledMetric(relativeTo: .footnote) private var headerIcon: CGFloat = 14
 
     var body: some View {
         NavigationStack {
@@ -297,7 +294,7 @@ private struct FilterList: View {
                         }
                     } header: {
                         // ArrowDownUp, mirrored as the bank's Sort chip draws it.
-                        header("Sort by", icon: AnyView(Image(systemName: "arrow.up.arrow.down").scaleEffect(x: -1, y: 1)))
+                        header("Sort by", icon: AnyView(MetaSymbol("arrow.up.arrow.down", size: 16, weight: .regular).scaleEffect(x: -1, y: 1)))
                     }
                 }
                 SwiftUI.Section {
@@ -336,12 +333,7 @@ private struct FilterList: View {
 
     private func header(_ title: String, icon: AnyView?) -> some View {
         HStack(spacing: 6) {
-            if let icon {
-                icon
-                    .font(.system(size: headerIcon, weight: .regular))
-                    .foregroundStyle(Color.iconMuted)
-                    .accessibilityHidden(true)
-            }
+            if let icon { icon.foregroundStyle(Color.iconMuted).accessibilityHidden(true) }
             Text(verbatim: title)
         }
         .font(.inter(.medium, size: 11.5, relativeTo: .footnote))
@@ -521,15 +513,15 @@ private struct FilterControlsPreview: View {
     private var facets: [FilterControls.Facet] {
         [
             FilterControls.Facet(
-                key: "tiers", label: "Frequency", icon: AnyView(Image(systemName: "flame")),
+                key: "tiers", label: "Frequency", icon: AnyView(MetaSymbol("flame", size: 16, weight: .regular)),
                 options: QuestionMeta.LIST_TIERS.map { t in Option(id: t.id.rawValue, label: t.label, icon: AnyView(TierIcon(tier: t.id))) },
                 selected: view.tiers.map { $0.rawValue }),
             FilterControls.Facet(
-                key: "difficulties", label: "Difficulty", icon: AnyView(Image(systemName: "chart.bar")),
+                key: "difficulties", label: "Difficulty", icon: AnyView(MetaSymbol("lucide.chart-no-axes-column-increasing", size: 16, weight: .regular)),
                 options: QuestionMeta.DIFFICULTIES.map { d in Option(id: d.id.rawValue, label: d.label, icon: AnyView(DifficultyIcon(level: d.id))) },
                 selected: view.difficulties.map { $0.rawValue }),
             FilterControls.Facet(
-                key: "scores", label: "Score", icon: AnyView(Image(systemName: "gauge.with.dots.needle.33percent")),
+                key: "scores", label: "Score", icon: AnyView(MetaSymbol("lucide.gauge", size: 16, weight: .regular)),
                 options: QuestionMeta.SCORE_BANDS.map { b in Option(id: b.id.rawValue, label: b.label, icon: AnyView(ScoreDot(band: b.id))) },
                 selected: view.scores.map { $0.rawValue }),
         ]
