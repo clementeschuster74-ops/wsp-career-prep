@@ -78,6 +78,13 @@ import AppKit
     nonisolated static let STARTERS = ["Build a prep plan", "Quiz a weak area", "Run a mock drill"]
     /// The Coach composer's own limit on one message with its files (the bundle's `bC`).
     nonisolated static let MAX_REQUEST = 8000
+
+    /// Whether an Ask from elsewhere is one the web takes: text that isn't blank, at most
+    /// `MAX_REQUEST` UTF-16 code units before trimming.
+    nonisolated static func acceptsAsk(_ text: String) -> Bool {
+        !CoachAPI.jsTrim(text).isEmpty && text.utf16.count <= MAX_REQUEST
+    }
+
     nonisolated static let QUESTION_MISSING = "That question is unavailable and was not added."
     nonisolated static let CONTEXT_UNAVAILABLE = "Question context is unavailable for this conversation."
 
@@ -162,6 +169,8 @@ import AppKit
     /// view calls this only while the Chat is showing (a Chat in a hidden tab leaves it waiting).
     func take(from bridge: CoachBridge, in catalog: Catalog) {
         guard status != .loading, bridge.pending != nil, let request = bridge.takeCoachRequest() else { return }
+        // The web drops an Ask it would refuse (embedded.js): blank, or over MAX_REQUEST UTF-16 units.
+        if case .ask(let text, _) = request, !Self.acceptsAsk(text) { return }
         // A held Ask is never dropped: the request after it moves it into the new chat's draft.
         if case .ask(let text, let files)? = held { keep(text, files) }
         held = request
@@ -180,7 +189,7 @@ import AppKit
                 keep(text, added)
             } else {
                 draft = text
-                files = added
+                files += added
                 send(text, in: catalog)
             }
         case .question(let id, let shown):
