@@ -481,7 +481,7 @@ struct MockSummary: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(RoundedRectangle(cornerRadius: 8))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.borderless)
                     #if os(iOS)
                     .hoverEffect(.highlight)
                     #endif

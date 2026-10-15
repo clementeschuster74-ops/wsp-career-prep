@@ -537,7 +537,7 @@ private struct PlanRow: View {
             .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .leading)
             .contentShape(.rect(cornerRadius: 6))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         #if os(iOS)
         .hoverEffect(.highlight)
         #endif

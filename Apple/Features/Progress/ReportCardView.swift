@@ -913,7 +913,7 @@ private struct TopicRow: View {
                 .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
                 .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
     }
 
     /// The milestone reached, with how many of the topic's questions are practiced under it.
@@ -1028,7 +1028,7 @@ private struct ConceptsNote: View {
                 .contentShape(.rect)
                 #endif
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         .help(ReportCardRules.CONCEPTS_NOTE)
         .accessibilityHint(ReportCardRules.CONCEPTS_NOTE)
         .popover(isPresented: $shown, arrowEdge: .bottom) {
