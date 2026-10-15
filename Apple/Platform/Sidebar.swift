@@ -507,8 +507,6 @@ struct ChatPanelView: View {
     var isActive: (Sidebar.Row) -> Bool = { _ in false }
     let onChoose: (Sidebar.Row) -> Void
 
-    @State private var height: CGFloat = 0
-
     var body: some View {
         let shown = groups.filter { !$0.rows.isEmpty }
         ScrollView {
@@ -556,10 +554,12 @@ struct ChatPanelView: View {
                 }
             }
             .padding(8)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .frame(width: 320, height: min(max(height, 52), 520))
+        // The popover takes the list's own height up to the web's 520 (Sidebar.tsx:60-70), from
+        // the scroll view's ideal size, so it opens at its size and never resizes.
+        .frame(width: 320)
+        .frame(maxHeight: 520)
         .presentationCompactAdaptation(.popover)
     }
 }
