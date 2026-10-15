@@ -8,12 +8,14 @@ struct RootView: View {
     @State private var failed = false
     @State private var router: Router
     @State private var bridge: CoachBridge
+    @State private var resumeEditor: ResumeEditor
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
         let router = Router()
         _router = State(initialValue: router)
         _bridge = State(initialValue: CoachBridge(router: router, chats: .shared))
+        _resumeEditor = State(initialValue: ResumeEditor(router: router))
     }
 
     var body: some View {
@@ -40,6 +42,7 @@ struct RootView: View {
         .tint(.brand)
         .environment(router)
         .environment(bridge)
+        .environment(resumeEditor)
         .focusedSceneValue(router)
         .appStores()
         .task { await load() }
