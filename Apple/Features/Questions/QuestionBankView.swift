@@ -28,8 +28,9 @@ import SwiftUI
 //   the list's filter field, so it isn't the bar's `.searchable` drawer, which sat above the view
 //   tabs and made the header jump between the tabs that have it and those that don't (senior
 //   review, finding 9). Mastered, Weak, Starred and Filters follow, wrapping as the web's do, then
-//   the Filters chips, with a little more room than the web's 6 px around them (the system
-//   controls are taller than the web's chips).
+//   the Filters chips: system toggles and buttons in the shared outline's boxes (`outlineButton`)
+//   and Tab capsules, 44 pt on touch screens, with a little more room than the web's 6 px around
+//   them.
 // - The view tabs keep the web's short labels (All, Mine) up to 480 pt wide. The topic chips are
 //   ChapterTabs' phone "Topic" select, as on the web.
 // - The empty state's "Search all questions" and "Clear filters" sit under the message as 44 pt
@@ -818,42 +819,40 @@ struct QuestionBankView: View {
         ForEach(QuestionMeta.TAGS, id: \.id) { option in
             let ui = TagUI.of(option.id)
             let on = view.tags.contains(option.id)
-            stateToggle(option.label, hint: ui.hint, on: on, color: Color(ui.color)) {
+            stateToggle(option.label, hint: ui.hint, on: on, color: Color(ui.color), tint: Color(ui.tint).opacity(ui.tintOpacity)) {
                 update { $0.tags = QuestionBank.toggleTag(option.id, in: $0.tags) }
             } icon: {
                 Image(systemName: ui.icon.symbol(filled: on && ui.filled))
             }
         }
-        stateToggle("Starred", hint: "Your saved questions", on: view.starred, color: .star) {
+        stateToggle("Starred", hint: "Your saved questions", on: view.starred, color: .star, tint: Color.star.opacity(0.1)) {
             update { $0.starred.toggle() }
         } icon: {
             StarMark(on: view.starred)
         }
     }
 
-    /// A study state as the system's button toggle, tinted in the state's colour when on (the web's
-    /// pressed state) and in Ink when off, its tooltip saying what it shows. The system picks the
-    /// label's colour against its fill. iPhone and iPad take the large size, as the pill buttons do,
-    /// for the web's 44 pt touch target. Its Label is `.titleAndIcon`: in a List row the automatic
+    /// A study state as the system's button toggle in the shared outline's box (the web's
+    /// `stateGroup`, QuestionBank.tsx:577-583): Ink on Surface inside a Control Border rule; on, the
+    /// state's soft tint under the state's colour (the web's pressed state). Only its colours
+    /// change. Its tooltip says what it shows. Its Label is `.chip`: in a List row the automatic
     /// style is the row's (an accent icon in the row's icon column), which shrank these buttons to
     /// their icons with the title hidden.
-    private func stateToggle<Icon: View>(_ label: String, hint: String, on: Bool, color: Color, toggle: @escaping () -> Void, @ViewBuilder icon: () -> Icon) -> some View {
+    private func stateToggle<Icon: View>(_ label: String, hint: String, on: Bool, color: Color, tint: Color, toggle: @escaping () -> Void, @ViewBuilder icon: () -> Icon) -> some View {
         let image = icon()
         return Toggle(isOn: Binding(get: { on }, set: { _ in
             picks += 1
             toggle()
         })) {
             Label { Text(verbatim: label) } icon: { image }
-                .labelStyle(.titleAndIcon)
+                .labelStyle(.chip)
                 .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
                 .contentTransition(.symbolEffect(.replace))
+                // Inside the label: the outline sets Ink on it.
+                .foregroundStyle(on ? color : Color.ink)
         }
         .toggleStyle(.button)
-        .buttonStyle(.bordered)
-        #if os(iOS)
-        .controlSize(.large)
-        #endif
-        .tint(on ? color : Color.ink)
+        .outlineButton(.box, fill: on ? tint : nil, border: .controlBorder)
         .help(hint)
         .accessibilityHint(Text(verbatim: hint))
     }
@@ -862,19 +861,19 @@ struct QuestionBankView: View {
         typealias Option = FilterControls.FacetOption
         let facets = [
             FilterControls.Facet(
-                key: "tiers", label: "Frequency", icon: AnyView(Image(systemName: "flame")),
+                key: "tiers", label: "Frequency", icon: AnyView(MetaSymbol("flame", size: 16, weight: .regular)),
                 options: QuestionBank.tierOptions(depth).map { t in
                     Option(id: t.id.rawValue, label: t.label, icon: AnyView(TierIcon(tier: t.id)))
                 },
                 selected: view.tiers.map(\.rawValue)),
             FilterControls.Facet(
-                key: "difficulties", label: "Difficulty", icon: AnyView(Image(systemName: "chart.bar")),
+                key: "difficulties", label: "Difficulty", icon: AnyView(MetaSymbol("lucide.chart-no-axes-column-increasing", size: 16, weight: .regular)),
                 options: QuestionMeta.DIFFICULTIES.map { d in
                     Option(id: d.id.rawValue, label: d.label, icon: AnyView(DifficultyIcon(level: d.id)))
                 },
                 selected: view.difficulties.map(\.rawValue)),
             FilterControls.Facet(
-                key: "scores", label: "Score", icon: AnyView(Image(systemName: "gauge.with.dots.needle.33percent")),
+                key: "scores", label: "Score", icon: AnyView(MetaSymbol("lucide.gauge", size: 16, weight: .regular)),
                 options: QuestionMeta.SCORE_BANDS.map { b in
                     Option(id: b.id.rawValue, label: b.label, icon: AnyView(ScoreDot(band: b.id)))
                 },
@@ -898,7 +897,7 @@ struct QuestionBankView: View {
     }
 
     private func chipIcon(_ key: String) -> AnyView? {
-        if key == "concept" { return AnyView(Image(systemName: "scope")) }
+        if key == "concept" { return AnyView(MetaSymbol("lucide.goal")) }
         // Mirrored, as the Filters menu draws it: Lucide ArrowDownUp has the down arrow first.
         if key == "sort" { return AnyView(Image(systemName: "arrow.up.arrow.down").scaleEffect(x: -1, y: 1)) }
         if let tier = QuestionMeta.ListTier.allCases.first(where: { "tier-\($0.rawValue)" == key }) {
@@ -984,12 +983,12 @@ struct QuestionBankView: View {
             .rolling(count, reduceMotion: reduceMotion)
     }
 
-    /// The web's primary pill with its plus, title and icon as in `stateToggle` (it sits in a List
-    /// row).
+    /// The web's primary pill with its plus, its Label `.chip` as in `stateToggle` (it sits in a
+    /// List row).
     private var addButton: some View {
         Button { adding = true } label: {
             Label("Add question", systemImage: "plus")
-                .labelStyle(.titleAndIcon)
+                .labelStyle(.chip)
         }
         .pillButton(.primary)
     }

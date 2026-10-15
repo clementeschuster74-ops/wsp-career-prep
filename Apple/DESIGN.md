@@ -257,7 +257,7 @@ from weight and size, never a new face or a fixed size that ignores Dynamic Type
 - **iPad and Mac (regular width):** the website at Laptop L: its sidebar beside the workspace,
   one content column up to 1120 pt with gutters of 3.5% of the width (28 to 64 pt), reading
   surfaces up to 820 pt, side-by-side panels (the drill docks beside the question card).
-- **Bottom edge:** composers ride above the keyboard in `.safeAreaInset(edge: .bottom)`; primary
+- **Bottom edge:** composers ride above the keyboard in `.safeAreaBar(edge: .bottom)`; primary
   actions sit where a thumb reaches them, never under the tab bar.
 - **Every change from the website's layout** is written in the screen file's header, and every
   navigation change in `Apple/docs/web-fixes.md`.

@@ -24,8 +24,9 @@ import SwiftUI
 //
 // Native, against the web: the conversation scrolls between a top and the composer, which rides
 // in `safeAreaBar(edge: .bottom)`: above the keyboard, with the system's scroll-edge effect under
-// it. Buttons are the system's (`.borderless` in the header, `.bordered` option rows on the result,
-// the brand pill for the study handoff), with the system's hover, press and focus ring.
+// it. Buttons are the system's (`.borderless` in the header, the option rows on the result in the
+// shared outline's box, the brand pill for the study handoff), with the system's hover, press and
+// focus ring.
 //
 // What moved, at compact width (the iPhone cover): the web's panel header gives way to the system
 // navigation bar, since a full-screen cover is a modal task and the HIG gives it a bar with a
@@ -505,15 +506,20 @@ import SwiftUI
     /// "Study the concepts", the handoff's button and Reconnect: once the Coach answers, the drill
     /// switches to the question's study session right here, the conversation so far staying above.
     /// When it doesn't, the step shows the Coach's not-connected state and nothing is started or
-    /// saved (owner decision 28); the drill itself goes on with its own rules.
+    /// saved (owner decision 28); the drill itself goes on with its own rules. Once it's a study
+    /// session, the result card's button again starts nothing (no second conversation).
     @discardableResult
     func becomeStudy() -> Task<Void, Never>? {
-        guard lesson != nil, !busy else { return nil }
+        guard lesson != nil, !busy, !stage.isStudy else { return nil }
         studyUnavailable = false
         busy = true
         return run { [self] in
             let answers = await ai.reach()
-            guard !Task.isCancelled else { return }
+            // Cancelled by Try again or leaving: nothing starts.
+            guard !Task.isCancelled else {
+                busy = false
+                return
+            }
             guard answers else {
                 studyUnavailable = true
                 busy = false
@@ -677,8 +683,13 @@ import SwiftUI
         }
     }
 
-    /// Try again: asked in one of the question's other wordings, when it has them (D-30).
+    /// Try again: asked in one of the question's other wordings, when it has them (D-30). Once per
+    /// result: tapped again with the question already asked, it does nothing (the web re-asks;
+    /// web-fixes.md). Work still on its way (a follow-up's reply, a study session starting) ends,
+    /// so it can't move the restarted drill on.
     func retry() {
+        guard !stage.isAnswer else { return }
+        for task in tasks.values { task.cancel() }
         let next = Drill.pickWording(base, progress.drillHistory(base.id)?.asked ?? [], asked)
         asked = next
         restart(with: "Sure. From the top: \(next)")
@@ -1264,13 +1275,12 @@ struct DrillResultCard: View {
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            // The web's py-2.5 over the system's own inset.
-                            .padding(.vertical, 4)
+                            // `py-2.5`.
+                            .padding(.vertical, 10)
                         }
-                        // The web's outlined option row (rounded-lg) as the system's bordered button.
-                        .buttonStyle(.bordered)
-                        .buttonBorderShape(.roundedRectangle(radius: 8))
-                        .tint(.ink)
+                        // The web's outlined option row: a Card Border Hover rule, no fill (Page
+                        // here), DrillPanel.tsx:805.
+                        .outlineButton(.box, fill: .page)
                     }
                 }
             }

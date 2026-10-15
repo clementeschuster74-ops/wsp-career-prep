@@ -69,6 +69,32 @@ struct PlacementTestViewTests {
         #expect(progress.state.drills[next.question.id]?.verdict == .needsWork)
     }
 
+    /// A reply that lands after the test restarted belongs to the old test: it is dropped, so it
+    /// never counts in the new one (break-it round 1; the web has the same race).
+    @Test func aReplyFromBeforeARestartIsDropped() async throws {
+        let catalog = try await ContentStore.shared.content()
+        let progress = ProgressStore(fileURL: nil)
+        progress.resetProgress()
+        let first = Progress.Placement(
+            role: Self.role, items: ["acc-statements-001"], startedAt: 1_000, finishedAt: nil, byRules: 0)
+        progress.savePlacement { _ in first }
+        let gate = Gate()
+        let model = PlacementTestModel(scorer: { _, _ in await gate.wait() })
+        let x = try #require(catalog.question(id: "acc-statements-001"))
+
+        let scoring = model.submit(x, "Synthetic answer", progress: progress)
+        while !gate.waiting { await Task.yield() }
+        progress.savePlacement { _ in
+            Progress.Placement(role: first.role, items: first.items, startedAt: 2_000, finishedAt: nil, byRules: 0)
+        }
+        gate.release()
+        await scoring?.value
+
+        #expect(progress.state.drills.isEmpty)
+        #expect(progress.state.placement?.byRules == 0)
+        #expect(model.pending.isEmpty)
+    }
+
     /// A late reply that still applies is saved, scored by key terms when AI isn't available, and
     /// counted in `byRules`.
     @Test func lateScoringWithoutAIUsesKeyTerms() async throws {

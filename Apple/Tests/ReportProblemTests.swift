@@ -103,7 +103,7 @@ struct ReportProblemTests {
         #expect(ReportProblem.outcome(status: 422, body: Data()) == .rejected)
         #expect(ReportProblem.outcome(status: 404, body: Data()) == .unavailable)
         #expect(ReportProblem.failureMessage(.sent) == nil)
-        #expect(ReportProblem.failureMessage(.rateLimited) == "Couldn’t send the report. Too many reports from this browser for now. Try again later.")
+        #expect(ReportProblem.failureMessage(.rateLimited) == "Couldn’t send the report. Too many reports from this device for now. Try again later.")
         #expect(ReportProblem.failureMessage(.rejected) == "Couldn’t send the report. The report service didn’t accept it. Check the note and try again.")
         #expect(ReportProblem.failureMessage(.network) == "Couldn’t send the report. Check your connection and try again.")
     }
