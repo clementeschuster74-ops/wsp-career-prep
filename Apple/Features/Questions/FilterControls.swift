@@ -187,6 +187,9 @@ struct FilterMenu: View {
         #if os(iOS)
         .controlSize(.large)
         #endif
+        // Never squeezed: with too little room left beside the bank's toggles, the menu starts the
+        // next line (ToolbarFlow), as the web's Filters button wraps.
+        .fixedSize(horizontal: true, vertical: false)
         .tint(Color.ink)
         .accessibilityLabel(Text(verbatim: FilterControls.buttonLabel(on: on)))
         .popover(isPresented: $open) {
