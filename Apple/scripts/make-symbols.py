@@ -22,11 +22,13 @@ from picosvg.svg_types import SVGPath
 
 ROOT = Path(__file__).resolve().parents[2]
 ASSETS = ROOT / "Apple/App/Assets.xcassets"
-# The web icons no SF Symbol matches (design-review/web-fidelity/findings.md §1 and §3).
+# The web icons no SF Symbol matches (design-review/web-fidelity/findings.md §1 and §3), and the
+# web's own glyphs clemente chose for Home (Progress's chart) and Explore (the phone menu's Menu).
 LUCIDE = [
-    "chart-no-axes-column-increasing", "clipboard-check", "download", "gauge", "goal", "library-big",
-    "list-plus", "message-square-plus", "message-square-text", "messages-square", "notebook-pen",
-    "refresh-cw", "save", "sliders-horizontal", "upload", "users-round",
+    "chart-column-increasing", "chart-no-axes-column-increasing", "clipboard-check", "download",
+    "gauge", "goal", "library-big", "list-plus", "menu", "message-square-plus",
+    "message-square-text", "messages-square", "notebook-pen", "refresh-cw", "save",
+    "sliders-horizontal", "upload", "users-round",
 ]
 PHOSPHOR = {
     "Bridge": "bridge", "Calculator": "calculator", "CoinVertical": "coin-vertical", "Coins": "coins",
