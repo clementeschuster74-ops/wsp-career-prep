@@ -565,8 +565,9 @@ struct ActionRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 14) {
+                // Lucide at stroke 2 is SF medium.
                 Image(systemName: systemImage)
-                    .font(.system(size: icon))
+                    .font(.system(size: icon, weight: .medium))
                     .foregroundStyle(.iconMuted)
                     .frame(width: icon)
                     .accessibilityHidden(true)
