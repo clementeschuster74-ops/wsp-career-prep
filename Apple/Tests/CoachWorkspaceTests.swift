@@ -115,13 +115,18 @@ struct CoachWorkspaceTests {
         #expect(gateway.sent.withLock { $0.last?.questionContexts.first?.answerAccess } == "revealed")
     }
 
-    @Test func notConnectedCopyNamesTheGatewayNotTheWebLauncher() {
+    @Test func notConnectedCopyNamesTheGatewayAndTheWebLineOnlyOnAMacWithOne() {
         for gateway in [true, false] {
-            let copy = ChatModel.notConnectedCopy(gateway: gateway, place: "in Settings › Gateway")
+            let copy = CoachNotConnected.copy(gateway: gateway, place: "in Profile › Gateway", mac: false)
             #expect(!copy.contains("WSP"))
             #expect(copy.hasSuffix("Your saved work stays on this device."))
         }
-        #expect(ChatModel.notConnectedCopy(gateway: false, place: "in Profile › Gateway").contains("set its address in Profile › Gateway, then reconnect"))
+        #expect(CoachNotConnected.copy(gateway: false, place: "in Profile › Gateway", mac: false).contains("set its address in Profile › Gateway, then reconnect"))
+        // The Mac runs the workspace: the web's own line (CoachWorkspace.tsx:119-120), once there is
+        // an address to reconnect to.
+        #expect(CoachNotConnected.copy(gateway: true, place: "in Settings › Gateway", mac: true)
+            == "Open “Start WSP Workspace.command” in the interview folder, then reconnect. Your saved work stays on this computer.")
+        #expect(CoachNotConnected.copy(gateway: false, place: "in Settings › Gateway", mac: true).contains("set its address in Settings › Gateway"))
     }
 
     @Test func gatewayPlaceFollowsTheLayout() {
