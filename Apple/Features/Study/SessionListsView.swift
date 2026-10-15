@@ -478,7 +478,7 @@ private struct SessionPickUpRow: View {
             .contentShape(Rectangle())
         }
         // The system's press and focus effect, and (iPad) its pointer highlight for the web's hover.
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         #if os(iOS)
         .hoverEffect(.highlight)
         #endif
@@ -576,7 +576,7 @@ private struct SessionForYouCard: View {
             .contentShape(.rect(cornerRadius: 12, style: .continuous))
         }
         // The system's press and focus effect, and (iPad) its pointer highlight for the web's hover.
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         #if os(iOS)
         .hoverEffect(.highlight)
         #endif

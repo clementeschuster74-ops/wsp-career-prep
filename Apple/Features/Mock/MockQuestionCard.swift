@@ -209,7 +209,7 @@ struct MockQuestionCard: View {
             }
             .contentShape(.rect(cornerRadius: 8))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         .disabled(option.disabled != nil)
         .opacity(option.disabled == nil ? 1 : 0.45)
         .help(option.disabled ?? "")
@@ -265,7 +265,7 @@ struct MockQuestionCard: View {
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(.rect)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(.borderless)
             #if os(iOS)
             // The system's pointer highlight (iPad) in place of the web's hover colour.
             .hoverEffect(.highlight)

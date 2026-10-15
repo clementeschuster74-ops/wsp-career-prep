@@ -859,11 +859,11 @@ private struct MessageRow: View {
                     copied += 1
                 } label: {
                     Image(systemName: "doc.on.doc")
+                        .foregroundStyle(.iconMuted)
                         .frame(width: 44, height: 44)
                         .contentShape(.rect)
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(.iconMuted)
+                .buttonStyle(.borderless)
                 .accessibilityLabel("Copy response")
                 .help("Copy response")
                 .padding(.leading, -12)
