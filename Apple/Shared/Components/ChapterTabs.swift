@@ -171,7 +171,9 @@ struct ChapterTabs: View {
             guard let focused, let i = choices.firstIndex(of: focused),
                   let to = ChapterTabRules.move(from: i, step, count: choices.count) else { return .ignored }
             // The target becomes focusable in this update; focus moves once it is (onChange below).
-            roving = choices[to]
+            // Already the roving chip (focus reached another chip some other way), it's focusable
+            // now and roving won't change, so focus moves straight there.
+            if choices[to] == roving { self.focused = choices[to] } else { roving = choices[to] }
             return .handled
         }
         .onChange(of: roving) { _, target in

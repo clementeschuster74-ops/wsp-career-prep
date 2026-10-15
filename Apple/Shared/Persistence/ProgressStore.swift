@@ -37,6 +37,9 @@ import Synchronization
                 Progress.fileData(stored.progress, stored.sync)
             }
             : nil
+        // Once a file's left-out records are copied aside, the cleaned state is written at once, so
+        // the next launch reads it whole instead of copying it aside again.
+        if loaded.copied { writer?.save(Progress.Stored(progress: state, sync: sync)) }
     }
 
     /// Writes any save still on its way. The shell calls it when the scene goes inactive or to the
@@ -324,6 +327,8 @@ import Synchronization
         var state = Progress.State()
         var sync = Progress.Sync()
         var writable = true
+        /// Copied aside for records the reader left out; the store then writes what it kept.
+        var copied = false
     }
 
     /// Reads the saved file. A missing or empty one is a fresh start. One that can't be read stays
@@ -343,9 +348,10 @@ import Synchronization
             return Loaded(writable: moved)
         }
         let (state, sync) = Progress.load(saved)
-        let safe = Progress.keepsEverything(saved, state) || StoreFiles.setAside(url, keepingOriginal: true)
-        if !safe { Self.logger.warning("\(Self.warning, privacy: .public)") }
-        return Loaded(state: state, sync: sync, writable: safe)
+        if Progress.keepsEverything(saved, state) { return Loaded(state: state, sync: sync) }
+        let copied = StoreFiles.setAside(url, keepingOriginal: true)
+        if !copied { Self.logger.warning("\(Self.warning, privacy: .public)") }
+        return Loaded(state: state, sync: sync, writable: copied, copied: copied)
     }
 }
 

@@ -69,7 +69,7 @@ import Synchronization
     // overwrite a newer answer.
     @ObservationIgnored private var session = 0
     // The mic's loudness, written by the audio thread's tap and read by the waveform every frame.
-    private nonisolated let meter = Meter()
+    private nonisolated let meter = MicMeter()
     private let claim = AudioClaim()
 
     private struct Live {
@@ -125,8 +125,9 @@ import Synchronization
         #if os(iOS)
         do {
             let audio = AVAudioSession.sharedInstance()
-            // Hands-free Bluetooth carries a headset's mic; A2DP is output only.
-            try audio.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothHFP])
+            // Hands-free Bluetooth carries a headset's mic; A2DP lets spoken lines play in full
+            // quality on a headset that has it.
+            try audio.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothHFP, .allowBluetoothA2DP])
             try audio.setActive(true)
         } catch {
             return fail("audio-capture")
@@ -333,8 +334,9 @@ import Synchronization
         self.events = events
         synthesizer.delegate = events
         #if os(iOS)
-        // A call or alarm cuts the line off, and a player can stop when its headphones go; neither
-        // reports finishing, so the line is finished here and the mic still opens after it.
+        // A call or alarm cuts the line off: it ends as a hush does, and the mic doesn't open while
+        // the call holds the audio. A player can stop when its headphones go without reporting it,
+        // so that line is finished here and the mic still opens after it.
         observers = [
             Native.observe(AVAudioSession.interruptionNotification, key: AVAudioSessionInterruptionTypeKey) { [weak self] type in
                 guard type == AVAudioSession.InterruptionType.began.rawValue else { return }
@@ -394,12 +396,11 @@ import Synchronization
         claim.release()
     }
 
-    private func interrupted() {
-        if let job = current, job.player != nil { finishAudio(job) }
-        if let line {
-            synthesizer.stopSpeaking(at: .immediate)
-            finish(line)
-        }
+    /// An audio interruption (a call, an alarm) ends the line like a cancel: no `onEnd`, nothing
+    /// resumes after it. Internal so tests can interrupt without posting a system notification.
+    func interrupted() {
+        guard current != nil || line != nil else { return }
+        hush()
     }
 
     private func routeChanged() {
@@ -515,7 +516,7 @@ private enum Native {
 
     /// Feeds the microphone into the request, and its loudness into `meter`. The tap runs on the
     /// audio thread.
-    static func feed(_ input: AVAudioInputNode, format: AVAudioFormat, into request: SFSpeechAudioBufferRecognitionRequest, meter: Meter) {
+    static func feed(_ input: AVAudioInputNode, format: AVAudioFormat, into request: SFSpeechAudioBufferRecognitionRequest, meter: MicMeter) {
         nonisolated(unsafe) let target = request
         input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
             target.append(buffer)
@@ -578,7 +579,8 @@ private enum Native {
 
 /// The mic's latest level, shared by the audio thread's tap (writer) and the waveform (reader).
 /// Writes are ignored while not listening, so a buffer that lands after a stop can't leave a level.
-private final class Meter: Sendable {
+/// Internal for tests.
+final class MicMeter: Sendable {
     private let state = Mutex<(on: Bool, level: Double?)>((false, nil))
 
     var level: Double? { state.withLock { $0.level } }
@@ -591,9 +593,13 @@ private final class Meter: Sendable {
 }
 
 /// Who is using the shared audio session. Once nothing in the app listens or speaks it's handed
-/// back, so music the student paused for the drill resumes.
+/// back, so music the student paused for the drill resumes. The hand-back waits a second, so a line
+/// that ends and opens the mic keeps the session instead of letting music blip in between.
 @MainActor private final class AudioClaim {
     private static var holders = 0
+    #if os(iOS)
+    private static var handBack: Task<Void, Never>?
+    #endif
     private var held = false
 
     nonisolated init() {}
@@ -602,6 +608,10 @@ private final class Meter: Sendable {
         guard !held else { return }
         held = true
         Self.holders += 1
+        #if os(iOS)
+        Self.handBack?.cancel()
+        Self.handBack = nil
+        #endif
     }
 
     func release() {
@@ -609,7 +619,11 @@ private final class Meter: Sendable {
         held = false
         Self.holders -= 1
         #if os(iOS)
-        if Self.holders == 0 {
+        guard Self.holders == 0 else { return }
+        Self.handBack?.cancel()
+        Self.handBack = Task {
+            try? await Task.sleep(for: .seconds(1))
+            guard !Task.isCancelled, Self.holders == 0 else { return }
             try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         }
         #endif

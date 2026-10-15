@@ -148,4 +148,28 @@ struct ChatStoreTests {
         #expect(ChatStore(fileURL: url).thread("a")?.title == "Renamed")
         #expect(try setAside(next: url).count == 1)
     }
+
+    /// What was kept is written as soon as the copy is made, so a relaunch with no change in between
+    /// reads the file whole and doesn't copy it aside again.
+    @Test func aFileWithAThreadThatDoesNotReadIsCopiedAsideOnlyOnce() throws {
+        let url = temporaryFile()
+        try write(#"[{"id":"a","title":"Kept","createdAt":"2026-10-01T10:00:00.000Z","updatedAt":"2026-10-02T10:00:00.000Z"},{"title":"No id"}]"#, to: url)
+        ChatStore(fileURL: url).flush()
+        let again = ChatStore(fileURL: url)
+        again.flush()
+        #expect(try setAside(next: url).count == 1)
+        #expect(again.threads.map(\.id) == ["a"])
+    }
+
+    /// JavaScript keeps a U+FEFF that starts a string, escaped or not; so does reading a chat.
+    @Test func aLeadingByteOrderMarkInAMessageIsKept() throws {
+        let url = temporaryFile()
+        let thread = #"{"id":"a","title":"Kept","createdAt":"2026-10-01T10:00:00.000Z","updatedAt":"2026-10-02T10:00:00.000Z","messages":"#
+        let escaped = #"{"id":"m1","role":"user","content":"\ufeffEscaped"}"#
+        let raw = "{\"id\":\"m2\",\"role\":\"assistant\",\"content\":\"\u{FEFF}Raw\"}"
+        try write("[\(thread)[\(escaped),\(raw)]}]", to: url)
+        let store = ChatStore(fileURL: url)
+        #expect(store.thread("a")?.messages.map(\.content) == ["\u{FEFF}Escaped", "\u{FEFF}Raw"])
+        #expect(try setAside(next: url).isEmpty)
+    }
 }
