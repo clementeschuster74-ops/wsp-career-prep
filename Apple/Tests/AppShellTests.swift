@@ -39,7 +39,7 @@ struct AppShellTests {
         #expect(SessionStatus.SESSION_STATUSES.map(\.label) == golden.statuses.map(\.label))
         #expect(Page.allCases.map(\.rawValue) == golden.pages.map(\.id))
         // The web's Progress is Home (owner question H1).
-        #expect(Page.allCases.map(\.label) == golden.pages.map { $0.id == "progress" ? "Home" : $0.label })
+        #expect(Page.allCases.map(\.label) == golden.pages.map { $0.id == Page.progress.rawValue ? "Home" : $0.label })
     }
 
     /// /sessions with no topic, or topic=all, opens on Accounting (App.tsx:93-94).
