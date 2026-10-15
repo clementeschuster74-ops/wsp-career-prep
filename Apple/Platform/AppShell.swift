@@ -515,7 +515,10 @@ private struct CompactShell: View {
                 moreStack
             }
         }
+        #if os(iOS)
+        // `.onScrollDown` is iOS only.
         .tabBarMinimizeBehavior(.onScrollDown)
+        #endif
         .tint(.brand)
         // Opening the Search tab puts the cursor in its field, as the web's palette always opens.
         .onChange(of: searchOn) { _, on in searchPresented = on }
