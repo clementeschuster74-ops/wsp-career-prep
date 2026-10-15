@@ -319,8 +319,21 @@ private struct RailContent: View {
                 }
             }
             if let new = props.onNewConversation {
-                Button("New conversation", systemImage: "plus.bubble") { new() }
-                    .pillButton(.secondary)
+                // `.study-rail-new`: the web's outlined pill, 13 pt, its icon 16 px at stroke 1.75.
+                Button { new() } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "plus.bubble")
+                            .font(.system(size: 15, weight: .regular))
+                            .accessibilityHidden(true)
+                        Text("New conversation")
+                            .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                    }
+                    .outlinedPill()
+                }
+                .buttonStyle(.plain)
+                #if os(iOS)
+                .hoverEffect(.highlight)
+                #endif
             }
         }
         .padding(.top, 14)
