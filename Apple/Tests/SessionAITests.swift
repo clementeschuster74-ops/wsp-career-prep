@@ -93,7 +93,7 @@ struct SessionAITests {
     @Test func goldensHoldAcceptedAndRejectedCases() throws {
         let g = try Self.goldens()
         #expect(!g.cases.isEmpty)
-        #expect(g.cases.allSatisfy(\.server))
+        #expect(g.cases.allSatisfy { $0.server })
         let results = g.cases.flatMap(\.accepted.values)
         #expect(results.contains(true) && results.contains(false))
     }

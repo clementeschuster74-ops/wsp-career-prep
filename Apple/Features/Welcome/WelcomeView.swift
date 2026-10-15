@@ -462,7 +462,7 @@ private struct WelcomeReturn: View {
     private var escape: (() -> Void)? {
         switch showing {
         case .greet: return onEnter
-        case .role: return from == nil ? nil : back
+        case .role: return from == nil ? nil : { back() }
         case .name: return nil
         }
     }

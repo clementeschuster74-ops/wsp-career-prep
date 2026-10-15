@@ -73,7 +73,7 @@ struct QuestionDetailTests {
             #expect(walk.scope == c.scope, "\(c.name)")
             #expect(walk.filters.map(\.key) == c.filters.map(\.key), "\(c.name)")
             #expect(walk.filters.map(\.label) == c.filters.map(\.label), "\(c.name)")
-            #expect(c.filters.allSatisfy(\.removable), "\(c.name)")
+            #expect(c.filters.allSatisfy { $0.removable }, "\(c.name)")
             #expect(walk.controls == c.controls, "\(c.name)")
             #expect(walk.topic == c.topic, "\(c.name)")
             #expect(walk.showAll == c.showAll, "\(c.name)")
