@@ -58,27 +58,18 @@ struct ProfileButton: View {
     @Environment(RoleStore.self) private var roleStore
     @Environment(LearnerStore.self) private var learnerStore
     @Environment(\.shellRevealed) private var revealed
-    @Environment(\.colorScheme) private var colorScheme
-    @Environment(\.displayScale) private var displayScale
     @State private var open = false
 
     var body: some View {
         let name = Student.studentName(learnerStore.learner.name)
         let label = "\(name), \(roleStore.role): profile and settings"
-        // A Label whose icon is an image, as the bar's own buttons are: the bar shows the icon
-        // alone and names the button with the title. Text in a bar keeps its size at every text
-        // size, which the Dynamic Type audit fails, so the initials are drawn as the image.
+        // The avatar alone, not a Label: a bar shows a Label's title when its icon isn't an image.
         Button {
             open = true
         } label: {
-            Label {
-                Text(label)
-            } icon: {
-                avatarImage(name)
-            }
-            .labelStyle(.iconOnly)
-            .frame(minWidth: 44, minHeight: 44)
-            .contentShape(.rect)
+            ProfileAvatar(name: name)
+                .frame(minWidth: 44, minHeight: 44)
+                .contentShape(.rect)
         }
         .buttonStyle(.borderless)
         // One element with the full label (the initials are hidden). A bar item keeps its size at
@@ -478,21 +469,6 @@ struct ProfileHeading: View {
 
 /// The student's initials in a Tab-colored circle; decorative, since the name sits beside it (or,
 /// on Home's profile button, the button's label names it).
-extension ProfileButton {
-    /// The avatar drawn once as an image in this scheme and scale, kept in its own colours (a bar
-    /// tints template images).
-    fileprivate func avatarImage(_ name: String) -> Image {
-        let renderer = ImageRenderer(content: ProfileAvatar(name: name).environment(\.colorScheme, colorScheme))
-        renderer.scale = displayScale
-        #if os(iOS)
-        let image = renderer.uiImage.map { Image(uiImage: $0) }
-        #else
-        let image = renderer.nsImage.map { Image(nsImage: $0) }
-        #endif
-        return (image ?? Image(systemName: "person.crop.circle")).renderingMode(.original)
-    }
-}
-
 struct ProfileAvatar: View {
     let name: String
     var large = false
