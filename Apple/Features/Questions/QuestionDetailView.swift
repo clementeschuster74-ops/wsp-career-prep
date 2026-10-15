@@ -196,7 +196,7 @@ struct QuestionDetailView: View {
         .navigationSubtitle(Text(verbatim: walk.chapterOf(x)))
         #endif
         .toolbar {
-            ToolbarItemGroup(placement: .primaryAction) {
+            ScreenControls {
                 filtersButton(walk)
                 contentsButton()
             }

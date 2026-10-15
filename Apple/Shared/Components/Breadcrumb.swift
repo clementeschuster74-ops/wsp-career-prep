@@ -29,8 +29,8 @@ import SwiftUI
 //   (and subtitle) after it, since a principal item takes the title's place; the chip is icon only
 //   on iPhone, as at 430 px and below on the web, and shows "Mock" on iPad. On the Mac the window
 //   title already names the page, so the chip stands alone, with its word.
-// - The screen's own bar controls (`trailing`) go to the primary-action slot (trailing on iOS, the
-//   toolbar's leading edge after Back on the Mac).
+// - The screen's own bar controls (`trailing`) sit at the bar's trailing end on every platform
+//   (`ScreenControls`), where the web's top row has them.
 // - New conversation (the web's phone top bar on every AI Coach page) follows them on iPhone, from
 //   the shell's `shellNewConversation`, as its own glass button (`NewConversationItem`'s fixed
 //   spacer keeps it out of the screen controls' group). Not on Ask's Chat, whose New chat is the
@@ -114,7 +114,7 @@ private struct CoachBreadcrumbModifier<Trailing: View>: ViewModifier {
         if mode == .mock {
             ToolbarItem(placement: .principal) { principal }
         }
-        ToolbarItemGroup(placement: .primaryAction) { trailing }
+        ScreenControls { trailing }
         if let newConversation, mode != .ask {
             NewConversationItem(action: newConversation)
         }
