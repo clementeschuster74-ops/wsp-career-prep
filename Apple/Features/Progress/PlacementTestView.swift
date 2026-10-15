@@ -300,7 +300,10 @@ private struct PlacementStart: View {
             PlacementTestModel.start(role, items, progress: progress)
             onStarted()
         } label: {
+            // The web's `text-[14px]` on this pill (PlacementTest.tsx:176), set on the label because
+            // the pill sets its own size inside.
             ArrowLabel(title: last == nil ? "Start the test" : "Start again")
+                .font(.inter(.medium, size: 14, relativeTo: .subheadline))
         }
         .pillButton(.primary)
         if let last {
@@ -357,7 +360,8 @@ private struct PlacementRunner: View {
                     .fixedSize()
             }
             .padding(.top, 16)
-            Bar(value: run.asked > 0 ? Double(run.answered) / Double(run.asked) : 0)
+            // The web's `h-1` (PlacementTest.tsx:263).
+            Bar(value: run.asked > 0 ? Double(run.answered) / Double(run.asked) : 0, height: 4)
                 .padding(.top, 8)
             if let next = run.next {
                 PlacementAsk(item: next, role: roles.role, draft: draft)
@@ -878,7 +882,7 @@ private struct AnswerRow: View {
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         .accessibilityElement(children: .combine)
         #if os(iOS)
         .hoverEffect(.highlight)

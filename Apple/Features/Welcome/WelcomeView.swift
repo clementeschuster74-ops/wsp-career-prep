@@ -20,17 +20,19 @@ import SwiftUI
 // - The buttons sit under the step and pin to the bottom edge, above the home indicator and the
 //   keyboard, when the step and its buttons don't fit (the web's sticky action bar, W-07): with
 //   the name's keyboard up, Continue stays in reach.
-// - The role choices are checkmark rows in one list with the web's border (the web's radios), as
-//   the profile's "Preparing for" reads; choosing one sets the role at once and taps a selection
+// - The role choices are the web's six bordered cards (its radios), the chosen one Brand Soft
+//   with a Brand border and a checkmark; choosing one sets the role at once and taps a selection
 //   haptic. The Mac's is the system radio group.
 // - The date is the system's calendar shown inline (from today on), not the web's date input:
 //   nothing is saved until the student picks a day, so Continue waits as on the web.
+// - The name is the system TextField with standard modifiers in the web's 48 pt Control Border
+//   box: `.roundedBorder` would come out under the 44 pt touch rule (P-35, won't change).
 // - Back is an arrow alone up to 400 pt wide, as on the web, and reads "Back" to VoiceOver.
 // - Enter goes on and Escape follows the web's rules on a hardware keyboard (W-17); focus starts
 //   on each step's field, chosen role or main button (W-22).
 // iPad and Mac follow Laptop L: the same column with the web's wider sizes (the clamp()s read the
-// window's width) and the labelled Back. The roles stay one list (the web's two columns from
-// 640 px), as the profile's.
+// window's width) and the labelled Back. On iPad the role cards are two columns from 640 pt, as
+// the web's.
 //
 // Native touches: the system calendar; the system keyboard's Continue on the name; a selection
 // haptic on each role; the system's large pills, pinned in the system's bottom bar (its scroll
@@ -561,17 +563,25 @@ private struct RoleQuestion: View {
     }
 }
 
-/// The six roles, one tap each. On iOS, the web's six bordered cards, 6 pt apart (`gap-1.5`,
-/// Welcome.tsx:347-352): plain buttons, so the welcome's scroll view holds them at their own height
-/// (a `List` here would need measuring). On the Mac, the system's radio group.
+/// The six roles, one tap each. On iOS, the web's six bordered cards (Welcome.tsx:347-352): one
+/// column 6 pt apart on a phone (`gap-1.5`), two columns 8 pt apart from 640 pt wide
+/// (`sm:grid-cols-2 sm:gap-2`), one again at accessibility text sizes. The columns follow the
+/// welcome's width, never a tap. Plain buttons in a lazy grid, so the welcome's scroll view holds
+/// them at their own height (a `List` here would need measuring). On the Mac, the system's radio
+/// group.
 private struct RoleList: View {
     var focus: FocusState<WelcomeFocus?>.Binding
 
     @Environment(RoleStore.self) private var roles
+    @Environment(\.welcomeSize) private var size
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         #if os(iOS)
-        VStack(spacing: 6) {
+        let wide = size.width >= 640
+        let gap: CGFloat = wide ? 8 : 6
+        let columns = wide && !typeSize.isAccessibilitySize ? 2 : 1
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: gap), count: columns), spacing: gap) {
             ForEach(Curriculum.ROLES, id: \.self) { role in
                 row(role)
             }
@@ -619,7 +629,8 @@ private struct RoleList: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
-            .frame(minHeight: 44)
+            // Both cards in a row take the taller one's height.
+            .frame(minHeight: 44, maxHeight: .infinity)
             .background(chosen ? Color.brandSoft : Color.surface, in: .rect(cornerRadius: 8))
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(chosen ? Color.brand : Color.cardBorder))
             .contentShape(.rect(cornerRadius: 8))
@@ -819,7 +830,6 @@ private struct StepCount: View {
                 .monospacedDigit()
                 .lineLimit(1)
                 .fixedSize()
-                .dynamicTypeSize(...DynamicTypeSize.accessibility2)
         }
         .opacity(counted ? 1 : 0)
         .accessibilityHidden(!counted)
@@ -910,12 +920,12 @@ private struct DisplayText: View {
         let points = long ? Welcome.clamp(40, size.width * 0.07, 80) : Welcome.clamp(52, size.width * 0.09, 96)
         Text(verbatim: text)
             .font(.inter(.semibold, size: points, relativeTo: .largeTitle))
+            // `leading-[1.02]`: Inter's own leading is about 1.21.
+            .lineHeight(.multiple(factor: 1.02))
             .tracking(-0.04 * points)
             .foregroundStyle(.inkStrong)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
-            // Already the largest type in the app; past this a word no longer fits a phone's width.
-            .dynamicTypeSize(...DynamicTypeSize.accessibility1)
     }
 }
 
@@ -942,11 +952,12 @@ private struct QuestionHeading: View {
         let points = Welcome.clamp(34, size.width * 0.05, 56)
         Text(verbatim: text)
             .font(.inter(.semibold, size: points, relativeTo: .largeTitle))
+            // `leading-[1.08]`.
+            .lineHeight(.multiple(factor: 1.08))
             .tracking(-0.035 * points)
             .foregroundStyle(.inkStrong)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
-            .dynamicTypeSize(...DynamicTypeSize.accessibility2)
     }
 }
 

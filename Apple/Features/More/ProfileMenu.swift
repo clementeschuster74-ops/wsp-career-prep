@@ -57,10 +57,12 @@ struct ProfileButton: View {
 
     @Environment(RoleStore.self) private var roleStore
     @Environment(LearnerStore.self) private var learnerStore
+    @Environment(\.shellRevealed) private var revealed
     @State private var open = false
 
     var body: some View {
         let name = Student.studentName(learnerStore.learner.name)
+        let label = "\(name), \(roleStore.role): profile and settings"
         // The avatar alone, not a Label: a bar shows a Label's title when its icon isn't an image.
         Button {
             open = true
@@ -69,8 +71,18 @@ struct ProfileButton: View {
                 .frame(minWidth: 44, minHeight: 44)
                 .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        .accessibilityLabel("\(name), \(roleStore.role): profile and settings")
+        .buttonStyle(.borderless)
+        // One element with the full label (the initials are hidden). A bar item keeps its size at
+        // accessibility text sizes, so a long press shows the system's large content viewer, as
+        // the bar's own buttons do.
+        .accessibilityLabel(label)
+        .accessibilityShowsLargeContentViewer {
+            Label(label, systemImage: "person.crop.circle")
+        }
+        // The bar sits behind the welcome until the student goes in: out of reach until then, as
+        // the rest of the app is (AppShell's `shellRevealed`).
+        .accessibilityHidden(!revealed)
+        .disabled(!revealed)
         .popover(isPresented: Binding(get: { open && inSidebar }, set: { open = $0 })) {
             ProfileCard(focusesRole: true)
                 .frame(minWidth: 300, idealWidth: 320, minHeight: 420, idealHeight: 640)

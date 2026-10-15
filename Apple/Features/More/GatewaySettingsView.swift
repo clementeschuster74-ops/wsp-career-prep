@@ -130,7 +130,7 @@ struct GatewaySettingsView: View {
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                         .contentShape(.rect)
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.borderless)
                     .disabled(model.status == .checking)
                 } header: {
                     heading("Connection")

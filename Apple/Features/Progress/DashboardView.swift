@@ -133,10 +133,12 @@ struct PanelRows<Item, ID: Hashable, Row: View>: View {
 /// web's. Decorative, as on the web: the figure beside it is what VoiceOver reads.
 struct Bar: View {
     let value: Double
+    /// The web's `h-1.5`; the placement runner's is `h-1`.
+    var height: CGFloat = 6
 
     var body: some View {
         ProgressView(value: Double(DashboardRules.fill(value)), total: 100)
-            .progressViewStyle(MeterStyle())
+            .progressViewStyle(MeterStyle(height: height))
             .motion(Motion.morph, value: value)
             .accessibilityHidden(true)
     }
@@ -375,7 +377,7 @@ private struct GoalsForm: View {
 
 /// The web's `<input type="date">`, which may be empty (no interview yet), on the Welcome's day
 /// helpers (`Welcome.day`, `Welcome.dayText`). Set, it is the system's compact date picker with a
-/// clear button beside it; empty, a button with the web's "mm/dd/yyyy" that starts it on today.
+/// clear button beside it; empty, the web's field with "mm/dd/yyyy", a button that starts it on today.
 private struct DateField: View {
     @Binding var date: String
 
@@ -400,10 +402,13 @@ private struct DateField: View {
             Button {
                 date = Welcome.dayText(Date(timeIntervalSince1970: Progress.now() / 1000))
             } label: {
+                // The web's field: 14 pt Ink Strong on Surface in the Control Border box
+                // (Dashboard.tsx:216-217).
                 Text(verbatim: "mm/dd/yyyy")
+                    .font(.inter(.regular, size: 14, relativeTo: .subheadline))
+                    .foregroundStyle(.inkStrong)
             }
-            .buttonStyle(.bordered)
-            .tint(.muted)
+            .outlineButton(.box, border: .controlBorder)
             .accessibilityLabel("Interview date")
             .accessibilityValue("None")
         }
@@ -457,7 +462,7 @@ struct MockSummary: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(RoundedRectangle(cornerRadius: 8))
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(.borderless)
                     #if os(iOS)
                     .hoverEffect(.highlight)
                     #endif
