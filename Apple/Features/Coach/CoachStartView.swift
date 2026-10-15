@@ -32,8 +32,9 @@ import SwiftUI
 // place of the in-page h1, the switch is the bar's centre item, and New conversation is its
 // trailing item. At accessibility sizes the switch drops back into the page as its first row. The
 // 760 pt column stays, with the starters just above the composer as on the web.
-// Layout: the gap between the greeting and the starters is the screen's height less what's above
-// and below it, measured (the web's `margin-top: auto`); a Spacer can't grow inside a ScrollView.
+// Layout: the page is at least the screen's height, and a Spacer between the greeting and the
+// starters takes what's left (the web's `margin-top: auto`); nothing is measured, so a switch moves
+// nothing above the starters.
 // Native touches: large title on iPhone; New conversation as its own glass bar item; the web's
 // Chat | Study switch (CoachSwitch.tsx, C-02) is the system's segmented control, tinted Bankers'
 // Green, with a selection haptic; on iPad and Mac the title and the switch in the system bar
@@ -66,11 +67,6 @@ struct CoachStartView: View {
     @State private var speech = SpeechRecognizer()
     @State private var viewport: CGFloat = 0
     @State private var width: CGFloat = 0
-    /// Heights of the switch row (counted only while it is in the page), the greeting and the
-    /// starters, for the gap that puts the starters just above the composer.
-    @State private var headerHeight: CGFloat = 0
-    @State private var greetingHeight: CGFloat = 0
-    @State private var actionsHeight: CGFloat = 0
     @FocusState private var field: Bool
     /// focusComposer is used once per mount, not on every return to the screen.
     @State private var focusUsed = false
@@ -115,13 +111,13 @@ struct CoachStartView: View {
                         .frame(maxWidth: regular ? 320 : .infinity)
                         .padding(.top, regular ? 12 : 4)
                         .padding(.bottom, 12)
-                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
                 }
                 intro
                     .accessibilityElement(children: .contain)
                     .accessibilityLabel(mode.name)
             }
-            .frame(maxWidth: 1120)
+            // Fills the screen when it all fits, so the starters sit just above the composer.
+            .frame(maxWidth: 1120, minHeight: viewport, alignment: .top)
             .padding(.horizontal, gutter)
             .frame(maxWidth: .infinity, alignment: .top)
         }
@@ -202,14 +198,8 @@ struct CoachStartView: View {
     private var intro: some View {
         VStack(alignment: .leading, spacing: 0) {
             CoachGreeting(mode: mode, role: roles.role)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { greetingHeight = $0 }
-            Color.clear
-                .frame(height: Self.gap(
-                    viewport: viewport, above: (switchInBar ? 0 : headerHeight) + Self.introTop + greetingHeight,
-                    actions: actionsHeight))
-                .accessibilityHidden(true)
+            Spacer(minLength: 0)
             actions
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { actionsHeight = $0 }
         }
         .frame(maxWidth: 760, alignment: .top)
         .padding(.top, Self.introTop)
@@ -218,12 +208,6 @@ struct CoachStartView: View {
 
     /// The greeting's distance below the header (`padding-top: 32px`).
     nonisolated static let introTop: CGFloat = 32
-
-    /// The space between the greeting and the starters: what the screen has left once the header,
-    /// the greeting and the starters are in, none when they don't fit (then the screen scrolls).
-    nonisolated static func gap(viewport: CGFloat, above: CGFloat, actions: CGFloat) -> CGFloat {
-        max(0, viewport - above - actions)
-    }
 
     @ViewBuilder private var actions: some View {
         Group {
