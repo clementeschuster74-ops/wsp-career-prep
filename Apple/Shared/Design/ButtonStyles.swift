@@ -3,7 +3,8 @@ import SwiftUI
 /// The web's four pill buttons (src/components/shared/buttons.ts) as the system's buttons, in the
 /// web's colours and type: Ink Strong and Bankers' Green filled (`.borderedProminent`), the hairline
 /// one (`.bordered`) and the bare one (`.borderless`), all capsules. Disabled, hover, press and focus
-/// are the system's. For a full-width action add `.controlSize(.large)` and a full-width label.
+/// are the system's. On iPhone and iPad they are the large control size, the web's 44 pt touch
+/// target; the Mac keeps the system size. A caller can set another size inside the modifier.
 ///
 ///     Button("Start a mock interview", action: start).pillButton(.brand)
 enum PillKind: Sendable {
@@ -30,6 +31,9 @@ private struct PillButtonModifier: ViewModifier {
     func body(content: Content) -> some View {
         styled(content)
             .buttonBorderShape(.capsule)
+            #if os(iOS)
+            .controlSize(.large)
+            #endif
             // Medium for the filled kinds, regular for the others, at the label size, as on the web.
             .font(.inter(kind == .primary || kind == .brand ? .medium : .regular, size: TextStyle.label.size, relativeTo: .footnote))
     }
@@ -188,7 +192,6 @@ private struct PillLabelStyle: LabelStyle {
         Button("Show solution") {}.pillButton(.secondary)
         Button("Edit goals") {}.pillButton(.quiet)
         Button("Check answer") {}.pillButton(.primary).disabled(true)
-        Button("Start drill") {}.pillButton(.brand).controlSize(.large)
     }
     .padding(24)
     .frame(maxWidth: .infinity, maxHeight: .infinity)
