@@ -7,7 +7,7 @@ import Testing
 /// written by question-walk.goldens.tsx from QuestionBank's props to QuestionDetail and the
 /// addresses its ways out navigate to. The rest ports QuestionDetail.test.tsx's logic: marks one at
 /// most, "1 of 2" with Back disabled and Next to the next question, the … menu's order, a note
-/// saved then shown, the docked Coach's width rules, and the page's one drill model.
+/// saved then shown, the docked Coach's width rules, and the page's one drill model and its end.
 @MainActor
 struct QuestionDetailTests {
     struct Golden: Decodable {
@@ -171,5 +171,21 @@ struct QuestionDetailTests {
         #expect(DrillSlot.change(model: "acc-1", open: true, question: "acc-2") == .make)
         #expect(DrillSlot.change(model: "acc-1", open: false, question: "acc-1") == .end)
         #expect(DrillSlot.change(model: nil, open: false, question: "acc-1") == .keep)
+    }
+
+    /// The page's state going (the page left for good, not just under the drill's cover) ends its
+    /// drill: the interviewer's voice stops.
+    @Test func theDrillEndsWithThePageState() async throws {
+        let (catalog, x) = try await DrillPanelTests.acc5()
+        let h = DrillPanelTests.Harness(catalog: catalog)
+        defer { h.clean() }
+        var holder: DrillHolder? = DrillHolder()
+        holder?.model = h.model(x, .chat)
+        h.voice.speaking = true
+        await Task.yield()
+        #expect(h.voice.speaking)
+        holder = nil
+        for _ in 0..<1_000 where h.voice.speaking { await Task.yield() }
+        #expect(!h.voice.speaking)
     }
 }
