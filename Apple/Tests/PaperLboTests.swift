@@ -10,7 +10,8 @@ struct PaperLboTests {
 
     @Test func everySeedMakesACase() throws {
         for seed in 1...500 {
-            let foundation = try #require(PaperLbo.calculateLbo(try #require(PaperLbo.caseFor("foundation-\(seed)"))))
+            let foundationCase = try #require(PaperLbo.caseFor("foundation-\(seed)"))
+            let foundation = try #require(PaperLbo.calculateLbo(foundationCase))
             #expect((foundation.moic * 4).rounded() == foundation.moic * 4 && foundation.moic >= 1.25, "foundation-\(seed)")
             let advanced = try #require(PaperLbo.caseFor("advanced-\(seed)"))
             let r = try #require(PaperLbo.calculateLbo(advanced))
@@ -50,7 +51,8 @@ struct PaperLboTests {
         let baseline = try #require(PaperLbo.calculateLbo(PaperLbo.LBO_CASES[0]))
         #expect(baseline.entryEquity == 400 && baseline.exitEquity == 800 && baseline.moic == 2)
         #expect(abs(baseline.irrPercent - 14.869835499703509) < 1e-9)
-        let advanced = try #require(PaperLbo.calculateLbo(try #require(PaperLbo.caseFor("advanced-42"))))
+        let advancedCase = try #require(PaperLbo.caseFor("advanced-42"))
+        let advanced = try #require(PaperLbo.calculateLbo(advancedCase))
         #expect(abs(advanced.fees - 20.25) < 1e-9)
         #expect(abs(advanced.moic - 2.8447550721153863) < 1e-9)
         #expect(abs(advanced.irrPercent - 19.034854858116866) < 1e-9)

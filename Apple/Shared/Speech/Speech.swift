@@ -258,7 +258,7 @@ import Synchronization
         private let audioDeadline: Duration
         private var check: Task<Bool, Never>?
 
-        init(
+        nonisolated init(
             status: @escaping @Sendable () async -> Bool,
             audio: @escaping @Sendable (String) async -> Data?,
             statusDeadline: Duration = .seconds(5),

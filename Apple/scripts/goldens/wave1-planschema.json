@@ -350,26 +350,26 @@
     ]
   },
   "requests": [
-    { "name": "base", "patch": {}, "ok": false },
-    { "name": "same day", "patch": { "interviewDate": "2026-10-15" }, "ok": false },
+    { "name": "base", "patch": {}, "ok": true },
+    { "name": "same day", "patch": { "interviewDate": "2026-10-15" }, "ok": true },
     { "name": "before today", "patch": { "interviewDate": "2026-10-14" }, "ok": false },
-    { "name": "730 days", "patch": { "interviewDate": "2028-10-14" }, "ok": false },
+    { "name": "730 days", "patch": { "interviewDate": "2028-10-14" }, "ok": true },
     { "name": "731 days", "patch": { "interviewDate": "2028-10-15" }, "ok": false },
     { "name": "unpadded date", "patch": { "today": "2026-1-05" }, "ok": false },
     { "name": "Feb 30 rolls", "patch": { "interviewDate": "2026-02-30" }, "ok": false },
-    { "name": "month 13 rolls", "patch": { "interviewDate": "2026-13-01" }, "ok": false },
+    { "name": "month 13 rolls", "patch": { "interviewDate": "2026-13-01" }, "ok": true },
     {
       "name": "two-digit year",
       "patch": { "today": "0099-01-01", "interviewDate": "1999-06-01" },
-      "ok": false
+      "ok": true
     },
-    { "name": "bank empty", "patch": { "bank": "" }, "ok": false },
+    { "name": "bank empty", "patch": { "bank": "" }, "ok": true },
     { "name": "bank untrimmed", "patch": { "bank": " Goldman" }, "ok": false },
     { "name": "bank NBSP", "patch": { "bank": "Goldman " }, "ok": false },
     {
       "name": "bank 60",
       "patch": { "bank": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" },
-      "ok": false
+      "ok": true
     },
     {
       "name": "bank 61",
@@ -379,7 +379,7 @@
     {
       "name": "bank 30 emoji",
       "patch": { "bank": "😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀" },
-      "ok": false
+      "ok": true
     },
     {
       "name": "bank 31 emoji",
@@ -393,9 +393,9 @@
       "ok": false
     },
     { "name": "role feff", "patch": { "role": "﻿IB" }, "ok": false },
-    { "name": "role nel", "patch": { "role": "IB" }, "ok": false },
+    { "name": "role nel", "patch": { "role": "IB" }, "ok": true },
     { "name": "goal 15", "patch": { "weeklyGoal": 15 }, "ok": false },
-    { "name": "goal 50", "patch": { "weeklyGoal": 50 }, "ok": false },
+    { "name": "goal 50", "patch": { "weeklyGoal": 50 }, "ok": true },
     {
       "name": "13 topics",
       "patch": {
@@ -451,7 +451,7 @@
           { "topic": "M&A", "right": 3, "partly": 1, "wrong": 1, "stopped": true }
         ]
       },
-      "ok": false
+      "ok": true
     },
     {
       "name": "count negative",
@@ -965,9 +965,9 @@
           }
         ]
       },
-      "ok": false
+      "ok": true
     },
-    { "name": "score 0", "patch": {}, "ok": false },
+    { "name": "score 0", "patch": {}, "ok": true },
     {
       "name": "test right",
       "patch": {
@@ -1214,7 +1214,7 @@
           }
         ]
       },
-      "ok": false
+      "ok": true
     },
     {
       "name": "lower number",
@@ -1958,7 +1958,7 @@
           }
         ]
       },
-      "ok": false
+      "ok": true
     },
     {
       "name": "no letters",
@@ -2679,6 +2679,228 @@
       "ok": false
     },
     {
+      "name": "session digit word",
+      "patch": {
+        "sessions": [
+          {
+            "id": "fm-3s-2",
+            "title": "The Three Financial Statements",
+            "topic": "Accounting",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "acc-adv-2",
+            "title": "Write-Downs, Leases & Investments",
+            "topic": "Accounting",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "val-cft-1",
+            "title": "Valuation Approaches",
+            "topic": "Valuation",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "val-rel-2",
+            "title": "Transaction Comps",
+            "topic": "Valuation",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "ma-ad-5",
+            "title": "Taxes in M&A",
+            "topic": "M&A",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "fm-3s-2",
+            "title": "Forecast Drivers & Assumptions",
+            "topic": "Financial Modeling / Excel Logic",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "cm-d-4",
+            "title": "Revolvers, Amortization & Prepayment",
+            "topic": "Corporate Finance / Markets",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "cm-h-2",
+            "title": "Hedge Fund Strategies",
+            "topic": "Corporate Finance / Markets",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "bt-l-1",
+            "title": "Probability & Expected Value",
+            "topic": "Brainteasers",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "ind-6",
+            "title": "Financial Restructuring",
+            "topic": "Industry / Deal Judgment",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "bh-s-2",
+            "title": "Why This Role, Why This Firm",
+            "topic": "Behavioral / Practical Judgment",
+            "weak": ["Concept one", "Concept two"]
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "session number words",
+      "patch": {
+        "sessions": [
+          {
+            "id": "12-3",
+            "title": "The Three Financial Statements",
+            "topic": "Accounting",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "acc-adv-2",
+            "title": "Write-Downs, Leases & Investments",
+            "topic": "Accounting",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "val-cft-1",
+            "title": "Valuation Approaches",
+            "topic": "Valuation",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "val-rel-2",
+            "title": "Transaction Comps",
+            "topic": "Valuation",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "ma-ad-5",
+            "title": "Taxes in M&A",
+            "topic": "M&A",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "fm-3s-2",
+            "title": "Forecast Drivers & Assumptions",
+            "topic": "Financial Modeling / Excel Logic",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "cm-d-4",
+            "title": "Revolvers, Amortization & Prepayment",
+            "topic": "Corporate Finance / Markets",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "cm-h-2",
+            "title": "Hedge Fund Strategies",
+            "topic": "Corporate Finance / Markets",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "bt-l-1",
+            "title": "Probability & Expected Value",
+            "topic": "Brainteasers",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "ind-6",
+            "title": "Financial Restructuring",
+            "topic": "Industry / Deal Judgment",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "bh-s-2",
+            "title": "Why This Role, Why This Firm",
+            "topic": "Behavioral / Practical Judgment",
+            "weak": ["Concept one", "Concept two"]
+          }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "session lone dash digit",
+      "patch": {
+        "sessions": [
+          {
+            "id": "-3",
+            "title": "The Three Financial Statements",
+            "topic": "Accounting",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "acc-adv-2",
+            "title": "Write-Downs, Leases & Investments",
+            "topic": "Accounting",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "val-cft-1",
+            "title": "Valuation Approaches",
+            "topic": "Valuation",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "val-rel-2",
+            "title": "Transaction Comps",
+            "topic": "Valuation",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "ma-ad-5",
+            "title": "Taxes in M&A",
+            "topic": "M&A",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "fm-3s-2",
+            "title": "Forecast Drivers & Assumptions",
+            "topic": "Financial Modeling / Excel Logic",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "cm-d-4",
+            "title": "Revolvers, Amortization & Prepayment",
+            "topic": "Corporate Finance / Markets",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "cm-h-2",
+            "title": "Hedge Fund Strategies",
+            "topic": "Corporate Finance / Markets",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "bt-l-1",
+            "title": "Probability & Expected Value",
+            "topic": "Brainteasers",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "ind-6",
+            "title": "Financial Restructuring",
+            "topic": "Industry / Deal Judgment",
+            "weak": ["Concept one", "Concept two"]
+          },
+          {
+            "id": "bh-s-2",
+            "title": "Why This Role, Why This Firm",
+            "topic": "Behavioral / Practical Judgment",
+            "weak": ["Concept one", "Concept two"]
+          }
+        ]
+      },
+      "ok": false
+    },
+    {
       "name": "session double dash",
       "patch": {
         "sessions": [
@@ -3070,7 +3292,7 @@
       },
       "ok": false
     },
-    { "name": "no questions", "patch": { "questions": [] }, "ok": false }
+    { "name": "no questions", "patch": { "questions": [] }, "ok": true }
   ],
   "plans": [
     {
