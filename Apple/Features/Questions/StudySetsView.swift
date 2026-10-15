@@ -24,7 +24,7 @@ import SwiftUI
 // - Dialogs become native sheets with the web dialog's title, fields and copy; their footer
 //   buttons (Cancel / Save, Cancel / Make set, Done) move to the sheet's toolbar, as every sheet in
 //   the app does, and the web's two selects become the system's menu pickers under their labels.
-//   Add to set's checkboxes are rows with the system checkmark (the system checkbox on the Mac).
+//   Add to set's checkboxes are rows with a checkmark (the system checkbox on the Mac).
 //   Delete's confirm is the system alert (`Confirm`).
 // iPad and Mac follow Laptop L: the same column at up to 1120 pt inside the page gutter, and the
 // heading, Practice in order and ⋯ on one line.
@@ -941,7 +941,6 @@ struct AddToSetSheet: View {
 
     @Environment(ProgressStore.self) private var progress
     @Environment(\.dismiss) private var dismiss
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var name = ""
     @FocusState private var nameFocused: Bool
 
@@ -954,31 +953,9 @@ struct AddToSetSheet: View {
                     if !sets.isEmpty {
                         VStack(spacing: 0) {
                             ForEach(sets) { s in
-                                Toggle(isOn: Binding(
-                                    get: { s.items.contains(question.id) },
-                                    set: { _ in progress.toggleInSet(s.id, question.id) }
-                                )) {
-                                    HStack(spacing: 12) {
-                                        Text(s.name)
-                                            .font(.custom(TextStyle.Weight.regular.postScriptName, size: 14, relativeTo: .subheadline))
-                                            .foregroundStyle(.ink)
-                                            .frame(maxWidth: .infinity, alignment: .leading)
-                                            .fixedSize(horizontal: false, vertical: true)
-                                        Text(StudySets.countLabel(s.items.count))
-                                            .font(.custom(TextStyle.Weight.regular.postScriptName, size: 12.5, relativeTo: .caption))
-                                            .monospacedDigit()
-                                            .foregroundStyle(.muted)
-                                            // The count rolls to its new value (a fade with Reduce Motion).
-                                            .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(s.items.count)))
-                                            .motion(Motion.control, value: s.items.count)
-                                    }
+                                SetCheckRow(set: s, checked: s.items.contains(question.id)) {
+                                    progress.toggleInSet(s.id, question.id)
                                 }
-                                #if os(macOS)
-                                .toggleStyle(.checkbox)
-                                .padding(.vertical, 4)
-                                #else
-                                .toggleStyle(CheckRowStyle())
-                                #endif
                             }
                         }
                         .padding(.top, 8)
@@ -1022,45 +999,57 @@ struct AddToSetSheet: View {
     }
 }
 
-#if os(iOS)
-/// A multi-select row on iPhone and iPad (`min-h-11`, `gap-3`, a row fill under the pointer): the
-/// label, then the system's list checkmark in Bankers' Green while checked. VoiceOver hears a
-/// toggle. The Mac uses the system checkbox (`.toggleStyle(.checkbox)`).
-private struct CheckRowStyle: ToggleStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        CheckRow(configuration: configuration)
+/// One set in Add to set: its name and question count, checked when the question is in it. A
+/// system checkbox on the Mac; on iPhone and iPad a row with the system's list checkmark in
+/// Bankers' Green, as iOS shows a multiple choice. VoiceOver hears a selected button.
+private struct SetCheckRow: View {
+    let set: Progress.StudySet
+    let checked: Bool
+    let toggle: () -> Void
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        #if os(macOS)
+        Toggle(isOn: Binding(get: { checked }, set: { _ in toggle() })) { label }
+            .toggleStyle(.checkbox)
+            .padding(.vertical, 4)
+        #else
+        Button(action: toggle) {
+            HStack(spacing: 12) {
+                label
+                // Hidden, not removed, while unchecked, so the count doesn't shift.
+                Image(systemName: "checkmark")
+                    .font(.body.weight(.semibold))
+                    .foregroundStyle(.brand)
+                    .opacity(checked ? 1 : 0)
+                    .accessibilityHidden(true)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityAddTraits(checked ? .isSelected : [])
+        #endif
     }
 
-    private struct CheckRow: View {
-        let configuration: ToggleStyleConfiguration
-        @State private var hovering = false
-
-        var body: some View {
-            Button { configuration.isOn.toggle() } label: {
-                HStack(spacing: 12) {
-                    configuration.label
-                    // Hidden, not removed, while unchecked, so the count doesn't shift.
-                    Image(systemName: "checkmark")
-                        .font(.body.weight(.semibold))
-                        .foregroundStyle(Color.brand)
-                        .opacity(configuration.isOn ? 1 : 0)
-                        .accessibilityHidden(true)
-                }
-                .padding(.horizontal, 8)
-                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                .background(hovering ? Color.row : Color.clear, in: .rect(cornerRadius: 8))
-                .contentShape(.rect(cornerRadius: 8))
-            }
-            .buttonStyle(.plain)
-            .padding(.horizontal, -8)
-            .onHover { hovering = $0 }
-            .accessibilityRepresentation {
-                Toggle(isOn: configuration.$isOn) { configuration.label }
-            }
+    private var label: some View {
+        HStack(spacing: 12) {
+            Text(set.name)
+                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 14, relativeTo: .subheadline))
+                .foregroundStyle(.ink)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(StudySets.countLabel(set.items.count))
+                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 12.5, relativeTo: .caption))
+                .monospacedDigit()
+                .foregroundStyle(.muted)
+                // The count rolls to its new value (a fade with Reduce Motion).
+                .contentTransition(reduceMotion ? .opacity : .numericText(value: Double(set.items.count)))
+                .motion(Motion.control, value: set.items.count)
         }
     }
 }
-#endif
 
 /// Make a set with AI (Q-50, Q-51): what to practice (up to 1,000 characters), how many questions
 /// and the mix; Make set asks the Coach and opens the set it makes. Every failure shows in place
