@@ -142,7 +142,8 @@ struct Bar: View {
     }
 }
 
-/// The web's meter: the track and the fill, both capsules, 6 pt tall.
+/// The web's meter: the track and the fill, both capsules, 6 pt tall. Where a meter isn't hidden,
+/// VoiceOver reads it as the system's progress view, with the same value as a percent.
 private struct MeterStyle: ProgressViewStyle {
     func makeBody(configuration: Configuration) -> some View {
         Capsule()
@@ -154,6 +155,10 @@ private struct MeterStyle: ProgressViewStyle {
                         .fill(.meter)
                         .frame(width: geo.size.width * (configuration.fractionCompleted ?? 0))
                 }
+            }
+            .accessibilityRepresentation {
+                ProgressView(value: configuration.fractionCompleted)
+                    .progressViewStyle(.linear)
             }
     }
 }
