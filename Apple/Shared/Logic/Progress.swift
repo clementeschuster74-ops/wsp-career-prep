@@ -592,9 +592,10 @@ enum Progress {
         return encoder
     }
 
+    /// JSONDecoder, not JSONSerialization: JSONSerialization drops a U+FEFF that starts a string,
+    /// which JavaScript keeps (a note starting with one, or the plan check's trim of a role).
     static func parse(_ data: Data) -> Raw? {
-        (try? JSONSerialization.jsonObject(with: repairingLoneSurrogates(data), options: .fragmentsAllowed))
-            .map(Raw.init(any:))
+        try? JSONDecoder().decode(Raw.self, from: repairingLoneSurrogates(data))
     }
 
     /// JSON text with each unpaired `\uD800`–`\uDFFF` escape replaced by `\uFFFD`. JavaScript keeps a
@@ -697,17 +698,6 @@ enum Progress {
         case string(String)
         case array([Raw])
         case object([String: Raw])
-
-        init(any: Any) {
-            switch any {
-            case let n as NSNumber:
-                self = CFGetTypeID(n) == CFBooleanGetTypeID() ? .bool(n.boolValue) : .number(n.doubleValue)
-            case let s as String: self = .string(s)
-            case let a as [Any]: self = .array(a.map(Raw.init(any:)))
-            case let o as [String: Any]: self = .object(o.mapValues(Raw.init(any:)))
-            default: self = .null
-            }
-        }
 
         init(from decoder: any Decoder) throws {
             let c = try decoder.singleValueContainer()

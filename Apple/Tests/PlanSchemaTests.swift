@@ -58,6 +58,8 @@ struct PlanSchemaTests {
         #expect(!ok { $0.weeklyGoal = 15 })
         #expect(!ok { $0.bank = "Goldman " })
         #expect(!ok { $0.role = "" })
+        // The web's trim strips U+FEFF, so a role starting with one is untrimmed.
+        #expect(!ok { $0.role = "\u{FEFF}IB" })
         #expect(!ok { $0.today = "2026-1-09" })
         #expect(ok { $0.interviewDate = "2026-10-32" })
         #expect(!ok { $0.questions[0].number = "acc-1" })
