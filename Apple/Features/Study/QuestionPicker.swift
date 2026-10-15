@@ -20,8 +20,8 @@ import SwiftUI
 // - At accessibility sizes the two selects stack, and a row's number, topic and meta stack above
 //   its wording, so nothing truncates. No match is the system empty-state layout with the web's line.
 // - The attached question keeps the web's chip above the field: number · topic, two lines of
-//   wording, Show/Hide answer and Remove; opened, Full answer | Key points (16 pt labels, the web's
-//   phone size) over the answer, which scrolls inside at most 200 pt.
+//   wording, Show/Hide answer and Remove; opened, Full answer | Key points (the system's segmented
+//   control, in its own type) over the answer, which scrolls inside at most 200 pt.
 // iPad and Mac follow Laptop L: the dialog is a form sheet (the web's 560 × 640 card); the Coach's
 // panel is a system popover as wide as the composer and no taller than the room above it (at most
 // 560 pt), which gives the web's Escape and click-outside closing. A Mac sheet or popover has no
@@ -443,11 +443,9 @@ struct AttachedQuestion: View {
     }
 
     @Environment(\.content) private var catalog
-    @Environment(\.isRegularWidth) private var isRegularWidth
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var view: AnswerView = .full
     @State private var appeared = false
-    @Namespace private var pill
 
     init(question: Question, open: Bool, onToggle: @escaping () -> Void, onRemove: @escaping () -> Void) {
         self.question = question
@@ -490,10 +488,10 @@ struct AttachedQuestion: View {
         HStack(spacing: 2) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: "\(question.number) · \(topic)")
-                    .font(inter(12.5, .medium))
+                    .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
                     .foregroundStyle(.muted)
                 Text(question.q)
-                    .font(inter(14, relativeTo: .subheadline))
+                    .font(.inter(.regular, size: 14, relativeTo: .subheadline))
                     .lineSpacing(3)
                     .foregroundStyle(.inkStrong)
                     .lineLimit(2)
@@ -516,14 +514,17 @@ struct AttachedQuestion: View {
         }
     }
 
+    /// An icon button in the web's muted icon color, 44 pt round; the system draws its press,
+    /// hover and focus.
     private func headButton<Icon: View>(_ label: String, action: @escaping () -> Void, @ViewBuilder icon: () -> Icon) -> some View {
         Button(action: action) {
             icon()
                 .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Color.iconMuted)
                 .frame(width: 44, height: 44)
-                .contentShape(Circle())
+                .contentShape(.circle)
         }
-        .buttonStyle(HoverStyle(radius: 22, fill: false, tint: true))
+        .buttonStyle(.borderless)
         .accessibilityLabel(label)
         .help(label)
     }
@@ -558,7 +559,7 @@ struct AttachedQuestion: View {
                     .frame(maxWidth: .infinity)
             } else {
                 Text(question.a)
-                    .font(inter(14, relativeTo: .subheadline))
+                    .font(.inter(.regular, size: 14, relativeTo: .subheadline))
                     .lineSpacing(5)
                     .foregroundStyle(.cardBody)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -570,77 +571,18 @@ struct AttachedQuestion: View {
         .padding(.bottom, 16)
     }
 
-    /// The web's coach-switch: a pill per view in a bordered capsule; the current one's soft green
-    /// pill slides to the next.
+    /// The web's coach-switch (Full answer | Key points) as the system's segmented control, named
+    /// "Answer view" as the web's is. The system gives the arrow keys and VoiceOver's selected state.
     private var answerSwitch: some View {
-        HStack(spacing: 0) {
+        Picker("Answer view", selection: $view.animation(Motion.resolved(Motion.reveal, reduceMotion: reduceMotion))) {
             ForEach(tabs) { tab in
-                let selected = tab.id == view
-                Button {
-                    withAnimation(Motion.resolved(Motion.reveal, reduceMotion: reduceMotion)) { view = tab.id }
-                } label: {
-                    Text(tab.label)
-                        .font(inter(isRegularWidth ? 13 : 16, .medium))
-                        .foregroundStyle(selected ? Color.brand : Color.cardBody)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                        .padding(.horizontal, 18)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .background {
-                            if selected {
-                                Capsule()
-                                    .fill(.brandSoft)
-                                    .overlay(Capsule().strokeBorder(.brand))
-                                    .padding(4)
-                                    .matchedGeometryEffect(id: "pill", in: pill)
-                            }
-                        }
-                        .contentShape(Capsule())
-                }
-                .buttonStyle(.plain)
-                .accessibilityAddTraits(selected ? [.isSelected] : [])
+                Text(tab.label).tag(tab.id)
             }
         }
-        .background(.surface, in: Capsule())
-        .overlay(Capsule().strokeBorder(.controlBorder))
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Answer view")
+        .pickerStyle(.segmented)
+        .labelsHidden()
+        .tint(.brand)
     }
-}
-
-// MARK: - Shared bits
-
-/// The web's hover and press: a row-colored fill and/or the label turning ink-strong from icon-muted.
-private struct HoverStyle: ButtonStyle {
-    var radius: CGFloat
-    var fill = true
-    var tint = false
-
-    func makeBody(configuration: Configuration) -> some View {
-        HoverBody(configuration: configuration, radius: radius, fill: fill, tint: tint)
-    }
-
-    private struct HoverBody: View {
-        let configuration: ButtonStyleConfiguration
-        let radius: CGFloat
-        let fill: Bool
-        let tint: Bool
-        @State private var hovering = false
-
-        var body: some View {
-            let lit = hovering || configuration.isPressed
-            configuration.label
-                .foregroundStyle(tint ? (lit ? Color.inkStrong : Color.iconMuted) : Color.inkStrong)
-                .background(fill && lit ? Color.row : Color.clear, in: RoundedRectangle(cornerRadius: radius))
-                .onHover { hovering = $0 }
-                .motion(Motion.feedback, value: lit)
-        }
-    }
-}
-
-/// Inter at an exact web size where no `TextStyle` matches, scaling with Dynamic Type.
-private func inter(_ size: CGFloat, _ weight: TextStyle.Weight = .regular, relativeTo style: Font.TextStyle = .footnote) -> Font {
-    .custom(weight.postScriptName, size: size, relativeTo: style)
 }
 
 // MARK: - Previews
