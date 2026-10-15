@@ -154,7 +154,7 @@ private struct LoadFailed: View {
                 .textStyle(.body)
                 .foregroundStyle(.cardBody)
             Button("Try again", action: retry)
-                .buttonStyle(.secondary)
+                .pillButton(.secondary)
                 .padding(.top, 12)
         }
         .multilineTextAlignment(.center)
