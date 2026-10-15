@@ -626,7 +626,9 @@ private struct SessionScreen: View {
             current: model.current,
             conversations: Progress.conversationsFor(progress.state, lessonId),
             open: model.context.id,
-            onOpenConversation: { id in router.open(.studySession(lesson: lessonId, conversation: id)) },
+            // Switching conversations replaces the screen, so Back leaves the session (native spec
+            // N15) instead of walking the conversations already seen.
+            onOpenConversation: { id in router.replace(with: .studySession(lesson: lessonId, conversation: id)) },
             onNewConversation: model.spoke ? { @MainActor in startNew(lessonId) } : nil
         )
     }
@@ -919,11 +921,11 @@ private struct SessionScreen: View {
         drafts[draftKey] = ""
     }
 
-    /// New conversation: a new one opens; how each concept stands is kept (S-42).
+    /// New conversation: a new one replaces this one; how each concept stands is kept (S-42).
     private func startNew(_ lessonId: String) {
         speech.stop()
         drafts[draftKey] = ""
-        router.open(.studySession(lesson: lessonId, conversation: "new"))
+        router.replace(with: .studySession(lesson: lessonId, conversation: "new"))
     }
 }
 
