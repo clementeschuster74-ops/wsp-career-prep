@@ -1090,7 +1090,8 @@ private struct ToolbarSearch: ViewModifier {
 
 /// The toolbar's items left to right, wrapping onto new lines, each line centered vertically (the
 /// web's `flex-wrap items-center`; SwiftUI has no wrapping layout). The last item (Filters with its
-/// chips) takes the rest of its line, so its chips flow beside it.
+/// chips) takes the rest of its line, so its chips flow beside it; the Filters button keeps its own
+/// width, so where it doesn't fit there the menu starts the next line.
 private struct ToolbarFlow: Layout {
     var spacing: CGFloat
 
