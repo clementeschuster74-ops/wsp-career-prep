@@ -25,7 +25,9 @@ taken for a new student with no progress, so a shot shows the screen, not always
 
 Not listed: buttons, selects and inputs that the web's touch rule (`src/index.css:2251-2262`)
 already makes 44 px at 700 px and below and on any touch screen. Native follows that rule: 44 pt
-on iPhone and iPad, the web's own size on the Mac.
+on iPhone and iPad, the web's own size on the Mac. The one Mac exception is the pill buttons: as
+system buttons (`pillButton`, clemente's native-components rule) they take the Mac's own control
+height, not the web's 36 px.
 
 ## Navigation changes
 
