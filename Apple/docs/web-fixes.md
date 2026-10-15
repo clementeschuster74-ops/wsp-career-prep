@@ -27,7 +27,9 @@ Not listed: buttons, selects and inputs that the web's touch rule (`src/index.cs
 already makes 44 px at 700 px and below and on any touch screen. Native follows that rule: 44 pt
 on iPhone and iPad, the web's own size on the Mac. The one Mac exception is the pill buttons: as
 system buttons (`pillButton`, clemente's native-components rule) they take the Mac's own control
-height, not the web's 36 px.
+height, not the web's 36 px, and a disabled pill takes the system's dimmed look: the mock setup
+card's Done before a pick, which the web draws as a grey Tab pill with Muted text
+(MockQuestionCard.swift).
 
 ## Navigation changes
 
