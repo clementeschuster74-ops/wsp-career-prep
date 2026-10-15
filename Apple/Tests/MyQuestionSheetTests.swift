@@ -137,6 +137,8 @@ struct MyQuestionSheetTests {
     @Test func returnAndDeleteEditPoints() throws {
         let model = MyQuestionModel()
         let first = model.points[0].id
+        // Typed, so Return comes as its own edit: "Dividends\n" put in at once is a paste, trimmed.
+        model.setPoint(first, "Dividends")
         let second = try #require(model.setPoint(first, "Dividends\n"))
         #expect(model.points.map(\.text) == ["Dividends", ""])
         #expect(model.removePoint(second) == first)

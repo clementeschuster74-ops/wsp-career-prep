@@ -55,10 +55,14 @@ const POINTS: Record<number, PointResult[]> = {
   6: ['hit', 'hit', 'hit', 'missed', 'missed'],
   3: ['hit', 'missed', 'missed'],
 }
-// Times step by about 50 minutes from six days ago, so recent practice spans several days.
-let clock = NOW - 6 * DAY
-let step = 3_000_997
-const tick = () => (clock += step)
+// Times step by about 10 minutes, ten a day from six days ago, so recent practice spans several
+// days; each day's fall between 11:10 and 12:50 UTC, so the local day (and the week the weekly goal
+// counts) is the same anywhere from UTC-11 to UTC+11.
+let first = NOW - 6 * DAY - 50 * 60_000
+let perDay = 10
+let step = 600_997
+let n = 0
+const tick = () => first + Math.floor(n / perDay) * DAY + (n++ % perDay) * step
 const drill = (score: number, at = tick()) => ({
   verdict: 'almost' as const,
   at,
@@ -250,8 +254,10 @@ test('nextStep goldens', () => {
   // ones, some under 5, only 5–7, all 8 (the average short), all 10 with the sometimes-asked ones
   // untried, and everything at 10.
   // Older practice, a second apart, a month ago.
-  clock = NOW - 30 * DAY
+  first = NOW - 30 * DAY
+  perDay = Infinity
   step = 997
+  n = 0
   for (const role of ROLES) {
     const card = reportCard(role as never, 'comprehensive', {})
     const ladder = empty()

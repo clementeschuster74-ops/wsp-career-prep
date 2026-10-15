@@ -63,7 +63,7 @@ const cases: { name: string; mocks: Spec[] }[] = [
     name: 'ongoing and finished',
     mocks: [S('new', 0, false, [[4]]), S('old', 2, true, [[8]]), S('older', 9, true, [[2]])],
   },
-  { name: 'legacy setup', mocks: [S('a', 5, true, [[1, 2]], 'mixed', [], 'long')] },
+  { name: 'technical quick', mocks: [S('a', 5, true, [[1, 2]], 'technical', [], 'quick')] },
 ]
 
 afterAll(() => vi.useRealTimers())
