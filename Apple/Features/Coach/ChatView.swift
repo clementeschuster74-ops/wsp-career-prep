@@ -430,7 +430,7 @@ struct ChatView: View {
     var body: some View {
         Group {
             switch model.status {
-            case .loading: ChatLoading()
+            case .loading: CoachLoading()
             case .unavailable: notConnected
             case .ready: conversation
             }
@@ -714,7 +714,8 @@ struct ChatView: View {
 // MARK: - Pieces
 
 /// "Loading Coach" (C-34): the heading, its line and the composer as quiet bars where they'll be.
-private struct ChatLoading: View {
+/// The Chat and a study session show it while they check that the Coach answers.
+struct CoachLoading: View {
     var body: some View {
         VStack(spacing: 16) {
             RoundedRectangle(cornerRadius: 8).fill(.row).frame(height: 32).padding(.horizontal, 48)

@@ -43,6 +43,11 @@ import Testing
         var ids: [String] = []
     }
 
+    /// Whether the fake Coach answers its readiness check.
+    @MainActor final class Coach {
+        var answers = false
+    }
+
     private let lessonId = "acc-fs-3"
 
     private func setup() async throws -> (Catalog, [Syllabus.SyllabusItem], ProgressStore) {
@@ -71,7 +76,7 @@ import Testing
         focus: String? = nil,
         conversation: String? = nil,
         entry: CoachMode.StudyEntry? = nil,
-        connected: Bool = true
+        reach: @escaping @Sendable () async -> Bool = { true }
     ) -> SessionModel {
         SessionModel(
             session: .lesson(lessonId: lessonId),
@@ -80,7 +85,7 @@ import Testing
             entry: entry,
             catalog: catalog,
             progress: progress,
-            connected: connected,
+            reach: reach,
             tutor: { request in await tutor.call(request) })
     }
 
@@ -426,19 +431,20 @@ import Testing
         #expect(texts(m).contains("First answer"))
     }
 
-    @Test func withNoGatewayNothingIsSentOrSavedAndNoStatusOrHistoryAppears() async throws {
+    /// No gateway, or a gateway that doesn't answer: the Coach's readiness check fails either way.
+    @Test func whenTheCoachDoesNotAnswerNothingIsSentOrSavedAndNoStatusOrHistoryAppears() async throws {
         let (catalog, syllabus, progress) = try await setup()
         let tutor = standard(syllabus)
         let saves = Saves()
         let before = progress.state
         // Opened from the start screen with a first message, as well as typed into
         let entry = CoachMode.StudyEntry(message: "Where do I start?", files: [], attached: nil, voice: false)
-        let m = model(catalog, progress, tutor, entry: entry, connected: false)
+        let m = model(catalog, progress, tutor, entry: entry, reach: { false })
         m.onFirstSave = { saves.ids.append($0) }
         m.start()
         await m.settle()
         // No scripted opener: the screen shows "not connected", holding the start screen's message
-        #expect(!m.connected)
+        #expect(m.connection == .unavailable)
         #expect(m.messages.isEmpty)
         #expect(m.held == "Where do I start?")
         #expect(!m.send("Is EBITDA a proxy for cash flow?"))
@@ -455,6 +461,30 @@ import Testing
         m.leave()
         #expect(!m.left)
         #expect(m.held == "Where do I start?")
+    }
+
+    @Test func reconnectChecksAgainAndOnceTheCoachAnswersSendsTheHeldMessageOnce() async throws {
+        let (catalog, syllabus, progress) = try await setup()
+        let tutor = standard(syllabus)
+        let coach = Coach()
+        let entry = CoachMode.StudyEntry(message: "Where do I start?", files: [], attached: nil, voice: false)
+        let m = model(catalog, progress, tutor, entry: entry, reach: { await coach.answers })
+        #expect(m.connection == .checking)
+        m.start()
+        await m.settle()
+        #expect(m.connection == .unavailable)
+        coach.answers = true
+        m.start()
+        // Reconnect shows loading until the check answers
+        #expect(m.connection == .checking)
+        await m.settle()
+        #expect(m.connected)
+        #expect(tutor.calls.map(\.text) == ["Where do I start?"])
+        #expect(texts(m).first == "Where do I start?")
+        // Opened: checking again sends nothing more
+        m.start()
+        await m.settle()
+        #expect(tutor.calls.count == 1)
     }
 
     @Test func aFailedTutorReplyShowsRetryWhichSendsTheSameTurnAgain() async throws {
