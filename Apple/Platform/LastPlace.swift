@@ -23,8 +23,9 @@ extension Router {
     /// lastPlace.ts `goToPage(page, from)` as App.tsx's sidebar calls it: the tab bar's and the
     /// sidebar's action for a destination. Call this, not `select(_:)`.
     /// - AI Coach always opens on its start screen (SH-06, `CoachMode.goToStart`).
-    /// - The destination already showing goes to its top level: its stack emptied and, for
-    ///   Questions, the list the bare /questions shows (your list, no filters, off the Sets tab).
+    /// - The destination already showing goes to its top level: its stack emptied, the plan's
+    ///   dialog closed and, for Questions, the list the bare /questions shows (your list, no
+    ///   filters, off the Sets tab).
     /// - Another destination reopens on its last screen, but a drill that was running there isn't
     ///   restarted: the question shows with its drill closed (the draft stays in `DraftStore`).
     ///   Paper LBO is a screen inside Questions (`Route.page`), so it is where Questions was left.
@@ -36,6 +37,8 @@ extension Router {
         }
         if next == page {
             paths[next] = []
+            // The bare address closes the plan's dialog (lastPlace.ts:40-44).
+            showsPlan = false
             if next == .questions { questionView = QuestionView() }
             ScrollToTop.shared.request(next, in: self)
         } else if let path = paths[next], Self.rebuildsHiddenPages || path.map(\.reopened) != path {
