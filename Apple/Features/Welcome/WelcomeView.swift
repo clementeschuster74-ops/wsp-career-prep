@@ -600,7 +600,8 @@ private struct RoleList: View {
     }
 
     #if os(iOS)
-    /// One role: its name, checked and in Bankers' Green when chosen.
+    /// One role: its name, checked and in Bankers' Green when chosen. The weight and the check's
+    /// room never change, so choosing a role never rewraps its name.
     private func row(_ role: String) -> some View {
         let chosen = role == roles.role
         return Button {
@@ -608,16 +609,15 @@ private struct RoleList: View {
         } label: {
             HStack(spacing: 12) {
                 Text(verbatim: role)
-                    .font(.inter(chosen ? .medium : .regular, size: 15, relativeTo: .body))
+                    .font(.inter(.regular, size: 15, relativeTo: .body))
                     .foregroundStyle(chosen ? Color.brand : Color.ink)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                if chosen {
-                    Image(systemName: "checkmark")
-                        .fontWeight(.semibold)
-                        .foregroundStyle(.brand)
-                        .accessibilityHidden(true)
-                }
+                Image(systemName: "checkmark")
+                    .fontWeight(.semibold)
+                    .foregroundStyle(.brand)
+                    .opacity(chosen ? 1 : 0)
+                    .accessibilityHidden(true)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
