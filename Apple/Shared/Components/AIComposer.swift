@@ -620,7 +620,7 @@ struct AIComposer: View {
                 .contentShape(.circle)
         }
         .menuStyle(.button)
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         .menuIndicator(.hidden)
         .fixedSize()
         .accessibilityLabel("Coach actions")
@@ -695,7 +695,7 @@ struct ComposerFileChips: View {
                         .frame(minWidth: 44, minHeight: 44)
                         .contentShape(.capsule)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.borderless)
                 .accessibilityLabel("Remove \(file.name)")
                 .help("Remove \(file.name)")
                 #if os(iOS)
