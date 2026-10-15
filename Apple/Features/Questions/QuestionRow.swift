@@ -401,7 +401,7 @@ private struct RowMeta: View {
     let onWays: () -> Void
 
     var body: some View {
-        MetaFlow(rowSpacing: 6) {
+        Flow(spacing: 12, rowSpacing: 6) {
             QuestionMetaLine(question: question, tier: tier, hideWays: true)
             if let score {
                 HStack(spacing: 6) {
