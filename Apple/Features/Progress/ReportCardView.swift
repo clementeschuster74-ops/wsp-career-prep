@@ -852,7 +852,6 @@ private struct TopicRow: View {
     @Environment(\.content) private var content
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.panelsInList) private var inList
-    @State private var hovering = false
 
     private var t: Readiness.TopicGrade { grade }
 
@@ -898,14 +897,12 @@ private struct TopicRow: View {
                 .padding(.vertical, inList ? 0 : 14)
             }
         }
-        .padding(.horizontal, 8)
-        .background(hovering ? Color.row : Color.clear, in: RoundedRectangle(cornerRadius: 8))
-        .padding(.horizontal, -8)
         // The name is the row's link, stretched over it; the actions sit above it.
         .contentShape(.rect)
         .onTapGesture(perform: openTopic)
-        .onHover { hovering = $0 }
-        .motion(Motion.feedback, value: hovering)
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
         .accessibilityElement(children: .contain)
     }
 
