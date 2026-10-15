@@ -152,6 +152,7 @@ struct AppShell: View {
         // Menu > New conversation (⇧⌘O) and ⌘K act on the app, not on the welcome over it (on the
         // web the app, and its ⌘K, isn't there until the student enters).
         .focusedSceneValue(\.newConversation, newConversationCommand)
+        .focusedSceneValue(\.shellRevealed, welcome == false)
         .onChange(of: router.searching) { _, on in
             if on, welcome != false { router.searching = false }
         }
