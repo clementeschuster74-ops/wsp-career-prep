@@ -47,13 +47,9 @@ extension View {
         _ mode: CoachMode,
         current: String? = nil,
         subtitle: String? = nil,
-        @ViewBuilder trailing: () -> Trailing
+        @ViewBuilder trailing: () -> Trailing = { EmptyView() }
     ) -> some View {
         modifier(CoachBreadcrumbModifier(mode: mode, current: current, subtitle: subtitle, trailing: trailing()))
-    }
-
-    func coachBreadcrumb(_ mode: CoachMode, current: String? = nil) -> some View {
-        coachBreadcrumb(mode, current: current) { EmptyView() }
     }
 }
 
