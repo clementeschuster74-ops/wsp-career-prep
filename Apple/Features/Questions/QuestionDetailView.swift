@@ -99,7 +99,8 @@ struct QuestionDetailView: View {
     @State private var drillMode: DrillMode?
     /// The open drill's model, one per question (`syncDrill`). It lives here, not in the panel, so
     /// moving between the dock and the cover keeps the conversation (native spec, decision 4).
-    @State private var drillModel: DrillPanelModel?
+    @State private var drill = DrillHolder()
+    private var drillModel: DrillPanelModel? { drill.model }
     /// Bumped by Ask Coach while the drill is open: the drill's message box takes focus (Q-66).
     @State private var coachFocus = 0
     /// Each question starts with its answer hidden; these hold the id of the one on screen they're
@@ -141,7 +142,7 @@ struct QuestionDetailView: View {
         .onDisappear {
             // The page is gone (Back, another destination): the drill stops with it, as the web
             // unmounts it with the page. On iPhone the drill's own full-screen cover is what hides
-            // the page, so the drill goes on.
+            // the page, so the drill goes on; it ends when the page leaves for good (`DrillHolder`).
             if regular { drillModel?.end() }
             departed()
         }
@@ -206,7 +207,9 @@ struct QuestionDetailView: View {
             contents(walk, chrome: true)
                 .presentationDetents([.medium, .large])
         }
-        .fullScreenCover(isPresented: Binding(get: { drillModel != nil && !regular }, set: { if !$0 { drillMode = nil } })) {
+        // Growing to regular width dismisses the cover to dock the drill, so only a compact dismiss
+        // closes it.
+        .fullScreenCover(isPresented: Binding(get: { drillModel != nil && !regular }, set: { if !$0, !regular { drillMode = nil } })) {
             if let drillModel { drillPanel(walk, drillModel) }
         }
         #endif
@@ -527,10 +530,10 @@ struct QuestionDetailView: View {
             return
         case .end:
             drillModel?.end()
-            drillModel = nil
+            drill.model = nil
         case .make:
             drillModel?.end()
-            drillModel = DrillPanelModel(
+            drill.model = DrillPanelModel(
                 question: x, startMode: drillMode ?? .chat, catalog: content, progress: progress, drafts: drafts)
         }
     }
@@ -557,6 +560,18 @@ struct QuestionDetailView: View {
 }
 
 // MARK: - The drill's model
+
+/// Holds the question page's drill model in the page's state, and ends the drill when SwiftUI drops
+/// that state: the page has left for good (Back, its stack cleared), not merely gone under the
+/// drill's own full-screen cover on iPhone, which keeps the state.
+@Observable final class DrillHolder {
+    var model: DrillPanelModel?
+
+    deinit {
+        guard let model else { return }
+        Task { @MainActor in model.end() }
+    }
+}
 
 /// What the question page does with its drill model when the question on screen or the drill's open
 /// state changes. Nothing else changes it, so moving between the dock and the cover (a size-class
