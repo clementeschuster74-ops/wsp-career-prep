@@ -336,8 +336,13 @@ struct SearchView: View {
             if rows.isEmpty { SearchEmptyView(query: query) }
         }
         .navigationTitle("Search")
+        // The web's polite status: read at low priority, so it doesn't cut off VoiceOver's echo
+        // of the typing.
         .onChange(of: SearchResults.announcement(query, count: rows.count)) { _, text in
-            if !text.isEmpty { AccessibilityNotification.Announcement(text).post() }
+            guard !text.isEmpty else { return }
+            var line = AttributedString(text)
+            line.accessibilitySpeechAnnouncementPriority = .low
+            AccessibilityNotification.Announcement(line).post()
         }
     }
 
