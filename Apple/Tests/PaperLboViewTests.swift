@@ -4,7 +4,7 @@ import Testing
 
 /// PaperLbo.tsx has no web test; these pin the view's pure parts against what the web shows: its
 /// number formats (`toLocaleString('en-US', …)`, which rounds half away from zero and groups
-/// thousands) and the practice timer's pause and resume arithmetic.
+/// thousands), the practice timer's pause and resume arithmetic, and the replace question.
 struct PaperLboViewTests {
     @Test func numberFormatsMatchTheWeb() {
         let f = PaperLboFormat.self
@@ -53,6 +53,25 @@ struct PaperLboViewTests {
         let resumed = paused.started(at: t0 + .seconds(500))
         #expect(resumed.seconds(at: t0 + .seconds(510)) == 100)
         #expect(resumed.halted(.stopped, at: t0 + .seconds(510)).status == .stopped)
+    }
+
+    /// PaperLbo.tsx:250: the level is named only when the new case is at another one.
+    @Test func replaceQuestionNamesAnotherLevel() {
+        #expect(PaperLboView.replaceTitle(.standard, current: .standard) == "Replace your estimates with a new case?")
+        #expect(PaperLboView.replaceTitle(.advanced, current: .standard) == "Replace your estimates with a new Advanced case?")
+    }
+
+    /// PaperLbo.tsx:258: Keep working (or Escape, or a tap outside) gives focus back to the control
+    /// that asked; Replace, which the dialog runs before it closes, leaves nothing to refocus.
+    @Test func onlyClosingWithoutReplaceRefocusesTheAsker() {
+        var question = LboReplaceQuestion()
+        question.open(.advanced, from: .level(.advanced))
+        #expect(question.close() == .level(.advanced))
+        #expect(question.ask == nil)
+
+        question.open(.standard, from: .newCase)
+        #expect(question.replace() == .standard)
+        #expect(question.close() == nil)
     }
 
     @Test func assumptionsFollowGrowth() throws {

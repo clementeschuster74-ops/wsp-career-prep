@@ -44,7 +44,8 @@ struct Lesson: Codable, Hashable, Sendable, Identifiable {
     let icon: String
 }
 
-struct Section: Codable, Hashable, Sendable, Identifiable {
+/// A section of a topic (curriculum.ts), named so it doesn't shadow SwiftUI's `Section`.
+struct CurriculumSection: Codable, Hashable, Sendable, Identifiable {
     let id: String
     let title: String
     let color: String
@@ -55,7 +56,7 @@ struct Section: Codable, Hashable, Sendable, Identifiable {
 struct Chapter: Codable, Hashable, Sendable, Identifiable {
     let name: String
     let short: String
-    let sections: [Section]
+    let sections: [CurriculumSection]
     var id: String { name }
 }
 
@@ -140,7 +141,7 @@ final class Catalog: Sendable {
     func question(number: String) -> Question? { byNumber[number.lowercased()] }
     /// The topic a question belongs to, from its section (`chapterOf`).
     func topic(of x: Question) -> String? { topicOfSection[Self.section(of: x)] }
-    func section(of x: Question) -> Section? {
+    func section(of x: Question) -> CurriculumSection? {
         let id = Self.section(of: x)
         return chapters.lazy.flatMap(\.sections).first { $0.id == id }
     }

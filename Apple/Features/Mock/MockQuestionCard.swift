@@ -7,6 +7,16 @@ import SwiftUI
 // enter-rise: 8pt over Motion.disclosure, a fade only with Reduce Motion); while the
 // coordinator replies (`busy`) it stays in place, dimmed and out of reach. The coordinator gives each
 // question its own identity (`.id`), so a new question starts fresh.
+//
+// iPhone presentation, against the web at 375 px (shot mobile/35-mock-new): nothing moves. The card
+// is the web's phone card: the question, then one full-width row per option (number badge, label
+// and tag, the detail or the reason it's disabled under it), "Something else" with Skip or Done at
+// the end. Where it sits is the coordinator's call (MockCoordinator.swift): in the page in place of
+// the composer on iPhone, docked above the composer on iPad and Mac. The keyboard highlight, its ring
+// and the Return hint show only with a hardware keyboard or a pointer (the web lights the first
+// option at every size), so a touch-only iPhone shows plain numbered rows: on touch nothing can move
+// the highlight or press Return. Every row and button is at least 44 pt tall; at
+// accessibility sizes Skip/Done go under "Something else" instead of beside it.
 
 /// One choice on the card.
 struct CardOption: Identifiable, Hashable, Sendable {
@@ -63,13 +73,15 @@ struct MockQuestionCard: View {
     /// "Something else": answer in the composer instead.
     let onOther: () -> Void
     let onSkip: (() -> Void)?
+    /// Whether the composer has keyboard focus (the host's FocusState). While it does, typing goes
+    /// there and the card's keys stay off, as on the web.
+    let composerFocused: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @ScaledMetric(relativeTo: .footnote) private var badgeSize: CGFloat = 28
     @State private var focus: Int
     @State private var shown = false
-    @State private var hoveringOther = false
     @State private var pointerInside = false
     @FocusState private var keyboardFocused: Bool
 
@@ -81,7 +93,8 @@ struct MockQuestionCard: View {
         multi: Multi? = nil,
         onPick: @escaping (CardOption) -> Void,
         onOther: @escaping () -> Void,
-        onSkip: (() -> Void)? = nil
+        onSkip: (() -> Void)? = nil,
+        composerFocused: Bool = false
     ) {
         self.title = title
         self.active = active
@@ -91,6 +104,7 @@ struct MockQuestionCard: View {
         self.onPick = onPick
         self.onOther = onOther
         self.onSkip = onSkip
+        self.composerFocused = composerFocused
         _focus = State(initialValue: CardKeys.first(options))
     }
 
@@ -119,37 +133,38 @@ struct MockQuestionCard: View {
         .opacity(shown ? (busy ? 0.5 : 1) : 0)
         .offset(y: shown || reduceMotion ? 0 : 8)
         .motion(Motion.feedback, value: busy)
+        // Out of reach while the coordinator replies (the web's inert). Inside the focusable card,
+        // so a card that has focus keeps it through the reply instead of dropping it to nowhere;
+        // its keys stay off meanwhile (keysOn).
         .disabled(busy)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(title)
         .onHover { pointerInside = $0 }
-        .focusable(keysOn)
+        .focusable(active)
         .focusEffectDisabled()
         .focused($keyboardFocused)
+        // The web listens on the window, so its keys work anywhere but while typing. Here the card
+        // takes keyboard focus as it opens mid-conversation, and again when typing stops, but never
+        // from the composer (so never drops the iPhone keyboard).
+        .task(id: keysOn && !composerFocused) {
+            if keysOn && !composerFocused { keyboardFocused = true }
+        }
         .onKeyPress { press in handle(press) }
         .sensoryFeedback(.selection, trigger: multi?.selected)
-        .task(id: keysOn) { keyboardFocused = keysOn }
         .onAppear {
             withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { shown = true }
         }
     }
 
     private var header: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(title)
-                .textStyle(.body)
-                .foregroundStyle(.inkStrong)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityAddTraits(.isHeader)
-            if busy {
-                ProgressView()
-                    .controlSize(.small)
-                    .tint(.muted)
-            }
-        }
-        .padding(.horizontal, 8)
-        .padding(.top, 6)
-        .padding(.bottom, 8)
+        Text(title)
+            .textStyle(.body)
+            .foregroundStyle(.inkStrong)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+            .padding(.horizontal, 8)
+            .padding(.top, 6)
+            .padding(.bottom, 8)
     }
 
     private var hairline: some View {
@@ -245,20 +260,24 @@ struct MockQuestionCard: View {
                         .accessibilityHidden(true)
                     Text("Something else")
                         .textStyle(.body)
-                        .foregroundStyle(hoveringOther ? Color.inkStrong : Color.muted)
+                        .foregroundStyle(.muted)
                 }
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
-            .onHover { hoveringOther = $0 }
+            #if os(iOS)
+            // The system's pointer highlight (iPad) in place of the web's hover colour.
+            .hoverEffect(.highlight)
+            #endif
             if let multi {
+                // Before a pick, the system's disabled look (web-fixes: pill buttons).
                 Button("Done", action: multi.onDone)
-                    .buttonStyle(.brand)
+                    .pillButton(.brand)
                     .disabled(multi.selected.isEmpty)
             } else if let onSkip {
                 Button("Skip", action: onSkip)
-                    .buttonStyle(.secondary)
+                    .pillButton(.secondary)
             }
         }
         .padding(.horizontal, 8)

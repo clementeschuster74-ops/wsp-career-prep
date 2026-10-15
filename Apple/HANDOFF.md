@@ -5,7 +5,8 @@ web app in `src/` is the spec.
 
 ## Read first
 
-`docs/swiftui-plan.md`, `CLAUDE.md`, `PRODUCT.md`, `DESIGN.md`, `docs/CURRENT_STATE.md`,
+`docs/swiftui-plan.md`, `CLAUDE.md`, `Apple/PRODUCT.md` and `Apple/DESIGN.md` (the native app's
+Impeccable context), `PRODUCT.md`, `DESIGN.md`, `docs/CURRENT_STATE.md`,
 `docs/SYSTEM_DESIGN_PRINCIPLES.md`, `Apple/FEATURES.md`, `Apple/docs/questions-spec.md` (the
 phase 1 spec; it replaces reading the React Questions code).
 

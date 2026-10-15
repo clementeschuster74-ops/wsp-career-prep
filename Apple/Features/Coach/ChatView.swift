@@ -1,0 +1,970 @@
+import SwiftUI
+#if os(iOS)
+import UIKit
+#else
+import AppKit
+#endif
+
+// The AI Coach's Chat (Ask mode): src/components/coach/CoachWorkspace.tsx. The web embeds the
+// frozen Coach bundle in an iframe and talks to it by postMessage; natively the Chat is part of
+// the app: it checks that the Coach server answers through the gateway (the web's readiness
+// handshake, 15 seconds), takes requests from `CoachBridge` once it can, sends each turn to
+// `/coach-api/coach` (CoachAPI) with the student's progress summary and any attached question,
+// streams the reply with Stop and Retry, and keeps the threads in `ChatStore`. Theme and role need
+// no syncing here (C-39): the Chat reads the same environment as every other screen.
+//
+// iPhone presentation, against the Coach at 375 px: one column with the system navigation bar in
+// place of the Coach's own sidebar and header; the composer rides above the keyboard in the bottom
+// safe-area bar with the starters under it, and a new or short chat sits on it, as the Coach's
+// phone layout has them; the Coach's context ledger shrinks to one card above the conversation
+// (question, answer access and its switch). iPad and Mac: the Coach's 820 pt reading column and its
+// full intro line naming the role. Not connected, every width shows the system empty-state layout
+// centered in the space under the bar, where the web's overlay sits.
+//
+// What moved and why: the web's Ask breadcrumb bar ("‹ Chat" / "AI Coach / Chat", App.tsx:226-230)
+// is the system navigation bar on every width (`coachBreadcrumb(.ask)`; Apple's guidelines: the
+// system back button and edge swipe at every depth). Back pops to the start screen on its Chat tab,
+// "AI Coach" is the AI Coach tab or sidebar item, and the title is "Chat" (the window title on the
+// Mac). New chat (the Coach header's control) is the bar's one trailing button (the Mac toolbar's
+// primary action); the shell's New conversation isn't repeated beside it.
+//
+// Native touches: the system back button with its long-press history and edge swipe; New chat as a
+// system toolbar button; the system's safe-area bar for the composer, with the scroll edge effect
+// in place of a painted dock; Stop in Send's place while a reply comes in (Esc stops, ⌘↩ sends);
+// Jump to latest message as a system glass button.
+// Not connected, the Chat shows the Coach's shared state
+// (`CoachNotConnected`: the web's mark, copy, held message, Reconnect and workspace link in the
+// system's `ContentUnavailableView` layout); VoiceOver hears the heading when it shows.
+
+// MARK: - Model
+
+/// The Chat's state: whether the Coach is reachable, the open thread, the request the Chat holds
+/// until it can send it, and the reply on its way.
+///
+/// One per window, as the web keeps one CoachWorkspace mounted once visited (App.tsx `coachVisited`;
+/// SH-33): RootView owns it and injects it, and every Chat screen reads it with
+/// `@Environment(ChatModel.self)`. Leaving the Chat and coming back keeps the open chat, the held
+/// request, and each chat's draft, staged files and answer switch; leaving stops a reply (Retry).
+/// Any request taken on the way back opens its own chat, and a held Ask it replaces moves into the
+/// new chat's draft, unsent.
+@MainActor @Observable final class ChatModel {
+    /// The web's `loading | ready | unavailable`. Ready carries the Coach server's catalog, or nil
+    /// when the server is up without its AI key (it can't reply yet).
+    enum Status: Equatable, Sendable {
+        case loading
+        case ready(catalogVersion: String?)
+        case unavailable
+    }
+
+    /// How the last turn ended when it didn't complete.
+    enum TurnEnd: Equatable, Sendable {
+        case stopped
+        case failed(CoachAPI.Failure)
+    }
+
+    /// The gateway calls, replaceable in tests.
+    struct Client: Sendable {
+        var status: @Sendable () async -> CoachAPI.Status?
+        var stream: @Sendable (CoachAPI.Request) -> AsyncStream<CoachAPI.Update>
+        var title: @Sendable (String) async -> String?
+
+        static let live = Client(
+            status: { await CoachAPI.status() },
+            stream: { CoachAPI.stream($0) },
+            title: { await CoachAPI.title($0) })
+    }
+
+    /// The Coach's conversation starters (embedded.js:547-550, the bundle's `coach.starter.*`).
+    nonisolated static let STARTERS = ["Build a prep plan", "Quiz a weak area", "Run a mock drill"]
+    /// The Coach composer's own limit on one message with its files (the bundle's `bC`).
+    nonisolated static let MAX_REQUEST = 8000
+    nonisolated static let QUESTION_MISSING = "That question is unavailable and was not added."
+    nonisolated static let CONTEXT_UNAVAILABLE = "Question context is unavailable for this conversation."
+
+    private(set) var status: Status = .loading
+    private(set) var threadId: String?
+    /// A request taken from `CoachBridge` and not sent yet: it waits here while the Coach isn't
+    /// connected, never lost, and goes once (C-37, C-38).
+    private(set) var held: CoachBridge.CoachRequest?
+    /// The reply streaming in.
+    private(set) var reply = ""
+    private(set) var replying = false
+    private(set) var end: TurnEnd?
+    /// The Coach's own note about the open chat (a question that isn't in the bank).
+    private(set) var notice: String?
+    /// Counts sends, for the send haptic.
+    private(set) var sent = 0
+    /// Files staged for the open chat's next message (C-11), and why some couldn't be (C-12).
+    var files: [CoachBridge.CoachFile] {
+        get { staged[draftKey] ?? [] }
+        set { staged[draftKey] = newValue }
+    }
+    var fileNotice: String {
+        get { fileNotices[draftKey] ?? "" }
+        set { fileNotices[draftKey] = newValue }
+    }
+    /// The student's progress summary for each turn (src/lib/coachContext.ts).
+    @ObservationIgnored var studentContext: @MainActor () -> String? = { nil }
+
+    private var answerShown: [String: Bool] = [:]
+    /// Per chat, keyed like the draft.
+    private var staged: [String: [CoachBridge.CoachFile]] = [:]
+    private var fileNotices: [String: String] = [:]
+    @ObservationIgnored private var attempt = 0
+    @ObservationIgnored private var turn = 0
+    @ObservationIgnored private var task: Task<Void, Never>?
+    @ObservationIgnored private var replyThread: String?
+
+    private let chats: ChatStore
+    private let drafts: DraftStore
+    private let client: Client
+
+    init(chats: ChatStore, drafts: DraftStore, client: Client = .live) {
+        self.chats = chats
+        self.drafts = drafts
+        self.client = client
+    }
+
+    var thread: CoachChats.Thread? { threadId.flatMap { chats.thread($0) } }
+    var messages: [CoachChats.Message] { thread?.messages ?? [] }
+    var questionId: String? { thread?.questionId }
+    var answerIsShown: Bool { threadId.flatMap { answerShown[$0] } ?? false }
+
+    /// The unsent text of the open chat (a new chat's until its first message), kept in `DraftStore`.
+    var draft: String {
+        get { drafts[draftKey] }
+        set { drafts[draftKey] = newValue }
+    }
+
+    private var draftKey: String { Self.key(threadId) }
+    private nonisolated static func key(_ thread: String?) -> String { "chat:\(thread ?? "new")" }
+
+    // MARK: Connection
+
+    /// Checks that the Coach answers (Reconnect runs it again). An older check that finishes late
+    /// changes nothing, as the web's reload drops a stale frame's readiness.
+    func connect() async {
+        attempt += 1
+        let mine = attempt
+        status = .loading
+        let answer = await client.status()
+        // Left before the check finished (the screen went away): it stays loading, so the next
+        // appearance checks again instead of showing a false "not connected".
+        guard mine == attempt, !Task.isCancelled else { return }
+        if let answer {
+            status = .ready(catalogVersion: answer.status == "ready" ? answer.catalogVersion : nil)
+        } else {
+            status = .unavailable
+        }
+    }
+
+    /// Takes the bridge's request once the Chat isn't loading, and sends it when connected. The
+    /// view calls this only while the Chat is showing (a Chat in a hidden tab leaves it waiting).
+    func take(from bridge: CoachBridge, in catalog: Catalog) {
+        guard status != .loading, bridge.pending != nil, let request = bridge.takeCoachRequest() else { return }
+        // A held Ask is never dropped: the request after it moves it into the new chat's draft.
+        if case .ask(let text, let files)? = held { keep(text, files) }
+        held = request
+        deliver(in: catalog)
+    }
+
+    /// Sends the held request once the Coach is ready, then drops it, so nothing is sent twice.
+    func deliver(in catalog: Catalog) {
+        guard case .ready = status, let request = held else { return }
+        held = nil
+        switch request {
+        case .ask(let text, let added):
+            newChat()
+            // A new chat that already holds a draft keeps both, unsent.
+            if !CoachAPI.jsTrim(draft).isEmpty {
+                keep(text, added)
+            } else {
+                draft = text
+                files = added
+                send(text, in: catalog)
+            }
+        case .question(let id, let shown):
+            openQuestion(id, answerShown: shown, in: catalog)
+        case .thread(let id):
+            open(id)
+        }
+    }
+
+    /// Adds an Ask to the new chat's draft and staged files, unsent.
+    private func keep(_ text: String, _ files: [CoachBridge.CoachFile]) {
+        let key = Self.key(nil)
+        drafts[key] = CoachAPI.jsTrim(drafts[key]).isEmpty ? text : drafts[key] + "\n\n" + text
+        staged[key, default: []] += files
+    }
+
+    // MARK: Threads
+
+    func newChat() {
+        stop()
+        threadId = nil
+        end = nil
+        notice = nil
+    }
+
+    func open(_ id: String) {
+        stop()
+        threadId = chats.thread(id) == nil ? nil : id
+        end = nil
+        notice = nil
+    }
+
+    /// The question's own chat (the latest one about it, else a new one), with its answer sent to
+    /// the Coach only when the student had it showing. An unknown question opens a new chat with
+    /// the Coach's note.
+    private func openQuestion(_ id: String, answerShown shown: Bool, in catalog: Catalog) {
+        stop()
+        end = nil
+        notice = nil
+        guard let x = catalog.question(number: id), catalog.topic(of: x) != nil else {
+            threadId = nil
+            notice = Self.QUESTION_MISSING
+            return
+        }
+        let chat = chats.threads.last(where: { $0.questionId == x.number && !$0.archived })?.id
+            ?? chats.startThread(questionId: x.number).id
+        threadId = chat
+        answerShown[chat] = shown
+    }
+
+    func question(in catalog: Catalog) -> Question? {
+        questionId.flatMap { catalog.question(number: $0) }
+    }
+
+    /// The Coach's answer-access switch for a question chat ("Include revealed answer" / "Hide
+    /// answer from Coach"): it applies from the next message.
+    func setAnswerShown(_ shown: Bool) {
+        guard let threadId else { return }
+        answerShown[threadId] = shown
+    }
+
+    // MARK: Turns
+
+    private enum Attached {
+        case none
+        case question(CoachAPI.QuestionContext)
+        case unavailable
+    }
+
+    private func attached(_ catalogVersion: String, in catalog: Catalog) -> Attached {
+        guard let questionId else { return .none }
+        guard let x = catalog.question(number: questionId),
+              let context = CoachAPI.context(x, revealed: answerIsShown, catalogVersion: catalogVersion, in: catalog)
+        else { return .unavailable }
+        return .question(context)
+    }
+
+    /// What a starter sends: the plan names the role being prepared for, the quiz sends its words,
+    /// and "Run a mock drill" sends nothing (it opens Mock setup, C-40).
+    nonisolated static func starterMessage(_ starter: String, role: String) -> String? {
+        switch starter {
+        case STARTERS[0]: CoachStartView.prepPlan(role)
+        case STARTERS[2]: nil
+        default: starter
+        }
+    }
+
+    /// The composer's Send. The Coach composer refuses a request over `MAX_REQUEST` UTF-16 code
+    /// units: the trimmed text alone here, or with files staged the text and files together, which
+    /// `send` measures (`CoachBridge.tooLarge`, the bundle's `ux`). A request handed over from
+    /// elsewhere in the app isn't measured again, as on the web.
+    func submit(_ text: String, in catalog: Catalog) {
+        if files.isEmpty, CoachAPI.jsTrim(text).utf16.count > Self.MAX_REQUEST {
+            fileNotice = CoachBridge.TOO_LARGE
+            return
+        }
+        send(text, in: catalog)
+    }
+
+    /// Sends `text` (with the staged files) as the next message and streams the Coach's reply. With
+    /// the Coach up but no AI key, nothing is sent and the draft stays.
+    func send(_ text: String, in catalog: Catalog) {
+        let message = CoachAPI.jsTrim(text)
+        guard !replying, case .ready(let version) = status, !message.isEmpty else { return }
+        if CoachBridge.tooLarge(message, files) {
+            fileNotice = CoachBridge.TOO_LARGE
+            return
+        }
+        guard let catalogVersion = version else {
+            end = .failed(.unconfigured)
+            return
+        }
+        let context: CoachAPI.QuestionContext?
+        switch attached(catalogVersion, in: catalog) {
+        case .none: context = nil
+        case .question(let c): context = c
+        case .unavailable:
+            notice = Self.CONTEXT_UNAVAILABLE
+            return
+        }
+        let key = draftKey
+        let attachments = files
+        let id = threadId ?? chats.startThread().id
+        threadId = id
+        guard let thread = chats.thread(id) else { return }
+        let first = thread.messages.isEmpty
+        let user = CoachChats.Message(
+            id: UUID().uuidString.lowercased(), role: .user,
+            content: CoachAPI.userMessage(message, files: attachments))
+        let provisional = first
+            ? CoachAPI.provisionalTitle(context.map { "\($0.questionId) · \($0.prompt)" } ?? message) : nil
+        chats.update(id) {
+            $0.messages.append(user)
+            if let provisional { $0.title = provisional }
+        }
+        drafts[key] = ""
+        staged[key] = nil
+        fileNotices[key] = nil
+        notice = nil
+        sent += 1
+        respond(in: id, to: user, context: context, catalogVersion: catalogVersion)
+        if first, context == nil, let provisional { name(id, first: message, provisional: provisional) }
+    }
+
+    /// Sends the last message again, in place of the reply that stopped or failed.
+    func retry(in catalog: Catalog) {
+        guard !replying, case .ready(let catalogVersion?) = status, let id = threadId, let thread,
+              let i = thread.messages.lastIndex(where: { $0.role == .user })
+        else { return }
+        let context: CoachAPI.QuestionContext?
+        switch attached(catalogVersion, in: catalog) {
+        case .none: context = nil
+        case .question(let c): context = c
+        case .unavailable:
+            notice = Self.CONTEXT_UNAVAILABLE
+            return
+        }
+        chats.update(id) { $0.messages = Array($0.messages.prefix(i + 1)) }
+        respond(in: id, to: thread.messages[i], context: context, catalogVersion: catalogVersion)
+    }
+
+    /// Whether Retry can help after this ending.
+    nonisolated static func retries(_ end: TurnEnd) -> Bool {
+        switch end {
+        case .stopped: true
+        case .failed(let failure): failure != .rejected && failure != .unconfigured
+        }
+    }
+
+    private func respond(
+        in id: String, to user: CoachChats.Message, context: CoachAPI.QuestionContext?, catalogVersion: String
+    ) {
+        guard let thread = chats.thread(id), let i = thread.messages.firstIndex(where: { $0.id == user.id }) else { return }
+        let request = CoachAPI.request(
+            threadId: id, messageId: user.id, message: user.content,
+            earlier: Array(thread.messages[..<i]), context: context,
+            catalogVersion: catalogVersion, studentContext: studentContext())
+        turn += 1
+        let mine = turn
+        reply = ""
+        replying = true
+        end = nil
+        replyThread = id
+        let updates = client.stream(request)
+        task = Task { [weak self] in
+            var outcome: TurnEnd? = .failed(.other)
+            for await update in updates {
+                guard let self, mine == self.turn else { return }
+                switch update {
+                case .text(let more): self.reply += more
+                case .done: outcome = nil
+                case .failed(let failure): outcome = .failed(failure)
+                }
+            }
+            guard let self, mine == self.turn else { return }
+            self.finish(outcome)
+        }
+    }
+
+    /// Saves a complete reply; a failed one shows why, with Retry.
+    private func finish(_ outcome: TurnEnd?) {
+        task = nil
+        replying = false
+        if outcome == nil, !reply.isEmpty, let id = replyThread {
+            let text = reply
+            chats.update(id) { $0.messages.append(CoachChats.Message(id: UUID().uuidString.lowercased(), role: .assistant, content: text)) }
+        } else {
+            end = outcome ?? .failed(.malformed)
+        }
+        reply = ""
+        replyThread = nil
+    }
+
+    /// Stops the reply now (Stop, or the Chat going out of view): the request is cancelled and the
+    /// words that arrived are kept as a stopped response, which Retry replaces.
+    func stop() {
+        guard replying else { return }
+        turn += 1
+        task?.cancel()
+        task = nil
+        if !reply.isEmpty, let id = replyThread {
+            let text = reply
+            chats.update(id) { $0.messages.append(CoachChats.Message(id: UUID().uuidString.lowercased(), role: .assistant, content: text)) }
+        }
+        reply = ""
+        replying = false
+        replyThread = nil
+        end = .stopped
+    }
+
+    /// Replaces a new chat's first-message title with the Coach's generated one, unless it was
+    /// renamed meanwhile.
+    private func name(_ id: String, first: String, provisional: String) {
+        let client = client
+        Task { [weak self] in
+            guard let title = await client.title(first), let self, self.chats.thread(id)?.title == provisional else { return }
+            self.chats.update(id) { $0.title = title }
+        }
+    }
+}
+
+// MARK: - Screen
+
+/// The Chat for `Route.chat`, showing the window's `ChatModel`. The web's Ask breadcrumb is the
+/// navigation bar, with New chat in it.
+struct ChatView: View {
+    @State private var speech = SpeechRecognizer()
+    @State private var importing = false
+    /// On screen in its stack; with `router.page` it says whether the Chat is the page showing
+    /// (iPad keeps a visited destination alive while hidden).
+    @State private var visible = false
+    @State private var copied = 0
+    /// Where the conversation is scrolled, for Jump to latest message.
+    @State private var position = ScrollPosition(edge: .bottom)
+    /// Scrolled up more than a screen from the end.
+    @State private var farFromEnd = false
+    @FocusState private var focused: Bool
+
+    @Environment(ChatModel.self) private var model
+    @Environment(\.content) private var catalog
+    @Environment(CoachBridge.self) private var bridge
+    @Environment(Router.self) private var router
+    @Environment(ProgressStore.self) private var progress
+    @Environment(RoleStore.self) private var roles
+    @Environment(GoalsStore.self) private var goals
+    @Environment(LearnerStore.self) private var learner
+    @Environment(\.isRegularWidth) private var regular
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Explicit, because the private state above would make the memberwise init file-private and
+    /// the shell builds this view from AppShell.swift.
+    init() {}
+
+    private var showing: Bool { visible && router.page == .coach }
+
+    /// The web's reading column: 820 pt at most, 12 pt gutters on phones.
+    private var gutter: CGFloat { regular ? 20 : 12 }
+
+    var body: some View {
+        Group {
+            switch model.status {
+            case .loading: CoachLoading()
+            case .unavailable: notConnected
+            case .ready: conversation
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.page)
+        // The web's Ask breadcrumb as the navigation bar ("Chat"), with the Coach header's New chat
+        // as its primary action.
+        .coachBreadcrumb(.ask) {
+            if case .ready = model.status { newChat }
+        }
+        .task {
+            model.studentContext = { [progress, goals, learner, roles, catalog] in
+                CoachContext.coachContext(
+                    progress: progress.state, goals: goals.goals, learner: learner.learner,
+                    role: roles.role, depth: roles.depth, now: Progress.now(), in: catalog)
+            }
+            if model.status == .loading { await model.connect() }
+        }
+        .onAppear {
+            visible = true
+            take()
+        }
+        // Out of view or behind another destination, the Chat stops what it's doing (the web's
+        // inactive Coach, embedded.js `stopActivity`): the words so far stay as a stopped reply
+        // with Retry, dictation ends, the draft and chat stay.
+        .onDisappear {
+            visible = false
+            pause()
+        }
+        .onChange(of: router.page) {
+            if showing { take() } else { pause() }
+        }
+        .onChange(of: bridge.pending) { take() }
+        .onChange(of: model.status) {
+            take()
+            model.deliver(in: catalog)
+        }
+        // How a turn ended is read out once, when it ends, and only while the Chat is showing (a
+        // reply stopped by leaving isn't).
+        .onChange(of: model.end) { _, end in
+            guard showing, let end else { return }
+            let failure: String? = if case .failed(let f) = end { f.message } else { nil }
+            FailedReplyRow.announce(failure: failure)
+        }
+        .onChange(of: speech.transcript) {
+            if speech.listening { model.draft = speech.transcript }
+        }
+        .sensoryFeedback(.impact(weight: .light), trigger: model.sent)
+    }
+
+    private var newChat: some View {
+        Button {
+            model.newChat()
+            focused = true
+        } label: {
+            Label("New chat", systemImage: "square.and.pencil")
+        }
+        .help("New chat")
+        .disabled(model.threadId == nil && model.notice == nil)
+    }
+
+    private func pause() {
+        model.stop()
+        speech.stop()
+    }
+
+    private func take() {
+        guard showing else { return }
+        model.take(from: bridge, in: catalog)
+    }
+
+    // MARK: Not connected (C-35, C-37)
+
+    /// The Coach's not-connected state with the Ask it holds, unsent.
+    private var notConnected: some View {
+        CoachNotConnected(held: heldAsk) {
+            Task { await model.connect() }
+        }
+    }
+
+    private var heldAsk: String? {
+        if case .ask(let text, _)? = model.held { return text }
+        return nil
+    }
+
+    // MARK: Conversation (C-33)
+
+    private var general: Bool { model.questionId == nil }
+    private var empty: Bool { model.messages.isEmpty && !model.replying }
+
+    private var conversation: some View {
+        ScrollView {
+            LazyVStack(alignment: .leading, spacing: 20) {
+                if let notice = model.notice {
+                    Text(notice)
+                        .textStyle(.label)
+                        .foregroundStyle(.muted)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                if let x = model.question(in: catalog) {
+                    questionCard(x)
+                }
+                if empty {
+                    emptyHeading
+                }
+                ForEach(model.messages) { message in
+                    MessageRow(message: message, copied: $copied)
+                        .transition(Motion.transition(reduceMotion: reduceMotion))
+                }
+                if model.replying {
+                    if model.reply.isEmpty {
+                        Typing(label: "Coach is responding.", text: "Coach is responding.")
+                    } else {
+                        CoachRichText(text: model.reply)
+                    }
+                }
+                if let end = model.end {
+                    endRow(end)
+                }
+            }
+            .motion(Motion.reveal, value: model.messages.count)
+            .frame(maxWidth: 820)
+            .padding(.horizontal, gutter)
+            .padding(.vertical, 16)
+            .frame(maxWidth: .infinity)
+        }
+        // A new or short chat sits on the composer, as the Coach's phone layout puts it.
+        .defaultScrollAnchor(.bottom)
+        .defaultScrollAnchor(.bottom, for: .alignment)
+        .defaultScrollAnchor(.bottom, for: .sizeChanges)
+        .scrollPosition($position)
+        .onScrollGeometryChange(for: Bool.self) { geometry in
+            geometry.contentSize.height - geometry.visibleRect.maxY > geometry.containerSize.height
+        } action: { _, far in
+            farFromEnd = far
+        }
+        .scrollDismissesKeyboard(.interactively)
+        .overlay(alignment: .bottom) {
+            if farFromEnd { jumpToLatest }
+        }
+        .motion(Motion.reveal, value: farFromEnd)
+        .safeAreaBar(edge: .bottom, spacing: 0) { dock }
+        .sensoryFeedback(.success, trigger: copied)
+    }
+
+    /// The Coach's Jump to latest message (embedded.css:880-947): a round button floating centered
+    /// over the end of the conversation once it's scrolled up more than a screen. While a reply
+    /// streams, three dots replace its arrow.
+    private var jumpToLatest: some View {
+        Button {
+            withAnimation(Motion.resolved(Motion.reveal, reduceMotion: reduceMotion)) {
+                position.scrollTo(edge: .bottom)
+            }
+        } label: {
+            Image(systemName: model.replying ? "ellipsis" : "arrow.down")
+                .font(.system(size: 16, weight: .semibold))
+                .symbolEffect(.variableColor.iterative, isActive: model.replying && !reduceMotion)
+                .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
+        }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
+        // The web's 44 px round button.
+        .controlSize(.large)
+        .accessibilityLabel("Jump to latest message")
+        .help("Jump to latest message")
+        .padding(.bottom, 12)
+        .transition(.opacity)
+    }
+
+    private var emptyHeading: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(general ? "What can I help you work through?" : "Work through this question")
+                .font(.inter(.semibold, size: 26, relativeTo: .title))
+                .tracking(-0.025 * 26)
+                .foregroundStyle(.ink)
+                .accessibilityAddTraits(.isHeader)
+            // The Coach's intro: its full line at laptop width, the compact one on phones.
+            Text(general
+                ? (regular
+                    ? "Work through \(roles.role) questions, strengthen an answer, or plan your prep."
+                    : "Work through a concept, plan practice, or refine an answer.")
+                : "Use the attached canonical question to work through a precise interview answer.")
+                .textStyle(.body)
+                .foregroundStyle(.muted)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, 24)
+        .transition(Motion.transition(reduceMotion: reduceMotion))
+    }
+
+    /// The attached question, as the Coach's context ledger lists it, with its answer-access switch.
+    /// The answer is sent only with key points to send with it (`CoachAPI.context`), so a question
+    /// without them has no switch and always reads "Hints only".
+    private func questionCard(_ x: Question) -> some View {
+        let switchable = !(x.keyPoints ?? []).isEmpty
+        let revealed = switchable && model.answerIsShown
+        return VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text("Question \(x.number) context")
+                    .textStyle(.caption)
+                    .foregroundStyle(.muted)
+                Text(x.q)
+                    .textStyle(.title)
+                    .foregroundStyle(.ink)
+                Text(revealed ? "Revealed answer included" : "Hints only · answer hidden")
+                    .textStyle(.caption)
+                    .foregroundStyle(.muted)
+            }
+            .accessibilityElement(children: .combine)
+            if switchable {
+                Button(revealed ? "Hide answer from Coach" : "Include revealed answer") {
+                    model.setAnswerShown(!revealed)
+                }
+                .pillButton(.quiet)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(12)
+        .background(.surface, in: .rect(cornerRadius: 12))
+        .overlay { RoundedRectangle(cornerRadius: 12).strokeBorder(.cardBorder, lineWidth: 1) }
+        .accessibilityElement(children: .contain)
+    }
+
+    private func endRow(_ end: ChatModel.TurnEnd) -> some View {
+        let failure: String? = if case .failed(let f) = end { f.message } else { nil }
+        return FailedReplyRow(failure: failure, onRetry: ChatModel.retries(end) ? { model.retry(in: catalog) } : nil)
+    }
+
+    // MARK: Composer
+
+    private var dock: some View {
+        VStack(spacing: 8) {
+            AIComposer(
+                value: model.draft,
+                onChange: { text in
+                    model.draft = text
+                    model.fileNotice = ""
+                },
+                onSend: { send() },
+                // While a reply comes in, Stop takes Send's place (the Coach's `.coach-stop`).
+                onStop: { model.stop() },
+                label: "Message Coach",
+                placeholder: general ? "Ask Coach" : "Ask anything about this question.",
+                field: $focused,
+                busy: model.replying,
+                dictating: speech.listening,
+                level: { speech.level() },
+                onDictate: { dictate() },
+                // The Coach's voice is the web's GPT-Live, deferred: the button shows its
+                // unavailable state, as on the start screen.
+                onVoice: { speech.stop() },
+                voiceReady: false,
+                actions: [.addFiles { importing = true }],
+                error: micError ?? (model.fileNotice.isEmpty ? nil : model.fileNotice),
+                attachment: model.files.isEmpty
+                    ? nil
+                    : AnyView(ComposerFileChips(files: Bindable(model).files, notice: Bindable(model).fileNotice, field: $focused)))
+            if empty, general, model.notice == nil {
+                starters
+            }
+        }
+        .motion(Motion.reveal, value: empty)
+        .frame(maxWidth: 820)
+        .padding(.horizontal, gutter)
+        .padding(.top, 8)
+        .padding(.bottom, 12)
+        .frame(maxWidth: .infinity)
+        .composerFileImporter(
+            isPresented: $importing, files: Bindable(model).files, text: model.draft,
+            notice: Bindable(model).fileNotice, field: $focused)
+    }
+
+    /// The Coach's conversation starters, under the composer in a new chat (`starterMessage`).
+    private var starters: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) { starterButtons }
+            VStack(alignment: .leading, spacing: 8) { starterButtons }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Conversation starters")
+    }
+
+    @ViewBuilder private var starterButtons: some View {
+        ForEach(ChatModel.STARTERS, id: \.self) { starter in
+            Button(starter) {
+                if let message = ChatModel.starterMessage(starter, role: roles.role) {
+                    model.send(message, in: catalog)
+                } else {
+                    router.open(.mockSetup())
+                }
+            }
+            .pillButton(.secondary)
+        }
+    }
+
+    /// SpeechRecognizer's `error` is already the web's copy (an aborted session never sets it).
+    private var micError: String? { speech.error }
+
+    private func dictate() {
+        if speech.listening {
+            speech.stop()
+        } else {
+            speech.start(from: model.draft)
+        }
+    }
+
+    private func send() {
+        if speech.listening {
+            speech.stop()
+            model.draft = speech.transcript
+        }
+        model.submit(model.draft, in: catalog)
+    }
+}
+
+// MARK: - Pieces
+
+/// "Loading Coach" (C-34): the heading, its line and the composer as quiet bars where they'll be.
+/// The Chat and a study session show it while they check that the Coach answers.
+struct CoachLoading: View {
+    var body: some View {
+        VStack(spacing: 16) {
+            RoundedRectangle(cornerRadius: 8).fill(.row).frame(height: 32).padding(.horizontal, 48)
+            RoundedRectangle(cornerRadius: 8).fill(.row).frame(height: 20).padding(.horizontal, 32)
+            RoundedRectangle(cornerRadius: 22).fill(.row).frame(height: 76).padding(.top, 20)
+        }
+        .frame(maxWidth: 820)
+        .padding(.horizontal, 20)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .accessibilityElement()
+        .accessibilityLabel("Loading Coach")
+    }
+}
+
+/// One message: the student's in a Row Tint bubble on the right (its files listed above it), the
+/// Coach's as rich text across the column with Copy response.
+private struct MessageRow: View {
+    let message: CoachChats.Message
+    @Binding var copied: Int
+
+    var body: some View {
+        switch message.role {
+        case .user:
+            let parts = CoachAPI.split(message.content)
+            VStack(alignment: .trailing, spacing: 6) {
+                if !parts.files.isEmpty {
+                    Label(parts.files.map(\.name).joined(separator: ", "), systemImage: "paperclip")
+                        .textStyle(.caption)
+                        .foregroundStyle(.muted)
+                        .accessibilityLabel("Attached files: \(parts.files.map(\.name).joined(separator: ", "))")
+                }
+                Text(parts.message)
+                    .textStyle(.body)
+                    .foregroundStyle(.ink)
+                    .textSelection(.enabled)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .background(.row, in: .rect(cornerRadius: 18))
+            }
+            .padding(.leading, 48)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .accessibilityElement(children: .combine)
+        case .assistant:
+            VStack(alignment: .leading, spacing: 4) {
+                CoachRichText(text: message.content)
+                    .textSelection(.enabled)
+                Button {
+                    Self.copy(message.content)
+                    copied += 1
+                } label: {
+                    Image(systemName: "doc.on.doc")
+                        .frame(width: 44, height: 44)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.iconMuted)
+                .accessibilityLabel("Copy response")
+                .help("Copy response")
+                .padding(.leading, -12)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    static func copy(_ text: String) {
+        #if os(iOS)
+        UIPasteboard.general.string = text
+        #else
+        NSPasteboard.general.clearContents()
+        NSPasteboard.general.setString(text, forType: .string)
+        #endif
+    }
+}
+
+/// The Coach's rich responses: headings, bulleted and numbered lists, code blocks and paragraphs
+/// with inline Markdown (bold, italic, code, links), at Body size in Ink.
+struct CoachRichText: View {
+    let text: String
+
+    enum Block: Hashable {
+        case heading(String)
+        case item(marker: String, text: String)
+        case code(String)
+        case paragraph(String)
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            ForEach(Array(Self.blocks(text).enumerated()), id: \.offset) { _, block in
+                switch block {
+                case .heading(let line):
+                    inline(line).textStyle(.title).accessibilityAddTraits(.isHeader)
+                case .item(let marker, let line):
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(marker).monospacedDigit().foregroundStyle(.muted)
+                        inline(line)
+                    }
+                case .code(let code):
+                    Text(code)
+                        .font(.system(.callout, design: .monospaced))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(12)
+                        .background(.row, in: .rect(cornerRadius: 8))
+                case .paragraph(let line):
+                    inline(line)
+                }
+            }
+        }
+        .textStyle(.body)
+        .foregroundStyle(.ink)
+        .lineSpacing(4)
+        .tint(.brand)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func inline(_ line: String) -> Text {
+        let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        return Text((try? AttributedString(markdown: line, options: options)) ?? AttributedString(line))
+    }
+
+    /// The reply's blocks, line by line; an unclosed code fence (a reply still streaming) runs to
+    /// the end.
+    nonisolated static func blocks(_ text: String) -> [Block] {
+        var blocks: [Block] = []
+        var paragraph: [String] = []
+        var code: [String]?
+        func flush() {
+            if !paragraph.isEmpty { blocks.append(.paragraph(paragraph.joined(separator: "\n"))) }
+            paragraph = []
+        }
+        for raw in text.components(separatedBy: "\n") {
+            let line = raw.trimmingCharacters(in: .whitespaces)
+            if let open = code {
+                if line.hasPrefix("```") {
+                    blocks.append(.code(open.joined(separator: "\n")))
+                    code = nil
+                } else {
+                    code = open + [raw]
+                }
+                continue
+            }
+            if line.hasPrefix("```") {
+                flush()
+                code = []
+            } else if line.isEmpty {
+                flush()
+            } else if let match = line.firstMatch(of: /^#{1,6}\s+(.+)$/) {
+                flush()
+                blocks.append(.heading(String(match.1)))
+            } else if let match = line.firstMatch(of: /^[-*•]\s+(.+)$/) {
+                flush()
+                blocks.append(.item(marker: "•", text: String(match.1)))
+            } else if let match = line.firstMatch(of: /^(\d+)[.)]\s+(.+)$/) {
+                flush()
+                blocks.append(.item(marker: "\(match.1).", text: String(match.2)))
+            } else {
+                paragraph.append(line)
+            }
+        }
+        if let code { blocks.append(.code(code.joined(separator: "\n"))) }
+        flush()
+        return blocks
+    }
+}
+
+#Preview {
+    let router = Router()
+    let chats = ChatStore(fileURL: nil)
+    let drafts = DraftStore(defaults: nil)
+    NavigationStack {
+        ChatView()
+    }
+    .environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))
+    .environment(chats)
+    .environment(drafts)
+    .environment(ChatModel(chats: chats, drafts: drafts))
+    .environment(router)
+    .environment(CoachBridge(router: router, chats: chats))
+    .environment(ProgressStore(fileURL: nil))
+    .environment(RoleStore(defaults: nil))
+    .environment(GoalsStore(defaults: nil))
+    .environment(LearnerStore(defaults: nil))
+}

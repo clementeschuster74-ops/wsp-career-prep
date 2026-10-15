@@ -1,5 +1,8 @@
 import SwiftUI
 
+// iPhone (the web at 375 px): nothing moved. The orb, its caption and the status line keep the
+// web's order above the composer; the orb's size follows the room the screen leaves (64-180 pt).
+
 /// Voice-mode steps (src/components/shared/VoiceView.tsx): the interviewer talking, the student
 /// talking, between turns, or nothing heard.
 enum VoicePhase: String, Sendable, CaseIterable {
@@ -32,6 +35,8 @@ struct VoiceView: View {
     @State private var ends = 0
     /// About 4.5 lines of the caption (web: max-h 4.5lh), growing with Dynamic Type.
     @ScaledMetric(relativeTo: .body) private var captionMax = TextStyle.body.size * 6.6
+    /// About 64ch of the caption (web: max-w-[64ch]), growing with Dynamic Type.
+    @ScaledMetric(relativeTo: .body) private var captionWidth = TextStyle.body.size * 35
 
     init(
         autoFocus: Bool = false,
@@ -156,7 +161,8 @@ struct VoiceView: View {
         #if os(macOS)
         .focusEffectDisabled()
         .overlay {
-            if orbFocused { Circle().strokeBorder(.focus, lineWidth: 2).padding(-4) }
+            // DESIGN.md's ring, as ButtonStyles: 2 pt Progress Green, 3 pt outside, never animated.
+            if orbFocused { Circle().strokeBorder(.focus, lineWidth: 2).padding(-5) }
         }
         #endif
         .sensoryFeedback(.impact(weight: .light), trigger: ends)
@@ -177,7 +183,9 @@ struct VoiceView: View {
         }
         .id(line)
         .scrollBounceBehavior(.basedOnSize)
-        .frame(maxWidth: 560)
+        // A caption that fits never takes the drag from the page around it.
+        .scrollDisabled(!scrolls)
+        .frame(maxWidth: captionWidth)
         .frame(height: min(captionHeight, captionMax))
         .focusable(scrolls)
         .padding(.top, 12)

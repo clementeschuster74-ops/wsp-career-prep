@@ -1,4 +1,6 @@
 import Foundation
+import os
+import Synchronization
 import Testing
 @testable import WSPPrep
 
@@ -30,6 +32,17 @@ struct ProgressTests {
     private func write(_ text: String, to url: URL) throws {
         try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try Data(text.utf8).write(to: url)
+    }
+
+    /// The files set aside next to `url` (`question-progress.unreadable-<ms>.json`).
+    private func setAside(next url: URL) throws -> [URL] {
+        let name = url.deletingPathExtension().lastPathComponent
+        return try FileManager.default.contentsOfDirectory(at: url.deletingLastPathComponent(), includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix("\(name).unreadable-") && $0.pathExtension == "json" }
+    }
+
+    private func notes(_ json: String) throws -> [String: String] {
+        P.read(try #require(P.parse(Data(json.utf8)))).notes
     }
 
     private func backup(_ progress: String) -> String {
@@ -185,6 +198,7 @@ struct ProgressTests {
         want.notes = ["a": "remember"]
         #expect(p.state == want)
         p.toggleStar("b")
+        p.flush()
         let saved = try json(url)
         #expect(saved["v"] as? Int == 1)
         #expect(saved["_sync"] != nil)
@@ -228,11 +242,13 @@ struct ProgressTests {
         p.toggleStar("b")
         #expect(p.state.notes["local"] == "kept this visit")
         #expect(p.state.starred["b"] == true)
+        p.flush()
 
         // Storage comes back with someone else's file: this run stays in memory instead of overwriting it.
         try FileManager.default.removeItem(at: blocker)
         try write(#"{"notes":{"remote":"durable"},"v":1,"_sync":{"revision":5,"reset":0,"deleted":{}}}"#, to: url)
         p.toggleStar("local")
+        p.flush()
         #expect(p.state.notes["local"] == "kept this visit")
         #expect((try json(url)["notes"] as? [String: String]) == ["remote": "durable"])
     }
@@ -251,10 +267,169 @@ struct ProgressTests {
         try write("not json", to: url)
         let p = ProgressStore(fileURL: url)
         #expect(p.state == P.State())
-        let aside = url.deletingLastPathComponent().appending(path: "question-progress.unreadable.json")
-        #expect(try String(contentsOf: aside, encoding: .utf8) == "not json")
+        let asides = try setAside(next: url)
+        #expect(asides.count == 1)
+        #expect(try String(contentsOf: try #require(asides.first), encoding: .utf8) == "not json")
         p.toggleStar("a")
+        p.flush()
         #expect((try json(url)["starred"] as? [String: Bool]) == ["a": true])
+
+        // A second unreadable file goes aside under its own name: the first copy stays.
+        try write("still not json", to: url)
+        _ = ProgressStore(fileURL: url)
+        let both = try setAside(next: url)
+        #expect(both.count == 2)
+        #expect(Set(try both.map { try String(contentsOf: $0, encoding: .utf8) }) == ["not json", "still not json"])
+    }
+
+    @Test func aFileWithRecordsTheReaderLeavesOutIsCopiedAsideBeforeTheNextSave() throws {
+        let url = temporaryFile()
+        let text = #"{"starred":{"a":true},"drills":{"broken":{"verdict":"ready"}},"notes":{},"v":1}"#
+        try write(text, to: url)
+        let p = ProgressStore(fileURL: url)
+        #expect(p.state.starred == ["a": true] && p.state.drills.isEmpty)
+        let asides = try setAside(next: url)
+        #expect(asides.count == 1)
+        #expect(try String(contentsOf: try #require(asides.first), encoding: .utf8) == text)
+        p.toggleStar("b")
+        p.flush()
+        #expect((try json(url)["starred"] as? [String: Bool]) == ["a": true, "b": true])
+
+        // The app's own file reads whole, so nothing more goes aside.
+        _ = ProgressStore(fileURL: url)
+        #expect(try setAside(next: url).count == 1)
+    }
+
+    /// The cleaned state is written as soon as the copy is made, so a relaunch with no change in
+    /// between reads the file whole and doesn't copy it aside again.
+    @Test func aFileWithRecordsTheReaderLeavesOutIsCopiedAsideOnlyOnce() throws {
+        let url = temporaryFile()
+        try write(#"{"starred":{"a":true},"drills":{"broken":{"verdict":"ready"}},"v":1}"#, to: url)
+        ProgressStore(fileURL: url).flush()
+        #expect(try json(url)["_sync"] != nil)
+        let again = ProgressStore(fileURL: url)
+        again.flush()
+        #expect(try setAside(next: url).count == 1)
+        #expect(again.state.starred == ["a": true] && again.state.drills.isEmpty)
+    }
+
+    /// Saves that arrive while one is being written collapse to the newest: with the first write
+    /// held on the writer's queue, 50 more saves make one more write, of the last.
+    @Test func savesCoalesceOnTheWriterAndFlushWritesTheLatest() throws {
+        let url = temporaryFile()
+        let encoded = Encoded()
+        let started = DispatchSemaphore(value: 0), proceed = DispatchSemaphore(value: 0)
+        let writer = StoreWriter<Int>(url: url, logger: Logger(subsystem: "WSPPrep", category: "tests"), warning: "test") { n in
+            if encoded.append(n) == 1 {
+                started.signal()
+                proceed.wait()
+            }
+            return Data("\(n)".utf8)
+        }
+        writer.save(0)
+        started.wait()
+        for i in 1...50 { writer.save(i) }
+        proceed.signal()
+        writer.flush()
+        #expect(encoded.all == [0, 50])
+        #expect(try String(contentsOf: url, encoding: .utf8) == "50")
+    }
+
+    @Test func storeFilesLiveInTheAppsOwnFolder() {
+        #expect(ProgressStore.defaultURL.lastPathComponent == "question-progress.json")
+        #expect(ChatStore.defaultURL.lastPathComponent == "coach-chats.json")
+        let folder = ProgressStore.defaultURL.deletingLastPathComponent()
+        #expect(folder.lastPathComponent == (Bundle.main.bundleIdentifier ?? "WSPPrep"))
+        #expect(folder.deletingLastPathComponent().lastPathComponent == URL.applicationSupportDirectory.lastPathComponent)
+        #expect(ChatStore.defaultURL.deletingLastPathComponent() == folder)
+    }
+
+    @Test func ownQuestionTopicsAreCheckedAgainstTheCatalogOnceItLoads() throws {
+        let url = temporaryFile()
+        try write(#"""
+            {"mine":{"my-1":{"id":"my-1","q":"Kept topic","difficulty":"easy","topic":"M&A"},
+                     "my-2":{"id":"my-2","q":"Removed topic","difficulty":"easy","topic":"Not a topic any more"}}}
+            """#, to: url)
+        let p = ProgressStore(fileURL: url)
+        #expect(p.state.mine["my-2"]?.topic == "Not a topic any more")
+        p.validateTopics(in: catalog)
+        #expect(p.state.mine["my-1"]?.topic == "M&A")
+        #expect(p.state.mine["my-2"]?.topic == nil)
+        #expect(p.state.mine["my-2"]?.q == "Removed topic")
+    }
+
+    @Test func loneSurrogateEscapesReadAsTheReplacementCharacter() throws {
+        #expect(try notes(#"{"notes":{"q":"x\ud83d"}}"#) == ["q": "x\u{FFFD}"])
+        #expect(try notes(#"{"notes":{"q":"\ude00y"}}"#) == ["q": "\u{FFFD}y"])
+        #expect(try notes(#"{"notes":{"q":"\ud83d\ude00"}}"#) == ["q": "😀"])
+        // An escaped backslash before "u" is text, not an escape.
+        #expect(try notes(#"{"notes":{"q":"a\\ud83d"}}"#) == ["q": #"a\ud83d"#])
+        let p = ProgressStore(fileURL: nil)
+        try p.restoreBackup(backup(#"{"notes":{"q":"x\ud83d"}}"#), in: catalog)
+        #expect(p.state.notes == ["q": "x\u{FFFD}"])
+    }
+
+    /// JavaScript keeps a U+FEFF that starts a string, escaped or not; so does reading progress.
+    @Test func aLeadingByteOrderMarkInANoteIsKept() throws {
+        #expect(try notes(#"{"notes":{"q":"\ufeffRemember"}}"#) == ["q": "\u{FEFF}Remember"])
+        #expect(try notes("{\"notes\":{\"q\":\"\u{FEFF}Remember\"}}") == ["q": "\u{FEFF}Remember"])
+        let p = ProgressStore(fileURL: nil)
+        try p.restoreBackup(backup(#"{"notes":{"q":"\ufeffRemember"}}"#), in: catalog)
+        #expect(p.state.notes == ["q": "\u{FEFF}Remember"])
+    }
+
+    /// A backup file saved with a UTF-8 byte order mark still reads: the web's `file.text()` drops it.
+    @Test func aByteOrderMarkBeforeTheJSONIsDropped() throws {
+        let data = Data([0xEF, 0xBB, 0xBF] + Array(#"{"notes":{"q":"\ufeffKept"}}"#.utf8))
+        let saved = try #require(P.parse(data))
+        #expect(P.read(saved).notes == ["q": "\u{FEFF}Kept"])
+        let p = ProgressStore(fileURL: nil)
+        try p.restoreBackup("\u{FEFF}" + backup(#"{"notes":{"q":"x"}}"#), in: catalog)
+        #expect(p.state.notes == ["q": "x"])
+    }
+
+    /// As JSON.parse: numbers stay numbers (`1` is never true), and `true` stays a Bool.
+    @Test func numbersAndBoolsReadAsJSONParseReadsThem() throws {
+        #expect(P.parse(Data("[1, true, 0, false, 2.5, null]".utf8))
+            == .array([.number(1), .bool(true), .number(0), .bool(false), .number(2.5), .null]))
+        let saved = try #require(P.parse(Data(#"{"starred":{"a":1,"b":true}}"#.utf8)))
+        #expect(P.read(saved).starred == ["b": true])
+    }
+
+    /// A repeated key reads without failing the file, keeping its first value: Foundation's JSON
+    /// readers keep the first, JSON.parse the last. Neither the app nor the web writes a repeated
+    /// key, so only a hand-edited file can tell them apart; pinned so a change in Foundation shows.
+    @Test func aRepeatedKeyKeepsItsFirstValue() throws {
+        #expect(P.parse(Data(#"{"a":1,"a":2}"#.utf8))?["a"] == .number(1))
+        #expect(try notes(#"{"notes":{"q":"first","q":"last"}}"#) == ["q": "first"])
+    }
+
+    /// JSON.parse reads `1e400` as Infinity; the reader then drops only the record that holds it.
+    @Test func aNumberTooBigForADoubleDropsOnlyItsRecord() throws {
+        #expect(P.parse(Data("[1e400]".utf8)) == .array([.number(.infinity)]))
+        let saved = try #require(P.parse(Data(#"{"focus":{"a":1e400,"b":5},"starred":{"q":true}}"#.utf8)))
+        let state = P.read(saved)
+        #expect(state.focus == ["b": 5])
+        #expect(state.starred == ["q": true])
+    }
+
+    @Test func mockSetupKeepsCountAndWhole() throws {
+        let url = temporaryFile()
+        let p = ProgressStore(fileURL: url)
+        let m = P.MockInterview(
+            id: "m1", role: "Investment Banking",
+            setup: .init(mix: "technical", topics: [], source: "starred", difficulty: "standard", length: "interview", count: 23, whole: true),
+            setupTurns: nil, startedAt: 1, updatedAt: 0, done: false, current: nil, target: "medium", rounds: [], summary: nil
+        )
+        p.saveMock(m)
+        #expect(p.mockById("m1")?.setup.count == 23)
+        #expect(p.mockById("m1")?.setup.whole == true)
+        try p.restoreBackup(p.backupText(), in: catalog)
+        #expect(p.mockById("m1")?.setup.count == 23 && p.mockById("m1")?.setup.whole == true)
+        p.flush()
+        let setup = try #require(((try json(url)["mocks"] as? [String: Any])?["m1"] as? [String: Any])?["setup"] as? [String: Any])
+        #expect(setup["count"] as? Int == 23)
+        #expect(setup["whole"] as? Bool == true)
     }
 
     @Test func randomJSONNeverMakesValidatedStateUnsafe() throws {
@@ -287,6 +462,7 @@ struct ProgressTests {
         let first = try p.saveMine(.init(q: "one", a: "one", keyPoints: [], difficulty: .easy), in: catalog)
         let second = try p.saveMine(.init(q: "two", a: "two", keyPoints: [], difficulty: .easy), in: catalog)
         #expect([first.id, second.id] == ["my-1", "my-2"])
+        p.flush()
         let saved = try #require(json(url)["mine"] as? [String: Any])
         #expect(Set(saved.keys) == ["my-1", "my-2"])
         // Deleting the highest number makes it the next one again.
@@ -346,6 +522,10 @@ struct ProgressTests {
         }
         // JavaScript's Date.parse takes any day up to 31.
         #expect(P.isDay("2026-02-30") && P.isDay("0000-01-01"))
+        // The weekly goal only has to be a number, as on the web.
+        let fractional = #""role":"Investment Banking","weeklyGoal":12.5,"createdAt":1,"by":"ai","summary":"Practice""#
+        try p.restoreBackup(backup(#"{"plan":{\#(fractional),"interviewDate":"2026-12-01","start":"2026-11-01","weeks":\#(week)}}"#), in: catalog)
+        #expect(p.state.plan?.weeklyGoal == 12.5)
         #expect(!P.isDay("2026-02-32") && !P.isDay("2026-13-01") && !P.isDay("2026-00-10") && !P.isDay("2026-1-01"))
     }
 
@@ -436,6 +616,12 @@ struct ProgressTests {
         var superday = m
         superday.setup = .init(mix: "full", topics: ["Valuation"], source: "bank", difficulty: "hard", length: "superday")
         #expect(P.mockTitle(superday) == "Superday · Full interview")
+        // Native only: an unknown mix or length (a hand-edited backup) shows its raw value, where
+        // the web's mockTitle shows "undefined".
+        var unknown = m
+        unknown.setup.mix = "mixed"
+        unknown.setup.length = "long"
+        #expect(P.mockTitle(unknown) == "mixed · long")
 
         // A score out of range drops that mock, as the web's reader does.
         var broken = m
@@ -445,6 +631,7 @@ struct ProgressTests {
         #expect(p.mockById("m2") == nil)
 
         // On disk: the web's keys, `current: null`, and the same state on the next launch.
+        p.flush()
         let file = try json(url)
         let conversation = try #require((file["conversations"] as? [String: Any])?[c.id] as? [String: Any])
         #expect(conversation["current"] is NSNull)
@@ -462,4 +649,21 @@ struct ProgressTests {
         #expect(p.state.notes["q"] == nil)
         #expect(throws: P.Invalid(message: "A set needs a name.")) { try p.saveSet(name: " ") }
     }
+
+    @Test func aFreshStoreLaunchStartsEmptyAndANormalLaunchKeepsTheRealSettings() throws {
+        #expect(StoreFiles.freshSuite([]) == nil)
+        let suite = "WSPPrep.UITestFreshStore"
+        let leftover = try #require(UserDefaults(suiteName: suite))
+        leftover.set("left by the last run", forKey: "wsp-role")
+        #expect(StoreFiles.freshSuite(["-UITestFreshStore"]) == suite)
+        #expect(leftover.string(forKey: "wsp-role") == nil)
+    }
+}
+
+/// What a test writer was asked to encode, in order (the writer's queue appends, the test reads).
+private final class Encoded: Sendable {
+    private let list = Mutex<[Int]>([])
+    /// Appends `n` and returns how many there are now.
+    func append(_ n: Int) -> Int { list.withLock { $0.append(n); return $0.count } }
+    var all: [Int] { list.withLock { $0 } }
 }

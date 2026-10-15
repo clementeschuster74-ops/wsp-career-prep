@@ -56,6 +56,31 @@ struct DeepLinksTests {
         #expect(DeepLinks.Location("/progress?plan#x").has("plan"))
     }
 
+    /// URLSearchParams decodes each valid `%XX` on its own: a bad escape stays as written and
+    /// doesn't stop the others; "+" is a space but `%2B` is a plus; bytes read as UTF-8, with
+    /// U+FFFD for a broken sequence.
+    @Test func eachEscapeDecodesOnItsOwn() {
+        let at = DeepLinks.Location("/x?a=a%2Fb%zz&b=100%&c=%2B+1&d=caf%C3%A9&e=%E9t%C3&f%3D=%")
+        #expect(at.get("a") == "a/b%zz")
+        #expect(at.get("b") == "100%")
+        #expect(at.get("c") == "+ 1")
+        #expect(at.get("d") == "café")
+        #expect(at.get("e") == "\u{FFFD}t\u{FFFD}")
+        #expect(at.get("f=") == "%")
+    }
+
+    /// Payloads belong to the window's router: another window's never sees them.
+    @Test @MainActor func entryStatesStayWithTheirWindow() {
+        let first = Router()
+        let second = Router()
+        let chat = Route.chat
+        first.open(chat, state: "What is WACC?")
+        second.open(chat)
+        #expect(second.takeState(String.self, for: chat) == nil)
+        second.dropStaleStates()
+        #expect(first.takeState(String.self, for: chat) == "What is WACC?")
+    }
+
     /// navigate(…, { state }) then historyState(), and a replace after it.
     @Test @MainActor func entryStateIsReadOnce() {
         let router = Router()
@@ -74,11 +99,17 @@ struct DeepLinksTests {
         #expect(router.takeState([String: Bool].self, for: session) == nil)
     }
 
+    /// A payload stays while its screen is on a stack and goes once the screen is popped, so a
+    /// later visit doesn't resend it.
     @Test @MainActor func statesOffEveryStackAreDropped() {
         let router = Router()
         let session = Route.studySession(lesson: "acc-fs-1", conversation: "new")
         router.open(session, state: "What is EBITDA?")
         router.dropStaleStates()
+        #expect(router.takeState(String.self, for: session) == "What is EBITDA?")
+
+        router.replace(with: session, state: "Walk me through a DCF.")
+        #expect(router.paths[.coach] == [session])
         router.paths[.coach] = []
         router.dropStaleStates()
         #expect(router.takeState(String.self, for: session) == nil)
@@ -103,5 +134,21 @@ struct DeepLinksTests {
         #expect(restored.questionView == view)
         #expect(DeepLinks.Place(Data("not json".utf8)) == nil)
         #expect(DeepLinks.Place(nil) == nil)
+    }
+
+    /// A question page that moved on with Next (`replaceInPlace`) is saved as the question it
+    /// shows, while its stack keeps the pushed one so the screen isn't rebuilt.
+    @Test @MainActor func placeKeepsTheQuestionShownNow() throws {
+        let router = Router()
+        let pushed = Route.question(number: "ACC-1", list: QuestionView())
+        let shown = Route.question(number: "ACC-2", list: QuestionView())
+        router.open(pushed)
+        router.replaceInPlace(pushed, with: shown)
+        #expect(router.paths[.questions] == [pushed])
+
+        let place = try #require(DeepLinks.Place(DeepLinks.Place(router).data))
+        let restored = Router()
+        place.apply(to: restored)
+        #expect(restored.paths[.questions] == [shown])
     }
 }

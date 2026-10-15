@@ -133,7 +133,8 @@ enum Progress {
         var weeks: [PlanSchema.PlanWeek]
         var role: String
         var interviewDate: String
-        var weeklyGoal: Int
+        /// Any finite number, as the web's reader takes it.
+        var weeklyGoal: Double
         var start: String
         var createdAt: Double
         var by: By
@@ -221,6 +222,10 @@ enum Progress {
             var source: String
             var difficulty: String
             var length: String
+            /// A set number of questions in one round instead of the length's (mock.ts `count`), and
+            /// whether that's all of a list (`whole`). Kept as stored so a backup loses nothing.
+            var count: Double?
+            var whole: Bool?
         }
 
         /// The question being asked now, and whether its follow-up is out.
@@ -539,7 +544,7 @@ enum Progress {
     // MARK: Storage
 
     /// The stored file: the progress fields, then `v: 1` and `_sync`, as the web writes them.
-    struct Stored: Encodable {
+    struct Stored: Encodable, Sendable {
         let progress: State
         let sync: Sync
 
@@ -572,12 +577,6 @@ enum Progress {
         )
     }
 
-    /// `p` with only what the reader keeps (limits applied, broken records dropped), as every write
-    /// on the web passes through it.
-    static func validated(_ p: State) -> State {
-        read(raw(p))
-    }
-
     private static func revision(_ x: Raw?) -> Int? {
         guard let n = x?.numberValue, n >= 0, n <= 9_007_199_254_740_991, n == n.rounded(.towardZero) else { return nil }
         return Int(n)
@@ -593,8 +592,70 @@ enum Progress {
         return encoder
     }
 
+    /// JSONDecoder, not JSONSerialization: JSONSerialization drops a U+FEFF that starts a string,
+    /// which JavaScript keeps (a note starting with one, or the plan check's trim of a role). A UTF-8
+    /// byte order mark before the JSON is dropped, as the web's `file.text()` drops it from a backup.
+    /// A repeated key keeps its first value (JSON.parse keeps the last); only a hand-edited file
+    /// has one.
     static func parse(_ data: Data) -> Raw? {
-        (try? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed)).map(Raw.init(any:))
+        let text = data.starts(with: [0xEF, 0xBB, 0xBF]) ? Data(data.dropFirst(3)) : data
+        return try? JSONDecoder().decode(Raw.self, from: repairingLoneSurrogates(text))
+    }
+
+    /// JSON text with each unpaired `\uD800`–`\uDFFF` escape replaced by `\uFFFD`. JavaScript keeps a
+    /// lone surrogate in a string (a note cut in the middle of an emoji), but Foundation may refuse
+    /// the whole file over one, so a web backup holding one still reads, with U+FFFD in its place.
+    static func repairingLoneSurrogates(_ data: Data) -> Data {
+        let bytes = [UInt8](data)
+        guard bytes.contains(0x5C) else { return data }
+        func hex(_ b: UInt8) -> UInt16? {
+            switch b {
+            case 0x30...0x39: UInt16(b - 0x30)
+            case 0x41...0x46: UInt16(b - 0x37)
+            case 0x61...0x66: UInt16(b - 0x57)
+            default: nil
+            }
+        }
+        /// The UTF-16 unit of the `\uXXXX` escape starting at `i`.
+        func unit(_ i: Int) -> UInt16? {
+            guard i + 5 < bytes.count, bytes[i] == 0x5C, bytes[i + 1] == 0x75 else { return nil }
+            var value: UInt16 = 0
+            for b in bytes[(i + 2)...(i + 5)] {
+                guard let d = hex(b) else { return nil }
+                value = value << 4 | d
+            }
+            return value
+        }
+        let surrogates: ClosedRange<UInt16> = 0xD800...0xDFFF
+        var out: [UInt8] = []
+        out.reserveCapacity(bytes.count)
+        var changed = false
+        var i = 0
+        while i < bytes.count {
+            guard bytes[i] == 0x5C, i + 1 < bytes.count else {
+                out.append(bytes[i])
+                i += 1
+                continue
+            }
+            guard let u = unit(i) else {
+                // Any other escape (`\\`, `\"`, `\n`…) is copied whole, so its second byte isn't read as one.
+                out.append(contentsOf: bytes[i...(i + 1)])
+                i += 2
+                continue
+            }
+            if (0xD800...0xDBFF).contains(u), let low = unit(i + 6), (0xDC00...0xDFFF).contains(low) {
+                out.append(contentsOf: bytes[i..<(i + 12)])
+                i += 12
+            } else if surrogates.contains(u) {
+                out.append(contentsOf: Array(#"\ufffd"#.utf8))
+                changed = true
+                i += 6
+            } else {
+                out.append(contentsOf: bytes[i..<(i + 6)])
+                i += 6
+            }
+        }
+        return changed ? Data(out) : data
     }
 
     /// Any value as the reader sees it once written out.
@@ -603,6 +664,35 @@ enum Progress {
     }
 
     // MARK: Validation (the web's reader)
+
+    /// The fields of the web's `Progress`, as stored.
+    static let STATE_KEYS: Set<String> = [
+        "starred", "tags", "drills", "focus", "sessions", "conversations", "mocks", "placement", "plan",
+        "notes", "mine", "sets", "log",
+    ]
+
+    /// Whether `kept`, what `read` kept of `saved`, still holds everything `saved` did. When it
+    /// doesn't (a broken record, a field this version doesn't know), the next save would lose it, so
+    /// the store keeps a copy of the file first.
+    static func keepsEverything(_ saved: Raw, _ kept: State) -> Bool {
+        guard case .object(let fields) = saved else { return false }
+        let written = raw(kept).fields
+        return fields.allSatisfy { key, value in !STATE_KEYS.contains(key) || written[key] == value }
+    }
+
+    /// The reader's check of one changed record: what it keeps of it, or nil where it drops it. A
+    /// change checks only what it touches, not the whole state.
+    static func checked(_ x: Placement) -> Placement? { readPlacement(raw(x)) }
+    static func checked(_ x: StudyPlan) -> StudyPlan? { readStudyPlan(raw(x)) }
+    static func checked(_ x: Conversation) -> Conversation? { readConversation(raw(x)) }
+    static func checked(_ x: MockInterview) -> MockInterview? { readMock(raw(x)) }
+
+    /// A log entry as the reader keeps it: ids cut to 80, a time and an id required.
+    static func activity(at: Double, _ type: ActivityType, _ id: String, set: String? = nil) -> Activity? {
+        let id = slice(id, 80), set = set.map { slice($0, 80) }
+        guard at > 0, at.isFinite, !id.isEmpty else { return nil }
+        return Activity(at: at, type: type, id: id, set: set?.isEmpty == false ? set : nil)
+    }
 
     /// Parsed JSON, read the way the web reads `unknown` values.
     enum Raw: Decodable, Hashable, Sendable {
@@ -613,31 +703,27 @@ enum Progress {
         case array([Raw])
         case object([String: Raw])
 
-        init(any: Any) {
-            switch any {
-            case let n as NSNumber:
-                self = CFGetTypeID(n) == CFBooleanGetTypeID() ? .bool(n.boolValue) : .number(n.doubleValue)
-            case let s as String: self = .string(s)
-            case let a as [Any]: self = .array(a.map(Raw.init(any:)))
-            case let o as [String: Any]: self = .object(o.mapValues(Raw.init(any:)))
-            default: self = .null
-            }
-        }
-
+        /// The commonest values are tried first, so few attempts fail. JSONDecoder never reads `1`
+        /// as a Bool or `true` as a number, so the order can't turn one into the other.
         init(from decoder: any Decoder) throws {
             let c = try decoder.singleValueContainer()
             if c.decodeNil() {
                 self = .null
-            } else if let b = try? c.decode(Bool.self) {
-                self = .bool(b)
-            } else if let n = try? c.decode(Double.self) {
-                self = .number(n)
             } else if let s = try? c.decode(String.self) {
                 self = .string(s)
+            } else if let o = try? c.decode([String: Raw].self) {
+                self = .object(o)
+            } else if let n = try? c.decode(Double.self) {
+                self = .number(n)
+            } else if let b = try? c.decode(Bool.self) {
+                self = .bool(b)
             } else if let a = try? c.decode([Raw].self) {
                 self = .array(a)
             } else {
-                self = .object(try c.decode([String: Raw].self))
+                // The document has already parsed, so a value that is none of these is a number too
+                // big for a Double (`1e400`), which JSON.parse reads as Infinity. The reader then drops
+                // just the record holding it, as the web's does, instead of the whole file failing.
+                self = .number(.infinity)
             }
         }
 
@@ -869,7 +955,11 @@ enum Progress {
         else { return nil }
         return MockInterview(
             id: id, role: role,
-            setup: .init(mix: mix, topics: topics, source: source, difficulty: difficulty, length: length),
+            setup: .init(
+                mix: mix, topics: topics, source: source, difficulty: difficulty, length: length,
+                // The web doesn't check these: a value of another type is left out, the mock kept.
+                count: setup?["count"]?.numberValue, whole: setup?["whole"]?.boolValue
+            ),
             setupTurns: setupTurns, startedAt: startedAt, updatedAt: updatedAt, done: done, current: current,
             target: target, rounds: rounds, summary: summary
         )
@@ -898,7 +988,7 @@ enum Progress {
     private static func readStudyPlan(_ x: Raw) -> StudyPlan? {
         guard let role = x["role"]?.stringValue,
               let interviewDate = x["interviewDate"]?.stringValue, isDay(interviewDate),
-              let goal = x["weeklyGoal"]?.numberValue, let weeklyGoal = Int(exactly: goal),
+              let weeklyGoal = x["weeklyGoal"]?.numberValue,
               let start = x["start"]?.stringValue, isDay(start),
               let createdAt = x["createdAt"]?.numberValue,
               let by = x["by"]?.stringValue.flatMap(StudyPlan.By.init(rawValue:)),
@@ -917,9 +1007,10 @@ enum Progress {
         )
     }
 
-    /// "my-" and digits.
+    /// "my-" and ASCII digits, as the web's `/^my-\d+$/`.
     private static func isOwnID(_ id: String) -> Bool {
-        id.hasPrefix("my-") && id.count > 3 && id.dropFirst(3).allSatisfy { ("0"..."9").contains($0) }
+        let digits = id.utf8.dropFirst(3)
+        return id.hasPrefix("my-") && !digits.isEmpty && digits.allSatisfy { (UInt8(ascii: "0")...UInt8(ascii: "9")).contains($0) }
     }
 
     /// Own questions: an "my-N" key matching the id, the wording (cut to 500, trimmed) and a
@@ -978,10 +1069,8 @@ enum Progress {
     /// The log's well-formed entries (a time, a known type, an id; ids cut to 80), the last 500.
     private static func readLog(_ x: Raw?) -> [Activity] {
         let kept = (x?.arrayValue ?? []).compactMap { e -> Activity? in
-            let at = jsNumber(e["at"]), id = text(e["id"], 80), set = text(e["set"], 80)
-            guard at > 0, at.isFinite, let type = e["type"]?.stringValue.flatMap(ActivityType.init(rawValue:)), !id.isEmpty
-            else { return nil }
-            return Activity(at: at, type: type, id: id, set: set.isEmpty ? nil : set)
+            guard let type = e["type"]?.stringValue.flatMap(ActivityType.init(rawValue:)) else { return nil }
+            return activity(at: jsNumber(e["at"]), type, text(e["id"], 80), set: text(e["set"], 80))
         }
         return Array(kept.suffix(KEEP_LOG))
     }

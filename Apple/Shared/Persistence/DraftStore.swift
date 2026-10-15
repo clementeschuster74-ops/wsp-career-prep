@@ -15,14 +15,14 @@ import Observation
 /// With no defaults (previews) drafts still last for this run, as the web's do when storage is
 /// blocked.
 @MainActor @Observable final class DraftStore {
-    static let shared = DraftStore(defaults: .standard)
+    static let shared = DraftStore(defaults: StoreFiles.defaults)
 
     nonisolated static let PREFIX = "wsp-composer-draft:"
 
     /// Every saved draft by its caller's key (without the prefix).
     private var drafts: [String: String]
     /// nil keeps everything in memory (previews).
-    @ObservationIgnored private let defaults: UserDefaults?
+    private let defaults: UserDefaults?
 
     init(defaults: UserDefaults?) {
         self.defaults = defaults

@@ -58,6 +58,8 @@ struct PlanSchemaTests {
         #expect(!ok { $0.weeklyGoal = 15 })
         #expect(!ok { $0.bank = "Goldman " })
         #expect(!ok { $0.role = "" })
+        // The web's trim strips U+FEFF, so a role starting with one is untrimmed.
+        #expect(!ok { $0.role = "\u{FEFF}IB" })
         #expect(!ok { $0.today = "2026-1-09" })
         #expect(ok { $0.interviewDate = "2026-10-32" })
         #expect(!ok { $0.questions[0].number = "acc-1" })
@@ -81,7 +83,7 @@ struct PlanSchemaTests {
         #expect(!accepts(Array(plan.dropFirst())))
         #expect(!accepts([week(["ACC-9"]), week([])]))
         #expect(!accepts([week(["ACC-1", "ACC-1"]), week([])]))
-        // A usually-asked question before an always-asked or missed one, or in the same week as one.
+        // A usually-asked question in a week before an always-asked or missed one (the same week is fine).
         #expect(!accepts([week(["ACC-3"]), week(["ACC-1", "ACC-2"])]))
         #expect(!accepts([week(["ACC-1", "ACC-3"]), week(["ACC-2"])]))
         // Nothing to do; study sessions alone are enough.
@@ -94,7 +96,8 @@ struct PlanSchemaTests {
 
         // An extra key.
         let extra = #"{"summary":"Two weeks.","extra":true,"weeks":[{"focus":"Accounting","sessions":[],"questions":["ACC-1"]},{"focus":"Accounting","sessions":[],"questions":[]}]}"#
-        #expect(PlanSchema.checkPlan(try #require(WSPPrep.Progress.parse(Data(extra.utf8))), req) == nil)
+        let raw = try #require(WSPPrep.Progress.parse(Data(extra.utf8)))
+        #expect(PlanSchema.checkPlan(raw, req) == nil)
     }
 
     @Test func weekWithinGoal() {

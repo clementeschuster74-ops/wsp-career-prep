@@ -108,8 +108,10 @@ enum ReportProblem {
             clientCreatedAt: now.ISO8601Format(Date.ISO8601FormatStyle(includingFractionalSeconds: true)),
             deliveryPseudonym: pseudonym
         ))
-        guard let body = try? JSONEncoder().encode(payload) else { return nil }
-        var request = URLRequest(url: baseURL.appending(path: ENDPOINT.dropFirst()))
+        guard let body = try? JSONEncoder().encode(payload),
+              let url = URL(string: ENDPOINT, relativeTo: baseURL)?.absoluteURL
+        else { return nil }
+        var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Accept")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -172,10 +174,10 @@ final class ReportProblemModel {
 
     /// One ID per report as written, so a retry of the same report isn't counted twice.
     @ObservationIgnored private var submission: (key: String, id: String)?
-    @ObservationIgnored private let transport: ReportProblem.Transport
-    @ObservationIgnored private let defaults: UserDefaults
+    private let transport: ReportProblem.Transport
+    private let defaults: UserDefaults
 
-    init(question: Question, transport: @escaping ReportProblem.Transport = ReportProblem.live, defaults: UserDefaults = .standard) {
+    init(question: Question, transport: @escaping ReportProblem.Transport = ReportProblem.live, defaults: UserDefaults = StoreFiles.defaults) {
         self.question = question
         self.transport = transport
         self.defaults = defaults
@@ -217,13 +219,28 @@ final class ReportProblemModel {
 
 /// A small sheet: what's wrong, an optional note, Send. It says plainly whether the report went.
 /// Present it for bank questions only; it closes itself with Cancel or Done.
+///
+/// The web's `DialogCard` as a system Form sheet: the title is the inline navigation title, then a
+/// "What’s wrong?" section of the four reasons, a "Note (optional)" section with the three-line
+/// note, its hint and the Weak failure line in the footer; sent, "Report sent. Thanks for flagging
+/// {id}." alone.
+/// iPhone (375 px): what moved and why: the dialog's footer buttons (Cancel, Send / Sending…, Done)
+/// are the sheet's toolbar buttons, since a sheet's actions live there, and the web's Close × is
+/// Cancel; the reasons are the system's checkmark rows. Medium and large detents.
+/// iPad and Mac: a form-sized sheet; on the Mac the reasons are a radio group and the toolbar
+/// buttons sit at the sheet's bottom right.
+///
+/// Native touches:
+/// - System Form, Picker (`.inline` / `.radioGroup`) and vertical TextField, with their own focus.
+/// - `.sensoryFeedback` success or error once it's sent or failed; the result is announced.
 struct ReportProblemSheet: View {
     @Environment(\.dismiss) private var dismiss
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.isRegularWidth) private var regular
     @State private var model: ReportProblemModel
-    @State private var hovered: ReportProblem.Reason?
     @FocusState private var noteFocused: Bool
-    @ScaledMetric(relativeTo: .body) private var noteHeight: CGFloat = 96
+
+    private static let failureID = "failure"
 
     init(question: Question) {
         _model = State(initialValue: ReportProblemModel(question: question))
@@ -231,41 +248,26 @@ struct ReportProblemSheet: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    Text("Report a problem with \(model.question.number)")
-                        .textStyle(.title)
-                        .foregroundStyle(.inkStrong)
-                        .accessibilityAddTraits(.isHeader)
-                    if model.sent {
-                        sentMessage
-                            .transition(Motion.transition(reduceMotion: reduceMotion))
-                    } else {
-                        reasons
-                        noteField
-                        if let failure = model.failure {
-                            Label {
-                                Text(failure)
-                            } icon: {
-                                Image(systemName: "exclamationmark.circle")
-                            }
-                            .textStyle(.label)
-                            .foregroundStyle(.weak)
-                            .transition(Motion.transition(reduceMotion: reduceMotion))
+            ScrollViewReader { proxy in
+                form
+                    .formStyle(.grouped)
+                    .scrollDismissesKeyboard(.interactively)
+                    .motion(Motion.reveal, value: model.phase)
+                    // Send sits in the toolbar, away from the form's end: bring a failure into view.
+                    .onChange(of: model.phase) {
+                        guard model.failure != nil else { return }
+                        withAnimation(Motion.resolved(Motion.reveal, reduceMotion: reduceMotion)) {
+                            proxy.scrollTo(Self.failureID, anchor: .bottom)
                         }
                     }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.horizontal, 20)
-                .padding(.vertical, 12)
-                .motion(Motion.reveal, value: model.phase)
             }
-            .scrollDismissesKeyboard(.interactively)
-            .background(.surface)
+            .navigationTitle("Report a problem with \(model.question.number)")
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
             .toolbar { toolbar }
         }
         .tint(.brand)
-        .presentationBackground(.surface)
         // A half-written report isn't lost to a stray swipe; Cancel still closes it.
         .interactiveDismissDisabled(model.phase == .sending || (!model.sent && !model.note.isEmpty))
         .sensoryFeedback(trigger: model.phase) { _, phase in
@@ -281,9 +283,66 @@ struct ReportProblemSheet: View {
             let clamped = ReportProblem.clamp(note)
             if clamped != note { model.note = clamped }
         }
-        #if os(macOS)
-        .frame(minWidth: 440, idealWidth: 440, minHeight: 440, idealHeight: 480)
-        #endif
+        // Detents apply to the compact (iPhone) sheet; iPad and Mac take the form size.
+        .presentationDetents([.medium, .large])
+        .presentationSizing(.form)
+    }
+
+    @ViewBuilder
+    private var form: some View {
+        if model.sent {
+            Form {
+                Text(ReportProblem.sentMessage(model.question.number))
+                    .font(.inter(.regular, size: 14, relativeTo: .subheadline))
+                    .foregroundStyle(.ink)
+                    .transition(Motion.transition(reduceMotion: reduceMotion))
+            }
+        } else {
+            Form {
+                SwiftUI.Section {
+                    reasonPicker
+                } header: {
+                    Text("What’s wrong?")
+                        .font(.inter(.semibold, size: 13, relativeTo: .subheadline))
+                        .foregroundStyle(.inkStrong)
+                        .textCase(nil)
+                        // On the Mac the radio group carries it as its name.
+                        #if os(macOS)
+                        .accessibilityHidden(true)
+                        #endif
+                }
+                SwiftUI.Section {
+                    TextField("", text: $model.note, axis: .vertical)
+                        .lineLimit(3...)
+                        .font(.inter(.regular, size: regular ? 14 : 16, relativeTo: .body))
+                        .foregroundStyle(.ink)
+                        .focused($noteFocused)
+                        .labelsHidden()
+                        .accessibilityLabel("Note (optional)")
+                        .accessibilityHint(ReportProblem.noteHint)
+                } header: {
+                    Text("Note \(Text("(optional)").font(.inter(.regular, size: 13, relativeTo: .subheadline)).foregroundStyle(.muted))")
+                        .font(.inter(.semibold, size: 13, relativeTo: .subheadline))
+                        .foregroundStyle(.inkStrong)
+                        .textCase(nil)
+                        .accessibilityHidden(true)
+                } footer: {
+                    VStack(alignment: .leading, spacing: 16) {
+                        Text(ReportProblem.noteHint)
+                            .font(.inter(.regular, size: 12, relativeTo: .caption))
+                            .foregroundStyle(.muted)
+                            .accessibilityHidden(true)
+                        if let failure = model.failure {
+                            Text(failure)
+                                .font(.inter(.regular, size: 13, relativeTo: .subheadline))
+                                .foregroundStyle(.weak)
+                                .id(Self.failureID)
+                                .transition(Motion.transition(reduceMotion: reduceMotion))
+                        }
+                    }
+                }
+            }
+        }
     }
 
     @ToolbarContentBuilder
@@ -300,6 +359,7 @@ struct ReportProblemSheet: View {
             }
             ToolbarItem(placement: .confirmationAction) {
                 Button {
+                    noteFocused = false
                     Task { [model] in await model.submit(baseURL: GatewaySettings.baseURL) }
                 } label: {
                     Text(model.phase == .sending ? "Sending…" : "Send")
@@ -309,94 +369,23 @@ struct ReportProblemSheet: View {
         }
     }
 
-    private var sentMessage: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 10) {
-            Image(systemName: "checkmark.circle.fill")
-                .font(TextStyle.body.font)
-                .foregroundStyle(.brand)
-                .accessibilityHidden(true)
-            Text(ReportProblem.sentMessage(model.question.number))
-                .textStyle(.body)
-                .foregroundStyle(.ink)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-    }
-
-    private var reasons: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("What’s wrong?")
-                .textStyle(.label)
-                .foregroundStyle(.inkStrong)
-                .accessibilityAddTraits(.isHeader)
-            VStack(spacing: 0) {
-                ForEach(ReportProblem.Reason.allCases, id: \.self) { reason in
-                    if reason != ReportProblem.Reason.allCases.first {
-                        Divider().overlay(.cardBorder)
-                    }
-                    reasonRow(reason)
-                }
-            }
-        }
-    }
-
-    private func reasonRow(_ reason: ReportProblem.Reason) -> some View {
-        let selected = model.reason == reason
-        return Button {
-            model.reason = reason
-        } label: {
-            HStack(spacing: 12) {
-                Image(systemName: selected ? "largecircle.fill.circle" : "circle")
-                    .font(TextStyle.body.font)
-                    .foregroundStyle(selected ? Color.brand : Color.controlBorder)
-                    .accessibilityHidden(true)
+    /// The web's four radios as the system's one-of choice; none is picked until one is chosen,
+    /// and Send waits for it.
+    private var reasonPicker: some View {
+        Picker("What’s wrong?", selection: $model.reason) {
+            ForEach(ReportProblem.Reason.allCases, id: \.self) { reason in
                 Text(reason.label)
-                    .textStyle(.body)
+                    .font(.inter(.regular, size: 14, relativeTo: .subheadline))
                     .foregroundStyle(.ink)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .tag(Optional(reason))
             }
-            .padding(.horizontal, 8)
-            .frame(minHeight: 44)
-            .background {
-                if hovered == reason {
-                    RoundedRectangle(cornerRadius: 8).fill(.row)
-                }
-            }
-            .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        .padding(.horizontal, -8)
-        .onHover { hovered = $0 ? reason : (hovered == reason ? nil : hovered) }
-        .motion(Motion.control, value: selected)
-        .accessibilityAddTraits(selected ? .isSelected : [])
-    }
-
-    private var noteField: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            Text("Note \(Text("(optional)").foregroundStyle(.muted))")
-                .textStyle(.label)
-                .foregroundStyle(.inkStrong)
-                .accessibilityHidden(true)
-            TextEditor(text: $model.note)
-                .textStyle(.body)
-                .foregroundStyle(.ink)
-                .scrollContentBackground(.hidden)
-                .focused($noteFocused)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 6)
-                .frame(minHeight: noteHeight)
-                .background(.surface, in: .rect(cornerRadius: 8))
-                .overlay {
-                    RoundedRectangle(cornerRadius: 8)
-                        .strokeBorder(noteFocused ? Color.focus : Color.controlBorder, lineWidth: noteFocused ? 2 : 1)
-                }
-                .accessibilityLabel("Note (optional)")
-                .accessibilityHint(ReportProblem.noteHint)
-            Text(ReportProblem.noteHint)
-                .textStyle(.caption)
-                .foregroundStyle(.muted)
-                .fixedSize(horizontal: false, vertical: true)
-                .accessibilityHidden(true)
-        }
+        #if os(macOS)
+        .pickerStyle(.radioGroup)
+        #else
+        .pickerStyle(.inline)
+        #endif
+        .labelsHidden()
     }
 }
 

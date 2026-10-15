@@ -1,9 +1,10 @@
 import Foundation
 import Synchronization
 
-/// Study sessions (src/data/sessions.ts): finding a lesson, building a custom session from what the
-/// student typed, and the scripted conversation the session falls back to when the AI tutor can't be
-/// reached (S-18): a seeded or generic opener, then four coach replies in turn.
+/// Study sessions (src/data/sessions.ts): finding a lesson and building a custom session from what
+/// the student typed. A study session, and the drill's study step, use none of the web's scripted
+/// fallback (S-18): no lesson opener, seeded line or canned coach reply; with no AI they show "not
+/// connected" (owner decision 28).
 enum Sessions {
     struct Message: Codable, Hashable, Sendable, Identifiable {
         enum From: String, Codable, CaseIterable, Sendable {
@@ -51,7 +52,7 @@ enum Sessions {
     struct Found: Hashable, Sendable {
         /// The topic's name, as `Chapter.name`.
         var chapter: String
-        var section: Section
+        var section: CurriculumSection
         var lesson: Lesson
     }
 
@@ -73,22 +74,6 @@ enum Sessions {
         }
         return Message(id: "m\(n)", from: from, text: text)
     }
-
-    /// Seeded to match the design mock for this lesson; everything else gets a generic opener.
-    private static let seededOpeners: [String: [(Message.From, String)]] = [
-        // Margins, EBITDA & Non-Recurring Items
-        "acc-fsa-1": [
-            (
-                .coach,
-                "Hey there! Let's dive right in: When bankers and investors talk about EBITDA, why do you think they prefer it over net income as a profitability metric?"
-            ),
-            (.student, "it's a better proxy for cashflow"),
-            (
-                .coach,
-                "Right, EBITDA is often seen as a proxy for cash flow because it excludes non-cash expenses like depreciation and amortization. But let's push on that a bit. Why do you think it's important to focus on cash flow in the first place? What does EBITDA help us understand about a business that net income might not?"
-            ),
-        ],
-    ]
 
     /// Study sessions matching a search, as the library's search matches: title matches first, then
     /// the intro or section name. Compares bytes after `normalize`, as JavaScript's `includes`
@@ -161,7 +146,8 @@ enum Sessions {
         )
     }
 
-    /// A lesson that no longer exists opens with no title and no messages.
+    /// A lesson opens with no messages (the tutor writes the opening); one that no longer exists
+    /// also has no title. A custom session (dormant, S-40) opens with the web's coach line.
     static func openSession(_ ref: SessionRef, in catalog: Catalog) -> Opening {
         switch ref {
         case let .custom(session, _):
@@ -176,24 +162,7 @@ enum Sessions {
                 plan: planFor(session, in: catalog)
             )
         case let .lesson(lessonId):
-            guard let found = findLesson(lessonId, in: catalog) else { return Opening(title: "", messages: [], plan: nil) }
-            let messages = seededOpeners[lessonId].map { seeded in seeded.map { message($0.0, $0.1) } } ?? [
-                message(
-                    .coach,
-                    "Hey there! Let's dive into \(found.lesson.title). Before we get into it, what do you already know about this topic, and which part feels least clear?"
-                ),
-            ]
-            return Opening(title: found.lesson.title, messages: messages, plan: nil)
+            return Opening(title: findLesson(lessonId, in: catalog)?.lesson.title ?? "", messages: [], plan: nil)
         }
     }
-
-    private static let replies = [
-        "Good start. Can you walk me through a quick example to show how that works in practice?",
-        "That's part of it. What would change if the company had a lot more debt?",
-        "Nice. Now flip it around: when would that reasoning break down?",
-        "Exactly. How would you explain that to a colleague in two sentences?",
-    ]
-
-    /// The scripted coach reply for the student's `turn`th answer (from 0), cycling through four.
-    static func coachReply(_ turn: Int) -> String { replies[turn % replies.count] }
 }

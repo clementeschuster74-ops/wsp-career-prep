@@ -1,5 +1,8 @@
 import SwiftUI
 
+// iPhone (the web at 375 px): nothing moved; its size comes from VoiceView, which follows the
+// screen's height as the web's phone layout does.
+
 /// The voice-mode "interviewer" (src/components/questions/Orb.tsx + Orb.css): a blue sphere lit
 /// from the top, with soft white clouds drifting through it and one slow breathing loop (X-65).
 /// `level` (0–1) swells it while the student's words are arriving. The state sets how far it
@@ -62,6 +65,9 @@ struct Orb: View {
         }
         .frame(width: side, height: side)
         .clipShape(Circle())
+        // One layer, as CSS opacity makes one: thinking's 0.85 dims the finished orb, not the sphere
+        // and each cloud on their own (which would let the clouds over-brighten through it).
+        .compositingGroup()
         // Only a state change moves these (web: 300ms transitions on --orb-base, --orb-swell and
         // opacity); the breath's own position comes from the clock every frame.
         .animation(Motion.resolved(Motion.morph, reduceMotion: reduceMotion)) { content in

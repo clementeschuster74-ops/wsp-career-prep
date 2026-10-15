@@ -7,11 +7,11 @@ import Testing
 /// read from or saved to UserDefaults `joined`. Each test uses its own UserDefaults suite.
 @MainActor
 struct StudentTests {
-    private func suite() -> UserDefaults {
+    private func withSuite(_ body: (UserDefaults) -> Void) {
         let name = "StudentTests-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
-        return defaults
+        defer { defaults.removePersistentDomain(forName: name) }
+        body(defaults)
     }
 
     @Test func placeholderWhenNoName() {
@@ -43,21 +43,25 @@ struct StudentTests {
         #expect(Student.joinedMonth("2025-09-01") == "Sep 2025")
         #expect(Student.joinedMonth("2026-13-01") == "Jan 2027")
         #expect(Student.joinedMonth("2026-00-01") == "Dec 2025")
+        #expect(Student.joinedMonth("0099-05-01") == "May 1999")
+        #expect(Student.joinedMonth("0000-00-01") == "Dec 1899")
     }
 
     @Test func savesTodayOnceThenKeepsIt() {
-        let defaults = suite()
-        let first = Date(timeIntervalSince1970: 1_791_331_200) // 2026-10-07T00:00:00Z
-        #expect(Student.joinedAt(defaults, now: first) == "2026-10-07")
-        #expect(defaults.string(forKey: "joined") == "2026-10-07")
-        #expect(Student.joinedAt(defaults, now: first.addingTimeInterval(86_400 * 60)) == "2026-10-07")
+        withSuite { defaults in
+            let first = Date(timeIntervalSince1970: 1_791_331_200) // 2026-10-07T00:00:00Z
+            #expect(Student.joinedAt(defaults, now: first) == "2026-10-07")
+            #expect(defaults.string(forKey: "joined") == "2026-10-07")
+            #expect(Student.joinedAt(defaults, now: first.addingTimeInterval(86_400 * 60)) == "2026-10-07")
+        }
     }
 
     @Test func replacesAnInvalidSavedValue() {
-        let defaults = suite()
-        defaults.set("yesterday", forKey: "joined")
-        let now = Date(timeIntervalSince1970: 1_791_331_200)
-        #expect(Student.joinedAt(defaults, now: now) == "2026-10-07")
-        #expect(defaults.string(forKey: "joined") == "2026-10-07")
+        withSuite { defaults in
+            defaults.set("yesterday", forKey: "joined")
+            let now = Date(timeIntervalSince1970: 1_791_331_200)
+            #expect(Student.joinedAt(defaults, now: now) == "2026-10-07")
+            #expect(defaults.string(forKey: "joined") == "2026-10-07")
+        }
     }
 }

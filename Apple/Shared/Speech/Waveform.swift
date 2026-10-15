@@ -18,9 +18,8 @@ enum Waveform {
     static let SAID = 0.9 // and of the recorded marks (Ink)
     static let EDGE = 16.0 // pt over which marks fade out at the left edge, so none is cut off
 
-    /// The web's `rms` (src/lib/liveVoice.ts): a buffer's loudness, 0 to 1. Whoever taps the mic
-    /// passes it as `WaveformView`'s `level`, e.g. from an `AVAudioPCMBuffer`'s
-    /// `UnsafeBufferPointer(start: buffer.floatChannelData?[0], count: Int(buffer.frameLength))`.
+    /// The web's `rms` (src/lib/liveVoice.ts): a buffer's loudness, 0 to 1. `SpeechRecognizer`'s mic
+    /// tap computes it on the audio thread; its `level()` returns the latest.
     static func rms<Samples: Collection>(_ samples: Samples) -> Double where Samples.Element == Float {
         guard !samples.isEmpty else { return 0 }
         var sum = 0.0
@@ -92,14 +91,21 @@ enum Waveform {
 
 /// The recorder's waveform (X-28), shown while dictating in place of the field. `heard` is the
 /// recognizer's words so far: while they keep changing it shows bars, standing in for the mic's
-/// level. `level` reads the mic's `Waveform.rms` each frame, nil when there is none. It is hidden
-/// from VoiceOver; the composer says "Listening".
+/// level. `level` reads the mic's `Waveform.rms` each frame, nil when there is none: pass
+/// `{ speech.level() }` from the composer's `SpeechRecognizer`. It is hidden from VoiceOver; the
+/// composer says "Listening".
 struct WaveformView: View {
     var heard: String
-    var level: () -> Double? = { nil }
+    var level: @MainActor () -> Double? = { nil }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var reel = Reel()
+
+    /// Explicit, because the private `reel` would make the memberwise init file-private.
+    init(heard: String, level: @escaping @MainActor () -> Double? = { nil }) {
+        self.heard = heard
+        self.level = level
+    }
 
     var body: some View {
         GeometryReader { geo in
