@@ -622,10 +622,11 @@ struct ChatView: View {
                 .font(.system(size: 16, weight: .semibold))
                 .symbolEffect(.variableColor.iterative, isActive: model.replying && !reduceMotion)
                 .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
-                .frame(width: 28, height: 28)
         }
         .buttonStyle(.glass)
         .buttonBorderShape(.circle)
+        // The web's 44 px round button.
+        .controlSize(.large)
         .accessibilityLabel("Jump to latest message")
         .help("Jump to latest message")
         .padding(.bottom, 12)
