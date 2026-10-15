@@ -2,8 +2,6 @@ import Foundation
 import Testing
 @testable import WSPPrep
 
-private typealias P = WSPPrep.Progress
-
 /// HistorySearch (src/data/historySearch.ts): the cases of src/data/historySearch.test.ts, then the
 /// web code's own outputs (history-search.json) for chapterOf over every bundled session, the
 /// sidebar's study and mock history, and search over conversations, mock transcripts, session
@@ -12,7 +10,7 @@ struct HistorySearchTests {
     // MARK: historySearch.test.ts
 
     /// The test file's `saved`: two conversations, in acc-fs-3 and acc-fs-1.
-    private func saved() throws -> [String: P.Conversation] {
+    private func saved() throws -> [String: Progress.Conversation] {
         let json = #"""
         {
           "a": {"id":"a","lessonId":"acc-fs-3","startedAt":2,"updatedAt":2,"origin":{"kind":"session"},
@@ -25,7 +23,7 @@ struct HistorySearchTests {
                 "current":null,"covered":[]}
         }
         """#
-        return try JSONDecoder().decode([String: P.Conversation].self, from: Data(json.utf8))
+        return try JSONDecoder().decode([String: Progress.Conversation].self, from: Data(json.utf8))
     }
 
     @Test func matchesConversationsByWhatWasSaidGroupedUnderTheirSessionWithASnippet() async throws {
@@ -56,7 +54,7 @@ struct HistorySearchTests {
 
     /// The chat listing half of this case is ChatStoreTests'; this is its search.
     @Test func searchesCoachChatsByTitle() throws {
-        let records = try #require(P.parse(Data(#"""
+        let records = try #require(Progress.parse(Data(#"""
         [
           {"id":"a","title":"DCF basics","createdAt":"2026-10-01T10:00:00.000Z","updatedAt":"2026-10-02T10:00:00.000Z"},
           {"id":"b","title":"LBO returns","createdAt":"2026-10-01T10:00:00.000Z","updatedAt":"2026-10-03T10:00:00.000Z","pinned":true},
@@ -108,8 +106,8 @@ struct HistorySearchTests {
             let chats: [String]
         }
         let chapterOf: [Chapter]
-        let progress: P.State
-        let records: [P.Raw]
+        let progress: Progress.State
+        let records: [Progress.Raw]
         let studyHistory: [Item]
         let mockHistory: [Item]
         let queries: [Query]

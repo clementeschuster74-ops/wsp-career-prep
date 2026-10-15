@@ -107,7 +107,7 @@ struct ReadinessTests {
         let card = Readiness.reportCard(Self.ib, "focused", [:], in: catalog)
         #expect(card.overall.total == 315)
         #expect(card.topics.map(\.topic) == Relevance.yourList(Self.ib, "focused", in: catalog).map(\.topic))
-        #expect(card.topics.allSatisfy(\.graded))
+        #expect(card.topics.allSatisfy { $0.graded })
     }
 
     // MARK: Goldens

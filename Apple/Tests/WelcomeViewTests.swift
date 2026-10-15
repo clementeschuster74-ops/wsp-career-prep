@@ -218,6 +218,6 @@ struct WelcomeViewTests {
     @Test func clampIsCSS() {
         #expect(Welcome.clamp(52, 375 * 0.09, 96) == 52)
         #expect(Welcome.clamp(52, 1440 * 0.09, 96) == 96)
-        #expect(Welcome.clamp(34, 768 * 0.05, 56) == 38.4)
+        #expect(abs(Welcome.clamp(34, 768 * 0.05, 56) - 38.4) < 1e-9)
     }
 }

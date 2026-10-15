@@ -588,7 +588,7 @@ private struct SessionScreen: View {
             conversations: Progress.conversationsFor(progress.state, lessonId),
             open: model.context.id,
             onOpenConversation: { id in router.open(.studySession(lesson: lessonId, conversation: id)) },
-            onNewConversation: model.spoke ? { startNew(lessonId) } : nil
+            onNewConversation: model.spoke ? { @MainActor in startNew(lessonId) } : nil
         )
     }
 

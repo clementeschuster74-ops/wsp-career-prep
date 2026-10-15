@@ -58,7 +58,8 @@ struct PracticeViewTests {
         #expect(PracticeRules.weeksShown(width: 431) == 26)
         #expect(PracticeRules.weeksShown(width: 820) == 26)
         #expect(PracticeRules.weeksShown(width: 1056) == 52)
-        #expect(PracticeRules.cellSize(width: 303, weeks: 13) == (303 - 40) / 13 - 3)
+        let expected: CGFloat = (303 - 40) / 13 - 3
+        #expect(abs(PracticeRules.cellSize(width: 303, weeks: 13) - expected) < 1e-9)
         #expect(PracticeRules.cellSize(width: 200, weeks: 13) == 10)
         #expect(PracticeRules.cellSize(width: 2000, weeks: 52) == 22)
     }
