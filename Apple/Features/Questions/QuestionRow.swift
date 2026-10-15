@@ -23,10 +23,11 @@ import SwiftUI
 //
 // Native touches:
 // - Swipe actions (iOS): Star on the leading edge, Mastered and Weak on the trailing one, titled
-//   with the buttons' own tooltips. A context menu offers Mastered, Star, Weak and Open question,
-//   the row's four visible buttons, in their order; on iOS its preview is the row as the web's
-//   quick open shows it (the tinted question with its marks and meta line over the Ideal answer
-//   and note), at the phone's 375 pt. Every one of these stays a visible button on the row.
+//   with the buttons' own tooltips. A context menu offers Star, Mastered and Weak, the swipe
+//   actions in their order (HIG: match top menu actions to swipe actions), then Open question
+//   after a divider. On iOS its preview is the row as the web's quick open shows it (the tinted
+//   question with its marks and meta line over the Ideal answer and note), at the phone's 375 pt.
+//   Every one of these stays a visible button on the row.
 // - One `.sensoryFeedback(.selection)` per mark the student changes, from the button, the swipe or
 //   the menu alike (a tap counter, so a change made elsewhere, or a second trigger, never buzzes).
 // - "Last score" counts with `.numericText()` when a drill changes it.
@@ -248,11 +249,13 @@ struct QuestionRow: View {
         }
     }
 
-    /// The context menu: the row's four buttons, in their order, titled with their tooltips.
+    /// The context menu: the swipe actions in their order (Star, Mastered, Weak), titled with their
+    /// tooltips, then Open question.
     @ViewBuilder private var menu: some View {
-        tagAction(.mastered)
         starAction
+        tagAction(.mastered)
         tagAction(.weak)
+        Divider()
         Button { openQuestion() } label: {
             Label("Open question", systemImage: "chevron.right")
         }
