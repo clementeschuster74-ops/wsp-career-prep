@@ -23,12 +23,16 @@ struct ReportProblemTests {
         }
     }
 
-    static func freshDefaults() -> UserDefaults {
-        UserDefaults(suiteName: "ReportProblemTests-\(UUID().uuidString)")!
+    /// A throwaway UserDefaults suite for `body`, removed when it ends.
+    static func withFreshDefaults(_ body: (UserDefaults) async throws -> Void) async throws {
+        let name = "ReportProblemTests-\(UUID().uuidString)"
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        try await body(defaults)
     }
 
     /// The web test's `fill`: Unclear explanation, a note, Send.
-    static func fill(_ transport: @escaping ReportProblem.Transport, defaults: UserDefaults = ReportProblemTests.freshDefaults()) async throws -> ReportProblemModel {
+    static func fill(_ transport: @escaping ReportProblem.Transport, defaults: UserDefaults) async throws -> ReportProblemModel {
         let catalog = try await ContentStore.shared.content()
         let question = try #require(catalog.question(number: "ACC-3"))
         let model = ReportProblemModel(question: question, transport: transport, defaults: defaults)
@@ -39,45 +43,49 @@ struct ReportProblemTests {
     }
 
     @Test func aReportGoesToTheCoachServiceInItsShapeAndSaysSentOnlyWhenAccepted() async throws {
-        let recorder = Recorder()
-        let model = try await Self.fill(Self.respond(201, #"{"status":"accepted","acceptedAt":"2026-10-09T12:00:00.000Z"}"#, into: recorder))
-        #expect(model.sent)
-        #expect(model.failure == nil)
-        #expect(ReportProblem.sentMessage(model.question.number) == "Report sent. Thanks for flagging ACC-3.")
+        try await Self.withFreshDefaults { defaults in
+            let recorder = Recorder()
+            let model = try await Self.fill(Self.respond(201, #"{"status":"accepted","acceptedAt":"2026-10-09T12:00:00.000Z"}"#, into: recorder), defaults: defaults)
+            #expect(model.sent)
+            #expect(model.failure == nil)
+            #expect(ReportProblem.sentMessage(model.question.number) == "Report sent. Thanks for flagging ACC-3.")
 
-        let requests = await recorder.requests
-        let request = try #require(requests.first)
-        #expect(requests.count == 1)
-        #expect(request.url?.path() == "/coach-api/question-reports")
-        #expect(request.httpMethod == "POST")
-        #expect(request.value(forHTTPHeaderField: "Accept") == "application/json")
-        #expect(request.value(forHTTPHeaderField: "Content-Type") == "application/json")
+            let requests = await recorder.requests
+            let request = try #require(requests.first)
+            #expect(requests.count == 1)
+            #expect(request.url?.path() == "/coach-api/question-reports")
+            #expect(request.httpMethod == "POST")
+            #expect(request.value(forHTTPHeaderField: "Accept") == "application/json")
+            #expect(request.value(forHTTPHeaderField: "Content-Type") == "application/json")
 
-        let body = try #require(JSONSerialization.jsonObject(with: try #require(request.httpBody)) as? [String: Any])
-        #expect(body["protocolVersion"] as? Int == 1)
-        let report = try #require(body["report"] as? [String: Any])
-        #expect(report["targetType"] as? String == "question")
-        #expect(report["targetId"] as? String == "ACC-3")
-        #expect(report["reason"] as? String == "unclear")
-        #expect(report["details"] as? String == "Second sentence is confusing")
-        let version = try #require(report["reportCatalogVersion"] as? String)
-        #expect(version.wholeMatch(of: /sha256:[0-9a-f]{64}/) != nil)
-        let client = try #require(body["client"] as? [String: Any])
-        #expect(client["application"] as? String == "wsp-interview-prep")
-        let id = try #require(report["clientSubmissionId"] as? String)
-        #expect(request.value(forHTTPHeaderField: "Idempotency-Key") == id)
-        #expect(id == id.lowercased() && UUID(uuidString: id) != nil)
-        let created = try #require(report["clientCreatedAt"] as? String)
-        #expect(created.wholeMatch(of: /\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/) != nil)
-        #expect(report["deliveryPseudonym"] as? String != nil)
+            let body = try #require(JSONSerialization.jsonObject(with: try #require(request.httpBody)) as? [String: Any])
+            #expect(body["protocolVersion"] as? Int == 1)
+            let report = try #require(body["report"] as? [String: Any])
+            #expect(report["targetType"] as? String == "question")
+            #expect(report["targetId"] as? String == "ACC-3")
+            #expect(report["reason"] as? String == "unclear")
+            #expect(report["details"] as? String == "Second sentence is confusing")
+            let version = try #require(report["reportCatalogVersion"] as? String)
+            #expect(version.wholeMatch(of: /sha256:[0-9a-f]{64}/) != nil)
+            let client = try #require(body["client"] as? [String: Any])
+            #expect(client["application"] as? String == "wsp-interview-prep")
+            let id = try #require(report["clientSubmissionId"] as? String)
+            #expect(request.value(forHTTPHeaderField: "Idempotency-Key") == id)
+            #expect(id == id.lowercased() && UUID(uuidString: id) != nil)
+            let created = try #require(report["clientCreatedAt"] as? String)
+            #expect(created.wholeMatch(of: /\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{3}Z/) != nil)
+            #expect(report["deliveryPseudonym"] as? String != nil)
+        }
     }
 
     @Test func aServerWithoutReportingSetUpGetsAnHonestFailureNotASuccess() async throws {
-        let model = try await Self.fill(Self.respond(503, #"{"status":"retryable","code":"provider_failure"}"#, into: Recorder()))
-        #expect(!model.sent)
-        #expect(model.failure?.hasPrefix("Couldn’t send the report. Reporting isn’t available here right now.") == true)
-        // The form stays filled for a retry.
-        #expect(model.reason == .unclear && model.note == "Second sentence is confusing")
+        try await Self.withFreshDefaults { defaults in
+            let model = try await Self.fill(Self.respond(503, #"{"status":"retryable","code":"provider_failure"}"#, into: Recorder()), defaults: defaults)
+            #expect(!model.sent)
+            #expect(model.failure?.hasPrefix("Couldn’t send the report. Reporting isn’t available here right now.") == true)
+            // The form stays filled for a retry.
+            #expect(model.reason == .unclear && model.note == "Second sentence is confusing")
+        }
     }
 
     @Test func onlyTheServicesOwnAcceptanceCountsAsSent() {
@@ -100,49 +108,54 @@ struct ReportProblemTests {
     }
 
     @Test func noConnectionAndNoGatewayAreFailures() async throws {
-        let failing: ReportProblem.Transport = { _ in throw URLError(.timedOut) }
-        let model = try await Self.fill(failing)
-        #expect(model.phase == .finished(.network))
+        try await Self.withFreshDefaults { defaults in
+            let failing: ReportProblem.Transport = { _ in throw URLError(.timedOut) }
+            let model = try await Self.fill(failing, defaults: defaults)
+            #expect(model.phase == .finished(.network))
 
-        let recorder = Recorder()
-        let offline = ReportProblemModel(question: model.question, transport: Self.respond(201, #"{"status":"accepted"}"#, into: recorder), defaults: Self.freshDefaults())
-        offline.reason = .typo
-        await offline.submit(baseURL: nil)
-        #expect(offline.phase == .finished(.unavailable))
-        #expect(await recorder.requests.isEmpty)
+            let recorder = Recorder()
+            let offline = ReportProblemModel(question: model.question, transport: Self.respond(201, #"{"status":"accepted"}"#, into: recorder), defaults: defaults)
+            offline.reason = .typo
+            await offline.submit(baseURL: nil)
+            #expect(offline.phase == .finished(.unavailable))
+            #expect(await recorder.requests.isEmpty)
+        }
     }
 
     @Test func aRetryOfTheSameReportKeepsItsIDAndAnEditGetsANewOne() async throws {
-        let recorder = Recorder()
-        let defaults = Self.freshDefaults()
-        let model = try await Self.fill(Self.respond(503, "{}", into: recorder), defaults: defaults)
-        await model.submit(baseURL: Self.gateway)
-        model.note += " "
-        await model.submit(baseURL: Self.gateway)
-        let requests = await recorder.requests
-        let keys = requests.map { $0.value(forHTTPHeaderField: "Idempotency-Key") }
-        #expect(keys.count == 3)
-        #expect(keys[0] == keys[1])
-        #expect(keys[1] != keys[2])
-        // The note goes trimmed; the pseudonym is the same install-wide.
-        let reports = requests.compactMap { request -> [String: Any]? in
-            let body = (try? JSONSerialization.jsonObject(with: request.httpBody ?? Data())) as? [String: Any]
-            return body?["report"] as? [String: Any]
+        try await Self.withFreshDefaults { defaults in
+            let recorder = Recorder()
+            let model = try await Self.fill(Self.respond(503, "{}", into: recorder), defaults: defaults)
+            await model.submit(baseURL: Self.gateway)
+            model.note += " "
+            await model.submit(baseURL: Self.gateway)
+            let requests = await recorder.requests
+            let keys = requests.map { $0.value(forHTTPHeaderField: "Idempotency-Key") }
+            #expect(keys.count == 3)
+            #expect(keys[0] == keys[1])
+            #expect(keys[1] != keys[2])
+            // The note goes trimmed; the pseudonym is the same install-wide.
+            let reports = requests.compactMap { request -> [String: Any]? in
+                let body = (try? JSONSerialization.jsonObject(with: request.httpBody ?? Data())) as? [String: Any]
+                return body?["report"] as? [String: Any]
+            }
+            #expect(reports.count == 3)
+            #expect(reports.last?["details"] as? String == "Second sentence is confusing")
+            let pseudonym = try #require(defaults.string(forKey: ReportProblem.PSEUDONYM_KEY))
+            #expect(Set(reports.compactMap { $0["deliveryPseudonym"] as? String }) == [pseudonym])
         }
-        #expect(reports.count == 3)
-        #expect(reports.last?["details"] as? String == "Second sentence is confusing")
-        let pseudonym = try #require(defaults.string(forKey: ReportProblem.PSEUDONYM_KEY))
-        #expect(Set(reports.compactMap { $0["deliveryPseudonym"] as? String }) == [pseudonym])
     }
 
     @Test func noReasonSendsNothing() async throws {
-        let recorder = Recorder()
-        let catalog = try await ContentStore.shared.content()
-        let model = ReportProblemModel(question: try #require(catalog.question(number: "ACC-3")), transport: Self.respond(201, "{}", into: recorder), defaults: Self.freshDefaults())
-        model.note = "Something"
-        await model.submit(baseURL: Self.gateway)
-        #expect(model.phase == .idle)
-        #expect(await recorder.requests.isEmpty)
+        try await Self.withFreshDefaults { defaults in
+            let recorder = Recorder()
+            let catalog = try await ContentStore.shared.content()
+            let model = ReportProblemModel(question: try #require(catalog.question(number: "ACC-3")), transport: Self.respond(201, "{}", into: recorder), defaults: defaults)
+            model.note = "Something"
+            await model.submit(baseURL: Self.gateway)
+            #expect(model.phase == .idle)
+            #expect(await recorder.requests.isEmpty)
+        }
     }
 
     @Test func theNoteStopsAt500UTF16CodeUnits() {

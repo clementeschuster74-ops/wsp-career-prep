@@ -8,11 +8,12 @@ import Testing
 /// real one.
 @MainActor
 struct LearnerStoreTests {
-    private func suite() -> UserDefaults {
+    /// Runs `body` with a throwaway UserDefaults suite, removed when it ends.
+    private func withSuite(_ body: (UserDefaults) throws -> Void) rethrows {
         let name = "LearnerStoreTests-\(UUID().uuidString)"
         let defaults = UserDefaults(suiteName: name)!
-        defaults.removePersistentDomain(forName: name)
-        return defaults
+        defer { defaults.removePersistentDomain(forName: name) }
+        try body(defaults)
     }
 
     private func stored(_ defaults: UserDefaults) throws -> [String: Any] {
@@ -35,45 +36,50 @@ struct LearnerStoreTests {
     }
 
     @Test func defaultsToNoNameNotDeclined() {
-        let store = LearnerStore(defaults: suite())
-        #expect(store.learner == .init(name: "", declined: false))
+        withSuite { defaults in
+            let store = LearnerStore(defaults: defaults)
+            #expect(store.learner == .init(name: "", declined: false))
+        }
     }
 
     @Test func readsAndCleansTheSavedName() {
-        let defaults = suite()
-        defaults.set(#"{"name":"  Mary   Ann ","declined":false}"#, forKey: "learner")
-        #expect(LearnerStore(defaults: defaults).learner == .init(name: "Mary Ann", declined: false))
-        defaults.set(#"{"name":"","declined":true}"#, forKey: "learner")
-        #expect(LearnerStore(defaults: defaults).learner == .init(name: "", declined: true))
+        withSuite { defaults in
+            defaults.set(#"{"name":"  Mary   Ann ","declined":false}"#, forKey: "learner")
+            #expect(LearnerStore(defaults: defaults).learner == .init(name: "Mary Ann", declined: false))
+            defaults.set(#"{"name":"","declined":true}"#, forKey: "learner")
+            #expect(LearnerStore(defaults: defaults).learner == .init(name: "", declined: true))
+        }
     }
 
     /// Web: a name that isn't a string is none, only `true` is declined, broken JSON is a fresh start.
     @Test func brokenOrPartialSavedValuesFallBack() {
-        let defaults = suite()
-        for saved in [#"{"name":5,"declined":"true"}"#, #"{"declined":1}"#, "null", "[]", "not json", "{"] {
-            defaults.set(saved, forKey: "learner")
-            #expect(LearnerStore(defaults: defaults).learner == .init(name: "", declined: false), "\(saved)")
+        withSuite { defaults in
+            for saved in [#"{"name":5,"declined":"true"}"#, #"{"declined":1}"#, "null", "[]", "not json", "{"] {
+                defaults.set(saved, forKey: "learner")
+                #expect(LearnerStore(defaults: defaults).learner == .init(name: "", declined: false), "\(saved)")
+            }
+            defaults.set(#"{"name":"Sam"}"#, forKey: "learner")
+            #expect(LearnerStore(defaults: defaults).learner == .init(name: "Sam", declined: false))
         }
-        defaults.set(#"{"name":"Sam"}"#, forKey: "learner")
-        #expect(LearnerStore(defaults: defaults).learner == .init(name: "Sam", declined: false))
     }
 
     @Test func settingSavesTheWebJSONAndPersists() throws {
-        let defaults = suite()
-        let store = LearnerStore(defaults: defaults)
-        store.setLearner(.init(name: "Mary Ann", declined: false))
-        #expect(store.learner == .init(name: "Mary Ann", declined: false))
-        let saved = try stored(defaults)
-        #expect(saved["name"] as? String == "Mary Ann")
-        #expect(saved["declined"] as? Bool == false)
-        #expect(saved.count == 2)
-        #expect(LearnerStore(defaults: defaults).learner == .init(name: "Mary Ann", declined: false))
+        try withSuite { defaults in
+            let store = LearnerStore(defaults: defaults)
+            store.setLearner(.init(name: "Mary Ann", declined: false))
+            #expect(store.learner == .init(name: "Mary Ann", declined: false))
+            let saved = try stored(defaults)
+            #expect(saved["name"] as? String == "Mary Ann")
+            #expect(saved["declined"] as? Bool == false)
+            #expect(saved.count == 2)
+            #expect(LearnerStore(defaults: defaults).learner == .init(name: "Mary Ann", declined: false))
 
-        store.setLearner(.init(name: "A/B", declined: false))
-        #expect(defaults.string(forKey: "learner")?.contains("A/B") == true)
+            store.setLearner(.init(name: "A/B", declined: false))
+            #expect(defaults.string(forKey: "learner")?.contains("A/B") == true)
 
-        store.setLearner(.init(name: "", declined: true))
-        #expect(LearnerStore(defaults: defaults).learner == .init(name: "", declined: true))
+            store.setLearner(.init(name: "", declined: true))
+            #expect(LearnerStore(defaults: defaults).learner == .init(name: "", declined: true))
+        }
     }
 
     /// Without storage the name applies for this run.

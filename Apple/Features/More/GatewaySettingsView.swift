@@ -76,7 +76,7 @@ struct GatewaySettingsView: View {
                 SwiftUI.Section {
                     status
                     Button {
-                        Task { await model.check() }
+                        model.recheck()
                     } label: {
                         SwiftUI.Label {
                             Text("Check connection")
@@ -116,7 +116,8 @@ struct GatewaySettingsView: View {
         .onChange(of: model.status) { _, status in
             if let result = Self.result(status) { AccessibilityNotification.Announcement(result.text).post() }
         }
-        .task { await model.check() }
+        // One check at a time: a new request (or leaving the screen) cancels the one before.
+        .task(id: model.checkRequest) { await model.check() }
     }
 
     /// Saves, then moves focus to the field whose problem stopped the save and reads it out.
@@ -209,7 +210,8 @@ struct GatewaySettingsView: View {
     private(set) var status = Status.unchecked
     /// Counts successful saves, for the success haptic.
     private(set) var saves = 0
-    private var checks = 0
+    /// Bumped to ask for a new connection check; the view runs it with `.task(id:)`.
+    private(set) var checkRequest = 0
 
     init() {
         let origin = GatewaySettings.baseURL
@@ -244,12 +246,12 @@ struct GatewaySettingsView: View {
             key = ""
             address = ""
             status = .unchecked
-            checks += 1
+            checkRequest += 1
             saves += 1
             return
         }
         guard let origin = GatewaySettings.origin(trimmedAddress) else {
-            addressProblem = "Enter a full address that starts with http:// or https://, with no path."
+            addressProblem = "Enter a full address that starts with https://, with no path. http:// works only for localhost, 127.0.0.1 or ::1."
             return
         }
         let key = origin == savedOrigin || trimmedKey != savedKey ? trimmedKey : ""
@@ -258,9 +260,8 @@ struct GatewaySettingsView: View {
             return
         }
         if key.isEmpty ? !OwnerKey.remove() : !OwnerKey.save(key, for: origin) {
+            // The saved key and address stay as they were.
             keyProblem = "Couldn't save the owner key in the Keychain. Try again."
-            // Saving removes the old key first, so it may be gone now.
-            savedKey = savedOrigin.flatMap { OwnerKey.read(for: $0) } ?? ""
             return
         }
         GatewaySettings.save(origin)
@@ -269,18 +270,20 @@ struct GatewaySettingsView: View {
         address = origin.absoluteString
         self.key = key
         saves += 1
-        Task { await check() }
+        checkRequest += 1
     }
 
-    /// Asks the saved gateway whether it's reachable and has AI set up. A newer check or save wins.
+    func recheck() { checkRequest += 1 }
+
+    /// Asks the saved gateway whether it's reachable and has AI set up. Run by the view's
+    /// `.task(id: checkRequest)`, so a newer check, a save or leaving the screen cancels it and a
+    /// cancelled check changes nothing.
     func check() async {
         guard savedOrigin != nil else { return }
-        checks += 1
-        let current = checks
         status = .checking
         let reply: GatewayAIStatus? = await APIClient.shared.get("/api/drill/status", timeout: .seconds(5))
-        guard current == checks, !Task.isCancelled else { return }
-        status = reply.map { .reached(ai: $0.ai) } ?? .unreachable
+        guard !Task.isCancelled else { return }
+        status = reply.map { Status.reached(ai: $0.ai) } ?? .unreachable
     }
 }
 

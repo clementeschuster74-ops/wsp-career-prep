@@ -4,15 +4,15 @@ import UniformTypeIdentifiers
 
 /// Hands a request to the Chat (the AI Coach's Ask mode) from elsewhere in the app: the AI Coach
 /// start screen, a question page or the sidebar (src/lib/coachBridge.ts). The Chat takes it once it
-/// is showing, so each request is delivered exactly once and never resent (C-38). Memory only.
-/// Pins don't wait for the Chat: natively `ChatStore` holds the chats, so a pin is saved at once.
+/// is showing, so each request is delivered exactly once and never resent (C-38). Memory only, and
+/// one per window, like `Router`: RootView owns it as `@State` (`CoachBridge(router:chats:)` with the
+/// window's router) and injects it; views read it with `@Environment(CoachBridge.self)`. Pins don't
+/// wait for the Chat: natively `ChatStore` holds the chats, so a pin is saved at once.
 ///
 /// The web's window globals for the Coach frame (`wspCoachContext`, `wspWaveform`, `wspLiveVoice`,
 /// `wspOrb`) have no counterpart: the native Chat is in-process and calls `CoachContext`, the
 /// waveform and the orb directly, and live voice is deferred.
 @MainActor @Observable final class CoachBridge {
-    static let shared = CoachBridge(router: .shared, chats: .shared)
-
     /// The web's Ask path, for links and deep links; in the app it is `Route.chat`.
     nonisolated static let ASK_PATH = "/ask"
 

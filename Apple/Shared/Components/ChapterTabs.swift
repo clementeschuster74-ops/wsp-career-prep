@@ -36,19 +36,13 @@ struct ChapterTabs: View {
     }
 
     @Environment(\.content) private var content
-    #if os(iOS)
-    @Environment(\.horizontalSizeClass) private var sizeClass
-    #endif
+    @Environment(\.isRegularWidth) private var isRegularWidth
 
     private var topics: [String] { order ?? content.chapters.map(\.name) }
 
     var body: some View {
         if !topics.isEmpty || all != nil {
-            #if os(iOS)
-            if sizeClass == .compact { picker } else { chips }
-            #else
-            chips
-            #endif
+            if isRegularWidth { chips } else { picker }
         }
     }
 
@@ -145,15 +139,25 @@ struct ChapterTabs: View {
     // MARK: iPad and Mac: the chip row
 
     @FocusState private var focused: Choice?
+    /// The chip the arrow keys moved to while focus is in the row; nil when focus is elsewhere.
+    @State private var roving: Choice?
 
-    /// The web's tablist: one chip per topic, then All. Arrow keys, Home and End move between the
-    /// chips (wrapping), as the web's roving tabs do; Return or Space picks the focused one.
+    /// The row's one Tab stop (ChapterTabs.tsx:29): the chip the arrows reached, else the selected
+    /// chip, else the first.
+    private var tabStop: Choice? { roving ?? selected ?? choices.first }
+
+    /// The web's tablist: one chip per topic, then All. Only one chip is a Tab stop; arrow keys,
+    /// Home and End move focus between the chips (wrapping), as the web's roving tabs do, and Return
+    /// or Space picks the focused one. Moving focus doesn't select, as on the web.
     private var chips: some View {
         ChipFlow(spacing: 8) {
             ForEach(choices, id: \.self) { choice in
                 Chip(label: label(choice), number: number(choice), selected: choice == selected) {
                     pick(choice)
                 }
+                // The chip that has focus stays focusable until focus has moved on, so focus never
+                // drops out of the row between two chips.
+                .focusable(choice == tabStop || choice == focused)
                 .focused($focused, equals: choice)
             }
         }
@@ -166,8 +170,16 @@ struct ChapterTabs: View {
             }
             guard let focused, let i = choices.firstIndex(of: focused),
                   let to = ChapterTabRules.move(from: i, step, count: choices.count) else { return .ignored }
-            self.focused = choices[to]
+            // The target becomes focusable in this update; focus moves once it is (onChange below).
+            roving = choices[to]
             return .handled
+        }
+        .onChange(of: roving) { _, target in
+            if let target { focused = target }
+        }
+        .onChange(of: focused) { _, now in
+            // Focus left the row (the web's onBlur): the Tab stop goes back to the selected chip.
+            if now == nil { roving = nil }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Topic")

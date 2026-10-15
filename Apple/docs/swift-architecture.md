@@ -78,13 +78,13 @@ Stores hold the student's data, so they stay shared across windows.
 
 | Store | Web | File | Persists to |
 |---|---|---|---|
-| `ProgressStore` | `data/progress.ts` | `Shared/Persistence/ProgressStore.swift` | `Application Support/question-progress.json`, the web's `question-progress` JSON exactly |
+| `ProgressStore` | `data/progress.ts` | `Shared/Persistence/ProgressStore.swift` | `Application Support/<bundle id>/question-progress.json` (`StoreFiles.folder`), the web's `question-progress` JSON exactly |
 | `RoleStore` (`role`, `depth`, `roleChosen`) | `lib/role.ts` | `RoleStore.swift` | UserDefaults keys `role`, `depth` |
 | `GoalsStore` | `lib/goals.ts` | `GoalsStore.swift` | UserDefaults `goals` (the web's JSON) |
 | `LearnerStore` | `lib/learner.ts` | `LearnerStore.swift` | UserDefaults `learner` |
 | `AppearanceStore` | `lib/theme.ts` | `AppearanceStore.swift` | UserDefaults `theme`; applied with `.preferredColorScheme` |
 | `DraftStore` | `lib/composerDraft.ts` | `DraftStore.swift` | UserDefaults, the web's keys |
-| `ChatStore` | `data/coachChats.ts` + Chat | `ChatStore.swift` | `Application Support/coach-chats.json` |
+| `ChatStore` | `data/coachChats.ts` + Chat | `ChatStore.swift` | `Application Support/<bundle id>/coach-chats.json` |
 | `Router` | `lib/router.ts`, `lastPlace.ts` | `Platform/Navigation.swift` (done) | `SceneStorage` (deep-link agent) |
 | `CoachBridge` | `lib/coachBridge.ts` | `Features/Coach/CoachBridge.swift` | memory only, one per window |
 
@@ -93,8 +93,9 @@ Stores hold the student's data, so they stay shared across windows.
   file still decodes). Every web mutation (`toggleStar`, `toggleTag`, `recordDrill`, `setNote`,
   `saveMine`, `deleteMine`, `saveSet`, `toggleInSet`, `saveConversation`, `saveMock`,
   `savePlacement`, `savePlan`, `resetProgress`, `restoreBackup`, …) is an instance method with
-  the web's name and arguments, keeps the web's validation and limits (`Progress.LIMITS`), and
-  writes the file atomically before returning. `backupText()` / `readBackup(_:)` produce and read
+  the web's name and arguments, keeps the web's validation and limits (`Progress.LIMITS`), checks only the entry it
+  changes, and hands a Sendable snapshot to `StoreWriter` (a serial background writer that keeps
+  only the latest save). `flush()` writes now; RootView calls it when the scene leaves `.active`. `backupText()` / `readBackup(_:)` produce and read
   the web's backup JSON byte-compatible, so a web export imports. Pure readers that take a
   `Progress` on the web (`setsByDate(p)`, `mocksByDate(p)`) are `static` on `enum Progress` and
   take `Progress.State`. Readers of the web's module global (`drillHistory(id)`, `noteOf(id)`,

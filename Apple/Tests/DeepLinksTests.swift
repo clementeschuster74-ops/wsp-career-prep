@@ -56,6 +56,31 @@ struct DeepLinksTests {
         #expect(DeepLinks.Location("/progress?plan#x").has("plan"))
     }
 
+    /// URLSearchParams decodes each valid `%XX` on its own: a bad escape stays as written and
+    /// doesn't stop the others; "+" is a space but `%2B` is a plus; bytes read as UTF-8, with
+    /// U+FFFD for a broken sequence.
+    @Test func eachEscapeDecodesOnItsOwn() {
+        let at = DeepLinks.Location("/x?a=a%2Fb%zz&b=100%&c=%2B+1&d=caf%C3%A9&e=%E9t%C3&f%3D=%")
+        #expect(at.get("a") == "a/b%zz")
+        #expect(at.get("b") == "100%")
+        #expect(at.get("c") == "+ 1")
+        #expect(at.get("d") == "café")
+        #expect(at.get("e") == "\u{FFFD}t\u{FFFD}")
+        #expect(at.get("f=") == "%")
+    }
+
+    /// Payloads belong to the window's router: another window's never sees them.
+    @Test @MainActor func entryStatesStayWithTheirWindow() {
+        let first = Router()
+        let second = Router()
+        let chat = Route.chat(thread: nil)
+        first.open(chat, state: "What is WACC?")
+        second.open(chat)
+        #expect(second.takeState(String.self, for: chat) == nil)
+        second.dropStaleStates()
+        #expect(first.takeState(String.self, for: chat) == "What is WACC?")
+    }
+
     /// navigate(…, { state }) then historyState(), and a replace after it.
     @Test @MainActor func entryStateIsReadOnce() {
         let router = Router()

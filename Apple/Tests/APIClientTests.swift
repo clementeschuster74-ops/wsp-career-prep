@@ -19,6 +19,33 @@ struct APIClientTests {
         func markCancelled() { cancelled = true }
     }
 
+    /// Holds a transport until the test opens it, whether or not its task is cancelled.
+    private actor Gate {
+        private var entered = false
+        private var waiting: CheckedContinuation<Void, Never>?
+        private var held: CheckedContinuation<Void, Never>?
+        private var opened = false
+
+        func enter() async {
+            entered = true
+            waiting?.resume()
+            waiting = nil
+            if opened { return }
+            await withCheckedContinuation { held = $0 }
+        }
+
+        func waitUntilEntered() async {
+            if entered { return }
+            await withCheckedContinuation { waiting = $0 }
+        }
+
+        func open() {
+            opened = true
+            held?.resume()
+            held = nil
+        }
+    }
+
     private static func reply(_ text: String, status: Int = 200, to recorder: Recorder? = nil) -> APIClient.Transport {
         { request, refuses in
             await recorder?.record(request, refuses)
@@ -124,18 +151,32 @@ struct APIClientTests {
         #expect(await recorder.cancelled)
     }
 
-    @Test func cancellationDropsAnAlreadyDeliveredReply() async throws {
-        // The transport ignores cancellation and still delivers a valid reply.
-        let client = Self.client { request, _ in
-            try? await Task.sleep(for: .seconds(60))
-            return (Data(#"{"reply":"Late"}"#.utf8), HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+    /// The transport ignores cancellation and delivers a valid reply only once the test lets it, after
+    /// the call is cancelled. The same transport, uncancelled, gets its reply through, so this fails
+    /// if a late reply is ever used.
+    @Test func aReplyDeliveredAfterCancellationIsDropped() async {
+        func client(_ gate: Gate) -> APIClient {
+            Self.client { request, _ in
+                await gate.enter()
+                return (Data(#"{"reply":"Late"}"#.utf8), HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!)
+            }
         }
-        let late = Task { () -> Synthetic? in
-            await client.post("/api/session", ["a": "b"], timeout: .seconds(30))
+        let onTime = Gate(), onTimeClient = client(onTime)
+        let answered = Task { () -> Synthetic? in
+            await onTimeClient.post("/api/session", ["a": "b"], timeout: .seconds(30))
         }
-        try await Task.sleep(for: .milliseconds(20))
-        late.cancel()
-        #expect(await late.value == nil)
+        await onTime.waitUntilEntered()
+        await onTime.open()
+        #expect(await answered.value == Synthetic(reply: "Late"))
+
+        let late = Gate(), lateClient = client(late)
+        let cancelled = Task { () -> Synthetic? in
+            await lateClient.post("/api/session", ["a": "b"], timeout: .seconds(30))
+        }
+        await late.waitUntilEntered()
+        cancelled.cancel()
+        await late.open()
+        #expect(await cancelled.value == nil)
     }
 
     // MARK: Gateway address
@@ -143,6 +184,12 @@ struct APIClientTests {
     @Test func gatewayAddressIsAnOrigin() {
         #expect(GatewaySettings.origin(" https://Example.com/ ")?.absoluteString == "https://Example.com")
         #expect(GatewaySettings.origin("http://127.0.0.1:18990")?.absoluteString == "http://127.0.0.1:18990")
+        #expect(GatewaySettings.origin("http://LOCALHOST:18990") != nil)
+        #expect(GatewaySettings.origin("http://[::1]:18990") != nil)
+        // Plain http anywhere else would carry the owner key in the clear.
+        for bad in ["http://example.com", "http://192.168.1.20:18990", "http://mac.local:18990", "http://127.0.0.1.example.com"] {
+            #expect(GatewaySettings.origin(bad) == nil, "\(bad)")
+        }
         for bad in ["", "127.0.0.1:18990", "ftp://example.com", "https://example.com/app", "https://user:pw@example.com", "https://example.com?x=1", "https://example.com#top"] {
             #expect(GatewaySettings.origin(bad) == nil, "\(bad)")
         }

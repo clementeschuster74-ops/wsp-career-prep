@@ -32,6 +32,17 @@ struct ProgressTests {
         try Data(text.utf8).write(to: url)
     }
 
+    /// The files set aside next to `url` (`question-progress.unreadable-<ms>.json`).
+    private func setAside(next url: URL) throws -> [URL] {
+        let name = url.deletingPathExtension().lastPathComponent
+        return try FileManager.default.contentsOfDirectory(at: url.deletingLastPathComponent(), includingPropertiesForKeys: nil)
+            .filter { $0.lastPathComponent.hasPrefix("\(name).unreadable-") && $0.pathExtension == "json" }
+    }
+
+    private func notes(_ json: String) throws -> [String: String] {
+        P.read(try #require(P.parse(Data(json.utf8)))).notes
+    }
+
     private func backup(_ progress: String) -> String {
         #"{"kind":"wsp-interview-prep-progress","version":1,"progress":\#(progress)}"#
     }
@@ -185,6 +196,7 @@ struct ProgressTests {
         want.notes = ["a": "remember"]
         #expect(p.state == want)
         p.toggleStar("b")
+        p.flush()
         let saved = try json(url)
         #expect(saved["v"] as? Int == 1)
         #expect(saved["_sync"] != nil)
@@ -228,11 +240,13 @@ struct ProgressTests {
         p.toggleStar("b")
         #expect(p.state.notes["local"] == "kept this visit")
         #expect(p.state.starred["b"] == true)
+        p.flush()
 
         // Storage comes back with someone else's file: this run stays in memory instead of overwriting it.
         try FileManager.default.removeItem(at: blocker)
         try write(#"{"notes":{"remote":"durable"},"v":1,"_sync":{"revision":5,"reset":0,"deleted":{}}}"#, to: url)
         p.toggleStar("local")
+        p.flush()
         #expect(p.state.notes["local"] == "kept this visit")
         #expect((try json(url)["notes"] as? [String: String]) == ["remote": "durable"])
     }
@@ -251,10 +265,99 @@ struct ProgressTests {
         try write("not json", to: url)
         let p = ProgressStore(fileURL: url)
         #expect(p.state == P.State())
-        let aside = url.deletingLastPathComponent().appending(path: "question-progress.unreadable.json")
-        #expect(try String(contentsOf: aside, encoding: .utf8) == "not json")
+        let asides = try setAside(next: url)
+        #expect(asides.count == 1)
+        #expect(try String(contentsOf: try #require(asides.first), encoding: .utf8) == "not json")
         p.toggleStar("a")
+        p.flush()
         #expect((try json(url)["starred"] as? [String: Bool]) == ["a": true])
+
+        // A second unreadable file goes aside under its own name: the first copy stays.
+        try write("still not json", to: url)
+        _ = ProgressStore(fileURL: url)
+        let both = try setAside(next: url)
+        #expect(both.count == 2)
+        #expect(Set(try both.map { try String(contentsOf: $0, encoding: .utf8) }) == ["not json", "still not json"])
+    }
+
+    @Test func aFileWithRecordsTheReaderLeavesOutIsCopiedAsideBeforeTheNextSave() throws {
+        let url = temporaryFile()
+        let text = #"{"starred":{"a":true},"drills":{"broken":{"verdict":"ready"}},"notes":{},"v":1}"#
+        try write(text, to: url)
+        let p = ProgressStore(fileURL: url)
+        #expect(p.state.starred == ["a": true] && p.state.drills.isEmpty)
+        let asides = try setAside(next: url)
+        #expect(asides.count == 1)
+        #expect(try String(contentsOf: try #require(asides.first), encoding: .utf8) == text)
+        p.toggleStar("b")
+        p.flush()
+        #expect((try json(url)["starred"] as? [String: Bool]) == ["a": true, "b": true])
+
+        // The app's own file reads whole, so nothing more goes aside.
+        _ = ProgressStore(fileURL: url)
+        #expect(try setAside(next: url).count == 1)
+    }
+
+    @Test func savesCoalesceOnTheWriterAndFlushWritesTheLatest() throws {
+        let url = temporaryFile()
+        let p = ProgressStore(fileURL: url)
+        for i in 0..<50 { p.setNote("q", "note \(i)") }
+        p.flush()
+        #expect((try json(url)["notes"] as? [String: String]) == ["q": "note 49"])
+        #expect(ProgressStore(fileURL: url).state == p.state)
+    }
+
+    @Test func storeFilesLiveInTheAppsOwnFolder() {
+        #expect(ProgressStore.defaultURL.lastPathComponent == "question-progress.json")
+        #expect(ChatStore.defaultURL.lastPathComponent == "coach-chats.json")
+        let folder = ProgressStore.defaultURL.deletingLastPathComponent()
+        #expect(folder.lastPathComponent == (Bundle.main.bundleIdentifier ?? "WSPPrep"))
+        #expect(folder.deletingLastPathComponent().lastPathComponent == URL.applicationSupportDirectory.lastPathComponent)
+        #expect(ChatStore.defaultURL.deletingLastPathComponent() == folder)
+    }
+
+    @Test func ownQuestionTopicsAreCheckedAgainstTheCatalogOnceItLoads() throws {
+        let url = temporaryFile()
+        try write(#"""
+            {"mine":{"my-1":{"id":"my-1","q":"Kept topic","difficulty":"easy","topic":"M&A"},
+                     "my-2":{"id":"my-2","q":"Removed topic","difficulty":"easy","topic":"Not a topic any more"}}}
+            """#, to: url)
+        let p = ProgressStore(fileURL: url)
+        #expect(p.state.mine["my-2"]?.topic == "Not a topic any more")
+        p.validateTopics(in: catalog)
+        #expect(p.state.mine["my-1"]?.topic == "M&A")
+        #expect(p.state.mine["my-2"]?.topic == nil)
+        #expect(p.state.mine["my-2"]?.q == "Removed topic")
+    }
+
+    @Test func loneSurrogateEscapesReadAsTheReplacementCharacter() throws {
+        #expect(try notes(#"{"notes":{"q":"x\ud83d"}}"#) == ["q": "x\u{FFFD}"])
+        #expect(try notes(#"{"notes":{"q":"\ude00y"}}"#) == ["q": "\u{FFFD}y"])
+        #expect(try notes(#"{"notes":{"q":"\ud83d\ude00"}}"#) == ["q": "😀"])
+        // An escaped backslash before "u" is text, not an escape.
+        #expect(try notes(#"{"notes":{"q":"a\\ud83d"}}"#) == ["q": #"a\ud83d"#])
+        let p = ProgressStore(fileURL: nil)
+        try p.restoreBackup(backup(#"{"notes":{"q":"x\ud83d"}}"#), in: catalog)
+        #expect(p.state.notes == ["q": "x\u{FFFD}"])
+    }
+
+    @Test func mockSetupKeepsCountAndWhole() throws {
+        let url = temporaryFile()
+        let p = ProgressStore(fileURL: url)
+        let m = P.MockInterview(
+            id: "m1", role: "Investment Banking",
+            setup: .init(mix: "technical", topics: [], source: "starred", difficulty: "standard", length: "interview", count: 23, whole: true),
+            setupTurns: nil, startedAt: 1, updatedAt: 0, done: false, current: nil, target: "medium", rounds: [], summary: nil
+        )
+        p.saveMock(m)
+        #expect(p.mockById("m1")?.setup.count == 23)
+        #expect(p.mockById("m1")?.setup.whole == true)
+        try p.restoreBackup(p.backupText(), in: catalog)
+        #expect(p.mockById("m1")?.setup.count == 23 && p.mockById("m1")?.setup.whole == true)
+        p.flush()
+        let setup = try #require(((try json(url)["mocks"] as? [String: Any])?["m1"] as? [String: Any])?["setup"] as? [String: Any])
+        #expect(setup["count"] as? Int == 23)
+        #expect(setup["whole"] as? Bool == true)
     }
 
     @Test func randomJSONNeverMakesValidatedStateUnsafe() throws {
@@ -287,6 +390,7 @@ struct ProgressTests {
         let first = try p.saveMine(.init(q: "one", a: "one", keyPoints: [], difficulty: .easy), in: catalog)
         let second = try p.saveMine(.init(q: "two", a: "two", keyPoints: [], difficulty: .easy), in: catalog)
         #expect([first.id, second.id] == ["my-1", "my-2"])
+        p.flush()
         let saved = try #require(json(url)["mine"] as? [String: Any])
         #expect(Set(saved.keys) == ["my-1", "my-2"])
         // Deleting the highest number makes it the next one again.
@@ -346,6 +450,10 @@ struct ProgressTests {
         }
         // JavaScript's Date.parse takes any day up to 31.
         #expect(P.isDay("2026-02-30") && P.isDay("0000-01-01"))
+        // The weekly goal only has to be a number, as on the web.
+        let fractional = #""role":"Investment Banking","weeklyGoal":12.5,"createdAt":1,"by":"ai","summary":"Practice""#
+        try p.restoreBackup(backup(#"{"plan":{\#(fractional),"interviewDate":"2026-12-01","start":"2026-11-01","weeks":\#(week)}}"#), in: catalog)
+        #expect(p.state.plan?.weeklyGoal == 12.5)
         #expect(!P.isDay("2026-02-32") && !P.isDay("2026-13-01") && !P.isDay("2026-00-10") && !P.isDay("2026-1-01"))
     }
 
@@ -445,6 +553,7 @@ struct ProgressTests {
         #expect(p.mockById("m2") == nil)
 
         // On disk: the web's keys, `current: null`, and the same state on the next launch.
+        p.flush()
         let file = try json(url)
         let conversation = try #require((file["conversations"] as? [String: Any])?[c.id] as? [String: Any])
         #expect(conversation["current"] is NSNull)

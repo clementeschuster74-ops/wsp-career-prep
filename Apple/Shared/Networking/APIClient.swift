@@ -159,8 +159,8 @@ private final class RefuseRedirects: NSObject, URLSessionTaskDelegate, Sendable 
     }
 }
 
-/// Where the gateway is: an http or https origin saved in UserDefaults `gatewayURL` from More ›
-/// Gateway. No address means every call returns nil at once.
+/// Where the gateway is: an https origin (or http on this device's own loopback) saved in
+/// UserDefaults `gatewayURL` from More › Gateway. No address means every call returns nil at once.
 enum GatewaySettings {
     static let key = "gatewayURL"
 
@@ -168,14 +168,19 @@ enum GatewaySettings {
         UserDefaults.standard.string(forKey: key).flatMap(origin)
     }
 
+    /// Hosts plain http may reach: this device itself, where nothing crosses a network.
+    static let LOOPBACK: Set<String> = ["localhost", "127.0.0.1", "::1", "[::1]"]
+
     /// The origin `text` names (scheme, host and port, with an empty path), or nil when it isn't an
-    /// http or https address or carries credentials, a path, a query or a fragment, like the
-    /// gateway's own `public_origin` check.
+    /// https address (http only for `LOOPBACK`, so the owner key never travels in the clear) or
+    /// carries credentials, a path, a query or a fragment, like the gateway's own `public_origin`
+    /// check.
     static func origin(_ text: String) -> URL? {
         let text = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard var parts = URLComponents(string: text),
-              let scheme = parts.scheme?.lowercased(), scheme == "http" || scheme == "https",
+              let scheme = parts.scheme?.lowercased(),
               let host = parts.host, !host.isEmpty,
+              scheme == "https" || (scheme == "http" && LOOPBACK.contains(host.lowercased())),
               parts.user == nil, parts.password == nil, parts.query == nil, parts.fragment == nil,
               parts.path.isEmpty || parts.path == "/"
         else { return nil }
@@ -233,20 +238,26 @@ enum OwnerKey {
         return String(data: data, encoding: .utf8)
     }
 
-    /// Saves `key` for `origin`, replacing any key saved before. False when the Keychain refuses.
+    /// Saves `key` for `origin`, replacing any key saved before: the saved item is updated in
+    /// place, and only added when there's none, so a refused write never loses the old key. False
+    /// when the Keychain refuses.
     static func save(_ key: String, for origin: URL) -> Bool {
-        guard isValid(key), remove() else { return false }
-        var item: [String: Any] = [
+        guard isValid(key) else { return false }
+        let match: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
+        ]
+        var fields: [String: Any] = [
             kSecAttrAccount as String: origin.absoluteString,
             kSecValueData as String: Data(key.utf8),
         ]
         #if os(iOS)
         // The Mac's login keychain never syncs; this only matters on iPhone and iPad.
-        item[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+        fields[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
         #endif
-        return SecItemAdd(item as CFDictionary, nil) == errSecSuccess
+        let updated = SecItemUpdate(match as CFDictionary, fields as CFDictionary)
+        guard updated == errSecItemNotFound else { return updated == errSecSuccess }
+        return SecItemAdd(match.merging(fields) { $1 } as CFDictionary, nil) == errSecSuccess
     }
 
     /// Deletes the saved key. True when none is left.

@@ -10,9 +10,7 @@ import SwiftUI
 /// `.toolbar { ToolbarItem(placement: .primaryAction) { RolePicker() } }`.
 struct RolePicker: View {
     @Environment(RoleStore.self) private var roleStore
-    #if os(iOS)
-    @Environment(\.horizontalSizeClass) private var sizeClass
-    #endif
+    @Environment(\.isRegularWidth) private var isRegularWidth
     /// Counts this picker's own choices, so a role changed elsewhere (the profile menu, which has
     /// its own haptic) doesn't tap twice.
     @State private var picks = 0
@@ -20,13 +18,7 @@ struct RolePicker: View {
     /// iPad and Mac have room for the web's "Preparing for" before the role; an iPhone's toolbar
     /// shows the role alone (the web drops the words on narrow screens too) and keeps
     /// "Preparing for" as the menu's heading.
-    private var showsPrefix: Bool {
-        #if os(iOS)
-        sizeClass != .compact
-        #else
-        true
-        #endif
-    }
+    private var showsPrefix: Bool { isRegularWidth }
 
     var body: some View {
         SwiftUI.Menu {

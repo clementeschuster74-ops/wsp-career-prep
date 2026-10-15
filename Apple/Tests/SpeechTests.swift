@@ -1,4 +1,5 @@
 import Foundation
+import Speech
 import Synchronization
 import Testing
 @testable import WSPPrep
@@ -56,6 +57,24 @@ struct SpeechTests {
         #expect(SpeechRecognizer.errorKey(NSError(domain: "kLSRErrorDomain", code: 201)) == "service-not-allowed")
         #expect(SpeechRecognizer.message(for: "no-speech") == "Didn’t catch anything. Try again, a little closer to the mic.")
         #expect(SpeechRecognizer.message(for: SpeechRecognizer.errorKey(NSError(domain: "x", code: 1))) == "Something went wrong with the mic.")
+    }
+
+    /// Permission turned off for the app is the web's blocked mic, whose copy points to Settings; a
+    /// policy that forbids recognition is the unavailable service.
+    @Test func permissionAnswersUseTheWebNames() {
+        #expect(SpeechRecognizer.permissionKey(speech: .authorized, microphone: true) == nil)
+        #expect(SpeechRecognizer.permissionKey(speech: .authorized, microphone: false) == "not-allowed")
+        #expect(SpeechRecognizer.permissionKey(speech: .denied, microphone: true) == "not-allowed")
+        #expect(SpeechRecognizer.permissionKey(speech: .restricted, microphone: true) == "service-not-allowed")
+        #expect(SpeechRecognizer.message(for: "not-allowed") == "Microphone access is blocked. Allow it in Settings, or switch to typing.")
+    }
+
+    /// Nothing listening, no level: the waveform falls back to the recognizer's words.
+    @Test func noMicLevelWhileNotListening() {
+        let speech = SpeechRecognizer()
+        #expect(speech.level() == nil)
+        speech.stop()
+        #expect(speech.level() == nil)
     }
 }
 

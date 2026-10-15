@@ -27,4 +27,23 @@ import Testing
         #expect(router.besideQuestion == nil)
         #expect(router.path(for: .questions).wrappedValue == [.question(number: "ACC-2", list: QuestionView())])
     }
+
+    /// The web's navigate does nothing for the address already showing; with state it always
+    /// navigates.
+    @Test func openingTheTopScreenAgainOnlySelectsIt() {
+        let router = Router()
+        let chat = Route.chat(thread: nil)
+        router.open(chat)
+        router.select(.questions)
+        router.open(chat)
+        #expect(router.page == .coach)
+        #expect(router.paths[.coach] == [chat])
+        router.replace(with: chat)
+        #expect(router.paths[.coach] == [chat])
+        router.open(chat, state: "What is WACC?")
+        #expect(router.paths[.coach] == [chat, chat])
+        router.replace(with: chat, state: "Walk me through a DCF.")
+        #expect(router.paths[.coach] == [chat, chat])
+        #expect(router.takeState(String.self, for: chat) == "Walk me through a DCF.")
+    }
 }

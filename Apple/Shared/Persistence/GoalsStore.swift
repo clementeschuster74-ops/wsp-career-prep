@@ -42,21 +42,17 @@ import Observation
     private(set) var goals: Goals
 
     /// nil keeps everything in memory (previews).
-    @ObservationIgnored private let defaults: UserDefaults?
+    private let defaults: UserDefaults?
 
     init(defaults: UserDefaults?) {
         self.defaults = defaults
         goals = Self.read(defaults?.string(forKey: Self.KEY))
     }
 
-    /// Replaces the goals and saves them. They pass the same checks as a saved value, so a stored
-    /// date is always `YYYY-MM-DD` (the web's forms only ever give values that pass them).
+    /// Replaces the goals and saves them as given, as the web does; the saved value is checked when
+    /// it's read back.
     func setGoals(_ next: Goals) {
-        goals = Goals(
-            interviewDate: next.interviewDate.flatMap(Self.validDate),
-            bank: Self.validBank(next.bank),
-            weeklyGoal: Self.validGoal(Double(next.weeklyGoal)) ?? Self.DEFAULT.weeklyGoal
-        )
+        goals = next
         let encoder = JSONEncoder()
         encoder.outputFormatting = .withoutEscapingSlashes
         guard let data = try? encoder.encode(goals) else { return }

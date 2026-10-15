@@ -2,6 +2,7 @@ import AVFoundation
 import Foundation
 import Observation
 import Speech
+import Synchronization
 
 // Speech in and out (src/lib/speech.ts). `SpeechRecognizer` is the web's `useSpeech`: live
 // speech-to-text with the system recognizer (on-device when the device supports it).
@@ -9,7 +10,7 @@ import Speech
 // voice when the gateway has it set up (server/voice.ts), otherwise the system voice.
 
 /// Live speech-to-text (X-29). A screen owns one (`@State private var speech = SpeechRecognizer()`)
-/// and reads `listening`, `transcript` and `error`.
+/// and reads `listening`, `transcript` and `error`, and `level()` for the waveform.
 @MainActor @Observable final class SpeechRecognizer {
     /// Whether this device has an English recognizer at all (the web's `speechSupported`).
     nonisolated static let speechSupported = SFSpeechRecognizer(locale: Locale(identifier: "en-US")) != nil
@@ -39,6 +40,17 @@ import Speech
         }
     }
 
+    /// The permission answers under the web's names: speech recognition or the microphone turned
+    /// off for the app is the browser's blocked mic ("not-allowed", whose copy points to Settings);
+    /// recognition a device policy forbids is "service-not-allowed". nil when both are granted.
+    nonisolated static func permissionKey(speech: SFSpeechRecognizerAuthorizationStatus, microphone: Bool) -> String? {
+        switch speech {
+        case .authorized: microphone ? nil : "not-allowed"
+        case .denied: "not-allowed"
+        default: "service-not-allowed"
+        }
+    }
+
     private(set) var listening = false
     /// What was heard, including the `from` text a start continues. Setting it is the web's
     /// `setTranscript`.
@@ -56,18 +68,27 @@ import Speech
     // stopped (or a permission prompt answered after a stop) are ignored: a late result can't
     // overwrite a newer answer.
     @ObservationIgnored private var session = 0
+    // The mic's loudness, written by the audio thread's tap and read by the waveform every frame.
+    private nonisolated let meter = Meter()
+    private let claim = AudioClaim()
 
     private struct Live {
         let recognizer: SFSpeechRecognizer
         let engine: AVAudioEngine
         let request: SFSpeechAudioBufferRecognitionRequest
         let task: SFSpeechRecognitionTask
+        let observers: [any NSObjectProtocol]
     }
 
     isolated deinit {
         wanted = false
         detach()
+        claim.release()
     }
+
+    /// The mic's level right now (`Waveform.rms` of the latest buffer), nil when not listening. Safe
+    /// to read from any thread, every frame.
+    nonisolated func level() -> Double? { meter.level }
 
     /// Starts listening, continuing `from` (text already in the answer box).
     func start(from: String = "") {
@@ -93,21 +114,25 @@ import Speech
         session += 1
         detach()
         listening = false
+        claim.release()
     }
 
     private func begin() {
+        // The web's recognizer reports an unreachable service as "network".
         guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US")), recognizer.isAvailable else {
-            return fail("service-not-allowed")
+            return fail("network")
         }
         #if os(iOS)
         do {
             let audio = AVAudioSession.sharedInstance()
-            try audio.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothA2DP])
+            // Hands-free Bluetooth carries a headset's mic; A2DP is output only.
+            try audio.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothHFP])
             try audio.setActive(true)
         } catch {
             return fail("audio-capture")
         }
         #endif
+        claim.take()
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.shouldReportPartialResults = true
         request.taskHint = .dictation
@@ -118,18 +143,51 @@ import Speech
         let format = input.outputFormat(forBus: 0)
         // No microphone (or none we may use) reports an empty format; a tap on it would crash.
         guard format.sampleRate > 0, format.channelCount > 0 else { return fail("audio-capture") }
-        Native.feed(input, format: format, into: request)
+        meter.listen(true)
+        Native.feed(input, format: format, into: request, meter: meter)
         engine.prepare()
         do {
             try engine.start()
         } catch {
             input.removeTap(onBus: 0)
+            meter.listen(false)
             return fail("audio-capture")
         }
         session += 1
         let id = session
         let task = Native.recognize(recognizer, request) { [weak self] heard in self?.heard(heard, in: id) }
-        live = Live(recognizer: recognizer, engine: engine, request: request, task: task)
+        live = Live(recognizer: recognizer, engine: engine, request: request, task: task, observers: observe(engine, id))
+    }
+
+    /// The audio can be taken away mid-answer: the engine stops when its input changes (a headset
+    /// plugged in or out, a new sample rate), and on iPhone and iPad a call or alarm interrupts the
+    /// session. A changed input rebuilds through the normal end path, picking up where it was; an
+    /// interruption ends listening, keeping what was heard, so nothing stays "listening" on a mic
+    /// that's gone. Nothing restarts during the interruption; the student starts again after it.
+    private func observe(_ engine: AVAudioEngine, _ id: Int) -> [any NSObjectProtocol] {
+        var observers = [
+            Native.observe(.AVAudioEngineConfigurationChange, object: engine) { [weak self] _ in
+                self?.audioLost(in: id, interrupted: false)
+            },
+        ]
+        #if os(iOS)
+        observers.append(Native.observe(AVAudioSession.interruptionNotification, key: AVAudioSessionInterruptionTypeKey) { [weak self] type in
+            guard type == AVAudioSession.InterruptionType.began.rawValue else { return }
+            self?.audioLost(in: id, interrupted: true)
+        })
+        observers.append(Native.observe(AVAudioSession.routeChangeNotification, key: AVAudioSessionRouteChangeReasonKey) { [weak self] reason in
+            let device: [AVAudioSession.RouteChangeReason] = [.oldDeviceUnavailable, .newDeviceAvailable]
+            guard let reason, device.map(\.rawValue).contains(reason) else { return }
+            self?.audioLost(in: id, interrupted: false)
+        })
+        #endif
+        return observers
+    }
+
+    private func audioLost(in id: Int, interrupted: Bool) {
+        guard id == session, live != nil else { return }
+        if interrupted { wanted = false }
+        ended()
     }
 
     private func heard(_ heard: Heard, in id: Int) {
@@ -158,11 +216,14 @@ import Speech
             return
         }
         listening = false
+        claim.release()
     }
 
     private func detach() {
+        meter.listen(false)
         guard let live else { return }
         self.live = nil
+        for observer in live.observers { NotificationCenter.default.removeObserver(observer) }
         live.task.cancel()
         live.request.endAudio()
         live.engine.stop()
@@ -242,6 +303,8 @@ import Speech
     @ObservationIgnored private var current: Job? = nil
     // The line the system voice is speaking.
     @ObservationIgnored private var line: Line? = nil
+    @ObservationIgnored private var observers: [any NSObjectProtocol] = []
+    private let claim = AudioClaim()
 
     @MainActor private final class Job {
         let onEnd: (@MainActor () -> Void)?
@@ -269,11 +332,27 @@ import Speech
         let events = SynthesizerEvents { [weak self] event, id in self?.synthesizerEvent(event, id) }
         self.events = events
         synthesizer.delegate = events
+        #if os(iOS)
+        // A call or alarm cuts the line off, and a player can stop when its headphones go; neither
+        // reports finishing, so the line is finished here and the mic still opens after it.
+        observers = [
+            Native.observe(AVAudioSession.interruptionNotification, key: AVAudioSessionInterruptionTypeKey) { [weak self] type in
+                guard type == AVAudioSession.InterruptionType.began.rawValue else { return }
+                self?.interrupted()
+            },
+            Native.observe(AVAudioSession.routeChangeNotification, key: AVAudioSessionRouteChangeReasonKey) { [weak self] reason in
+                guard reason == AVAudioSession.RouteChangeReason.oldDeviceUnavailable.rawValue else { return }
+                self?.routeChanged()
+            },
+        ]
+        #endif
     }
 
     isolated deinit {
+        for observer in observers { NotificationCenter.default.removeObserver(observer) }
         stopCurrent()
         cancelSystem()
+        claim.release()
     }
 
     /// Calls `onEnd` when done, so the mic can open next. A cancelled line never calls it. The
@@ -312,10 +391,24 @@ import Speech
         stopCurrent()
         cancelSystem()
         speaking = false
+        claim.release()
+    }
+
+    private func interrupted() {
+        if let job = current, job.player != nil { finishAudio(job) }
+        if let line {
+            synthesizer.stopSpeaking(at: .immediate)
+            finish(line)
+        }
+    }
+
+    private func routeChanged() {
+        if let job = current, let player = job.player, !player.isPlaying { finishAudio(job) }
     }
 
     private func play(_ audio: Data, _ job: Job) {
         Native.preparePlayback()
+        claim.take()
         // Audio that won't decode or play: the line is on screen; carry on so the mic still opens.
         guard let player = try? AVAudioPlayer(data: audio) else { return finishAudio(job) }
         // Weak, since the job keeps these events alive: a strong capture would leak every line.
@@ -332,6 +425,8 @@ import Speech
         guard current === job else { return }
         stopCurrent()
         speaking = false
+        // Handed back before onEnd, which may start the next line or the mic and claim it again.
+        claim.release()
         job.onEnd?()
     }
 
@@ -344,6 +439,7 @@ import Speech
 
     private func systemSay(_ text: String, _ onEnd: (@MainActor () -> Void)?) {
         Native.preparePlayback()
+        claim.take()
         let utterance = AVSpeechUtterance(string: text)
         utterance.voice = AVSpeechSynthesisVoice(language: "en-US")
         utterance.rate = AVSpeechUtteranceDefaultSpeechRate * 1.02
@@ -371,6 +467,7 @@ import Speech
             line.watchdog?.cancel()
             self.line = nil
             speaking = false
+            claim.release()
         }
     }
 
@@ -379,6 +476,7 @@ import Speech
         line.watchdog?.cancel()
         self.line = nil
         speaking = false
+        claim.release()
         line.onEnd?()
     }
 
@@ -410,14 +508,34 @@ private enum Native {
         let speech = await withCheckedContinuation { (done: CheckedContinuation<SFSpeechRecognizerAuthorizationStatus, Never>) in
             SFSpeechRecognizer.requestAuthorization { done.resume(returning: $0) }
         }
-        guard speech == .authorized else { return "service-not-allowed" }
-        return await AVAudioApplication.requestRecordPermission() ? nil : "not-allowed"
+        guard speech == .authorized else { return SpeechRecognizer.permissionKey(speech: speech, microphone: false) }
+        let microphone = await AVAudioApplication.requestRecordPermission()
+        return SpeechRecognizer.permissionKey(speech: speech, microphone: microphone)
     }
 
-    /// Feeds the microphone into the request. The tap runs on the audio thread.
-    static func feed(_ input: AVAudioInputNode, format: AVAudioFormat, into request: SFSpeechAudioBufferRecognitionRequest) {
+    /// Feeds the microphone into the request, and its loudness into `meter`. The tap runs on the
+    /// audio thread.
+    static func feed(_ input: AVAudioInputNode, format: AVAudioFormat, into request: SFSpeechAudioBufferRecognitionRequest, meter: Meter) {
         nonisolated(unsafe) let target = request
-        input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in target.append(buffer) }
+        input.installTap(onBus: 0, bufferSize: 1024, format: format) { buffer, _ in
+            target.append(buffer)
+            guard let samples = buffer.floatChannelData else { return }
+            meter.hear(Waveform.rms(UnsafeBufferPointer(start: samples[0], count: Int(buffer.frameLength))))
+        }
+    }
+
+    /// Calls `handle` on the main actor each time `name` is posted (by `object`, or by anyone when
+    /// nil), with the notification's `key` entry from its userInfo when it's a number.
+    static func observe(
+        _ name: Notification.Name,
+        object: AnyObject? = nil,
+        key: String? = nil,
+        _ handle: @escaping @MainActor @Sendable (UInt?) -> Void
+    ) -> any NSObjectProtocol {
+        NotificationCenter.default.addObserver(forName: name, object: object, queue: .main) { note in
+            let value = key.flatMap { (note.userInfo?[$0] as? NSNumber)?.uintValue }
+            MainActor.assumeIsolated { handle(value) }
+        }
     }
 
     static func recognize(
@@ -454,6 +572,46 @@ private enum Native {
         let audio = AVAudioSession.sharedInstance()
         if audio.category != .playAndRecord { try? audio.setCategory(.playback, mode: .spokenAudio) }
         try? audio.setActive(true)
+        #endif
+    }
+}
+
+/// The mic's latest level, shared by the audio thread's tap (writer) and the waveform (reader).
+/// Writes are ignored while not listening, so a buffer that lands after a stop can't leave a level.
+private final class Meter: Sendable {
+    private let state = Mutex<(on: Bool, level: Double?)>((false, nil))
+
+    var level: Double? { state.withLock { $0.level } }
+
+    func listen(_ on: Bool) { state.withLock { $0 = (on, nil) } }
+
+    func hear(_ level: Double) {
+        state.withLock { if $0.on { $0.level = level } }
+    }
+}
+
+/// Who is using the shared audio session. Once nothing in the app listens or speaks it's handed
+/// back, so music the student paused for the drill resumes.
+@MainActor private final class AudioClaim {
+    private static var holders = 0
+    private var held = false
+
+    nonisolated init() {}
+
+    func take() {
+        guard !held else { return }
+        held = true
+        Self.holders += 1
+    }
+
+    func release() {
+        guard held else { return }
+        held = false
+        Self.holders -= 1
+        #if os(iOS)
+        if Self.holders == 0 {
+            try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+        }
         #endif
     }
 }
