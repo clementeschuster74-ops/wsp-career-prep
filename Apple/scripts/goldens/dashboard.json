@@ -244,15 +244,15 @@
    "button": "Resume your mock interview"
   },
   {
-   "name": "legacy setup",
+   "name": "technical quick",
    "mocks": [
     {
      "id": "a",
      "ago": 5,
      "done": true,
-     "mix": "mixed",
+     "mix": "technical",
      "topics": [],
-     "length": "long",
+     "length": "quick",
      "scores": [
       [
        1,
@@ -263,7 +263,7 @@
    ],
    "completed": "1 completed",
    "latestLine": "Latest · 5 days ago",
-   "title": "undefined · undefined",
+   "title": "Technical · Quick round",
    "score": "1.5",
    "intro": null,
    "button": "Start a mock interview"

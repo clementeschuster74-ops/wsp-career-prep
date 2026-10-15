@@ -152,7 +152,8 @@ struct MockCoordinatorTests {
                 start: s.start, appRole: s.role, progress: store, catalog: catalog,
                 coordinator: { await fake.call($0) }, onStart: { fake.started.append($0) }
             )
-            if let message = s.message, model.takeFirst() { await model.say(message) }
+            // The start screen's hand-off runs once, with or without a message (the web's sentFirst).
+            if model.takeFirst(), let message = s.message { await model.say(message) }
             #expect(!model.takeFirst())
             for (i, step) in s.steps.enumerated() {
                 if i > 0 {
