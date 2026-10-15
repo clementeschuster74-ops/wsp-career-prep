@@ -128,7 +128,7 @@ Native IA (owner, 2026-10-15): the web's features, words, colours and layout, bu
 | P-37 | Plan week rows (current bold "· this week"; X of Y done; future counts) | src/components/report/StudyPlan.tsx:143-176 | List sections | Same | 3 | built |
 | P-38 | Current week items: session or question rows, done check + strikethrough | src/components/report/StudyPlan.tsx:176-184,228-267; src/data/plan.ts:247-266 | Rows open drill or session | Same | 3 | built |
 | P-39 | Show N more / Show fewer (6 first) | src/components/report/StudyPlan.tsx:94,185-194 | Disclosure button | Same | 3 | built |
-| P-40 | Retake the test / Update plan ("Updating…") / Done | src/components/report/StudyPlan.tsx:203-222 | Footer buttons in the plan sheet | Same | 3 | built |
+| P-40 | Retake the test / Update plan ("Updating…") / Done | src/components/report/StudyPlan.tsx:203-222 | Retake the test and Update plan in the sheet's bottom bar; Done is the bar's system close button | Same | 3 | built |
 | P-41 | AI plan (/api/plan, 80s) accepted only if it passes every check | src/data/plan.ts:74-204; docs/CURRENT_STATE.md:126-149 | Plan builder via gateway | Same | 3 | built |
 | P-42 | Rules plan fallback + "goal too small" coverage warning | src/data/plan.ts:74-123; src/components/report/StudyPlan.tsx:128 | Logic port + parity test | Same | 3 | built |
 | P-43 | Plan race safety (newer build wins; reset discards) | src/data/plan.ts:140-204,226-236 | Task cancellation + generation token | Same | 3 | built |
