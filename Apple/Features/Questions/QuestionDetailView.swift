@@ -99,8 +99,8 @@ struct QuestionDetailView: View {
     @State private var drillMode: DrillMode?
     /// The open drill's model, one per question (`syncDrill`). It lives here, not in the panel, so
     /// moving between the dock and the cover keeps the conversation (native spec, decision 4).
-    @State private var drill = DrillHolder()
-    private var drillModel: DrillPanelModel? { drill.model }
+    @State private var drillHolder = DrillHolder()
+    private var drillModel: DrillPanelModel? { drillHolder.model }
     /// Bumped by Ask Coach while the drill is open: the drill's message box takes focus (Q-66).
     @State private var coachFocus = 0
     /// Each question starts with its answer hidden; these hold the id of the one on screen they're
@@ -530,10 +530,10 @@ struct QuestionDetailView: View {
             return
         case .end:
             drillModel?.end()
-            drill.model = nil
+            drillHolder.model = nil
         case .make:
             drillModel?.end()
-            drill.model = DrillPanelModel(
+            drillHolder.model = DrillPanelModel(
                 question: x, startMode: drillMode ?? .chat, catalog: content, progress: progress, drafts: drafts)
         }
     }
