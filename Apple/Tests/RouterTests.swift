@@ -2,30 +2,23 @@ import SwiftUI
 import Testing
 @testable import WSPPrep
 
-/// The open question sits beside the list at regular width and is pushed at compact width, from
-/// the same stack, so a size change never loses it.
+/// Each destination keeps its own stack, and selecting the current destination again goes back to
+/// its root (src/lib/lastPlace.ts).
 @MainActor struct RouterTests {
-    @Test func questionBesideTheListIsNotPushed() {
+    @Test func eachDestinationKeepsItsStack() {
         let router = Router()
-        router.questionBesideList = true
-        router.open(.question(number: "ACC-1", list: QuestionView()))
-        #expect(router.besideQuestion == .question(number: "ACC-1", list: QuestionView()))
-        #expect(router.path(for: .questions).wrappedValue.isEmpty)
-
-        // Another question takes its place; anything else is pushed over the split.
-        router.open(.question(number: "ACC-2", list: QuestionView()))
-        #expect(router.paths[.questions] == [.question(number: "ACC-2", list: QuestionView())])
+        let question = Route.question(number: "ACC-1", list: QuestionView())
+        router.open(question)
         router.open(.paperLbo)
-        #expect(router.path(for: .questions).wrappedValue == [.paperLbo])
-
-        // Back from Paper LBO keeps the question beside the list.
-        router.path(for: .questions).wrappedValue = []
-        #expect(router.paths[.questions] == [.question(number: "ACC-2", list: QuestionView())])
-
-        // Compact width pushes the same question.
-        router.questionBesideList = false
-        #expect(router.besideQuestion == nil)
-        #expect(router.path(for: .questions).wrappedValue == [.question(number: "ACC-2", list: QuestionView())])
+        router.open(.chat(thread: nil))
+        #expect(router.page == .coach)
+        router.select(.questions)
+        #expect(router.path(for: .questions).wrappedValue == [question, .paperLbo])
+        router.path(for: .questions).wrappedValue = [question]
+        #expect(router.paths[.questions] == [question])
+        router.select(.questions)
+        #expect(router.paths[.questions] == [])
+        #expect(router.paths[.coach] == [.chat(thread: nil)])
     }
 
     /// The web's navigate does nothing for the address already showing; with state it always

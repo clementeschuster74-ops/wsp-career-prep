@@ -124,11 +124,9 @@ Stores hold the student's data, so they stay shared across windows.
   never create their own `NavigationStack` for routes.
 - Sheets, alerts and menus are local view state, not routes (the web's dialogs).
 - If your screen needs a `Route` case that doesn't exist, report it; the shell integrator adds it.
-- **iPad and Mac show the open question beside the list** (FEATURES Q-27, Q-28). The shell sets
-  `router.questionBesideList = isRegularWidth`. Callers never branch on size: `router.open(.question…)`
-  works everywhere. At regular width `router.path(for: .questions)` leaves the first question out
-  and the Question Bank's root shows the list with `router.besideQuestion` in a detail pane beside
-  it (an empty state when nil), its row highlighted.
+- **Opening a question** pushes its page on every device, as the web does at both sizes
+  (FEATURES Q-27, Q-28: the list and its scroll are kept on return). On iPad and Mac the drill's
+  Coach panel docks beside the card, as the web's does at Laptop L (D-01).
 - **Zoom into a question** (plan §2, iOS only): each destination root declares `@Namespace` and
   sets `.environment(\.questionZoom, ns)`; question rows add `.matchedTransitionSource(id: number,
   in: ns)` when it's set, and the shell's `.question` destination adds
@@ -205,7 +203,20 @@ you need in your report. Live voice (GPT-Live) is deferred.
   the web on your own initiative. Where something genuinely can't work natively, build the
   closest match and list it in your report as a question for the owner. Icons: the web's Lucide
   or Phosphor glyph, or the closest SF Symbol at the same size and stroke weight. Decisions the
-  owner already made still stand (one continuous question list, Q-29). Reviewers check every view against the React file and `src/index.css`;
+  owner already made still stand (one continuous question list, Q-29).
+- **How information is displayed adapts to the device** (owner, 2026-10-15: "I am more talking
+  about information is displayed"). The web screen at each size is the reference for what
+  information and functions exist and for the look; how it is laid out follows the device, the
+  way Instagram shows the same posts and data differently in its app and on its website.
+  - iPhone: one column, the most important information first (the question and the next action
+    outrank everything); secondary details behind a tap, a sheet or a disclosure; dense web tables
+    and grids become lists (rows between dividers) or the web's cards.
+  - iPad and Mac: the web's wider Laptop L presentation is the guide (columns, side by side).
+  - Nothing is dropped: every piece of information and every function stays on the screen or one
+    tap away (two at most), with the web's copy.
+  - Decide each screen's iPhone presentation deliberately, and write it in the file's header
+    comment: what moved compared with the web at 375 px (hidden behind what, reordered, turned
+    from a table into a list) and why. The reviewer checks the header against the screen. Reviewers check every view against the React file and `src/index.css`;
   the Mac thread compares running screens with the web side by side and reports mismatches.
 - **Look:** `DESIGN.md` translated to native. Paper background (`.page`), ink text, Bankers'
   Green (`.brand`) only for selected, current or improving. Colors only through the `Token`

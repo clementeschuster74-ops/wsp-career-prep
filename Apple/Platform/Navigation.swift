@@ -79,23 +79,13 @@ enum Route: Codable, Hashable, Sendable {
     var questionView = QuestionView()
     /// History search (the web's ⌘K dialog) is showing.
     var searching = false
-    /// Regular width (iPad, Mac): the open question shows beside the list instead of covering it
-    /// (FEATURES Q-27, Q-28). The shell sets it from `isRegularWidth`. The stacks don't
-    /// change with it, so a size change, a link and a restored place all land the same way.
-    var questionBesideList = false
     /// Payloads waiting for the screen they were pushed with (DeepLinks.swift, SH-38): the web's
     /// history-entry `state`. This window's only, memory only, and not observed.
     @ObservationIgnored var entryStates: [Route: any Sendable] = [:]
 
-    /// The question shown beside the list: the Questions stack's first screen, in regular width.
-    var besideQuestion: Route? {
-        guard let first = paths[.questions]?.first, showsBeside(.questions, [first]) else { return nil }
-        return first
-    }
-
-    /// Shows `route` in its destination, on top of what's there. A question opened while one is
-    /// beside the list takes its place. Already the destination's top screen, it is only selected,
-    /// as the web's `navigate` does nothing for the address already showing.
+    /// Shows `route` in its destination, on top of what's there. Already the destination's top
+    /// screen, it is only selected, as the web's `navigate` does nothing for the address already
+    /// showing.
     func open(_ route: Route) {
         guard paths[route.page]?.last != route else {
             page = route.page
@@ -108,11 +98,7 @@ enum Route: Codable, Hashable, Sendable {
     /// web always navigates when there is state.
     func push(_ route: Route) {
         page = route.page
-        if case .question = route, besideQuestion != nil, paths[.questions]?.count == 1 {
-            paths[.questions] = [route]
-        } else {
-            paths[route.page, default: []].append(route)
-        }
+        paths[route.page, default: []].append(route)
     }
 
     /// Selects a destination. Selecting the current one again goes back to its root.
@@ -140,21 +126,9 @@ enum Route: Codable, Hashable, Sendable {
         paths[route.page] = path
     }
 
-    /// The stack a destination's `NavigationStack` shows. Beside the list, the first question isn't
-    /// pushed: the Question Bank shows it in its detail pane.
+    /// The stack a destination's `NavigationStack` shows.
     func path(for page: Page) -> Binding<[Route]> {
-        Binding {
-            let path = self.paths[page, default: []]
-            return self.showsBeside(page, path) ? Array(path.dropFirst()) : path
-        } set: { pushed in
-            let path = self.paths[page, default: []]
-            self.paths[page] = self.showsBeside(page, path) ? [path[0]] + pushed : pushed
-        }
-    }
-
-    private func showsBeside(_ page: Page, _ path: [Route]) -> Bool {
-        guard questionBesideList, page == .questions, case .question? = path.first else { return false }
-        return true
+        Binding { self.paths[page, default: []] } set: { self.paths[page] = $0 }
     }
 }
 
