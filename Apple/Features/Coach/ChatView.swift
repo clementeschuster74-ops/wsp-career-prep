@@ -30,7 +30,8 @@ import AppKit
 //
 // Native touches: the system back button with its long-press history and edge swipe; New chat as a
 // system toolbar button; the system's safe-area bar for the composer, with the scroll edge effect
-// in place of a painted dock; Stop in Send's place while a reply comes in (Esc stops, ⌘↩ sends).
+// in place of a painted dock; Stop in Send's place while a reply comes in (Esc stops, ⌘↩ sends);
+// Jump to latest message as a system glass button.
 // Not connected, the Chat shows the Coach's shared state
 // (`CoachNotConnected`: the web's mark, copy, held message, Reconnect and workspace link in the
 // system's `ContentUnavailableView` layout); VoiceOver hears the heading when it shows.
@@ -431,6 +432,10 @@ struct ChatView: View {
     /// (iPad keeps a visited destination alive while hidden).
     @State private var visible = false
     @State private var copied = 0
+    /// Where the conversation is scrolled, for Jump to latest message.
+    @State private var position = ScrollPosition(edge: .bottom)
+    /// Scrolled up more than a screen from the end.
+    @State private var farFromEnd = false
     @FocusState private var focused: Bool
 
     @Environment(ChatModel.self) private var model
@@ -588,9 +593,42 @@ struct ChatView: View {
         .defaultScrollAnchor(.bottom)
         .defaultScrollAnchor(.bottom, for: .alignment)
         .defaultScrollAnchor(.bottom, for: .sizeChanges)
+        .scrollPosition($position)
+        .onScrollGeometryChange(for: Bool.self) { geometry in
+            geometry.contentSize.height - geometry.visibleRect.maxY > geometry.containerSize.height
+        } action: { _, far in
+            farFromEnd = far
+        }
         .scrollDismissesKeyboard(.interactively)
+        .overlay(alignment: .bottom) {
+            if farFromEnd { jumpToLatest }
+        }
+        .motion(Motion.reveal, value: farFromEnd)
         .safeAreaBar(edge: .bottom, spacing: 0) { dock }
         .sensoryFeedback(.success, trigger: copied)
+    }
+
+    /// The Coach's Jump to latest message (embedded.css:880-947): a round button floating centered
+    /// over the end of the conversation once it's scrolled up more than a screen. While a reply
+    /// streams, three dots replace its arrow.
+    private var jumpToLatest: some View {
+        Button {
+            withAnimation(Motion.resolved(Motion.reveal, reduceMotion: reduceMotion)) {
+                position.scrollTo(edge: .bottom)
+            }
+        } label: {
+            Image(systemName: model.replying ? "ellipsis" : "arrow.down")
+                .font(.system(size: 16, weight: .semibold))
+                .symbolEffect(.variableColor.iterative, isActive: model.replying && !reduceMotion)
+                .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
+                .frame(width: 28, height: 28)
+        }
+        .buttonStyle(.glass)
+        .buttonBorderShape(.circle)
+        .accessibilityLabel("Jump to latest message")
+        .help("Jump to latest message")
+        .padding(.bottom, 12)
+        .transition(.opacity)
     }
 
     private var emptyHeading: some View {
