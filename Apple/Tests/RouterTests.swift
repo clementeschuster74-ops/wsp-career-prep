@@ -8,12 +8,13 @@ import Testing
     @Test func eachDestinationKeepsItsStack() {
         let router = Router()
         let question = Route.question(number: "ACC-1", list: QuestionView())
+        let next = Route.question(number: "ACC-2", list: QuestionView())
         router.open(question)
-        router.open(.paperLbo)
+        router.open(next)
         router.open(.chat)
         #expect(router.page == .coach)
         router.select(.questions)
-        #expect(router.path(for: .questions).wrappedValue == [question, .paperLbo])
+        #expect(router.path(for: .questions).wrappedValue == [question, next])
         router.path(for: .questions).wrappedValue = [question]
         #expect(router.paths[.questions] == [question])
         router.select(.questions)
@@ -80,8 +81,9 @@ import Testing
         #expect(router.inPlace.isEmpty)
         // A pushed screen over it, or a pop, ends the move.
         router.replaceInPlace(first, with: next)
-        router.open(.paperLbo)
-        #expect(router.shownPaths[.questions] == [first, .paperLbo])
+        let other = Route.question(number: "ACC-3", list: QuestionView())
+        router.open(other)
+        #expect(router.shownPaths[.questions] == [first, other])
         #expect(router.inPlace.isEmpty)
         // Only the top screen can move in place.
         router.replaceInPlace(first, with: next)
@@ -114,7 +116,7 @@ import Testing
             { CoachMode.goToStart(router) },  // already on the start
             { _ = router.openLink(DeepLinks.Location("/questions"), in: .empty) },
             { router.goToPage(.questions) },
-            { router.open(.paperLbo) },
+            { router.open(.question(number: "ACC-1", list: QuestionView())) },
         ]
         for (index, step) in steps.enumerated() {
             let before = router.navigations
@@ -148,7 +150,7 @@ import Testing
 
         router.open(.chat)
         CoachMode.goToStart(router)
-        router.open(.paperLbo)
+        router.open(.question(number: "ACC-1", list: QuestionView()))
         router.path(for: .questions).wrappedValue = []
         #expect(saved() == ["sessions", "mock"])
 

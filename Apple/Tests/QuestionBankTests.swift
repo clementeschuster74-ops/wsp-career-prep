@@ -132,10 +132,8 @@ struct QuestionBankTests {
                     let tab = try #require(QuestionBank.ViewTab.allCases.first { "tab:\($0.label)" == key }, "\(c.name): \(key)")
                     if !QuestionBank.tabActs(tab, selected: scope.tab, view) {
                         got = c.url
-                    } else if let next = QuestionBank.tabView(tab, view, scope) {
-                        got = Routes.questionsUrl(next)
                     } else {
-                        got = "/paper-lbo"
+                        got = Routes.questionsUrl(QuestionBank.tabView(tab, view, scope))
                     }
                 case "open":
                     let first = try #require(lists.questions.first, "\(c.name): open")
@@ -179,6 +177,22 @@ struct QuestionBankTests {
         let top = QuestionBank.topVisible([QuestionBank.topID] + ids, [QuestionBank.topID, "acc-1"])
         #expect(top == QuestionBank.topID)
         #expect(QuestionBank.restoreTarget(saved: top ?? "", ids: ids) == nil)
+    }
+
+    /// Paper LBO is the bank's fifth tab in place (`view.paperLbo`): selected on it, and every other
+    /// tab leaves it, All questions fresh on the default topic, as from the web's /paper-lbo.
+    @Test func paperLboIsATabInPlace() async throws {
+        let catalog = try await ContentStore.shared.content()
+        let role = Curriculum.ROLES[0]
+        let searching = QuestionView(yours: false, q: "cash")
+        let lbo = QuestionBank.tabView(.lbo, searching, QuestionBank.scope(searching, role, "focused", in: catalog))
+        let scope = QuestionBank.scope(lbo, role, "focused", in: catalog)
+        #expect(scope.tab == .lbo)
+        #expect(!QuestionBank.tabActs(.lbo, selected: scope.tab, lbo))
+        for tab in QuestionBank.ViewTab.allCases where tab != .lbo {
+            #expect(QuestionBank.tabView(tab, lbo, scope).paperLbo == nil, "\(tab)")
+        }
+        #expect(QuestionBank.tabView(.all, lbo, scope) == QuestionView(yours: false, topic: scope.chapter))
     }
 
     /// The menu's pieces as QuestionBank.tsx builds them.

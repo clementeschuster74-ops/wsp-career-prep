@@ -10,42 +10,37 @@ import SwiftUI
 // crossing compact and regular (Split View, Stage Manager) moves the same drill between the dock
 // and the cover without losing it.
 //
-// Order, top to bottom, as on the web: the page's top row (‹ Questions, Filters, Contents), then
-// the card: the breadcrumb (topic / section / number) with the difficulty and Shortcuts, the
-// question, the answer once revealed (Key points to remember, Your note, the Full answer and
-// N wordings chips and what they open), the action row (Reveal answer at the left; Mastered, Star,
-// Weak, Ask Coach and … at the right), then Back / N of M / Next. The card's side edges step too.
+// Order, top to bottom, as on the web: the bar (back to Questions, Filters, Contents), then the
+// card: the breadcrumb (topic / section / number) with the difficulty and Shortcuts, the question,
+// the answer once revealed (Key points to remember, Your note, the Full answer and N wordings chips
+// and what they open), the action row (Reveal answer at the left; Mastered, Star, Weak, Ask Coach
+// and … at the right), then Back / N of M / Next. The card's side edges step too.
 //
-// Every width: what moved and why. The web's top row is the system navigation bar, per Apple's
-// guidelines (the system back button and its edge swipe at every depth, the page's name as the
-// title). Its "‹ Questions" is the bar's back button (its long-press history lists the levels
-// under it); the title is the question's number, the web's aria-current crumb, inline on iOS,
-// with the topic as the Mac window's subtitle; Filters and Contents are the bar's trailing items.
-// The page's content then starts with the card, so the question is the first thing under the bar.
-// The card's own breadcrumb stays as the web draws it.
+// Built from system components. The web's top row is the navigation bar (the system back button
+// and its edge swipe, its long-press history; the question's number as the title, the web's
+// aria-current crumb, with the topic as the Mac window's subtitle), with Filters and Contents as
+// its trailing items. Each opens one popover that is a sheet with medium and large detents in
+// compact width. Contents is a searchable plain List with the topic as a menu Picker and Starred
+// as a button Toggle; Reveal, Back and Next are system pill buttons; the marks are SF Symbols in
+// borderless buttons, as on the list's rows; "…" is a Menu, Shortcuts a borderless button with its
+// popover, the note a sheet. Drawn here, where SwiftUI has no equivalent: the card itself, its side
+// edges (pointer-only strips that step), and the docked Coach with its width grip.
 //
-// iPhone (the web at 375 px):
-// - Filters and Contents are system bar buttons with the web's icons and labels (the bar shows the
-//   icons, as the web's 375 px row does), Filters with its count beside it. Filters opens a sheet (medium and large detents) with the web panel's content
-//   (the Browsing line, the filter buttons, Clear all) in place of the web's popover; Contents
-//   opens a sheet with the web drawer's content (full width on the web's phone too).
-// - Back / N of M / Next is a bar fixed at the bottom (`.safeAreaInset`), as the web fixes it
-//   under 640 px, in the thumb's reach, above the home indicator.
-// - The difficulty takes its own line under the breadcrumb when they don't fit side by side, as
-//   at 375 px; Shortcuts and the card's side edges are not shown, as the web hides them on
-//   phones (no hardware keyboard or pointer by default).
-// - The drill is a full-screen cover, as the web's modal panel fills the phone's screen.
-// Nothing else moved: the card's own components (the reveal button full width, the marks, the
-// chips, the … menu) are the web's at 375 px.
+// iPhone (the web at 375 px): Back / N of M / Next is the system bottom toolbar, where the web fixes
+// its bar under 640 px, with Next the one prominent item once the answer shows (the web turns it
+// green then). The difficulty takes its own line under the breadcrumb when they don't fit side by
+// side; Shortcuts and the card's side edges are not shown, as the web hides them on phones (no
+// hardware keyboard or pointer by default). The drill is a full-screen cover.
 //
-// iPad and Mac follow the web at Laptop L: Filters and Contents are the same bar buttons (the
-// icon, and the label where the toolbar shows titles), the Filters popover, the Contents drawer sliding in from
-// the right edge (420 pt), Shortcuts, the card's edges on pointer hover, and the drill docked at
-// the right edge beside the card, its left edge dragging it wider or narrower (340 pt to 60% of
-// the window, arrow keys, Home and End, Return or a double click to reset; the width is
-// remembered). Keys on every device with a keyboard: ← → step, Space or Return reveals or hides
-// the answer, Escape closes the docked Coach; none while Contents is open or a field types. The
-// Mac's back is also ⌘[.
+// iPad and Mac follow the web at Laptop L: Back / N of M / Next at the card's foot, Shortcuts in
+// the card's header, the edges on pointer hover, and the drill docked at the right edge beside the
+// card, its left edge dragging it wider or narrower (340 pt to 60% of the window, arrow keys, Home
+// and End, Return or a double click to reset; the width is remembered). Contents is a popover from
+// its button, 420 pt wide, where the web slides a drawer in from the right edge; its find field
+// takes focus on open, as the drawer's does. Keys on every device with a keyboard: ← → step, Space
+// or Return reveals or hides the answer, Escape closes the docked Coach; none while Contents is
+// open or a field types. The Mac's back is also ⌘[. VoiceOver steps with the question's Back and
+// Next actions.
 //
 // Previous, Next, Contents and filter changes stay on this screen (the web replaces its address):
 // the route keeps the question first opened, and `router.replaceInPlace` records the one shown as
@@ -53,13 +48,6 @@ import SwiftUI
 // list (`departed`): opened from the list it is a plain pop that keeps the list as it was;
 // otherwise the list shows the walk's own view, as the web navigates to the list's address. A
 // deleted question leaves with `leave(to:back:)`.
-//
-// Native touches: the system navigation bar on every width (back, the number as title, the Mac's
-// topic subtitle, Filters and Contents as bar items); the Filters and Contents sheets, the note
-// sheet and the Filters and Shortcuts popovers are the system's (no painted background: Liquid
-// Glass at the medium detent and in popovers on iOS 26 and macOS 26); the panels, rows and fields
-// inside keep the web look. The Contents drawer on iPad and Mac is the web's own and keeps its
-// Surface; its topic select is the system's (`systemSelect()`).
 struct QuestionDetailView: View {
     let number: String
     let list: QuestionView
@@ -176,13 +164,6 @@ struct QuestionDetailView: View {
         .motion(Motion.disclosure, value: drillModel == nil)
         .background(Color.page)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { pageWidth = $0 }
-        .overlay {
-            if regular && contentsOpen {
-                ContentsDrawer(onClose: { contentsOpen = false }) {
-                    contents(walk, chrome: false)
-                }
-            }
-        }
         .onKeyPress(.escape) {
             guard regular, drillMode != nil, !contentsOpen else { return .ignored }
             endDrill()
@@ -198,15 +179,14 @@ struct QuestionDetailView: View {
         .toolbar {
             ScreenControls {
                 filtersButton(walk)
-                contentsButton()
+                contentsButton(walk)
             }
+            #if os(iOS)
+            if !regular { stepsBar(walk) }
+            #endif
         }
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: Binding(get: { contentsOpen && !regular }, set: { contentsOpen = $0 })) {
-            contents(walk, chrome: true)
-                .presentationDetents([.medium, .large])
-        }
         // Growing to regular width dismisses the cover to dock the drill, so only a compact dismiss
         // closes it.
         .fullScreenCover(isPresented: Binding(get: { drillModel != nil && !regular }, set: { if !$0, !regular { drillMode = nil } })) {
@@ -228,8 +208,7 @@ struct QuestionDetailView: View {
         .sensoryFeedback(.impact(weight: .light), trigger: shownFor)
     }
 
-    /// The question's column: the card centered in the room under the bar, and on iPhone
-    /// the bottom bar.
+    /// The question's column: the card centered in the room under the bar.
     @ViewBuilder private func main(_ walk: QuestionWalk) -> some View {
         GeometryReader { outer in
             ScrollViewReader { scroller in
@@ -279,18 +258,14 @@ struct QuestionDetailView: View {
             setRevealed(walk.open.id, shownFor != walk.open.id)
             return .handled
         }
-        .safeAreaInset(edge: .bottom, spacing: 0) {
-            if !regular {
-                StepsBar(walk: walk, revealed: shownFor == walk.open.id, onStep: { go(walk, to: $0) })
-            }
-        }
     }
 
-    // MARK: - Filters and Contents
+    // MARK: - Filters, Contents and the bottom toolbar
 
     /// The bar's Filters: the web's sliders icon and "Filters" as a system bar button (the icon in
     /// an iOS bar, the icon and title where the toolbar shows titles), with the count of filters on
-    /// beside it (toolbar items have no system badge).
+    /// beside it (toolbar items have no system badge). It opens one popover, a sheet with medium and
+    /// large detents in compact width.
     private func filtersButton(_ walk: QuestionWalk) -> some View {
         let on = walk.filters.count
         return Button {
@@ -300,26 +275,19 @@ struct QuestionDetailView: View {
                 Label("Filters", systemImage: "slider.horizontal.3")
                 if on > 0 {
                     Text(verbatim: "\(on)")
-                        .font(webFont(10.5, .semibold))
+                        .font(.inter(.semibold, size: 10.5, relativeTo: .caption2))
                         .monospacedDigit()
                         .contentTransition(.numericText())
                         .foregroundStyle(.onInk)
                         .padding(.horizontal, 4)
                         .frame(minWidth: 16, minHeight: 16)
-                        .background(Capsule().fill(.inkStrong))
+                        .background(Color.inkStrong, in: .capsule)
                         .accessibilityHidden(true)
                 }
             }
         }
-        .accessibilityLabel(Text(verbatim: on > 0 ? "Filters (\(on) on)" : "Filters"))
-        .accessibilityValue(Text(verbatim: filtersOpen ? "Expanded" : "Collapsed"))
-        .popover(isPresented: Binding(get: { filtersOpen && regular }, set: { filtersOpen = $0 }), arrowEdge: .top) {
-            FiltersPanel(walk: walk, position: walk.position, apply: { patch in refilter(walk, patch) })
-                .padding(16)
-                .frame(width: min(640, max(300, pageWidth - 48)), alignment: .leading)
-                .presentationCompactAdaptation(.popover)
-        }
-        .sheet(isPresented: Binding(get: { filtersOpen && !regular }, set: { filtersOpen = $0 })) {
+        .accessibilityLabel(Text(verbatim: FilterControls.buttonLabel(on: on)))
+        .popover(isPresented: $filtersOpen) {
             NavigationStack {
                 ScrollView {
                     FiltersPanel(walk: walk, position: walk.position, apply: { patch in refilter(walk, patch) })
@@ -332,36 +300,76 @@ struct QuestionDetailView: View {
                 #endif
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Close", systemImage: "xmark") { filtersOpen = false }
+                        Button(role: .close) { filtersOpen = false }
+                            .keyboardShortcut(.cancelAction)
                     }
                 }
             }
+            // The popover's size on iPad and the Mac (the web panel's up to 640 pt); the sheet
+            // ignores it.
+            .frame(idealWidth: min(640, max(300, pageWidth - 48)), idealHeight: 480)
+            .presentationCompactAdaptation(.sheet)
             .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
         }
     }
 
-    /// The bar's Contents: the web's list icon and "Contents" as a system bar button.
-    private func contentsButton() -> some View {
+    /// The bar's Contents: the web's list icon and "Contents" as a system bar button. It opens one
+    /// popover, 420 pt wide where the web slides in its drawer, a sheet with medium and large
+    /// detents in compact width (full width on the web's phone too).
+    private func contentsButton(_ walk: QuestionWalk) -> some View {
         Button("Contents", systemImage: "list.number") {
             contentsOpen = true
         }
+        .popover(isPresented: $contentsOpen) {
+            ContentsPanel(
+                walk: walk,
+                // The popover's own width is compact, so the page says which this is.
+                focusFind: regular,
+                onPick: { x in
+                    contentsOpen = false
+                    go(walk, to: x)
+                },
+                onSwitch: { topic, x in
+                    contentsOpen = false
+                    switchTopic(walk, topic, x)
+                },
+                onClose: { contentsOpen = false }
+            )
+            .frame(idealWidth: 420, idealHeight: 640)
+            .presentationCompactAdaptation(.sheet)
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
+        }
     }
 
-    private func contents(_ walk: QuestionWalk, chrome: Bool) -> some View {
-        ContentsPanel(
-            walk: walk,
-            chrome: chrome,
-            onPick: { x in
-                contentsOpen = false
-                go(walk, to: x)
-            },
-            onSwitch: { topic, x in
-                contentsOpen = false
-                switchTopic(walk, topic, x)
-            },
-            onClose: { contentsOpen = false }
-        )
+    #if os(iOS)
+    /// iPhone: Back / N of M / Next as the system bottom toolbar, in the thumb's reach, where the
+    /// web fixes its bar under 640 px. Next is the one prominent item once the answer shows, as the
+    /// web turns it green.
+    @ToolbarContentBuilder private func stepsBar(_ walk: QuestionWalk) -> some ToolbarContent {
+        let next = walk.neighbor(1)
+        let prominent = shownFor == walk.open.id && next != nil
+        ToolbarItem(placement: .bottomBar) {
+            StepButton(kind: .back, target: walk.neighbor(-1), primary: false, onStep: { go(walk, to: $0) })
+        }
+        ToolbarSpacer(.flexible, placement: .bottomBar)
+        ToolbarItem(placement: .bottomBar) {
+            StepsPosition(position: walk.position)
+        }
+        .sharedBackgroundVisibility(.hidden)
+        ToolbarSpacer(.flexible, placement: .bottomBar)
+        ToolbarItem(placement: .bottomBar) {
+            let button = StepButton(kind: .next, target: next, primary: prominent, onStep: { go(walk, to: $0) })
+            if prominent {
+                // Page, not white, on the green, as the shared brand pill (dark theme contrast).
+                button.buttonStyle(.glassProminent).tint(.brand).foregroundStyle(Color.page)
+            } else {
+                button
+            }
+        }
     }
+    #endif
 
     // MARK: - The drill
 
@@ -936,18 +944,18 @@ private struct QuestionCard: View {
                 crumb.fixedSize()
                 difficulty
                 Spacer(minLength: 0)
-                if regular { ShortcutsButton().padding(.trailing, -10) }
+                if regular { ShortcutsButton() }
             }
             VStack(alignment: .leading, spacing: 0) {
                 crumb
                 HStack(spacing: 16) {
                     difficulty
                     Spacer(minLength: 0)
-                    if regular { ShortcutsButton().padding(.trailing, -10) }
+                    if regular { ShortcutsButton() }
                 }
             }
         }
-        .font(webFont(13))
+        .font(.inter(.regular, size: 13, relativeTo: .subheadline))
         .foregroundStyle(.muted)
     }
 
@@ -957,8 +965,10 @@ private struct QuestionCard: View {
             Button(action: onTopic) {
                 Text(verbatim: walk.chapterOf(x))
                     .frame(minHeight: 44)
+                    .contentShape(.rect)
             }
-            .buttonStyle(CrumbStyle())
+            .buttonStyle(.borderless)
+            .tint(Color.muted)
             .layoutPriority(2)
             if let section = Sessions.findLesson(x.lesson, in: walk.catalog)?.section.title {
                 Text(verbatim: "/").foregroundStyle(.iconFaint).accessibilityHidden(true)
@@ -969,7 +979,7 @@ private struct QuestionCard: View {
             }
             Text(verbatim: "/").foregroundStyle(.iconFaint).accessibilityHidden(true)
             Text(verbatim: x.number)
-                .font(webFont(13, .semibold))
+                .font(.inter(.semibold, size: 13, relativeTo: .subheadline))
                 .foregroundStyle(.inkStrong)
                 .fixedSize()
                 .layoutPriority(2)
@@ -998,7 +1008,7 @@ private struct QuestionCard: View {
         let size = titleSize
         let lines: CGFloat = regular ? 4 : 6
         return Text(verbatim: x.q)
-            .font(.custom(TextStyle.Weight.semibold.postScriptName, size: size, relativeTo: .title))
+            .font(.inter(.semibold, size: size, relativeTo: .title))
             .tracking(-0.025 * size)
             .lineSpacing(size * 0.04)
             .multilineTextAlignment(.center)
@@ -1015,6 +1025,11 @@ private struct QuestionCard: View {
             .accessibilityAddTraits(.isHeader)
             .accessibilityHeading(.h1)
             .accessibilityFocused(titleFocused)
+            // VoiceOver steps from the question, where it lands, as the pointer does from the edges.
+            .accessibilityActions {
+                if let prev = walk.neighbor(-1) { Button("Back") { onStep(prev) } }
+                if let next = walk.neighbor(1) { Button("Next") { onStep(next) } }
+            }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { stageWidth = $0 }
     }
 
@@ -1035,7 +1050,7 @@ private struct QuestionCard: View {
                 VStack(alignment: .leading, spacing: 8) {
                     CardLabel(text: "Your note")
                     Text(verbatim: note)
-                        .font(webFont(15))
+                        .font(.inter(.regular, size: 15, relativeTo: .body))
                         .lineSpacing(6)
                         .foregroundStyle(.ink)
                         .fixedSize(horizontal: false, vertical: true)
@@ -1057,7 +1072,7 @@ private struct QuestionCard: View {
                 VStack(alignment: .leading, spacing: 10) {
                     CardLabel(text: "Ideal answer")
                     AnswerText(text: x.a)
-                        .font(webFont(16))
+                        .font(.inter(.regular, size: 16, relativeTo: .body))
                         .lineSpacing(16 * 0.65 - 4)
                         .foregroundStyle(.ink)
                 }
@@ -1106,19 +1121,17 @@ private struct QuestionCard: View {
 
     private var revealButton: some View {
         Button { onReveal(!revealed) } label: {
-            HStack(spacing: 8) {
-                Image(systemName: revealed ? "eye.slash" : "eye")
-                    .font(.system(size: 15, weight: .medium))
-                    .accessibilityHidden(true)
+            Label {
                 Text(verbatim: revealed ? "Hide answer" : "Reveal answer")
+            } icon: {
+                Image(systemName: revealed ? "eye.slash" : "eye")
+                    .contentTransition(.symbolEffect(.replace))
             }
-            .font(webFont(14.5, revealed ? .medium : .semibold))
-            .padding(.leading, revealed ? 12 : 16)
-            .padding(.trailing, revealed ? 16 : 20)
+            // One weight either way: the fill shows the change, and the label never widens.
+            .font(.inter(.semibold, size: 14.5, relativeTo: .subheadline))
             .frame(maxWidth: !regular && !revealed ? .infinity : nil)
-            .frame(minHeight: !regular && !revealed ? 48 : 44)
         }
-        .buttonStyle(RevealStyle(revealed: revealed))
+        .studyPill(prominent: !revealed)
         .focused(focus, equals: .reveal)
         .accessibilityValue(Text(verbatim: revealed ? "Expanded" : "Collapsed"))
     }
@@ -1130,13 +1143,15 @@ private struct QuestionCard: View {
                 tagButton(option.id)
                 if option.id == .mastered { starButton }
             }
-            CardIconButton(label: "Ask Coach about this question", tooltip: "Ask Coach", toggle: nil, open: drilling, action: onCoach) { _ in
+            MarkButton(label: "Ask Coach about this question", tooltip: "Ask Coach", toggle: nil, action: onCoach) {
                 CoachMark(size: 30).foregroundStyle(.brand)
             }
             .focused(focus, equals: .coach)
             .accessibilityValue(Text(verbatim: drilling ? "Expanded" : "Collapsed"))
             moreMenu
         }
+        // The web's 30 px card icons at a 1.75 stroke, as SF Symbols at 28 pt (title), regular.
+        .font(.title)
         .padding(.trailing, -10)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
@@ -1144,21 +1159,21 @@ private struct QuestionCard: View {
     private func tagButton(_ id: QuestionMeta.Tag) -> some View {
         let on = progress.state.tags[x.id] == id
         let ui = TagUI.of(id)
-        return CardIconButton(label: ui.icon.accessibilityLabel(on: on), tooltip: ui.icon.tooltip(on: on), toggle: on, open: false) {
+        return MarkButton(label: ui.icon.accessibilityLabel(on: on), tooltip: ui.icon.tooltip(on: on), toggle: on) {
             withAnimation(Motion.resolved(Motion.control, reduceMotion: reduceMotion)) { progress.toggleTag(x.id, id) }
-        } icon: { lit in
-            MarkIcon(ui.icon, size: 30, filled: on && ui.filled)
-                .foregroundStyle(on ? Color(ui.mark) : lit ? Color.inkStrong : .iconMuted)
+        } icon: {
+            Image(systemName: ui.icon.symbol(filled: on && ui.filled))
+                .foregroundStyle(on ? Color(ui.mark) : .iconMuted)
         }
     }
 
     private var starButton: some View {
         let starred = progress.state.starred[x.id] == true
-        return CardIconButton(label: StudyMark.star.accessibilityLabel(on: starred), tooltip: StudyMark.star.tooltip(on: starred), toggle: starred, open: false) {
+        return MarkButton(label: StudyMark.star.accessibilityLabel(on: starred), tooltip: StudyMark.star.tooltip(on: starred), toggle: starred) {
             withAnimation(Motion.resolved(Motion.control, reduceMotion: reduceMotion)) { progress.toggleStar(x.id) }
-        } icon: { lit in
-            MarkIcon(.star, size: 30, filled: starred, fillColor: Color.markStarFill)
-                .foregroundStyle(starred ? Color.markStar : lit ? Color.inkStrong : .iconMuted)
+        } icon: {
+            Image(systemName: StudyMark.star.symbol(filled: starred))
+                .foregroundStyle(starred ? Color.markStar : .iconMuted)
         }
     }
 
@@ -1167,6 +1182,7 @@ private struct QuestionCard: View {
     private var moreMenu: some View {
         Menu {
             ForEach(QuestionMoreAction.actions(own: progress.state.mine[x.id] != nil), id: \.self) { action in
+                if action == .delete { Divider() }
                 Button(action.label(hasNote: !note.isEmpty), systemImage: action.symbol, role: action == .delete ? .destructive : nil) {
                     switch action {
                     case .note: onDialog(.note)
@@ -1178,14 +1194,15 @@ private struct QuestionCard: View {
                 }
             }
         } label: {
-            Image(systemName: "ellipsis")
+            Label("More actions", systemImage: "ellipsis")
+                .labelStyle(.iconOnly)
                 .font(.system(size: 22, weight: .medium))
-                .foregroundStyle(.brand)
                 .frame(width: 44, height: 44)
                 .contentShape(Circle())
         }
         .menuStyle(.button)
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
+        .tint(.brand)
         .menuIndicator(.hidden)
         .fixedSize()
         .accessibilityLabel(Text(verbatim: "More actions"))
@@ -1215,41 +1232,9 @@ private struct CardLabel: View {
 
     var body: some View {
         Text(verbatim: text)
-            .font(webFont(13, .semibold))
+            .font(.inter(.semibold, size: 13, relativeTo: .subheadline))
             .foregroundStyle(.muted)
             .accessibilityAddTraits(.isHeader)
-    }
-}
-
-/// One of the card's 44 pt round icon buttons: a mark (a toggle), the Coach. Under the pointer the
-/// icon grows (`.mark-icon`) and an unpressed mark darkens.
-private struct CardIconButton<Icon: View>: View {
-    let label: String
-    let tooltip: String
-    let toggle: Bool?
-    let open: Bool
-    let action: () -> Void
-    @ViewBuilder let icon: (_ lit: Bool) -> Icon
-
-    @State private var hovering = false
-
-    var body: some View {
-        Button(action: action) {
-            icon(hovering)
-                .markGrow(pressed: toggle == true, lit: hovering || open)
-                .motion(Motion.feedback, value: hovering)
-                .frame(width: 44, height: 44)
-                .contentShape(Circle())
-        }
-        .buttonStyle(RingButtonStyle(ring: Circle()))
-        .focusEffectDisabled()
-        .onHover { hovering = $0 }
-        .help(tooltip)
-        .accessibilityLabel(Text(verbatim: label))
-        .accessibilityAddTraits(toggle == nil ? [] : toggle == true ? [.isToggle, .isSelected] : .isToggle)
-        #if os(iOS)
-        .accessibilityShowsLargeContentViewer { Text(verbatim: label) }
-        #endif
     }
 }
 
@@ -1298,16 +1283,15 @@ private struct StepsRow: View {
     let onStep: (Question) -> Void
 
     var body: some View {
+        let next = walk.neighbor(1)
+        let primary = revealed && next != nil
         HStack(spacing: 12) {
-            StepButton(kind: .back, target: walk.neighbor(-1), primary: false, fill: false, onStep: onStep)
+            StepButton(kind: .back, target: walk.neighbor(-1), primary: false, onStep: onStep)
+                .studyPill(prominent: false)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text(verbatim: walk.position)
-                .font(webFont(13))
-                .monospacedDigit()
-                .foregroundStyle(.muted)
-                .lineLimit(1)
-                .fixedSize()
-            StepButton(kind: .next, target: walk.neighbor(1), primary: revealed, fill: false, onStep: onStep)
+            StepsPosition(position: walk.position)
+            StepButton(kind: .next, target: next, primary: primary, onStep: onStep)
+                .studyPill(prominent: primary)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .padding(.top, 16)
@@ -1317,42 +1301,28 @@ private struct StepsRow: View {
     }
 }
 
-/// iPhone: the same, as a bar fixed at the bottom of the screen, buttons sharing the width.
-private struct StepsBar: View {
-    let walk: QuestionWalk
-    let revealed: Bool
-    let onStep: (Question) -> Void
+/// "12 of 45": where the question is in the walk.
+private struct StepsPosition: View {
+    let position: String
 
     var body: some View {
-        HStack(spacing: 10) {
-            StepButton(kind: .back, target: walk.neighbor(-1), primary: false, fill: true, onStep: onStep)
-            Text(verbatim: walk.position)
-                .font(webFont(13))
-                .monospacedDigit()
-                .foregroundStyle(.muted)
-                .lineLimit(1)
-                .fixedSize()
-                .frame(minWidth: 64)
-            StepButton(kind: .next, target: walk.neighbor(1), primary: revealed, fill: true, onStep: onStep)
-        }
-        .padding(.horizontal, 16)
-        .padding(.top, 10)
-        .padding(.bottom, 16)
-        .background(.surface)
-        .overlay(alignment: .top) { Rectangle().fill(.cardBorder).frame(height: 1) }
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text(verbatim: "Previous and next question"))
+        Text(verbatim: position)
+            .font(.inter(.regular, size: 13, relativeTo: .subheadline))
+            .monospacedDigit()
+            .foregroundStyle(.muted)
+            .lineLimit(1)
+            .fixedSize()
     }
 }
 
+/// Back or Next with its arrow, named for the question it goes to, disabled at the walk's end. The
+/// caller picks the style: the card's pills, or the iPhone's bottom toolbar.
 private struct StepButton: View {
     enum Kind { case back, next }
     let kind: Kind
     let target: Question?
     /// Next once the answer is showing: the main action.
     let primary: Bool
-    /// iPhone's bar: the buttons share the width, 48 pt tall.
-    let fill: Bool
     let onStep: (Question) -> Void
 
     var body: some View {
@@ -1362,13 +1332,10 @@ private struct StepButton: View {
                 Text(verbatim: kind == .back ? "Back" : "Next")
                 if kind == .next { arrow("arrow.right") }
             }
-            .font(webFont(14, primary && target != nil ? .semibold : .medium))
-            .padding(.leading, kind == .back ? 12 : 16)
-            .padding(.trailing, kind == .back ? 16 : 12)
-            .frame(maxWidth: fill ? .infinity : nil)
-            .frame(minHeight: fill ? 48 : 44)
+            // One weight either way: the fill shows the main action, so Next never widens and
+            // "n of N" stays put in the iPhone bottom bar.
+            .font(.inter(.medium, size: 14, relativeTo: .subheadline))
         }
-        .buttonStyle(StepStyle(primary: primary && target != nil))
         .disabled(target == nil)
         .accessibilityLabel(Text(verbatim: label))
     }
@@ -1380,8 +1347,26 @@ private struct StepButton: View {
 
     private func arrow(_ name: String) -> some View {
         Image(systemName: name)
-            .font(.system(size: 13, weight: .semibold))
+            .fontWeight(.semibold)
+            .imageScale(.small)
             .accessibilityHidden(true)
+    }
+}
+
+extension View {
+    /// The card's Reveal and Back / Next: a system filled capsule, Bankers' Green when it is the
+    /// step to take (Reveal answer, Next once the answer shows), otherwise the web's quiet Row Tint
+    /// pill. One style that changes only its tint, so a button keeps keyboard focus as it flips.
+    /// Not `.pillButton(prominent ? .brand : .secondary)`: switching its kind swaps the button for
+    /// another (focus is lost) and its label's weight (the label widens as it flips).
+    fileprivate func studyPill(prominent: Bool) -> some View {
+        buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
+            #if os(iOS)
+            .controlSize(.large)
+            #endif
+            .tint(prominent ? Color.brand : .row)
+            .foregroundStyle(prominent ? Color.page : .inkStrong)
     }
 }
 
@@ -1393,17 +1378,16 @@ private struct ShortcutsButton: View {
 
     var body: some View {
         Button { open.toggle() } label: {
-            HStack(spacing: 6) {
-                Image(systemName: "keyboard")
-                    .font(.system(size: 13, weight: .regular))
-                    .accessibilityHidden(true)
-                Text(verbatim: "Shortcuts")
-            }
-            .font(webFont(12.5))
-            .padding(.horizontal, 10)
-            .frame(minHeight: 44)
+            Label("Shortcuts", systemImage: "keyboard")
+                .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
+                // The target, 44 pt on iPad's touch screen, is the label's frame.
+                #if os(iOS)
+                .frame(minHeight: 44)
+                .contentShape(.rect)
+                #endif
         }
-        .buttonStyle(TopRowStyle(muted: true, open: open))
+        .buttonStyle(.borderless)
+        .tint(Color.muted)
         .accessibilityValue(Text(verbatim: open ? "Expanded" : "Collapsed"))
         .popover(isPresented: $open, arrowEdge: .top) {
             Grid(alignment: .leading, horizontalSpacing: 20, verticalSpacing: 10) {
@@ -1423,7 +1407,7 @@ private struct ShortcutsButton: View {
                     Text(verbatim: "Close the Coach")
                 }
             }
-            .font(webFont(13))
+            .font(.inter(.regular, size: 13, relativeTo: .subheadline))
             .foregroundStyle(.ink)
             .padding(16)
             .fixedSize()
@@ -1440,7 +1424,7 @@ private struct Kbd: View {
 
     var body: some View {
         Text(verbatim: text)
-            .font(webFont(12, .medium))
+            .font(.inter(.medium, size: 12, relativeTo: .caption))
             .foregroundStyle(.inkStrong)
             .padding(.horizontal, 6)
             .frame(minWidth: 24, minHeight: 22)
@@ -1476,7 +1460,7 @@ private struct FiltersPanel: View {
                         onStarred: { apply { $0.starred.toggle() } }
                     )
                     if on > 0 {
-                        Button("Clear all") {
+                        Button {
                             apply {
                                 $0.tiers = []
                                 $0.difficulties = []
@@ -1484,8 +1468,12 @@ private struct FiltersPanel: View {
                                 $0.tags = []
                                 $0.starred = false
                             }
+                        } label: {
+                            TextLinkLabel(text: "Clear all")
                         }
-                        .buttonStyle(LinkTextStyle(size: 12))
+                        .buttonStyle(.borderless)
+                        .font(.inter(.regular, size: 12, relativeTo: .caption))
+                        .tint(Color.muted)
                     }
                 }
                 .padding(.top, 12)
@@ -1543,81 +1531,72 @@ private struct BrowsingLine: View {
     var onShowAll: (() -> Void)? = nil
 
     var body: some View {
-        WrapLayout(spacing: 8, lineSpacing: 6) {
+        FilterFlow(spacing: 8) {
             Text(verbatim: "Browsing:")
-            Text(verbatim: scope).font(webFont(12.5, .medium)).foregroundStyle(.inkStrong)
-            ForEach(filters, id: \.key) { f in chip(f) }
+            Text(verbatim: scope).font(.inter(.medium, size: 12.5, relativeTo: .caption)).foregroundStyle(.inkStrong)
+            ForEach(filters, id: \.key) { f in
+                FilterChipButton(chip: FilterControls.FilterChip(
+                    key: f.key, label: f.label, icon: icon(f.chip),
+                    remove: onRemove == nil ? nil : { onRemove?(f.chip) }))
+            }
             Text(verbatim: "—").accessibilityHidden(true)
             Text(verbatim: position).monospacedDigit()
             if let onShowAll {
                 Text(verbatim: "·").accessibilityHidden(true)
-                Button("Show all in \(scope)", action: onShowAll)
-                    .buttonStyle(LinkTextStyle(size: 12.5, color: .inkStrong))
+                Button(action: onShowAll) {
+                    TextLinkLabel(text: "Show all in \(scope)")
+                }
+                .buttonStyle(.borderless)
+                .tint(Color.inkStrong)
             }
         }
-        .font(webFont(12.5))
+        .font(.inter(.regular, size: 12.5, relativeTo: .caption))
         .foregroundStyle(.muted)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: "Browsing"))
     }
 
-    private func chip(_ f: QuestionWalk.Filter) -> some View {
-        HStack(spacing: 6) {
-            icon(f.chip)
-            Text(verbatim: f.label)
-            if let onRemove {
-                Button { onRemove(f.chip) } label: {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 9, weight: .bold))
-                        .foregroundStyle(.iconMuted)
-                        .frame(width: 16, height: 16)
-                        // The web's 16 px ×: the target grows to 44 pt around it.
-                        .padding(14)
-                        .contentShape(Rectangle())
-                        .padding(-14)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text(verbatim: "Remove \(f.label)"))
-            }
-        }
-        .font(webFont(12))
-        .foregroundStyle(.ink)
-        .padding(.leading, 10)
-        .padding(.trailing, onRemove == nil ? 10 : 4)
-        .frame(minHeight: 24)
-        .background(Capsule().fill(.tab))
-        .accessibilityElement(children: .contain)
-    }
-
-    @ViewBuilder private func icon(_ chip: QuestionWalk.Chip) -> some View {
+    private func icon(_ chip: QuestionWalk.Chip) -> AnyView? {
         switch chip {
-        case .concept:
-            Image(systemName: "scope").font(.system(size: 11, weight: .semibold)).accessibilityHidden(true)
-        case .query: EmptyView()
-        case .tier(let t): TierIcon(tier: t)
-        case .difficulty(let d): DifficultyIcon(level: d)
-        case .score(let b): ScoreDot(band: b)
-        case .tag(let t): TagIcon(tag: t, on: true)
-        case .starred:
-            MarkIcon(.star, size: 14, lineWidth: 2).foregroundStyle(.star)
+        case .concept: AnyView(Image(systemName: "scope").fontWeight(.semibold).imageScale(.small))
+        case .query: nil
+        case .tier(let t): AnyView(TierIcon(tier: t))
+        case .difficulty(let d): AnyView(DifficultyIcon(level: d))
+        case .score(let b): AnyView(ScoreDot(band: b))
+        case .tag(let t): AnyView(TagIcon(tag: t, on: true))
+        case .starred: AnyView(Image(systemName: StudyMark.star.symbol(filled: false)).foregroundStyle(.star))
         }
+    }
+}
+
+/// A text button's label (Clear all, Show all in …): on touch screens its frame is the 44 pt target.
+private struct TextLinkLabel: View {
+    let text: String
+
+    var body: some View {
+        Text(verbatim: text)
+            #if os(iOS)
+            .frame(minHeight: 44)
+            .contentShape(.rect)
+            #endif
     }
 }
 
 // MARK: - Contents
 
 /// Every question in the walk, searchable, the current one marked; another topic can be looked at
-/// without leaving this question until one is picked.
+/// without leaving this question until one is picked. In a navigation stack titled "Contents" with
+/// the standard Close: the topic Picker, the Browsing line, the find field (the bar's search on iOS;
+/// a system field on the Mac, whose popover has no bar) and Starred, then the rows as a plain List.
 private struct ContentsPanel: View {
     let walk: QuestionWalk
-    /// In a sheet (iPhone): a navigation bar with the title and Close, in place of the web's header.
-    let chrome: Bool
+    /// iPad and Mac: the find field takes focus on open, as in the web's drawer.
+    let focusFind: Bool
     let onPick: (Question) -> Void
     let onSwitch: (String, Question) -> Void
     let onClose: () -> Void
 
     @Environment(ProgressStore.self) private var progress
-    @Environment(\.isRegularWidth) private var regular
     @State private var query = ""
     /// Narrows only this panel; picking still steps through the full walk after.
     @State private var starredOnly = false
@@ -1629,146 +1608,137 @@ private struct ContentsPanel: View {
     private var otherTopic: Bool { topic != walk.topic }
 
     var body: some View {
-        if chrome {
-            NavigationStack {
-                panel
-                    .navigationTitle(Text(verbatim: "Contents"))
-                    #if os(iOS)
-                    .navigationBarTitleDisplayMode(.inline)
-                    #endif
-                    .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button("Close", systemImage: "xmark", action: onClose)
-                                .accessibilityLabel(Text(verbatim: "Close contents"))
-                        }
+        NavigationStack {
+            panel
+                .navigationTitle(Text(verbatim: "Contents"))
+                #if os(iOS)
+                .navigationBarTitleDisplayMode(.inline)
+                .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: Text(verbatim: "Find a question or number"))
+                .searchFocused($findFocused)
+                #endif
+                .toolbar {
+                    ToolbarItem(placement: .cancellationAction) {
+                        Button(role: .close, action: onClose)
+                            .keyboardShortcut(.cancelAction)
+                            .accessibilityLabel(Text(verbatim: "Close contents"))
                     }
-            }
-        } else {
-            VStack(spacing: 0) {
-                HStack {
-                    Text(verbatim: "Contents")
-                        .font(webFont(15, .semibold))
-                        .foregroundStyle(.inkStrong)
-                        .accessibilityAddTraits(.isHeader)
-                    Spacer()
-                    Button(action: onClose) {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 13, weight: .semibold))
-                            .foregroundStyle(.iconMuted)
-                            .frame(width: touchScreen ? 44 : 28, height: touchScreen ? 44 : 28)
-                    }
-                    .buttonStyle(ContentsRowStyle(current: false))
-                    .padding(.trailing, touchScreen ? -8 : 0)
-                    .keyboardShortcut(.cancelAction)
-                    .accessibilityLabel(Text(verbatim: "Close contents"))
                 }
-                .padding(.horizontal, 20)
-                .padding(.top, 16)
-                .padding(.bottom, 12)
-                panel
-            }
-            .background(.surface)
-            .task { findFocused = true }
         }
+        .task { if focusFind { findFocused = true } }
     }
 
     private var panel: some View {
         let shownList = otherTopic ? walk.listFor(topic) : walk.list
         let q = Utils.normalize(Utils.trim(query))
-        let shownIndices = shownList.indices.filter { i in
+        let items = shownList.indices.compactMap { i -> ContentsItem? in
             let x = shownList[i]
-            return (!starredOnly || progress.state.starred[x.id] == true)
+            let shown = (!starredOnly || progress.state.starred[x.id] == true)
                 && (q.isEmpty || Utils.normalize("\(x.number) \(x.q)").utf8.firstRange(of: q.utf8) != nil)
+            return shown ? ContentsItem(i: i, x: x) : nil
         }
-        let items = shownIndices.indices.map { n in
-            ContentsItem(n: n, i: shownIndices[n], x: shownList[shownIndices[n]])
-        }
-        let multiTopic = Set(shownList.map(walk.chapterOf)).count > 1
+        // A topic header before each run when the list spans topics and nothing is searched.
+        let headed = q.isEmpty && Set(shownList.map(walk.chapterOf)).count > 1
         let count = shownList.count
+        let empty = starredOnly && q.isEmpty ? "No starred questions in this list yet." : "No question matches that."
         return VStack(alignment: .leading, spacing: 0) {
-            topicPicker
-                .padding(.horizontal, 20)
-                .padding(.bottom, 10)
-            BrowsingLine(
-                scope: otherTopic ? topic : walk.scope,
-                filters: walk.filters,
-                position: "\(count.formatted()) \(count == 1 ? "question" : "questions")"
-            )
-            .padding(.horizontal, 20)
-            .padding(.bottom, 12)
-            HStack(spacing: 8) {
-                findField
-                starredToggle
+            VStack(alignment: .leading, spacing: 10) {
+                topicPicker
+                BrowsingLine(
+                    scope: otherTopic ? topic : walk.scope,
+                    filters: walk.filters,
+                    position: "\(count.formatted()) \(count == 1 ? "question" : "questions")"
+                )
+                HStack(spacing: 8) {
+                    #if os(macOS)
+                    TextField(text: $query, prompt: Text(verbatim: "Find a question or number")) {
+                        Text(verbatim: "Find a question")
+                    }
+                    .textFieldStyle(.roundedBorder)
+                    .focused($findFocused)
+                    #endif
+                    starredToggle
+                }
             }
             .padding(.horizontal, 20)
-            .padding(.bottom, 8)
+            .padding(.vertical, 10)
             ScrollViewReader { scroller in
-                ScrollView {
-                    LazyVStack(alignment: .leading, spacing: 0) {
-                        ForEach(items) { item in
-                            let n = item.n
-                            let i = item.i
-                            let x = item.x
-                            let chapter = walk.chapterOf(x)
-                            if multiTopic && q.isEmpty && (n == 0 || walk.chapterOf(items[n - 1].x) != chapter) {
-                                Text(verbatim: chapter)
-                                    .font(webFont(11.5, .medium))
+                List {
+                    ForEach(runs(items, headed: headed)) { run in
+                        SwiftUI.Section {
+                            ForEach(run.items) { item in
+                                row(item.x, current: !otherTopic && item.i == walk.index) {
+                                    if otherTopic { onSwitch(topic, item.x) } else { onPick(item.x) }
+                                }
+                                .id(item.x.id)
+                            }
+                        } header: {
+                            if let title = run.title {
+                                Text(verbatim: title)
+                                    .font(.inter(.medium, size: 11.5, relativeTo: .caption))
                                     .foregroundStyle(.muted)
-                                    .padding(.horizontal, 8)
-                                    .padding(.top, 16)
-                                    .padding(.bottom, 4)
-                                    .accessibilityAddTraits(.isHeader)
+                                    .textCase(nil)
                             }
-                            row(x, current: !otherTopic && i == walk.index) {
-                                if otherTopic { onSwitch(topic, x) } else { onPick(x) }
-                            }
-                            .id(x.id)
-                        }
-                        if items.isEmpty {
-                            Text(verbatim: starredOnly && q.isEmpty ? "No starred questions in this list yet." : "No question matches that.")
-                                .font(webFont(13))
-                                .foregroundStyle(.cardBody)
-                                .padding(.horizontal, 8)
-                                .padding(.top, 16)
                         }
                     }
-                    .padding(.horizontal, 12)
-                    .padding(.bottom, 16)
                 }
+                .listStyle(.plain)
                 .scrollDismissesKeyboard(.interactively)
+                .overlay {
+                    if items.isEmpty {
+                        ContentUnavailableView(empty, systemImage: starredOnly && q.isEmpty ? "star" : "magnifyingglass")
+                    }
+                }
                 .onAppear { scroller.scrollTo(walk.open.id, anchor: .center) }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// The rows in runs under one header each: a topic's, or one unheaded run.
+    private func runs(_ items: [ContentsItem], headed: Bool) -> [ContentsRun] {
+        guard headed else { return [ContentsRun(title: nil, items: items)] }
+        var runs: [ContentsRun] = []
+        for item in items {
+            let chapter = walk.chapterOf(item.x)
+            if runs.last?.title == chapter {
+                runs[runs.count - 1].items.append(item)
+            } else {
+                runs.append(ContentsRun(title: chapter, items: [item]))
+            }
+        }
+        return runs
+    }
+
     private func row(_ x: Question, current: Bool, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(verbatim: x.number)
-                    .font(webFont(12, .medium))
+                    .font(.inter(.medium, size: 12, relativeTo: .caption))
                     .monospacedDigit()
                     .foregroundStyle(.muted)
                     .lineLimit(1)
                     .frame(width: numberColumn, alignment: .leading)
                 Text(verbatim: x.q)
-                    .font(webFont(13, current ? .medium : .regular))
+                    .font(.inter(current ? .medium : .regular, size: 13, relativeTo: .subheadline))
                     .foregroundStyle(current ? Color.inkStrong : .ink)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if progress.state.starred[x.id] == true {
-                    MarkIcon(.star, size: 14, filled: true, fillColor: Color.markStar)
+                    Image(systemName: StudyMark.star.symbol(filled: true))
+                        .font(.footnote)
                         .foregroundStyle(.markStar)
-                        .accessibilityHidden(false)
                         .accessibilityLabel(Text(verbatim: "Starred"))
                 }
             }
-            .padding(.horizontal, 8)
-            .padding(.vertical, 8)
-            .frame(minHeight: touchScreen ? 44 : 0)
+            .contentShape(.rect)
         }
-        .buttonStyle(ContentsRowStyle(current: current))
+        #if os(macOS)
+        // A List on the Mac draws a push button otherwise; the row is the target.
+        .buttonStyle(.plain)
+        #endif
+        // The web marks the current row with the Tab fill.
+        .listRowBackground(current ? Color.tab : nil)
         .accessibilityAddTraits(current ? .isSelected : [])
     }
 
@@ -1781,94 +1751,37 @@ private struct ContentsPanel: View {
             ForEach(options, id: \.self) { Text(verbatim: $0).tag($0) }
         }
         .systemSelect()
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    private var findField: some View {
-        HStack(spacing: 8) {
-            Image(systemName: "magnifyingglass")
-                .font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(.searchIcon)
-                .accessibilityHidden(true)
-            TextField(text: $query, prompt: Text(verbatim: "Find a question or number").foregroundStyle(Color.searchPlaceholder)) {
-                Text(verbatim: "Find a question")
-            }
-            .textFieldStyle(.plain)
-            .font(webFont(regular ? 13 : 16))
-            .foregroundStyle(.ink)
-            .focused($findFocused)
-            #if os(iOS)
-            .textInputAutocapitalization(.never)
-            #endif
-            .autocorrectionDisabled()
-        }
-        .padding(.horizontal, 12)
-        .frame(minHeight: touchScreen ? 44 : 36)
-        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(findFocused ? Color.focus : .controlBorder, lineWidth: findFocused ? 2 : 1))
-    }
-
+    /// Starred: narrows the rows to the starred ones, a button Toggle as the bank's.
     private var starredToggle: some View {
-        Button { starredOnly.toggle() } label: {
-            HStack(spacing: 6) {
-                MarkIcon(.star, size: 14, filled: starredOnly, fillColor: Color.markStarFill, lineWidth: 2)
-                Text(verbatim: "Starred")
-            }
-            .font(webFont(12.5, starredOnly ? .medium : .regular))
-            .foregroundStyle(starredOnly ? Color.star : .ink)
-            .padding(.horizontal, 10)
-            .frame(minHeight: touchScreen ? 44 : 36)
-            .background(RoundedRectangle(cornerRadius: 8).fill(starredOnly ? Color.star.opacity(0.1) : .clear))
-            .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(starredOnly ? Color.star : .controlBorder, lineWidth: 1))
-            .contentShape(Rectangle())
+        Toggle(isOn: $starredOnly) {
+            Label("Starred", systemImage: StudyMark.star.symbol(filled: starredOnly))
+                .contentTransition(.symbolEffect(.replace))
         }
-        .buttonStyle(.plain)
+        .toggleStyle(.button)
+        .buttonStyle(.bordered)
+        #if os(iOS)
+        .controlSize(.large)
+        #endif
+        .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
+        .tint(starredOnly ? Color.star : Color.ink)
         .fixedSize()
-        .accessibilityAddTraits(starredOnly ? [.isToggle, .isSelected] : .isToggle)
     }
 }
 
-/// One row Contents shows: its place among the rows shown (`n`), the question's place in the list
-/// (`i`), and the question.
+/// One row Contents shows: the question's place in the list (`i`) and the question.
 private struct ContentsItem: Identifiable {
-    let n: Int
     let i: Int
     let x: Question
     var id: String { x.id }
 }
 
-/// The web's Contents drawer (iPad and Mac): 420 pt at the right edge over a dimmed page, sliding
-/// in; a press outside or Escape closes it.
-private struct ContentsDrawer<Panel: View>: View {
-    let onClose: () -> Void
-    @ViewBuilder let panel: Panel
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var shown = false
-
-    var body: some View {
-        ZStack(alignment: .trailing) {
-            // The web's `backdrop:bg-black/25`.
-            Color.scrim.opacity(shown ? 1 : 0)
-                .ignoresSafeArea()
-                .onTapGesture(perform: onClose)
-                .accessibilityHidden(true)
-            if shown {
-                panel
-                    .frame(width: 420)
-                    .frame(maxHeight: .infinity)
-                    .overlay(alignment: .leading) { Rectangle().fill(.cardBorder).frame(width: 1) }
-                    .shadow(color: Color.inkStrong.opacity(0.1), radius: 16, x: -4)
-                    .transition(reduceMotion ? .opacity : .move(edge: .trailing))
-                    .accessibilityElement(children: .contain)
-                    .accessibilityLabel(Text(verbatim: "Contents"))
-                    .accessibilityAddTraits(.isModal)
-            }
-        }
-        .onAppear { withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { shown = true } }
-        .onKeyPress(.escape) {
-            onClose()
-            return .handled
-        }
-    }
+/// A run of Contents rows under one header (a topic's when the list spans topics).
+private struct ContentsRun: Identifiable {
+    let title: String?
+    var items: [ContentsItem]
+    var id: String { items.first?.id ?? "" }
 }
 
 // MARK: - The docked Coach
@@ -2010,17 +1923,18 @@ enum QuestionMoreAction: Hashable, Sendable {
 
 // MARK: - Note
 
-/// "Leave a note" (or edit it): a private note on the question. Saved on Save; Delete note clears
-/// one already saved; saving it blank removes it.
+/// "Leave a note" (or edit it): a private note on the question, as a system Form like Report a
+/// problem: the vertical text field with the web's placeholder, its hint below, and Delete note
+/// once one is saved. Saved on Save; saving it blank removes it.
 private struct NoteSheet: View {
     let question: Question
     let note: String
 
     @Environment(ProgressStore.self) private var progress
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.isRegularWidth) private var regular
     @State private var draft: String
     @FocusState private var focused: Bool
-    @ScaledMetric(relativeTo: .body) private var fieldHeight: CGFloat = 130
 
     init(question: Question, note: String) {
         self.question = question
@@ -2030,49 +1944,37 @@ private struct NoteSheet: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 6) {
-                    TextEditor(text: $draft)
-                        .font(webFont(regular ? 14 : 16))
-                        .foregroundStyle(.ink)
-                        .scrollContentBackground(.hidden)
-                        .focused($focused)
-                        .frame(minHeight: fieldHeight)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 6)
-                        .background(alignment: .topLeading) {
-                            if draft.isEmpty {
-                                Text(verbatim: "What to remember, a mistake you made, how you'd say it…")
-                                    .font(webFont(regular ? 14 : 16))
-                                    .foregroundStyle(Color.placeholder)
-                                    .padding(.horizontal, 13)
-                                    .padding(.vertical, 14)
-                                    .accessibilityHidden(true)
-                            }
-                        }
-                        .background(RoundedRectangle(cornerRadius: 8).fill(.surface))
-                        .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(focused ? Color.focus : .controlBorder, lineWidth: focused ? 2 : 1))
-                        .accessibilityLabel(Text(verbatim: "Note"))
-                        .accessibilityHint(Text(verbatim: Self.hint))
-                        .onChange(of: draft) { _, text in
-                            let kept = Progress.slice(text, Progress.LIMITS.note)
-                            if kept != text { draft = kept }
-                        }
+            Form {
+                SwiftUI.Section {
+                    TextField(text: $draft, prompt: Text(verbatim: "What to remember, a mistake you made, how you'd say it…"), axis: .vertical) {
+                        Text(verbatim: "Note")
+                    }
+                    .lineLimit(5...)
+                    .font(.inter(.regular, size: regular ? 14 : 16, relativeTo: .body))
+                    .foregroundStyle(.ink)
+                    .focused($focused)
+                    .accessibilityHint(Text(verbatim: Self.hint))
+                    .onChange(of: draft) { _, text in
+                        let kept = Progress.slice(text, Progress.LIMITS.note)
+                        if kept != text { draft = kept }
+                    }
+                } footer: {
                     Text(verbatim: Self.hint)
-                        .font(webFont(12))
+                        .font(.inter(.regular, size: 12, relativeTo: .caption))
                         .foregroundStyle(.muted)
-                        .fixedSize(horizontal: false, vertical: true)
                         .accessibilityHidden(true)
-                    if !note.isEmpty {
-                        Button { save("") } label: {
-                            Text(verbatim: "Delete note").foregroundStyle(.weak)
+                }
+                if !note.isEmpty {
+                    SwiftUI.Section {
+                        Button(role: .destructive) { save("") } label: {
+                            Text(verbatim: "Delete note")
+                                .font(.inter(.regular, size: 14, relativeTo: .subheadline))
+                                .foregroundStyle(.weak)
                         }
-                        .buttonStyle(.quiet)
-                        .padding(.top, 14)
                     }
                 }
-                .padding(20)
             }
+            .formStyle(.grouped)
             .scrollDismissesKeyboard(.interactively)
             .navigationTitle(Text(verbatim: "Your note on \(question.number)"))
             #if os(iOS)
@@ -2089,12 +1991,11 @@ private struct NoteSheet: View {
             }
         }
         .tint(.brand)
+        .presentationDetents([.medium, .large])
         .presentationSizing(.form)
         .interactiveDismissDisabled(draft != note)
         .task { if !focused { focused = true } }
     }
-
-    @Environment(\.isRegularWidth) private var regular
 
     static let hint = "Private to you and saved on this device. The Coach sees it when you practice this question."
 
@@ -2102,264 +2003,6 @@ private struct NoteSheet: View {
         progress.setNote(question.id, text)
         dismiss()
     }
-}
-
-// MARK: - Styles and pieces
-
-/// The iPhone bar's Filters and Contents and the card's Shortcuts (the web's top-row buttons): no fill at rest, Row Tint
-/// and Ink Strong under the pointer or a finger, a 10 pt radius.
-private struct TopRowStyle: ButtonStyle {
-    let muted: Bool
-    var open = false
-
-    func makeBody(configuration: Configuration) -> some View {
-        TopRowLabel(configuration: configuration, muted: muted, open: open)
-    }
-}
-
-private struct TopRowLabel: View {
-    let configuration: ButtonStyleConfiguration
-    let muted: Bool
-    let open: Bool
-    @State private var hovering = false
-
-    var body: some View {
-        let lit = hovering || configuration.isPressed || open
-        configuration.label
-            .foregroundStyle(lit ? Color.inkStrong : muted ? .muted : .ink)
-            .background(RoundedRectangle(cornerRadius: 10).fill(lit ? Color.row : .clear))
-            .contentShape(Rectangle())
-            .motion(Motion.feedback, value: lit)
-            .onHover { hovering = $0 }
-            .modifier(FocusRing(ring: RoundedRectangle(cornerRadius: 10)))
-    }
-}
-
-/// The breadcrumb's topic: Muted, Ink Strong and underlined under the pointer.
-private struct CrumbStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        CrumbLabel(configuration: configuration)
-    }
-}
-
-private struct CrumbLabel: View {
-    let configuration: ButtonStyleConfiguration
-    @State private var hovering = false
-
-    var body: some View {
-        let lit = hovering || configuration.isPressed
-        configuration.label
-            .foregroundStyle(lit ? Color.inkStrong : .muted)
-            .underline(lit)
-            .contentShape(Rectangle())
-            .onHover { hovering = $0 }
-            .modifier(FocusRing(ring: RoundedRectangle(cornerRadius: 4)))
-    }
-}
-
-/// Reveal answer: a solid Bankers' Green pill; Hide answer: a quiet Row Tint pill.
-private struct RevealStyle: ButtonStyle {
-    let revealed: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        RevealLabel(configuration: configuration, revealed: revealed)
-    }
-}
-
-private struct RevealLabel: View {
-    let configuration: ButtonStyleConfiguration
-    let revealed: Bool
-    @State private var hovering = false
-
-    var body: some View {
-        let lit = hovering || configuration.isPressed
-        configuration.label
-            .foregroundStyle(revealed ? Color.ink : .page)
-            .background {
-                if revealed {
-                    Capsule().fill(lit ? Color.tab : .row)
-                } else {
-                    Capsule().fill(.brand).brightness(lit ? -0.05 : 0)
-                }
-            }
-            .contentShape(Capsule())
-            .motion(Motion.feedback, value: lit)
-            .onHover { hovering = $0 }
-            .modifier(FocusRing(ring: Capsule()))
-    }
-}
-
-/// Back and Next: a Surface pill with a Hairline Hover outline; Next once the answer shows is the
-/// solid green one. Disabled at the ends, faded to 40%.
-private struct StepStyle: ButtonStyle {
-    let primary: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        StepLabel(configuration: configuration, primary: primary)
-    }
-}
-
-private struct StepLabel: View {
-    let configuration: ButtonStyleConfiguration
-    let primary: Bool
-    @Environment(\.isEnabled) private var isEnabled
-    @State private var hovering = false
-
-    var body: some View {
-        let lit = isEnabled && (hovering || configuration.isPressed)
-        configuration.label
-            .foregroundStyle(primary ? Color.page : .inkStrong)
-            .background {
-                if primary {
-                    Capsule().fill(.brand).brightness(lit ? -0.05 : 0)
-                } else {
-                    Capsule().fill(lit ? Color.row : .surface)
-                        .overlay(Capsule().strokeBorder(.cardBorderHover, lineWidth: 1))
-                }
-            }
-            .contentShape(Capsule())
-            .opacity(isEnabled ? 1 : 0.4)
-            .motion(Motion.feedback, value: lit)
-            .motion(Motion.feedback, value: primary)
-            .onHover { hovering = $0 }
-            .modifier(FocusRing(ring: Capsule()))
-    }
-}
-
-/// A Contents row: Tab fill when current, Row Tint under the pointer.
-private struct ContentsRowStyle: ButtonStyle {
-    let current: Bool
-
-    func makeBody(configuration: Configuration) -> some View {
-        ContentsRowLabel(configuration: configuration, current: current)
-    }
-}
-
-private struct ContentsRowLabel: View {
-    let configuration: ButtonStyleConfiguration
-    let current: Bool
-    @State private var hovering = false
-
-    var body: some View {
-        let lit = hovering || configuration.isPressed
-        configuration.label
-            .background(RoundedRectangle(cornerRadius: 6).fill(current ? Color.tab : lit ? .row : .clear))
-            .contentShape(Rectangle())
-            .onHover { hovering = $0 }
-            .modifier(FocusRing(ring: RoundedRectangle(cornerRadius: 6)))
-    }
-}
-
-/// A text link (Show all in …, Clear all): underlined under the pointer.
-private struct LinkTextStyle: ButtonStyle {
-    let size: CGFloat
-    var color: Color = .muted
-
-    func makeBody(configuration: Configuration) -> some View {
-        LinkTextLabel(configuration: configuration, size: size, color: color)
-    }
-}
-
-private struct LinkTextLabel: View {
-    let configuration: ButtonStyleConfiguration
-    let size: CGFloat
-    let color: Color
-    @State private var hovering = false
-
-    var body: some View {
-        let lit = hovering || configuration.isPressed
-        configuration.label
-            .font(webFont(size))
-            .foregroundStyle(lit ? Color.inkStrong : color)
-            .underline(lit)
-            #if os(iOS)
-            .frame(minHeight: 44)
-            #endif
-            .contentShape(Rectangle())
-            .onHover { hovering = $0 }
-            .modifier(FocusRing(ring: RoundedRectangle(cornerRadius: 4)))
-    }
-}
-
-/// A button drawing only its label, with DESIGN.md's focus ring in `ring`'s shape.
-private struct RingButtonStyle<Ring: InsettableShape>: ButtonStyle {
-    let ring: Ring
-
-    func makeBody(configuration: Configuration) -> some View {
-        configuration.label.modifier(FocusRing(ring: ring))
-    }
-}
-
-/// DESIGN.md's ring: 2 pt Progress Green, 3 pt outside the control, never animated.
-private struct FocusRing<Ring: InsettableShape>: ViewModifier {
-    let ring: Ring
-    @Environment(\.isFocused) private var isFocused
-
-    func body(content: Content) -> some View {
-        content
-            .focusEffectDisabled()
-            .overlay {
-                if isFocused { ring.strokeBorder(Color.focus, lineWidth: 2).padding(-5) }
-            }
-    }
-}
-
-/// Lays its items out left to right and wraps them, each line's items centered on one another (the
-/// web's `flex flex-wrap items-center`).
-private struct WrapLayout: Layout {
-    var spacing: CGFloat
-    var lineSpacing: CGFloat
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        arrange(proposal.width ?? .infinity, subviews).size
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        for (view, frame) in zip(subviews, arrange(bounds.width, subviews).frames) {
-            view.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY), proposal: ProposedViewSize(frame.size))
-        }
-    }
-
-    private func arrange(_ width: CGFloat, _ subviews: Subviews) -> (frames: [CGRect], size: CGSize) {
-        var lines: [[(index: Int, size: CGSize)]] = [[]]
-        var x: CGFloat = 0
-        for (index, view) in subviews.enumerated() {
-            var size = view.sizeThatFits(.unspecified)
-            if size.width > width { size = view.sizeThatFits(ProposedViewSize(width: width, height: nil)) }
-            if x > 0 && x + size.width > width {
-                lines.append([])
-                x = 0
-            }
-            lines[lines.count - 1].append((index, size))
-            x += size.width + spacing
-        }
-        var frames = Array(repeating: CGRect.zero, count: subviews.count)
-        var y: CGFloat = 0, widest: CGFloat = 0
-        for line in lines where !line.isEmpty {
-            let height = line.map(\.size.height).max() ?? 0
-            var x: CGFloat = 0
-            for item in line {
-                frames[item.index] = CGRect(x: x, y: y + (height - item.size.height) / 2, width: item.size.width, height: item.size.height)
-                x += item.size.width + spacing
-            }
-            widest = max(widest, x - spacing)
-            y += height + lineSpacing
-        }
-        return (frames, CGSize(width: max(widest, 0), height: max(y - lineSpacing, 0)))
-    }
-}
-
-/// The web's 44 px minimum for controls on phones and touch screens (index.css:2250-2257): every
-/// iPhone and iPad; the Mac keeps the web's pointer sizes.
-#if os(iOS)
-private let touchScreen = true
-#else
-private let touchScreen = false
-#endif
-
-/// Inter at a web pixel size, scaling with Dynamic Type.
-private func webFont(_ size: CGFloat, _ weight: TextStyle.Weight = .regular) -> Font {
-    .custom(weight.postScriptName, size: size, relativeTo: size >= 15 ? .body : size >= 13 ? .subheadline : .caption)
 }
 
 #Preview {

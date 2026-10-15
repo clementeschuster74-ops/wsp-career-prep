@@ -2,11 +2,12 @@ import SwiftUI
 
 // src/components/questions/StudySets.tsx.
 //
-// StudySetsView: the Questions' Sets tab (FEATURES Q-41 to Q-48, Q-50, Q-51). With `view.set == ""`
-// it lists the student's study sets, newest first; with a set's id it shows that set as a list in
-// its own order, stepped through in that order from its questions (Practice in order, or a row).
-// Sets are made here (New set, or Make a set with AI through the Coach) or from a question's ⋯ menu
-// (AddToSetSheet, Q-52, which QuestionDetailView presents).
+// StudySetsView: the Questions' Sets tab (FEATURES Q-41 to Q-48, Q-50, Q-51): the student's study
+// sets, newest first. A set opens on its own screen, `StudySetScreen` (`Route.studySet(id:)`, the
+// web's `?list=set&set=<id>`): the set as a list in its own order, stepped through in that order
+// from its questions (Practice in order, or a row). Sets are made here (New set, or Make a set with
+// AI through the Coach, each opening the new set) or from a question's ⋯ menu (AddToSetSheet, Q-52,
+// which QuestionDetailView presents).
 //
 // The Question Bank owns the screen's header (title, the tabs) and passes it in `header`; it rides
 // in the list's first row so the whole screen scrolls as one, as YourListView does.
@@ -15,20 +16,19 @@ import SwiftUI
 // - List of sets: nothing moved. "New set" and "Make a set with AI" stay right-aligned above the
 //   rows (stacked, still right-aligned, when they don't fit side by side at large text sizes). Each
 //   set is a system `List` row: the web's name, meta line and chevron, `card-border` separators.
-// - One set: still a state of the Questions list (`QuestionView.set`), opened in place with the
-//   in-page "‹ All sets" (a borderless system button) until the push to `Route.studySet` lands.
-//   The heading takes the full width and "Practice in order" with the Set actions menu wrap onto
-//   the next line, as the web's `flex-wrap` does at 375 px. The questions are YourListView's rows.
+// - One set is pushed, where the web swaps the page in place: the set's name is the bar's title
+//   over the system back button (the web's "‹ All sets"), and Set actions (Rename…, Delete…) the
+//   bar's menu (the web's ⋯ beside the heading); the page shows the count, Practice in order and
+//   the questions as YourListView's rows. The same on iPad and Mac.
 // - Dialogs are system sheets holding a `Form` (title in the bar, Cancel / Save or Make set in the
 //   toolbar, Done alone in Add to set). Make a set with AI's Questions and Mix are two menu
 //   pickers on their own rows, not the web's 1 : 2 pair of selects. Delete asks with the system
 //   alert (`Confirm`).
-// iPad and Mac follow Laptop L: the same column at up to 1120 pt inside the page gutter, and the
-// heading, Practice in order and ⋯ on one line.
+// iPad and Mac follow Laptop L: the same column at up to 1120 pt inside the page gutter.
 //
 // Native touches:
 // - A set row has a trailing swipe "Delete…" and a context menu Rename… / Delete…, the same actions
-//   as the set's own ⋯ menu (gestures add to it, never replace it).
+//   as the set's own Set actions menu (gestures add to it, never replace it).
 // - Set actions is a system `Menu` (`ellipsis.circle`); empty and missing states are
 //   `ContentUnavailableView` with the web's copy and buttons.
 // - Add to set's sets are system toggles: the switch on iPhone and iPad, a checkbox on the Mac; the
@@ -37,27 +37,23 @@ import SwiftUI
 //   still closes them. New set and Rename open at the medium detent.
 // - System focus, hover and press everywhere; no hand-drawn rings or fills.
 struct StudySetsView<Header: View>: View {
-    @Binding var view: QuestionView
     let header: Header
 
-    init(view: Binding<QuestionView>, @ViewBuilder header: () -> Header) {
-        _view = view
+    init(@ViewBuilder header: () -> Header) {
         self.header = header()
     }
 
     @Environment(ProgressStore.self) private var progress
-    @Environment(RoleStore.self) private var roleStore
     @Environment(Router.self) private var router
     @Environment(\.content) private var content
     @Environment(\.isRegularWidth) private var isRegularWidth
 
     @State private var dialog: Dialog?
     @State private var confirm: Confirm?
-    @State private var quickId: String?
     @State private var width: CGFloat = 0
 
     /// The web's `dialog` state, less Delete, which is the `Confirm` alert. Rename names its set,
-    /// so a row's context menu can rename a set that isn't open.
+    /// so a row's context menu can rename any set.
     private enum Dialog: Identifiable {
         case new, ai
         case rename(String)
@@ -71,24 +67,16 @@ struct StudySetsView<Header: View>: View {
         }
     }
 
-    private var setId: String { view.set ?? "" }
-    private var set: Progress.StudySet? { setId.isEmpty ? nil : progress.state.sets[setId] }
     /// The web's `--workspace-gutter`: 12 pt on phones, clamp(28, 3.5vw, 64) wider.
     private var gutter: CGFloat { isRegularWidth ? min(max(28, width * 0.035), 64) : 12 }
     /// A set row's side inset: the gutter, or more to keep the 1120 pt column centered.
     private var side: CGFloat { max(gutter, (width - 1120) / 2) }
 
     var body: some View {
-        Group {
-            if setId.isEmpty {
-                setsPage
-            } else {
-                setPage
-            }
-        }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        .sheet(item: $dialog) { dialogSheet($0) }
-        .confirm($confirm)
+        setsPage
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .sheet(item: $dialog) { dialogSheet($0) }
+            .confirm($confirm)
     }
 
     // MARK: - The list of sets (Q-41, Q-42)
@@ -152,7 +140,7 @@ struct StudySetsView<Header: View>: View {
     private func setRow(_ s: Progress.StudySet) -> some View {
         let count = StudySets.questionsByIds(s.items, progress.state, in: content).count
         let meta = StudySets.countLabel(count) + (s.by == .ai ? " · Made by the Coach" : "") + " · " + Utils.relativeDay(s.at)
-        return Button { view = StudySets.setView(s.id) } label: {
+        return Button { open(s.id) } label: {
             HStack(spacing: 4) {
                 VStack(alignment: .leading, spacing: 2) {
                     // 15 pt medium at `leading-[1.55]`, break-words.
@@ -199,21 +187,155 @@ struct StudySetsView<Header: View>: View {
         }
     }
 
-    // MARK: - One set (Q-44 to Q-48)
+    /// Opens one set on its own screen (`StudySetScreen`), over this list.
+    private func open(_ id: String) {
+        router.open(.studySet(id: id))
+    }
 
-    @ViewBuilder private var setPage: some View {
+    private func askDelete(_ set: Progress.StudySet) {
+        confirm = deleteConfirm(set) { progress.deleteSet(set.id) }
+    }
+
+    // MARK: - Dialogs
+
+    @ViewBuilder private func dialogSheet(_ dialog: Dialog) -> some View {
+        switch dialog {
+        case .new:
+            NameSheet(title: "New set", name: "") { name in
+                guard let made = try? progress.saveSet(name: name) else { return false }
+                open(made.id)
+                return true
+            }
+        case .ai:
+            AISetSheet { made in open(made.id) }
+        case .rename(let id):
+            if let s = progress.state.sets[id] {
+                NameSheet(title: "Rename set", name: s.name) { name in
+                    (try? progress.saveSet(id: s.id, name: name)) != nil
+                }
+            }
+        }
+    }
+}
+
+extension StudySetsView where Header == EmptyView {
+    init() {
+        self.init(header: { EmptyView() })
+    }
+}
+
+// MARK: - Shared layout
+
+/// The empty state's `h2` (15 pt semibold, ink-strong) and its line (13.5 pt, card-body).
+@MainActor private func emptyTitle(_ text: String) -> some View {
+    Text(text)
+        .font(.inter(.semibold, size: 15, relativeTo: .headline))
+        .foregroundStyle(.inkStrong)
+}
+
+@MainActor private func emptyText(_ text: String) -> some View {
+    Text(text)
+        .font(.inter(.regular, size: 13.5, relativeTo: .subheadline))
+        .foregroundStyle(.cardBody)
+}
+
+/// A plain `List` on the page colour, so the header and the rows scroll as one; VoiceOver
+/// hears it as one container named `label` (the web's `<ul aria-label>`).
+@MainActor @ViewBuilder private func pageList<Rows: View>(label: String?, @ViewBuilder _ rows: () -> Rows) -> some View {
+    let list = List {
+        rows()
+    }
+    .listStyle(.plain)
+    .scrollContentBackground(.hidden)
+    .background(.page)
+    .environment(\.defaultMinListRowHeight, 0)
+    // The page's `pb-16`.
+    .contentMargins(.bottom, 64, for: .scrollContent)
+    // A List row with several default-styled buttons fires all of them on one tap (iOS).
+    .buttonStyle(.plain)
+    if let label {
+        list.accessibilityElement(children: .contain).accessibilityLabel(label)
+    } else {
+        list
+    }
+}
+
+/// Delete "{name}"?, as the web asks it (StudySets.tsx:64); `then` deletes and moves on.
+private func deleteConfirm(_ set: Progress.StudySet, then: @escaping @MainActor () -> Void) -> Confirm {
+    Confirm(
+        title: "Delete “\(set.name)”?",
+        message: "The set goes; its questions, and your marks and notes on them, stay.",
+        action: "Delete",
+        role: .destructive,
+        onConfirm: then
+    )
+}
+
+// MARK: - One set, pushed
+
+/// One set on its own screen (Q-44 to Q-48), pushed from the list of sets (`Route.studySet(id:)`,
+/// the web's `?list=set&set=<id>`). The set's name is the bar's title over the system back button,
+/// and Set actions (Rename…, Delete…) the bar's menu, where the web has "‹ All sets", the heading
+/// and its ⋯ in the page. The page shows the count, Practice in order and the questions in the
+/// set's order; each question's page steps through the set. Deleting the set goes back to the list.
+struct StudySetScreen: View {
+    let id: String
+
+    /// Explicit, because the private state below would make the memberwise init file-private.
+    init(id: String) {
+        self.id = id
+    }
+
+    @Environment(ProgressStore.self) private var progress
+    @Environment(RoleStore.self) private var roleStore
+    @Environment(Router.self) private var router
+    @Environment(\.content) private var content
+    @Environment(\.isRegularWidth) private var isRegularWidth
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var renaming = false
+    @State private var confirm: Confirm?
+    @State private var quickId: String?
+    @State private var width: CGFloat = 0
+
+    private var set: Progress.StudySet? { progress.state.sets[id] }
+    /// The web's `--workspace-gutter`: 12 pt on phones, clamp(28, 3.5vw, 64) wider.
+    private var gutter: CGFloat { isRegularWidth ? min(max(28, width * 0.035), 64) : 12 }
+
+    var body: some View {
+        page
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .navigationTitle(Text(verbatim: set?.name ?? ""))
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                if let set {
+                    ScreenControls { actions(set) }
+                }
+            }
+            .sheet(isPresented: $renaming) {
+                if let set {
+                    NameSheet(title: "Rename set", name: set.name) { name in
+                        (try? progress.saveSet(id: set.id, name: name)) != nil
+                    }
+                }
+            }
+            .confirm($confirm)
+    }
+
+    @ViewBuilder private var page: some View {
         if let set {
             let questions = StudySets.questionsByIds(set.items, progress.state, in: content)
             if questions.isEmpty {
                 pageList(label: set.name) {
-                    header.modifier(SetsColumn(gutter: gutter))
-                    setTop(set, questions: questions).modifier(SetsColumn(gutter: gutter))
+                    top(set, questions: questions).modifier(SetsColumn(gutter: gutter))
                     ContentUnavailableView {
                         emptyTitle("No questions in this set yet")
                     } description: {
                         emptyText("Open any question and choose Add to set from its ⋯ menu.")
                     } actions: {
-                        Button("Browse questions") { view = QuestionView() }
+                        Button("Browse questions", action: browse)
                             .pillButton(.primary)
                     }
                     .modifier(SetsColumn(gutter: gutter))
@@ -226,137 +348,61 @@ struct StudySetsView<Header: View>: View {
                     quickId: quickId,
                     onQuickToggle: { quickId = $0 },
                     list: StudySets.setView(set.id),
-                    header: {
-                        VStack(alignment: .leading, spacing: 0) {
-                            header
-                            setTop(set, questions: questions)
-                        }
-                    }
+                    header: { top(set, questions: questions) }
                 )
             }
         } else {
-            pageList(label: nil) {
-                header.modifier(SetsColumn(gutter: gutter))
-                VStack(alignment: .leading, spacing: 0) {
-                    backButton
-                    ContentUnavailableView {
-                        emptyTitle("This set no longer exists")
-                    } description: {
-                        EmptyView()
-                    } actions: {
-                        EmptyView()
-                    }
-                }
-                .padding(.top, 16)
-                .modifier(SetsColumn(gutter: gutter))
+            ContentUnavailableView {
+                emptyTitle("This set no longer exists")
+            } description: {
+                EmptyView()
+            } actions: {
+                EmptyView()
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(.page)
         }
     }
 
-    /// `mt-4`: All sets, then the set's name, its count and its actions (`mt-2`).
-    private func setTop(_ set: Progress.StudySet, questions: [Question]) -> some View {
-        let practice: (() -> Void)? = questions.first.map { first in
-            { router.open(.question(number: first.number, list: StudySets.setView(set.id))) }
-        }
-        return VStack(alignment: .leading, spacing: 0) {
-            backButton
-            SetHeading(
-                name: set.name,
-                meta: StudySets.countLabel(questions.count) + (set.by == .ai ? " · Made by the Coach" : ""),
-                practice: practice,
-                rename: { dialog = .rename(set.id) },
-                delete: { askDelete(set) }
-            )
-            .padding(.top, 8)
+    /// The set's count, then Practice in order while it has questions (`mt-2`).
+    private func top(_ set: Progress.StudySet, questions: [Question]) -> some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(StudySets.countLabel(questions.count) + (set.by == .ai ? " · Made by the Coach" : ""))
+                .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                .foregroundStyle(.muted)
+            if let first = questions.first {
+                Button {
+                    router.open(.question(number: first.number, list: StudySets.setView(set.id)))
+                } label: {
+                    Label("Practice in order", systemImage: "play")
+                }
+                .pillButton(.primary)
+            }
         }
         .padding(.top, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// "‹ All sets" (13.5 pt medium, muted). It goes when opening a set becomes a push.
-    private var backButton: some View {
-        Button { view = StudySets.setView("") } label: {
-            Label("All sets", systemImage: "chevron.left")
-                .font(.inter(.medium, size: 13.5, relativeTo: .footnote))
-                .frame(minHeight: 44)
-        }
-        .buttonStyle(.borderless)
-        .foregroundStyle(.muted)
-    }
-
-    private func askDelete(_ set: Progress.StudySet) {
-        confirm = Confirm(
-            title: "Delete “\(set.name)”?",
-            message: "The set goes; its questions, and your marks and notes on them, stay.",
-            action: "Delete",
-            role: .destructive
-        ) {
-            progress.deleteSet(set.id)
-            view = StudySets.setView("")
-        }
-    }
-
-    // MARK: - Dialogs
-
-    @ViewBuilder private func dialogSheet(_ dialog: Dialog) -> some View {
-        switch dialog {
-        case .new:
-            NameSheet(title: "New set", name: "") { name in
-                guard let made = try? progress.saveSet(name: name) else { return false }
-                view = StudySets.setView(made.id)
-                return true
-            }
-        case .ai:
-            AISetSheet { made in view = StudySets.setView(made.id) }
-        case .rename(let id):
-            if let s = progress.state.sets[id] {
-                NameSheet(title: "Rename set", name: s.name) { name in
-                    (try? progress.saveSet(id: s.id, name: name)) != nil
+    /// Set actions, the bar's menu.
+    private func actions(_ set: Progress.StudySet) -> some View {
+        Menu {
+            Button("Rename…", systemImage: "pencil") { renaming = true }
+            Button("Delete…", systemImage: "trash", role: .destructive) {
+                confirm = deleteConfirm(set) {
+                    progress.deleteSet(set.id)
+                    dismiss()
                 }
             }
+        } label: {
+            Label("Set actions", systemImage: "ellipsis.circle")
         }
+        .help("More")
     }
 
-    // MARK: - Layout
-
-    /// The empty state's `h2` (15 pt semibold, ink-strong) and its line (13.5 pt, card-body).
-    private func emptyTitle(_ text: String) -> some View {
-        Text(text)
-            .font(.inter(.semibold, size: 15, relativeTo: .headline))
-            .foregroundStyle(.inkStrong)
-    }
-
-    private func emptyText(_ text: String) -> some View {
-        Text(text)
-            .font(.inter(.regular, size: 13.5, relativeTo: .subheadline))
-            .foregroundStyle(.cardBody)
-    }
-
-    /// A plain `List` on the page colour, so the header and the rows scroll as one; VoiceOver
-    /// hears it as one container named `label` (the web's `<ul aria-label>`).
-    @ViewBuilder private func pageList<Rows: View>(label: String?, @ViewBuilder _ rows: () -> Rows) -> some View {
-        let list = List {
-            rows()
-        }
-        .listStyle(.plain)
-        .scrollContentBackground(.hidden)
-        .background(.page)
-        .environment(\.defaultMinListRowHeight, 0)
-        // The page's `pb-16`.
-        .contentMargins(.bottom, 64, for: .scrollContent)
-        // A List row with several default-styled buttons fires all of them on one tap (iOS).
-        .buttonStyle(.plain)
-        if let label {
-            list.accessibilityElement(children: .contain).accessibilityLabel(label)
-        } else {
-            list
-        }
-    }
-}
-
-extension StudySetsView where Header == EmptyView {
-    init(view: Binding<QuestionView>) {
-        self.init(view: view, header: { EmptyView() })
+    /// Browse questions: back to the list, showing All questions.
+    private func browse() {
+        router.questionView = QuestionView()
+        dismiss()
     }
 }
 
@@ -606,81 +652,6 @@ final class AISetModel {
     private func fail(_ message: String) {
         error = message
         busy = false
-    }
-}
-
-// MARK: - Heading
-
-/// The set's name (`h2`, 20 pt semibold on 28 pt lines), its count, then Practice in order and Set
-/// actions. They share a line while the name keeps at least 240 pt (the web's `flex-[1_1_240px]`
-/// with `flex-wrap`), and wrap under it otherwise.
-private struct SetHeading: View {
-    let name: String
-    let meta: String
-    /// nil when the set has no questions: no Practice in order.
-    let practice: (() -> Void)?
-    let rename: () -> Void
-    let delete: () -> Void
-
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) {
-                title.frame(minWidth: 240, idealWidth: 240, maxWidth: .infinity, alignment: .leading)
-                actions
-            }
-            VStack(alignment: .leading, spacing: 12) {
-                title.frame(maxWidth: .infinity, alignment: .leading)
-                actions
-            }
-        }
-    }
-
-    private var title: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(name)
-                .font(.inter(.semibold, size: 20, relativeTo: .title3))
-                // `.app-workspace h2` (unlayered) sets -0.015em over the class's -0.02em.
-                .tracking(-0.3)
-                .lineSpacing(4)
-                .foregroundStyle(.inkStrong)
-                .accessibilityAddTraits(.isHeader)
-            Text(meta)
-                .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                .foregroundStyle(.muted)
-        }
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
-    private var actions: some View {
-        HStack(spacing: 12) {
-            if let practice {
-                Button(action: practice) {
-                    Label("Practice in order", systemImage: "play")
-                }
-                .pillButton(.primary)
-            }
-            Menu {
-                Button("Rename…", systemImage: "pencil", action: rename)
-                Button("Delete…", systemImage: "trash", role: .destructive, action: delete)
-            } label: {
-                Label("Set actions", systemImage: "ellipsis.circle")
-                    .labelStyle(.iconOnly)
-                    .font(.title2)
-                    .frame(minWidth: 44, minHeight: 44)
-                    .contentShape(.rect)
-            }
-            .menuStyle(.button)
-            .buttonStyle(.borderless)
-            .menuIndicator(.hidden)
-            .foregroundStyle(.iconMuted)
-            .fixedSize()
-            // Icon-only: it stops growing here; the Large Content Viewer names it.
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-            .help("More")
-            #if os(iOS)
-            .accessibilityShowsLargeContentViewer { Text("Set actions") }
-            #endif
-        }
     }
 }
 
@@ -948,8 +919,14 @@ private struct AISetSheet: View {
                         .keyboardShortcut(.cancelAction)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(model.busy ? "Making your set…" : "Make set", action: submit)
-                        .disabled(model.busy || Utils.trim(model.practice).isEmpty)
+                    // Busy, the slot shows progress, so the title keeps its room at 320 pt.
+                    if model.busy {
+                        ProgressView()
+                            .accessibilityLabel(Text(verbatim: "Making your set…"))
+                    } else {
+                        Button("Make set", action: submit)
+                            .disabled(Utils.trim(model.practice).isEmpty)
+                    }
                 }
             }
         }
@@ -982,9 +959,8 @@ private struct AISetSheet: View {
 }
 
 #Preview("Sets") {
-    @Previewable @State var view = StudySets.setView("")
     let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
-    StudySetsView(view: $view)
+    StudySetsView()
         .environment(\.content, catalog)
         .environment(ProgressStore(fileURL: nil))
         .environment(RoleStore(defaults: nil))

@@ -1,11 +1,10 @@
 import Foundation
 import Synchronization
 
-/// Study sessions (src/data/sessions.ts): finding a lesson, building a custom session from what the
-/// student typed, and the web's four canned coach replies. A study session uses none of the web's
-/// scripted fallback (S-18): it has no lesson opener or seeded line, and with no AI it shows "not
-/// connected" (owner decision 28). The canned replies are still the drill's in-place study fallback
-/// (DrillPanel).
+/// Study sessions (src/data/sessions.ts): finding a lesson and building a custom session from what
+/// the student typed. A study session, and the drill's study step, use none of the web's scripted
+/// fallback (S-18): no lesson opener, seeded line or canned coach reply; with no AI they show "not
+/// connected" (owner decision 28).
 enum Sessions {
     struct Message: Codable, Hashable, Sendable, Identifiable {
         enum From: String, Codable, CaseIterable, Sendable {
@@ -166,14 +165,4 @@ enum Sessions {
             return Opening(title: findLesson(lessonId, in: catalog)?.lesson.title ?? "", messages: [], plan: nil)
         }
     }
-
-    private static let replies = [
-        "Good start. Can you walk me through a quick example to show how that works in practice?",
-        "That's part of it. What would change if the company had a lot more debt?",
-        "Nice. Now flip it around: when would that reasoning break down?",
-        "Exactly. How would you explain that to a colleague in two sentences?",
-    ]
-
-    /// The scripted coach reply for the student's `turn`th answer (from 0), cycling through four.
-    static func coachReply(_ turn: Int) -> String { replies[turn % replies.count] }
 }

@@ -175,10 +175,11 @@ struct CoachModeTests {
     @Test func goToStartAlwaysEmptiesTheCoachStack() {
         let router = Router()
         router.open(.chat)
-        router.open(.paperLbo)
+        let question = Route.question(number: "ACC-1", list: QuestionView())
+        router.open(question)
         CoachMode.goToStart(router)
         #expect(router.page == .coach)
         #expect(router.paths[.coach] == [])
-        #expect(router.paths[.questions] == [.paperLbo])
+        #expect(router.paths[.questions] == [question])
     }
 }
