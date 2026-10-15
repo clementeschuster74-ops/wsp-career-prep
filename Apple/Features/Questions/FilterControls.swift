@@ -161,6 +161,9 @@ struct FilterMenu: View {
         .animation(reduceMotion ? nil : Motion.reveal, value: chips.map(\.key))
     }
 
+    /// The web's outlined Filters button (FilterControls.tsx:303-311): 13 pt regular Ink inside a
+    /// Control Border rule, no fill; Ink Strong with On Ink text while its list is open, the count's
+    /// colours swapped. Only its colours change.
     private var filtersButton: some View {
         let on = chips.count
         return Button { open.toggle() } label: {
@@ -172,29 +175,25 @@ struct FilterMenu: View {
                             .font(.inter(.semibold, size: 10.5, relativeTo: .caption2))
                             .monospacedDigit()
                             .contentTransition(.numericText())
-                            .foregroundStyle(Color.onInk)
+                            .foregroundStyle(open ? Color.inkStrong : .onInk)
                             .padding(.horizontal, 4)
                             .frame(minWidth: 16, minHeight: 16)
-                            .background(Color.inkStrong, in: .capsule)
+                            .background(open ? Color.onInk : .inkStrong, in: .capsule)
                             .transition(.opacity)
                     }
                 }
             } icon: {
-                Image(systemName: "slider.horizontal.3")
+                // SlidersHorizontal, 14 px at a 2 stroke.
+                MetaSymbol("lucide.sliders-horizontal", size: 14, weight: .medium)
             }
-            // In the bank's List row the automatic style is the row's (an accent icon in the row's
-            // icon column), which shrank the button to its icon with the title hidden.
-            .labelStyle(.titleAndIcon)
-            .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
+            .labelStyle(.chip)
+            .font(.inter(.regular, size: 13, relativeTo: .footnote))
         }
-        .buttonStyle(.bordered)
-        #if os(iOS)
-        .controlSize(.large)
-        #endif
+        .outlinedBox(fill: open ? .inkStrong : .page, rule: open ? .inkStrong : .controlBorder)
+        .foregroundStyle(open ? Color.onInk : .ink)
         // Never squeezed: with too little room left beside the bank's toggles, the menu starts the
         // next line (ToolbarFlow), as the web's Filters button wraps.
         .fixedSize(horizontal: true, vertical: false)
-        .tint(Color.ink)
         .accessibilityLabel(Text(verbatim: FilterControls.buttonLabel(on: on)))
         .popover(isPresented: $open) {
             FilterList(
@@ -212,8 +211,9 @@ struct FilterMenu: View {
     }
 }
 
-/// A chip of what's on (here and in the question page's Browsing line). Removable: one bordered
-/// button, the whole chip its target ("Remove Hard"); otherwise the web's Tab capsule, read only.
+/// A chip of what's on (here and in the question page's Browsing line), the web's Tab capsule.
+/// Removable: the system's prominent capsule button in Tab, the whole chip its target ("Remove
+/// Hard"); otherwise read only.
 struct FilterChipButton: View {
     let chip: FilterControls.FilterChip
 
@@ -222,19 +222,21 @@ struct FilterChipButton: View {
             Button(action: remove) {
                 HStack(spacing: 6) {
                     face
-                    Image(systemName: "xmark")
-                        .imageScale(.small)
+                    // X, 12 px at a 2.25 stroke.
+                    MetaSymbol("xmark", size: 12, weight: .semibold)
                         .foregroundStyle(Color.iconMuted)
                 }
             }
-            .buttonStyle(.bordered)
+            .buttonStyle(.borderedProminent)
+            .buttonBorderShape(.capsule)
             // 44 pt on touch screens, as the web's chips there; the Mac keeps them small.
             #if os(iOS)
             .controlSize(.large)
             #else
             .controlSize(.small)
             #endif
-            .tint(Color.ink)
+            .tint(Color.tab)
+            .foregroundStyle(Color.ink)
             .accessibilityLabel(Text(verbatim: FilterControls.removeLabel(chip.label)))
         } else {
             face
@@ -420,6 +422,45 @@ struct FilterButtons: View {
             .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
             .tint(on ? color : Color.ink)
     }
+}
+
+// MARK: - Outlined box and chip label
+
+extension View {
+    /// The web's outlined box (`rounded-lg border`) on the system's prominent button, as
+    /// `.pillButton(.secondary)` draws its pill: `fill` inside a 1 pt `rule`, with the system's
+    /// press, hover and focus, the large control size on iPhone and iPad (the web's 44 pt touch
+    /// rule). The caller colours the label. The bank's study toggles and Filters, and the drill's
+    /// next-step rows.
+    func outlinedBox(fill: Color, rule: Color) -> some View {
+        buttonStyle(.borderedProminent)
+            .buttonBorderShape(.roundedRectangle(radius: 8))
+            #if os(iOS)
+            .controlSize(.large)
+            #endif
+            .tint(fill)
+            .overlay {
+                RoundedRectangle(cornerRadius: 8)
+                    .strokeBorder(rule)
+                    .allowsHitTesting(false)
+            }
+    }
+}
+
+/// A Label as the web's chips and buttons lay theirs out: the icon, then the title `gap-1.5`
+/// (6 pt) after it. In a List row `.titleAndIcon` keeps the row's icon column, a wide gap, and the
+/// automatic style draws only the icon.
+struct ChipLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 6) {
+            configuration.icon
+            configuration.title
+        }
+    }
+}
+
+extension LabelStyle where Self == ChipLabelStyle {
+    static var chip: ChipLabelStyle { ChipLabelStyle() }
 }
 
 // MARK: - Layout
