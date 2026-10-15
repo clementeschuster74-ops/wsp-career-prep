@@ -635,13 +635,12 @@ private struct SessionFinishedRow: View {
         .accessibilityElement(children: .contain)
     }
 
-    /// The curriculum's Done mark at the web's 18 pt (StatusIcon's glyph and box).
+    /// The curriculum's Done mark at the web's 18 pt, read as the web's "Finished".
     private var check: some View {
-        Image(systemName: "checkmark.circle.fill")
-            .font(.system(size: 18 * 0.9))
-            .frame(width: 18, height: 18)
-            .foregroundStyle(.status)
+        StatusIcon(status: .complete, size: 18)
+            .accessibilityElement(children: .ignore)
             .accessibilityLabel("Finished")
+            .accessibilityAddTraits(.isImage)
     }
 
     /// `min-w-0 flex-1`: no width of its own when the line is measured (flex-basis 0), so the pill
