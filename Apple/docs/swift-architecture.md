@@ -25,9 +25,10 @@ says which web file becomes which Swift file; the web file is the spec for behav
   replies. If a piece can't work yet (it needs a gateway route that doesn't exist), don't show its
   control, and report it. Previews use the real bundled catalog and empty stores.
 - **Copy:** visible text is the web's exact strings. Say "Wall Street Prep", never "WSP".
-- **Look as close as possible to the web app** (owner, 2026-10-15; section 7, "Visual fidelity").
-  This overrides the plan's layout freedom. Behavior, copy and states match too. The web stays
-  the reference: don't change what it does, even where it looks weak.
+- **Same app as the web, adapted the way Instagram's app differs from instagram.com** (owner,
+  2026-10-15; section 7, "Visual fidelity"): functions, content, copy, states and visual identity
+  match the web; only the shell and interaction patterns follow the platform. No other ad-hoc
+  changes, even where the web looks weak.
 
 ## 2. Folders and names
 
@@ -136,26 +137,25 @@ Stores hold the student's data, so they stay shared across windows.
   `.focusedSceneValue(router)`; `WSPPrepApp`'s `.commands` read `@FocusedValue(Router.self)`
   (⌘K search, ⌘N new conversation, the question page's ← → Space). The Mac also gets a `Settings`
   scene (⌘,) with More's settings (FEATURES SD-01).
-- **The shell is the web's own (owner, 2026-10-15: "We want the most similar UI possible"; this
-  replaces the earlier TabView plan).** No tab bar, no More tab, no Search tab.
-  - Compact width (iPhone; the web's phone layout, `max-width: 900px`): the web's phone top bar
-    (Menu toggle, logo; the New conversation pencil only on AI Coach pages, SH-14) above the
-    current destination's `NavigationStack`. Menu opens the web's full-screen navigation (SH-15:
-    the sidebar's nav items, the Chats group with New conversation, Search, Pinned 3 and History
-    3, and the profile footer), modal, Escape and Close navigation close it with focus back on
-    Menu, the workspace behind is hidden from VoiceOver; a choice closes it, then acts (SH-16).
-  - Regular width (iPad, Mac; the web at Laptop L): the web's sidebar drawn by
+- **The shell adapts per platform, like Instagram's app vs instagram.com** (owner, 2026-10-15).
+  - Compact width (iPhone): a bottom `TabView` with Progress, Questions, AI Coach, Search
+    (`Tab(role: .search)`) and More, in place of the web's phone top bar and menu. Each tab is a
+    `NavigationStack` with the system navigation bar (back button and title in place of the
+    web's breadcrumb). The Search tab holds the web's search plus the Chats group's Pinned and
+    History; New conversation is the AI Coach tab's toolbar button; More holds the profile and
+    settings (the web's profile card content). Native sheets, swipe actions, context menus and
+    pull to refresh where they fit, full-width screens.
+  - Regular width (iPad, Mac): the web at Laptop L. The web's sidebar drawn by
     `Platform/Sidebar.swift` beside the workspace (an `HStack`, not `NavigationSplitView`, so it
-    keeps the web's paper look, width and 56 pt icon rail when collapsed, SH-08).
-  - Search is the web's search dialog (SR-*), a sheet on iPhone and a palette on iPad and Mac,
-    opened from the sidebar or menu Search row and ⌘K. Profile and settings are the web's
-    profile card (SD-*): a full-screen sheet on iPhone, a popover from the sidebar footer on iPad
-    and Mac; the Mac also keeps its Settings scene (⌘,).
+    keeps the web's look, width and 56 pt icon rail when collapsed, SH-08), with its Chats group,
+    flyouts as popovers and profile footer; the web's breadcrumb on AI Coach pages; search is the
+    web's palette (⌘K). The Mac also keeps its Settings scene (⌘,).
   - Resume Builder, Networking and Books are deferred this round: not shown (HANDOFF: don't show
     controls that don't work yet).
-- Where a FEATURES.md row's native column still names a native substitute (tab bar, Search tab,
-  More tab, segmented picker, system menu) that differs from the web, the visual fidelity rule in
-  section 7 wins: build the web's pattern, and report the row.
+- Inside the shell every screen keeps the web's functions and visual identity (section 7). Where
+  a FEATURES.md row's native column swaps a web on-screen component for a system one (segmented
+  picker for the web's tabs, a Menu picker for its chips, ContentUnavailableView for its empty
+  state), section 7 wins: build the web's component, and report the row.
 
 ## 5. Networking (the gateway)
 
@@ -189,20 +189,23 @@ you need in your report. Live voice (GPT-Live) is deferred.
 
 ## 7. Views
 
-- **Visual fidelity (owner, 2026-10-15, binding):** each screen looks as close as possible to the
-  web app. Keep the React file's layout, hierarchy, order, copy, colors, typography (sizes,
+- **Visual fidelity (owner, 2026-10-15, binding; "The function should be more or less the same,
+  think about how Instagram differ on Mobile and on Web"):** each screen does what the web does
+  (same features, flows, content, copy and states, nothing dropped or invented) and keeps its
+  visual identity. Keep the React file's layout, hierarchy, order, copy, colors, typography (sizes,
   weights, tracking), spacing, radii, borders, shadows, icons and every state, read from the
   React markup, its Tailwind classes and `src/index.css` (component rules included), mapped to
   `Token` colors and `TextStyle`, or an exact `Font.custom` size where no style matches. The
   reference, constantly, is the web's rendered HTML: on iPhone, the web at Mobile width (375 px,
-  its `max-sm` / phone rules); on iPad and Mac, the web at Laptop L (1440 × 900). Match it; never
-  "improve" on it on your own initiative. Only where something genuinely can't work natively
-  (no workable native equivalent, or it breaks an accessibility rule above), build the closest
-  match and list it in your report as a question for the owner. Icons: the web's Lucide or
-  Phosphor glyph, or the closest SF Symbol at the same size and stroke weight. Use a native
-  control (system menus, pickers, sheets' toolbars, the keyboard) only where the web pattern has
-  no workable native equivalent, and style it to match the web. Decisions the owner already made still stand (one continuous
-  question list, Q-29). Reviewers check every view against the React file and `src/index.css`;
+  its `max-sm` / phone rules); on iPad and Mac, the web at Laptop L (1440 × 900). What adapts is
+  only the shell and interaction (section 4: the iPhone tab bar and navigation bar, native sheets,
+  swipe actions, context menus, pull to refresh, full-width screens, the keyboard), the way
+  Instagram's app differs from its website; the screen's own components (the web's tabs with
+  their underline, chips, buttons, rows, cards, empty states) stay the web's. Never "improve" on
+  the web on your own initiative. Where something genuinely can't work natively, build the
+  closest match and list it in your report as a question for the owner. Icons: the web's Lucide
+  or Phosphor glyph, or the closest SF Symbol at the same size and stroke weight. Decisions the
+  owner already made still stand (one continuous question list, Q-29). Reviewers check every view against the React file and `src/index.css`;
   the Mac thread compares running screens with the web side by side and reports mismatches.
 - **Look:** `DESIGN.md` translated to native. Paper background (`.page`), ink text, Bankers'
   Green (`.brand`) only for selected, current or improving. Colors only through the `Token`
@@ -228,15 +231,18 @@ you need in your report. Live voice (GPT-Live) is deferred.
   `.automatic`, `.cancellationAction`, `.confirmationAction`). For iPhone vs iPad and Mac layouts
   read `@Environment(\.isRegularWidth)` (Navigation.swift).
 - **Lists:** rows are the web's row markup with its visible controls (Star, Mastered, Weak, the
-  row's … menu), dividers and spacing, in a `ScrollView` + `LazyVStack` (2,104 rows stay lazy).
-  No swipe actions, context menus or peeks in place of the web's visible controls (owner rule,
-  section 7); add none the web doesn't have.
-- **Sheets** (the web's dialogs; not routes): draw the web dialog's own header, Close button and
-  action buttons inside the sheet, not a native toolbar. Its Close or Cancel button is how a Mac
-  sheet closes (it can't be swiped away), with `.keyboardShortcut(.cancelAction)` for Escape.
-  Size it like the web dialog (`.presentationSizing(.form)` or a fixed width); on iPhone, a dialog
-  the web shows full screen on phones is full screen. Drill and mock stay in the page, as on the
-  web (no full-screen cover).
+  row's … menu), dividers and spacing. A list with many rows or swipe actions (the bank, Your
+  list, Sets, chats) is a `List` styled to look like the web's (`.listStyle(.plain)`, hidden
+  scroll background, page-colored rows, the web's row insets and `.cardBorder` separators):
+  `.swipeActions` does nothing in a `ScrollView` or `LazyVStack`. On iOS, question rows also get
+  Star on the leading swipe, Mastered and Weak on the trailing one, and the same marks in
+  `.contextMenu` with a `preview:` showing the answer (the peek); the visible marks stay.
+  Refreshable screens use `.refreshable`.
+- **Sheets** (the web's dialogs; not routes): native sheets with the web dialog's content, copy
+  and buttons. A sheet may have its own `NavigationStack` for its title and toolbar. Every sheet
+  has Cancel (`.cancellationAction`) and its action (`.confirmationAction`): a Mac sheet can't be
+  swiped away. Size forms with `.presentationSizing(.form)`. Full-screen drill and mock use
+  `.fullScreenCover` on iPhone only.
 - **Composers** (drill, Chat, study, mock) sit in `.safeAreaInset(edge: .bottom)` so they ride
   above the keyboard, with `.scrollDismissesKeyboard(.interactively)`; never an overlay.
 - **Impeccable:** before you finish, run the critique, adapt and polish passes in your head
