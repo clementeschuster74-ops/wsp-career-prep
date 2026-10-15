@@ -3,7 +3,7 @@
 Every feature and meaningful UI state of the Wall Street Prep Interview Prep web app (`src/`, the spec) mapped to its home in the native SwiftUI app. No feature is deleted: features may be merged, moved or hidden behind progressive disclosure, but dropping one needs the user's sign-off (see "Device fit").
 Status legend: **planned** = has a native home, not built; **built** = implemented, not yet verified against its check; **verified** = its check passed, with evidence in `Apple/STATUS.md`. **removed (owner)** = clemente chose to leave it out of the native app.
 Phases follow `docs/swiftui-plan.md` §5 (0 Foundation, 1 Questions, 2 Drill, 3 Progress, 4 AI Coach, 5 Vision/Watch/widgets and module decision, 6 Release). This session covers phases 0 and 1.
-Native IA (owner, 2026-10-15: same functions and the web's visual identity everywhere; the shell adapts per platform, like Instagram's app vs instagram.com): iPhone keeps the native shell, a TabView (Progress, Questions, AI Coach, More, Search tab with role `.search`) with system navigation bars, sheets, swipe actions and context menus, while each screen shows the web's own components at 375 px (underline tabs, chips, selects, buttons, empty states, cards, rows); iPad and Mac follow the web at Laptop L (1440 × 900): the web's sidebar drawn beside the workspace with its 56 pt icon rail, Pinned and History flyouts as popovers, the web's breadcrumb on AI Coach pages and its search palette. Web sources are repo-relative `path:line`.
+Native IA (owner, 2026-10-15): the web's features, words, colours and layout, built from SwiftUI's own components styled close to the web (clemente 05:18Z, 05:21Z); navigation follows Apple's guidelines where it improves the flow (Apple/docs/web-fixes.md, Navigation changes). iPhone: a TabView (Home, Questions, AI Coach, Explore, then the Search tab with role `.search` at the trailing end) with system navigation bars, sheets, swipe actions and context menus. iPad and Mac: Apple's sidebar (`NavigationSplitView`, spec step D4; the web's custom sidebar until it lands). Web sources are repo-relative `path:line`.
 
 ## Shell & navigation
 
@@ -587,8 +587,8 @@ All rows are phase 5, outside this session, waiting on plan §8 item 6 (native r
 | RB-10 | Job moved to Interviewing sets Progress interview date and bank (validated) | src/components/resume/ResumeBuilder.tsx:11-21,93-106 | Writes goals in store | Same | 5 | planned |
 | RB-11 | Networking: own nav item and URL, same editor in networking view; stale replies ignored | src/components/resume/ResumeBuilder.tsx:44-55,110-125; src/data/nav.ts:55-60 | Explore › Networking | Sidebar item | 5 | planned |
 | RB-12 | Resume Coach live voice (screen delegate) | src/lib/liveVoice.ts:382-459 | Per §8 items 5 and 6 | Same | 5 | planned |
-| RB-13 | Books: "No books loaded" / "Your book library is empty." | src/App.tsx:292-298; src/data/nav.ts:61-66 | Explore › Books empty state | Sidebar item | 5 | built |
-| RB-14 | Placeholder page "Coming soon" for unbuilt pages | src/components/home/PlaceholderPage.tsx:1-28 | The web's dashed placeholder card (icon, message, blurb) | Same | 5 | built |
+| RB-13 | Books: "No books loaded" / "Your book library is empty." | src/App.tsx:292-298; src/data/nav.ts:61-66 | Explore › Books: the system empty state "No books loaded" with the book icon; the blurb is Explore's Books row (web-fixes) | Sidebar item, the same empty state | 5 | built |
+| RB-14 | Placeholder page "Coming soon" for unbuilt pages | src/components/home/PlaceholderPage.tsx:1-28 | No native page is unbuilt, so only Books uses it: the system empty state (`ContentUnavailableView`) in place of the dashed card | Same | 5 | built |
 
 ## Cross-cutting & accessibility
 

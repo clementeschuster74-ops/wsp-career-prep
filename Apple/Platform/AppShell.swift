@@ -36,13 +36,17 @@ import SwiftUI
 //
 // iPhone (compact width), against the web at 375 px: what moved and why.
 // - The web's 52 px top bar and its full-screen Menu become the system bottom tab bar (owner,
-//   2026-10-15): Home, Questions, AI Coach, Search and Explore. The destinations are one tap away
-//   instead of two (Menu, then the item) and always visible.
+//   2026-10-15; clemente's mockup): Home, Questions, AI Coach, Explore, then Search at the
+//   trailing end. The destinations are one tap away instead of two (Menu, then the item) and
+//   always visible.
 // - The menu's Search row and its Pinned and History lists (three rows each, only when not empty)
 //   are the Search tab (`Tab(role: .search)`: SearchView in its own NavigationStack, with
-//   Sidebar.swift's ChatHistorySections), where the search that finds the rest already is. ⌘K on
-//   a hardware keyboard selects it. A result opens in its own tab (the selection follows
-//   `router.page`; any navigation, `Router.navigations`, closes Search and More).
+//   Sidebar.swift's ChatHistorySections), where the search that finds the rest already is. Its
+//   field is the tab view's (`searchable` with `.searchTabSelection`, Apple's recipe): selecting
+//   the tab, or ⌘K on a hardware keyboard, opens it focused, and dismissing it returns to the tab
+//   it came from as it was, as the web's palette closes. A result opens in its own tab (the
+//   selection follows `router.page`; any navigation, `Router.navigations`, closes Search and
+//   Explore).
 // - The top bar's New conversation (shown on AI Coach pages) is a toolbar button in the navigation
 //   bar of every AI Coach screen: the start screen's, and `coachBreadcrumb`'s on the others except
 //   the Chat, whose New chat is its one pencil (spec, Chat bars).
@@ -54,16 +58,16 @@ import SwiftUI
 //   selects Explore with that page pushed over the list, so Back returns to Explore; the editor
 //   moving between Resume Builder and Networking swaps that page in place, without leaving Explore.
 //   Explore reopens on the page left open there after another tab; tapping its tab while it shows
-//   returns to its list. (Its code keeps the name "more" until the tab bar's rebuild.)
+//   returns to its list.
 // - The Progress "…" menu is the Progress bar's item. The Demo flask is deferred (owner sign-off on
 //   demo data).
 // - Progress is Home (clemente's mockup, owner question H1), with the large title "Home": no
 //   wordmark in its bar, since Apple's guidelines say not to title a screen with the app's name.
-// - Focus screens (the question page, a study session, mock setup and a mock interview) hide the
-//   tab bar, as the web at 375 px shows no menu bar there; their own bottom bar is the only one.
+// - Focus screens (the question page, the Chat, a study session, mock setup and a mock interview)
+//   hide the tab bar, as the web at 375 px shows no menu bar there; their own bottom bar is the
+//   only one.
 // Native touches: the tab bar minimizes while scrolling down (iOS 26) and comes back scrolling up;
-// the Search tab's field is the tab's own (`searchable` on its NavigationStack), so iOS shows it in
-// the bottom glass bar, focused as the tab opens, as the web's palette always opens on a focused field.
+// the Search tab's field sits in the bottom glass bar, focused as the tab opens.
 
 /// The navigation shell: the iPhone tab bar, or the iPad and Mac sidebar beside the workspace.
 struct AppShell: View {
@@ -259,7 +263,7 @@ struct AppShell: View {
 enum ShellRules {
     /// The iPhone tab bar's tabs.
     enum CompactTab: Hashable, Sendable {
-        case page(Page), search, more
+        case page(Page), search, explore
     }
 
     /// The Study library's search, topic and Status filter: what the web keeps in its address.
@@ -269,22 +273,29 @@ enum ShellRules {
         let q: String
     }
 
-    /// The selected tab: Search or More while chosen, More for a destination under it, else the
-    /// destination's own tab.
-    static func tab(page: Page, search: Bool, more: Bool) -> CompactTab {
+    /// The selected tab: Search or Explore while chosen, Explore for a destination under it, else
+    /// the destination's own tab.
+    static func tab(page: Page, search: Bool, explore: Bool) -> CompactTab {
         if search { return .search }
-        if more || !page.isTab { return .more }
+        if explore || !page.isTab { return .explore }
         return .page(page)
     }
 
-    /// Tapping the Explore tab (SH-05): back to its list while Explore shows; else the page left open
-    /// under Explore, reopened; else Explore as it was.
-    enum MoreTap: Equatable {
+    /// Leaving Search for `next` is closing it: the tab it was opened from, which the system
+    /// reselects when search is dismissed (`.searchTabSelection`). That tab shows as it was left,
+    /// as the web's palette closes back where the student was.
+    static func closesSearch(to next: CompactTab, page: Page, explore: Bool) -> Bool {
+        next == tab(page: page, search: false, explore: explore)
+    }
+
+    /// Tapping the Explore tab (SH-05): back to its list while Explore shows; else the page left
+    /// open under Explore, reopened; else Explore as it was.
+    enum ExploreTap: Equatable {
         case list, reopen(Page), show
     }
 
-    static func moreTap(selected: CompactTab, left: Page?, page: Page) -> MoreTap {
-        if selected == .more { return .list }
+    static func exploreTap(selected: CompactTab, left: Page?, page: Page) -> ExploreTap {
+        if selected == .explore { return .list }
         if let left, left != page { return .reopen(left) }
         return .show
     }
@@ -334,13 +345,13 @@ enum ShellRules {
         (link.path == "/" || link.path == Routes.WebPage.reportCard.path) && link.params.isEmpty
     }
 
-    /// The screens that hide the iPhone tab bar: the question page, a study session (an unknown one
-    /// shows the library, which keeps it), mock setup and a mock interview.
+    /// The screens that hide the iPhone tab bar: the question page, the Chat, a study session (an
+    /// unknown one shows the library, which keeps it), mock setup and a mock interview.
     static func isFocusScreen(_ route: Route, in catalog: Catalog) -> Bool {
         switch route {
-        case .question, .mockSetup, .mock: true
+        case .question, .chat, .mockSetup, .mock: true
         case .studySession(let lesson, _, _, _, _): Sessions.findLesson(lesson, in: catalog) != nil
-        case .paperLbo, .placementTest, .chat, .studyLibrary, .mockHome: false
+        case .paperLbo, .placementTest, .studyLibrary, .mockHome: false
         }
     }
 
@@ -450,7 +461,7 @@ private struct RouteDestination: View {
 // MARK: - iPhone
 
 /// The iPhone shell: the bottom tab bar (header comment). The selected tab follows `router.page`;
-/// Search and More are chosen on top of it.
+/// Search and Explore are chosen on top of it.
 private struct CompactShell: View {
     let stack: (Page) -> AnyView
     let root: (Page) -> AnyView
@@ -465,15 +476,16 @@ private struct CompactShell: View {
     @Environment(CoachBridge.self) private var bridge
     @Environment(\.content) private var content
     @State private var searchOn = false
-    /// The Search tab's query and its field's presentation (the field is the tab's own).
+    /// The Search tab's query, and whether its field is active (the system's search activation,
+    /// and ⌘K).
     @State private var searchQuery = ""
     @State private var searchPresented = false
-    @State private var moreOn = false
+    @State private var exploreOn = false
     /// The tab destination shown last, where Back from a page under Explore leaves the router.
     @State private var lastTab: Page = .progress
     /// The page open under Explore, so Explore reopens on it after another tab (SH-05); nil on its list.
-    @State private var morePage: Page?
-    /// That Back's own navigation, which must not leave More.
+    @State private var explorePage: Page?
+    /// That Back's own navigation, which must not leave Explore.
     @State private var holding = false
 
     var body: some View {
@@ -489,28 +501,27 @@ private struct CompactShell: View {
                     Label { Text(page.label) } icon: { tabIcon(page) }
                 }
             }
+            Tab("Explore", systemImage: "safari", value: ShellRules.CompactTab.explore) {
+                exploreStack
+            }
+            // Declared last, so it sits at the trailing end whatever iOS pins.
             Tab(value: ShellRules.CompactTab.search, role: .search) {
                 NavigationStack {
                     SearchView(query: $searchQuery, onOpenLesson: openLesson)
                 }
-                // The tab's own field: on the search tab's stack, iOS 26 shows it in the bottom
-                // glass bar. The web's input has autocomplete and spell check off.
-                .searchable(text: $searchQuery, isPresented: $searchPresented, prompt: Text("Search your history"))
-                // The keyboard's Search key opens the first row, as Enter does on the web (the
-                // submit action sits above the field, where its trigger reaches it).
-                .onSubmit(of: .search) {
-                    let rows = SearchResults.groups(searchQuery, progress.state, chatStore.chats, in: content).flatMap(\.rows)
-                    if let first = rows.first {
-                        SearchResults.open(first.target, router: router, bridge: bridge, openLesson: openLesson)
-                    }
-                }
-                .autocorrectionDisabled()
-                #if os(iOS)
-                .textInputAutocapitalization(.never)
-                #endif
             }
-            Tab("Explore", systemImage: "safari", value: ShellRules.CompactTab.more) {
-                moreStack
+        }
+        // The search tab's field, on the tab view as Apple's recipe has it: selecting Search
+        // activates it (the cursor in the field, as the web's palette always opens), and dismissing
+        // it reselects the tab it came from (`ShellRules.closesSearch`). It keeps the system search
+        // field's own input traits: turning autocorrection off here would reach every tab's fields.
+        .searchable(text: $searchQuery, isPresented: $searchPresented, prompt: Text("Search your history"))
+        .tabViewSearchActivation(.searchTabSelection)
+        // The keyboard's Search key opens the first row, as Enter does on the web.
+        .onSubmit(of: .search) {
+            let rows = SearchResults.groups(searchQuery, progress.state, chatStore.chats, in: content).flatMap(\.rows)
+            if let first = rows.first {
+                SearchResults.open(first.target, router: router, bridge: bridge, openLesson: openLesson)
             }
         }
         #if os(iOS)
@@ -518,8 +529,6 @@ private struct CompactShell: View {
         .tabBarMinimizeBehavior(.onScrollDown)
         #endif
         .tint(.brand)
-        // Opening the Search tab puts the cursor in its field, as the web's palette always opens.
-        .onChange(of: searchOn) { _, on in searchPresented = on }
         .onChange(of: router.navigations) {
             if holding {
                 holding = false
@@ -528,13 +537,13 @@ private struct CompactShell: View {
             // Any navigation (a search result, a link, a row, even to the screen showing): its own
             // tab shows, as the web's search dialog always closes onto its target.
             searchOn = false
-            moreOn = false
+            exploreOn = false
         }
         .onChange(of: router.page, initial: true) { _, page in
             if page.isTab {
                 lastTab = page
             } else {
-                morePage = page
+                explorePage = page
             }
         }
         // ⌘K on a hardware keyboard: the Search tab, which puts the cursor in its field. Also when
@@ -552,22 +561,26 @@ private struct CompactShell: View {
 
     private var selection: Binding<ShellRules.CompactTab> {
         Binding {
-            ShellRules.tab(page: router.page, search: searchOn, more: moreOn)
+            ShellRules.tab(page: router.page, search: searchOn, explore: exploreOn)
         } set: { next in
-            let now = ShellRules.tab(page: router.page, search: searchOn, more: moreOn)
+            let now = ShellRules.tab(page: router.page, search: searchOn, explore: exploreOn)
+            if now == .search, ShellRules.closesSearch(to: next, page: router.page, explore: exploreOn) {
+                searchOn = false
+                return
+            }
             switch next {
             case .search:
                 searchOn = true
-            case .more:
+            case .explore:
                 searchOn = false
-                switch ShellRules.moreTap(selected: now, left: morePage, page: router.page) {
-                case .list: backToMoreList()
+                switch ShellRules.exploreTap(selected: now, left: explorePage, page: router.page) {
+                case .list: backToExploreList()
                 case .reopen(let page): router.goToPage(page)
-                case .show: moreOn = true
+                case .show: exploreOn = true
                 }
             case .page(let page):
                 searchOn = false
-                moreOn = false
+                exploreOn = false
                 // AI Coach always opens its start (SH-06); another destination reopens where it was
                 // left; the tab already showing goes to its top (SH-05).
                 if page == .coach || page != router.page || now == next { router.goToPage(page) }
@@ -575,10 +588,10 @@ private struct CompactShell: View {
         }
     }
 
-    /// The More list, leaving the router on the last tab destination without leaving More.
-    private func backToMoreList() {
-        morePage = nil
-        moreOn = true
+    /// The Explore list, leaving the router on the last tab destination without leaving Explore.
+    private func backToExploreList() {
+        explorePage = nil
+        exploreOn = true
         if !router.page.isTab {
             holding = true
             router.page = lastTab
@@ -596,24 +609,24 @@ private struct CompactShell: View {
             .environment(\.shellNewConversation, newConversation)
     }
 
-    // MARK: More
+    // MARK: Explore
 
     /// Explore's stack: the page open under it, if any. Its rows are `NavigationLink(value: page)`.
-    private var morePath: Binding<[Page]> {
+    private var explorePath: Binding<[Page]> {
         Binding {
             router.page.isTab ? [] : [router.page]
         } set: { path in
             if let page = path.last {
                 if page != router.page { router.goToPage(page) }
-            } else if ShellRules.tab(page: router.page, search: searchOn, more: moreOn) == .more {
+            } else if ShellRules.tab(page: router.page, search: searchOn, explore: exploreOn) == .explore {
                 // Only while Explore shows: a hidden stack's write leaves its place for next time.
-                backToMoreList()
+                backToExploreList()
             }
         }
     }
 
-    private var moreStack: some View {
-        NavigationStack(path: morePath) {
+    private var exploreStack: some View {
+        NavigationStack(path: explorePath) {
             Form {
                 SwiftUI.Section("Career tools") {
                     ForEach([Page.resume, .networking], id: \.self) { page in
