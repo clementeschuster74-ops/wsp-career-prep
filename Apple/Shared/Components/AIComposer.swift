@@ -665,10 +665,9 @@ struct ComposerFileChips: View {
 
     var body: some View {
         if !files.isEmpty {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 6) { chips }
-                VStack(alignment: .leading, spacing: 6) { chips }
-            }
+            // The web's flex-wrap, 6 px (AIComposer.css:394-398): removing one moves no other row.
+            Flow(spacing: 6) { chips }
+                .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Attached files")
         }
