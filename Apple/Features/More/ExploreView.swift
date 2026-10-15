@@ -54,7 +54,7 @@ struct ExploreView: View {
                 }
             } icon: {
                 // Icon Muted, as every row icon in the app (Profile and settings, Search).
-                Image(systemName: page.symbol)
+                page.icon
                     .foregroundStyle(.iconMuted)
             }
         }

@@ -1,4 +1,4 @@
-import Foundation
+import SwiftUI
 
 /// The destinations' names, icons and blurbs (src/data/nav.ts `PAGES`). `Page.allCases` is the
 /// web's order: the sidebar lists them in it, and the iPhone shows the tabs in it. One name differs:
@@ -22,16 +22,17 @@ extension Page {
         }
     }
 
-    /// SF Symbols for the web's Lucide icons. AI Coach shows the Coach mark on the web: the iPhone
-    /// tab draws it (`CoachMark.image()`); the symbol stands in where only a symbol fits.
-    var symbol: String {
+    /// The web's icon (nav.ts): an SF Symbol where one has the Lucide glyph's shape, the web's own
+    /// glyph otherwise (Assets.xcassets/Lucide, from Apple/scripts/make-symbols.py), and the Coach
+    /// mark for AI Coach, as the web's menu shows it (SH-04).
+    @MainActor var icon: Image {
         switch self {
-        case .progress: "house"
-        case .questions: "books.vertical"
-        case .coach: "questionmark.bubble"
-        case .resume: "doc.text"
-        case .networking: "person.2"
-        case .books: "book"
+        case .progress: Image(systemName: "house")
+        case .questions: Image(icon: "lucide.library-big")
+        case .coach: CoachMark.image()
+        case .resume: Image(systemName: "doc.text")
+        case .networking: Image(icon: "lucide.users-round")
+        case .books: Image(systemName: "book")
         }
     }
 
