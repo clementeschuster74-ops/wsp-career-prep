@@ -17,7 +17,7 @@ import WebKit
 // iPhone layout (compared with the web at 375 px): the web's 52 px top bar and menu become the
 // system navigation bar of the Explore tab's stack, titled "Resume Builder" or "Networking", because
 // both pages are rows under Explore (contract section 4). Below it the opening and recovery state is
-// the system empty-state layout (`EmptyState`, PlaceholderPage.swift) filled with the web's icon,
+// the system empty-state layout (`EmptyState`, EmptyState.swift) filled with the web's icon,
 // heading, copy, Reconnect and the recovery link, centered in the space on the page background and
 // scrolling instead of clipping at AX5; once the gateway's editor opens it fills the whole screen
 // under the navigation bar, as the web's iframe fills the workspace. iPad and Mac show the same
