@@ -12,8 +12,9 @@ import SwiftUI
 // the overview, and in the toolbar on the Mac (native spec, Study sessions).
 // iPhone presentation, against the web at 375 px: one column in the web's order, 12 pt gutters.
 // iPad and Mac: the 1,120 pt page column in the workspace gutter.
-// Native touches: the system search field (its Cancel and Esc clear it); Filters is a system menu,
-// Status a submenu with its choice checked, as the web's menu opens Status beside it.
+// Native touches: the system search field (its Cancel and Esc clear it); Filters is the Question
+// Bank's (`FilterMenu`, as on the web): a popover on iPad and Mac, a sheet with detents on iPhone,
+// with Status's options checked.
 
 /// The Study sessions library (App.tsx:299-388): "Study sessions" as the bar title, the overview
 /// (only with no search and no Status filter), then All sessions: the topic tabs with counts, the
@@ -109,60 +110,38 @@ struct StudyLibraryView: View {
             }
     }
 
-    /// The web's Filters (App.tsx:342-367, FilterControls.tsx:276-420): a system menu holding Status
-    /// (its options beside it under "Filter by": In progress, Not started, Done; choosing the one on
-    /// turns it off) and Clear all, with what's on as a chip that removes it.
+    /// The web's Filters (App.tsx:342-367): the Question Bank's Filters (`FilterMenu`) with one
+    /// facet, Status (In progress, Not started, Done; choosing the one on turns it off), and what's
+    /// on as a chip that removes it.
     private var statusFilter: some View {
-        HStack(spacing: 8) {
-            Menu {
-                Menu {
-                    // One Toggle per status, not a Picker: a toggle fires when the one already on
-                    // is chosen again, which turns it off (the web's `onToggle`).
-                    SwiftUI.Section("Filter by") {
-                        ForEach(SessionStatus.SESSION_STATUSES, id: \.id) { f in
-                            Toggle(isOn: Binding(
-                                get: { status == f.id },
-                                set: { _ in status = ShellRules.toggled(status, f.id.rawValue) }
-                            )) {
-                                Label(f.label, systemImage: Self.symbol(f.id))
-                            }
-                        }
-                    }
-                } label: {
-                    Label("Status", systemImage: Self.symbol(.inProgress))
-                }
-                Divider()
-                Button("Clear all", role: .destructive) { status = nil }
-                    .disabled(status == nil)
-            } label: {
-                Label("Filters", systemImage: "line.3.horizontal.decrease")
-            }
-            .menuStyle(.button)
-            .pillButton(.secondary)
-            .accessibilityLabel(status == nil ? "Filters" : "Filters (1 on)")
-            if let on = SessionStatus.SESSION_STATUSES.first(where: { $0.id == status }) {
-                Button {
-                    status = nil
-                } label: {
-                    HStack(spacing: 6) {
-                        Text(on.label)
-                        Image(systemName: "xmark").imageScale(.small)
-                    }
-                }
-                .pillButton(.secondary)
-                .accessibilityLabel("Remove \(on.label)")
-                .transition(.opacity)
-            }
-        }
-        .motion(Motion.reveal, value: status)
+        FilterMenu(
+            facets: [FilterControls.Facet(
+                key: "status",
+                label: "Status",
+                icon: AnyView(StatusIcon(status: .inProgress, size: 16)),
+                options: SessionStatus.SESSION_STATUSES.map { f in
+                    FilterControls.FacetOption(id: f.id.rawValue, label: f.label, icon: AnyView(Self.mark(f.id)))
+                },
+                selected: status.map { [$0.rawValue] } ?? []
+            )],
+            chips: SessionStatus.SESSION_STATUSES.filter { $0.id == status }.map { f in
+                FilterControls.FilterChip(key: f.id.rawValue, label: f.label, remove: { status = nil })
+            },
+            onToggle: { _, id in status = ShellRules.toggled(status, id) },
+            onClear: { status = nil }
+        )
     }
 
-    /// Each status's mark, as the curriculum's rows draw it (StatusIcon).
-    private static func symbol(_ status: SessionStatus.LessonStatus) -> String {
-        switch status {
-        case .inProgress: "circle.lefthalf.filled"
-        case .notStarted: "circle"
-        case .complete: "checkmark.circle.fill"
+    /// Each status's mark in the list, as the web draws it: the curriculum's mark at 14 pt, and a
+    /// ring in the status colour for Not started. The row's label already names it.
+    @ViewBuilder private static func mark(_ status: SessionStatus.LessonStatus) -> some View {
+        SwiftUI.Group {
+            if status == .notStarted {
+                Circle().strokeBorder(Color.status, lineWidth: 1.5).frame(width: 12, height: 12)
+            } else {
+                StatusIcon(status: status, size: 14)
+            }
         }
+        .accessibilityHidden(true)
     }
 }

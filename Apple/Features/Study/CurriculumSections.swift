@@ -479,7 +479,7 @@ struct LessonIcon: View {
 }
 
 /// Status is shown by shape, not color, so it never competes with the colored section icons. Not
-/// started shows nothing.
+/// started shows nothing; in progress is a circle with its right half filled (Phosphor's CircleHalf).
 struct StatusIcon: View {
     let status: SessionStatus.LessonStatus
     @ScaledMetric private var size: CGFloat
@@ -491,7 +491,7 @@ struct StatusIcon: View {
 
     var body: some View {
         if let label = Self.label(status) {
-            Image(systemName: status == .complete ? "checkmark.circle.fill" : "circle.lefthalf.filled")
+            Image(systemName: status == .complete ? "checkmark.circle.fill" : "circle.righthalf.filled")
                 .font(.system(size: size * 0.9))
                 .frame(width: size, height: size)
                 .foregroundStyle(.status)
