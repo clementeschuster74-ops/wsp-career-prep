@@ -323,6 +323,19 @@ struct QuestionRow: View {
 
 // MARK: - Pieces
 
+extension StudyMark {
+    /// The mark as an SF Symbol, filled when on for the marks that fill (the triangle stays an
+    /// outline, as `fills` says).
+    func symbol(filled: Bool) -> String {
+        let name = switch self {
+        case .crown: "crown"
+        case .star: "star"
+        case .weak: "exclamationmark.triangle"
+        }
+        return filled && fills ? "\(name).fill" : name
+    }
+}
+
 /// The row's type, in CSS px as points (the Mac too, against the web at Laptop L).
 private enum RowType {
     /// `text-[12px] font-medium`: the number, "Ideal answer" and "Your note".
