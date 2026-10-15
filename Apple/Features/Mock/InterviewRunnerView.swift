@@ -592,8 +592,8 @@ private struct RunningInterview: View {
 }
 
 /// "Show interview setup" (round one only, M-40): the coordinator conversation that set this
-/// interview up, collapsed until asked for. The system disclosure group in the web's look: a
-/// leading + or − before the label, which keeps still while the thread opens under it.
+/// interview up, collapsed until asked for. The system disclosure: its label keeps still while the
+/// thread opens under it.
 private struct SetupDisclosure: View {
     let turns: [Progress.SetupTurn]
 
@@ -611,7 +611,7 @@ private struct SetupDisclosure: View {
                 .animation(nil, value: open)
                 .frame(minHeight: summaryHeight)
         }
-        .disclosureGroupStyle(SignDisclosureStyle())
+        .tint(.muted)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -622,36 +622,6 @@ private struct SetupDisclosure: View {
         #else
         44
         #endif
-    }
-}
-
-/// `.setup-disclosure`: the web's Plus or Minus (15 px) 10 pt before the summary, all Muted, and the
-/// content under it when open, as the web's `<details>` shows it (no animation). The summary is a
-/// plain button with the iPad pointer highlight for the web's hover.
-private struct SignDisclosureStyle: DisclosureGroupStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Button {
-                configuration.isExpanded.toggle()
-            } label: {
-                HStack(spacing: 10) {
-                    Image(systemName: configuration.isExpanded ? "minus" : "plus")
-                        .font(.system(size: 14, weight: .regular))
-                        .frame(width: 15)
-                        .accessibilityHidden(true)
-                    configuration.label
-                }
-                .foregroundStyle(.muted)
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            #if os(iOS)
-            .hoverEffect(.highlight)
-            #endif
-            if configuration.isExpanded {
-                configuration.content
-            }
-        }
     }
 }
 
