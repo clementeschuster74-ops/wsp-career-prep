@@ -379,7 +379,7 @@ struct FilterButtons: View {
                 .accessibilityLabel(Text(verbatim: f.label))
             }
             toggle(on: starred, color: .star, action: onStarred) {
-                Label("Starred", systemImage: StudyMark.star.symbol(filled: starred))
+                Label { Text(verbatim: "Starred") } icon: { StarMark(on: starred) }
             }
         }
     }
