@@ -22,12 +22,17 @@ import WebKit
 // scrolling instead of clipping at AX5; once the gateway's editor opens it fills the whole screen
 // under the navigation bar, as the web's iframe fills the workspace. iPad and Mac show the same
 // state, centered in the workspace beside the sidebar where the web's overlay sits, and the same
-// editor, as Laptop L does, with no navigation bar on iPad (Laptop L has no top bar; the title
-// stays for VoiceOver and history).
+// editor, as Laptop L does, under the destination's system navigation bar titled "Resume Builder"
+// or "Networking" (the Mac's window title). Laptop L has no top bar; the bar used to be hidden at
+// regular width to match it, and now always shows, because Apple's guidelines keep the system bar
+// and its title on every sidebar destination (native spec chrome rule 3, "Back works everywhere").
+// The page draws no heading of its own, so there is nothing to delete beside the bar.
 //
 // Native touches: the opening and recovery state uses the system's `ContentUnavailableView`
 // layout (senior review finding 10), the web's copy and buttons unchanged; VoiceOver reads the
-// heading as a header, then the message, Reconnect and the link.
+// heading as a header, then the message, Reconnect and the link. The system navigation bar shows
+// on every width: on iPhone its back button (and edge swipe) returns to More, on iPad and Mac it
+// carries the page's inline title.
 //
 // Native differences, each because the native app is not a page that can frame the editor:
 // - The web's "origin" is the page's own; here it is the gateway (`GatewaySettings.baseURL`).
@@ -129,7 +134,6 @@ struct ResumeBuilderView: View {
         .navigationTitle(view.title)
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar(isRegularWidth ? .hidden : .automatic, for: .navigationBar)
         #endif
     }
 

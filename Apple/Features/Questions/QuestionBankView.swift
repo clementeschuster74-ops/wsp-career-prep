@@ -38,14 +38,19 @@ import SwiftUI
 // Nothing else moved: the rows (QuestionRow's phone row), their order and the copy are the web's.
 // The "N questions" line over the list stands in for the web's pager on every device (Q-29, the
 // owner's one continuous list).
-// iPad and Mac (the web at Laptop L): the web's page in its 1120 pt column: the h1 with the role
-// picker at the right, the underline tabs with full labels, topic chips, then the search box
-// (200 to 340 pt: it gives up width before anything wraps, as the web's `flex: 1 1 200px` does),
-// the toggles and Filters on one line; no navigation bar on iPad's root. The view tabs and topic
-// chips take the web's roving arrow keys (Home, End); every control shows the web's focus ring.
+// iPad and Mac (the web at Laptop L): the web's page in its 1120 pt column: the role picker at the
+// right, the underline tabs with full labels, topic chips, then the search box (200 to 340 pt: it
+// gives up width before anything wraps, as the web's `flex: 1 1 200px` does), the toggles and
+// Filters on one line. What moved and why: the system navigation bar shows on iPad's root too (no
+// longer hidden to draw the web's header, per Apple's guidelines that the system bar and its back
+// button stay on every screen), with the inline title "Questions" (the Mac's window title), so the
+// web's h1 with its books icon is gone at every width: the bar's title is the page's heading. The
+// role stays on its line under the bar. The view tabs and topic chips take the web's roving arrow
+// keys (Home, End); every control shows the web's focus ring.
 //
 // Native touches:
-// - The system navigation bar's large title on iPhone, and the shell's Liquid Glass tab bar.
+// - The system navigation bar on every device: the large title on iPhone, the inline title on
+//   iPad (the window title on the Mac), and the shell's Liquid Glass tab bar.
 // - The view tabs' underline slides to the selected tab (`matchedGeometryEffect`), as the web's
 //   sliding indicator does; ChapterTabs' selected chip slides the same way. With Reduce Motion
 //   both just change, as on the web.
@@ -537,8 +542,6 @@ struct QuestionBankView: View {
         .navigationTitle("Questions")
         #if os(iOS)
         .navigationBarTitleDisplayMode(isRegularWidth ? .inline : .large)
-        // iPad shows the web's own header, as at Laptop L; a pushed question gets its bar back.
-        .toolbar(isRegularWidth ? .hidden : .automatic, for: .navigationBar)
         #endif
         .sheet(isPresented: $adding) {
             MyQuestionSheet().presentationSizing(.form)
@@ -547,42 +550,21 @@ struct QuestionBankView: View {
 
     // MARK: Header
 
-    /// The title, the role, and the view tabs, over every view.
+    /// The role and the view tabs, over every view, under the bar's title "Questions" (the page's
+    /// heading on every device).
     private func header(_ selected: QuestionBank.ViewTab) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             if isRegularWidth {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 24) {
-                        title
-                        Spacer(minLength: 0)
-                        RolePicker()
-                    }
-                    VStack(alignment: .leading, spacing: 8) {
-                        title
-                        RolePicker()
-                    }
-                }
+                // The role at the right, where it sat beside the web's h1.
+                RolePicker()
+                    .frame(maxWidth: .infinity, alignment: .trailing)
             } else {
                 roleLine
             }
             viewTabs(selected)
-                .padding(.top, isRegularWidth ? 32 : 16)
+                .padding(.top, isRegularWidth ? 24 : 16)
         }
-        .padding(.top, isRegularWidth ? 47 : 4)
-    }
-
-    private var title: some View {
-        HStack(spacing: 12) {
-            Image(systemName: "books.vertical")
-                .font(.system(size: 22, weight: .regular))
-                .foregroundStyle(.brand)
-                .frame(width: 25, height: 25)
-                .accessibilityHidden(true)
-            Text("Questions")
-                .textStyle(.headline)
-                .foregroundStyle(.inkStrong)
-                .accessibilityAddTraits(.isHeader)
-        }
+        .padding(.top, isRegularWidth ? 24 : 4)
     }
 
     /// The phone header's "Preparing for [role]", on its own line under the bar's title

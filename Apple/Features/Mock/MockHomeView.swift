@@ -6,34 +6,32 @@ import SwiftUI
 // one opens the setup prefilled (`CoachMode.openMockSetup(id)`).
 //
 // Look, from the React markup and src/index.css (`.interview-suggestion*`, `.interview-catalog-
-// search`, `.interview-no-results`, `.app-workspace h1`): the page title 28 pt semibold; the search
-// box a Field Border outline, 8 pt corners, a 16 pt magnifier, 340 pt wide, 38 pt tall on the Mac
-// (44 pt touch height on iPhone and iPad); each interview a card (Card fill, Card Border, 12 pt
-// corners, 16 pt padding) with the title (15 medium), detail (13, Card Body), "time · difficulty"
-// (12, Muted) and a muted arrow, Row fill and the hover border under the pointer. The list rises in
-// once (`enter-rise`), not at all with Reduce Motion.
+// search`, `.interview-no-results`): the search box a Field Border outline, 8 pt corners, a 16 pt
+// magnifier, 340 pt wide, 38 pt tall on the Mac (44 pt touch height on iPhone and iPad); each
+// interview a card (Card fill, Card Border, 12 pt corners, 16 pt padding) with the title (15
+// medium), detail (13, Card Body), "time · difficulty" (12, Muted) and a muted arrow, Row fill and
+// the hover border under the pointer. The list rises in once (`enter-rise`), not at all with Reduce Motion.
 //
-// iPad and Mac, against the web at Laptop L: the breadcrumb row scrolls with the page with
-// "Preparing for" at its end, the title and the search on one line (the search under the title
-// when they don't fit, as the web's `flex-wrap`, and at accessibility sizes), then the cards in two
-// columns of equal-height rows. The web drops to one column at a 900 px viewport; natively that is
-// a column narrower than 598 pt (900 less the 240 pt sidebar and the gutters), and one column at
-// accessibility sizes too.
-//
-// iPhone presentation, against the web at 375 px:
-// - The breadcrumb row becomes the system navigation bar (contract section 4, Breadcrumb.swift):
-//   back to Study, the Mock chip and "All interviews". The web hides the role picker at 600 px and
-//   below, so the bar has none either; the role is changed from More, as on the web's phone menu.
-// - The page title stays in the page, then the search at full width (the web's 700 px rule), then
-//   the cards in one column: the same order and content as at 375 px. Nothing else moves; the cards
-//   are already one column of the web's own cards, and the search stays the web's in-page box
-//   rather than `.searchable` (contract section 4: the web's component wins over the FEATURES
-//   row's native column), so it sits where the web has it, above the list.
+// What moved and why, on every width: the web's breadcrumb row (back box, "AI Coach / Study /
+// Mock / All interviews", "Preparing for" at its end) and the page's h1 are the system navigation
+// bar (Breadcrumb.swift; Apple's guidelines: the system back button and edge swipe at every
+// depth): Back to the start screen (its long-press list has the rest), the Mock chip and "All
+// interviews" as the bar's title. "AI Coach" is the AI Coach tab or sidebar item.
+// - iPad and Mac, against the web at Laptop L: the role picker ("Preparing for") is a toolbar item;
+//   the search sits at the top of the page, then the cards in two columns of equal-height rows. The
+//   web drops to one column at a 900 px viewport; natively that is a column narrower than 598 pt
+//   (900 less the 240 pt sidebar and the gutters), and one column at accessibility sizes too.
+// - iPhone, against the web at 375 px: the web hides the role picker at 600 px and below, so the
+//   bar has none either; the role is changed from More, as on the web's phone menu. The search at
+//   full width (the web's 700 px rule), then the cards in one column. The search stays the web's
+//   in-page box rather than `.searchable` (contract section 4: the web's component wins over the
+//   FEATURES row's native column), so it sits where the web has it, above the list.
 // - Scrolling the list dismisses the keyboard interactively.
 //
-// Native touches: no match shows the web's line as the title of the system empty-state layout
-// (`EmptyState`, PlaceholderPage.swift; senior review finding 10), centered in the list's place on
-// every width; VoiceOver reads it as a header, and the change is still announced.
+// Native touches: the system back button with its long-press history; the page's name as the bar
+// title (the Mac's window title). No match shows the web's line as the title of the system
+// empty-state layout (`EmptyState`, PlaceholderPage.swift; senior review finding 10), centered in
+// the list's place on every width; VoiceOver reads it as a header, and the change is still announced.
 
 /// The All interviews page (M-01).
 struct MockHomeView: View {
@@ -59,13 +57,6 @@ struct MockHomeView: View {
 
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                // `pt-3`: the breadcrumb 12 pt below the top. It draws nothing on iPhone, where the
-                // navigation bar has it, and the web's 24 pt phone top padding less the bar leaves
-                // the title's own 16 pt.
-                Breadcrumb(.mock, current: "All interviews") {
-                    RolePicker()
-                }
-                .padding(.top, 12)
                 InterviewCatalog(all: all, columnWidth: max(0, width - 2 * gutter))
                     .padding(.top, 16)
             }
@@ -77,11 +68,14 @@ struct MockHomeView: View {
         .scrollDismissesKeyboard(.interactively)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .background(.page)
-        .coachBreadcrumb(.mock, current: "All interviews", pinned: false)
+        // "Preparing for" in the bar at regular width; the web hides it at 600 px and below.
+        .coachBreadcrumb(.mock, current: "All interviews") {
+            if regular { RolePicker() }
+        }
     }
 }
 
-/// The title, the search and the cards, with the search's own state.
+/// The search and the cards, with the search's own state.
 private struct InterviewCatalog: View {
     let all: [MockSuggestions.Suggestion]
     /// The content column's width, for the web's two columns.
@@ -155,31 +149,11 @@ private struct InterviewCatalog: View {
         }
     }
 
-    // MARK: Title and search
+    // MARK: Search
 
+    /// The search, 340 pt wide where the web's sits beside the title (the title is the bar's now).
     private var header: some View {
-        // `flex flex-wrap items-center justify-between gap-3`: side by side when they fit.
-        ViewThatFits(in: .horizontal) {
-            if regular && !typeSize.isAccessibilitySize {
-                HStack(alignment: .center, spacing: 12) {
-                    title
-                    Spacer(minLength: 0)
-                    search.frame(width: 340)
-                }
-            }
-            VStack(alignment: .leading, spacing: 12) {
-                title
-                search.frame(maxWidth: regular ? 340 : .infinity)
-            }
-        }
-    }
-
-    private var title: some View {
-        Text("All interviews")
-            .textStyle(.headline)
-            .foregroundStyle(.inkStrong)
-            .fixedSize(horizontal: false, vertical: true)
-            .accessibilityAddTraits(.isHeader)
+        search.frame(maxWidth: regular ? 340 : .infinity)
     }
 
     /// The web's 38 px box on the Mac; the 44 pt touch height on iPhone and iPad.

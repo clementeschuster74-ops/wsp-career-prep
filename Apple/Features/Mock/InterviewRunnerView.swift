@@ -14,11 +14,15 @@ import SwiftUI
 // own unavailable state ("Voice isn't available right now. You can keep typing."), as the study
 // session's does, so the run always stays in the chat. Dictation works (M-42). M-43 isn't built.
 //
+// What moved and why, on every width: the web's breadcrumb row (back box, "AI Coach / Study /",
+// the Mock chip, the setup line truncating, "Round 1 of 4 · 1 of 12" and End) is the system
+// navigation bar (`.coachBreadcrumb`; Apple's guidelines: the system back button and edge swipe at
+// every depth): Back, with the rest of the stack in its long-press list, the Mock chip and the setup
+// line as the title, the counter as its subtitle (the Mac's window subtitle, `navigationSubtitle`),
+// and End as the bar's primary action ("End" on iPhone, the web's own ≤430 px label, "End
+// interview" wider; VoiceOver hears "End interview"). "AI Coach" is the AI Coach tab or sidebar
+// item. Results are the same bar titled "Results". Nothing is dropped.
 // iPhone presentation, against the web at 375 px:
-// - The web's breadcrumb row (back box, Mock chip, the setup line truncating, "Round 1 of 4 · 1 of
-//   12" and End) becomes the system navigation bar (`.coachBreadcrumb`): Back, the Mock chip and the
-//   setup line as the title, and the counter with "End" (the web's own ≤430 px label; VoiceOver
-//   hears "End interview") in the bar's trailing slot. Nothing is dropped.
 // - The transcript keeps the web's order and look (the setup disclosure first, collapsed, on round
 //   one; coach lines full width, the student's bubbles at the right, 88% wide), and the composer is
 //   pinned below it in the bottom safe-area inset so it rides above the keyboard (the web's sticky
@@ -27,9 +31,10 @@ import SwiftUI
 //   programmatic focus either, so the interviewer's question stays visible. After an answer it gets
 //   focus back only if it had it.
 // - Results scroll as one column, as the web's do below 640 px ("What went well" above "What to work
-//   on"); the breadcrumb is the navigation bar titled "Results".
-// iPad and Mac follow Laptop L: the web's breadcrumb bar pinned above an 820 pt stage, the
-// summary's two lists side by side.
+//   on").
+// iPad and Mac follow Laptop L: an 820 pt stage, the summary's two lists side by side.
+// Native touches: the system back button with its long-press history; End as a system toolbar
+// button; the round counter as the navigation subtitle.
 
 /// One mock interview: the AI Coach destination's `Route.mock(id:)`. `active` is false while the
 /// screen is kept but not shown (the web's kept-mounted MockInterviews); `onNew` opens a new setup.
@@ -88,7 +93,7 @@ struct InterviewRunnerView: View {
 // MARK: - What the screen shows (pure, pinned by InterviewRunnerTests)
 
 /// Where a running interview stands: its shape, the round on now, whether it's between Superday
-/// rounds, and the breadcrumb's counter.
+/// rounds, and the bar's counter.
 struct InterviewStage: Equatable, Sendable {
     let setup: Mock.Setup
     let rounds: Int
@@ -431,38 +436,21 @@ private struct RunningInterview: View {
         .frame(maxWidth: 820)
         .frame(maxWidth: .infinity)
         .padding(.horizontal, gutter)
-        .coachBreadcrumb(.mock, current: Mock.setupLine(stage.setup), maxWidth: 820, gutter: gutter) {
-            controls(stage)
+        // The counter is the bar's subtitle, End its primary action (M-34, M-47).
+        .coachBreadcrumb(.mock, current: Mock.setupLine(stage.setup), subtitle: stage.counter) {
+            endButton
         }
     }
 
-    // MARK: Breadcrumb controls (M-34, M-47)
-
-    private func controls(_ stage: InterviewStage) -> some View {
-        HStack(spacing: 4) {
-            Text(verbatim: stage.counter)
-                .font(inter(.regular, 12.5, .caption))
-                .foregroundStyle(.muted)
-                .monospacedDigit()
-                .lineLimit(1)
-                .fixedSize()
-                .padding(.trailing, 8)
-            Button(action: end) {
-                HStack(spacing: 6) {
-                    Image(systemName: "xmark")
-                        .font(.system(size: 13, weight: .regular))
-                        .accessibilityHidden(true)
-                    // Just "End" on phones, leaving room for the interview's name.
-                    Text(regular ? "End interview" : "End")
-                        .font(inter(.regular, 13, .footnote))
-                        .lineLimit(1)
-                        .fixedSize()
-                }
-            }
-            .buttonStyle(EndButtonStyle())
-            .disabled(model.busy)
-            .accessibilityLabel("End interview")
+    /// End, with no confirm (M-47): just "End" on phones, leaving room for the interview's name.
+    private var endButton: some View {
+        Button(action: end) {
+            Label(regular ? "End interview" : "End", systemImage: "xmark")
         }
+        .labelStyle(.titleAndIcon)
+        .disabled(model.busy)
+        .accessibilityLabel("End interview")
+        .help("End interview")
     }
 
     // MARK: Transcript (M-36, M-40, M-41)
@@ -693,32 +681,6 @@ private struct TurnView: View {
     }
 }
 
-/// The breadcrumb's End: the web's `h-10 rounded-lg px-3` muted text button, Row on hover.
-private struct EndButtonStyle: ButtonStyle {
-    @Environment(\.isEnabled) private var isEnabled
-
-    func makeBody(configuration: Configuration) -> some View {
-        Hovering { hovering in
-            let lit = isEnabled && (hovering || configuration.isPressed)
-            configuration.label
-                .foregroundStyle(lit ? Color.inkStrong : Color.muted)
-                .padding(.horizontal, 12)
-                .frame(minHeight: height)
-                .background(lit ? Color.row : .clear, in: .rect(cornerRadius: 8, style: .continuous))
-                .contentShape(.rect(cornerRadius: 8))
-                .opacity(isEnabled ? 1 : 0.5)
-        }
-    }
-
-    private var height: CGFloat {
-        #if os(macOS)
-        40
-        #else
-        44
-        #endif
-    }
-}
-
 // MARK: - Between Superday rounds (M-46)
 
 /// How that round went, then on to the next interviewer.
@@ -802,8 +764,6 @@ private struct InterviewResults: View {
         let setup = Mock.Setup(m.setup)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                Breadcrumb(.mock, current: "Results")
-                    .padding(.top, 12)
                 Text("Mock interview results")
                     .font(inter(.semibold, 24, .title2))
                     .tracking(-0.025 * 24)
@@ -838,7 +798,7 @@ private struct InterviewResults: View {
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .background(.page)
-        .coachBreadcrumb(.mock, current: "Results", pinned: false, maxWidth: 820, gutter: gutter)
+        .coachBreadcrumb(.mock, current: "Results")
     }
 
     private func howItWent(_ answers: [Progress.MockAnswer]) -> some View {

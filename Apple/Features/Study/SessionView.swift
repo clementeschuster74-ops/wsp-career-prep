@@ -29,20 +29,24 @@ import SwiftUI
 // (S-34). Custom sessions ("Build your own session": build steps and a plan card) are switched off
 // on the web (App.tsx) and no route opens one here; they stay ported and dormant (S-40).
 //
-// iPhone presentation, against the web at 375 px: the web's breadcrumb row (back box, "Study",
-// the truncated session title, the "1 of 10" pill) becomes the system navigation bar
-// (`.coachBreadcrumb`): Back (the system one directly above the start screen, else the web's own
-// "Back to Study"), the session title as the inline title, and the same "1 of 10" pill as the
-// trailing toolbar item opening "In this session" as a bottom sheet with detents (SessionRail's
-// SessionSheetButton). "AI Coach" is already hidden on the web at this width. The transcript and the
-// composer keep the web's order and look (coach text full width, the student's bubbles at the right,
-// at most 88% wide); the composer rides above the keyboard in the bottom safe-area inset. Nothing is
-// hidden or reordered. The field isn't focused on open: a phone browser doesn't raise the keyboard
-// for the web's programmatic focus either, so the transcript stays visible.
-// iPad and Mac follow Laptop L: the web's breadcrumb row (AI Coach / Study / title), the 720 pt
-// chat column, and the 320 pt "In this session" rail beside it when the workspace is wide enough
-// (the web's 1,100 px viewport less its 240 px sidebar); narrower, the pill in the breadcrumb row
-// opens the same content as a sheet.
+// What moved and why, on every width: the web's breadcrumb row (back box, "AI Coach / Study /",
+// the session title truncating, the "1 of 10" pill) is the system navigation bar
+// (`.coachBreadcrumb`; Apple's guidelines: the system back button and edge swipe at every depth):
+// Back pops one level (to the start screen or the Study library), with the rest of the stack in its
+// long-press list; the session title is the inline title (the Mac's window title); and the pill,
+// whenever the rail isn't beside the chat, is the bar's primary action, opening "In this session"
+// as a sheet with detents (SessionRail's SessionSheetButton). "AI Coach" is the AI Coach tab or
+// sidebar item.
+// iPhone presentation, against the web at 375 px: the transcript and the composer keep the web's
+// order and look (coach text full width, the student's bubbles at the right, at most 88% wide); the
+// composer rides above the keyboard in the bottom safe-area inset. Nothing is hidden or reordered.
+// The field isn't focused on open: a phone browser doesn't raise the keyboard for the web's
+// programmatic focus either, so the transcript stays visible.
+// iPad and Mac follow Laptop L: the 720 pt chat column, and the 320 pt "In this session" rail
+// beside it when the workspace is wide enough (the web's 1,100 px viewport less its 240 px
+// sidebar); narrower, the pill in the bar opens the same content as a sheet.
+// Native touches: the system back button with its long-press history; the pill as a system toolbar
+// button.
 
 /// One study session: the AI Coach destination's `Route.studySession`. The shell passes the route's
 /// values; custom sessions take a `.custom` ref (dormant, S-40).
@@ -657,10 +661,9 @@ private struct SessionScreen: View {
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .background(.page)
-        // AI Coach / Study / title: the web's bar on iPad and the Mac, the navigation bar on
-        // iPhone. The "1 of 10" pill rides in it whenever the rail isn't beside the chat (S-16, S-37).
-        // Its left edge lines up with the chat's, as inside the web's padded box.
-        .coachBreadcrumb(.study, current: model.title, maxWidth: box - 2 * inset, gutter: gutter + inset) {
+        // AI Coach / Study / title as the navigation bar. The "1 of 10" pill rides in it whenever
+        // the rail isn't beside the chat (S-16, S-37).
+        .coachBreadcrumb(.study, current: model.title) {
             if !beside, let props { SessionSheetButton(props) }
         }
         .composerFileImporter(isPresented: $importing, files: $model.files, text: shown, notice: $model.notice, field: $field)

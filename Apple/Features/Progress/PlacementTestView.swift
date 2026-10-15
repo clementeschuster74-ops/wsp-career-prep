@@ -6,15 +6,18 @@ import SwiftUI
 // the rest of Progress, Weak spots and the Question Bank all see it (P-90). The test is per role
 // (P-84): another role's test shows that role's start page.
 //
-// Layout. iPad and Mac follow the web at Laptop L: the web's "‹ Progress" back button above an
-// 820 pt column centred in the workspace; the start page's facts as icon | title | detail rows; the
-// runner's card; the results' summary card with its status and action side by side, By topic rows
-// as name | split bar | counts, and the "Every answer" disclosure.
+// Layout. iPad and Mac follow the web at Laptop L: an 820 pt column centred in the workspace; the
+// start page's facts as icon | title | detail rows; the runner's card; the results' summary card
+// with its status and action side by side, By topic rows as name | split bar | counts, and the
+// "Every answer" disclosure.
+//
+// What moved, on every width: the web's in-page "‹ Progress" is the system navigation bar's back
+// button (with its edge swipe and, on the Mac, ⌘[), and the title "Placement test" sits in the bar,
+// inline, on every screen (Apple's guidelines: the system back, a bar title under 15 characters).
+// The page keeps the web's h1 with its icon ("Placement test", and "Placement test results" on
+// Results, too long for the bar), as the native spec's Placement test section says.
 //
 // iPhone (compared with the web at 375 px):
-// - The web's in-page "‹ Progress" moves into the system navigation bar (its back button, with the
-//   screen's title inline), as on every pushed screen of the iPhone shell. The page's own title
-//   with its icon stays, as the web's h1 does.
 // - Everything else is already one column on the web at 375 px and keeps that order: the facts
 //   stack (title, then the detail under it), I don't know and Submit answer share their row 1 : 1.4,
 //   the results' status sits above its button, each By topic row shows the name and counts on one
@@ -31,9 +34,12 @@ import SwiftUI
 // the address without remounting the test. "See your plan" goes back to the Progress root with
 // `Router.showsPlan` set (/progress?plan), which opens the plan.
 //
+// Native touches: the system navigation bar on every width, its back button (and long-press
+// history) returning to Progress, the inline title "Placement test".
+//
 // Logic that tests read lives on `PlacementTestModel` and `PlacementCopy` below.
 
-/// The test's start page, runner or results, with the web's back button on iPad and Mac.
+/// The test's start page, runner or results, under the system bar's back button and title.
 struct PlacementTestView: View {
     @Environment(\.content) private var catalog
     @Environment(ProgressStore.self) private var progress
@@ -66,18 +72,6 @@ struct PlacementTestView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 Color.clear.frame(height: 0).id(Self.top)
-                if regular {
-                    Button { toProgress() } label: {
-                        HStack(spacing: 4) {
-                            Image(systemName: "chevron.left")
-                                .font(.system(size: 11, weight: .semibold))
-                                .accessibilityHidden(true)
-                            Text(verbatim: "Progress")
-                        }
-                    }
-                    .buttonStyle(.quiet)
-                    .padding(.leading, -10)
-                }
                 Group {
                     switch screen {
                     case .start:
@@ -107,13 +101,11 @@ struct PlacementTestView: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         // The test just finished: its results replace the runner.
         .sensoryFeedback(trigger: screen) { old, new in old == .runner && new == .results ? .success : nil }
-        .navigationTitle(Text(verbatim: screen == .results ? "Placement test results" : "Placement test"))
+        // The bar's title on every screen; Results keeps its longer heading in the page.
+        .navigationTitle(Text(verbatim: "Placement test"))
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
-        // iPad shows the web's own back button, as at Laptop L; iPhone keeps the system bar.
-        .toolbar(regular ? .hidden : .automatic, for: .navigationBar)
         #endif
-        .navigationBarBackButtonHidden(regular)
     }
 
     /// The test began: the web's `navigate(TEST_PATH, { replace: true })`, so the address no longer

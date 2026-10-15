@@ -22,8 +22,8 @@ import SwiftUI
 // Layout: none of its own. The coordinator (MockCoordinator.swift) and the runner
 // (InterviewRunnerView.swift) draw everything, each with its own iPhone header comment.
 // iPhone, against the web at 375 px: nothing moves here; the route picks the same screen it does on
-// the web, inside the AI Coach tab's navigation stack (system back button in place of the web's
-// breadcrumb, which those screens handle).
+// the web, inside the AI Coach tab's navigation stack (the system bar and back button in place of
+// the web's breadcrumb, which those screens set).
 
 struct MockInterviewsView: View {
     let route: Route

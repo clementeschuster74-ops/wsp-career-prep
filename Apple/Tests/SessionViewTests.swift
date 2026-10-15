@@ -121,7 +121,7 @@ import Testing
         let conversations = WSPPrep.Progress.conversationsFor(progress.state, lessonId)
         let started = try #require(SessionRail.startedLine(conversations))
         #expect(started.wholeMatch(of: /Started \w+ \d+ · 1 conversation/) != nil)
-        // Narrower screens reach the same content from the breadcrumb bar
+        // Narrower screens reach the same content from the bar's pill
         #expect(SessionRail.conceptLabel(m.checklist, m.status, current: m.current) == "Concept 2 of \(syllabus.count)")
         #expect(m.spoke)
     }
