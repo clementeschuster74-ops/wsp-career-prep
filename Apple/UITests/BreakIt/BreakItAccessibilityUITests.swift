@@ -268,6 +268,14 @@ private func auditNamingEachIssue(_ app: XCUIApplication) throws {
             print("Audit skipped an element not on screen: '\(ghost.label)'. \(issue.compactDescription)")
             return true
         }
+        // A navigation bar item keeps its size at every text size by design; the HIG's answer is
+        // the large content viewer, which the profile button has (ProfileMenu.swift, P-66). Only
+        // its Dynamic Type issue is excused (by its label, or its initials in the top bar), nothing else.
+        if issue.auditType == .dynamicType, let bar = issue.element,
+           bar.label.hasSuffix("profile and settings") || (bar.label.count <= 2 && bar.frame.maxY < 140) {
+            print("Audit excused the bar's profile button (large content viewer): '\(bar.label)'.")
+            return true
+        }
         let element = issue.element.map { "'\($0.label)' id '\($0.identifier)' at \($0.frame)" } ?? "no element"
         XCTFail("\(issue.compactDescription): \(element). \(issue.detailedDescription)")
         return true
