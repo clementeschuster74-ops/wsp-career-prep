@@ -357,7 +357,8 @@ private struct PlacementRunner: View {
                     .fixedSize()
             }
             .padding(.top, 16)
-            Bar(value: run.asked > 0 ? Double(run.answered) / Double(run.asked) : 0)
+            // The web's `h-1` (PlacementTest.tsx:263).
+            Bar(value: run.asked > 0 ? Double(run.answered) / Double(run.asked) : 0, height: 4)
                 .padding(.top, 8)
             if let next = run.next {
                 PlacementAsk(item: next, role: roles.role, draft: draft)
