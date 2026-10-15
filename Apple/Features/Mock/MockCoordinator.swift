@@ -589,7 +589,9 @@ private struct MockSetupScreen: View {
     @State private var audio = ConversationVoice()
     /// On a phone the open card replaces the composer; "Type instead" swaps them.
     @State private var ownWords = false
-    @State private var size: CGSize = .zero
+    @State private var width: CGFloat = 0
+    /// The screen's height without the keyboard, so raising it can't move the card out of the bar.
+    @State private var height: CGFloat = 0
     @State private var viewport: CGFloat = 0
     @State private var cardHeight: CGFloat = 0
     @FocusState private var field: Bool
@@ -602,11 +604,11 @@ private struct MockSetupScreen: View {
     /// The composer is in use: typing, dictating or voice (the web's `data-own-words`).
     private var inOwnWords: Bool { ownWords || audio.voiceActive || dictating }
     /// The workspace's gutter (`clamp(28px, 3.5vw, 64px)`, 12 px on phones).
-    private var gutter: CGFloat { regular ? min(64, max(28, size.width * 0.035)) : 12 }
+    private var gutter: CGFloat { regular ? min(64, max(28, width * 0.035)) : 12 }
     /// The card docks in the bottom bar while it fits in 60% of the screen: above the composer on
     /// iPad and Mac (Laptop L), in the composer's place on iPhone.
     private var docked: Bool {
-        !typeSize.isAccessibilitySize && (size.height == 0 || cardHeight <= size.height * 0.6)
+        !typeSize.isAccessibilitySize && (height == 0 || cardHeight <= height * 0.6)
     }
     /// The phone's swap between the card and the composer (the web at 700 px and below).
     private var swaps: Bool { !regular }
@@ -654,7 +656,12 @@ private struct MockSetupScreen: View {
             // Again once the new card has been measured (the web's effect runs after layout).
             .onChange(of: cardHeight) { follow(proxy) }
         }
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .background {
+            Color.clear
+                .ignoresSafeArea(.keyboard)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
+        }
         .background(.page)
         .coachBreadcrumb(.mock, current: "Setup")
         .conversationVoice(audio, draft: $model.draft, reply: model.lastAgentText, active: active)
