@@ -51,10 +51,10 @@ struct ProfileMenu: View {
                 ProfileAvatar(name: name)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(name)
-                        .font(ProfileFont.medium(13, .footnote))
+                        .font(.inter(.medium, size: 13, relativeTo: .footnote))
                         .foregroundStyle(.inkStrong)
                     Text(roleStore.role)
-                        .font(ProfileFont.regular(12, .caption))
+                        .font(.inter(.regular, size: 12, relativeTo: .caption))
                         .foregroundStyle(.muted)
                 }
                 .lineLimit(1)
@@ -261,19 +261,6 @@ struct ProfileSections: View {
 
 // MARK: - Pieces
 
-/// The web's exact px sizes in Inter, scaled with Dynamic Type.
-private enum ProfileFont {
-    static func regular(_ size: CGFloat, _ style: Font.TextStyle) -> Font {
-        .custom(TextStyle.Weight.regular.postScriptName, size: size, relativeTo: style)
-    }
-    static func medium(_ size: CGFloat, _ style: Font.TextStyle) -> Font {
-        .custom(TextStyle.Weight.medium.postScriptName, size: size, relativeTo: style)
-    }
-    static func semibold(_ size: CGFloat, _ style: Font.TextStyle) -> Font {
-        .custom(TextStyle.Weight.semibold.postScriptName, size: size, relativeTo: style)
-    }
-}
-
 /// The large avatar and the name; stacked at accessibility sizes.
 private struct ProfileIdentity: View {
     let name: String
@@ -286,7 +273,7 @@ private struct ProfileIdentity: View {
         layout {
             ProfileAvatar(name: name, large: true)
             Text(name)
-                .font(ProfileFont.semibold(16, .callout))
+                .font(.inter(.semibold, size: 16, relativeTo: .callout))
                 .foregroundStyle(.inkStrong)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -323,7 +310,7 @@ private struct ProfileDetails: View {
                 .frame(width: 16)
                 .accessibilityHidden(true)
             Text(text)
-                .font(ProfileFont.regular(14, .subheadline))
+                .font(.inter(.regular, size: 14, relativeTo: .subheadline))
                 .foregroundStyle(.cardBody)
         }
     }
@@ -347,7 +334,7 @@ struct ProfileRoleChoice: View {
         ) {
             ForEach(Curriculum.ROLES, id: \.self) { role in
                 Text(role)
-                    .font(ProfileFont.regular(14.5, .subheadline))
+                    .font(.inter(.regular, size: 14.5, relativeTo: .subheadline))
                     .foregroundStyle(.ink)
                     .tag(role)
             }
@@ -367,10 +354,10 @@ private struct ProfileDepthChoice: View {
             ForEach(RoleStore.DEPTHS, id: \.id) { depth in
                 VStack(alignment: .leading, spacing: 0) {
                     Text(depth.label)
-                        .font(ProfileFont.regular(14.5, .subheadline))
+                        .font(.inter(.regular, size: 14.5, relativeTo: .subheadline))
                         .foregroundStyle(.ink)
                     Text(depth.detail)
-                        .font(ProfileFont.regular(13, .footnote))
+                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
                         .foregroundStyle(.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -431,7 +418,7 @@ private struct ProfileChoice<Value: Hashable, Options: View>: View {
 
     private func subLine(_ text: String) -> some View {
         Text(text)
-            .font(ProfileFont.regular(13, .footnote))
+            .font(.inter(.regular, size: 13, relativeTo: .footnote))
             .foregroundStyle(.muted)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -483,7 +470,7 @@ private struct ProfileAbout: View {
 
     private func line(_ text: String) -> some View {
         Text(text)
-            .font(ProfileFont.regular(14, .subheadline))
+            .font(.inter(.regular, size: 14, relativeTo: .subheadline))
             .foregroundStyle(.cardBody)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -496,7 +483,7 @@ private struct ProfileHeading: View {
 
     var body: some View {
         Text(text)
-            .font(ProfileFont.semibold(14, .subheadline))
+            .font(.inter(.semibold, size: 14, relativeTo: .subheadline))
             .foregroundStyle(.inkStrong)
             .accessibilityAddTraits(.isHeader)
     }
@@ -519,7 +506,7 @@ struct ProfileAvatar: View {
     var body: some View {
         let size = large ? big : small
         Text(Student.initials(name))
-            .font(large ? ProfileFont.semibold(14, .subheadline) : ProfileFont.semibold(12, .caption))
+            .font(large ? Font.inter(.semibold, size: 14, relativeTo: .subheadline) : Font.inter(.semibold, size: 12, relativeTo: .caption))
             .foregroundStyle(.inkStrong)
             .lineLimit(1)
             .minimumScaleFactor(0.5)

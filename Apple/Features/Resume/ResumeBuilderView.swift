@@ -156,8 +156,7 @@ struct ResumeBuilderView: View {
             Image(systemName: "doc.text").foregroundStyle(.muted)
         } actions: {
             if editor.status == .unavailable {
-                // primaryButton with the call site's `min-h-11 gap-2 px-4 text-sm`: 44 pt tall on
-                // every platform (the pill's own Mac height is 36), 16 pt in, 8 pt gap, 14 pt.
+                // primaryButton with the call site's `gap-2 text-sm`: the system pill, 8 pt gap, 14 pt.
                 Button {
                     editor.reconnect()
                 } label: {
@@ -165,12 +164,10 @@ struct ResumeBuilderView: View {
                         Image(systemName: "arrow.triangle.2.circlepath")
                             .font(.system(size: reconnectIcon))
                             .accessibilityHidden(true)
-                        Text("Reconnect").font(Self.small(.medium))
+                        Text("Reconnect").font(.inter(.medium, size: 14, relativeTo: .body))
                     }
-                    .padding(.horizontal, 2)
-                    .frame(minHeight: 32)
                 }
-                .buttonStyle(.primary)
+                .pillButton(.primary)
                 if let link = ResumeEditor.recovery(gateway: editor.gateway, kind: view) {
                     recoveryLink(link.label, link.url)
                 }
@@ -182,11 +179,6 @@ struct ResumeBuilderView: View {
         .background(.page)
     }
 
-    /// The web's `text-sm` (14 px; no TextStyle has it), scaling with Dynamic Type.
-    private static func small(_ weight: TextStyle.Weight) -> Font {
-        .custom(weight.postScriptName, size: 14, relativeTo: .body)
-    }
-
     /// The web's underlined text link, 44 pt tall, opened in the default browser.
     private func recoveryLink(_ label: String, _ url: URL) -> some View {
         Button {
@@ -194,7 +186,7 @@ struct ResumeBuilderView: View {
         } label: {
             Text(label)
                 .underline()
-                .font(Self.small(.regular))
+                .font(.inter(.regular, size: 14, relativeTo: .body))
                 .foregroundStyle(.ink)
                 .frame(minHeight: 44)
                 .contentShape(.rect)

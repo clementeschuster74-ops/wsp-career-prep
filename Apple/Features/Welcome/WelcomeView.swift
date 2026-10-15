@@ -31,7 +31,8 @@ import SwiftUI
 // window's width), two columns of roles from 640 pt, the labelled Back.
 //
 // Native touches: the system calendar; the system keyboard's Continue on the name; a selection
-// haptic on each role; the buttons pinned above the keyboard when the step doesn't fit.
+// haptic on each role; the system's large pills, pinned in the system's bottom bar (its scroll
+// edge effect, no band of its own) above the keyboard when the step doesn't fit.
 
 /// What the shell shows over the app until the student goes in: setup for a new student, or the
 /// welcome back.
@@ -228,7 +229,7 @@ private struct WelcomeLanding: View {
         } actions: {
             StepActions {
                 Button(action: onStart) { PillText(title: "Get started", kind: .big, arrow: true) }
-                    .buttonStyle(.primary)
+                    .pillButton(.primary)
                     .keyboardShortcut(.defaultAction)
                     .focused($focus, equals: .main)
             }
@@ -302,7 +303,7 @@ private struct WelcomeSetup: View {
             switch step {
             case .name:
                 Button(action: saveName) { PillText(title: "Continue", kind: .big) }
-                    .buttonStyle(.primary)
+                    .pillButton(.primary)
                     .disabled(LearnerStore.cleanName(draft).isEmpty)
                 Button {
                     name = ""
@@ -310,7 +311,7 @@ private struct WelcomeSetup: View {
                 } label: {
                     PillText(title: "Skip", kind: .small)
                 }
-                .buttonStyle(.quiet)
+                .pillButton(.quiet)
             case .role:
                 Button {
                     // Continuing keeps the role shown, even the default.
@@ -319,18 +320,18 @@ private struct WelcomeSetup: View {
                 } label: {
                     PillText(title: "Continue", kind: .big)
                 }
-                .buttonStyle(.primary)
+                .pillButton(.primary)
                 .keyboardShortcut(.defaultAction)
             case .date:
                 Button { saveDate(date) } label: { PillText(title: "Continue", kind: .big) }
-                    .buttonStyle(.primary)
+                    .pillButton(.primary)
                     .keyboardShortcut(.defaultAction)
                     .disabled(date.isEmpty)
                 Button { saveDate(nil) } label: { PillText(title: "Not sure yet", kind: .small) }
-                    .buttonStyle(.quiet)
+                    .pillButton(.quiet)
             case .done:
                 Button(action: onEnter) { PillText(title: "Go to Progress", kind: .big, arrow: true) }
-                    .buttonStyle(.primary)
+                    .pillButton(.primary)
                     .keyboardShortcut(.defaultAction)
                     .focused($focus, equals: .main)
             }
@@ -433,30 +434,30 @@ private struct WelcomeReturn: View {
                 } label: {
                     PillText(title: "Continue", kind: .big)
                 }
-                .buttonStyle(.primary)
+                .pillButton(.primary)
                 .keyboardShortcut(.defaultAction)
             case .name:
                 Button(action: saveName) { PillText(title: "Continue", kind: .big) }
-                    .buttonStyle(.primary)
+                    .pillButton(.primary)
                     .disabled(LearnerStore.cleanName(draft).isEmpty)
                 // Escape is Cancel here too.
                 Button(action: back) { PillText(title: "Cancel", kind: .small) }
-                    .buttonStyle(.quiet)
+                    .pillButton(.quiet)
                     .keyboardShortcut(.cancelAction)
             case .greet:
                 Button(action: onEnter) { PillText(title: "Let’s go", kind: .big, arrow: true) }
-                    .buttonStyle(.primary)
+                    .pillButton(.primary)
                     .keyboardShortcut(.defaultAction)
                     .focused($focus, equals: .main)
                 // Outlined, so they read as buttons; together when a narrow screen wraps them.
                 ChangeButtons {
                     Button { open(.role) } label: { PillText(title: "Change role", kind: .change) }
-                        .buttonStyle(.secondary)
+                        .pillButton(.secondary)
                         .focused($focus, equals: .changeRole)
                     Button { open(.name) } label: {
                         PillText(title: Welcome.nameButton(learner.learner.name), kind: .change)
                     }
-                    .buttonStyle(.secondary)
+                    .pillButton(.secondary)
                     .focused($focus, equals: .changeName)
                 }
             }
@@ -507,7 +508,7 @@ private struct NameField: View {
             QuestionHeading(text: "What should we call you?")
             TextField("", text: $draft)
                 .textFieldStyle(.plain)
-                .font(interFont(.regular, 18, .title3))
+                .font(.inter(.regular, size: 18, relativeTo: .title3))
                 .foregroundStyle(.inkStrong)
                 .autocorrectionDisabled()
                 #if os(iOS)
@@ -530,7 +531,7 @@ private struct NameField: View {
                     if cut != next { draft = cut }
                 }
             Text(verbatim: hint)
-                .font(interFont(.regular, 13, .footnote))
+                .font(.inter(.regular, size: 13, relativeTo: .footnote))
                 .foregroundStyle(.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 12)
@@ -597,7 +598,7 @@ private struct RoleChoice: View {
                         .accessibilityHidden(true)
                 }
             }
-            .font(interFont(chosen ? .medium : .regular, 15))
+            .font(.inter(chosen ? .medium : .regular, size: 15, relativeTo: .body))
             .foregroundStyle(chosen ? Color.brand : Color.ink)
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
@@ -740,7 +741,8 @@ private struct WelcomeScreen<Aside: View, Content: View, Actions: View>: View {
         }
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+        // The system's bottom bar: the step scrolls under it with the scroll edge effect.
+        .safeAreaBar(edge: .bottom, spacing: 0) {
             if pinned {
                 bar
                     .padding(.top, 16)
@@ -749,7 +751,6 @@ private struct WelcomeScreen<Aside: View, Content: View, Actions: View>: View {
                     .frame(maxWidth: 760, alignment: .leading)
                     .padding(.horizontal, gutter)
                     .frame(maxWidth: .infinity)
-                    .background(.page)
             }
         }
         .opacity(shown ? 1 : 0)
@@ -798,7 +799,7 @@ private struct StepCount: View {
             .motion(Motion.feedback, value: at)
             .accessibilityHidden(true)
             Text(verbatim: "\(min(at + 1, Welcome.ASKED)) of \(Welcome.ASKED)")
-                .font(interFont(.regular, 13, .footnote))
+                .font(.inter(.regular, size: 13, relativeTo: .footnote))
                 .foregroundStyle(.muted)
                 .monospacedDigit()
                 .lineLimit(1)
@@ -817,7 +818,9 @@ private struct StepActions<Content: View>: View {
     @Environment(\.welcomeSize) private var size
 
     var body: some View {
+        // The web's 48 pt pills: the system's large buttons.
         WrapRow(spacing: size.width >= 640 ? 12 : 8) { content }
+            .controlSize(.large)
     }
 }
 
@@ -845,32 +848,27 @@ private struct BackButton: View {
                     .accessibilityHidden(true)
                 if !narrow { Text(verbatim: "Back") }
             }
-            .font(interFont(.regular, 15))
-            // px-4, or px-3.5 when narrow, over the quiet pill's own 10.
-            .padding(.horizontal, narrow ? 4 : 6)
-            .frame(minHeight: 36)
+            .font(.inter(.regular, size: 15, relativeTo: .body))
         }
-        .buttonStyle(.quiet)
+        .pillButton(.quiet)
         .accessibilityLabel("Back")
     }
 }
 
-/// A pill's label at the welcome's size: 48 pt tall, 15 pt text.
+/// A pill's label at the welcome's 15 pt (medium for the main action), with its arrow.
 private struct PillText: View {
     enum Kind {
-        /// The main action (`big`): medium, 20 to the side (24 from 640 pt).
+        /// The main action: medium.
         case big
-        /// The quiet ones beside it (Skip, Not sure yet, Cancel): 16 to the side.
+        /// The quiet ones beside it (Skip, Not sure yet, Cancel).
         case small
-        /// Change role and Change name, outlined: 20 to the side.
+        /// Change role and Change name, outlined.
         case change
     }
 
     let title: String
     let kind: Kind
     var arrow = false
-
-    @Environment(\.welcomeSize) private var size
 
     var body: some View {
         HStack(spacing: 8) {
@@ -881,19 +879,7 @@ private struct PillText: View {
                     .accessibilityHidden(true)
             }
         }
-        .font(interFont(kind == .big ? .medium : .regular, 15))
-        .padding(.horizontal, sidePadding)
-        // With the pill's own 6 above and below, 48 tall.
-        .frame(minHeight: 36)
-    }
-
-    /// The web's padding less what the pill style already adds (14, or 10 for quiet).
-    private var sidePadding: CGFloat {
-        switch kind {
-        case .big: (size.width >= 640 ? 24 : 20) - 14
-        case .small: 16 - 10
-        case .change: 20 - 14
-        }
+        .font(.inter(kind == .big ? .medium : .regular, size: 15, relativeTo: .body))
     }
 }
 
@@ -908,7 +894,7 @@ private struct DisplayText: View {
     var body: some View {
         let points = long ? Welcome.clamp(40, size.width * 0.07, 80) : Welcome.clamp(52, size.width * 0.09, 96)
         Text(verbatim: text)
-            .font(interFont(.semibold, points, .largeTitle))
+            .font(.inter(.semibold, size: points, relativeTo: .largeTitle))
             .tracking(-0.04 * points)
             .foregroundStyle(.inkStrong)
             .fixedSize(horizontal: false, vertical: true)
@@ -940,7 +926,7 @@ private struct QuestionHeading: View {
     var body: some View {
         let points = Welcome.clamp(34, size.width * 0.05, 56)
         Text(verbatim: text)
-            .font(interFont(.semibold, points, .largeTitle))
+            .font(.inter(.semibold, size: points, relativeTo: .largeTitle))
             .tracking(-0.035 * points)
             .foregroundStyle(.inkStrong)
             .fixedSize(horizontal: false, vertical: true)
@@ -971,7 +957,7 @@ private struct Subline: View {
     var body: some View {
         let points = Welcome.clamp(18, size.width * 0.02, 22)
         line(points)
-            .font(interFont(.regular, points, .title3))
+            .font(.inter(.regular, size: points, relativeTo: .title3))
             .foregroundStyle(.cardBody)
             .lineSpacing(points * (1.375 - 1.21))
             .fixedSize(horizontal: false, vertical: true)
@@ -981,14 +967,9 @@ private struct Subline: View {
 
     private func line(_ points: CGFloat) -> Text {
         guard let role else { return Text(verbatim: text) }
-        let chosen = Text(verbatim: role).font(interFont(.medium, points, .title3)).foregroundStyle(.brand)
+        let chosen = Text(verbatim: role).font(.inter(.medium, size: points, relativeTo: .title3)).foregroundStyle(.brand)
         return Text("Preparing for \(chosen).")
     }
-}
-
-/// Inter at an exact size, scaling with Dynamic Type relative to `style`.
-private func interFont(_ weight: TextStyle.Weight, _ size: CGFloat, _ style: Font.TextStyle = .body) -> Font {
-    .custom(weight.postScriptName, size: size, relativeTo: style)
 }
 
 // MARK: - Layout and helpers

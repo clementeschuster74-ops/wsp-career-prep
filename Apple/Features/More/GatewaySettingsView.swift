@@ -105,7 +105,7 @@ struct GatewaySettingsView: View {
             // The Settings window has no navigation bar for the toolbar's Save.
             SwiftUI.Section {
                 Button("Save", action: save)
-                    .buttonStyle(.primary)
+                    .pillButton(.primary)
                     .disabled(!model.changed)
                     .keyboardShortcut("s", modifiers: .command)
                     .frame(maxWidth: .infinity, alignment: .trailing)
