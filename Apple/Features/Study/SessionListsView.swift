@@ -171,9 +171,10 @@ enum SessionLists {
         )
     }
 
-    /// The row's icon: Lucide BookOpen for a study session, UsersRound for a mock.
-    static func systemImage(_ kind: SessionItems.Kind) -> String {
-        kind == .study ? "book" : "person.2"
+    /// The row's icon (an `Image(icon:)` name): BookOpen (SF's book) for a study session, the
+    /// web's UsersRound for a mock.
+    static func icon(_ kind: SessionItems.Kind) -> String {
+        kind == .study ? "book" : "lucide.users-round"
     }
 }
 
@@ -218,7 +219,7 @@ private struct JumpBackInList: View, Equatable {
         ActionList(title: list.title) {
             ForEach(list.rows) { row in
                 ActionRow(
-                    systemImage: SessionLists.systemImage(row.kind),
+                    icon: SessionLists.icon(row.kind),
                     title: row.title,
                     meta: row.meta,
                     suggestion: row.suggestion

@@ -57,8 +57,13 @@ struct NotConnectedState<Icon: View>: View {
             // The web's `gap-4` between Reconnect and the link.
             VStack(spacing: 16) {
                 Button(action: onReconnect) {
-                    Label("Reconnect", systemImage: "arrow.clockwise")
-                        .font(.inter(.medium, size: 14, relativeTo: .body))
+                    // The web's RefreshCw.
+                    Label {
+                        Text("Reconnect")
+                    } icon: {
+                        Image(icon: "lucide.refresh-cw")
+                    }
+                    .font(.inter(.medium, size: 14, relativeTo: .body))
                 }
                 .pillButton(.primary)
                 if let link {

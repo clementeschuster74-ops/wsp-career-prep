@@ -125,7 +125,7 @@ private struct BreadcrumbModeChip: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            Image(systemName: mode.symbol)
+            Image(icon: mode.symbol)
                 .font(.system(size: icon, weight: .medium))
                 .accessibilityHidden(true)
             if showsWord {
