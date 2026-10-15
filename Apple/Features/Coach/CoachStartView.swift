@@ -145,6 +145,13 @@ struct CoachStartView: View {
             if let newConversation {
                 NewConversationItem(action: newConversation)
             }
+            #if os(iOS)
+            // The tab root's profile initials on iPhone, a fixed space after New conversation.
+            if !regular {
+                ToolbarSpacer(.fixed, placement: .primaryAction)
+                ToolbarItem(placement: .primaryAction) { ProfileButton() }
+            }
+            #endif
         }
         // The row's height leaves the gap once the switch moves up into the bar.
         .onChange(of: switchInBar) { _, inBar in
@@ -641,4 +648,5 @@ private struct ActionRowBody: View {
     .environment(RoleStore(defaults: nil))
     .environment(GoalsStore(defaults: nil))
     .environment(LearnerStore(defaults: nil))
+    .environment(AppearanceStore(defaults: nil))
 }

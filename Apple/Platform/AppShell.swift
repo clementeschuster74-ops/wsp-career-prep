@@ -46,10 +46,11 @@ import SwiftUI
 // - The top bar's New conversation (shown on AI Coach pages) is a toolbar button in the navigation
 //   bar of every AI Coach screen: the start screen's, and `coachBreadcrumb`'s on the others except
 //   the Chat, whose New chat is its one pencil (spec, Chat bars).
-// - The menu's Resume Builder, Networking and Books rows, and its profile footer (role, Depth,
-//   Dark theme), are the Explore tab (clemente's mockup, 2026-10-15), a grouped list: "Career
-//   tools" (Resume Builder and Networking with the web's blurbs), "Learning resources" (Books), then
-//   "Account and settings" (ProfileSections) and the gateway's settings. A link to one of the three
+// - The menu's Resume Builder, Networking and Books rows are the Explore tab (clemente's mockup,
+//   2026-10-15), a grouped list: "Career tools" (Resume Builder and Networking with the web's
+//   blurbs) and "Learning resources" (Books). Its profile footer is the initials at the trailing
+//   edge of every tab root's bar, opening Profile and settings in a sheet (`ProfileButton`,
+//   clemente, 05:44Z), which also holds the gateway's settings. A link to one of the three
 //   selects Explore with that page pushed over the list, so Back returns to Explore; the editor
 //   moving between Resume Builder and Networking swaps that page in place, without leaving Explore.
 //   Explore reopens on the page left open there after another tab; tapping its tab while it shows
@@ -468,7 +469,6 @@ private struct CompactShell: View {
     @State private var searchQuery = ""
     @State private var searchPresented = false
     @State private var moreOn = false
-    @State private var gatewayOpen = false
     /// The tab destination shown last, where Back from a page under Explore leaves the router.
     @State private var lastTab: Page = .progress
     /// The page open under Explore, so Explore reopens on it after another tab (SH-05); nil on its list.
@@ -477,7 +477,7 @@ private struct CompactShell: View {
     @State private var holding = false
 
     private enum MoreStep: Hashable {
-        case page(Page), gateway
+        case page(Page)
     }
 
     var body: some View {
@@ -538,7 +538,6 @@ private struct CompactShell: View {
             if page.isTab {
                 lastTab = page
             } else {
-                gatewayOpen = false
                 morePage = page
             }
         }
@@ -582,7 +581,6 @@ private struct CompactShell: View {
 
     /// The More list, leaving the router on the last tab destination without leaving More.
     private func backToMoreList() {
-        gatewayOpen = false
         morePage = nil
         moreOn = true
         if !router.page.isTab {
@@ -606,14 +604,11 @@ private struct CompactShell: View {
 
     private var morePath: Binding<[MoreStep]> {
         Binding {
-            if !router.page.isTab { return [.page(router.page)] }
-            return gatewayOpen ? [.gateway] : []
+            router.page.isTab ? [] : [.page(router.page)]
         } set: { path in
             switch path.last {
             case .page(let page)?:
                 if page != router.page { router.goToPage(page) }
-            case .gateway?:
-                gatewayOpen = true
             case nil:
                 // Only while Explore shows: a hidden stack's write leaves its place for next time.
                 if ShellRules.tab(page: router.page, search: searchOn, more: moreOn) == .more { backToMoreList() }
@@ -634,29 +629,17 @@ private struct CompactShell: View {
                     NavigationLink(value: MoreStep.page(.books)) { ExploreRow(page: .books) }
                 }
                 .listRowBackground(Color(Token.surface))
-                ProfileSections(heading: "Account and settings")
-                SwiftUI.Section {
-                    NavigationLink(value: MoreStep.gateway) {
-                        Label {
-                            Text("Gateway")
-                                .textStyle(.body)
-                                .foregroundStyle(.ink)
-                        } icon: {
-                            Image(systemName: "network")
-                                .foregroundStyle(.iconMuted)
-                        }
-                    }
-                }
-                .listRowBackground(Color(Token.surface))
             }
             .formStyle(.grouped)
             .scrollContentBackground(.hidden)
             .background(.page)
             .navigationTitle("Explore")
+            .toolbar {
+                ToolbarItem(placement: .primaryAction) { ProfileButton() }
+            }
             .navigationDestination(for: MoreStep.self) { step in
                 switch step {
                 case .page(let page): root(page)
-                case .gateway: GatewaySettingsView()
                 }
             }
         }

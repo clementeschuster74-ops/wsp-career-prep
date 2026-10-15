@@ -160,7 +160,7 @@ private final class RefuseRedirects: NSObject, URLSessionTaskDelegate, Sendable 
 }
 
 /// Where the gateway is: an https origin (or http on this device's own loopback) saved in
-/// UserDefaults `gatewayURL` from Explore › Gateway. No address means every call returns nil at once.
+/// UserDefaults `gatewayURL` from Profile › Gateway. No address means every call returns nil at once.
 enum GatewaySettings {
     static let key = "gatewayURL"
 
