@@ -294,7 +294,7 @@ Phase 1 also carries Paper LBO (a Questions tab on web, not named in plan §5; p
 
 | ID | Feature or state | Web source | Native home (iPhone) | iPad / Mac | Phase | Status |
 |---|---|---|---|---|---|---|
-| D-01 | Coach panel docked (≥1024px, non-modal) or full-screen modal; one dialog across resize | src/components/questions/QuestionDetail.tsx:595-600,617-737 | fullScreenCover drill | Docked at the right edge beside the card, full height, non-modal, the web's panel look (card stays usable); full screen in compact width | 2 | built |
+| D-01 | Coach panel docked (≥1024px, non-modal) or full-screen modal; one dialog across resize | src/components/questions/QuestionDetail.tsx:595-600,617-737 | fullScreenCover drill | Docked at the right edge beside the card, full height, non-modal, the web's panel look (card stays usable); full screen in compact width; the page holds the one drill model, so crossing compact and regular keeps the conversation | 2 | built |
 | D-02 | Docked panel resize (340px to 60%; arrows, Home/End, reset; remembered) | src/components/questions/QuestionDetail.tsx:601-645,691-733 | n/a | The web's drag handle on the panel's left edge (340 pt to 60%; arrows, Home/End, reset), remembered | 2 | planned |
 | D-03 | Header: Coach mark, number, Open in AI Coach (bank only), Close; "Study session" label | src/components/questions/DrillPanel.tsx:556-596 | The web's panel header | The web's panel header (Coach mark, number, Open in AI Coach, Close) | 2 | built |
 | D-04 | Opens with a wording picked to avoid last one; rotation remembered | src/components/questions/DrillPanel.tsx:96-104; src/data/progress.ts:773-795 | Logic port | Same | 2 | built |

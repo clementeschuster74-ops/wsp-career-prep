@@ -11,7 +11,10 @@ import SwiftUI
 // which then runs right here (D-25), saved as one of that session's conversations.
 //
 // The host (QuestionDetailView) places it: docked beside the card on iPad and Mac (D-01), full
-// screen on iPhone. The panel itself is the same everywhere: the web's header (Coach mark, Coach,
+// screen on iPhone. The host also owns its model, one per question as the web keys the panel, so
+// moving between the dock and the cover (an iPad crossing compact and regular in Split View or
+// Stage Manager) keeps the conversation, the voice and a reply on its way. The panel itself is the
+// same everywhere: the web's header (Coach mark, Coach,
 // the number, Open in AI Coach, Close), the conversation scrolling between, the composer pinned at
 // the bottom in `.safeAreaInset(edge: .bottom)` so it rides above the keyboard.
 //
@@ -25,58 +28,6 @@ import SwiftUI
 // A chat drill doesn't raise the keyboard on open on iPhone (iOS Safari doesn't either, the web's
 // focus there only places the caret); iPad and Mac focus the message box as the web does.
 // The Practice a different question picker is a sheet (the web's dialog, full screen at 375 px).
-
-struct DrillPanel: View {
-    let question: Question
-    let startMode: DrillMode
-    let onClose: () -> Void
-    /// Takes this question to the AI Coach for an open conversation about it (the header's link).
-    var onOpenInCoach: (() -> Void)? = nil
-    var onNext: (() -> Void)? = nil
-    /// Moves the drill to another question, picked from the bank (the + menu).
-    var onSwitchQuestion: ((Question) -> Void)? = nil
-    /// Each change moves focus into the message box (Q-66: Ask Coach while the drill is open).
-    var focusComposer: Int = 0
-
-    var body: some View {
-        DrillHost(
-            question: question, startMode: startMode, onClose: onClose, onOpenInCoach: onOpenInCoach,
-            onNext: onNext, onSwitchQuestion: onSwitchQuestion, focusComposer: focusComposer)
-            // The web keys the panel by question: another question is a new drill.
-            .id(question.id)
-    }
-}
-
-/// Makes the drill's model once, on first appearance, so the speech objects and the wording pick
-/// happen once per drill and not on every render of the page around it.
-private struct DrillHost: View {
-    let question: Question
-    let startMode: DrillMode
-    let onClose: () -> Void
-    let onOpenInCoach: (() -> Void)?
-    let onNext: (() -> Void)?
-    let onSwitchQuestion: ((Question) -> Void)?
-    let focusComposer: Int
-
-    @Environment(\.content) private var catalog
-    @Environment(ProgressStore.self) private var progress
-    @Environment(DraftStore.self) private var drafts
-    @State private var model: DrillPanelModel?
-
-    var body: some View {
-        if let model {
-            DrillScreen(
-                model: model, onClose: onClose, onOpenInCoach: onOpenInCoach, onNext: onNext,
-                onSwitchQuestion: onSwitchQuestion, focusComposer: focusComposer)
-        } else {
-            Color.page
-                .onAppear {
-                    model = DrillPanelModel(
-                        question: question, startMode: startMode, catalog: catalog, progress: progress, drafts: drafts)
-                }
-        }
-    }
-}
 
 // MARK: - Model
 
@@ -731,13 +682,18 @@ private struct DrillHost: View {
 
 // MARK: - Screen
 
-private struct DrillScreen: View {
+/// The drill for `model`, which the host makes for each question and ends when the drill closes or
+/// the page goes.
+struct DrillPanel: View {
     let model: DrillPanelModel
     let onClose: () -> Void
-    let onOpenInCoach: (() -> Void)?
-    let onNext: (() -> Void)?
-    let onSwitchQuestion: ((Question) -> Void)?
-    let focusComposer: Int
+    /// Takes this question to the AI Coach for an open conversation about it (the header's link).
+    var onOpenInCoach: (() -> Void)? = nil
+    var onNext: (() -> Void)? = nil
+    /// Moves the drill to another question, picked from the bank (the + menu).
+    var onSwitchQuestion: ((Question) -> Void)? = nil
+    /// Each change moves focus into the message box (Q-66: Ask Coach while the drill is open).
+    var focusComposer: Int = 0
 
     @State private var picking = false
     @State private var column: CGFloat = 0
@@ -772,7 +728,6 @@ private struct DrillScreen: View {
             // Only take keyboard focus when nothing else has it; an iPhone keeps its keyboard down.
             if model.startMode == .chat && regular { field = true }
         }
-        .onDisappear { model.end() }
         // Ask Coach with the drill already open: focus goes into the message box (Q-66).
         .onChange(of: focusComposer) { field = true }
         .onChange(of: Heard(transcript: model.speech.transcript, error: model.speech.error, dictating: model.dictating)) {
@@ -1265,8 +1220,14 @@ private enum Inter {
 
 #Preview("Chat") {
     let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
-    DrillPanel(question: catalog.question(number: "ACC-5")!, startMode: .chat, onClose: {}, onOpenInCoach: {}, onNext: {})
+    let progress = ProgressStore(fileURL: nil)
+    let drafts = DraftStore(defaults: nil)
+    DrillPanel(
+        model: DrillPanelModel(
+            question: catalog.question(number: "ACC-5")!, startMode: .chat, catalog: catalog,
+            progress: progress, drafts: drafts),
+        onClose: {}, onOpenInCoach: {}, onNext: {})
         .environment(\.content, catalog)
-        .environment(ProgressStore(fileURL: nil))
-        .environment(DraftStore(defaults: nil))
+        .environment(progress)
+        .environment(drafts)
 }
