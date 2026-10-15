@@ -29,7 +29,7 @@ import SwiftUI
 // shows it in the bottom glass bar, focused as the Search tab opens (⌘K too), as the web's palette
 // always opens on a focused field; dismissing it returns to the tab it came from.
 // Nothing yet, and no match, use the system empty-state layout (`ContentUnavailableView`) with the
-// web's copy and the dialog's search icon, at every width.
+// web's copy and, as on the web, no icon, at every width.
 // Native touches: the bottom search field; the system empty state.
 //
 // iPad and Mac (the web at Laptop L): the sidebar's Search row, ⌘K and Home's "See all" show this
@@ -539,14 +539,15 @@ private struct SearchGroupHeader: View {
 }
 
 /// Nothing to list: nothing yet, or no matches with a hint. The system empty-state layout
-/// (`ContentUnavailableView`) with the web's copy and the dialog's search icon.
+/// (`ContentUnavailableView`) with the web's copy and, as on the web, no icon
+/// (SearchDialog.tsx:205-214).
 private struct SearchEmptyView: View {
     let query: String
 
     var body: some View {
         let copy = SearchResults.empty(query)
         ContentUnavailableView {
-            Label(copy.title, systemImage: "magnifyingglass")
+            Text(copy.title)
         } description: {
             Text(copy.detail)
         }
