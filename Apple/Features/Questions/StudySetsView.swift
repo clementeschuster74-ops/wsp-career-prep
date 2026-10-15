@@ -113,7 +113,8 @@ struct StudySetsView<Header: View>: View {
 
     /// `flex flex-wrap items-center justify-end gap-2`: New set, then Make a set with AI.
     private var setsActions: some View {
-        let newSet = Button("New set") { dialog = .new }.pillButton(.secondary)
+        let newSet = Button { dialog = .new } label: { Text("New set").pillLabel(size: 13.5, sides: 2) }
+            .pillButton(.secondary)
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
                 Spacer(minLength: 0)
@@ -131,6 +132,7 @@ struct StudySetsView<Header: View>: View {
     private var aiButton: some View {
         Button { dialog = .ai } label: {
             Label { Text("Make a set with AI") } icon: { CoachMark(size: 16) }
+                .pillLabel(.medium, size: 13.5, sides: 0)
         }
         .pillButton(.primary)
     }
@@ -375,6 +377,7 @@ struct StudySetScreen: View {
                     router.open(.question(number: first.number, list: StudySets.setView(set.id)))
                 } label: {
                     Label("Practice in order", systemImage: "play")
+                        .pillLabel(.medium, size: 13.5, sides: 0)
                 }
                 .pillButton(.primary)
             }
