@@ -735,18 +735,10 @@ private struct MockSetupScreen: View {
             // keyboard once the composer lets it go).
             if wasOwnWords { field = false } else { Task { field = true } }
         } label: {
-            HStack(spacing: 8) {
-                Image(systemName: ownWords ? "checklist" : "keyboard")
-                    .font(.system(size: 15, weight: .regular))
-                    .accessibilityHidden(true)
-                Text(ownWords ? "Show choices" : "Type instead")
-                    .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13.5, relativeTo: .footnote))
-            }
-            .padding(.horizontal, 12)
-            .frame(minHeight: 44)
-            .contentShape(.rect(cornerRadius: 8))
+            Label(ownWords ? "Show choices" : "Type instead", systemImage: ownWords ? "checklist" : "keyboard")
         }
-        .buttonStyle(DockSwitchStyle())
+        // `.mock-dock-switch`: the app's quiet text button.
+        .pillButton(.quiet)
         .frame(maxWidth: .infinity, alignment: .trailing)
     }
 
@@ -817,26 +809,6 @@ private struct MockSetupScreen: View {
         let awaiting = message != nil && model.turns.count == 1
         if let message { Task { await model.say(message) } }
         if voice && active { audio.onVoice(awaitingReply: awaiting) }
-    }
-}
-
-/// "Type instead" / "Show choices": Muted text, Row and Ink Strong on hover (`.mock-dock-switch`).
-private struct DockSwitchStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        DockSwitch(configuration: configuration)
-    }
-}
-
-private struct DockSwitch: View {
-    let configuration: ButtonStyleConfiguration
-    @State private var hovering = false
-
-    var body: some View {
-        let lit = hovering || configuration.isPressed
-        configuration.label
-            .foregroundStyle(lit ? Color.inkStrong : .muted)
-            .background(lit ? Color.row : .clear, in: .rect(cornerRadius: 8))
-            .onHover { hovering = $0 }
     }
 }
 
