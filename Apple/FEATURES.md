@@ -408,8 +408,8 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | S-14 | Empty: "No sessions here match that filter." / "No session covers "q" yet." | src/components/home/CurriculumSections.tsx:112-125 | The web's centered empty line | Same | 4 | built |
 | S-15 | Session route params (focus, from, c, new, m); each open fresh | src/App.tsx:95-107,131-138 | Navigation value | Same | 4 | built |
 | S-16 | Breadcrumb "AI Coach / Study / {title}"; Back to Study tab | src/components/session/SessionView.tsx:459-461 | Nav bar | The web's breadcrumb AI Coach / Study / {title} | 4 | built |
-| S-17 | Tutor opening (AI): typing mark only until opening lands | src/components/session/SessionView.tsx:65-68,158-172,342-362 | Transcript with typing indicator | Same | 4 | built |
-| S-18 | Scripted fallback when AI unavailable (seeded opener, 4 canned replies) | src/data/sessions.ts:31-45,106-146 | Logic port | Same | 4 | planned |
+| S-17 | Tutor opening (AI): typing mark only until opening lands | src/components/session/SessionView.tsx:65-68,158-172,342-362 | Transcript with typing indicator; a failed opening shows the Chat's failed-reply row with Retry response, not the web's scripted opener (differs from the web by owner decision 28) | Same | 4 | built |
+| S-18 | Scripted fallback when AI unavailable (seeded opener, 4 canned replies) | src/data/sessions.ts:31-45,106-146 | Not ported, differs from the web by owner decision 28: with no gateway the session shows the Chat's not-connected state (Coach mark, "Coach is not connected", the Chat's copy, the start screen's held message, Reconnect) and sends and saves nothing (no progress or conversation, so no In progress status, Search or Recent entry); with a gateway, a failed tutor reply shows the Chat's failed-reply row with Retry response | Same | 4 | built |
 | S-19 | Focus Areas start (concept first; added if outside syllabus) | src/components/session/SessionView.tsx:93-100,144-152 | Same | Same | 4 | built |
 | S-20 | From a drill (last score + takeaway; always new conversation) | src/components/session/SessionView.tsx:110-113,226-252 | Same | Same | 4 | built |
 | S-21 | Concept quick checks saved (understood/shaky; nudge to move on) | src/components/session/SessionView.tsx:254-301 | Same | Same | 4 | built |
@@ -645,7 +645,7 @@ All rows are phase 5, outside this session, waiting on plan §8 item 6 (native r
 | X-49 | Ending live voice ("Ending voice…", 15s fallback, pagehide) | src/lib/liveVoice.ts:306-317,585-592 | Per §8 item 5 | Same | 4 | planned |
 | X-50 | Live voice mute, typed turns (≤1,500), transcript tags stripped | src/lib/liveVoice.ts:86-98,287-304,343-355 | Per §8 item 5 | Same | 4 | planned |
 | X-51 | Live voice delegation (chat via gateway; screens answer typed path; failure lines) | src/lib/liveVoice.ts:382-459 | Per §8 item 5 | Same | 4 | planned |
-| X-52 | No-AI fallbacks everywhere (rules scoring, scripted replies, rules plan, system voice) | src/lib/aiTransport.ts:4-34; docs/CURRENT_STATE.md:167-169 | APIClient returns nil → fallback | Same | 2 | planned |
+| X-52 | No-AI fallbacks everywhere (rules scoring, scripted replies, rules plan, system voice) | src/lib/aiTransport.ts:4-34; docs/CURRENT_STATE.md:167-169 | APIClient returns nil → fallback; study sessions have none and show "not connected" (owner decision 28, S-18) | Same | 2 | planned |
 | X-53 | Client AI timeouts (drill 25s, session 30s, mock 30s, next 30s, plan 80s, voice 5s/25s) | src/lib/drillAI.ts:30-31; src/lib/aiTransport.ts:40-70 | APIClient per-endpoint timeouts | Same | 2 | planned |
 | X-54 | Interview API endpoints (/api/drill, session, interview, plan, plan/next, voice, status, healthz, version) | server/http.ts:14-30,72-74 | APIClient | Same | 2 | planned |
 | X-55 | API error responses (403/404/405/400/413/415/502/503 + Retry-After; requestId) | server/http.ts:54-135; server/request.ts:51-155 | Typed errors; 502/503 → fallback | Same | 2 | planned |
