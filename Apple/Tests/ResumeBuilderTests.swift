@@ -122,8 +122,16 @@ struct ResumeBuilderTests {
         #expect(model.editorURL == nil)
         #expect(await calls.paths.isEmpty)
         #expect(ResumeEditor.heading(model.status, title: "Resume Builder", hosted: model.hosted) == "Resume Builder is not connected")
-        #expect(ResumeEditor.message(hosted: model.hosted).contains("Start WSP Workspace.command"))
+        #expect(ResumeEditor.message(hosted: model.hosted, regularWidth: true, mac: true).contains("“Start WSP Workspace.command”"))
         #expect(ResumeEditor.recovery(gateway: nil, kind: .resume) == nil)
+    }
+
+    @Test func localCopyOffTheMacPointsToTheGatewayNotTheLauncher() {
+        for (regular, place) in [(false, "in More › Gateway"), (true, "under Gateway in the profile menu")] {
+            let message = ResumeEditor.message(hosted: false, regularWidth: regular, mac: false)
+            #expect(message == "Start the Wall Street Prep workspace on your computer and set its address \(place), then reconnect. Your saved resumes stay in that workspace.")
+            #expect(!message.contains("WSP"))
+        }
     }
 
     @Test func linksTheLocalWorkspaceOnTheSamePage() {
@@ -143,7 +151,7 @@ struct ResumeBuilderTests {
         await model.open(theme: "light")
         #expect(model.hosted)
         #expect(model.status == .unavailable)
-        let message = ResumeEditor.message(hosted: model.hosted)
+        let message = ResumeEditor.message(hosted: model.hosted, regularWidth: true, mac: true)
         #expect(!message.contains("Start WSP Workspace.command"))
         #expect(message.contains("saved work is unchanged"))
         #expect(ResumeEditor.heading(model.status, title: "Resume Builder", hosted: true) == "Resume Builder couldn’t finish opening")

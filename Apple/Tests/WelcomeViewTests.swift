@@ -70,8 +70,9 @@ struct WelcomeViewTests {
 
     /// Where each address lands, against the shell's rule (AppShell's `ShellRules.welcomeDue`). The
     /// web shows the welcome only on `/` and `/progress` with no query: natively that is a window
-    /// that opens on Progress with nothing pushed and no link. Every other address arrives as a link
-    /// (always skipped), and a place restored off Progress's root skips it too.
+    /// that opens on Progress with nothing pushed on Progress, no plan and no link. Every other
+    /// address arrives as a link (always skipped), and a place restored off Progress's root skips
+    /// it too.
     @Test func dueOnlyOnAPlainLandingOnProgress() throws {
         let cases = try golden().due
         #expect(cases.contains { $0.due } && cases.contains { !$0.due })
@@ -84,8 +85,9 @@ struct WelcomeViewTests {
                 #expect(ShellRules.welcomeDue(seen: false, linked: false, page: .progress, paths: [:]))
             } else {
                 #expect(!ShellRules.welcomeDue(seen: false, linked: true, page: target.page, paths: paths), "\(c.path)")
-                if target.page != .progress || !target.path.isEmpty {
-                    #expect(!ShellRules.welcomeDue(seen: false, linked: false, page: target.page, paths: paths), "\(c.path)")
+                if target.page != .progress || !target.path.isEmpty || target.plan {
+                    #expect(!ShellRules.welcomeDue(
+                        seen: false, linked: false, page: target.page, paths: paths, plan: target.plan), "\(c.path)")
                 }
             }
         }

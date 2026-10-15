@@ -746,7 +746,9 @@ private struct ActivityGrid: View {
             }
         }
         .animation(reduceMotion ? nil : Motion.feedback, value: tip.shown)
-        .frame(maxWidth: .infinity)
+        // Both bounds: the frame takes the card's width even while the squares are still sized
+        // for a wider one, so the grid follows the card down instead of holding it open.
+        .frame(minWidth: 0, maxWidth: .infinity)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
     }
 

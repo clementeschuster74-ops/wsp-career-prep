@@ -38,11 +38,24 @@ extension Router {
             paths[next] = []
             if next == .questions { questionView = QuestionView() }
             ScrollToTop.shared.request(next, in: self)
-        } else if let path = paths[next], path.map(\.reopened) != path {
-            // Only a running drill rewrites the stack, to the screens as they show now.
-            paths[next] = shownPaths[next, default: path].map(\.reopened)
+        } else if let path = paths[next], Self.rebuildsHiddenPages || path.map(\.reopened) != path {
+            // Only a running drill rewrites the stack, to the screens as they show now. On the Mac,
+            // which rebuilds the destination, so does a screen that moved on in place (the question
+            // page's Next): it comes back on the question it showed, not the one first opened.
+            let shown = shownPaths[next, default: path].map(\.reopened)
+            if shown != path { paths[next] = shown }
         }
         page = next
+    }
+
+    /// The Mac builds only the destination showing (AppShell's `mountedPages`), so one it comes back
+    /// to is rebuilt from its stack; iPad keeps every visited one alive while hidden.
+    static var rebuildsHiddenPages: Bool {
+        #if os(macOS)
+        true
+        #else
+        false
+        #endif
     }
 }
 

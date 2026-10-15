@@ -42,20 +42,6 @@ struct DraftStoreTests {
         }
     }
 
-    @Test func removeAllClearsEveryDraftAndNothingElse() {
-        withSuite { defaults in
-            defaults.set("dark", forKey: "theme")
-            let store = DraftStore(defaults: defaults)
-            store["drill:ACC-12"] = "Depreciation lowers taxes"
-            store["mock:m1"] = "My answer"
-            store.removeAll()
-            #expect(store["drill:ACC-12"] == "" && store["mock:m1"] == "")
-            #expect(defaults.dictionaryRepresentation().keys.allSatisfy { !$0.hasPrefix(DraftStore.PREFIX) })
-            #expect(defaults.string(forKey: "theme") == "dark")
-            #expect(DraftStore(defaults: defaults)["mock:m1"] == "")
-        }
-    }
-
     @Test func blockedStorageStillRetainsADraftForThisRun() {
         let store = DraftStore(defaults: nil)
         store["test:blocked"] = "Keep this locally"

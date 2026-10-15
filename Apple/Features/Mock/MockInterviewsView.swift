@@ -13,7 +13,9 @@ import SwiftUI
 // own address, first message and voice request while the student is on another page, so an
 // unfinished setup keeps its draft and open card. Natively the route is this view's own value and
 // the handed-over message is taken once into `@State`, so both hold while the Coach stack, the
-// tab or the iPad/Mac workspace keeps the view alive (AppShell, SH-33). `active` is the web's
+// tab or the iPad/Mac workspace keeps the view alive (AppShell, SH-33). Back and the AI Coach tab
+// do destroy the view, so the setup and interview models live in the window's `MockRetention`
+// under the web's keys, and the same setup or interview comes back when it reopens. `active` is the web's
 // prop: false while the screen isn't the one showing (another destination, another tab, a screen
 // pushed over it), so the coordinator and runner turn their shortcuts off and pause the mic.
 //
@@ -95,6 +97,7 @@ struct MockInterviewsView: View {
     }
     .environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))
     .environment(router)
+    .environment(MockRetention())
     .environment(CoachBridge(router: router, chats: chats))
     .environment(chats)
     .environment(ProgressStore(fileURL: nil))

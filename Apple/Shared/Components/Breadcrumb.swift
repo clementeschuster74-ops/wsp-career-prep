@@ -39,6 +39,8 @@ import SwiftUI
 // - Mock interviews: the Mock chip (icon only, as at 430 px and below on the web) sits before the
 //   title in the bar's principal slot.
 // - The screen's own bar controls (`trailing`) go to the bar's trailing (primary-action) slot.
+// - New conversation (the web's phone top bar on every AI Coach page) follows them there, from
+//   the shell's `shellNewConversation`.
 // Nothing is dropped: every crumb's destination is the back button, and the title is the page.
 //
 // Back box: 40 pt on the Mac (the web's desktop `size-10`), 44 pt on iPad (its `pointer-coarse`
@@ -193,6 +195,8 @@ private struct CoachBreadcrumbModifier<Trailing: View>: ViewModifier {
     @Environment(Router.self) private var router
     /// This screen's depth in the AI Coach stack, read when it shows.
     @State private var depth = 0
+    /// `Router.backPops` when it showed: a system Back since then is what took it away.
+    @State private var pops = 0
 
     private var place: String { BreadcrumbCopy.place(mode) }
     private var stackDepth: Int { router.paths[.coach]?.count ?? 0 }
@@ -227,11 +231,19 @@ private struct CoachBreadcrumbModifier<Trailing: View>: ViewModifier {
                     compactItems
                 }
             }
-            .onAppear { depth = stackDepth }
+            // iPhone: the top bar's New conversation, on every AI Coach screen (nil elsewhere).
+            .modifier(NewConversationButton())
+            .onAppear {
+                depth = stackDepth
+                pops = router.backPops
+            }
             .onDisappear {
                 // Popped off the stack by the system back button: the start screen opens on this
-                // mode's place and type, as the web's Back (`openStart`) leaves it.
-                if !isRegularWidth, systemBackReachesStart, stackDepth < depth { remember() }
+                // mode's place and type, as the web's Back (`openStart`) leaves it. Not when the
+                // stack was emptied otherwise (the AI Coach tab's `goToStart`, a link).
+                if !isRegularWidth, systemBackReachesStart, stackDepth < depth, router.backPops != pops {
+                    remember()
+                }
             }
     }
 

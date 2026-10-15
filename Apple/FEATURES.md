@@ -455,9 +455,9 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | M-09 | Unfinished setup kept while elsewhere (draft, open card; shortcuts off while hidden) | src/components/mock/MockInterviews.tsx:21-34 | State retained in Coach tab | Same | 4 | built |
 | M-10 | Coordinator opening for custom setup | src/components/mock/MockCoordinator.tsx:160-189 | Setup screen | Same | 4 | built |
 | M-11 | Suggested interview goes straight to "Ready to begin?" | src/components/mock/MockCoordinator.tsx:106,121-133 | Same | Same | 4 | built |
-| M-12 | Question card (numbered or multi-select, tags, disabled reasons, Something else, Skip, Done) | src/components/mock/QuestionCard.tsx:6-208 | Card docked above composer | Same | 4 | planned |
-| M-13 | Card keys: ↑/↓ wrap, Enter, 1–9 | src/components/mock/QuestionCard.tsx:56-87 | Hardware keyboard only | `.keyboardShortcut` | 4 | planned |
-| M-14 | Card busy (dimmed, inert) | src/components/mock/QuestionCard.tsx:89-98 | Disabled + progress | Same | 4 | planned |
+| M-12 | Question card (numbered or multi-select, tags, disabled reasons, Something else, Skip, Done) | src/components/mock/QuestionCard.tsx:6-208 | Card docked above composer | Same | 4 | built |
+| M-13 | Card keys: ↑/↓ wrap, Enter, 1–9 | src/components/mock/QuestionCard.tsx:56-87 | Hardware keyboard only | `.keyboardShortcut` | 4 | built |
+| M-14 | Card busy (dimmed, inert) | src/components/mock/QuestionCard.tsx:89-98 | Disabled + progress | Same | 4 | built |
 | M-15 | Setup steps: mix, topics, difficulty, confirm, adjust, role, length, source | src/components/mock/MockCoordinator.tsx:41-104,509-562; src/data/mock.ts:58-107 | Card per step | Same | 4 | built |
 | M-16 | Empty source disabled with reason | src/data/mock.ts:86-107 | Disabled option + reason | Same | 4 | built |
 | M-17 | Skip takes the default ("Skipped: …") | src/components/mock/MockCoordinator.tsx:348-364 | Skip button | Same | 4 | built |

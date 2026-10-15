@@ -33,12 +33,15 @@ import SwiftUI
 
 /// One mock interview: the AI Coach destination's `Route.mock(id:)`. `active` is false while the
 /// screen is kept but not shown (the web's kept-mounted MockInterviews); `onNew` opens a new setup.
+/// The running interview's model comes from the window's `MockRetention`, so Back or the AI Coach
+/// tab can't leave a reply on its way to a model the screen no longer shows.
 struct InterviewRunnerView: View {
     let id: String
     var active: Bool = true
     let onNew: () -> Void
 
     @Environment(ProgressStore.self) private var progress
+    @Environment(MockRetention.self) private var retention
     @Environment(\.content) private var catalog
 
     init(id: String, active: Bool = true, onNew: @escaping () -> Void) {
@@ -48,11 +51,19 @@ struct InterviewRunnerView: View {
     }
 
     var body: some View {
+        Group {
+            content
+        }
+        .onAppear { retention.show(runner: id) }
+    }
+
+    @ViewBuilder private var content: some View {
         if let m = progress.mockById(id), !m.rounds.isEmpty {
             if m.done {
                 InterviewResults(m: m, onNew: onNew)
+                    .onAppear { retention.finished(m.id) }
             } else {
-                RunningInterview(id: m.id, active: active, progress: progress, catalog: catalog)
+                RunningInterview(model: runner(m.id), active: active)
                     .id(m.id)
             }
         } else {
@@ -65,6 +76,12 @@ struct InterviewRunnerView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
                 .background(.page)
         }
+    }
+
+    /// The retained model, made once per interview (MockRetention).
+    private func runner(_ id: String) -> InterviewRunnerModel {
+        let progress = self.progress, catalog = self.catalog
+        return retention.runner(for: id) { InterviewRunnerModel(id: id, progress: progress, catalog: catalog) }
     }
 }
 
@@ -145,7 +162,8 @@ struct InterviewStage: Equatable, Sendable {
     /// The screen is showing (the web's `activeRef`): nothing is sent or started while it isn't.
     @ObservationIgnored var active = true
     /// Set at once, before `busy` shows (the web's `busyRef`), so a second send can't slip in.
-    @ObservationIgnored private var working = false
+    /// MockRetention keeps a working model rather than replacing it.
+    @ObservationIgnored private(set) var working = false
     private let progress: ProgressStore
     private let catalog: Catalog
     private let ai: AI
@@ -331,7 +349,8 @@ struct InterviewStage: Equatable, Sendable {
 
 private struct RunningInterview: View {
     let active: Bool
-    @State private var model: InterviewRunnerModel
+    /// From MockRetention: it outlives this screen, so a reply still on its way lands here.
+    let model: InterviewRunnerModel
 
     @Environment(DraftStore.self) private var drafts
     @Environment(\.isRegularWidth) private var regular
@@ -345,9 +364,9 @@ private struct RunningInterview: View {
 
     private static let bottom = "interview-end"
 
-    init(id: String, active: Bool, progress: ProgressStore, catalog: Catalog) {
+    init(model: InterviewRunnerModel, active: Bool) {
+        self.model = model
         self.active = active
-        _model = State(initialValue: InterviewRunnerModel(id: id, progress: progress, catalog: catalog))
     }
 
     private var draftKey: String { "mock:\(model.id)" }
@@ -1056,6 +1075,7 @@ private func inter(_ weight: TextStyle.Weight, _ size: CGFloat, _ style: Font.Te
     }
     .environment(\.content, catalog)
     .environment(Router())
+    .environment(MockRetention())
     .environment(store)
     .environment(DraftStore(defaults: nil))
 }
@@ -1066,6 +1086,7 @@ private func inter(_ weight: TextStyle.Weight, _ size: CGFloat, _ style: Font.Te
     }
     .environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))
     .environment(Router())
+    .environment(MockRetention())
     .environment(ProgressStore(fileURL: nil))
     .environment(DraftStore(defaults: nil))
 }

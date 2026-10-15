@@ -16,11 +16,13 @@ import SwiftUI
 //
 // iPad and Mac (regular width, the web at Laptop L): the web's sidebar (Platform/Sidebar.swift)
 // beside the workspace in an HStack, the search palette over both while `router.searching`
-// (Features/Search, ⌘K), the web's breadcrumb on AI Coach pages. Every destination opened so far stays
-// alive while hidden, so a mock, the Resume/Networking editor and the Chat keep their state and an
-// unfinished setup keeps its draft (SH-33, M-09); a hidden one is inert (no hits, no shortcuts,
-// hidden from VoiceOver). The sidebar's collapsed state is the shell's, so it survives the
-// sidebar's redraws, and it expands again when the window comes back to regular width (SH-18).
+// (Features/Search, ⌘K), the web's breadcrumb on AI Coach pages. On iPad every destination opened
+// so far stays alive while hidden, so a mock, the Resume/Networking editor and the Chat keep their
+// state and an unfinished setup keeps its draft (SH-33, M-09); a hidden one is inert (no hits, no
+// shortcuts, hidden from VoiceOver). On the Mac only the destination showing is built
+// (`mountedPages`), so its title and toolbar are the window's; that state is kept outside it. The
+// sidebar's collapsed state is the shell's, so it survives the sidebar's redraws, and it expands
+// again when the window comes back to regular width (SH-18).
 //
 // iPhone (compact width), against the web at 375 px: what moved and why.
 // - The web's 52 px top bar and its full-screen Menu become the system bottom tab bar (owner,
@@ -30,15 +32,15 @@ import SwiftUI
 //   are the Search tab (`Tab(role: .search)`: SearchView in its own NavigationStack, with
 //   Sidebar.swift's ChatHistorySections), where the search that finds the rest already is. ⌘K on
 //   a hardware keyboard selects it. A result opens in its own tab (the selection follows
-//   `router.page`).
-// - The top bar's New conversation (shown on AI Coach pages) is the toolbar button of the AI Coach
-//   tab's start screen. Deeper AI Coach screens keep their own bar items and back button, so from
-//   there it is two taps: the AI Coach tab (back to the start), then New conversation.
+//   `router.page`; any navigation, `Router.navigations`, closes Search and More).
+// - The top bar's New conversation (shown on AI Coach pages) is a toolbar button in the navigation
+//   bar of every AI Coach screen: the start screen's, and `coachBreadcrumb`'s on the others.
 // - The menu's Resume Builder, Networking and Books rows, and its profile footer (role, Depth,
 //   Dark theme), are the More tab: those three rows first, in the web's order, then the profile
 //   sections (ProfileSections) and the gateway's settings. A link to one of the three selects More
 //   with that page pushed over the list, so Back returns to More; the editor moving between Resume
-//   Builder and Networking swaps that page in place, without leaving More.
+//   Builder and Networking swaps that page in place, without leaving More. More reopens on the page
+//   left open there after another tab; tapping the More tab while it shows returns to its list.
 // - The web's in-page breadcrumb on AI Coach pages is the system navigation bar (back button and
 //   title; `coachBreadcrumb`); the Study library keeps its "Study sessions" heading in the page.
 //   The library's role picker is hidden, as the web hides it at 600 px and below.
@@ -111,7 +113,8 @@ struct AppShell: View {
             // A link that opened the window skips the welcome, unless it is a plain / or /progress.
             let linked = router.pendingLink.map { !ShellRules.isLanding($0) } ?? false
             let due = ShellRules.welcomeDue(
-                seen: WelcomeGate.shown, linked: linked, page: router.page, paths: router.paths)
+                seen: WelcomeGate.shown, linked: linked, page: router.page, paths: router.paths,
+                plan: router.showsPlan)
             if !due { applyPendingLink() }
             welcome = due
         }
@@ -130,7 +133,7 @@ struct AppShell: View {
         HStack(spacing: 0) {
             Sidebar(collapsed: $collapsed, onNewConversation: newConversation, onOpenLesson: { openLesson($0) })
             ZStack {
-                ForEach(Page.allCases.filter { visited.contains($0) || $0 == router.page }, id: \.self) { page in
+                ForEach(mountedPages, id: \.self) { page in
                     let current = page == router.page
                     stack(page)
                         // The page coming in fades in, on its first visit too; the one leaving goes
@@ -148,6 +151,16 @@ struct AppShell: View {
             .background(.page)
         }
         .searchPalette(onOpenLesson: { openLesson($0) })
+    }
+
+    /// The destinations whose stacks are built. iPad: every one opened so far, kept alive while
+    /// hidden (SH-33). Mac: only the one showing, since every mounted stack's navigation title and
+    /// toolbar reach the window (the first one's title won, "Progress" everywhere). What survives
+    /// there is kept outside the views: each stack's path as it shows (Router, `goToPage`), drafts
+    /// (DraftStore), the Resume and Networking editor (ResumeEditor), mocks (MockRetention).
+    private var mountedPages: [Page] {
+        Router.rebuildsHiddenPages
+            ? [router.page] : Page.allCases.filter { visited.contains($0) || $0 == router.page }
     }
 
     // MARK: Destinations
@@ -226,12 +239,6 @@ enum ShellRules {
         case page(Page), search, more
     }
 
-    /// Where the window is, for noticing navigation (not the Question Bank's list state).
-    struct NavKey: Equatable {
-        let page: Page
-        let paths: [Page: [Route]]
-    }
-
     /// The Study library's search, topic and Status filter: what the web keeps in its address.
     struct LibraryPlace: Equatable {
         let topic: String
@@ -248,6 +255,18 @@ enum ShellRules {
         if search { return .search }
         if more || !page.isTab { return .more }
         return .page(page)
+    }
+
+    /// Tapping the More tab (SH-05): back to its list while More shows; else the page left open
+    /// under More, reopened; else More as it was.
+    enum MoreTap: Equatable {
+        case list, reopen(Page), show
+    }
+
+    static func moreTap(selected: CompactTab, left: Page?, page: Page) -> MoreTap {
+        if selected == .more { return .list }
+        if let left, left != page { return .reopen(left) }
+        return .show
     }
 
     /// The library's topic (App.tsx:93-94): the link's, or Accounting for none or "all".
@@ -280,11 +299,14 @@ enum ShellRules {
         return next
     }
 
-    /// Welcome.tsx `welcomeDue`, natively: once per launch, only when the window opens on Progress
-    /// with nothing pushed and no link (a deep link, a link with a query or a restored place mid-task
-    /// goes straight in).
-    static func welcomeDue(seen: Bool, linked: Bool, page: Page, paths: [Page: [Route]]) -> Bool {
-        !seen && !linked && page == .progress && paths.values.allSatisfy(\.isEmpty)
+    /// Welcome.tsx `welcomeDue`, natively: once per launch, only when the window opens on Progress's
+    /// own page (the web's `/progress` with no query: nothing pushed on Progress, no plan) and no
+    /// link (a deep link, a link with a query or a restored place mid-task goes straight in). Like
+    /// the web, which reads only the current address, the other destinations' stacks don't count.
+    static func welcomeDue(
+        seen: Bool, linked: Bool, page: Page, paths: [Page: [Route]], plan: Bool = false
+    ) -> Bool {
+        !seen && !linked && page == .progress && paths[.progress, default: []].isEmpty && !plan
     }
 
     /// A link the welcome still shows over (Welcome.tsx: `/` or `/progress` with no query).
@@ -396,11 +418,14 @@ private struct CompactShell: View {
     let openLesson: (String) -> Void
 
     @Environment(Router.self) private var router
+    @Environment(\.shellRevealed) private var revealed
     @State private var searchOn = false
     @State private var moreOn = false
     @State private var gatewayOpen = false
     /// The tab destination shown last, where Back from a page under More leaves the router.
     @State private var lastTab: Page = .progress
+    /// The page open under More, so More reopens on it after another tab (SH-05); nil on its list.
+    @State private var morePage: Page?
     /// That Back's own navigation, which must not leave More.
     @State private var holding = false
 
@@ -411,12 +436,14 @@ private struct CompactShell: View {
     var body: some View {
         TabView(selection: selection) {
             ForEach(Page.allCases.filter(\.isTab), id: \.self) { page in
-                Tab(page.label, systemImage: page.symbol, value: ShellRules.CompactTab.page(page)) {
+                Tab(value: ShellRules.CompactTab.page(page)) {
                     if page == .coach {
                         coachStack
                     } else {
                         stack(page)
                     }
+                } label: {
+                    Label { Text(page.label) } icon: { tabIcon(page) }
                 }
             }
             Tab(value: ShellRules.CompactTab.search, role: .search) {
@@ -429,22 +456,29 @@ private struct CompactShell: View {
             }
         }
         .tint(.brand)
-        .onChange(of: ShellRules.NavKey(page: router.page, paths: router.paths)) {
+        .onChange(of: router.navigations) {
             if holding {
                 holding = false
                 return
             }
-            // Somewhere new (a search result, a link, a row): its own tab shows.
+            // Any navigation (a search result, a link, a row, even to the screen showing): its own
+            // tab shows, as the web's search dialog always closes onto its target.
             searchOn = false
             moreOn = false
         }
         .onChange(of: router.page, initial: true) { _, page in
-            if page.isTab { lastTab = page } else { gatewayOpen = false }
+            if page.isTab {
+                lastTab = page
+            } else {
+                gatewayOpen = false
+                morePage = page
+            }
         }
         // ⌘K on a hardware keyboard: the Search tab, which puts the cursor in its field. Also when
         // the window narrows with the palette open.
         .onChange(of: router.searching, initial: true) { _, on in
-            if on { searchOn = true }
+            // Not behind the welcome: there AppShell turns ⌘K off, and Enter must land on Progress.
+            if on, revealed { searchOn = true }
         }
     }
 
@@ -458,7 +492,11 @@ private struct CompactShell: View {
                 searchOn = true
             case .more:
                 searchOn = false
-                moreOn = true
+                switch ShellRules.moreTap(selected: now, left: morePage, page: router.page) {
+                case .list: backToMoreList()
+                case .reopen(let page): router.goToPage(page)
+                case .show: moreOn = true
+                }
             case .page(let page):
                 searchOn = false
                 moreOn = false
@@ -467,6 +505,22 @@ private struct CompactShell: View {
                 if page == .coach || page != router.page || now == next { router.goToPage(page) }
             }
         }
+    }
+
+    /// The More list, leaving the router on the last tab destination without leaving More.
+    private func backToMoreList() {
+        gatewayOpen = false
+        morePage = nil
+        moreOn = true
+        if !router.page.isTab {
+            holding = true
+            router.page = lastTab
+        }
+    }
+
+    /// The tab's icon: the Coach mark for AI Coach (SH-04), the destination's symbol otherwise.
+    private func tabIcon(_ page: Page) -> Image {
+        page == .coach ? CoachMark.image() : Image(systemName: page.symbol)
     }
 
     /// AI Coach with New conversation in its toolbar (the web's phone top bar, SH-13).
@@ -488,14 +542,8 @@ private struct CompactShell: View {
             case .gateway?:
                 gatewayOpen = true
             case nil:
-                gatewayOpen = false
-                if !router.page.isTab {
-                    // Back to the More list: the router goes back to the last tab destination
-                    // without leaving More.
-                    moreOn = true
-                    holding = true
-                    router.page = lastTab
-                }
+                // Only while More shows: a hidden stack's write leaves its place for next time.
+                if ShellRules.tab(page: router.page, search: searchOn, more: moreOn) == .more { backToMoreList() }
             }
         }
     }
@@ -778,9 +826,10 @@ private struct StudyLibraryView: View {
 
 // MARK: - AI Coach toolbar (iPhone)
 
-/// New conversation in the AI Coach tab's navigation bar, on the tab's root screen (iPhone: the
-/// compact shell sets `shellNewConversation`; at regular width it is nil and the sidebar has it).
-private struct NewConversationButton: ViewModifier {
+/// New conversation in the AI Coach tab's navigation bar, on every AI Coach screen: the root here,
+/// the rest through `coachBreadcrumb` (iPhone: the compact shell sets `shellNewConversation`; at
+/// regular width it is nil and the sidebar has it).
+struct NewConversationButton: ViewModifier {
     @Environment(\.shellNewConversation) private var newConversation
 
     func body(content: Content) -> some View {
@@ -808,6 +857,7 @@ private struct NewConversationButton: ViewModifier {
         .environment(router)
         .environment(CoachBridge(router: router, chats: chats))
         .environment(ResumeEditor(router: router, base: { nil }))
+        .environment(MockRetention())
         .environment(progress)
         .environment(chats)
         .environment(RoleStore(defaults: nil))

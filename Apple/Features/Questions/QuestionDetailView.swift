@@ -390,6 +390,9 @@ struct QuestionDetailView: View {
             onClose: endDrill,
             // The AI Coach knows only the bank's questions.
             onOpenInCoach: Progress.isOwn(x) ? nil : {
+                // Leaving for the Chat closes the drill, as leaving the page unmounts it on the web
+                // (QuestionDetail.tsx:681-685); on iPhone the cover would stay over the new tab.
+                drillMode = nil
                 bridge.openCoach(.question(id: x.number, answerShown: shownFor == x.id))
             },
             // The next question's drill starts the way they were answering (e.g. still talking).

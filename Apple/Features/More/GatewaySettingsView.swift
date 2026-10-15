@@ -7,6 +7,25 @@ import SwiftUI
 // opens it in a form sheet, Save in its bar and Done to close (ProfileMenu.swift). Nothing moved
 // from a web screen, so there is no 375 px reference to compare.
 
+extension GatewaySettings {
+    /// This build runs on the Mac, where the Settings window holds the gateway.
+    static let isMac: Bool = {
+        #if os(macOS)
+        true
+        #else
+        false
+        #endif
+    }()
+
+    /// Where this screen opens, as copy that sends the student to it ("set its address …"): the
+    /// Mac's Settings window, the iPad sidebar's profile menu at regular width, else the More tab
+    /// (iPhone, and an iPad in compact width, which shows the tab bar).
+    static func place(regularWidth: Bool, mac: Bool = isMac) -> String {
+        if mac { return "in Settings › Gateway" }
+        return regularWidth ? "under Gateway in the profile menu" : "in More › Gateway"
+    }
+}
+
 /// More › Gateway: where the app reaches AI (the workspace gateway's address) and the optional owner
 /// key it sends to that gateway's paid paths. The web reads both from the page's own origin and a
 /// key set by hand in `localStorage`; natively they're set here. With no address, drills, study

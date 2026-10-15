@@ -47,7 +47,12 @@ struct ReportCardView: View {
     /// False while the welcome covers the app: the greeting's focus waits for it (P-03).
     @Environment(\.shellRevealed) private var revealed
 
+    /// The workspace's width, inside any safe-area insets (sets the gutter and breakpoints).
     @State private var width: CGFloat = 0
+    /// The column's own width, as proposed inside the gutters and the 1120 cap: what the side by
+    /// side panels and the By topic table divide. Measured from the proposal, never from the
+    /// content, so a wide child can't feed back into it and push the page past the window.
+    @State private var column: CGFloat = 0
     /// The greeting takes VoiceOver focus once, when the page first shows (P-03).
     @State private var greeted = false
     @AccessibilityFocusState private var greetingFocused: Bool
@@ -59,7 +64,6 @@ struct ReportCardView: View {
     private var md: Bool { isRegularWidth && viewport >= 768 }
     /// The workspace gutter: 12 pt on phones, clamp(28px, 3.5vw, 64px) of the viewport wider.
     private var gutter: CGFloat { isRegularWidth ? min(64, max(28, viewport * 0.035)) : 12 }
-    private var column: CGFloat { max(0, min(1120, width - 2 * gutter)) }
 
     var body: some View {
         let progress = progressStore.state
@@ -73,6 +77,9 @@ struct ReportCardView: View {
 
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
+                Color.clear
+                    .frame(height: 0)
+                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { column = $0 }
                 // The header row: at the top right on iPad and Mac, full width on iPhone (P-04).
                 HStack(alignment: .bottom, spacing: 4) {
                     if isRegularWidth {
@@ -128,13 +135,18 @@ struct ReportCardView: View {
                 })
                 .padding(.top, 32)
             }
-            .frame(maxWidth: 1120, alignment: .leading)
+            // Both bounds on each frame: the column takes the width offered (at most 1120) even if
+            // a child asks for more, so no child can widen the scroll content past the window and
+            // hold it there through the measured widths (the Mac's cut-off Progress).
+            .frame(minWidth: 0, maxWidth: 1120, alignment: .leading)
             .padding(.horizontal, gutter)
             .padding(.top, isRegularWidth ? 40 : 24)
             .padding(.bottom, 64)
-            .frame(maxWidth: .infinity)
+            .frame(minWidth: 0, maxWidth: .infinity)
         }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .onGeometryChange(for: CGFloat.self) {
+            $0.size.width - $0.safeAreaInsets.leading - $0.safeAreaInsets.trailing
+        } action: { width = $0 }
         .background(.page)
         // Leaving Progress leaves /progress?plan on the web: a plan dialog asked for and not shown
         // yet (no plan, or no date) doesn't open later by surprise.
@@ -183,7 +195,7 @@ struct ReportCardView: View {
     /// same height; narrower, one over the other (`gap-y-8`).
     @ViewBuilder
     private func pair<Lead: View, Trail: View>(@ViewBuilder lead: () -> Lead, @ViewBuilder trail: () -> Trail) -> some View {
-        if lg {
+        if lg && column > 0 {
             let third = max(0, (column - 48) / 3)
             HStack(alignment: .top, spacing: 24) {
                 lead().frame(width: third * 2 + 24).frame(maxHeight: .infinity, alignment: .top)

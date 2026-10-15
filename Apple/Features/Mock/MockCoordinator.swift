@@ -31,7 +31,8 @@ import SwiftUI
 /// One new mock interview's setup: the AI Coach destination's `Route.mockSetup`. `start` is a
 /// suggested interview's id (or an old link's list), `message` the student's first message from
 /// the start screen, `voice` whether the start screen asked for voice; `active` is false while the
-/// screen is kept but not shown.
+/// screen is kept but not shown. The model (thread, open card and draft) comes from the window's
+/// `MockRetention` under the web's key, so Back or the AI Coach tab and back finds it as it was (M-09).
 struct MockCoordinator: View {
     let start: String?
     let message: String?
@@ -49,6 +50,7 @@ struct MockCoordinator: View {
     @Environment(ProgressStore.self) private var progress
     @Environment(RoleStore.self) private var roles
     @Environment(Router.self) private var router
+    @Environment(MockRetention.self) private var retention
     @State private var model: MockCoordinatorModel?
 
     var body: some View {
@@ -60,12 +62,16 @@ struct MockCoordinator: View {
             }
         }
         .onAppear {
-            guard model == nil else { return }
-            let router = self.router
-            model = MockCoordinatorModel(
-                start: start, appRole: roles.role, progress: progress, catalog: catalog,
-                onStart: { id in router.replace(with: .mock(id: id)) }
-            )
+            let (router, roles, progress, catalog, start) = (self.router, self.roles, self.progress, self.catalog, self.start)
+            let kept = retention.setup(for: MockRetention.SetupKey(start: start, message: message)) {
+                MockCoordinatorModel(
+                    start: start, appRole: roles.role, progress: progress, catalog: catalog,
+                    onStart: { id in router.replace(with: .mock(id: id)) }
+                )
+            }
+            // A kept setup may have missed a change of the app's role while away.
+            kept.appRole = roles.role
+            model = kept
         }
         // The app's role orders the role card ("your current role"); it never changes this setup.
         .onChange(of: roles.role) { _, role in model?.appRole = role }
@@ -212,6 +218,8 @@ struct MockCoordinator: View {
     private(set) var turns: [Progress.SetupTurn]
     /// Shown (the web's `activeRef`): nothing starts while away.
     var active = true
+    /// The composer's words, kept with the setup while away (ModeRetention.test.tsx).
+    var draft = ""
 
     private let catalog: Catalog
     private let progress: ProgressStore
@@ -565,7 +573,7 @@ struct MockCoordinator: View {
 // MARK: - The screen
 
 private struct MockSetupScreen: View {
-    let model: MockCoordinatorModel
+    @Bindable var model: MockCoordinatorModel
     let message: String?
     let voice: Bool
     let active: Bool
@@ -574,7 +582,6 @@ private struct MockSetupScreen: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var audio = ConversationVoice()
-    @State private var text = ""
     /// On a phone the open card replaces the composer; "Type instead" swaps them.
     @State private var ownWords = false
     @State private var size: CGSize = .zero
@@ -586,7 +593,7 @@ private struct MockSetupScreen: View {
     private static let cardID = "mock-setup-card"
 
     private var dictating: Bool { audio.speech.listening }
-    private var shown: String { dictating ? audio.speech.transcript : text }
+    private var shown: String { dictating ? audio.speech.transcript : model.draft }
     /// The composer is in use: typing, dictating or voice (the web's `data-own-words`).
     private var inOwnWords: Bool { ownWords || audio.voiceActive || dictating }
     /// The workspace's gutter (`clamp(28px, 3.5vw, 64px)`, 12 px on phones).
@@ -644,9 +651,13 @@ private struct MockSetupScreen: View {
         .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
         .background(.page)
         .coachBreadcrumb(.mock, current: "Setup", maxWidth: 820, gutter: gutter)
-        .conversationVoice(audio, draft: $text, reply: model.lastAgentText, active: active)
+        .conversationVoice(audio, draft: $model.draft, reply: model.lastAgentText, active: active)
         .onChange(of: active, initial: true) { _, on in model.active = on }
-        .onAppear { model.active = active }
+        .onAppear {
+            model.active = active
+            // A kept draft comes back in the composer, not behind the phone's card.
+            if swaps && !model.draft.isEmpty { ownWords = true }
+        }
         .onDisappear { model.active = false }
         .task { openFromStart() }
     }
@@ -797,7 +808,7 @@ private struct MockSetupScreen: View {
         let message = shown.trimmingCharacters(in: .whitespacesAndNewlines)
         guard active, !message.isEmpty, !model.busy else { return }
         audio.beforeSend()
-        text = ""
+        model.draft = ""
         ownWords = false
         Task { await model.say(message) }
     }
@@ -948,4 +959,5 @@ struct SetupThread: View {
     .environment(ProgressStore(fileURL: nil))
     .environment(RoleStore(defaults: nil))
     .environment(router)
+    .environment(MockRetention())
 }

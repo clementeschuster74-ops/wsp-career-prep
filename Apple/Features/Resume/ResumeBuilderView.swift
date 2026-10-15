@@ -158,7 +158,7 @@ struct ResumeBuilderView: View {
                 .foregroundStyle(.ink)
                 .accessibilityAddTraits(.isHeader)
             if editor.status == .unavailable {
-                Text(ResumeEditor.message(hosted: editor.hosted))
+                Text(ResumeEditor.message(hosted: editor.hosted, regularWidth: isRegularWidth))
                     .font(Self.small(.regular))
                     .lineSpacing(7)
                     .foregroundStyle(.muted)
@@ -485,10 +485,12 @@ struct ResumeBuilderView: View {
         return hosted ? "\(title) couldn’t finish opening" : "\(title) is not connected"
     }
 
-    nonisolated static func message(hosted: Bool) -> String {
-        hosted
-            ? "The editor did not finish opening. Retry, or open it directly. Your saved work is unchanged."
-            : "Open “Start WSP Workspace.command” in the interview folder, then reconnect. Your saved resumes remain on this computer."
+    /// The web's local copy on the Mac, where the workspace runs; on iPhone and iPad it runs on
+    /// another computer, reached through the gateway address.
+    nonisolated static func message(hosted: Bool, regularWidth: Bool, mac: Bool = GatewaySettings.isMac) -> String {
+        if hosted { return "The editor did not finish opening. Retry, or open it directly. Your saved work is unchanged." }
+        if mac { return "Open “Start WSP Workspace.command” in the interview folder, then reconnect. Your saved resumes remain on this computer." }
+        return "Start the Wall Street Prep workspace on your computer and set its address \(GatewaySettings.place(regularWidth: regularWidth, mac: false)), then reconnect. Your saved resumes stay in that workspace."
     }
 
     /// The recovery link: the editor itself when hosted, the full local workspace on this page

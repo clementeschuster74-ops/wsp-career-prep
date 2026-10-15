@@ -70,11 +70,11 @@ struct ChatView: View {
     }
 
     /// The web points to its local launcher ("Start WSP Workspace.command"); natively the Coach is
-    /// reached through the gateway set in More › Gateway.
-    nonisolated static func notConnectedCopy(gateway: Bool) -> String {
+    /// reached through the gateway address, set in `place` (GatewaySettings.place).
+    nonisolated static func notConnectedCopy(gateway: Bool, place: String) -> String {
         gateway
             ? "The gateway didn’t answer. Check that the Wall Street Prep workspace is running, then reconnect. Your saved work stays on this device."
-            : "Add the gateway address in More › Gateway, then reconnect. Your saved work stays on this device."
+            : "Start the Wall Street Prep workspace on your computer and set its address \(place), then reconnect. Your saved work stays on this device."
     }
 
     static let STARTERS = ["Build an IB prep plan", "Quiz a weak area", "Run a mock drill"]
@@ -495,7 +495,7 @@ private struct ChatScreen: View {
                 .font(.custom(TextStyle.Weight.semibold.postScriptName, size: 24, relativeTo: .title2))
                 .foregroundStyle(.ink)
                 .accessibilityAddTraits(.isHeader)
-            Text(ChatModel.notConnectedCopy(gateway: GatewaySettings.baseURL != nil))
+            Text(ChatModel.notConnectedCopy(gateway: GatewaySettings.baseURL != nil, place: GatewaySettings.place(regularWidth: regular)))
                 .font(.custom(TextStyle.Weight.regular.postScriptName, size: 14, relativeTo: .body))
                 .lineSpacing(4)
                 .foregroundStyle(.muted)

@@ -320,7 +320,15 @@ struct SearchView: View {
         .scrollDismissesKeyboard(.interactively)
         .background(.page)
         .navigationTitle("Search")
+        // The field always shows, with nothing searched yet too (the web's SearchDialog always has
+        // it, the empty copy below): pinned under the title, not tucked away until scrolled to.
+        #if os(iOS)
+        .searchable(
+            text: $query, isPresented: $searchFocused,
+            placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search your history"))
+        #else
         .searchable(text: $query, isPresented: $searchFocused, prompt: Text("Search your history"))
+        #endif
         .autocorrectionDisabled()
         #if os(iOS)
         .textInputAutocapitalization(.never)

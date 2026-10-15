@@ -616,6 +616,12 @@ struct ProgressTests {
         var superday = m
         superday.setup = .init(mix: "full", topics: ["Valuation"], source: "bank", difficulty: "hard", length: "superday")
         #expect(P.mockTitle(superday) == "Superday · Full interview")
+        // Native only: an unknown mix or length (a hand-edited backup) shows its raw value, where
+        // the web's mockTitle shows "undefined".
+        var unknown = m
+        unknown.setup.mix = "mixed"
+        unknown.setup.length = "long"
+        #expect(P.mockTitle(unknown) == "mixed · long")
 
         // A score out of range drops that mock, as the web's reader does.
         var broken = m

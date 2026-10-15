@@ -85,4 +85,53 @@ import Testing
         router.goToPage(.questions)
         #expect(!router.showsPlan)
     }
+
+    /// Every navigation counts, the screen already showing too (the iPhone shell closes Search and
+    /// More on it, as the web's search dialog always closes onto its target); a system Back
+    /// through the stack's binding doesn't, and is counted as a back pop instead.
+    @Test func everyNavigationCountsButNotASystemBack() {
+        let router = Router()
+        let chat = Route.chat(thread: "t1")
+        let steps: [() -> Void] = [
+            { router.open(chat) },
+            { router.open(chat) },  // already the top screen
+            { router.replace(with: chat) },
+            { router.push(.mockHome) },
+            { router.replaceTop(with: .mockHome) },
+            { CoachMode.goToStart(router) },
+            { CoachMode.goToStart(router) },  // already on the start
+            { _ = router.openLink(DeepLinks.Location("/questions"), in: .empty) },
+            { router.goToPage(.questions) },
+            { router.open(.paperLbo) },
+        ]
+        for (index, step) in steps.enumerated() {
+            let before = router.navigations
+            step()
+            #expect(router.navigations != before, "step \(index)")
+        }
+
+        let before = (navigations: router.navigations, pops: router.backPops)
+        router.path(for: .questions).wrappedValue = []
+        #expect(router.paths[.questions] == [])
+        #expect(router.navigations == before.navigations)
+        #expect(router.backPops == before.pops + 1)
+        // Emptied by the AI Coach tab, not popped: no back pop.
+        router.open(.mockHome)
+        CoachMode.goToStart(router)
+        #expect(router.backPops == before.pops + 1)
+    }
+
+    /// The Mac rebuilds a destination it comes back to (AppShell's `mountedPages`), so the question
+    /// page's Next must be in its stack by then; iPad keeps the screen, so its stack is left alone.
+    @Test func comingBackReopensTheQuestionShownWhereTheScreenIsRebuilt() {
+        let router = Router()
+        let first = Route.question(number: "ACC-1", list: QuestionView())
+        let next = Route.question(number: "ACC-2", list: QuestionView())
+        router.open(first)
+        router.replaceInPlace(first, with: next)
+        router.goToPage(.progress)
+        router.goToPage(.questions)
+        #expect(router.paths[.questions] == [Router.rebuildsHiddenPages ? next : first])
+        #expect(router.shownPaths[.questions] == [next])
+    }
 }
