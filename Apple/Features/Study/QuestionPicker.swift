@@ -521,8 +521,9 @@ struct AttachedQuestion: View {
     /// hover and focus.
     private func headButton<Icon: View>(_ label: String, action: @escaping () -> Void, @ViewBuilder icon: () -> Icon) -> some View {
         Button(action: action) {
+            // The web's size-4 icons at stroke 2: SF 15 medium.
             icon()
-                .font(.system(size: 13, weight: .semibold))
+                .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(Color.iconMuted)
                 .frame(width: 44, height: 44)
                 .contentShape(.circle)
