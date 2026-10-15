@@ -76,23 +76,33 @@ struct AppShellTests {
     /// The iPhone tab bar follows the destination; Resume Builder, Networking and Books sit under
     /// Explore.
     @Test func compactTabs() {
-        #expect(ShellRules.tab(page: .progress, search: false, more: false) == .page(.progress))
-        #expect(ShellRules.tab(page: .coach, search: false, more: false) == .page(.coach))
-        #expect(ShellRules.tab(page: .books, search: false, more: false) == .more)
-        #expect(ShellRules.tab(page: .resume, search: false, more: false) == .more)
-        #expect(ShellRules.tab(page: .questions, search: true, more: false) == .search)
-        #expect(ShellRules.tab(page: .books, search: true, more: false) == .search)
-        #expect(ShellRules.tab(page: .questions, search: false, more: true) == .more)
+        #expect(ShellRules.tab(page: .progress, search: false, explore: false) == .page(.progress))
+        #expect(ShellRules.tab(page: .coach, search: false, explore: false) == .page(.coach))
+        #expect(ShellRules.tab(page: .books, search: false, explore: false) == .explore)
+        #expect(ShellRules.tab(page: .resume, search: false, explore: false) == .explore)
+        #expect(ShellRules.tab(page: .questions, search: true, explore: false) == .search)
+        #expect(ShellRules.tab(page: .books, search: true, explore: false) == .search)
+        #expect(ShellRules.tab(page: .questions, search: false, explore: true) == .explore)
     }
 
-    /// More reopens where the student left it after another tab; the More tab again goes to its list.
-    @Test func moreReopensWhereItWasLeft() {
-        #expect(ShellRules.moreTap(selected: .page(.progress), left: .resume, page: .progress) == .reopen(.resume))
-        #expect(ShellRules.moreTap(selected: .search, left: .books, page: .questions) == .reopen(.books))
-        #expect(ShellRules.moreTap(selected: .search, left: .resume, page: .resume) == .show)
-        #expect(ShellRules.moreTap(selected: .page(.coach), left: nil, page: .coach) == .show)
-        #expect(ShellRules.moreTap(selected: .more, left: .networking, page: .networking) == .list)
-        #expect(ShellRules.moreTap(selected: .more, left: nil, page: .progress) == .list)
+    /// Dismissing search reselects the tab it came from, which shows as it was left (AI Coach
+    /// included, not its start); any other tab is a tab tap.
+    @Test func closingSearchReturnsToItsTab() {
+        #expect(ShellRules.closesSearch(to: .page(.coach), page: .coach, explore: false))
+        #expect(ShellRules.closesSearch(to: .explore, page: .resume, explore: false))
+        #expect(ShellRules.closesSearch(to: .explore, page: .progress, explore: true))
+        #expect(!ShellRules.closesSearch(to: .page(.questions), page: .coach, explore: false))
+        #expect(!ShellRules.closesSearch(to: .page(.progress), page: .progress, explore: true))
+    }
+
+    /// Explore reopens where the student left it after another tab; its tab again goes to its list.
+    @Test func exploreReopensWhereItWasLeft() {
+        #expect(ShellRules.exploreTap(selected: .page(.progress), left: .resume, page: .progress) == .reopen(.resume))
+        #expect(ShellRules.exploreTap(selected: .search, left: .books, page: .questions) == .reopen(.books))
+        #expect(ShellRules.exploreTap(selected: .search, left: .resume, page: .resume) == .show)
+        #expect(ShellRules.exploreTap(selected: .page(.coach), left: nil, page: .coach) == .show)
+        #expect(ShellRules.exploreTap(selected: .explore, left: .networking, page: .networking) == .list)
+        #expect(ShellRules.exploreTap(selected: .explore, left: nil, page: .progress) == .list)
     }
 
     /// Welcome.tsx: only on a plain landing on Progress, once. Like the web, which reads only the
@@ -125,13 +135,13 @@ struct AppShellTests {
     @Test func focusScreensHideTheTabBar() async throws {
         let catalog = try await ContentStore.shared.content()
         #expect(ShellRules.isFocusScreen(.question(number: "ACC-1", list: QuestionView()), in: catalog))
+        #expect(ShellRules.isFocusScreen(.chat(thread: nil), in: catalog))
         #expect(ShellRules.isFocusScreen(.studySession(lesson: "acc-fs-1"), in: catalog))
         #expect(ShellRules.isFocusScreen(.mockSetup(), in: catalog))
         #expect(ShellRules.isFocusScreen(.mock(id: "m1"), in: catalog))
         // An unknown session shows the library, which keeps the tab bar.
         #expect(!ShellRules.isFocusScreen(.studySession(lesson: "no-such-session"), in: catalog))
         #expect(!ShellRules.isFocusScreen(.studyLibrary(topic: nil, status: nil, q: ""), in: catalog))
-        #expect(!ShellRules.isFocusScreen(.chat(thread: nil), in: catalog))
         #expect(!ShellRules.isFocusScreen(.mockHome, in: catalog))
         #expect(!ShellRules.isFocusScreen(.paperLbo, in: catalog))
         #expect(!ShellRules.isFocusScreen(.placementTest(), in: catalog))
