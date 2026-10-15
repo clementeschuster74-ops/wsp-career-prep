@@ -1815,7 +1815,6 @@ private struct CoachDock<Content: View>: View {
     @State private var dragFrom: CGFloat?
     @State private var dragging: CGFloat?
     @State private var hovering = false
-    @FocusState private var gripFocused: Bool
 
     private var maxWidth: CGFloat { CoachWidth.maxWidth(pageWidth) }
     private func fit(_ w: CGFloat) -> CGFloat { CoachWidth.fit(w, window: pageWidth) }
@@ -1833,7 +1832,8 @@ private struct CoachDock<Content: View>: View {
     }
 
     private var grip: some View {
-        let lit = hovering || gripFocused || dragging != nil
+        // The rule lights for the pointer; keyboard focus shows the system's ring.
+        let lit = hovering || dragging != nil
         return ZStack(alignment: .leading) {
             Rectangle().fill(lit ? Color.focus : .clear).frame(width: 3)
             RoundedRectangle(cornerRadius: 1)
@@ -1863,8 +1863,6 @@ private struct CoachDock<Content: View>: View {
         )
         .onTapGesture(count: 2) { saved = nil }
         .focusable()
-        .focused($gripFocused)
-        .focusEffectDisabled()
         .onKeyPress(keys: [.leftArrow, .rightArrow, .home, .end, .return]) { press in
             let step: CGFloat = press.modifiers.contains(.shift) ? 48 : 16
             switch press.key {
