@@ -1360,27 +1360,18 @@ private struct StepButton: View {
 }
 
 extension View {
-    /// The card's Reveal and Back / Next: a system filled capsule, Bankers' Green when it is the
-    /// step to take (Reveal answer, Next once the answer shows), otherwise quiet: Hide answer the
-    /// web's Row Tint pill, Back and Next (`outlined`) its white pill with a Card Border Hover rule
-    /// (QuestionDetail.tsx:229-231). One style that changes only its tint, so a button keeps
-    /// keyboard focus as it flips. Not `.pillButton(prominent ? .brand : .secondary)`: switching its
-    /// kind swaps the button for another (focus is lost) and its label's weight (the label widens as
-    /// it flips).
+    /// The card's Reveal and Back / Next on the shared outline: Bankers' Green when it is the step
+    /// to take (Reveal answer, Next once the answer shows), otherwise quiet: Hide answer the web's
+    /// Row Tint pill, Back and Next (`outlined`) its white pill with a Card Border Hover rule
+    /// (QuestionDetail.tsx:229-231). Only the colours change, so a button keeps keyboard focus as
+    /// it flips and its label never widens.
     fileprivate func studyPill(prominent: Bool, outlined: Bool = false) -> some View {
-        buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
-            #if os(iOS)
-            .controlSize(.large)
-            #endif
-            .tint(prominent ? Color.brand : outlined ? .surface : .row)
-            .foregroundStyle(prominent ? Color.page : .inkStrong)
-            .overlay {
-                Capsule()
-                    .strokeBorder(Color.cardBorderHover)
-                    .opacity(outlined && !prominent ? 1 : 0)
-                    .allowsHitTesting(false)
-            }
+        outlineButton(
+            .capsule,
+            fill: prominent ? Color.brand : outlined ? .surface : .row,
+            border: prominent ? Color.brand : outlined ? .cardBorderHover : .row,
+            foreground: prominent ? Color.page : .inkStrong
+        )
     }
 }
 
