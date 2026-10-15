@@ -28,7 +28,7 @@ struct ReportProblemTests {
     }
 
     /// The web test's `fill`: Unclear explanation, a note, Send.
-    static func fill(_ transport: @escaping ReportProblem.Transport, defaults: UserDefaults = freshDefaults()) async throws -> ReportProblemModel {
+    static func fill(_ transport: @escaping ReportProblem.Transport, defaults: UserDefaults = ReportProblemTests.freshDefaults()) async throws -> ReportProblemModel {
         let catalog = try await ContentStore.shared.content()
         let question = try #require(catalog.question(number: "ACC-3"))
         let model = ReportProblemModel(question: question, transport: transport, defaults: defaults)
@@ -119,12 +119,13 @@ struct ReportProblemTests {
         await model.submit(baseURL: Self.gateway)
         model.note += " "
         await model.submit(baseURL: Self.gateway)
-        let keys = await recorder.requests.map { $0.value(forHTTPHeaderField: "Idempotency-Key") }
+        let requests = await recorder.requests
+        let keys = requests.map { $0.value(forHTTPHeaderField: "Idempotency-Key") }
         #expect(keys.count == 3)
         #expect(keys[0] == keys[1])
         #expect(keys[1] != keys[2])
         // The note goes trimmed; the pseudonym is the same install-wide.
-        let reports = await recorder.requests.compactMap { request -> [String: Any]? in
+        let reports = requests.compactMap { request -> [String: Any]? in
             let body = (try? JSONSerialization.jsonObject(with: request.httpBody ?? Data())) as? [String: Any]
             return body?["report"] as? [String: Any]
         }

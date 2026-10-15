@@ -26,7 +26,9 @@ struct AnswerText: View {
     /// The web's `text.split(/\n+/).filter((p) => p.trim())`. Splits on the scalar `\n`, so a
     /// `\r\n` line end (one Character in Swift) still splits as it does in JavaScript. Paragraphs are
     /// trimmed because HTML drops a paragraph's leading and trailing whitespace when it renders.
-    static func paragraphs(_ text: String) -> [String] {
+    /// Nonisolated: a View is main-actor isolated, and this pure rule is called from tests and
+    /// any context.
+    nonisolated static func paragraphs(_ text: String) -> [String] {
         text.unicodeScalars
             .split(separator: "\n")
             .map { String(Substring($0)).trimmingCharacters(in: .whitespacesAndNewlines) }

@@ -27,7 +27,7 @@ struct APIClientTests {
     }
 
     private static func client(_ transport: @escaping APIClient.Transport, key: String? = "synthetic-owner") -> APIClient {
-        APIClient(base: { gateway }, ownerKey: { _ in key }, transport: transport)
+        APIClient(base: { Self.gateway }, ownerKey: { _ in key }, transport: transport)
     }
 
     private static func post(_ path: String, method: String = "POST") -> URLRequest {

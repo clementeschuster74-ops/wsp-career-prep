@@ -13,6 +13,9 @@ struct KeyPointList: View {
     @ScaledMetric(relativeTo: .body) private var markerGap: CGFloat = 12
     @ScaledMetric(relativeTo: .body) private var dot: CGFloat = 6
     @ScaledMetric(relativeTo: .body) private var markerWidth: CGFloat = 14
+    /// An SF Symbol's triangle runs about 1.2 times its point size wide, so 12 pt fills the web's
+    /// 14 px icon box (lucide's triangle is drawn about 12 px wide in it) without spilling into the gap.
+    @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 12
     /// Lifts the dot off the baseline to sit on the middle of the x-height, as the web's `mt-[8px]`.
     @ScaledMetric(relativeTo: .body) private var dotLift: CGFloat = 2.5
     /// The web's `leading-normal` (1.5) over Inter's own line height.
@@ -31,7 +34,7 @@ struct KeyPointList: View {
             Group {
                 if point.warn {
                     Image(systemName: "exclamationmark.triangle")
-                        .font(.system(size: markerWidth, weight: .semibold))
+                        .font(.system(size: iconSize, weight: .semibold))
                         .foregroundStyle(.levelMedium)
                 } else {
                     Circle()

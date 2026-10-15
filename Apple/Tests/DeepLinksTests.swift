@@ -74,11 +74,17 @@ struct DeepLinksTests {
         #expect(router.takeState([String: Bool].self, for: session) == nil)
     }
 
+    /// A payload stays while its screen is on a stack and goes once the screen is popped, so a
+    /// later visit doesn't resend it.
     @Test @MainActor func statesOffEveryStackAreDropped() {
         let router = Router()
         let session = Route.studySession(lesson: "acc-fs-1", conversation: "new")
         router.open(session, state: "What is EBITDA?")
         router.dropStaleStates()
+        #expect(router.takeState(String.self, for: session) == "What is EBITDA?")
+
+        router.replace(with: session, state: "Walk me through a DCF.")
+        #expect(router.paths[.coach] == [session])
         router.paths[.coach] = []
         router.dropStaleStates()
         #expect(router.takeState(String.self, for: session) == nil)

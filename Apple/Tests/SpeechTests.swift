@@ -52,6 +52,8 @@ struct SpeechTests {
     @Test func recognizerErrorsUseTheWebCopy() {
         #expect(SpeechRecognizer.errorKey(NSError(domain: "kAFAssistantErrorDomain", code: 1110)) == "no-speech")
         #expect(SpeechRecognizer.errorKey(NSError(domain: NSURLErrorDomain, code: NSURLErrorNotConnectedToInternet)) == "network")
+        #expect(SpeechRecognizer.errorKey(NSError(domain: "kLSRErrorDomain", code: 301)) == "aborted")
+        #expect(SpeechRecognizer.errorKey(NSError(domain: "kLSRErrorDomain", code: 201)) == "service-not-allowed")
         #expect(SpeechRecognizer.message(for: "no-speech") == "Didn’t catch anything. Try again, a little closer to the mic.")
         #expect(SpeechRecognizer.message(for: SpeechRecognizer.errorKey(NSError(domain: "x", code: 1))) == "Something went wrong with the mic.")
     }

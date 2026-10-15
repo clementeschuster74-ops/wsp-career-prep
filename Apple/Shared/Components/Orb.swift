@@ -62,6 +62,9 @@ struct Orb: View {
         }
         .frame(width: side, height: side)
         .clipShape(Circle())
+        // One layer, as CSS opacity makes one: thinking's 0.85 dims the finished orb, not the sphere
+        // and each cloud on their own (which would let the clouds over-brighten through it).
+        .compositingGroup()
         // Only a state change moves these (web: 300ms transitions on --orb-base, --orb-swell and
         // opacity); the breath's own position comes from the clock every frame.
         .animation(Motion.resolved(Motion.morph, reduceMotion: reduceMotion)) { content in

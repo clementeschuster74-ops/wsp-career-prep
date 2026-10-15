@@ -1,7 +1,7 @@
 import Foundation
 
-/// The study plan's contract (src/data/planSchema.ts): the request the app sends `/api/plan`, the
-/// rule-based plan and the check every plan must pass, whether DeepSeek or the rules made it.
+/// The study plan's contract (src/data/planSchema.ts): the request the app sends `/api/plan` and
+/// the check every plan must pass, whether DeepSeek or the rules (Plan.swift) made it.
 /// Pure functions only. JSON values are read as `Progress.Raw`, the way the web reads `unknown`.
 enum PlanSchema {
     static let WEEKLY_GOALS = [10, 20, 30, 50]

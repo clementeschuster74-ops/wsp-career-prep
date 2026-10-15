@@ -92,6 +92,8 @@ struct GoalsStoreTests {
             #expect(GoalsStore.daysUntil("2027-01-05", at) == 83)
             // new Date(2026, 9, 32) rolls over to Nov 1.
             #expect(GoalsStore.daysUntil("2026-10-32", at) == 18)
+            // new Date(50, 0, 1) is Jan 1, 1950.
+            #expect(GoalsStore.daysUntil("0050-01-01", at) == -28045)
         }
     }
 
@@ -104,5 +106,6 @@ struct GoalsStoreTests {
         #expect(GoalsStore.interviewLine("2026-10-14", "Lazard", at) == "Interview today. Good luck.")
         #expect(GoalsStore.interviewLine("2026-10-13", "Lazard", at) == "Your interview on Tue, Oct 13 has passed. Update the date.")
         #expect(GoalsStore.interviewLine("2027-01-05", "", at) == "Interview in 83 days · Tue, Jan 5")
+        #expect(GoalsStore.interviewLine("0050-01-01", "", at) == "Your interview on Sun, Jan 1 has passed. Update the date.")
     }
 }

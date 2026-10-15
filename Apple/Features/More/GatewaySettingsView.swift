@@ -8,12 +8,16 @@ import SwiftUI
 /// Pushed from the More tab and shown in the Mac Settings window; it has no route of its own.
 struct GatewaySettingsView: View {
     @State private var model = GatewaySettingsModel()
+    @FocusState private var focus: Field?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    private enum Field { case address, key }
 
     var body: some View {
         Form {
             SwiftUI.Section {
                 TextField("Gateway address", text: $model.address, prompt: Text("https://").foregroundStyle(Color(Token.placeholder)))
+                    .labelsHidden()
                     .textStyle(.body)
                     .foregroundStyle(.ink)
                     .autocorrectionDisabled()
@@ -23,7 +27,8 @@ struct GatewaySettingsView: View {
                     .textInputAutocapitalization(.never)
                     #endif
                     .submitLabel(.done)
-                    .onSubmit { model.save() }
+                    .focused($focus, equals: .address)
+                    .onSubmit(save)
                     .frame(minHeight: 44)
             } header: {
                 heading("Gateway address")
@@ -35,15 +40,16 @@ struct GatewaySettingsView: View {
             if model.hasAddress {
                 SwiftUI.Section {
                     SecureField("Owner key", text: $model.key, prompt: Text("Optional").foregroundStyle(Color(Token.placeholder)))
+                        .labelsHidden()
                         .textStyle(.body)
                         .foregroundStyle(.ink)
                         .autocorrectionDisabled()
                         #if os(iOS)
-                        .textContentType(.password)
                         .textInputAutocapitalization(.never)
                         #endif
                         .submitLabel(.done)
-                        .onSubmit { model.save() }
+                        .focused($focus, equals: .key)
+                        .onSubmit(save)
                         .frame(minHeight: 44)
                 } header: {
                     heading("Owner key")
@@ -54,16 +60,36 @@ struct GatewaySettingsView: View {
                 .transition(Motion.transition(reduceMotion: reduceMotion))
             }
 
+            #if os(macOS)
+            // The Settings window has no navigation bar for the toolbar's Save.
+            SwiftUI.Section {
+                Button("Save", action: save)
+                    .buttonStyle(.primary)
+                    .disabled(!model.changed)
+                    .keyboardShortcut("s", modifiers: .command)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+            }
+            .listRowBackground(Color(Token.page))
+            #endif
+
             if model.savedOrigin != nil {
                 SwiftUI.Section {
                     status
-                    Button("Check connection") {
+                    Button {
                         Task { await model.check() }
+                    } label: {
+                        SwiftUI.Label {
+                            Text("Check connection")
+                                .textStyle(.body)
+                                .foregroundStyle(.ink)
+                        } icon: {
+                            Image(systemName: "arrow.clockwise")
+                                .foregroundStyle(.iconMuted)
+                        }
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .contentShape(.rect)
                     }
-                    .textStyle(.body)
-                    .foregroundStyle(.ink)
-                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                    .contentShape(.rect)
+                    .buttonStyle(.plain)
                     .disabled(model.status == .checking)
                 } header: {
                     heading("Connection")
@@ -75,25 +101,39 @@ struct GatewaySettingsView: View {
         .scrollContentBackground(.hidden)
         .background(.page)
         .navigationTitle("Gateway")
+        #if os(iOS)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Save") { model.save() }
+                Button("Save", action: save)
                     .disabled(!model.changed)
                     .keyboardShortcut("s", modifiers: .command)
             }
         }
+        #endif
         .motion(Motion.disclosure, value: model.hasAddress)
         .motion(Motion.reveal, value: model.status)
         .sensoryFeedback(.success, trigger: model.saves)
+        .onChange(of: model.status) { _, status in
+            if let result = Self.result(status) { AccessibilityNotification.Announcement(result.text).post() }
+        }
         .task { await model.check() }
+    }
+
+    /// Saves, then moves focus to the field whose problem stopped the save and reads it out.
+    private func save() {
+        model.save()
+        if let problem = model.addressProblem {
+            focus = .address
+            AccessibilityNotification.Announcement(problem).post()
+        } else if let problem = model.keyProblem {
+            focus = .key
+            AccessibilityNotification.Announcement(problem).post()
+        }
     }
 
     /// The last check's result in one line, with an icon so it never rests on color alone.
     @ViewBuilder private var status: some View {
-        switch model.status {
-        case .unchecked:
-            EmptyView()
-        case .checking:
+        if model.status == .checking {
             HStack(spacing: 10) {
                 ProgressView()
                     .controlSize(.small)
@@ -103,31 +143,29 @@ struct GatewaySettingsView: View {
             }
             .frame(minHeight: 44)
             .accessibilityElement(children: .combine)
-        case .reached(let ai):
-            line(
-                ai ? "checkmark.circle" : "exclamationmark.circle",
-                ai ? "Connected. AI is on." : "Connected, but AI isn't set up on this gateway.",
-                ai ? .brand : .shaky)
-        case .unreachable:
-            line(
-                "wifi.exclamationmark",
-                "Couldn't reach the gateway. The app works without AI until it's back.",
-                .weak)
+        } else if let result = Self.result(model.status) {
+            SwiftUI.Label {
+                Text(result.text)
+                    .textStyle(.body)
+                    .foregroundStyle(.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+            } icon: {
+                Image(systemName: result.symbol)
+                    .foregroundStyle(result.tint)
+            }
+            .frame(minHeight: 44, alignment: .leading)
+            .accessibilityElement(children: .combine)
         }
     }
 
-    private func line(_ symbol: String, _ text: String, _ tint: Color) -> some View {
-        SwiftUI.Label {
-            Text(text)
-                .textStyle(.body)
-                .foregroundStyle(.ink)
-                .fixedSize(horizontal: false, vertical: true)
-        } icon: {
-            Image(systemName: symbol)
-                .foregroundStyle(tint)
+    /// A finished check's icon, line and tint; nil before one finishes.
+    private static func result(_ status: GatewaySettingsModel.Status) -> (symbol: String, text: String, tint: Color)? {
+        switch status {
+        case .unchecked, .checking: nil
+        case .reached(ai: true): ("checkmark.circle", "Connected. AI is on.", Color.brand)
+        case .reached(ai: false): ("exclamationmark.circle", "Connected, but AI isn't set up on this gateway.", Color.shaky)
+        case .unreachable: ("wifi.exclamationmark", "Couldn't reach the gateway. The app works without AI until it's back.", Color.weak)
         }
-        .frame(minHeight: 44, alignment: .leading)
-        .accessibilityElement(children: .combine)
     }
 
     private func heading(_ text: String) -> some View {
@@ -197,6 +235,7 @@ struct GatewaySettingsView: View {
     func save() {
         addressProblem = nil
         keyProblem = nil
+        guard changed else { return }
         guard hasAddress else {
             GatewaySettings.save(nil)
             OwnerKey.remove()
@@ -220,6 +259,8 @@ struct GatewaySettingsView: View {
         }
         if key.isEmpty ? !OwnerKey.remove() : !OwnerKey.save(key, for: origin) {
             keyProblem = "Couldn't save the owner key in the Keychain. Try again."
+            // Saving removes the old key first, so it may be gone now.
+            savedKey = savedOrigin.flatMap { OwnerKey.read(for: $0) } ?? ""
             return
         }
         GatewaySettings.save(origin)

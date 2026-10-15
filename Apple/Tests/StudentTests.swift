@@ -43,6 +43,8 @@ struct StudentTests {
         #expect(Student.joinedMonth("2025-09-01") == "Sep 2025")
         #expect(Student.joinedMonth("2026-13-01") == "Jan 2027")
         #expect(Student.joinedMonth("2026-00-01") == "Dec 2025")
+        #expect(Student.joinedMonth("0099-05-01") == "May 1999")
+        #expect(Student.joinedMonth("0000-00-01") == "Dec 1899")
     }
 
     @Test func savesTodayOnceThenKeepsIt() {

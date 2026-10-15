@@ -80,9 +80,12 @@ enum CoachChats {
         return date.map { ($0.timeIntervalSince1970 * 1000).rounded() }
     }
 
-    /// `new Date(ms).toISOString()`.
+    /// `new Date(ms).toISOString()` for whole milliseconds. The milliseconds are written from `ms`
+    /// itself, since formatting `ms / 1000` as a `Date` can come out one millisecond short.
     static func stamp(_ ms: Double) -> String {
-        Date.ISO8601FormatStyle(includingFractionalSeconds: true).format(Date(timeIntervalSince1970: ms / 1000))
+        let seconds = (ms / 1000).rounded(.down)
+        let whole = Date.ISO8601FormatStyle().format(Date(timeIntervalSince1970: seconds))
+        return "\(whole.dropLast()).\(String(format: "%03d", Int(ms - seconds * 1000)))Z"
     }
 
     /// A saved thread, or nil when it lacks what a thread needs. Messages that don't read are dropped.
@@ -162,8 +165,11 @@ enum CoachChats {
         change(&next)
         next.id = was.id
         next.createdAt = was.createdAt
+        // At least a millisecond after the last change, so a chat used the moment it was opened
+        // isn't taken for an untouched one.
+        let last = CoachChats.dateParse(.string(was.updatedAt)) ?? 0
         next.updatedAt = next.title != was.title || next.messages != was.messages
-            ? CoachChats.stamp(Progress.now()) : was.updatedAt
+            ? CoachChats.stamp(max(Progress.now(), last + 1)) : was.updatedAt
         guard next != was else { return }
         var all = threads
         all[i] = next

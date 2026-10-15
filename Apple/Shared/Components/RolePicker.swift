@@ -13,9 +13,13 @@ struct RolePicker: View {
     #if os(iOS)
     @Environment(\.horizontalSizeClass) private var sizeClass
     #endif
+    /// Counts this picker's own choices, so a role changed elsewhere (the profile menu, which has
+    /// its own haptic) doesn't tap twice.
+    @State private var picks = 0
 
     /// iPad and Mac have room for the web's "Preparing for" before the role; an iPhone's toolbar
-    /// shows the role alone and keeps "Preparing for" as the menu's heading.
+    /// shows the role alone (the web drops the words on narrow screens too) and keeps
+    /// "Preparing for" as the menu's heading.
     private var showsPrefix: Bool {
         #if os(iOS)
         sizeClass != .compact
@@ -27,7 +31,11 @@ struct RolePicker: View {
     var body: some View {
         SwiftUI.Menu {
             SwiftUI.Section("Preparing for") {
-                Picker("Role", selection: Binding(get: { roleStore.role }, set: { roleStore.setRole($0) })) {
+                Picker("Role", selection: Binding(get: { roleStore.role }, set: { next in
+                    guard next != roleStore.role else { return }
+                    roleStore.setRole(next)
+                    picks += 1
+                })) {
                     ForEach(Curriculum.ROLES, id: \.self) { role in
                         Text(verbatim: role).tag(role)
                     }
@@ -36,26 +44,13 @@ struct RolePicker: View {
                 .labelsHidden()
             }
         } label: {
-            HStack(spacing: 6) {
-                if showsPrefix {
-                    Text("Preparing for")
-                        .textStyle(.caption)
-                        .foregroundStyle(.muted)
-                }
-                Text(verbatim: roleStore.role)
-                    .textStyle(showsPrefix ? .label : .body)
-                    .foregroundStyle(.inkStrong)
-                Image(systemName: "chevron.down")
-                    .imageScale(.small)
-                    .foregroundStyle(.iconMuted)
-                    .accessibilityHidden(true)
-            }
-            .lineLimit(1)
-            .frame(minHeight: 44)
-            .contentShape(Rectangle())
-            // Bars don't grow past the largest standard size; the large content viewer shows the
-            // whole label at accessibility sizes, as system bar items do.
-            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            label
+                .lineLimit(1)
+                .frame(minHeight: 44)
+                .contentShape(Rectangle())
+                // Bars don't grow past the largest standard size; the large content viewer shows
+                // the whole label at accessibility sizes, as system bar items do.
+                .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
         .menuIndicator(.hidden)
         .accessibilityLabel("Role")
@@ -63,14 +58,33 @@ struct RolePicker: View {
         #if os(iOS)
         .accessibilityShowsLargeContentViewer {
             SwiftUI.Label {
-                Text(verbatim: "Preparing for \(roleStore.role)")
+                Text("Preparing for \(roleStore.role)")
             } icon: {
                 Image(systemName: "target")
             }
         }
         #endif
-        .help(Text(verbatim: "Preparing for \(roleStore.role)"))
-        .sensoryFeedback(.selection, trigger: roleStore.role)
+        .help(Text("Preparing for \(roleStore.role)"))
+        .sensoryFeedback(.selection, trigger: picks)
+    }
+
+    /// One `Text` rather than a stack: menu labels on the Mac keep only text and images, so a stack
+    /// of views could lose the role. The web's 13px medium role (16px on phones) after the muted
+    /// 12px words, with its chevron. Styles have no tracking at these sizes, so the fonts carry
+    /// everything `.textStyle` would.
+    private var label: Text {
+        let style: TextStyle = showsPrefix ? .label : .body
+        let role = Text(verbatim: roleStore.role)
+            .font(style.font)
+            .foregroundStyle(.inkStrong)
+        let chevron = Text(Image(systemName: "chevron.down"))
+            .font(style.font)
+            .foregroundStyle(.iconMuted)
+        guard showsPrefix else { return Text("\(role) \(chevron)") }
+        let prefix = Text("Preparing for")
+            .font(TextStyle.caption.font)
+            .foregroundStyle(.muted)
+        return Text("\(prefix) \(role) \(chevron)")
     }
 }
 
