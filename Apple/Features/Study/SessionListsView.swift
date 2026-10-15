@@ -454,7 +454,7 @@ private struct SessionPickUpRow: View {
                         meter.frame(width: 140)
                         whenText.frame(width: 88, alignment: .trailing)
                         Image(systemName: "arrow.right")
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.system(size: 15, weight: .medium))
                             .foregroundStyle(.iconMuted)
                             .frame(width: 16)
                             .accessibilityHidden(true)
