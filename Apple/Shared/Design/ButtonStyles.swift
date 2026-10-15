@@ -1,5 +1,50 @@
 import SwiftUI
 
+/// The web's four pill buttons (src/components/shared/buttons.ts) as the system's buttons, in the
+/// web's colours and type: Ink Strong and Bankers' Green filled (`.borderedProminent`), the hairline
+/// one (`.bordered`) and the bare one (`.borderless`), all capsules. Disabled, hover, press and focus
+/// are the system's. For a full-width action add `.controlSize(.large)` and a full-width label.
+///
+///     Button("Start a mock interview", action: start).pillButton(.brand)
+enum PillKind: Sendable {
+    /// Ink Strong fill: the main action.
+    case primary
+    /// Bankers' Green fill: the key action in a flow (start, send, reveal).
+    case brand
+    /// The quiet actions beside them.
+    case secondary
+    /// No fill at rest (Edit goals, Cancel, Stop for now).
+    case quiet
+}
+
+extension View {
+    /// One of the web's pill buttons on the system's button styles. See `PillKind`.
+    func pillButton(_ kind: PillKind) -> some View {
+        modifier(PillButtonModifier(kind: kind))
+    }
+}
+
+private struct PillButtonModifier: ViewModifier {
+    let kind: PillKind
+
+    func body(content: Content) -> some View {
+        styled(content)
+            .buttonBorderShape(.capsule)
+            // Medium for the filled kinds, regular for the others, at the label size, as on the web.
+            .font(.inter(kind == .primary || kind == .brand ? .medium : .regular, size: TextStyle.label.size, relativeTo: .footnote))
+    }
+
+    @ViewBuilder private func styled(_ content: Content) -> some View {
+        switch kind {
+        case .primary: content.buttonStyle(.borderedProminent).tint(.inkStrong).foregroundStyle(.onInk)
+        // Page, not white: white on the dark theme's lighter green fails contrast.
+        case .brand: content.buttonStyle(.borderedProminent).tint(.brand).foregroundStyle(.page)
+        case .secondary: content.buttonStyle(.bordered).tint(.ink)
+        case .quiet: content.buttonStyle(.borderless).tint(.cardBody)
+        }
+    }
+}
+
 /// The app's text buttons (src/components/shared/buttons.ts): one pill shape, sized to its label,
 /// 36 pt tall on the Mac and 44 pt on iPhone and iPad (the web's touch size). A call site that
 /// needs another width passes it on the label (`Text(…).frame(maxWidth: .infinity)`). The focus
@@ -134,6 +179,20 @@ private struct PillLabelStyle: LabelStyle {
             configuration.title
         }
     }
+}
+
+#Preview("System pills") {
+    VStack(spacing: 16) {
+        Button("Start a mock interview") {}.pillButton(.brand)
+        Button("Check answer") {}.pillButton(.primary)
+        Button("Show solution") {}.pillButton(.secondary)
+        Button("Edit goals") {}.pillButton(.quiet)
+        Button("Check answer") {}.pillButton(.primary).disabled(true)
+        Button("Start drill") {}.pillButton(.brand).controlSize(.large)
+    }
+    .padding(24)
+    .frame(maxWidth: .infinity, maxHeight: .infinity)
+    .background(.page)
 }
 
 #Preview {
