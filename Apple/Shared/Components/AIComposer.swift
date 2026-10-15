@@ -5,7 +5,7 @@ import AppKit
 
 // One composer for every AI conversation (src/components/shared/AIComposer.tsx + AIComposer.css):
 // drills, the AI Coach's Chat and start screen, study sessions and mock interviews. Its host puts
-// it in `.safeAreaInset(edge: .bottom)` with `.scrollDismissesKeyboard(.interactively)`, so it
+// it in `.safeAreaBar(edge: .bottom)` with `.scrollDismissesKeyboard(.interactively)`, so it
 // rides above the keyboard; never an overlay.
 //
 // Dictating, it turns into a recorder, as in ChatGPT: Cancel (the words go, the draft comes back)
