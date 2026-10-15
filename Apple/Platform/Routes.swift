@@ -242,11 +242,18 @@ enum Routes {
             // The old Practice tools page redirects to a bare /questions.
             let at = pageOf(path) == .practiceTools ? DeepLinks.Location(WebPage.questionBank.path) : location
             var view = readQuestionView(at)
+            // One set is its own screen over the Sets tab; a question in it opens over that screen,
+            // so Back goes to the set, as it does after Practice in order.
+            let set = view.set.flatMap { $0.isEmpty ? nil : $0 }
+            let setPath: [Route] = set.map { [Route.studySet(id: $0)] } ?? []
             // Numbers are upper case, so this is the web's case-insensitive lookup.
             if let number = subpath(at.path, .questionBank)?.uppercased() {
                 return Target(page: .questions,
-                              path: [.question(number: number, list: view, drill: at.get("drill") == "1")],
-                              questionView: view)
+                              path: setPath + [.question(number: number, list: view, drill: at.get("drill") == "1")],
+                              questionView: set == nil ? view : StudySets.setView(""))
+            }
+            if set != nil {
+                return Target(page: .questions, path: setPath, questionView: StudySets.setView(""))
             }
             // A bare /questions opens on your list.
             view.yours = view.yours || at.params.isEmpty

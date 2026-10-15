@@ -332,7 +332,7 @@ enum ShellRules {
         switch route {
         case .question, .chat, .mockSetup: true
         case .studySession(let lesson, _, _, _, _): Sessions.findLesson(lesson, in: catalog) != nil
-        case .paperLbo, .placementTest, .studyLibrary, .mockHome, .mock: false
+        case .paperLbo, .studySet, .placementTest, .studyLibrary, .mockHome, .mock: false
         }
     }
 
@@ -417,6 +417,8 @@ private struct RouteDestination: View {
         case .paperLbo:
             // The Question Bank on its Paper LBO tab (App.tsx: /paper-lbo is the bank's tab).
             QuestionBankView(paperLbo: true)
+        case .studySet(let id):
+            StudySetScreen(id: id)
         case .placementTest(let new):
             PlacementTestView(new: new)
         case .chat:

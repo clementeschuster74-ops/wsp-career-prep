@@ -5,14 +5,14 @@ import SwiftUI
 // questions, Sets, Paper LBO), then the tab's content: Your list and All questions with their topic
 // chips, search, the Mastered, Weak and Starred toggles, the Filters menu and its chips, and the
 // questions as one continuous list with their count at the top (no pages or page size, Q-29); My
-// questions with Add question; Sets (StudySetsView); Paper LBO (PaperLboView). Everything the list
-// shows lives in `router.questionView`, as the web keeps it in the URL: a filter, search, sort or
-// topic change replaces it (no push) and takes the list back to its top (Q-95). Opening a question
-// (a row's Open) pushes `.question(number:list:)` with the list it steps through (QuestionRow does
-// the push); coming back finds the list where it was, even if this root was re-created meanwhile
-// (Q-28: the top row is kept per window in SceneStorage as the list scrolls). The rules are
-// `enum QuestionBank` below, pinned to the web's rendered page by QuestionBankTests
-// (Apple/scripts/goldens/question-bank.goldens.tsx).
+// questions with Add question; Sets (StudySetsView, each set pushed as StudySetScreen); Paper LBO
+// (PaperLboView). Everything the list shows lives in `router.questionView`, as the web keeps it in
+// the URL: a filter, search, sort or topic change replaces it (no push) and takes the list back to
+// its top (Q-95). Opening a question (a row's Open) pushes `.question(number:list:)` with the list
+// it steps through (QuestionRow does the push); coming back finds the list where it was, even if
+// this root was re-created meanwhile (Q-28: the top row is kept per window in SceneStorage as the
+// list scrolls). The rules are `enum QuestionBank` below, pinned to the web's rendered page by
+// QuestionBankTests (Apple/scripts/goldens/question-bank.goldens.tsx).
 //
 // Built from SwiftUI's own controls, styled to the web: the view tabs are a segmented Picker (a menu
 // Picker where five segments don't fit: 320 pt, accessibility sizes), the study states are
@@ -512,9 +512,7 @@ struct QuestionBankView: View {
             if paperLbo || view.paperLbo == true {
                 lboPage
             } else if view.set != nil {
-                StudySetsView(view: Binding(get: { router.questionView }, set: { router.questionView = $0 })) {
-                    header(.sets)
-                }
+                StudySetsView { header(.sets) }
             } else {
                 listPage
                     // iPad and Mac: Your list's and All questions' search is the toolbar's field.
