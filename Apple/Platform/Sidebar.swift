@@ -415,7 +415,6 @@ struct ChatListRow: View {
                 .font(.inter(.regular, size: 14, relativeTo: .body))
                 .foregroundStyle(active ? Color.inkStrong : .ink)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
-                .padding(.leading, 16)
                 .padding(.trailing, pin == nil ? 16 : 44)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(.rect)
@@ -673,7 +672,8 @@ struct ChatHistorySections: View {
                 pin: pin,
                 focus: $focus
             )
-            .listRowInsets(EdgeInsets())
+            // The list's own leading inset is zero here, so the titles keep the web's 16 pt (px-4).
+            .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 0))
             .listRowSeparator(.hidden)
             .listRowBackground(chatRowBackground(active: active))
             .swipeActions(edge: .trailing) {
