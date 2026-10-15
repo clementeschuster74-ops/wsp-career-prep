@@ -8,12 +8,14 @@ import SwiftUI
 // so it has no port.
 //
 // iPhone (the web at 375 px): nothing moved. The meta line wraps onto a second row when it doesn't
-// fit, as the web's phone `.question-meta` does. A chip is 28 pt tall on the Mac and 44 pt on
-// iPhone and iPad, as the web's touch rule (index.css `(max-width: 700px), (pointer: coarse)`)
-// draws it. Sizes are the web's: the meta line 13 px regular, a chip 12 px medium, "Also asked as"
-// 12 px medium in a row (13 px semibold on the question page) over 14 px wordings.
+// fit, as the web's phone `.question-meta` does. A chip is the system's bordered capsule button:
+// the large control size on iPhone and iPad, at least 44 pt as the web's touch rule (index.css
+// `(max-width: 700px), (pointer: coarse)`) draws it, and the system size on the Mac. Sizes are the
+// web's: the meta line 13 px regular, a chip 12 px medium, "Also asked as" 12 px medium in a row
+// (13 px semibold on the question page) over 14 px wordings.
 //
-// Native touches: the chip's chevron turns and the wordings open with Motion's disclosure spring
+// Native touches: the chip is the system's button, with its press, hover and focus; its chevron
+// turns and the wordings open with Motion's disclosure spring
 // (at once, or a fade, with Reduce Motion on). The marks stay the web's own outlines (MarkIcon), so
 // SF symbol effects don't apply to them; a pressed mark grows instead (`markGrow`).
 
@@ -458,10 +460,12 @@ struct MetaFlow: Layout {
 
 // MARK: - Toggle chip and wordings
 
-/// A part of a question that opens in place ("N wordings", "Full answer"): an outlined chip whose
-/// chevron turns while it's open (at once with Reduce Motion on). The question page and each list
-/// row use it; `onToggle` runs in the disclosure motion, so what it opens eases in with it.
-/// `icon` is an SF Symbol name.
+/// A part of a question that opens in place ("N wordings", "Full answer"): the system's bordered
+/// capsule button (the web's outlined chip, `secondaryButton` cut down to `h-7`) in the web's 12 pt
+/// medium Ink, whose chevron turns while it's open (at once with Reduce Motion on). Press, hover and
+/// focus are the system's. On iPhone and iPad it is the large control size, the web's 44 pt touch
+/// rule; the Mac keeps the system size. The question page and each list row use it; `onToggle` runs
+/// in the disclosure motion, so what it opens eases in with it. `icon` is an SF Symbol name.
 struct ToggleChip: View {
     let icon: String
     let label: String
@@ -477,65 +481,22 @@ struct ToggleChip: View {
             HStack(spacing: 6) {
                 MetaSymbol(icon).foregroundStyle(.iconMuted)
                 Text(verbatim: label)
+                    // `text-[12px] font-medium`.
+                    .font(.inter(.medium, size: 12, relativeTo: .caption))
+                    .foregroundStyle(.ink)
                 MetaSymbol("chevron.down")
                     .foregroundStyle(.iconMuted)
                     .rotationEffect(.degrees(open ? 180 : 0))
                     .transaction { if reduceMotion { $0.animation = nil } }
             }
         }
-        .buttonStyle(ChipStyle())
+        .buttonStyle(.bordered)
+        .buttonBorderShape(.capsule)
+        .tint(.ink)
         #if os(iOS)
-        // The chip's own Row Tint is its pointer effect on iPad, as on the web.
-        .hoverEffectDisabled()
+        .controlSize(.large)
         #endif
         .accessibilityValue(Text(verbatim: open ? "Expanded" : "Collapsed"))
-    }
-}
-
-/// The web's `secondaryButton` cut down to a 28 pt chip (`h-7 min-h-7`): Surface with a Hairline
-/// Hover outline and Ink text, Row Tint and Ink Strong under the pointer or a finger. On iPhone and
-/// iPad it is 44 pt tall, the chip itself and not only its target, as index.css's touch rule
-/// (`min-height: 44px` on every workspace button) draws it at 375 px and on any touch screen.
-private struct ChipStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        ChipLabel(configuration: configuration)
-    }
-}
-
-private struct ChipLabel: View {
-    let configuration: ButtonStyleConfiguration
-    @Environment(\.isFocused) private var isFocused
-    @State private var hovering = false
-    @ScaledMetric(relativeTo: .caption) private var chipHeight: CGFloat = 28
-    /// 28 pt on the Mac; at least 44 on touch, growing as the 28 pt chip does with Dynamic Type.
-    private var height: CGFloat {
-        #if os(iOS)
-        return max(44, chipHeight)
-        #else
-        return chipHeight
-        #endif
-    }
-
-    var body: some View {
-        let lit = hovering || configuration.isPressed
-        configuration.label
-            // `text-[12px] font-medium`.
-            .font(.custom(TextStyle.Weight.medium.postScriptName, size: 12, relativeTo: .caption))
-            .foregroundStyle(lit ? Color.inkStrong : .ink)
-            .padding(.horizontal, 10)
-            .frame(minHeight: height)
-            .background {
-                Capsule().fill(lit ? Color.row : .surface)
-                    .overlay { Capsule().strokeBorder(.cardBorderHover, lineWidth: 1) }
-            }
-            // DESIGN.md's ring: 2 pt Progress Green, 3 pt outside the chip, never animated.
-            .overlay {
-                if isFocused { Capsule().strokeBorder(.focus, lineWidth: 2).padding(-5) }
-            }
-            .motion(Motion.feedback, value: lit)
-            .contentShape(Capsule())
-            .focusEffectDisabled()
-            .onHover { hovering = $0 }
     }
 }
 
