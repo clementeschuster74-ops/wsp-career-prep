@@ -587,7 +587,7 @@ All rows are phase 5, outside this session, waiting on plan §8 item 6 (native r
 | RB-10 | Job moved to Interviewing sets Progress interview date and bank (validated) | src/components/resume/ResumeBuilder.tsx:11-21,93-106 | Writes goals in store | Same | 5 | planned |
 | RB-11 | Networking: own nav item and URL, same editor in networking view; stale replies ignored | src/components/resume/ResumeBuilder.tsx:44-55,110-125; src/data/nav.ts:55-60 | Explore › Networking | Sidebar item | 5 | planned |
 | RB-12 | Resume Coach live voice (screen delegate) | src/lib/liveVoice.ts:382-459 | Per §8 items 5 and 6 | Same | 5 | planned |
-| RB-13 | Books: "No books loaded" / "Your book library is empty." | src/App.tsx:292-298; src/data/nav.ts:61-66 | Explore › Books: the system empty state "No books loaded" with the book icon; the blurb is Explore's Books row (web-fixes) | Sidebar item, the same empty state | 5 | built |
+| RB-13 | Books: "No books loaded" / "Your book library is empty." | src/App.tsx:292-298; src/data/nav.ts:61-66 | Explore › Books: the system empty state "No books loaded" with the book icon; the blurb is Explore's Books row (web-fixes) | Sidebar item, the same empty state with the blurb under it | 5 | built |
 | RB-14 | Placeholder page "Coming soon" for unbuilt pages | src/components/home/PlaceholderPage.tsx:1-28 | No native page is unbuilt, so only Books uses it: the system empty state (`ContentUnavailableView`) in place of the dashed card | Same | 5 | built |
 
 ## Cross-cutting & accessibility
