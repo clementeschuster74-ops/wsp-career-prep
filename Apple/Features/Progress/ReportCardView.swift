@@ -43,7 +43,7 @@ import SwiftUI
 //   concepts understood" shows its explainer in a popover on a tap, since a touch screen has no
 //   hover, and takes a 44 pt tall tap area without changing its look.
 // - The info button beside "Your level" is 44 pt on iPhone and iPad, as the web's touch rule makes
-//   every workspace button (index.css, `pointer: coarse`); the Mac keeps its 32.
+//   every workspace button (index.css, `pointer: coarse`); the Mac's is the system's size.
 // iPad and Mac follow Laptop L, in the web's order (Practice before the next step), with no role
 // card, Recent or profile button (the sidebar has the profile), and one move:
 // the system navigation bar shows (no longer hidden to draw the web's own header row, per Apple's
@@ -55,8 +55,8 @@ import SwiftUI
 // Next step two thirds beside This week, Your level's two columns, Score trend beside Mock
 // interviews, and By topic as the web's five-column table (Topic, Level, Avg, To goal, Next step)
 // once its card is as wide as the web's container rule (702 pt); the explainers are popovers and
-// pointer tooltips (`.help`). The level popover is the system's (its Liquid Glass, no painted
-// background); the concepts line keeps the web's dark Tooltip (Ink Strong) as its popover.
+// pointer tooltips (`.help`). Both popovers are the system's (Liquid Glass, no painted background),
+// with the web's text.
 //
 // Native touches: the large title "Home", the iPhone list, `GroupBox` cards on iPad and Mac, bar
 // items, system sheets and popovers, system meters; scores roll.
@@ -255,7 +255,7 @@ struct ReportCardView: View {
             // On iPhone the headline style under the large title "Home", so two display-size
             // headings don't stack (the spec's Progress title decision).
             Text(verbatim: ReportCardRules.greeting(returning: returning, first: first))
-                .font(isRegularWidth ? inter(.semibold, big, .largeTitle) : TextStyle.headline.font)
+                .font(isRegularWidth ? Font.inter(.semibold, size: big, relativeTo: .largeTitle) : TextStyle.headline.font)
                 .tracking(isRegularWidth ? -0.025 * big : TextStyle.headline.tracking)
                 .foregroundStyle(.inkStrong)
                 .fixedSize(horizontal: false, vertical: true)
@@ -263,7 +263,7 @@ struct ReportCardView: View {
                 .accessibilityHeading(.h1)
                 .accessibilityFocused($greetingFocused)
             Text(ReportCardRules.subline(returning: returning))
-                .font(inter(.regular, sub, .title2))
+                .font(.inter(.regular, size: sub, relativeTo: .title2))
                 .foregroundStyle(.muted)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -462,15 +462,15 @@ private struct NextStepPanel: View {
     private func stepContent(_ step: NextStep.Step, reason: String?) -> some View {
         let text = VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: step.title)
-                .font(inter(.semibold, 18, .headline))
+                .font(.inter(.semibold, size: 18, relativeTo: .headline))
                 .foregroundStyle(.inkStrong)
             Text(verbatim: step.detail)
-                .font(inter(.regular, 13, .footnote))
+                .font(.inter(.regular, size: 13, relativeTo: .footnote))
                 .foregroundStyle(.cardBody)
                 .padding(.top, 4)
             if let reason {
                 Text("\(Text(verbatim: reason)) \(Text("· Picked by AI").foregroundStyle(.muted))")
-                    .font(inter(.regular, 13, .footnote))
+                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
                     .foregroundStyle(.cardBody)
                     .padding(.top, 8)
             }
@@ -483,15 +483,11 @@ private struct NextStepPanel: View {
         } label: {
             HStack(spacing: 8) {
                 Text(verbatim: step.action.label)
-                    .font(inter(.medium, 14, .subheadline))
                 Image(systemName: "arrow.right")
-                    .font(.system(size: 14, weight: .medium))
                     .accessibilityHidden(true)
             }
-            .padding(.horizontal, 6)
-            .frame(minHeight: 32)
         }
-        .buttonStyle(.primary)
+        .pillButton(.primary)
 
         // The web's `flex-wrap`: the text's 320 px basis beside the button where there's room.
         if wide {
@@ -518,13 +514,13 @@ private struct LevelBody: View {
     var body: some View {
         let level = VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: measure.level.rawValue)
-                .font(inter(.semibold, 22, .title2))
+                .font(.inter(.semibold, size: 22, relativeTo: .title2))
                 .foregroundStyle(.inkStrong)
             Ladder(index: measure.levelIndex, progress: measure.progress)
                 .padding(.top, 12)
             // The goal is the top level; the others are milestones on the way.
-            Text("\(Text("Goal: \(ReportCardRules.goal).").font(inter(.medium, 13, .footnote)).foregroundStyle(.inkStrong)) \(Text(verbatim: Readiness.goalText(measure)))")
-                .font(inter(.regular, 13, .footnote))
+            Text("\(Text("Goal: \(ReportCardRules.goal).").font(.inter(.medium, size: 13, relativeTo: .footnote)).foregroundStyle(.inkStrong)) \(Text(verbatim: Readiness.goalText(measure)))")
+                .font(.inter(.regular, size: 13, relativeTo: .footnote))
                 .foregroundStyle(.cardBody)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: 560, alignment: .leading)
@@ -577,7 +573,7 @@ private struct Ladder: View {
                         delay: Double(i) * 0.06
                     )
                     Text(verbatim: level.rawValue)
-                        .font(inter(i == index ? .medium : .regular, 11.5, .caption))
+                        .font(.inter(i == index ? .medium : .regular, size: 11.5, relativeTo: .caption))
                         .foregroundStyle(i == index ? Color.inkStrong : Color.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -633,17 +629,17 @@ private struct LevelFigure: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(label)
-                .font(inter(.regular, 12, .caption))
+                .font(.inter(.regular, size: 12, relativeTo: .caption))
                 .foregroundStyle(.cardBody)
             Text(verbatim: value)
-                .font(inter(.semibold, 20, .title3))
+                .font(.inter(.semibold, size: 20, relativeTo: .title3))
                 .monospacedDigit()
                 .foregroundStyle(.inkStrong)
                 .contentTransition(.numericText())
             Bar(value: share)
                 .padding(.top, 6)
             Text(verbatim: detail)
-                .font(inter(.regular, 11.5, .caption))
+                .font(.inter(.regular, size: 11.5, relativeTo: .caption))
                 .foregroundStyle(.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, 6)
@@ -659,34 +655,19 @@ private struct HowItWorks: View {
     let role: String
     @Environment(\.isRegularWidth) private var isRegularWidth
     @State private var open = false
-    @State private var hovering = false
-
-    /// `size-8`, raised to 44 by index.css's touch rule (`pointer: coarse`) on iPhone and iPad.
-    private static var side: CGFloat {
-        #if os(macOS)
-        32
-        #else
-        44
-        #endif
-    }
 
     var body: some View {
-        Button {
+        // The system's icon button; 44 pt on iPhone and iPad (index.css's touch rule), the Mac's own
+        // size there.
+        Button("How your level is worked out", systemImage: "info.circle") {
             open.toggle()
-        } label: {
-            // The web's size-8 rounded-md square (44 under its touch rule): Row fill and Ink Strong
-            // on hover.
-            Image(systemName: "info.circle")
-                .font(.system(size: 16, weight: .medium))
-                .foregroundStyle(hovering ? Color.inkStrong : Color.iconMuted)
-                .frame(width: Self.side, height: Self.side)
-                .background(hovering ? Color.row : Color.clear, in: RoundedRectangle(cornerRadius: 6))
-                .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
-        .motion(Motion.feedback, value: hovering)
-        .accessibilityLabel("How your level is worked out")
+        .labelStyle(.iconOnly)
+        .buttonStyle(.borderless)
+        .tint(.iconMuted)
+        #if os(iOS)
+        .frame(minWidth: 44, minHeight: 44)
+        #endif
         .popover(isPresented: Binding(get: { open && isRegularWidth }, set: { open = $0 }), arrowEdge: .bottom) {
             ScrollView {
                 LevelExplanation(role: role).padding(16)
@@ -721,7 +702,7 @@ private struct LevelExplanation: View {
     let role: String
 
     private func strong(_ s: String) -> Text {
-        Text(s).font(inter(.medium, 12.5, .caption)).foregroundStyle(.inkStrong)
+        Text(s).font(.inter(.medium, size: 12.5, relativeTo: .caption)).foregroundStyle(.inkStrong)
     }
 
     var body: some View {
@@ -737,7 +718,7 @@ private struct LevelExplanation: View {
             Text("Managing Director is the goal; the others are milestones on the way. Each topic’s next step gets you closer to it: practice its questions, then raise your average, then (at Comprehensive depth) practice some of its sometimes-asked ones.")
             Text("Each topic gets its level the same way, from its own questions. A topic with only sometimes-asked questions for your role isn’t graded.")
         }
-        .font(inter(.regular, 12.5, .caption))
+        .font(.inter(.regular, size: 12.5, relativeTo: .caption))
         .foregroundStyle(.cardBody)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -756,7 +737,7 @@ private struct WeakSpots: View {
     var body: some View {
         Panel(title: "Weak spots") {
             Text(ReportCardRules.weakNote(any: !weak.isEmpty))
-                .font(inter(.regular, 12, .caption))
+                .font(.inter(.regular, size: 12, relativeTo: .caption))
                 .foregroundStyle(.cardBody)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -770,7 +751,7 @@ private struct WeakSpots: View {
 
     private func row(_ entry: WeakLessons.Entry) -> some View {
         let concepts = Text(verbatim: entry.concepts.joined(separator: " · "))
-            .font(inter(.regular, 13.5, .subheadline))
+            .font(.inter(.regular, size: 13.5, relativeTo: .subheadline))
             .foregroundStyle(.ink)
             .fixedSize(horizontal: false, vertical: true)
         let study = Button {
@@ -783,7 +764,7 @@ private struct WeakSpots: View {
                     .accessibilityHidden(true)
             }
         }
-        .buttonStyle(.secondary)
+        .pillButton(.secondary)
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 12) {
                 concepts.frame(maxWidth: .infinity, alignment: .leading)
@@ -822,7 +803,7 @@ private struct TopicTable: View {
 
     var body: some View {
         Text(ReportCardRules.topicsNote)
-            .font(inter(.regular, 12, .caption))
+            .font(.inter(.regular, size: 12, relativeTo: .caption))
             .foregroundStyle(.cardBody)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -834,7 +815,7 @@ private struct TopicTable: View {
                 Text("To goal").frame(width: columns.goal, alignment: .leading)
                 Text("Next step").frame(width: 160, alignment: .trailing)
             }
-            .font(inter(.regular, 11.5, .caption))
+            .font(.inter(.regular, size: 11.5, relativeTo: .caption))
             .foregroundStyle(.muted)
             .padding(.top, 12)
             .padding(.bottom, 8)
@@ -955,7 +936,7 @@ private struct TopicRow: View {
     private var name: some View {
         Button(action: openTopic) {
             Text(verbatim: t.topic)
-                .font(inter(.medium, 14, .subheadline))
+                .font(.inter(.medium, size: 14, relativeTo: .subheadline))
                 .foregroundStyle(.inkStrong)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -970,10 +951,10 @@ private struct TopicRow: View {
         let level = ReportCardRules.levelText(t)
         return VStack(alignment: .leading, spacing: 2) {
             Text(verbatim: level.text)
-                .font(inter(level.muted ? .regular : .medium, 13, .footnote))
+                .font(.inter(level.muted ? .regular : .medium, size: 13, relativeTo: .footnote))
                 .foregroundStyle(level.muted ? Color.muted : Color.inkStrong)
             Text(verbatim: ReportCardRules.countText(t))
-                .font(inter(.regular, 11.5, .caption))
+                .font(.inter(.regular, size: 11.5, relativeTo: .caption))
                 .monospacedDigit()
                 .foregroundStyle(.muted)
             if let text = ReportCardRules.conceptsText(concepts) {
@@ -993,7 +974,7 @@ private struct TopicRow: View {
                 Text(verbatim: "—").foregroundStyle(.muted)
             }
         }
-        .font(inter(.regular, 13, .footnote))
+        .font(.inter(.regular, size: 13, relativeTo: .footnote))
         .monospacedDigit()
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(avg.map { "Average score \($0)" } ?? "Average score none yet")
@@ -1003,7 +984,7 @@ private struct TopicRow: View {
         VStack(alignment: .leading, spacing: 4) {
             Bar(value: t.goalProgress)
             Text(verbatim: ReportCardRules.toGoal(t))
-                .font(inter(.regular, 11.5, .caption))
+                .font(.inter(.regular, size: 11.5, relativeTo: .caption))
                 .monospacedDigit()
                 .foregroundStyle(.muted)
         }
@@ -1012,7 +993,7 @@ private struct TopicRow: View {
 
     private var dash: some View {
         Text(verbatim: "—")
-            .font(inter(.regular, 13, .footnote))
+            .font(.inter(.regular, size: 13, relativeTo: .footnote))
             .foregroundStyle(.muted)
             .accessibilityHidden(true)
     }
@@ -1030,7 +1011,7 @@ private struct TopicRow: View {
                         .accessibilityHidden(true)
                 }
             }
-            .buttonStyle(.secondary)
+            .pillButton(.secondary)
             .accessibilityLabel("\(action.label): \(t.topic)")
         } else {
             HStack(spacing: 4) {
@@ -1039,7 +1020,7 @@ private struct TopicRow: View {
                     .foregroundStyle(.levelEasy)
                     .accessibilityHidden(true)
                 Text("Done")
-                    .font(inter(.medium, 12, .caption))
+                    .font(.inter(.medium, size: 12, relativeTo: .caption))
                     .foregroundStyle(.inkStrong)
             }
             .frame(minHeight: 44)
@@ -1061,7 +1042,7 @@ private struct ConceptsNote: View {
             shown.toggle()
         } label: {
             Text(verbatim: text)
-                .font(inter(.regular, 11.5, .caption))
+                .font(.inter(.regular, size: 11.5, relativeTo: .caption))
                 .monospacedDigit()
                 .foregroundStyle(.muted)
                 .underline(pattern: .dot)
@@ -1081,23 +1062,16 @@ private struct ConceptsNote: View {
         .help(ReportCardRules.CONCEPTS_NOTE)
         .accessibilityHint(ReportCardRules.CONCEPTS_NOTE)
         .popover(isPresented: $shown, arrowEdge: .bottom) {
-            // The web's Tooltip: 11 pt medium On Ink on Ink Strong, at most 240 wide.
+            // The web's Tooltip text, at most 240 wide, in the system's popover.
             Text(ReportCardRules.CONCEPTS_NOTE)
-                .font(inter(.medium, 11, .caption2))
-                .foregroundStyle(.onInk)
+                .textStyle(.caption)
+                .foregroundStyle(.ink)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: 240, alignment: .leading)
-                .padding(.horizontal, 8)
-                .padding(.vertical, 4)
-                .presentationBackground(.inkStrong)
+                .padding(12)
                 .presentationCompactAdaptation(.popover)
         }
     }
-}
-
-/// Inter at an exact web size, scaling with Dynamic Type relative to `relativeTo`.
-private func inter(_ weight: TextStyle.Weight, _ size: CGFloat, _ relativeTo: Font.TextStyle) -> Font {
-    .custom(weight.postScriptName, size: size, relativeTo: relativeTo)
 }
 
 #Preview {
