@@ -55,10 +55,10 @@ private struct PillButtonModifier: ViewModifier {
     }
 }
 
-/// The shape of `outlineButton`: the web's pill, or its 8 pt box (`rounded-lg`: the bank's toggle
-/// and Filters boxes, the drill's option rows).
+/// The shape of `outlineButton`: the web's pill, its 8 pt box (`rounded-lg`: the bank's toggle
+/// and Filters boxes, the drill's option rows), or the composer's 44 pt circle (AIComposer.css).
 enum OutlineShape: Sendable {
-    case capsule, box
+    case capsule, box, circle
 }
 
 extension View {
@@ -68,15 +68,17 @@ extension View {
     /// a 1 pt `border` hairline, or `fill` instead of Surface while it's on (a pressed toggle, an
     /// open menu); text the label colors itself keeps its color. At least 44 pt on iPhone and iPad,
     /// the web's touch rule; on the Mac the web's 36 pt pill, or its 28 pt chip at
-    /// `.controlSize(.small)`.
+    /// `.controlSize(.small)`. The circle is 44 pt everywhere with no fill unless given, and
+    /// disabled it is the web's Muted icon with no fill (AIComposer.css:109), not half opacity.
     ///
     ///     Toggle(isOn: $weak) { Label("Weak", systemImage: "triangle") }
     ///         .toggleStyle(.button)
     ///         .outlineButton(.box, fill: weak ? .weak.opacity(0.1) : nil, border: .controlBorder)
     func outlineButton(
-        _ shape: OutlineShape = .capsule, fill: Color? = nil, border: Color = .cardBorderHover
+        _ shape: OutlineShape = .capsule, fill: Color? = nil, border: Color = .cardBorderHover,
+        foreground: Color = .ink
     ) -> some View {
-        buttonStyle(OutlineButtonStyle(shape: shape, fill: fill, border: border))
+        buttonStyle(OutlineButtonStyle(shape: shape, fill: fill, border: border, foreground: foreground))
     }
 }
 
@@ -84,10 +86,13 @@ private struct OutlineButtonStyle: PrimitiveButtonStyle {
     let shape: OutlineShape
     let fill: Color?
     let border: Color
+    let foreground: Color
 
     func makeBody(configuration: Configuration) -> some View {
         Button(role: configuration.role, action: configuration.trigger) {
-            OutlineLabel(label: configuration.label, shape: shape, fill: fill, border: border)
+            OutlineLabel(
+                label: configuration.label, shape: shape, fill: fill, border: border, foreground: foreground
+            )
         }
         .buttonStyle(.borderless)
     }
@@ -98,6 +103,7 @@ private struct OutlineLabel<L: View>: View {
     let shape: OutlineShape
     let fill: Color?
     let border: Color
+    let foreground: Color
 
     @Environment(\.controlSize) private var controlSize
     @Environment(\.isEnabled) private var isEnabled
@@ -106,13 +112,23 @@ private struct OutlineLabel<L: View>: View {
         switch shape {
         case .capsule: outlined(Capsule(), sides: 14)
         case .box: outlined(RoundedRectangle(cornerRadius: 8), sides: 12)
+        case .circle: round
         }
+    }
+
+    private var round: some View {
+        label
+            .foregroundStyle(isEnabled ? foreground : .muted)
+            .frame(width: 44, height: 44)
+            .background(isEnabled ? fill ?? .clear : .clear, in: Circle())
+            .overlay { Circle().strokeBorder(border) }
+            .contentShape(Circle())
     }
 
     private func outlined(_ outline: some InsettableShape, sides: CGFloat) -> some View {
         let small = controlSize == .small || controlSize == .mini
         return label
-            .foregroundStyle(.ink)
+            .foregroundStyle(foreground)
             // `px-3.5` for the pill, `px-3` for the box, `px-2.5` for a chip.
             .padding(.horizontal, small ? 10 : sides)
             #if os(iOS)

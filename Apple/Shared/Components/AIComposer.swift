@@ -466,7 +466,7 @@ struct AIComposer: View {
         } label: {
             Image(systemName: "mic")
         }
-        .buttonStyle(RoundControl(kind: .plain))
+        .roundControl()
         .disabled(disabled || busy)
         .focused($controlFocus, equals: .mic)
         .accessibilityFocused($spoken, equals: .mic)
@@ -484,7 +484,8 @@ struct AIComposer: View {
             } label: {
                 Image(systemName: "waveform")
             }
-            .buttonStyle(RoundControl(kind: voiceReady ? .plain : .unavailable))
+            // Unavailable, a Muted icon that still says why.
+            .roundControl(foreground: voiceReady ? .ink : .muted)
             .disabled(disabled || busy)
             .focused($controlFocus, equals: .voice)
             .accessibilityFocused($spoken, equals: .voice)
@@ -503,7 +504,8 @@ struct AIComposer: View {
                 .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
         }
         .motion(Motion.control, value: stopping)
-        .buttonStyle(RoundControl(kind: .send))
+        // Send, the one solid Bankers' Green control; with nothing to send, its hairline only.
+        .roundControl(fill: .brand, border: stopping || ready ? .brand : .cardBorderHover, foreground: .onInk)
         .disabled(!stopping && !ready)
         .keyboardShortcut(stopping ? KeyboardShortcut(.escape, modifiers: []) : KeyboardShortcut(.return, modifiers: .command))
         .accessibilityLabel(stopping ? "Stop" : "Send")
@@ -517,7 +519,10 @@ struct AIComposer: View {
         } label: {
             Image(systemName: "mic.slash")
         }
-        .buttonStyle(RoundControl(kind: .mute(off: voiceMicOff)))
+        // Live, a quiet ink-tinted circle; off, solid Weak red with the Paper icon.
+        .roundControl(
+            fill: voiceMicOff ? .weak : Color.ink.opacity(0.10), foreground: voiceMicOff ? .page : .ink
+        )
         .disabled(disabled)
         .focused($controlFocus, equals: .mic)
         .accessibilityFocused($spoken, equals: .mic)
@@ -532,7 +537,8 @@ struct AIComposer: View {
         } label: {
             Image(systemName: "xmark")
         }
-        .buttonStyle(RoundControl(kind: .end))
+        // Solid Ink, neutral as a call's hang-up.
+        .roundControl(fill: .ink, border: .ink, foreground: .page)
         .disabled(disabled)
         .focused($controlFocus, equals: .voice)
         .accessibilityFocused($spoken, equals: .voice)
@@ -550,7 +556,7 @@ struct AIComposer: View {
         } label: {
             Image(systemName: "xmark")
         }
-        .buttonStyle(RoundControl(kind: .outlined))
+        .roundControl(border: .controlBorder)
         .accessibilityLabel("Cancel dictation")
         .help("Cancel dictation")
         .composerHover()
@@ -564,7 +570,7 @@ struct AIComposer: View {
         } label: {
             Image(systemName: "square.fill").font(.system(size: 14))
         }
-        .buttonStyle(RoundControl(kind: .outlined))
+        .roundControl(border: .controlBorder)
         .focused($controlFocus, equals: .stop)
         .accessibilityFocused($spoken, equals: .stop)
         .accessibilityLabel("Stop dictation")
@@ -583,7 +589,7 @@ struct AIComposer: View {
         } label: {
             Image(systemName: "arrow.up")
         }
-        .buttonStyle(RoundControl(kind: .send))
+        .roundControl(fill: .brand, border: .brand, foreground: .onInk)
         .disabled(disabled || busy)
         .accessibilityLabel("Send")
         .composerHover()
@@ -625,87 +631,11 @@ struct AIComposer: View {
 
 // MARK: - Round controls
 
-/// The composer's 44 pt round controls (AIComposer.css). Send is the one solid Bankers' Green
-/// control; End voice is solid Ink, neutral like a call's hang-up. The mic toggle is a quiet
-/// ink-tinted circle while live and solid Weak red with a Paper icon while off. Cancel and Stop
-/// are outlined. Disabled (and the unavailable voice) is a Muted icon with no fill.
-private struct RoundControl: ButtonStyle {
-    enum Kind: Equatable {
-        case plain, outlined, send, end, unavailable
-        case mute(off: Bool)
-    }
-
-    let kind: Kind
-
-    func makeBody(configuration: Configuration) -> some View {
-        RoundControlBody(kind: kind, configuration: configuration)
-    }
-}
-
-private struct RoundControlBody: View {
-    let kind: RoundControl.Kind
-    let configuration: ButtonStyleConfiguration
-
-    @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.isFocused) private var isFocused
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var hovering = false
-
-    var body: some View {
-        let lit = isEnabled && (hovering || configuration.isPressed)
-        let solid = isEnabled && (kind == .send || kind == .end)
-        configuration.label
-            // The web's 20 px icons.
-            .font(.system(size: 20))
-            .foregroundStyle(foreground)
-            .frame(width: 44, height: 44)
-            .background { Circle().fill(fill(lit)) }
-            .overlay {
-                if let border { Circle().strokeBorder(border, lineWidth: 1) }
-            }
-            .brightness(lit && (solid || kind == .mute(off: true)) ? -0.05 : 0)
-            .contentShape(.circle)
-            .scaleEffect(solid && configuration.isPressed && !reduceMotion ? 0.96 : 1)
-            .motion(Motion.feedback, value: lit)
-            .motion(Motion.feedback, value: kind)
-            // DESIGN.md's ring: 2 pt Progress Green, 3 pt outside the circle, never animated.
-            .overlay {
-                if isFocused { Circle().strokeBorder(.focus, lineWidth: 2).padding(-5) }
-            }
-            .focusEffectDisabled()
-            .onHover { hovering = $0 }
-    }
-
-    private var foreground: Color {
-        guard isEnabled else { return .muted }
-        switch kind {
-        case .plain, .outlined: return .ink
-        case .send: return .onInk
-        case .end, .mute(off: true): return .page
-        case .mute(off: false): return .ink
-        case .unavailable: return .muted
-        }
-    }
-
-    private func fill(_ lit: Bool) -> Color {
-        guard isEnabled else { return .clear }
-        switch kind {
-        case .plain, .outlined: return lit ? .row : .clear
-        case .send: return .brand
-        case .end: return .ink
-        case .mute(off: true): return .weak
-        case .mute(off: false): return Color.ink.opacity(lit ? 0.16 : 0.10)
-        case .unavailable: return .clear
-        }
-    }
-
-    private var border: Color? {
-        switch kind {
-        case .outlined: return .controlBorder
-        case .send: return isEnabled ? .brand : .cardBorderHover
-        case .end: return isEnabled ? .ink : nil
-        default: return nil
-        }
+private extension View {
+    /// The composer's 44 pt round controls (AIComposer.css) on the shared outline, so press, hover
+    /// and focus are the system button's: the web's 20 px icon, no fill or border unless given.
+    func roundControl(fill: Color? = nil, border: Color = .clear, foreground: Color = .ink) -> some View {
+        font(.system(size: 20)).outlineButton(.circle, fill: fill, border: border, foreground: foreground)
     }
 }
 

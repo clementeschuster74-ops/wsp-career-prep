@@ -579,10 +579,19 @@ private struct HistoryRow: View {
                     .foregroundStyle(.muted)
                     .monospacedDigit()
             }
+            .font(.inter(.regular, size: 14, relativeTo: .body))
+            // The open one in Ink Strong on Row Tint, one weight, so a row never reflows.
+            .foregroundStyle(active ? Color.inkStrong : Color.ink)
             .padding(.horizontal, 10)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .background(active ? Color.row : .clear, in: .rect(cornerRadius: 8))
+            .contentShape(.rect(cornerRadius: 8))
         }
-        .buttonStyle(PanelRowStyle(active: active))
+        // The system's press, focus ring and, on iPad, pointer highlight.
+        .buttonStyle(.borderless)
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
         .accessibilityAddTraits(active ? [.isSelected] : [])
     }
 }
@@ -685,49 +694,6 @@ struct ChatHistorySections: View {
         refocus = row.id
         kept = row.id
         bridge.pinCoachChat(row.itemId, !row.pinned)
-    }
-}
-
-
-// MARK: - Pieces
-
-/// A flyout row's look: Row Tint on hover (and while open, `active`, in medium Ink Strong). The
-/// focus ring is DESIGN.md's 2 pt Progress Green.
-private struct PanelRowStyle: ButtonStyle {
-    var size: CGFloat = 14
-    var active = false
-
-    func makeBody(configuration: Configuration) -> some View {
-        PanelRowBody(style: self, configuration: configuration)
-    }
-}
-
-private struct PanelRowBody: View {
-    let style: PanelRowStyle
-    let configuration: ButtonStyleConfiguration
-
-    @Environment(\.isFocused) private var isFocused
-    @State private var hovering = false
-
-    var body: some View {
-        let lit = hovering || configuration.isPressed
-        configuration.label
-            .font(.inter(style.active ? .medium : .regular, size: style.size, relativeTo: .body))
-            .foregroundStyle(lit || style.active ? Color.inkStrong : Color.ink)
-            .background {
-                if lit || style.active {
-                    RoundedRectangle(cornerRadius: 8).fill(.row)
-                }
-            }
-            .contentShape(.rect(cornerRadius: 8))
-            .overlay {
-                if isFocused {
-                    RoundedRectangle(cornerRadius: 8).strokeBorder(.focus, lineWidth: 2)
-                }
-            }
-            .focusEffectDisabled()
-            .onHover { hovering = $0 }
-            .motion(Motion.feedback, value: lit)
     }
 }
 
