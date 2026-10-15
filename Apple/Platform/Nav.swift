@@ -51,7 +51,6 @@ extension Page {
         }
     }
 
-    /// The destinations shown this round, in order. Resume Builder, Networking and Books are
-    /// deferred (Apple/HANDOFF.md), so no tab, More row or sidebar row leads to them yet.
-    static let available: [Page] = [.progress, .questions, .coach]
+    /// The destinations shown, in order: all six (the skeleton shows each one's real state).
+    static let available: [Page] = Page.allCases
 }

@@ -17,7 +17,7 @@ struct NavTests {
 
     @Test func tabsAndAvailablePages() {
         #expect(Page.allCases.filter(\.isTab) == [.progress, .questions, .coach])
-        #expect(Page.available == [.progress, .questions, .coach])
+        #expect(Page.available == Page.allCases)
     }
 
     /// The web's isAIPage and Paper LBO grouping: these screens keep their destination current.

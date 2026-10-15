@@ -576,12 +576,12 @@ All rows are phase 5, outside this session, waiting on plan §8 item 6 (native r
 | ID | Feature or state | Web source | Native home (iPhone) | iPad / Mac | Phase | Status |
 |---|---|---|---|---|---|---|
 | RB-01 | Resume Builder nav item | src/data/nav.ts:49-54 | More › Resume Builder | Sidebar item | 5 | planned |
-| RB-02 | Embedded editor at /resume-builder/ (mic allowed; kept mounted; active state posted) | src/components/resume/ResumeBuilder.tsx:23-68,202-218 | Form per §8 item 6 | Same | 5 | planned |
+| RB-02 | Embedded editor at /resume-builder/ (mic allowed; kept mounted; active state posted) | src/components/resume/ResumeBuilder.tsx:23-68,202-218 | The gateway's editor in a web view (plan §6 item 6 still open) | Same | 5 | planned |
 | RB-03 | Opening state "Opening Resume Builder…" / "Opening Networking…" | src/components/resume/ResumeBuilder.tsx:140-152 | Loading state | Same | 5 | planned |
 | RB-04 | Trusted ready handshake (own origin and frame only) | src/components/resume/ResumeBuilder.tsx:85-92 | Applies only if web view chosen | Same | 5 | planned |
 | RB-05 | Unavailable after 15s, startup failure or wrong page | src/components/resume/ResumeBuilder.tsx:79-84,107-109 | Error state with Retry | Same | 5 | planned |
 | RB-06 | Hosted recovery ("couldn't finish opening", Reconnect, Open editor directly) | src/components/resume/ResumeBuilder.tsx:146-197 | Error state | Same | 5 | planned |
-| RB-07 | Local recovery ("is not connected", launcher instructions) | src/components/resume/ResumeBuilder.tsx:161-196 | Not applicable to app | Same | 5 | planned |
+| RB-07 | Local recovery ("is not connected", launcher instructions) | src/components/resume/ResumeBuilder.tsx:161-196 | Shown when the gateway is on this device or not set: Reconnect re-probes it | Same | 5 | planned |
 | RB-08 | Opened as a file (no frame) | src/components/resume/ResumeBuilder.tsx:166-172 | Not applicable (no file mode) | Same | 5 | planned |
 | RB-09 | Theme sync with editor | src/components/resume/ResumeBuilder.tsx:33-38,69-77 | Shared environment | Same | 5 | planned |
 | RB-10 | Job moved to Interviewing sets Progress interview date and bank (validated) | src/components/resume/ResumeBuilder.tsx:11-21,93-106 | Writes goals in store | Same | 5 | planned |
