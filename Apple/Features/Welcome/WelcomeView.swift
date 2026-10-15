@@ -620,8 +620,9 @@ private struct RoleChoice: View {
 /// system's calendar, shown inline, writes only the student's own pick, so Continue waits for it as
 /// the web's empty input does. On iOS it is the multiple-date calendar keeping one day, the one
 /// system calendar with nothing chosen until a tap (tapping the chosen day clears it). The Mac has
-/// no such calendar: its calendar always shows a day (today until the student picks one), so a tap
-/// while nothing is chosen records the day it shows.
+/// no such calendar: its calendar always shows a day (today until the student picks one) and
+/// records only a change, so while nothing is chosen a "Today" link under it picks today in one
+/// click; the month arrows only browse.
 private struct DateField: View {
     @Binding var date: String
     var focus: FocusState<WelcomeFocus?>.Binding
@@ -651,18 +652,24 @@ private struct DateField: View {
             .focused(focus, equals: .date)
             .accessibilityHint(explainer)
         #else
-        return DatePicker(
-            "When is your interview?",
-            selection: Binding(get: { Welcome.day(date) ?? today }, set: { date = Welcome.dayText($0) }),
-            in: today...,
-            displayedComponents: .date
-        )
-        .datePickerStyle(.graphical)
-        .labelsHidden()
-        .simultaneousGesture(TapGesture().onEnded { if date.isEmpty { date = Welcome.dayText(today) } })
-        .frame(maxWidth: 400)
-        .focused(focus, equals: .date)
-        .accessibilityHint(explainer)
+        return VStack(alignment: .leading, spacing: 8) {
+            DatePicker(
+                "When is your interview?",
+                selection: Binding(get: { Welcome.day(date) ?? today }, set: { date = Welcome.dayText($0) }),
+                in: today...,
+                displayedComponents: .date
+            )
+            .datePickerStyle(.graphical)
+            .labelsHidden()
+            .focused(focus, equals: .date)
+            .accessibilityHint(explainer)
+            // The calendar shows today already chosen, so clicking it changes nothing.
+            if date.isEmpty {
+                Button("Today") { date = Welcome.dayText(today) }
+                    .buttonStyle(.link)
+            }
+        }
+        .frame(maxWidth: 400, alignment: .leading)
         #endif
     }
 }
