@@ -5,20 +5,27 @@ import SwiftUI
 // and hands it to both pieces here, as the web spreads one `rail` object.
 //
 // iPhone presentation, against the web at 375 px: the web already hides the rail at this width and
-// opens it from the "Concept n of m" pill as a bottom sheet (≤600 px). Native does the same with a
-// system sheet with medium and large detents, opened from the same pill in the navigation bar
-// (shown as "n of m", the web's sr-only "Concept" ≤430 px). The sheet's own title bar carries "In
-// this session" and Close, so the in-content heading is hidden there; the content (summary, meter,
-// concepts, footer, conversations, New conversation) keeps the web's order. Nothing is dropped.
-// iPad and Mac follow Laptop L: SessionView puts `SessionRail` beside the chat as the web's 320 pt
-// right rail when the workspace is wide enough, else the pill opens the same sheet (the web's
-// 360 px side sheet below 1,100 px).
+// opens it from the "Concept n of m" pill as a bottom sheet (≤600 px). Native does the same: the
+// pill in the navigation bar (shown as "n of m", the web's sr-only "Concept" ≤430 px) presents the
+// session's inspector, which on iPhone is a system sheet with medium and large detents (large only
+// at accessibility sizes). The sheet's own title bar carries "In this session" and Close, so the
+// in-content heading is hidden there; the content (summary, meter, concepts, footer, conversations,
+// New conversation) keeps the web's order. Nothing is dropped.
+// iPad and Mac follow Laptop L: the same inspector is a trailing column, 320 pt by default (the
+// web's right rail, 280 to 360 pt when the student drags it), shown when the session opens. In
+// iPad Split View, where the width turns compact, it is the sheet again.
 //
-// Native touches: the sheet is the system's (no painted background, so iOS 26 and macOS 26 draw it,
-// Liquid Glass at the medium detent), with its title, Close and detents in the system's bars; the
-// concept count rolls (`.numericText()`). The rows, meter and footer inside keep the web look.
+// What moved and why: on the web the pill only exists below 1,100 px, where the rail can't sit
+// beside the chat. Natively it stays in the bar at every width and shows or hides the inspector, so
+// the rail can be put away on iPad and Mac too (Apple's guidelines for inspectors; native spec,
+// Study sessions; web-fixes row).
+//
+// Native touches: the system inspector (its column, separator and resizing on iPad and Mac, its
+// sheet on iPhone with Liquid Glass at the medium detent), with the sheet's title, Close and
+// detents in the system's bars; the concept count rolls (`.numericText()`). The rows, meter and
+// footer inside keep the web look.
 
-/// The rail itself, for beside the chat.
+/// The rail itself: the inspector's column on iPad and Mac.
 struct SessionRail: View {
     /// The web's Props.
     struct Props {
@@ -129,25 +136,24 @@ struct SessionRail: View {
     }
 }
 
-/// The "Concept X of Y" toolbar button and its sheet (S-37): a bottom sheet with detents on
-/// iPhone. Picking a conversation or New conversation closes it at once; Close dismisses it.
-struct SessionSheetButton: View {
+/// The "Concept X of Y" bar button (S-37): it shows and hides "In this session". Narrow, the web
+/// hides "Concept" from sight but not from screen readers.
+struct SessionRailButton: View {
     let props: SessionRail.Props
+    let action: () -> Void
 
-    @State private var shown = false
     @Environment(\.isRegularWidth) private var isRegularWidth
 
-    init(_ props: SessionRail.Props) {
+    /// Explicit, so the private environment values can't narrow the memberwise init.
+    init(_ props: SessionRail.Props, action: @escaping () -> Void) {
         self.props = props
+        self.action = action
     }
 
     var body: some View {
         let label = SessionRail.conceptLabel(props.syllabus, props.status, current: props.current)
         let n = SessionRail.conceptNumber(props.syllabus, props.status, current: props.current)
-        Button {
-            shown = true
-        } label: {
-            // Narrow, the web hides "Concept" from sight but not from screen readers.
+        Button(action: action) {
             Text(verbatim: isRegularWidth ? label : "\(n) of \(props.syllabus.count)")
                 .textStyle(.label)
                 .monospacedDigit()
@@ -156,7 +162,30 @@ struct SessionSheetButton: View {
                 .motion(Motion.control, value: n)
         }
         .accessibilityLabel(label)
-        .sheet(isPresented: $shown) {
+    }
+}
+
+/// "In this session" as the session's inspector: the web's 320 pt rail as a trailing column on iPad
+/// and Mac, and its bottom sheet (medium and large detents; large only at accessibility sizes) on
+/// iPhone and in iPad Split View. In the sheet, picking a conversation or New conversation closes
+/// it at once, and Close dismisses it, as the web's sheet does.
+struct SessionRailInspector: View {
+    let props: SessionRail.Props
+    let close: () -> Void
+
+    @Environment(\.isRegularWidth) private var isRegularWidth
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    init(_ props: SessionRail.Props, close: @escaping () -> Void) {
+        self.props = props
+        self.close = close
+    }
+
+    var body: some View {
+        if isRegularWidth {
+            SessionRail(props)
+                .inspectorColumnWidth(min: 280, ideal: 320, max: 360)
+        } else {
             NavigationStack {
                 RailScroll(props: sheetProps, showsTitle: false, top: 8)
                     .navigationTitle("In this session")
@@ -165,26 +194,32 @@ struct SessionSheetButton: View {
                     #endif
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button("Close", systemImage: "xmark") { shown = false }
+                            Button(role: .close) { close() }
                         }
                     }
             }
-            .presentationDetents([.medium, .large])
-            .presentationSizing(.form)
+            .presentationDetents(detents)
+            .presentationDragIndicator(.visible)
         }
+    }
+
+    /// Large only at accessibility sizes, so the concepts have the room.
+    private var detents: Set<PresentationDetent> {
+        typeSize.isAccessibilitySize ? [.large] : [.medium, .large]
     }
 
     /// The rail's actions, closing the sheet first.
     private var sheetProps: SessionRail.Props {
         var p = props
         let open = props.onOpenConversation
+        let close = self.close
         p.onOpenConversation = { id in
-            shown = false
+            close()
             open(id)
         }
         if let new = props.onNewConversation {
             p.onNewConversation = {
-                shown = false
+                close()
                 new()
             }
         }
@@ -464,23 +499,28 @@ private extension View {
     .environment(\.content, catalog)
 }
 
-#Preview("Sheet button") {
+#Preview("Inspector") {
+    @Previewable @State var shown = true
     let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
     let syllabus = Syllabus.syllabusFor("acc-fs-1", in: catalog)
+    let props = SessionRail.Props(
+        syllabus: syllabus,
+        status: [:],
+        current: syllabus.first?.id,
+        conversations: [],
+        open: "new",
+        onOpenConversation: { _ in }
+    )
     NavigationStack {
         Color.clear
             .background(.page)
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
-                    SessionSheetButton(SessionRail.Props(
-                        syllabus: syllabus,
-                        status: [:],
-                        current: syllabus.first?.id,
-                        conversations: [],
-                        open: "new",
-                        onOpenConversation: { _ in }
-                    ))
+                    SessionRailButton(props) { shown.toggle() }
                 }
+            }
+            .inspector(isPresented: $shown) {
+                SessionRailInspector(props) { shown = false }
             }
     }
     .environment(\.content, catalog)
