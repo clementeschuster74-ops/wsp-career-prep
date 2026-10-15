@@ -536,19 +536,20 @@ struct AttachedQuestion: View {
     private var answer: some View {
         VStack(spacing: 0) {
             if tabs.count > 1 { answerSwitch }
-            ViewThatFits(in: .vertical) {
-                answerBody
-                ScrollView { answerBody }
-                    .mask {
-                        // The answer fades out at the bottom edge rather than being cut off there.
-                        VStack(spacing: 0) {
-                            Rectangle()
-                            LinearGradient(colors: [Color.ink, Color.ink.opacity(0)], startPoint: .top, endPoint: .bottom)
-                                .frame(height: 20)
-                        }
+            // One scroll view, its own height up to 200 pt, so switching views never swaps the
+            // layout; it bounces only when the answer is taller.
+            ScrollView { answerBody }
+                .scrollBounceBehavior(.basedOnSize)
+                .mask {
+                    // The answer fades out at the bottom edge rather than being cut off there.
+                    VStack(spacing: 0) {
+                        Rectangle()
+                        LinearGradient(colors: [Color.ink, Color.ink.opacity(0)], startPoint: .top, endPoint: .bottom)
+                            .frame(height: 20)
                     }
-            }
-            .frame(maxHeight: 200)
+                }
+                .frame(maxHeight: 200)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.top, 8)
         .padding(.horizontal, 8)
