@@ -4,9 +4,10 @@ import SwiftUI
 //
 // SessionPicker: the Sessions place's type picker, in the composer where a chat app keeps its model
 // picker: the web's pill (brand icon, name, muted chevron; 36 pt, 1 pt control border, capsule,
-// surface fill, row fill on hover) opening a menu of Chat, Study and Mock interview with a
-// Bankers' Green check on the current type. Chat is the way back to the Chat tab (C-53): the pick
-// goes to `onChange(.ask)` and the host (CoachStartView) switches tabs and focuses its composer.
+// surface fill, row fill on hover) opening a menu of Study and Mock interview with a Bankers'
+// Green check on the current type. Unlike the web, the menu has no Chat (clemente, 2026-10-15:
+// the picker is only for Study and Mock; the switch above is the way to the Chat), so C-53 is
+// not ported.
 // ModeLabel: inside a conversation the mode is fixed; the composer shows it as a quiet label.
 //
 // iPhone layout (web at 375 px): nothing moved. The pill stays in the composer's control row
@@ -20,9 +21,8 @@ import SwiftUI
 // so their 14 px medium type and the menu's card styling are the platform's, and the chevron does
 // not turn while it is open (a system menu does not report that it is open).
 
-/// The session types, and the menu's modes: Chat first, then the session types.
+/// The session types, in the menu's order.
 private let types: [CoachMode.SessionType] = [.study, .mock]
-private let modes: [CoachMode] = [.ask, .study, .mock]
 
 /// The pill and the label say just "Mock" for Mock interview.
 private func pickerName(_ mode: CoachMode) -> String { mode == .mock ? "Mock" : mode.name }
@@ -39,7 +39,7 @@ private func pickerMode(_ type: CoachMode.SessionType) -> CoachMode {
 private let pillFont = Font.custom(TextStyle.Weight.medium.postScriptName, size: 13, relativeTo: .footnote)
 private let labelFont = Font.custom(TextStyle.Weight.regular.postScriptName, size: 13.5, relativeTo: .footnote)
 
-/// Sessions' type picker (C-22): a pill that opens a menu of Chat, Study and Mock interview.
+/// Sessions' type picker (C-22): a pill that opens a menu of Study and Mock interview.
 struct SessionPicker: View {
     let value: CoachMode.SessionType
     let onChange: (CoachMode) -> Void
@@ -57,7 +57,7 @@ struct SessionPicker: View {
     var body: some View {
         SwiftUI.Menu {
             Picker("Mode", selection: Binding(get: { current }, set: { onChange($0) })) {
-                ForEach(modes, id: \.self) { mode in
+                ForEach(types.map(pickerMode), id: \.self) { mode in
                     SwiftUI.Label(mode.name, systemImage: mode.symbol).tag(mode)
                 }
             }
