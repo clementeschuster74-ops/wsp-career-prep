@@ -558,17 +558,25 @@ private struct RoleQuestion: View {
     }
 }
 
-/// The six roles, one tap each. On iOS, the web's six bordered cards, 6 pt apart (`gap-1.5`,
-/// Welcome.tsx:347-352): plain buttons, so the welcome's scroll view holds them at their own height
-/// (a `List` here would need measuring). On the Mac, the system's radio group.
+/// The six roles, one tap each. On iOS, the web's six bordered cards (Welcome.tsx:347-352): one
+/// column 6 pt apart on a phone (`gap-1.5`), two columns 8 pt apart from 640 pt wide
+/// (`sm:grid-cols-2 sm:gap-2`), one again at accessibility text sizes. The columns follow the
+/// welcome's width, never a tap. Plain buttons in a lazy grid, so the welcome's scroll view holds
+/// them at their own height (a `List` here would need measuring). On the Mac, the system's radio
+/// group.
 private struct RoleList: View {
     var focus: FocusState<WelcomeFocus?>.Binding
 
     @Environment(RoleStore.self) private var roles
+    @Environment(\.welcomeSize) private var size
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         #if os(iOS)
-        VStack(spacing: 6) {
+        let wide = size.width >= 640
+        let gap: CGFloat = wide ? 8 : 6
+        let columns = wide && !typeSize.isAccessibilitySize ? 2 : 1
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: gap), count: columns), spacing: gap) {
             ForEach(Curriculum.ROLES, id: \.self) { role in
                 row(role)
             }
@@ -616,7 +624,8 @@ private struct RoleList: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
-            .frame(minHeight: 44)
+            // Both cards in a row take the taller one's height.
+            .frame(minHeight: 44, maxHeight: .infinity)
             .background(chosen ? Color.brandSoft : Color.surface, in: .rect(cornerRadius: 8))
             .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(chosen ? Color.brand : Color.cardBorder))
             .contentShape(.rect(cornerRadius: 8))
