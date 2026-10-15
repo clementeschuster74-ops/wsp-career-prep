@@ -422,7 +422,7 @@ private struct FilterSelect<Value: Hashable & Sendable>: View {
                 Text(option.label).tag(option.id)
             }
         }
-        .systemSelect()
+        .systemSelect(label, value: options.first { $0.id == value }?.label ?? "")
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

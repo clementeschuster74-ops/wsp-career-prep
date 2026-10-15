@@ -60,7 +60,7 @@ struct PracticeView: View {
                         Text(r.label).tag(r.id)
                     }
                 }
-                .systemSelect()
+                .systemSelect("Range", value: PracticeRules.RANGES.first { $0.id == range }?.label ?? "")
                 .fixedSize()
             }
         } content: {
