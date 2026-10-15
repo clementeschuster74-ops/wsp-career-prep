@@ -154,6 +154,22 @@ struct CoachWorkspaceTests {
         #expect(gateway.messages.count == 1)
     }
 
+    /// An Ask from elsewhere is taken as the web's bridge takes it (embedded.js): not blank, at most
+    /// 8,000 UTF-16 units before trimming.
+    @Test func anAskFromElsewhereIsDroppedWhenBlankOrOverTheLimit() {
+        #expect(ChatModel.acceptsAsk(String(repeating: "a", count: ChatModel.MAX_REQUEST)))
+        #expect(!ChatModel.acceptsAsk(String(repeating: "a", count: ChatModel.MAX_REQUEST + 1)))
+        #expect(!ChatModel.acceptsAsk(String(repeating: "😀", count: ChatModel.MAX_REQUEST / 2 + 1)))
+        #expect(!ChatModel.acceptsAsk(" \n "))
+    }
+
+    /// An Ask's files join the staged ones up to the web's three, staged first.
+    @Test func anAsksFilesFillTheStagedOnesUpToThree() {
+        let file = { (n: String) in CoachBridge.CoachFile(name: n, type: "text/plain", size: 1, content: "x") }
+        let kept = ChatModel.capped([file("a.txt"), file("b.txt")], [file("c.txt"), file("d.txt")])
+        #expect(kept.map(\.name) == ["a.txt", "b.txt", "c.txt"])
+    }
+
     @Test func startersSendTheRolesPlanOrTheirWordsAndTheMockDrillSendsNothing() {
         #expect(ChatModel.starterMessage("Build a prep plan", role: "Private Equity") == "Build a Private Equity interview preparation plan.")
         #expect(ChatModel.starterMessage("Quiz a weak area", role: "Private Equity") == "Quiz a weak area")

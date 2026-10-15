@@ -437,8 +437,7 @@ struct LessonIcon: View {
         case "Gavel": ("hammer", true)
         case "Gear": ("gearshape", true)
         case "GridFour": ("square.grid.2x2", true)
-        // No SF handshake on iOS 27 or macOS; the web's Phosphor glyph comes as a custom symbol.
-        case "Handshake": ("hands.clap", true)
+        case "Handshake": ("phosphor.handshake", true)
         case "Hourglass": ("hourglass", false)
         case "HourglassMedium": ("hourglass.bottomhalf.filled", false)
         case "HouseLine": ("house", true)
