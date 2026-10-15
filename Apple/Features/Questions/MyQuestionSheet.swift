@@ -251,15 +251,28 @@ final class MyQuestionModel {
 ///
 /// The web's `DialogCard` content (MyQuestionDialog.tsx) inside a native sheet: the 16 px semibold
 /// title, then Question, Answer, Key points with its hint, Difficulty and Topic side by side (one
-/// column under 420 pt), and the footnote, with the web's 13 px semibold labels, 14 px fields
-/// (16 px on iPhone, as the web sets fields on phones) and 12.5 px Weak errors. iPhone, what moved
-/// and why: the dialog's Cancel and Add question / Save are the sheet's toolbar buttons (a sheet's
-/// actions live there, and a Mac sheet can't be swiped away), its Close × the toolbar's Cancel;
-/// the bulleted key points textarea is one field per bullet in one box, since a phone keyboard
-/// has no reliable Enter or Backspace on an empty line (see MyQuestionModel).
+/// column where the web's 420 px rule stacks them), and the footnote, with the web's 13 px
+/// semibold labels, 14 px fields (16 px on iPhone, as the web sets fields on phones), 12.5 px Weak
+/// errors and `leading-normal` (1.5) lines. Fields keep their Control Border hairline (Weak with
+/// an error) and get the 2 pt focus ring 1 pt outside, as `.question-note:focus-visible` draws it;
+/// the selects are the web's bordered select (value, muted chevron) opening the system list.
+/// iPhone, what moved and why: the dialog's Cancel and Add question / Save are the sheet's toolbar
+/// buttons (Q8: a sheet's actions live there; on the Mac they sit at the sheet's bottom right, as
+/// on the web), its Close × the toolbar's Cancel (the same action, Escape on a keyboard); the
+/// bulleted key points textarea is one field per bullet in one box of the textarea's height (Q9),
+/// since a phone keyboard has no reliable Enter or Backspace on an empty line (see
+/// MyQuestionModel). The web closes without asking, so nothing asks here either; only a stray
+/// swipe can't throw away what's been written.
+///
+/// Native touches:
+/// - Liquid Glass system chrome: the sheet and its toolbar as iOS 26 and macOS 26 draw them; on
+///   iPhone a full-height sheet (`.large`) with a drag indicator.
+/// - Motion through Motion.swift: errors and added or removed key points fade and rise
+///   (`Motion.reveal`, `Motion.disclosure`); with Reduce Motion they only fade.
+/// - `.sensoryFeedback`: an error tap when a save finds a wrong field, a success tap once saved.
 struct MyQuestionSheet: View {
     enum Field: Hashable {
-        case q, a, point(UUID)
+        case q, a, point(UUID), difficulty, topic
     }
 
     @Environment(\.dismiss) private var dismiss
@@ -271,8 +284,8 @@ struct MyQuestionSheet: View {
     @State private var failures = 0
     @State private var saves = 0
     @FocusState private var focus: Field?
-    /// `.question-note`'s `min-height: calc(3lh + 26px)` at 14 px `leading-normal`.
-    @ScaledMetric(relativeTo: .body) private var answerHeight: CGFloat = 89
+    /// Dynamic Type's scale for the fields' minimum heights.
+    @ScaledMetric(relativeTo: .body) private var scale: CGFloat = 1
 
     /// Inter at a web pixel size, scaling with Dynamic Type.
     fileprivate static func font(_ size: CGFloat, _ weight: TextStyle.Weight = .regular) -> Font {
@@ -280,7 +293,23 @@ struct MyQuestionSheet: View {
     }
 
     /// The fields' text: the web's 14 px, 16 px on phones.
-    private var fieldFont: Font { Self.font(regular ? 14 : 16) }
+    private var fieldSize: CGFloat { regular ? 14 : 16 }
+    private var fieldFont: Font { Self.font(fieldSize) }
+    /// The Question field's `min-height: calc(2lh + 22px)` (70 pt on phones, 64 on the Mac).
+    private var questionHeight: CGFloat { (fieldSize * 1.5 * 2 + 22) * scale }
+    /// `.question-note`'s `min-height: calc(3lh + 26px)`, the Answer and Key points boxes (98, 89).
+    private var noteHeight: CGFloat { (fieldSize * 1.5 * 3 + 26) * scale }
+
+    #if os(macOS)
+    /// A pointer needs no 44 pt rows: the points sit line under line, as in the web's textarea.
+    private static let pointRowHeight: CGFloat = 0
+    private static let pointRowPadding: CGFloat = 0
+    private static let pointsPadding: CGFloat = 10
+    #else
+    private static let pointRowHeight: CGFloat = 44
+    private static let pointRowPadding: CGFloat = 6
+    private static let pointsPadding: CGFloat = 0
+    #endif
 
     init(question: Progress.MyQuestion? = nil) {
         _model = State(initialValue: MyQuestionModel(question: question))
@@ -292,6 +321,7 @@ struct MyQuestionSheet: View {
                 VStack(alignment: .leading, spacing: 16) {
                     Text(MyQuestionForm.title(model.editing))
                         .font(Self.font(16, .semibold))
+                        .webLeading(16)
                         .foregroundStyle(.inkStrong)
                         .fixedSize(horizontal: false, vertical: true)
                         .accessibilityAddTraits(.isHeader)
@@ -302,6 +332,7 @@ struct MyQuestionSheet: View {
                     choices
                     Text(MyQuestionForm.footnote)
                         .font(Self.font(12))
+                        .webLeading(12)
                         .foregroundStyle(.muted)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -319,6 +350,10 @@ struct MyQuestionSheet: View {
         }
         .tint(.brand)
         .presentationBackground(.surface)
+        #if os(iOS)
+        .presentationDetents([.large])
+        .presentationDragIndicator(.visible)
+        #endif
         // What they've written isn't lost to a stray swipe; Cancel still closes it.
         .interactiveDismissDisabled(model.saving || model.changed)
         .sensoryFeedback(.error, trigger: failures)
@@ -380,14 +415,16 @@ struct MyQuestionSheet: View {
                 prompt: Text("As an interviewer would ask it").foregroundStyle(Color.placeholder),
                 axis: .vertical
             )
-            .lineLimit(2...)
             .font(fieldFont)
+            .webLeading(fieldSize)
             .foregroundStyle(.ink)
             .textFieldStyle(.plain)
             .focused($focus, equals: .q)
             .padding(.horizontal, 12)
             .padding(.vertical, 10)
-            .frame(minHeight: 44)
+            .frame(maxWidth: .infinity, minHeight: questionHeight, alignment: .topLeading)
+            .contentShape(.rect)
+            .onTapGesture { focus = .q }
             .fieldBox(focused: focus == .q, invalid: model.errors[.q] != nil)
             .accessibilityLabel("Question")
             .accessibilityHint(model.errors[.q] ?? "")
@@ -400,16 +437,18 @@ struct MyQuestionSheet: View {
             fieldLabel("Answer")
             TextEditor(text: Binding(get: { model.a }, set: { model.setA($0) }))
                 .font(fieldFont)
+                .lineSpacing(fieldSize * WebLeading.extra)
                 .foregroundStyle(.ink)
                 .scrollContentBackground(.hidden)
                 .focused($focus, equals: .a)
                 .padding(.horizontal, 8)
                 .padding(.vertical, 6)
-                .frame(minHeight: answerHeight)
+                .frame(minHeight: noteHeight)
                 .overlay(alignment: .topLeading) {
                     if model.a.isEmpty {
                         Text("The answer you’d give in the interview")
                             .font(fieldFont)
+                            .lineSpacing(fieldSize * WebLeading.extra)
                             .foregroundStyle(Color.placeholder)
                             .padding(.horizontal, 13)
                             .padding(.vertical, 14)
@@ -434,9 +473,15 @@ struct MyQuestionSheet: View {
                     pointRow(point, hint: hint)
                 }
             }
+            .padding(.vertical, Self.pointsPadding)
+            // The textarea's height; a tap below the points goes to the last one.
+            .frame(maxWidth: .infinity, minHeight: noteHeight, alignment: .top)
+            .contentShape(.rect)
+            .onTapGesture { focus = model.points.last.map { .point($0.id) } }
             .fieldBox(focused: model.points.contains { focus == .point($0.id) }, invalid: invalid)
             Text(MyQuestionForm.pointsHint)
                 .font(Self.font(12))
+                .webLeading(12)
                 .foregroundStyle(.muted)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityHidden(true)
@@ -445,10 +490,14 @@ struct MyQuestionSheet: View {
     }
 
     private func pointRow(_ point: MyQuestionModel.Point, hint: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text("•")
+        // The web's placeholder "• What the interviewer listens for": only while the one point is
+        // empty and not being edited (focused, the web's field holds an Ink "• " and its caret).
+        let prompting = model.points.count == 1 && point.text.isEmpty && focus != .point(point.id)
+        return HStack(alignment: .firstTextBaseline, spacing: 0) {
+            // The web's "• ", the space included so it scales with the text.
+            Text("•\u{00A0}")
                 .font(fieldFont)
-                .foregroundStyle(.muted)
+                .foregroundStyle(prompting ? Color.placeholder : Color.ink)
                 .accessibilityHidden(true)
             TextField(
                 "Key points (optional)",
@@ -458,12 +507,13 @@ struct MyQuestionSheet: View {
                         if let next = model.setPoint(point.id, value) { focus = .point(next) }
                     }
                 ),
-                prompt: point.id == model.points.first?.id && model.points.count == 1
-                    ? Text("What the interviewer listens for").foregroundStyle(Color.placeholder)
-                    : nil,
+                // Never nil: without a prompt the title would show as the placeholder.
+                prompt: Text(prompting ? "What the interviewer listens for" : "")
+                    .foregroundStyle(Color.placeholder),
                 axis: .vertical
             )
             .font(fieldFont)
+            .webLeading(fieldSize)
             .foregroundStyle(.ink)
             .textFieldStyle(.plain)
             .focused($focus, equals: .point(point.id))
@@ -481,21 +531,24 @@ struct MyQuestionSheet: View {
             .accessibilityHint(hint)
         }
         .padding(.horizontal, 12)
-        .padding(.vertical, 6)
-        .frame(minHeight: 44)
+        .padding(.vertical, Self.pointRowPadding)
+        .frame(minHeight: Self.pointRowHeight)
         .contentShape(.rect)
         .onTapGesture { focus = .point(point.id) }
         .transition(Motion.transition(reduceMotion: reduceMotion))
     }
 
-    /// Difficulty and Topic, side by side when they fit, stacked otherwise.
+    /// Difficulty and Topic side by side, stacked 12 pt apart where the web's grid goes to one
+    /// column (a viewport of 420 px or less). The iPhone sheet is the screen's width less 20 pt
+    /// each side, so a 421 pt screen leaves 381 pt; iPad and Mac sheets are always wider.
     private var choices: some View {
         ViewThatFits(in: .horizontal) {
             HStack(alignment: .top, spacing: 12) {
                 difficultyPicker
                 topicPicker
             }
-            VStack(alignment: .leading, spacing: 20) {
+            .frame(minWidth: 381)
+            VStack(alignment: .leading, spacing: 12) {
                 difficultyPicker
                 topicPicker
             }
@@ -505,12 +558,14 @@ struct MyQuestionSheet: View {
     private var difficultyPicker: some View {
         VStack(alignment: .leading, spacing: 6) {
             fieldLabel("Difficulty")
-            Picker("Difficulty", selection: $model.difficulty) {
+            select(
+                "Difficulty", .difficulty, $model.difficulty,
+                value: QuestionMeta.DIFFICULTIES.first { $0.id == model.difficulty }?.label ?? ""
+            ) {
                 ForEach(QuestionMeta.DIFFICULTIES, id: \.id) { d in
                     Text(d.label).tag(d.id)
                 }
             }
-            .pickerChoice(fieldFont)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -518,15 +573,61 @@ struct MyQuestionSheet: View {
     private var topicPicker: some View {
         VStack(alignment: .leading, spacing: 6) {
             fieldLabel("Topic", optional: true)
-            Picker("Topic (optional)", selection: $model.topic) {
+            select("Topic (optional)", .topic, $model.topic, value: model.topic.isEmpty ? "No topic" : model.topic) {
                 Text("No topic").tag("")
                 ForEach(content.chapters) { c in
                     Text(c.name).tag(c.name)
                 }
             }
-            .pickerChoice(fieldFont)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The web's `<select>`: Surface, a Control Border hairline, 44 pt tall, the value in Ink 10 pt
+    /// in and the arrow at the right; it opens the system list of choices, the current one checked.
+    /// Keyboard focus shows the app's ring 3 pt outside, the web's `:focus-visible`.
+    private func select<Value: Hashable, Options: View>(
+        _ label: String, _ field: Field, _ selection: Binding<Value>, value: String,
+        @ViewBuilder options: () -> Options
+    ) -> some View {
+        let choices = options()
+        return SwiftUI.Menu {
+            Picker(label, selection: selection) { choices }
+                .pickerStyle(.inline)
+                .labelsHidden()
+        } label: {
+            Text(value)
+                .font(fieldFont)
+                .foregroundStyle(.ink)
+                .lineLimit(1)
+                .truncationMode(.tail)
+                .padding(.leading, 10)
+                .padding(.trailing, 32)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .overlay(alignment: .trailing) {
+                    Image(systemName: "chevron.down")
+                        .font(Self.font(12))
+                        .foregroundStyle(.iconMuted)
+                        .padding(.trailing, 12)
+                        .accessibilityHidden(true)
+                }
+                .background(.surface, in: .rect(cornerRadius: 8))
+                .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(Color.controlBorder, lineWidth: 1) }
+                .contentShape(.rect(cornerRadius: 8))
+        }
+        .menuStyle(.button)
+        .buttonStyle(.plain)
+        .menuIndicator(.hidden)
+        .focused($focus, equals: field)
+        .focusEffectDisabled()
+        .overlay {
+            if focus == field {
+                RoundedRectangle(cornerRadius: 13).strokeBorder(Color.focus, lineWidth: 2).padding(-5)
+                    .allowsHitTesting(false)
+            }
+        }
+        .accessibilityLabel(label)
+        .accessibilityValue(value)
     }
 
     /// The web's `<label>`: VoiceOver hears it on the field itself, so the text is hidden.
@@ -540,6 +641,7 @@ struct MyQuestionSheet: View {
             }
         }
         .font(Self.font(13, .semibold))
+        .webLeading(13)
         .foregroundStyle(.inkStrong)
         .accessibilityHidden(true)
     }
@@ -550,6 +652,7 @@ struct MyQuestionSheet: View {
         if let message = model.errors[key] {
             Text(message)
                 .font(Self.font(12.5))
+                .webLeading(12.5)
                 .foregroundStyle(.weak)
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityHidden(true)
@@ -558,29 +661,32 @@ struct MyQuestionSheet: View {
     }
 }
 
+/// The web's `leading-normal` (line-height 1.5) on Inter, whose own line is about 1.21 em: the
+/// rest goes between lines and, as CSS's half-leading, above the first and below the last.
+private enum WebLeading {
+    static let extra: CGFloat = 1.5 - 1.21
+}
+
 private extension View {
-    /// A field's box: Surface, a Control Border hairline, Weak when it has an error, the 2 pt focus
-    /// ring while it's being edited.
+    func webLeading(_ size: CGFloat) -> some View {
+        lineSpacing(size * WebLeading.extra).padding(.vertical, size * WebLeading.extra / 2)
+    }
+
+    /// A field's box: Surface and a Control Border hairline (Weak with an error); while it's being
+    /// edited, `.question-note:focus-visible`'s 2 pt Progress Green ring 1 pt outside the border.
     func fieldBox(focused: Bool, invalid: Bool) -> some View {
         background(.surface, in: .rect(cornerRadius: 8))
             .overlay {
                 RoundedRectangle(cornerRadius: 8)
-                    .strokeBorder(
-                        focused ? Color.focus : invalid ? Color.weak : Color.controlBorder,
-                        lineWidth: focused || invalid ? 2 : 1
-                    )
+                    .strokeBorder(invalid ? Color.weak : Color.controlBorder, lineWidth: 1)
             }
-    }
-
-    /// A select: the menu picker, full width and 44 pt tall in a field box.
-    func pickerChoice(_ font: Font) -> some View {
-        pickerStyle(.menu)
-            .labelsHidden()
-            .font(font)
-            .foregroundStyle(.ink)
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .padding(.horizontal, 4)
-            .fieldBox(focused: false, invalid: false)
+            .overlay {
+                if focused {
+                    RoundedRectangle(cornerRadius: 11).strokeBorder(Color.focus, lineWidth: 2).padding(-3)
+                        .allowsHitTesting(false)
+                }
+            }
+            .focusEffectDisabled()
     }
 }
 

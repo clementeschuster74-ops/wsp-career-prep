@@ -19,6 +19,9 @@ import SwiftUI
 // count) rides in the list's first row so the whole screen scrolls as one, as the web page does.
 // iPad and Mac follow Laptop L: the web's 1120 pt column, centered, with its clamp(28, 3.5vw, 64)
 // gutter.
+//
+// Native touches: the rows' own (QuestionRow: the zoom into the question's page on iPhone, swipe
+// actions and a context menu with the answer's preview for the marks, hover). The list adds none.
 struct YourListView<Header: View>: View {
     var label: String
     let role: String
@@ -138,7 +141,8 @@ private struct ListColumn: ViewModifier {
 }
 
 /// `EmptyList`: a centered title (`h2`, 15 px semibold, ink-strong), an optional line on how to
-/// fill the list (13.5 px, card-body) and an optional action, `mt-12`, at most 448 pt wide.
+/// fill the list (13.5 px at 1.5 line height, card-body) and an optional action, `mt-12`, at most
+/// 448 pt wide. The web's sizes on every device, not the iOS text styles' 17 and 16.
 struct EmptyListView<Action: View>: View {
     let title: String
     let text: String?
@@ -153,14 +157,20 @@ struct EmptyListView<Action: View>: View {
     var body: some View {
         VStack(spacing: 0) {
             Text(title)
-                .textStyle(.title)
+                .font(.custom(TextStyle.Weight.semibold.postScriptName, size: 15, relativeTo: .headline))
+                // `.app-workspace h2`: -0.015em.
+                .tracking(-0.225)
+                // The page's 1.5 line height: 22.5 pt, on every line when it wraps.
+                .lineSpacing(4)
+                .padding(.vertical, 2)
                 .foregroundStyle(.inkStrong)
                 .accessibilityAddTraits(.isHeader)
             if let text {
                 Text(text)
-                    .textStyle(.body)
+                    .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13.5, relativeTo: .subheadline))
                     .foregroundStyle(.cardBody)
                     .lineSpacing(4)
+                    .padding(.vertical, 2)
                     .padding(.top, 6)
             }
             if Action.self != EmptyView.self {
