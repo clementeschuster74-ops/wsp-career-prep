@@ -168,6 +168,15 @@ struct RoutesTests {
         #expect(try await Self.target("/questions?list=yours&tier=must-know&page=4") == Routes.Target(page: .questions, questionView: legacy))
 
         #expect(try await Self.target("/paper-lbo") == Routes.Target(page: .questions, path: [.paperLbo]))
+
+        // A set is its own screen over the Sets tab, and a question in it opens over that screen.
+        let sets = StudySets.setView("")
+        #expect(try await Self.target("/questions?list=sets") == Routes.Target(page: .questions, questionView: sets))
+        #expect(try await Self.target("/questions?list=set&set=s-1") == Routes.Target(
+            page: .questions, path: [.studySet(id: "s-1")], questionView: sets))
+        #expect(try await Self.target("/questions/acc-1?list=set&set=s-1") == Routes.Target(
+            page: .questions, path: [.studySet(id: "s-1"), .question(number: "ACC-1", list: StudySets.setView("s-1"))],
+            questionView: sets))
     }
 
     @Test func coachLinks() async throws {
