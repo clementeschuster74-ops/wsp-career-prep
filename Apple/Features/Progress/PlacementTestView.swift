@@ -839,8 +839,6 @@ private struct AnswerRow: View {
     let item: Placement.TestItem
     let open: () -> Void
 
-    @State private var hovering = false
-
     var body: some View {
         let result = item.result ?? .wrong
         Button(action: open) {
@@ -870,12 +868,9 @@ private struct AnswerRow: View {
             }
             .padding(.horizontal, 4)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .background(hovering ? Color.row : Color.clear)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
-        .onHover { hovering = $0 }
-        .motion(Motion.feedback, value: hovering)
         .accessibilityElement(children: .combine)
         #if os(iOS)
         .hoverEffect(.highlight)

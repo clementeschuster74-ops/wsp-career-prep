@@ -419,7 +419,6 @@ struct MockSummary: View {
     let progress: Progress.State
 
     @Environment(Router.self) private var router
-    @State private var hovering = false
 
     init(progress: Progress.State) {
         self.progress = progress
@@ -459,12 +458,12 @@ struct MockSummary: View {
                         .padding(.horizontal, 8)
                         .padding(.vertical, 4)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(hovering ? Color.row : Color.clear, in: RoundedRectangle(cornerRadius: 8))
                         .contentShape(RoundedRectangle(cornerRadius: 8))
                     }
                     .buttonStyle(.plain)
-                    .onHover { hovering = $0 }
-                    .motion(Motion.feedback, value: hovering)
+                    #if os(iOS)
+                    .hoverEffect(.highlight)
+                    #endif
                     .padding(.horizontal, -8)
                 } else {
                     Text(DashboardRules.MOCK_INTRO)

@@ -517,7 +517,6 @@ private struct PlanRow: View {
     @Environment(\.content) private var content
     @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .caption) private var numberWidth: CGFloat = 52
-    @State private var hovering = false
 
     var body: some View {
         let text = StudyPlanRules.itemText(item, in: content)
@@ -538,15 +537,13 @@ private struct PlanRow: View {
             }
             .padding(.horizontal, 8)
             .frame(maxWidth: .infinity, minHeight: minHeight, alignment: .leading)
-            .background {
-                if hovering { RoundedRectangle(cornerRadius: 6).fill(.row) }
-            }
             .contentShape(.rect(cornerRadius: 6))
         }
         .buttonStyle(.plain)
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
         .padding(.horizontal, -8)
-        .onHover { hovering = $0 }
-        .motion(Motion.feedback, value: hovering)
         .accessibilityLabel([item.done ? "Done:" : nil, text.number, text.title].compactMap { $0 }.joined(separator: " "))
     }
 

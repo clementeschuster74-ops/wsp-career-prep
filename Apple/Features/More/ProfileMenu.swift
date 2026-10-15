@@ -40,7 +40,6 @@ struct ProfileMenu: View {
     @Environment(RoleStore.self) private var roleStore
     @Environment(LearnerStore.self) private var learnerStore
     @State private var open = false
-    @State private var hovering = false
 
     var body: some View {
         let name = Student.studentName(learnerStore.learner.name)
@@ -69,12 +68,13 @@ struct ProfileMenu: View {
             .padding(.horizontal, 8)
             .padding(.vertical, 6)
             .frame(minHeight: 48)
-            .background(Color(Token.row).opacity(open || hovering ? 1 : 0), in: .rect(cornerRadius: 12))
+            .background(Color(Token.row).opacity(open ? 1 : 0), in: .rect(cornerRadius: 12))
             .contentShape(.rect(cornerRadius: 12))
         }
         .buttonStyle(.plain)
-        .onHover { hovering = $0 }
-        .motion(Motion.feedback, value: hovering)
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
         .accessibilityLabel("\(name), \(roleStore.role): profile and settings")
         .accessibilityValue(open ? "Expanded" : "Collapsed")
         .popover(isPresented: $open, arrowEdge: .top) {
