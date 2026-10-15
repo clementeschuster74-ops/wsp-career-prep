@@ -152,7 +152,7 @@ enum ReportProblem {
         let reason: String? = switch outcome {
         case .sent: nil
         case .unavailable: "Reporting isn’t available here right now. Try again later."
-        case .rateLimited: "Too many reports from this browser for now. Try again later."
+        case .rateLimited: "Too many reports from this device for now. Try again later."
         case .rejected: "The report service didn’t accept it. Check the note and try again."
         case .network: "Check your connection and try again."
         }

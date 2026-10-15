@@ -196,6 +196,20 @@ struct MyQuestionSheetTests {
         #expect(empty.points[0].text.isEmpty)
     }
 
+    @Test func aSecondSaveAddsNothing() async throws {
+        let catalog = try await ContentStore.shared.content()
+        let store = ProgressStore(fileURL: nil)
+        let model = MyQuestionModel()
+        model.setQ("Q")
+        model.setA("A")
+        guard case .saved = model.save(to: store, in: catalog) else {
+            Issue.record("Not saved")
+            return
+        }
+        #expect(model.save(to: store, in: catalog) == .busy)
+        #expect(store.state.mine.count == 1)
+    }
+
     @Test func editingAFieldClearsItsError() async throws {
         let catalog = try await ContentStore.shared.content()
         let model = MyQuestionModel()
