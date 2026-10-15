@@ -144,6 +144,14 @@ struct CoachWorkspaceTests {
         model.submit(String(long.dropLast()), in: catalog)
         await settle(model)
         #expect(gateway.messages.count == 1)
+        // With a file staged, the text and the file are measured together.
+        let note = CoachBridge.CoachFile(name: "notes.md", type: "text/markdown", size: 16, content: "D&A is non-cash.")
+        model.files = [note]
+        let near = String(repeating: "b", count: ChatModel.MAX_REQUEST - 10)
+        model.submit(near, in: catalog)
+        #expect(model.fileNotice == CoachBridge.TOO_LARGE)
+        #expect(model.files == [note])
+        #expect(gateway.messages.count == 1)
     }
 
     @Test func startersSendTheRolesPlanOrTheirWordsAndTheMockDrillSendsNothing() {
