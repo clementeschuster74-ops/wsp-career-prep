@@ -18,9 +18,8 @@ import SwiftUI
 // sizes the cards stay in one column so titles and intros keep room to read, and the lesson icon
 // stops growing at AX1.
 //
-// Native touches: when nothing matches, the web's one line is the title of the system empty-state
-// layout (`EmptyState`, Shared/Components/EmptyState.swift; senior review finding 10), in the list's place under
-// the filters on every width; VoiceOver reads it as a header.
+// Native touches: when nothing matches, the web's one plain line sits in the list's place under the
+// filters on every width (polish P-27).
 // Each card is the system's plain button: its press and focus effect, and on iPad its pointer
 // highlight in place of the web's hover fill.
 
@@ -60,13 +59,13 @@ struct CurriculumSections: View {
         let sections = Self.shown(curriculum, query, only: status, status: statusOf)
 
         if sections.isEmpty {
-            // The system empty-state layout with the web's line as its title; the web shows no
-            // icon, so none is drawn.
-            EmptyState(topic.isEmpty ? "No sessions here match that filter." : "No session covers “\(topic)” yet.") {
-                EmptyView()
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.top, 48)
+            // The web's plain line: 13.5 pt Card Body, centred, 48 below the filters.
+            Text(topic.isEmpty ? "No sessions here match that filter." : "No session covers “\(topic)” yet.")
+                .font(.inter(.regular, size: 13.5, relativeTo: .footnote))
+                .foregroundStyle(.cardBody)
+                .multilineTextAlignment(.center)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 48)
         } else {
             let columns = width >= 768 && !dynamicTypeSize.isAccessibilitySize ? 2 : 1
             VStack(alignment: .leading, spacing: 0) {
@@ -348,7 +347,7 @@ struct LessonCard<Icon: View>: View {
             .contentShape(.rect(cornerRadius: 12))
         }
         // The system's press and focus effect, and (iPad) its pointer highlight for the web's hover.
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         #if os(iOS)
         .hoverEffect(.highlight)
         #endif
