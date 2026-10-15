@@ -216,7 +216,7 @@ Phase 1 also carries Paper LBO (a Questions tab on web, not named in plan §5; p
 | Q-26 | Row marks Mastered, Star, Weak (exclusive tags; star independent; never score) | src/components/questions/QuestionRow.tsx:130-171; src/data/progress.ts:728-746 | Leading/trailing swipe actions + context menu | Context menu; Mac hover buttons; key commands | 1 | planned |
 | Q-27 | Open question (chevron "Open question ACC-12"), records scroll | src/components/questions/QuestionRow.tsx:172-182 | NavigationLink push | Selects into detail column | 1 | planned |
 | Q-28 | Scroll position and page restored on return | src/components/questions/QuestionBank.tsx:149-155 | NavigationStack keeps list | List stays beside detail | 1 | planned |
-| Q-29 | Pagination (50–500 per page, range, prev/next, numbers), page size remembered | src/components/questions/QuestionBank.tsx:222-255,879-1012 | One lazy list with "from–to of total" header (see Device fit) | Same | 1 | planned |
+| Q-29 | Pagination (50–500 per page, range, prev/next, numbers), page size remembered | src/components/questions/QuestionBank.tsx:222-255,879-1012 | One continuous lazy List with a count of matching questions at the top; no page buttons, no page-size setting (owner decided 2026-10-15, see Device fit) | Same | 1 | planned |
 | Q-30 | Empty: "No starred questions yet. Star a question to save it here." | src/components/questions/QuestionBank.tsx:520-575 | ContentUnavailableView | Same | 1 | planned |
 | Q-31 | Empty: "No questions marked Mastered or Weak yet…" | src/components/questions/QuestionBank.tsx:520-575 | ContentUnavailableView | Same | 1 | planned |
 | Q-32 | Empty filtered/search: message + "Search all questions" / "Clear filters" | src/components/questions/QuestionBank.tsx:520-575 | ContentUnavailableView with actions | Same | 1 | planned |
@@ -564,7 +564,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | SD-37 | Storage blocked/full: memory-only, console warning, no user notice (see U5) | src/data/progress.ts:402-406,531-534 | Save error logged; in-memory state continues | Same | 1 | planned |
 | SD-38 | Multi-tab merge rules (Web Locks; deletes/resets win; live updates) | src/data/progress.ts:505-548,550-716 | One store across windows; CloudKit merge with same rules | Same; multiple windows | 3 | planned |
 | SD-39 | In-flight AI result guard (reset/delete wins, any tab) | src/data/progress.ts:1008-1028 | Generation token in store | Same | 2 | planned |
-| SD-40 | Other preferences (goals, learner, joined, theme, drill-mode, coach-tab, session type, page size, panel width, Paper LBO, next-step cache, report pseudonym) | src/lib/goals.ts:7-42; src/lib/coachMode.ts:50-72 | `@AppStorage`, defaults when unreadable | Same | 1 | planned |
+| SD-40 | Other preferences (goals, learner, joined, theme, drill-mode, coach-tab, session type, panel width, Paper LBO, next-step cache, report pseudonym) | src/lib/goals.ts:7-42; src/lib/coachMode.ts:50-72 | `@AppStorage`, defaults when unreadable | Same | 1 | planned |
 | SD-41 | Tab-session state (welcomed, last-place, composer drafts, chunk-reload) | src/lib/lastPlace.ts:5-45; src/lib/composerDraft.ts:3-31 | SceneStorage; drafts persisted | Same per window | 0 | planned |
 | SD-42 | Coach chats store (owned by Coach; read titled, non-archived; erasure flag) | src/data/coachChats.ts:1-70 | SwiftData chat models | Same | 4 | planned |
 | SD-43 | Per-origin storage caveat; export/import moves data | docs/CURRENT_STATE.md:280-283 | One store per device + CloudKit sync; export/import kept | Same | 3 | planned |
@@ -693,7 +693,7 @@ Only real fit questions. Items marked **ask** need the user's sign-off before th
 
 | Feature | Concern | Proposed handling |
 |---|---|---|
-| Q-29 pagination and page size | Pages and a 50–500 page-size setting are a web pattern; native lists scroll lazily | One continuous list with a "from–to of total" header on all devices; drop the page-size preference. **Ask.** |
+| Q-29 pagination and page size | Pages and a 50–500 page-size setting are a web pattern; native lists scroll lazily | One continuous list with a count at the top on all devices; the page-size preference is dropped. **Decided** by the owner on 2026-10-15 ("One list"). |
 | SH-37, C-36, RB-07, RB-08, X-22 (file mode, launcher, stale-build reload) and RB-04 handshake | Web delivery mechanics with no native equivalent | Treat as not applicable. **Ask** to confirm these are delivery details, not features. |
 | SD-20 to SD-22 demo progress | An App Store build shouldn't show reviewer tools (mirrors U-08) | Keep in debug and TestFlight builds, hide in App Store builds. **Ask.** |
 | Hover-only behavior (X-14 tooltips, P-13 day label, SH-23 hover …, Q-70 card edges) | iPhone has no hover | Tap, long-press, swipe and context menus on iPhone; hover kept on iPad pointer and Mac. Nothing lost. |
