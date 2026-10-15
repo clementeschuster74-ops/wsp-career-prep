@@ -8,17 +8,23 @@ import SwiftUI
 // window's `Router.showsPlan`, opened from This week's plan line.
 //
 // Order, as on the web (P-65), in three groups set apart by space: the greeting; today (Practice,
-// the recommended next step, This week); where you stand (Your level, Score trend, Mock
-// interviews); what to work on (Weak spots, By topic).
+// the recommended next step, This week; on iPhone the next step and This week lead, see below);
+// where you stand (Your level, Score trend, Mock interviews); what to work on (Weak spots, By
+// topic).
 //
 // iPhone presentation, against the web at 375 px:
 // - The web's top row stays in the page, as at 375 px (P-04): "Preparing for" above the full-width
 //   role select (`RolePicker(.stacked)`), the "…" Progress actions beside it. The system navigation
 //   bar only carries the inline title "Progress" (also the back button's label on the placement
 //   test, the web's "‹ Progress"), so the role shows once.
-// - Everything else keeps the web's phone order and its one column: the greeting, Practice,
-//   Recommended next step (text over its button), This week, Your level (level, ladder, goal line,
-//   then the two gauges side by side), Score trend, Mock interviews, Weak spots, By topic.
+// - One column, in the web's phone order but for one move: the greeting, Recommended next step
+//   (text over its button), This week, then Practice, then Your level (level, ladder, goal line,
+//   then the two gauges side by side), Score trend, Mock interviews, Weak spots, By topic. At 375 px
+//   the web puts Practice first; for a new student its grid is empty and it pushes the next step
+//   and its Start button under the tab bar, so on iPhone the primary action comes first (the
+//   senior review's decision 3, pending clemente; its own commit). Whole sections move, each with
+//   its own spacing, copy and behavior; VoiceOver reads them in the order shown, and the greeting
+//   keeps its one-time focus (P-03).
 // - By topic is the web's own stacked phone row (its ≤701 px container rules), not the table: the
 //   topic name, then the level cell with "Avg" on the right, then the to-goal bar with the next
 //   step's pill on the right in a steady 8.5rem / 10rem column; with nothing practiced the score and
@@ -31,7 +37,8 @@ import SwiftUI
 //   touch screen has no hover, and takes a 44 pt tall tap area without changing its look.
 // - The info button beside "Your level" is 44 pt on iPhone and iPad, as the web's touch rule makes
 //   every workspace button (index.css, `pointer: coarse`); the Mac keeps its 32.
-// iPad and Mac follow Laptop L: the role and "…" at the top right of the page, the 1120 pt column,
+// iPad and Mac follow Laptop L, in the web's order (Practice before the next step): the role and
+// "…" at the top right of the page, the 1120 pt column,
 // Next step two thirds beside This week, Your level's two columns, Score trend beside Mock
 // interviews, and By topic as the web's five-column table (Topic, Level, Avg, To goal, Next step)
 // once its card is as wide as the web's container rule (702 pt); the explainers are popovers and
@@ -93,15 +100,22 @@ struct ReportCardView: View {
                 greeting(returning: returning, first: first)
                     .padding(.top, 16)
 
-                PracticeView(progress: progress)
-
+                let practice = PracticeView(progress: progress)
                 // Today: the next step beside this week.
-                pair(lead: {
+                let next = pair(lead: {
                     NextStepPanel(steps: steps, body: NextStep.requestBody(steps, learner), wide: isRegularWidth)
                 }, trail: {
                     ThisWeek(progress: progress)
                 })
                 .padding(.top, 32)
+                // The web's order on iPad and Mac; on iPhone the next step leads (decision 3).
+                if isRegularWidth {
+                    practice
+                    next
+                } else {
+                    next
+                    practice
+                }
 
                 // Where you stand: the level for the role, always with what it's based on.
                 Panel(title: "Your level", action: {
