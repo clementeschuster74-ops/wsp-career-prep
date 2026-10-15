@@ -14,20 +14,22 @@ import SwiftUI
 // too, as on the web: "Study sessions" (the bar title), the role, the overview, then All sessions
 // with its search, topic tabs with counts and Status filter (S-01, S-09, S-10, S-11).
 //
-// iPad and Mac (regular width, the web at Laptop L): the web's sidebar (Platform/Sidebar.swift)
-// beside the workspace in an HStack, the search palette over both while `router.searching`
-// (Features/Search, ⌘K). On iPad every destination opened
-// so far stays alive while hidden, so a mock, the Resume/Networking editor and the Chat keep their
-// state and an unfinished setup keeps its draft (SH-33, M-09); a hidden one is inert (no hits, no
+// iPad and Mac (regular width, the web at Laptop L): Apple's sidebar (owner, 2026-10-15), a
+// `NavigationSplitView` with Platform/Sidebar.swift in its sidebar column and the destination
+// showing, or Search, in its detail column (`RegularShell`). The sidebar's selection is
+// `router.page` (or Search); choosing a row goes through `Router.goToPage`. Search is a sidebar row
+// in place of the web's palette: the detail column shows Search (Features/Search) with the system
+// search field in the toolbar, focused as it opens; ⌘K, Home's "See all" and the sidebar row open
+// it, and any navigation closes it (`Router.navigations`). On iPad every destination opened so far
+// stays alive while hidden, so a mock, the Resume/Networking editor and the Chat keep their state
+// and an unfinished setup keeps its draft (SH-33, M-09); a hidden one is inert (no hits, no
 // shortcuts, hidden from VoiceOver). On the Mac only the destination showing is built
-// (`mountedPages`), so its title and toolbar are the window's; that state is kept outside it. The
-// sidebar's collapsed state is the shell's, so it survives the sidebar's redraws, and it expands
-// again when the window comes back to regular width (SH-18). Every kept page's frame takes the
-// workspace's size whatever the page asks for, so a hidden page wider than the window can't widen
-// the one showing; the sidebar's width (240, 56 as the rail, 0 on iPhone) is `\.sidebarWidth` for pages
-// that lay out against it. On the Mac the window toolbar has no background of its own, so the
-// sidebar's wash and the page run the window's full height under the window controls (no grey
-// title strip); the window title is the page's own navigation title.
+// (`mountedPages`), so its title and toolbar are the window's ("Search" while Search shows); that
+// state is kept outside it. Every kept page's frame takes the detail column's size whatever the
+// page asks for, so a hidden page wider than the window can't widen the one showing. The sidebar's
+// shown or hidden state is the window's (`SceneStorage`), starts shown, and shows again when the
+// window comes back to regular width (SH-18); the system's sidebar button, the iPad edge swipe and
+// View › Hide Sidebar ⌃⌘S toggle it.
 // Every width: the web's in-page breadcrumb on AI Coach pages, its back box and its crumb links,
 // are the system navigation bar (`coachBreadcrumb`, Breadcrumb.swift): the system back button with
 // its long-press history and edge swipe at every depth (Apple's guidelines), and the page's name as
@@ -54,11 +56,11 @@ import SwiftUI
 //   clemente's mockup, 2026-10-15), a grouped list: "Career tools" (Resume Builder and Networking
 //   with the web's blurbs) and "Learning resources" (Books). Its profile footer is the initials at
 //   the trailing edge of every tab root's bar, opening Profile and settings in a sheet
-//   (`ProfileButton`, clemente, 05:44Z), which also holds the gateway's settings. A link to one of the three
-//   selects Explore with that page pushed over the list, so Back returns to Explore; the editor
-//   moving between Resume Builder and Networking swaps that page in place, without leaving Explore.
-//   Explore reopens on the page left open there after another tab; tapping its tab while it shows
-//   returns to its list.
+//   (`ProfileButton`, clemente, 05:44Z), which also holds the gateway's settings. A link to one of
+//   the three selects Explore with that page pushed over the list, so Back returns to Explore; the
+//   editor moving between Resume Builder and Networking swaps that page in place, without leaving
+//   Explore. Explore reopens on the page left open there after another tab; tapping its tab while
+//   it shows returns to its list.
 // - The Progress "…" menu is the Progress bar's item. The Demo flask is deferred (owner sign-off on
 //   demo data).
 // - Progress is Home (clemente's mockup, owner question H1), with the large title "Home": no
@@ -76,8 +78,9 @@ struct AppShell: View {
     @Environment(\.isRegularWidth) private var isRegularWidth
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// The sidebar's rail (true) or full width; the shell owns it (SH-18).
-    @State private var collapsed = false
+    /// The iPad and Mac sidebar shown (true) or hidden, per window; it starts shown, as Apple's
+    /// guidelines ask (SH-08, SH-18).
+    @SceneStorage("sidebarShown") private var sidebarShown = true
     /// Remounts the AI Coach start screen: New conversation clears what was typed there (SH-13).
     @State private var startKey = 0
     /// The start screen remounted by New conversation takes the composer's focus as it appears;
@@ -95,7 +98,13 @@ struct AppShell: View {
         ZStack {
             SwiftUI.Group {
                 if isRegularWidth {
-                    regularShell
+                    RegularShell(
+                        stack: { AnyView(stack($0)) },
+                        pages: mountedPages,
+                        sidebarShown: $sidebarShown,
+                        newConversation: newConversation,
+                        openLesson: { openLesson($0) }
+                    )
                 } else {
                     CompactShell(
                         stack: { AnyView(stack($0)) },
@@ -122,7 +131,7 @@ struct AppShell: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .onChange(of: router.page, initial: true) { _, page in visited.insert(page) }
         .onChange(of: isRegularWidth) { _, regular in
-            if regular { collapsed = false }
+            if regular { sidebarShown = true }
         }
         // A link while the app shows opens at once; one while the welcome is up waits for Enter.
         .onChange(of: router.pendingLink) {
@@ -150,36 +159,6 @@ struct AppShell: View {
     }
 
     // MARK: iPad and Mac
-
-    private var regularShell: some View {
-        HStack(spacing: 0) {
-            Sidebar(collapsed: $collapsed, onNewConversation: newConversation, onOpenLesson: { openLesson($0) })
-            ZStack {
-                ForEach(mountedPages, id: \.self) { page in
-                    let current = page == router.page
-                    stack(page)
-                        // The page coming in fades in, on its first visit too; the one leaving goes
-                        // at once (App.tsx's `play`).
-                        .opacity(current ? 1 : 0)
-                        .animation(current && !reduceMotion ? Motion.reveal : nil, value: router.page)
-                        .transition(reduceMotion ? AnyTransition.identity : AnyTransition.opacity.animation(Motion.reveal))
-                        .allowsHitTesting(current)
-                        .disabled(!current)
-                        .accessibilityHidden(!current)
-                        .zIndex(current ? 1 : 0)
-                        // A hidden page can't size the one showing: with both bounds, each frame
-                        // takes the workspace's size whatever its page asks for (Apple's frame
-                        // docs), so nothing needs clipping and pages still scroll under the
-                        // home indicator.
-                        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .background(.page)
-            .environment(\.sidebarWidth, collapsed ? Sidebar.railWidth : Sidebar.width)
-        }
-        .searchPalette(onOpenLesson: { openLesson($0) })
-    }
 
     /// The destinations whose stacks are built. iPad: every one opened so far, kept alive while
     /// hidden (SH-33). Mac: only the one showing, since every mounted stack's navigation title and
@@ -396,9 +375,6 @@ private struct DestinationStack<Root: View>: View {
         }
         #if os(iOS)
         .environment(\.questionZoom, zoom)
-        #else
-        // No grey title strip: the sidebar's wash and the page run under the window controls.
-        .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
         #endif
     }
 }
@@ -455,6 +431,148 @@ private struct RouteDestination: View {
         case .mockSetup, .mock:
             MockInterviewsView(route: route)
         }
+    }
+}
+
+// MARK: - iPad and Mac
+
+/// The iPad and Mac shell: Apple's sidebar beside the detail column, which shows the destination
+/// (with every stack opened so far kept on iPad) or Search (header comment).
+private struct RegularShell: View {
+    let stack: (Page) -> AnyView
+    /// The destinations whose stacks are built (`AppShell.mountedPages`).
+    let pages: [Page]
+    @Binding var sidebarShown: Bool
+    let newConversation: () -> Void
+    /// The shell's `openLesson`, so a session opened from the sidebar or Search starts fresh.
+    let openLesson: (String) -> Void
+
+    @Environment(Router.self) private var router
+    @Environment(\.shellRevealed) private var revealed
+    @Environment(ProgressStore.self) private var progress
+    @Environment(ChatStore.self) private var chatStore
+    @Environment(CoachBridge.self) private var bridge
+    @Environment(\.content) private var content
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Search shows in the detail column, over the destination.
+    @State private var searchOn = false
+    @State private var searchQuery = ""
+    @FocusState private var searchFocused: Bool
+
+    var body: some View {
+        NavigationSplitView(columnVisibility: columns) {
+            Sidebar(selection: selection, onNewConversation: newConversation, onOpenLesson: openLesson)
+        } detail: {
+            ZStack {
+                ForEach(shownPages, id: \.self) { page in
+                    let current = !searchOn && page == router.page
+                    stack(page)
+                        // The page coming in fades in, on its first visit too; the one leaving goes
+                        // at once (App.tsx's `play`).
+                        .opacity(current ? 1 : 0)
+                        .animation(current && !reduceMotion ? Motion.reveal : nil, value: current)
+                        .transition(reduceMotion ? AnyTransition.identity : AnyTransition.opacity.animation(Motion.reveal))
+                        .allowsHitTesting(current)
+                        .disabled(!current)
+                        .accessibilityHidden(!current)
+                        .zIndex(current ? 1 : 0)
+                        // A hidden page can't size the one showing: with both bounds, each frame
+                        // takes the column's size whatever its page asks for (Apple's frame docs),
+                        // so nothing needs clipping and pages still scroll under the home indicator.
+                        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
+                }
+                if searchOn {
+                    searchStack
+                        .transition(reduceMotion ? AnyTransition.identity : AnyTransition.opacity.animation(Motion.reveal))
+                        .zIndex(2)
+                }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(.page)
+        }
+        // Side by side on iPad in portrait too, as the web's sidebar always is beside the page.
+        .navigationSplitViewStyle(.balanced)
+        // Any navigation (a search result, a link, a sidebar row) shows its destination.
+        .onChange(of: router.navigations) { searchOn = false }
+        // ⌘K and Home's "See all": Search, its field focused and empty, as the web's palette opens.
+        .onChange(of: router.searching, initial: true) { _, on in
+            // Not behind the welcome: there AppShell turns ⌘K off, and Enter must land on Home.
+            guard on, revealed else { return }
+            searchQuery = ""
+            searchOn = true
+            searchFocused = true
+            router.searching = false
+        }
+        // The window narrowed with Search showing: the iPhone layout's Search tab takes over.
+        .onDisappear { if searchOn { router.searching = true } }
+    }
+
+    /// The pages built under Search: on the Mac none, so the window's title and toolbar are
+    /// Search's; on iPad the kept ones stay alive under it.
+    private var shownPages: [Page] {
+        searchOn && Router.rebuildsHiddenPages ? [] : pages
+    }
+
+    /// Search in the detail column: the results under the system search field in the toolbar
+    /// (the iPad bar's trailing end, the Mac window toolbar's), focused as it opens.
+    private var searchStack: some View {
+        NavigationStack {
+            SearchView(query: $searchQuery, onOpenLesson: openLesson)
+                .searchable(text: $searchQuery, placement: .toolbar, prompt: Text("Search your history"))
+                .searchFocused($searchFocused)
+                // Return opens the first row, as Enter does on the web.
+                .onSubmit(of: .search) {
+                    openFirstResult(
+                        searchQuery, progress: progress, chats: chatStore, in: content,
+                        router: router, bridge: bridge, openLesson: openLesson)
+                }
+        }
+        .task { searchFocused = true }
+    }
+
+    /// The sidebar's row: Search while it shows, else the destination showing. Choosing a
+    /// destination closes Search; AI Coach always opens its start (SH-06), another destination
+    /// reopens where it was left, and choosing the one showing goes to its top (SH-05).
+    private var selection: Binding<SidebarItem?> {
+        Binding {
+            searchOn ? .search : .page(router.page)
+        } set: { item in
+            switch item {
+            case .search?:
+                if !searchOn {
+                    // Empty as it opens, as the web's palette does.
+                    searchQuery = ""
+                    searchOn = true
+                }
+                searchFocused = true
+            case .page(let page)?:
+                let again = !searchOn && page == router.page
+                searchOn = false
+                if page == .coach || page != router.page || again { router.goToPage(page) }
+            case nil:
+                break
+            }
+        }
+    }
+
+    /// Shown or hidden: the system sidebar button, the iPad edge swipe and ⌃⌘S set it.
+    private var columns: Binding<NavigationSplitViewVisibility> {
+        Binding {
+            sidebarShown ? .all : .detailOnly
+        } set: { visibility in
+            sidebarShown = visibility != .detailOnly
+        }
+    }
+}
+
+/// The Search key (Return on the Mac) opens the first result, as Enter does on the web's palette.
+@MainActor private func openFirstResult(
+    _ query: String, progress: ProgressStore, chats: ChatStore, in catalog: Catalog,
+    router: Router, bridge: CoachBridge, openLesson: (String) -> Void
+) {
+    let rows = SearchResults.groups(query, progress.state, chats.chats, in: catalog).flatMap(\.rows)
+    if let first = rows.first {
+        SearchResults.open(first.target, router: router, bridge: bridge, openLesson: openLesson)
     }
 }
 
@@ -519,10 +637,9 @@ private struct CompactShell: View {
         .tabViewSearchActivation(.searchTabSelection)
         // The keyboard's Search key opens the first row, as Enter does on the web.
         .onSubmit(of: .search) {
-            let rows = SearchResults.groups(searchQuery, progress.state, chatStore.chats, in: content).flatMap(\.rows)
-            if let first = rows.first {
-                SearchResults.open(first.target, router: router, bridge: bridge, openLesson: openLesson)
-            }
+            openFirstResult(
+                searchQuery, progress: progress, chats: chatStore, in: content,
+                router: router, bridge: bridge, openLesson: openLesson)
         }
         #if os(iOS)
         // `.onScrollDown` is iOS only.
@@ -547,7 +664,7 @@ private struct CompactShell: View {
             }
         }
         // ⌘K on a hardware keyboard: the Search tab, which puts the cursor in its field. Also when
-        // the window narrows with the palette open.
+        // the window narrows with the sidebar's Search showing.
         .onChange(of: router.searching, initial: true) { _, on in
             // Not behind the welcome: there AppShell turns ⌘K off, and Enter must land on Progress.
             guard on, revealed else { return }
@@ -637,8 +754,6 @@ private struct CompactShell: View {
 extension EnvironmentValues {
     /// The shell's New conversation, for the AI Coach tab's toolbar on iPhone; nil elsewhere.
     @Entry var shellNewConversation: (() -> Void)? = nil
-    /// The sidebar's width beside the workspace: 240 open, 56 as the rail, 0 on iPhone (no sidebar).
-    @Entry var sidebarWidth: CGFloat = 0
     /// The app is showing, not behind the welcome: a screen that moves VoiceOver focus as it first
     /// opens (Progress's greeting, P-03) waits for this.
     @Entry var shellRevealed: Bool = true
