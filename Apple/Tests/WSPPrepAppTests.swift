@@ -15,4 +15,12 @@ struct WSPPrepAppTests {
         #expect(AppCommands.newConversation != KeyboardShortcut("n", modifiers: .command))
         #expect(AppCommands.newConversation != AppCommands.search)
     }
+
+    /// The View menu: ⌘1 to ⌘6 in the web's sidebar order, clear of ⌘K and ⇧⌘O.
+    @Test func destinationsAreCommandNumbersInSidebarOrder() {
+        #expect(Page.allCases.map(AppCommands.destination) == (1...6).map {
+            KeyboardShortcut(KeyEquivalent(Character(String($0))), modifiers: .command)
+        })
+        #expect(!Page.allCases.map(AppCommands.destination).contains(AppCommands.search))
+    }
 }

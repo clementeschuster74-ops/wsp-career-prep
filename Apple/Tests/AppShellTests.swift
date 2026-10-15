@@ -121,6 +121,22 @@ struct AppShellTests {
         #expect(!ShellRules.isLanding(DeepLinks.Location("/questions")))
     }
 
+    /// The iPhone tab bar hides on focus screens only (the web at 375 px has no menu bar there).
+    @Test func focusScreensHideTheTabBar() async throws {
+        let catalog = try await ContentStore.shared.content()
+        #expect(ShellRules.isFocusScreen(.question(number: "ACC-1", list: QuestionView()), in: catalog))
+        #expect(ShellRules.isFocusScreen(.studySession(lesson: "acc-fs-1"), in: catalog))
+        #expect(ShellRules.isFocusScreen(.mockSetup(), in: catalog))
+        #expect(ShellRules.isFocusScreen(.mock(id: "m1"), in: catalog))
+        // An unknown session shows the library, which keeps the tab bar.
+        #expect(!ShellRules.isFocusScreen(.studySession(lesson: "no-such-session"), in: catalog))
+        #expect(!ShellRules.isFocusScreen(.studyLibrary(topic: nil, status: nil, q: ""), in: catalog))
+        #expect(!ShellRules.isFocusScreen(.chat(thread: nil), in: catalog))
+        #expect(!ShellRules.isFocusScreen(.mockHome, in: catalog))
+        #expect(!ShellRules.isFocusScreen(.paperLbo, in: catalog))
+        #expect(!ShellRules.isFocusScreen(.placementTest(), in: catalog))
+    }
+
     /// clamp(28px, 3.5vw, 64px).
     @Test func workspaceGutter() {
         #expect(ShellRules.gutter(width: 375) == 28)

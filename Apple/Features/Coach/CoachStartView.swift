@@ -17,14 +17,21 @@ import SwiftUI
 //
 // iPhone presentation, against the web at 375 px: the web's phone header puts "AI Coach" and the
 // role on one row and the switch on a row under them (the Coach mark already drops below 400 px).
-// Natively the first row is the system navigation bar: "AI Coach" as its inline title and the role
-// picker as its trailing item; the switch keeps its own full-width row at the top of the screen.
-// The greeting, the action rows pushed to just above the composer, and the composer with the
-// disclaimer under it keep the web's order; the composer sits in the bottom safe-area inset above
-// the tab bar and the keyboard, as every composer does, and the screen scrolls under it when the
-// greeting and rows don't fit (the web's short-screen rule). Nothing is hidden or reordered.
+// Natively that header is the system navigation bar: "AI Coach" as the tab root's large title
+// (collapsing on scroll, like the web's page heading), the role picker in the bar beside it, and
+// New conversation as its own bar button after it (the web's phone top bar pencil); the switch
+// keeps its own full-width row at the top of the screen. The greeting, the starters directly
+// above the composer (within thumb reach), and the composer with the disclaimer under it keep the
+// web's order; the composer sits in the bottom safe-area inset above the tab bar and the keyboard,
+// as every composer does, and the screen scrolls under it when the greeting and rows don't fit
+// (the web's short-screen rule). Nothing is hidden or reordered.
 // iPad and Mac follow Laptop L: the web's header row in the screen (the title with its mark, the
-// switch centred, the role at the end), no navigation bar on iOS, and the 760 pt column.
+// switch centred, the role at the end), no navigation bar on iOS, and the 760 pt column, with the
+// starters just above the composer as on the web.
+// Layout: the gap between the greeting and the starters is the screen's height less what's above
+// and below it, measured (the web's `margin-top: auto`); a Spacer can't grow inside a ScrollView.
+// Native touches: large title; New conversation and the role picker as separate glass bar items
+// (a fixed `ToolbarSpacer` keeps iOS 26 from grouping them).
 
 /// The AI Coach start screen: the AI Coach destination's root.
 struct CoachStartView: View {
@@ -52,6 +59,11 @@ struct CoachStartView: View {
     @State private var speech = SpeechRecognizer()
     @State private var viewport: CGFloat = 0
     @State private var width: CGFloat = 0
+    /// Heights of the header (or the switch row), the greeting and the starters, for the gap that
+    /// puts the starters just above the composer.
+    @State private var headerHeight: CGFloat = 0
+    @State private var greetingHeight: CGFloat = 0
+    @State private var actionsHeight: CGFloat = 0
     @FocusState private var field: Bool
     /// focusComposer is used once per mount, not on every return to the screen.
     @State private var focusUsed = false
@@ -67,6 +79,7 @@ struct CoachStartView: View {
     @Environment(RoleStore.self) private var roles
     @Environment(\.isRegularWidth) private var regular
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.shellNewConversation) private var newConversation
 
     private var mode: CoachMode {
         guard tab == .sessions else { return .ask }
@@ -86,21 +99,24 @@ struct CoachStartView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
-                if regular {
-                    header
-                } else {
-                    CoachSwitch(value: tab, onChange: showTab)
-                        .frame(maxWidth: .infinity)
-                        .padding(.top, 4)
-                        .padding(.bottom, 12)
+                SwiftUI.Group {
+                    if regular {
+                        header
+                    } else {
+                        CoachSwitch(value: tab, onChange: showTab)
+                            .frame(maxWidth: .infinity)
+                            .padding(.top, 4)
+                            .padding(.bottom, 12)
+                    }
                 }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { headerHeight = $0 }
                 intro
                     .accessibilityElement(children: .contain)
                     .accessibilityLabel(mode.name)
             }
             .frame(maxWidth: 1120)
             .padding(.horizontal, gutter)
-            .frame(maxWidth: .infinity, minHeight: viewport, alignment: .top)
+            .frame(maxWidth: .infinity, alignment: .top)
         }
         .onScrollGeometryChange(for: CGFloat.self) { geometry in
             geometry.containerSize.height - geometry.contentInsets.top - geometry.contentInsets.bottom
@@ -113,12 +129,15 @@ struct CoachStartView: View {
         .background(.page)
         .navigationTitle("AI Coach")
         #if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
+        .navigationBarTitleDisplayMode(regular ? .inline : .large)
         .toolbar(regular ? .hidden : .automatic, for: .navigationBar)
         #endif
         .toolbar {
             if !regular {
                 ToolbarItem(placement: .primaryAction) { RolePicker() }
+                if let newConversation {
+                    NewConversationItem(action: newConversation)
+                }
             }
         }
         .environment(\.coachActionsRise, rise)
@@ -191,12 +210,26 @@ struct CoachStartView: View {
     private var intro: some View {
         VStack(alignment: .leading, spacing: 0) {
             CoachGreeting(mode: mode, role: roles.role)
-            Spacer(minLength: 0)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { greetingHeight = $0 }
+            Color.clear
+                .frame(height: Self.gap(
+                    viewport: viewport, above: headerHeight + Self.introTop + greetingHeight, actions: actionsHeight))
+                .accessibilityHidden(true)
             actions
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { actionsHeight = $0 }
         }
-        .frame(maxWidth: 760, maxHeight: .infinity, alignment: .top)
-        .padding(.top, 32)
+        .frame(maxWidth: 760, alignment: .top)
+        .padding(.top, Self.introTop)
         .frame(maxWidth: .infinity)
+    }
+
+    /// The greeting's distance below the header (`padding-top: 32px`).
+    nonisolated static let introTop: CGFloat = 32
+
+    /// The space between the greeting and the starters: what the screen has left once the header,
+    /// the greeting and the starters are in, none when they don't fit (then the screen scrolls).
+    nonisolated static func gap(viewport: CGFloat, above: CGFloat, actions: CGFloat) -> CGFloat {
+        max(0, viewport - above - actions)
     }
 
     @ViewBuilder private var actions: some View {

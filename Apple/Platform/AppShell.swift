@@ -22,7 +22,12 @@ import SwiftUI
 // shortcuts, hidden from VoiceOver). On the Mac only the destination showing is built
 // (`mountedPages`), so its title and toolbar are the window's; that state is kept outside it. The
 // sidebar's collapsed state is the shell's, so it survives the sidebar's redraws, and it expands
-// again when the window comes back to regular width (SH-18).
+// again when the window comes back to regular width (SH-18). Every kept page's frame takes the
+// workspace's size whatever the page asks for, so a hidden page wider than the window can't widen
+// the one showing; the sidebar's width (240, 56 as the rail, 0 on iPhone) is `\.sidebarWidth` for pages
+// that lay out against it. On the Mac the window toolbar has no background of its own, so the
+// sidebar's wash and the page run the window's full height under the window controls (no grey
+// title strip); the window title is the page's own navigation title.
 //
 // iPhone (compact width), against the web at 375 px: what moved and why.
 // - The web's 52 px top bar and its full-screen Menu become the system bottom tab bar (owner,
@@ -46,6 +51,13 @@ import SwiftUI
 //   The library's role picker is hidden, as the web hides it at 600 px and below.
 // - The Progress "…" menu stays on the Progress page. The Demo flask is deferred (owner sign-off on
 //   demo data).
+// - Progress's navigation bar shows the Wall Street Prep wordmark (the web's phone top bar logo)
+//   in place of the "Progress" text; "Progress" stays its navigation title for VoiceOver and Back.
+// - Focus screens (the question page, a study session, mock setup and a mock interview) hide the
+//   tab bar, as the web at 375 px shows no menu bar there; their own bottom bar is the only one.
+// Native touches: the tab bar minimizes while scrolling down (iOS 26) and comes back scrolling up;
+// the Search tab's field is the tab's own (`searchable` on its NavigationStack), so iOS shows it in
+// the bottom glass bar, focused as the tab opens, as the web's palette always opens on a focused field.
 
 /// The navigation shell: the iPhone tab bar, or the iPad and Mac sidebar beside the workspace.
 struct AppShell: View {
@@ -145,10 +157,16 @@ struct AppShell: View {
                         .disabled(!current)
                         .accessibilityHidden(!current)
                         .zIndex(current ? 1 : 0)
+                        // A hidden page can't size the one showing: with both bounds, each frame
+                        // takes the workspace's size whatever its page asks for (Apple's frame
+                        // docs), so nothing needs clipping and pages still scroll under the
+                        // home indicator.
+                        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
                 }
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(.page)
+            .environment(\.sidebarWidth, collapsed ? Sidebar.railWidth : Sidebar.width)
         }
         .searchPalette(onOpenLesson: { openLesson($0) })
     }
@@ -180,14 +198,13 @@ struct AppShell: View {
     /// Each destination's root screen (App.tsx:232-298).
     @ViewBuilder private func root(_ page: Page) -> some View {
         switch page {
-        case .progress: ReportCardView()
+        case .progress: ReportCardView().modifier(ProgressWordmark())
         case .questions: QuestionBankView()
         case .coach:
             let key = startKey
             CoachStartView(onOpenLesson: { openLesson($0) }, focusComposer: focusKey == key)
                 .id(key)
                 .onDisappear { if focusKey == key { focusKey = nil } }
-                .modifier(NewConversationButton())
         case .resume: ResumeBuilderView(view: .resume)
         case .networking: ResumeBuilderView(view: .networking)
         case .books: PlaceholderPage(page: .books, message: "No books loaded")
@@ -314,6 +331,16 @@ enum ShellRules {
         (link.path == "/" || link.path == Routes.WebPage.reportCard.path) && link.params.isEmpty
     }
 
+    /// The screens that hide the iPhone tab bar: the question page, a study session (an unknown one
+    /// shows the library, which keeps it), mock setup and a mock interview.
+    static func isFocusScreen(_ route: Route, in catalog: Catalog) -> Bool {
+        switch route {
+        case .question, .mockSetup, .mock: true
+        case .studySession(let lesson, _, _, _, _): Sessions.findLesson(lesson, in: catalog) != nil
+        case .paperLbo, .placementTest, .chat, .studyLibrary, .mockHome: false
+        }
+    }
+
     /// The workspace's side gutter, `clamp(28px, 3.5vw, 64px)` (index.css:183-186).
     static func gutter(width: CGFloat) -> CGFloat {
         min(64, max(28, width * 0.035))
@@ -355,6 +382,9 @@ private struct DestinationStack<Root: View>: View {
         }
         #if os(iOS)
         .environment(\.questionZoom, zoom)
+        #else
+        // No grey title strip: the sidebar's wash and the page run under the window controls.
+        .toolbarBackgroundVisibility(.hidden, for: .windowToolbar)
         #endif
     }
 }
@@ -370,6 +400,14 @@ private struct RouteDestination: View {
     @Environment(\.content) private var content
 
     var body: some View {
+        screen
+            #if os(iOS)
+            // Focus screens hide the iPhone tab bar (no bar at regular width anyway).
+            .toolbarVisibility(ShellRules.isFocusScreen(route, in: content) ? .hidden : .automatic, for: .tabBar)
+            #endif
+    }
+
+    @ViewBuilder private var screen: some View {
         switch route {
         case .question(let number, let list, let drill):
             // `drill` is the web's ?drill=1: the question opens with its drill started.
@@ -419,7 +457,14 @@ private struct CompactShell: View {
 
     @Environment(Router.self) private var router
     @Environment(\.shellRevealed) private var revealed
+    @Environment(ProgressStore.self) private var progress
+    @Environment(ChatStore.self) private var chatStore
+    @Environment(CoachBridge.self) private var bridge
+    @Environment(\.content) private var content
     @State private var searchOn = false
+    /// The Search tab's query and its field's presentation (the field is the tab's own).
+    @State private var searchQuery = ""
+    @State private var searchPresented = false
     @State private var moreOn = false
     @State private var gatewayOpen = false
     /// The tab destination shown last, where Back from a page under More leaves the router.
@@ -448,14 +493,32 @@ private struct CompactShell: View {
             }
             Tab(value: ShellRules.CompactTab.search, role: .search) {
                 NavigationStack {
-                    SearchView(onOpenLesson: openLesson)
+                    SearchView(query: $searchQuery, onOpenLesson: openLesson)
                 }
+                // The tab's own field: on the search tab's stack, iOS 26 shows it in the bottom
+                // glass bar. The web's input has autocomplete and spell check off.
+                .searchable(text: $searchQuery, isPresented: $searchPresented, prompt: Text("Search your history"))
+                // The keyboard's Search key opens the first row, as Enter does on the web (the
+                // submit action sits above the field, where its trigger reaches it).
+                .onSubmit(of: .search) {
+                    let rows = SearchResults.groups(searchQuery, progress.state, chatStore.chats, in: content).flatMap(\.rows)
+                    if let first = rows.first {
+                        SearchResults.open(first.target, router: router, bridge: bridge, openLesson: openLesson)
+                    }
+                }
+                .autocorrectionDisabled()
+                #if os(iOS)
+                .textInputAutocapitalization(.never)
+                #endif
             }
             Tab("More", systemImage: "ellipsis", value: ShellRules.CompactTab.more) {
                 moreStack
             }
         }
+        .tabBarMinimizeBehavior(.onScrollDown)
         .tint(.brand)
+        // Opening the Search tab puts the cursor in its field, as the web's palette always opens.
+        .onChange(of: searchOn) { _, on in searchPresented = on }
         .onChange(of: router.navigations) {
             if holding {
                 holding = false
@@ -478,7 +541,10 @@ private struct CompactShell: View {
         // the window narrows with the palette open.
         .onChange(of: router.searching, initial: true) { _, on in
             // Not behind the welcome: there AppShell turns ⌘K off, and Enter must land on Progress.
-            if on, revealed { searchOn = true }
+            guard on, revealed else { return }
+            searchOn = true
+            searchPresented = true
+            router.searching = false
         }
     }
 
@@ -601,9 +667,31 @@ private struct MoreRow: View {
     }
 }
 
+/// iPhone: the Wall Street Prep wordmark in Progress's navigation bar, in place of the "Progress"
+/// text (which stays the navigation title, for VoiceOver and the Back button).
+private struct ProgressWordmark: ViewModifier {
+    @Environment(\.isRegularWidth) private var isRegularWidth
+
+    func body(content: Content) -> some View {
+        #if os(iOS)
+        content.toolbar {
+            if !isRegularWidth {
+                ToolbarItem(placement: .principal) {
+                    Logo(height: 20)
+                }
+            }
+        }
+        #else
+        content
+        #endif
+    }
+}
+
 extension EnvironmentValues {
     /// The shell's New conversation, for the AI Coach tab's toolbar on iPhone; nil elsewhere.
     @Entry var shellNewConversation: (() -> Void)? = nil
+    /// The sidebar's width beside the workspace: 240 open, 56 as the rail, 0 on iPhone (no sidebar).
+    @Entry var sidebarWidth: CGFloat = 0
     /// The app is showing, not behind the welcome: a screen that moves VoiceOver focus as it first
     /// opens (Progress's greeting, P-03) waits for this.
     @Entry var shellRevealed: Bool = true
@@ -826,23 +914,22 @@ private struct StudyLibraryView: View {
 
 // MARK: - AI Coach toolbar (iPhone)
 
-/// New conversation in the AI Coach tab's navigation bar, on every AI Coach screen: the root here,
-/// the rest through `coachBreadcrumb` (iPhone: the compact shell sets `shellNewConversation`; at
-/// regular width it is nil and the sidebar has it).
-struct NewConversationButton: ViewModifier {
-    @Environment(\.shellNewConversation) private var newConversation
+/// New conversation in the AI Coach tab's navigation bar, on every AI Coach screen: the start
+/// screen's toolbar and `coachBreadcrumb`'s (iPhone: the compact shell sets `shellNewConversation`;
+/// at regular width it is nil and the sidebar has it). A fixed spacer before it keeps it its own
+/// glass button instead of sharing one with the items before it (the role picker, a screen's own
+/// controls), as iOS 26 groups adjacent bar items.
+struct NewConversationItem: ToolbarContent {
+    let action: () -> Void
 
-    func body(content: Content) -> some View {
-        content.toolbar {
-            if let newConversation {
-                ToolbarItem(placement: .primaryAction) {
-                    Button(action: newConversation) {
-                        Image(systemName: "square.and.pencil")
-                    }
-                    .accessibilityLabel("New conversation")
-                    .help("New conversation")
-                }
+    @ToolbarContentBuilder var body: some ToolbarContent {
+        ToolbarSpacer(.fixed, placement: .primaryAction)
+        ToolbarItem(placement: .primaryAction) {
+            Button(action: action) {
+                Image(systemName: "square.and.pencil")
             }
+            .accessibilityLabel("New conversation")
+            .help("New conversation")
         }
     }
 }
@@ -856,6 +943,7 @@ struct NewConversationButton: ViewModifier {
         .environment(\.content, try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!))
         .environment(router)
         .environment(CoachBridge(router: router, chats: chats))
+        .environment(ChatModel(chats: chats, drafts: DraftStore(defaults: nil)))
         .environment(ResumeEditor(router: router, base: { nil }))
         .environment(MockRetention())
         .environment(progress)
