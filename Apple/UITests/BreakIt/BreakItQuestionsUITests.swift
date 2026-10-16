@@ -309,8 +309,11 @@ final class BreakItQuestionsUITests: XCTestCase {
         let open = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Open question'")).firstMatch
         XCTAssertTrue(open.waitForExistence(timeout: 10))
         open.hit()
-        let more = app.buttons["More actions"]
-        XCTAssertTrue(more.waitForExistence(timeout: 10))
+        // The swipe card keeps its neighbours in the tree, each with its own More actions (run 8):
+        // the one on screen is the hittable one.
+        let mores = app.buttons.matching(identifier: "More actions")
+        XCTAssertTrue(mores.firstMatch.waitForExistence(timeout: 10))
+        let more = mores.allElementsBoundByIndex.first { $0.isHittable } ?? mores.firstMatch
         more.hit()
         // "Add to set…" as the menu shows it, matched on its words, so the ellipsis (… or ...) and
         // anything the menu adds around them don't matter.
