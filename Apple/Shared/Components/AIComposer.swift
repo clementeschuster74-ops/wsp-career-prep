@@ -13,9 +13,9 @@ import AppKit
 // and Send. With voice on it stays the same pill, as on a call: the field still takes typing
 // (Return sends it), and Mute and End take the place of dictate, voice and send.
 //
-// iPhone (the web at 375 px): nothing moved. The composer keeps the web's narrow layout (its
-// container at 480 pt or less: the field on its own row, + and the controls under it), its
-// 16 px field on 24 px lines growing to min(192 px, 25% of the visible height), its 13 px status
+// Every width keeps the web's narrow layout (its container at 480 pt or less: the field on its own
+// row, + on the left and mode, mic and send on the right under it), as ChatGPT's composer, also on
+// iPad and the Mac where the web puts them in one row (clemente, 2026-10-16). Its 16 px field on 24 px lines growing to min(192 px, 25% of the visible height), its 13 px status
 // line and 20 px icons in 44 pt circles. What adapts is interaction only: the + menu is the
 // system menu, and the on-screen keyboard's Return starts a new line (Send sends; a hardware
 // keyboard's Return sends, as on the web). With a keyboard, ⌘↩ also sends, and Esc stops a reply
@@ -31,7 +31,7 @@ struct ComposerAction {
 
     /// Chat, study and drills attach a bank question the same way (X-36).
     static func attachQuestion(_ action: @escaping @MainActor () -> Void) -> ComposerAction {
-        ComposerAction(icon: "book", label: "Attach question", detail: "Choose from Questions", action: action)
+        ComposerAction(icon: "lucide.book-open", label: "Attach question", detail: "Choose from Questions", action: action)
     }
 
     /// Text files staged for the next message, as Chat stages them (X-37). The host keeps the files
@@ -39,9 +39,9 @@ struct ComposerAction {
     /// composer's attachment slot, and adds `.composerFileImporter(…)`; this row opens it.
     static func addFiles(_ action: @escaping @MainActor () -> Void) -> ComposerAction {
         #if os(macOS)
-        return ComposerAction(icon: "paperclip", label: "Add files", detail: "Upload from computer", action: action)
+        return ComposerAction(icon: "lucide.paperclip", label: "Add files", detail: "Upload from computer", action: action)
         #else
-        return ComposerAction(icon: "paperclip", label: "Add files", detail: "Choose from Files", action: action)
+        return ComposerAction(icon: "lucide.paperclip", label: "Add files", detail: "Choose from Files", action: action)
         #endif
     }
 }
@@ -223,8 +223,6 @@ struct AIComposer: View {
     /// The draft before dictation started, which Cancel brings back.
     @State private var before = ""
     @State private var selection: TextSelection?
-    /// At most 480 pt wide: the field takes its own row (X-40).
-    @State private var narrow = true
     /// Cancel or Stop was pressed: the field gets focus back once the recorder gives way to it.
     @State private var backToField = false
     /// The slot a voice control was pressed in, focused again once voice starts or ends.
@@ -258,7 +256,6 @@ struct AIComposer: View {
             pill
         }
         .frame(maxWidth: .infinity)
-        .onGeometryChange(for: Bool.self) { $0.size.width <= 480 } action: { narrow = $0 }
         // The window's (or the screen's container's) height, measured by a view as tall as it.
         .background {
             Color.clear
@@ -332,16 +329,15 @@ struct AIComposer: View {
     // MARK: The pill
 
     /// A filled pill (Page with 6% Ink) with no box around it; the caret marks focus. Its rows: an
-    /// attachment, then + | field | mode and controls in one row, or, narrow, the field over a row
-    /// of + and the controls. The recorder keeps one row at every width.
+    /// attachment, then the field over a row of + and the mode and controls (the web's narrow
+    /// layout, X-40, at every width). The recorder is one row.
     private var pill: some View {
         let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
         return VStack(alignment: .leading, spacing: 4) {
             if let attachment {
                 attachment.padding(.top, 4)
             }
-            switch (recording, narrow) {
-            case (true, _):
+            if recording {
                 HStack(spacing: 8) {
                     cancelButton
                     WaveformView(heard: value, level: level)
@@ -349,23 +345,12 @@ struct AIComposer: View {
                     stopButton
                     recorderSendButton
                 }
-            case (false, true):
+            } else {
                 // Its own row, starting at the pill's padding as on the web.
                 textField
                 HStack(spacing: 8) {
                     if !actions.isEmpty { actionsMenu }
                     Spacer(minLength: 0)
-                    trailing
-                }
-            case (false, false):
-                HStack(alignment: .bottom, spacing: 8) {
-                    if actions.isEmpty {
-                        // Its slot stays, so the field starts where it does in every composer.
-                        Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
-                    } else {
-                        actionsMenu
-                    }
-                    textField
                     trailing
                 }
             }
@@ -464,7 +449,7 @@ struct AIComposer: View {
             before = value
             if SpeechRecognizer.speechSupported { onDictate() }
         } label: {
-            Image(systemName: "mic")
+            Image(icon: "lucide.mic")
         }
         .roundControl()
         .disabled(disabled || busy)
@@ -482,7 +467,7 @@ struct AIComposer: View {
                 refocus = .voice
                 onVoice()
             } label: {
-                Image(systemName: "waveform")
+                Image(icon: "lucide.audio-lines")
             }
             // Unavailable, a Muted icon that still says why.
             .roundControl(foreground: voiceReady ? .ink : .muted)
@@ -500,7 +485,7 @@ struct AIComposer: View {
         Button {
             if stopping { onStop?() } else { send() }
         } label: {
-            Image(systemName: stopping ? "stop.fill" : "arrow.up")
+            Image(icon: stopping ? "lucide.square.fill" : "lucide.arrow-up")
                 .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
         }
         .motion(Motion.control, value: stopping)
@@ -517,7 +502,7 @@ struct AIComposer: View {
         Button {
             onMuteVoice?()
         } label: {
-            Image(systemName: "mic.slash")
+            Image(icon: "lucide.mic-off")
         }
         // Live, a quiet ink-tinted circle; off, solid Weak red with the Paper icon.
         .roundControl(
@@ -535,7 +520,7 @@ struct AIComposer: View {
             refocus = .voice
             onEndVoice?()
         } label: {
-            Image(systemName: "xmark")
+            Image(icon: "lucide.x")
         }
         // Solid Ink, neutral as a call's hang-up.
         .roundControl(fill: .ink, border: .ink, foreground: .page)
@@ -554,7 +539,7 @@ struct AIComposer: View {
             onChange(before)
             backToField = true
         } label: {
-            Image(systemName: "xmark")
+            Image(icon: "lucide.x")
         }
         .roundControl(border: .controlBorder)
         .accessibilityLabel("Cancel dictation")
@@ -568,7 +553,7 @@ struct AIComposer: View {
             onDictate()
             backToField = true
         } label: {
-            Image(systemName: "square.fill").font(.system(size: 14))
+            Image(icon: "lucide.square.fill").font(.system(size: 14))
         }
         .roundControl(border: .controlBorder)
         .focused($controlFocus, equals: .stop)
@@ -587,7 +572,7 @@ struct AIComposer: View {
                 backToField = true
             }
         } label: {
-            Image(systemName: "arrow.up")
+            Image(icon: "lucide.arrow-up")
         }
         .roundControl(fill: .brand, border: .brand, foreground: .onInk)
         .disabled(disabled || busy)
@@ -611,7 +596,7 @@ struct AIComposer: View {
                 .disabled(busy || disabled)
             }
         } label: {
-            Image(systemName: "plus")
+            Image(icon: "lucide.plus")
                 .font(.system(size: 20))
                 .foregroundStyle(.ink)
                 .frame(width: 44, height: 44)
@@ -686,7 +671,7 @@ struct ComposerFileChips: View {
                     field.wrappedValue = true
                 } label: {
                     // Lucide X at 16 px.
-                    Image(systemName: "xmark")
+                    Image(icon: "lucide.x")
                         .font(.system(size: 16, weight: .medium))
                         .foregroundStyle(.inkStrong)
                         .frame(minWidth: 44, minHeight: 44)

@@ -127,10 +127,12 @@ enum NextStep {
         }
         let days = goals.interviewDate.map { GoalsStore.daysUntil($0, now) } ?? -1
         if test == nil && days >= 0 {
+            // The web says "the 0 days to your interview" on the day itself (web-fixes.md).
+            let span = days == 0 ? "today's interview" : "the \(days == 1 ? "day" : "\(days) days") to your interview"
             steps.append(Step(
                 id: "placement",
                 title: "Take the placement test",
-                detail: "\(Placement.TEST_SIZE) questions from your \(role) list, about an hour. Your plan for the \(days == 1 ? "day" : "\(days) days") to your interview is built from it.",
+                detail: "\(Placement.TEST_SIZE) questions from your \(role) list, about an hour. Your plan for \(span) is built from it.",
                 action: Action(label: "Start", to: Routes.TEST_PATH)
             ))
         }

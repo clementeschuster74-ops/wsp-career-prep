@@ -36,7 +36,7 @@ struct KeyPointList: View {
         HStack(alignment: .firstTextBaseline, spacing: markerGap) {
             Group {
                 if point.warn {
-                    Image(systemName: "exclamationmark.triangle")
+                    Image(icon: "lucide.triangle-alert")
                         .font(.system(size: iconSize, weight: .semibold))
                         .foregroundStyle(.levelMedium)
                 } else {
