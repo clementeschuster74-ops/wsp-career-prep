@@ -281,6 +281,25 @@ struct BreakItNativeComponentsTests {
         }
     }
 
+    /// GUARD for clemente's design direction (2026-10-16, "too much liquid glass, we want a clear
+    /// design direction"): Liquid Glass is the system chrome's alone (tab bar, toolbars, sheets and
+    /// popovers draw it themselves). Content cards, rows, panels and the buttons in them are the
+    /// web's flat surfaces (Card + Card Border, `outlineButton`, `pillButton`), so no view asks for
+    /// glass itself.
+    /// STEPS: scan App, Features, Platform, Shared for `.glassEffect`, `GlassEffectContainer`,
+    /// `.glassEffectID`, `.buttonStyle(.glass…)` and `Glass.` values.
+    /// EXPECTED: none. SUSPECT today: ChatView.swift Jump to latest (`.glass`), QuestionDetailView.swift
+    /// Next in the steps bar (`.glassProminent`).
+    @Test(.enabled(if: BreakItNativeComponentsSources.found, BreakItNativeComponentsSources.skip))
+    func noGlassOutsideSystemChrome() {
+        let glass = "\\.glassEffect\\b|\\bGlassEffectContainer\\b|\\.glassEffectID\\b|buttonStyle\\(\\s*\\.glass|\\bGlass\\.(regular|clear|identity)\\b"
+        for f in Src.files {
+            for (i, line) in f.lines.enumerated() where Src.has(glass, in: line) {
+                Issue.record("Apple/\(f.path):\(i + 1): asks for Liquid Glass in content. Glass is the system chrome's only; use the web's flat surface (Card + Card Border, outlineButton, or pillButton).")
+            }
+        }
+    }
+
     // Allowlist: the Coach mark (which is the chat bubble) and Paper LBO's table; see the header.
     private static let drawingAllowlist = [
         BreakItNativeComponentsSources.Allowed(
