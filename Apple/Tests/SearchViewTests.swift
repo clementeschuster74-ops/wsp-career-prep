@@ -129,4 +129,15 @@ struct SearchViewTests {
         let long = HistorySearch.Snippet(before: "…a long opening sentence and then    more words ", match: "cash", after: " flow")
         #expect(SearchResults.snippet(long) == "…and then    more words cash flow")
     }
+
+    /// The iPhone row's second line: the kind, then the topic or role and the date when there are.
+    @Test func phoneLineNamesTheKind() {
+        let now: Double = 1_792_000_000_000
+        let study = SearchResults.Row(
+            key: "l1", kind: .study, title: "The Three Financial Statements", meta: "Accounting",
+            at: now, snippet: nil, target: .session(lesson: "l1"))
+        #expect(SearchResults.phoneLine(study, now: now, timeZone: Self.utc, locale: Self.en) == "Study session · Accounting · Today")
+        let chat = SearchResults.Row(key: "c1", kind: .chat, title: "DCF", meta: nil, at: 0, snippet: nil, target: .chat(id: "c1"))
+        #expect(SearchResults.phoneLine(chat, now: now, timeZone: Self.utc, locale: Self.en) == "Chat")
+    }
 }
