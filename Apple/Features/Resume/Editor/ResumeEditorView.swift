@@ -207,11 +207,14 @@ struct ResumeEditorView: View {
                 }
             }
         } label: {
-            if building != nil {
-                ProgressView().accessibilityLabel("Download")
-            } else {
-                Label("Download", icon: "web.rb-download")
-            }
+            // The icon keeps its frame while the file builds; the spinner sits over it.
+            Label("Download", icon: "web.rb-download")
+                .opacity(building == nil ? 1 : 0)
+                .overlay {
+                    ProgressView()
+                        .opacity(building == nil ? 0 : 1)
+                        .accessibilityHidden(true)
+                }
         }
         .disabled(building != nil || library.current == nil)
     }
