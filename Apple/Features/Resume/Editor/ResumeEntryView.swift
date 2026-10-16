@@ -15,8 +15,8 @@ import AppKit
 // A bullet's ⋯ menu, also its context menu, holds the web's bullet actions: Copy bullet,
 // Duplicate bullet, Move into transaction experience (a bullet directly in a job), Hide from
 // resume or Show in resume, Delete bullet. Its swipe actions are Hide and Delete. A bullet keeps
-// its bold, italic, underline, strike and links as its text changes (`ResumeLibrary.typeBullet`);
-// the format bar that sets them lands with the keyboard accessory.
+// its bold, italic, underline, strike and links as its text changes (`ResumeLibrary.typeBullet`),
+// and the format bar sets them (`ResumeBulletRow`).
 
 struct ResumeEntryView: View {
     let entryID: String
@@ -96,7 +96,7 @@ struct ResumeEntryView: View {
         let all = owner["bullets"]?.items ?? []
         Section(title) {
             ForEach(list, id: \.nodeID) { bullet in
-                ResumeBulletRow(bullet: bullet, inJob: experience)
+                ResumeBulletRow(bullet: bullet, inJob: experience, inTransaction: owner.nodeType == "transaction")
             }
             .onMove { from, to in
                 // Indexes are among the bullets shown; the stored list may also hold groups.
@@ -197,38 +197,79 @@ extension EnvironmentValues {
     @Entry var resumeOpened: @MainActor (String) -> Void = { _ in }
 }
 
-/// One bullet: its text typed in place, dimmed when hidden, with the web's bullet actions.
+/// One bullet: its text typed in place, dimmed when hidden, with the web's bullet actions. While
+/// it is being typed in, the web's format bar (Bold, Italic, Underline, Strikethrough, Add or edit
+/// link, Alignment, Clear formatting) sits above the keyboard on iPhone and iPad and under the
+/// field on the Mac, and works on the selected words; the field is plain text, so a formatted
+/// bullet also shows how the page sets it, under the field. A transaction bullet has the web's
+/// Level (Main or Sub-bullet) in its actions, and a sub-bullet sits indented.
 private struct ResumeBulletRow: View {
     let bullet: JSONValue
     /// Directly in a job, so it can move into a transaction group.
     let inJob: Bool
+    /// In a transaction group, so it has a Level.
+    let inTransaction: Bool
 
     @State private var library = ResumeLibrary.shared
     /// What the field shows as typed; see `ResumeTextRow.text`.
     @State private var text: String
+    @State private var selection: TextSelection?
+    @State private var linking = false
+    @State private var address = ""
+    @State private var linkRange: Range<Int>?
     @FocusState private var focused: Bool
     @Environment(\.resumeReport) private var report
     @Environment(\.resumeMove) private var move
     @Environment(\.resumeOpened) private var opened
 
-    init(bullet: JSONValue, inJob: Bool) {
+    init(bullet: JSONValue, inJob: Bool, inTransaction: Bool) {
         self.bullet = bullet
         self.inJob = inJob
+        self.inTransaction = inTransaction
         _text = State(initialValue: bullet.text("text"))
     }
 
     private var stored: String { bullet.text("text") }
+    private var level: Int { bullet["level"]?.integerValue ?? 0 }
+
+    /// The bullet as the library holds it now (its formatting follows typing).
+    private var live: JSONValue? { library.current.flatMap { ResumeTree.node($0, bullet.nodeID) } }
+
+    /// The selected characters, as the web's offsets.
+    private var range: Range<Int>? {
+        guard let selection, case .selection(let selected) = selection.indices, selected.upperBound <= text.endIndex else { return nil }
+        return ResumeBulletFormat.offsets(selected, in: text)
+    }
 
     var body: some View {
         let id = bullet.nodeID
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text(verbatim: "•")
+            Text(verbatim: level == 1 ? "◦" : "•")
                 .foregroundStyle(.muted)
                 .accessibilityHidden(true)
-            TextField("Bullet", text: $text, prompt: Text("New bullet"), axis: .vertical)
-            .font(.inter(.regular, size: 16, relativeTo: .body))
-            .foregroundStyle(bullet.isHidden ? Color.muted : Color.ink)
-            .focused($focused)
+            VStack(alignment: .leading, spacing: 4) {
+                TextField("Bullet", text: $text, selection: $selection, prompt: Text("New bullet"), axis: .vertical)
+                    .font(.inter(.regular, size: 16, relativeTo: .body))
+                    .foregroundStyle(bullet.isHidden ? Color.muted : Color.ink)
+                    .focused($focused)
+                if let formatted {
+                    // How the page sets it; VoiceOver reads the field.
+                    Text(formatted)
+                        .font(.inter(.regular, size: 15, relativeTo: .subheadline))
+                        .foregroundStyle(.cardBody)
+                        .multilineTextAlignment(textAlignment)
+                        .frame(maxWidth: .infinity, alignment: frameAlignment)
+                        .accessibilityHidden(true)
+                }
+                #if os(macOS)
+                if focused {
+                    HStack(spacing: 4) { formatBar }
+                        .labelStyle(.iconOnly)
+                        .toggleStyle(.button)
+                        .buttonStyle(.borderless)
+                }
+                #endif
+            }
             Menu {
                 actions
             } label: {
@@ -240,6 +281,14 @@ private struct ResumeBulletRow: View {
             .menuIndicator(.hidden)
             .buttonStyle(.borderless)
         }
+        .padding(.leading, level == 1 ? 20 : 0)
+        #if os(iOS)
+        .toolbar {
+            if focused {
+                ToolbarItemGroup(placement: .keyboard) { formatBar }
+            }
+        }
+        #endif
         .onChange(of: text) { _, typed in
             guard typed != stored else { return }
             let limit = library.engine?.limits.maxFieldChars ?? ResumeLimits().maxFieldChars
@@ -257,13 +306,135 @@ private struct ResumeBulletRow: View {
             ResumeNodes.visibilityButton(bullet) { run { try library.toggleHidden(id) } }
         }
         .contextMenu { actions }
-        .accessibilityValue(bullet.isHidden ? Text("Hidden from resume") : Text(verbatim: ""))
+        .accessibilityValue(bullet.isHidden ? Text("Hidden from resume") : level == 1 ? Text("Sub-bullet") : Text(verbatim: ""))
+        .alert("Edit link", isPresented: $linking) {
+            TextField("https://example.com", text: $address)
+                #if os(iOS)
+                .keyboardType(.URL)
+                .textInputAutocapitalization(.never)
+                #endif
+                .autocorrectionDisabled()
+            Button("Apply link") { applyLink() }
+            Button("Remove link", role: .destructive) {
+                if let linkRange { setFormatting(ResumeBulletFormat.linked(nil, linkRange, stored, live?["formatting"])) }
+            }
+            Button("Cancel link", role: .cancel) {}
+        } message: {
+            Text("Link address")
+        }
+    }
+
+    /// The bullet as the page sets it, when it has marks or links.
+    private var formatted: AttributedString? {
+        guard let formatting = ResumeRules.normalizedFormatting(stored, live?["formatting"]),
+              !(formatting["runs"]?.items ?? []).isEmpty
+        else { return nil }
+        return ResumeBulletFormat.attributed(stored, formatting)
+    }
+
+    private var alignment: String { ResumeBulletFormat.align(stored, live?["formatting"]) }
+
+    private var textAlignment: TextAlignment {
+        switch alignment {
+        case "center": .center
+        case "right": .trailing
+        default: .leading
+        }
+    }
+
+    private var frameAlignment: Alignment {
+        switch alignment {
+        case "center": .center
+        case "right": .trailing
+        default: .leading
+        }
+    }
+
+    /// The web's format bar (bullet-editor.mjs `renderBulletEditor`).
+    @ViewBuilder private var formatBar: some View {
+        ForEach(Self.marks, id: \.mark) { item in
+            Toggle(isOn: Binding(get: { isOn(item.mark) }, set: { _ in
+                format { ResumeBulletFormat.toggled(item.mark, $0, $1, $2) }
+            })) {
+                Label(item.label, systemImage: item.symbol)
+            }
+            .frame(minWidth: 44, minHeight: 44)
+        }
+        Button(action: startLink) {
+            Label("Add or edit link", icon: "web.rb-bullet-link")
+        }
+        .frame(minWidth: 44, minHeight: 44)
+        Menu {
+            Picker("Alignment", selection: Binding(get: { alignment }, set: { setFormatting(ResumeBulletFormat.aligned($0, stored, live?["formatting"])) })) {
+                ForEach(ResumeBulletFormat.alignments, id: \.id) { Label($0.label, systemImage: $0.symbol).tag($0.id) }
+            }
+            .pickerStyle(.inline)
+        } label: {
+            Label("Alignment: \(ResumeBulletFormat.alignments.first { $0.id == alignment }?.label ?? "Follow document")", icon: "web.rb-bullet-alignment")
+        }
+        .frame(minWidth: 44, minHeight: 44)
+        Button {
+            format(ResumeBulletFormat.cleared)
+        } label: {
+            Label("Clear formatting", icon: "web.rb-bullet-clear")
+        }
+        .frame(minWidth: 44, minHeight: 44)
+    }
+
+    /// The web's four marks, with the system's text-style glyphs.
+    private static let marks: [(mark: String, label: String, symbol: String)] = [
+        ("bold", "Bold", "bold"), ("italic", "Italic", "italic"), ("underline", "Underline", "underline"),
+        ("strike", "Strikethrough", "strikethrough"),
+    ]
+
+    private func isOn(_ mark: String) -> Bool {
+        guard let range, !range.isEmpty else { return false }
+        return ResumeBulletFormat.has(mark, range, stored, live?["formatting"])
+    }
+
+    /// A change to the selected words; the web's note when nothing is selected.
+    private func format(_ change: (Range<Int>, String, JSONValue?) -> JSONValue?) {
+        guard let range, !range.isEmpty else {
+            report("Select the words you want to format first.")
+            return
+        }
+        setFormatting(change(range, stored, live?["formatting"]))
+    }
+
+    private func setFormatting(_ formatting: JSONValue?) {
+        run { try library.setBulletContent(bullet.nodeID, text: stored, formatting: formatting, textEdit: false) }
+    }
+
+    private func startLink() {
+        guard let range, !range.isEmpty else {
+            report("Select the words you want to link first.")
+            return
+        }
+        linkRange = range
+        address = ResumeBulletFormat.link(range, stored, live?["formatting"]) ?? ""
+        linking = true
+    }
+
+    private func applyLink() {
+        let href = address.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard let linkRange, ResumeRules.safeHref(.string(href)) else {
+            report("Enter a full https://, http:// or mailto: address.")
+            return
+        }
+        setFormatting(ResumeBulletFormat.linked(href, linkRange, stored, live?["formatting"]))
     }
 
     @ViewBuilder private var actions: some View {
         let id = bullet.nodeID
         Button { copy() } label: { Label("Copy bullet", icon: "web.rb-bullet-copy") }
         Button { run { try library.duplicateBullet(id) } } label: { Label("Duplicate bullet", icon: "web.rb-menu-duplicate") }
+        if inTransaction {
+            Picker("Level", selection: Binding(get: { level }, set: { next in run { try library.setBulletLevel(id, next) } })) {
+                Text("Main").tag(0)
+                Text("Sub-bullet").tag(1)
+            }
+            .pickerStyle(.menu)
+        }
         if !ResumeNodes.moveTargets(library.current ?? .null, id).isEmpty {
             Button {
                 library.endTextEdit()
