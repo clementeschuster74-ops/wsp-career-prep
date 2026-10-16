@@ -58,8 +58,16 @@ struct ResumeVersionsSheet: View {
             #endif
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Close version history", role: .cancel) { dismiss() }
+                    // The web's × (index.html:629): an icon, so the inline title keeps its room.
+                    Button(role: .cancel) { dismiss() } label: {
+                        Label("Close version history", icon: "lucide.x")
+                    }
+                    .labelStyle(.iconOnly)
                 }
+            }
+            .onChange(of: status) { _, status in
+                // The web's role="status".
+                if let status { AccessibilityNotification.Announcement(status).post() }
             }
             .alert("Save named version", isPresented: $naming) {
                 TextField("Version name", text: $name)
