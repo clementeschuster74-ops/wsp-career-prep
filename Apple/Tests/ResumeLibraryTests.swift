@@ -360,3 +360,74 @@ struct ResumeCoachRulesTests {
         #expect(ResumeCoachView.progress(.object(["state": .string("editing"), "iteration": .number(1)])) == "Refining the response…")
     }
 }
+
+/// The Review tab's rules against app.js (`notScored`, `jobMatchCounts`, `jobMatchMarkup`) and
+/// wsp-ats-score.mjs (`resumeScore`): the figure is the number, its words and no ring.
+@MainActor
+struct ResumeReviewRulesTests {
+    private static func resume(_ sections: [JSONValue], unread: [String] = [], jobText: String = "") -> JSONValue {
+        .object([
+            "id": .string("r1"), "sections": .array(sections),
+            "source": .object(["unread": .array(unread.map { .object(["part": .string($0)]) })]),
+            "target": .object(["jobText": .string(jobText)]),
+        ])
+    }
+
+    private static let experience: JSONValue = .object([
+        "id": .string("s2"), "type": .string("experience"), "title": .string("Experience"),
+        "entries": .array([.object(["id": .string("e1"), "bullets": .array([.object(["id": .string("b1"), "text": .string("Built a DCF")])])])]),
+    ])
+
+    @Test func scalesTheQualityGradeByTheReadBack() {
+        func ats(_ earned: [Double]) -> JSONValue {
+            .object(["score": .number(90), "components": .array(zip(["contact", "headings", "entries", "text", "content"], earned).map {
+                .object(["id": .string($0), "earned": .number($1)])
+            })])
+        }
+        let quality: JSONValue = .object(["quality": .number(80)])
+        #expect(ResumeReview.resumeScore(quality, ats([20, 20, 15, 15, 30])) == 80)
+        #expect(ResumeReview.resumeScore(quality, ats([10, 10, 10, 5, 30])) == 68)
+        #expect(ResumeReview.resumeScore(quality, nil) == nil)
+        #expect(ResumeReview.tone(80) == .good && ResumeReview.tone(79) == .okay && ResumeReview.tone(59) == .poor)
+    }
+
+    @Test func saysWhyThereIsNoScoreInTheWebsWords() {
+        let guide: JSONValue = .object(["id": .string("s3"), "type": .string("experience"),
+                                        "entries": .array([.object(["id": .string("e2"), "bullets": .array([.string("____")])])])])
+        #expect(ResumeReview.notScored(Self.resume([guide])) == "Not scored yet. Add a summary, education, experience or skills to see a score.")
+        #expect(ResumeReview.notScored(Self.resume([Self.experience])) == nil)
+        #expect(ResumeReview.notScored(Self.resume([Self.experience], unread: ["contact"]))
+            == "Couldn’t read your contact details from this file, so there’s no score yet. Paste the text instead.")
+        #expect(ResumeReview.notScored(Self.resume([Self.experience], unread: ["s2"]))
+            == "Couldn’t read your Experience section from this file, so there’s no score yet. Paste the text instead.")
+    }
+
+    @Test func showsNoFigureUntilChecked() {
+        let review = ResumeReview()
+        let scorable = Self.resume([Self.experience])
+        #expect(ResumeReviewView.shown(review, scorable, kind: .resume, aiOn: false) == nil)
+        #expect(ResumeReviewView.caption(review, scorable, kind: .resume, aiOn: false, generation: 0) == "Checking your resume…")
+        #expect(ResumeReviewView.caption(review, scorable, kind: .job, aiOn: false, generation: 0)
+            == "Paste a job description below to see your skill match.")
+        #expect(ResumeReviewView.spoken(review, scorable, aiOn: false, generation: 0) == "Resume score unavailable")
+    }
+
+    @Test func countsAndRanksTheSkillMatchAsTheWeb() {
+        let summary: JSONValue = .object(["summary": .object([
+            "required": .object(["matched": .number(4), "total": .number(6)]),
+            "preferred": .object(["matched": .number(0), "total": .number(0)]),
+        ])])
+        #expect(ResumeReviewView.matchCounts(summary) == "Required 4/6")
+        #expect(ResumeReviewView.matchCounts(.object(["counts": .object(["matched": .number(2), "missing": .number(1)])]))
+            == "2 matched · 0 partial · 1 missing")
+        func requirement(_ text: String, _ status: String, _ importance: String) -> JSONValue {
+            .object(["text": .string(text), "status": .string(status), "importance": .string(importance)])
+        }
+        let ranked = ResumeReviewView.ranked([
+            requirement("Excel", "matched", "required"), requirement("Python", "missing", "preferred"),
+            requirement("DCF", "missing", "required"),
+        ])
+        #expect(ranked.map { $0.text("text") } == ["DCF", "Excel", "Python"])
+        #expect(ResumeReviewView.requirementMeta(requirement("DCF", "missing", "required")) == "Missing · Required")
+    }
+}

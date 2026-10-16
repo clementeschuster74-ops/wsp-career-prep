@@ -7,7 +7,9 @@ import UniformTypeIdentifiers
 // resumes" at its leading edge, and Download and Resume actions ("…") at its trailing edge, with
 // Undo, Redo and Rename as one control group at the top of the actions. Below, the editor's own
 // tab bar (the web's phone tabs): Resume (`ResumeOutlineView`), Coach (`ResumeCoachView`), Design
-// (`ResumeDesignView`) and Preview (`ResumePreviewView`).
+// (`ResumeDesignView`), Preview (`ResumePreviewView`) and Review (`ResumeReviewView`). The checks
+// run here, shortly after each change, so the Review tab and the Preview's score agree; the tab
+// shows the web's Review glyph, not a score ring, and VoiceOver reads the score with it.
 //
 // iPhone: presented full screen over the library, each tab with its own stack, the prototype's
 // default, so the editor has the whole screen. iPad and Mac: pushed on the Resume Builder's stack
@@ -19,7 +21,7 @@ import UniformTypeIdentifiers
 // since the app has no downloads folder; a refusal (a page that overflows) shows the web's
 // "PDF export failed: …".
 //
-// Not built yet (Apple/FEATURES.md): the Review tab, Tailor for job, Version
+// Not built yet (Apple/FEATURES.md): Tailor for job, Version
 // history, Paste or upload, Library & workspace and Edit document.
 
 struct ResumeEditorView: View {
@@ -37,15 +39,19 @@ struct ResumeEditorView: View {
     @State private var tab: Tab = .resume
     /// What the student last opened or typed in on the Resume tab, which Coach looks at.
     @State private var opened: String?
+    @State private var review = ResumeReview()
+    @State private var reviewKind: ResumeReviewView.Kind = .resume
+    /// Check again's count, so the checks run again at once.
+    @State private var checks = 0
     /// The format being built, while the engine makes it.
     @State private var building: ResumeFile.Format?
     @State private var exported: ResumeFile?
     @AppStorage("ai-resume-builder:skip-resume-duplicate-confirmation:v1") private var skipDuplicateConfirmation = false
     @Environment(\.dismiss) private var dismiss
 
-    /// The editor's tabs, in the web's order (Coach and Review come as they're built).
+    /// The editor's tabs, in the web's order.
     enum Tab: Hashable {
-        case resume, coach, design, preview
+        case resume, coach, design, preview, review
     }
 
     init(onClose: (() -> Void)?) {
@@ -53,6 +59,7 @@ struct ResumeEditorView: View {
     }
 
     var body: some View {
+        let aiOn = library.engine?.aiConfigured == true
         TabView(selection: $tab) {
             SwiftUI.Tab("Resume", image: "web.rb-phone-resume", value: Tab.resume) {
                 page { ResumeOutlineView() }
@@ -64,8 +71,19 @@ struct ResumeEditorView: View {
                 page { ResumeDesignView() }
             }
             SwiftUI.Tab("Preview", image: "web.rb-preview", value: Tab.preview) {
-                page { ResumePreviewView() }
+                page { ResumePreviewView(review: review) { tab = .review } }
             }
+            SwiftUI.Tab("Review", image: "web.rb-review", value: Tab.review) {
+                page { ResumeReviewView(review: review, kind: $reviewKind) { checks += 1 } }
+            }
+            .accessibilityValue(Text(verbatim: ResumeReviewView.spoken(
+                review, library.current ?? .null, aiOn: aiOn, generation: library.generation)))
+        }
+        // A short pause after each change (in `refresh`), so typing checks once it settles.
+        .task(id: ReviewKey(generation: library.generation, checks: checks, aiOn: aiOn)) {
+            let generation = library.generation
+            guard let resume = library.current else { return }
+            await review.refresh(resume, generation: generation, aiOn: aiOn)
         }
         .environment(\.resumeReport) { toast = ResumeToastMessage(text: $0) }
         .environment(\.resumeOpened) { opened = $0 }
@@ -114,6 +132,12 @@ struct ResumeEditorView: View {
                 duplicate()
             }
         }
+    }
+
+    private struct ReviewKey: Equatable {
+        let generation: Int
+        let checks: Int
+        let aiOn: Bool
     }
 
     /// A tab's page: the open resume's title and the editor's bar, in the tab's own stack when the

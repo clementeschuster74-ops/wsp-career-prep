@@ -14,9 +14,13 @@ import SwiftUI
 // Custom view: the failure card over the last page (a card surface and border with the message
 // and Retry), since SwiftUI has no inline banner.
 //
-// Not built yet (Apple/FEATURES.md RB-31): the Resume score chip, which opens Review.
+// Beside Zoom, the web's score shortcut (`renderScoreShortcut`) as a pill: the Review glyph and
+// "Resume score 82", no ring (clemente, 2026-10-16), which opens the Review tab.
 
 struct ResumePreviewView: View {
+    let review: ResumeReview
+    let onReview: () -> Void
+
     @State private var library = ResumeLibrary.shared
     @State private var pdf: Data?
     @State private var failure: String?
@@ -24,7 +28,10 @@ struct ResumePreviewView: View {
     @State private var zoom: Zoom = .width
     @State private var attempt = 0
 
-    init() {}
+    init(review: ResumeReview, onReview: @escaping () -> Void) {
+        self.review = review
+        self.onReview = onReview
+    }
 
     /// The web's Zoom options.
     enum Zoom: String, CaseIterable, Identifiable {
@@ -69,6 +76,7 @@ struct ResumePreviewView: View {
                     ProgressView()
                         .accessibilityLabel("Updating preview")
                 }
+                score
             }
             .padding(.horizontal, 16)
             .frame(minHeight: 44)
@@ -77,6 +85,24 @@ struct ResumePreviewView: View {
         .background(.page)
         // A short pause after each change, so typing renders once it settles.
         .task(id: RenderKey(generation: library.generation, attempt: attempt)) { await render() }
+    }
+
+    private var score: some View {
+        let resume = library.current ?? .null
+        let aiOn = library.engine?.aiConfigured == true
+        let value = ResumeReviewView.shown(review, resume, kind: .resume, aiOn: aiOn)
+        return Button(action: onReview) {
+            Label {
+                Text(verbatim: value.map { "Resume score \($0)" } ?? "Resume score")
+                    .monospacedDigit()
+            } icon: {
+                Image(icon: "web.rb-review")
+                    .font(.system(size: 20))
+            }
+        }
+        .pillButton(.secondary)
+        .accessibilityLabel(Text(verbatim: ResumeReviewView.spoken(review, resume, aiOn: aiOn, generation: library.generation)))
+        .accessibilityHint("Opens Review")
     }
 
     private struct RenderKey: Equatable {
