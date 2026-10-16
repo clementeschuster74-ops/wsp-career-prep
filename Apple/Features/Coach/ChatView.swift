@@ -25,13 +25,14 @@ import AppKit
 // is the system navigation bar on every width (`coachBreadcrumb(.ask)`; Apple's guidelines: the
 // system back button and edge swipe at every depth). Back pops to the start screen on its Chat tab,
 // "AI Coach" is the AI Coach tab or sidebar item, and the title is "Chat" (the window title on the
-// Mac). New chat (the Coach header's control) is the bar's one trailing button (the Mac toolbar's
-// primary action); the shell's New conversation isn't repeated beside it.
+// Mac). New chat (the Coach header's control) is the bar's leading button after Back, where
+// ChatGPT's app keeps its pencil (clemente, 2026-10-16); the shell's New conversation isn't
+// repeated beside it.
 //
 // Native touches: the system back button with its long-press history and edge swipe; New chat as a
 // system toolbar button; the system's safe-area bar for the composer, with the scroll edge effect
 // in place of a painted dock; Stop in Send's place while a reply comes in (Esc stops, ⌘↩ sends);
-// Jump to latest message as a system glass button.
+// Jump to latest message as the web's flat round button.
 // Not connected, the Chat shows the Coach's shared state
 // (`CoachNotConnected`: the web's mark, copy, held message, Reconnect and workspace link in the
 // system's `ContentUnavailableView` layout); VoiceOver hears the heading when it shows.
@@ -97,6 +98,8 @@ import AppKit
     private(set) var reply = ""
     private(set) var replying = false
     private(set) var end: TurnEnd?
+    /// The words a Stop kept, which Retry replaces (the turn's complete versions stay).
+    private var stoppedId: String?
     /// The Coach's own note about the open chat (a question that isn't in the bank).
     private(set) var notice: String?
     /// Counts sends, for the send haptic.
@@ -171,8 +174,9 @@ import AppKit
         guard status != .loading, bridge.pending != nil, let request = bridge.takeCoachRequest() else { return }
         // The web drops an Ask it would refuse (embedded.js): blank, or over MAX_REQUEST UTF-16 units.
         if case .ask(let text, _) = request, !Self.acceptsAsk(text) { return }
-        // A held Ask is never dropped: the request after it moves it into the new chat's draft.
-        if case .ask(let text, let files)? = held { keep(text, files) }
+        // A held Ask is never dropped: the request after it moves it into the new chat's draft. The
+        // same Ask again (sent twice while the Coach was away) replaces it, so it's sent once.
+        if case .ask(let text, let files)? = held, request != held { keep(text, files) }
         held = request
         deliver(in: catalog)
     }
@@ -348,6 +352,17 @@ import AppKit
 
     /// Sends the last message again, in place of the reply that stopped or failed.
     func retry(in catalog: Catalog) {
+        resend(in: catalog, dropping: stoppedId)
+    }
+
+    /// Regenerate response (the bundle's `regenerateResponse`): asks again for the last message's
+    /// reply, which is added as the turn's newest version, the earlier ones kept.
+    func regenerate(in catalog: Catalog) {
+        guard end == nil, messages.last?.role == .assistant else { return }
+        resend(in: catalog, dropping: nil)
+    }
+
+    private func resend(in catalog: Catalog, dropping: String?) {
         guard !replying, case .ready(let catalogVersion?) = status, let id = threadId, let thread,
               let i = thread.messages.lastIndex(where: { $0.role == .user })
         else { return }
@@ -359,8 +374,89 @@ import AppKit
             notice = Self.CONTEXT_UNAVAILABLE
             return
         }
-        chats.update(id) { $0.messages = Array($0.messages.prefix(i + 1)) }
+        if let dropping { chats.update(id) { $0.messages.removeAll { $0.id == dropping } } }
         respond(in: id, to: thread.messages[i], context: context, catalogVersion: catalogVersion)
+    }
+
+    /// One exchange as the bundle groups it: a student's message, or a Coach reply with its
+    /// versions (the replies in a row, oldest first; Regenerate adds one).
+    struct Turn: Identifiable, Hashable, Sendable {
+        var versions: [CoachChats.Message]
+        var id: String { versions[0].id }
+        var role: CoachChats.Message.Role { versions[0].role }
+    }
+
+    /// `inherited`: a branch's copied messages, after which a reply starts its own turn.
+    nonisolated static func turns(_ messages: [CoachChats.Message], inherited: Int? = nil) -> [Turn] {
+        var turns: [Turn] = []
+        for (i, message) in messages.enumerated() {
+            if message.role == .assistant, i != inherited, let last = turns.last, last.role == .assistant {
+                turns[turns.count - 1].versions.append(message)
+            } else {
+                turns.append(Turn(versions: [message]))
+            }
+        }
+        return turns
+    }
+
+    /// Branch in new chat (the bundle's `branchThreadAtMessage`): a new chat holding this one up to
+    /// and including reply `messageId` (every version before it, as the bundle copies them), on the
+    /// same question, titled "Branch · …", and opened.
+    func branch(at messageId: String) {
+        guard !replying, let thread,
+              let i = thread.messages.firstIndex(where: { $0.id == messageId }),
+              thread.messages[i].role == .assistant
+        else { return }
+        let copied = thread.messages[...i].map {
+            CoachChats.Message(id: UUID().uuidString.lowercased(), role: $0.role, content: $0.content)
+        }
+        let source = Self.oneBranchPrefix(thread.title)
+        let origin = CoachChats.BranchOrigin(
+            sourceThreadId: thread.id, sourceMessageId: messageId, sourceTitle: source,
+            inheritedMessageCount: copied.count)
+        let id = chats.startThread(questionId: thread.questionId).id
+        chats.update(id) {
+            $0.title = Self.branchTitle(source)
+            $0.messages = copied
+            $0.branchOrigin = origin
+        }
+        answerShown[id] = answerShown[thread.id]
+        open(id)
+    }
+
+    /// The bundle's branch title: one "Branch · " in front, however often the chat was branched.
+    nonisolated static func branchTitle(_ title: String) -> String {
+        let once = oneBranchPrefix(title)
+        return once.hasPrefix("Branch · ") ? once : "Branch · \(once)"
+    }
+
+    /// The title with repeated "Branch · " prefixes cut to one: the origin's `sourceTitle`.
+    nonisolated static func oneBranchPrefix(_ title: String) -> String {
+        title.replacing(#/^(?:Branch · )+/#, with: "Branch · ")
+    }
+
+    /// The open chat's origin, when it's a branch.
+    var branchOrigin: CoachChats.BranchOrigin? { thread?.branchOrigin }
+
+    /// The chat a branch came from, while it's still there: its current title (the bundle's
+    /// `branchSourceTitle`), else nil and the line shows the saved title, unlinked.
+    func branchSource(_ origin: CoachChats.BranchOrigin) -> String? {
+        chats.thread(origin.sourceThreadId).flatMap { $0.archived ? nil : $0.title }
+    }
+
+    /// The turn the "Branched from" line follows: the one that ends the copied messages.
+    nonisolated static func originTurn(_ turns: [Turn], _ origin: CoachChats.BranchOrigin?) -> String? {
+        guard let origin else { return nil }
+        var count = 0
+        return turns.first { turn in
+            count += turn.versions.count
+            return count == origin.inheritedMessageCount
+        }?.id
+    }
+
+    /// The history the Coach is sent: each turn's newest version, the turns grouped as on screen.
+    nonisolated static func latestVersions(_ messages: [CoachChats.Message], inherited: Int? = nil) -> [CoachChats.Message] {
+        turns(messages, inherited: inherited).compactMap(\.versions.last)
     }
 
     /// Whether Retry can help after this ending.
@@ -377,13 +473,15 @@ import AppKit
         guard let thread = chats.thread(id), let i = thread.messages.firstIndex(where: { $0.id == user.id }) else { return }
         let request = CoachAPI.request(
             threadId: id, messageId: user.id, message: user.content,
-            earlier: Array(thread.messages[..<i]), context: context,
+            earlier: Self.latestVersions(Array(thread.messages[..<i]), inherited: thread.branchOrigin?.inheritedMessageCount),
+            context: context,
             catalogVersion: catalogVersion, studentContext: studentContext())
         turn += 1
         let mine = turn
         reply = ""
         replying = true
         end = nil
+        stoppedId = nil
         replyThread = id
         let updates = client.stream(request)
         task = Task { [weak self] in
@@ -423,8 +521,9 @@ import AppKit
         task?.cancel()
         task = nil
         if !reply.isEmpty, let id = replyThread {
-            let text = reply
-            chats.update(id) { $0.messages.append(CoachChats.Message(id: UUID().uuidString.lowercased(), role: .assistant, content: text)) }
+            let kept = CoachChats.Message(id: UUID().uuidString.lowercased(), role: .assistant, content: reply)
+            chats.update(id) { $0.messages.append(kept) }
+            stoppedId = kept.id
         }
         reply = ""
         replying = false
@@ -454,6 +553,12 @@ struct ChatView: View {
     /// (iPad keeps a visited destination alive while hidden).
     @State private var visible = false
     @State private var copied = 0
+    /// Read aloud, from a response's More response actions: the response being read, while the
+    /// voice speaks it.
+    @State private var voice = SpeechVoice()
+    @State private var reading: String?
+    /// The version each reply shows, by its turn; the newest when unset, as in the bundle.
+    @State private var shownVersion: [String: Int] = [:]
     /// The conversation column's width, for the student's bubbles.
     @State private var column: CGFloat = 0
     /// The conversation's width, for the empty heading's `clamp(26px, 2.4vw, 32px)`.
@@ -494,10 +599,13 @@ struct ChatView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.page)
-        // The web's Ask breadcrumb as the navigation bar ("Chat"), with the Coach header's New chat
-        // as its primary action.
-        .coachBreadcrumb(.ask, showsTrailing: model.status != .loading && model.status != .unavailable) {
-            newChat
+        // The web's Ask breadcrumb as the navigation bar ("Chat"); the Coach header's New chat sits
+        // leading, after the back button, where ChatGPT's app keeps its pencil (clemente, 2026-10-16).
+        .coachBreadcrumb(.ask)
+        .toolbar {
+            if model.status != .loading && model.status != .unavailable {
+                ToolbarItem(placement: .navigation) { newChat }
+            }
         }
         .task {
             model.studentContext = { [progress, goals, learner, roles, catalog] in
@@ -522,6 +630,8 @@ struct ChatView: View {
             if showing { take() } else { pause() }
         }
         .onChange(of: bridge.pending) { take() }
+        // Another chat, or a new one: the response being read is no longer on screen.
+        .onChange(of: model.threadId) { voice.hush() }
         .onChange(of: model.status) {
             take()
             model.deliver(in: catalog)
@@ -532,6 +642,10 @@ struct ChatView: View {
             guard showing, let end else { return }
             let failure: String? = if case .failed(let f) = end { f.message } else { nil }
             FailedReplyRow.announce(failure: failure)
+        }
+        // Dictating stops Read aloud, so the voice never talks over the mic.
+        .onChange(of: speech.listening) { _, listening in
+            if listening { voice.hush() }
         }
         .onChange(of: speech.transcript) {
             if speech.listening { model.draft = speech.transcript }
@@ -553,6 +667,18 @@ struct ChatView: View {
     private func pause() {
         model.stop()
         speech.stop()
+        voice.hush()
+    }
+
+    /// Read aloud, or Stop reading on the response being read.
+    private func read(_ message: CoachChats.Message) {
+        if voice.speaking && reading == message.id {
+            voice.hush()
+            reading = nil
+            return
+        }
+        reading = message.id
+        voice.say(MessageRow.plain(message.content))
     }
 
     private func take() {
@@ -600,9 +726,31 @@ struct ChatView: View {
                 if empty {
                     emptyHeading
                 }
-                ForEach(model.messages) { message in
-                    MessageRow(message: message, copied: $copied, bubbleMax: bubbleMax)
-                        .transition(Motion.transition(reduceMotion: reduceMotion))
+                let origin = model.branchOrigin
+                let turns = ChatModel.turns(model.messages, inherited: origin?.inheritedMessageCount)
+                let originAfter = ChatModel.originTurn(turns, origin)
+                ForEach(turns) { turn in
+                    let last = turn.role == .assistant && turn.id == turns.last?.id
+                    // A reply being regenerated gives way to the new one streaming in below, except a
+                    // branch's last copied reply: as in the bundle, the new one is a turn of its own.
+                    if !(last && model.replying && turn.id != originAfter) {
+                        let index = min(shownVersion[turn.id] ?? turn.versions.count - 1, turn.versions.count - 1)
+                        let message = turn.versions[index]
+                        MessageRow(
+                            message: message, copied: $copied, bubbleMax: bubbleMax,
+                            reading: voice.speaking && reading == message.id, onRead: { read(message) },
+                            version: index, versionCount: turn.versions.count,
+                            onVersion: { shownVersion[turn.id] = $0 },
+                            onRegenerate: last && model.end == nil
+                                ? { shownVersion[turn.id] = nil; model.regenerate(in: catalog) } : nil,
+                            onBranch: model.replying ? nil : { model.branch(at: message.id) })
+                            .transition(Motion.transition(reduceMotion: reduceMotion))
+                    }
+                    if let origin, turn.id == originAfter {
+                        BranchOriginLine(origin: origin, source: model.branchSource(origin)) {
+                            model.open(origin.sourceThreadId)
+                        }
+                    }
                 }
                 if model.replying {
                     if model.reply.isEmpty {
@@ -846,11 +994,27 @@ struct CoachLoading: View {
 }
 
 /// One message: the student's in a Row Tint bubble on the right (its files listed above it), the
-/// Coach's as rich text across the column with Copy response.
-private struct MessageRow: View {
+/// Coach's as rich text across the column with the bundle's response actions under it, left
+/// aligned in one row as ChatGPT's app has them (`.coach-response-actions`): Copy response, Share
+/// response, Regenerate response (the last reply only), and More response actions with Read aloud
+/// (Stop reading while it reads); then, once a reply has versions, Previous and Next response
+/// version around "2 of 3". More opens with today's time, as the bundle's, and also holds Branch in
+/// new chat.
+struct MessageRow: View {
     let message: CoachChats.Message
     @Binding var copied: Int
     let bubbleMax: CGFloat
+    /// This response is being read aloud.
+    let reading: Bool
+    let onRead: () -> Void
+    /// The version showing, of `versionCount`, and the turn's switch between them.
+    var version = 0
+    var versionCount = 1
+    var onVersion: (Int) -> Void = { _ in }
+    /// nil where the reply can't be regenerated (all but the last).
+    var onRegenerate: (() -> Void)?
+    /// nil while a reply streams.
+    var onBranch: (() -> Void)?
     /// This response's copies; the latest shows "Response copied" and a check for 2 seconds.
     @State private var copies = 0
     @State private var justCopied = false
@@ -881,19 +1045,55 @@ private struct MessageRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 CoachRichText(text: message.content)
                     .textSelection(.enabled)
-                Button {
-                    Self.copy(message.content)
-                    copied += 1
-                    copies += 1
-                } label: {
-                    Image(systemName: justCopied ? "checkmark" : "doc.on.doc")
-                        .foregroundStyle(.iconMuted)
-                        .frame(width: 44, height: 44)
-                        .contentShape(.rect)
+                // Wraps at large type sizes, the versions as one piece.
+                Flow(spacing: 0) {
+                    Button {
+                        Self.copy(message.content)
+                        copied += 1
+                        copies += 1
+                    } label: {
+                        actionIcon(justCopied ? "checkmark" : "doc.on.doc")
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(justCopied ? "Response copied" : "Copy response")
+                    .help(justCopied ? "Response copied" : "Copy response")
+                    ShareLink(item: Self.plain(message.content), subject: Text("Wall Street Prep Coach response")) {
+                        actionIcon("square.and.arrow.up")
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("Share response")
+                    .help("Share response")
+                    if let onRegenerate {
+                        Button(action: onRegenerate) {
+                            actionIcon("arrow.clockwise")
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel("Regenerate response")
+                        .help("Regenerate response")
+                    }
+                    Menu {
+                        // The bundle's `.coach-response-menu-time`: today's clock as the menu opens.
+                        Text("Today, \(Date.now.formatted(date: .omitted, time: .shortened))")
+                        if let onBranch {
+                            Button(action: onBranch) {
+                                Label("Branch in new chat", systemImage: "arrow.triangle.branch")
+                            }
+                        }
+                        Button(action: onRead) {
+                            Label(reading ? "Stop reading" : "Read aloud", systemImage: reading ? "stop" : "speaker.wave.2")
+                        }
+                    } label: {
+                        actionIcon("ellipsis")
+                    }
+                    .menuStyle(.button)
+                    .menuIndicator(.hidden)
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("More response actions")
+                    .help("More response actions")
+                    if versionCount > 1 {
+                        versions
+                    }
                 }
-                .buttonStyle(.borderless)
-                .accessibilityLabel(justCopied ? "Response copied" : "Copy response")
-                .help(justCopied ? "Response copied" : "Copy response")
                 .padding(.leading, -12)
                 // The web's label and check, back to Copy response 2 seconds after the last copy.
                 .task(id: copies) {
@@ -907,6 +1107,59 @@ private struct MessageRow: View {
         }
     }
 
+    /// The bundle's `.coach-response-versions`: Previous, "2 of 3", Next. The ends disable rather
+    /// than hide, so the row never shifts.
+    private var versions: some View {
+        HStack(spacing: 0) {
+            Button { onVersion(version - 1) } label: {
+                actionIcon("chevron.left")
+            }
+            .buttonStyle(.borderless)
+            .disabled(version == 0)
+            .accessibilityLabel("Previous response version")
+            .help("Previous response version")
+            Text("\(version + 1) of \(versionCount)")
+                .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                .monospacedDigit()
+                .foregroundStyle(.muted)
+            Button { onVersion(version + 1) } label: {
+                actionIcon("chevron.right")
+            }
+            .buttonStyle(.borderless)
+            .disabled(version == versionCount - 1)
+            .accessibilityLabel("Next response version")
+            .help("Next response version")
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Response versions")
+    }
+
+    /// One action's icon, Icon Muted in a 44 pt square (the bundle's 32 px buttons, at Apple's
+    /// target size).
+    private func actionIcon(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .foregroundStyle(.iconMuted)
+            .frame(width: 44, height: 44)
+            .contentShape(.rect)
+    }
+
+    /// A response as plain words, for Share and Read aloud: the Markdown's inline marks, heading
+    /// hashes, bullets and code fences dropped, its line breaks and list numbers kept.
+    nonisolated static func plain(_ markdown: String) -> String {
+        let lines = markdown.components(separatedBy: "\n").compactMap { line -> String? in
+            let t = line.trimmingCharacters(in: .whitespaces)
+            if t.hasPrefix("```") { return nil }
+            var rest = Substring(t)
+            if let r = rest.range(of: #"^(#{1,6}|[-*+])\s+"#, options: .regularExpression) {
+                rest = rest[r.upperBound...]
+            }
+            return (try? AttributedString(
+                markdown: String(rest), options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
+                .map { String($0.characters) } ?? String(rest)
+        }
+        return lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
     static func copy(_ text: String) {
         #if os(iOS)
         UIPasteboard.general.string = text
@@ -914,6 +1167,58 @@ private struct MessageRow: View {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
         #endif
+    }
+}
+
+/// The bundle's `.coach-branch-origin`: after a branch's copied messages, "Branched from" and the
+/// source chat's title between two hairlines, 12 pt in Subtle (Muted Faint); the underlined title
+/// opens that chat while it's still there, else shows as saved. The bundle also scrolls to the reply
+/// it branched at; native opens the chat at its end.
+private struct BranchOriginLine: View {
+    let origin: CoachChats.BranchOrigin
+    /// The source chat's current title; nil once it's gone.
+    let source: String?
+    let open: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            hairline
+            HStack(spacing: 0) {
+                Text("Branched from ")
+                if let source {
+                    // Underlined in the line's own colour, 44 pt tall, as the bundle's.
+                    Button(action: open) {
+                        Text(source)
+                            .underline()
+                            .padding(.horizontal, 4)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(.mutedFaint)
+                    .accessibilityLabel("Open source chat \(source)")
+                } else {
+                    Text(origin.sourceTitle)
+                }
+            }
+            .font(.inter(.medium, size: 12, relativeTo: .caption))
+            .foregroundStyle(.mutedFaint)
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .layoutPriority(1)
+            hairline
+        }
+        .padding(.top, 32 - 12)
+        .padding(.bottom, 20 - 12)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Branched conversation origin")
+    }
+
+    private var hairline: some View {
+        Rectangle()
+            .fill(.cardBorder)
+            .frame(minWidth: 8, maxWidth: .infinity, maxHeight: 1)
+            .accessibilityHidden(true)
     }
 }
 
