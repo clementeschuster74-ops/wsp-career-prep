@@ -457,6 +457,24 @@ import os
         try replaceCurrent(Self.touched(resume), typing: true)
     }
 
+    /// Review's safe consistency fixes (`applyConsistencyFindings`): each finding's field takes its
+    /// suggested value, as one change, only while every field still holds what was checked.
+    func applyConsistency(_ findings: [JSONValue]) throws {
+        let safe = findings.filter { $0["safeToAutoFix"]?.flagValue == true && $0["fix"]?.fields != nil }
+        guard !safe.isEmpty, let resume = current else { return }
+        let stale = safe.contains { finding in
+            ResumeTree.node(resume, finding.text("nodeId"))?[finding.text("field")] != finding["fix"]?["expectedValue"]
+        }
+        guard !stale else {
+            throw ResumeError("stale", "A field changed after this check. Recalculate consistency before applying fixes.")
+        }
+        try mutate(versionLabel: safe.count == 1 ? "Fixed consistency" : "Fixed safe consistency findings") { resume in
+            for finding in safe {
+                _ = ResumeTree.update(&resume, finding.text("nodeId")) { $0[finding.text("field")] = finding["fix"]?["value"] }
+            }
+        }
+    }
+
     /// The job a resume targets (`setTarget`): role, company and job text as a text edit, the field
     /// it is judged as (`field`) as its own change.
     func setTarget(_ field: String, _ value: String) throws {
