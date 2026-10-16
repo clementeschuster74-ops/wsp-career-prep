@@ -294,6 +294,10 @@ final class BreakItProgressPlacementUITests: XCTestCase {
             shot.name = "Home after saving today as the interview date"
             shot.lifetime = .keepAlways
             add(shot)
+            let tree = XCTAttachment(string: app.debugDescription)
+            tree.name = "Home after saving a date (element tree)"
+            tree.lifetime = .keepAlways
+            add(tree)
             XCTFail("Home has no \"Plan it: take the placement test\" line after saving a date; Home shows: \(app.planWords())")
         }
         link.hit()

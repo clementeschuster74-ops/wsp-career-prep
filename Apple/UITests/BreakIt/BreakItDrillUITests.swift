@@ -71,11 +71,17 @@ private func openMoreItem(_ item: String, _ app: XCUIApplication, _ test: XCTest
     XCTAssertTrue(more.waitForExistence(timeout: 15), "The question page never showed its More actions menu.")
     more.tap()
     let entry = app.menuEntry(item)
+    // The bar can still be settling after the push: a tap that opened nothing gets one more.
+    if !entry.waitForExistence(timeout: 3) { more.tap() }
     if !entry.waitForExistence(timeout: 10) {
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = "More actions menu without \(item)"
         shot.lifetime = .keepAlways
         test.add(shot)
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = "More actions menu (element tree)"
+        tree.lifetime = .keepAlways
+        test.add(tree)
         let shown = app.buttons.allElementsBoundByIndex.prefix(40).map { $0.label }.filter { !$0.isEmpty }
         XCTFail("\"\(item)\" is not in the More actions menu; buttons on screen: \(shown)")
     }
