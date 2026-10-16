@@ -583,6 +583,35 @@ struct ResumeJobRulesTests {
         let stale: JSONValue = .object(["company": .string("Bank"), "stale": .bool(true)])
         #expect(ResumeJobsSheet.firmMessage(stale, watch: nil) == "The latest openings couldn't be loaded. You can check the firm’s website directly.")
     }
+
+    /// RB-33: the web editor's library, saved jobs and chats come over once, and nothing repeats.
+    @Test func bringsOverTheWebEditorsResumesJobsAndChats() throws {
+        let library = ResumeLibrary(engine: try ResumeLibraryTests.engine())
+        var web = library.data
+        var mine = try #require(library.current)
+        mine["id"] = .string("resume-web-1")
+        web["resumes"] = .array((web["resumes"]?.items ?? []) + [mine])
+        let source = ResumeSavedJobs(folder: nil)
+        try source.save(Self.job("Analyst", "Bank"))
+        let archive: JSONValue = .object([
+            "version": .number(2), "activeId": .string("chat-1"),
+            "chats": .array([.object(["id": .string("chat-1"), "draft": .string(""), "messages": .array([])])]),
+        ])
+        func text(_ value: JSONValue?) throws -> String { String(decoding: try #require(value?.encoded()), as: UTF8.self) }
+        let stored = [
+            ResumeWebImport.libraryKey: try text(web),
+            ResumeWebImport.jobsKey: try text(source.stored["savedJobs"]),
+            ResumeWebImport.stagesKey: try text(source.stored["jobStages"]),
+            ResumeWebImport.chatsPrefix + "resume-web-1": try text(archive),
+        ]
+        let jobs = ResumeSavedJobs(folder: nil)
+        let chats = ResumeChatStore(folder: nil)
+        #expect(ResumeWebImport.bring(stored, library: library, jobs: jobs, chats: chats) != nil)
+        #expect(library.resume("resume-web-1") != nil)
+        #expect(jobs.jobs.count == 1)
+        #expect(chats.archive("resume-web-1") == archive)
+        #expect(ResumeWebImport.bring(stored, library: library, jobs: jobs, chats: chats) == nil)
+    }
 }
 
 /// The bullet format bar against bullet-editor.mjs's `readBulletEditor` shape.
