@@ -103,7 +103,8 @@ enum FilterControls {
 
 /// The list page's filters: the Filters button opening every facet (plus Sort where the list has
 /// one), and what's on beside it as removable chips, so the list never hides that it's
-/// narrowed.
+/// narrowed. With a `lead` (the bank's count on iPhone, the design prototype's count bar), the
+/// lead and Filters share a line at either end and the chips go on the lines under it.
 struct FilterMenu: View {
     let facets: [FilterControls.Facet]
     /// nil where a list has no sort (Study Sessions).
@@ -111,47 +112,70 @@ struct FilterMenu: View {
     let chips: [FilterControls.FilterChip]
     let onToggle: (String, String) -> Void
     let onClear: () -> Void
+    let lead: AnyView?
 
     init(
         facets: [FilterControls.Facet],
         sort: FilterControls.SortMenu? = nil,
         chips: [FilterControls.FilterChip],
         onToggle: @escaping (String, String) -> Void,
-        onClear: @escaping () -> Void
+        onClear: @escaping () -> Void,
+        lead: AnyView? = nil
     ) {
         self.facets = facets
         self.sort = sort
         self.chips = chips
         self.onToggle = onToggle
         self.onClear = onClear
+        self.lead = lead
     }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var open = false
 
     var body: some View {
-        Flow(spacing: 8) {
-            filtersButton
-            ForEach(chips) { chip in
-                FilterChipButton(chip: chip).transition(.opacity)
-            }
-            if FilterControls.showsClearLink(chips: chips.count) {
-                Button(action: onClear) {
-                    Text(verbatim: "Clear all")
-                        // The target, 44 pt on touch screens, is the label's frame.
-                        #if os(iOS)
-                        .frame(minHeight: 44)
-                        .contentShape(.rect)
-                        #endif
+        Group {
+            if let lead {
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(spacing: 8) {
+                        lead
+                        Spacer(minLength: 0)
+                        filtersButton
+                    }
+                    if !chips.isEmpty {
+                        Flow(spacing: 8) { chipItems }
+                    }
                 }
-                .buttonStyle(.borderless)
-                .font(.inter(.regular, size: 12, relativeTo: .footnote))
-                .tint(Color.muted)
-                .transition(.opacity)
+            } else {
+                Flow(spacing: 8) {
+                    filtersButton
+                    chipItems
+                }
             }
         }
         // With Reduce Motion the row takes its new layout at once, as the web's does.
         .animation(reduceMotion ? nil : Motion.reveal, value: chips.map(\.key))
+    }
+
+    /// What's on, then "Clear all" when several are.
+    @ViewBuilder private var chipItems: some View {
+        ForEach(chips) { chip in
+            FilterChipButton(chip: chip).transition(.opacity)
+        }
+        if FilterControls.showsClearLink(chips: chips.count) {
+            Button(action: onClear) {
+                Text(verbatim: "Clear all")
+                    // The target, 44 pt on touch screens, is the label's frame.
+                    #if os(iOS)
+                    .frame(minHeight: 44)
+                    .contentShape(.rect)
+                    #endif
+            }
+            .buttonStyle(.borderless)
+            .font(.inter(.regular, size: 12, relativeTo: .footnote))
+            .tint(Color.muted)
+            .transition(.opacity)
+        }
     }
 
     /// The web's outlined Filters button (FilterControls.tsx:303-311): 13 pt regular Ink inside a
