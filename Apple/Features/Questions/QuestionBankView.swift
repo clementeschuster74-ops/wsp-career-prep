@@ -1202,12 +1202,14 @@ private struct ToolbarFlow: Layout {
     }
 }
 
-/// A toggle drawn as a plain button in the surrounding button style (the shared outline), still a
-/// toggle to VoiceOver. The system's `.button` toggle style adds its own selected capsule around
-/// that outline, so an on state showed two surfaces.
+/// A toggle drawn as a plain button in the surrounding button style (the shared outline), with
+/// the toggle trait and its on state added so VoiceOver and UI tests still read a toggle (a Button
+/// alone reads as a plain button). The system's `.button` toggle style adds its own selected
+/// capsule around that outline, so an on state showed two surfaces.
 private struct ChipToggleStyle: ToggleStyle {
     func makeBody(configuration: Configuration) -> some View {
         Button { configuration.isOn.toggle() } label: { configuration.label }
+            .accessibilityAddTraits(configuration.isOn ? [.isToggle, .isSelected] : .isToggle)
     }
 }
 
