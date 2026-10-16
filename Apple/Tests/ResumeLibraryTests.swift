@@ -347,3 +347,16 @@ struct ResumeEditorPolishTests {
         #expect(ResumeOutlineView.contents(skills) == "Languages, Tools")
     }
 }
+
+@MainActor
+struct ResumeCoachRulesTests {
+    @Test func sendsTheOpenItemAsFocusAndWordsProgressAsTheWeb() {
+        let resume: JSONValue = .object(["id": .string("r1"), "revision": .number(4)])
+        let bullet: JSONValue = .object(["id": .string("b1"), "type": .string("bullet"), "text": .string("Built a DCF")])
+        #expect(ResumeCoachView.focus(resume, bullet) == .object([
+            "resumeId": .string("r1"), "nodeId": .string("b1"), "label": .string("Built a DCF"), "revision": .number(4),
+        ]))
+        #expect(ResumeCoachView.progress(.object(["state": .string("reviewing")])) == "Inspecting the draft page…")
+        #expect(ResumeCoachView.progress(.object(["state": .string("editing"), "iteration": .number(1)])) == "Refining the response…")
+    }
+}

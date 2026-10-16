@@ -20,6 +20,7 @@ struct ResumeSectionView: View {
     @State private var added: String?
     @State private var moving: String?
     @Environment(\.resumeReport) private var report
+    @Environment(\.resumeOpened) private var opened
     @Environment(\.dismiss) private var dismiss
 
     /// Explicit, because the private state above would make the memberwise init file-private.
@@ -41,6 +42,7 @@ struct ResumeSectionView: View {
         .scrollContentBackground(.hidden)
         .background(.page)
         .navigationTitle(section.map { ResumeNodes.label($0, maxLength: .max) } ?? "")
+        .onAppear { opened(sectionID) }
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif

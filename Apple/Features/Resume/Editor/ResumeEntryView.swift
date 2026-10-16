@@ -24,6 +24,7 @@ struct ResumeEntryView: View {
     @State private var library = ResumeLibrary.shared
     @State private var moving: String?
     @Environment(\.resumeReport) private var report
+    @Environment(\.resumeOpened) private var opened
     @Environment(\.dismiss) private var dismiss
 
     /// Explicit, because the private state above would make the memberwise init file-private.
@@ -73,6 +74,7 @@ struct ResumeEntryView: View {
         .background(.page)
         .scrollDismissesKeyboard(.interactively)
         .navigationTitle(entry.map(ResumeSectionView.title) ?? "")
+        .onAppear { opened(entryID) }
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
@@ -191,6 +193,8 @@ struct ResumeEntryView: View {
 extension EnvironmentValues {
     /// Opens Move to for an item (the entry page's sheet).
     @Entry var resumeMove: @MainActor (String) -> Void = { _ in }
+    /// The section, item or bullet just opened or typed in, for Coach.
+    @Entry var resumeOpened: @MainActor (String) -> Void = { _ in }
 }
 
 /// One bullet: its text typed in place, dimmed when hidden, with the web's bullet actions.
@@ -205,6 +209,7 @@ private struct ResumeBulletRow: View {
     @FocusState private var focused: Bool
     @Environment(\.resumeReport) private var report
     @Environment(\.resumeMove) private var move
+    @Environment(\.resumeOpened) private var opened
 
     init(bullet: JSONValue, inJob: Bool) {
         self.bullet = bullet
@@ -244,7 +249,9 @@ private struct ResumeBulletRow: View {
             if kept != typed { text = kept }
         }
         .onChange(of: stored) { _, value in if value != text { text = value } }
-        .onChange(of: focused) { _, focused in if !focused { library.endTextEdit() } }
+        .onChange(of: focused) { _, focused in
+            if focused { opened(bullet.nodeID) } else { library.endTextEdit() }
+        }
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button(role: .destructive) { run { try library.remove(id) } } label: { Label("Delete", icon: "lucide.trash") }
             ResumeNodes.visibilityButton(bullet) { run { try library.toggleHidden(id) } }

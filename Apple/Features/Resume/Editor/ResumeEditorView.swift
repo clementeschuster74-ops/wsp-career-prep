@@ -6,8 +6,8 @@ import UniformTypeIdentifiers
 // it (design/ResumeEditor.dc.html): the resume's title in the navigation bar, back to "Your
 // resumes" at its leading edge, and Download and Resume actions ("…") at its trailing edge, with
 // Undo, Redo and Rename as one control group at the top of the actions. Below, the editor's own
-// tab bar (the web's phone tabs): Resume (`ResumeOutlineView`), Design (`ResumeDesignView`) and
-// Preview (`ResumePreviewView`).
+// tab bar (the web's phone tabs): Resume (`ResumeOutlineView`), Coach (`ResumeCoachView`), Design
+// (`ResumeDesignView`) and Preview (`ResumePreviewView`).
 //
 // iPhone: presented full screen over the library, each tab with its own stack, the prototype's
 // default, so the editor has the whole screen. iPad and Mac: pushed on the Resume Builder's stack
@@ -19,7 +19,7 @@ import UniformTypeIdentifiers
 // since the app has no downloads folder; a refusal (a page that overflows) shows the web's
 // "PDF export failed: …".
 //
-// Not built yet (Apple/FEATURES.md): the Coach and Review tabs, Tailor for job, Version
+// Not built yet (Apple/FEATURES.md): the Review tab, Tailor for job, Version
 // history, Paste or upload, Library & workspace and Edit document.
 
 struct ResumeEditorView: View {
@@ -35,6 +35,8 @@ struct ResumeEditorView: View {
     @State private var deleting = false
     @State private var duplicating = false
     @State private var tab: Tab = .resume
+    /// What the student last opened or typed in on the Resume tab, which Coach looks at.
+    @State private var opened: String?
     /// The format being built, while the engine makes it.
     @State private var building: ResumeFile.Format?
     @State private var exported: ResumeFile?
@@ -43,7 +45,7 @@ struct ResumeEditorView: View {
 
     /// The editor's tabs, in the web's order (Coach and Review come as they're built).
     enum Tab: Hashable {
-        case resume, design, preview
+        case resume, coach, design, preview
     }
 
     init(onClose: (() -> Void)?) {
@@ -55,6 +57,9 @@ struct ResumeEditorView: View {
             SwiftUI.Tab("Resume", image: "web.rb-phone-resume", value: Tab.resume) {
                 page { ResumeOutlineView() }
             }
+            SwiftUI.Tab("Coach", image: "web.coach-mark", value: Tab.coach) {
+                page { ResumeCoachView(nodeID: opened) }
+            }
             SwiftUI.Tab("Design", image: "web.rb-phone-design", value: Tab.design) {
                 page { ResumeDesignView() }
             }
@@ -63,6 +68,7 @@ struct ResumeEditorView: View {
             }
         }
         .environment(\.resumeReport) { toast = ResumeToastMessage(text: $0) }
+        .environment(\.resumeOpened) { opened = $0 }
         .onChange(of: tab) { library.endTextEdit() }
         .onDisappear { library.endTextEdit() }
         .fileExporter(
