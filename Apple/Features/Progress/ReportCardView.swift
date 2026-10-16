@@ -1054,9 +1054,6 @@ private struct ConceptsNote: View {
     let text: String
     @State private var shown = false
 
-    /// Above and below the 11.5 pt line (about 14 tall): 44 pt in all.
-    private static let reach: CGFloat = 15
-
     var body: some View {
         Button {
             shown.toggle()
@@ -1069,14 +1066,12 @@ private struct ConceptsNote: View {
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 #if os(iOS)
-                // Web fix: the web's line is an 11.5 px span under 44 tall. The tap area grows to
-                // 44 pt; the layout and the look stay the line's own.
-                .padding(.vertical, Self.reach)
-                .contentShape(.rect)
-                .padding(.vertical, -Self.reach)
-                #else
-                .contentShape(.rect)
+                // Web fix: the web's line is an 11.5 px span under 44 tall. A real 44 pt frame,
+                // inside its own row (a hit shape padded past the row never gets the touch); the
+                // text keeps its size.
+                .frame(minHeight: 44, alignment: .leading)
                 #endif
+                .contentShape(.rect)
         }
         .buttonStyle(.borderless)
         .help(ReportCardRules.CONCEPTS_NOTE)
