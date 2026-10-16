@@ -445,6 +445,7 @@ private struct NextStepPanel: View {
 
     @Environment(Router.self) private var router
     @Environment(\.content) private var content
+    @Environment(\.panelsInList) private var inList
 
     private struct Asked: Equatable {
         let body: String
@@ -457,11 +458,29 @@ private struct NextStepPanel: View {
         let cached = NextStep.cachedPick(body_)?.pick
         let pick: (id: String?, reason: String?) =
             asked?.body == body_ ? (asked?.pickId, asked?.reason) : (cached?.id, cached?.reason)
-        Panel(title: "Recommended next step", action: { EmptyView() }, content: {
-            if let chosen = ReportCardRules.recommended(steps, pickId: pick.id, reason: pick.reason) {
-                stepContent(chosen.step, reason: chosen.reason)
+        let chosen = ReportCardRules.recommended(steps, pickId: pick.id, reason: pick.reason)
+        Group {
+            if !inList {
+                Panel(title: "Recommended next step", action: { EmptyView() }, content: {
+                    if let chosen { stepContent(chosen.step, reason: chosen.reason) }
+                })
+            } else {
+                // The iPhone Home list (the prototype's compact top): the heading is the card's Brand kicker, not
+                // a header row above it, still a heading to VoiceOver.
+                SwiftUI.Section {
+                    if let chosen {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Recommended next step")
+                                .font(.inter(.semibold, size: 13, relativeTo: .footnote))
+                                .foregroundStyle(.brand)
+                                .accessibilityAddTraits(.isHeader)
+                            stepContent(chosen.step, reason: chosen.reason)
+                        }
+                    }
+                }
+                .listRowBackground(Color.surface)
             }
-        })
+        }
         .task(id: body_) {
             if NextStep.cachedPick(body_) != nil { return }
             try? await Task.sleep(for: .seconds(1))
