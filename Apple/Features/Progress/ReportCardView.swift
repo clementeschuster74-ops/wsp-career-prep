@@ -616,8 +616,15 @@ private struct Ladder: View {
     let index: Int
     let progress: Double
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
-        HStack(alignment: .top, spacing: 6) {
+        // At accessibility sizes four columns are too narrow for "Managing Director": the levels
+        // stack, each a full-width bar over its whole name (Dynamic Type, not a tap).
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 6))
+        layout {
             ForEach(Array(Readiness.LEVELS.enumerated()), id: \.element) { i, level in
                 VStack(alignment: .leading, spacing: 6) {
                     Bar(value: Double(ReportCardRules.ladderFill(i, index: index, progress: progress)) / 100)
