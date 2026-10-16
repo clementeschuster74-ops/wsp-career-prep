@@ -736,9 +736,6 @@ private struct WelcomeScreen<Aside: View, Content: View, Actions: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var size = CGSize.zero
     @State private var bottomInset: CGFloat = 0
-    /// The tallest height seen at this width: the keyboard only ever shortens the screen, so the
-    /// name step's heading keeps the other steps' drop (onboarding shots: it sat 80 px higher).
-    @State private var fullHeight: CGFloat = 0
     @State private var shown = false
 
     init(@ViewBuilder aside: () -> Aside, @ViewBuilder content: () -> Content, @ViewBuilder actions: () -> Actions) {
@@ -751,7 +748,10 @@ private struct WelcomeScreen<Aside: View, Content: View, Actions: View>: View {
         let wide = size.width >= 640
         let gutter: CGFloat = wide ? 32 : 16
         // The web's pt-7, mt-[clamp(32px,12vh,152px)], pb-8.
-        let drop = Welcome.clamp(32, fullHeight * 0.12, 152)
+        // The height with the bottom inset added back: the keyboard is part of that inset, so the
+        // name step's heading keeps the other steps' drop with the keyboard up (onboarding shots:
+        // it sat 80 px higher), while a shorter window still lowers it.
+        let drop = Welcome.clamp(32, (size.height + bottomInset) * 0.12, 152)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 16) {
@@ -785,12 +785,7 @@ private struct WelcomeScreen<Aside: View, Content: View, Actions: View>: View {
         }
         .opacity(shown ? 1 : 0)
         .background(.page)
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { next in
-            // A new width (rotation, a resized window) starts over; the same width keeps the
-            // tallest height, so the keyboard coming up changes nothing.
-            fullHeight = next.width == size.width ? max(fullHeight, next.height) : next.height
-            size = next
-        }
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
         .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { bottomInset = $0 }
         .environment(\.welcomeSize, size)
         .onAppear {
