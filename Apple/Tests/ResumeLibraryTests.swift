@@ -590,7 +590,10 @@ struct ResumeJobRulesTests {
         var web = library.data
         var mine = try #require(library.current)
         mine["id"] = .string("resume-web-1")
-        web["resumes"] = .array((web["resumes"]?.items ?? []) + [mine])
+        var document = mine
+        document["id"] = .string("resume-doc")
+        document["documentRef"] = .object(["id": .string("doc-1")])
+        web["resumes"] = .array((web["resumes"]?.items ?? []) + [mine, document])
         let source = ResumeSavedJobs(folder: nil)
         try source.save(Self.job("Analyst", "Bank"))
         let archive: JSONValue = .object([
@@ -606,11 +609,17 @@ struct ResumeJobRulesTests {
         ]
         let jobs = ResumeSavedJobs(folder: nil)
         let chats = ResumeChatStore(folder: nil)
-        #expect(ResumeWebImport.bring(stored, library: library, jobs: jobs, chats: chats) != nil)
-        #expect(library.resume("resume-web-1") != nil)
+        // The complete document stays behind, named, and doesn't hold back the rest.
+        let first = ResumeWebImport.bring(stored, library: library, jobs: jobs, chats: chats)
+        #expect(first.brought == ["1 resume", "saved jobs", "Coach chats"])
+        #expect(first.failures == ["resume-doc": ResumeWebImport.documentReason])
+        #expect(library.resume("resume-web-1") != nil && library.resume("resume-doc") == nil)
         #expect(jobs.jobs.count == 1)
         #expect(chats.archive("resume-web-1") == archive)
-        #expect(ResumeWebImport.bring(stored, library: library, jobs: jobs, chats: chats) == nil)
+        let again = ResumeWebImport.bring(stored, library: library, jobs: jobs, chats: chats)
+        #expect(again.brought.isEmpty && again.failures == first.failures)
+        #expect(ResumeWebImport.message(brought: ["3 resumes"], failures: ["a": "The resume library is full."])
+            == "Brought over 3 resumes from the web editor. 1 resume couldn't come over: The resume library is full.")
     }
 }
 
