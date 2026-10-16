@@ -171,7 +171,8 @@ enum ResumeJobCatalog {
         }
     }
 
-    static let cities: [(name: String, pattern: String)] = [
+    /// `jobCityFilters`.
+    static let cityFilters: [(name: String, pattern: String)] = [
         ("New York", #"\b(?:new york|nyc|manhattan)\b"#), ("Chicago", #"\bchicago\b"#), ("Boston", #"\bboston\b"#),
         ("San Francisco", #"\b(?:san francisco|sf)\b"#), ("Los Angeles", #"\blos angeles\b"#), ("Houston", #"\bhouston\b"#),
         ("London", #"\blondon\b"#), ("Paris", #"\bparis\b"#), ("Frankfurt", #"\bfrankfurt\b"#), ("Toronto", #"\btoronto\b"#),
@@ -191,7 +192,7 @@ enum ResumeJobCatalog {
     }
 
     static func cities(_ job: JSONValue) -> [String] {
-        cities.filter { matches(job.text("location"), $0.pattern) }.map(\.name)
+        cityFilters.filter { matches(job.text("location"), $0.pattern) }.map(\.name)
     }
 
     static func level(_ job: JSONValue) -> String {
