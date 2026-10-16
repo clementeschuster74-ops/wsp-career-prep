@@ -157,7 +157,7 @@ struct StudySetsView<Header: View>: View {
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.trailing, 8)
-                MetaSymbol("chevron.right", size: 20, weight: .regular)
+                MetaSymbol("lucide.chevron-right", size: 18, weight: .regular)
                     .foregroundStyle(.iconMuted)
                     .frame(width: 44, height: 44)
             }

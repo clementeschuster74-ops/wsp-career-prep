@@ -483,10 +483,9 @@ private struct RowAnswer: View {
         StarMark(on: on).foregroundStyle(.ink)
     }
 
-    /// lucide ChevronRight at a 1.75 stroke (regular).
+    /// lucide ChevronRight at a 1.75 stroke (regular), 18 pt as every web-style row's chevron.
     static var open: some View {
-        Image(icon: "lucide.chevron-right")
-            .fontWeight(.regular)
+        MetaSymbol("lucide.chevron-right", size: 18, weight: .regular)
             .foregroundStyle(.iconMuted)
     }
 }

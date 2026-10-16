@@ -271,7 +271,7 @@ struct QuestionDetailView: View {
                 onDialog: { dialog = $0 },
                 onDelete: { askDelete(walk) },
                 onPullUp: { flickStar(walk.open) },
-                note: deckNote
+                deckNote: deckNote
             )
         }
         .focusable()
@@ -1076,7 +1076,7 @@ private struct NeighborPage: View {
                 walk: walk, revealed: false, fullOpen: false, waysOpen: false, drilling: false,
                 titleOpacity: 1, titleFocused: $titleFocused, focus: $focus,
                 onReveal: { _ in }, onFull: {}, onWays: {}, onCoach: {}, onTopic: {},
-                onStep: { _ in }, onDialog: { _ in }, onDelete: {}, onPullUp: {}, note: nil
+                onStep: { _ in }, onDialog: { _ in }, onDelete: {}, onPullUp: {}, deckNote: nil
             )
         }
         .allowsHitTesting(false)
@@ -1294,7 +1294,7 @@ private struct QuestionCard: View {
     let onPullUp: () -> Void
     /// iPhone: the deck's short note, shown at the foot of the question and answer, over the hint
     /// and the icon row whatever their height.
-    let note: DeckNote?
+    let deckNote: DeckNote?
 
     @Environment(ProgressStore.self) private var progress
     @Environment(\.isRegularWidth) private var regular
@@ -1329,7 +1329,7 @@ private struct QuestionCard: View {
             } else {
                 middle
                     .overlay(alignment: .bottom) {
-                        if let note { DeckNoteView(note: note).transition(.opacity) }
+                        if let deckNote { DeckNoteView(note: deckNote).transition(.opacity) }
                     }
                 answerHint
                 IconBar(

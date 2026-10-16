@@ -580,7 +580,9 @@ struct QuestionBankView: View {
                     picker.pickerStyle(.menu)
                 }
             } else {
-                picker.pickerStyle(.menu)
+                // The shared select: the system menu behind a 44 pt label (the plain menu
+                // picker's button is 34 pt tall).
+                picker.systemSelect("Questions", value: selected.label)
             }
         }
         .tint(.brand)
