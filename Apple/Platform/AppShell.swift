@@ -661,10 +661,14 @@ private struct CompactShell: View {
                 // (clemente, 2026-10-16). It keeps the system search field's own input traits:
                 // turning autocorrection off here would reach the Search tab's other fields. In the
                 // bar's principal slot, not its drawer: the drawer sits under the bar's own row, an
-                // empty band once the title is gone (Mac shots, search-494560a/).
+                // empty band once the title is gone (Mac shots, search-494560a/). iOS only: the
+                // Mac never shows this shell (it is always regular width); its `searchable` is
+                // RegularShell's `searchStack`, in the window toolbar.
+                #if os(iOS)
                 .searchable(
                     text: $searchQuery, isPresented: $searchPresented,
                     placement: .toolbarPrincipal, prompt: Text("Search your history"))
+                #endif
                 // The keyboard's Search key opens the first row, as Enter does on the web.
                 .onSubmit(of: .search) {
                     openFirstResult(
