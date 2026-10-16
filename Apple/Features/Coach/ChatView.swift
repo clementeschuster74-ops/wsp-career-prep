@@ -799,9 +799,10 @@ struct ChatView: View {
                 position.scrollTo(edge: .bottom)
             }
         } label: {
-            // The bundle's chevron, 22 px; SF's ellipsis while a reply comes in.
+            // The bundle's chevron, its own glyph at 22 pt; while a reply comes in SF's ellipsis at 20
+            // (SF draws a size larger than Lucide), in the same 44 pt circle.
             Image(icon: model.replying ? "ellipsis" : "lucide.chevron-down")
-                .font(.system(size: 20, weight: .regular))
+                .font(.system(size: model.replying ? 20 : 22, weight: .regular))
                 .symbolEffect(.variableColor.iterative, isActive: model.replying && !reduceMotion)
                 .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
         }
