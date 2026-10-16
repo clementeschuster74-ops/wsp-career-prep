@@ -269,3 +269,14 @@ struct ResumeEditorSheetTests {
         #expect(ResumeAddSectionSheet.description(for: "languages") == "Each row has a name and details. Add as many rows as you need.")
     }
 }
+
+/// Download's file name and Preview's zoom, as the web names and scales them.
+@MainActor
+struct ResumeExportTests {
+    @Test func namesTheFileAsTheWeb() {
+        #expect(ResumeFile.filename("Avery Lin — IB, 2026") == "avery-lin-ib-2026")
+        #expect(ResumeFile.filename("—") == "resume")
+        #expect(ResumePreviewView.Zoom.p100.scale == 1)
+        #expect(ResumePreviewView.Zoom.width.scale == nil)
+    }
+}

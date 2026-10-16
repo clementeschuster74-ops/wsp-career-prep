@@ -196,9 +196,8 @@ struct NativeResumeBuilder: View {
         ResumeLibraryView { _ in editing = true }
         #if os(iOS)
             .fullScreenCover(isPresented: Binding(get: { editing && !regular }, set: { editing = $0 })) {
-                NavigationStack {
-                    ResumeEditorView(onClose: { editing = false })
-                }
+                // Each of the editor's tabs has its own stack.
+                ResumeEditorView(onClose: { editing = false })
             }
             .navigationDestination(isPresented: Binding(get: { editing && regular }, set: { editing = $0 })) {
                 ResumeEditorView(onClose: nil)
