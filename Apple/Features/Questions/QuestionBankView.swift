@@ -817,6 +817,9 @@ struct QuestionBankView: View {
             .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
             .monospacedDigit()
             .foregroundStyle(.cardBody)
+            // One line, never squeezed: a compressed count broke inside "questions".
+            .lineLimit(1)
+            .fixedSize()
             .rolling(lists.questions.count, reduceMotion: reduceMotion)
     }
 
@@ -833,12 +836,16 @@ struct QuestionBankView: View {
                 if dense {
                     // The three marks alone at the line's start, the count and Filters at its end
                     // (clemente 22:11Z, the prototype's "Tag icons on their own"). Always a count
-                    // slot (empty with no questions), so Filters keeps its place.
+                    // slot (empty with no questions), so Filters keeps its place. From xLarge text
+                    // the row can't hold the count too, so it takes its own line under them (keyed
+                    // to Dynamic Type, never to a measured width).
+                    let countBelow = typeSize >= .xLarge
                     filterMenu(lead: AnyView(HStack(spacing: 4) {
                         tagIcons
                         Spacer(minLength: 8)
-                        if !lists.questions.isEmpty { countLine(lists) }
+                        if !countBelow && !lists.questions.isEmpty { countLine(lists) }
                     }))
+                    if countBelow && !lists.questions.isEmpty { countLine(lists) }
                 } else {
                     toolbarItems
                 }
@@ -877,20 +884,21 @@ struct QuestionBankView: View {
         }
     }
 
-    /// iPhone: Mastered, Weak and Starred as the rows' marks alone, 44 pt system button toggles in
-    /// a circle: Icon Muted when off; on, the mark's colour (the crown and star filled, as on the
-    /// rows) on the system's soft tinted circle. Each keeps its name and hint; only colours change.
+    /// iPhone: Mastered, Weak and Starred as the rows' marks alone, 44 pt toggles in a circle: Icon
+    /// Muted when off; on, the mark's colour (the crown and star filled, as on the rows) on the
+    /// state's soft tint, drawn inside the same fixed circle so nothing moves or grows on a tap.
+    /// Each keeps its name and hint; only colours change.
     @ViewBuilder private var tagIcons: some View {
         ForEach(QuestionMeta.TAGS, id: \.id) { option in
             let ui = TagUI.of(option.id)
             let on = view.tags.contains(option.id)
-            tagIcon(option.label, hint: ui.hint, on: on, color: Color(ui.mark)) {
+            tagIcon(option.label, hint: ui.hint, on: on, color: Color(ui.mark), fill: Color(ui.tint).opacity(ui.tintOpacity)) {
                 update { $0.tags = QuestionBank.toggleTag(option.id, in: $0.tags) }
             } icon: {
                 ui.icon.image(filled: on && ui.filled)
             }
         }
-        tagIcon("Starred", hint: "Your saved questions", on: view.starred, color: .markStar) {
+        tagIcon("Starred", hint: "Your saved questions", on: view.starred, color: .markStar, fill: Color.star.opacity(0.1)) {
             update { $0.starred.toggle() }
         } icon: {
             StarMark(on: view.starred, offStyle: AnyShapeStyle(Color.iconMuted))
@@ -902,7 +910,7 @@ struct QuestionBankView: View {
     @ScaledMetric(relativeTo: .title2) private var tagGlyph: CGFloat = 24
     @ScaledMetric(relativeTo: .title2) private var tagBox: CGFloat = 44
 
-    private func tagIcon<Icon: View>(_ label: String, hint: String, on: Bool, color: Color, toggle: @escaping () -> Void, @ViewBuilder icon: () -> Icon) -> some View {
+    private func tagIcon<Icon: View>(_ label: String, hint: String, on: Bool, color: Color, fill: Color, toggle: @escaping () -> Void, @ViewBuilder icon: () -> Icon) -> some View {
         let image = icon()
         return Toggle(isOn: Binding(get: { on }, set: { _ in
             picks += 1
@@ -913,12 +921,14 @@ struct QuestionBankView: View {
                     .font(.system(size: tagGlyph, weight: .regular))
                     .foregroundStyle(on ? color : Color.iconMuted)
                     .frame(width: max(44, tagBox), height: max(44, tagBox))
+                    .background(Circle().fill(on ? fill : .clear))
+                    .contentShape(Circle())
             }
         }
-        .toggleStyle(.button)
+        // Not the system `.button` style: on, it adds its own padded capsule (44 pt off, 58 on).
+        .toggleStyle(ChipToggleStyle())
+        .buttonStyle(.borderless)
         .labelStyle(.iconOnly)
-        .buttonBorderShape(.circle)
-        .tint(color)
         .help(hint)
         // The icon-only label leaves the toggle unnamed in a List row, so it names itself: the
         // filter it is ("Weak"), not the rows' "Mark as weak".
