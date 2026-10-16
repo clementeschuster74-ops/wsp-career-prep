@@ -32,6 +32,11 @@ import AppKit
 
 @main
 struct WSPPrepApp: App {
+    #if os(iOS)
+    /// Home Screen quick actions (Platform/QuickActions.swift).
+    @UIApplicationDelegateAdaptor(QuickActionsAppDelegate.self) private var quickActions
+    #endif
+
     init() {
         TextStyle.registerFonts()
         #if os(macOS)

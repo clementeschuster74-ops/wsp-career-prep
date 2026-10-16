@@ -769,9 +769,13 @@ private struct CompactShell: View {
     // MARK: Explore
 
     /// Explore's stack: the page open under it, if any. Its rows are `NavigationLink(value: page)`.
+    /// While another tab shows, the hidden stack keeps the page left open there: popping it then
+    /// and pushing it again on the way back, mid tab switch, left a titled but empty page (Mac,
+    /// iPhone SE: Networking and the resume library after Home → Explore).
     private var explorePath: Binding<[Page]> {
         Binding {
-            router.page.isTab ? [] : [router.page]
+            if !router.page.isTab { return [router.page] }
+            return explorePage.map { [$0] } ?? []
         } set: { path in
             if let page = path.last {
                 if page != router.page { router.goToPage(page) }
