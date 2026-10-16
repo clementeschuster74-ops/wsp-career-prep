@@ -364,6 +364,15 @@ struct CoachWorkspaceTests {
         #expect(model.threadId != source)
         #expect(model.messages.map(\.content) == ["Explain WACC", "First"])
         #expect(model.thread?.title.hasPrefix("Branch · ") == true)
+        let origin = try #require(model.branchOrigin)
+        #expect(origin.sourceThreadId == source)
+        #expect(origin.sourceMessageId == reply.id)
+        #expect(origin.inheritedMessageCount == 2)
+        #expect(model.branchSource(origin) != nil)
+        // A regenerated reply right after the copied ones is its own turn, after the origin line.
+        let turns = ChatModel.turns(model.messages + [reply], inherited: origin.inheritedMessageCount)
+        #expect(turns.count == 3)
+        #expect(ChatModel.originTurn(turns, origin) == turns[1].id)
         #expect(ChatModel.branchTitle("Branch · Branch · WACC") == "Branch · WACC")
     }
 

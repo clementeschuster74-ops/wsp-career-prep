@@ -385,10 +385,11 @@ import AppKit
         var role: CoachChats.Message.Role { versions[0].role }
     }
 
-    nonisolated static func turns(_ messages: [CoachChats.Message]) -> [Turn] {
+    /// `inherited`: a branch's copied messages, after which a reply starts its own turn.
+    nonisolated static func turns(_ messages: [CoachChats.Message], inherited: Int? = nil) -> [Turn] {
         var turns: [Turn] = []
-        for message in messages {
-            if message.role == .assistant, let last = turns.last, last.role == .assistant {
+        for (i, message) in messages.enumerated() {
+            if message.role == .assistant, i != inherited, let last = turns.last, last.role == .assistant {
                 turns[turns.count - 1].versions.append(message)
             } else {
                 turns.append(Turn(versions: [message]))
@@ -408,11 +409,15 @@ import AppKit
         let copied = thread.messages[...i].map {
             CoachChats.Message(id: UUID().uuidString.lowercased(), role: $0.role, content: $0.content)
         }
-        let title = Self.branchTitle(thread.title)
+        let source = Self.oneBranchPrefix(thread.title)
+        let origin = CoachChats.BranchOrigin(
+            sourceThreadId: thread.id, sourceMessageId: messageId, sourceTitle: source,
+            inheritedMessageCount: copied.count)
         let id = chats.startThread(questionId: thread.questionId).id
         chats.update(id) {
-            $0.title = title
+            $0.title = Self.branchTitle(source)
             $0.messages = copied
+            $0.branchOrigin = origin
         }
         answerShown[id] = answerShown[thread.id]
         open(id)
@@ -420,8 +425,32 @@ import AppKit
 
     /// The bundle's branch title: one "Branch · " in front, however often the chat was branched.
     nonisolated static func branchTitle(_ title: String) -> String {
-        let once = title.replacing(#/^(?:Branch · )+/#, with: "Branch · ")
+        let once = oneBranchPrefix(title)
         return once.hasPrefix("Branch · ") ? once : "Branch · \(once)"
+    }
+
+    /// The title with repeated "Branch · " prefixes cut to one: the origin's `sourceTitle`.
+    nonisolated static func oneBranchPrefix(_ title: String) -> String {
+        title.replacing(#/^(?:Branch · )+/#, with: "Branch · ")
+    }
+
+    /// The open chat's origin, when it's a branch.
+    var branchOrigin: CoachChats.BranchOrigin? { thread?.branchOrigin }
+
+    /// The chat a branch came from, while it's still there: its current title (the bundle's
+    /// `branchSourceTitle`), else nil and the line shows the saved title, unlinked.
+    func branchSource(_ origin: CoachChats.BranchOrigin) -> String? {
+        chats.thread(origin.sourceThreadId).flatMap { $0.archived ? nil : $0.title }
+    }
+
+    /// The turn the "Branched from" line follows: the one that ends the copied messages.
+    nonisolated static func originTurn(_ turns: [Turn], _ origin: CoachChats.BranchOrigin?) -> String? {
+        guard let origin else { return nil }
+        var count = 0
+        return turns.first { turn in
+            count += turn.versions.count
+            return count == origin.inheritedMessageCount
+        }?.id
     }
 
     /// The history the Coach is sent: each turn's newest version.
@@ -695,7 +724,9 @@ struct ChatView: View {
                 if empty {
                     emptyHeading
                 }
-                let turns = ChatModel.turns(model.messages)
+                let origin = model.branchOrigin
+                let turns = ChatModel.turns(model.messages, inherited: origin?.inheritedMessageCount)
+                let originAfter = ChatModel.originTurn(turns, origin)
                 ForEach(turns) { turn in
                     let last = turn.role == .assistant && turn.id == turns.last?.id
                     // A reply being regenerated gives way to the new one streaming in below.
@@ -711,6 +742,11 @@ struct ChatView: View {
                                 ? { shownVersion[turn.id] = nil; model.regenerate(in: catalog) } : nil,
                             onBranch: model.replying ? nil : { model.branch(at: message.id) })
                             .transition(Motion.transition(reduceMotion: reduceMotion))
+                    }
+                    if let origin, turn.id == originAfter {
+                        BranchOriginLine(origin: origin, source: model.branchSource(origin)) {
+                            model.open(origin.sourceThreadId)
+                        }
                     }
                 }
                 if model.replying {
@@ -1128,6 +1164,58 @@ struct MessageRow: View {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(text, forType: .string)
         #endif
+    }
+}
+
+/// The bundle's `.coach-branch-origin`: after a branch's copied messages, "Branched from" and the
+/// source chat's title between two hairlines, 12 pt in Subtle (Muted Faint); the underlined title
+/// opens that chat while it's still there, else shows as saved. The bundle also scrolls to the reply
+/// it branched at; native opens the chat at its end.
+private struct BranchOriginLine: View {
+    let origin: CoachChats.BranchOrigin
+    /// The source chat's current title; nil once it's gone.
+    let source: String?
+    let open: () -> Void
+
+    var body: some View {
+        HStack(spacing: 12) {
+            hairline
+            HStack(spacing: 0) {
+                Text("Branched from ")
+                if let source {
+                    // Underlined in the line's own colour, 44 pt tall, as the bundle's.
+                    Button(action: open) {
+                        Text(source)
+                            .underline()
+                            .padding(.horizontal, 4)
+                            .frame(minWidth: 44, minHeight: 44)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.borderless)
+                    .foregroundStyle(.mutedFaint)
+                    .accessibilityLabel("Open source chat \(source)")
+                } else {
+                    Text(origin.sourceTitle)
+                }
+            }
+            .font(.inter(.medium, size: 12, relativeTo: .caption))
+            .foregroundStyle(.mutedFaint)
+            .lineLimit(1)
+            .truncationMode(.tail)
+            .layoutPriority(1)
+            hairline
+        }
+        .padding(.top, 32 - 12)
+        .padding(.bottom, 20 - 12)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Branched conversation origin")
+    }
+
+    private var hairline: some View {
+        Rectangle()
+            .fill(.cardBorder)
+            .frame(minWidth: 8, maxWidth: .infinity, maxHeight: 1)
+            .accessibilityHidden(true)
     }
 }
 
