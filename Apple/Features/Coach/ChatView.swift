@@ -543,6 +543,10 @@ struct ChatView: View {
             let failure: String? = if case .failed(let f) = end { f.message } else { nil }
             FailedReplyRow.announce(failure: failure)
         }
+        // Dictating stops Read aloud, so the voice never talks over the mic.
+        .onChange(of: speech.listening) { _, listening in
+            if listening { voice.hush() }
+        }
         .onChange(of: speech.transcript) {
             if speech.listening { model.draft = speech.transcript }
         }
