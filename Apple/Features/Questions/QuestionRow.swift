@@ -197,8 +197,9 @@ struct QuestionRow: View {
             }
         }
         #if os(macOS)
-        // Borderless keeps the Mac's focus ring; the phone keeps the plain button, under which
-        // the open wordings never move the chip (P-67).
+        // Borderless keeps the Mac's focus ring. The phone keeps the plain button: under
+        // `.borderless` the Mac measured the chip 2.8 pt off once the wordings opened (P-67, the
+        // frame-stability test); why the system style moves it isn't known.
         .buttonStyle(.borderless)
         #else
         .buttonStyle(.plain)
