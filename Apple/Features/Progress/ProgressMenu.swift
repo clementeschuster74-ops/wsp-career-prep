@@ -10,11 +10,11 @@ import UniformTypeIdentifiers
 /// chat drafts among them, whose chats survive the reset too. Restoring a backup leaves them as well.
 ///
 /// Where it sits: Home's bar on every device (ReportCardView, web-fixes "Progress, iPad and Mac"),
-/// as the system's toolbar menu with the "…" symbol, named "Progress actions". Its three items are
-/// the web's ActionMenu (same labels; the icons are the system's closest: Lucide's Download and
-/// Upload are the tray symbols, until the web's own glyphs land as custom symbols); the confirms are system alerts with the web's copy
-/// (Cancel and the action, or OK); Download backup opens the Files sheet (the Mac's save panel),
-/// Restore the file picker (the Mac's open panel).
+/// as the system's toolbar menu with the "…" symbol, named "Progress actions". Its items are the
+/// web's ActionMenu (same labels, the web's own glyphs), with Share backup… (native only, SYS-02)
+/// after Download backup; the confirms are system alerts with the web's copy (Cancel and the
+/// action, or OK); Download backup opens the Files sheet (the Mac's save panel), Share backup… the
+/// share sheet, Restore the file picker (the Mac's open panel).
 struct ProgressMenu: View {
     @Environment(ProgressStore.self) private var progress
     @Environment(\.content) private var content
@@ -37,6 +37,14 @@ struct ProgressMenu: View {
             // keeps each item in VoiceOver (P-82).
             Button(action: download) {
                 Label("Download backup", icon: "lucide.download")
+            }
+            // Native only: the same file through the share sheet (AirDrop, Mail, Messages), so a
+            // backup can go straight to another device (FEATURES SYS-02).
+            ShareLink(
+                item: ProgressBackup(store: progress),
+                preview: SharePreview(Self.fileStem(at: .now) + ".json", image: Image(systemName: "doc.text"))
+            ) {
+                Label("Share backup…", icon: "square.and.arrow.up")
             }
             Button {
                 importing = true
@@ -201,6 +209,22 @@ struct BackupFile: FileDocument {
 
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
         FileWrapper(regularFileWithContents: Data(text.utf8))
+    }
+}
+
+/// The backup for the share sheet: written when a destination is picked, never on every render,
+/// with the same bytes and file name as Download backup.
+struct ProgressBackup: Transferable {
+    let store: ProgressStore
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .json) { backup in
+            let text = await backup.store.backupText()
+            let file = FileManager.default.temporaryDirectory
+                .appending(path: ProgressMenu.fileStem(at: .now) + ".json")
+            try Data(text.utf8).write(to: file, options: .atomic)
+            return SentTransferredFile(file)
+        }
     }
 }
 
