@@ -143,6 +143,9 @@ struct ReportCardView: View {
             List {
                 SwiftUI.Section {
                     greeting(returning: returning, first: first)
+                        // The greeting is text on the page, not a card: no card padding above or
+                        // below it, so the first screen has room for the next step and Recent.
+                        .listRowInsets(.vertical, 0)
                 }
                 .listRowBackground(Color.clear)
                 RoleCard(level: card.overall.level.rawValue)
@@ -169,6 +172,10 @@ struct ReportCardView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            // The first screen is a whole page (clemente, 2026-10-16, "like Instagram"): the
+            // greeting, the role, the next step and Recent above the tab bar on a 390 x 844 phone,
+            // the rest a scroll away. The compact gaps between panels make that room.
+            .listSectionSpacing(.compact)
             .scrollContentBackground(.hidden)
             .environment(\.panelsInList, true)
         } else {
