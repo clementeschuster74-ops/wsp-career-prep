@@ -56,4 +56,8 @@ extension Page {
         case .resume, .networking, .books: false
         }
     }
+
+    /// The iPhone tab bar's order, before Explore and Search: Home in the centre as the key action
+    /// (clemente, 2026-10-16). The iPad and Mac sidebar keep the web's order, Home first.
+    static let phoneTabs: [Page] = [.coach, .questions, .progress]
 }
