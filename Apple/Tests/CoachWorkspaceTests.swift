@@ -178,6 +178,11 @@ struct CoachWorkspaceTests {
         #expect(ChatView.headingSize(width: 2000, regular: false) == 26)
     }
 
+    @Test func aResponseIsSharedAndReadAsPlainWords() {
+        let md = "## Steps\n- **Add** back D&A\n1. Find `EBITDA`\n```\nx\n```\nSee [the guide](https://a.test)."
+        #expect(MessageRow.plain(md) == "Steps\nAdd back D&A\n1. Find EBITDA\nx\nSee the guide.")
+    }
+
     @Test func startersSendTheRolesPlanOrTheirWordsAndTheMockDrillSendsNothing() {
         #expect(ChatModel.starterMessage("Build a prep plan", role: "Private Equity") == "Build a Private Equity interview preparation plan.")
         #expect(ChatModel.starterMessage("Quiz a weak area", role: "Private Equity") == "Quiz a weak area")
