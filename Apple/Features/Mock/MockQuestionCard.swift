@@ -252,7 +252,7 @@ struct MockQuestionCard: View {
         return layout {
             Button(action: onOther) {
                 HStack(spacing: 12) {
-                    Image(systemName: "pencil")
+                    Image(icon: "lucide.pencil")
                         .font(.system(.footnote, weight: .regular))
                         .foregroundStyle(.muted)
                         .frame(width: badgeSize, height: badgeSize)

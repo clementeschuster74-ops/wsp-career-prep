@@ -178,6 +178,28 @@ struct CoachWorkspaceTests {
         #expect(ChatView.headingSize(width: 2000, regular: false) == 26)
     }
 
+    @Test func aResponseIsSharedAndReadAsPlainWords() {
+        let md = "## Steps\n- **Add** back D&A\n1. Find `EBITDA`\n```\nx\n```\nSee [the guide](https://a.test)."
+        #expect(MessageRow.plain(md) == "Steps\nAdd back D&A\n1. Find EBITDA\nx\nSee the guide.")
+        #expect(MessageRow.plain("Margin is $\\frac{a}{b}$.\n$$x^{2}$$\n$$\n\\pi r^2\n$$") == "Margin is a/b.\nx²\nπ r²")
+    }
+
+    @Test func theCoachsMathReadsAsText() {
+        #expect(CoachMath.text(#"EBITDA = Revenue - Operating\ Expenses\ (excluding\ D\&A)"#)
+            == "EBITDA = Revenue - Operating Expenses (excluding D&A)")
+        #expect(CoachMath.text(#"\text{EV} = \frac{\text{FCF}}{WACC - g} \times 10^{3}"#) == "EV = FCF/(WACC - g) × 10³")
+        #expect(CoachMath.text(#"PV = \frac{CF_t}{(1+r)^{t}}"#) == "PV = CFₜ/((1+r)^t)")
+        // Inline: TeX between dollars is math; money stays money.
+        #expect(CoachMath.inline(#"Margin is $\frac{a}{b}$ while it costs $5 and $10."#) == "Margin is a/b while it costs $5 and $10.")
+        #expect(CoachRichText.blocks("Before\n$$x^2$$\n$$\n\\pi r^2\n$$") == [.paragraph("Before"), .math("x^2"), .math("\\pi r^2")])
+        // A block's rows stay on their own lines: its own lines, a \\ break, an aligned environment.
+        let rows = CoachRichText.blocks("$$\nEBIT = EBITDA - D\\&A\nEBITDA = EBIT + D\\&A\n$$")
+        #expect(rows.map { if case .math(let tex) = $0 { CoachMath.text(tex) } else { "" } } == ["EBIT = EBITDA - D&A\nEBITDA = EBIT + D&A"])
+        // Two display formulas on one line are two centred blocks.
+        #expect(CoachRichText.blocks("$$a = b$$ $$c = d$$") == [.math("a = b"), .math("c = d")])
+        #expect(CoachMath.text(#"\begin{aligned} a &= b \\ c &= d \end{aligned}"#) == "a = b\nc = d")
+    }
+
     @Test func startersSendTheRolesPlanOrTheirWordsAndTheMockDrillSendsNothing() {
         #expect(ChatModel.starterMessage("Build a prep plan", role: "Private Equity") == "Build a Private Equity interview preparation plan.")
         #expect(ChatModel.starterMessage("Quiz a weak area", role: "Private Equity") == "Quiz a weak area")
@@ -240,6 +262,24 @@ struct CoachWorkspaceTests {
         #expect(model.threadId == nil)
         #expect(model.draft == "What is WACC?")
         #expect(model.files == [file])
+    }
+
+    /// The same Ask sent twice while the Coach was away is sent once on reconnect, not left in the
+    /// draft twice.
+    @Test func theSameAskTwiceWhileAwayIsSentOnce() async throws {
+        let (model, bridge, gateway, catalog) = try await setUp()
+        await model.connect()
+        for _ in 0..<2 {
+            bridge.openCoach(.ask(text: "What is WACC?"))
+            model.take(from: bridge, in: catalog)
+        }
+        #expect(model.draft.isEmpty)
+        gateway.status.withLock { $0 = Self.ready }
+        await model.connect()
+        model.deliver(in: catalog)
+        await settle(model)
+        #expect(gateway.messages == ["What is WACC?"])
+        #expect(model.draft.isEmpty)
     }
 
     /// Staged files belong to their chat, as the draft does.
@@ -325,6 +365,59 @@ struct CoachWorkspaceTests {
         #expect(model.end == nil)
         // The retry carried the same history: nothing before the message.
         #expect(gateway.sent.withLock { $0.last?.history.isEmpty } == true)
+    }
+
+    @Test func regenerateAddsAVersionAndTheNextTurnSendsOnlyTheNewest() async throws {
+        let (model, _, gateway, catalog) = try await setUp()
+        gateway.status.withLock { $0 = Self.ready }
+        gateway.reply.withLock { $0 = .complete("First") }
+        await model.connect()
+        model.send("Explain WACC", in: catalog)
+        await settle(model)
+        gateway.reply.withLock { $0 = .complete("Second") }
+        model.regenerate(in: catalog)
+        await settle(model)
+        #expect(model.messages.map(\.content) == ["Explain WACC", "First", "Second"])
+        #expect(ChatModel.turns(model.messages).map { $0.versions.map(\.content) } == [["Explain WACC"], ["First", "Second"]])
+        model.send("And the cost of debt?", in: catalog)
+        await settle(model)
+        #expect(gateway.sent.withLock { $0.last?.history.map(\.content) } == ["Explain WACC", "Second"])
+    }
+
+    @Test func aBranchCopiesTheChatUpToTheReplyAndOpensIt() async throws {
+        let (model, _, gateway, catalog) = try await setUp()
+        gateway.status.withLock { $0 = Self.ready }
+        gateway.reply.withLock { $0 = .complete("First") }
+        await model.connect()
+        model.send("Explain WACC", in: catalog)
+        await settle(model)
+        let source = try #require(model.threadId)
+        let reply = try #require(model.messages.last)
+        model.send("And the cost of debt?", in: catalog)
+        await settle(model)
+        model.branch(at: reply.id)
+        #expect(model.threadId != source)
+        #expect(model.messages.map(\.content) == ["Explain WACC", "First"])
+        #expect(model.thread?.title.hasPrefix("Branch · ") == true)
+        let origin = try #require(model.branchOrigin)
+        #expect(origin.sourceThreadId == source)
+        #expect(origin.sourceMessageId == reply.id)
+        #expect(origin.inheritedMessageCount == 2)
+        #expect(model.branchSource(origin) != nil)
+        // A regenerated reply right after the copied ones is its own turn, after the origin line.
+        let turns = ChatModel.turns(model.messages + [reply], inherited: origin.inheritedMessageCount)
+        #expect(turns.count == 3)
+        #expect(ChatModel.originTurn(turns, origin) == turns[1].id)
+        // Regenerating the copied reply adds a turn after the line, as the bundle shows it, and the
+        // history then carries both replies, as the screen does.
+        gateway.reply.withLock { $0 = .complete("Again") }
+        model.regenerate(in: catalog)
+        await settle(model)
+        #expect(ChatModel.turns(model.messages, inherited: 2).map { $0.versions.map(\.content) } == [["Explain WACC"], ["First"], ["Again"]])
+        model.send("Thanks", in: catalog)
+        await settle(model)
+        #expect(gateway.sent.withLock { $0.last?.history.map(\.content) } == ["Explain WACC", "First", "Again"])
+        #expect(ChatModel.branchTitle("Branch · Branch · WACC") == "Branch · WACC")
     }
 
     @Test func aFailedTurnShowsTheCoachsCopyAndSavesNoReply() async throws {
@@ -520,5 +613,15 @@ struct CoachWorkspaceTests {
             .heading("Web sources"), .item(marker: "1.", text: "[A](<https://a.test>)"), .item(marker: "•", text: "one"),
             .paragraph("Para\nline"), .code("code"),
         ])
+    }
+
+    @Test func aRuleAndAQuoteAreDrawnNotTyped() {
+        #expect(CoachRichText.blocks("One\n\n---\n\n> Quoted\n> on\n>\n> two\nAfter\n* * *") == [
+            .paragraph("One"), .rule, .quote("Quoted\non\n\ntwo"), .paragraph("After"), .rule,
+        ])
+        // Right under a paragraph, --- underlines it as a heading, as remark reads it.
+        #expect(CoachRichText.blocks("Valuation\n---\nText") == [.heading("Valuation"), .paragraph("Text")])
+        #expect(MessageRow.plain("One\n\n---\n\n> Quoted\n>\n> two") == "One\n\nQuoted\n\ntwo")
+        #expect(MessageRow.plain("Valuation\n--\nText") == "Valuation\nText")
     }
 }
