@@ -278,7 +278,14 @@ final class BreakItAccessibilityAuditUITests: XCTestCase {
         #if os(iOS)
         let app = launch(largestType: true)
         XCTAssertTrue(app.button(beginning: "Get started").waitForExistence(timeout: 30))
-        try auditNamingEachIssue(app, self)
+        // clemente excused the headline's "partially unsupported" (decision card, 08:06Z 10-16): it
+        // is display type that grows to xxxLarge and holds there so "Interview" never breaks
+        // mid-word (P-70). Only that issue on that one element; its size issues still fail.
+        try auditNamingEachIssue(app, self) { issue in
+            issue.auditType == .dynamicType
+                && issue.element?.label == "Welcome to Wall Street Prep Interview Prep."
+                && "\(issue.compactDescription) \(issue.detailedDescription)".localizedCaseInsensitiveContains("partially")
+        }
         #else
         throw XCTSkip("The Dynamic Type launch argument is an iOS setting.")
         #endif
@@ -294,7 +301,10 @@ final class BreakItAccessibilityAuditUITests: XCTestCase {
 /// Any failure attaches the screen and the element tree: an issue with no element (break-it on
 /// 3d8624c, Questions in dark: "Hit area is too small", no element) can only be found from those.
 @MainActor
-private func auditNamingEachIssue(_ app: XCUIApplication, _ test: XCTestCase) throws {
+private func auditNamingEachIssue(
+    _ app: XCUIApplication, _ test: XCTestCase,
+    excusing excused: @escaping (XCUIAccessibilityAuditIssue) -> Bool = { _ in false }
+) throws {
     // Attached before the first failure is recorded, not after: with continueAfterFailure off the
     // failure ends the test at once (break-it on 01d5fa0 + 18dd8de attached nothing).
     var attached = false
@@ -321,6 +331,11 @@ private func auditNamingEachIssue(_ app: XCUIApplication, _ test: XCTestCase) th
         if issue.auditType == .dynamicType, let bar = issue.element,
            bar.label.hasSuffix("profile and settings") || (bar.label.count <= 2 && bar.frame.maxY < 140) {
             print("Audit excused the bar's profile button (large content viewer): '\(bar.label)'.")
+            return true
+        }
+        // An owner-approved exemption, scoped by the calling test.
+        if excused(issue) {
+            print("Audit excused by owner decision: '\(issue.element?.label ?? "")'. \(issue.compactDescription)")
             return true
         }
         attach()
