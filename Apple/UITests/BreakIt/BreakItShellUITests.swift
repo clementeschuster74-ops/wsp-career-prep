@@ -205,7 +205,15 @@ final class BreakItShellCommandsBehindSheetUITests: XCTestCase {
         XCTAssertTrue(more.waitForExistence(timeout: 10), "no More actions on the question page")
         more.hit()
         let leave = app.menuEntry("Leave a note")
-        XCTAssertTrue(leave.waitForExistence(timeout: 5), "no Leave a note in the More actions menu")
+        // The bar can still be settling after the push: a tap that opened nothing gets one more.
+        if !leave.waitForExistence(timeout: 3) { more.hit() }
+        if !leave.waitForExistence(timeout: 5) {
+            let tree = XCTAttachment(string: app.debugDescription)
+            tree.name = "More actions menu (element tree)"
+            tree.lifetime = .keepAlways
+            add(tree)
+            XCTFail("no Leave a note in the More actions menu (element tree attached)")
+        }
         leave.hit()
         XCTAssertTrue(app.labelled("Cancel").waitForExistence(timeout: 5), "note sheet did not open")
         app.typeText(token)

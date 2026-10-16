@@ -182,8 +182,11 @@ struct BreakItNativeComponentsTests {
             file: "Features/Questions/FilterControls.swift", type: "ChipLabelStyle",
             reason: "Label's own icon and title 6 pt apart; in a List row .titleAndIcon keeps the row's wide icon column (review of questions 30a8bf7)"),
         BreakItNativeComponentsSources.Allowed(
-            file: "Features/Progress/DashboardView.swift", type: "MeterStyle",
-            reason: "the web's 6 pt meter on the system ProgressView, which keeps its value for VoiceOver (coordinator ruling 15:48Z; home 552d356)"),
+            file: "Shared/Design/MeterStyle.swift", type: "MeterStyle",
+            reason: "the web's 6 pt meter on the system ProgressView, which keeps its value for VoiceOver (coordinator ruling 15:48Z; home 552d356; moved to Shared by P-29)"),
+        BreakItNativeComponentsSources.Allowed(
+            file: "Shared/Design/ButtonStyles.swift", type: "Prominent",
+            reason: "the system .borderedProminent Button with its label colour set inside the label, which the Mac's bezel otherwise overrides (P-05, accepted 22:35Z)"),
     ]
 
     /// BREAKS: a custom `ButtonStyle`, `PrimitiveButtonStyle`, `ToggleStyle`, `PickerStyle`,

@@ -317,11 +317,17 @@ final class BreakItQuestionsUITests: XCTestCase {
         let kinds = types([.button, .menuItem, .menuButton, .popUpButton])
         let addToSet = app.descendants(matching: .any)
             .matching(NSPredicate(format: "label CONTAINS 'Add to set' AND elementType IN %@", kinds)).firstMatch
+        // The bar can still be settling after the push: a tap that opened nothing gets one more.
+        if !addToSet.waitForExistence(timeout: 3) { more.hit() }
         if !addToSet.waitForExistence(timeout: 5) {
             let shot = XCTAttachment(screenshot: app.screenshot())
             shot.name = "More actions menu without Add to set"
             shot.lifetime = .keepAlways
             add(shot)
+            let tree = XCTAttachment(string: app.debugDescription)
+            tree.name = "More actions menu (element tree)"
+            tree.lifetime = .keepAlways
+            add(tree)
             let shown = app.buttons.allElementsBoundByIndex.prefix(40).map { $0.label }.filter { !$0.isEmpty }
             XCTFail("\"Add to set…\" is not in the More actions menu; buttons on screen: \(shown)")
         }

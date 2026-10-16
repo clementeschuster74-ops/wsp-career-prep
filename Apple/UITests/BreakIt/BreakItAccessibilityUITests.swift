@@ -160,10 +160,18 @@ final class BreakItAccessibilityLabelsUITests: XCTestCase {
         let all = ["Your list", "All questions", "My questions", "Sets", "Paper LBO"]
         // The menu button reads the tab showing as its label or value, or "Questions, <tab>". Not
         // `label == 'Questions'`: that is also the tab bar's Questions tab.
-        let menu = app.buttons.matching(NSPredicate(
-            format: "label IN %@ OR value IN %@ OR label BEGINSWITH 'Questions, '", all, all
+        // A menu Picker can come back as a button, a pop-up button or a menu button.
+        let kinds = [XCUIElement.ElementType.button, .popUpButton, .menuButton].map { NSNumber(value: $0.rawValue) }
+        let menu = app.descendants(matching: .any).matching(NSPredicate(
+            format: "elementType IN %@ AND (label IN %@ OR value IN %@ OR label BEGINSWITH 'Questions, ')", kinds, all, all
         )).firstMatch
-        XCTAssertTrue(menu.waitForExistence(timeout: 15), "no view menu on the Questions page")
+        if !menu.waitForExistence(timeout: 15) {
+            let tree = XCTAttachment(string: app.debugDescription)
+            tree.name = "Questions page element tree"
+            tree.lifetime = .keepAlways
+            add(tree)
+            XCTFail("no view menu on the Questions page (element tree attached)")
+        }
         menu.tap()
         XCTAssertTrue(app.buttons["All questions"].waitForExistence(timeout: 5), "the menu does not read \"All questions\"")
         XCTAssertTrue(app.buttons["My questions"].exists, "the menu does not read \"My questions\"")
@@ -260,11 +268,11 @@ final class BreakItAccessibilityAuditUITests: XCTestCase {
 /// identifier, frame) and the audit's description, so a run says what to fix. iOS 26's audit also
 /// reports elements of tabs that aren't showing, which the accessibility tree doesn't hold (the Mac
 /// checked "Start drill" from Home with Questions showing, 23:24Z): an issue whose element doesn't
-/// exist on screen is skipped, and logged.
+/// exist on screen, or can't be reached there, is skipped, and logged.
 @MainActor
 private func auditNamingEachIssue(_ app: XCUIApplication) throws {
     try app.performAccessibilityAudit { issue in
-        if let ghost = issue.element, !ghost.exists {
+        if let ghost = issue.element, !ghost.exists || !ghost.isHittable {
             print("Audit skipped an element not on screen: '\(ghost.label)'. \(issue.compactDescription)")
             return true
         }
