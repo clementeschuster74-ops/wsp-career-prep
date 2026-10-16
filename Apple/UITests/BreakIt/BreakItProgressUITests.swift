@@ -75,18 +75,27 @@ private extension XCUIApplication {
             .allElementsBoundByIndex.prefix(20).map { $0.label }
     }
 
-    /// Scrolls down until `element` is hittable, up to `tries` times (`swipeUp()` is iOS's; the
-    /// Mac scrolls the window with the wheel).
+    /// Scrolls down until `element` is hittable and clear of the tab bar, up to `tries` times
+    /// (`swipeUp()` is iOS's; the Mac scrolls the window with the wheel). iOS 26's floating tab bar
+    /// sits over the content, and an element under it still reads as hittable, so a tap there goes
+    /// to the bar (break-it on 3d8624c: the "Add your interview" link 42.7 of 44 pt under it).
     func reveal(_ element: XCUIElement, tries: Int = 8) -> Bool {
         for _ in 0..<tries {
-            if element.exists && element.isHittable { return true }
+            if element.exists && element.isHittable && clearOfTabBar(element) { return true }
             #if os(macOS)
             windows.firstMatch.scroll(byDeltaX: 0, deltaY: -300)
             #else
-            swipeUp()
+            swipeUp(velocity: .slow)
             #endif
         }
-        return element.exists
+        return element.exists && clearOfTabBar(element)
+    }
+
+    /// Whether `element`'s centre is above the tab bar, where a tap reaches it (true with no bar).
+    func clearOfTabBar(_ element: XCUIElement) -> Bool {
+        let bar = tabBars.firstMatch
+        guard bar.exists else { return true }
+        return element.frame.midY < bar.frame.minY
     }
 
     /// Scrolls back to the top: Home keeps its scroll position under a sheet, so after Edit goals'
@@ -121,7 +130,7 @@ private func enterApp(_ app: XCUIApplication) {
 @MainActor
 private func openEditGoals(_ app: XCUIApplication) {
     let link = app.button(beginning: "Add your interview")
-    XCTAssertTrue(app.reveal(link), "Home has no \"Add your interview\" link")
+    XCTAssertTrue(app.reveal(link), "Home has no \"Add your interview\" link clear of the tab bar (frame \(link.frame))")
     link.hit()
     XCTAssertTrue(app.navigationBars["Edit goals"].waitForExistence(timeout: 10) || app.buttons["Save"].waitForExistence(timeout: 10),
                   "Edit goals did not open")

@@ -203,7 +203,7 @@ final class BreakItAccessibilityAuditUITests: XCTestCase {
     func testHomePassesTheAuditInLight() throws {
         let app = launch()
         enterApp(app, self)
-        try auditNamingEachIssue(app)
+        try auditNamingEachIssue(app, self)
     }
 
     /// BREAKS (suspected): Home fails the audit in the dark theme (contrast of muted tokens on
@@ -216,7 +216,7 @@ final class BreakItAccessibilityAuditUITests: XCTestCase {
     func testHomePassesTheAuditInDark() throws {
         let app = launch(dark: true)
         enterApp(app, self)
-        try auditNamingEachIssue(app)
+        try auditNamingEachIssue(app, self)
     }
 
     /// BREAKS (suspected): Questions fails the audit at the largest Dynamic Type (clipped or
@@ -231,7 +231,7 @@ final class BreakItAccessibilityAuditUITests: XCTestCase {
         enterApp(app, self)
         openQuestions(app)
         XCTAssertTrue(app.cells.firstMatch.waitForExistence(timeout: 30), "The question bank never loaded.")
-        try auditNamingEachIssue(app)
+        try auditNamingEachIssue(app, self)
         #else
         throw XCTSkip("The Dynamic Type launch argument is an iOS setting.")
         #endif
@@ -249,7 +249,7 @@ final class BreakItAccessibilityAuditUITests: XCTestCase {
         enterApp(app, self)
         openQuestions(app)
         XCTAssertTrue(app.cells.firstMatch.waitForExistence(timeout: 30), "The question bank never loaded.")
-        try auditNamingEachIssue(app)
+        try auditNamingEachIssue(app, self)
     }
 
     /// BREAKS (suspected): the Welcome's first screen fails the audit at the largest Dynamic Type
@@ -263,7 +263,7 @@ final class BreakItAccessibilityAuditUITests: XCTestCase {
         #if os(iOS)
         let app = launch(largestType: true)
         XCTAssertTrue(app.button(beginning: "Get started").waitForExistence(timeout: 30))
-        try auditNamingEachIssue(app)
+        try auditNamingEachIssue(app, self)
         #else
         throw XCTSkip("The Dynamic Type launch argument is an iOS setting.")
         #endif
@@ -275,8 +275,24 @@ final class BreakItAccessibilityAuditUITests: XCTestCase {
 /// reports elements of tabs that aren't showing, which the accessibility tree doesn't hold (the Mac
 /// checked "Start drill" from Home with Questions showing, 23:24Z): an issue whose element doesn't
 /// exist on screen, or can't be reached there, is skipped, and logged.
+///
+/// Any failure attaches the screen and the element tree: an issue with no element (break-it on
+/// 3d8624c, Questions in dark: "Hit area is too small", no element) can only be found from those.
 @MainActor
-private func auditNamingEachIssue(_ app: XCUIApplication) throws {
+private func auditNamingEachIssue(_ app: XCUIApplication, _ test: XCTestCase) throws {
+    var failed = false
+    defer {
+        if failed {
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "Audit failure: screen"
+            shot.lifetime = .keepAlways
+            test.add(shot)
+            let tree = XCTAttachment(string: app.debugDescription)
+            tree.name = "Audit failure: element tree"
+            tree.lifetime = .keepAlways
+            test.add(tree)
+        }
+    }
     try app.performAccessibilityAudit { issue in
         if let ghost = issue.element, !ghost.exists || !ghost.isHittable {
             print("Audit skipped an element not on screen: '\(ghost.label)'. \(issue.compactDescription)")
@@ -290,6 +306,7 @@ private func auditNamingEachIssue(_ app: XCUIApplication) throws {
             print("Audit excused the bar's profile button (large content viewer): '\(bar.label)'.")
             return true
         }
+        failed = true
         let element = issue.element.map { "'\($0.label)' id '\($0.identifier)' at \($0.frame)" } ?? "no element"
         XCTFail("\(issue.compactDescription): \(element). \(issue.detailedDescription)")
         return true
