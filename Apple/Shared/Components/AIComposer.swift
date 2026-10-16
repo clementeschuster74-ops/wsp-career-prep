@@ -15,8 +15,10 @@ import AppKit
 //
 // Every width keeps the web's narrow layout (its container at 480 pt or less: the field on its own
 // row, + on the left and mode, mic and send on the right under it), as ChatGPT's composer, also on
-// iPad and the Mac where the web puts them in one row (clemente, 2026-10-16). Its 16 px field on 24 px lines growing to min(192 px, 25% of the visible height), its 13 px status
-// line and 20 px icons in 44 pt circles. What adapts is interaction only: the + menu is the
+// iPad and the Mac where the web puts them in one row (clemente, 2026-10-16); the AI Coach start
+// screen's Chat can ask for one row (`oneRow`, design 98cd0e4). Its 16 px field on 24 px lines
+// growing to min(192 px, 25% of the visible height), its 13 px status line and 20 px icons in
+// 44 pt circles. What adapts is interaction only: the + menu is the
 // system menu, and the on-screen keyboard's Return starts a new line (Send sends; a hardware
 // keyboard's Return sends, as on the web). With a keyboard, ⌘↩ also sends, and Esc stops a reply
 // where Stop has taken Send's place (`onStop`).
@@ -118,6 +120,16 @@ struct AIComposer: View {
         voiceReady ? "" : VOICE_UNAVAILABLE
     }
 
+    /// How the pill is drawn. Never glass: the composer is content (DESIGN.md).
+    enum Style: Sendable {
+        /// Page with 6% Ink and no box; the caret marks focus. Every conversation.
+        case filled
+        /// The AI Coach start screen, as ChatGPT's (design 98cd0e4): Surface inside a 1 pt Card
+        /// Border hairline with a soft shadow, a 2 pt Focus ring while the field has focus, and
+        /// with nothing to send a filled Row circle for Send.
+        case surface
+    }
+
     // MARK: Parameters
 
     let value: String
@@ -144,6 +156,8 @@ struct AIComposer: View {
     let attachment: AnyView?
     let sendEmpty: Bool
     let popover: AnyView?
+    let style: Style
+    let oneRow: Bool
 
     /// - Parameters:
     ///   - onStop: stops the reply in progress: while `busy`, Send's slot is Stop (the web's
@@ -159,6 +173,10 @@ struct AIComposer: View {
     ///   - attachment: a row above the field (a question attached in study, the file chips).
     ///   - sendEmpty: the attachment can be sent without words.
     ///   - popover: a panel that rises from the composer (the AI Coach's question picker).
+    ///   - style: the pill's look (`Style`).
+    ///   - oneRow: + | field | mic, voice, send on one row, the controls on the field's last line
+    ///     (ChatGPT's composer); the attachment and the status line keep their own full-width rows.
+    ///     The host picks it for a whole screen state, so it never flips under a tap or keystroke.
     /// Without `onVoice` there is no voice button; without `actions`, no + menu.
     init(
         value: String,
@@ -184,7 +202,9 @@ struct AIComposer: View {
         mode: AnyView? = nil,
         attachment: AnyView? = nil,
         sendEmpty: Bool = false,
-        popover: AnyView? = nil
+        popover: AnyView? = nil,
+        style: Style = .filled,
+        oneRow: Bool = false
     ) {
         self.value = value
         self.onChange = onChange
@@ -210,6 +230,8 @@ struct AIComposer: View {
         self.attachment = attachment
         self.sendEmpty = sendEmpty
         self.popover = popover
+        self.style = style
+        self.oneRow = oneRow
     }
 
     // MARK: State
@@ -328,9 +350,9 @@ struct AIComposer: View {
 
     // MARK: The pill
 
-    /// A filled pill (Page with 6% Ink) with no box around it; the caret marks focus. Its rows: an
-    /// attachment, then the field over a row of + and the mode and controls (the web's narrow
-    /// layout, X-40, at every width). The recorder is one row.
+    /// The pill (`style`). Its rows: an attachment, then the field over a row of + and the mode and
+    /// controls (the web's narrow layout, X-40, at every width), or with `oneRow` all of them on
+    /// the field's row. The recorder is one row.
     private var pill: some View {
         let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
         return VStack(alignment: .leading, spacing: 4) {
@@ -345,6 +367,12 @@ struct AIComposer: View {
                     stopButton
                     recorderSendButton
                 }
+            } else if oneRow {
+                HStack(alignment: .bottom, spacing: 8) {
+                    if !actions.isEmpty { actionsMenu }
+                    textField
+                    trailing
+                }
             } else {
                 // Its own row, starting at the pill's padding as on the web.
                 textField
@@ -358,10 +386,23 @@ struct AIComposer: View {
         .padding(.horizontal, 8)
         .padding(.vertical, 4)
         .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
-        .background {
-            shape.fill(.page).overlay { shape.fill(Color.ink.opacity(0.06)) }
-        }
+        .background { pillBackground(shape) }
         .motion(Motion.reveal, value: recording)
+    }
+
+    @ViewBuilder private func pillBackground(_ shape: RoundedRectangle) -> some View {
+        switch style {
+        case .filled:
+            shape.fill(.page).overlay { shape.fill(Color.ink.opacity(0.06)) }
+        case .surface:
+            // The ring is drawn inside the shape, so focus moves nothing.
+            let focused = focus.wrappedValue
+            shape.fill(.surface)
+                .shadow(color: Color.ink.opacity(0.06), radius: 10, y: 6)
+                .overlay {
+                    shape.strokeBorder(focused ? Color.focus : Color.cardBorder, lineWidth: focused ? 2 : 1)
+                }
+        }
     }
 
     /// Inter's natural line height, in ems (ascender plus descender).
@@ -489,8 +530,14 @@ struct AIComposer: View {
                 .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
         }
         .motion(Motion.control, value: stopping)
-        // Send, the one solid Bankers' Green control; with nothing to send, its hairline only.
-        .roundControl(fill: .brand, border: stopping || ready ? .brand : .cardBorderHover, foreground: .onInk)
+        // Send, the one solid Bankers' Green control; with nothing to send, its hairline only, or
+        // in the surface style a Row circle with no hairline.
+        .roundControl(
+            fill: .brand,
+            border: stopping || ready ? .brand : style == .surface ? .clear : .cardBorderHover,
+            foreground: .onInk
+        )
+        .background(style == .surface && !stopping && !ready ? Color.row : .clear, in: .circle)
         .disabled(!stopping && !ready)
         .keyboardShortcut(stopping ? KeyboardShortcut(.escape, modifiers: []) : KeyboardShortcut(.return, modifiers: .command))
         .accessibilityLabel(stopping ? "Stop" : "Send")
