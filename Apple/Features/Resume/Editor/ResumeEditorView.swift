@@ -125,7 +125,8 @@ struct ResumeEditorView: View {
         .background(.page)
         // The person's name, so the bar never cuts it off; the full title is in Rename.
         .navigationTitle(library.current.map(Self.name) ?? "")
-        .subtitle(library.persists ? library.current.flatMap(Self.detail) : "Not saved on this device")
+        // One modifier (an empty subtitle shows none), so a rename never rebuilds the editor.
+        .navigationSubtitle(library.persists ? (library.current.flatMap(Self.detail) ?? "") : "Not saved on this device")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
@@ -357,12 +358,5 @@ struct ResumeFile: FileDocument {
             .map { String($0) }
         let name = words.joined(separator: "-").lowercased()
         return name.isEmpty ? "resume" : name
-    }
-}
-
-private extension View {
-    /// The bar's subtitle, none when nil.
-    @ViewBuilder func subtitle(_ text: String?) -> some View {
-        if let text { navigationSubtitle(text) } else { self }
     }
 }
