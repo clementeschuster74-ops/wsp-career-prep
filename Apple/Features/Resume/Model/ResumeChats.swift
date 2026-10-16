@@ -60,7 +60,7 @@ extension ResumeCoach {
 
         @MainActor static func new() -> Chat {
             let now = ResumeLibrary.now()
-            return Chat(id: ResumeLibrary.uid("chat"), createdAt: now, updatedAt: now, messages: [], draft: "")
+            return Chat(id: ResumeLibrary.uid("chat"), createdAt: now, updatedAt: now, title: nil, messages: [], draft: "")
         }
 
         /// A saved chat, or nil when it breaks the web's rules (`coachArchive`'s checks).
