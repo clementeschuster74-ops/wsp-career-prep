@@ -303,3 +303,22 @@ final class BreakItShellCommandsBehindSheetUITests: XCTestCase {
         assertTextKept(app, after: "⇧⌘O")
     }
 }
+
+#if os(macOS)
+final class BreakItShellMacSearchUITests: XCTestCase {
+    /// BREAKS: on the Mac ⌘K must open the window toolbar's search field, focused (RegularShell's
+    /// `searchStack`), after 81534ae moved the iPhone field behind `#if os(iOS)`.
+    /// STEPS: enter the app; ⌘K; type a word. EXPECTED: a search field exists and holds the word.
+    /// Note: a macOS UI test drives the real desktop; run it only when the Mac is free.
+    @MainActor
+    func testCommandKOpensTheToolbarSearch() {
+        let app = launch()
+        enterApp(app, self)
+        app.typeKey("k", modifierFlags: .command)
+        let field = app.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 5), "⌘K showed no search field")
+        app.typeText("EBITDA")
+        XCTAssertEqual(field.value as? String, "EBITDA", "⌘K's search field did not take the typing (not focused)")
+    }
+}
+#endif
