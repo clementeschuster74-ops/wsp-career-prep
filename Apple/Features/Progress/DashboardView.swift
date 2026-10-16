@@ -85,8 +85,15 @@ struct Panel<Action: View, Content: View>: View {
             action
         }
         .textCase(nil)
-        .frame(minHeight: 32)
+        // In the Home list a header without a control is 28 pt; one with a control (See all,
+        // Edit goals) is its 44 pt target, since a list hit-tests a header only inside its bounds.
+        .frame(minHeight: inList ? (Action.self == EmptyView.self ? 28 : 44) : 32)
     }
+}
+
+extension EdgeInsets {
+    /// A card's padding in the iPhone Home list: 14 above and below, 16 at the sides.
+    static let homeCard = EdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 16)
 }
 
 extension Panel where Action == EmptyView {
@@ -157,6 +164,7 @@ struct ThisWeek: View {
     @Environment(Plan.Builder.self) private var injectedPlanner: Plan.Builder?
     @Environment(Router.self) private var router
 
+    @Environment(\.panelsInList) private var inList
     @State private var editing = false
     /// Counts saves, for the one success haptic.
     @State private var saves = 0
@@ -182,6 +190,7 @@ struct ThisWeek: View {
                 }
         } content: {
             summary(goals: goals, done: done)
+                .listRowInsets(inList ? .homeCard : nil)
         }
     }
 
@@ -205,7 +214,7 @@ struct ThisWeek: View {
                 .padding(.top, 8)
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
-                    Image(systemName: "calendar")
+                    Image(icon: "lucide.calendar-days")
                         .font(.system(size: 14, weight: .medium))
                         .frame(width: 16, height: 16)
                         .foregroundStyle(.iconMuted)
@@ -213,6 +222,7 @@ struct ThisWeek: View {
                     if let date = goals.interviewDate {
                         Text(GoalsStore.interviewLine(date, goals.bank))
                             .fixedSize(horizontal: false, vertical: true)
+                            .frame(minHeight: 32, alignment: .leading)
                     } else {
                         // The web's underlined text link, opening the same form.
                         Button(action: open) {
@@ -392,8 +402,10 @@ struct InterviewDateField: View {
                 .datePickerStyle(.compact)
                 .labelsHidden()
                 // The quiet pill as an icon: 44 pt on iPhone and iPad.
-                Button("Clear interview date", systemImage: "xmark.circle.fill") {
+                Button {
                     date = ""
+                } label: {
+                    Label("Clear interview date", icon: "lucide.x")
                 }
                 .labelStyle(.iconOnly)
                 .pillButton(.quiet)
@@ -481,7 +493,7 @@ struct MockSummary: View {
                 } label: {
                     HStack(spacing: 8) {
                         Text(s.button)
-                        Image(systemName: "arrow.right")
+                        Image(icon: "lucide.arrow-right")
                             .font(.system(size: 13, weight: .medium))
                             .accessibilityHidden(true)
                     }
