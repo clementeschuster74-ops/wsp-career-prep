@@ -41,14 +41,14 @@ import SwiftUI
 //   (clemente, 2026-10-16), Explore, then Search at the trailing end. The destinations are one
 //   tap away instead of two (Menu, then the item) and always visible.
 // - The menu's Search row and its Pinned and History lists (three rows each, only when not empty)
-//   are the Search tab (`Tab(role: .search)`: SearchView in its own NavigationStack, with
-//   Sidebar.swift's ChatHistorySections), where the search that finds the rest already is. Its
-//   field is the Search tab's own (`searchable` on its stack, so no other tab root carries it;
-//   `.searchTabSelection` on the tab view): selecting
-//   the tab, or ⌘K on a hardware keyboard, opens it focused, and dismissing it returns to the tab
-//   it came from as it was, as the web's palette closes. A result opens in its own tab (the
-//   selection follows `router.page`; any navigation, `Router.navigations`, closes Search and
-//   Explore).
+//   are the Search tab (SearchView in its own NavigationStack, with Sidebar.swift's
+//   ChatHistorySections), where the search that finds the rest already is. It is the fifth of five
+//   equal tabs, one tab bar with no separate search button (clemente, 2026-10-16, design 77b469c),
+//   so its field sits at the top of the page (`searchable` on its stack, always shown, so no other
+//   tab root carries it): selecting the tab, or ⌘K on a hardware keyboard, opens it focused, and
+//   the tab it came from shows as it was left, as the web's palette closes. A result opens in
+//   its own tab (the selection follows `router.page`; any navigation, `Router.navigations`,
+//   closes Search and Explore).
 // - The top bar's New conversation (shown on AI Coach pages) is a toolbar button in the navigation
 //   bar of every AI Coach screen: the start screen's, and `coachBreadcrumb`'s on the others except
 //   the Chat, whose New chat is its one pencil (spec, Chat bars).
@@ -69,8 +69,7 @@ import SwiftUI
 //   or the placement test while it runs) hide the tab bar, as the web at 375 px shows no menu bar
 //   there; their own bottom bar is the only one. A mock's Results and the placement results keep
 //   it.
-// Native touches: the tab bar minimizes while scrolling down (iOS 26) and comes back scrolling up;
-// the Search tab's field sits in the bottom glass bar, focused as the tab opens.
+// Native touches: the tab bar minimizes while scrolling down (iOS 26) and comes back scrolling up.
 
 /// The navigation shell: the iPhone tab bar, or the iPad and Mac sidebar beside the workspace.
 struct AppShell: View {
@@ -262,9 +261,9 @@ enum ShellRules {
         return .page(page)
     }
 
-    /// Leaving Search for `next` is closing it: the tab it was opened from, which the system
-    /// reselects when search is dismissed (`.searchTabSelection`). That tab shows as it was left,
-    /// as the web's palette closes back where the student was.
+    /// Leaving Search for `next` is closing it: the tab it was opened from shows as it was left
+    /// (AI Coach too, which otherwise opens on its start), as the web's palette closes back where
+    /// the student was.
     static func closesSearch(to next: CompactTab, page: Page, explore: Bool) -> Bool {
         next == tab(page: page, search: false, explore: explore)
     }
@@ -644,8 +643,9 @@ private struct CompactShell: View {
                 Label { Text("Explore") } icon: { Image(icon: "lucide.menu") }
                     .environment(\.symbolVariants, .none)
             }
-            // Declared last, so it sits at the trailing end whatever iOS pins.
-            Tab(value: ShellRules.CompactTab.search, role: .search) {
+            // A plain tab, the fifth of five equal ones (clemente: one single tab bar, 77b469c),
+            // not `role: .search`, which iOS draws as a separate circle with its field at the bottom.
+            Tab(value: ShellRules.CompactTab.search) {
                 NavigationStack {
                     SearchView(query: $searchQuery, onOpenLesson: openLesson)
                 }
@@ -653,18 +653,20 @@ private struct CompactShell: View {
                 // it under every other tab root's large title, pushing Home's first screen down
                 // (clemente, 2026-10-16). It keeps the system search field's own input traits:
                 // turning autocorrection off here would reach the Search tab's other fields.
-                .searchable(text: $searchQuery, isPresented: $searchPresented, prompt: Text("Search your history"))
+                .searchable(
+                    text: $searchQuery, isPresented: $searchPresented,
+                    placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search your history"))
                 // The keyboard's Search key opens the first row, as Enter does on the web.
                 .onSubmit(of: .search) {
                     openFirstResult(
                         searchQuery, progress: progress, chats: chatStore, in: content,
                         router: router, bridge: bridge, openLesson: openLesson)
                 }
+            } label: {
+                Label { Text("Search") } icon: { Image(icon: "lucide.search") }
+                    .environment(\.symbolVariants, .none)
             }
         }
-        // Selecting Search activates its field (the cursor in it, as the web's palette always
-        // opens), and dismissing it reselects the tab it came from (`ShellRules.closesSearch`).
-        .tabViewSearchActivation(.searchTabSelection)
         #if os(iOS)
         // `.onScrollDown` is iOS only.
         .tabBarMinimizeBehavior(.onScrollDown)
