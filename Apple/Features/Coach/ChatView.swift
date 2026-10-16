@@ -1222,8 +1222,9 @@ private struct BranchOriginLine: View {
     }
 }
 
-/// The Coach's rich responses: headings, bulleted and numbered lists, code blocks and paragraphs
-/// with inline Markdown (bold, italic, code, links), at Body size in Ink.
+/// The Coach's rich responses: headings, bulleted and numbered lists, code blocks, display math
+/// and paragraphs with inline Markdown (bold, italic, code, links) and math (`CoachMath`), at Body
+/// size in Ink.
 struct CoachRichText: View {
     let text: String
 
@@ -1231,6 +1232,8 @@ struct CoachRichText: View {
         case heading(String)
         case item(marker: String, text: String)
         case code(String)
+        /// A `$$…$$` formula, as TeX.
+        case math(String)
         case paragraph(String)
     }
 
@@ -1251,6 +1254,12 @@ struct CoachRichText: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(12)
                         .background(.row, in: .rect(cornerRadius: 8))
+                case .math(let tex):
+                    // Centred on its own line in a serif, as KaTeX sets display math.
+                    Text(CoachMath.text(tex))
+                        .font(.system(.body, design: .serif))
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
                 case .paragraph(let line):
                     inline(line)
                 }
@@ -1265,6 +1274,7 @@ struct CoachRichText: View {
 
     private func inline(_ line: String) -> Text {
         let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        let line = CoachMath.inline(line)
         return Text((try? AttributedString(markdown: line, options: options)) ?? AttributedString(line))
     }
 
@@ -1274,6 +1284,7 @@ struct CoachRichText: View {
         var blocks: [Block] = []
         var paragraph: [String] = []
         var code: [String]?
+        var math: [String]?
         func flush() {
             if !paragraph.isEmpty { blocks.append(.paragraph(paragraph.joined(separator: "\n"))) }
             paragraph = []
@@ -1289,9 +1300,24 @@ struct CoachRichText: View {
                 }
                 continue
             }
+            if let open = math {
+                if line.hasSuffix("$$") {
+                    blocks.append(.math((open + [String(line.dropLast(2))]).joined(separator: " ")))
+                    math = nil
+                } else {
+                    math = open + [line]
+                }
+                continue
+            }
             if line.hasPrefix("```") {
                 flush()
                 code = []
+            } else if let tex = CoachMath.display(line) {
+                flush()
+                blocks.append(.math(tex))
+            } else if line.hasPrefix("$$") {
+                flush()
+                math = [String(line.dropFirst(2))]
             } else if line.isEmpty {
                 flush()
             } else if let match = line.firstMatch(of: /^#{1,6}\s+(.+)$/) {
@@ -1308,6 +1334,7 @@ struct CoachRichText: View {
             }
         }
         if let code { blocks.append(.code(code.joined(separator: "\n"))) }
+        if let math { blocks.append(.math(math.joined(separator: " "))) }
         flush()
         return blocks
     }
