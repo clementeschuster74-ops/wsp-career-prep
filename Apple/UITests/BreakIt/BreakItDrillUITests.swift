@@ -35,6 +35,19 @@ private extension XCUIApplication {
     /// The question's … menu is open: its Add to set entry, there on every question, is shown.
     var moreMenuOpen: Bool { menuEntry("Add to set").exists }
 
+    /// The iPhone question deck's quick-action tile showing `text` (Questions d416588: the tiles
+    /// take the place of the … menu there), when one is on screen.
+    func tile(_ text: String) -> XCUIElement? {
+        buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).allElementsBoundByIndex.first { $0.isHittable }
+    }
+
+    /// The question page is up: its … menu (iPad, Mac) or the iPhone deck's quick actions.
+    var questionPage: XCUIElement {
+        descendants(matching: .any).matching(NSPredicate(
+            format: "label == 'More actions' OR identifier == 'More actions' OR label BEGINSWITH 'Quick actions for'"
+        )).firstMatch
+    }
+
     /// The note field is a vertical TextField: a text view on iOS, a text field on the Mac.
     var textEntry: XCUIElement {
         textViews.firstMatch.exists ? textViews.firstMatch : textFields.firstMatch
@@ -54,7 +67,7 @@ private func enterApp(_ app: XCUIApplication, _ test: XCTestCase) {
 
 /// Questions tab (⌘2 on the Mac, View menu order), the first row's Open question button (a tap
 /// on the row itself only shows its answer, and the List's first cell is the page header), then
-/// the question page's "More actions" menu is open on `item`.
+/// the question page's "More actions" menu is open on `item` (on iPhone, the deck's tile is tapped).
 @MainActor
 private func openMoreItem(_ item: String, _ app: XCUIApplication, _ test: XCTestCase) {
     #if os(iOS)
@@ -68,6 +81,12 @@ private func openMoreItem(_ item: String, _ app: XCUIApplication, _ test: XCTest
     let open = app.button(beginning: "Open question ")
     XCTAssertTrue(open.waitForExistence(timeout: 30), "The question list never loaded.")
     open.tap()
+    XCTAssertTrue(app.questionPage.waitForExistence(timeout: 15), "The question page never opened.")
+    // iPhone: the deck's tile, no menu.
+    if let tile = app.tile(item) {
+        tile.tap()
+        return
+    }
     let more = app.any("More actions")
     XCTAssertTrue(more.waitForExistence(timeout: 15), "The question page never showed its More actions menu.")
     more.tap()

@@ -301,7 +301,8 @@ final class BreakItQuestionsUITests: XCTestCase {
 
     // MARK: Sets
 
-    /// Opens the first question, adds it to a new set named `name` from its More actions menu and
+    /// Opens the first question, adds it to a new set named `name` from its More actions menu (the
+    /// iPhone deck's Add to set… tile) and
     /// comes back to the list. A fresh store has no set, and New set is not offered until one exists
     /// (src/components/questions/StudySets.tsx:152-166), so this is the only way in.
     @MainActor
@@ -309,21 +310,32 @@ final class BreakItQuestionsUITests: XCTestCase {
         let open = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Open question'")).firstMatch
         XCTAssertTrue(open.waitForExistence(timeout: 10))
         open.hit()
-        // The swipe card keeps its neighbours in the tree, each with its own More actions (run 8):
-        // the one on screen is the hittable one.
-        let mores = app.buttons.matching(identifier: "More actions")
-        XCTAssertTrue(mores.firstMatch.waitForExistence(timeout: 10))
-        let more = mores.allElementsBoundByIndex.first { $0.isHittable } ?? mores.firstMatch
-        more.hit()
-        // "Add to set…" as the menu shows it, matched on its words, so the ellipsis (… or ...) and
-        // anything the menu adds around them don't matter.
-        // Any element type: run 5's iOS 26 menu rows were none of the button kinds.
-        let addToSet = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label CONTAINS 'Add to set' AND NOT label CONTAINS 'menu'")).firstMatch
-        // The bar can still be settling after the push: a tap that opened nothing gets one more.
-        // Only then: a second tap on an open menu lands on its last row, Report a problem (run 5).
-        if !addToSet.waitForExistence(timeout: 3) && !app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label CONTAINS 'Report a problem'")).firstMatch.exists { more.hit() }
+        let page = app.descendants(matching: .any).matching(NSPredicate(
+            format: "label == 'More actions' OR identifier == 'More actions' OR label BEGINSWITH 'Quick actions for'"
+        )).firstMatch
+        XCTAssertTrue(page.waitForExistence(timeout: 10), "the question page did not open")
+        let addToSet: XCUIElement
+        if let tile = app.buttons.matching(NSPredicate(format: "label CONTAINS 'Add to set'"))
+            .allElementsBoundByIndex.first(where: { $0.isHittable }) {
+            // iPhone: the deck's quick-action tile, no menu (Questions d416588).
+            addToSet = tile
+        } else {
+            // The swipe card keeps its neighbours in the tree, each with its own More actions (run 8):
+            // the one on screen is the hittable one.
+            let mores = app.buttons.matching(identifier: "More actions")
+            XCTAssertTrue(mores.firstMatch.waitForExistence(timeout: 10))
+            let more = mores.allElementsBoundByIndex.first { $0.isHittable } ?? mores.firstMatch
+            more.hit()
+            // "Add to set…" as the menu shows it, matched on its words, so the ellipsis (… or ...) and
+            // anything the menu adds around them don't matter.
+            // Any element type: run 5's iOS 26 menu rows were none of the button kinds.
+            addToSet = app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label CONTAINS 'Add to set' AND NOT label CONTAINS 'menu'")).firstMatch
+            // The bar can still be settling after the push: a tap that opened nothing gets one more.
+            // Only then: a second tap on an open menu lands on its last row, Report a problem (run 5).
+            if !addToSet.waitForExistence(timeout: 3) && !app.descendants(matching: .any)
+                .matching(NSPredicate(format: "label CONTAINS 'Report a problem'")).firstMatch.exists { more.hit() }
+        }
         if !addToSet.waitForExistence(timeout: 5) {
             let shot = XCTAttachment(screenshot: app.screenshot())
             shot.name = "More actions menu without Add to set"

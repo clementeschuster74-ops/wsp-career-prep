@@ -56,6 +56,19 @@ private extension XCUIApplication {
 
     /// The question's … menu is open: its Add to set entry, there on every question, is shown.
     var moreMenuOpen: Bool { menuEntry("Add to set").exists }
+
+    /// The iPhone question deck's quick-action tile showing `text` (Questions d416588: the tiles
+    /// take the place of the … menu there), when one is on screen.
+    func tile(_ text: String) -> XCUIElement? {
+        buttons.matching(NSPredicate(format: "label CONTAINS %@", text)).allElementsBoundByIndex.first { $0.isHittable }
+    }
+
+    /// The question page is up: its … menu (iPad, Mac) or the iPhone deck's quick actions.
+    var questionPage: XCUIElement {
+        descendants(matching: .any).matching(NSPredicate(
+            format: "label == 'More actions' OR identifier == 'More actions' OR label BEGINSWITH 'Quick actions for'"
+        )).firstMatch
+    }
 }
 
 /// A fresh store shows the Welcome: Get started, Skip, Continue (role), Not sure yet, Go to Progress.
@@ -169,7 +182,7 @@ final class BreakItShellBackUITests: XCTestCase {
         let row = app.firstQuestionRow
         XCTAssertTrue(row.waitForExistence(timeout: 30), "no Open question button in the Questions list")
         row.tap()
-        XCTAssertTrue(app.labelled("More actions").waitForExistence(timeout: 10), "the question page did not open")
+        XCTAssertTrue(app.questionPage.waitForExistence(timeout: 10), "the question page did not open")
 
         let edge = app.coordinate(withNormalizedOffset: CGVector(dx: 0.0, dy: 0.5))
         edge.press(forDuration: 0.1, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)))
@@ -202,13 +215,20 @@ final class BreakItShellCommandsBehindSheetUITests: XCTestCase {
         let row = app.firstQuestionRow
         XCTAssertTrue(row.waitForExistence(timeout: 30), "no Open question button in the Questions list")
         row.hit()
-        let more = app.labelled("More actions")
-        XCTAssertTrue(more.waitForExistence(timeout: 10), "no More actions on the question page")
-        more.hit()
-        let leave = app.menuEntry("Leave a note")
-        // The bar can still be settling after the push: a tap that opened nothing gets one more.
-        // Only when no menu is up: a second tap on an open menu lands on its last row (run 5).
-        if !leave.waitForExistence(timeout: 3) && !app.moreMenuOpen { more.hit() }
+        XCTAssertTrue(app.questionPage.waitForExistence(timeout: 10), "the question page did not open")
+        let leave: XCUIElement
+        if let tile = app.tile("Leave a note") {
+            // iPhone: the deck's tile, no menu.
+            leave = tile
+        } else {
+            let more = app.labelled("More actions")
+            XCTAssertTrue(more.waitForExistence(timeout: 10), "no More actions on the question page")
+            more.hit()
+            leave = app.menuEntry("Leave a note")
+            // The bar can still be settling after the push: a tap that opened nothing gets one more.
+            // Only when no menu is up: a second tap on an open menu lands on its last row (run 5).
+            if !leave.waitForExistence(timeout: 3) && !app.moreMenuOpen { more.hit() }
+        }
         if !leave.waitForExistence(timeout: 5) {
             let tree = XCTAttachment(string: app.debugDescription)
             tree.name = "More actions menu (element tree)"
@@ -228,6 +248,12 @@ final class BreakItShellCommandsBehindSheetUITests: XCTestCase {
         if app.shows(token).waitForExistence(timeout: 2) { return }
         app.typeKey("2", modifierFlags: .command)
         if !app.shows(token).waitForExistence(timeout: 3) {
+            // iPhone: the deck's note tile.
+            if let tile = app.tile("Edit your note") ?? app.tile("Leave a note") {
+                tile.hit()
+                XCTAssertTrue(app.shows(token).waitForExistence(timeout: 5), "\(command) behind the note sheet lost the unsaved text")
+                return
+            }
             var more = app.labelled("More actions")
             // ⌘2 on the destination showing goes to its list: reopen the same first question.
             if !more.waitForExistence(timeout: 5) {
