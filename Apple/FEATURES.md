@@ -463,7 +463,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | M-17 | Skip takes the default ("Skipped: …") | src/components/mock/MockCoordinator.tsx:348-364 | Skip button | Same | 4 | built |
 | M-18 | Confirmation sentence + top-up note + held-feedback line | src/components/mock/MockCoordinator.tsx:108-119; src/data/mock.ts:261-282 | Coordinator message | Same | 4 | built |
 | M-19 | Setup thread (answered questions as small cards) | src/components/mock/MockCoordinator.tsx:667-698 | Transcript | Same | 4 | built |
-| M-20 | Type instead / Show choices swap on phones | src/components/mock/MockCoordinator.tsx:583-641 | Toggle between card and composer | n/a (both shown) | 4 | built |
+| M-20 | Type instead / Show choices swap on phones | src/components/mock/MockCoordinator.tsx:583-641 | Toggle between card and composer: the card's "Something else" opens the composer, "Show choices" in its + menu (or sending) brings the card back | n/a (both shown) | 4 | built |
 | M-21 | Free-text setup via AI coordinator; start directly when decided | src/components/mock/MockCoordinator.tsx:371-477 | Composer → `/api/interview` coordinator | Same | 4 | built |
 | M-22 | Coordinator fallback "I couldn't follow that…" | src/components/mock/MockCoordinator.tsx:411-415 | Message + same card | Same | 4 | built |
 | M-23 | Typing indicator "Setting up your {role} interview" | src/components/mock/MockCoordinator.tsx:607 | Typing indicator | Same | 4 | built |
