@@ -922,20 +922,26 @@ struct QuestionBankView: View {
         return Difficulty(rawValue: key).map { AnyView(DifficultyIcon(level: $0)) }
     }
 
+    @FocusState private var searching: Bool
+
     /// iPhone's search, in the page where the web's phone has it (the web's ListSearch): a
     /// magnifier, the field and, with text in it, the clear button; Escape clears. 44 pt tall with
-    /// the web's 16 pt phone text; a search field to VoiceOver.
+    /// the web's 16 pt phone text; a search field to VoiceOver. A TextField's touch area is its text
+    /// line however tall its frame, so a tap layer behind the content focuses it from anywhere in
+    /// the box; nothing sits over the field or the clear button.
     private func searchField(_ label: String) -> some View {
         HStack(spacing: 6) {
             Image(icon: "lucide.search")
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(.searchIcon)
-                // Decoration (one element, then none, as a plain hidden can leak).
+                // Decoration: its taps fall through to the layer behind.
+                .allowsHitTesting(false)
                 .accessibilityElement(children: .ignore)
                 .accessibilityHidden(true)
             TextField(label, text: Binding(get: { router.questionView.q }, set: { setQuery($0) }),
                       prompt: Text(label).foregroundStyle(Color.searchPlaceholder))
                 .textFieldStyle(.plain)
+                .focused($searching)
                 .font(.inter(.regular, size: 16, relativeTo: .body))
                 .foregroundStyle(.ink)
                 .autocorrectionDisabled()
@@ -950,8 +956,7 @@ struct QuestionBankView: View {
                     setQuery("")
                     return .handled
                 }
-                // The field fills the 44 pt box, so the box is its own target.
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .frame(maxWidth: .infinity)
             if !view.q.isEmpty {
                 Button { setQuery("") } label: {
                     // The web's plain X, 14 px at a 2 stroke (ListSearch.tsx:33).
@@ -967,6 +972,12 @@ struct QuestionBankView: View {
         }
         .padding(.leading, 10)
         .frame(minHeight: 44)
+        .background {
+            Color.clear
+                .contentShape(.rect)
+                .onTapGesture { searching = true }
+                .accessibilityHidden(true)
+        }
         .background(.surface, in: RoundedRectangle(cornerRadius: 8))
         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.controlBorder))
         .motion(Motion.reveal, value: view.q.isEmpty)
