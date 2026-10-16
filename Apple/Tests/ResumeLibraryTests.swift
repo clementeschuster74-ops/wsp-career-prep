@@ -249,3 +249,23 @@ struct ResumeBulletFormattingTests {
         #expect(ResumeTree.node(library.current!, "bullet-1")?.text("text") == "Built a three-statement model")
     }
 }
+
+/// Move to and Add section, as the web lists and fills them.
+@MainActor
+struct ResumeEditorSheetTests {
+    @Test func listsWhereAnItemCanMoveByItsPath() throws {
+        let library = ResumeLibrary(engine: try ResumeLibraryTests.engine())
+        let resume = try #require(library.current)
+        let targets = ResumeNodes.moveTargets(resume, "skill-1")
+        #expect(targets.map(\.id) == ["exp-1"])
+        #expect(targets.first?.label == "Professional Experience / Harrowgate Partners")
+        // A bullet moves only to another job, and this resume has one.
+        #expect(ResumeNodes.moveTargets(resume, "bullet-1").isEmpty)
+    }
+
+    @Test func presetsPickTheWebsLayout() {
+        #expect(ResumeAddSectionSheet.layout(for: "summary") == "skills")
+        #expect(ResumeAddSectionSheet.layout(for: "projects") == "experience")
+        #expect(ResumeAddSectionSheet.description(for: "languages") == "Each row has a name and details. Add as many rows as you need.")
+    }
+}

@@ -599,7 +599,7 @@ Plan §8 item 6 is decided (2026-10-16, clemente: "connect resume builder and bu
 | RB-24 | Paste or upload / import a resume, unread-section notices | resume-builder/app/app.js:761-820, 600-625 | Library sheet with the file picker | Same, plus drop | 5 | planned |
 | RB-25 | Find jobs, Tailor for job, Check job match | resume-builder/app/app.js clone dialog | Library toolbar sheet | Same | 5 | planned |
 | RB-26 | Library Preview (quick view, Actual size, Edit now) | resume-builder/app/app.js:903-932 | Tile menu → sheet | Same | 5 | planned |
-| RB-27 | Add section (presets, title, layout) and Move to another section / job | resume-builder/app/app.js:6815-6830, move dialog | Sheets | Same | 5 | planned |
+| RB-27 | Add section (presets, title, layout) and Move to another section / job (targets by path, the web's descriptions) | resume-builder/app/app.js:5650-5690, 6815-6830, 7493-7509 | Sheets with a Form: inline pickers, menu destination picker | Same | 5 | built |
 | RB-28 | Bullet format bar (bold, italic, underline, strike, link, alignment, clear) and transaction bullet Level | resume-builder/app/bullet editor, app.js:518-525 | Keyboard accessory; Level picker | Same | 5 | planned |
 | RB-29 | Version history (list, restore) | resume-builder/index.html:625-640 | Sheet from Resume actions | Same | 5 | planned |
 | RB-30 | Download PDF / DOCX | resume-builder/app/app.js download popover | Download menu, share sheet | File export | 5 | planned |
