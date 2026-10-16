@@ -144,29 +144,6 @@ struct Bar: View {
     }
 }
 
-/// The web's meter: the track and the fill, both capsules, `height` tall. Where a meter isn't
-/// hidden, VoiceOver reads it as the system's progress view, with the same value as a percent.
-private struct MeterStyle: ProgressViewStyle {
-    let height: CGFloat
-
-    func makeBody(configuration: Configuration) -> some View {
-        Capsule()
-            .fill(Color.ink.opacity(0.1))
-            .frame(height: height)
-            .overlay(alignment: .leading) {
-                GeometryReader { geo in
-                    Capsule()
-                        .fill(.meter)
-                        .frame(width: geo.size.width * (configuration.fractionCompleted ?? 0))
-                }
-            }
-            .accessibilityRepresentation {
-                ProgressView(value: configuration.fractionCompleted)
-                    .progressViewStyle(.linear)
-            }
-    }
-}
-
 // MARK: - This week
 
 struct ThisWeek: View {

@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The `--color-*` tokens of src/index.css: `@theme` for light, `.dark` for dark (a token the dark
-/// block doesn't redefine keeps its light value). TokenTests checks every value against the CSS.
+/// block doesn't redefine keeps its light value). TokenTests checks every value against the CSS;
+/// the light Muted, Muted Faint and Placeholder are a step darker for 4.5:1 (web-fixes.md).
 enum Token: String, CaseIterable, Sendable {
     case page, surface, sidebar, tab, row, card, student, crumb, status, ink, muted, placeholder, brand, focus, meter, chart, shaky, weak, star
     case onInk = "on-ink", sidebarBorder = "sidebar-border", inkStrong = "ink-strong"
@@ -13,7 +14,6 @@ enum Token: String, CaseIterable, Sendable {
     case mutedFaint = "muted-faint", report
     case levelEasy = "level-easy", levelMedium = "level-medium", levelHard = "level-hard"
     case searchIcon = "search-icon", searchPlaceholder = "search-placeholder"
-    case searchBorderFocus = "search-border-focus"
 
     var hex: (light: UInt32, dark: UInt32) {
         switch self {
@@ -24,9 +24,9 @@ enum Token: String, CaseIterable, Sendable {
         case .sidebarBorder: (0xdfe5e1, 0x2b3730)
         case .inkStrong: (0x0f1318, 0xf4f7f5)
         case .ink: (0x1f242b, 0xe8efe9)
-        case .muted: (0x606e65, 0xc4d0c7)
-        case .mutedFaint: (0x626f66, 0xb9c8be)
-        case .placeholder: (0x657269, 0xb9c8be)
+        case .muted: (0x5f6d64, 0xc4d0c7)
+        case .mutedFaint: (0x606c63, 0xb9c8be)
+        case .placeholder: (0x5f6c63, 0xb9c8be)
         case .iconMuted: (0x66756c, 0xb9c8be)
         case .iconFaint: (0x7c8780, 0xa8bbae)
         case .fieldBorder: (0xd9e0dc, 0x344239)
@@ -61,7 +61,6 @@ enum Token: String, CaseIterable, Sendable {
         case .levelHard: (0xe0605a, 0xe0605a)
         case .searchIcon: (0x747474, 0xb9c8be)
         case .searchPlaceholder: (0x69756d, 0xb9c8be)
-        case .searchBorderFocus: (0xb9bec4, 0x75c59c)
         }
     }
 
@@ -145,7 +144,6 @@ extension ShapeStyle where Self == Color {
     static var levelHard: Color { Color(.levelHard) }
     static var searchIcon: Color { Color(.searchIcon) }
     static var searchPlaceholder: Color { Color(.searchPlaceholder) }
-    static var searchBorderFocus: Color { Color(.searchBorderFocus) }
     /// The web's dialog backdrop (Modal.tsx `backdrop:bg-black/25`), the same in light and dark.
     static var scrim: Color { Color.black.opacity(Token.scrimOpacity) }
 }

@@ -682,7 +682,7 @@ private struct SessionScreen: View {
         .background(.page)
         // AI Coach / Study / title as the navigation bar, with the "Concept n of m" pill, which
         // shows and hides "In this session" (S-16, S-37).
-        .coachBreadcrumb(.study, current: model.title) {
+        .coachBreadcrumb(.study, current: model.title, showsTrailing: props != nil) {
             if let props { SessionRailButton(props) { railChoice = !railShown } }
         }
         // "In this session" (S-35, S-37): a trailing column on iPad and Mac, a sheet on iPhone.
@@ -1041,7 +1041,7 @@ private struct PlanCard: View {
                             .frame(minHeight: 44)
                             .contentShape(Rectangle())
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(.borderless)
                         #if os(iOS)
                         .hoverEffect(.highlight)
                         #endif

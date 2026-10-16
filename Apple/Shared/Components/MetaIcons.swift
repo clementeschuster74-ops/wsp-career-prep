@@ -350,7 +350,7 @@ struct QuestionMetaLine: View {
 
     var body: some View {
         let items = MetaIcons.items(question, tier: tier, hideWays: hideWays)
-        MetaFlow { content(items) }
+        Flow(spacing: 12, rowSpacing: 4) { content(items) }
             .font(Self.font)
             .foregroundStyle(.muted)
             .accessibilityElement(children: .combine)
@@ -376,51 +376,6 @@ struct QuestionMetaLine: View {
         case .difficulty(let level): DifficultyIcon(level: level)
         case .wordings: MetaSymbol("lucide.messages-square").foregroundStyle(.iconMuted)
         }
-    }
-}
-
-/// Lays items out left to right, 12 pt apart (the web's `gap-x-3`), wrapping onto rows
-/// `rowSpacing` apart, each row's items centered on one another (`items-center`). An item wider
-/// than the row (a long label at accessibility sizes) gets the row's width and wraps its text.
-/// The meta line uses it with 4 pt rows, a list row's meta line (QuestionRow) with 6 pt.
-struct MetaFlow: Layout {
-    var rowSpacing: CGFloat = 4
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        arrange(proposal.width ?? .infinity, subviews).size
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        for (view, frame) in zip(subviews, arrange(bounds.width, subviews).frames) {
-            view.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY), anchor: .topLeading, proposal: ProposedViewSize(frame.size))
-        }
-    }
-
-    private func arrange(_ width: CGFloat, _ subviews: Subviews) -> (frames: [CGRect], size: CGSize) {
-        var frames: [CGRect] = []
-        var x: CGFloat = 0, y: CGFloat = 0, rowHeight: CGFloat = 0, widest: CGFloat = 0
-        for view in subviews {
-            var size = view.sizeThatFits(.unspecified)
-            if size.width > width { size = view.sizeThatFits(ProposedViewSize(width: width, height: nil)) }
-            if x > 0 && x + size.width > width {
-                x = 0
-                y += rowHeight + rowSpacing
-                rowHeight = 0
-            }
-            frames.append(CGRect(x: x, y: y, width: size.width, height: size.height))
-            widest = max(widest, x + size.width)
-            x += size.width + 12
-            rowHeight = max(rowHeight, size.height)
-        }
-        var start = 0
-        while start < frames.count {
-            var end = start
-            while end + 1 < frames.count && frames[end + 1].minY == frames[start].minY { end += 1 }
-            let height = frames[start...end].map(\.height).max() ?? 0
-            for i in start...end { frames[i].origin.y += (height - frames[i].height) / 2 }
-            start = end + 1
-        }
-        return (frames, CGSize(width: widest, height: y + rowHeight))
     }
 }
 

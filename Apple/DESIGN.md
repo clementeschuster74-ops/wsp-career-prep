@@ -28,7 +28,7 @@ colors:
   ink-dark: '#e8efe9'
   on-ink: '#ffffff'
   on-ink-dark: '#0f1318'
-  muted: '#606e65'
+  muted: '#5f6d64'
   muted-dark: '#c4d0c7'
   card-body: '#5e6a63'
   card-body-dark: '#c4d0c7'

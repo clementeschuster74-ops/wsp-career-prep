@@ -145,22 +145,11 @@ private struct LoadFailed: View {
     let retry: () -> Void
 
     var body: some View {
-        VStack(spacing: 8) {
-            Text("Couldn’t load the questions")
-                .textStyle(.title)
-                .foregroundStyle(.inkStrong)
-                .accessibilityAddTraits(.isHeader)
-            Text("Reinstall the app to restore them.")
-                .textStyle(.body)
-                .foregroundStyle(.cardBody)
-            Button("Try again", action: retry)
-                .pillButton(.secondary)
-                .padding(.top, 12)
+        EmptyState("Couldn’t load the questions", message: "Reinstall the app to restore them.", titleStyle: .page) {
+            EmptyView()
+        } actions: {
+            Button("Try again", action: retry).pillButton(.secondary)
         }
-        .multilineTextAlignment(.center)
-        .frame(maxWidth: 384)
-        .padding(.horizontal, 16)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
     }
 }
 

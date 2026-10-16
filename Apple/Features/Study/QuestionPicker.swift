@@ -18,7 +18,7 @@ import SwiftUI
 // - The selects are the system's menu pickers, named "Topic" and "Difficulty" as the web's are,
 //   44 pt tall (a wheel would hide the list behind it).
 // - At accessibility sizes the two selects stack, and a row's number, topic and meta stack above
-//   its wording, so nothing truncates. No match is the system empty-state layout with the web's line.
+//   its wording, so nothing truncates. No match is the web's plain line.
 // - The attached question keeps the web's chip above the field: number · topic, two lines of
 //   wording, Show/Hide answer and Remove; opened, Full answer | Key points (the system's segmented
 //   control, in its own type) over the answer, which scrolls inside at most 200 pt.
@@ -316,7 +316,14 @@ private struct Chooser: View {
         .scrollDismissesKeyboard(.interactively)
         .overlay {
             if let empty = result.empty {
-                EmptyState(empty) { EmptyView() }
+                // The web's plain line: 13 pt Card Body, centred, 24 from the top.
+                Text(empty)
+                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                    .foregroundStyle(.cardBody)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 24)
+                    .frame(maxHeight: .infinity, alignment: .top)
             }
         }
     }
@@ -422,7 +429,7 @@ private struct FilterSelect<Value: Hashable & Sendable>: View {
                 Text(option.label).tag(option.id)
             }
         }
-        .systemSelect()
+        .systemSelect(label, value: options.first { $0.id == value }?.label ?? "")
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
@@ -536,19 +543,20 @@ struct AttachedQuestion: View {
     private var answer: some View {
         VStack(spacing: 0) {
             if tabs.count > 1 { answerSwitch }
-            ViewThatFits(in: .vertical) {
-                answerBody
-                ScrollView { answerBody }
-                    .mask {
-                        // The answer fades out at the bottom edge rather than being cut off there.
-                        VStack(spacing: 0) {
-                            Rectangle()
-                            LinearGradient(colors: [Color.ink, Color.ink.opacity(0)], startPoint: .top, endPoint: .bottom)
-                                .frame(height: 20)
-                        }
+            // One scroll view, its own height up to 200 pt, so switching views never swaps the
+            // layout; it bounces only when the answer is taller.
+            ScrollView { answerBody }
+                .scrollBounceBehavior(.basedOnSize)
+                .mask {
+                    // The answer fades out at the bottom edge rather than being cut off there.
+                    VStack(spacing: 0) {
+                        Rectangle()
+                        LinearGradient(colors: [Color.ink, Color.ink.opacity(0)], startPoint: .top, endPoint: .bottom)
+                            .frame(height: 20)
                     }
-            }
-            .frame(maxHeight: 200)
+                }
+                .frame(maxHeight: 200)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.top, 8)
         .padding(.horizontal, 8)

@@ -102,14 +102,4 @@ struct CoachStartTests {
         #expect(CoachStartView.menu(.mock, addFiles: {}, attach: {}, browse: {}).map(\.label) == ["Browse all interviews"])
         #expect(CoachStartView.menu(.study, addFiles: {}, attach: {}, browse: {}).map(\.label) == ["Add files", "Attach question"])
     }
-
-    // MARK: Layout
-
-    /// The starters sit just above the composer (`margin-top: auto`): the gap takes what the screen
-    /// has left, and none when the greeting and starters don't fit (the screen scrolls).
-    @Test func startersSitJustAboveTheComposer() {
-        #expect(CoachStartView.gap(viewport: 700, above: 60 + CoachStartView.introTop + 120, actions: 160) == 328)
-        #expect(CoachStartView.gap(viewport: 300, above: 200, actions: 160) == 0)
-        #expect(CoachStartView.gap(viewport: 0, above: 0, actions: 0) == 0)
-    }
 }
