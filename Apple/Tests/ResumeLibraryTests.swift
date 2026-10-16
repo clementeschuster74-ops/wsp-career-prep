@@ -681,10 +681,10 @@ struct ResumeCoachTests {
     @Test func keepsThePermissionAndMatchesOnlyTheCheckedSelection() throws {
         let library = ResumeLibrary(engine: try ResumeLibraryTests.engine())
         let defaults = try #require(UserDefaults(suiteName: "resume-coach-\(UUID().uuidString)"))
-        let coach = ResumeCoach(library: library, defaults: defaults)
+        let coach = ResumeCoach(library: library, defaults: defaults, store: ResumeChatStore(folder: nil))
         #expect(coach.permission == .ask)
         coach.setPermission(.auto)
-        #expect(ResumeCoach(library: library, defaults: defaults).permission == .auto)
+        #expect(ResumeCoach(library: library, defaults: defaults, store: ResumeChatStore(folder: nil)).permission == .auto)
 
         let resume = try #require(library.current)
         let change: JSONValue = .object(["id": .string("c1"), "kind": .string("replace-field"), "targetId": .string("bullet-1")])
@@ -701,5 +701,50 @@ struct ResumeCoachTests {
         message.excluded = ["c1"]
         #expect(!coach.reviewMatches(message))
         #expect(message.json(stale: false)["proposalState"] == .string("pending"))
+    }
+
+    @Test func savesEachResumesChatsInTheWebsShape() throws {
+        let library = ResumeLibrary(engine: try ResumeLibraryTests.engine())
+        let store = ResumeChatStore(folder: nil)
+        let defaults = try #require(UserDefaults(suiteName: "resume-coach-\(UUID().uuidString)"))
+        let coach = ResumeCoach(library: library, defaults: defaults, store: store)
+        coach.load(library.activeID)
+        coach.newChat()
+        #expect(coach.chats.count == 1)
+        coach.draft = "Tighten my summer bullets"
+        coach.newChat()
+        #expect(coach.chats.count == 2)
+        let archive = try #require(store.archive(library.activeID))
+        #expect(archive["version"]?.integerValue == 2)
+        #expect(archive["chats"]?.items?.first?.text("draft") == "Tighten my summer bullets")
+        coach.deleteChat(coach.chats[0].id)
+        coach.deleteChat(coach.chats[0].id)
+        #expect(coach.chats.count == 1)
+    }
+
+    @Test func readsTheWebsArchiveKeepingWhatItDoesntUse() throws {
+        let long = "Rewrite my Harrowgate bullets so they lead with the deal size and the result"
+        let web: JSONValue = .object([
+            "version": .number(2), "activeId": .string("chat-2"),
+            "chats": .array([.object([
+                "id": .string("chat-1"), "createdAt": .string("2026-10-01T12:00:00Z"), "updatedAt": .string("2026-10-01T12:00:00Z"),
+                "draft": .string(""), "scrollTop": .number(120),
+                "messages": .array([
+                    .object(["role": .string("user"), "content": .string(long)]),
+                    .object(["role": .string("assistant"), "content": .string("Here is a stronger version."),
+                             "grade": .object(["score": .number(80)])]),
+                ]),
+            ])]),
+        ])
+        guard case .chats(let chats, let active) = ResumeCoach.saved(web) else {
+            Issue.record("The web's archive should read")
+            return
+        }
+        #expect(active == "chat-1")
+        #expect(chats[0].displayTitle == "Rewrite my Harrowgate bullets so they lead with…")
+        #expect(chats[0].stored["scrollTop"] == .number(120))
+        #expect(chats[0].stored["messages"]?.items?.last?["grade"] == .object(["score": .number(80)]))
+        #expect(ResumeCoach.saved(.object(["version": .number(2), "deleted": .bool(true)])) == .empty)
+        #expect(ResumeCoach.saved(.object(["version": .number(1), "chats": .array([])])) == .unreadable)
     }
 }

@@ -518,6 +518,7 @@ struct ResumeLibraryView: View {
     private func delete(_ id: String) {
         do {
             try library.delete(id)
+            ResumeChatStore.shared.remove(id)
             toast = ResumeToastMessage(text: "Resume deleted.")
         } catch {
             toast = ResumeToastMessage(text: error.localizedDescription)

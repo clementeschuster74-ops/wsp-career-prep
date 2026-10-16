@@ -10,7 +10,10 @@ import Observation
 /// the selection when it ran on a working copy (`/api/coach-run/start` with the proposal), and
 /// applies them through `/api/validate-coach-edits`, whose candidate the library takes only after
 /// state.mjs `applyValidatedCandidate`'s checks. Full control applies a proposal at once and runs
-/// the reply's app action (open a view, undo, redo).
+/// the reply's app action (open a view, undo, redo). Each resume keeps its chats
+/// (`ResumeChatStore`): New chat, and Chat history to reopen or delete one; a chat is named by the
+/// engine (`/api/chat-title`) after its first reply. While Coach works, the chat stays put: New
+/// chat and History wait for it, so a reply never lands in another chat.
 @MainActor @Observable
 final class ResumeCoach {
     enum Permission: String, CaseIterable, Identifiable {
@@ -69,6 +72,8 @@ final class ResumeCoach {
         var appliedChange: JSONValue?
         /// The selection changed since the engine checked it, or its check failed.
         var reviewRejected = false
+        /// The web's fields this app doesn't use (a grade, a job), kept as saved.
+        var extra: [String: JSONValue] = [:]
 
         /// The message as the run reads it, with the proposal's state.
         func json(stale: Bool) -> JSONValue {
@@ -101,9 +106,31 @@ final class ResumeCoach {
 
     private let library: ResumeLibrary
     private let defaults: UserDefaults
+    private let store: ResumeChatStore
 
-    var messages: [Message] = []
-    var draft = ""
+    /// The resume whose chats these are ("" until the editor loads one).
+    private(set) var resumeID = ""
+    private(set) var chats: [Chat]
+    private(set) var activeChatID: String
+    /// Saved chats that can't be read or kept, in the web's words; nothing is saved over them.
+    private(set) var storageError: String?
+    @ObservationIgnored private var blocked = false
+    @ObservationIgnored private var naming: Set<String> = []
+    /// The resume to open once the run under way has stopped.
+    @ObservationIgnored private var pendingLoad: String?
+
+    /// The open chat's messages and unsent draft.
+    var messages: [Message] {
+        get { chats[active].messages }
+        set { chats[active].messages = newValue }
+    }
+
+    var draft: String {
+        get { chats[active].draft }
+        set { chats[active].draft = newValue }
+    }
+
+    private var active: Int { chats.firstIndex { $0.id == activeChatID } ?? 0 }
     /// The run's progress line while it works.
     private(set) var progress: String?
     private(set) var status: Status?
@@ -116,10 +143,120 @@ final class ResumeCoach {
     /// when the app has no such view. The editor sets it.
     @ObservationIgnored var open: ((String, String?) -> Bool)?
 
-    init(library: ResumeLibrary = .shared, defaults: UserDefaults = .standard) {
+    init(library: ResumeLibrary = .shared, defaults: UserDefaults = .standard, store: ResumeChatStore = .shared) {
         self.library = library
         self.defaults = defaults
+        self.store = store
         permission = Permission(rawValue: defaults.string(forKey: Self.permissionKey) ?? "") ?? .ask
+        let first = Chat.new()
+        chats = [first]
+        activeChatID = first.id
+    }
+
+    // MARK: Chats (coachArchive, startCoachConversation, selectCoachConversation)
+
+    /// Opens `resumeID`'s chats, after saving the ones open now. A run under way stops first, so
+    /// its reply never lands in the other resume's chat.
+    func load(_ resumeID: String) {
+        guard resumeID != self.resumeID else { return }
+        if let running {
+            pendingLoad = resumeID
+            running.cancel()
+            return
+        }
+        save()
+        self.resumeID = resumeID
+        status = nil
+        storageError = nil
+        blocked = false
+        previews = [:]
+        previewOrder = []
+        let first = Chat.new()
+        switch Self.saved(store.archive(resumeID)) {
+        case .empty:
+            chats = [first]
+            activeChatID = first.id
+        case .unreadable:
+            chats = [first]
+            activeChatID = first.id
+            blocked = true
+            storageError = "Saved chats could not be read. The saved data is unchanged."
+        case .chats(let saved, let activeID):
+            chats = saved
+            activeChatID = activeID
+        }
+    }
+
+    /// `saveCoachSession`: the resume's chats in the web's archive shape, while the resume is
+    /// still in the library (its chats go when it is deleted).
+    func save() {
+        guard !blocked, library.resume(resumeID) != nil else { return }
+        let archive: JSONValue = .object([
+            "version": .number(2), "activeId": .string(activeChatID), "chats": .array(chats.map(\.stored)),
+        ])
+        guard archive.canonical.count <= ResumeChatStore.limit else {
+            storageError = "Chat history reached its 1.5-million-character limit. Delete unneeded chats and retry."
+            return
+        }
+        storageError = nil
+        store.save(resumeID, archive)
+    }
+
+    /// The chats newest first, as Chat history lists them.
+    var history: [Chat] { chats.sorted { $0.updatedAt > $1.updatedAt } }
+
+    /// New chat: a fresh chat, unless the open one is still empty.
+    func newChat() {
+        guard running == nil else { return }
+        let current = chats[active]
+        guard !current.messages.isEmpty || !current.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
+        let chat = Chat.new()
+        chats.append(chat)
+        activeChatID = chat.id
+        status = nil
+        save()
+    }
+
+    func select(_ id: String) {
+        guard running == nil, chats.contains(where: { $0.id == id }) else { return }
+        activeChatID = id
+        status = nil
+        save()
+    }
+
+    /// `deleteCoachConversation`: the last one gone leaves a new, empty chat.
+    func deleteChat(_ id: String) {
+        guard running == nil || id != activeChatID else { return }
+        chats.removeAll { $0.id == id }
+        if chats.isEmpty { chats = [Chat.new()] }
+        if !chats.contains(where: { $0.id == activeChatID }) {
+            activeChatID = chats[0].id
+            status = nil
+        }
+        save()
+    }
+
+    /// `nameCoachConversation`: the engine names a chat once it has a reply; the chat keeps its
+    /// first message as its name when that fails.
+    private func nameChat(_ chatID: String) {
+        guard library.engine?.aiConfigured == true, !naming.contains(chatID),
+              let chat = chats.first(where: { $0.id == chatID }), chat.title == nil,
+              let message = chat.messages.first(where: { $0.role == "user" })?.content,
+              !message.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty, message.count <= 6000,
+              chat.messages.contains(where: { $0.role == "assistant" }), let resume = library.current
+        else { return }
+        naming.insert(chatID)
+        let owner = resumeID
+        Task {
+            let reply = await ResumeGateway.live.post("/api/chat-title", .object(["message": .string(message), "resume": resume]),
+                                                      timeout: .seconds(12))
+            guard let title = reply.value?["title"]?.textValue?.trimmingCharacters(in: .whitespacesAndNewlines),
+                  !title.isEmpty, title.count <= 60, owner == resumeID,
+                  let index = chats.firstIndex(where: { $0.id == chatID }), chats[index].title == nil
+            else { return }
+            chats[index].title = title
+            save()
+        }
     }
 
     var busy: Bool { running != nil }
@@ -168,6 +305,7 @@ final class ResumeCoach {
         guard let index = position(id), !messages[index].applied else { return }
         messages[index].excluded.removeAll { $0 == change }
         if excluded { messages[index].excluded.append(change) }
+        save()
     }
 
     private func position(_ id: UUID) -> Int? { messages.firstIndex { $0.id == id } }
@@ -176,10 +314,17 @@ final class ResumeCoach {
     private func token() -> String { "\(library.activeID):\(library.generation)" }
 
     private func work(_ body: @escaping @MainActor @Sendable () async -> Void) {
+        let chatID = activeChatID
         running = Task {
             await body()
             progress = nil
             running = nil
+            save()
+            nameChat(chatID)
+            if let next = pendingLoad {
+                pendingLoad = nil
+                load(next)
+            }
         }
     }
 
@@ -198,6 +343,8 @@ final class ResumeCoach {
         if messages.last?.role == "user", messages.last?.content == content { messages.removeLast() }
         messages.append(Message(role: "user", content: content, focus: node.map { ResumeCoachView.focus(resume, $0) }))
         if prompt == nil { draft = "" }
+        chats[active].updatedAt = ResumeLibrary.now()
+        save()
         status = nil
         let asked = permission, version = permissionVersion, state = token()
         var payload: [String: JSONValue] = [
@@ -256,6 +403,7 @@ final class ResumeCoach {
             if let proposal { keepPreview(result["preview"], for: proposal) }
             let message = Message(role: "assistant", content: text, context: result["context"], proposal: proposal)
             messages.append(message)
+            chats[active].updatedAt = ResumeLibrary.now()
             status = applyAutomatically && proposal == nil ? Status(text: "No changes applied. See Coach’s response for details.", warns: false) : nil
             return (message.id, proposal != nil, result["appAction"])
         case .failed(let error):
@@ -416,6 +564,7 @@ final class ResumeCoach {
         guard running == nil, let index = position(id), canUndo(messages[index]) else { return }
         do {
             try library.undo()
+            save()
             status = Status(text: "Change undone.", warns: false)
         } catch {
             status = Status(text: error.localizedDescription, warns: true)
