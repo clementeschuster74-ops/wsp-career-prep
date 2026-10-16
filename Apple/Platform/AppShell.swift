@@ -45,10 +45,10 @@ import SwiftUI
 //   ChatHistorySections), where the search that finds the rest already is. It is the fifth of five
 //   equal tabs, one tab bar with no separate search button (clemente, 2026-10-16, design 77b469c),
 //   so its field sits at the top of the page (`searchable` on its stack, always shown, so no other
-//   tab root carries it): selecting the tab, or ⌘K on a hardware keyboard, opens it focused, and
-//   the tab it came from shows as it was left, as the web's palette closes. A result opens in
-//   its own tab (the selection follows `router.page`; any navigation, `Router.navigations`,
-//   closes Search and Explore).
+//   tab root carries it) with no visible title over it: selecting the tab, or ⌘K on a hardware
+//   keyboard, opens it focused, and the tab it came from shows as it was left, as the web's
+//   palette closes. A result opens in its own tab (the selection follows `router.page`; any
+//   navigation, `Router.navigations`, closes Search and Explore).
 // - The top bar's New conversation (shown on AI Coach pages) is a toolbar button in the navigation
 //   bar of every AI Coach screen: the start screen's, and `coachBreadcrumb`'s on the others except
 //   the Chat, whose New chat is its one pencil (spec, Chat bars).
@@ -648,6 +648,13 @@ private struct CompactShell: View {
             Tab(value: ShellRules.CompactTab.search) {
                 NavigationStack {
                     SearchView(query: $searchQuery, onOpenLesson: openLesson)
+                        // No big "Search" title: the tab already says where you are, so the chats
+                        // start right under the field (clemente, 2026-10-16). The title stays for
+                        // VoiceOver and the app switcher.
+                        .toolbar(removing: .title)
+                        #if os(iOS)
+                        .navigationBarTitleDisplayMode(.inline)
+                        #endif
                 }
                 // The search tab's field, on this tab's stack only: on the tab view, iOS also drew
                 // it under every other tab root's large title, pushing Home's first screen down
