@@ -518,10 +518,12 @@ private struct RowAnswer: View {
 /// has no two colours.
 struct StarMark: View {
     let on: Bool
+    /// The outline's colour when off: the surrounding colour, or another (the bank's Icon Muted).
+    var offStyle = AnyShapeStyle(HierarchicalShapeStyle.primary)
 
     var body: some View {
         Image(icon: StudyMark.star.symbol)
-            .foregroundStyle(on ? AnyShapeStyle(Color.markStar) : AnyShapeStyle(HierarchicalShapeStyle.primary))
+            .foregroundStyle(on ? AnyShapeStyle(Color.markStar) : offStyle)
             .background {
                 if on {
                     Image(icon: StudyMark.star.symbol + ".fill")
