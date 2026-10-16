@@ -30,8 +30,8 @@ import SwiftUI
 //
 // iPhone (the web at 375 px, and the design prototype's question deck; see Navigation changes in
 // web-fixes.md): the question is a card in a deck. The bar's title is the position ("3 of 65")
-// with the list and its filters under it, and the bar holds Back and one menu with Filters and
-// Contents. The card fills the room and stays put, its top line the number, the topic and the
+// with the list and its filters under it, its system title menu stepping to the previous or next
+// question without a swipe, and the bar holds Back and one menu with Filters and Contents. The card fills the room and stays put, its top line the number, the topic and the
 // difficulty, its question (centred while alone) and answer scrolling inside it, then Practice
 // answer (the drill) over Reveal answer. A swipe left or right moves one card through the open
 // set (a system view-aligned scroll view over the walk, the neighbours peeking in at the edges,
@@ -185,6 +185,9 @@ struct QuestionDetailView: View {
                     deck(walk)
                         .navigationTitle(Text(verbatim: walk.position))
                         .navigationSubtitle(Text(verbatim: walk.setName))
+                        // A way to step without swiping (Switch Control, motor access): the title's
+                        // system menu.
+                        .toolbarTitleMenu { titleMenu(walk) }
                 }
             }
             .frame(maxWidth: .infinity)
@@ -354,6 +357,14 @@ struct QuestionDetailView: View {
             let end = max(0, g.contentSize.width + g.contentInsets.leading + g.contentInsets.trailing - g.containerSize.width)
             if let note = DeckNote.edge(beforeFirst: -start, pastLast: start - end) { show(note) }
         }
+        // VoiceOver's three-finger swipe steps too.
+        .accessibilityScrollAction { edge in
+            switch edge {
+            case .leading: if let prev = walk.neighbor(-1) { go(walk, to: prev) }
+            case .trailing: if let next = walk.neighbor(1) { go(walk, to: next) }
+            default: break
+            }
+        }
         .onAppear { paged = walk.open.id }
         // Next, Back, Contents or the filters moved on: the cards follow.
         .onChange(of: walk.open.id) { paged = walk.open.id }
@@ -361,6 +372,16 @@ struct QuestionDetailView: View {
             guard let id, id != walk.open.id, let y = walk.list.first(where: { $0.id == id }) else { return }
             swiped = true
             go(walk, to: y)
+        }
+    }
+
+    /// iPhone: the bar title's menu, Previous and Next question, for stepping without a swipe.
+    @ViewBuilder private func titleMenu(_ walk: QuestionWalk) -> some View {
+        if let prev = walk.neighbor(-1) {
+            Button { go(walk, to: prev) } label: { Label("Previous question", icon: "lucide.arrow-left") }
+        }
+        if let next = walk.neighbor(1) {
+            Button { go(walk, to: next) } label: { Label("Next question", icon: "lucide.arrow-right") }
         }
     }
 
@@ -1163,6 +1184,8 @@ private struct QuickActions: View {
         }
         .modifier(Tile(on: on))
         .accessibilityLabel(Text(verbatim: "Star"))
+        // Voice Control answers to the word on screen either way.
+        .accessibilityInputLabels([Text(verbatim: "Star"), Text(verbatim: "Starred")])
     }
 
     private func action(_ action: QuestionMoreAction) -> some View {
@@ -1185,6 +1208,10 @@ private struct QuickActions: View {
         }
         .modifier(Tile(on: false))
         .accessibilityLabel(Text(verbatim: label))
+        // Voice Control answers to the note tile's wording either way, the one on screen first.
+        .accessibilityInputLabels(([label] + [action.label(hasNote: false), action.label(hasNote: true)].filter { $0 != label })
+            .reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
+            .map { Text(verbatim: $0) })
     }
 
     private var editMenu: some View {
