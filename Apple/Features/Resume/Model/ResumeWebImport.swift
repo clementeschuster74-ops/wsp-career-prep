@@ -28,8 +28,8 @@ import WebKit
     /// The web's resumes that couldn't come over, by id, already shown in a toast.
     static let failedKey = "wsp-resume-native-import:failed"
 
-    /// What the import brought over, for the library's toast.
-    private(set) var report: String?
+    /// What the import brought over, for the library's toast, which clears it once shown.
+    var report: String?
     @ObservationIgnored private var running = false
 
     /// What one pass brought over (the toast's items) and the web's resumes that couldn't come
