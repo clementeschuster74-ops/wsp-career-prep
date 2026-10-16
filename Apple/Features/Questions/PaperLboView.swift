@@ -28,7 +28,8 @@ import SwiftUI
 ///   is a system confirmation dialog anchored to the control that asked (a popover from it on iPad),
 ///   with the web's copy and its two buttons: Replace, destructive, and Keep working, the cancel
 ///   and the default action, so Return and Escape keep the estimates as the web's focused Keep
-///   working does. Closing it any way but Replace gives focus back to the control that asked.
+///   working does. Asking closes the keyboard; closing it any way but Replace gives focus back to the
+///   control that asked.
 /// - The estimates are system text fields with the web's border and the system's focus.
 /// - "Assumptions & scoring", "Show calculations" and "See returns sensitivity" are `DisclosureGroup`s
 ///   (the web's `<details>`); the grid's cells are borderless buttons.
@@ -419,7 +420,10 @@ struct PaperLboView: View {
         if solved || (Utils.trim(draft.moicInput).isEmpty && Utils.trim(draft.irrInput).isEmpty) {
             return nextCase(to)
         }
-        // The web's inline Keep working / Replace group, as the system's confirmation dialog.
+        // The web's inline Keep working / Replace group, as the system's confirmation dialog. The
+        // keyboard goes first: on iPhone the dialog is a popover a tap outside keeps working from,
+        // and a tap on the keyboard is not outside it.
+        focus = nil
         replacing.open(to, from: asker)
     }
 
