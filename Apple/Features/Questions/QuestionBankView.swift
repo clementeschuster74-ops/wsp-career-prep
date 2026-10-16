@@ -897,9 +897,10 @@ struct QuestionBankView: View {
         }
     }
 
-    /// The marks' 24 pt glyph in a 30 pt box, growing with the text as the rows' marks do.
+    /// The marks' 24 pt glyph in the prototype's 44 pt circle, which is also the target (the toggle
+    /// draws no padding of its own here), growing with the text as the rows' marks do.
     @ScaledMetric(relativeTo: .title2) private var tagGlyph: CGFloat = 24
-    @ScaledMetric(relativeTo: .title2) private var tagBox: CGFloat = 30
+    @ScaledMetric(relativeTo: .title2) private var tagBox: CGFloat = 44
 
     private func tagIcon<Icon: View>(_ label: String, hint: String, on: Bool, color: Color, toggle: @escaping () -> Void, @ViewBuilder icon: () -> Icon) -> some View {
         let image = icon()
@@ -918,8 +919,11 @@ struct QuestionBankView: View {
         .labelStyle(.iconOnly)
         .buttonBorderShape(.circle)
         .tint(color)
-        .frame(minWidth: 44, minHeight: 44)
         .help(hint)
+        // The icon-only label leaves the toggle unnamed in a List row, so it names itself: the
+        // filter it is ("Weak"), not the rows' "Mark as weak".
+        .accessibilityLabel(Text(verbatim: label))
+        .accessibilityIdentifier("questions.filter.\(label.lowercased())")
         .accessibilityHint(Text(verbatim: hint))
     }
 
