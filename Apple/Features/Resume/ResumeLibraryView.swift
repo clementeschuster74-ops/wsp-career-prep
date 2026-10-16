@@ -103,8 +103,12 @@ struct ResumeLibraryView: View {
             .task { library.open() }
             // The web editor's library, saved jobs and chats come over once (RB-33).
             .task(id: library.phase) { await ResumeWebImport.shared.runOnce() }
-            .onChange(of: ResumeWebImport.shared.report) { _, report in
-                if let report { toast = ResumeToastMessage(text: report) }
+            // Also a report made before this view appeared (an import that finished after a
+            // reconnect or a reopening re-created it), cleared once shown so the next one shows too.
+            .onChange(of: ResumeWebImport.shared.report, initial: true) { _, report in
+                guard let report else { return }
+                toast = ResumeToastMessage(text: report)
+                ResumeWebImport.shared.report = nil
             }
     }
 
