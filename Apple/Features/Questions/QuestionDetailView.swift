@@ -1284,9 +1284,9 @@ private struct QuestionCard: View {
         .onScrollPhaseChange { old, new, context in
             let past = Self.pastEnd(context.geometry)
             if new == .interacting, old != .interacting {
-                pullFromEnd = past >= -1
+                pullFromEnd = StarPull.atEnd(past)
             } else if old == .interacting, new != .interacting {
-                if pullFromEnd, past > 64 { onPullUp() }
+                if StarPull.stars(fromEnd: pullFromEnd, released: past) { onPullUp() }
                 pullFromEnd = false
             }
         }
@@ -2192,6 +2192,17 @@ enum CoachWidth {
 
 /// The question's … menu, in the web's order: Leave a note (Edit your note once there is one), Add
 /// to set…, then Report a problem; on the student's own question, Edit and Delete in its place.
+/// iPhone: when a pull on the card stars its question. `past` is how far the scroll view is pulled
+/// past the end of its content (negative short of it).
+enum StarPull {
+    /// The drag began at the end (within a point), so a further pull is meant.
+    static func atEnd(_ past: CGFloat) -> Bool { past >= -1 }
+
+    /// Released 64 pt past the end, from a drag that began there: a drag that only scrolled to
+    /// the end never stars.
+    static func stars(fromEnd: Bool, released past: CGFloat) -> Bool { fromEnd && past > 64 }
+}
+
 enum QuestionMoreAction: Hashable, Sendable {
     case note, set, edit, delete, report
 
