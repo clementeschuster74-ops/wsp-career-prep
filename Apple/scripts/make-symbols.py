@@ -47,6 +47,9 @@ LUCIDE = [
     "rotate-ccw", "save", "search", "sliders-horizontal", "square", "square-pen", "target", "trash",
     "triangle-alert", "upload", "users-round", "x",
 ]
+# Lucide glyphs the web also draws filled (`fill="currentColor"`: the composer's stop square), as a
+# `.fill` twin with the first element filled.
+LUCIDE_FILL = ["square"]
 # Phosphor's regular outline, each with its duotone `.fill` twin: the lesson icons
 # (src/data/chapters/*.ts) and the rest of the web's Phosphor glyphs.
 PHOSPHOR = [
@@ -220,7 +223,9 @@ def concept_marks():
 
 def main():
     icons = json.loads(subprocess.check_output(["node", "--input-type=module", "-e", DUMP, json.dumps([LUCIDE, PHOSPHOR, PHOSPHOR_FILL])], cwd=ROOT, text=True))
-    symbols = {name: (elements, False) for name, elements in icons.items()} | marks() | coach_mark() | coach_actions() | concept_marks()
+    symbols = {name: (elements, False) for name, elements in icons.items()}
+    symbols |= {f"lucide.{n}.fill": (icons[f"lucide.{n}"], True) for n in LUCIDE_FILL}
+    symbols |= marks() | coach_mark() | coach_actions() | concept_marks()
     contents = {"info": {"author": "xcode", "version": 1}}
     for folder in SOURCES:
         shutil.rmtree(ASSETS / folder, ignore_errors=True)
