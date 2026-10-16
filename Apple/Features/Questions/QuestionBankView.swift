@@ -29,8 +29,9 @@ import SwiftUI
 //   the list's filter field, so it isn't the bar's `.searchable` drawer, which sat above the view
 //   tabs and made the header jump between the tabs that have it and those that don't (senior
 //   review, finding 9). The rest is the design prototype's compact header (clemente 08:15Z, "I
-//   hate how empty it looks"): the view and Topic selects share one line, Mastered, Weak and
-//   Starred one row, and the count its line with Filters at the end, then the Filters chips
+//   hate how empty it looks"): the view and Topic selects share one line, then Mastered, Weak
+//   and Starred as the rows' marks alone (22:11Z) with the count and Filters at the line's end,
+//   then the Filters chips
 //   (accessibility sizes keep the stacked web layout): system toggles and buttons in the shared
 //   outline's boxes (`outlineButton`) and Tab capsules, 44 pt on touch screens.
 // - The view tabs are the system menu picker on phones (clemente, 22:12Z), with the full names.
@@ -830,9 +831,14 @@ struct QuestionBankView: View {
             VStack(alignment: .leading, spacing: 10) {
                 searchField(searchLabel)
                 if dense {
-                    ToolbarFlow(spacing: 8) { stateToggles }
-                    // Always a lead (empty with no questions), so Filters keeps its place.
-                    filterMenu(lead: AnyView(Group { if !lists.questions.isEmpty { countLine(lists) } }))
+                    // The three marks alone at the line's start, the count and Filters at its end
+                    // (clemente 22:11Z, the prototype's "Tag icons on their own"). Always a count
+                    // slot (empty with no questions), so Filters keeps its place.
+                    filterMenu(lead: AnyView(HStack(spacing: 4) {
+                        tagIcons
+                        Spacer(minLength: 8)
+                        if !lists.questions.isEmpty { countLine(lists) }
+                    }))
                 } else {
                     toolbarItems
                 }
@@ -869,6 +875,48 @@ struct QuestionBankView: View {
         } icon: {
             Image(icon: StudyMark.star.symbol)
         }
+    }
+
+    /// iPhone: Mastered, Weak and Starred as the rows' marks alone, 44 pt system button toggles in
+    /// a circle: Icon Muted when off; on, the mark's colour (the crown and star filled, as on the
+    /// rows) on the system's soft tinted circle. Each keeps its name and hint; only colours change.
+    @ViewBuilder private var tagIcons: some View {
+        ForEach(QuestionMeta.TAGS, id: \.id) { option in
+            let ui = TagUI.of(option.id)
+            let on = view.tags.contains(option.id)
+            tagIcon(option.label, hint: ui.hint, on: on, color: Color(ui.mark)) {
+                update { $0.tags = QuestionBank.toggleTag(option.id, in: $0.tags) }
+            } icon: {
+                ui.icon.image(filled: on && ui.filled)
+            }
+        }
+        tagIcon("Starred", hint: "Your saved questions", on: view.starred, color: .markStar) {
+            update { $0.starred.toggle() }
+        } icon: {
+            StarMark(on: view.starred)
+        }
+    }
+
+    private func tagIcon<Icon: View>(_ label: String, hint: String, on: Bool, color: Color, toggle: @escaping () -> Void, @ViewBuilder icon: () -> Icon) -> some View {
+        let image = icon()
+        return Toggle(isOn: Binding(get: { on }, set: { _ in
+            picks += 1
+            toggle()
+        })) {
+            Label { Text(verbatim: label) } icon: {
+                image
+                    .font(.system(size: 24, weight: .regular))
+                    .foregroundStyle(on ? color : Color.iconMuted)
+                    .frame(width: 30, height: 30)
+            }
+        }
+        .toggleStyle(.button)
+        .labelStyle(.iconOnly)
+        .buttonBorderShape(.circle)
+        .tint(color)
+        .frame(minWidth: 44, minHeight: 44)
+        .help(hint)
+        .accessibilityHint(Text(verbatim: hint))
     }
 
     /// A study state as a toggle in the shared outline's box (the web's `stateGroup`,
