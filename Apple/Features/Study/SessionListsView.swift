@@ -306,7 +306,7 @@ struct SessionsOverview: View {
             VStack(alignment: .leading, spacing: 6) {
                 SessionBorderedList {
                     ForEach(Array(items.prefix(all ? items.count : SessionLists.SHOWN).enumerated()), id: \.element.id) { index, item in
-                        if index > 0 { Divider().overlay(Color.cardBorder) }
+                        if index > 0 { Rectangle().fill(.cardBorder).frame(height: 1).accessibilityHidden(true) }
                         SessionPickUpRow(item: item, when: Utils.relativeDay(item.at, now), wide: wide) {
                             router.open(item.to)
                         }
@@ -365,7 +365,7 @@ struct SessionsOverview: View {
         } else {
             SessionBorderedList {
                 ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
-                    if index > 0 { Divider().overlay(Color.cardBorder) }
+                    if index > 0 { Rectangle().fill(.cardBorder).frame(height: 1).accessibilityHidden(true) }
                     SessionFinishedRow(item: item) { router.open(item.to) }
                 }
             }

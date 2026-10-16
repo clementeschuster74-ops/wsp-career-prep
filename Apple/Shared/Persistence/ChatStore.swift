@@ -28,6 +28,15 @@ enum CoachChats {
         var content: String
     }
 
+    /// Where a branched chat came from, with the Coach's own keys: the chat and reply it branched
+    /// at, that chat's title then, and how many of its first messages were copied from it.
+    struct BranchOrigin: Codable, Hashable, Sendable {
+        var sourceThreadId: String
+        var sourceMessageId: String
+        var sourceTitle: String
+        var inheritedMessageCount: Int
+    }
+
     /// A Coach thread, with the Coach's own record keys (`createdAt` and `updatedAt` are ISO 8601
     /// strings, as the Coach stores them). `questionId` is set on a chat about one bank question.
     /// Encodable only: a saved thread is read by `readThread`, which tolerates missing fields.
@@ -40,6 +49,8 @@ enum CoachChats {
         var archived = false
         var questionId: String?
         var messages: [Message] = []
+        /// Set on a branched chat; left out of the record otherwise, as the Coach writes it.
+        var branchOrigin: BranchOrigin?
 
         /// The fields the listing rules read, as a record.
         var listing: Progress.Raw {
@@ -99,7 +110,29 @@ enum CoachChats {
             pinned: r["pinned"]?.boolValue == true,
             archived: r["archived"]?.boolValue == true,
             questionId: r["questionId"]?.stringValue,
-            messages: (r["messages"]?.arrayValue ?? []).compactMap(readMessage)
+            messages: (r["messages"]?.arrayValue ?? []).compactMap(readMessage),
+            branchOrigin: r["branchOrigin"].flatMap { readBranchOrigin($0, thread: id) }
+        )
+    }
+
+    /// A branch origin as the Coach accepts one (its storage's `Og`): ids of 1 to 256 UTF-16 units
+    /// that aren't blank or an object key JavaScript reserves, a title that isn't blank, a whole
+    /// number of inherited messages from 1 up, and not the thread itself. nil otherwise, so the
+    /// chat still reads without its "Branched from" line.
+    static func readBranchOrigin(_ r: Progress.Raw, thread: String) -> BranchOrigin? {
+        func id(_ key: String) -> String? {
+            guard let s = r[key]?.stringValue, !Utils.trim(s).isEmpty, s.utf16.count <= 256,
+                  !["__proto__", "constructor", "prototype"].contains(s)
+            else { return nil }
+            return s
+        }
+        guard let source = id("sourceThreadId"), source != thread, let message = id("sourceMessageId"),
+              let title = r["sourceTitle"]?.stringValue, !Utils.trim(title).isEmpty,
+              let count = r["inheritedMessageCount"]?.numberValue,
+              count >= 1, count <= 9_007_199_254_740_991, count == count.rounded()
+        else { return nil }
+        return BranchOrigin(
+            sourceThreadId: source, sourceMessageId: message, sourceTitle: title, inheritedMessageCount: Int(count)
         )
     }
 
@@ -251,6 +284,8 @@ enum CoachChats {
             if thread.messages.count != (messages?.arrayValue?.count ?? 0) || (messages != nil && messages?.arrayValue == nil) {
                 dropped = true
             }
+            // A branch origin that doesn't read is left out too, so the file is copied aside first.
+            if record["branchOrigin"] != nil && thread.branchOrigin == nil { dropped = true }
             threads.append(thread)
         }
         guard dropped else { return Loaded(threads: threads) }

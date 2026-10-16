@@ -37,13 +37,14 @@ import SwiftUI
 //
 // iPhone (compact width), against the web at 375 px: what moved and why.
 // - The web's 52 px top bar and its full-screen Menu become the system bottom tab bar (owner,
-//   2026-10-15; clemente's mockup): Home, Questions, AI Coach, Explore, then Search at the
-//   trailing end. The destinations are one tap away instead of two (Menu, then the item) and
-//   always visible.
+//   2026-10-15; clemente's mockup): AI Coach, Questions, Home in the centre as the key action
+//   (clemente, 2026-10-16), Explore, then Search at the trailing end. The destinations are one
+//   tap away instead of two (Menu, then the item) and always visible.
 // - The menu's Search row and its Pinned and History lists (three rows each, only when not empty)
 //   are the Search tab (`Tab(role: .search)`: SearchView in its own NavigationStack, with
 //   Sidebar.swift's ChatHistorySections), where the search that finds the rest already is. Its
-//   field is the tab view's (`searchable` with `.searchTabSelection`, Apple's recipe): selecting
+//   field is the Search tab's own (`searchable` on its stack, so no other tab root carries it;
+//   `.searchTabSelection` on the tab view): selecting
 //   the tab, or ⌘K on a hardware keyboard, opens it focused, and dismissing it returns to the tab
 //   it came from as it was, as the web's palette closes. A result opens in its own tab (the
 //   selection follows `router.page`; any navigation, `Router.navigations`, closes Search and
@@ -622,7 +623,7 @@ private struct CompactShell: View {
 
     var body: some View {
         TabView(selection: selection) {
-            ForEach(Page.allCases.filter(\.isTab), id: \.self) { page in
+            ForEach(Page.phoneTabs, id: \.self) { page in
                 Tab(value: ShellRules.CompactTab.page(page)) {
                     if page == .coach {
                         coachStack
@@ -648,20 +649,22 @@ private struct CompactShell: View {
                 NavigationStack {
                     SearchView(query: $searchQuery, onOpenLesson: openLesson)
                 }
+                // The search tab's field, on this tab's stack only: on the tab view, iOS also drew
+                // it under every other tab root's large title, pushing Home's first screen down
+                // (clemente, 2026-10-16). It keeps the system search field's own input traits:
+                // turning autocorrection off here would reach the Search tab's other fields.
+                .searchable(text: $searchQuery, isPresented: $searchPresented, prompt: Text("Search your history"))
+                // The keyboard's Search key opens the first row, as Enter does on the web.
+                .onSubmit(of: .search) {
+                    openFirstResult(
+                        searchQuery, progress: progress, chats: chatStore, in: content,
+                        router: router, bridge: bridge, openLesson: openLesson)
+                }
             }
         }
-        // The search tab's field, on the tab view as Apple's recipe has it: selecting Search
-        // activates it (the cursor in the field, as the web's palette always opens), and dismissing
-        // it reselects the tab it came from (`ShellRules.closesSearch`). It keeps the system search
-        // field's own input traits: turning autocorrection off here would reach every tab's fields.
-        .searchable(text: $searchQuery, isPresented: $searchPresented, prompt: Text("Search your history"))
+        // Selecting Search activates its field (the cursor in it, as the web's palette always
+        // opens), and dismissing it reselects the tab it came from (`ShellRules.closesSearch`).
         .tabViewSearchActivation(.searchTabSelection)
-        // The keyboard's Search key opens the first row, as Enter does on the web.
-        .onSubmit(of: .search) {
-            openFirstResult(
-                searchQuery, progress: progress, chats: chatStore, in: content,
-                router: router, bridge: bridge, openLesson: openLesson)
-        }
         #if os(iOS)
         // `.onScrollDown` is iOS only.
         .tabBarMinimizeBehavior(.onScrollDown)
@@ -796,7 +799,7 @@ struct NewConversationItem: ToolbarContent {
         }
         ToolbarItem(placement: .primaryAction) {
             Button(action: action) {
-                Image(systemName: "square.and.pencil")
+                Image(icon: "lucide.square-pen")
             }
             .accessibilityLabel("New conversation")
             .help("New conversation")
