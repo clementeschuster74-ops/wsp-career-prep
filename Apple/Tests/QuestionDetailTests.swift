@@ -134,6 +134,16 @@ struct QuestionDetailTests {
         #expect(store.state.tags["acc-x-1"] == nil)
     }
 
+    /// The iPhone card's pull to star: only from the end, and only past 64 pt.
+    @Test func aPullStarsOnlyFromTheEndAndPast64() {
+        #expect(StarPull.atEnd(0))
+        #expect(StarPull.atEnd(-0.5))
+        #expect(!StarPull.atEnd(-40))
+        #expect(!StarPull.stars(fromEnd: StarPull.atEnd(-300), released: 120))
+        #expect(!StarPull.stars(fromEnd: true, released: 64))
+        #expect(StarPull.stars(fromEnd: StarPull.atEnd(0), released: 65))
+    }
+
     @Test func theMoreMenuOffersNoteSetThenReport() {
         #expect(QuestionMoreAction.actions(own: false).map { $0.label(hasNote: false) } == ["Leave a note", "Add to set…", "Report a problem"])
         #expect(QuestionMoreAction.actions(own: true).map { $0.label(hasNote: false) } == ["Leave a note", "Add to set…", "Edit question", "Delete question"])
