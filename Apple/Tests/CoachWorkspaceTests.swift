@@ -622,5 +622,6 @@ struct CoachWorkspaceTests {
         // Right under a paragraph, --- underlines it as a heading, as remark reads it.
         #expect(CoachRichText.blocks("Valuation\n---\nText") == [.heading("Valuation"), .paragraph("Text")])
         #expect(MessageRow.plain("One\n\n---\n\n> Quoted\n>\n> two") == "One\n\nQuoted\n\ntwo")
+        #expect(MessageRow.plain("Valuation\n--\nText") == "Valuation\nText")
     }
 }
