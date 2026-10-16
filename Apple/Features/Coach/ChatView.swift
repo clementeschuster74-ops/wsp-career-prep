@@ -1052,20 +1052,20 @@ struct MessageRow: View {
                         copied += 1
                         copies += 1
                     } label: {
-                        actionIcon(justCopied ? "checkmark" : "doc.on.doc")
+                        actionIcon(justCopied ? "web.check" : "web.copy")
                     }
                     .buttonStyle(.borderless)
                     .accessibilityLabel(justCopied ? "Response copied" : "Copy response")
                     .help(justCopied ? "Response copied" : "Copy response")
                     ShareLink(item: Self.plain(message.content), subject: Text("Wall Street Prep Coach response")) {
-                        actionIcon("square.and.arrow.up")
+                        actionIcon("web.share")
                     }
                     .buttonStyle(.borderless)
                     .accessibilityLabel("Share response")
                     .help("Share response")
                     if let onRegenerate {
                         Button(action: onRegenerate) {
-                            actionIcon("arrow.clockwise")
+                            actionIcon("web.regenerate")
                         }
                         .buttonStyle(.borderless)
                         .accessibilityLabel("Regenerate response")
@@ -1076,14 +1076,14 @@ struct MessageRow: View {
                         Text("Today, \(Date.now.formatted(date: .omitted, time: .shortened))")
                         if let onBranch {
                             Button(action: onBranch) {
-                                Label("Branch in new chat", systemImage: "arrow.triangle.branch")
+                                Label("Branch in new chat", icon: "web.branch")
                             }
                         }
                         Button(action: onRead) {
-                            Label(reading ? "Stop reading" : "Read aloud", systemImage: reading ? "stop" : "speaker.wave.2")
+                            Label(reading ? "Stop reading" : "Read aloud", icon: reading ? "web.stop" : "web.read")
                         }
                     } label: {
-                        actionIcon("ellipsis")
+                        actionIcon("web.more")
                     }
                     .menuStyle(.button)
                     .menuIndicator(.hidden)
@@ -1112,7 +1112,7 @@ struct MessageRow: View {
     private var versions: some View {
         HStack(spacing: 0) {
             Button { onVersion(version - 1) } label: {
-                actionIcon("chevron.left")
+                actionIcon("web.chevron-left")
             }
             .buttonStyle(.borderless)
             .disabled(version == 0)
@@ -1123,7 +1123,7 @@ struct MessageRow: View {
                 .monospacedDigit()
                 .foregroundStyle(.muted)
             Button { onVersion(version + 1) } label: {
-                actionIcon("chevron.right")
+                actionIcon("web.chevron-right")
             }
             .buttonStyle(.borderless)
             .disabled(version == versionCount - 1)
@@ -1137,27 +1137,37 @@ struct MessageRow: View {
     /// One action's icon, Icon Muted in a 44 pt square (the bundle's 32 px buttons, at Apple's
     /// target size).
     private func actionIcon(_ symbol: String) -> some View {
-        Image(systemName: symbol)
+        Image(icon: symbol)
             .foregroundStyle(.iconMuted)
             .frame(width: 44, height: 44)
             .contentShape(.rect)
     }
 
     /// A response as plain words, for Share and Read aloud: the Markdown's inline marks, heading
-    /// hashes, bullets and code fences dropped, its line breaks and list numbers kept.
+    /// hashes, bullets and code fences dropped, math as text (`CoachMath`), its line breaks and list
+    /// numbers kept.
     nonisolated static func plain(_ markdown: String) -> String {
+        var inMath = false
         let lines = markdown.components(separatedBy: "\n").compactMap { line -> String? in
             let t = line.trimmingCharacters(in: .whitespaces)
             if t.hasPrefix("```") { return nil }
+            if t == "$$" {
+                inMath.toggle()
+                return nil
+            }
+            if inMath { return CoachMath.text(t) }
+            if let formulas = CoachMath.display(t) { return formulas.map(CoachMath.text).joined(separator: "\n") }
+            // Rules and setext underlines are drawn, not words.
+            if t.contains(/^([-*_])(\s*\1){2,}$|^[-=]+$/) { return nil }
             var rest = Substring(t)
-            if let r = rest.range(of: #"^(#{1,6}|[-*+])\s+"#, options: .regularExpression) {
+            if let r = rest.range(of: #"^((#{1,6}|[-*+])\s+|>\s?)"#, options: .regularExpression) {
                 rest = rest[r.upperBound...]
             }
             return (try? AttributedString(
-                markdown: String(rest), options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
+                markdown: CoachMath.inline(String(rest)), options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
                 .map { String($0.characters) } ?? String(rest)
         }
-        return lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+        return lines.joined(separator: "\n").replacing(/\n{3,}/, with: "\n\n").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     static func copy(_ text: String) {
@@ -1222,8 +1232,9 @@ private struct BranchOriginLine: View {
     }
 }
 
-/// The Coach's rich responses: headings, bulleted and numbered lists, code blocks and paragraphs
-/// with inline Markdown (bold, italic, code, links), at Body size in Ink.
+/// The Coach's rich responses: headings, bulleted and numbered lists, code blocks, display math
+/// and paragraphs with inline Markdown (bold, italic, code, links) and math (`CoachMath`), at Body
+/// size in Ink.
 struct CoachRichText: View {
     let text: String
 
@@ -1231,6 +1242,12 @@ struct CoachRichText: View {
         case heading(String)
         case item(marker: String, text: String)
         case code(String)
+        /// A `$$…$$` formula, as TeX.
+        case math(String)
+        /// A `>` quote's lines (a blank one parts paragraphs).
+        case quote(String)
+        /// A `---` thematic break.
+        case rule
         case paragraph(String)
     }
 
@@ -1251,6 +1268,24 @@ struct CoachRichText: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(12)
                         .background(.row, in: .rect(cornerRadius: 8))
+                case .math(let tex):
+                    // Centred on its own line in a serif, as KaTeX sets display math.
+                    Text(CoachMath.text(tex))
+                        .font(.system(.body, design: .serif))
+                        .multilineTextAlignment(.center)
+                        .frame(maxWidth: .infinity)
+                case .quote(let lines):
+                    // The bundle's .coach-rich-text blockquote: a 2 px line-strong frame, 16 px
+                    // corners, the page fill and muted words.
+                    inline(lines)
+                        .foregroundStyle(.muted)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 12)
+                        .padding(.horizontal, 16)
+                        .background(.page, in: .rect(cornerRadius: 16))
+                        .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(.controlBorder, lineWidth: 2) }
+                case .rule:
+                    Divider().accessibilityHidden(true)
                 case .paragraph(let line):
                     inline(line)
                 }
@@ -1265,6 +1300,7 @@ struct CoachRichText: View {
 
     private func inline(_ line: String) -> Text {
         let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        let line = CoachMath.inline(line)
         return Text((try? AttributedString(markdown: line, options: options)) ?? AttributedString(line))
     }
 
@@ -1274,9 +1310,13 @@ struct CoachRichText: View {
         var blocks: [Block] = []
         var paragraph: [String] = []
         var code: [String]?
+        var math: [String]?
+        var quote: [String] = []
         func flush() {
             if !paragraph.isEmpty { blocks.append(.paragraph(paragraph.joined(separator: "\n"))) }
             paragraph = []
+            if !quote.isEmpty { blocks.append(.quote(quote.joined(separator: "\n"))) }
+            quote = []
         }
         for raw in text.components(separatedBy: "\n") {
             let line = raw.trimmingCharacters(in: .whitespaces)
@@ -1289,9 +1329,38 @@ struct CoachRichText: View {
                 }
                 continue
             }
+            if let open = math {
+                if line.hasSuffix("$$") {
+                    blocks.append(.math((open + [String(line.dropLast(2))]).joined(separator: "\n")
+                        .trimmingCharacters(in: .whitespacesAndNewlines)))
+                    math = nil
+                } else {
+                    math = open + [line]
+                }
+                continue
+            }
+            if let match = line.firstMatch(of: /^>\s?(.*)$/) {
+                if !paragraph.isEmpty { flush() }
+                quote.append(String(match.1))
+                continue
+            }
+            if !quote.isEmpty { flush() }
             if line.hasPrefix("```") {
                 flush()
                 code = []
+            } else if line.contains(/^[-=]+$/), !paragraph.isEmpty {
+                // A setext underline: the paragraph above is a heading, as remark reads it.
+                blocks.append(.heading(paragraph.joined(separator: " ")))
+                paragraph = []
+            } else if line.contains(/^([-*_])(\s*\1){2,}$/) {
+                flush()
+                blocks.append(.rule)
+            } else if let formulas = CoachMath.display(line) {
+                flush()
+                blocks += formulas.map(Block.math)
+            } else if line.hasPrefix("$$") {
+                flush()
+                math = [String(line.dropFirst(2))]
             } else if line.isEmpty {
                 flush()
             } else if let match = line.firstMatch(of: /^#{1,6}\s+(.+)$/) {
@@ -1308,6 +1377,7 @@ struct CoachRichText: View {
             }
         }
         if let code { blocks.append(.code(code.joined(separator: "\n"))) }
+        if let math { blocks.append(.math(math.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines))) }
         flush()
         return blocks
     }

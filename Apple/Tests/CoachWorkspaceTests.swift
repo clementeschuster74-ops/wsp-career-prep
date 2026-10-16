@@ -181,6 +181,23 @@ struct CoachWorkspaceTests {
     @Test func aResponseIsSharedAndReadAsPlainWords() {
         let md = "## Steps\n- **Add** back D&A\n1. Find `EBITDA`\n```\nx\n```\nSee [the guide](https://a.test)."
         #expect(MessageRow.plain(md) == "Steps\nAdd back D&A\n1. Find EBITDA\nx\nSee the guide.")
+        #expect(MessageRow.plain("Margin is $\\frac{a}{b}$.\n$$x^{2}$$\n$$\n\\pi r^2\n$$") == "Margin is a/b.\nx²\nπ r²")
+    }
+
+    @Test func theCoachsMathReadsAsText() {
+        #expect(CoachMath.text(#"EBITDA = Revenue - Operating\ Expenses\ (excluding\ D\&A)"#)
+            == "EBITDA = Revenue - Operating Expenses (excluding D&A)")
+        #expect(CoachMath.text(#"\text{EV} = \frac{\text{FCF}}{WACC - g} \times 10^{3}"#) == "EV = FCF/(WACC - g) × 10³")
+        #expect(CoachMath.text(#"PV = \frac{CF_t}{(1+r)^{t}}"#) == "PV = CFₜ/((1+r)^t)")
+        // Inline: TeX between dollars is math; money stays money.
+        #expect(CoachMath.inline(#"Margin is $\frac{a}{b}$ while it costs $5 and $10."#) == "Margin is a/b while it costs $5 and $10.")
+        #expect(CoachRichText.blocks("Before\n$$x^2$$\n$$\n\\pi r^2\n$$") == [.paragraph("Before"), .math("x^2"), .math("\\pi r^2")])
+        // A block's rows stay on their own lines: its own lines, a \\ break, an aligned environment.
+        let rows = CoachRichText.blocks("$$\nEBIT = EBITDA - D\\&A\nEBITDA = EBIT + D\\&A\n$$")
+        #expect(rows.map { if case .math(let tex) = $0 { CoachMath.text(tex) } else { "" } } == ["EBIT = EBITDA - D&A\nEBITDA = EBIT + D&A"])
+        // Two display formulas on one line are two centred blocks.
+        #expect(CoachRichText.blocks("$$a = b$$ $$c = d$$") == [.math("a = b"), .math("c = d")])
+        #expect(CoachMath.text(#"\begin{aligned} a &= b \\ c &= d \end{aligned}"#) == "a = b\nc = d")
     }
 
     @Test func startersSendTheRolesPlanOrTheirWordsAndTheMockDrillSendsNothing() {
@@ -596,5 +613,15 @@ struct CoachWorkspaceTests {
             .heading("Web sources"), .item(marker: "1.", text: "[A](<https://a.test>)"), .item(marker: "•", text: "one"),
             .paragraph("Para\nline"), .code("code"),
         ])
+    }
+
+    @Test func aRuleAndAQuoteAreDrawnNotTyped() {
+        #expect(CoachRichText.blocks("One\n\n---\n\n> Quoted\n> on\n>\n> two\nAfter\n* * *") == [
+            .paragraph("One"), .rule, .quote("Quoted\non\n\ntwo"), .paragraph("After"), .rule,
+        ])
+        // Right under a paragraph, --- underlines it as a heading, as remark reads it.
+        #expect(CoachRichText.blocks("Valuation\n---\nText") == [.heading("Valuation"), .paragraph("Text")])
+        #expect(MessageRow.plain("One\n\n---\n\n> Quoted\n>\n> two") == "One\n\nQuoted\n\ntwo")
+        #expect(MessageRow.plain("Valuation\n--\nText") == "Valuation\nText")
     }
 }
