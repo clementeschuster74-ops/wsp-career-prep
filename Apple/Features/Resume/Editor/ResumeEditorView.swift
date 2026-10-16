@@ -52,13 +52,13 @@ struct ResumeEditorView: View {
 
     var body: some View {
         TabView(selection: $tab) {
-            SwiftUI.Tab("Resume", systemImage: "doc.text", value: Tab.resume) {
+            SwiftUI.Tab("Resume", image: "web.rb-phone-resume", value: Tab.resume) {
                 page { ResumeOutlineView() }
             }
-            SwiftUI.Tab("Design", image: "lucide.sliders-horizontal", value: Tab.design) {
+            SwiftUI.Tab("Design", image: "web.rb-phone-design", value: Tab.design) {
                 page { ResumeDesignView() }
             }
-            SwiftUI.Tab("Preview", systemImage: "eye", value: Tab.preview) {
+            SwiftUI.Tab("Preview", image: "web.rb-preview", value: Tab.preview) {
                 page { ResumePreviewView() }
             }
         }
@@ -144,7 +144,7 @@ struct ResumeEditorView: View {
                     library.endTextEdit()
                     onClose()
                 } label: {
-                    Label("Back to resumes", systemImage: "chevron.left")
+                    Label("Back to resumes", icon: "web.rb-back")
                 }
                 .labelStyle(.iconOnly)
             }
@@ -161,8 +161,8 @@ struct ResumeEditorView: View {
         Menu {
             Section("Download resume") {
                 ForEach(ResumeFile.Format.allCases, id: \.self) { format in
-                    Button(format.menuLabel, systemImage: format == .pdf ? "doc.richtext" : "doc.text") {
-                        Task { await build(format) }
+                    Button { Task { await build(format) } } label: {
+                        Label(format.menuLabel, icon: format == .pdf ? "web.rb-export-pdf" : "web.rb-export-docx")
                     }
                 }
             }
@@ -170,7 +170,7 @@ struct ResumeEditorView: View {
             if building != nil {
                 ProgressView().accessibilityLabel("Download")
             } else {
-                Label("Download", systemImage: "arrow.down.to.line")
+                Label("Download", icon: "web.rb-download")
             }
         }
         .disabled(building != nil || library.current == nil)
@@ -197,33 +197,41 @@ struct ResumeEditorView: View {
     private var actions: some View {
         Menu {
             ControlGroup {
-                Button("Undo", systemImage: "arrow.uturn.backward") { undo(redo: false) }
+                Button { undo(redo: false) } label: { Label("Undo", icon: "web.rb-undo") }
                     .disabled(!library.canUndo)
-                Button("Redo", systemImage: "arrow.uturn.forward") { undo(redo: true) }
+                Button { undo(redo: true) } label: { Label("Redo", icon: "web.rb-redo") }
                     .disabled(!library.canRedo)
-                Button("Rename", systemImage: "pencil") {
+                Button {
                     library.endTextEdit()
                     title = library.current?.text("title") ?? ""
                     renaming = true
+                } label: {
+                    Label("Rename", icon: "web.rb-menu-rename")
                 }
             }
-            Button("Duplicate resume", systemImage: "doc.on.doc") {
+            Button {
                 library.endTextEdit()
                 if skipDuplicateConfirmation { duplicate() } else { duplicating = true }
+            } label: {
+                Label("Duplicate resume", icon: "web.rb-menu-duplicate")
             }
-            Button("Save version", systemImage: "clock.arrow.circlepath") {
+            Button {
                 library.endTextEdit()
                 versionName = ""
                 naming = true
+            } label: {
+                Label("Save version", icon: "web.rb-menu-save-version")
             }
             Divider()
-            Button("Delete resume", systemImage: "trash", role: .destructive) {
+            Button(role: .destructive) {
                 library.endTextEdit()
                 deleting = true
+            } label: {
+                Label("Delete resume", icon: "web.rb-menu-delete")
             }
             .disabled(library.resumes.count == 1)
         } label: {
-            Label("Resume actions", systemImage: "ellipsis")
+            Label("Resume actions", icon: "web.rb-more")
         }
     }
 

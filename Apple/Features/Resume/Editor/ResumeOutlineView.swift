@@ -45,10 +45,12 @@ struct ResumeOutlineView: View {
                         ResumeNodes.visibilityButton(section) { toggle(section.nodeID) }
                     }
                     .contextMenu {
-                        Button("Rename section", systemImage: "pencil") {
+                        Button {
                             library.endTextEdit()
                             sectionTitle = section.text("title")
                             renaming = section.nodeID
+                        } label: {
+                            Label("Rename section", icon: "web.rb-rename")
                         }
                         ResumeNodes.visibilityButton(section) { toggle(section.nodeID) }
                         Button("Delete section", systemImage: "trash", role: .destructive) { askDelete(section.nodeID) }

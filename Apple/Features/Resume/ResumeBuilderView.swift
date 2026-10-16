@@ -187,7 +187,7 @@ struct ResumeBuilderView: View {
 
     /// Lucide FileText at the web's `size-8`, text-muted.
     private var fileIcon: some View {
-        Image(systemName: "doc.text")
+        Image(icon: "lucide.file-text")
             .font(.system(size: 32))
             .foregroundStyle(.muted)
     }
