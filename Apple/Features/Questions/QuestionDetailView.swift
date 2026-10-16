@@ -37,10 +37,11 @@ import SwiftUI
 // vertical axis between the question and the answer (a cross-fade with Reduce Motion) (a quiet "Tap
 // to see the answer" button at its foot while closed; VoiceOver has Show and Hide answer actions),
 // and every action sits in one icon bar at its foot: Mastered, Star, Weak, the Coach (the drill)
-// and "…". A swipe left or right moves one card through the open set (a system view-aligned scroll
-// view over the walk, the neighbours peeking in at the edges, drawn closed and a little shorter;
-// until the first swipe the first card nudges left once and a line under it says to swipe); nothing
-// wraps, and a swipe past either end bounces back with a note. A pull up that starts at the card's
+// and "…". A swipe left or right moves one card through the open set like a dating app's stack
+// (the card follows the finger, turning a little, and flies off past a third of the width or on a
+// flick, the next card rising from under it; a cross-fade with Reduce Motion; until the first swipe
+// the first card nudges left once and a line under it says to swipe); nothing wraps, and a swipe
+// past either end springs back with a note. A pull up that starts at the card's
 // end and goes past it stars or unstars the question: the inner scroll view's own bounce, read when
 // the finger lifts, so no hand-made gesture competes with scrolling, and a drag that only reaches
 // the end of a long answer never stars. Shortcuts and the card's side edges are not shown, as the
@@ -117,8 +118,9 @@ struct QuestionDetailView: View {
     @State private var confirm: Confirm?
     @State private var titleOpacity: Double = 1
     @State private var pageWidth: CGFloat = 0
-    /// iPhone: the question the paging scroll view shows, by id (`pages`).
-    @State private var paged: String?
+    /// iPhone: how far the deck's top card is dragged sideways, and the deck's width (`pages`).
+    @State private var drag: CGFloat = 0
+    @State private var deckWidth: CGFloat = 390
     /// A swipe moved on: the new question is already in place, so its title doesn't fade in.
     @State private var swiped = false
     /// iPhone: the short note over the deck (a pull-up star, or a swipe past either end), and a
@@ -253,7 +255,7 @@ struct QuestionDetailView: View {
 
     /// The question's column: the card centered in the room under the bar.
     @ViewBuilder private func main(_ walk: QuestionWalk) -> some View {
-        QuestionColumn(openID: walk.open.id, paged: walk.index != nil) {
+        QuestionColumn(openID: walk.open.id) {
             QuestionCard(
                 walk: walk,
                 revealed: shownFor == walk.open.id,
@@ -287,8 +289,7 @@ struct QuestionDetailView: View {
         }
     }
 
-    /// iPhone: the deck. The cards slide sideways with their neighbours peeking in (`pages`), each
-    /// with its icon bar at its foot.
+    /// iPhone: the deck. The open card on top of the stack (`pages`), its icon bar at its foot.
     @ViewBuilder private func deck(_ walk: QuestionWalk) -> some View {
         VStack(spacing: 0) {
             if walk.index != nil { pages(walk) } else { main(walk) }
@@ -315,48 +316,46 @@ struct QuestionDetailView: View {
         }
     }
 
-    /// iPhone: the walk as cards a swipe moves between, one at a time, the system's view-aligned
-    /// scroll view with the neighbours peeking 18 pt in at the edges, a little shorter. The open question is
-    /// the live card; its neighbours show the same card closed, for the swipe only, and become the
-    /// live card once it lands. Nothing wraps: past either end the scroll view's own bounce pulls
-    /// back, and the note says it was the first or last question.
+    /// iPhone: the walk as a stack of cards, swiped like a dating app's (clemente 09:13Z). The open
+    /// question is the live card on top; under it, a little smaller, the card a swipe would bring
+    /// (the next one, or the previous one while dragging right), drawn closed. The top card follows
+    /// a sideways drag, turning a little about its foot; let go past a third of the width, or flung,
+    /// it flies off and the card under it rises into place. Short of that it springs back, and past
+    /// either end it only stretches and the note says it was the first or last question. With
+    /// Reduce Motion the card stays put and the next one cross-fades in. Vertical drags stay the
+    /// card's own scrolling (and its pull-up star); taps still turn it over.
     private func pages(_ walk: QuestionWalk) -> some View {
-        ScrollView(.horizontal) {
-            LazyHStack(spacing: 8) {
-                ForEach(walk.list, id: \.id) { y in
-                    Group {
-                        if y.id == walk.open.id {
-                            main(walk)
-                        } else if let near = QuestionWalk(
-                            number: y.number, view: view, role: roles.role, depth: roles.depth,
-                            state: progress.state, catalog: content
-                        ) {
-                            NeighborPage(walk: near)
-                        }
-                    }
-                    .containerRelativeFrame(.horizontal)
-                    // The neighbours a little shorter, at full strength, so they read as more cards.
-                    .scrollTransition(.interactive, axis: .horizontal) { card, phase in
-                        card.scaleEffect(y: 1 - 0.05 * min(1, abs(phase.value)))
-                    }
-                }
+        let dx = drag + nudge
+        let toward = dx > 0 ? walk.neighbor(-1) : walk.neighbor(1)
+        let lift = min(1, abs(dx) / max(1, deckWidth / 3))
+        return ZStack {
+            if let toward, let under = QuestionWalk(
+                number: toward.number, view: view, role: roles.role, depth: roles.depth,
+                state: progress.state, catalog: content
+            ) {
+                NeighborPage(walk: under)
+                    .scaleEffect(0.94 + 0.06 * lift)
+                    .offset(y: 14 * (1 - lift))
+                    .id(toward.id)
             }
-            .scrollTargetLayout()
-            .offset(x: nudge)
+            main(walk)
+                .id(walk.open.id)
+                .offset(x: dx)
+                .rotationEffect(.degrees(Double(min(14, max(-14, dx / 22)))), anchor: .bottom)
+                .transition(.opacity)
         }
-        .contentMargins(.horizontal, 26, for: .scrollContent)
-        .scrollTargetBehavior(.viewAligned(limitBehavior: .alwaysByOne))
-        .scrollPosition(id: $paged)
-        .scrollIndicators(.hidden)
-        // The card's shadow is drawn whole; the screen's edges clip the neighbours.
-        .scrollClipDisabled()
-        .onScrollPhaseChange { old, new, context in
-            guard old == .interacting, new != .interacting else { return }
-            let g = context.geometry
-            let start = g.contentOffset.x + g.contentInsets.leading
-            let end = max(0, g.contentSize.width + g.contentInsets.leading + g.contentInsets.trailing - g.containerSize.width)
-            if let note = DeckNote.edge(beforeFirst: -start, pastLast: start - end) { show(note) }
-        }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { deckWidth = $0 }
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 20)
+                .onChanged { value in
+                    // Sideways only: a vertical drag is the card's scrolling.
+                    guard !reduceMotion, abs(value.translation.width) > abs(value.translation.height) || drag != 0 else { return }
+                    let t = value.translation.width
+                    let open = t > 0 ? walk.neighbor(-1) : walk.neighbor(1)
+                    drag = open == nil ? t * 0.3 : t
+                }
+                .onEnded { value in fling(walk, value) }
+        )
         // VoiceOver's three-finger swipe steps too.
         .accessibilityScrollAction { edge in
             switch edge {
@@ -365,7 +364,6 @@ struct QuestionDetailView: View {
             default: break
             }
         }
-        .onAppear { paged = walk.open.id }
         // Until the first swipe, the first card slides 46 pt left and springs back once, half a
         // second after the deck opens (never with Reduce Motion).
         .task {
@@ -375,13 +373,36 @@ struct QuestionDetailView: View {
                 withAnimation(.spring(duration: 0.5, bounce: 0.35)) { nudge = 0 }
             }
         }
-        // Next, Back, Contents or the filters moved on: the cards follow.
-        .onChange(of: walk.open.id) { paged = walk.open.id }
-        .onChange(of: paged) { _, id in
-            guard let id, id != walk.open.id, let y = walk.list.first(where: { $0.id == id }) else { return }
-            swiped = true
-            hasSwiped = true
-            go(walk, to: y)
+    }
+
+    /// The end of a deck drag: past a third of the width (or a fast flick, by where the drag was
+    /// heading), the card flies off and the one under it takes its place; otherwise it springs back.
+    private func fling(_ walk: QuestionWalk, _ value: DragGesture.Value) {
+        let t = value.translation.width
+        let heading = value.predictedEndTranslation.width
+        guard abs(t) > abs(value.translation.height) || drag != 0 else { return }
+        let past = abs(t) > deckWidth / 3 || abs(heading) > deckWidth * 0.8
+        let target = t > 0 ? walk.neighbor(-1) : walk.neighbor(1)
+        guard past, let target else {
+            if past || abs(t) > 32, let note = DeckNote.edge(beforeFirst: walk.neighbor(-1) == nil ? t : 0, pastLast: walk.neighbor(1) == nil ? -t : 0) {
+                show(note)
+            }
+            withAnimation(.spring(duration: 0.4, bounce: 0.3)) { drag = 0 }
+            return
+        }
+        swiped = true
+        hasSwiped = true
+        if reduceMotion {
+            withAnimation(.easeInOut(duration: 0.25)) { go(walk, to: target) }
+            return
+        }
+        withAnimation(.easeIn(duration: 0.2)) { drag = (t > 0 ? 1 : -1) * deckWidth * 1.5 } completion: {
+            var still = Transaction()
+            still.disablesAnimations = true
+            withTransaction(still) {
+                go(walk, to: target)
+                drag = 0
+            }
         }
     }
 
@@ -1020,11 +1041,9 @@ struct QuestionWalk {
 /// The question's column. iPad and Mac: the card centered in the room under the bar, as the web's
 /// `margin-block: auto`, a revealed answer growing it from there; back at the top for each
 /// question. iPhone: the card fills the room and stays put (the prototype's Question card), its
-/// question and answer scrolling inside it; in the deck (`paged`) the scroll view's margins set
-/// its sides.
+/// question and answer scrolling inside it.
 private struct QuestionColumn<Card: View>: View {
     let openID: String
-    var paged = false
     @ViewBuilder let card: Card
 
     @Environment(\.isRegularWidth) private var regular
@@ -1032,7 +1051,7 @@ private struct QuestionColumn<Card: View>: View {
     var body: some View {
         if regular { column } else {
             card
-                .padding(.horizontal, paged ? 0 : 16)
+                .padding(.horizontal, 16)
                 .padding(.top, 8)
                 .padding(.bottom, 4)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -1072,7 +1091,7 @@ private struct NeighborPage: View {
     @AccessibilityFocusState private var titleFocused: Bool
 
     var body: some View {
-        QuestionColumn(openID: walk.open.id, paged: true) {
+        QuestionColumn(openID: walk.open.id) {
             QuestionCard(
                 walk: walk, revealed: false, fullOpen: false, waysOpen: false, drilling: false,
                 titleOpacity: 1, titleFocused: $titleFocused, focus: $focus,
