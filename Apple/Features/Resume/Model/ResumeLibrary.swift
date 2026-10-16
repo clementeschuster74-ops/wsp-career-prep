@@ -219,6 +219,9 @@ import os
         recoveryOriginal = nil
     }
 
+    /// Whether changes go to a file (false when the app's folder couldn't be opened: memory only).
+    var persists: Bool { libraryWriter != nil }
+
     /// Writes any save still on its way (the shell's scene-phase flush).
     func flush() {
         libraryWriter?.flush()
