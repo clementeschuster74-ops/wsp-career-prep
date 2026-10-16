@@ -18,6 +18,7 @@ struct ResumeSectionView: View {
     @State private var library = ResumeLibrary.shared
     /// The item just added, opened as the web opens it.
     @State private var added: String?
+    @State private var moving: String?
     @Environment(\.resumeReport) private var report
     @Environment(\.dismiss) private var dismiss
 
@@ -46,6 +47,9 @@ struct ResumeSectionView: View {
         // Undo or a delete elsewhere took the section away: back to the sections.
         .onChange(of: section == nil) { _, gone in if gone { dismiss() } }
         .navigationDestination(item: $added) { id in ResumeEntryView(entryID: id) }
+        .sheet(isPresented: Binding(get: { moving != nil }, set: { if !$0 { moving = nil } })) {
+            if let moving { ResumeMoveSheet(nodeID: moving) }
+        }
     }
 
     private func items(_ section: JSONValue) -> some View {
@@ -71,6 +75,12 @@ struct ResumeSectionView: View {
                     }
                     .contextMenu {
                         ResumeNodes.visibilityButton(entry) { toggle(entry.nodeID) }
+                        if !ResumeNodes.moveTargets(library.current ?? .null, entry.nodeID).isEmpty {
+                            Button(ResumeMoveSheet.menuLabel(entry), systemImage: "arrow.right") {
+                                library.endTextEdit()
+                                moving = entry.nodeID
+                            }
+                        }
                         Button("Delete item", systemImage: "trash", role: .destructive) { remove(entry.nodeID) }
                     }
                 }

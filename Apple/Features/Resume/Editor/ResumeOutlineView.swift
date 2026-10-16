@@ -17,6 +17,9 @@ struct ResumeOutlineView: View {
     @State private var renaming: String?
     @State private var sectionTitle = ""
     @State private var deleting: String?
+    @State private var adding = false
+    /// The section just added, opened as the web focuses it.
+    @State private var added: String?
     /// The web's SKIP_SECTION_DELETE_KEY.
     @AppStorage("ai-resume-builder:skip-section-delete-confirmation:v1") private var skipSectionDelete = false
     @Environment(\.resumeReport) private var report
@@ -63,9 +66,22 @@ struct ResumeOutlineView: View {
                 }
                 #endif
             }
+            Section {
+                Button("Add section", systemImage: "plus") {
+                    library.endTextEdit()
+                    adding = true
+                }
+                .font(.inter(.medium, size: 16, relativeTo: .body))
+                .foregroundStyle(.ink)
+                .listRowBackground(Color.card)
+            }
         }
         .scrollContentBackground(.hidden)
         .background(.page)
+        .sheet(isPresented: $adding) {
+            ResumeAddSectionSheet { added = $0 }
+        }
+        .navigationDestination(item: $added) { id in ResumeSectionView(sectionID: id) }
         .alert("Rename section", isPresented: Binding(get: { renaming != nil }, set: { if !$0 { renaming = nil } })) {
             TextField("Section title", text: $sectionTitle)
             Button("Cancel", role: .cancel) {}

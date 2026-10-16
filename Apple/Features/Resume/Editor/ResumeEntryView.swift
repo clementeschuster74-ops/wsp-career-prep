@@ -22,6 +22,7 @@ struct ResumeEntryView: View {
     let entryID: String
 
     @State private var library = ResumeLibrary.shared
+    @State private var moving: String?
     @Environment(\.resumeReport) private var report
     @Environment(\.dismiss) private var dismiss
 
@@ -76,6 +77,10 @@ struct ResumeEntryView: View {
         .navigationBarTitleDisplayMode(.inline)
         #endif
         .onChange(of: entry == nil) { _, gone in if gone { dismiss() } }
+        .environment(\.resumeMove) { moving = $0 }
+        .sheet(isPresented: Binding(get: { moving != nil }, set: { if !$0 { moving = nil } })) {
+            if let moving { ResumeMoveSheet(nodeID: moving) }
+        }
     }
 
     /// A job's transaction groups, which follow its own bullets.
@@ -122,6 +127,7 @@ struct ResumeEntryView: View {
                 Spacer()
                 Menu {
                     ResumeNodes.visibilityButton(group) { toggle(group.nodeID) }
+                    moveButton(group)
                     Button("Delete item", systemImage: "trash", role: .destructive) { remove(group.nodeID) }
                 } label: {
                     Label("Actions for \(ResumeNodes.label(group))", systemImage: "ellipsis")
@@ -150,6 +156,7 @@ struct ResumeEntryView: View {
                 }
                 .contextMenu {
                     ResumeNodes.visibilityButton(detail) { toggle(detail.nodeID) }
+                    moveButton(detail)
                     Button("Delete item", systemImage: "trash", role: .destructive) { remove(detail.nodeID) }
                 }
             }
@@ -162,6 +169,16 @@ struct ResumeEntryView: View {
         .listRowBackground(Color.card)
     }
 
+    /// The web's Move item, shown only when the item has somewhere to go.
+    @ViewBuilder private func moveButton(_ node: JSONValue) -> some View {
+        if !ResumeNodes.moveTargets(library.current ?? .null, node.nodeID).isEmpty {
+            Button(ResumeMoveSheet.menuLabel(node), systemImage: "arrow.right") {
+                library.endTextEdit()
+                moving = node.nodeID
+            }
+        }
+    }
+
     private func remove(_ id: String) {
         do { try library.remove(id) } catch { report(error.localizedDescription) }
     }
@@ -169,6 +186,11 @@ struct ResumeEntryView: View {
     private func toggle(_ id: String) {
         do { try library.toggleHidden(id) } catch { report(error.localizedDescription) }
     }
+}
+
+extension EnvironmentValues {
+    /// Opens Move to for an item (the entry page's sheet).
+    @Entry var resumeMove: @MainActor (String) -> Void = { _ in }
 }
 
 /// One bullet: its text typed in place, dimmed when hidden, with the web's bullet actions.
@@ -180,6 +202,7 @@ private struct ResumeBulletRow: View {
     @State private var library = ResumeLibrary.shared
     @FocusState private var focused: Bool
     @Environment(\.resumeReport) private var report
+    @Environment(\.resumeMove) private var move
 
     var body: some View {
         let id = bullet.nodeID
@@ -224,6 +247,12 @@ private struct ResumeBulletRow: View {
         let id = bullet.nodeID
         Button("Copy bullet", systemImage: "doc.on.clipboard") { copy() }
         Button("Duplicate bullet", systemImage: "plus.square.on.square") { run { try library.duplicateBullet(id) } }
+        if !ResumeNodes.moveTargets(library.current ?? .null, id).isEmpty {
+            Button(ResumeMoveSheet.menuLabel(bullet), systemImage: "arrow.right") {
+                library.endTextEdit()
+                move(id)
+            }
+        }
         if inJob {
             Button("Move into transaction experience", systemImage: "list.bullet.indent") { run { try library.groupBullet(id) } }
         }
