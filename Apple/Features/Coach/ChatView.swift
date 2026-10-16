@@ -25,13 +25,14 @@ import AppKit
 // is the system navigation bar on every width (`coachBreadcrumb(.ask)`; Apple's guidelines: the
 // system back button and edge swipe at every depth). Back pops to the start screen on its Chat tab,
 // "AI Coach" is the AI Coach tab or sidebar item, and the title is "Chat" (the window title on the
-// Mac). New chat (the Coach header's control) is the bar's one trailing button (the Mac toolbar's
-// primary action); the shell's New conversation isn't repeated beside it.
+// Mac). New chat (the Coach header's control) is the bar's leading button after Back, where
+// ChatGPT's app keeps its pencil (clemente, 2026-10-16); the shell's New conversation isn't
+// repeated beside it.
 //
 // Native touches: the system back button with its long-press history and edge swipe; New chat as a
 // system toolbar button; the system's safe-area bar for the composer, with the scroll edge effect
 // in place of a painted dock; Stop in Send's place while a reply comes in (Esc stops, ⌘↩ sends);
-// Jump to latest message as a system glass button.
+// Jump to latest message as the web's flat round button.
 // Not connected, the Chat shows the Coach's shared state
 // (`CoachNotConnected`: the web's mark, copy, held message, Reconnect and workspace link in the
 // system's `ContentUnavailableView` layout); VoiceOver hears the heading when it shows.
@@ -494,10 +495,13 @@ struct ChatView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.page)
-        // The web's Ask breadcrumb as the navigation bar ("Chat"), with the Coach header's New chat
-        // as its primary action.
-        .coachBreadcrumb(.ask, showsTrailing: model.status != .loading && model.status != .unavailable) {
-            newChat
+        // The web's Ask breadcrumb as the navigation bar ("Chat"); the Coach header's New chat sits
+        // leading, after the back button, where ChatGPT's app keeps its pencil (clemente, 2026-10-16).
+        .coachBreadcrumb(.ask)
+        .toolbar {
+            if model.status != .loading && model.status != .unavailable {
+                ToolbarItem(placement: .navigation) { newChat }
+            }
         }
         .task {
             model.studentContext = { [progress, goals, learner, roles, catalog] in
