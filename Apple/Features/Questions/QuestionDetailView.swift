@@ -333,7 +333,9 @@ struct QuestionDetailView: View {
         let toward = dx > 0 ? walk.neighbor(-1) : walk.neighbor(1)
         let lift = min(1, abs(dx) / max(1, deckWidth / 3))
         return ZStack {
-            if let toward, let under = QuestionWalk(
+            // Built only while a card moves (a drag, a fling, the first-run nudge), so at rest
+            // nothing under the open card is in the tree for VoiceOver or a search to find.
+            if dx != 0 || flying, let toward, let under = QuestionWalk(
                 number: toward.number, view: view, role: roles.role, depth: roles.depth,
                 state: progress.state, catalog: content
             ) {
@@ -341,6 +343,7 @@ struct QuestionDetailView: View {
                     .scaleEffect(0.94 + 0.06 * lift)
                     .offset(y: 14 * (1 - lift))
                     .id(toward.id)
+                    .accessibilityHidden(true)
             }
             main(walk)
                 .id(walk.open.id)
