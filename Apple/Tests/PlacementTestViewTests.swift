@@ -35,6 +35,21 @@ struct PlacementTestViewTests {
         }
     }
 
+    /// The start's four short lines (clemente, 2026-10-16), and the time from the test's length.
+    @Test func startFactsAreShortAndTheTimeIsTheTests() async throws {
+        let catalog = try await ContentStore.shared.content()
+        let full = PlacementCopy.facts(Array(repeating: "x", count: Placement.TEST_SIZE), in: catalog)
+        #expect(full.dropFirst().map(\.title) == ["75 min", "Out loud or typed", "Scored at the end", "Stop whenever you like"])
+        #expect(full.dropFirst().map(\.detail) == [
+            "90 seconds a question, never cut off.",
+            "Dictate or type two to four sentences.",
+            "Right, partly right or wrong on the key points.",
+            "Saved as you go, and counts as practice.",
+        ])
+        // A short list (few questions left for the role): 20 × 90 s.
+        #expect(PlacementCopy.facts(Array(repeating: "x", count: 20), in: catalog)[1].title == "30 min")
+    }
+
     @Test func resetWinsOverPlacementScoringThatFinishesLater() async throws {
         let catalog = try await ContentStore.shared.content()
         let progress = ProgressStore(fileURL: nil)
