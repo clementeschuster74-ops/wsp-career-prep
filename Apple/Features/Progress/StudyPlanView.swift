@@ -104,18 +104,14 @@ enum StudyPlanRules {
     }
 
     /// "6 weeks at 20 a week · made Thu, Oct 15 · planned by AI".
-    static func meta(_ plan: Progress.StudyPlan) -> String {
-        "\(pace(plan)) · made \(made(plan))"
-    }
-
-    /// The bar's subtitle, the start of `meta`: "6 weeks at 20 a week" (P-76: the whole line
-    /// truncates there on a phone).
+    /// The bar's subtitle, the start of the web's meta line: "6 weeks at 20 a week" (P-76: the
+    /// whole line truncates there on a phone).
     static func pace(_ plan: Progress.StudyPlan) -> String {
         let n = plan.weeks.count
         return "\(n) \(n == 1 ? "week" : "weeks") at \(jsNumber(plan.weeklyGoal)) a week"
     }
 
-    /// The rest of `meta`, under the summary: "Oct 15 · planned by AI".
+    /// The rest of the web's line, under the summary after "Made": "Oct 15 · planned by AI".
     static func made(_ plan: Progress.StudyPlan) -> String {
         let by = plan.by == .ai ? "planned by AI" : "planned by rules (the AI planner wasn’t available)"
         return "\(Plan.formatDay(plan.createdAt)) · \(by)"

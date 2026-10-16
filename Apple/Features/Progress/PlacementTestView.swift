@@ -227,7 +227,7 @@ private struct SplitLegend: View {
     let tally: PlacementCopy.Tally
 
     var body: some View {
-        MetaFlow(rowSpacing: 4) {
+        Flow(spacing: 12, rowSpacing: 4) {
             item("Right", tally.right, Color.meter)
             item("Partly right", tally.partly, Color.meter.opacity(0.45))
             item("Wrong", tally.wrong, Color.ink.opacity(0.1))
