@@ -581,22 +581,21 @@ struct ResumeRenderedPage: View {
 @MainActor enum ResumePageRenders {
     private static var images: [JSONValue: Image] = [:]
     private static var recent: [JSONValue] = []
-    private static var rendering = false
     /// The header and the four templates.
     static let kept = 6
 
     static func cached(_ resume: JSONValue) -> Image? { images[resume] }
 
-    /// The page, after any render already running; nil when cancelled or refused.
+    /// The page, after any render already running (`ResumeRenderGate`); nil when cancelled or
+    /// refused.
     static func render(_ resume: JSONValue) async -> Image? {
-        while rendering {
-            try? await Task.sleep(for: .milliseconds(100))
-            if Task.isCancelled { return nil }
+        // Nil inside when the page was rendered while this one waited.
+        let reply = await ResumeRenderGate.run { () async -> ResumeGateway.Reply? in
+            if images[resume] != nil { return nil }
+            return await ResumeGateway.live.file("/api/pdf", .object(["resume": resume]))
         }
         if let image = images[resume] { return image }
-        rendering = true
-        defer { rendering = false }
-        guard case .file(let data) = await ResumeGateway.live.file("/api/pdf", .object(["resume": resume])),
+        guard case .file(let data)?? = reply,
               let page = PDFDocument(data: data)?.page(at: 0)
         else { return nil }
         let bounds = page.bounds(for: .mediaBox).size
