@@ -5,7 +5,9 @@ import WebKit
 // Networking, the gateway's editor in a first-party web view, or the web's opening and recovery
 // states. The native Resume Builder (`NativeResumeBuilder`, FEATURES RB-15 on) is built but not
 // routed yet: Resume Builder moves to it once it has the web editor's features and imports the
-// library the web view holds, so no resume seems to vanish.
+// library the web view holds, so no resume seems to vanish. A DEBUG build launched with
+// `-NativeResumeBuilder` routes it natively, for checking the screens on the Mac; Release builds
+// don't have the switch.
 //
 // One editor per window (App.tsx:220-224, `resumeVisited || resumeActive`): `ResumeEditor`, which
 // RootView owns as `@State` and injects with `.environment`, holds the opening state, the single
@@ -110,6 +112,18 @@ struct ResumeBuilderView: View {
     private var theme: ResumeEditor.Theme { colorScheme == .dark ? .dark : .light }
 
     var body: some View {
+        #if DEBUG
+        if view == .resume, NativeResumeBuilder.launchedNatively {
+            NativeResumeBuilder()
+        } else {
+            webEditor
+        }
+        #else
+        webEditor
+        #endif
+    }
+
+    private var webEditor: some View {
         ZStack {
             // Mounted under the opening card, as the web's iframe is under its overlay; only the
             // page showing hosts the one web view.
@@ -191,6 +205,11 @@ struct NativeResumeBuilder: View {
 
     /// Explicit, because the private state above would make the memberwise init file-private.
     init() {}
+
+    #if DEBUG
+    /// The DEBUG launch argument that routes Resume Builder natively before it ships (file header).
+    static let launchedNatively = ProcessInfo.processInfo.arguments.contains("-NativeResumeBuilder")
+    #endif
 
     var body: some View {
         ResumeLibraryView { _ in editing = true }
