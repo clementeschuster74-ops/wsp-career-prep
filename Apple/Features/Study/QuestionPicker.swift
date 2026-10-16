@@ -508,7 +508,7 @@ struct AttachedQuestion: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             headButton(open ? "Hide answer" : "Show answer", action: onToggle) {
-                Image(systemName: "chevron.down")
+                Image(icon: "lucide.chevron-down")
                     .rotationEffect(.degrees(open ? 180 : 0))
                     .motion(Motion.feedback, value: open)
             }
