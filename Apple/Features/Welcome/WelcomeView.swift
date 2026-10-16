@@ -72,6 +72,10 @@ struct WelcomeView: View {
                 }
             }
         }
+        // A modal over the app: VoiceOver and the accessibility audit keep to the welcome, not the
+        // app and its bars behind it.
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
         .onAppear {
             guard firstRun == nil else { return }
             firstRun = Welcome.isNew(name: learner.learner.name, declined: learner.learner.declined, saved: saved)
@@ -924,6 +928,9 @@ private struct DisplayText: View {
             .lineHeight(.multiple(factor: 1.02))
             .tracking(-0.04 * points)
             .foregroundStyle(.inkStrong)
+            // At the largest text sizes one word ("Interview") is wider than a phone: the heading
+            // shrinks just enough for its longest word instead of clipping it.
+            .minimumScaleFactor(0.5)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
     }
