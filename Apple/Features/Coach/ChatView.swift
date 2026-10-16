@@ -959,7 +959,8 @@ struct CoachLoading: View {
 /// aligned in one row as ChatGPT's app has them (`.coach-response-actions`): Copy response, Share
 /// response, Regenerate response (the last reply only), and More response actions with Read aloud
 /// (Stop reading while it reads); then, once a reply has versions, Previous and Next response
-/// version around "2 of 3". More also holds Branch in new chat. Not here yet: the menu's time.
+/// version around "2 of 3". More opens with today's time, as the bundle's, and also holds Branch in
+/// new chat.
 struct MessageRow: View {
     let message: CoachChats.Message
     @Binding var copied: Int
@@ -1032,6 +1033,8 @@ struct MessageRow: View {
                         .help("Regenerate response")
                     }
                     Menu {
+                        // The bundle's `.coach-response-menu-time`: today's clock as the menu opens.
+                        Text("Today, \(Date.now.formatted(date: .omitted, time: .shortened))")
                         if let onBranch {
                             Button(action: onBranch) {
                                 Label("Branch in new chat", systemImage: "arrow.triangle.branch")
