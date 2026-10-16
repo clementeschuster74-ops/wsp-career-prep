@@ -505,7 +505,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 |---|---|---|---|---|---|---|
 | SR-01 | Open search (⌘K toggle, even over modals; sidebar Search) | src/App.tsx:119-130,173-193; src/components/shared/Modal.tsx:46-48 | Search tab (role `.search`); ⌘K with keyboard | Sidebar Search + ⌘K (Mac menu command) | 1 | built |
 | SR-02 | Questions searchable from Search (native merge of list search into Search) | src/data/questions.ts:27-36; src/components/shared/ListSearch.tsx:1-38 | Search tab "Questions" section | Same | 1 | planned |
-| SR-03 | Recent (empty query): 8 latest sessions, mocks, chats | src/components/search/SearchDialog.tsx:111-136 | Search tab suggestions; the three newest also on Home under Recent, with See all | Same | 4 | built |
+| SR-03 | Recent (empty query): 8 latest sessions, mocks, chats | src/components/search/SearchDialog.tsx:111-136 | Search tab suggestions; the two newest also on Home under Recent, with See all | Same | 4 | built |
 | SR-04 | Grouped results (Study sessions, Mock interviews, Chats) with counts; empty groups hidden | src/components/search/SearchDialog.tsx:71-110,223-240 | Sectioned results | Same | 4 | built |
 | SR-05 | Session title and conversation-message matches (opens at message) | src/data/historySearch.ts:84-115; src/App.tsx:131-138 | Row → session at message | Same | 4 | built |
 | SR-06 | Mock transcript matches (opens mock) | src/data/historySearch.ts:117-146 | Row → mock | Same | 4 | built |

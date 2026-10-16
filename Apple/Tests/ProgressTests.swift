@@ -347,6 +347,19 @@ struct ProgressTests {
         #expect(try String(contentsOf: url, encoding: .utf8) == "50")
     }
 
+    /// A failed write stops the writer, and `stopped` says so; a good one doesn't.
+    @Test func stoppedReportsAFailedWrite() {
+        let logger = Logger(subsystem: "WSPPrep", category: "tests")
+        let good = StoreWriter<Int>(url: temporaryFile(), logger: logger, warning: "test") { Data("\($0)".utf8) }
+        good.save(1)
+        good.flush()
+        #expect(!good.stopped)
+        let bad = StoreWriter<Int>(url: temporaryFile(), logger: logger, warning: "test") { _ in nil }
+        bad.save(1)
+        bad.flush()
+        #expect(bad.stopped)
+    }
+
     @Test func storeFilesLiveInTheAppsOwnFolder() {
         #expect(ProgressStore.defaultURL.lastPathComponent == "question-progress.json")
         #expect(ChatStore.defaultURL.lastPathComponent == "coach-chats.json")
