@@ -21,8 +21,8 @@ import UniformTypeIdentifiers
 // since the app has no downloads folder; a refusal (a page that overflows) shows the web's
 // "PDF export failed: …".
 //
-// Not built yet (Apple/FEATURES.md): Tailor for job, Version
-// history, Paste or upload, Library & workspace and Edit document.
+// Tailor for job opens the job sheet (`ResumeJobsSheet`); its Check job match opens Review's Skill
+// match. Not built yet (Apple/FEATURES.md): Version history, Library & workspace and Edit document.
 
 struct ResumeEditorView: View {
     /// "Back to resumes" when presented full screen; nil when pushed (the system back button).
@@ -36,6 +36,7 @@ struct ResumeEditorView: View {
     @State private var versionName = ""
     @State private var deleting = false
     @State private var duplicating = false
+    @State private var findingJobs = false
     @State private var tab: Tab = .resume
     /// What the student last opened or typed in on the Resume tab, which Coach looks at.
     @State private var opened: String?
@@ -119,6 +120,17 @@ struct ResumeEditorView: View {
             Button("Cancel", role: .cancel) {}
         } message: {
             Text("Delete “\(library.current.map(ResumeLibraryView.title) ?? "")” and its saved chats from this device? This cannot be undone.")
+        }
+        .sheet(isPresented: $findingJobs) {
+            if let id = library.current?.nodeID {
+                ResumeJobsSheet(resumeID: id) {
+                    reviewKind = .job
+                    tab = .review
+                } onTailored: { message in
+                    tab = .resume
+                    toast = ResumeToastMessage(text: message)
+                }
+            }
         }
         .sheet(isPresented: $duplicating) {
             ResumeConfirmSheet(
@@ -259,6 +271,12 @@ struct ResumeEditorView: View {
                 if skipDuplicateConfirmation { duplicate() } else { duplicating = true }
             } label: {
                 Label("Duplicate resume", icon: "web.rb-menu-duplicate")
+            }
+            Button {
+                library.endTextEdit()
+                findingJobs = true
+            } label: {
+                Label("Tailor for job", icon: "web.rb-menu-tailor")
             }
             Button {
                 library.endTextEdit()

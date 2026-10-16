@@ -27,8 +27,9 @@ import SwiftUI
 // badges, the prototype's "Example" outline capsule and "Default" brand pill (`.rl-tag`,
 // `.rl-default`), drawn as text in a capsule with standard modifiers.
 //
-// Not built yet (Apple/FEATURES.md): Find jobs, Tailor for job and the card's Preview, which open
-// screens this thread builds next.
+// Find jobs (the bar) and the card's Tailor for job (when AI is on) open the job sheet
+// (`ResumeJobsSheet`); the tailored copy opens in the editor. Not built yet (Apple/FEATURES.md):
+// the card's Preview.
 
 struct ResumeLibraryView: View {
     /// Opens a resume in the editor; the library has made it the open one.
@@ -42,6 +43,8 @@ struct ResumeLibraryView: View {
     /// Pasted text, kept until a resume is made, as on the web.
     @State private var pasted = ""
     @State private var duplicating: String?
+    /// The resume Find jobs or Tailor for job makes a copy of.
+    @State private var tailoring: String?
     @State private var deleting: String?
     @State private var resetting = false
     @State private var toast: ResumeToastMessage?
@@ -72,6 +75,23 @@ struct ResumeLibraryView: View {
         content
             .background(.page)
             .navigationTitle("Your resumes")
+            .toolbar {
+                if library.phase == .ready {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button(action: findJobs) {
+                            Label("Find jobs", icon: "web.rb-library-jobs")
+                        }
+                    }
+                }
+            }
+            .sheet(isPresented: Binding(get: { tailoring != nil }, set: { if !$0 { tailoring = nil } })) {
+                if let id = tailoring {
+                    ResumeJobsSheet(resumeID: id) { message in
+                        toast = ResumeToastMessage(text: message)
+                        onOpen(library.activeID)
+                    }
+                }
+            }
             .resumeToast($toast)
             .task { library.open() }
     }
@@ -354,6 +374,9 @@ struct ResumeLibraryView: View {
     @ViewBuilder private func actions(_ resume: JSONValue, title: String, example: Bool, isDefault: Bool) -> some View {
         let id = resume.nodeID
         Button { askDuplicate(id) } label: { Label("Duplicate", icon: "web.rb-menu-duplicate") }
+        if library.engine?.aiConfigured == true {
+            Button { tailor(id) } label: { Label("Tailor for job", icon: "web.rb-menu-tailor") }
+        }
         if !example {
             Button(isDefault ? "Default resume" : "Set as default", systemImage: "star") { setDefault(id) }
                 .disabled(isDefault)
@@ -426,6 +449,29 @@ struct ResumeLibraryView: View {
         } catch {
             toast = ResumeToastMessage(text: error.localizedDescription)
         }
+    }
+
+    /// Find jobs tailors the student's own resume (the open one, the default, then the latest),
+    /// never an example.
+    private func findJobs() {
+        let latest = library.resumes.sorted { $0.text("updatedAt") > $1.text("updatedAt") }
+        let first = [library.current, library.defaultID.flatMap { library.resume($0) }].compactMap { $0 }
+        let own = (first + latest).first { !ResumeLibrary.isExample($0) }
+        guard let own else {
+            toast = ResumeToastMessage(text: "Add your own resume first. Paste or upload it, then find jobs to tailor it for.")
+            return
+        }
+        tailoring = own.nodeID
+    }
+
+    private func tailor(_ id: String) {
+        guard !full else {
+            let limit = library.engine?.limits.maxResumes ?? ResumeLimits().maxResumes
+            toast = ResumeToastMessage(
+                text: "The library limit is \(limit) resumes. Back up the library, then remove a resume before creating another copy.")
+            return
+        }
+        tailoring = id
     }
 
     private var full: Bool {
