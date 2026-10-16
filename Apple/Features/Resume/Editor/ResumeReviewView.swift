@@ -10,7 +10,8 @@ import SwiftUI
 //   (52 pt) with an 8 pt meter in its tone and the web's caption, with no ring (clemente: "I do not
 //   like the 100"). The meter is hidden from VoiceOver: the number and the caption say it all, as
 //   the web's ring is aria-hidden. Then the Checklist view and "Judged as" as menu Picker rows.
-// - AI card: Assess resume with AI with its help line (AI on), else the web's AI-off note.
+// - AI card: Assess resume with AI with its help line, then Fix resume with AI, which sends the
+//   web's fix prompt to Coach and applies the changes it may (AI on); else the web's AI-off note.
 // - Analysis | Guidance | Consistency as a segmented Picker. Analysis: what to fix (content checks,
 //   each status group with its dot and count), where the points come from (each part with its
 //   meter), then what an ATS reads from the PDF. Guidance: the web's six tips, one card each.
@@ -22,24 +23,29 @@ import SwiftUI
 // Custom view: the status dot of a check group (a circle in the status's tone, hollow for Not
 // applicable), since SwiftUI has no status mark; the group's label names the status.
 //
-// Not built yet (Apple/FEATURES.md RB-38): Fix resume with AI (Coach proposals, RB-31), the checks'
-// Edit field and Go to field buttons, Import details, and the web's page-presentation consistency
-// findings (read from the web's rendered preview, which the app doesn't have).
+// Not built yet (Apple/FEATURES.md RB-38): the checks' Edit field and Go to field buttons, Import
+// details, and the web's page-presentation consistency findings (read from the web's rendered
+// preview, which the app doesn't have).
 
 struct ResumeReviewView: View {
     let review: ResumeReview
     @Binding var kind: Kind
+    let coach: ResumeCoach
     let onCheckAgain: () -> Void
+    let onFix: () -> Void
 
     @State private var library = ResumeLibrary.shared
     @State private var source: Source = .checks
     @State private var detail: Detail = .analysis
     @Environment(\.resumeReport) private var report
 
-    init(review: ResumeReview, kind: Binding<Kind>, onCheckAgain: @escaping () -> Void) {
+    init(review: ResumeReview, kind: Binding<Kind>, coach: ResumeCoach,
+         onCheckAgain: @escaping () -> Void, onFix: @escaping () -> Void) {
         self.review = review
         _kind = kind
+        self.coach = coach
         self.onCheckAgain = onCheckAgain
+        self.onFix = onFix
     }
 
     enum Kind: Hashable { case resume, job }
@@ -265,6 +271,7 @@ struct ResumeReviewView: View {
                             .foregroundStyle(review.assessError != nil && !review.assessing ? Color.weak : Color.cardBody)
                     }
                     .font(Self.secondary)
+                    fixButton(resume)
                 }
                 .padding(.vertical, 6)
             } else {
@@ -274,6 +281,27 @@ struct ResumeReviewView: View {
             }
         }
         .listRowBackground(Color.card)
+    }
+
+    /// `#review-with-ai` (`syncReviewFixControl`): disabled with the web's reason when it can't run.
+    @ViewBuilder private func fixButton(_ resume: JSONValue) -> some View {
+        let reason: String? = resume["documentRef"] != nil ? "Use Coach in the document editor for this resume."
+            : coach.permission == .readOnly ? "Enable edits in Coach permissions to use AI fixes."
+            : coach.busy ? "Finish the current Coach request or recording first." : nil
+        Button(action: onFix) {
+            Label("Fix resume with AI", icon: "web.rb-review-wand")
+                .font(.inter(.medium, size: 17, relativeTo: .body))
+                .frame(maxWidth: .infinity, minHeight: 50)
+        }
+        .pillButton(.secondary)
+        .disabled(reason != nil)
+        .accessibilityHint(reason ?? "Undo anytime.")
+        .padding(.top, 4)
+        if let reason {
+            Text(reason)
+                .font(Self.secondary)
+                .foregroundStyle(.cardBody)
+        }
     }
 
     /// `#review-assess`'s labels.

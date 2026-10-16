@@ -14,41 +14,25 @@ import SwiftUI
 // The run is the engine's (`/api/coach-run/start`, then `/step` until it settles, `/cancel` on
 // Stop), with the web's status lines. Stop before the start's reply leaves no run id to cancel;
 // that run does nothing, since the engine works only on `/step` (coach_run.py `create`), and it
-// expires with the engine's other idle runs. It runs as the web's "Read only" permission: Coach advises
-// and drafts wording but applies nothing, until its proposals can be reviewed and applied here
-// (Apple/FEATURES.md RB-31). The conversation lasts while the editor is open; the web's saved
-// chats and Tailor for a job come with RB-31 and RB-25.
+// expires with the engine's other idle runs. The conversation and its proposals live in
+// `ResumeCoach`, which the editor keeps, so Review's Fix resume with AI runs here too. Above the
+// composer, Coach's permission as the web's menu (Ask before changes, Full control, Read only);
+// under a reply, its proposed changes (`ResumeCoachProposalCard`). The conversation lasts while
+// the editor is open; the web's saved chats come with RB-31b (Apple/FEATURES.md).
 
 struct ResumeCoachView: View {
     /// The section, item or bullet last opened or typed in on the Resume tab.
     let nodeID: String?
+    let coach: ResumeCoach
 
     @State private var library = ResumeLibrary.shared
-    @State private var messages: [Message] = []
-    @State private var draft = ""
-    /// The run's progress line while it works.
-    @State private var progress: String?
-    @State private var failure: String?
-    @State private var running: Task<Void, Never>?
     @State private var speech = SpeechRecognizer()
     @FocusState private var focused: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(nodeID: String?) {
+    init(nodeID: String?, coach: ResumeCoach) {
         self.nodeID = nodeID
-    }
-
-    struct Message: Identifiable, Equatable {
-        let id = UUID()
-        let role: String
-        let content: String
-        var focus: JSONValue?
-
-        var json: JSONValue {
-            var fields: [String: JSONValue] = ["role": .string(role), "content": .string(content)]
-            if let focus { fields["focus"] = focus }
-            return .object(fields)
-        }
+        self.coach = coach
     }
 
     /// The web's starters that work here, with its prompts.
@@ -66,9 +50,9 @@ struct ResumeCoachView: View {
         let aiOn = library.engine?.aiConfigured == true
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 16) {
-                if messages.isEmpty { empty(aiOn) }
-                ForEach(messages) { row($0) }
-                if let progress {
+                if coach.messages.isEmpty { empty(aiOn) }
+                ForEach(coach.messages) { row($0) }
+                if let progress = coach.progress {
                     HStack(spacing: 8) {
                         ProgressView()
                         Text(progress)
@@ -77,10 +61,10 @@ struct ResumeCoachView: View {
                     }
                     .accessibilityElement(children: .combine)
                 }
-                if let failure {
-                    Text(failure)
+                if let status = coach.status {
+                    Text(status.text)
                         .font(.inter(.regular, size: 14, relativeTo: .subheadline))
-                        .foregroundStyle(.weak)
+                        .foregroundStyle(status.warns ? Color.weak : Color.muted)
                 }
             }
             .padding(16)
@@ -91,31 +75,77 @@ struct ResumeCoachView: View {
         .scrollDismissesKeyboard(.interactively)
         .background(.page)
         .safeAreaBar(edge: .bottom, spacing: 0) {
-            AIComposer(
-                value: draft,
-                onChange: { draft = $0 },
-                onSend: { send(nil) },
-                onStop: { running?.cancel() },
-                label: "Message Coach",
-                placeholder: placeholder,
-                field: $focused,
-                busy: running != nil,
-                disabled: !aiOn,
-                dictating: speech.listening,
-                level: { speech.level() },
-                onDictate: { speech.listening ? speech.stop() : speech.start(from: draft) },
-                actions: [],
-                error: speech.error
-            )
+            VStack(alignment: .leading, spacing: 4) {
+                if aiOn { permissionMenu }
+                AIComposer(
+                    value: coach.draft,
+                    onChange: { coach.draft = $0 },
+                    onSend: { send(nil) },
+                    onStop: { coach.stop() },
+                    label: "Message Coach",
+                    placeholder: placeholder,
+                    field: $focused,
+                    busy: coach.busy,
+                    disabled: !aiOn,
+                    dictating: speech.listening,
+                    level: { speech.level() },
+                    onDictate: { speech.listening ? speech.stop() : speech.start(from: coach.draft) },
+                    actions: [],
+                    error: speech.error
+                )
+            }
             .padding(.horizontal, 16)
             .padding(.vertical, 8)
             .frame(maxWidth: 820)
             .frame(maxWidth: .infinity)
         }
         .onChange(of: speech.transcript) {
-            if speech.listening { draft = speech.transcript }
+            if speech.listening { coach.draft = speech.transcript }
+        }
+        .onChange(of: coach.status) { _, status in
+            // The web's role="status".
+            if let status { AccessibilityNotification.Announcement(status.text).post() }
         }
         .onDisappear { speech.stop() }
+    }
+
+    /// The web's permission picker (`#coach-permission`): what Coach may do, with each choice's line.
+    private var permissionMenu: some View {
+        Menu {
+            Picker("How can Coach edit your resume?", selection: Binding(
+                get: { coach.permission },
+                set: { coach.setPermission($0) }
+            )) {
+                ForEach(ResumeCoach.Permission.allCases) { permission in
+                    Label {
+                        Text(permission.label)
+                        Text(permission.detail)
+                    } icon: {
+                        Image(systemName: permission.symbol)
+                    }
+                    .tag(permission)
+                }
+            }
+            .pickerStyle(.inline)
+        } label: {
+            Label {
+                // Every choice held in place, so the menu keeps its width when it changes.
+                ZStack(alignment: .leading) {
+                    ForEach(ResumeCoach.Permission.allCases) { Text($0.label).hidden() }
+                    Text(coach.permission.label)
+                }
+            } icon: {
+                Image(systemName: coach.permission.symbol)
+            }
+            .font(.inter(.medium, size: 14, relativeTo: .subheadline))
+            .foregroundStyle(.muted)
+            .frame(minHeight: 44)
+            .contentShape(.rect)
+        }
+        .menuStyle(.button)
+        .buttonStyle(.borderless)
+        .accessibilityLabel("Coach permissions: \(coach.permission.label)")
+        .accessibilityHint(coach.permission.help)
     }
 
     /// The node Coach looks at, while it is still in the resume.
@@ -136,7 +166,7 @@ struct ResumeCoachView: View {
                 Text("Make your experience stand out.")
                     .font(.inter(.semibold, size: 22, relativeTo: .title2))
                     .foregroundStyle(.inkStrong)
-                Text(aiOn ? "Coach can give advice but cannot apply edits." : "\(ResumeGateway.aiOff) Editing, review checks and downloads still work.")
+                Text(aiOn ? coach.permission.help : "\(ResumeGateway.aiOff) Editing, review checks and downloads still work.")
                     .font(.inter(.regular, size: 15, relativeTo: .subheadline))
                     .foregroundStyle(.muted)
             }
@@ -150,7 +180,7 @@ struct ResumeCoachView: View {
                             .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
                     }
                     .outlineButton(.box, border: .cardBorder)
-                    .disabled(!aiOn || running != nil)
+                    .disabled(!aiOn || coach.busy)
                 }
             }
             .accessibilityElement(children: .contain)
@@ -159,7 +189,7 @@ struct ResumeCoachView: View {
         .padding(.top, 24)
     }
 
-    @ViewBuilder private func row(_ message: Message) -> some View {
+    @ViewBuilder private func row(_ message: ResumeCoach.Message) -> some View {
         if message.role == "user" {
             Text(message.content)
                 .font(.inter(.regular, size: 16, relativeTo: .body))
@@ -171,8 +201,13 @@ struct ResumeCoachView: View {
                 .frame(maxWidth: .infinity, alignment: .trailing)
                 .accessibilityLabel("Your message: \(message.content)")
         } else {
-            CoachRichText(text: message.content)
-                .textSelection(.enabled)
+            VStack(alignment: .leading, spacing: 12) {
+                CoachRichText(text: message.content)
+                    .textSelection(.enabled)
+                if message.proposal != nil {
+                    ResumeCoachProposalCard(coach: coach, message: message)
+                }
+            }
         }
     }
 
@@ -182,28 +217,9 @@ struct ResumeCoachView: View {
     private func send(_ prompt: String?) {
         if speech.listening {
             speech.stop()
-            draft = speech.transcript
+            coach.draft = speech.transcript
         }
-        let content = (prompt ?? draft).trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !content.isEmpty, content.unicodeScalars.count <= Self.inputLimit, running == nil,
-              library.engine?.aiConfigured == true
-        else { return }
-        library.endTextEdit()
-        guard let resume = library.current else { return }
-        let node = selected
-        messages.append(Message(role: "user", content: content, focus: node.map { Self.focus(resume, $0) }))
-        if prompt == nil { draft = "" }
-        failure = nil
-        var payload: [String: JSONValue] = [
-            "resume": resume, "maxLines": .number(2), "mode": .string("auto"), "permission": .string("read-only"),
-            "messages": .array(messages.suffix(Self.messageLimit).map(\.json)),
-        ]
-        if let node { payload["selectedNodeId"] = .string(node.nodeID) }
-        running = Task {
-            await run(.object(payload))
-            progress = nil
-            running = nil
-        }
+        coach.send(prompt, nodeID: nodeID)
     }
 
     /// A user message's `focus`: the node, and the resume and revision it was in.
@@ -214,34 +230,6 @@ struct ResumeCoachView: View {
         ]
         if let revision = resume["revision"]?.integerValue { focus["revision"] = .number(Double(revision)) }
         return .object(focus)
-    }
-
-    private func run(_ payload: JSONValue) async {
-        progress = "Preparing your response…"
-        guard let reply = await Self.run(payload, progress: { progress = $0 }) else {
-            failure = "Coach stopped. Your message is still here."
-            restoreDraft()
-            return
-        }
-        switch reply {
-        case .json(let result):
-            let text = (result["reply"] ?? result["message"] ?? result["content"])?.textValue ?? ""
-            if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                failure = "Coach returned an empty response. Try again."
-                restoreDraft()
-            } else if text.count > 6000 {
-                failure = "Coach returned a response that was too long. Try again."
-                restoreDraft()
-            } else {
-                messages.append(Message(role: "assistant", content: text))
-            }
-        case .failed(let error):
-            failure = error.message
-            restoreDraft()
-        case .file:
-            failure = ResumeGateway.unreadable.message
-            restoreDraft()
-        }
     }
 
     /// `runCoachWorkingCopy`: the engine's run, started and stepped until it settles, with its
@@ -263,13 +251,6 @@ struct ResumeCoachView: View {
         // Its own task: this one is cancelled, and the engine should stop the run too.
         if let runID { Task { _ = await gateway.post("/api/coach-run/cancel", .object(["runId": .string(runID)])) } }
         return nil
-    }
-
-    /// A failed or stopped message goes back to the field, as on the web.
-    private func restoreDraft() {
-        guard let last = messages.last, last.role == "user" else { return }
-        messages.removeLast()
-        if draft.isEmpty { draft = last.content }
     }
 
     /// The web's status line for a run still working.
