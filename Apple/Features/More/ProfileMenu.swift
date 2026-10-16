@@ -358,7 +358,7 @@ private struct ProfileEditor: View {
                 Button(action: begin) {
                     HStack(spacing: 8) {
                         ProfileIdentity(name: name)
-                        Image(systemName: "chevron.forward")
+                        Image(icon: "lucide.chevron-right")
                             .font(.system(size: 13, weight: .semibold))
                             .foregroundStyle(.iconMuted)
                     }
@@ -474,19 +474,19 @@ private struct ProfileDetails: View {
         let depthLabel = RoleStore.DEPTHS.first { $0.id == roleStore.depth }?.label ?? ""
         let goals = goalsStore.goals
         VStack(alignment: .leading, spacing: 8) {
-            detail("target", "Preparing for \(roleStore.role) · \(depthLabel)")
+            detail("lucide.target", "Preparing for \(roleStore.role) · \(depthLabel)")
             if let date = goals.interviewDate {
-                detail("calendar.badge.clock", GoalsStore.interviewLine(date, goals.bank))
+                detail("lucide.calendar-clock", GoalsStore.interviewLine(date, goals.bank))
             }
-            detail("calendar", "Joined \(Student.STUDENT_JOINED)")
-            detail("graduationcap", Student.STUDENT_SCHOOL)
+            detail("lucide.calendar-days", "Joined \(Student.STUDENT_JOINED)")
+            detail("lucide.graduation-cap", Student.STUDENT_SCHOOL)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     private func detail(_ symbol: String, _ text: String) -> some View {
         HStack(spacing: 8) {
-            Image(systemName: symbol)
+            Image(icon: symbol)
                 .font(.system(size: 13, weight: .regular))
                 .foregroundStyle(.iconMuted)
                 .frame(width: 16)
