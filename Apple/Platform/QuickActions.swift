@@ -1,6 +1,7 @@
-#if os(iOS)
 import SwiftUI
+#if os(iOS)
 import UIKit
+#endif
 
 // Home Screen quick actions, a native-only system feature (approved by clemente, 2026-10-16): touch
 // and hold the app icon for AI Coach, Questions, Study sessions and New mock interview. The items
@@ -11,13 +12,16 @@ import UIKit
 //
 // SwiftUI has no quick-action API, so the system's two entry points are UIKit's: a launch from an
 // action arrives in the scene's connection options, one while the app runs in the scene delegate.
+// The Shortcuts actions (AppShortcuts.swift) hand their address over the same way, on every
+// platform.
 
-/// The quick action that opened or reached the app, waiting for a window to show it.
+/// The quick action or Shortcut that opened or reached the app, waiting for a window to show it.
 @MainActor @Observable
 final class QuickActions {
     static let shared = QuickActions()
 
-    /// Set by the app's delegates, taken (and cleared) by the first window that shows it.
+    /// Set by the app's delegates or a Shortcut, taken (and cleared) by the first window to show
+    /// it.
     var pending: DeepLinks.Location?
 
     /// The address an action opens: its type, when it is one of the app's addresses.
@@ -32,6 +36,7 @@ final class QuickActions {
     }
 }
 
+#if os(iOS)
 /// The app delegate's one job: give every scene the delegate that hears quick actions, and keep
 /// the one that launched the app.
 final class QuickActionsAppDelegate: NSObject, UIApplicationDelegate {
