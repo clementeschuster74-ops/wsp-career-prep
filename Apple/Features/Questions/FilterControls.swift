@@ -3,9 +3,9 @@ import SwiftUI
 // src/components/questions/FilterControls.tsx: the Question Bank's and Study Sessions' filters,
 // built from system controls (FEATURES Q-13, Q-19, Q-20, Q-21).
 //
-// `FilterMenu`: the Filters button (a bordered button with the web's icon, "Filters" and the count
-// of what's on), then the chips of what's on (bordered buttons with an ×) and, with more than
-// one on, the inline Clear all. The button opens one presentation, a popover anchored to it whose
+// `FilterMenu`: the Filters button (the shared outline's box with the web's icon, "Filters" and the
+// count of what's on), then the chips of what's on (filled Tab capsules with an ×) and, with more
+// than one on, the inline Clear all. The button opens one presentation, a popover anchored to it whose
 // content adapts to a sheet in compact width: a sheet with medium and large detents and a grabber on
 // iPhone and in a compact iPad window, a popover on iPad and the Mac. Both show `FilterList`, a
 // grouped list titled "Filters": each facet (Frequency, Difficulty, Score, or Status), Sort by,

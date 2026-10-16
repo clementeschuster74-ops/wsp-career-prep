@@ -29,7 +29,7 @@ import SwiftUI
 // Native touches:
 // - A set row has a trailing swipe "Delete…" and a context menu Rename… / Delete…, the same actions
 //   as the set's own Set actions menu (gestures add to it, never replace it).
-// - Set actions is a system `Menu` (`ellipsis.circle`); empty and missing states are
+// - Set actions is a system `Menu` (`ellipsis`); empty and missing states are
 //   `ContentUnavailableView` with the web's copy and buttons.
 // - Add to set's sets are system toggles: the switch on iPhone and iPad, a checkbox on the Mac; the
 //   per-set count rolls with `.numericText()` (a fade with Reduce Motion), with a selection haptic.
