@@ -37,9 +37,9 @@ import SwiftUI
 //
 // iPhone (compact width), against the web at 375 px: what moved and why.
 // - The web's 52 px top bar and its full-screen Menu become the system bottom tab bar (owner,
-//   2026-10-15; clemente's mockup): Home, Questions, AI Coach, Explore, then Search at the
-//   trailing end. The destinations are one tap away instead of two (Menu, then the item) and
-//   always visible.
+//   2026-10-15; clemente's mockup): AI Coach, Questions, Home in the centre as the key action
+//   (clemente, 2026-10-16), Explore, then Search at the trailing end. The destinations are one
+//   tap away instead of two (Menu, then the item) and always visible.
 // - The menu's Search row and its Pinned and History lists (three rows each, only when not empty)
 //   are the Search tab (`Tab(role: .search)`: SearchView in its own NavigationStack, with
 //   Sidebar.swift's ChatHistorySections), where the search that finds the rest already is. Its
@@ -622,7 +622,7 @@ private struct CompactShell: View {
 
     var body: some View {
         TabView(selection: selection) {
-            ForEach(Page.allCases.filter(\.isTab), id: \.self) { page in
+            ForEach(Page.phoneTabs, id: \.self) { page in
                 Tab(value: ShellRules.CompactTab.page(page)) {
                     if page == .coach {
                         coachStack
