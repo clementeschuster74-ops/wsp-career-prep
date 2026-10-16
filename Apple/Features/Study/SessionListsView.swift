@@ -19,7 +19,8 @@ import SwiftUI
 //
 // iPhone presentation, against the web at 375 px: both lists are already one column there and
 // keep it, in the web's order, with nothing hidden or moved behind a tap. JumpBackIn is the same
-// short list of action rows as the web's. In the overview, the web's phone rules (≤600 px) apply:
+// short list of actions, as chips scrolling sideways (design 98cd0e4). In the overview, the web's
+// phone rules (≤600 px) apply:
 // each Pick up row stacks into three lines (the badge with the day at its end, then the title and
 // next step, then the progress and its meter) and drops the trailing arrow; the For you cards are
 // one column; a Finished row's action pill wraps to its own line only when the check, the meta
@@ -216,7 +217,7 @@ private struct JumpBackInList: View, Equatable {
 
     var body: some View {
         let list = SessionLists.jumpBackIn(type, query, progress.state, roles.role, in: catalog)
-        ActionList(title: list.title) {
+        ActionList(title: list.title, empty: list.empty) {
             ForEach(list.rows) { row in
                 ActionRow(
                     icon: SessionLists.icon(row.kind),
@@ -224,16 +225,6 @@ private struct JumpBackInList: View, Equatable {
                     meta: row.meta,
                     suggestion: row.suggestion
                 ) { open(row.target) }
-            }
-            if let empty = list.empty {
-                // `.coach-action-empty`: 12/14 padding, 13.5 pt Card Body.
-                Text(empty)
-                    .font(.inter(.regular, size: 13.5, relativeTo: .subheadline))
-                    .foregroundStyle(.cardBody)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.vertical, 12)
-                    .padding(.horizontal, 14)
-                    .frame(maxWidth: .infinity, alignment: .leading)
             }
         } action: {
             if let seeAll = list.seeAll {
