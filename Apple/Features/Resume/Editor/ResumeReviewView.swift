@@ -247,10 +247,14 @@ struct ResumeReviewView: View {
                     Button {
                         Task { if await review.assess(resume) { source = .ai } }
                     } label: {
-                        Text(review.assessing ? "Assessing…" : review.assessError != nil ? "Retry assessment"
-                            : review.currentGrade(generation: generation) != nil ? "Assess again" : "Assess resume with AI")
-                            .font(.inter(.medium, size: 17, relativeTo: .body))
-                            .frame(maxWidth: .infinity, minHeight: 50)
+                        // Every label held in place, so the button keeps its height when it changes.
+                        ZStack {
+                            ForEach(Self.assessLabels, id: \.self) { Text($0).hidden() }
+                            Text(review.assessing ? "Assessing…" : review.assessError != nil ? "Retry assessment"
+                                : review.currentGrade(generation: generation) != nil ? "Assess again" : "Assess resume with AI")
+                        }
+                        .font(.inter(.medium, size: 17, relativeTo: .body))
+                        .frame(maxWidth: .infinity, minHeight: 50)
                     }
                     .pillButton(.primary)
                     .disabled(review.assessing)
@@ -271,6 +275,9 @@ struct ResumeReviewView: View {
         }
         .listRowBackground(Color.card)
     }
+
+    /// `#review-assess`'s labels.
+    static let assessLabels = ["Assess resume with AI", "Assessing…", "Retry assessment", "Assess again"]
 
     static let assessWorking = "Checking every visible section and bullet. You can keep reviewing the page."
 
