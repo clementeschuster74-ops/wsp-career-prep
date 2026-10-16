@@ -25,7 +25,7 @@ import SwiftUI
 //   What moved, and why: the mockup puts who you are preparing as, what to do and what
 //   you just did one tap from launch. So the greeting with the role line under it (the role and
 //   the level from Your level; it opens the role choice in a sheet, HomeParts), then
-//   Recommended next step (text over its button), then Recent (the search's three newest, with
+//   Recommended next step (text over its button), then Recent (the search's two newest, with
 //   "See all" opening Search; the search's empty line with no history), then every Progress panel in the iPhone
 //   Progress order: This week, Practice, Your level (level, ladder, goal line, then the two gauges
 //   side by side), Score trend, Mock interviews, Weak spots, By topic. The next step and This week
