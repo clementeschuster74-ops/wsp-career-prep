@@ -32,17 +32,24 @@ struct ProgressMenu: View {
     }
 
     var body: some View {
-        Menu("Progress actions", systemImage: "ellipsis") {
-            // The web's own Download and Upload glyphs: `square.and.arrow.up` is the system's Share.
+        Menu {
+            // The web's own glyphs: `square.and.arrow.up` is the system's Share. The shared label
+            // keeps each item in VoiceOver (P-82).
             Button(action: download) {
-                Label { Text("Download backup") } icon: { Image(icon: "lucide.download") }
+                Label("Download backup", icon: "lucide.download")
             }
             Button {
                 importing = true
             } label: {
-                Label { Text("Restore from backup…") } icon: { Image(icon: "lucide.upload") }
+                Label("Restore from backup…", icon: "lucide.upload")
             }
-            Button("Reset progress…", systemImage: "arrow.counterclockwise") { confirm = resetConfirm }
+            Button {
+                confirm = resetConfirm
+            } label: {
+                Label("Reset progress…", icon: "lucide.rotate-ccw")
+            }
+        } label: {
+            Label("Progress actions", icon: "lucide.ellipsis")
         }
         // The web's bare "…" in Icon Muted, not the app's Bankers' Green tint; no pop-up arrow
         // beside it on the Mac.

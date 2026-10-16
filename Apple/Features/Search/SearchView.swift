@@ -10,7 +10,7 @@ import SwiftUI
 // message. Nothing yet says "Nothing to search yet"; no match says so with a hint (SR-10, SR-11).
 // The result count is announced to VoiceOver (SR-12).
 //
-// iPhone (the web at 375 px, its `max-sm` / touch rules): the Search tab (`Tab(role: .search)`),
+// iPhone (the web at 375 px, its `max-sm` / touch rules): the Search tab (a plain tab, 77b469c),
 // full screen, in place of the web's palette dialog: no dialog chrome (backdrop, card, Close
 // button, `esc` hint, key-hint footer), the system search field in place of the dialog's input
 // ("Search your history"), and the rows full width in a plain `List` on the page background. With
@@ -25,13 +25,12 @@ import SwiftUI
 // the topic shows on the session itself, one tap away), the first row is the current one and the
 // keyboard's Search key opens it, as Enter does on the web. At accessibility text sizes a row's
 // title wraps to three lines and its date moves under it. The field is the Search tab's (the shell's
-// `searchable` on this tab's stack, `.tabViewSearchActivation(.searchTabSelection)` on the
-// `TabView`), so iOS 26
-// shows it in the bottom glass bar, focused as the Search tab opens (⌘K too), as the web's palette
-// always opens on a focused field; dismissing it returns to the tab it came from.
+// `searchable` on this tab's stack, always shown at the top of the page, as the tab is one of five
+// equal tabs with no separate search button: clemente, 2026-10-16), focused as the Search tab opens
+// (⌘K too), as the web's palette always opens on a focused field.
 // Nothing yet, and no match, use the system empty-state layout (`ContentUnavailableView`) with the
 // web's copy and, as on the web, no icon, at every width.
-// Native touches: the bottom search field; the system empty state.
+// Native touches: the system empty state.
 //
 // iPad and Mac (the web at Laptop L): the sidebar's Search row, ⌘K and Home's "See all" show this
 // list in the detail column under the system search field in the toolbar, focused as it opens, in
@@ -49,11 +48,10 @@ enum SearchResults {
     enum Kind: String, Hashable, Sendable {
         case study, mock, chat
 
-        /// Lucide's BookOpen, MessagesSquare and MessageSquareText, as the sidebar draws them: the
-        /// open book is the SF Symbol, the two bubbles the web's own glyphs (`Image(icon:)`).
+        /// Lucide's BookOpen, MessagesSquare and MessageSquareText, the web's own glyphs.
         var symbol: String {
             switch self {
-            case .study: "book"
+            case .study: "lucide.book-open"
             case .mock: "lucide.messages-square"
             case .chat: "lucide.message-square-text"
             }
