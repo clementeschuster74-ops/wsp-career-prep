@@ -1158,7 +1158,7 @@ struct MessageRow: View {
             if inMath { return CoachMath.text(t) }
             if let formulas = CoachMath.display(t) { return formulas.map(CoachMath.text).joined(separator: "\n") }
             // Rules and setext underlines are drawn, not words.
-            if t.contains(/^([-*_])(\s*\1){2,}$|^=+$/) { return nil }
+            if t.contains(/^([-*_])(\s*\1){2,}$|^[-=]+$/) { return nil }
             var rest = Substring(t)
             if let r = rest.range(of: #"^((#{1,6}|[-*+])\s+|>\s?)"#, options: .regularExpression) {
                 rest = rest[r.upperBound...]
