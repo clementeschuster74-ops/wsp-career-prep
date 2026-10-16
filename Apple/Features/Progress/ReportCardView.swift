@@ -534,6 +534,9 @@ private struct NextStepPanel: View {
                 Image(icon: "lucide.arrow-right")
                     .accessibilityHidden(true)
             }
+            // Full width in the iPhone Home card, the one next action in thumb reach (design
+            // prototype's Home); its own width elsewhere, as on the web.
+            .frame(maxWidth: inList ? .infinity : nil)
             // The web's `text-[14px]` on this one button, where the other pills are 13. It sits on
             // the label, because `pillButton` sets the pill's own font inside itself.
             .font(.inter(.medium, size: 14, relativeTo: .subheadline))
