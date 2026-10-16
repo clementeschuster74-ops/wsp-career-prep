@@ -41,6 +41,9 @@ instructions. The parent folder's `PRODUCT.md`/`DESIGN.md` describe another prod
 
 - Simplest solution that fully works; Ponytail full mode (`.claude/skills/ponytail`). YAGNI, no
   redundancy, deletion over addition, no fake data or stubs.
+- Push back when something looks wrong. If an ask, a design choice or a decision seems likely to
+  hurt the product (it fights the platform, breaks accessibility, contradicts an earlier
+  decision), say so plainly with the reason and a better option, then do what the owner decides.
 - Never simplify away validation, data-loss handling, security or accessibility. Leave one small
   check for non-trivial logic.
 - UI: follow `DESIGN.md` and reuse existing components and `--color-*` tokens. Use Impeccable
