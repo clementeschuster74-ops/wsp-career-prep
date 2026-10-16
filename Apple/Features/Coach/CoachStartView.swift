@@ -1,9 +1,8 @@
 import SwiftUI
 
 // The AI Coach start screen (src/components/coach/CoachStart.tsx, the web's /coach), laid out like
-// a chat app's: the title and the small Chat | Study switch on top; then the greeting with
-// a short list of actions under it, and the composer at the bottom, where it stays in a
-// conversation.
+// a chat app's: the Chat | Study switch in the bar; the greeting centred, a short list of actions
+// above the composer, and the composer at the bottom, where it stays in a conversation.
 //   Chat: the general Coach. Sending, or a starter, opens the Chat with that message (C-06, C-07).
 //   The + menu's Attach question puts a bank question on the composer; sent alone it opens the
 //   Chat about that question, and with words it goes as their first line (C-08, C-09).
@@ -26,9 +25,9 @@ import SwiftUI
 // as every composer does, and the screen scrolls under it when the greeting and rows don't fit
 // (the web's short-screen rule). Nothing is hidden or reordered.
 // iPad and Mac: the 760 pt column stays, with the starters just above the composer as on the web.
-// Layout: the page is at least the screen's height, and a Spacer between the greeting and the
-// starters takes what's left (the web's `margin-top: auto`); nothing is measured, so a switch moves
-// nothing above the starters.
+// Layout: the page is at least the screen's height, and Spacers above and below the greeting share
+// what's left, so it sits centred and the starters stay just above the composer (the web's
+// `margin-top: auto`); nothing is measured, so a switch moves nothing below the greeting.
 // Native touches: New conversation as its own glass bar item; the web's Chat | Study switch
 // (CoachSwitch.tsx, C-02) is the system's segmented control in the bar, tinted Bankers' Green,
 // with a selection haptic; the composer in the system's safe-area bar, with the scroll
@@ -188,9 +187,11 @@ struct CoachStartView: View {
 
     // MARK: Greeting and actions (C-05, C-06)
 
-    /// The greeting under the header, the actions just above the composer (`margin-top: auto`).
+    /// The greeting centred in the room above the actions, which sit just above the composer, as in
+    /// ChatGPT's app (clemente, 2026-10-16).
     private var intro: some View {
         VStack(alignment: .leading, spacing: 0) {
+            Spacer(minLength: 0)
             CoachGreeting(mode: mode, role: roles.role)
             Spacer(minLength: 0)
             actions
@@ -200,7 +201,7 @@ struct CoachStartView: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// The greeting's distance below the header (`padding-top: 32px`).
+    /// The greeting's least distance below the header (`padding-top: 32px`).
     nonisolated static let introTop: CGFloat = 32
 
     @ViewBuilder private var actions: some View {
