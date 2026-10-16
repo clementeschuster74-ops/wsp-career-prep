@@ -19,3 +19,21 @@ extension Image {
         name.hasPrefix("lucide.") || name.hasPrefix("phosphor.") || name.hasPrefix("web.")
     }
 }
+
+extension Label where Icon == Image {
+    /// A label with an icon by name, for system menus, swipe actions and context menus: they take a
+    /// web glyph by its asset name. `Image(icon:)`'s decorative image drops the item from a menu's
+    /// accessibility tree, so VoiceOver can't reach it (P-82); the title names the item instead.
+    init(icon name: String, @ViewBuilder title: () -> Title) {
+        self.init(title: title) {
+            Image.isWebGlyph(name) ? Image(name) : Image(systemName: name)
+        }
+    }
+}
+
+extension Label where Title == Text, Icon == Image {
+    /// `Label("Rename…", icon: "lucide.pencil")`: as `init(icon:title:)`, with a plain title.
+    init(_ title: String, icon name: String) {
+        self.init(icon: name) { Text(title) }
+    }
+}
