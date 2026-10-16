@@ -25,6 +25,9 @@ import Testing
 // - Features/Progress/DashboardView.swift, MeterStyle: the web's meter on the system ProgressView,
 //   keeping its VoiceOver value (coordinator ruling 15:48Z).
 // - Shared/Speech/Waveform.swift: live microphone levels, which no system view draws.
+// - Features/Questions/QuestionBankView.swift, ChipToggleStyle: the bank's Mastered, Weak and
+//   Starred toggles as the system Button in the shared outline; `.toggleStyle(.button)` drew a
+//   second selected capsule over the outline (clemente 09:11Z; review of questions 63afb49).
 
 /// The app's sources, comment-stripped, one entry per file, line numbers kept.
 private enum BreakItNativeComponentsSources {
@@ -187,6 +190,9 @@ struct BreakItNativeComponentsTests {
         BreakItNativeComponentsSources.Allowed(
             file: "Shared/Design/ButtonStyles.swift", type: "Prominent",
             reason: "the system .borderedProminent Button with its label colour set inside the label, which the Mac's bezel otherwise overrides (P-05, accepted 22:35Z)"),
+        BreakItNativeComponentsSources.Allowed(
+            file: "Features/Questions/QuestionBankView.swift", type: "ChipToggleStyle",
+            reason: "the bank's state toggles as the system Button in the shared outline, keeping the toggle trait; .toggleStyle(.button) drew a second capsule (clemente 09:11Z; review of questions 63afb49)"),
     ]
 
     /// BREAKS: a custom `ButtonStyle`, `PrimitiveButtonStyle`, `ToggleStyle`, `PickerStyle`,
