@@ -157,7 +157,7 @@ struct ResumeJobsSheet: View {
                 }
                 Picker("Location", selection: $city) {
                     Text("All cities").tag("")
-                    ForEach(ResumeJobCatalog.cities, id: \.name) { Text($0.name).tag($0.name) }
+                    ForEach(ResumeJobCatalog.cityFilters, id: \.name) { Text($0.name).tag($0.name) }
                 }
                 Picker("Seniority", selection: $level) {
                     Text("All levels").tag("")
@@ -576,7 +576,7 @@ private struct ResumeJobForm: View {
         .navigationBarBackButtonHidden(tailoring)
         .interactiveDismissDisabled(tailoring)
         .safeAreaBar(edge: .bottom) {
-            if !tailoring { bar }
+            Group { if !tailoring { bar } }
         }
         .task {
             guard draft.start, !started else { return }
@@ -616,7 +616,7 @@ private struct ResumeJobForm: View {
             } header: {
                 Text("Job description").textCase(nil)
             } footer: {
-                Text(aiOn
+                Text(verbatim: aiOn
                      ? "Include the responsibilities and requirements. AI uses your existing experience to tailor a new copy."
                      : "\(ResumeGateway.aiOff) Save this job now; tailoring a copy needs AI.")
             }
