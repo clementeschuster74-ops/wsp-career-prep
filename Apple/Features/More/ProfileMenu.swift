@@ -202,6 +202,15 @@ struct ProfileSections: View {
     /// The name and interview date being edited (SD-11), nil while viewing; the host's
     /// `profileEditBar` holds Edit, Cancel and Save.
     @Binding var draft: ProfileDraft?
+    /// Whether the Coach answers with its AI ready (`CoachAPI.status`), nil until it replies.
+    @State private var coachReady: Bool?
+
+    // Explicit: the private state would make the memberwise init file-private.
+    init(focusesRole: Bool = false, gatewayPaintsPage: Bool, draft: Binding<ProfileDraft?>) {
+        self.focusesRole = focusesRole
+        self.gatewayPaintsPage = gatewayPaintsPage
+        _draft = draft
+    }
 
     var body: some View {
         ProfileEditor(draft: $draft)
@@ -220,15 +229,27 @@ struct ProfileSections: View {
             NavigationLink {
                 GatewaySettingsView(paintsPage: gatewayPaintsPage)
             } label: {
-                Label {
-                    Text("Gateway")
-                        .textStyle(.body)
-                        .foregroundStyle(.ink)
-                } icon: {
-                    Image(systemName: "network")
-                        .foregroundStyle(.iconMuted)
+                // The connection as the row's value (P-74), so it shows without opening Gateway:
+                // "Connected" when the Coach answers with its AI ready, as Chat and Study check.
+                LabeledContent {
+                    if let coachReady {
+                        Text(verbatim: coachReady ? "Connected" : "Not set up")
+                            .textStyle(.body)
+                            .foregroundStyle(.muted)
+                    }
+                } label: {
+                    Label {
+                        Text("Gateway")
+                            .textStyle(.body)
+                            .foregroundStyle(.ink)
+                    } icon: {
+                        Image(systemName: "network")
+                            .foregroundStyle(.iconMuted)
+                    }
                 }
             }
+            // Checked again on coming back from Gateway, where it may have changed.
+            .task { coachReady = SessionModel.answers(await CoachAPI.status()) }
         } header: {
             ProfileHeading("AI connection").textCase(nil)
         }
