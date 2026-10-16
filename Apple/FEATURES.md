@@ -695,6 +695,16 @@ Plan §8 item 6 is decided (2026-10-16, clemente: "connect resume builder and bu
 | X-67 | Coach response actions: Regenerate response (last response; versions with Previous/Next and "{current} of {total}") and Branch in new chat | coach/index.html (bundle `jK` response actions, `regenerateResponse`, `branchThreadAtMessage`) | Action row under the response and its More menu, as Copy, Share and Read aloud | Same | 4 | built |
 | X-68 | Coach response action icons are the bundle's own (copy, check, share, more, read, stop, regenerate, branch, chevrons) | coach/index.html (bundle `kK` icons) | The bundle's glyphs as `web.*` symbols (web.copy, web.check, web.share, web.regenerate, web.more, web.read, web.stop, web.branch); version chevrons web.chevron-left/right | Same | 4 | built |
 
+## System features (native only)
+
+Not web features: Apple system integrations clemente approved (2026-10-15), built once the screens were green on the Mac. Each opens the app through its own links (DeepLinks.swift), so nothing here is reachable only from outside the app.
+
+| ID | Feature or state | Web source | Native home (iPhone) | iPad / Mac | Phase | Status |
+|---|---|---|---|---|---|---|
+| SYS-01 | Spotlight: every bank question found by number, wording or another wording; a result opens the question | n/a (SpotlightIndex.swift) | Core Spotlight index of the bundled bank, written once per bank; the student's own questions and progress stay out | Same; Mac Spotlight | 6 | built |
+| SYS-02 | Quick actions: AI Coach, Questions, Study sessions, New mock interview from the app icon; Share backup… beside Download backup | n/a (QuickActions.swift, WSPPrep-Info.plist, ProgressMenu.swift) | Touch and hold the app icon (static items, each opening its in-app address like a link, behind the welcome if it's up); the backup file through the share sheet | iPad same; Mac: Share backup… only (no Home Screen) | 6 | built |
+| SYS-03 | Shortcuts and Siri: Open AI Coach, Open Questions, Open study sessions, Start a mock interview (App Shortcuts with phrases), and Open question by number | n/a (AppShortcuts.swift) | App Intents that open the app at the same in-app address as the link, behind the welcome if it's up | Same; Mac Shortcuts | 6 | built |
+
 ## Not built on web yet
 
 Pending approvals on web (`docs/CURRENT_STATE.md:589-603`) and open decisions. Listed so they are not lost; native status is "not in scope" until the user approves the web change.
