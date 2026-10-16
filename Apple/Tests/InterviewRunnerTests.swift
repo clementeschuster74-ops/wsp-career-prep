@@ -55,6 +55,10 @@ struct InterviewRunnerTests {
         let model = InterviewRunnerModel(id: m.id, progress: store, catalog: catalog, ai: Self.allHit(log))
         #expect(m.rounds[0].turns[0].text.hasPrefix("Hi, thanks for coming in."))
         #expect(InterviewStage(m).counter == "1 of 8")
+        // The phone's bar title: the mix with no topic picked, the topic when there's one.
+        #expect(InterviewStage(m).shortTitle == "Technical")
+        let one = Mock.startMock(Self.setup { $0.topics = ["Valuation"] }, Self.ib, Mock.Lists(), in: catalog)
+        #expect(InterviewStage(one).shortTitle == "Valuation")
 
         for i in 0..<8 {
             let work = try #require(model.send("Answer \(i + 1)"))
