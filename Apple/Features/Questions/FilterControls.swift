@@ -334,7 +334,7 @@ private struct FilterList: View {
                     Text(verbatim: title)
                 }
                 Spacer(minLength: 0)
-                Image(systemName: "checkmark")
+                Image(icon: "lucide.check")
                     .fontWeight(.semibold)
                     .opacity(on ? 1 : 0)
                     .accessibilityHidden(true)

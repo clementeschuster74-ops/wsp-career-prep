@@ -21,16 +21,30 @@ import SwiftUI
 // aria-current crumb, with the topic as the Mac window's subtitle), with Filters and Contents as
 // its trailing items. Each opens one popover that is a sheet with medium and large detents in
 // compact width. Contents is a searchable plain List with the topic as a menu Picker and Starred
-// as a button Toggle; Reveal, Back and Next are system pill buttons; the marks are SF Symbols in
-// borderless buttons, as on the list's rows; "…" is a Menu, Shortcuts a borderless button with its
-// popover, the note a sheet. Drawn here, where SwiftUI has no equivalent: the card itself, its side
-// edges (pointer-only strips that step), and the docked Coach with its width grip.
+// as a button Toggle; Reveal, Back and Next are system pill buttons; the marks are the web's
+// glyphs in borderless buttons, as on the list's rows; "…" is a Menu, Shortcuts a borderless button with its
+// popover, the note a sheet. Drawn here, where SwiftUI has no equivalent: the card itself
+// (and the iPhone deck's note, drawn as it is), its side edges (pointer-only strips that step), and
+// the docked Coach with its width grip.
 //
-// iPhone (the web at 375 px): Back / N of M / Next is the system bottom toolbar, where the web fixes
-// its bar under 640 px, with Next the one prominent item once the answer shows (the web turns it
-// green then). The difficulty takes its own line under the breadcrumb when they don't fit side by
-// side; Shortcuts and the card's side edges are not shown, as the web hides them on phones (no
-// hardware keyboard or pointer by default). The drill is a full-screen cover.
+// iPhone (the web at 375 px, and the design prototype's question deck; see Navigation changes in
+// web-fixes.md): the question is a card in a deck. The bar's title is the position ("3 of 65") with
+// the list and its filters under it, its system title menu stepping to the previous or next
+// question without a swipe, and the bar holds Back and one menu with Filters and Contents. The card
+// fills the room and stays put, its top line the number, the topic and the difficulty, its question
+// (centred while alone) and answer scrolling inside it. A tap on the card turns it over on its
+// vertical axis between the question and the answer (a cross-fade with Reduce Motion) (a quiet "Tap
+// to see the answer" button at its foot while closed; VoiceOver has Show and Hide answer actions),
+// and every action sits in one icon bar at its foot: Mastered, Star, Weak, the Coach (the drill)
+// and "…". A swipe left or right moves one card through the open set (a system view-aligned scroll
+// view over the walk, the neighbours peeking in at the edges, drawn closed and a little shorter;
+// until the first swipe the first card nudges left once and a line under it says to swipe); nothing
+// wraps, and a swipe past either end bounces back with a note. A pull up that starts at the card's
+// end and goes past it stars or unstars the question: the inner scroll view's own bounce, read when
+// the finger lifts, so no hand-made gesture competes with scrolling, and a drag that only reaches
+// the end of a long answer never stars. Shortcuts and the card's side edges are not shown, as the
+// web hides them on phones (no hardware keyboard or pointer by default). The drill is a full-screen
+// cover.
 //
 // iPad and Mac follow the web at Laptop L: Back / N of M / Next at the card's foot, Shortcuts in
 // the card's header, the edges on pointer hover, and the drill docked at the right edge beside the
@@ -39,8 +53,8 @@ import SwiftUI
 // its button, 420 pt wide, where the web slides a drawer in from the right edge; its find field
 // takes focus on open, as the drawer's does. Keys on every device with a keyboard: ← → step, Space
 // or Return reveals or hides the answer, Escape closes the docked Coach; none while Contents is
-// open or a field types. The Mac's back is also ⌘[. VoiceOver steps with the question's Back and
-// Next actions.
+// open or a field types. The Mac's back is also ⌘[. VoiceOver steps and stars with the question's
+// Back, Next and Star actions.
 //
 // Previous, Next, Contents and filter changes stay on this screen (the web replaces its address):
 // the route keeps the question first opened, and `router.replaceInPlace` records the one shown as
@@ -102,6 +116,18 @@ struct QuestionDetailView: View {
     @State private var confirm: Confirm?
     @State private var titleOpacity: Double = 1
     @State private var pageWidth: CGFloat = 0
+    /// iPhone: the question the paging scroll view shows, by id (`pages`).
+    @State private var paged: String?
+    /// A swipe moved on: the new question is already in place, so its title doesn't fade in.
+    @State private var swiped = false
+    /// iPhone: the short note over the deck (a pull-up star, or a swipe past either end), and a
+    /// count that restarts its timer.
+    @State private var deckNote: DeckNote?
+    @State private var notes = 0
+    /// iPhone: the student has swiped between questions once, so the deck stops showing how.
+    @AppStorage("hasSwipedQuestion") private var hasSwiped = false
+    /// iPhone: the first card's one nudge to the left, showing that the deck slides.
+    @State private var nudge: CGFloat = 0
     @FocusState private var focus: Field?
     @AccessibilityFocusState private var titleFocused: Bool
 
@@ -151,8 +177,25 @@ struct QuestionDetailView: View {
     @ViewBuilder private func page(_ walk: QuestionWalk) -> some View {
         let x = walk.open
         HStack(alignment: .top, spacing: 0) {
-            main(walk)
-                .frame(maxWidth: .infinity)
+            Group {
+                if regular {
+                    // The bar names the question (the web's aria-current crumb); the Mac adds its topic.
+                    main(walk)
+                        .navigationTitle(Text(verbatim: x.number))
+                        #if os(macOS)
+                        .navigationSubtitle(Text(verbatim: walk.chapterOf(x)))
+                        #endif
+                } else {
+                    // iPhone: the bar says where the deck is, with the list under it (the prototype).
+                    deck(walk)
+                        .navigationTitle(Text(verbatim: walk.position))
+                        .navigationSubtitle(Text(verbatim: walk.setName))
+                        // A way to step without swiping (Switch Control, motor access): the title's
+                        // system menu.
+                        .toolbarTitleMenu { titleMenu(walk) }
+                }
+            }
+            .frame(maxWidth: .infinity)
             if regular, let drillModel {
                 CoachDock(pageWidth: pageWidth) {
                     drillPanel(walk, drillModel)
@@ -169,21 +212,20 @@ struct QuestionDetailView: View {
             endDrill()
             return .handled
         }
-        .onChange(of: x.id) { stepped() }
+        .onChange(of: x.id) {
+            deckNote = nil
+            stepped()
+        }
         .onChange(of: DrillSlot.Key(question: x.id, open: drillMode != nil), initial: true) { syncDrill(x) }
-        // The bar names the question (the web's aria-current crumb); the Mac adds its topic.
-        .navigationTitle(Text(verbatim: x.number))
-        #if os(macOS)
-        .navigationSubtitle(Text(verbatim: walk.chapterOf(x)))
-        #endif
         .toolbar {
             ScreenControls {
-                filtersButton(walk)
-                contentsButton(walk)
+                if regular {
+                    filtersButton(walk)
+                    contentsButton(walk)
+                } else {
+                    listMenu(walk)
+                }
             }
-            #if os(iOS)
-            if !regular { stepsBar(walk) }
-            #endif
         }
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
@@ -210,44 +252,28 @@ struct QuestionDetailView: View {
 
     /// The question's column: the card centered in the room under the bar.
     @ViewBuilder private func main(_ walk: QuestionWalk) -> some View {
-        GeometryReader { outer in
-            ScrollViewReader { scroller in
-                ScrollView {
-                    VStack(spacing: 0) {
-                        QuestionCard(
-                            walk: walk,
-                            revealed: shownFor == walk.open.id,
-                            fullOpen: fullFor == walk.open.id,
-                            waysOpen: waysFor == walk.open.id,
-                            drilling: drillMode != nil,
-                            titleOpacity: titleOpacity,
-                            titleFocused: $titleFocused,
-                            focus: $focus,
-                            onReveal: { setRevealed(walk.open.id, $0) },
-                            onFull: { fullFor = fullFor == walk.open.id ? nil : walk.open.id },
-                            onWays: { waysFor = waysFor == walk.open.id ? nil : walk.open.id },
-                            onCoach: { openDrill() },
-                            onTopic: { leave(to: walk.topicView, back: false) },
-                            onStep: { go(walk, to: $0) },
-                            onDialog: { dialog = $0 },
-                            onDelete: { askDelete(walk) }
-                        )
-                        // The card sits centered in the room under the bar, as the web's
-                        // `margin-block: auto`; a revealed answer grows it from there.
-                        .frame(minHeight: max(0, outer.size.height - 24 - (regular ? 48 : 0)))
-                        .padding(.vertical, 12)
-                    }
-                    .id("top")
-                    .frame(maxWidth: 900)
-                    .frame(maxWidth: .infinity)
-                    .padding(.horizontal, regular ? min(64, max(28, outer.size.width * 0.035)) : 12)
-                    .padding(.bottom, regular ? 48 : 0)
-                }
-                .scrollDismissesKeyboard(.interactively)
-                .onChange(of: walk.open.id) { scroller.scrollTo("top", anchor: .top) }
-            }
+        QuestionColumn(openID: walk.open.id, paged: walk.index != nil) {
+            QuestionCard(
+                walk: walk,
+                revealed: shownFor == walk.open.id,
+                fullOpen: fullFor == walk.open.id,
+                waysOpen: waysFor == walk.open.id,
+                drilling: drillMode != nil,
+                titleOpacity: titleOpacity,
+                titleFocused: $titleFocused,
+                focus: $focus,
+                onReveal: { setRevealed(walk.open.id, $0) },
+                onFull: { fullFor = fullFor == walk.open.id ? nil : walk.open.id },
+                onWays: { waysFor = waysFor == walk.open.id ? nil : walk.open.id },
+                onCoach: { openDrill() },
+                onTopic: { leave(to: walk.topicView, back: false) },
+                onStep: { go(walk, to: $0) },
+                onDialog: { dialog = $0 },
+                onDelete: { askDelete(walk) },
+                onPullUp: { flickStar(walk.open) },
+                deckNote: deckNote
+            )
         }
-        .background(Color.page)
         .focusable()
         .focused($focus, equals: .page)
         .focusEffectDisabled()
@@ -260,7 +286,129 @@ struct QuestionDetailView: View {
         }
     }
 
-    // MARK: - Filters, Contents and the bottom toolbar
+    /// iPhone: the deck. The cards slide sideways with their neighbours peeking in (`pages`), each
+    /// with its icon bar at its foot.
+    @ViewBuilder private func deck(_ walk: QuestionWalk) -> some View {
+        VStack(spacing: 0) {
+            if walk.index != nil { pages(walk) } else { main(walk) }
+            // Until the first swipe: how to see the others. Gone for good after it.
+            if !hasSwiped, walk.list.count > 1 {
+                HStack(spacing: 6) {
+                    Image(icon: "lucide.chevron-left")
+                    Text(verbatim: "Swipe for more questions")
+                    Image(icon: "lucide.chevron-right")
+                }
+                .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                .foregroundStyle(.muted)
+                .frame(minHeight: 28)
+                // VoiceOver steps with the question's Back and Next actions instead.
+                .accessibilityHidden(true)
+            }
+        }
+        .padding(.bottom, 8)
+        .background(Color.page)
+        .task(id: notes) {
+            guard notes > 0 else { return }
+            do { try await Task.sleep(for: .seconds(1.4)) } catch { return }
+            withAnimation(Motion.feedback) { deckNote = nil }
+        }
+    }
+
+    /// iPhone: the walk as cards a swipe moves between, one at a time, the system's view-aligned
+    /// scroll view with the neighbours peeking 18 pt in at the edges, a little shorter. The open question is
+    /// the live card; its neighbours show the same card closed, for the swipe only, and become the
+    /// live card once it lands. Nothing wraps: past either end the scroll view's own bounce pulls
+    /// back, and the note says it was the first or last question.
+    private func pages(_ walk: QuestionWalk) -> some View {
+        ScrollView(.horizontal) {
+            LazyHStack(spacing: 8) {
+                ForEach(walk.list, id: \.id) { y in
+                    Group {
+                        if y.id == walk.open.id {
+                            main(walk)
+                        } else if let near = QuestionWalk(
+                            number: y.number, view: view, role: roles.role, depth: roles.depth,
+                            state: progress.state, catalog: content
+                        ) {
+                            NeighborPage(walk: near)
+                        }
+                    }
+                    .containerRelativeFrame(.horizontal)
+                    // The neighbours a little shorter, at full strength, so they read as more cards.
+                    .scrollTransition(.interactive, axis: .horizontal) { card, phase in
+                        card.scaleEffect(y: 1 - 0.05 * min(1, abs(phase.value)))
+                    }
+                }
+            }
+            .scrollTargetLayout()
+            .offset(x: nudge)
+        }
+        .contentMargins(.horizontal, 26, for: .scrollContent)
+        .scrollTargetBehavior(.viewAligned(limitBehavior: .alwaysByOne))
+        .scrollPosition(id: $paged)
+        .scrollIndicators(.hidden)
+        // The card's shadow is drawn whole; the screen's edges clip the neighbours.
+        .scrollClipDisabled()
+        .onScrollPhaseChange { old, new, context in
+            guard old == .interacting, new != .interacting else { return }
+            let g = context.geometry
+            let start = g.contentOffset.x + g.contentInsets.leading
+            let end = max(0, g.contentSize.width + g.contentInsets.leading + g.contentInsets.trailing - g.containerSize.width)
+            if let note = DeckNote.edge(beforeFirst: -start, pastLast: start - end) { show(note) }
+        }
+        // VoiceOver's three-finger swipe steps too.
+        .accessibilityScrollAction { edge in
+            switch edge {
+            case .leading: if let prev = walk.neighbor(-1) { go(walk, to: prev) }
+            case .trailing: if let next = walk.neighbor(1) { go(walk, to: next) }
+            default: break
+            }
+        }
+        .onAppear { paged = walk.open.id }
+        // Until the first swipe, the first card slides 46 pt left and springs back once, half a
+        // second after the deck opens (never with Reduce Motion).
+        .task {
+            guard !hasSwiped, !reduceMotion, walk.neighbor(1) != nil else { return }
+            do { try await Task.sleep(for: .seconds(0.5)) } catch { return }
+            withAnimation(.easeOut(duration: 0.25)) { nudge = -46 } completion: {
+                withAnimation(.spring(duration: 0.5, bounce: 0.35)) { nudge = 0 }
+            }
+        }
+        // Next, Back, Contents or the filters moved on: the cards follow.
+        .onChange(of: walk.open.id) { paged = walk.open.id }
+        .onChange(of: paged) { _, id in
+            guard let id, id != walk.open.id, let y = walk.list.first(where: { $0.id == id }) else { return }
+            swiped = true
+            hasSwiped = true
+            go(walk, to: y)
+        }
+    }
+
+    /// iPhone: the bar title's menu, Previous and Next question, for stepping without a swipe.
+    @ViewBuilder private func titleMenu(_ walk: QuestionWalk) -> some View {
+        if let prev = walk.neighbor(-1) {
+            Button { go(walk, to: prev) } label: { Label("Previous question", icon: "lucide.arrow-left") }
+        }
+        if let next = walk.neighbor(1) {
+            Button { go(walk, to: next) } label: { Label("Next question", icon: "lucide.arrow-right") }
+        }
+    }
+
+    /// A pull up past the card's end stars or unstars the question, with the star's haptic and the
+    /// note.
+    private func flickStar(_ x: Question) {
+        withAnimation(Motion.resolved(Motion.control, reduceMotion: reduceMotion)) { progress.toggleStar(x.id) }
+        show(.star(progress.state.starred[x.id] == true))
+    }
+
+    /// The deck's note for a moment, spoken to VoiceOver.
+    private func show(_ note: DeckNote) {
+        AccessibilityNotification.Announcement(note.text).post()
+        notes += 1
+        withAnimation(Motion.feedback) { deckNote = note }
+    }
+
+    // MARK: - Filters and Contents
 
     /// The bar's Filters: the web's sliders icon and "Filters" as a system bar button (the icon in
     /// an iOS bar, the icon and title where the toolbar shows titles), with the count of filters on
@@ -272,7 +420,7 @@ struct QuestionDetailView: View {
             filtersOpen.toggle()
         } label: {
             HStack(spacing: 8) {
-                Label { Text(verbatim: "Filters") } icon: { Image(icon: "lucide.sliders-horizontal") }
+                Label(icon: "lucide.sliders-horizontal") { Text(verbatim: "Filters") }
                 if on > 0 {
                     Text(verbatim: "\(on)")
                         .font(.inter(.semibold, size: 10.5, relativeTo: .caption2))
@@ -287,89 +435,86 @@ struct QuestionDetailView: View {
             }
         }
         .accessibilityLabel(Text(verbatim: FilterControls.buttonLabel(on: on)))
-        .popover(isPresented: $filtersOpen) {
-            NavigationStack {
-                ScrollView {
-                    FiltersPanel(walk: walk, position: walk.position, apply: { patch in refilter(walk, patch) })
-                        .padding(16)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .navigationTitle(Text(verbatim: "Filters"))
-                #if os(iOS)
-                .navigationBarTitleDisplayMode(.inline)
-                #endif
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(role: .close) { filtersOpen = false }
-                            .keyboardShortcut(.cancelAction)
-                    }
+        .popover(isPresented: $filtersOpen) { filtersPanel(walk) }
+    }
+
+    /// Filters' popover, a sheet with medium and large detents in compact width.
+    private func filtersPanel(_ walk: QuestionWalk) -> some View {
+        NavigationStack {
+            ScrollView {
+                FiltersPanel(walk: walk, position: walk.position, apply: { patch in refilter(walk, patch) })
+                    .padding(16)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .navigationTitle(Text(verbatim: "Filters"))
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .close) { filtersOpen = false }
+                        .keyboardShortcut(.cancelAction)
                 }
             }
-            // The popover's size on iPad and the Mac (the web panel's up to 640 pt); the sheet
-            // ignores it.
-            .frame(idealWidth: min(640, max(300, pageWidth - 48)), idealHeight: 480)
-            .presentationCompactAdaptation(.sheet)
-            .presentationDetents([.medium, .large])
-            .presentationDragIndicator(.visible)
         }
+        // The popover's size on iPad and the Mac (the web panel's up to 640 pt); the sheet
+        // ignores it.
+        .frame(idealWidth: min(640, max(300, pageWidth - 48)), idealHeight: 480)
+        .presentationCompactAdaptation(.sheet)
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
     }
 
     /// The bar's Contents: the web's list icon and "Contents" as a system bar button. It opens one
     /// popover, 420 pt wide where the web slides in its drawer, a sheet with medium and large
     /// detents in compact width (full width on the web's phone too).
     private func contentsButton(_ walk: QuestionWalk) -> some View {
-        Button("Contents", systemImage: "list.number") {
+        Button {
             contentsOpen = true
+        } label: {
+            Label("Contents", icon: "lucide.list-ordered")
         }
-        .popover(isPresented: $contentsOpen) {
-            ContentsPanel(
-                walk: walk,
-                // The popover's own width is compact, so the page says which this is.
-                focusFind: regular,
-                onPick: { x in
-                    contentsOpen = false
-                    go(walk, to: x)
-                },
-                onSwitch: { topic, x in
-                    contentsOpen = false
-                    switchTopic(walk, topic, x)
-                },
-                onClose: { contentsOpen = false }
-            )
-            .frame(idealWidth: 420, idealHeight: 640)
-            .presentationCompactAdaptation(.sheet)
-            .presentationDetents([.medium, .large])
-            .presentationDragIndicator(.visible)
-        }
+        .popover(isPresented: $contentsOpen) { contentsPanel(walk) }
     }
 
-    #if os(iOS)
-    /// iPhone: Back / N of M / Next as the system bottom toolbar, in the thumb's reach, where the
-    /// web fixes its bar under 640 px. Next is the one prominent item once the answer shows, as the
-    /// web turns it green.
-    @ToolbarContentBuilder private func stepsBar(_ walk: QuestionWalk) -> some ToolbarContent {
-        let next = walk.neighbor(1)
-        let prominent = shownFor == walk.open.id && next != nil
-        ToolbarItem(placement: .bottomBar) {
-            StepButton(kind: .back, target: walk.neighbor(-1), primary: false, onStep: { go(walk, to: $0) })
-        }
-        ToolbarSpacer(.flexible, placement: .bottomBar)
-        ToolbarItem(placement: .bottomBar) {
-            StepsPosition(position: walk.position)
-        }
-        .sharedBackgroundVisibility(.hidden)
-        ToolbarSpacer(.flexible, placement: .bottomBar)
-        ToolbarItem(placement: .bottomBar) {
-            let button = StepButton(kind: .next, target: next, primary: prominent, onStep: { go(walk, to: $0) })
-            if prominent {
-                // Page, not white, on the green, as the shared brand pill (dark theme contrast).
-                button.buttonStyle(.borderedProminent).tint(.brand).foregroundStyle(Color.page)
-            } else {
-                button
-            }
-        }
+    /// Contents' popover, 420 pt wide, a sheet with medium and large detents in compact width.
+    private func contentsPanel(_ walk: QuestionWalk) -> some View {
+        ContentsPanel(
+            walk: walk,
+            // The popover's own width is compact, so the page says which this is.
+            focusFind: regular,
+            onPick: { x in
+                contentsOpen = false
+                go(walk, to: x)
+            },
+            onSwitch: { topic, x in
+                contentsOpen = false
+                switchTopic(walk, topic, x)
+            },
+            onClose: { contentsOpen = false }
+        )
+        .frame(idealWidth: 420, idealHeight: 640)
+        .presentationCompactAdaptation(.sheet)
+        .presentationDetents([.medium, .large])
+        .presentationDragIndicator(.visible)
     }
-    #endif
+
+    /// iPhone: Filters and Contents as one bar menu, so the bar holds the back button and one item
+    /// (the web's two buttons at 375 px); each opens the same sheet.
+    private func listMenu(_ walk: QuestionWalk) -> some View {
+        Menu {
+            Button { filtersOpen = true } label: {
+                Label(FilterControls.buttonLabel(on: walk.filters.count), icon: "lucide.sliders-horizontal")
+            }
+            Button { contentsOpen = true } label: {
+                Label("Contents", icon: "lucide.list-ordered")
+            }
+        } label: {
+            Label("Filters and Contents", icon: "lucide.sliders-horizontal")
+        }
+        .popover(isPresented: $filtersOpen) { filtersPanel(walk) }
+        .popover(isPresented: $contentsOpen) { contentsPanel(walk) }
+    }
 
     // MARK: - The drill
 
@@ -475,6 +620,10 @@ struct QuestionDetailView: View {
 
     /// A new question on screen: its answer starts closed at once, and only its text fades in.
     private func stepped() {
+        guard !swiped else {
+            swiped = false
+            return
+        }
         guard !reduceMotion else { return }
         var still = Transaction()
         still.disablesAnimations = true
@@ -688,6 +837,9 @@ struct QuestionWalk {
     /// Contents' topic for this walk: "My questions" or the topic.
     var topic: String { fromMine ? Self.MINE : chapter }
 
+    /// "Accounting · Medium": the walk's scope and its filters.
+    var setName: String { ([scope] + filters.map(\.label)).joined(separator: " · ") }
+
     /// "1 of 232", with thousands separators.
     var position: String {
         guard let index else { return "1 of 1" }
@@ -864,8 +1016,263 @@ struct QuestionWalk {
 
 // MARK: - The card
 
+/// The question's column. iPad and Mac: the card centered in the room under the bar, as the web's
+/// `margin-block: auto`, a revealed answer growing it from there; back at the top for each
+/// question. iPhone: the card fills the room and stays put (the prototype's Question card), its
+/// question and answer scrolling inside it; in the deck (`paged`) the scroll view's margins set
+/// its sides.
+private struct QuestionColumn<Card: View>: View {
+    let openID: String
+    var paged = false
+    @ViewBuilder let card: Card
+
+    @Environment(\.isRegularWidth) private var regular
+
+    var body: some View {
+        if regular { column } else {
+            card
+                .padding(.horizontal, paged ? 0 : 16)
+                .padding(.top, 8)
+                .padding(.bottom, 4)
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    private var column: some View {
+        GeometryReader { outer in
+            ScrollViewReader { scroller in
+                ScrollView {
+                    VStack(spacing: 0) {
+                        card
+                            .frame(minHeight: max(0, outer.size.height - 72))
+                            .padding(.vertical, 12)
+                    }
+                    .id("top")
+                    .frame(maxWidth: 900)
+                    .frame(maxWidth: .infinity)
+                    .padding(.horizontal, min(64, max(28, outer.size.width * 0.035)))
+                    .padding(.bottom, 48)
+                }
+                .scrollDismissesKeyboard(.interactively)
+                .onChange(of: openID) { scroller.scrollTo("top", anchor: .top) }
+            }
+        }
+        .background(Color.page)
+    }
+}
+
+/// A neighbouring question's page while a swipe shows it: the same card, closed, with nothing to
+/// press or focus (its own focus state, so the live page's stays the live page's) and hidden from
+/// VoiceOver, which steps with the page's Next and Previous actions.
+private struct NeighborPage: View {
+    let walk: QuestionWalk
+
+    @FocusState private var focus: QuestionDetailView.Field?
+    @AccessibilityFocusState private var titleFocused: Bool
+
+    var body: some View {
+        QuestionColumn(openID: walk.open.id, paged: true) {
+            QuestionCard(
+                walk: walk, revealed: false, fullOpen: false, waysOpen: false, drilling: false,
+                titleOpacity: 1, titleFocused: $titleFocused, focus: $focus,
+                onReveal: { _ in }, onFull: {}, onWays: {}, onCoach: {}, onTopic: {},
+                onStep: { _ in }, onDialog: { _ in }, onDelete: {}, onPullUp: {}, deckNote: nil
+            )
+        }
+        .allowsHitTesting(false)
+        // One element, then none: system controls can be UIKit-backed and stay reachable under a
+        // plain hidden modifier.
+        .accessibilityElement(children: .ignore)
+        .accessibilityHidden(true)
+    }
+}
+
+/// iPhone: the deck's short note at the foot of the card's question and answer: "Starred" or "Unstarred" after a pull-up star, or
+/// that a swipe went past the first or last question.
+enum DeckNote: Equatable {
+    case star(Bool), first, last
+
+    var text: String {
+        switch self {
+        case .star(let on): on ? "Starred" : "Unstarred"
+        case .first: "First question in this list"
+        case .last: "Last question in this list"
+        }
+    }
+
+    /// A swipe released more than 32 pt past an end (the scroll view's bounce) names that end;
+    /// the distances are negative short of it.
+    static func edge(beforeFirst: CGFloat, pastLast: CGFloat) -> DeckNote? {
+        beforeFirst > 32 ? .first : pastLast > 32 ? .last : nil
+    }
+}
+
+private struct DeckNoteView: View {
+    let note: DeckNote
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if case .star(let on) = note {
+                StudyMark.star.image(filled: on)
+                    .foregroundStyle(on ? Color.markStar : .iconMuted)
+            }
+            Text(verbatim: note.text)
+        }
+        .font(.inter(.medium, size: 14, relativeTo: .subheadline))
+        .foregroundStyle(.inkStrong)
+        .padding(.horizontal, 14)
+        .frame(minHeight: 36)
+        .background(.surface, in: .capsule)
+        .overlay(Capsule().strokeBorder(.cardBorder))
+        .padding(.bottom, 8)
+        // VoiceOver hears the announcement instead.
+        .accessibilityHidden(true)
+    }
+}
+
+/// iPhone: the question's one icon bar at the card's foot, so every action is in one place and the
+/// rest of the card is what is studied (clemente, 2026-10-16: icons "kind of like the current app
+/// is", with the Coach next to them, "on the actual card"). Mastered, Star and Weak (the list's
+/// marks), a hairline, the Coach mark (the drill for this question), then "…", 54 pt targets with
+/// 28 pt glyphs (clemente, 2026-10-16: "a little bigger"). The marks are system buttons with the toggle trait, as on the rows; the menu is
+/// the iPad card's own.
+private struct IconBar: View {
+    let question: Question
+    let drilling: Bool
+    var focus: FocusState<QuestionDetailView.Field?>.Binding
+    let onCoach: () -> Void
+    let onDialog: (QuestionDetailView.Dialog) -> Void
+    let onDelete: () -> Void
+
+    @Environment(ProgressStore.self) private var progress
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        // One row, centred; where even that is too wide (the narrowest phones) it wraps without
+        // the hairline. The glyphs keep their size, so text size never changes which.
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 0) { items(divided: true) }
+            Flow(spacing: 0) { items(divided: false) }
+        }
+        .font(.system(size: 28, weight: .regular))
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(verbatim: "Actions for \(question.number)"))
+    }
+
+    @ViewBuilder private func items(divided: Bool) -> some View {
+        let starred = progress.state.starred[question.id] == true
+        tag(.mastered)
+        MarkButton(label: "Star", tooltip: StudyMark.star.tooltip(on: starred), toggle: starred) {
+            animate { progress.toggleStar(question.id) }
+        } icon: {
+            StudyMark.star.image(filled: starred)
+                .foregroundStyle(starred ? Color.markStar : .iconMuted)
+        }
+        .accessibilityInputLabels([Text(verbatim: "Star"), Text(verbatim: "Starred")])
+        .frame(width: 54, height: 54)
+        tag(.weak)
+        if divided {
+            Rectangle()
+                .fill(.cardBorder)
+                .frame(width: 1, height: 28)
+                .padding(.horizontal, 4)
+                .accessibilityHidden(true)
+        }
+        MarkButton(label: "Practice with Coach", tooltip: "Practice with Coach", toggle: nil, action: onCoach) {
+            CoachMark(size: 31).foregroundStyle(.brand)
+        }
+        .frame(width: 54, height: 54)
+        .focused(focus, equals: .coach)
+        .accessibilityValue(Text(verbatim: drilling ? "Expanded" : "Collapsed"))
+        MoreActionsMenu(question: question, side: 54, onDialog: onDialog, onDelete: onDelete)
+    }
+
+    private func tag(_ id: QuestionMeta.Tag) -> some View {
+        let ui = TagUI.of(id)
+        let on = progress.state.tags[question.id] == id
+        return MarkButton(label: QuestionMeta.TAGS.first { $0.id == id }?.label ?? "", tooltip: ui.icon.tooltip(on: on), toggle: on) {
+            animate { progress.toggleTag(question.id, id) }
+        } icon: {
+            ui.icon.image(filled: on && ui.filled)
+                .foregroundStyle(on ? Color(ui.mark) : .iconMuted)
+        }
+        .frame(width: 54, height: 54)
+    }
+
+    private func animate(_ change: () -> Void) {
+        withAnimation(Motion.resolved(Motion.control, reduceMotion: reduceMotion), change)
+    }
+}
+
+/// "…": Leave a note (Edit your note once there is one), Add to set…, then after a divider Report
+/// a problem; on the student's own question, Edit question and Delete question in its place.
+private struct MoreActionsMenu: View {
+    let question: Question
+    /// The button's square: 44 pt on the card's action row (a 24 pt glyph), 54 pt in the iPhone's
+    /// icon row (28 pt).
+    let side: CGFloat
+    let onDialog: (QuestionDetailView.Dialog) -> Void
+    let onDelete: () -> Void
+
+    @Environment(ProgressStore.self) private var progress
+
+    var body: some View {
+        let hasNote = progress.noteOf(question.id)?.isEmpty == false
+        Menu {
+            ForEach(QuestionMoreAction.actions(own: progress.state.mine[question.id] != nil), id: \.self) { action in
+                if action == .report || action == .edit { Divider() }
+                Button(role: action == .delete ? .destructive : nil) {
+                    switch action {
+                    case .note: onDialog(.note)
+                    case .set: onDialog(.set)
+                    case .edit: onDialog(.edit)
+                    case .delete: onDelete()
+                    case .report: onDialog(.report)
+                    }
+                } label: {
+                    Label(action.label(hasNote: hasNote), icon: action.icon)
+                }
+            }
+        } label: {
+            Label("More actions", icon: "lucide.ellipsis")
+                .labelStyle(.iconOnly)
+                // The web's 28 px Ellipsis at a 1.75 stroke, sized as MetaSymbol maps a web box.
+                .font(.system(size: side > 44 ? 28 : 24, weight: .regular))
+                .frame(width: side, height: side)
+                .contentShape(Circle())
+        }
+        .menuStyle(.button)
+        .buttonStyle(.borderless)
+        .tint(.brand)
+        .menuIndicator(.hidden)
+        .fixedSize()
+        .accessibilityLabel(Text(verbatim: "More actions"))
+    }
+}
+
+/// The study card's surface: Surface with the web's two-layer shadow, ink at 4% (22% black in the
+/// dark), and its Card Border, at a 16 pt radius.
+private struct CardSurface: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        let shadow = colorScheme == .dark ? Color.onInk.opacity(0.22) : Color.inkStrong.opacity(0.04)
+        content
+            .background {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(.surface)
+                    .shadow(color: shadow, radius: 1, y: 1)
+                    .shadow(color: shadow, radius: 14, y: 10)
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.cardBorder, lineWidth: 1)
+            }
+    }
+}
+
 /// The study card: where it sits, the question, the answer once revealed, the student's actions,
-/// then (iPad and Mac) the way through the list.
+/// then the way through the list.
 private struct QuestionCard: View {
     let walk: QuestionWalk
     let revealed: Bool
@@ -883,17 +1290,27 @@ private struct QuestionCard: View {
     let onStep: (Question) -> Void
     let onDialog: (QuestionDetailView.Dialog) -> Void
     let onDelete: () -> Void
+    /// iPhone: pulled up past the card's end, which stars or unstars the question.
+    let onPullUp: () -> Void
+    /// iPhone: the deck's short note, shown at the foot of the question and answer, over the hint
+    /// and the icon row whatever their height.
+    let deckNote: DeckNote?
 
     @Environment(ProgressStore.self) private var progress
     @Environment(\.isRegularWidth) private var regular
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var colorScheme
     @State private var stageWidth: CGFloat = 300
     @State private var hovering = false
     /// The title grows with Dynamic Type from its width-based size.
     @ScaledMetric(relativeTo: .title) private var typeScale: CGFloat = 1
     /// `max-w-[66ch]` at the answer's 16 px.
     @ScaledMetric(relativeTo: .body) private var readingWidth: CGFloat = 560
+    /// iPhone: the height between the header and the actions, which the question centres in.
+    @State private var middleHeight: CGFloat = 0
+    /// iPhone: the drag began with the question and answer already scrolled to their end.
+    @State private var pullFromEnd = false
+    /// iPhone: the card's turn about its vertical axis while it flips, in degrees (`flip`).
+    @State private var turn: Double = 0
 
     private var x: Question { walk.open }
     private var note: String { progress.noteOf(x.id) ?? "" }
@@ -901,62 +1318,98 @@ private struct QuestionCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             header
-            stage
-            if revealed {
-                answer.transition(.opacity)
-            }
-            actions
             if regular {
+                stage
+                if revealed {
+                    answer.transition(.opacity)
+                }
+                actions
                 StepsRow(walk: walk, revealed: revealed, onStep: onStep)
                     .padding(.top, 16)
+            } else {
+                middle
+                    .overlay(alignment: .bottom) {
+                        if let deckNote { DeckNoteView(note: deckNote).transition(.opacity) }
+                    }
+                answerHint
+                IconBar(
+                    question: x, drilling: drilling, focus: focus,
+                    onCoach: onCoach, onDialog: onDialog, onDelete: onDelete
+                )
+                .frame(maxWidth: .infinity)
+                .padding(.top, 4)
             }
         }
+        .frame(maxHeight: regular ? nil : .infinity, alignment: .top)
         .padding(.horizontal, regular ? 32 : 20)
         .padding(.top, regular ? 14 : 6)
         .padding(.bottom, regular ? 20 : 16)
-        .background {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(.surface)
-                .shadow(color: shadowColor, radius: 1, y: 1)
-                .shadow(color: shadowColor, radius: 14, y: 10)
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.cardBorder, lineWidth: 1)
-        }
+        .modifier(CardSurface())
         .overlay {
             if regular { edges }
         }
+        // iPhone: a tap anywhere on the card turns it over; its chips, links and icons keep their
+        // own taps, and a swipe or scroll is never a tap.
+        .contentShape(.rect)
+        .gesture(TapGesture().onEnded { flip(to: !revealed) }, including: regular ? .subviews : .all)
+        .rotation3DEffect(.degrees(turn), axis: (x: 0, y: 1, z: 0), perspective: 0.4)
         .onHover { hovering = $0 }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: x.q))
     }
 
-    /// The web's two-layer card shadow, ink at 4% (22% black in the dark).
-    private var shadowColor: Color {
-        colorScheme == .dark ? Color.onInk.opacity(0.22) : Color.inkStrong.opacity(0.04)
-    }
-
     // MARK: Header
 
     private var header: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 16) {
-                crumb.fixedSize()
-                difficulty
-                Spacer(minLength: 0)
-                if regular { ShortcutsButton() }
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                crumb
-                HStack(spacing: 16) {
-                    difficulty
-                    Spacer(minLength: 0)
-                    if regular { ShortcutsButton() }
+        Group {
+            if regular {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 16) {
+                        crumb.fixedSize()
+                        difficulty
+                        Spacer(minLength: 0)
+                        ShortcutsButton()
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        crumb
+                        HStack(spacing: 16) {
+                            difficulty
+                            Spacer(minLength: 0)
+                            ShortcutsButton()
+                        }
+                    }
                 }
+            } else {
+                line
             }
         }
         .font(.inter(.regular, size: 13, relativeTo: .subheadline))
         .foregroundStyle(.muted)
+    }
+
+    /// iPhone: the number, the topic (opening the topic's list) and the difficulty on one line, as
+    /// the prototype's deck card, whose position is the bar's title; the topic gives way first.
+    private var line: some View {
+        HStack(spacing: 6) {
+            Text(verbatim: x.number)
+                .font(.inter(.semibold, size: 13, relativeTo: .subheadline))
+                .foregroundStyle(.inkStrong)
+                .fixedSize()
+            Text(verbatim: "·").foregroundStyle(.iconFaint).accessibilityHidden(true)
+            Button(action: onTopic) {
+                Text(verbatim: walk.chapterOf(x))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .frame(minHeight: 44)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.borderless)
+            .tint(Color.muted)
+            Text(verbatim: "·").foregroundStyle(.iconFaint).accessibilityHidden(true)
+            difficulty
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .contain)
     }
 
     /// Topic / section / number: the topic opens the topic's list, the section truncates.
@@ -1005,8 +1458,8 @@ private struct QuestionCard: View {
 
     private var stage: some View {
         let w = stageWidth
-        let size = titleSize
-        let lines: CGFloat = regular ? 4 : 6
+        // iPhone: the prototype's 28 pt, one size either way so Reveal never re-wraps it.
+        let size = regular ? titleSize : 28
         return Text(verbatim: x.q)
             .font(.inter(.semibold, size: size, relativeTo: .title))
             .tracking(-0.025 * size)
@@ -1016,21 +1469,65 @@ private struct QuestionCard: View {
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: 620)
             .padding(.horizontal, min(24, max(0, w * 0.03)))
-            .frame(minHeight: revealed ? 0 : lines * size * 1.25 * typeScale)
+            .frame(minHeight: regular && !revealed ? 4 * size * 1.25 * typeScale : 0)
             .frame(maxWidth: .infinity)
-            .padding(.top, revealed ? min(32, max(20, w * 0.03)) : min(104, max(56, w * 0.13)))
-            .padding(.bottom, revealed ? min(32, max(28, w * 0.04)) : min(120, max(64, w * 0.15)))
+            .padding(.top, !regular ? 22 : revealed ? min(32, max(20, w * 0.03)) : min(104, max(56, w * 0.13)))
+            .padding(.bottom, !regular ? 22 : revealed ? min(32, max(28, w * 0.04)) : min(120, max(64, w * 0.15)))
             .opacity(titleOpacity)
             .textSelection(.enabled)
             .accessibilityAddTraits(.isHeader)
             .accessibilityHeading(.h1)
             .accessibilityFocused(titleFocused)
+            // iPhone: the question is where VoiceOver lands, so activating it turns the card (the
+            // closed card also has its hint button).
+            .accessibilityAddTraits(regular ? [] : .isButton)
+            .accessibilityHint(regular ? Text(verbatim: "") : Text(verbatim: revealed ? "Hides the answer" : "Reveals the answer"))
+            .accessibilityAction { if !regular { onReveal(!revealed) } }
             // VoiceOver steps from the question, where it lands, as the pointer does from the edges.
             .accessibilityActions {
+                if !regular { Button(revealed ? "Hide answer" : "Reveal answer") { onReveal(!revealed) } }
                 if let prev = walk.neighbor(-1) { Button("Back") { onStep(prev) } }
                 if let next = walk.neighbor(1) { Button("Next") { onStep(next) } }
+                let starred = progress.state.starred[x.id] == true
+                Button(StudyMark.star.accessibilityLabel(on: starred)) {
+                    withAnimation(Motion.resolved(Motion.control, reduceMotion: reduceMotion)) { progress.toggleStar(x.id) }
+                }
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { stageWidth = $0 }
+    }
+
+    /// iPhone: the question, and the answer once revealed, in the card's one scrolling part, so
+    /// the card stays put; the question centres while it is alone. A pull up that starts at its end
+    /// and goes 64 pt past it (the scroll view's own bounce) stars the question; a drag that only
+    /// scrolls to the end never does.
+    private var middle: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 0) {
+                stage
+                if revealed {
+                    answer.transition(.opacity)
+                }
+            }
+            .frame(minHeight: middleHeight, alignment: revealed ? .top : .center)
+        }
+        .scrollBounceBehavior(.always, axes: .vertical)
+        .scrollIndicators(.automatic)
+        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { middleHeight = $0 }
+        .onScrollPhaseChange { old, new, context in
+            let past = Self.pastEnd(context.geometry)
+            if new == .interacting, old != .interacting {
+                pullFromEnd = StarPull.atEnd(past)
+            } else if old == .interacting, new != .interacting {
+                if StarPull.stars(fromEnd: pullFromEnd, released: past) { onPullUp() }
+                pullFromEnd = false
+            }
+        }
+    }
+
+    /// How far the scroll view is pulled past the end of its content (negative short of it).
+    private static func pastEnd(_ g: ScrollGeometry) -> CGFloat {
+        let end = max(0, g.contentSize.height + g.contentInsets.top + g.contentInsets.bottom - g.containerSize.height)
+        return g.contentOffset.y + g.contentInsets.top - end
     }
 
     // MARK: The answer
@@ -1062,7 +1559,7 @@ private struct QuestionCard: View {
                 .accessibilityLabel(Text(verbatim: "Your note"))
             }
             HStack(spacing: 8) {
-                ToggleChip(icon: "doc.text", label: "Full answer", open: fullOpen, onToggle: onFull)
+                ToggleChip(icon: "lucide.file-text", label: "Full answer", open: fullOpen, onToggle: onFull)
                 if let label = MetaIcons.wordingsLabel(x) {
                     ToggleChip(icon: "lucide.messages-square", label: label, open: waysOpen, onToggle: onWays)
                 }
@@ -1094,27 +1591,18 @@ private struct QuestionCard: View {
 
     // MARK: Actions
 
-    /// Reveal (primary, solid green) at the left; the marks, the Coach and the menu at the right.
-    /// On iPhone, Reveal fills the width and the icons wrap under it, as at 375 px.
+    /// iPad and Mac: Reveal (primary, solid green) at the left; the marks, the Coach and the menu at
+    /// the right.
     private var actions: some View {
-        Group {
-            if regular {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 8) {
-                        revealButton
-                        Spacer(minLength: 0)
-                        marks
-                    }
-                    VStack(alignment: .leading, spacing: 6) {
-                        revealButton
-                        marks.frame(maxWidth: .infinity, alignment: .trailing)
-                    }
-                }
-            } else {
-                VStack(spacing: 6) {
-                    revealButton
-                    marks.frame(maxWidth: .infinity, alignment: .trailing)
-                }
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                revealButton
+                Spacer(minLength: 0)
+                marks
+            }
+            VStack(alignment: .leading, spacing: 6) {
+                revealButton
+                marks.frame(maxWidth: .infinity, alignment: .trailing)
             }
         }
     }
@@ -1134,11 +1622,47 @@ private struct QuestionCard: View {
             }
             // One weight either way: the fill shows the change, and the label never widens.
             .font(.inter(.semibold, size: 14.5, relativeTo: .subheadline))
-            .frame(maxWidth: !regular && !revealed ? .infinity : nil)
         }
         .studyPill(prominent: !revealed)
         .focused(focus, equals: .reveal)
         .accessibilityValue(Text(verbatim: revealed ? "Expanded" : "Collapsed"))
+    }
+
+    /// iPhone: "Tap to see the answer" at the closed card's foot, a real button for VoiceOver and
+    /// the keyboard. Once the answer shows it fades out in place, so nothing under it moves.
+    private var answerHint: some View {
+        Button { flip(to: true) } label: {
+            Label {
+                Text(verbatim: "Tap to see the answer")
+            } icon: {
+                MetaSymbol("eye", size: 16, weight: .medium)
+            }
+            .font(.inter(.regular, size: 13.5, relativeTo: .footnote))
+            .frame(maxWidth: .infinity, minHeight: 44)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.borderless)
+        .tint(Color.muted)
+        .focused(focus, equals: .reveal)
+        .accessibilityLabel(Text(verbatim: "Reveal answer"))
+        .accessibilityInputLabels([Text(verbatim: "Tap to see the answer"), Text(verbatim: "Reveal answer")])
+        .opacity(revealed ? 0 : 1)
+        .allowsHitTesting(!revealed)
+        .accessibilityHidden(revealed)
+    }
+
+    /// iPhone: the card turns over on its vertical axis to the other side (0.5 s): a quarter turn,
+    /// the side swaps edge-on, then the quarter turn back, so neither side shows mirrored. With
+    /// Reduce Motion the reveal's own short cross-fade instead.
+    private func flip(to show: Bool) {
+        guard !reduceMotion else { return onReveal(show) }
+        withAnimation(.easeIn(duration: 0.25)) { turn = 90 } completion: {
+            var still = Transaction()
+            still.disablesAnimations = true
+            withTransaction(still) { turn = -90 }
+            onReveal(show)
+            withAnimation(.easeOut(duration: 0.25)) { turn = 0 }
+        }
     }
 
     /// Crown, star, triangle: the student's original platform's order, then the Coach and the menu.
@@ -1153,9 +1677,9 @@ private struct QuestionCard: View {
             }
             .focused(focus, equals: .coach)
             .accessibilityValue(Text(verbatim: drilling ? "Expanded" : "Collapsed"))
-            moreMenu
+            MoreActionsMenu(question: x, side: 44, onDialog: onDialog, onDelete: onDelete)
         }
-        // The web's 30 px card icons at a 1.75 stroke, as SF Symbols at 28 pt (title), regular.
+        // The web's 30 px card icons at a 1.75 stroke, as its glyphs at 28 pt (title), regular.
         .font(.title)
         .padding(.trailing, -10)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -1167,7 +1691,7 @@ private struct QuestionCard: View {
         return MarkButton(label: ui.icon.accessibilityLabel(on: on), tooltip: ui.icon.tooltip(on: on), toggle: on) {
             withAnimation(Motion.resolved(Motion.control, reduceMotion: reduceMotion)) { progress.toggleTag(x.id, id) }
         } icon: {
-            Image(systemName: ui.icon.symbol(filled: on && ui.filled))
+            ui.icon.image(filled: on && ui.filled)
                 .foregroundStyle(on ? Color(ui.mark) : .iconMuted)
         }
     }
@@ -1177,43 +1701,9 @@ private struct QuestionCard: View {
         return MarkButton(label: StudyMark.star.accessibilityLabel(on: starred), tooltip: StudyMark.star.tooltip(on: starred), toggle: starred) {
             withAnimation(Motion.resolved(Motion.control, reduceMotion: reduceMotion)) { progress.toggleStar(x.id) }
         } icon: {
-            Image(systemName: StudyMark.star.symbol(filled: starred))
+            StudyMark.star.image(filled: starred)
                 .foregroundStyle(starred ? Color.markStar : .iconMuted)
         }
-    }
-
-    /// "…": Leave a note, Add to set and Report a problem; on the student's own question, Edit and
-    /// Delete in place of Report.
-    private var moreMenu: some View {
-        Menu {
-            ForEach(QuestionMoreAction.actions(own: progress.state.mine[x.id] != nil), id: \.self) { action in
-                if action == .delete { Divider() }
-                Button(role: action == .delete ? .destructive : nil) {
-                    switch action {
-                    case .note: onDialog(.note)
-                    case .set: onDialog(.set)
-                    case .edit: onDialog(.edit)
-                    case .delete: onDelete()
-                    case .report: onDialog(.report)
-                    }
-                } label: {
-                    action.menuLabel(hasNote: !note.isEmpty)
-                }
-            }
-        } label: {
-            Label("More actions", systemImage: "ellipsis")
-                .labelStyle(.iconOnly)
-                // The web's 28 px Ellipsis at a 1.75 stroke, sized as MetaSymbol maps a web box.
-                .font(.system(size: 24, weight: .regular))
-                .frame(width: 44, height: 44)
-                .contentShape(Circle())
-        }
-        .menuStyle(.button)
-        .buttonStyle(.borderless)
-        .tint(.brand)
-        .menuIndicator(.hidden)
-        .fixedSize()
-        .accessibilityLabel(Text(verbatim: "More actions"))
     }
 
     // MARK: Edges
@@ -1256,7 +1746,7 @@ private struct CardEdge: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: side == .leading ? "chevron.left" : "chevron.right")
+            Image(icon: side == .leading ? "lucide.chevron-left" : "lucide.chevron-right")
                 .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(hovering ? Color.inkStrong : .iconMuted)
                 .frame(width: 32)
@@ -1323,8 +1813,7 @@ private struct StepsPosition: View {
     }
 }
 
-/// Back or Next with its arrow, named for the question it goes to, disabled at the walk's end. The
-/// caller picks the style: the card's pills, or the iPhone's bottom toolbar.
+/// Back or Next with its arrow, named for the question it goes to, disabled at the walk's end.
 private struct StepButton: View {
     enum Kind { case back, next }
     let kind: Kind
@@ -1336,12 +1825,13 @@ private struct StepButton: View {
     var body: some View {
         Button { if let target { onStep(target) } } label: {
             HStack(spacing: 8) {
-                if kind == .back { arrow("arrow.left") }
+                if kind == .back { arrow("lucide.arrow-left") }
                 Text(verbatim: kind == .back ? "Back" : "Next")
-                if kind == .next { arrow("arrow.right") }
+                if kind == .next { arrow("lucide.arrow-right") }
             }
+            .contentShape(.rect)
             // One weight either way: the fill shows the main action, so Next never widens and
-            // "n of N" stays put in the iPhone bottom bar.
+            // "n of N" stays put.
             .font(.inter(.medium, size: 14, relativeTo: .subheadline))
         }
         .disabled(target == nil)
@@ -1383,7 +1873,7 @@ private struct ShortcutsButton: View {
 
     var body: some View {
         Button { open.toggle() } label: {
-            Label("Shortcuts", systemImage: "keyboard")
+            Label("Shortcuts", icon: "lucide.keyboard")
                 .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
                 // The target, 44 pt on iPad's touch screen, is the label's frame.
                 #if os(iOS)
@@ -1570,7 +2060,7 @@ private struct BrowsingLine: View {
         case .difficulty(let d): AnyView(DifficultyIcon(level: d))
         case .score(let b): AnyView(ScoreDot(band: b))
         case .tag(let t): AnyView(TagIcon(tag: t, on: true))
-        case .starred: AnyView(Image(systemName: StudyMark.star.symbol(filled: false)).foregroundStyle(.star))
+        case .starred: AnyView(StudyMark.star.image(filled: false).foregroundStyle(.star))
         }
     }
 }
@@ -1738,9 +2228,11 @@ private struct ContentsPanel: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if progress.state.starred[x.id] == true {
-                    Image(systemName: StudyMark.star.symbol(filled: true))
+                    StudyMark.star.image(filled: true)
                         .font(.footnote)
                         .foregroundStyle(.markStar)
+                        // The web's glyph is decorative, so the mark becomes one named element.
+                        .accessibilityElement()
                         .accessibilityLabel(Text(verbatim: "Starred"))
                 }
             }
@@ -1899,6 +2391,17 @@ enum CoachWidth {
     }
 }
 
+/// iPhone: when a pull on the card stars its question. `past` is how far the scroll view is pulled
+/// past the end of its content (negative short of it).
+enum StarPull {
+    /// The drag began at the end (within a point), so a further pull is meant.
+    static func atEnd(_ past: CGFloat) -> Bool { past >= -1 }
+
+    /// Released 64 pt past the end, from a drag that began there: a drag that only scrolled to
+    /// the end never stars.
+    static func stars(fromEnd: Bool, released past: CGFloat) -> Bool { fromEnd && past > 64 }
+}
+
 /// The question's … menu, in the web's order: Leave a note (Edit your note once there is one), Add
 /// to set…, then Report a problem; on the student's own question, Edit and Delete in its place.
 enum QuestionMoreAction: Hashable, Sendable {
@@ -1926,16 +2429,6 @@ enum QuestionMoreAction: Hashable, Sendable {
         case .edit: "pencil.line"
         case .delete: "trash"
         case .report: "flag"
-        }
-    }
-
-    /// Its menu item. The system menu takes a symbol by its asset name; `Image(icon:)`'s decorative
-    /// image drops the item from it.
-    @ViewBuilder func menuLabel(hasNote: Bool) -> some View {
-        if Image.isWebGlyph(icon) {
-            Label(label(hasNote: hasNote), image: icon)
-        } else {
-            Label(label(hasNote: hasNote), systemImage: icon)
         }
     }
 }

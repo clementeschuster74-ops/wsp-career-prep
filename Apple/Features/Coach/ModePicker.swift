@@ -34,10 +34,10 @@ private func pickerMode(_ type: CoachMode.SessionType) -> CoachMode {
     }
 }
 
-/// The web's Lucide size-4 icon at stroke 2: its own glyph at 16 pt medium, or SF's book at 15
-/// (SF draws a size larger than Lucide).
+/// The session type's icon at the design's 18 px (3d10cb7), stroke 2: its own glyph at 18 pt
+/// medium, or an SF symbol at 17 (SF draws a size larger than Lucide).
 private func modeIconFont(_ mode: CoachMode) -> Font {
-    .system(size: Image.isWebGlyph(mode.symbol) ? 16 : 15, weight: .medium)
+    .system(size: Image.isWebGlyph(mode.symbol) ? 18 : 17, weight: .medium)
 }
 
 /// The web's 13 px medium pill text and 13.5 px label text, at the same size on every device and
@@ -49,6 +49,8 @@ private let labelFont = Font.custom(TextStyle.Weight.regular.postScriptName, siz
 struct SessionPicker: View {
     let value: CoachMode.SessionType
     let onChange: (CoachMode.SessionType) -> Void
+
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private var current: CoachMode { pickerMode(value) }
 
@@ -63,10 +65,15 @@ struct SessionPicker: View {
             .pickerStyle(.inline)
             .labelsHidden()
         } label: {
-            // Below the room for the name (the web's under-336 px rule) the pill shows its icon only.
-            ViewThatFits(in: .horizontal) {
-                pill(showName: true)
+            // Below the room for the name (the web's under-336 px rule), and at accessibility
+            // sizes (design 98cd0e4), the pill shows its icon only; VoiceOver hears the name.
+            if typeSize.isAccessibilitySize {
                 pill(showName: false)
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    pill(showName: true)
+                    pill(showName: false)
+                }
             }
         }
         .menuStyle(.button)
@@ -86,7 +93,7 @@ struct SessionPicker: View {
             Image(icon: current.symbol)
                 .font(modeIconFont(current))
                 .foregroundStyle(.brand)
-                .frame(width: 16, height: 16)
+                .frame(width: 18, height: 18)
                 .id(value)
                 .transition(.opacity)
             if showName {
@@ -103,9 +110,9 @@ struct SessionPicker: View {
                 .lineLimit(1)
                 .fixedSize()
             }
-            // ChevronDown size-4 at stroke 1.75 is SF 15 regular.
-            Image(systemName: "chevron.down")
-                .font(.system(size: 15, weight: .regular))
+            // The web's ChevronDown, size-4: its own glyph at 16 pt.
+            Image(icon: "lucide.chevron-down")
+                .font(.system(size: 16, weight: .regular))
                 .foregroundStyle(.iconMuted)
                 .frame(width: 16, height: 16)
         }
@@ -116,18 +123,25 @@ struct SessionPicker: View {
 struct ModeLabel: View {
     let mode: CoachMode
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         HStack(spacing: 6) {
             Image(icon: mode.symbol)
                 .font(modeIconFont(mode))
-                .frame(width: 16, height: 16)
-            Text(pickerName(mode))
-                .font(labelFont)
-                .lineLimit(1)
-                .fixedSize()
+                .frame(width: 18, height: 18)
+            // At accessibility sizes the icon alone (design 98cd0e4); the label below names it.
+            if !typeSize.isAccessibilitySize {
+                Text(pickerName(mode))
+                    .font(labelFont)
+                    .lineLimit(1)
+                    .fixedSize()
+            }
         }
         .foregroundStyle(.muted)
-        .padding(.horizontal, 8)
+        // The design's `.cz-mode`: 10 before the icon, 12 after the name, more room from the mic.
+        .padding(.leading, 10)
+        .padding(.trailing, 12)
         .frame(minHeight: 36)
         .help("The mode is set for this conversation")
         .accessibilityElement(children: .ignore)
