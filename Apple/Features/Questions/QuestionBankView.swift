@@ -893,6 +893,9 @@ struct QuestionBankView: View {
         }
         .toggleStyle(.button)
         .outlineButton(.box, fill: on ? tint : nil, border: .controlBorder)
+        // Whole words: a state too wide for the room left starts the next line (ToolbarFlow).
+        .lineLimit(1)
+        .fixedSize()
         .help(hint)
         .accessibilityHint(Text(verbatim: hint))
     }
