@@ -539,6 +539,9 @@ struct QuestionBankView: View {
         }
     }
 
+    /// iPhone: the page's search field has focus; a tap anywhere in its box gives it focus.
+    @FocusState private var searching: Bool
+
     private var searchLabel: String { scope.yours ? "Search your list" : "Search all questions" }
 
     // MARK: Header
@@ -941,6 +944,7 @@ struct QuestionBankView: View {
                 .textInputAutocapitalization(.never)
                 #endif
                 .submitLabel(.search)
+                .focused($searching)
                 .accessibilityLabel(label)
                 .accessibilityAddTraits(.isSearchField)
                 .onKeyPress(.escape) {
@@ -948,7 +952,7 @@ struct QuestionBankView: View {
                     setQuery("")
                     return .handled
                 }
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .frame(maxWidth: .infinity)
             if !view.q.isEmpty {
                 Button { setQuery("") } label: {
                     // The web's plain X, 14 px at a 2 stroke (ListSearch.tsx:33).
@@ -963,6 +967,11 @@ struct QuestionBankView: View {
             }
         }
         .padding(.leading, 10)
+        // The box itself is 44 pt and every point of it is the field's: a tap anywhere focuses
+        // it (the clear button keeps its own tap).
+        .frame(minHeight: 44)
+        .contentShape(.rect)
+        .onTapGesture { searching = true }
         .background(.surface, in: RoundedRectangle(cornerRadius: 8))
         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.controlBorder))
         .motion(Motion.reveal, value: view.q.isEmpty)
