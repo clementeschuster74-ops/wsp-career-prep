@@ -28,8 +28,8 @@ import SwiftUI
 // `.rl-default`), drawn as text in a capsule with standard modifiers.
 //
 // Find jobs (the bar) and the card's Tailor for job (when AI is on) open the job sheet
-// (`ResumeJobsSheet`); the tailored copy opens in the editor. Not built yet (Apple/FEATURES.md):
-// the card's Preview.
+// (`ResumeJobsSheet`); the tailored copy opens in the editor. The card's Preview opens
+// `ResumeLibraryPreview`, whose Edit now opens the resume.
 
 struct ResumeLibraryView: View {
     /// Opens a resume in the editor; the library has made it the open one.
@@ -45,6 +45,7 @@ struct ResumeLibraryView: View {
     @State private var duplicating: String?
     /// The resume Find jobs or Tailor for job makes a copy of.
     @State private var tailoring: String?
+    @State private var previewing: String?
     @State private var deleting: String?
     @State private var resetting = false
     @State private var toast: ResumeToastMessage?
@@ -90,6 +91,11 @@ struct ResumeLibraryView: View {
                         toast = ResumeToastMessage(text: message)
                         onOpen(library.activeID)
                     }
+                }
+            }
+            .sheet(isPresented: Binding(get: { previewing != nil }, set: { if !$0 { previewing = nil } })) {
+                if let id = previewing {
+                    ResumeLibraryPreview(resumeID: id) { open(id) }
                 }
             }
             .resumeToast($toast)
@@ -373,6 +379,7 @@ struct ResumeLibraryView: View {
     /// The card's More actions, also its context menu.
     @ViewBuilder private func actions(_ resume: JSONValue, title: String, example: Bool, isDefault: Bool) -> some View {
         let id = resume.nodeID
+        Button { previewing = id } label: { Label("Preview", icon: "web.rb-eye") }
         Button { askDuplicate(id) } label: { Label("Duplicate", icon: "web.rb-menu-duplicate") }
         if library.engine?.aiConfigured == true {
             Button { tailor(id) } label: { Label("Tailor for job", icon: "web.rb-menu-tailor") }
