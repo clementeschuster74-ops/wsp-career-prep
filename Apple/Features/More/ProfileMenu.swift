@@ -32,6 +32,10 @@ import SwiftUI
 // are rows with the system checkmark, and Gateway pushes inside the popover). Mac: the web's card,
 // its sections between hairlines, with the choices as the system's radio groups and its switch.
 //
+// Native only (SD-11, clemente 2026-10-16): the name and interview date are edited here too: Edit
+// in the bar (or a tap on the name) swaps the identity for a Name field and the interview date,
+// with Cancel and Save; the Mac card puts its Edit, Cancel and Save in the card (`ProfileEditor`).
+//
 // Native touches: the system popover (Liquid Glass, no background of its own); the web's radios
 // are the system's one-of choice (checkmark rows on iOS, radio groups on the Mac) and its switch
 // the system toggle, tinted Bankers' Green; a selection haptic on each change.
@@ -59,6 +63,8 @@ struct ProfileButton: View {
     @Environment(LearnerStore.self) private var learnerStore
     @Environment(\.shellRevealed) private var revealed
     @State private var open = false
+    /// The name and interview date being edited, nil while viewing.
+    @State private var draft: ProfileDraft?
 
     var body: some View {
         let name = Student.studentName(learnerStore.learner.name)
@@ -90,7 +96,7 @@ struct ProfileButton: View {
         }
         .sheet(isPresented: Binding(get: { open && !inSidebar }, set: { open = $0 })) {
             NavigationStack {
-                Form { ProfileSections(gatewayPaintsPage: true) }
+                Form { ProfileSections(gatewayPaintsPage: true, draft: $draft) }
                     .formStyle(.grouped)
                     .scrollContentBackground(.hidden)
                     .background(.page)
@@ -98,14 +104,21 @@ struct ProfileButton: View {
                     #if os(iOS)
                     .navigationBarTitleDisplayMode(.inline)
                     #endif
+                    .profileEditBar($draft)
                     .toolbar {
-                        ToolbarItem(placement: .cancellationAction) {
-                            Button(role: .close) { open = false }
-                                .accessibilityLabel("Close profile")
+                        // While editing, Cancel takes the close button's place.
+                        if draft == nil {
+                            ToolbarItem(placement: .cancellationAction) {
+                                Button(role: .close) { open = false }
+                                    .accessibilityLabel("Close profile")
+                            }
                         }
                     }
             }
             .presentationDetents([.large])
+            // An unsaved edit isn't swiped away.
+            .interactiveDismissDisabled(draft != nil)
+            .onDisappear { draft = nil }
         }
     }
 }
@@ -118,9 +131,8 @@ struct ProfileCard: View {
     /// Opening moves keyboard focus to the role choice, as the web's card does.
     var focusesRole = false
 
-    #if os(macOS)
-    @Environment(LearnerStore.self) private var learnerStore
-    #endif
+    /// The name and interview date being edited, nil while viewing.
+    @State private var draft: ProfileDraft?
 
     init(focusesRole: Bool = false) {
         self.focusesRole = focusesRole
@@ -131,8 +143,9 @@ struct ProfileCard: View {
         // On iOS this card shows only from the iPad sidebar, which has no Settings window, so the
         // gateway's settings push from here.
         NavigationStack {
-            Form { ProfileSections(focusesRole: focusesRole, gatewayPaintsPage: false) }
+            Form { ProfileSections(focusesRole: focusesRole, gatewayPaintsPage: false, draft: $draft) }
                 .formStyle(.grouped)
+                .profileEditBar($draft)
                 .scrollContentBackground(.hidden)
                 .navigationTitle("Profile and settings")
                 .navigationBarTitleDisplayMode(.inline)
@@ -142,9 +155,7 @@ struct ProfileCard: View {
         #else
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                ProfileIdentity(name: Student.studentName(learnerStore.learner.name))
-                ProfileDetails()
-                    .padding(.top, 14)
+                ProfileEditor(draft: $draft)
                 section {
                     ProfileRoleChoice(focusesRole: focusesRole)
                 }
@@ -186,21 +197,12 @@ struct ProfileSections: View {
     /// The pushed Gateway paints Page under the iPhone sheet's Page list; in the iPad popover the
     /// system draws both.
     let gatewayPaintsPage: Bool
-
-    @Environment(LearnerStore.self) private var learnerStore
-
-    // Explicit: the private environment value would make the memberwise init file-private.
-    init(focusesRole: Bool = false, gatewayPaintsPage: Bool) {
-        self.focusesRole = focusesRole
-        self.gatewayPaintsPage = gatewayPaintsPage
-    }
+    /// The name and interview date being edited (SD-11), nil while viewing; the host's
+    /// `profileEditBar` holds Edit, Cancel and Save.
+    @Binding var draft: ProfileDraft?
 
     var body: some View {
-        SwiftUI.Section {
-            ProfileIdentity(name: Student.studentName(learnerStore.learner.name))
-            ProfileDetails()
-        }
-        .listRowBackground(Color(Token.surface))
+        ProfileEditor(draft: $draft)
 
         ProfileRoleChoice(focusesRole: focusesRole)
 
@@ -231,6 +233,203 @@ struct ProfileSections: View {
         .listRowBackground(Color(Token.surface))
 
         ProfileAbout()
+    }
+}
+
+// MARK: - Name and interview date (SD-11)
+
+/// The name and interview date being edited ("" for no date).
+struct ProfileDraft: Equatable {
+    var name: String
+    var date: String
+
+    @MainActor init(learner: LearnerStore, goals: GoalsStore) {
+        name = learner.learner.name
+        date = goals.goals.interviewDate ?? ""
+    }
+
+    /// Save waits for a name, cleaned as Welcome cleans it.
+    var cleanName: String { LearnerStore.cleanName(name) }
+
+    /// The name kept as Welcome keeps it, the date saved as Edit goals saves it (a new date
+    /// rebuilds the plan).
+    @MainActor func save(learner: LearnerStore, goals: GoalsStore, planner: Plan.Builder, role: String, in catalog: Catalog) {
+        learner.setLearner(LearnerStore.Learner(name: cleanName, declined: false))
+        var next = goals.goals
+        next.interviewDate = date.isEmpty ? nil : date
+        planner.saveGoals(goals.goals, next, role, in: catalog)
+    }
+}
+
+extension View {
+    /// The profile's bar on iOS: Edit while viewing; Cancel and Save (once there is a name) while
+    /// editing.
+    func profileEditBar(_ draft: Binding<ProfileDraft?>) -> some View {
+        modifier(ProfileEditBar(draft: draft))
+    }
+}
+
+private struct ProfileEditBar: ViewModifier {
+    @Binding var draft: ProfileDraft?
+
+    @Environment(LearnerStore.self) private var learnerStore
+    @Environment(GoalsStore.self) private var goalsStore
+    @Environment(RoleStore.self) private var roleStore
+    @Environment(\.content) private var catalog
+    /// RootView injects `Plan.Builder.shared`; a preview without it falls back to the same instance.
+    @Environment(Plan.Builder.self) private var injectedPlanner: Plan.Builder?
+
+    func body(content: Content) -> some View {
+        content.toolbar {
+            if let current = draft {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button("Cancel") { draft = nil }
+                }
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Save") {
+                        current.save(learner: learnerStore, goals: goalsStore, planner: injectedPlanner ?? .shared, role: roleStore.role, in: catalog)
+                        draft = nil
+                    }
+                    .disabled(current.cleanName.isEmpty)
+                }
+            } else {
+                ToolbarItem(placement: .primaryAction) {
+                    Button("Edit") { draft = ProfileDraft(learner: learnerStore, goals: goalsStore) }
+                }
+            }
+        }
+        .sensoryFeedback(.success, trigger: learnerStore.learner)
+    }
+}
+
+/// SD-11 (clemente, 2026-10-16): the name and the interview date, which the web changes only in
+/// Welcome and Edit goals. Viewing: the identity, a button that starts editing as Edit does, and
+/// the details. Editing: a Name field (Welcome's 24 characters) and the interview date as the
+/// system's compact date picker with Clear, or Add date when there is none, under Welcome's line.
+/// On iOS a `Form` section, with Edit, Cancel and Save in the bar (`profileEditBar`); the Mac card
+/// has no bar, so its Edit, Cancel and Save sit in the card.
+private struct ProfileEditor: View {
+    @Binding var draft: ProfileDraft?
+
+    @Environment(LearnerStore.self) private var learnerStore
+    @Environment(GoalsStore.self) private var goalsStore
+    #if os(macOS)
+    @Environment(RoleStore.self) private var roleStore
+    @Environment(\.content) private var catalog
+    @Environment(Plan.Builder.self) private var injectedPlanner: Plan.Builder?
+    #endif
+
+    private static let footer = "Saved on this device only. Progress counts down to your interview, and the placement test plans your weeks around it."
+
+    var body: some View {
+        let name = Student.studentName(learnerStore.learner.name)
+        #if os(iOS)
+        SwiftUI.Section {
+            if draft != nil {
+                fields
+            } else {
+                Button(action: begin) {
+                    HStack(spacing: 8) {
+                        ProfileIdentity(name: name)
+                        Image(systemName: "chevron.forward")
+                            .font(.system(size: 13, weight: .semibold))
+                            .foregroundStyle(.iconMuted)
+                    }
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel(name)
+                .accessibilityHint("Edit name and interview date")
+                ProfileDetails()
+            }
+        } footer: {
+            if draft != nil { footerText }
+        }
+        .listRowBackground(Color(Token.surface))
+        #else
+        VStack(alignment: .leading, spacing: 14) {
+            if let current = draft {
+                fields
+                footerText
+                HStack {
+                    Button("Cancel") { draft = nil }
+                        .keyboardShortcut(.cancelAction)
+                    Button("Save") {
+                        current.save(learner: learnerStore, goals: goalsStore, planner: injectedPlanner ?? .shared, role: roleStore.role, in: catalog)
+                        draft = nil
+                    }
+                    .keyboardShortcut(.defaultAction)
+                    .disabled(current.cleanName.isEmpty)
+                }
+            } else {
+                HStack(spacing: 12) {
+                    ProfileIdentity(name: name)
+                    Button("Edit", action: begin)
+                        .accessibilityHint("Edit name and interview date")
+                }
+                ProfileDetails()
+            }
+        }
+        #endif
+    }
+
+    private func begin() {
+        draft = ProfileDraft(learner: learnerStore, goals: goalsStore)
+    }
+
+    @ViewBuilder private var fields: some View {
+        LabeledContent {
+            TextField("Name", text: Binding(get: { draft?.name ?? "" }, set: { draft?.name = Welcome.limitName($0) }),
+                      prompt: Text(verbatim: "What should we call you?"))
+                .font(.inter(.regular, size: 15, relativeTo: .body))
+                .foregroundStyle(.inkStrong)
+                .autocorrectionDisabled()
+                #if os(iOS)
+                .multilineTextAlignment(.trailing)
+                .textContentType(.name)
+                .textInputAutocapitalization(.words)
+                #endif
+        } label: {
+            fieldLabel("Name")
+        }
+        let date = draft?.date ?? ""
+        if let day = Welcome.day(date) {
+            HStack(spacing: 8) {
+                DatePicker(selection: Binding(get: { day }, set: { draft?.date = Welcome.dayText($0) }), displayedComponents: .date) {
+                    fieldLabel("Interview date")
+                }
+                .datePickerStyle(.compact)
+                Button { draft?.date = "" } label: {
+                    Text(verbatim: "Clear").frame(minHeight: 44)
+                }
+                .buttonStyle(.borderless)
+                .accessibilityLabel("Clear interview date")
+            }
+        } else {
+            LabeledContent {
+                Button {
+                    draft?.date = Welcome.dayText(Date(timeIntervalSince1970: Progress.now() / 1000))
+                } label: {
+                    Text(verbatim: "Add date").frame(minHeight: 44)
+                }
+                .buttonStyle(.borderless)
+            } label: {
+                fieldLabel("Interview date")
+            }
+        }
+    }
+
+    private func fieldLabel(_ text: String) -> some View {
+        Text(verbatim: text)
+            .font(.inter(.regular, size: 15, relativeTo: .body))
+            .foregroundStyle(.ink)
+    }
+
+    private var footerText: some View {
+        Text(verbatim: Self.footer)
+            .font(.inter(.regular, size: 13, relativeTo: .footnote))
+            .foregroundStyle(.muted)
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -505,7 +704,7 @@ struct ProfileAvatar: View {
 
 #Preview("Profile sections") {
     NavigationStack {
-        Form { ProfileSections(gatewayPaintsPage: true) }
+        Form { ProfileSections(gatewayPaintsPage: true, draft: .constant(nil)) }
             .formStyle(.grouped)
     }
     .environment(RoleStore(defaults: nil))
