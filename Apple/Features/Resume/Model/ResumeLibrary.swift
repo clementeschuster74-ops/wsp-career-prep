@@ -387,6 +387,48 @@ import os
         try replaceCurrent(Self.touched(resume), typing: true)
     }
 
+    /// A bullet's text and formatting (`setBulletContent`): `formatting` nil drops it. A text edit
+    /// joins the current text edit; otherwise it is its own change, saved as "Edited bullet".
+    func setBulletContent(_ id: String, text: String, formatting: JSONValue?, textEdit: Bool) throws {
+        try requireStructured()
+        guard let engine, var resume = current, let node = ResumeTree.node(resume, id), node.nodeType == "bullet" else {
+            throw ResumeError("not-found", "Bullet not found.")
+        }
+        guard ResumeRules.isText(.string(text), maximum: engine.limits.maxFieldChars) else {
+            throw ResumeError("limit-exceeded", "Bullet text is invalid or too long.")
+        }
+        let normalized = formatting.flatMap { ResumeRules.normalizedFormatting(text, $0) }
+        if formatting != nil, normalized == nil {
+            throw ResumeError("invalid-formatting", "Bullet formatting is invalid. Please select the text again.")
+        }
+        let existing = ResumeRules.normalizedFormatting(node.text("text"), node["formatting"])
+        guard node.text("text") != text || existing != normalized else { return }
+        let apply: (inout JSONValue) -> Void = { resume in
+            ResumeTree.update(&resume, id) { node in
+                node["text"] = .string(text)
+                node["formatting"] = normalized
+            }
+            let part = Self.unreadPart(resume, of: id)
+            Self.clearUnread(&resume, part)
+        }
+        if textEdit {
+            beginTextEdit()
+            apply(&resume)
+            try replaceCurrent(Self.touched(resume), typing: true)
+        } else {
+            try mutate(versionLabel: "Edited bullet", apply)
+        }
+    }
+
+    /// Typing in a bullet: its formatting follows the text, as the web's rich editor keeps it
+    /// (`ResumeRules.shiftedFormatting`).
+    func typeBullet(_ id: String, _ text: String) throws {
+        guard let node = current.flatMap({ ResumeTree.node($0, id) }) else { throw ResumeError("not-found", "Bullet not found.") }
+        let formatting = ResumeRules.normalizedFormatting(node.text("text"), node["formatting"])
+            .flatMap { ResumeRules.shiftedFormatting($0, from: node.text("text"), to: text) }
+        try setBulletContent(id, text: text, formatting: formatting, textEdit: true)
+    }
+
     /// The resume's title (`setResumeField("title")`), as part of the current text edit.
     func setTitle(_ value: String) throws {
         guard let engine, var resume = current else { throw Self.notReady }
