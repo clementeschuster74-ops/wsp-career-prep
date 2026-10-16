@@ -7,9 +7,9 @@ nearest SF Symbol. Run after `npm ci`; picosvg outlines Lucide's strokes, which 
 Also the marks the web draws itself, read from their files and stroked as Lucide's are: the study
 marks (MetaIcons.tsx `mark(...)`: the crown, star and weak triangle) and the AI Coach mark
 (CoachMark.tsx: its stroked bubble and filled sparkles, in a 32 box), and the Coach bundle's own
-copy, check, share, more, read and stop action icons (coach/index.html `kK`, Lucide's box and
-strokes), and the study session's concept marks (SessionRail.tsx `ConceptMark`, in a 16 box at the
-web's fixed strokes).
+copy, check, share, more, read, stop, branch and regenerate action icons (coach/index.html `kK`,
+Lucide's box and strokes; regenerate in its image's own box and stroke), and the study session's
+concept marks (SessionRail.tsx `ConceptMark`, in a 16 box at the web's fixed strokes).
 
 Writes Apple/App/Assets.xcassets/{Lucide,Phosphor,Web}/<name>.symbolset, used as
 `Image(icon: "lucide.save")`.
@@ -27,6 +27,8 @@ import re
 from pathlib import Path
 import shutil
 import subprocess
+from urllib.parse import unquote
+import xml.etree.ElementTree as ET
 
 from picosvg.svg import SVG
 from picosvg.svg_pathops import bounding_box, difference, transform, union
@@ -72,13 +74,13 @@ PHOSPHOR_FILL = ["CheckCircle", "CircleHalf"]
 # The web's own mark components (src/components/questions/MetaIcons.tsx) and their symbol names.
 MARKS = {"Crown": "crown", "Star": "star", "Weak": "weak"}
 # The Coach's response action icons drawn here as its bundle draws them.
-COACH_ACTIONS = ["copy", "check", "share", "more", "read", "stop"]
+COACH_ACTIONS = ["copy", "check", "share", "more", "read", "stop", "branch"]
 WEIGHTS = ["Ultralight", "Thin", "Light", "Regular", "Medium", "Semibold", "Bold", "Heavy", "Black"]
 STROKES = [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3]
 COLUMNS = [559.711, 856.422, 1153.13, 1449.84, 1746.56, 2043.27, 2339.98, 2636.69, 2933.4]
 SCALES = {"S": (0.783, 696), "M": (1.0, 1126), "L": (1.29, 1556)}  # Apple's factor; template baseline
 SOURCES = {"Lucide": "lucide-react", "Phosphor": "@phosphor-icons/react", "Web": "own"}
-BOXES = {"Phosphor": 256, "web.coach-mark": 32} | {f"web.concept-{s}": 16 for s in ("understood", "shaky", "current", "not-started")}  # viewBox sizes other than Lucide's 24
+BOXES = {"Phosphor": 256, "web.coach-mark": 32, "web.regenerate": 96} | {f"web.concept-{s}": 16 for s in ("understood", "shaky", "current", "not-started")}  # viewBox sizes other than Lucide's 24
 CAP = 70.459  # San Francisco's cap height at 100 pt; the system centres a symbol on it
 
 # Prints each icon's elements as [tag, attributes]: Lucide's node list, and Phosphor's regular and
@@ -196,6 +198,30 @@ def coach_actions():
     return out
 
 
+def coach_regenerate():
+    """kK's regenerate, which the bundle draws as an image: its inline SVG's arcs and arrowheads,
+    the rotated pair included, in its own 96 box at its fixed stroke."""
+    src = (ROOT / "coach/index.html").read_text()
+    image = re.search(r"e===`regenerate`\?.*?src:(\w+)", src[src.index("function kK("):]).group(1)
+    url = re.search(rf"\b{image}=`data:image/svg\+xml,([^`]*)`", src).group(1)
+    svg = ET.fromstring(unquote(url))
+    x, y, box, height = (float(v) for v in svg.get("viewBox").split())
+    assert box == height, "the regenerate image isn't square"
+    group = svg.find("{*}g")
+    elements = []
+
+    def walk(node, moves):
+        for child in node:
+            here = moves + ([child.get("transform")] if child.get("transform") else [])
+            if child.tag.endswith("path"):
+                elements.append(["path", {"d": child.get("d"), "transform": " ".join(here), "stroke-width": group.get("stroke-width")}])
+            walk(child, here)
+
+    walk(group, [f"translate({-x} {-y})"])
+    assert elements, "the regenerate image has no paths"
+    return {"web.regenerate": (elements, False)}
+
+
 def concept_marks():
     """SessionRail.tsx's ConceptMark, one symbol per state, at its own fixed strokes: understood is
     the filled disc with its check cut out; the rest are the ring, with the shaky half or the
@@ -226,7 +252,7 @@ def main():
     icons = json.loads(subprocess.check_output(["node", "--input-type=module", "-e", DUMP, json.dumps([LUCIDE, PHOSPHOR, PHOSPHOR_FILL])], cwd=ROOT, text=True))
     symbols = {name: (elements, False) for name, elements in icons.items()}
     symbols |= {f"lucide.{n}.fill": (icons[f"lucide.{n}"], True) for n in LUCIDE_FILL}
-    symbols |= marks() | coach_mark() | coach_actions() | concept_marks()
+    symbols |= marks() | coach_mark() | coach_actions() | coach_regenerate() | concept_marks()
     contents = {"info": {"author": "xcode", "version": 1}}
     for folder in SOURCES:
         shutil.rmtree(ASSETS / folder, ignore_errors=True)
