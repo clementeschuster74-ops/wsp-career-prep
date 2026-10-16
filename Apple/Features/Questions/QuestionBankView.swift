@@ -21,8 +21,9 @@ import SwiftUI
 //
 // iPhone (the web at 375 px, shots mobile/*/20-questions, 22-questions-mine, 24-paper-lbo), what
 // moved and why:
-// - The h1 "Questions" becomes the navigation bar's large title. "Preparing for [role]" is set in
-//   Profile and settings, not on this page (clemente, 2026-10-15).
+// - The h1 "Questions" is not shown: the tab names the page, so the view tabs start under the bar
+//   (clemente, 2026-10-16); the title stays for VoiceOver and back buttons. "Preparing for [role]"
+//   is set in Profile and settings, not on this page (clemente, 2026-10-15).
 // - The search box stays where the web's phone has it: full width under the Topic select, 44 pt
 //   tall with 16 pt text, scrolling with the page, with the web's × clear button inside it. It is
 //   the list's filter field, so it isn't the bar's `.searchable` drawer, which sat above the view
@@ -522,7 +523,10 @@ struct QuestionBankView: View {
         .sensoryFeedback(.selection, trigger: picks)
         .navigationTitle("Questions")
         #if os(iOS)
-        .navigationBarTitleDisplayMode(isRegularWidth ? .inline : .large)
+        .navigationBarTitleDisplayMode(.inline)
+        // iPhone: no visible title (clemente, 2026-10-16: "its obvious"); the tab names the page and
+        // the title stays for VoiceOver and back buttons, so the view tabs start under the bar.
+        .toolbar(removing: isRegularWidth ? nil : .title)
         // The tab root's profile initials on iPhone.
         .toolbar {
             if !isRegularWidth {
@@ -539,8 +543,8 @@ struct QuestionBankView: View {
 
     // MARK: Header
 
-    /// The view tabs, over every view, under the bar's title "Questions" (the page's heading on
-    /// every device).
+    /// The view tabs, over every view, under the bar's title "Questions" (hidden on iPhone, where the
+    /// tab names the page; VoiceOver still reads it).
     private func header(_ selected: QuestionBank.ViewTab) -> some View {
         viewTabs(selected)
             .padding(.top, isRegularWidth ? 24 : 4)
@@ -576,7 +580,9 @@ struct QuestionBankView: View {
                     picker.pickerStyle(.menu)
                 }
             } else {
-                picker.pickerStyle(.menu)
+                // The shared select: the system menu behind a 44 pt label (the plain menu
+                // picker's button is 34 pt tall).
+                picker.systemSelect("Questions", value: selected.label)
             }
         }
         .tint(.brand)
@@ -828,7 +834,7 @@ struct QuestionBankView: View {
             stateToggle(option.label, hint: ui.hint, on: on, color: Color(ui.color), tint: Color(ui.tint).opacity(ui.tintOpacity)) {
                 update { $0.tags = QuestionBank.toggleTag(option.id, in: $0.tags) }
             } icon: {
-                Image(systemName: ui.icon.symbol(filled: on && ui.filled))
+                ui.icon.image(filled: on && ui.filled)
             }
         }
         stateToggle("Starred", hint: "Your saved questions", on: view.starred, color: .star, tint: Color.star.opacity(0.1)) {
@@ -906,7 +912,7 @@ struct QuestionBankView: View {
     private func chipIcon(_ key: String) -> AnyView? {
         if key == "concept" { return AnyView(MetaSymbol("lucide.goal")) }
         // Mirrored, as the Filters menu draws it: Lucide ArrowDownUp has the down arrow first.
-        if key == "sort" { return AnyView(Image(systemName: "arrow.up.arrow.down").scaleEffect(x: -1, y: 1)) }
+        if key == "sort" { return AnyView(Image(icon: "lucide.arrow-down-up")) }
         if let tier = QuestionMeta.ListTier.allCases.first(where: { "tier-\($0.rawValue)" == key }) {
             return AnyView(TierIcon(tier: tier))
         }
@@ -916,18 +922,21 @@ struct QuestionBankView: View {
         return Difficulty(rawValue: key).map { AnyView(DifficultyIcon(level: $0)) }
     }
 
+    @FocusState private var searching: Bool
+    @ScaledMetric(relativeTo: .footnote) private var searchIcon: CGFloat = 13
+
     /// iPhone's search, in the page where the web's phone has it (the web's ListSearch): a
     /// magnifier, the field and, with text in it, the clear button; Escape clears. 44 pt tall with
-    /// the web's 16 pt phone text; a search field to VoiceOver.
+    /// the web's 16 pt phone text; a search field to VoiceOver. A TextField's touch area is its text
+    /// line however tall its frame, so a hidden tap layer behind the content, which also draws the
+    /// magnifier (a sibling of the field stayed in the tree as an unnamed node, hidden or not),
+    /// focuses it from anywhere in the box; nothing sits over the field or the clear button.
     private func searchField(_ label: String) -> some View {
         HStack(spacing: 6) {
-            Image(systemName: "magnifyingglass")
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(.searchIcon)
-                .accessibilityHidden(true)
             TextField(label, text: Binding(get: { router.questionView.q }, set: { setQuery($0) }),
                       prompt: Text(label).foregroundStyle(Color.searchPlaceholder))
                 .textFieldStyle(.plain)
+                .focused($searching)
                 .font(.inter(.regular, size: 16, relativeTo: .body))
                 .foregroundStyle(.ink)
                 .autocorrectionDisabled()
@@ -942,7 +951,7 @@ struct QuestionBankView: View {
                     setQuery("")
                     return .handled
                 }
-                .frame(maxWidth: .infinity, minHeight: 44)
+                .frame(maxWidth: .infinity)
             if !view.q.isEmpty {
                 Button { setQuery("") } label: {
                     // The web's plain X, 14 px at a 2 stroke (ListSearch.tsx:33).
@@ -956,7 +965,19 @@ struct QuestionBankView: View {
                 .transition(.opacity)
             }
         }
-        .padding(.leading, 10)
+        .padding(.leading, 10 + searchIcon + 6)
+        .frame(minHeight: 44)
+        .background(alignment: .leading) {
+            Image(icon: "lucide.search")
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(.searchIcon)
+                .frame(width: searchIcon)
+                .padding(.leading, 10)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+                .contentShape(.rect)
+                .onTapGesture { searching = true }
+                .accessibilityHidden(true)
+        }
         .background(.surface, in: RoundedRectangle(cornerRadius: 8))
         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.controlBorder))
         .motion(Motion.reveal, value: view.q.isEmpty)
@@ -994,7 +1015,7 @@ struct QuestionBankView: View {
     /// List row).
     private var addButton: some View {
         Button { adding = true } label: {
-            Label("Add question", systemImage: "plus")
+            Label("Add question", icon: "lucide.plus")
                 .labelStyle(.chip)
         }
         .pillButton(.primary)

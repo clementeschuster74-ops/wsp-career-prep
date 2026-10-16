@@ -90,8 +90,8 @@ struct MetaIconsTests {
             let web = try #require(golden.tiers[tier.rawValue])
             let style = MetaIcons.tierStyle(tier)
             #expect(style.color.rawValue == web.color)
-            // lucide flame, repeat, circle-dashed → SF Symbols flame, repeat, circle.dashed.
-            #expect(style.symbol == web.icon.replacingOccurrences(of: "-", with: "."))
+            // The web's own lucide flame, repeat and circle-dashed, as custom symbols.
+            #expect(style.symbol == "lucide.\(web.icon)")
         }
         for band in QuestionMeta.ScoreBand.allCases {
             let web = try #require(golden.dots[band.rawValue])
