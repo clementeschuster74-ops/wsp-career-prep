@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Testing
 import SwiftUI
@@ -612,5 +613,93 @@ struct ResumeBulletFormatTests {
         let text = "🚀 up"
         let range = text.index(text.startIndex, offsetBy: 2)..<text.endIndex
         #expect(ResumeBulletFormat.offsets(range, in: text) == 2..<4)
+    }
+}
+
+/// Coach's proposals against app.js `coachChangeDescription`, `coachAppliedSummary`,
+/// `coachRequestedValue`, `coachReviewMatches` and state.mjs `applyValidatedCandidate`.
+@MainActor
+struct ResumeCoachTests {
+    private static func hash(_ value: JSONValue) -> String {
+        SHA256.hash(data: Data(value.canonical.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+
+    private static func validation(_ current: JSONValue, _ candidate: JSONValue, hash: String? = nil) -> JSONValue {
+        .object([
+            "valid": .bool(true), "status": .string("validated"), "resumeId": .string(current.nodeID),
+            "baseRevision": current["revision"] ?? .null, "selectedChangeIds": .array([.string("c1")]),
+            "sourceHash": .string(String(repeating: "a", count: 64)), "proposalHash": .string(String(repeating: "b", count: 64)),
+            "candidateHash": .string(hash ?? Self.hash(candidate)), "candidate": candidate,
+        ])
+    }
+
+    @Test func appliesOnlyAValidatedCandidateWithItsHash() throws {
+        let library = ResumeLibrary(engine: try ResumeLibraryTests.engine())
+        let current = try #require(library.current)
+        var candidate = current
+        ResumeTree.update(&candidate, "bullet-1") { $0["text"] = .string("Built a three-statement LBO model") }
+        // A wrong hash, or a change outside the sections, changes nothing.
+        #expect(throws: ResumeError.self) {
+            try library.applyValidatedCandidate(Self.validation(current, candidate, hash: String(repeating: "c", count: 64)), formatting: [:])
+        }
+        var retitled = candidate
+        retitled["title"] = .string("Someone else")
+        #expect(throws: ResumeError.self) { try library.applyValidatedCandidate(Self.validation(current, retitled), formatting: [:]) }
+        #expect(library.current == current)
+
+        try library.applyValidatedCandidate(Self.validation(current, candidate), formatting: [:])
+        #expect(library.current.flatMap { ResumeTree.node($0, "bullet-1") }?.text("text") == "Built a three-statement LBO model")
+        #expect(library.current?["revision"]?.integerValue == 1)
+        try library.undo()
+        #expect(library.current == current)
+    }
+
+    @Test func describesAndSummarizesChangesAsTheWeb() throws {
+        let library = ResumeLibrary(engine: try ResumeLibraryTests.engine())
+        let resume = try #require(library.current)
+        let fields = library.engine?.designFields ?? .null
+        let rewrite: JSONValue = .object([
+            "id": .string("c1"), "kind": .string("replace-field"), "targetId": .string("bullet-1"),
+            "field": .string("text"), "value": .string("Built an LBO model"),
+        ])
+        #expect(ResumeCoach.name("bullet-1", in: resume) == "Harrowgate Partners: Built a three-statement model")
+        #expect(ResumeCoach.describe(rewrite, in: resume, fields: fields)
+            == "Harrowgate Partners: Built a three-statement model · Replace text with “Built an LBO model”")
+        var message = ResumeCoach.Message(role: "assistant", content: "Done.", proposal: .object(["changes": .array([rewrite])]))
+        message.applied = true
+        message.appliedChangeIDs = ["c1"]
+        #expect(ResumeCoach.summary(message, in: resume, fields: fields) == "Updated wording for Harrowgate Partners: Built a three-statement model.")
+        let size: JSONValue = .object([
+            "id": .string("c2"), "kind": .string("set-formatting"), "targetId": .string(resume.nodeID),
+            "field": .string("fontSize"), "value": .number(12),
+        ])
+        #expect(ResumeCoach.comparison(size, .number(12), fields: fields) == "12")
+        #expect(ResumeCoach.requested(size, .object(["sourceText": .string("Change the font size to 12")]), fields: fields))
+        #expect(!ResumeCoach.requested(size, .object(["sourceText": .string("Make it fit on one page")]), fields: fields))
+    }
+
+    @Test func keepsThePermissionAndMatchesOnlyTheCheckedSelection() throws {
+        let library = ResumeLibrary(engine: try ResumeLibraryTests.engine())
+        let defaults = try #require(UserDefaults(suiteName: "resume-coach-\(UUID().uuidString)"))
+        let coach = ResumeCoach(library: library, defaults: defaults)
+        #expect(coach.permission == .ask)
+        coach.setPermission(.auto)
+        #expect(ResumeCoach(library: library, defaults: defaults).permission == .auto)
+
+        let resume = try #require(library.current)
+        let change: JSONValue = .object(["id": .string("c1"), "kind": .string("replace-field"), "targetId": .string("bullet-1")])
+        var message = ResumeCoach.Message(
+            role: "assistant", content: "Here is a draft.",
+            context: .object(["revision": resume["revision"] ?? .null, "updatedAt": resume["updatedAt"] ?? .null]),
+            proposal: .object([
+                "runId": .string("run-1"), "changes": .array([change]),
+                "visualReview": .object(["status": .string("pass"), "selectedChangeIds": .array([.string("c1")])]),
+            ])
+        )
+        #expect(!coach.isStale(message))
+        #expect(coach.reviewMatches(message))
+        message.excluded = ["c1"]
+        #expect(!coach.reviewMatches(message))
+        #expect(message.json(stale: false)["proposalState"] == .string("pending"))
     }
 }

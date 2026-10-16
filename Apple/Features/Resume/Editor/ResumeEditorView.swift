@@ -22,8 +22,10 @@ import UniformTypeIdentifiers
 // "PDF export failed: …".
 //
 // Tailor for job opens the job sheet (`ResumeJobsSheet`); its Check job match opens Review's Skill
-// match. Version history opens `ResumeVersionsSheet`. Not built yet (Apple/FEATURES.md): Library &
-// workspace and Edit document.
+// match. Version history opens `ResumeVersionsSheet`. Coach's conversation (`ResumeCoach`) lives
+// here, so Review's Fix resume with AI sends to it, and Full control's app actions open the tabs,
+// Version history and Jobs. Not built yet (Apple/FEATURES.md): Library & workspace and Edit
+// document.
 
 struct ResumeEditorView: View {
     /// "Back to resumes" when presented full screen; nil when pushed (the system back button).
@@ -43,6 +45,8 @@ struct ResumeEditorView: View {
     /// What the student last opened or typed in on the Resume tab, which Coach looks at.
     @State private var opened: String?
     @State private var review = ResumeReview()
+    /// Coach's conversation, which Review's Fix resume with AI sends to as well.
+    @State private var coach = ResumeCoach()
     @State private var reviewKind: ResumeReviewView.Kind = .resume
     /// Check again's count, so the checks run again at once.
     @State private var checks = 0
@@ -68,7 +72,7 @@ struct ResumeEditorView: View {
                 page { ResumeOutlineView() }
             }
             SwiftUI.Tab("Coach", image: "web.coach-mark", value: Tab.coach) {
-                page { ResumeCoachView(nodeID: opened) }
+                page { ResumeCoachView(nodeID: opened, coach: coach) }
             }
             SwiftUI.Tab("Design", image: "web.rb-phone-design", value: Tab.design) {
                 page { ResumeDesignView() }
@@ -77,7 +81,13 @@ struct ResumeEditorView: View {
                 page { ResumePreviewView(review: review) { tab = .review } }
             }
             SwiftUI.Tab("Review", image: "web.rb-review", value: Tab.review) {
-                page { ResumeReviewView(review: review, kind: $reviewKind) { checks += 1 } }
+                page {
+                    ResumeReviewView(review: review, kind: $reviewKind, coach: coach) { checks += 1 } onFix: {
+                        // `#review-with-ai`: Coach fixes the whole resume and applies what it may.
+                        tab = .coach
+                        coach.send(ResumeCoach.fixPrompt, nodeID: nil, applyAutomatically: true)
+                    }
+                }
             }
             .accessibilityValue(Text(verbatim: ResumeReviewView.spoken(
                 review, library.current ?? .null, aiOn: aiOn, generation: library.generation)))
@@ -91,6 +101,7 @@ struct ResumeEditorView: View {
         .environment(\.resumeReport) { toast = ResumeToastMessage(text: $0) }
         .environment(\.resumeOpened) { opened = $0 }
         .onChange(of: tab) { library.endTextEdit() }
+        .onAppear { coach.open = { openView($0, $1) } }
         .onDisappear { library.endTextEdit() }
         .fileExporter(
             isPresented: Binding(get: { exported != nil }, set: { if !$0 { exported = nil } }),
@@ -311,6 +322,23 @@ struct ResumeEditorView: View {
         } label: {
             Label("Resume actions", icon: "web.rb-more")
         }
+    }
+
+    /// Full control's "open" app action (`executeCoachAppAction`): the views the editor has.
+    private func openView(_ target: String, _ nodeID: String?) -> Bool {
+        switch target {
+        case "resume":
+            if let nodeID { opened = nodeID }
+            tab = .resume
+        case "coach": tab = .coach
+        case "design": tab = .design
+        case "preview": tab = .preview
+        case "review": tab = .review
+        case "versions": showingVersions = true
+        case "jobs": findingJobs = true
+        default: return false
+        }
+        return true
     }
 
     private func undo(redo: Bool) {
