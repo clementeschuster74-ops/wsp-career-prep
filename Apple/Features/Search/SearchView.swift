@@ -20,11 +20,11 @@ import SwiftUI
 // dialog's groups. Moved compared with the web at 375 px: the phone menu's two short lists moved
 // here, since iPhone has no menu (the tab bar holds the destinations) and this is where the search
 // that finds the rest already is; the Pinned and History lists come first because they are what
-// the student chose to keep and was just doing, the search's Recent after them. As on the web's
-// phone layout, the row's topic or role is hidden (the date always shows, the title gets the room;
-// the topic shows on the session itself, one tap away), the first row is the current one and the
-// keyboard's Search key opens it, as Enter does on the web. At accessibility text sizes a row's
-// title wraps to three lines and its date moves under it. The field is the Search tab's (the shell's
+// the student chose to keep and was just doing, the search's Recent after them. A row's title
+// gets the line's width, with the kind in words, the topic or role and the date on a second line
+// (the design prototype; the web's phone layout hides the topic). The first row is the current
+// one and the keyboard's Search key opens it, as Enter does on the web. At accessibility text
+// sizes a row's title wraps to three lines. The field is the Search tab's (the shell's
 // `searchable` on this tab's stack, always shown at the top of the page, as the tab is one of five
 // equal tabs with no separate search button: clemente, 2026-10-16), focused as the Search tab opens
 // (⌘K too), as the web's palette always opens on a focused field.
@@ -54,6 +54,15 @@ enum SearchResults {
             case .study: "lucide.book-open"
             case .mock: "lucide.messages-square"
             case .chat: "lucide.message-square-text"
+            }
+        }
+
+        /// One row's kind in words, for the iPhone row's second line.
+        var label: String {
+            switch self {
+            case .study: "Study session"
+            case .mock: "Mock interview"
+            case .chat: "Chat"
             }
         }
     }
@@ -226,6 +235,15 @@ enum SearchResults {
         return day(at).formatted(style)
     }
 
+    /// The iPhone row's second line: the kind in words, the topic or role, the date, each when it
+    /// has one ("Study session · Accounting · Today", "Chat · Oct 12").
+    static func phoneLine(
+        _ row: Row, now: Double = Progress.now(), timeZone: TimeZone = .current, locale: Locale = .current
+    ) -> String {
+        let date = row.at.flatMap { $0 == 0 ? nil : shortDate($0, now: now, timeZone: timeZone, locale: locale) }
+        return [row.kind.label, row.meta, date].compactMap { $0 }.joined(separator: " · ")
+    }
+
     /// What VoiceOver hears as the results change: nothing with nothing typed.
     static func announcement(_ rawQuery: String, count: Int) -> String {
         query(rawQuery).isEmpty ? "" : "\(count) \(count == 1 ? "result" : "results")"
@@ -349,10 +367,10 @@ struct SearchView: View {
     @ViewBuilder
     private func result(_ row: SearchResults.Row, first: Bool, query q: String, metaMax: CGFloat) -> some View {
         if regular {
-            SearchRowLabel(row: row, query: q, current: isCurrent(row, first: first), showsMeta: true, metaMax: metaMax)
+            SearchRowLabel(row: row, query: q, current: isCurrent(row, first: first), wide: true, metaMax: metaMax)
                 .accessibilityElement(children: .combine)
         } else {
-            SearchRowView(row: row, query: q, current: first, showsMeta: false) { open(row.target) }
+            SearchRowView(row: row, query: q, current: first, wide: false) { open(row.target) }
         }
     }
 
@@ -398,13 +416,13 @@ struct SearchRowView: View {
     let row: SearchResults.Row
     let query: String
     let current: Bool
-    let showsMeta: Bool
+    let wide: Bool
     var metaMax: CGFloat = .infinity
     let open: () -> Void
 
     var body: some View {
         Button(action: open) {
-            SearchRowLabel(row: row, query: query, current: current, showsMeta: showsMeta, metaMax: metaMax)
+            SearchRowLabel(row: row, query: query, current: current, wide: wide, metaMax: metaMax)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -412,14 +430,17 @@ struct SearchRowView: View {
     }
 }
 
-/// One result: the kind's icon, the title, the topic or role (wide screens), the date, and the
-/// matching snippet under them; tinted while it is the current row. A row of the iPad and Mac
-/// selection list, and the inside of `SearchRowView`.
+/// One result: the kind's icon, the title, the topic or role, the date, and the matching snippet
+/// under them; tinted while it is the current row. A row of the iPad and Mac selection list, and
+/// the inside of `SearchRowView`. Wide (iPad and Mac), the topic or role and the date sit at the
+/// title line's end, as on the web's palette. On iPhone they go on a second line with the kind in
+/// words, "Study session · Accounting · Today" (the design prototype's Search and Home Recent), so
+/// the kind isn't told by the icon alone and the topic the web's phone layout drops has room.
 struct SearchRowLabel: View {
     let row: SearchResults.Row
     let query: String
     let current: Bool
-    let showsMeta: Bool
+    let wide: Bool
     var metaMax: CGFloat = .infinity
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -427,11 +448,11 @@ struct SearchRowLabel: View {
     @Environment(\.backgroundProminence) private var prominence
 
     // Explicit: the private environment values would make the memberwise init file-private.
-    init(row: SearchResults.Row, query: String, current: Bool, showsMeta: Bool, metaMax: CGFloat = .infinity) {
+    init(row: SearchResults.Row, query: String, current: Bool, wide: Bool, metaMax: CGFloat = .infinity) {
         self.row = row
         self.query = query
         self.current = current
-        self.showsMeta = showsMeta
+        self.wide = wide
         self.metaMax = metaMax
     }
 
@@ -442,7 +463,13 @@ struct SearchRowLabel: View {
             MetaSymbol(row.kind.symbol, size: 16, weight: .regular)
                 .foregroundStyle(style(.iconMuted, .secondary))
             VStack(alignment: .leading, spacing: 2) {
-                if stacked {
+                if !wide {
+                    title(lines: stacked ? 3 : 2)
+                    Text(verbatim: SearchResults.phoneLine(row))
+                        .font(.inter(.regular, size: 12.5, relativeTo: .caption))
+                        .foregroundStyle(style(.muted, .secondary))
+                        .fixedSize(horizontal: false, vertical: true)
+                } else if stacked {
                     VStack(alignment: .leading, spacing: 2) {
                         title(lines: 3)
                         details
@@ -475,7 +502,8 @@ struct SearchRowLabel: View {
 
     private func title(lines: Int) -> some View {
         marked(row.title)
-            .font(.inter(.regular, size: 14, relativeTo: .subheadline))
+            // The web's 14 px on wide screens; 15 on iPhone, over its second line (the prototype).
+            .font(.inter(.regular, size: wide ? 14 : 15, relativeTo: .subheadline))
             .foregroundStyle(style(.inkStrong, .primary))
             .lineLimit(lines)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -483,7 +511,7 @@ struct SearchRowLabel: View {
 
     @ViewBuilder private var details: some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            if showsMeta, let meta = row.meta {
+            if let meta = row.meta {
                 Text(meta)
                     .lineLimit(1)
                     .frame(maxWidth: metaMax, alignment: .trailing)

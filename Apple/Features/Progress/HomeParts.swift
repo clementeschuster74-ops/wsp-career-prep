@@ -124,7 +124,7 @@ struct RecentActivity: View {
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 PanelRows(rows, id: \.id) { row in
-                    SearchRowView(row: row, query: "", current: false, showsMeta: false) {
+                    SearchRowView(row: row, query: "", current: false, wide: false) {
                         SearchResults.open(row.target, router: router, bridge: bridge) { id in
                             if let onOpenLesson { onOpenLesson(id) } else { router.open(.studySession(lesson: id)) }
                         }
