@@ -56,6 +56,13 @@ struct RootView: View {
             guard let number = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String else { return }
             router.pendingLink = SpotlightIndex.link(for: number)
         }
+        #if os(iOS)
+        // A Home Screen quick action, at launch or while running: its address, as a link opens it
+        // (QuickActions.swift). The first window to see it takes it.
+        .onChange(of: QuickActions.shared.pending, initial: true) {
+            if let link = QuickActions.shared.take() { router.pendingLink = link }
+        }
+        #endif
         .tint(.brand)
         .environment(router)
         .environment(bridge)
