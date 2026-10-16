@@ -70,18 +70,18 @@ struct ResumeSectionView: View {
                     }
                     .listRowBackground(Color.card)
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        Button("Delete", systemImage: "trash", role: .destructive) { remove(entry.nodeID) }
+                        Button(role: .destructive) { remove(entry.nodeID) } label: { Label("Delete", icon: "lucide.trash") }
                         ResumeNodes.visibilityButton(entry) { toggle(entry.nodeID) }
                     }
                     .contextMenu {
                         ResumeNodes.visibilityButton(entry) { toggle(entry.nodeID) }
                         if !ResumeNodes.moveTargets(library.current ?? .null, entry.nodeID).isEmpty {
-                            Button(ResumeMoveSheet.menuLabel(entry), systemImage: "arrow.right") {
+                            Button {
                                 library.endTextEdit()
                                 moving = entry.nodeID
-                            }
+                            } label: { Label(ResumeMoveSheet.menuLabel(entry), icon: "lucide.arrow-right") }
                         }
-                        Button("Delete item", systemImage: "trash", role: .destructive) { remove(entry.nodeID) }
+                        Button(role: .destructive) { remove(entry.nodeID) } label: { Label("Delete item", icon: "lucide.trash") }
                     }
                 }
                 .onMove { from, to in ResumeNodes.move(entries, from: from, to: to, report: report) }
@@ -99,7 +99,7 @@ struct ResumeSectionView: View {
             }
             if let label = Self.addLabel(section) {
                 Section {
-                    Button(label, systemImage: "plus") { add() }
+                    Button { add() } label: { Label(label, icon: "lucide.plus") }
                         .font(.inter(.medium, size: 16, relativeTo: .body))
                         .foregroundStyle(.ink)
                         .listRowBackground(Color.card)

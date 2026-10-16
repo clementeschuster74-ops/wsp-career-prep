@@ -103,9 +103,9 @@ struct ResumeEntryView: View {
                 guard let index = all.firstIndex(where: { $0.nodeID == list[target].nodeID }) else { return }
                 do { try library.move(list[source].nodeID, to: index) } catch { report(error.localizedDescription) }
             }
-            Button("Add bullet", systemImage: "plus") {
+            Button {
                 do { try library.addBullet(to: owner.nodeID) } catch { report(error.localizedDescription) }
-            }
+            } label: { Label("Add bullet", icon: "lucide.plus") }
             .foregroundStyle(.ink)
             if experience {
                 Button("Add transaction experience", systemImage: "list.bullet.indent") {
@@ -128,7 +128,7 @@ struct ResumeEntryView: View {
                 Menu {
                     ResumeNodes.visibilityButton(group) { toggle(group.nodeID) }
                     moveButton(group)
-                    Button("Delete item", systemImage: "trash", role: .destructive) { remove(group.nodeID) }
+                    Button(role: .destructive) { remove(group.nodeID) } label: { Label("Delete item", icon: "lucide.trash") }
                 } label: {
                     Label("Actions for \(ResumeNodes.label(group))", icon: "web.rb-item-more")
                         .labelStyle(.iconOnly)
@@ -151,19 +151,19 @@ struct ResumeEntryView: View {
                 }
                 .opacity(detail.isHidden ? 0.6 : 1)
                 .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                    Button("Delete", systemImage: "trash", role: .destructive) { remove(detail.nodeID) }
+                    Button(role: .destructive) { remove(detail.nodeID) } label: { Label("Delete", icon: "lucide.trash") }
                     ResumeNodes.visibilityButton(detail) { toggle(detail.nodeID) }
                 }
                 .contextMenu {
                     ResumeNodes.visibilityButton(detail) { toggle(detail.nodeID) }
                     moveButton(detail)
-                    Button("Delete item", systemImage: "trash", role: .destructive) { remove(detail.nodeID) }
+                    Button(role: .destructive) { remove(detail.nodeID) } label: { Label("Delete item", icon: "lucide.trash") }
                 }
             }
             .onMove { from, to in ResumeNodes.move(details, from: from, to: to, report: report) }
-            Button("Add detail", systemImage: "plus") {
+            Button {
                 do { try library.addDetail(to: entry.nodeID) } catch { report(error.localizedDescription) }
-            }
+            } label: { Label("Add detail", icon: "lucide.plus") }
             .foregroundStyle(.ink)
         }
         .listRowBackground(Color.card)
@@ -172,10 +172,10 @@ struct ResumeEntryView: View {
     /// The web's Move item, shown only when the item has somewhere to go.
     @ViewBuilder private func moveButton(_ node: JSONValue) -> some View {
         if !ResumeNodes.moveTargets(library.current ?? .null, node.nodeID).isEmpty {
-            Button(ResumeMoveSheet.menuLabel(node), systemImage: "arrow.right") {
+            Button {
                 library.endTextEdit()
                 moving = node.nodeID
-            }
+            } label: { Label(ResumeMoveSheet.menuLabel(node), icon: "lucide.arrow-right") }
         }
     }
 
@@ -246,7 +246,7 @@ private struct ResumeBulletRow: View {
         .onChange(of: stored) { _, value in if value != text { text = value } }
         .onChange(of: focused) { _, focused in if !focused { library.endTextEdit() } }
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-            Button("Delete", systemImage: "trash", role: .destructive) { run { try library.remove(id) } }
+            Button(role: .destructive) { run { try library.remove(id) } } label: { Label("Delete", icon: "lucide.trash") }
             ResumeNodes.visibilityButton(bullet) { run { try library.toggleHidden(id) } }
         }
         .contextMenu { actions }
@@ -258,16 +258,16 @@ private struct ResumeBulletRow: View {
         Button { copy() } label: { Label("Copy bullet", icon: "web.rb-bullet-copy") }
         Button { run { try library.duplicateBullet(id) } } label: { Label("Duplicate bullet", icon: "web.rb-menu-duplicate") }
         if !ResumeNodes.moveTargets(library.current ?? .null, id).isEmpty {
-            Button(ResumeMoveSheet.menuLabel(bullet), systemImage: "arrow.right") {
+            Button {
                 library.endTextEdit()
                 move(id)
-            }
+            } label: { Label(ResumeMoveSheet.menuLabel(bullet), icon: "lucide.arrow-right") }
         }
         if inJob {
             Button("Move into transaction experience", systemImage: "list.bullet.indent") { run { try library.groupBullet(id) } }
         }
         ResumeNodes.visibilityButton(bullet) { run { try library.toggleHidden(id) } }
-        Button("Delete bullet", systemImage: "trash", role: .destructive) { run { try library.remove(id) } }
+        Button(role: .destructive) { run { try library.remove(id) } } label: { Label("Delete bullet", icon: "lucide.trash") }
     }
 
     private func run(_ change: () throws -> Void) {
