@@ -47,6 +47,11 @@ struct NextStepTests {
 
     private static func golden() throws -> Golden { try MetaOrderGoldens.load(Golden.self, "next-step") }
 
+    /// The web's text with the native fix to the interview-day placement step (web-fixes.md).
+    private static func fixed(_ web: String) -> String {
+        web.replacingOccurrences(of: "the 0 days to your interview", with: "today's interview")
+    }
+
     @Test func stepsSummaryAndBodyMatchTheWeb() async throws {
         let catalog = try await ContentStore.shared.content()
         let golden = try Self.golden()
@@ -55,12 +60,12 @@ struct NextStepTests {
             let weak = c.weak.map { WeakLessons.Entry(lesson: $0.lesson, concepts: $0.concepts) }
             let card = Readiness.reportCard(c.role, c.depth, c.progress.drills, in: catalog)
             let steps = NextStep.nextSteps(card, c.progress, c.role, goals, weak, now: c.now, in: catalog)
-            #expect(steps == c.steps, "\(c.name)")
+            #expect(steps == c.steps.map { var s = $0; s.detail = Self.fixed(s.detail); return s }, "\(c.name)")
             let learner = NextStep.learnerSummary(card, c.progress, c.role, goals, weak, now: c.now, in: catalog)
             #expect(learner == c.learner, "\(c.name)")
             // The same JSON as the web's body (key order aside).
             let body = NextStep.requestBody(steps, learner)
-            #expect(Progress.parse(Data(body.utf8)) == Progress.parse(Data(c.body.utf8)), "\(c.name)")
+            #expect(Progress.parse(Data(body.utf8)) == Progress.parse(Data(Self.fixed(c.body).utf8)), "\(c.name)")
             #expect(card.topics.map(\.topic) == c.topics.map(\.topic), "\(c.name)")
             for (t, w) in zip(card.topics, c.topics) {
                 #expect(NextStep.topicAction(t, c.progress.drills) == w.action, "\(c.name) \(t.topic)")
@@ -109,6 +114,21 @@ struct NextStepTests {
     }
 
     /// nextStep.test.ts: the learner summary is made of saved facts, newest first.
+    /// The placement step names the days left: today's interview, the day, or the N days.
+    @Test func thePlacementStepNamesTheDaysLeft() async throws {
+        let catalog = try await ContentStore.shared.content()
+        let golden = try Self.golden()
+        for (name, span) in ["date in 0": "today's interview", "date in 1": "the day to your interview", "date in 30": "the 30 days to your interview"] {
+            let c = try #require(golden.cases.first { $0.name == name })
+            let goals = GoalsStore.Goals(interviewDate: c.goals.interviewDate, bank: c.goals.bank, weeklyGoal: c.goals.weeklyGoal)
+            let card = Readiness.reportCard(c.role, c.depth, c.progress.drills, in: catalog)
+            let weak = c.weak.map { WeakLessons.Entry(lesson: $0.lesson, concepts: $0.concepts) }
+            let steps = NextStep.nextSteps(card, c.progress, c.role, goals, weak, now: c.now, in: catalog)
+            let detail = try #require(steps.first { $0.id == "placement" }?.detail)
+            #expect(detail.hasSuffix("Your plan for \(span) is built from it."), "\(name)")
+        }
+    }
+
     @Test func theLearnerSummaryIsSavedFactsNewestFirst() async throws {
         let catalog = try await ContentStore.shared.content()
         let id = "acc-statements-001"
