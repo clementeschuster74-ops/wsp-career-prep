@@ -481,3 +481,10 @@ final class StoreWriter<Snapshot: Sendable>: Sendable {
         }
     }
 }
+
+extension StoreWriter {
+    /// True once a write has failed and the writer stopped for this run, so a caller can say
+    /// "Couldn't save" instead of "Saved". A save still on its way can fail later: `flush()` first
+    /// to know about everything saved so far.
+    var stopped: Bool { pending.withLock { $0.stopped } }
+}
