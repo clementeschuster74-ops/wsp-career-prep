@@ -13,7 +13,8 @@ import SwiftUI
 // Order, top to bottom, as on the web: the bar (back to Questions, Filters, Contents), then the
 // card: the breadcrumb (topic / section / number) with the difficulty and Shortcuts, the question,
 // the answer once revealed (Key points to remember, Your note, the Full answer and N wordings chips
-// and what they open), the action row (Reveal answer at the left; Mastered, Star, Weak, Ask Coach
+// and what they open; on iPhone the answer replaces the question, and Full answer swaps with the
+// key points), the action row (Reveal answer at the left; Mastered, Star, Weak, Ask Coach
 // and … at the right), then Back / N of M / Next. The card's side edges step too.
 //
 // Built from system components. The web's top row is the navigation bar (the system back button
@@ -36,10 +37,11 @@ import SwiftUI
 // vertical axis between the question and the answer (a cross-fade with Reduce Motion) (a quiet "Tap
 // to see the answer" button at its foot while closed; VoiceOver has Show and Hide answer actions),
 // and every action sits in one icon bar at its foot: Mastered, Star, Weak, the Coach (the drill)
-// and "…". A swipe left or right moves one card through the open set (a system view-aligned scroll
-// view over the walk, the neighbours peeking in at the edges, drawn closed and a little shorter;
-// until the first swipe the first card nudges left once and a line under it says to swipe); nothing
-// wraps, and a swipe past either end bounces back with a note. A pull up that starts at the card's
+// and "…". A swipe left or right moves one card through the open set like a dating app's stack
+// (the card follows the finger, turning a little, and flies off past a third of the width or on a
+// flick, the next card rising from under it; a cross-fade with Reduce Motion; until the first swipe
+// the first card nudges left once and a line under it says to swipe); nothing wraps, and a swipe
+// past either end springs back with a note. A pull up that starts at the card's
 // end and goes past it stars or unstars the question: the inner scroll view's own bounce, read when
 // the finger lifts, so no hand-made gesture competes with scrolling, and a drag that only reaches
 // the end of a long answer never stars. Shortcuts and the card's side edges are not shown, as the
@@ -116,8 +118,13 @@ struct QuestionDetailView: View {
     @State private var confirm: Confirm?
     @State private var titleOpacity: Double = 1
     @State private var pageWidth: CGFloat = 0
-    /// iPhone: the question the paging scroll view shows, by id (`pages`).
-    @State private var paged: String?
+    /// iPhone: how far the deck's top card is dragged sideways, and the deck's width (`pages`).
+    @State private var drag: CGFloat = 0
+    @State private var deckWidth: CGFloat = 390
+    /// iPhone: a finger is on the deck (reset by the system even when the drag is cancelled), and a
+    /// card is flying off, so a cancelled drag can spring the card back (`pages`).
+    @GestureState private var dragging = false
+    @State private var flying = false
     /// A swipe moved on: the new question is already in place, so its title doesn't fade in.
     @State private var swiped = false
     /// iPhone: the short note over the deck (a pull-up star, or a swipe past either end), and a
@@ -252,7 +259,7 @@ struct QuestionDetailView: View {
 
     /// The question's column: the card centered in the room under the bar.
     @ViewBuilder private func main(_ walk: QuestionWalk) -> some View {
-        QuestionColumn(openID: walk.open.id, paged: walk.index != nil) {
+        QuestionColumn(openID: walk.open.id) {
             QuestionCard(
                 walk: walk,
                 revealed: shownFor == walk.open.id,
@@ -286,8 +293,7 @@ struct QuestionDetailView: View {
         }
     }
 
-    /// iPhone: the deck. The cards slide sideways with their neighbours peeking in (`pages`), each
-    /// with its icon bar at its foot.
+    /// iPhone: the deck. The open card on top of the stack (`pages`), its icon bar at its foot.
     @ViewBuilder private func deck(_ walk: QuestionWalk) -> some View {
         VStack(spacing: 0) {
             if walk.index != nil { pages(walk) } else { main(walk) }
@@ -314,48 +320,60 @@ struct QuestionDetailView: View {
         }
     }
 
-    /// iPhone: the walk as cards a swipe moves between, one at a time, the system's view-aligned
-    /// scroll view with the neighbours peeking 18 pt in at the edges, a little shorter. The open question is
-    /// the live card; its neighbours show the same card closed, for the swipe only, and become the
-    /// live card once it lands. Nothing wraps: past either end the scroll view's own bounce pulls
-    /// back, and the note says it was the first or last question.
+    /// iPhone: the walk as a stack of cards, swiped like a dating app's (clemente 09:13Z). The open
+    /// question is the live card on top; under it, a little smaller, the card a swipe would bring
+    /// (the next one, or the previous one while dragging right), drawn closed. The top card follows
+    /// a sideways drag, turning a little about its foot; let go past a third of the width, or flung,
+    /// it flies off and the card under it rises into place. Short of that it springs back, and past
+    /// either end it only stretches and the note says it was the first or last question. With
+    /// Reduce Motion the card stays put and the next one cross-fades in. Vertical drags stay the
+    /// card's own scrolling (and its pull-up star); taps still turn it over.
     private func pages(_ walk: QuestionWalk) -> some View {
-        ScrollView(.horizontal) {
-            LazyHStack(spacing: 8) {
-                ForEach(walk.list, id: \.id) { y in
-                    Group {
-                        if y.id == walk.open.id {
-                            main(walk)
-                        } else if let near = QuestionWalk(
-                            number: y.number, view: view, role: roles.role, depth: roles.depth,
-                            state: progress.state, catalog: content
-                        ) {
-                            NeighborPage(walk: near)
-                        }
-                    }
-                    .containerRelativeFrame(.horizontal)
-                    // The neighbours a little shorter, at full strength, so they read as more cards.
-                    .scrollTransition(.interactive, axis: .horizontal) { card, phase in
-                        card.scaleEffect(y: 1 - 0.05 * min(1, abs(phase.value)))
-                    }
-                }
+        let dx = drag + nudge
+        let toward = dx > 0 ? walk.neighbor(-1) : walk.neighbor(1)
+        let lift = min(1, abs(dx) / max(1, deckWidth / 3))
+        return ZStack {
+            // Built only while a card moves (a drag, a fling, the first-run nudge), so at rest
+            // nothing under the open card is in the tree for VoiceOver or a search to find.
+            if dx != 0 || flying, let toward, let under = QuestionWalk(
+                number: toward.number, view: view, role: roles.role, depth: roles.depth,
+                state: progress.state, catalog: content
+            ) {
+                NeighborPage(walk: under)
+                    .scaleEffect(0.94 + 0.06 * lift)
+                    .offset(y: 14 * (1 - lift))
+                    .id(toward.id)
+                    .accessibilityHidden(true)
             }
-            .scrollTargetLayout()
-            .offset(x: nudge)
+            main(walk)
+                .id(walk.open.id)
+                .offset(x: dx)
+                .rotationEffect(.degrees(Double(min(14, max(-14, dx / 22)))), anchor: .bottom)
+                .transition(.opacity)
         }
-        .contentMargins(.horizontal, 26, for: .scrollContent)
-        .scrollTargetBehavior(.viewAligned(limitBehavior: .alwaysByOne))
-        .scrollPosition(id: $paged)
-        .scrollIndicators(.hidden)
-        // The card's shadow is drawn whole; the screen's edges clip the neighbours.
-        .scrollClipDisabled()
-        .onScrollPhaseChange { old, new, context in
-            guard old == .interacting, new != .interacting else { return }
-            let g = context.geometry
-            let start = g.contentOffset.x + g.contentInsets.leading
-            let end = max(0, g.contentSize.width + g.contentInsets.leading + g.contentInsets.trailing - g.containerSize.width)
-            if let note = DeckNote.edge(beforeFirst: -start, pastLast: start - end) { show(note) }
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { deckWidth = $0 }
+        // A drag the system cancelled (a sheet, an alert, the app leaving, the scroll view taking
+        // the touch) never ends, so its card would stay off-centre: once the finger is gone and no
+        // card is flying, it springs back. Checked a turn later, after a drag's own end has run.
+        .onChange(of: dragging) { _, live in
+            guard !live else { return }
+            Task { @MainActor in
+                guard !dragging, !flying, drag != 0 else { return }
+                withAnimation(.spring(duration: 0.4, bounce: 0.3)) { drag = 0 }
+            }
         }
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 20)
+                .updating($dragging) { _, live, _ in live = true }
+                .onChanged { value in
+                    // Sideways only: a vertical drag is the card's scrolling.
+                    guard !reduceMotion, abs(value.translation.width) > abs(value.translation.height) || drag != 0 else { return }
+                    let t = value.translation.width
+                    let open = t > 0 ? walk.neighbor(-1) : walk.neighbor(1)
+                    drag = open == nil ? t * 0.3 : t
+                }
+                .onEnded { value in fling(walk, value) }
+        )
         // VoiceOver's three-finger swipe steps too.
         .accessibilityScrollAction { edge in
             switch edge {
@@ -364,7 +382,6 @@ struct QuestionDetailView: View {
             default: break
             }
         }
-        .onAppear { paged = walk.open.id }
         // Until the first swipe, the first card slides 46 pt left and springs back once, half a
         // second after the deck opens (never with Reduce Motion).
         .task {
@@ -374,13 +391,38 @@ struct QuestionDetailView: View {
                 withAnimation(.spring(duration: 0.5, bounce: 0.35)) { nudge = 0 }
             }
         }
-        // Next, Back, Contents or the filters moved on: the cards follow.
-        .onChange(of: walk.open.id) { paged = walk.open.id }
-        .onChange(of: paged) { _, id in
-            guard let id, id != walk.open.id, let y = walk.list.first(where: { $0.id == id }) else { return }
-            swiped = true
-            hasSwiped = true
-            go(walk, to: y)
+    }
+
+    /// The end of a deck drag: past a third of the width (or a fast flick, by where the drag was
+    /// heading), the card flies off and the one under it takes its place; otherwise it springs back.
+    private func fling(_ walk: QuestionWalk, _ value: DragGesture.Value) {
+        let t = value.translation.width
+        let heading = value.predictedEndTranslation.width
+        guard abs(t) > abs(value.translation.height) || drag != 0 else { return }
+        let past = abs(t) > deckWidth / 3 || abs(heading) > deckWidth * 0.8
+        let target = t > 0 ? walk.neighbor(-1) : walk.neighbor(1)
+        guard past, let target else {
+            if past || abs(t) > 32, let note = DeckNote.edge(beforeFirst: walk.neighbor(-1) == nil ? t : 0, pastLast: walk.neighbor(1) == nil ? -t : 0) {
+                show(note)
+            }
+            withAnimation(.spring(duration: 0.4, bounce: 0.3)) { drag = 0 }
+            return
+        }
+        swiped = true
+        hasSwiped = true
+        if reduceMotion {
+            withAnimation(.easeInOut(duration: 0.25)) { go(walk, to: target) }
+            return
+        }
+        flying = true
+        withAnimation(.easeIn(duration: 0.2)) { drag = (t > 0 ? 1 : -1) * deckWidth * 1.5 } completion: {
+            var still = Transaction()
+            still.disablesAnimations = true
+            withTransaction(still) {
+                go(walk, to: target)
+                drag = 0
+            }
+            flying = false
         }
     }
 
@@ -1019,11 +1061,9 @@ struct QuestionWalk {
 /// The question's column. iPad and Mac: the card centered in the room under the bar, as the web's
 /// `margin-block: auto`, a revealed answer growing it from there; back at the top for each
 /// question. iPhone: the card fills the room and stays put (the prototype's Question card), its
-/// question and answer scrolling inside it; in the deck (`paged`) the scroll view's margins set
-/// its sides.
+/// question and answer scrolling inside it.
 private struct QuestionColumn<Card: View>: View {
     let openID: String
-    var paged = false
     @ViewBuilder let card: Card
 
     @Environment(\.isRegularWidth) private var regular
@@ -1031,7 +1071,7 @@ private struct QuestionColumn<Card: View>: View {
     var body: some View {
         if regular { column } else {
             card
-                .padding(.horizontal, paged ? 0 : 16)
+                .padding(.horizontal, 16)
                 .padding(.top, 8)
                 .padding(.bottom, 4)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -1071,7 +1111,7 @@ private struct NeighborPage: View {
     @AccessibilityFocusState private var titleFocused: Bool
 
     var body: some View {
-        QuestionColumn(openID: walk.open.id, paged: true) {
+        QuestionColumn(openID: walk.open.id) {
             QuestionCard(
                 walk: walk, revealed: false, fullOpen: false, waysOpen: false, drilling: false,
                 titleOpacity: 1, titleFocused: $titleFocused, focus: $focus,
@@ -1311,6 +1351,8 @@ private struct QuestionCard: View {
     @State private var pullFromEnd = false
     /// iPhone: the card's turn about its vertical axis while it flips, in degrees (`flip`).
     @State private var turn: Double = 0
+    /// iPhone: VoiceOver's place on the answer side (its first chip), as the question gives way.
+    @AccessibilityFocusState private var answerFocused: Bool
 
     private var x: Question { walk.open }
     private var note: String { progress.noteOf(x.id) ?? "" }
@@ -1356,6 +1398,16 @@ private struct QuestionCard: View {
         .onHover { hovering = $0 }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: x.q))
+        // iPhone: the question leaves when the answer shows (and comes back when it hides), so
+        // VoiceOver follows to the answer's first control, or back to the question, once the
+        // turn has swapped the sides.
+        .onChange(of: revealed) { _, shown in
+            guard !regular else { return }
+            Task {
+                try? await Task.sleep(for: .milliseconds(300))
+                if shown { answerFocused = true } else { titleFocused.wrappedValue = true }
+            }
+        }
     }
 
     // MARK: Header
@@ -1395,6 +1447,19 @@ private struct QuestionCard: View {
                 .font(.inter(.semibold, size: 13, relativeTo: .subheadline))
                 .foregroundStyle(.inkStrong)
                 .fixedSize()
+                // With the question hidden behind the answer, its number carries the question's
+                // actions for VoiceOver.
+                .accessibilityActions {
+                    if revealed {
+                        Button("Hide answer") { onReveal(false) }
+                        if let prev = walk.neighbor(-1) { Button("Back") { onStep(prev) } }
+                        if let next = walk.neighbor(1) { Button("Next") { onStep(next) } }
+                        let starred = progress.state.starred[x.id] == true
+                        Button(StudyMark.star.accessibilityLabel(on: starred)) {
+                            withAnimation(Motion.resolved(Motion.control, reduceMotion: reduceMotion)) { progress.toggleStar(x.id) }
+                        }
+                    }
+                }
             Text(verbatim: "·").foregroundStyle(.iconFaint).accessibilityHidden(true)
             Button(action: onTopic) {
                 Text(verbatim: walk.chapterOf(x))
@@ -1496,16 +1561,18 @@ private struct QuestionCard: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { stageWidth = $0 }
     }
 
-    /// iPhone: the question, and the answer once revealed, in the card's one scrolling part, so
-    /// the card stays put; the question centres while it is alone. A pull up that starts at its end
+    /// iPhone: the question, or the answer once revealed (the question gives way to it, clemente
+    /// 09:15Z; the card's top line still names it), in the card's one scrolling part, so the card
+    /// stays put; the question centres. A pull up that starts at its end
     /// and goes 64 pt past it (the scroll view's own bounce) stars the question; a drag that only
     /// scrolls to the end never does.
     private var middle: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                stage
                 if revealed {
                     answer.transition(.opacity)
+                } else {
+                    stage
                 }
             }
             .frame(minHeight: middleHeight, alignment: revealed ? .top : .center)
@@ -1532,9 +1599,15 @@ private struct QuestionCard: View {
 
     // MARK: The answer
 
+    /// iPhone, with key points: one button swaps the answer between the key points and the full
+    /// answer (clemente 09:14Z), above them so it stays under the finger; elsewhere the web's
+    /// Full answer chip opens the full answer under the key points.
+    private var swapsAnswer: Bool { !regular && !(x.keyPoints ?? []).isEmpty }
+
     private var answer: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let points = x.keyPoints, !points.isEmpty {
+            if swapsAnswer { answerChips.padding(.bottom, 20) }
+            if let points = x.keyPoints, !points.isEmpty, !(swapsAnswer && fullOpen) {
                 VStack(alignment: .leading, spacing: 10) {
                     CardLabel(text: "Key points to remember")
                     KeyPointList(points: points)
@@ -1543,6 +1616,7 @@ private struct QuestionCard: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel(Text(verbatim: "Key points to remember"))
             }
+            if fullOpen, swapsAnswer { idealAnswer }
             if !note.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     CardLabel(text: "Your note")
@@ -1558,26 +1632,9 @@ private struct QuestionCard: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel(Text(verbatim: "Your note"))
             }
-            HStack(spacing: 8) {
-                ToggleChip(icon: "lucide.file-text", label: "Full answer", open: fullOpen, onToggle: onFull)
-                if let label = MetaIcons.wordingsLabel(x) {
-                    ToggleChip(icon: "lucide.messages-square", label: label, open: waysOpen, onToggle: onWays)
-                }
-            }
-            .padding(.top, 20)
-            if fullOpen {
-                VStack(alignment: .leading, spacing: 10) {
-                    CardLabel(text: "Ideal answer")
-                    AnswerText(text: x.a)
-                        .font(.inter(.regular, size: 16, relativeTo: .body))
-                        .lineSpacing(16 * 0.65 - 4)
-                        .foregroundStyle(.ink)
-                }
-                .frame(maxWidth: readingWidth, alignment: .leading)
-                .padding(.top, 20)
-                .transition(Motion.transition(reduceMotion: reduceMotion))
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel(Text(verbatim: "Ideal answer"))
+            if !swapsAnswer {
+                answerChips.padding(.top, 20)
+                if fullOpen { idealAnswer.padding(.top, 20) }
             }
             if let variants = x.variants, !variants.isEmpty {
                 Wordings(variants: variants, open: waysOpen, style: .page)
@@ -1585,8 +1642,48 @@ private struct QuestionCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 24)
-        .overlay(alignment: .top) { Rectangle().fill(.cardBorder).frame(height: 1) }
+        .padding(.vertical, regular ? 24 : 12)
+        // Under the question on iPad and Mac; on iPhone the answer stands alone.
+        .overlay(alignment: .top) { if regular { Rectangle().fill(.cardBorder).frame(height: 1) } }
+    }
+
+    /// The Full answer chip (or, on iPhone with key points, the swap button), then the wordings'.
+    private var answerChips: some View {
+        HStack(spacing: 8) {
+            if swapsAnswer {
+                Button(action: onFull) {
+                    // Both names stacked, one shown, so the button keeps the wider one's width.
+                    ZStack {
+                        Label("Key points", icon: "lucide.list-checks").opacity(fullOpen ? 1 : 0)
+                        Label("Full answer", icon: "lucide.file-text").opacity(fullOpen ? 0 : 1)
+                    }
+                    .font(.inter(.medium, size: 12, relativeTo: .caption))
+                }
+                .pillButton(.secondary)
+                .accessibilityLabel(Text(verbatim: fullOpen ? "Show key points" : "Show full answer"))
+                .accessibilityFocused($answerFocused)
+            } else {
+                ToggleChip(icon: "lucide.file-text", label: "Full answer", open: fullOpen, onToggle: onFull)
+                    .accessibilityFocused($answerFocused)
+            }
+            if let label = MetaIcons.wordingsLabel(x) {
+                ToggleChip(icon: "lucide.messages-square", label: label, open: waysOpen, onToggle: onWays)
+            }
+        }
+    }
+
+    private var idealAnswer: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            CardLabel(text: "Ideal answer")
+            AnswerText(text: x.a)
+                .font(.inter(.regular, size: 16, relativeTo: .body))
+                .lineSpacing(16 * 0.65 - 4)
+                .foregroundStyle(.ink)
+        }
+        .frame(maxWidth: readingWidth, alignment: .leading)
+        .transition(Motion.transition(reduceMotion: reduceMotion))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(verbatim: "Ideal answer"))
     }
 
     // MARK: Actions
