@@ -31,8 +31,9 @@ import SwiftUI
 // web-fixes.md): the card fills the screen and stays put, its question (centred while alone) and
 // answer scrolling inside it. A swipe left or right moves through the open set (a system paging
 // scroll view over the walk, the neighbours drawn closed), ending on an End of set page; nothing
-// wraps. Pulling the card up past its end stars or unstars the question: the inner scroll view's
-// own bounce, read when the finger lifts, so no hand-made gesture competes with scrolling. The
+// wraps. A pull up that starts at the card's end and goes past it stars or unstars the question:
+// the inner scroll view's own bounce, read when the finger lifts, so no hand-made gesture competes
+// with scrolling, and a drag that only reaches the end of a long answer never stars. The
 // card's foot keeps flat Back and Next arrows around the position, the set and its filters, where
 // the web fixes its bar under 640 px. The bar holds Back and one menu with Filters and Contents.
 // The difficulty takes its own line under the breadcrumb when they don't fit side by side;
@@ -1031,8 +1032,6 @@ private struct EndOfSet: View {
     let onRestart: (() -> Void)?
     let onList: () -> Void
 
-    @Environment(\.colorScheme) private var colorScheme
-
     var body: some View {
         VStack(spacing: 12) {
             Image(systemName: "checkmark.circle")
@@ -1068,23 +1067,30 @@ private struct EndOfSet: View {
         }
         .padding(24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(.surface)
-                .shadow(color: shadowColor, radius: 1, y: 1)
-                .shadow(color: shadowColor, radius: 14, y: 10)
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.cardBorder, lineWidth: 1)
-        }
+        .modifier(CardSurface())
         .padding(.horizontal, 12)
         .padding(.vertical, 8)
         .background(Color.page)
     }
+}
 
-    /// The card's two-layer shadow.
-    private var shadowColor: Color {
-        colorScheme == .dark ? Color.onInk.opacity(0.22) : Color.inkStrong.opacity(0.04)
+/// The study card's surface: Surface with the web's two-layer shadow, ink at 4% (22% black in the
+/// dark), and its Card Border, at a 16 pt radius.
+private struct CardSurface: ViewModifier {
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        let shadow = colorScheme == .dark ? Color.onInk.opacity(0.22) : Color.inkStrong.opacity(0.04)
+        content
+            .background {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .fill(.surface)
+                    .shadow(color: shadow, radius: 1, y: 1)
+                    .shadow(color: shadow, radius: 14, y: 10)
+            }
+            .overlay {
+                RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.cardBorder, lineWidth: 1)
+            }
     }
 }
 
@@ -1113,7 +1119,6 @@ private struct QuestionCard: View {
     @Environment(ProgressStore.self) private var progress
     @Environment(\.isRegularWidth) private var regular
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.colorScheme) private var colorScheme
     @State private var stageWidth: CGFloat = 300
     @State private var hovering = false
     /// The title grows with Dynamic Type from its width-based size.
@@ -1122,6 +1127,8 @@ private struct QuestionCard: View {
     @ScaledMetric(relativeTo: .body) private var readingWidth: CGFloat = 560
     /// iPhone: the height between the header and the actions, which the question centres in.
     @State private var middleHeight: CGFloat = 0
+    /// iPhone: the drag began with the question and answer already scrolled to their end.
+    @State private var pullFromEnd = false
 
     private var x: Question { walk.open }
     private var note: String { progress.noteOf(x.id) ?? "" }
@@ -1147,26 +1154,13 @@ private struct QuestionCard: View {
         .padding(.horizontal, regular ? 32 : 20)
         .padding(.top, regular ? 14 : 6)
         .padding(.bottom, regular ? 20 : 16)
-        .background {
-            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                .fill(.surface)
-                .shadow(color: shadowColor, radius: 1, y: 1)
-                .shadow(color: shadowColor, radius: 14, y: 10)
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.cardBorder, lineWidth: 1)
-        }
+        .modifier(CardSurface())
         .overlay {
             if regular { edges }
         }
         .onHover { hovering = $0 }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: x.q))
-    }
-
-    /// The web's two-layer card shadow, ink at 4% (22% black in the dark).
-    private var shadowColor: Color {
-        colorScheme == .dark ? Color.onInk.opacity(0.22) : Color.inkStrong.opacity(0.04)
     }
 
     // MARK: Header
@@ -1238,8 +1232,8 @@ private struct QuestionCard: View {
 
     private var stage: some View {
         let w = stageWidth
-        // iPhone: the prototype's 28 pt closed, 24 pt beside the answer.
-        let size = regular ? titleSize : revealed ? 24 : 28
+        // iPhone: the prototype's 28 pt, one size either way so Reveal never re-wraps it.
+        let size = regular ? titleSize : 28
         return Text(verbatim: x.q)
             .font(.inter(.semibold, size: size, relativeTo: .title))
             .tracking(-0.025 * size)
@@ -1271,8 +1265,9 @@ private struct QuestionCard: View {
     }
 
     /// iPhone: the question, and the answer once revealed, in the card's one scrolling part, so
-    /// the card stays put; the question centres while it is alone. A pull up past its end (the
-    /// scroll view's own bounce) stars the question.
+    /// the card stays put; the question centres while it is alone. A pull up that starts at its end
+    /// and goes 64 pt past it (the scroll view's own bounce) stars the question; a drag that only
+    /// scrolls to the end never does.
     private var middle: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
@@ -1287,11 +1282,20 @@ private struct QuestionCard: View {
         .scrollIndicators(.automatic)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { middleHeight = $0 }
         .onScrollPhaseChange { old, new, context in
-            guard old == .interacting, new != .interacting else { return }
-            let g = context.geometry
-            let end = max(0, g.contentSize.height + g.contentInsets.top + g.contentInsets.bottom - g.containerSize.height)
-            if g.contentOffset.y + g.contentInsets.top - end > 64 { onPullUp() }
+            let past = Self.pastEnd(context.geometry)
+            if new == .interacting, old != .interacting {
+                pullFromEnd = past >= -1
+            } else if old == .interacting, new != .interacting {
+                if pullFromEnd, past > 64 { onPullUp() }
+                pullFromEnd = false
+            }
         }
+    }
+
+    /// How far the scroll view is pulled past the end of its content (negative short of it).
+    private static func pastEnd(_ g: ScrollGeometry) -> CGFloat {
+        let end = max(0, g.contentSize.height + g.contentInsets.top + g.contentInsets.bottom - g.containerSize.height)
+        return g.contentOffset.y + g.contentInsets.top - end
     }
 
     /// iPhone: where the question is in the set, between flat Back and Next arrows (a swipe does
