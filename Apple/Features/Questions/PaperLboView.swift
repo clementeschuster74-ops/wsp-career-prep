@@ -649,6 +649,8 @@ private struct LboEstimateField: View {
             HStack(spacing: 0) {
                 TextField(label, text: $text, prompt: Text(verbatim: ""))
                     .textFieldStyle(.plain)
+                    // The visible label above is hidden from VoiceOver, so the field carries it.
+                    .accessibilityLabel(Text(verbatim: label))
                     .textStyle(.headline)
                     .monospacedDigit()
                     .foregroundStyle(.inkStrong)
