@@ -18,7 +18,8 @@ import SwiftUI
 //
 // Pinned at the top: the engine's own render of the page (`ResumeRenderedPage`), the template's
 // name, font and accent, and Templates, which opens the web's gallery as a sheet (a side sheet
-// on the web; HIG) of the four templates, each rendered with the student's resume.
+// on the web; HIG) of the four templates, each rendered with the student's resume, one render at a
+// time and the last few kept (`ResumePageRenders`).
 //
 // Custom views, where SwiftUI has none: the color swatches (`ResumeColorRow`, Buttons drawing the
 // web's 11 colors beside the system ColorPicker) and the rendered page (PDFKit's page image, the
@@ -560,20 +561,59 @@ struct ResumeRenderedPage: View {
         .overlay { RoundedRectangle(cornerRadius: 6, style: .continuous).strokeBorder(Color.cardBorder) }
         .accessibilityHidden(true)
         .task(id: resume) {
+            if let cached = ResumePageRenders.cached(resume) {
+                image = cached
+                return
+            }
             if image != nil {
                 try? await Task.sleep(for: .milliseconds(600))
                 guard !Task.isCancelled else { return }
             }
-            guard case .file(let data) = await ResumeGateway.live.file("/api/pdf", .object(["resume": resume])),
-                  !Task.isCancelled, let page = PDFDocument(data: data)?.page(at: 0)
-            else { return }
-            let bounds = page.bounds(for: .mediaBox).size
-            let size = CGSize(width: 480, height: 480 * bounds.height / Swift.max(bounds.width, 1))
-            #if os(iOS)
-            image = Image(uiImage: page.thumbnail(of: size, for: .mediaBox))
-            #else
-            image = Image(nsImage: page.thumbnail(of: size, for: .mediaBox))
-            #endif
+            if let rendered = await ResumePageRenders.render(resume), !Task.isCancelled { image = rendered }
         }
+    }
+}
+
+/// The page renders behind `ResumeRenderedPage`: one at a time across the app, since a render is
+/// the gateway's heaviest call (the hosted one has 512 MB), and the last few kept, so reopening
+/// Templates or undoing a change shows its page without asking again. The web draws these pages
+/// in the browser (`resumePreviewMarkup`); the app has only the engine's renderer.
+@MainActor enum ResumePageRenders {
+    private static var images: [JSONValue: Image] = [:]
+    private static var recent: [JSONValue] = []
+    private static var rendering = false
+    /// The header and the four templates.
+    static let kept = 6
+
+    static func cached(_ resume: JSONValue) -> Image? { images[resume] }
+
+    /// The page, after any render already running; nil when cancelled or refused.
+    static func render(_ resume: JSONValue) async -> Image? {
+        while rendering {
+            try? await Task.sleep(for: .milliseconds(100))
+            if Task.isCancelled { return nil }
+        }
+        if let image = images[resume] { return image }
+        rendering = true
+        defer { rendering = false }
+        guard case .file(let data) = await ResumeGateway.live.file("/api/pdf", .object(["resume": resume])),
+              let page = PDFDocument(data: data)?.page(at: 0)
+        else { return nil }
+        let bounds = page.bounds(for: .mediaBox).size
+        let size = CGSize(width: 480, height: 480 * bounds.height / Swift.max(bounds.width, 1))
+        #if os(iOS)
+        let image = Image(uiImage: page.thumbnail(of: size, for: .mediaBox))
+        #else
+        let image = Image(nsImage: page.thumbnail(of: size, for: .mediaBox))
+        #endif
+        keep(image, for: resume)
+        return image
+    }
+
+    static func keep(_ image: Image, for resume: JSONValue) {
+        recent.removeAll { $0 == resume }
+        recent.append(resume)
+        images[resume] = image
+        while recent.count > kept { images[recent.removeFirst()] = nil }
     }
 }
