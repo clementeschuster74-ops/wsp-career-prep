@@ -179,6 +179,9 @@ struct ReportCardView: View {
             // greeting, the role, the next step and Recent above the tab bar on a 390 x 844 phone,
             // the rest a scroll away. The compact gaps between panels make that room.
             .listSectionSpacing(.compact)
+            // No empty band above the greeting where the hidden title was: the list's own top
+            // margin is the only gap under the bar (clemente, 2026-10-16, "show everything possible").
+            .contentMargins(.top, 8, for: .scrollContent)
             .scrollContentBackground(.hidden)
             .environment(\.panelsInList, true)
             // The visible "Home" goes (clemente, 2026-10-16, "same here for home"); the greeting,

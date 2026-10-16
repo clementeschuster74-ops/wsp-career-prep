@@ -927,8 +927,9 @@ private struct DisplayText: View {
         let points = typeSize.isAccessibilitySize ? min(web, 34) : web
         Text(verbatim: text)
             .font(.inter(.semibold, size: points, relativeTo: .largeTitle))
-            // `leading-[1.02]`: Inter's own leading is about 1.21.
-            .lineHeight(.multiple(factor: 1.02))
+            // `leading-[1.02]`: Inter's own leading is about 1.21. At accessibility sizes the
+            // tight leading cut the glyphs' tops and tails (the audit's "Text clipped"): Inter's own.
+            .lineHeight(.multiple(factor: typeSize.isAccessibilitySize ? 1.21 : 1.02))
             .tracking(-0.04 * points)
             .foregroundStyle(.inkStrong)
             // A long single-word name can still be wider than the column: shrink rather than clip.
