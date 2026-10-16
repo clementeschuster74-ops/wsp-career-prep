@@ -23,22 +23,26 @@ import SwiftUI
 // compact width. Contents is a searchable plain List with the topic as a menu Picker and Starred
 // as a button Toggle; Reveal, Back and Next are system pill buttons; the marks are the web's
 // glyphs in borderless buttons, as on the list's rows; "…" is a Menu, Shortcuts a borderless button with its
-// popover, the note a sheet. Drawn here, where SwiftUI has no equivalent: the card itself (and the
-// iPhone's End of set page and star note, drawn as it is), its side edges (pointer-only strips that
-// step), and the docked Coach with its width grip.
+// popover, the note a sheet. The iPhone's quick actions are button toggles, buttons and a Menu on
+// the shared outline box in a Grid. Drawn here, where SwiftUI has no equivalent: the card itself
+// (and the iPhone deck's note, drawn as it is), its side edges (pointer-only strips that step), and
+// the docked Coach with its width grip.
 //
-// iPhone (the web at 375 px, and the design prototype's Question card; see Navigation changes in
-// web-fixes.md): the card fills the screen and stays put, its question (centred while alone) and
-// answer scrolling inside it. A swipe left or right moves through the open set (a system paging
-// scroll view over the walk, the neighbours drawn closed), ending on an End of set page; nothing
-// wraps. A pull up that starts at the card's end and goes past it stars or unstars the question:
-// the inner scroll view's own bounce, read when the finger lifts, so no hand-made gesture competes
-// with scrolling, and a drag that only reaches the end of a long answer never stars. The
-// card's foot keeps flat Back and Next arrows around the position, the set and its filters, where
-// the web fixes its bar under 640 px. The bar holds Back and one menu with Filters and Contents.
-// The difficulty takes its own line under the breadcrumb when they don't fit side by side;
-// Shortcuts and the card's side edges are not shown, as the web hides them on phones (no hardware
-// keyboard or pointer by default). The drill is a full-screen cover.
+// iPhone (the web at 375 px, and the design prototype's question deck; see Navigation changes in
+// web-fixes.md): the question is a card in a deck. The bar's title is the position ("3 of 65")
+// with the list and its filters under it, and the bar holds Back and one menu with Filters and
+// Contents. The card fills the room and stays put, its top line the number, the topic and the
+// difficulty, its question (centred while alone) and answer scrolling inside it, then Practice
+// answer (the drill) over Reveal answer. A swipe left or right moves one card through the open
+// set (a system view-aligned scroll view over the walk, the neighbours peeking in at the edges,
+// drawn closed and dimmed); nothing wraps, and a swipe past either end bounces back with a note.
+// A pull up that starts at the card's end and goes past it stars or unstars the question: the
+// inner scroll view's own bounce, read when the finger lifts, so no hand-made gesture competes
+// with scrolling, and a drag that only reaches the end of a long answer never stars. Under the
+// deck, six quick-action tiles that don't slide take the place of the marks and the … menu. At
+// accessibility text sizes the page scrolls, so the card keeps the screen's height. Shortcuts and
+// the card's side edges are not shown, as the web hides them on phones (no hardware keyboard or
+// pointer by default). The drill is a full-screen cover.
 //
 // iPad and Mac follow the web at Laptop L: Back / N of M / Next at the card's foot, Shortcuts in
 // the card's header, the edges on pointer hover, and the drill docked at the right edge beside the
@@ -80,6 +84,7 @@ struct QuestionDetailView: View {
     @Environment(DraftStore.self) private var drafts
     @Environment(\.isRegularWidth) private var regular
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// The question on screen and the list being walked: the route's at first, then wherever
     /// Previous, Next, Contents and the filters have moved them.
@@ -114,9 +119,10 @@ struct QuestionDetailView: View {
     @State private var paged: String?
     /// A swipe moved on: the new question is already in place, so its title doesn't fade in.
     @State private var swiped = false
-    /// iPhone: a pull up past the card's end starred or unstarred the question; the note says which.
-    @State private var flicks = 0
-    @State private var flickShown = false
+    /// iPhone: the short note over the deck (a pull-up star, or a swipe past either end), and a
+    /// count that restarts its timer.
+    @State private var deckNote: DeckNote?
+    @State private var notes = 0
     @FocusState private var focus: Field?
     @AccessibilityFocusState private var titleFocused: Bool
 
@@ -167,7 +173,19 @@ struct QuestionDetailView: View {
         let x = walk.open
         HStack(alignment: .top, spacing: 0) {
             Group {
-                if !regular, walk.index != nil { pages(walk) } else { main(walk) }
+                if regular {
+                    // The bar names the question (the web's aria-current crumb); the Mac adds its topic.
+                    main(walk)
+                        .navigationTitle(Text(verbatim: x.number))
+                        #if os(macOS)
+                        .navigationSubtitle(Text(verbatim: walk.chapterOf(x)))
+                        #endif
+                } else {
+                    // iPhone: the bar says where the deck is, with the list under it (the prototype).
+                    deck(walk)
+                        .navigationTitle(Text(verbatim: walk.position))
+                        .navigationSubtitle(Text(verbatim: walk.setName))
+                }
             }
             .frame(maxWidth: .infinity)
             if regular, let drillModel {
@@ -187,15 +205,10 @@ struct QuestionDetailView: View {
             return .handled
         }
         .onChange(of: x.id) {
-            flickShown = false
+            deckNote = nil
             stepped()
         }
         .onChange(of: DrillSlot.Key(question: x.id, open: drillMode != nil), initial: true) { syncDrill(x) }
-        // The bar names the question (the web's aria-current crumb); the Mac adds its topic.
-        .navigationTitle(Text(verbatim: x.number))
-        #if os(macOS)
-        .navigationSubtitle(Text(verbatim: walk.chapterOf(x)))
-        #endif
         .toolbar {
             ScreenControls {
                 if regular {
@@ -231,7 +244,7 @@ struct QuestionDetailView: View {
 
     /// The question's column: the card centered in the room under the bar.
     @ViewBuilder private func main(_ walk: QuestionWalk) -> some View {
-        QuestionColumn(openID: walk.open.id) {
+        QuestionColumn(openID: walk.open.id, paged: walk.index != nil) {
             QuestionCard(
                 walk: walk,
                 revealed: shownFor == walk.open.id,
@@ -252,14 +265,6 @@ struct QuestionDetailView: View {
                 onPullUp: { flickStar(walk.open) }
             )
         }
-        .overlay(alignment: .top) {
-            if flickShown { StarNote(on: progress.state.starred[walk.open.id] == true).transition(.opacity) }
-        }
-        .task(id: flicks) {
-            guard flicks > 0 else { return }
-            do { try await Task.sleep(for: .seconds(1.4)) } catch { return }
-            withAnimation(Motion.feedback) { flickShown = false }
-        }
         .focusable()
         .focused($focus, equals: .page)
         .focusEffectDisabled()
@@ -272,12 +277,51 @@ struct QuestionDetailView: View {
         }
     }
 
-    /// iPhone: the walk as pages a swipe moves between, the system's paging scroll view. The open
-    /// question is the live page; its neighbours show the same card closed, for the swipe only,
-    /// and become the live page once it lands. A last page says the set is done; nothing wraps.
+    /// iPhone: the deck. The cards slide sideways with their neighbours peeking in (`pages`), and
+    /// the quick actions stay put under them. At accessibility text sizes the page scrolls instead,
+    /// so the card keeps the screen's height and the tiles follow it.
+    @ViewBuilder private func deck(_ walk: QuestionWalk) -> some View {
+        let cards = Group {
+            if walk.index != nil { pages(walk) } else { main(walk) }
+        }
+        let quick = QuickActions(question: walk.open, onDialog: { dialog = $0 }, onDelete: { askDelete(walk) })
+            .padding(.horizontal, 16)
+        Group {
+            if typeSize.isAccessibilitySize {
+                ScrollView {
+                    VStack(spacing: 12) {
+                        cards.containerRelativeFrame(.vertical)
+                        quick
+                    }
+                    .padding(.bottom, 16)
+                }
+            } else {
+                VStack(spacing: 12) {
+                    cards
+                    quick
+                }
+                .padding(.bottom, 8)
+            }
+        }
+        .background(Color.page)
+        .overlay(alignment: .top) {
+            if let deckNote { DeckNoteView(note: deckNote).transition(.opacity) }
+        }
+        .task(id: notes) {
+            guard notes > 0 else { return }
+            do { try await Task.sleep(for: .seconds(1.4)) } catch { return }
+            withAnimation(Motion.feedback) { deckNote = nil }
+        }
+    }
+
+    /// iPhone: the walk as cards a swipe moves between, one at a time, the system's view-aligned
+    /// scroll view with the neighbours peeking 20 pt in at the edges, dimmed. The open question is
+    /// the live card; its neighbours show the same card closed, for the swipe only, and become the
+    /// live card once it lands. Nothing wraps: past either end the scroll view's own bounce pulls
+    /// back, and the note says it was the first or last question.
     private func pages(_ walk: QuestionWalk) -> some View {
         ScrollView(.horizontal) {
-            LazyHStack(spacing: 0) {
+            LazyHStack(spacing: 8) {
                 ForEach(walk.list, id: \.id) { y in
                     Group {
                         if y.id == walk.open.id {
@@ -290,24 +334,28 @@ struct QuestionDetailView: View {
                         }
                     }
                     .containerRelativeFrame(.horizontal)
+                    .scrollTransition(.interactive, axis: .horizontal) { card, phase in
+                        card.opacity(1 - 0.3 * min(1, abs(phase.value)))
+                    }
                 }
-                EndOfSet(
-                    walk: walk,
-                    onRestart: walk.list.first.map { first -> () -> Void in { go(walk, to: first) } },
-                    onList: { leave(to: view, back: true) }
-                )
-                .containerRelativeFrame(.horizontal)
-                // Reachable only while it is the page shown.
-                .accessibilityHidden(paged != EndOfSet.id)
-                .id(EndOfSet.id)
             }
             .scrollTargetLayout()
         }
-        .scrollTargetBehavior(.paging)
+        .contentMargins(.horizontal, 28, for: .scrollContent)
+        .scrollTargetBehavior(.viewAligned(limitBehavior: .alwaysByOne))
         .scrollPosition(id: $paged)
         .scrollIndicators(.hidden)
+        // The card's shadow is drawn whole; the screen's edges clip the neighbours.
+        .scrollClipDisabled()
+        .onScrollPhaseChange { old, new, context in
+            guard old == .interacting, new != .interacting else { return }
+            let g = context.geometry
+            let start = g.contentOffset.x + g.contentInsets.leading
+            let end = max(0, g.contentSize.width + g.contentInsets.leading + g.contentInsets.trailing - g.containerSize.width)
+            if let note = DeckNote.edge(beforeFirst: -start, pastLast: start - end) { show(note) }
+        }
         .onAppear { paged = walk.open.id }
-        // Next, Back, Contents or the filters moved on: the pages follow.
+        // Next, Back, Contents or the filters moved on: the cards follow.
         .onChange(of: walk.open.id) { paged = walk.open.id }
         .onChange(of: paged) { _, id in
             guard let id, id != walk.open.id, let y = walk.list.first(where: { $0.id == id }) else { return }
@@ -316,14 +364,18 @@ struct QuestionDetailView: View {
         }
     }
 
-    /// A pull up past the card's end stars or unstars the question, with the star's haptic and a
-    /// short note, spoken to VoiceOver.
+    /// A pull up past the card's end stars or unstars the question, with the star's haptic and the
+    /// note.
     private func flickStar(_ x: Question) {
         withAnimation(Motion.resolved(Motion.control, reduceMotion: reduceMotion)) { progress.toggleStar(x.id) }
-        let on = progress.state.starred[x.id] == true
-        AccessibilityNotification.Announcement(StarNote.text(on: on)).post()
-        flicks += 1
-        withAnimation(Motion.feedback) { flickShown = true }
+        show(.star(progress.state.starred[x.id] == true))
+    }
+
+    /// The deck's note for a moment, spoken to VoiceOver.
+    private func show(_ note: DeckNote) {
+        AccessibilityNotification.Announcement(note.text).post()
+        notes += 1
+        withAnimation(Motion.feedback) { deckNote = note }
     }
 
     // MARK: - Filters and Contents
@@ -758,9 +810,6 @@ struct QuestionWalk {
     /// "Accounting · Medium": the walk's scope and its filters.
     var setName: String { ([scope] + filters.map(\.label)).joined(separator: " · ") }
 
-    /// "3 of 24 · Accounting · Medium": the position in the walk and what it walks.
-    var place: String { "\(position) · \(setName)" }
-
     /// "1 of 232", with thousands separators.
     var position: String {
         guard let index else { return "1 of 1" }
@@ -940,9 +989,11 @@ struct QuestionWalk {
 /// The question's column. iPad and Mac: the card centered in the room under the bar, as the web's
 /// `margin-block: auto`, a revealed answer growing it from there; back at the top for each
 /// question. iPhone: the card fills the room and stays put (the prototype's Question card), its
-/// question and answer scrolling inside it.
+/// question and answer scrolling inside it; in the deck (`paged`) the scroll view's margins set
+/// its sides.
 private struct QuestionColumn<Card: View>: View {
     let openID: String
+    var paged = false
     @ViewBuilder let card: Card
 
     @Environment(\.isRegularWidth) private var regular
@@ -950,10 +1001,9 @@ private struct QuestionColumn<Card: View>: View {
     var body: some View {
         if regular { column } else {
             card
-                .padding(.horizontal, 12)
+                .padding(.horizontal, paged ? 0 : 16)
                 .padding(.vertical, 8)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .background(Color.page)
         }
     }
 
@@ -990,7 +1040,7 @@ private struct NeighborPage: View {
     @AccessibilityFocusState private var titleFocused: Bool
 
     var body: some View {
-        QuestionColumn(openID: walk.open.id) {
+        QuestionColumn(openID: walk.open.id, paged: true) {
             QuestionCard(
                 walk: walk, revealed: false, fullOpen: false, waysOpen: false, drilling: false,
                 titleOpacity: 1, titleFocused: $titleFocused, focus: $focus,
@@ -999,25 +1049,43 @@ private struct NeighborPage: View {
             )
         }
         .allowsHitTesting(false)
-        // One element, then none: the card's system controls (the … menu) are UIKit-backed and
-        // can stay reachable under a plain hidden modifier.
+        // One element, then none: system controls can be UIKit-backed and stay reachable under a
+        // plain hidden modifier.
         .accessibilityElement(children: .ignore)
         .accessibilityHidden(true)
     }
 }
 
-/// iPhone: the short note a pull-up star leaves at the card's top, "Starred" or "Unstarred".
-private struct StarNote: View {
-    let on: Bool
+/// iPhone: the deck's short note at its top: "Starred" or "Unstarred" after a pull-up star, or
+/// that a swipe went past the first or last question.
+enum DeckNote: Equatable {
+    case star(Bool), first, last
 
-    static func text(on: Bool) -> String { on ? "Starred" : "Unstarred" }
+    var text: String {
+        switch self {
+        case .star(let on): on ? "Starred" : "Unstarred"
+        case .first: "First question in this list"
+        case .last: "Last question in this list"
+        }
+    }
+
+    /// A swipe released more than 32 pt past an end (the scroll view's bounce) names that end;
+    /// the distances are negative short of it.
+    static func edge(beforeFirst: CGFloat, pastLast: CGFloat) -> DeckNote? {
+        beforeFirst > 32 ? .first : pastLast > 32 ? .last : nil
+    }
+}
+
+private struct DeckNoteView: View {
+    let note: DeckNote
 
     var body: some View {
-        Label {
-            Text(verbatim: Self.text(on: on))
-        } icon: {
-            StudyMark.star.image(filled: on)
-                .foregroundStyle(on ? Color.markStar : .iconMuted)
+        HStack(spacing: 6) {
+            if case .star(let on) = note {
+                StudyMark.star.image(filled: on)
+                    .foregroundStyle(on ? Color.markStar : .iconMuted)
+            }
+            Text(verbatim: note.text)
         }
         .font(.inter(.medium, size: 14, relativeTo: .subheadline))
         .foregroundStyle(.inkStrong)
@@ -1031,53 +1099,142 @@ private struct StarNote: View {
     }
 }
 
-/// iPhone: the page after the set's last question, so a swipe ends calmly instead of wrapping.
-/// Drawn as the card is.
-private struct EndOfSet: View {
-    static let id = "end-of-set"
-    let walk: QuestionWalk
-    let onRestart: (() -> Void)?
-    let onList: () -> Void
+/// iPhone: the question's quick actions under the deck, in place of the card's marks and its …
+/// menu (the prototype's tiles, clemente 2026-10-16: "they should be a quick action"): Mastered,
+/// Star and Weak as toggles, then Leave a note, Add to set… and Report a problem, or on the
+/// student's own question Edit…, a menu with Edit question and Delete question. They stay put
+/// while the cards slide. System button toggles, buttons and a menu on the shared outline box,
+/// the icon over the label; a label that changes keeps the width of its longer wording.
+private struct QuickActions: View {
+    let question: Question
+    let onDialog: (QuestionDetailView.Dialog) -> Void
+    let onDelete: () -> Void
+
+    @Environment(ProgressStore.self) private var progress
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
-        VStack(spacing: 12) {
-            Image(icon: "lucide.check")
-                .font(.system(size: 40, weight: .regular))
-                .foregroundStyle(.brand)
-                .accessibilityHidden(true)
-            Text(verbatim: "End of set")
-                .font(.inter(.semibold, size: 24, relativeTo: .title))
-                .foregroundStyle(.inkStrong)
-                .accessibilityAddTraits(.isHeader)
-            Text(verbatim: "That's every question in \(walk.setName).")
-                .font(.inter(.regular, size: 15, relativeTo: .body))
-                .foregroundStyle(.muted)
+        Grid(horizontalSpacing: 8, verticalSpacing: 8) {
+            GridRow {
+                tag(.mastered)
+                star
+                tag(.weak)
+            }
+            GridRow {
+                action(.note)
+                action(.set)
+                if progress.state.mine[question.id] != nil { editMenu } else { action(.report) }
+            }
+        }
+        // Each row as tall as its tallest tile, the grid no taller than its tiles.
+        .fixedSize(horizontal: false, vertical: true)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(verbatim: "Quick actions for \(question.number)"))
+    }
+
+    private func tag(_ id: QuestionMeta.Tag) -> some View {
+        let ui = TagUI.of(id)
+        let on = progress.state.tags[question.id] == id
+        let name = QuestionMeta.TAGS.first { $0.id == id }?.label ?? ""
+        return Toggle(isOn: Binding(get: { on }, set: { _ in animate { progress.toggleTag(question.id, id) } })) {
+            Label {
+                Text(verbatim: name)
+            } icon: {
+                ui.icon.image(filled: on && ui.filled)
+                    .foregroundStyle(on ? Color(ui.mark) : .iconMuted)
+            }
+        }
+        .modifier(Tile(on: on))
+        .accessibilityLabel(Text(verbatim: name))
+    }
+
+    private var star: some View {
+        let on = progress.state.starred[question.id] == true
+        return Toggle(isOn: Binding(get: { on }, set: { _ in animate { progress.toggleStar(question.id) } })) {
+            Label {
+                ZStack {
+                    Text(verbatim: "Starred").hidden()
+                    Text(verbatim: on ? "Starred" : "Star")
+                }
+            } icon: {
+                StudyMark.star.image(filled: on)
+                    .foregroundStyle(on ? Color.markStar : .iconMuted)
+            }
+        }
+        .modifier(Tile(on: on))
+        .accessibilityLabel(Text(verbatim: "Star"))
+    }
+
+    private func action(_ action: QuestionMoreAction) -> some View {
+        let label = action.label(hasNote: progress.noteOf(question.id)?.isEmpty == false)
+        return Button {
+            switch action {
+            case .note: onDialog(.note)
+            case .set: onDialog(.set)
+            case .report: onDialog(.report)
+            case .edit: onDialog(.edit)
+            case .delete: onDelete()
+            }
+        } label: {
+            Label(icon: action.icon) {
+                ZStack {
+                    Text(verbatim: action.label(hasNote: true)).hidden()
+                    Text(verbatim: label)
+                }
+            }
+        }
+        .modifier(Tile(on: false))
+        .accessibilityLabel(Text(verbatim: label))
+    }
+
+    private var editMenu: some View {
+        Menu {
+            Button { onDialog(.edit) } label: {
+                Label(QuestionMoreAction.edit.label(hasNote: false), icon: QuestionMoreAction.edit.icon)
+            }
+            Button(role: .destructive, action: onDelete) {
+                Label(QuestionMoreAction.delete.label(hasNote: false), icon: QuestionMoreAction.delete.icon)
+            }
+        } label: {
+            Label("Edit…", icon: QuestionMoreAction.edit.icon)
+        }
+        .menuStyle(.button)
+        .menuIndicator(.hidden)
+        .modifier(Tile(on: false))
+    }
+
+    private func animate(_ change: () -> Void) {
+        withAnimation(Motion.resolved(Motion.control, reduceMotion: reduceMotion), change)
+    }
+}
+
+/// A quick action's tile: the icon over its label on the shared outline box, at least 62 pt tall,
+/// Row Tint while a toggle is on (only the fill changes).
+private struct Tile: ViewModifier {
+    let on: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .labelStyle(TileLabelStyle())
+            .toggleStyle(.button)
+            .outlineButton(.box, fill: on ? .row : nil, border: .cardBorder)
+    }
+}
+
+private struct TileLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        VStack(spacing: 5) {
+            configuration.icon
+                .font(.title2)
+                .foregroundStyle(.iconMuted)
+            configuration.title
+                .font(.inter(.medium, size: 12.5, relativeTo: .caption))
+                .foregroundStyle(.ink)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            VStack(spacing: 8) {
-                if let onRestart {
-                    Button(action: onRestart) {
-                        Text(verbatim: "Start over")
-                            .font(.inter(.semibold, size: 14.5, relativeTo: .subheadline))
-                            .frame(maxWidth: .infinity)
-                    }
-                    .studyPill(prominent: true)
-                }
-                Button(action: onList) {
-                    Text(verbatim: "Back to the list")
-                        .font(.inter(.semibold, size: 14.5, relativeTo: .subheadline))
-                        .frame(maxWidth: .infinity)
-                }
-                .studyPill(prominent: false)
-            }
-            .padding(.top, 12)
         }
-        .padding(24)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .modifier(CardSurface())
-        .padding(.horizontal, 12)
         .padding(.vertical, 8)
-        .background(Color.page)
+        .frame(maxWidth: .infinity, minHeight: 62, maxHeight: .infinity)
     }
 }
 
@@ -1154,7 +1311,6 @@ private struct QuestionCard: View {
             } else {
                 middle
                 actions
-                stepsLine
             }
         }
         .frame(maxHeight: regular ? nil : .infinity, alignment: .top)
@@ -1173,24 +1329,55 @@ private struct QuestionCard: View {
     // MARK: Header
 
     private var header: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 16) {
-                crumb.fixedSize()
-                difficulty
-                Spacer(minLength: 0)
-                if regular { ShortcutsButton() }
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                crumb
-                HStack(spacing: 16) {
-                    difficulty
-                    Spacer(minLength: 0)
-                    if regular { ShortcutsButton() }
+        Group {
+            if regular {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 16) {
+                        crumb.fixedSize()
+                        difficulty
+                        Spacer(minLength: 0)
+                        ShortcutsButton()
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        crumb
+                        HStack(spacing: 16) {
+                            difficulty
+                            Spacer(minLength: 0)
+                            ShortcutsButton()
+                        }
+                    }
                 }
+            } else {
+                line
             }
         }
         .font(.inter(.regular, size: 13, relativeTo: .subheadline))
         .foregroundStyle(.muted)
+    }
+
+    /// iPhone: the number, the topic (opening the topic's list) and the difficulty on one line, as
+    /// the prototype's deck card, whose position is the bar's title; the topic gives way first.
+    private var line: some View {
+        HStack(spacing: 6) {
+            Text(verbatim: x.number)
+                .font(.inter(.semibold, size: 13, relativeTo: .subheadline))
+                .foregroundStyle(.inkStrong)
+                .fixedSize()
+            Text(verbatim: "·").foregroundStyle(.iconFaint).accessibilityHidden(true)
+            Button(action: onTopic) {
+                Text(verbatim: walk.chapterOf(x))
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .frame(minHeight: 44)
+                    .contentShape(.rect)
+            }
+            .buttonStyle(.borderless)
+            .tint(Color.muted)
+            Text(verbatim: "·").foregroundStyle(.iconFaint).accessibilityHidden(true)
+            difficulty
+            Spacer(minLength: 0)
+        }
+        .accessibilityElement(children: .contain)
     }
 
     /// Topic / section / number: the topic opens the topic's list, the section truncates.
@@ -1305,28 +1492,6 @@ private struct QuestionCard: View {
         return g.contentOffset.y + g.contentInsets.top - end
     }
 
-    /// iPhone: where the question is in the set, between flat Back and Next arrows (a swipe does
-    /// the same, so the web's bottom bar goes).
-    private var stepsLine: some View {
-        HStack(spacing: 0) {
-            StepButton(kind: .back, target: walk.neighbor(-1), primary: false, iconOnly: true, onStep: onStep)
-            Text(verbatim: walk.place)
-                .font(.inter(.regular, size: 13, relativeTo: .subheadline))
-                .monospacedDigit()
-                .foregroundStyle(.muted)
-                .lineLimit(1)
-                .truncationMode(.tail)
-                .frame(maxWidth: .infinity)
-            StepButton(kind: .next, target: walk.neighbor(1), primary: false, iconOnly: true, onStep: onStep)
-        }
-        .buttonStyle(.borderless)
-        .tint(Color.muted)
-        .padding(.top, 4)
-        .padding(.horizontal, -10)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text(verbatim: "Previous and next question"))
-    }
-
     // MARK: The answer
 
     private var answer: some View {
@@ -1389,7 +1554,8 @@ private struct QuestionCard: View {
     // MARK: Actions
 
     /// Reveal (primary, solid green) at the left; the marks, the Coach and the menu at the right.
-    /// On iPhone, Reveal fills the width and the icons wrap under it, as at 375 px.
+    /// On iPhone, Practice answer (the drill, solid green) over Reveal, both the card's width, as
+    /// the prototype's deck card; the marks and the menu are the deck's quick actions.
     private var actions: some View {
         Group {
             if regular {
@@ -1405,9 +1571,9 @@ private struct QuestionCard: View {
                     }
                 }
             } else {
-                VStack(spacing: 6) {
+                VStack(spacing: 8) {
+                    practiceButton
                     revealButton
-                    marks.frame(maxWidth: .infinity, alignment: .trailing)
                 }
             }
         }
@@ -1428,11 +1594,24 @@ private struct QuestionCard: View {
             }
             // One weight either way: the fill shows the change, and the label never widens.
             .font(.inter(.semibold, size: 14.5, relativeTo: .subheadline))
-            .frame(maxWidth: !regular && !revealed ? .infinity : nil)
+            .frame(maxWidth: regular ? nil : .infinity)
         }
-        .studyPill(prominent: !revealed)
+        .studyPill(prominent: regular && !revealed)
         .focused(focus, equals: .reveal)
         .accessibilityValue(Text(verbatim: revealed ? "Expanded" : "Collapsed"))
+    }
+
+    /// iPhone: the drill's way in, the card's main action. The label alone: the Coach's mark only
+    /// repeated it (clemente, 2026-10-16).
+    private var practiceButton: some View {
+        Button(action: onCoach) {
+            Text(verbatim: "Practice answer")
+                .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
+                .frame(maxWidth: .infinity)
+        }
+        .studyPill(prominent: true)
+        .focused(focus, equals: .coach)
+        .accessibilityValue(Text(verbatim: drilling ? "Expanded" : "Collapsed"))
     }
 
     /// Crown, star, triangle: the student's original platform's order, then the Coach and the menu.
@@ -1617,26 +1796,22 @@ private struct StepsPosition: View {
     }
 }
 
-/// Back or Next with its arrow, named for the question it goes to, disabled at the walk's end. The
-/// caller picks the style: the card's pills, or the iPhone card's flat arrows.
+/// Back or Next with its arrow, named for the question it goes to, disabled at the walk's end.
 private struct StepButton: View {
     enum Kind { case back, next }
     let kind: Kind
     let target: Question?
     /// Next once the answer is showing: the main action.
     let primary: Bool
-    /// The iPhone card's arrows, without their words.
-    var iconOnly = false
     let onStep: (Question) -> Void
 
     var body: some View {
         Button { if let target { onStep(target) } } label: {
             HStack(spacing: 8) {
                 if kind == .back { arrow("lucide.arrow-left") }
-                if !iconOnly { Text(verbatim: kind == .back ? "Back" : "Next") }
+                Text(verbatim: kind == .back ? "Back" : "Next")
                 if kind == .next { arrow("lucide.arrow-right") }
             }
-            .frame(minWidth: iconOnly ? 44 : nil, minHeight: iconOnly ? 44 : nil)
             .contentShape(.rect)
             // One weight either way: the fill shows the main action, so Next never widens and
             // "n of N" stays put.

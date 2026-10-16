@@ -144,6 +144,14 @@ struct QuestionDetailTests {
         #expect(StarPull.stars(fromEnd: StarPull.atEnd(0), released: 65))
     }
 
+    /// The iPhone deck's edge note: only a swipe released more than 32 pt past an end.
+    @Test func aSwipePastAnEndNamesThatEnd() {
+        #expect(DeckNote.edge(beforeFirst: 40, pastLast: -900) == .first)
+        #expect(DeckNote.edge(beforeFirst: -900, pastLast: 40) == .last)
+        #expect(DeckNote.edge(beforeFirst: 32, pastLast: -300) == nil)
+        #expect(DeckNote.edge(beforeFirst: -120, pastLast: -180) == nil)
+    }
+
     @Test func theMoreMenuOffersNoteSetThenReport() {
         #expect(QuestionMoreAction.actions(own: false).map { $0.label(hasNote: false) } == ["Leave a note", "Add to set…", "Report a problem"])
         #expect(QuestionMoreAction.actions(own: true).map { $0.label(hasNote: false) } == ["Leave a note", "Add to set…", "Edit question", "Delete question"])
