@@ -29,20 +29,21 @@ import SwiftUI
 // the docked Coach with its width grip.
 //
 // iPhone (the web at 375 px, and the design prototype's question deck; see Navigation changes in
-// web-fixes.md): the question is a card in a deck. The bar's title is the position ("3 of 65")
-// with the list and its filters under it, its system title menu stepping to the previous or next
-// question without a swipe, and the bar holds Back and one menu with Filters and Contents. The card fills the room and stays put, its top line the number, the topic and the
-// difficulty, its question (centred while alone) and answer scrolling inside it, then Practice
-// answer (the drill) over Reveal answer. A swipe left or right moves one card through the open
-// set (a system view-aligned scroll view over the walk, the neighbours peeking in at the edges,
-// drawn closed and dimmed); nothing wraps, and a swipe past either end bounces back with a note.
-// A pull up that starts at the card's end and goes past it stars or unstars the question: the
-// inner scroll view's own bounce, read when the finger lifts, so no hand-made gesture competes
-// with scrolling, and a drag that only reaches the end of a long answer never stars. Under the
-// deck, six quick-action tiles that don't slide take the place of the marks and the … menu. At
-// accessibility text sizes the page scrolls, so the card keeps the screen's height. Shortcuts and
-// the card's side edges are not shown, as the web hides them on phones (no hardware keyboard or
-// pointer by default). The drill is a full-screen cover.
+// web-fixes.md): the question is a card in a deck. The bar's title is the position ("3 of 65") with
+// the list and its filters under it, its system title menu stepping to the previous or next
+// question without a swipe, and the bar holds Back and one menu with Filters and Contents. The card
+// fills the room and stays put, its top line the number, the topic and the difficulty, its question
+// (centred while alone) and answer scrolling inside it, then Practice answer (the drill) over
+// Reveal answer. A swipe left or right moves one card through the open set (a system view-aligned
+// scroll view over the walk, the neighbours peeking in at the edges, drawn closed and dimmed);
+// nothing wraps, and a swipe past either end bounces back with a note. A pull up that starts at the
+// card's end and goes past it stars or unstars the question: the inner scroll view's own bounce,
+// read when the finger lifts, so no hand-made gesture competes with scrolling, and a drag that only
+// reaches the end of a long answer never stars. Under the deck, six quick-action tiles that don't
+// slide take the place of the marks and the … menu. At accessibility text sizes the page scrolls,
+// so the card keeps the screen's height. Shortcuts and the card's side edges are not shown, as the
+// web hides them on phones (no hardware keyboard or pointer by default). The drill is a full-screen
+// cover.
 //
 // iPad and Mac follow the web at Laptop L: Back / N of M / Next at the card's foot, Shortcuts in
 // the card's header, the edges on pointer hover, and the drill docked at the right edge beside the
@@ -1189,7 +1190,8 @@ private struct QuickActions: View {
     }
 
     private func action(_ action: QuestionMoreAction) -> some View {
-        let label = action.label(hasNote: progress.noteOf(question.id)?.isEmpty == false)
+        let hasNote = progress.noteOf(question.id)?.isEmpty == false
+        let label = action.label(hasNote: hasNote)
         return Button {
             switch action {
             case .note: onDialog(.note)
@@ -1209,9 +1211,7 @@ private struct QuickActions: View {
         .modifier(Tile(on: false))
         .accessibilityLabel(Text(verbatim: label))
         // Voice Control answers to the note tile's wording either way, the one on screen first.
-        .accessibilityInputLabels(([label] + [action.label(hasNote: false), action.label(hasNote: true)].filter { $0 != label })
-            .reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
-            .map { Text(verbatim: $0) })
+        .accessibilityInputLabels((label == action.label(hasNote: !hasNote) ? [label] : [label, action.label(hasNote: !hasNote)]).map { Text(verbatim: $0) })
     }
 
     private var editMenu: some View {
