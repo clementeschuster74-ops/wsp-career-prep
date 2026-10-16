@@ -62,8 +62,8 @@ struct CoachStartView: View {
     @State private var speech = SpeechRecognizer()
     @State private var viewport: CGFloat = 0
     @State private var width: CGFloat = 0
-    /// Where the bar put the switch's centre, in the window (see `centredSwitch`).
-    @State private var switchMid: CGFloat = 0
+    /// Where the bar put its centre item's centre, in the window (see `centredSwitch`).
+    @State private var itemMid: CGFloat = 0
     @FocusState private var field: Bool
     /// focusComposer is used once per mount, not on every return to the screen.
     @State private var focusUsed = false
@@ -222,9 +222,11 @@ struct CoachStartView: View {
     private var centredSwitch: some View {
         modeSwitch
             .frame(width: 128)
-            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).midX } action: { switchMid = $0 }
-            .offset(x: regular || width == 0 || switchMid == 0 ? 0 : width / 2 - switchMid)
+            .offset(x: regular || width == 0 || itemMid == 0 ? 0 : width / 2 - itemMid)
             .frame(maxWidth: .infinity)
+            // The item's own frame, outside the offset: the offset moves what's inside it, so a
+            // measure under it would read its own shift back.
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).midX } action: { itemMid = $0 }
     }
 
     // MARK: Greeting and actions (C-05, C-06)
