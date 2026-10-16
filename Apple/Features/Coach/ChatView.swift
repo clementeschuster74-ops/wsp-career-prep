@@ -174,8 +174,9 @@ import AppKit
         guard status != .loading, bridge.pending != nil, let request = bridge.takeCoachRequest() else { return }
         // The web drops an Ask it would refuse (embedded.js): blank, or over MAX_REQUEST UTF-16 units.
         if case .ask(let text, _) = request, !Self.acceptsAsk(text) { return }
-        // A held Ask is never dropped: the request after it moves it into the new chat's draft.
-        if case .ask(let text, let files)? = held { keep(text, files) }
+        // A held Ask is never dropped: the request after it moves it into the new chat's draft. The
+        // same Ask again (sent twice while the Coach was away) replaces it, so it's sent once.
+        if case .ask(let text, let files)? = held, request != held { keep(text, files) }
         held = request
         deliver(in: catalog)
     }

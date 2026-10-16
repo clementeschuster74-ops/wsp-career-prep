@@ -247,6 +247,24 @@ struct CoachWorkspaceTests {
         #expect(model.files == [file])
     }
 
+    /// The same Ask sent twice while the Coach was away is sent once on reconnect, not left in the
+    /// draft twice.
+    @Test func theSameAskTwiceWhileAwayIsSentOnce() async throws {
+        let (model, bridge, gateway, catalog) = try await setUp()
+        await model.connect()
+        for _ in 0..<2 {
+            bridge.openCoach(.ask(text: "What is WACC?"))
+            model.take(from: bridge, in: catalog)
+        }
+        #expect(model.draft.isEmpty)
+        gateway.status.withLock { $0 = Self.ready }
+        await model.connect()
+        model.deliver(in: catalog)
+        await settle(model)
+        #expect(gateway.messages == ["What is WACC?"])
+        #expect(model.draft.isEmpty)
+    }
+
     /// Staged files belong to their chat, as the draft does.
     @Test func stagedFilesStayWithTheirChat() async throws {
         let (model, bridge, gateway, catalog) = try await setUp()
