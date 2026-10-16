@@ -77,9 +77,9 @@ enum MetaIcons {
     /// A red flame for always, a blue loop for usually, a muted dashed circle for sometimes.
     static func tierStyle(_ tier: QuestionMeta.ListTier) -> (symbol: String, color: Token) {
         switch tier {
-        case .always: ("flame", .tierAlways)
-        case .usually: ("repeat", .tierUsually)
-        case .sometimes: ("circle.dashed", .iconMuted)
+        case .always: ("lucide.flame", .tierAlways)
+        case .usually: ("lucide.repeat", .tierUsually)
+        case .sometimes: ("lucide.circle-dashed", .iconMuted)
         }
     }
 
@@ -405,7 +405,7 @@ struct ToggleChip: View {
                     // `text-[12px] font-medium`.
                     .font(.inter(.medium, size: 12, relativeTo: .caption))
                     .foregroundStyle(.ink)
-                MetaSymbol("chevron.down")
+                MetaSymbol("lucide.chevron-down")
                     .foregroundStyle(.iconMuted)
                     .rotationEffect(.degrees(open ? 180 : 0))
                     .transaction { if reduceMotion { $0.animation = nil } }
