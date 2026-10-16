@@ -1,3 +1,4 @@
+import CoreSpotlight
 import SwiftUI
 
 // src/main.tsx's mount point, per window: the web renders `<Welcome><App /></Welcome>` once its
@@ -50,6 +51,16 @@ struct RootView: View {
         .background(.page)
         // AppShell applies it once it shows (main.tsx: the welcome, then the app, reads the address).
         .onOpenURL { router.pendingLink = DeepLinks.location(from: $0) }
+        // A Spotlight result: its question, as its link opens it (SpotlightIndex.swift).
+        .onContinueUserActivity(CSSearchableItemActionType) { activity in
+            guard let number = activity.userInfo?[CSSearchableItemActivityIdentifier] as? String else { return }
+            router.pendingLink = SpotlightIndex.link(for: number)
+        }
+        // A Home Screen quick action or a Shortcut, at launch or while running: its address, as a
+        // link opens it (QuickActions.swift). The first window to see it takes it.
+        .onChange(of: QuickActions.shared.pending, initial: true) {
+            if let link = QuickActions.shared.take() { router.pendingLink = link }
+        }
         .tint(.brand)
         .environment(router)
         .environment(bridge)
@@ -72,6 +83,10 @@ struct RootView: View {
             // The web checks own questions' topics against the chapters on every read.
             ProgressStore.shared.validateTopics(in: loaded)
             content = loaded
+            // The break-it runs' fresh-store launches leave the system index alone.
+            if !ProcessInfo.processInfo.arguments.contains(StoreFiles.freshStoreArgument) {
+                await SpotlightIndex.update(loaded)
+            }
         } catch {
             failed = true
         }
