@@ -15,30 +15,23 @@ import SwiftUI
 //   the web's own unavailable state (dimmed, "Voice isn't available right now. You can keep
 //   typing."), as the web does where live voice can't run.
 //
-// iPhone presentation, against the web at 375 px: the web's phone header puts "AI Coach" and the
-// role on one row and the switch on a row under them (the Coach mark already drops below 400 px).
-// Natively that header is the system navigation bar: "AI Coach" as the tab root's large title
-// (collapsing on scroll, like the web's page heading), and New conversation as its bar button
-// (the web's phone top bar pencil), then the profile's initials; the role ("Preparing for") is set
-// in Profile and settings, not on this page (clemente, 2026-10-15). The switch keeps its own
-// full-width row at the top of the screen. The greeting, the starters directly
+// Header (clemente, 2026-10-16, after ChatGPT's iOS app: the Coach took too much room): on every
+// width the system bar holds the Chat | Study switch as its centre item, with no visible title
+// ("AI Coach" stays the navigation title for VoiceOver, the back menu and the Mac window), New
+// conversation as its trailing item, then the profile's initials on iPhone; the role ("Preparing
+// for") is set in Profile and settings, not on this page (clemente, 2026-10-15). At accessibility
+// sizes the switch drops back into the page as its first row. The greeting, the starters directly
 // above the composer (within thumb reach), and the composer with the disclaimer under it keep the
 // web's order; the composer sits in the bottom safe-area inset above the tab bar and the keyboard,
 // as every composer does, and the screen scrolls under it when the greeting and rows don't fit
 // (the web's short-screen rule). Nothing is hidden or reordered.
-// iPad and Mac: the web's Laptop L header row (the title with its mark, the switch centred, the
-// role at the end) moved into the system navigation bar, per Apple's guidelines, so the bar and its
-// back button show at every depth: "AI Coach" is the bar title (the window title on the Mac) in
-// place of the in-page h1, the switch is the bar's centre item, and New conversation is its
-// trailing item. At accessibility sizes the switch drops back into the page as its first row. The
-// 760 pt column stays, with the starters just above the composer as on the web.
+// iPad and Mac: the 760 pt column stays, with the starters just above the composer as on the web.
 // Layout: the page is at least the screen's height, and a Spacer between the greeting and the
 // starters takes what's left (the web's `margin-top: auto`); nothing is measured, so a switch moves
 // nothing above the starters.
-// Native touches: large title on iPhone; New conversation as its own glass bar item; the web's
-// Chat | Study switch (CoachSwitch.tsx, C-02) is the system's segmented control, tinted Bankers'
-// Green, with a selection haptic; on iPad and Mac the title and the switch in the system bar
-// instead of an in-page header row; the composer in the system's safe-area bar, with the scroll
+// Native touches: New conversation as its own glass bar item; the web's Chat | Study switch
+// (CoachSwitch.tsx, C-02) is the system's segmented control in the bar, tinted Bankers' Green,
+// with a selection haptic; the composer in the system's safe-area bar, with the scroll
 // edge effect in place of a painted fade.
 
 /// The AI Coach start screen: the AI Coach destination's root.
@@ -99,8 +92,8 @@ struct CoachStartView: View {
     /// The web's workspace gutter: 12 pt on phones, clamp(28px, 3.5vw, 64px) wider.
     private var gutter: CGFloat { regular ? min(64, max(28, width * 0.035)) : 12 }
 
-    /// iPad and Mac put the switch in the bar, unless the text is at an accessibility size.
-    private var switchInBar: Bool { regular && !typeSize.isAccessibilitySize }
+    /// The switch is the bar's centre item, unless the text is at an accessibility size.
+    private var switchInBar: Bool { !typeSize.isAccessibilitySize }
 
     var body: some View {
         ScrollView {
@@ -132,11 +125,12 @@ struct CoachStartView: View {
         .background(.page)
         .navigationTitle("AI Coach")
         #if os(iOS)
-        .navigationBarTitleDisplayMode(regular ? .inline : .large)
+        .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar {
             if switchInBar {
-                ToolbarItem(placement: .principal) { modeSwitch.fixedSize() }
+                // The prototype's 148 pt capsule (design bb5510e), after ChatGPT's Chat | Work switch.
+                ToolbarItem(placement: .principal) { modeSwitch.frame(width: 148) }
             }
             if let newConversation {
                 NewConversationItem(action: newConversation)
