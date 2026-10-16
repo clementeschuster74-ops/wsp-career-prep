@@ -341,7 +341,7 @@ struct ScoreDot: View {
 /// own, how hard it is, and how many wordings it has. Sits under the question. `hideWays` leaves
 /// out "N wordings", for pages that show it as a control of their own. The items run in a line and
 /// wrap when they don't fit (the web's narrow-screen `flex-wrap` with a 4 pt row gap), so a narrow
-/// phone or large Dynamic Type adds a row, not a line per item; VoiceOver reads them as one.
+/// phone or large Dynamic Type adds a row, not a line per item; VoiceOver reads their words as one.
 /// (The web's `QuestionMeta`; that name is the labels' namespace here.)
 struct QuestionMetaLine: View {
     let question: Question
@@ -353,7 +353,10 @@ struct QuestionMetaLine: View {
         Flow(spacing: 12, rowSpacing: 4) { content(items) }
             .font(Self.font)
             .foregroundStyle(.muted)
-            .accessibilityElement(children: .combine)
+            // One element with the visible words only: combining would keep the icons as unlabeled
+            // children (the audits' 14 pt hit area and the faint bars' contrast at AX5).
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(Text(verbatim: items.map(MetaIcons.text).joined(separator: ", ")))
     }
 
     /// The web's `text-[13px] text-muted`: 13 pt Inter regular, growing with Dynamic Type.
