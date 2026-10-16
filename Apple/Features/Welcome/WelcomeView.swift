@@ -963,7 +963,7 @@ private struct QuestionHeading: View {
     var body: some View {
         let points = Welcome.clamp(34, size.width * 0.05, 56)
         Text(verbatim: text)
-            .font(.inter(.semibold, size: web, relativeTo: .largeTitle))
+            .font(.inter(.semibold, size: points, relativeTo: .largeTitle))
             // `leading-[1.08]`.
             .lineHeight(.multiple(factor: 1.08))
             .tracking(-0.035 * points)
