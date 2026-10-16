@@ -465,9 +465,15 @@ final class BreakItQuestionsUITests: XCTestCase {
         #if os(macOS)
         app.typeKey(.return, modifierFlags: [])
         #else
+        // iOS 26 shows a confirmation dialog from its button as a popover with no cancel button
+        // on iPhone too: there, Keep working is a tap outside it (HIG). Either way must keep them.
         let keep = control(app, ["Keep working"])
-        XCTAssertTrue(keep.waitForExistence(timeout: 5))
-        keep.hit()
+        if keep.waitForExistence(timeout: 3) {
+            keep.hit()
+        } else {
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)).tap()
+            XCTAssertFalse(question.waitForExistence(timeout: 1) && question.isHittable, "The replace question has neither Keep working nor a tap outside to close it.")
+        }
         #endif
 
         XCTAssertTrue(moic.waitForExistence(timeout: 5))
