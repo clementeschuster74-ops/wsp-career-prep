@@ -196,7 +196,13 @@ struct QuestionRow: View {
                 }
             }
         }
+        #if os(macOS)
+        // Borderless keeps the Mac's focus ring; the phone keeps the plain button, under which
+        // the open wordings never move the chip (P-67).
         .buttonStyle(.borderless)
+        #else
+        .buttonStyle(.plain)
+        #endif
         .focused($rowFocused)
         .accessibilityValue(Text(verbatim: quickOpen ? "Expanded" : "Collapsed"))
         // The swipe actions and the context menu's marks, for VoiceOver.

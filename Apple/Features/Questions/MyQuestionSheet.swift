@@ -415,6 +415,8 @@ struct MyQuestionSheet: View {
         // The web's two-row textarea, growing with the text.
         .lineLimit(2...)
         .labelsHidden()
+        // Hidden, the title isn't spoken; VoiceOver would hear only the prompt.
+        .accessibilityLabel("Question")
         .font(fieldFont)
         .foregroundStyle(.ink)
         .focused($focus, equals: .q)
@@ -490,6 +492,7 @@ struct MyQuestionSheet: View {
                 axis: .vertical
             )
             .labelsHidden()
+            .accessibilityLabel("Key points (optional)")
             .font(fieldFont)
             .foregroundStyle(.ink)
             .focused($focus, equals: .point(point.id))
