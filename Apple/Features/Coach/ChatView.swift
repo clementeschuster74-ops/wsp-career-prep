@@ -888,6 +888,12 @@ struct ChatView: View {
 
     private var dock: some View {
         VStack(spacing: 8) {
+            // ChatGPT's small line over its composer.
+            Text("AI Coach can make mistakes. Double-check important answers.")
+                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 12, relativeTo: .caption))
+                .foregroundStyle(.cardBody)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             AIComposer(
                 value: model.draft,
                 onChange: { text in
@@ -1031,39 +1037,49 @@ struct MessageRow: View {
                         .foregroundStyle(.muted)
                         .accessibilityLabel("Attached files: \(parts.files.map(\.name).joined(separator: ", "))")
                 }
+                // ChatGPT's pill (clemente, 2026-10-16): rounder, a little roomier.
                 Text(parts.message)
                     .font(.inter(.regular, size: 16, relativeTo: .body))
                     .foregroundStyle(.ink)
                     .textSelection(.enabled)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 11)
-                    .background(.row, in: .rect(cornerRadius: 16, style: .continuous))
+                    .padding(.horizontal, 18)
+                    .padding(.vertical, 12)
+                    .background(.row, in: .rect(cornerRadius: 22, style: .continuous))
+                // Under it, as under ChatGPT's: Copy and Share (no Edit: a sent message stays).
+                HStack(spacing: 0) {
+                    copyButton(parts.message, label: "message")
+                    ShareLink(item: parts.message) {
+                        actionIcon("web.share")
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("Share message")
+                    .help("Share message")
+                }
+                .padding(.trailing, -12)
             }
             .frame(maxWidth: bubbleMax, alignment: .trailing)
             .frame(maxWidth: .infinity, alignment: .trailing)
-            .accessibilityElement(children: .combine)
+            .accessibilityElement(children: .contain)
         case .assistant:
             VStack(alignment: .leading, spacing: 4) {
                 CoachRichText(text: message.content)
                     .textSelection(.enabled)
                 // Wraps at large type sizes, the versions as one piece.
+                // ChatGPT's order: Copy, Share, Read aloud, Regenerate, then More.
                 Flow(spacing: 0) {
-                    Button {
-                        Self.copy(message.content)
-                        copied += 1
-                        copies += 1
-                    } label: {
-                        actionIcon(justCopied ? "web.check" : "web.copy")
-                    }
-                    .buttonStyle(.borderless)
-                    .accessibilityLabel(justCopied ? "Response copied" : "Copy response")
-                    .help(justCopied ? "Response copied" : "Copy response")
+                    copyButton(message.content, label: "response")
                     ShareLink(item: Self.plain(message.content), subject: Text("Wall Street Prep Coach response")) {
                         actionIcon("web.share")
                     }
                     .buttonStyle(.borderless)
                     .accessibilityLabel("Share response")
                     .help("Share response")
+                    Button(action: onRead) {
+                        actionIcon(reading ? "web.stop" : "web.read")
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(reading ? "Stop reading" : "Read aloud")
+                    .help(reading ? "Stop reading" : "Read aloud")
                     if let onRegenerate {
                         Button(action: onRegenerate) {
                             actionIcon("web.regenerate")
@@ -1080,9 +1096,6 @@ struct MessageRow: View {
                                 Label("Branch in new chat", icon: "web.branch")
                             }
                         }
-                        Button(action: onRead) {
-                            Label(reading ? "Stop reading" : "Read aloud", icon: reading ? "web.stop" : "web.read")
-                        }
                     } label: {
                         actionIcon("web.more")
                     }
@@ -1096,15 +1109,28 @@ struct MessageRow: View {
                     }
                 }
                 .padding(.leading, -12)
-                // The web's label and check, back to Copy response 2 seconds after the last copy.
-                .task(id: copies) {
-                    guard copies > 0 else { return }
-                    justCopied = true
-                    try? await Task.sleep(for: .seconds(2))
-                    if !Task.isCancelled { justCopied = false }
-                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+        }
+    }
+
+    /// Copy, with the web's check and "… copied" label for 2 seconds after the last copy.
+    private func copyButton(_ text: String, label: String) -> some View {
+        Button {
+            Self.copy(text)
+            copied += 1
+            copies += 1
+        } label: {
+            actionIcon(justCopied ? "web.check" : "web.copy")
+        }
+        .buttonStyle(.borderless)
+        .accessibilityLabel(justCopied ? "\(label.capitalized) copied" : "Copy \(label)")
+        .help(justCopied ? "\(label.capitalized) copied" : "Copy \(label)")
+        .task(id: copies) {
+            guard copies > 0 else { return }
+            justCopied = true
+            try? await Task.sleep(for: .seconds(2))
+            if !Task.isCancelled { justCopied = false }
         }
     }
 

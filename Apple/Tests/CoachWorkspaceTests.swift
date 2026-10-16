@@ -615,6 +615,13 @@ struct CoachWorkspaceTests {
         ])
     }
 
+    @Test func chatsGreetingIsAFriendlyLineWithTheFirstName() {
+        let named = CoachMode.askHeadings(name: "Clemente Schuster")
+        #expect(named.first == "What are we going to learn today, Clemente?")
+        #expect(named.allSatisfy { !$0.contains("Schuster") })
+        #expect(CoachMode.askHeadings(name: "").first == "What are we going to learn today?")
+    }
+
     @Test func aRuleAndAQuoteAreDrawnNotTyped() {
         #expect(CoachRichText.blocks("One\n\n---\n\n> Quoted\n> on\n>\n> two\nAfter\n* * *") == [
             .paragraph("One"), .rule, .quote("Quoted\non\n\ntwo"), .paragraph("After"), .rule,
