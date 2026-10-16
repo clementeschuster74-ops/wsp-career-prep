@@ -528,7 +528,8 @@ private struct NameField: View {
                 .focused(focus, equals: .name)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 8)
-                .frame(maxWidth: 320, minHeight: 48)
+                // The column's width, as the hint under it, so the two line up (onboarding shots).
+                .frame(maxWidth: .infinity, minHeight: 48)
                 .background(RoundedRectangle(cornerRadius: 8).fill(.surface))
                 .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.controlBorder, lineWidth: 1))
                 .accessibilityLabel("What should we call you?")
@@ -680,6 +681,11 @@ private struct DateField: View {
             set: { date = Welcome.pick($0, previous: date, calendar: calendar) })
         return MultiDatePicker("When is your interview?", selection: days, in: today...)
             .labelsHidden()
+            // The prototype's calendar card (Surface, Card Border, 20 pt corners): the system
+            // calendar's own inset reads as part of the card instead of a shifted column.
+            .padding(8)
+            .background(.surface, in: RoundedRectangle(cornerRadius: 20))
+            .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(.cardBorder) }
             .frame(maxWidth: 400)
             .focused(focus, equals: .date)
             .accessibilityHint(explainer)
@@ -742,7 +748,10 @@ private struct WelcomeScreen<Aside: View, Content: View, Actions: View>: View {
         let wide = size.width >= 640
         let gutter: CGFloat = wide ? 32 : 16
         // The web's pt-7, mt-[clamp(32px,12vh,152px)], pb-8.
-        let drop = Welcome.clamp(32, size.height * 0.12, 152)
+        // The height with the bottom inset added back: the keyboard is part of that inset, so the
+        // name step's heading keeps the other steps' drop with the keyboard up (onboarding shots:
+        // it sat 80 px higher), while a shorter window still lowers it.
+        let drop = Welcome.clamp(32, (size.height + bottomInset) * 0.12, 152)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 16) {

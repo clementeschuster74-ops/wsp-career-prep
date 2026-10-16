@@ -633,7 +633,7 @@ All rows are phase 5, outside this session, waiting on plan §8 item 6 (native r
 | X-37 | Add files action (chips with Remove; refusals in status line) | src/components/shared/AIComposer.tsx:44-104 | + menu row, `.fileImporter` | Same | 4 | built |
 | X-38 | Composer status line (role=status, fades) | src/components/shared/AIComposer.tsx:190-214 | Status text, announced | Same | 2 | built |
 | X-39 | Mode chip and popover slots (hidden while recording) | src/components/shared/AIComposer.tsx:115-120,266-267 | Composer accessory slots | Same | 4 | built |
-| X-40 | Narrow composer layout (≤480px field on own row) | src/components/shared/AIComposer.css:349-389 | ViewThatFits layout | Same | 2 | built |
+| X-40 | Narrow composer layout (≤480px field on own row) | src/components/shared/AIComposer.css:349-389 | The field on its own row, + left, mode and controls right | Same at every width, as ChatGPT (clemente, 2026-10-16) | 2 | built |
 | X-41 | Typing/working indicator (three dots; still under reduced motion) | src/components/shared/AIComposer.tsx:503-519 | PhaseAnimator indicator | Same | 2 | built |
 | X-42 | Composer drafts per key (mock, drill, study), cleared when emptied | src/lib/composerDraft.ts:1-31 | Persisted drafts (survive kill) | Same | 2 | planned |
 | X-43 | Voice orb + caption view (levels every 100ms; cues; shrinks on short screens) | src/components/shared/VoiceView.tsx:1-107 | Voice view component | Same | 2 | planned |

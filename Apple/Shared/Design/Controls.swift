@@ -5,7 +5,7 @@ extension View {
     /// Picker. On the Mac it is the menu picker, macOS 26's pop-up button. On iPhone and iPad the
     /// menu picker's button stays under the web's 44 pt touch size whatever its control size
     /// (34.3 pt measured, break-it run 3, P-63), so there the Picker sits inline in a system `Menu`
-    /// whose label is the current `value` with the menu picker's up-down chevrons, in the app's
+    /// whose label is the current `value` with the web select's Lucide chevron-down, in the app's
     /// tint, laid out to 44 pt: the same menu with its checkmark, a full-height target. `title`
     /// names it for VoiceOver; the Picker's title stays hidden because each page draws the web's
     /// words beside or above it.
@@ -18,7 +18,7 @@ extension View {
         } label: {
             HStack(spacing: 4) {
                 Text(verbatim: value)
-                Image(systemName: "chevron.up.chevron.down")
+                Image(icon: "lucide.chevron-down")
                     .imageScale(.small)
                     .accessibilityHidden(true)
             }
