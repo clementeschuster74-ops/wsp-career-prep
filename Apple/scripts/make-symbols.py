@@ -6,7 +6,8 @@ nearest SF Symbol. Run after `npm ci`; picosvg outlines Lucide's strokes, which 
 
 Also the marks the web draws itself, read from their files and stroked as Lucide's are: the study
 marks (MetaIcons.tsx `mark(...)`: the crown, star and weak triangle) and the AI Coach mark
-(CoachMark.tsx: its stroked bubble and filled sparkles, in a 32 box).
+(CoachMark.tsx: its stroked bubble and filled sparkles, in a 32 box), and the Coach bundle's own
+copy and check action icons (coach/index.html `kK`, Lucide's box and strokes).
 
 Writes Apple/App/Assets.xcassets/{Lucide,Phosphor,Web}/<name>.symbolset, used as
 `Image(icon: "lucide.save")`.
@@ -46,6 +47,8 @@ PHOSPHOR = {
 }
 # The web's own mark components (src/components/questions/MetaIcons.tsx) and their symbol names.
 MARKS = {"Crown": "crown", "Star": "star", "Weak": "weak"}
+# The Coach's response action icons drawn here as its bundle draws them.
+COACH_ACTIONS = ["copy", "check"]
 WEIGHTS = ["Ultralight", "Thin", "Light", "Regular", "Medium", "Semibold", "Bold", "Heavy", "Black"]
 STROKES = [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3]
 COLUMNS = [559.711, 856.422, 1153.13, 1449.84, 1746.56, 2043.27, 2339.98, 2636.69, 2933.4]
@@ -142,9 +145,24 @@ def template(name, elements, box, kind, fill_first=False):
 """
 
 
+def coach_actions():
+    """Each action icon's elements from the frozen Coach bundle's `kK` icon map."""
+    src = (ROOT / "coach/index.html").read_text()
+    icons = src[src.index("function kK("):]
+    out = {}
+    for name in COACH_ACTIONS:
+        found = re.search(rf'[{{,]"?{name}"?:(.*?)(?=,"?[a-z-]+"?:\(0,|}}\[e\])', icons, re.S)
+        assert found, f"{name} is not in the Coach bundle's kK"
+        elements = [[tag, dict(re.findall(r"(\w+):`([^`]*)`", attrs))]
+                    for tag, attrs in re.findall(r"\(`(path|rect)`,\{([^}]*)\}", found.group(1))]
+        assert elements, f"{name} has no paths in kK"
+        out["web." + name] = (elements, False)
+    return out
+
+
 def main():
     icons = json.loads(subprocess.check_output(["node", "--input-type=module", "-e", DUMP, json.dumps([LUCIDE, PHOSPHOR])], cwd=ROOT, text=True))
-    symbols = {name: (elements, False) for name, elements in icons.items()} | marks() | coach_mark()
+    symbols = {name: (elements, False) for name, elements in icons.items()} | marks() | coach_mark() | coach_actions()
     contents = {"info": {"author": "xcode", "version": 1}}
     for folder in SOURCES:
         shutil.rmtree(ASSETS / folder, ignore_errors=True)
