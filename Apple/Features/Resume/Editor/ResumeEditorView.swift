@@ -125,7 +125,7 @@ struct ResumeEditorView: View {
         .background(.page)
         // The person's name, so the bar never cuts it off; the full title is in Rename.
         .navigationTitle(library.current.map(Self.name) ?? "")
-        .navigationSubtitle(library.persists ? "Saved" : "Not saved on this device")
+        .subtitle(library.persists ? library.current.flatMap(Self.detail) : "Not saved on this device")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
@@ -144,6 +144,14 @@ struct ResumeEditorView: View {
         let title = ResumeLibraryView.title(resume)
         let name = title.components(separatedBy: " — ").first?.trimmingCharacters(in: .whitespaces) ?? ""
         return name.isEmpty ? title : name
+    }
+
+    /// The rest of the title, under the name, so two resumes for one person read apart. ("Saved"
+    /// waits on the store reporting a failed write; until then a save state there could be false.)
+    static func detail(_ resume: JSONValue) -> String? {
+        let parts = ResumeLibraryView.title(resume).components(separatedBy: " — ")
+        let rest = parts.dropFirst().joined(separator: " — ").trimmingCharacters(in: .whitespaces)
+        return rest.isEmpty ? nil : rest
     }
 
     @ToolbarContentBuilder private var chrome: some ToolbarContent {
@@ -349,5 +357,12 @@ struct ResumeFile: FileDocument {
             .map { String($0) }
         let name = words.joined(separator: "-").lowercased()
         return name.isEmpty ? "resume" : name
+    }
+}
+
+private extension View {
+    /// The bar's subtitle, none when nil.
+    @ViewBuilder func subtitle(_ text: String?) -> some View {
+        if let text { navigationSubtitle(text) } else { self }
     }
 }
