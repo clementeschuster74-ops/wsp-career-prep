@@ -523,3 +523,63 @@ struct ResumeImportRulesTests {
         #expect(ResumeImport.title(.object(["source": .object(["label": .string("cv.pdf")])]), typed: "") == "cv")
     }
 }
+
+/// Saved jobs and the job list against saved-jobs.mjs and app.js's tailoring dialog.
+@MainActor
+struct ResumeJobRulesTests {
+    private static func job(_ role: String, _ company: String, location: String = "", text: String = String(repeating: "Model deals and build decks. ", count: 2)) -> JSONValue {
+        .object(["role": .string(role), "company": .string(company), "location": .string(location), "jobText": .string(text)])
+    }
+
+    @Test func checksJobsInTheWebsWords() throws {
+        #expect(throws: ResumeError.self) { try ResumeSavedJobs.fields(Self.job("Analyst", "Bank", text: "Too short")) }
+        let posting: JSONValue = .object([
+            "role": .string("Analyst"), "company": .string("Bank"), "jobText": .string(String(repeating: "x", count: 40)),
+            "url": .string("https://jobs.lever.co/bank/1"), "location": .string("New York"), "firmType": .string("ib"),
+        ])
+        #expect(try ResumeSavedJobs.fields(posting)["url"]?.textValue == "https://jobs.lever.co/bank/1")
+        var elsewhere = posting
+        elsewhere["url"] = .string("https://example.com/job")
+        #expect(throws: ResumeError.self) { try ResumeSavedJobs.fields(elsewhere) }
+        #expect(ResumeSavedJobs.read(.object(["version": .number(2), "jobs": .array([])])) == nil)
+    }
+
+    @Test func savesUpdatesAndStagesAJob() throws {
+        let saved = ResumeSavedJobs(folder: nil)
+        let first = try saved.save(Self.job("Analyst", "Bank"))
+        #expect(saved.stage(first.nodeID) == "Saved")
+        // The same title, company and text is the same job.
+        try saved.save(Self.job("Analyst", "Bank"))
+        #expect(saved.jobs.count == 1)
+        try saved.setStage(first.nodeID, "Interviewing")
+        #expect(saved.stage(first.nodeID) == "Interviewing")
+        #expect(throws: ResumeError.self) { try saved.setStage("gone", "Applied") }
+        #expect(ResumeSavedJobs.read(saved.stored["savedJobs"])?.count == 1)
+        #expect(ResumeSavedJobs.readStages(saved.stored["jobStages"])?.count == 1)
+    }
+
+    @Test func filtersAndRanksOpeningsAsTheWebDoes() {
+        let jobs = [
+            Self.job("Vice President, M&A", "Zeta Partners", location: "London"),
+            Self.job("Summer Analyst", "Alpha Bank", location: "New York, NY"),
+            Self.job("Associate", "Alpha Bank"),
+        ]
+        let sources: [JSONValue] = [.object(["company": .string("Alpha Bank"), "group": .string("bb")])]
+        #expect(ResumeJobCatalog.level(jobs[0]) == "Vice president")
+        #expect(ResumeJobCatalog.cities(jobs[1]) == ["New York"])
+        let ranked = ResumeJobCatalog.visible(jobs, scope: .all, sources: sources, query: "", city: "", level: "", company: "")
+        #expect(ranked.map { $0.text("role") } == ["Summer Analyst", "Associate", "Vice President, M&A"])
+        #expect(ResumeJobCatalog.visible(jobs, scope: .all, sources: sources, query: "alpha new", city: "", level: "", company: "").count == 1)
+        #expect(ResumeJobCatalog.visible(jobs, scope: .all, sources: sources, query: "", city: "", level: "", company: "group:bb").count == 2)
+        #expect(ResumeJobCatalog.count(1, scope: .all, city: "") == "1 job · All cities")
+        #expect(ResumeJobCatalog.count(3, scope: .saved, city: "") == "3 jobs saved")
+    }
+
+    @Test func wordsTheTailoredCopyAndAnEmptyFirm() {
+        let result: JSONValue = .object(["changes": .object(["rewrittenBullets": .number(2), "reorderedGroups": .number(1)])])
+        #expect(ResumeJobCatalog.tailored(result) == "Your tailored copy is ready: 2 bullets reworded, 1 list reordered.")
+        #expect(ResumeJobCatalog.tailored(.object([:])) == "Copy created. AI found no supported content changes for this job.")
+        let stale: JSONValue = .object(["company": .string("Bank"), "stale": .bool(true)])
+        #expect(ResumeJobsSheet.firmMessage(stale, watch: nil) == "The latest openings couldn't be loaded. You can check the firm’s website directly.")
+    }
+}
