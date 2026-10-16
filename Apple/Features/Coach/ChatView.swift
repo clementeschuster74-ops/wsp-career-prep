@@ -456,6 +456,8 @@ struct ChatView: View {
     @State private var copied = 0
     /// The conversation column's width, for the student's bubbles.
     @State private var column: CGFloat = 0
+    /// The conversation's width, for the empty heading's `clamp(26px, 2.4vw, 32px)`.
+    @State private var width: CGFloat = 0
     /// Where the conversation is scrolled, for Jump to latest message.
     @State private var position = ScrollPosition(edge: .bottom)
     /// Scrolled up more than a screen from the end.
@@ -631,6 +633,7 @@ struct ChatView: View {
             farFromEnd = far
         }
         .scrollDismissesKeyboard(.interactively)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .overlay(alignment: .bottom) {
             if farFromEnd { jumpToLatest }
         }
@@ -665,11 +668,21 @@ struct ChatView: View {
         .transition(.opacity)
     }
 
+    /// The general chat's heading follows the web's clamp at regular width; 26 pt on iPhone and for
+    /// a question's chat.
+    private var headingSize: CGFloat {
+        Self.headingSize(width: width, regular: regular && general)
+    }
+
+    nonisolated static func headingSize(width: CGFloat, regular: Bool) -> CGFloat {
+        regular ? min(32, max(26, width * 0.024)) : 26
+    }
+
     private var emptyHeading: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(general ? "What can I help you work through?" : "Work through this question")
-                .font(.inter(.semibold, size: 26, relativeTo: .title))
-                .tracking(-0.025 * 26)
+                .font(.inter(.semibold, size: headingSize, relativeTo: .title))
+                .tracking(-0.025 * headingSize)
                 .foregroundStyle(.ink)
                 .accessibilityAddTraits(.isHeader)
             // The Coach's intro: its full line at laptop width, the compact one on phones.
