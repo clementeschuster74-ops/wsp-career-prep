@@ -143,6 +143,8 @@ struct PaperLboView: View {
         }
         .background(.page)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .onChange(of: draft.moicInput) { _, text in clampEstimate(.moic, text) }
+        .onChange(of: draft.irrInput) { _, text in clampEstimate(.irr, text) }
         // Another window's save replaces this one's case, so the two never disagree.
         .onChange(of: saved) { _, raw in
             let incoming = PaperLbo.parseDraft(raw) ?? PaperLbo.newDraft()
@@ -385,16 +387,21 @@ struct PaperLboView: View {
     }
 
     private func estimate(_ kind: PaperLbo.EstimateKind, _ value: String) {
-        // The typed value first, then the clamp (as MyQuestionModel): storing only the clamped
-        // text, unchanged from the 81st character on, would leave the field showing more.
-        if kind == .moic { draft.moicInput = value } else { draft.irrInput = value }
+        // The field's value as typed, saved only within the web's maxLength of 80 (UTF-16 units,
+        // as `parseDraft` counts). Longer text is trimmed by `.onChange` in a later update: trimmed
+        // in this one, the stored text would equal the last render's and the field would keep
+        // showing the extra characters.
         var next = draft
-        var text = value
-        // The web's maxLength of 80 counts UTF-16 units, as `parseDraft` does.
-        while text.utf16.count > 80 { text.removeLast() }
-        if kind == .moic { next.moicInput = text } else { next.irrInput = text }
-        update(next)
+        if kind == .moic { next.moicInput = value } else { next.irrInput = value }
+        if value.utf16.count > 80 { draft = next } else { update(next) }
         if kind == .moic { errors.moic = false } else { errors.irr = false }
+    }
+
+    private func clampEstimate(_ kind: PaperLbo.EstimateKind, _ value: String) {
+        guard value.utf16.count > 80 else { return }
+        var text = value
+        while text.utf16.count > 80 { text.removeLast() }
+        estimate(kind, text)
     }
 
     private func nextCase(_ to: PaperLbo.LboLevel) {
