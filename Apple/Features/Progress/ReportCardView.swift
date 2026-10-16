@@ -15,7 +15,7 @@ import SwiftUI
 // iPhone presentation, against the web at 375 px: this page is the Home tab (clemente's mockup;
 // the spec's "Home and Explore", owner questions H1 and H2). Its title "Home" is hidden (kept for
 // VoiceOver, back buttons and the app switcher), so the page starts right under the bar with the
-// greeting and the role row.
+// greeting and the role line.
 // - The web's top row (P-04) leaves the page: the "…" Progress actions are the navigation bar's
 //   item, then, a fixed space apart, the student's initials (the web's profile button), which open
 //   Profile and settings in a sheet with a close button. No wordmark: the bar isn't titled with
@@ -23,8 +23,8 @@ import SwiftUI
 // - One column, as the system's inset grouped list: each panel is a section, its heading the
 //   section's header and its card the section's rows (Weak spots, By topic and Recent a row each).
 //   What moved, and why: the mockup puts who you are preparing as, what to do and what
-//   you just did one tap from launch. So the greeting, then the role row ("Preparing for",
-//   the role and the level from Your level; it opens the role choice in a sheet, HomeParts), then
+//   you just did one tap from launch. So the greeting with the role line under it (the role and
+//   the level from Your level; it opens the role choice in a sheet, HomeParts), then
 //   Recommended next step (text over its button), then Recent (the search's three newest, with
 //   "See all" opening Search; the search's empty line with no history), then every Progress panel in the iPhone
 //   Progress order: This week, Practice, Your level (level, ladder, goal line, then the two gauges
@@ -143,15 +143,18 @@ struct ReportCardView: View {
             // iPhone Home (clemente's mockup): one grouped list. The greeting, the role, the next step
             // and recent work lead, then This week and Practice (decision 3) and the rest in order.
             List {
+                // One first row: the greeting, then the role and its level, which opens the role
+                // choice (the design thread's Home, 2026-10-16: no separate "Preparing for" card).
+                // Text on the page, not a card; both wrap at large text.
                 SwiftUI.Section {
-                    greetingLine(returning: returning, first: first)
-                        .fixedSize(horizontal: false, vertical: true)
-                        // The greeting is text on the page, not a card: no card padding above or
-                        // below it, so the role row sits right under it.
-                        .listRowInsets(.vertical, 0)
+                    VStack(alignment: .leading, spacing: 2) {
+                        greetingLine(returning: returning, first: first)
+                            .fixedSize(horizontal: false, vertical: true)
+                        RoleLine(level: card.overall.level.rawValue)
+                    }
+                    .listRowInsets(.vertical, 0)
                 }
                 .listRowBackground(Color.clear)
-                RoleCard(level: card.overall.level.rawValue)
                 nextStep
                 RecentActivity(onOpenLesson: onOpenLesson)
                 ThisWeek(progress: progress)
@@ -175,13 +178,15 @@ struct ReportCardView: View {
                 }
             }
             .listStyle(.insetGrouped)
-            // The first screen is a whole page (clemente, 2026-10-16, "like Instagram"): the
-            // greeting, the role, the next step and Recent above the tab bar on a 390 x 844 phone,
-            // the rest a scroll away. The compact gaps between panels make that room.
-            .listSectionSpacing(.compact)
+            // The first screen is a whole page (clemente, 2026-10-16, "like Instagram", "show
+            // everything possible"): the greeting and role, the next step, Recent and This week
+            // above the tab bar on a 390 x 844 phone, the rest a scroll away. The design thread's
+            // spacing makes that room: 12 between sections, 28 pt headers, 14/16 card padding.
+            .listSectionSpacing(12)
+            .environment(\.defaultMinListHeaderHeight, 28)
             // No empty band above the greeting where the hidden title was: the list's own top
             // margin is the only gap under the bar (clemente, 2026-10-16, "show everything possible").
-            .contentMargins(.top, 8, for: .scrollContent)
+            .contentMargins(.top, 4, for: .scrollContent)
             .scrollContentBackground(.hidden)
             .environment(\.panelsInList, true)
             // The visible "Home" goes (clemente, 2026-10-16, "same here for home"); the greeting,
@@ -278,13 +283,13 @@ struct ReportCardView: View {
         }
     }
 
-    /// The greeting itself, the page's first heading: display size on iPad and Mac; on iPhone the
-    /// headline style, alone, the role row and the next step right under it saying the
+    /// The greeting itself, the page's first heading: display size on iPad and Mac; on iPhone 20 pt
+    /// semibold over the role line, the role line and the next step right under it saying the
     /// rest (clemente, 2026-10-16, compact top; logged in web-fixes).
     private func greetingLine(returning: Bool, first: String, size: CGFloat? = nil) -> some View {
         Text(verbatim: ReportCardRules.greeting(returning: returning, first: first))
-            .font(size.map { Font.inter(.semibold, size: $0, relativeTo: .largeTitle) } ?? TextStyle.headline.font)
-            .tracking(size.map { -0.025 * $0 } ?? TextStyle.headline.tracking)
+            .font(.inter(.semibold, size: size ?? 20, relativeTo: size == nil ? .title3 : .largeTitle))
+            .tracking(size.map { -0.025 * $0 } ?? -0.3)
             .foregroundStyle(.inkStrong)
             .accessibilityAddTraits(.isHeader)
             .accessibilityHeading(.h1)
@@ -484,6 +489,7 @@ private struct NextStepPanel: View {
                                 .accessibilityAddTraits(.isHeader)
                             stepContent(chosen.step, reason: chosen.reason)
                         }
+                        .listRowInsets(.homeCard)
                     }
                 }
                 .listRowBackground(Color.surface)
@@ -541,7 +547,8 @@ private struct NextStepPanel: View {
             }
             .frame(maxHeight: .infinity)
         } else {
-            VStack(alignment: .leading, spacing: 16) {
+            // 12 above the button in the Home list's tighter card (design thread, 2026-10-16).
+            VStack(alignment: .leading, spacing: inList ? 12 : 16) {
                 text
                 button
             }
