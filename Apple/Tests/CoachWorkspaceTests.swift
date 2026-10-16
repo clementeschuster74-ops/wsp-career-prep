@@ -195,6 +195,8 @@ struct CoachWorkspaceTests {
         // A block's rows stay on their own lines: its own lines, a \\ break, an aligned environment.
         let rows = CoachRichText.blocks("$$\nEBIT = EBITDA - D\\&A\nEBITDA = EBIT + D\\&A\n$$")
         #expect(rows.map { if case .math(let tex) = $0 { CoachMath.text(tex) } else { "" } } == ["EBIT = EBITDA - D&A\nEBITDA = EBIT + D&A"])
+        // Two display formulas on one line are two centred blocks.
+        #expect(CoachRichText.blocks("$$a = b$$ $$c = d$$") == [.math("a = b"), .math("c = d")])
         #expect(CoachMath.text(#"\begin{aligned} a &= b \\ c &= d \end{aligned}"#) == "a = b\nc = d")
     }
 
