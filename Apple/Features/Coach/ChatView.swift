@@ -781,12 +781,15 @@ struct ChatView: View {
 
     @ViewBuilder private var starterButtons: some View {
         ForEach(ChatModel.STARTERS, id: \.self) { starter in
-            Button(starter) {
+            Button {
                 if let message = ChatModel.starterMessage(starter, role: roles.role) {
                     model.send(message, in: catalog)
                 } else {
                     router.open(.mockSetup())
                 }
+            } label: {
+                // The web's starter pill text: 13 pt medium.
+                Text(starter).font(.inter(.medium, size: 13, relativeTo: .footnote))
             }
             .pillButton(.secondary)
         }
