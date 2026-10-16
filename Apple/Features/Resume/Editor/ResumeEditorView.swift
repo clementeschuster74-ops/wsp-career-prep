@@ -232,6 +232,12 @@ struct ResumeEditorView: View {
             } label: {
                 Label("Save version", icon: "web.rb-menu-save-version")
             }
+            if library.saveFailed {
+                // Saving stopped, so the work is only in memory: it can still leave the device.
+                ShareLink(item: ResumeBackupFile(), preview: SharePreview("Resume library backup")) {
+                    Label("Back up library", icon: "lucide.download")
+                }
+            }
             Divider()
             Button(role: .destructive) {
                 library.endTextEdit()
@@ -308,6 +314,19 @@ extension EnvironmentValues {
 }
 
 /// A PDF or DOCX from the engine, for the save panel.
+/// The web's "Back up library" file (`resume-library-backup-{date}.json`), written when shared.
+struct ResumeBackupFile: Transferable {
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .json) { _ in
+            let data = try await MainActor.run { try ResumeLibrary.shared.backup() }
+            let day = Date.now.formatted(.iso8601.year().month().day())
+            let url = FileManager.default.temporaryDirectory.appending(path: "resume-library-backup-\(day).json")
+            try data.write(to: url, options: .atomic)
+            return SentTransferredFile(url)
+        }
+    }
+}
+
 struct ResumeFile: FileDocument {
     enum Format: String, CaseIterable {
         case pdf, docx
