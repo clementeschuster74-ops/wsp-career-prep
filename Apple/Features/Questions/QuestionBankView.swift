@@ -933,6 +933,10 @@ struct QuestionBankView: View {
             Image(icon: "lucide.search")
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(.searchIcon)
+                // Decoration: the box's tap passes through it, and the box's tap gesture doesn't
+                // make it an element (one element, then none, as a plain hidden can leak).
+                .allowsHitTesting(false)
+                .accessibilityElement(children: .ignore)
                 .accessibilityHidden(true)
             TextField(label, text: Binding(get: { router.questionView.q }, set: { setQuery($0) }),
                       prompt: Text(label).foregroundStyle(Color.searchPlaceholder))
