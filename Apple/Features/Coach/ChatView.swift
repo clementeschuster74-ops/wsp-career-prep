@@ -1156,7 +1156,7 @@ struct MessageRow: View {
                 return nil
             }
             if inMath { return CoachMath.text(t) }
-            if let tex = CoachMath.display(t) { return CoachMath.text(tex) }
+            if let formulas = CoachMath.display(t) { return formulas.map(CoachMath.text).joined(separator: "\n") }
             var rest = Substring(t)
             if let r = rest.range(of: #"^(#{1,6}|[-*+])\s+"#, options: .regularExpression) {
                 rest = rest[r.upperBound...]
@@ -1321,9 +1321,9 @@ struct CoachRichText: View {
             if line.hasPrefix("```") {
                 flush()
                 code = []
-            } else if let tex = CoachMath.display(line) {
+            } else if let formulas = CoachMath.display(line) {
                 flush()
-                blocks.append(.math(tex))
+                blocks += formulas.map(Block.math)
             } else if line.hasPrefix("$$") {
                 flush()
                 math = [String(line.dropFirst(2))]

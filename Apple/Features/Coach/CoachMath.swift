@@ -7,10 +7,15 @@ import Foundation
 // math only when it holds TeX (a backslash, ^, _ or a brace), so "$5 and $10" stays money (the web
 // would set it as math). Apple/docs/web-fixes.md has the row.
 enum CoachMath {
-    /// A display formula on its own line: `$$…$$`, the delimiters dropped; nil for any other line.
-    nonisolated static func display(_ line: String) -> String? {
+    /// The display formulas on a line of their own: `$$a$$`, or several in a row (`$$a$$ $$b$$`),
+    /// each as TeX; nil for any other line.
+    nonisolated static func display(_ line: String) -> [String]? {
         guard line.count > 4, line.hasPrefix("$$"), line.hasSuffix("$$") else { return nil }
-        return String(line.dropFirst(2).dropLast(2))
+        let parts = line.dropFirst(2).dropLast(2).components(separatedBy: "$$")
+        // Between formulas there is only space; anything else means the line isn't all math.
+        guard parts.enumerated().allSatisfy({ $0.offset.isMultiple(of: 2) || $0.element.allSatisfy(\.isWhitespace) })
+        else { return nil }
+        return parts.enumerated().filter { $0.offset.isMultiple(of: 2) }.map(\.element)
     }
 
     /// A line with each inline `$…$` that holds TeX turned into text.
