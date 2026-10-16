@@ -734,6 +734,7 @@ private struct WelcomeScreen<Aside: View, Content: View, Actions: View>: View {
     private let actions: Actions
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var size = CGSize.zero
     @State private var bottomInset: CGFloat = 0
     @State private var shown = false
@@ -751,7 +752,9 @@ private struct WelcomeScreen<Aside: View, Content: View, Actions: View>: View {
         // The height with the bottom inset added back: the keyboard is part of that inset, so the
         // name step's heading keeps the other steps' drop with the keyboard up (onboarding shots:
         // it sat 80 px higher), while a shorter window still lowers it.
-        let drop = Welcome.clamp(32, (size.height + bottomInset) * 0.12, 152)
+        // At accessibility sizes the step starts 32 under the logo, so more of it shows above the
+        // pinned buttons; the rest scrolls clear of them (the bar insets the scroll content).
+        let drop = typeSize.isAccessibilitySize ? 32 : Welcome.clamp(32, (size.height + bottomInset) * 0.12, 152)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 16) {
