@@ -14,7 +14,7 @@ import SwiftUI
 // as one stacked bar), which SwiftUI has no control for.
 //
 // Layout. iPad and Mac follow the web at Laptop L: an 820 pt column centred in the workspace; the
-// start page's facts as icon | title | detail rows; the runner's card with I don't know and Submit
+// start page's facts in one card (a tinted chip, the fact, its line); the runner's card with I don't know and Submit
 // apart in the bar under it; the results' summary card with its status and action side by side,
 // By topic rows as name | split bar | counts, and the "Every answer" disclosure.
 //
@@ -25,8 +25,10 @@ import SwiftUI
 // Results, too long for the bar), as the native spec's Placement test section says.
 //
 // iPhone (compared with the web at 375 px):
+// - The start fits one screen (clemente, 2026-10-16): no page heading (the bar says "Placement
+//   test"), the facts in one card with one short line each, Start pinned in the bottom bar.
 // - Everything else is already one column on the web at 375 px and keeps that order: the facts
-//   stack (title, then the detail under it), I don't know and Submit answer share their row 1 : 1.4
+//   stack (title, then its line under it), I don't know and Submit answer share their row 1 : 1.4
 //   (in the bottom bar, above the keyboard), the results' status sits above its button, each By
 //   topic row shows the name and counts on one line with the bar under them, and Every answer stays
 //   collapsed behind its disclosure. Nothing moved behind a tap that the web shows.
@@ -125,7 +127,13 @@ struct PlacementTestView: View {
 
     /// I don't know and Submit while a question is on screen, in the page's column.
     @ViewBuilder private func answerBar(_ screen: Screen) -> some View {
-        if screen == .runner, draft.asking, let x = draft.question {
+        if screen == .start, !regular {
+            let test = PlacementTestModel.test(progress.state.placement, role: roles.role)
+            PlacementStartButton(role: roles.role, last: test) { started() }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 12)
+                .padding(.vertical, 12)
+        } else if screen == .runner, draft.asking, let x = draft.question {
             PlacementAnswerBar(draft: draft) { _ = model.submit(x, $0, progress: progress) }
                 .frame(maxWidth: 820)
                 .padding(.horizontal, regular ? ShellRules.gutter(width: width) : 12)
@@ -260,67 +268,84 @@ private struct PlacementStart: View {
     @Environment(ProgressStore.self) private var progress
     @Environment(GoalsStore.self) private var goals
     @Environment(\.isRegularWidth) private var regular
-    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         let items = Placement.selectTest(role, progress.state.drills, in: catalog)
         let facts = PlacementCopy.facts(items, in: catalog)
         VStack(alignment: .leading, spacing: 0) {
-            PlacementTitle(text: "Placement test")
+            // iPhone: the bar's "Placement test" names the page (VoiceOver reads it there), so the
+            // page starts with the intro (clemente, 2026-10-16: the start fits one screen).
+            if regular { PlacementTitle(text: "Placement test") }
             Text(verbatim: PlacementCopy.intro(count: items.count, role: role, interviewDate: goals.goals.interviewDate))
-                .font(.inter(.regular, size: 14, relativeTo: .body))
-                .lineSpacing(6)
+                .font(.inter(.regular, size: 15, relativeTo: .body))
+                // 15/21.
+                .lineSpacing(3)
                 .foregroundStyle(Color.ink)
                 .frame(maxWidth: 560, alignment: .leading)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 12)
+                .padding(.top, regular ? 12 : 0)
 
-            // One fact per row: what it is, then the detail; side by side when there's room.
+            // The facts in one card, each a row: the web glyph in a tinted chip, the fact, its line.
             VStack(spacing: 0) {
-                Divider().overlay(Color.cardBorder)
-                ForEach(facts, id: \.title) { fact in
+                ForEach(Array(facts.enumerated()), id: \.element.title) { i, fact in
+                    if i > 0 { Divider().overlay(Color.cardBorder) }
                     factRow(fact)
-                    Divider().overlay(Color.cardBorder)
                 }
             }
-            .padding(.top, 32)
+            .padding(.horizontal, 16)
+            .background(Color.surface, in: RoundedRectangle(cornerRadius: 16))
+            .overlay(RoundedRectangle(cornerRadius: 16).strokeBorder(Color.cardBorder))
+            .frame(maxWidth: 560)
+            .padding(.top, 20)
 
-            startRow(items)
-                .padding(.top, 32)
+            // iPhone pins Start in the page's bottom bar (PlacementStartButton).
+            if regular {
+                PlacementStartButton(role: role, last: last, onStarted: onStarted)
+                    .padding(.top, 32)
+            }
         }
+    }
+
+    private func factRow(_ fact: PlacementCopy.Fact) -> some View {
+        HStack(alignment: .top, spacing: 12) {
+            // The web's glyph at 18 pt in Bankers' Green on a 32 pt Brand Soft chip.
+            MetaSymbol(fact.icon, size: 18)
+                .foregroundStyle(Color.brand)
+                .frame(width: 32, height: 32)
+                .background(Color.brandSoft, in: RoundedRectangle(cornerRadius: 10))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: fact.title)
+                    .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
+                    .foregroundStyle(Color.inkStrong)
+                Text(verbatim: fact.detail)
+                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                    .foregroundStyle(Color.cardBody)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .padding(.vertical, 13)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// Start the test (or Start again, with the note on what starting again replaces): under the facts
+/// on iPad and Mac, pinned in the bottom bar on iPhone so it stays in thumb reach.
+private struct PlacementStartButton: View {
+    let role: String
+    let last: Progress.Placement?
+    let onStarted: () -> Void
+
+    @Environment(\.content) private var catalog
+    @Environment(ProgressStore.self) private var progress
+    @Environment(\.isRegularWidth) private var regular
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        startRow(Placement.selectTest(role, progress.state.drills, in: catalog))
     }
 
     private var sideBySide: Bool { regular && !typeSize.isAccessibilitySize }
-
-    private func factRow(_ fact: PlacementCopy.Fact) -> some View {
-        let title = Text(verbatim: fact.title)
-            .font(.inter(.medium, size: 13.5, relativeTo: .footnote))
-            .foregroundStyle(Color.inkStrong)
-            .fixedSize(horizontal: false, vertical: true)
-        let detail = Text(verbatim: fact.detail)
-            .font(.inter(.regular, size: 13, relativeTo: .footnote))
-            .lineSpacing(4)
-            .foregroundStyle(Color.cardBody)
-            .fixedSize(horizontal: false, vertical: true)
-        return HStack(alignment: .top, spacing: 12) {
-            // The web's 16 px icon at stroke 2, on the first line's 20 pt height.
-            MetaSymbol(fact.icon, size: 16)
-                .foregroundStyle(Color.iconMuted)
-                .frame(minHeight: 20)
-            if sideBySide {
-                title.frame(width: 190, alignment: .leading)
-                detail.frame(maxWidth: .infinity, alignment: .leading)
-            } else {
-                VStack(alignment: .leading, spacing: 4) {
-                    title
-                    detail
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-        .padding(.vertical, 14)
-        .accessibilityElement(children: .combine)
-    }
 
     @ViewBuilder private func startRow(_ items: [String]) -> some View {
         let button = Button {
@@ -1091,14 +1116,16 @@ enum PlacementCopy {
         [
             Fact(icon: "lucide.library-big", title: "\(items.count) questions",
                  detail: topicsLine(topicCounts(items, in: catalog))),
-            Fact(icon: "lucide.clock", title: "About an hour",
-                 detail: "Each question has a \(Placement.SECONDS_PER_QUESTION)-second guide; it never cuts you off."),
+            // clemente (2026-10-16): the time plainly ("60 min" with the clock), each fact one short
+            // line, so the start fits one screen (web-fixes "Placement test, start").
+            Fact(icon: "lucide.clock", title: "60 min",
+                 detail: "\(Placement.SECONDS_PER_QUESTION) seconds a question, never cut off."),
             Fact(icon: "lucide.mic", title: "Out loud or typed",
-                 detail: "Speak your answer with dictation, or type it. Two to four sentences is enough."),
+                 detail: "Dictate or type two to four sentences."),
             Fact(icon: "lucide.list-checks", title: "Scored at the end",
-                 detail: "Each answer is scored against the question’s key points: right, partly right or wrong. There’s no feedback until you finish."),
+                 detail: "Right, partly right or wrong on the key points."),
             Fact(icon: "lucide.save", title: "Stop whenever you like",
-                 detail: "Every answer is saved as you go and counts as practice."),
+                 detail: "Saved as you go, and counts as practice."),
         ]
     }
 

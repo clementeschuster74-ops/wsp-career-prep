@@ -212,8 +212,11 @@ struct PlacementTestViewTests {
                 let facts = PlacementCopy.facts(items, in: catalog).map {
                     Golden.Fact(title: $0.title, detail: $0.detail.replacingOccurrences(of: "\u{00A0}", with: " "))
                 }
-                #expect(facts.map(\.title) == c.facts?.map(\.title), "\(c.label)")
-                #expect(facts.map(\.detail) == c.facts?.map(\.detail), "\(c.label)")
+                // The first fact (the count and topics) is the web's; the other four are clemente's
+                // short lines (web-fixes "Placement test, start").
+                #expect(facts.first?.title == c.facts?.first?.title, "\(c.label)")
+                #expect(facts.first?.detail == c.facts?.first?.detail, "\(c.label)")
+                #expect(facts.count == c.facts?.count, "\(c.label)")
                 #expect((test == nil ? "Start the test" : "Start again") == c.start, "\(c.label)")
                 #expect(test.map { PlacementCopy.replaceNote($0.startedAt) } == c.note, "\(c.label)")
 
