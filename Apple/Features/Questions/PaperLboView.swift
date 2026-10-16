@@ -489,6 +489,10 @@ struct PaperLboView: View {
             Button { finish(.revealed) } label: {
                 Text(verbatim: "Show solution").pillLabel()
                     .frame(maxWidth: compact ? CGFloat.infinity : nil)
+                    #if os(iOS)
+                    // The filled pill's large size is 48 pt; the outline's own floor is 44.
+                    .frame(minHeight: 48)
+                    #endif
             }
             .pillButton(.secondary)
         }
@@ -717,7 +721,8 @@ private struct LboBrief: View {
 
     var body: some View {
         brief
-            .textStyle(.body)
+            // 16.5 pt on a phone (the prototype's bigger brief, clemente 07:26Z).
+            .font(isRegularWidth ? TextStyle.body.font : .inter(.regular, size: 16.5, relativeTo: .body))
             .lineSpacing(5)
             .foregroundStyle(.cardBody)
             .fixedSize(horizontal: false, vertical: true)
@@ -753,6 +758,7 @@ private struct LboBrief: View {
 /// One estimate: a figure-sized field with its unit in a divided suffix slot, so × reads as the
 /// multiple's unit and not as a clear button.
 private struct LboEstimateField: View {
+    @Environment(\.isRegularWidth) private var isRegularWidth
     let label: String
     let unit: String
     @Binding var text: String
@@ -762,10 +768,12 @@ private struct LboEstimateField: View {
     var focus: FocusState<LboFocus?>.Binding
     let submit: @MainActor () -> Void
 
+    private var compact: Bool { !isRegularWidth }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(verbatim: label)
-                .textStyle(.label)
+                .font(compact ? .inter(.medium, size: 15, relativeTo: .subheadline) : TextStyle.label.font)
                 .foregroundStyle(.inkStrong)
                 .accessibilityHidden(true)
             HStack(spacing: 0) {
@@ -773,7 +781,9 @@ private struct LboEstimateField: View {
                     .textFieldStyle(.plain)
                     // The visible label above is hidden from VoiceOver, so the field carries it.
                     .accessibilityLabel(Text(verbatim: label))
-                    .textStyle(.headline)
+                    // 24 pt figures on a phone, so the 60 pt field holds them with room to spare.
+                    .font(compact ? .inter(.semibold, size: 24, relativeTo: .title) : TextStyle.headline.font)
+                    .tracking(compact ? 0 : TextStyle.headline.tracking)
                     .monospacedDigit()
                     .foregroundStyle(.inkStrong)
                     .autocorrectionDisabled()
