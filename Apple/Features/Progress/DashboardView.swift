@@ -85,21 +85,15 @@ struct Panel<Action: View, Content: View>: View {
             action
         }
         .textCase(nil)
-        .frame(minHeight: inList ? 28 : 32)
+        // In the Home list a header without a control is 28 pt; one with a control (See all,
+        // Edit goals) is its 44 pt target, since a list hit-tests a header only inside its bounds.
+        .frame(minHeight: inList ? (Action.self == EmptyView.self ? 28 : 44) : 32)
     }
 }
 
 extension EdgeInsets {
     /// A card's padding in the iPhone Home list: 14 above and below, 16 at the sides.
     static let homeCard = EdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 16)
-}
-
-extension View {
-    /// A 44 pt tall hit area for a short control in a section header, without the header growing
-    /// to it: the padding widens the hit shape and is then given back to the layout.
-    func headerHitArea() -> some View {
-        padding(.vertical, 13).contentShape(.rect).padding(.vertical, -13)
-    }
 }
 
 extension Panel where Action == EmptyView {
@@ -186,8 +180,6 @@ struct ThisWeek: View {
         Panel(title: "This week") {
             Button("Edit goals", action: open)
                 .pillButton(.quiet)
-                // Its 44 pt target overhangs the 28 pt header instead of growing it.
-                .padding(.vertical, inList ? -8 : 0)
                 .focused($editFocused)
                 .sensoryFeedback(.success, trigger: saves)
                 // A popover on iPad and Mac; where the width is compact (iPhone, iPad Slide Over)

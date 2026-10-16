@@ -147,7 +147,8 @@ struct ReportCardView: View {
                 // choice (the design thread's Home, 2026-10-16: no separate "Preparing for" card).
                 // Text on the page, not a card; both wrap at large text.
                 SwiftUI.Section {
-                    VStack(alignment: .leading, spacing: 2) {
+                    // No gap: the role line's 44 pt target holds the space under the greeting.
+                    VStack(alignment: .leading, spacing: 0) {
                         greetingLine(returning: returning, first: first)
                             .fixedSize(horizontal: false, vertical: true)
                         RoleLine(level: card.overall.level.rawValue)
