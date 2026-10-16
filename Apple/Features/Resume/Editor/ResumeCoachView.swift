@@ -2,16 +2,19 @@ import SwiftUI
 
 // resume-builder/app/app.js `renderCoach` and `sendCoachMessage` (app.js:2980-3330), the editor's
 // Coach tab, as the design prototype draws it (design/ResumeCoach.dc.html, polish pass): the
-// conversation, the web's empty state with its starters as 2 × 2 quiet chips (one column at large
-// text), and the app's shared composer (`AIComposer`) with dictation.
+// conversation, the web's empty state with its starters as outlined boxes in a 2-column grid (one
+// column at large text), and the app's shared composer (`AIComposer`) with dictation.
 //
 // Coach knows what is being edited without a Focus chip (clemente, 2026-10-16: "remove the
 // focus… the AI Coach should be able to tell what section we are editing"): the section, item or
 // bullet last opened or typed in on the Resume tab goes with each message as the web's `selectedNodeId` and the
-// message's `focus`, and the field says so ("Ask about Harrowgate Partners").
+// message's `focus`, and the field says so ("Ask about Harrowgate Partners…"). It stays after
+// going back to the list, so Coach keeps the last thing worked on until another is opened.
 //
 // The run is the engine's (`/api/coach-run/start`, then `/step` until it settles, `/cancel` on
-// Stop), with the web's status lines. It runs as the web's "Read only" permission: Coach advises
+// Stop), with the web's status lines. Stop before the start's reply leaves no run id to cancel;
+// that run does nothing, since the engine works only on `/step` (coach_run.py `create`), and it
+// expires with the engine's other idle runs. It runs as the web's "Read only" permission: Coach advises
 // and drafts wording but applies nothing, until its proposals can be reviewed and applied here
 // (Apple/FEATURES.md RB-31). The conversation lasts while the editor is open; the web's saved
 // chats and Tailor for a job come with RB-31 and RB-25.
@@ -143,15 +146,10 @@ struct ResumeCoachView: View {
                     Button { send(starter.prompt) } label: {
                         Text(starter.title)
                             .font(.inter(.medium, size: 14, relativeTo: .subheadline))
-                            .foregroundStyle(.ink)
                             .multilineTextAlignment(.leading)
                             .frame(maxWidth: .infinity, minHeight: 52, alignment: .leading)
-                            .padding(.horizontal, 14)
-                            .contentShape(.rect(cornerRadius: 14))
                     }
-                    .buttonStyle(.plain)
-                    .background(.card, in: .rect(cornerRadius: 14, style: .continuous))
-                    .overlay { RoundedRectangle(cornerRadius: 14, style: .continuous).strokeBorder(Color.cardBorder) }
+                    .outlineButton(.box, border: .cardBorder)
                     .disabled(!aiOn || running != nil)
                 }
             }
