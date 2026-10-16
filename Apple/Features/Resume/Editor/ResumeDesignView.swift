@@ -290,18 +290,21 @@ struct ResumeDesignView: View {
             Text("Role description font style")
             Flow(spacing: 8) {
                 Toggle("Normal", isOn: Binding(get: { marked.isEmpty }, set: { _ in change { try library.clearRoleStyle() } }))
+                    .outlineButton(fill: marked.isEmpty ? .row : nil, border: marked.isEmpty ? .ink : .cardBorderHover)
                 ForEach(Self.roleKeys, id: \.key) { role in
-                    Toggle(isOn: Binding(get: { marked.contains(role.key) }, set: { set(role.key, .number($0 ? 1 : 0)) })) {
+                    let on = marked.contains(role.key)
+                    Toggle(isOn: Binding(get: { on }, set: { set(role.key, .number($0 ? 1 : 0)) })) {
                         Text(verbatim: fields[role.key]?.text("label") ?? role.style)
                             .bold(role.style == "bold")
                             .italic(role.style == "italic")
                             .underline(role.style == "underline")
                             .strikethrough(role.style == "strike")
                     }
+                    // The shared outline (44 pt on iOS); on reads as a filled pill with an ink edge.
+                    .outlineButton(fill: on ? .row : nil, border: on ? .ink : .cardBorderHover)
                 }
             }
             .toggleStyle(.button)
-            .buttonStyle(.bordered)
             Text("Combine styles, or choose Normal to clear them.")
                 .font(.inter(.regular, size: 13, relativeTo: .footnote))
                 .foregroundStyle(.muted)
