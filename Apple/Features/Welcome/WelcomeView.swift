@@ -861,13 +861,15 @@ private struct ChangeButtons<Content: View>: View {
 private struct BackButton: View {
     let action: () -> Void
     @Environment(\.welcomeSize) private var size
+    /// The arrow grows with the text it sits beside.
+    @ScaledMetric(relativeTo: .body) private var arrowSize: CGFloat = 14
 
     var body: some View {
         let narrow = size.width <= 400
         Button(action: action) {
             HStack(spacing: 6) {
                 Image(icon: "lucide.arrow-left")
-                    .font(.system(size: 14, weight: .medium))
+                    .font(.system(size: arrowSize, weight: .medium))
                     .accessibilityHidden(true)
                 if !narrow { Text(verbatim: "Back") }
             }
@@ -892,13 +894,15 @@ private struct PillText: View {
     let title: String
     let kind: Kind
     var arrow = false
+    /// The arrow grows with the text it sits beside.
+    @ScaledMetric(relativeTo: .body) private var arrowSize: CGFloat = 14
 
     var body: some View {
         HStack(spacing: 8) {
             Text(verbatim: title)
             if arrow {
                 Image(icon: "lucide.arrow-right")
-                    .font(.system(size: 14, weight: .medium))
+                    .font(.system(size: arrowSize, weight: .medium))
                     .accessibilityHidden(true)
             }
         }
