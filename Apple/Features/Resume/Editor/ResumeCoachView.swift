@@ -17,8 +17,8 @@ import SwiftUI
 // expires with the engine's other idle runs. The conversation and its proposals live in
 // `ResumeCoach`, which the editor keeps, so Review's Fix resume with AI runs here too. Above the
 // composer, Coach's permission as the web's menu (Ask before changes, Full control, Read only);
-// under a reply, its proposed changes (`ResumeCoachProposalCard`). The conversation lasts while
-// the editor is open; the web's saved chats come with RB-31b (Apple/FEATURES.md).
+// under a reply, its proposed changes (`ResumeCoachProposalCard`). Beside the permission, the
+// web's New chat and History (`ResumeCoachHistorySheet`), each resume's chats saved on the device.
 
 struct ResumeCoachView: View {
     /// The section, item or bullet last opened or typed in on the Resume tab.
@@ -27,6 +27,7 @@ struct ResumeCoachView: View {
 
     @State private var library = ResumeLibrary.shared
     @State private var speech = SpeechRecognizer()
+    @State private var showingHistory = false
     @FocusState private var focused: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -66,6 +67,11 @@ struct ResumeCoachView: View {
                         .font(.inter(.regular, size: 14, relativeTo: .subheadline))
                         .foregroundStyle(status.warns ? Color.weak : Color.muted)
                 }
+                if let error = coach.storageError {
+                    Text(error)
+                        .font(.inter(.regular, size: 14, relativeTo: .subheadline))
+                        .foregroundStyle(.weak)
+                }
             }
             .padding(16)
             .frame(maxWidth: 820)
@@ -76,7 +82,17 @@ struct ResumeCoachView: View {
         .background(.page)
         .safeAreaBar(edge: .bottom, spacing: 0) {
             VStack(alignment: .leading, spacing: 4) {
-                if aiOn { permissionMenu }
+                HStack(spacing: 0) {
+                    if aiOn { permissionMenu }
+                    Spacer(minLength: 8)
+                    chatButton("New chat", icon: "web.rb-new-chat", hint: "Start a new chat. This conversation stays in History.") {
+                        coach.newChat()
+                    }
+                    chatButton("History", icon: "web.rb-chat-history", hint: "Reopen a previous chat") {
+                        coach.save()
+                        showingHistory = true
+                    }
+                }
                 AIComposer(
                     value: coach.draft,
                     onChange: { coach.draft = $0 },
@@ -106,7 +122,25 @@ struct ResumeCoachView: View {
             // The web's role="status".
             if let status { AccessibilityNotification.Announcement(status.text).post() }
         }
-        .onDisappear { speech.stop() }
+        .onDisappear {
+            speech.stop()
+            coach.save()
+        }
+        .sheet(isPresented: $showingHistory) { ResumeCoachHistorySheet(coach: coach) }
+    }
+
+    /// New chat and History: the web's quiet icon buttons, waiting while Coach works.
+    private func chatButton(_ label: String, icon: String, hint: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Label(label, icon: icon)
+                .labelStyle(.iconOnly)
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.borderless)
+        .foregroundStyle(.muted)
+        .disabled(coach.busy)
+        .accessibilityHint(hint)
     }
 
     /// The web's permission picker (`#coach-permission`): what Coach may do, with each choice's line.

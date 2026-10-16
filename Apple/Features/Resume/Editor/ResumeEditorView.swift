@@ -102,7 +102,12 @@ struct ResumeEditorView: View {
         .environment(\.resumeOpened) { opened = $0 }
         .onChange(of: tab) { library.endTextEdit() }
         .onAppear { coach.open = { openView($0, $1) } }
-        .onDisappear { library.endTextEdit() }
+        // Coach follows the open resume (a tailored copy opens in place).
+        .onChange(of: library.activeID, initial: true) { coach.load(library.activeID) }
+        .onDisappear {
+            library.endTextEdit()
+            coach.save()
+        }
         .fileExporter(
             isPresented: Binding(get: { exported != nil }, set: { if !$0 { exported = nil } }),
             document: exported,
@@ -391,6 +396,7 @@ struct ResumeEditorView: View {
         guard let id = library.current?.nodeID else { return }
         do {
             try library.delete(id)
+            ResumeChatStore.shared.remove(id)
             if let onClose { onClose() } else { dismiss() }
         } catch {
             toast = ResumeToastMessage(text: error.localizedDescription)
