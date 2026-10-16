@@ -912,7 +912,7 @@ struct QuestionBankView: View {
                 image
                     .font(.system(size: tagGlyph, weight: .regular))
                     .foregroundStyle(on ? color : Color.iconMuted)
-                    .frame(width: tagBox, height: tagBox)
+                    .frame(width: max(44, tagBox), height: max(44, tagBox))
             }
         }
         .toggleStyle(.button)
