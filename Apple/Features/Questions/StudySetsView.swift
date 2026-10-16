@@ -879,6 +879,8 @@ private struct AISetSheet: View {
                         .lineLimit(3...)
                         .font(.inter(.regular, size: 14, relativeTo: .subheadline))
                         .focused($focused)
+                        // Named like the Name and New set fields: the hidden label isn't read.
+                        .accessibilityLabel("What do you want to practice?")
                         .accessibilityHint(Self.hint)
                     } header: {
                         Text("What do you want to practice?")
