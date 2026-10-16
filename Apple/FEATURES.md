@@ -337,7 +337,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | C-03 | Remembered tab and session type; Back returns there | src/lib/coachMode.ts:50-79 | `@AppStorage` | Same | 4 | built |
 | C-04 | Mode greeting copy (Chat, Study, Mock with role line), crossfade | src/lib/coachMode.ts:14-48 | Greeting header | Same | 4 | built |
 | C-05 | Action rows rise in once, then crossfade | src/components/coach/CoachStart.tsx:60-61,161-168 | Same; crossfade under Reduce Motion | Same | 4 | built |
-| C-06 | Chat suggestions: Build a prep plan, Quiz a weak area, Run a mock drill | src/components/coach/CoachStart.tsx:140-146,174-187 | Suggestion rows | Same | 4 | built |
+| C-06 | Chat suggestions: Build a prep plan, Quiz a weak area, Run a mock drill | src/components/coach/CoachStart.tsx:140-146,174-187 | Suggestion rows just above the composer (the design prototype; the web's `margin-top: auto`), staying on it with the keyboard up | Same | 4 | built |
 | C-07 | Chat send opens Coach chat with message + files (Send disabled empty; "Ask Coach") | src/components/coach/CoachStart.tsx:97-116 | Bottom composer → Chat conversation | Same | 4 | built |
 | C-08 | Send attached question alone (answerShown passed) | src/components/coach/CoachStart.tsx:105-108 | sendEmpty with attachment | Same | 4 | built |
 | C-09 | Attached question + text ("{number} · {question}" then text) | src/components/coach/CoachStart.tsx:109-114 | Same | Same | 4 | built |
@@ -355,7 +355,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | C-21 | Voice not set up: "Voice isn't set up on this server." typing continues | src/components/coach/CoachStart.tsx:238-239 | Status line | Same | 4 | planned |
 | C-22 | Session type picker (Chat, Study, Mock interview; keyboard) | src/components/coach/ModePicker.tsx:11-153 | The web's session type pill on the composer (icon, name, chevron) opening a menu of Study and Mock interview; no Chat, unlike the web (clemente, 2026-10-15) | Same | 4 | built |
 | C-23 | Picker pill stable width; "Mock" short label | src/components/coach/ModePicker.tsx:86-109 | Fixed-width label | Same | 4 | built |
-| C-24 | Jump back in (≤3 in progress) / For you / A good place to start; See all | src/components/coach/SessionLists.tsx:29-115 | List above composer | Same | 4 | built |
+| C-24 | Jump back in (≤3 in progress) / For you / A good place to start; See all | src/components/coach/SessionLists.tsx:29-115 | List just above the composer (the design prototype; the web's `margin-top: auto`), staying on it with the keyboard up | Same | 4 | built |
 | C-25 | Study suggestions "For you · N concepts" | src/components/coach/SessionLists.tsx:65-79; src/data/forYou.ts:17-51 | Rows | Same | 4 | built |
 | C-26 | Mock suggestions ("20 min · Standard") open setup | src/components/coach/SessionLists.tsx:80-91 | Rows | Same | 4 | built |
 | C-27 | Study live search while typing ("Matching sessions", ≤4; no match copy; waits while dictating) | src/components/coach/SessionLists.tsx:43-63 | List replaces suggestions | Same | 4 | built |
