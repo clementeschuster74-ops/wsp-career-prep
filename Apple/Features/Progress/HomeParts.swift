@@ -40,9 +40,12 @@ struct RoleLine: View {
             open = true
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                // Wraps at large text, never truncates.
+                // Wraps at large text as one leading block, never truncates: a button centres its
+                // label's lines unless told otherwise (Mac AX5 shot on 25c54e3).
                 Text(verbatim: "\(roles.role) · \(level)")
+                    .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
+                    .layoutPriority(1)
                 Image(icon: "lucide.chevron-down")
                     .font(.system(size: chevron, weight: .medium))
                     .foregroundStyle(.iconMuted)
@@ -50,7 +53,7 @@ struct RoleLine: View {
             .font(.inter(.medium, size: 13, relativeTo: .footnote))
             .foregroundStyle(.muted)
             // A real 44 pt target: a list hit-tests a row only inside its own bounds.
-            .frame(minHeight: 44, alignment: .leading)
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(.rect)
         }
         .buttonStyle(.borderless)
