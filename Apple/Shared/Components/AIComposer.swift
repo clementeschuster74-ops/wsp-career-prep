@@ -603,11 +603,9 @@ struct AIComposer: View {
                 Button {
                     item.action()
                 } label: {
-                    Label {
+                    Label(icon: item.icon) {
                         Text(item.label)
                         if let detail = item.detail { Text(detail) }
-                    } icon: {
-                        Image(icon: item.icon)
                     }
                 }
                 .disabled(busy || disabled)
