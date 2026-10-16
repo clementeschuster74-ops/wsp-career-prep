@@ -287,9 +287,10 @@ final class BreakItProgressGoalsUITests: XCTestCase {
         openEditGoals(app)
         _ = app.reveal(dateField(app), aboveTabBar: false)
         tapEmptyDate(app)
-        // Any element type, label or identifier: an icon-only button in a Form row (run 5).
+        // Any element type, label or identifier: an icon-only button in a Form row (run 5), its
+        // label joined with the row's ("Interview date, Clear interview date", f2461b1 + 18dd8de).
         let clear = app.descendants(matching: .any).matching(NSPredicate(
-            format: "label == 'Clear interview date' OR identifier == 'Clear interview date'")).firstMatch
+            format: "label CONTAINS 'Clear interview date' OR identifier == 'Clear interview date'")).firstMatch
         if !clear.waitForExistence(timeout: 5) {
             let shot = XCTAttachment(screenshot: app.screenshot())
             shot.name = "Edit goals after tapping the empty date"

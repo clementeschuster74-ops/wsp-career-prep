@@ -126,8 +126,12 @@ final class BreakItChatUITests: XCTestCase {
         again.tap()
         let keyboard = app.keyboards.firstMatch
         XCTAssertTrue(keyboard.waitForExistence(timeout: 5), "The composer's tap raised no keyboard.")
-        // Let the keyboard's own animation and the composer's lift settle before measuring.
-        _ = XCTWaiter.wait(for: [XCTestExpectation(description: "settle")], timeout: 1)
+        // Let the keyboard's own animation and the composer's lift settle before measuring: up to
+        // 3 s for the field's frame to clear the keyboard. A frame that never does is the finding:
+        // the accessibility frame (VoiceOver's and Voice Control's hit target) stays under it.
+        for _ in 0..<6 where again.frame.maxY > keyboard.frame.minY + 1 {
+            _ = XCTWaiter.wait(for: [XCTestExpectation(description: "settle")], timeout: 0.5)
+        }
         let top = keyboard.frame.minY
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = "Start composer after a Chat, keyboard up"
