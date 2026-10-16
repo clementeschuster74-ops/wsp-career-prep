@@ -49,8 +49,13 @@ private extension XCUIApplication {
     }
 
     /// The note field is a vertical TextField: a text view on iOS, a text field on the Mac.
+    /// The text field on screen: the first hittable one, since cards off screen (the deck's
+    /// neighbours) keep their own fields in the tree (break-it 791ddaf: a hidden TextView matched).
     var textEntry: XCUIElement {
-        textViews.firstMatch.exists ? textViews.firstMatch : textFields.firstMatch
+        for query in [textViews, textFields] {
+            if let shown = query.allElementsBoundByIndex.first(where: { $0.exists && $0.isHittable }) { return shown }
+        }
+        return textViews.firstMatch.exists ? textViews.firstMatch : textFields.firstMatch
     }
 }
 

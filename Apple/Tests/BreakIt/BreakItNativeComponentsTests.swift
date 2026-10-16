@@ -28,6 +28,10 @@ import Testing
 // - Features/Questions/QuestionBankView.swift, ChipToggleStyle: the bank's Mastered, Weak and
 //   Starred toggles as the system Button in the shared outline; `.toggleStyle(.button)` drew a
 //   second selected capsule over the outline (clemente 09:11Z; review of questions 63afb49).
+// - Features/Resume/Editor/ResumeDesignView.swift (selectors): colour swatches and the template
+//   gallery, choices no Picker can draw (break-it 791ddaf triage).
+// - Shared/Components/AIComposer.swift (focus): the Coach start composer's 2 pt Focus ring, the
+//   plain field's only focus mark on iPhone (design 98cd0e4; break-it 791ddaf triage).
 
 /// The app's sources, comment-stripped, one entry per file, line numbers kept.
 private enum BreakItNativeComponentsSources {
@@ -236,7 +240,7 @@ struct BreakItNativeComponentsTests {
     /// Apple/Features/Mock/MockQuestionCard.swift:208, Apple/Features/Questions/QuestionDetailView.swift:1821.
     @Test(.enabled(if: BreakItNativeComponentsSources.found, BreakItNativeComponentsSources.skip))
     func noHandDrawnFocusRings() {
-        for f in Src.files {
+        for f in Src.files where !Src.allowed(Self.focusAllowlist, file: f.path) {
             for (i, text) in f.lines.enumerated() {
                 let drawsStroke = Src.has("\\b(stroke|strokeBorder)\\(", in: text)
                 let context = f.lines[max(0, i - 4)...i].joined(separator: "\n")
@@ -252,6 +256,16 @@ struct BreakItNativeComponentsTests {
         BreakItNativeComponentsSources.Allowed(
             file: "Features/Questions/PaperLboView.swift", type: nil,
             reason: "Paper LBO's sensitivity table of selectable cells, until Grid is tried"),
+        BreakItNativeComponentsSources.Allowed(
+            file: "Features/Resume/Editor/ResumeDesignView.swift", type: nil,
+            reason: "the web's colour swatches and template gallery: choices drawn as colours and rendered pages, which a segmented or menu Picker can't show; each is a Button with the selected trait (break-it 791ddaf triage)"),
+    ]
+
+    /// Owner-approved focus indicators (each with its reason).
+    private static let focusAllowlist = [
+        BreakItNativeComponentsSources.Allowed(
+            file: "Shared/Components/AIComposer.swift", type: nil,
+            reason: "the AI Coach start composer's 2 pt Focus ring (surface style, design 98cd0e4, accepted in review): a plain text field has no system ring on iPhone, so it is the field's only focus mark besides the caret (break-it 791ddaf triage)"),
     ]
 
     /// BREAKS: a tab or segmented row built from Buttons (a `ForEach` of chips or buttons that mark
