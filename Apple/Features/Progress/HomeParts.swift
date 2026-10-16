@@ -2,7 +2,7 @@ import SwiftUI
 
 // Home's iPhone pieces (clemente's mockup; the spec's "Home and Explore"), each a web feature in the
 // web's words: the role line (the role and the Your level panel's level, under the greeting) and the
-// search's Recent (SearchDialog.tsx:111-125) as its three newest rows. ReportCardView places them
+// search's Recent (SearchDialog.tsx:111-125) as its two newest rows. ReportCardView places them
 // on iPhone only, as sections of the Home list, with the profile's initials in its bar
 // (`ProfileBarItem`); iPad and Mac keep the web's page, with the profile in the sidebar.
 //
@@ -12,9 +12,10 @@ import SwiftUI
 /// The iPhone Home's decisions as plain values (HomeTests).
 enum HomeRules {
     /// The search's Recent with nothing typed (study sessions, mock interviews and chats, newest
-    /// first), its three newest; empty with no history.
+    /// first), its two newest, so This week stays whole on the first screen (design thread,
+    /// 2026-10-16; See all opens the rest); empty with no history.
     nonisolated static func recent(_ progress: Progress.State, _ chats: [CoachChats.Chat], in catalog: Catalog) -> [SearchResults.Row] {
-        Array((SearchResults.groups("", progress, chats, in: catalog).first?.rows ?? []).prefix(3))
+        Array((SearchResults.groups("", progress, chats, in: catalog).first?.rows ?? []).prefix(2))
     }
 }
 
@@ -76,7 +77,7 @@ struct RoleLine: View {
     }
 }
 
-/// The search's Recent, its three newest rows (Search's own rows, opening what they open there),
+/// The search's Recent, its two newest rows (Search's own rows, opening what they open there),
 /// with "See all" opening the Search tab; with no history, the search's own empty line. A section
 /// of the Home list, each row a list row.
 struct RecentActivity: View {
