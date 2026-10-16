@@ -456,6 +456,8 @@ struct ChatView: View {
     @State private var copied = 0
     /// The conversation column's width, for the student's bubbles.
     @State private var column: CGFloat = 0
+    /// The conversation's width, for the empty heading's `clamp(26px, 2.4vw, 32px)`.
+    @State private var width: CGFloat = 0
     /// Where the conversation is scrolled, for Jump to latest message.
     @State private var position = ScrollPosition(edge: .bottom)
     /// Scrolled up more than a screen from the end.
@@ -631,6 +633,7 @@ struct ChatView: View {
             farFromEnd = far
         }
         .scrollDismissesKeyboard(.interactively)
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .overlay(alignment: .bottom) {
             if farFromEnd { jumpToLatest }
         }
@@ -648,28 +651,36 @@ struct ChatView: View {
                 position.scrollTo(edge: .bottom)
             }
         } label: {
-            Image(systemName: model.replying ? "ellipsis" : "arrow.down")
-                .font(.system(size: 16, weight: .semibold))
-                // The web's muted arrow, not the app tint.
-                .foregroundStyle(.muted)
+            // The bundle's chevron (22 px at stroke 1.8 is SF 20 regular).
+            Image(systemName: model.replying ? "ellipsis" : "chevron.down")
+                .font(.system(size: 20, weight: .regular))
                 .symbolEffect(.variableColor.iterative, isActive: model.replying && !reduceMotion)
                 .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
         }
-        .buttonStyle(.glass)
-        .buttonBorderShape(.circle)
-        // The web's 44 px round button.
-        .controlSize(.large)
+        // The web's flat 44 pt round button (embedded.css:880-884): Page fill, a 16% Ink hairline,
+        // Muted icon. Glass stays on system chrome only.
+        .outlineButton(.circle, fill: .page, border: Color.ink.opacity(0.16), foreground: .muted)
         .accessibilityLabel("Jump to latest message")
         .help("Jump to latest message")
         .padding(.bottom, 12)
         .transition(.opacity)
     }
 
+    /// The general chat's heading follows the web's clamp at regular width; 26 pt on iPhone and for
+    /// a question's chat.
+    private var headingSize: CGFloat {
+        Self.headingSize(width: width, regular: regular && general)
+    }
+
+    nonisolated static func headingSize(width: CGFloat, regular: Bool) -> CGFloat {
+        regular ? min(32, max(26, width * 0.024)) : 26
+    }
+
     private var emptyHeading: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(general ? "What can I help you work through?" : "Work through this question")
-                .font(.inter(.semibold, size: 26, relativeTo: .title))
-                .tracking(-0.025 * 26)
+                .font(.inter(.semibold, size: headingSize, relativeTo: .title))
+                .tracking(-0.025 * headingSize)
                 .foregroundStyle(.ink)
                 .accessibilityAddTraits(.isHeader)
             // The Coach's intro: its full line at laptop width, the compact one on phones.
@@ -781,12 +792,15 @@ struct ChatView: View {
 
     @ViewBuilder private var starterButtons: some View {
         ForEach(ChatModel.STARTERS, id: \.self) { starter in
-            Button(starter) {
+            Button {
                 if let message = ChatModel.starterMessage(starter, role: roles.role) {
                     model.send(message, in: catalog)
                 } else {
                     router.open(.mockSetup())
                 }
+            } label: {
+                // The web's starter pill text: 13 pt medium.
+                Text(starter).font(.inter(.medium, size: 13, relativeTo: .footnote))
             }
             .pillButton(.secondary)
         }
@@ -837,6 +851,9 @@ private struct MessageRow: View {
     let message: CoachChats.Message
     @Binding var copied: Int
     let bubbleMax: CGFloat
+    /// This response's copies; the latest shows "Response copied" and a check for 2 seconds.
+    @State private var copies = 0
+    @State private var justCopied = false
 
     var body: some View {
         switch message.role {
@@ -867,16 +884,24 @@ private struct MessageRow: View {
                 Button {
                     Self.copy(message.content)
                     copied += 1
+                    copies += 1
                 } label: {
-                    Image(systemName: "doc.on.doc")
+                    Image(systemName: justCopied ? "checkmark" : "doc.on.doc")
                         .foregroundStyle(.iconMuted)
                         .frame(width: 44, height: 44)
                         .contentShape(.rect)
                 }
                 .buttonStyle(.borderless)
-                .accessibilityLabel("Copy response")
-                .help("Copy response")
+                .accessibilityLabel(justCopied ? "Response copied" : "Copy response")
+                .help(justCopied ? "Response copied" : "Copy response")
                 .padding(.leading, -12)
+                // The web's label and check, back to Copy response 2 seconds after the last copy.
+                .task(id: copies) {
+                    guard copies > 0 else { return }
+                    justCopied = true
+                    try? await Task.sleep(for: .seconds(2))
+                    if !Task.isCancelled { justCopied = false }
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
