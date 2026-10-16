@@ -170,6 +170,14 @@ struct CoachWorkspaceTests {
         #expect(kept.map(\.name) == ["a.txt", "b.txt", "c.txt"])
     }
 
+    /// The empty heading's `clamp(26px, 2.4vw, 32px)` at regular width; 26 on iPhone.
+    @Test func theEmptyHeadingFollowsTheWebsClamp() {
+        #expect(ChatView.headingSize(width: 800, regular: true) == 26)
+        #expect(abs(ChatView.headingSize(width: 1250, regular: true) - 30) < 0.001)
+        #expect(ChatView.headingSize(width: 2000, regular: true) == 32)
+        #expect(ChatView.headingSize(width: 2000, regular: false) == 26)
+    }
+
     @Test func startersSendTheRolesPlanOrTheirWordsAndTheMockDrillSendsNothing() {
         #expect(ChatModel.starterMessage("Build a prep plan", role: "Private Equity") == "Build a Private Equity interview preparation plan.")
         #expect(ChatModel.starterMessage("Quiz a weak area", role: "Private Equity") == "Quiz a weak area")
