@@ -126,7 +126,8 @@ struct CoachChatsSheet: View {
                     Sidebar.open(row, router: router, bridge: bridge, openLesson: onOpenLesson)
                 },
                 pin: pin,
-                focus: $focus
+                focus: $focus,
+                wraps: true
             )
         }
     }

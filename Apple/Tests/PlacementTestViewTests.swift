@@ -35,6 +35,30 @@ struct PlacementTestViewTests {
         }
     }
 
+    /// The start's rows (clemente's own canvas edit, 2026-10-16): the count, the time from the
+    /// test's length, one short line each, and the plan to the interview only when there is a date
+    /// to come.
+    @Test func startFactsAreShortAndTheTimeIsTheTests() async throws {
+        let catalog = try await ContentStore.shared.content()
+        let items = Array(repeating: "x", count: Placement.TEST_SIZE)
+        let full = PlacementCopy.facts(items, interviewDate: "2099-11-20", in: catalog)
+        #expect(full.map(\.title) == [
+            "50 questions from your list", "75 min", "Out loud or typed", "Scored at the end", "Stop whenever you like",
+        ])
+        #expect(full.dropFirst().map(\.detail) == [
+            "90 seconds a question, never cut off.",
+            "Dictate or type two to four sentences.",
+            "Right, partly right or wrong. It builds your plan to \(Plan.formatDay("2099-11-20")).",
+            "Saved as you go, and counts as practice.",
+        ])
+        // No date, or one already past: no plan clause.
+        #expect(PlacementCopy.facts(items, interviewDate: nil, in: catalog)[3].detail == "Right, partly right or wrong.")
+        #expect(PlacementCopy.facts(items, interviewDate: "2000-01-03", in: catalog)[3].detail == "Right, partly right or wrong.")
+        #expect(PlacementCopy.facts(["x"], interviewDate: nil, in: catalog)[0].title == "1 question from your list")
+        // A short list (few questions left for the role): 20 × 90 s.
+        #expect(PlacementCopy.facts(Array(repeating: "x", count: 20), interviewDate: nil, in: catalog)[1].title == "30 min")
+    }
+
     @Test func resetWinsOverPlacementScoringThatFinishesLater() async throws {
         let catalog = try await ContentStore.shared.content()
         let progress = ProgressStore(fileURL: nil)
@@ -209,11 +233,13 @@ struct PlacementTestViewTests {
                 #expect(c.heading == "Placement test")
                 let items = Placement.selectTest(c.role, progress.state.drills, in: catalog)
                 #expect(PlacementCopy.intro(count: items.count, role: c.role, interviewDate: date, now: now) == c.intro, "\(c.label)")
-                let facts = PlacementCopy.facts(items, in: catalog).map {
+                let facts = PlacementCopy.facts(items, interviewDate: date, now: now, in: catalog).map {
                     Golden.Fact(title: $0.title, detail: $0.detail.replacingOccurrences(of: "\u{00A0}", with: " "))
                 }
-                #expect(facts.map(\.title) == c.facts?.map(\.title), "\(c.label)")
-                #expect(facts.map(\.detail) == c.facts?.map(\.detail), "\(c.label)")
+                // The first fact's topics line is the web's; the titles and the other lines are
+                // clemente's (web-fixes "Placement test, start").
+                #expect(facts.first?.detail == c.facts?.first?.detail, "\(c.label)")
+                #expect(facts.count == c.facts?.count, "\(c.label)")
                 #expect((test == nil ? "Start the test" : "Start again") == c.start, "\(c.label)")
                 #expect(test.map { PlacementCopy.replaceNote($0.startedAt) } == c.note, "\(c.label)")
 

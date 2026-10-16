@@ -254,7 +254,7 @@ struct PlanLine: View {
 
     private func row(_ line: StudyPlanRules.Line) -> some View {
         HStack(alignment: .center, spacing: 8) {
-            Image(systemName: "checklist")
+            Image(icon: "lucide.list-checks")
                 .font(.system(size: 14, weight: .medium))
                 .frame(width: 16, height: 16)
                 .foregroundStyle(.iconMuted)
@@ -558,14 +558,14 @@ private struct PlanRow: View {
 
     @ViewBuilder private var mark: some View {
         if item.done {
-            Image(systemName: "checkmark")
+            Image(icon: "lucide.check")
                 .font(.system(size: 10, weight: .bold))
                 .foregroundStyle(.meter)
                 .frame(width: 14, height: 14)
         } else {
-            Image(systemName: "square")
-                .font(.system(size: 14, weight: .regular))
-                .foregroundStyle(.cardBorderHover)
+            // The web's box, not a glyph (StudyPlan.tsx:247-250).
+            RoundedRectangle(cornerRadius: 4)
+                .strokeBorder(.cardBorderHover, lineWidth: 1.5)
                 .frame(width: 14, height: 14)
         }
     }
