@@ -397,6 +397,33 @@ import AppKit
         return turns
     }
 
+    /// Branch in new chat (the bundle's `branchThreadAtMessage`): a new chat holding this one up to
+    /// and including reply `messageId` (every version before it, as the bundle copies them), on the
+    /// same question, titled "Branch · …", and opened.
+    func branch(at messageId: String) {
+        guard !replying, let thread,
+              let i = thread.messages.firstIndex(where: { $0.id == messageId }),
+              thread.messages[i].role == .assistant
+        else { return }
+        let copied = thread.messages[...i].map {
+            CoachChats.Message(id: UUID().uuidString.lowercased(), role: $0.role, content: $0.content)
+        }
+        let title = Self.branchTitle(thread.title)
+        let id = chats.startThread(questionId: thread.questionId).id
+        chats.update(id) {
+            $0.title = title
+            $0.messages = copied
+        }
+        answerShown[id] = answerShown[thread.id]
+        open(id)
+    }
+
+    /// The bundle's branch title: one "Branch · " in front, however often the chat was branched.
+    nonisolated static func branchTitle(_ title: String) -> String {
+        let once = title.replacing(#/^(?:Branch · )+/#, with: "Branch · ")
+        return once.hasPrefix("Branch · ") ? once : "Branch · \(once)"
+    }
+
     /// The history the Coach is sent: each turn's newest version.
     nonisolated static func latestVersions(_ messages: [CoachChats.Message]) -> [CoachChats.Message] {
         turns(messages).compactMap(\.versions.last)
@@ -681,7 +708,8 @@ struct ChatView: View {
                             version: index, versionCount: turn.versions.count,
                             onVersion: { shownVersion[turn.id] = $0 },
                             onRegenerate: last && model.end == nil
-                                ? { shownVersion[turn.id] = nil; model.regenerate(in: catalog) } : nil)
+                                ? { shownVersion[turn.id] = nil; model.regenerate(in: catalog) } : nil,
+                            onBranch: model.replying ? nil : { model.branch(at: message.id) })
                             .transition(Motion.transition(reduceMotion: reduceMotion))
                     }
                 }
@@ -931,7 +959,7 @@ struct CoachLoading: View {
 /// aligned in one row as ChatGPT's app has them (`.coach-response-actions`): Copy response, Share
 /// response, Regenerate response (the last reply only), and More response actions with Read aloud
 /// (Stop reading while it reads); then, once a reply has versions, Previous and Next response
-/// version around "2 of 3". Not here yet (FEATURES X-67): Branch in new chat and the menu's time.
+/// version around "2 of 3". More also holds Branch in new chat. Not here yet: the menu's time.
 struct MessageRow: View {
     let message: CoachChats.Message
     @Binding var copied: Int
@@ -945,6 +973,8 @@ struct MessageRow: View {
     var onVersion: (Int) -> Void = { _ in }
     /// nil where the reply can't be regenerated (all but the last).
     var onRegenerate: (() -> Void)?
+    /// nil while a reply streams.
+    var onBranch: (() -> Void)?
     /// This response's copies; the latest shows "Response copied" and a check for 2 seconds.
     @State private var copies = 0
     @State private var justCopied = false
@@ -1002,6 +1032,11 @@ struct MessageRow: View {
                         .help("Regenerate response")
                     }
                     Menu {
+                        if let onBranch {
+                            Button(action: onBranch) {
+                                Label("Branch in new chat", systemImage: "arrow.triangle.branch")
+                            }
+                        }
                         Button(action: onRead) {
                             Label(reading ? "Stop reading" : "Read aloud", systemImage: reading ? "stop" : "speaker.wave.2")
                         }

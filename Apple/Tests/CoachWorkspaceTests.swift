@@ -349,6 +349,24 @@ struct CoachWorkspaceTests {
         #expect(gateway.sent.withLock { $0.last?.history.map(\.content) } == ["Explain WACC", "Second"])
     }
 
+    @Test func aBranchCopiesTheChatUpToTheReplyAndOpensIt() async throws {
+        let (model, _, gateway, catalog) = try await setUp()
+        gateway.status.withLock { $0 = Self.ready }
+        gateway.reply.withLock { $0 = .complete("First") }
+        await model.connect()
+        model.send("Explain WACC", in: catalog)
+        await settle(model)
+        let source = try #require(model.threadId)
+        let reply = try #require(model.messages.last)
+        model.send("And the cost of debt?", in: catalog)
+        await settle(model)
+        model.branch(at: reply.id)
+        #expect(model.threadId != source)
+        #expect(model.messages.map(\.content) == ["Explain WACC", "First"])
+        #expect(model.thread?.title.hasPrefix("Branch · ") == true)
+        #expect(ChatModel.branchTitle("Branch · Branch · WACC") == "Branch · WACC")
+    }
+
     @Test func aFailedTurnShowsTheCoachsCopyAndSavesNoReply() async throws {
         let (model, _, gateway, catalog) = try await setUp()
         gateway.status.withLock { $0 = Self.ready }
