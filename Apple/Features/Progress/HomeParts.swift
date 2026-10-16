@@ -6,7 +6,7 @@ import SwiftUI
 // on iPhone only, as sections of the Home list, with the profile's initials in its bar
 // (`ProfileBarItem`); iPad and Mac keep the web's page, with the profile in the sidebar.
 //
-// Native touches: list sections and rows (the role card is a row on Brand); system sheets with the
+// Native touches: list sections and rows (the role card is one Settings-style row); system sheets with the
 // system close button; the role sheet at the medium detent.
 
 /// The iPhone Home's decisions as plain values (HomeTests).
@@ -18,8 +18,8 @@ enum HomeRules {
     }
 }
 
-/// "Preparing for" and the role on Bankers' Green, the level under it: the Home list's first row,
-/// on a Brand row background. It opens the role choice (Profile and settings' own) in a sheet,
+/// "Preparing for", then the role and its level on the right: one compact row of the Home list
+/// (clemente, 2026-10-16, a compact top). It opens the role choice (Profile and settings' own) in a sheet,
 /// which sets the role at once.
 struct RoleCard: View {
     /// The Your level panel's level for the role (`Readiness.Measure.level`).
@@ -39,24 +39,25 @@ struct RoleCard: View {
             Button {
                 open = true
             } label: {
-                HStack(spacing: 12) {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Preparing for")
-                            .textStyle(.label)
-                        Text(verbatim: roles.role)
-                            .textStyle(.title)
-                        Text(verbatim: level)
+                // One compact row (clemente, 2026-10-16: the tall green card held the next step
+                // below the fold): "Preparing for" and the role with its level, as a Settings row.
+                HStack(spacing: 8) {
+                    LabeledContent {
+                        Text(verbatim: "\(roles.role) · \(level)")
                             .textStyle(.body)
-                            .padding(.top, 4)
+                            .foregroundStyle(.cardBody)
+                            .multilineTextAlignment(.trailing)
+                    } label: {
+                        Text("Preparing for")
+                            .textStyle(.body)
+                            .foregroundStyle(.inkStrong)
                     }
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    Image(systemName: "chevron.right")
-                        .font(.body.weight(.semibold))
-                        .accessibilityHidden(true)
+                    // The row opens a sheet; the chevron says there is more, as a pushed row's does.
+                    Image(systemName: "chevron.forward")
+                        .font(.footnote.weight(.semibold))
+                        .foregroundStyle(.iconMuted)
                 }
-                // The web's text on Brand (`.interview-primary`: Page on Brand), 6.6:1 light, 12:1 dark.
-                .foregroundStyle(.page)
+                .frame(minHeight: 44)
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel("Preparing for \(roles.role)")
@@ -81,7 +82,7 @@ struct RoleCard: View {
                 .presentationDetents([.medium, .large])
             }
         }
-        .listRowBackground(Color.brand)
+        .listRowBackground(Color.surface)
     }
 }
 
