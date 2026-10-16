@@ -183,6 +183,16 @@ struct CoachWorkspaceTests {
         #expect(MessageRow.plain(md) == "Steps\nAdd back D&A\n1. Find EBITDA\nx\nSee the guide.")
     }
 
+    @Test func theCoachsMathReadsAsText() {
+        #expect(CoachMath.text(#"EBITDA = Revenue - Operating\ Expenses\ (excluding\ D\&A)"#)
+            == "EBITDA = Revenue - Operating Expenses (excluding D&A)")
+        #expect(CoachMath.text(#"\text{EV} = \frac{\text{FCF}}{WACC - g} \times 10^{3}"#) == "EV = FCF/(WACC - g) × 10³")
+        #expect(CoachMath.text(#"PV = \frac{CF_t}{(1+r)^{t}}"#) == "PV = CFₜ/((1+r)^t)")
+        // Inline: TeX between dollars is math; money stays money.
+        #expect(CoachMath.inline(#"Margin is $\frac{a}{b}$ while it costs $5 and $10."#) == "Margin is a/b while it costs $5 and $10.")
+        #expect(CoachRichText.blocks("Before\n$$x^2$$\n$$\n\\pi r^2\n$$") == [.paragraph("Before"), .math("x^2"), .math(" \\pi r^2 ")])
+    }
+
     @Test func startersSendTheRolesPlanOrTheirWordsAndTheMockDrillSendsNothing() {
         #expect(ChatModel.starterMessage("Build a prep plan", role: "Private Equity") == "Build a Private Equity interview preparation plan.")
         #expect(ChatModel.starterMessage("Quiz a weak area", role: "Private Equity") == "Quiz a weak area")

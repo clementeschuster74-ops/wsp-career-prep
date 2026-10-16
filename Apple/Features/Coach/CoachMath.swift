@@ -1,0 +1,80 @@
+import Foundation
+
+// The Coach's math (the bundle renders `$…$` and `$$…$$` with remark-math and KaTeX). SwiftUI has
+// no TeX typesetter, so a formula is shown as Unicode text: commands become their symbols
+// (\times ×, \le ≤, Greek letters), \frac{a}{b} becomes a/b, \text{…} its words, simple powers and
+// indices super- and subscripts, and escaped spaces and signs plain ones. Inline `$…$` is read as
+// math only when it holds TeX (a backslash, ^, _ or a brace), so "$5 and $10" stays money (the web
+// would set it as math). Apple/docs/web-fixes.md has the row.
+enum CoachMath {
+    /// A display formula on its own line: `$$…$$`, the delimiters dropped; nil for any other line.
+    nonisolated static func display(_ line: String) -> String? {
+        guard line.count > 4, line.hasPrefix("$$"), line.hasSuffix("$$") else { return nil }
+        return String(line.dropFirst(2).dropLast(2))
+    }
+
+    /// A line with each inline `$…$` that holds TeX turned into text.
+    nonisolated static func inline(_ line: String) -> String {
+        // An escaped \$ is a dollar sign, never a delimiter.
+        let escaped = "\u{E000}"
+        return line.replacing("\\$", with: escaped)
+            .replacing(#/\$([^$\n]+?)\$/#) { match in
+                let tex = String(match.1)
+                return tex.contains(where: { "\\^_{".contains($0) }) ? text(tex) : String(match.0)
+            }
+            .replacing(escaped, with: "$")
+    }
+
+    /// TeX as readable Unicode text.
+    nonisolated static func text(_ tex: String) -> String {
+        var s = tex
+        // Words in the formula, innermost first.
+        for command in ["text", "textbf", "textit", "mathrm", "mathbf", "mathit", "operatorname"] {
+            s = s.replacing(try! Regex("\\\\\(command)\\{([^{}]*)\\}")) { String($0.output[1].substring ?? "") }
+        }
+        s = s.replacing(#/\^\{([^{}]*)\}|\^(\S)/#) { script(String($0.1 ?? $0.2 ?? ""), superscripts, "^") }
+        s = s.replacing(#/_\{([^{}]*)\}|_(\S)/#) { script(String($0.1 ?? $0.2 ?? ""), subscripts, "_") }
+        // Fractions and roots, innermost first; a fraction's side with more than one term bracketed.
+        while true {
+            if let m = s.firstMatch(of: #/\\[dt]?frac\{([^{}]*)\}\{([^{}]*)\}/#) {
+                s.replaceSubrange(m.range, with: "\(group(String(m.1)))/\(group(String(m.2)))")
+            } else if let m = s.firstMatch(of: #/\\sqrt\{([^{}]*)\}/#) {
+                s.replaceSubrange(m.range, with: "√(\(m.1))")
+            } else {
+                break
+            }
+        }
+        s = s.replacing(#/\\([A-Za-z]+|.)/#) { symbols[String($0.1)] ?? String($0.1) }
+        return s.replacing(#/[{}]/#, with: "").replacing(#/ {2,}/#, with: " ")
+            .trimmingCharacters(in: .whitespaces)
+    }
+
+    private nonisolated static func group(_ side: String) -> String {
+        side.contains(where: { " +-−×·".contains($0) }) ? "(\(side))" : side
+    }
+
+    /// A power or index as raised or lowered characters when all of them have one, else `^(…)`.
+    private nonisolated static func script(_ body: String, _ table: [Character: Character], _ mark: String) -> String {
+        let mapped = body.compactMap { table[$0] }
+        if mapped.count == body.count, !body.isEmpty { return String(mapped) }
+        return body.count == 1 ? "\(mark)\(body)" : "\(mark)(\(body))"
+    }
+
+    private nonisolated static let superscripts: [Character: Character] = Dictionary(
+        uniqueKeysWithValues: zip("0123456789+-=()n", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿ"))
+    private nonisolated static let subscripts: [Character: Character] = Dictionary(
+        uniqueKeysWithValues: zip("0123456789+-=()aehijklmnoprstuvx", "₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₐₑₕᵢⱼₖₗₘₙₒₚᵣₛₜᵤᵥₓ"))
+
+    private nonisolated static let symbols: [String: String] = [
+        "times": "×", "cdot": "·", "div": "÷", "pm": "±", "mp": "∓",
+        "le": "≤", "leq": "≤", "ge": "≥", "geq": "≥", "neq": "≠", "ne": "≠", "approx": "≈", "equiv": "≡",
+        "infty": "∞", "sum": "Σ", "prod": "Π", "partial": "∂",
+        "to": "→", "rightarrow": "→", "leftarrow": "←", "Rightarrow": "⇒", "Leftarrow": "⇐",
+        "alpha": "α", "beta": "β", "gamma": "γ", "delta": "δ", "Delta": "Δ", "epsilon": "ε",
+        "theta": "θ", "lambda": "λ", "mu": "μ", "pi": "π", "rho": "ρ", "sigma": "σ", "Sigma": "Σ",
+        "tau": "τ", "phi": "φ", "omega": "ω",
+        "left": "", "right": "", "big": "", "Big": "", "displaystyle": "",
+        "quad": " ", "qquad": " ", " ": " ", ",": " ", ";": " ", ":": " ", "!": "",
+        "%": "%", "$": "$", "&": "&", "_": "_", "#": "#",
+    ]
+}
