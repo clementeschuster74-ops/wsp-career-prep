@@ -157,7 +157,7 @@ struct StudySetsView<Header: View>: View {
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.trailing, 8)
-                MetaSymbol("chevron.right", size: 20, weight: .regular)
+                MetaSymbol("lucide.chevron-right", size: 18, weight: .regular)
                     .foregroundStyle(.iconMuted)
                     .frame(width: 44, height: 44)
             }
@@ -180,12 +180,12 @@ struct StudySetsView<Header: View>: View {
         .alignmentGuide(.listRowSeparatorTrailing) { $0.width }
         // No `.destructive` role: it animates the row away before the confirm answers.
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-            Button("Delete…", systemImage: "trash") { askDelete(s) }
+            Button { askDelete(s) } label: { Label("Delete…", icon: "lucide.trash") }
                 .tint(.weak)
         }
         .contextMenu {
-            Button("Rename…", systemImage: "pencil") { dialog = .rename(s.id) }
-            Button("Delete…", systemImage: "trash", role: .destructive) { askDelete(s) }
+            Button { dialog = .rename(s.id) } label: { Label("Rename…", icon: "lucide.pencil") }
+            Button(role: .destructive) { askDelete(s) } label: { Label("Delete…", icon: "lucide.trash") }
         }
     }
 
@@ -376,7 +376,7 @@ struct StudySetScreen: View {
                 Button {
                     router.open(.question(number: first.number, list: StudySets.setView(set.id)))
                 } label: {
-                    Label("Practice in order", systemImage: "play")
+                    Label("Practice in order", icon: "lucide.play")
                         .pillLabel(.medium, size: 13.5, sides: 0)
                 }
                 .pillButton(.primary)
@@ -389,15 +389,17 @@ struct StudySetScreen: View {
     /// Set actions, the bar's menu.
     private func actions(_ set: Progress.StudySet) -> some View {
         Menu {
-            Button("Rename…", systemImage: "pencil") { renaming = true }
-            Button("Delete…", systemImage: "trash", role: .destructive) {
+            Button { renaming = true } label: { Label("Rename…", icon: "lucide.pencil") }
+            Button(role: .destructive) {
                 confirm = deleteConfirm(set) {
                     progress.deleteSet(set.id)
                     dismiss()
                 }
+            } label: {
+                Label("Delete…", icon: "lucide.trash")
             }
         } label: {
-            Label("Set actions", systemImage: "ellipsis")
+            Label("Set actions", icon: "lucide.ellipsis")
         }
         .help("More")
     }
@@ -702,6 +704,8 @@ private struct NameSheet: View {
                 SwiftUI.Section {
                     TextField("Name", text: $draft, prompt: Text("e.g. Before Friday’s superday"))
                         .labelsHidden()
+                        // The hidden label leaves VoiceOver only the prompt, so the field names itself.
+                        .accessibilityLabel(Text(verbatim: "Name"))
                         .font(.inter(.regular, size: 14, relativeTo: .subheadline))
                         .focused($focused)
                         .onSubmit(save)
@@ -784,6 +788,7 @@ struct AddToSetSheet: View {
                     HStack(spacing: 8) {
                         TextField("New set", text: $name, prompt: Text("Name it"))
                             .labelsHidden()
+                            .accessibilityLabel(Text(verbatim: "New set"))
                             .font(.inter(.regular, size: 14, relativeTo: .subheadline))
                             .onSubmit(add)
                         Button("Add", action: add)
