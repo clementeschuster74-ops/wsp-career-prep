@@ -919,17 +919,21 @@ private struct DisplayText: View {
     let text: String
     var long = false
     @Environment(\.welcomeSize) private var size
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let points = long ? Welcome.clamp(40, size.width * 0.07, 80) : Welcome.clamp(52, size.width * 0.09, 96)
+        let web = long ? Welcome.clamp(40, size.width * 0.07, 80) : Welcome.clamp(52, size.width * 0.09, 96)
+        // At accessibility sizes the heading starts from Large Title's own 34 pt, so the scaled
+        // size (60 pt at the largest) keeps its longest word ("Interview") whole on a phone;
+        // wrapping happens before minimumScaleFactor, so scaling alone would break the word (P-70).
+        let points = typeSize.isAccessibilitySize ? min(web, 34) : web
         Text(verbatim: text)
             .font(.inter(.semibold, size: points, relativeTo: .largeTitle))
             // `leading-[1.02]`: Inter's own leading is about 1.21.
             .lineHeight(.multiple(factor: 1.02))
             .tracking(-0.04 * points)
             .foregroundStyle(.inkStrong)
-            // At the largest text sizes one word ("Interview") is wider than a phone: the heading
-            // shrinks just enough for its longest word instead of clipping it.
+            // A long single-word name can still be wider than the column: shrink rather than clip.
             .minimumScaleFactor(0.5)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
