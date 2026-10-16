@@ -1052,20 +1052,20 @@ struct MessageRow: View {
                         copied += 1
                         copies += 1
                     } label: {
-                        actionIcon(justCopied ? "checkmark" : "doc.on.doc")
+                        actionIcon(justCopied ? "web.check" : "web.copy")
                     }
                     .buttonStyle(.borderless)
                     .accessibilityLabel(justCopied ? "Response copied" : "Copy response")
                     .help(justCopied ? "Response copied" : "Copy response")
                     ShareLink(item: Self.plain(message.content), subject: Text("Wall Street Prep Coach response")) {
-                        actionIcon("square.and.arrow.up")
+                        actionIcon("web.share")
                     }
                     .buttonStyle(.borderless)
                     .accessibilityLabel("Share response")
                     .help("Share response")
                     if let onRegenerate {
                         Button(action: onRegenerate) {
-                            actionIcon("arrow.clockwise")
+                            actionIcon("web.regenerate")
                         }
                         .buttonStyle(.borderless)
                         .accessibilityLabel("Regenerate response")
@@ -1076,14 +1076,14 @@ struct MessageRow: View {
                         Text("Today, \(Date.now.formatted(date: .omitted, time: .shortened))")
                         if let onBranch {
                             Button(action: onBranch) {
-                                Label("Branch in new chat", systemImage: "arrow.triangle.branch")
+                                Label("Branch in new chat", icon: "web.branch")
                             }
                         }
                         Button(action: onRead) {
-                            Label(reading ? "Stop reading" : "Read aloud", systemImage: reading ? "stop" : "speaker.wave.2")
+                            Label(reading ? "Stop reading" : "Read aloud", icon: reading ? "web.stop" : "web.read")
                         }
                     } label: {
-                        actionIcon("ellipsis")
+                        actionIcon("web.more")
                     }
                     .menuStyle(.button)
                     .menuIndicator(.hidden)
@@ -1112,7 +1112,7 @@ struct MessageRow: View {
     private var versions: some View {
         HStack(spacing: 0) {
             Button { onVersion(version - 1) } label: {
-                actionIcon("chevron.left")
+                actionIcon("lucide.chevron-left")
             }
             .buttonStyle(.borderless)
             .disabled(version == 0)
@@ -1123,7 +1123,7 @@ struct MessageRow: View {
                 .monospacedDigit()
                 .foregroundStyle(.muted)
             Button { onVersion(version + 1) } label: {
-                actionIcon("chevron.right")
+                actionIcon("lucide.chevron-right")
             }
             .buttonStyle(.borderless)
             .disabled(version == versionCount - 1)
@@ -1137,7 +1137,7 @@ struct MessageRow: View {
     /// One action's icon, Icon Muted in a 44 pt square (the bundle's 32 px buttons, at Apple's
     /// target size).
     private func actionIcon(_ symbol: String) -> some View {
-        Image(systemName: symbol)
+        Image(icon: symbol)
             .foregroundStyle(.iconMuted)
             .frame(width: 44, height: 44)
             .contentShape(.rect)
