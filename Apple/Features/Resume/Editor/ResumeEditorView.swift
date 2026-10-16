@@ -313,7 +313,6 @@ extension EnvironmentValues {
     @Entry var resumeReport: @MainActor (String) -> Void = { _ in }
 }
 
-/// A PDF or DOCX from the engine, for the save panel.
 /// The web's "Back up library" file (`resume-library-backup-{date}.json`), written when shared.
 struct ResumeBackupFile: Transferable {
     static var transferRepresentation: some TransferRepresentation {
@@ -327,6 +326,7 @@ struct ResumeBackupFile: Transferable {
     }
 }
 
+/// A PDF or DOCX from the engine, for the save panel.
 struct ResumeFile: FileDocument {
     enum Format: String, CaseIterable {
         case pdf, docx
