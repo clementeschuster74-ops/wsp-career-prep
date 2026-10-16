@@ -59,6 +59,8 @@ struct CoachStartView: View {
     @State private var visit = 0
     @State private var speech = SpeechRecognizer()
     @State private var viewport: CGFloat = 0
+    /// Kept at the end, so the starters sit on the composer (see `viewport`'s change).
+    @State private var position = ScrollPosition(edge: .bottom)
     @State private var width: CGFloat = 0
     @FocusState private var field: Bool
     /// focusComposer is used once per mount, not on every return to the screen.
@@ -116,10 +118,18 @@ struct CoachStartView: View {
         }
         .onScrollGeometryChange(for: CGFloat.self) { geometry in
             geometry.containerSize.height - geometry.contentInsets.top - geometry.contentInsets.bottom
-        } action: { _, height in
+        } action: { old, height in
             viewport = max(0, height)
+            // The keyboard or a growing draft shrinks the room through the bar's inset, which no
+            // scroll anchor follows: the end comes back into view, so the starters keep sitting on
+            // the composer and the greeting scrolls off the top, never a starter cut under the bar.
+            // Only on shrinking, so an interactive keyboard swipe isn't fought while it drags.
+            if height < old { position.scrollTo(edge: .bottom) }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        // Opens at the end too: at large text sizes the page is taller than the screen.
+        .scrollPosition($position)
+        .defaultScrollAnchor(.bottom)
         .scrollDismissesKeyboard(.interactively)
         .safeAreaBar(edge: .bottom, spacing: 0) { dock }
         .background(.page)
@@ -148,6 +158,12 @@ struct CoachStartView: View {
             }
             #endif
         }
+        #if os(iOS)
+        // iPhone: while the field is focused the tab bar gets out of the way; letting the field go
+        // (the keyboard swiped down) brings it back with the draft kept (clemente, 2026-10-16: "make
+        // the bottom bar disappear, and if you need it should open up").
+        .toolbarVisibility(!regular && field ? .hidden : .automatic, for: .tabBar)
+        #endif
         .environment(\.coachActionsRise, rise)
         .composerFileImporter(isPresented: $importing, files: $files, text: text, notice: $notice, field: $field)
         .task {
@@ -165,6 +181,7 @@ struct CoachStartView: View {
         // remembered tab and type.
         .onDisappear {
             speech.stop()
+            field = false
             rise = true
             visit += 1
             draft = ""
@@ -354,7 +371,12 @@ struct CoachStartView: View {
         // Read the words before stopping: `text` reads the draft once listening ends.
         let text = self.text
         speech.stop()
-        switch Self.outcome(mode: mode, text: text, files: files, attached: attached, in: catalog) {
+        let outcome = Self.outcome(mode: mode, text: text, files: files, attached: attached, in: catalog)
+        // A send that opens another screen lets go of the field first: a focus left set while the
+        // Chat is pushed came back stale, and the next tap raised the keyboard without its inset
+        // (P-85). A notice keeps the student typing here.
+        if case .notice = outcome {} else { field = false }
+        switch outcome {
         case .notice(let message):
             notice = message
         case .coach(let request):
