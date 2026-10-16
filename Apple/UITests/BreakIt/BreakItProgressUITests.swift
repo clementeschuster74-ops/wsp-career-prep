@@ -79,16 +79,19 @@ private extension XCUIApplication {
     /// (`swipeUp()` is iOS's; the Mac scrolls the window with the wheel). iOS 26's floating tab bar
     /// sits over the content, and an element under it still reads as hittable, so a tap there goes
     /// to the bar (break-it on 3d8624c: the "Add your interview" link 42.7 of 44 pt under it).
-    func reveal(_ element: XCUIElement, tries: Int = 8) -> Bool {
+    /// `aboveTabBar: false` in a sheet, which covers the tab bar (Edit goals: run on 3d8624c +
+    /// 159b1a0 swiped the sheet instead of tapping the date).
+    func reveal(_ element: XCUIElement, tries: Int = 8, aboveTabBar: Bool = true) -> Bool {
+        func clear() -> Bool { !aboveTabBar || clearOfTabBar(element) }
         for _ in 0..<tries {
-            if element.exists && element.isHittable && clearOfTabBar(element) { return true }
+            if element.exists && element.isHittable && clear() { return true }
             #if os(macOS)
             windows.firstMatch.scroll(byDeltaX: 0, deltaY: -300)
             #else
             swipeUp(velocity: .slow)
             #endif
         }
-        return element.exists && clearOfTabBar(element)
+        return element.exists && clear()
     }
 
     /// Whether `element`'s centre is above the tab bar, where a tap reaches it (true with no bar).
@@ -282,7 +285,7 @@ final class BreakItProgressGoalsUITests: XCTestCase {
         continueAfterFailure = false
         enterApp(app)
         openEditGoals(app)
-        _ = app.reveal(dateField(app))
+        _ = app.reveal(dateField(app), aboveTabBar: false)
         tapEmptyDate(app)
         // Any element type, label or identifier: an icon-only button in a Form row (run 5).
         let clear = app.descendants(matching: .any).matching(NSPredicate(

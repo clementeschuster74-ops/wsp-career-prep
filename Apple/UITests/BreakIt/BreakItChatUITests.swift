@@ -111,7 +111,7 @@ final class BreakItChatUITests: XCTestCase {
             throw XCTSkip("The simulator shows no software keyboard (I/O > Keyboard > Connect Hardware Keyboard is on).")
         }
         field.typeText("What is EBITDA?")
-        let first = sendButton(app)
+        let first = sendButton(app, beside: field)
         XCTAssertNotNil(first, "No hittable Send beside the start composer.")
         first?.tap()
         XCTAssertTrue(app.shows("Coach is not connected").waitForExistence(timeout: 30), "Send did not send the first Ask.")
@@ -135,10 +135,11 @@ final class BreakItChatUITests: XCTestCase {
         add(shot)
         XCTAssertLessThanOrEqual(again.frame.maxY, top + 1, "The start composer is under the keyboard (P-85).")
         again.typeText("Second ask")
-        let send = sendButton(app)
-        XCTAssertNotNil(send, "No hittable Send beside the start composer after a Chat.")
+        let send = sendButton(app, beside: again)
+        XCTAssertNotNil(send, "No hittable Send beside the start composer after a Chat. \(sendFrames(app))")
         guard let send else { return }
-        XCTAssertLessThanOrEqual(send.frame.maxY, top + 1, "Send is under the keyboard (P-85).")
+        XCTAssertLessThanOrEqual(send.frame.maxY, top + 1,
+                                 "Send is under the keyboard (P-85): field \(again.frame), keyboard top \(top). \(sendFrames(app))")
         send.tap()
         XCTAssertTrue(app.shows("Coach is not connected").waitForExistence(timeout: 30), "Send did not send the second Ask.")
         XCTAssertTrue(app.shows("Second ask").exists, "The second Ask is not the one held.")
@@ -146,10 +147,20 @@ final class BreakItChatUITests: XCTestCase {
     }
 }
 
-/// The composer's Send (the bar and voice rows each have one; only the shown one is hittable).
+/// The composer's Send: the hittable one nearest the field (the bar and voice rows each have one,
+/// and a Send elsewhere in the tree must not stand in for it).
 @MainActor
-private func sendButton(_ app: XCUIApplication) -> XCUIElement? {
-    app.buttons.matching(NSPredicate(format: "label == 'Send'")).allElementsBoundByIndex.first { $0.isHittable }
+private func sendButton(_ app: XCUIApplication, beside field: XCUIElement) -> XCUIElement? {
+    app.buttons.matching(NSPredicate(format: "label == 'Send'")).allElementsBoundByIndex
+        .filter { $0.isHittable }
+        .min { abs($0.frame.midY - field.frame.midY) < abs($1.frame.midY - field.frame.midY) }
+}
+
+/// Every Send's frame and hittability, for a failure message.
+@MainActor
+private func sendFrames(_ app: XCUIApplication) -> String {
+    "Sends: " + app.buttons.matching(NSPredicate(format: "label == 'Send'")).allElementsBoundByIndex
+        .map { "\($0.frame) hittable \($0.isHittable)" }.joined(separator: "; ")
 }
 
 /// The start screen's composer: a vertical-axis TextField, which XCUITest lists as a text view.
