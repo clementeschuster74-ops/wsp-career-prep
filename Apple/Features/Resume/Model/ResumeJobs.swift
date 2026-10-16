@@ -144,6 +144,17 @@ import OSLog
         persist()
     }
 
+    /// The web view's saved jobs and stages (RB-33, `ResumeWebImport`), when the app has none of
+    /// its own and they read as the web's version 1. True when they were taken.
+    func adopt(saved: JSONValue?, stages: JSONValue?) -> Bool {
+        guard problem == nil, jobs.isEmpty, let saved, let list = Self.read(saved), !list.isEmpty else { return false }
+        let ids = Set(list.map(\.nodeID))
+        jobs = list
+        stageMap = (Self.readStages(stages) ?? [:]).filter { ids.contains($0.key) }
+        persist()
+        return true
+    }
+
     /// The two lists in the web's formats, as one file.
     var stored: JSONValue {
         .object([
