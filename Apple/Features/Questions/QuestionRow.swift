@@ -8,10 +8,11 @@ import SwiftUI
 // shown read-only, comes only from drills), the star saves it and the chevron opens its page.
 // Escape inside the row closes the answer and puts focus back on the row.
 //
-// iPhone (the web at 375 px, its `max-width: 700px` rules): the web's phone row, unchanged in what
-// it shows. The number shares a 44 pt first line with Mastered, Star, Weak and Open at the right;
-// the question runs full width under it, then the meta line, then the wordings; the answer opens
-// full width under the row. Nothing moved behind a tap: the row already leads with the question
+// iPhone (the web at 375 px, its `max-width: 700px` rules, in the design prototype's one row
+// format): the number and its last score share a 44 pt first line with Mastered, Star, Weak and
+// Open at the right; the question runs full width under it, then the meta line with the "N
+// wordings" chip beside the difficulty, then the wordings; the answer opens full width under the
+// row. Nothing moved behind a tap: the row already leads with the question
 // and its marks. Tooltips are pointer-only, as on the web's touch layout.
 // At accessibility text sizes (any device) the row takes this same stacked layout, so the question
 // never shares its width with the number column and four 44 pt buttons; the mark icons stop
@@ -128,7 +129,7 @@ struct QuestionRow: View {
             .contextMenu { menu } preview: {
                 QuickOpenPeek(
                     question: x, tier: tier, starred: starred, tag: tag,
-                    score: Progress.lastScore(drill), band: Progress.scoreBandOf(drill), note: note
+                    score: lastScore, band: Progress.scoreBandOf(drill), note: note
                 )
             }
         #else
@@ -182,9 +183,16 @@ struct QuestionRow: View {
         Button { toggleAnswer(!quickOpen) } label: {
             if stacked {
                 VStack(alignment: .leading, spacing: 4) {
-                    RowNumber(number: x.number)
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .padding(.trailing, actionsWidth + 4)
+                    // The number, then its last score, on the marks' line (the score under it
+                    // when large text leaves no room beside it).
+                    Flow(spacing: 10, rowSpacing: 2) {
+                        RowNumber(number: x.number)
+                        if let score = lastScore {
+                            RowScore(score: score, band: Progress.scoreBandOf(drill))
+                        }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .padding(.trailing, actionsWidth + 4)
                     RowWording(text: x.q)
                 }
             } else {
@@ -214,9 +222,13 @@ struct QuestionRow: View {
         }
     }
 
+    /// The last drill score; none on the student's own questions, whose line is "Yours" and the
+    /// difficulty.
+    private var lastScore: Int? { Progress.isOwn(x) ? nil : Progress.lastScore(drill) }
+
     private var metaLine: some View {
         RowMeta(
-            question: x, tier: tier, score: Progress.lastScore(drill), band: Progress.scoreBandOf(drill),
+            question: x, tier: tier, score: stacked ? nil : lastScore, band: Progress.scoreBandOf(drill),
             hasNote: note != nil, waysOpen: waysOpen
         ) { waysOpen.toggle() }
     }
@@ -395,7 +407,8 @@ private struct RowWording: View {
     }
 }
 
-/// Under the question: its meta line, its last drill score, "Your note", then the "N wordings" chip.
+/// Under the question: its meta line, its last drill score (on the number's line instead when
+/// stacked), the "N wordings" chip beside the difficulty, then "Your note".
 private struct RowMeta: View {
     let question: Question
     let tier: Relevance.Tier?
@@ -408,17 +421,10 @@ private struct RowMeta: View {
     var body: some View {
         Flow(spacing: 12, rowSpacing: 6) {
             QuestionMetaLine(question: question, tier: tier, hideWays: true)
-            if let score {
-                HStack(spacing: 6) {
-                    ScoreDot(band: band)
-                    Text(verbatim: "Last score \(score)/10")
-                        .monospacedDigit()
-                        .contentTransition(.numericText(value: Double(score)))
-                }
-                .font(QuestionMetaLine.font)
-                .foregroundStyle(.muted)
-                .accessibilityElement(children: .combine)
+            if let label = MetaIcons.wordingsLabel(question) {
+                ToggleChip(icon: "lucide.messages-square", label: label, open: waysOpen, onToggle: onWays)
             }
+            if let score { RowScore(score: score, band: band) }
             if hasNote {
                 HStack(spacing: 6) {
                     // lucide NotebookPen, `size-3.5` at a 1.75 stroke.
@@ -429,10 +435,26 @@ private struct RowMeta: View {
                 .foregroundStyle(.muted)
                 .accessibilityElement(children: .combine)
             }
-            if let label = MetaIcons.wordingsLabel(question) {
-                ToggleChip(icon: "lucide.messages-square", label: label, open: waysOpen, onToggle: onWays)
-            }
         }
+    }
+}
+
+/// "Last score 8/10" after its band's dot, kept together.
+private struct RowScore: View {
+    let score: Int
+    let band: QuestionMeta.ScoreBand
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ScoreDot(band: band)
+            Text(verbatim: "Last score \(score)/10")
+                .monospacedDigit()
+                .contentTransition(.numericText(value: Double(score)))
+        }
+        .font(QuestionMetaLine.font)
+        .foregroundStyle(.muted)
+        .fixedSize()
+        .accessibilityElement(children: .combine)
     }
 }
 
