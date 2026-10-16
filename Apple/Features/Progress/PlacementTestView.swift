@@ -935,9 +935,12 @@ private struct AnswerRow: View {
     }
 
     /// Starts the role's test; starting again replaces its last test, whose answers stay as practice.
+    /// A restart within the same millisecond still gets a later `startedAt`, so a late answer from
+    /// the old test never passes `submit`'s guard (P-73).
     static func start(_ role: String, _ items: [String], progress: ProgressStore) {
-        progress.savePlacement { _ in
-            Progress.Placement(role: role, items: items, startedAt: Progress.now(), finishedAt: nil, byRules: 0)
+        progress.savePlacement { last in
+            let startedAt = max(Progress.now(), (last?.startedAt ?? 0) + 1)
+            return Progress.Placement(role: role, items: items, startedAt: startedAt, finishedAt: nil, byRules: 0)
         }
     }
 
