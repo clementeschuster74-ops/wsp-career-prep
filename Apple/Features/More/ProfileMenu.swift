@@ -420,9 +420,7 @@ private struct ProfileEditor: View {
             fieldLabel("Name")
         }
         // Edit goals' own interview-date control.
-        LabeledContent {
-            InterviewDateField(date: Binding(get: { draft?.date ?? "" }, set: { draft?.date = $0 }))
-        } label: {
+        InterviewDateField(date: Binding(get: { draft?.date ?? "" }, set: { draft?.date = $0 })) {
             fieldLabel("Interview date")
         }
     }
