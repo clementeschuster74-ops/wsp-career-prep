@@ -14,8 +14,8 @@ import SwiftUI
 //
 // iPhone presentation, against the web at 375 px: this page is the Home tab (clemente's mockup;
 // the spec's "Home and Explore", owner questions H1 and H2). Its title "Home" is hidden (kept for
-// VoiceOver, back buttons and the app switcher) and the greeting sits in its place at the bar's
-// leading edge, fixed, so the page starts right under the bar with the role row.
+// VoiceOver, back buttons and the app switcher), so the page starts right under the bar with the
+// greeting and the role row.
 // - The web's top row (P-04) leaves the page: the "…" Progress actions are the navigation bar's
 //   item, then, a fixed space apart, the student's initials (the web's profile button), which open
 //   Profile and settings in a sheet with a close button. No wordmark: the bar isn't titled with
@@ -23,7 +23,7 @@ import SwiftUI
 // - One column, as the system's inset grouped list: each panel is a section, its heading the
 //   section's header and its card the section's rows (Weak spots, By topic and Recent a row each).
 //   What moved, and why: the mockup puts who you are preparing as, what to do and what
-//   you just did one tap from launch. So the greeting (one line, in the bar), then the role row ("Preparing for",
+//   you just did one tap from launch. So the greeting, then the role row ("Preparing for",
 //   the role and the level from Your level; it opens the role choice in a sheet, HomeParts), then
 //   Recommended next step (text over its button), then Recent (the search's three newest, with
 //   "See all" opening Search; the search's empty line with no history), then every Progress panel in the iPhone
@@ -143,6 +143,14 @@ struct ReportCardView: View {
             // iPhone Home (clemente's mockup): one grouped list. The greeting, the role, the next step
             // and recent work lead, then This week and Practice (decision 3) and the rest in order.
             List {
+                SwiftUI.Section {
+                    greetingLine(returning: returning, first: first)
+                        .fixedSize(horizontal: false, vertical: true)
+                        // The greeting is text on the page, not a card: no card padding above or
+                        // below it, so the role row sits right under it.
+                        .listRowInsets(.vertical, 0)
+                }
+                .listRowBackground(Color.clear)
                 RoleCard(level: card.overall.level.rawValue)
                 nextStep
                 RecentActivity(onOpenLesson: onOpenLesson)
@@ -173,18 +181,10 @@ struct ReportCardView: View {
             .listSectionSpacing(.compact)
             .scrollContentBackground(.hidden)
             .environment(\.panelsInList, true)
-            // The visible "Home" goes; the greeting sits at the bar's leading edge in its place,
-            // fixed, with the role row right under the bar (clemente, 2026-10-16, "same here for
-            // home"). The title stays for VoiceOver, back buttons and the app switcher.
+            // The visible "Home" goes (clemente, 2026-10-16, "same here for home"); the greeting,
+            // the page's first row, wraps whole at any name and size. The title stays for
+            // VoiceOver, back buttons and the app switcher.
             .toolbar(removing: .title)
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    greetingLine(returning: returning, first: first)
-                        // One line: a long name truncates rather than growing the bar under a tap.
-                        .lineLimit(1)
-                }
-                .sharedBackgroundVisibility(.hidden)
-            }
         } else {
             cards(progress: progress, role: role, card: card, weak: weak, returning: returning, first: first, nextStep: nextStep)
         }
@@ -276,7 +276,7 @@ struct ReportCardView: View {
     }
 
     /// The greeting itself, the page's first heading: display size on iPad and Mac; on iPhone the
-    /// headline style in the bar, alone, the role row and the next step right under it saying the
+    /// headline style, alone, the role row and the next step right under it saying the
     /// rest (clemente, 2026-10-16, compact top; logged in web-fixes).
     private func greetingLine(returning: Bool, first: String, size: CGFloat? = nil) -> some View {
         Text(verbatim: ReportCardRules.greeting(returning: returning, first: first))
