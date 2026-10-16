@@ -874,6 +874,8 @@ private struct TopicRow: View {
     @Environment(Router.self) private var router
     @Environment(\.content) private var content
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// The pill's arrow grows with its text.
+    @ScaledMetric(relativeTo: .footnote) private var arrowSize: CGFloat = 12
     @Environment(\.panelsInList) private var inList
 
     private var t: Readiness.TopicGrade { grade }
@@ -1027,7 +1029,7 @@ private struct TopicRow: View {
                 HStack(spacing: 6) {
                     Text(verbatim: action.label)
                     Image(icon: "lucide.arrow-right")
-                        .font(.system(size: 12, weight: .medium))
+                        .font(.system(size: arrowSize, weight: .medium))
                         .accessibilityHidden(true)
                 }
             }
