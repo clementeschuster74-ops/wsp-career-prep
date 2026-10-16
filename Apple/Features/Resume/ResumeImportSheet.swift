@@ -42,6 +42,8 @@ struct ResumeImportSheet: View {
         working != nil ? "Creating resume…" : failed ? "Try again" : hasSource || importOnly ? "Create resume" : "Create blank resume"
     }
 
+    static let createLabels = ["Create blank resume", "Create resume", "Creating resume…", "Try again"]
+
     var body: some View {
         NavigationStack {
             Form {
@@ -131,7 +133,12 @@ struct ResumeImportSheet: View {
             }
             .safeAreaBar(edge: .bottom) {
                 Button(action: create) {
-                    Text(createLabel).frame(maxWidth: .infinity)
+                    // Every label held in place, so the bar keeps its height when it changes.
+                    ZStack {
+                        ForEach(Self.createLabels, id: \.self) { Text($0).hidden() }
+                        Text(createLabel)
+                    }
+                    .frame(maxWidth: .infinity)
                 }
                 .pillButton(.primary)
                 .disabled(working != nil || pasted.utf16.count > ResumeImport.pasteLimit && file == nil)
@@ -229,7 +236,11 @@ struct ResumeImportSheet: View {
             return
         }
         library.endTextEdit()
-        guard let active = library.current else { return }
+        guard let active = library.current else {
+            failed = true
+            status = "That resume is no longer in the library."
+            return
+        }
         failed = false
         status = "Organizing your resume…"
         let token = String(library.generation)
