@@ -129,11 +129,26 @@ private func openEditGoals(_ app: XCUIApplication) {
 
 @MainActor
 private func dateField(_ app: XCUIApplication) -> XCUIElement {
-    // The empty field: "Interview date", value None (DashboardView.swift:428-429); inside
-    // LabeledContent its label can carry the row's, so match its start or its "mm/dd/yyyy".
+    // The empty field ("Set interview date", Home edbe2a7). In the Form row it merges with the
+    // row's own label into one row-wide button ("Interview date, …, mm/dd/yyyy", run 6), so match
+    // what it shows.
     app.buttons.matching(NSPredicate(
-        format: "(label BEGINSWITH 'Interview date' AND value == 'None') OR label == 'mm/dd/yyyy'"
+        format: "label CONTAINS 'mm/dd/yyyy' OR label CONTAINS 'Set interview date'"
     )).firstMatch
+}
+
+/// Taps the empty date's box, at the trailing end of its row: the row-wide element's centre is the
+/// row's label, which a finger on the box never touches (run 6).
+@MainActor
+private func tapEmptyDate(_ app: XCUIApplication) {
+    let field = dateField(app)
+    XCTAssertTrue(field.waitForExistence(timeout: 10), "Edit goals has no empty date field")
+    let point = field.coordinate(withNormalizedOffset: CGVector(dx: 0.88, dy: 0.5))
+    #if os(macOS)
+    point.click()
+    #else
+    point.tap()
+    #endif
 }
 
 final class BreakItProgressWelcomeUITests: XCTestCase {
@@ -258,10 +273,8 @@ final class BreakItProgressGoalsUITests: XCTestCase {
         continueAfterFailure = false
         enterApp(app)
         openEditGoals(app)
-        let empty = dateField(app)
-        _ = app.reveal(empty)
-        XCTAssertTrue(empty.waitForExistence(timeout: 10), "Edit goals has no empty date field")
-        empty.hit()
+        _ = app.reveal(dateField(app))
+        tapEmptyDate(app)
         // Any element type, label or identifier: an icon-only button in a Form row (run 5).
         let clear = app.descendants(matching: .any).matching(NSPredicate(
             format: "label == 'Clear interview date' OR identifier == 'Clear interview date'")).firstMatch
@@ -297,7 +310,7 @@ final class BreakItProgressGoalsUITests: XCTestCase {
         continueAfterFailure = false
         enterApp(app)
         openEditGoals(app)
-        dateField(app).hit()
+        tapEmptyDate(app)
         app.buttons["Save"].hit()
         let line = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Interview today'")).firstMatch
         XCTAssertTrue(app.navigationBars["Edit goals"].waitForNonExistence(timeout: 10), "Edit goals did not close on Save")
@@ -312,7 +325,7 @@ final class BreakItProgressPlacementUITests: XCTestCase {
     @MainActor
     private func startTest(_ app: XCUIApplication) {
         openEditGoals(app)
-        dateField(app).hit()
+        tapEmptyDate(app)
         app.buttons["Save"].hit()
         let link = app.shown("Plan it: take the placement test")
         XCTAssertTrue(app.navigationBars["Edit goals"].waitForNonExistence(timeout: 10), "Edit goals did not close on Save")
