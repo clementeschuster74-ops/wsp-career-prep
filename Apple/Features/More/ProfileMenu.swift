@@ -202,8 +202,8 @@ struct ProfileSections: View {
     /// The name and interview date being edited (SD-11), nil while viewing; the host's
     /// `profileEditBar` holds Edit, Cancel and Save.
     @Binding var draft: ProfileDraft?
-    /// Whether the Coach answers with its AI ready (`CoachAPI.status`), nil until it replies.
-    @State private var coachReady: Bool?
+    /// "Not set up", "Connected" or "Not connected"; nil while the Coach's status is checked.
+    @State private var connection: String?
 
     // Explicit: the private state would make the memberwise init file-private.
     init(focusesRole: Bool = false, gatewayPaintsPage: Bool, draft: Binding<ProfileDraft?>) {
@@ -230,10 +230,11 @@ struct ProfileSections: View {
                 GatewaySettingsView(paintsPage: gatewayPaintsPage)
             } label: {
                 // The connection as the row's value (P-74), so it shows without opening Gateway:
-                // "Connected" when the Coach answers with its AI ready, as Chat and Study check.
+                // "Not set up" with no address, "Connected" when the Coach answers with its AI
+                // ready (Chat and Study's check), else "Not connected" (their wording).
                 LabeledContent {
-                    if let coachReady {
-                        Text(verbatim: coachReady ? "Connected" : "Not set up")
+                    if let connection {
+                        Text(verbatim: connection)
                             .textStyle(.body)
                             .foregroundStyle(.muted)
                     }
@@ -249,7 +250,10 @@ struct ProfileSections: View {
                 }
             }
             // Checked again on coming back from Gateway, where it may have changed.
-            .task { coachReady = SessionModel.answers(await CoachAPI.status()) }
+            .task {
+                guard GatewaySettings.baseURL != nil else { connection = "Not set up"; return }
+                connection = SessionModel.answers(await CoachAPI.status()) ? "Connected" : "Not connected"
+            }
         } header: {
             ProfileHeading("AI connection").textCase(nil)
         }
