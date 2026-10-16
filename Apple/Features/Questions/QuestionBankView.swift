@@ -828,7 +828,7 @@ struct QuestionBankView: View {
             stateToggle(option.label, hint: ui.hint, on: on, color: Color(ui.color), tint: Color(ui.tint).opacity(ui.tintOpacity)) {
                 update { $0.tags = QuestionBank.toggleTag(option.id, in: $0.tags) }
             } icon: {
-                Image(systemName: ui.icon.symbol(filled: on && ui.filled))
+                ui.icon.image(filled: on && ui.filled)
             }
         }
         stateToggle("Starred", hint: "Your saved questions", on: view.starred, color: .star, tint: Color.star.opacity(0.1)) {
@@ -906,7 +906,7 @@ struct QuestionBankView: View {
     private func chipIcon(_ key: String) -> AnyView? {
         if key == "concept" { return AnyView(MetaSymbol("lucide.goal")) }
         // Mirrored, as the Filters menu draws it: Lucide ArrowDownUp has the down arrow first.
-        if key == "sort" { return AnyView(Image(systemName: "arrow.up.arrow.down").scaleEffect(x: -1, y: 1)) }
+        if key == "sort" { return AnyView(Image(icon: "lucide.arrow-down-up")) }
         if let tier = QuestionMeta.ListTier.allCases.first(where: { "tier-\($0.rawValue)" == key }) {
             return AnyView(TierIcon(tier: tier))
         }
@@ -921,7 +921,7 @@ struct QuestionBankView: View {
     /// the web's 16 pt phone text; a search field to VoiceOver.
     private func searchField(_ label: String) -> some View {
         HStack(spacing: 6) {
-            Image(systemName: "magnifyingglass")
+            Image(icon: "lucide.search")
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(.searchIcon)
                 .accessibilityHidden(true)
@@ -994,7 +994,7 @@ struct QuestionBankView: View {
     /// List row).
     private var addButton: some View {
         Button { adding = true } label: {
-            Label("Add question", systemImage: "plus")
+            Label("Add question", icon: "lucide.plus")
                 .labelStyle(.chip)
         }
         .pillButton(.primary)
