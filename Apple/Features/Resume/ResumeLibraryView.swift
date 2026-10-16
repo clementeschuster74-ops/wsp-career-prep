@@ -92,7 +92,7 @@ struct ResumeLibraryView: View {
 
     /// Lucide FileText at the web's `size-8`, text-muted (ResumeBuilderView's state icon).
     private var fileIcon: some View {
-        Image(systemName: "doc.text")
+        Image(icon: "lucide.file-text")
             .font(.system(size: 32))
             .foregroundStyle(.muted)
     }
@@ -103,9 +103,11 @@ struct ResumeLibraryView: View {
         let shown = Self.shown(library.resumes, kind: kind, query: query, defaultID: library.defaultID)
         return ScrollView {
             VStack(alignment: .leading, spacing: 14) {
-                Button("New resume", systemImage: "plus") {
+                Button {
                     newName = ""
                     naming = true
+                } label: {
+                    Label("New resume", icon: "web.rb-library-add")
                 }
                 .pillButton(.primary)
 
@@ -278,7 +280,7 @@ struct ResumeLibraryView: View {
                 Menu {
                     actions(resume, title: title, example: example, isDefault: isDefault)
                 } label: {
-                    Image(systemName: "ellipsis")
+                    Image(icon: "web.rb-more")
                         .font(.system(.title3))
                         .foregroundStyle(.iconMuted)
                         .frame(width: 44, height: 44)
@@ -328,7 +330,7 @@ struct ResumeLibraryView: View {
     /// The card's More actions, also its context menu.
     @ViewBuilder private func actions(_ resume: JSONValue, title: String, example: Bool, isDefault: Bool) -> some View {
         let id = resume.nodeID
-        Button("Duplicate", systemImage: "doc.on.doc") { askDuplicate(id) }
+        Button { askDuplicate(id) } label: { Label("Duplicate", icon: "web.rb-menu-duplicate") }
         if !example {
             Button(isDefault ? "Default resume" : "Set as default", systemImage: "star") { setDefault(id) }
                 .disabled(isDefault)
@@ -337,7 +339,7 @@ struct ResumeLibraryView: View {
         Button(role: .destructive) {
             deleting = id
         } label: {
-            Label("Delete resume", systemImage: "trash")
+            Label("Delete resume", icon: "web.rb-menu-delete")
             if last { Text("Keep at least one resume in your library.") }
         }
         .disabled(last)

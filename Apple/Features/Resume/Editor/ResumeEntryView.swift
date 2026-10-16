@@ -130,7 +130,7 @@ struct ResumeEntryView: View {
                     moveButton(group)
                     Button("Delete item", systemImage: "trash", role: .destructive) { remove(group.nodeID) }
                 } label: {
-                    Label("Actions for \(ResumeNodes.label(group))", systemImage: "ellipsis")
+                    Label("Actions for \(ResumeNodes.label(group))", icon: "web.rb-item-more")
                         .labelStyle(.iconOnly)
                         .frame(minWidth: 44, minHeight: 44)
                 }
@@ -227,7 +227,7 @@ private struct ResumeBulletRow: View {
             Menu {
                 actions
             } label: {
-                Label("Actions for \(ResumeNodes.label(bullet))", systemImage: "ellipsis")
+                Label("Actions for \(ResumeNodes.label(bullet))", icon: "web.rb-item-more")
                     .labelStyle(.iconOnly)
                     .foregroundStyle(.iconMuted)
                     .frame(minWidth: 44, minHeight: 44)
@@ -255,8 +255,8 @@ private struct ResumeBulletRow: View {
 
     @ViewBuilder private var actions: some View {
         let id = bullet.nodeID
-        Button("Copy bullet", systemImage: "doc.on.clipboard") { copy() }
-        Button("Duplicate bullet", systemImage: "plus.square.on.square") { run { try library.duplicateBullet(id) } }
+        Button { copy() } label: { Label("Copy bullet", icon: "web.rb-bullet-copy") }
+        Button { run { try library.duplicateBullet(id) } } label: { Label("Duplicate bullet", icon: "web.rb-menu-duplicate") }
         if !ResumeNodes.moveTargets(library.current ?? .null, id).isEmpty {
             Button(ResumeMoveSheet.menuLabel(bullet), systemImage: "arrow.right") {
                 library.endTextEdit()
