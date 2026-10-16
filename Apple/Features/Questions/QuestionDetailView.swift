@@ -121,6 +121,10 @@ struct QuestionDetailView: View {
     /// iPhone: how far the deck's top card is dragged sideways, and the deck's width (`pages`).
     @State private var drag: CGFloat = 0
     @State private var deckWidth: CGFloat = 390
+    /// iPhone: a finger is on the deck (reset by the system even when the drag is cancelled), and a
+    /// card is flying off, so a cancelled drag can spring the card back (`pages`).
+    @GestureState private var dragging = false
+    @State private var flying = false
     /// A swipe moved on: the new question is already in place, so its title doesn't fade in.
     @State private var swiped = false
     /// iPhone: the short note over the deck (a pull-up star, or a swipe past either end), and a
@@ -345,8 +349,19 @@ struct QuestionDetailView: View {
                 .transition(.opacity)
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { deckWidth = $0 }
+        // A drag the system cancelled (a sheet, an alert, the app leaving, the scroll view taking
+        // the touch) never ends, so its card would stay off-centre: once the finger is gone and no
+        // card is flying, it springs back. Checked a turn later, after a drag's own end has run.
+        .onChange(of: dragging) { _, live in
+            guard !live else { return }
+            Task { @MainActor in
+                guard !dragging, !flying, drag != 0 else { return }
+                withAnimation(.spring(duration: 0.4, bounce: 0.3)) { drag = 0 }
+            }
+        }
         .simultaneousGesture(
             DragGesture(minimumDistance: 20)
+                .updating($dragging) { _, live, _ in live = true }
                 .onChanged { value in
                     // Sideways only: a vertical drag is the card's scrolling.
                     guard !reduceMotion, abs(value.translation.width) > abs(value.translation.height) || drag != 0 else { return }
@@ -396,6 +411,7 @@ struct QuestionDetailView: View {
             withAnimation(.easeInOut(duration: 0.25)) { go(walk, to: target) }
             return
         }
+        flying = true
         withAnimation(.easeIn(duration: 0.2)) { drag = (t > 0 ? 1 : -1) * deckWidth * 1.5 } completion: {
             var still = Transaction()
             still.disablesAnimations = true
@@ -403,6 +419,7 @@ struct QuestionDetailView: View {
                 go(walk, to: target)
                 drag = 0
             }
+            flying = false
         }
     }
 
