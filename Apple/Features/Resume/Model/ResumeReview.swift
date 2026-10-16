@@ -6,6 +6,11 @@ import Foundation
 /// (the PDF read-back and content checks), `/api/quality-review` (the AI ratings, AI on only)
 /// and `/api/job-match` (with a job description). Each answer is kept with the library generation
 /// it was asked for, so a stale one reads as "Updating after your edit…".
+///
+/// The AI assessment (`assessCurrentResume`, AI on only) is Coach's run in its "grade" mode,
+/// read-only. Its grade counts while the engine's `assessmentContext` for the current check still
+/// matches it (`reviewGradeIsCurrent`). The web keeps it in the saved chat it came from; here it
+/// lasts while the editor is open, until saved chats come (Apple/FEATURES.md RB-31).
 @MainActor @Observable final class ResumeReview {
     private(set) var analysis: JSONValue?
     private(set) var analysisError: String?
@@ -15,6 +20,9 @@ import Foundation
     private(set) var reviewed: Int?
     private(set) var match: JSONValue?
     private(set) var matchError: String?
+    private(set) var grade: JSONValue?
+    private(set) var assessing = false
+    private(set) var assessError: String?
 
     init() {}
 
@@ -70,6 +78,57 @@ import Foundation
 
     private static func message(_ reply: ResumeGateway.Reply) -> String {
         if case .failed(let error) = reply { error.message } else { ResumeGateway.unreadable.message }
+    }
+
+    /// The web's prompt for the assessment.
+    static let assessPrompt = "Review the current resume’s writing, evidence and finished page. Give a concise assessment and actionable priorities without changing facts."
+
+    /// Runs the AI assessment of `resume`; true when a grade came back.
+    func assess(_ resume: JSONValue) async -> Bool {
+        guard !assessing else { return false }
+        assessing = true
+        assessError = nil
+        defer { assessing = false }
+        let reply = await ResumeCoachView.run(.object([
+            "resume": resume, "maxLines": .number(2), "mode": .string("grade"), "permission": .string("read-only"),
+            "messages": .array([.object(["role": .string("user"), "content": .string(Self.assessPrompt)])]),
+        ])) { _ in }
+        guard let reply else { return false }
+        guard case .json(let result) = reply else {
+            assessError = Self.message(reply)
+            return false
+        }
+        // A reply without a usable grade leaves the last one, as on the web.
+        guard let grade = Self.validGrade(result["grade"], context: result["context"], resumeID: resume.nodeID) else { return false }
+        self.grade = grade
+        return true
+    }
+
+    /// `latestReviewGrade`'s checks on one grade: for this resume, five checks or more with known
+    /// statuses, a whole score or none, rated criteria, and the source it was given.
+    static func validGrade(_ grade: JSONValue?, context: JSONValue?, resumeID: String) -> JSONValue? {
+        guard let grade, grade.text("resumeId") == resumeID, let checks = grade["checks"]?.items, checks.count >= 5,
+              checks.allSatisfy({ check in ResumeReviewView.statuses.contains { $0.id == check.text("status") } && check["title"]?.textValue != nil }),
+              grade["score"] == .null || grade["score"]?.integerValue.map({ (0...100).contains($0) }) == true,
+              let criteria = grade["criteria"]?.items, !criteria.isEmpty,
+              !grade.text("sourceHash").isEmpty, grade.text("sourceHash") == context?.text("sourceHash")
+        else { return nil }
+        return grade
+    }
+
+    /// `reviewGradeIsCurrent`: the grade, while the current check's context still matches it.
+    func currentGrade(generation: Int) -> JSONValue? {
+        guard let grade, analyzed == generation, let expected = analysis?["assessmentContext"] else { return nil }
+        let keys = ["resumeId", "revision", "sourceHash", "rubricVersion", "asOfDate", "provider", "model", "promptVersion", "rendererVersion"]
+        return keys.allSatisfy { expected[$0] != nil && grade[$0] == expected[$0] } ? grade : nil
+    }
+
+    /// The AI score, only when both the checks and the assessment covered everything.
+    func aiScore(generation: Int) -> Int? {
+        guard let grade = currentGrade(generation: generation), analysis?["coverage"]?["objectiveComplete"]?.flagValue == true,
+              grade["coverage"]?["complete"]?.flagValue == true
+        else { return nil }
+        return grade["score"]?.integerValue
     }
 
     /// `displayedScore`: with AI on, the quality review scaled by the read-back; else the quick check.

@@ -217,21 +217,8 @@ struct ResumeCoachView: View {
     }
 
     private func run(_ payload: JSONValue) async {
-        let gateway = ResumeGateway.live
         progress = "Preparing your response…"
-        var reply = await gateway.post("/api/coach-run/start", payload, timeout: .seconds(185))
-        var runID: String?
-        while case .json(let result) = reply, ["editing", "checking", "reviewing"].contains(result.text("state")) {
-            runID = result.text("runId")
-            guard !Task.isCancelled else { break }
-            progress = Self.progress(result)
-            reply = await gateway.post("/api/coach-run/step", .object([
-                "runId": .string(result.text("runId")), "sequence": result["sequence"] ?? .number(0),
-            ]), timeout: .seconds(185))
-        }
-        if Task.isCancelled {
-            // Its own task: this one is cancelled, and the engine should stop the run too.
-            if let runID { Task { _ = await gateway.post("/api/coach-run/cancel", .object(["runId": .string(runID)])) } }
+        guard let reply = await Self.run(payload, progress: { progress = $0 }) else {
             failure = "Coach stopped. Your message is still here."
             restoreDraft()
             return
@@ -255,6 +242,27 @@ struct ResumeCoachView: View {
             failure = ResumeGateway.unreadable.message
             restoreDraft()
         }
+    }
+
+    /// `runCoachWorkingCopy`: the engine's run, started and stepped until it settles, with its
+    /// status lines; nil when cancelled, which cancels the engine's run too. Review's AI
+    /// assessment runs through here as well.
+    static func run(_ payload: JSONValue, progress: (String) -> Void) async -> ResumeGateway.Reply? {
+        let gateway = ResumeGateway.live
+        var reply = await gateway.post("/api/coach-run/start", payload, timeout: .seconds(185))
+        var runID: String?
+        while case .json(let result) = reply, ["editing", "checking", "reviewing"].contains(result.text("state")) {
+            runID = result.text("runId")
+            guard !Task.isCancelled else { break }
+            progress(Self.progress(result))
+            reply = await gateway.post("/api/coach-run/step", .object([
+                "runId": .string(result.text("runId")), "sequence": result["sequence"] ?? .number(0),
+            ]), timeout: .seconds(185))
+        }
+        guard Task.isCancelled else { return reply }
+        // Its own task: this one is cancelled, and the engine should stop the run too.
+        if let runID { Task { _ = await gateway.post("/api/coach-run/cancel", .object(["runId": .string(runID)])) } }
+        return nil
     }
 
     /// A failed or stopped message goes back to the field, as on the web.
