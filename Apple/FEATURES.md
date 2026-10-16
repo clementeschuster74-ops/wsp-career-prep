@@ -660,6 +660,8 @@ All rows are phase 5, outside this session, waiting on plan §8 item 6 (native r
 | X-64 | Dialog dismissal: Escape, a backdrop click or a Close button plays the exit, then focus returns to what opened it | src/components/shared/Modal.tsx:6-9,25-34,64-75 | `.sheet` dismissal; focus restored | Same | 0 | planned |
 | X-65 | Orb look: blue sphere with drifting clouds and a slow breath, swelling with the mic level; still under reduced motion | src/components/questions/Orb.tsx:1-41; src/components/questions/Orb.css:1-105 | Orb view (TimelineView); static under Reduce Motion | Same | 2 | planned |
 | X-66 | Live voice caption is the line actually spoken (off in chat, where the transcript shows it); connecting shows as thinking | src/components/shared/LiveVoice.tsx:1-37 | Per §8 item 5 | Same | 4 | planned |
+| X-67 | Coach response actions: Regenerate response (last response; versions with Previous/Next and "{current} of {total}") and Branch in new chat | coach/index.html (bundle `jK` response actions, `regenerateResponse`, `branchThreadAtMessage`) | Action row under the response and its More menu, as Copy, Share and Read aloud | Same | 4 | planned |
+| X-68 | Coach response action icons are the bundle's own (copy, check, share, more, read, stop, regenerate, branch, chevrons) | coach/index.html (bundle `kK` icons) | SF Symbols placeholders until the web glyphs land in the asset catalog | Same | 4 | planned |
 
 ## Not built on web yet
 

@@ -186,20 +186,27 @@ struct CoachGreeting: View {
     @ScaledMetric(relativeTo: .subheadline) private var subWidth: CGFloat = 495
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            copy
+        ZStack(alignment: .top) {
+            // Hidden copies of every start-screen greeting hold the tallest one's height, and the
+            // shown one hangs from the top, so its top edge never moves when Chat | Study or the
+            // session type changes.
+            ForEach([CoachMode.ask, .study, .mock], id: \.self) { reserved in
+                copy(reserved).hidden().accessibilityHidden(true)
+            }
+            copy(mode)
                 .id(mode)
                 .transition(.asymmetric(insertion: .opacity, removal: .identity))
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity)
         .motion(Motion.reveal, value: mode)
     }
 
-    private var copy: some View {
+    private func copy(_ mode: CoachMode) -> some View {
         // 28/36 on desktop, 24/32 at phone width (max-width: 700px); Inter's own line is 1.21em.
         let size: CGFloat = isRegularWidth ? 28 : 24
         let line: CGFloat = isRegularWidth ? 36 : 32
-        return VStack(alignment: .leading, spacing: 8) {
+        // Centred, as ChatGPT's greeting (clemente, 2026-10-16).
+        return VStack(spacing: 8) {
             Text(mode.heading)
                 .font(.custom(TextStyle.Weight.semibold.postScriptName, size: size, relativeTo: .title))
                 .tracking(-0.02 * size)
@@ -210,9 +217,9 @@ struct CoachGreeting: View {
                 .font(.custom(TextStyle.Weight.regular.postScriptName, size: 14, relativeTo: .subheadline))
                 .lineSpacing(14 * (1.5 - 1.21))
                 .foregroundStyle(.cardBody)
-                .frame(maxWidth: subWidth, alignment: .leading)
+                .frame(maxWidth: subWidth)
         }
-        .multilineTextAlignment(.leading)
+        .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
         .padding(.horizontal, 14)
         .padding(.bottom, 20)
