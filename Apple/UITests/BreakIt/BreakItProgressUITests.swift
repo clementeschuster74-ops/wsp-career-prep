@@ -88,6 +88,18 @@ private extension XCUIApplication {
         }
         return element.exists
     }
+
+    /// Scrolls back to the top: Home keeps its scroll position under a sheet, so after Edit goals'
+    /// Save it can still be at the bottom where the tap that opened it was (run 5).
+    func toTop() {
+        for _ in 0..<6 {
+            #if os(macOS)
+            windows.firstMatch.scroll(byDeltaX: 0, deltaY: 600)
+            #else
+            swipeDown()
+            #endif
+        }
+    }
 }
 
 /// Taps the Welcome buttons in order, up to (not including) `stop`.
@@ -250,8 +262,20 @@ final class BreakItProgressGoalsUITests: XCTestCase {
         _ = app.reveal(empty)
         XCTAssertTrue(empty.waitForExistence(timeout: 10), "Edit goals has no empty date field")
         empty.hit()
-        let clear = app.buttons["Clear interview date"]
-        XCTAssertTrue(clear.waitForExistence(timeout: 5), "tapping the empty date did not set one (no Clear)")
+        // Any element type, label or identifier: an icon-only button in a Form row (run 5).
+        let clear = app.descendants(matching: .any).matching(NSPredicate(
+            format: "label == 'Clear interview date' OR identifier == 'Clear interview date'")).firstMatch
+        if !clear.waitForExistence(timeout: 5) {
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "Edit goals after tapping the empty date"
+            shot.lifetime = .keepAlways
+            add(shot)
+            let tree = XCTAttachment(string: app.debugDescription)
+            tree.name = "Edit goals after tapping the empty date (element tree)"
+            tree.lifetime = .keepAlways
+            add(tree)
+            XCTFail("tapping the empty date did not set one (no Clear; screenshot and tree attached)")
+        }
         #if os(iOS)
         // 43.5: frames come back as 43.99999999999997 for a 44 pt control (break-it run 3).
         XCTAssertGreaterThanOrEqual(clear.frame.height, 43.5, "Clear interview date is \(clear.frame.height) pt tall")
@@ -276,7 +300,9 @@ final class BreakItProgressGoalsUITests: XCTestCase {
         dateField(app).hit()
         app.buttons["Save"].hit()
         let line = app.staticTexts.matching(NSPredicate(format: "label BEGINSWITH 'Interview today'")).firstMatch
-        XCTAssertTrue(line.waitForExistence(timeout: 10) || app.reveal(line), "Home does not show \"Interview today. Good luck.\" after Save")
+        XCTAssertTrue(app.navigationBars["Edit goals"].waitForNonExistence(timeout: 10), "Edit goals did not close on Save")
+        app.toTop()
+        XCTAssertTrue(app.reveal(line), "Home does not show \"Interview today. Good luck.\" after Save")
     }
 }
 
@@ -289,6 +315,8 @@ final class BreakItProgressPlacementUITests: XCTestCase {
         dateField(app).hit()
         app.buttons["Save"].hit()
         let link = app.shown("Plan it: take the placement test")
+        XCTAssertTrue(app.navigationBars["Edit goals"].waitForNonExistence(timeout: 10), "Edit goals did not close on Save")
+        app.toTop()
         if !app.reveal(link) {
             let shot = XCTAttachment(screenshot: app.screenshot())
             shot.name = "Home after saving today as the interview date"

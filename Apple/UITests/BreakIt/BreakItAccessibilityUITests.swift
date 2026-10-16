@@ -52,11 +52,17 @@ private func enterApp(_ app: XCUIApplication, _ test: XCTestCase, check: (@MainA
 
 @MainActor
 private func openQuestions(_ app: XCUIApplication) {
-    if app.tabBars.buttons["Questions"].exists {
-        app.tabBars.buttons["Questions"].hit()
-    } else {
-        app.typeKey("2", modifierFlags: .command)
-    }
+    #if os(iOS)
+    // Waits for the tab bar: right after the welcome it may not be there yet, and the ⌘2 fallback
+    // does nothing on a phone with no keyboard (run 5 stayed on Home). The iPad sidebar row is a
+    // button named Questions too.
+    let tab = app.tabBars.buttons["Questions"].waitForExistence(timeout: 10)
+        ? app.tabBars.buttons["Questions"] : app.buttons["Questions"].firstMatch
+    XCTAssertTrue(tab.waitForExistence(timeout: 5), "no Questions tab or sidebar row")
+    tab.hit()
+    #else
+    app.typeKey("2", modifierFlags: .command)
+    #endif
 }
 
 #if os(iOS)
