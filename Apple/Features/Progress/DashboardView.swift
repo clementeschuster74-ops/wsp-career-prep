@@ -349,8 +349,8 @@ private struct GoalsForm: View {
                 Text("Bank")
                 Text("Optional")
             }
-            InterviewDateField(date: $date) {
-                Text("Interview date")
+            LabeledContent("Interview date") {
+                InterviewDateField(date: $date)
             }
             Picker("Weekly goal", selection: $weekly) {
                 ForEach(GoalsStore.WEEKLY_GOALS, id: \.self) { Text("\($0) a week").tag($0) }
@@ -375,63 +375,43 @@ private struct GoalsForm: View {
     }
 }
 
-/// The web's `<input type="date">` as a whole `Form` row, which may be empty (no interview yet),
-/// on the Welcome's day helpers (`Welcome.day`, `Welcome.dayText`). Set, it is the system's compact
-/// date picker with a clear button beside it; empty, the web's field with "mm/dd/yyyy" (14 pt Ink
-/// Strong on Surface in the Control Border box, Dashboard.tsx:216-217), and the whole row is the
-/// button that starts it on today: a borderless button on the box alone, inside the row, didn't
-/// take the tap (run6).
-struct InterviewDateField<Label: View>: View {
+/// The web's `<input type="date">`, which may be empty (no interview yet), on the Welcome's day
+/// helpers (`Welcome.day`, `Welcome.dayText`). Set, it is the system's compact date picker with a
+/// clear button beside it; empty, the web's field with "mm/dd/yyyy", a button that starts it on today.
+struct InterviewDateField: View {
     @Binding var date: String
-    let label: Label
-
-    init(date: Binding<String>, @ViewBuilder label: () -> Label) {
-        _date = date
-        self.label = label()
-    }
 
     var body: some View {
         if let value = Welcome.day(date) {
-            LabeledContent {
-                HStack(spacing: 4) {
-                    DatePicker(
-                        "Interview date",
-                        selection: Binding(get: { value }, set: { date = Welcome.dayText($0) }),
-                        displayedComponents: .date
-                    )
-                    .datePickerStyle(.compact)
-                    .labelsHidden()
-                    // The quiet pill as an icon: 44 pt on iPhone and iPad.
-                    Button("Clear interview date", systemImage: "xmark.circle.fill") {
-                        date = ""
-                    }
-                    .labelStyle(.iconOnly)
-                    .pillButton(.quiet)
+            HStack(spacing: 4) {
+                DatePicker(
+                    "Interview date",
+                    selection: Binding(get: { value }, set: { date = Welcome.dayText($0) }),
+                    displayedComponents: .date
+                )
+                .datePickerStyle(.compact)
+                .labelsHidden()
+                // The quiet pill as an icon: 44 pt on iPhone and iPad.
+                Button("Clear interview date", systemImage: "xmark.circle.fill") {
+                    date = ""
                 }
-            } label: {
-                label
+                .labelStyle(.iconOnly)
+                .pillButton(.quiet)
             }
         } else {
             Button {
                 date = Welcome.dayText(Date(timeIntervalSince1970: Progress.now() / 1000))
             } label: {
-                LabeledContent {
-                    Text(verbatim: "mm/dd/yyyy")
-                        .font(.inter(.regular, size: 14, relativeTo: .subheadline))
-                        .foregroundStyle(.inkStrong)
-                        .padding(.horizontal, 12)
-                        .frame(minHeight: 44)
-                        .background(.surface, in: RoundedRectangle(cornerRadius: 8))
-                        .overlay { RoundedRectangle(cornerRadius: 8).strokeBorder(.controlBorder) }
-                } label: {
-                    label
-                }
-                // The row's label keeps the form's text colour, not the button's tint.
-                .foregroundStyle(.primary)
-                .contentShape(.rect)
+                // The web's field: 14 pt Ink Strong on Surface in the Control Border box
+                // (Dashboard.tsx:216-217).
+                Text(verbatim: "mm/dd/yyyy")
+                    .font(.inter(.regular, size: 14, relativeTo: .subheadline))
+                    .foregroundStyle(.inkStrong)
             }
-            .buttonStyle(.borderless)
-            // Named for what it does, apart from the row's "Interview date" label.
+            .outlineButton(.box, border: .controlBorder)
+            // Named for what it does: the row's own label is already "Interview date", and two
+            // elements with one name in a row leave VoiceOver, Voice Control and UI tests guessing
+            // which is the button.
             .accessibilityLabel("Set interview date")
         }
     }
