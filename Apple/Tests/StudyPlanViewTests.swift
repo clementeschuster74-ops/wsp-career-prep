@@ -84,7 +84,9 @@ struct StudyPlanViewTests {
             #expect((plan != nil) == (c.dialog != nil), "\(c.label)")
             guard let plan, let d = c.dialog else { continue }
             #expect(StudyPlanRules.title(plan) == d.title, "\(c.label)")
-            #expect(StudyPlanRules.meta(plan) == d.meta, "\(c.label)")
+            // The web's one meta line, split between the bar's subtitle and the line under the summary.
+            #expect(d.meta.hasPrefix(StudyPlanRules.pace(plan) + " · made "), "\(c.label)")
+            #expect("\(StudyPlanRules.pace(plan)) · made \(StudyPlanRules.made(plan))" == d.meta, "\(c.label)")
             #expect(plan.summary == d.summary, "\(c.label)")
 
             let weeks = StudyPlanRules.weeks(plan, progress, now: c.now, in: catalog)
