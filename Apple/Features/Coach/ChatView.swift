@@ -837,6 +837,9 @@ private struct MessageRow: View {
     let message: CoachChats.Message
     @Binding var copied: Int
     let bubbleMax: CGFloat
+    /// This response's copies; the latest shows "Response copied" and a check for 2 seconds.
+    @State private var copies = 0
+    @State private var justCopied = false
 
     var body: some View {
         switch message.role {
@@ -867,16 +870,24 @@ private struct MessageRow: View {
                 Button {
                     Self.copy(message.content)
                     copied += 1
+                    copies += 1
                 } label: {
-                    Image(systemName: "doc.on.doc")
+                    Image(systemName: justCopied ? "checkmark" : "doc.on.doc")
                         .foregroundStyle(.iconMuted)
                         .frame(width: 44, height: 44)
                         .contentShape(.rect)
                 }
                 .buttonStyle(.borderless)
-                .accessibilityLabel("Copy response")
-                .help("Copy response")
+                .accessibilityLabel(justCopied ? "Response copied" : "Copy response")
+                .help(justCopied ? "Response copied" : "Copy response")
                 .padding(.leading, -12)
+                // The web's label and check, back to Copy response 2 seconds after the last copy.
+                .task(id: copies) {
+                    guard copies > 0 else { return }
+                    justCopied = true
+                    try? await Task.sleep(for: .seconds(2))
+                    if !Task.isCancelled { justCopied = false }
+                }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
