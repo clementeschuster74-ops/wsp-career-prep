@@ -17,9 +17,9 @@ import SwiftUI
 // nothing moves, hides or reorders. What adapts is the shell and the input around the same layout:
 // - The welcome covers the tab bar, as the web's covers its top bar and menu: nothing else is
 //   reachable until the student goes in.
-// - The buttons sit under the step and pin to the bottom edge, above the home indicator and the
-//   keyboard, when the step and its buttons don't fit (the web's sticky action bar, W-07): with
-//   the name's keyboard up, Continue stays in reach.
+// - The buttons pin to the bottom edge on every step, above the home indicator and the keyboard
+//   (the web's sticky action bar, W-07, made constant as the design prototype draws it): Continue
+//   stays in one place between steps and in reach with the name's keyboard up.
 // - The role choices are the web's six bordered cards (its radios), the chosen one Brand Soft
 //   with a Brand border and a checkmark; choosing one sets the role at once and taps a selection
 //   haptic. The Mac's is the system radio group.
@@ -36,7 +36,8 @@ import SwiftUI
 //
 // Native touches: the system calendar; the system keyboard's Continue on the name; a selection
 // haptic on each role; the system's large pills, pinned in the system's bottom bar (its scroll
-// edge effect, no band of its own) above the keyboard when the step doesn't fit.
+// edge effect, no band of its own) above the keyboard on every step, so Continue stays put
+// between steps (the design prototype, a change from the web, logged in web-fixes).
 
 /// What the shell shows over the app until the student goes in: setup for a new student, or the
 /// welcome back.
@@ -718,9 +719,9 @@ extension EnvironmentValues {
 }
 
 /// The welcome's own full screen: the logo (and setup's count) at the top, the content anchored a
-/// little below so it stays put as the steps change, and the buttons under it, pinned to the bottom
-/// when the step is taller than the screen (a phone, the keyboard up, large text) so the main
-/// action is always in reach. One calm fade in, none under Reduce Motion.
+/// little below so it stays put as the steps change, and the buttons pinned to the bottom on every
+/// step (the design prototype), so the main action stays in one place, in reach, between steps.
+/// One calm fade in, none under Reduce Motion.
 private struct WelcomeScreen<Aside: View, Content: View, Actions: View>: View {
     private let aside: Aside
     private let content: Content
@@ -729,8 +730,6 @@ private struct WelcomeScreen<Aside: View, Content: View, Actions: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var size = CGSize.zero
     @State private var bottomInset: CGFloat = 0
-    @State private var stepHeight: CGFloat = 0
-    @State private var actionsHeight: CGFloat = 0
     @State private var shown = false
 
     init(@ViewBuilder aside: () -> Aside, @ViewBuilder content: () -> Content, @ViewBuilder actions: () -> Actions) {
@@ -742,26 +741,19 @@ private struct WelcomeScreen<Aside: View, Content: View, Actions: View>: View {
     var body: some View {
         let wide = size.width >= 640
         let gutter: CGFloat = wide ? 32 : 16
-        // The web's pt-7, mt-[clamp(32px,12vh,152px)], mt-6 pt-4 pb-4 around the buttons, pb-8.
+        // The web's pt-7, mt-[clamp(32px,12vh,152px)], pb-8.
         let drop = Welcome.clamp(32, size.height * 0.12, 152)
-        let pinned = size.height > 0 && 28 + stepHeight + 24 + 16 + actionsHeight + 16 + 32 > size.height
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                VStack(alignment: .leading, spacing: 0) {
-                    HStack(spacing: 16) {
-                        Logo(height: wide ? 28 : 24)
-                        Spacer(minLength: 0)
-                        aside
-                    }
-                    .frame(minHeight: 44)
-                    content
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.top, drop)
+                HStack(spacing: 16) {
+                    Logo(height: wide ? 28 : 24)
+                    Spacer(minLength: 0)
+                    aside
                 }
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { stepHeight = $0 }
-                if !pinned {
-                    bar.padding(.top, 24 + 16).padding(.bottom, 16)
-                }
+                .frame(minHeight: 44)
+                content
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, drop)
             }
             .padding(.top, 28)
             .padding(.bottom, 32)
@@ -773,15 +765,14 @@ private struct WelcomeScreen<Aside: View, Content: View, Actions: View>: View {
         .scrollDismissesKeyboard(.interactively)
         // The system's bottom bar: the step scrolls under it with the scroll edge effect.
         .safeAreaBar(edge: .bottom, spacing: 0) {
-            if pinned {
-                bar
-                    .padding(.top, 16)
-                    // pb-[max(1rem, safe-area)]: the home indicator's room counts toward it.
-                    .padding(.bottom, max(16 - bottomInset, 0))
-                    .frame(maxWidth: 760, alignment: .leading)
-                    .padding(.horizontal, gutter)
-                    .frame(maxWidth: .infinity)
-            }
+            actions
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, 16)
+                // pb-[max(1rem, safe-area)]: the home indicator's room counts toward it.
+                .padding(.bottom, max(16 - bottomInset, 0))
+                .frame(maxWidth: 760, alignment: .leading)
+                .padding(.horizontal, gutter)
+                .frame(maxWidth: .infinity)
         }
         .opacity(shown ? 1 : 0)
         .background(.page)
@@ -795,12 +786,6 @@ private struct WelcomeScreen<Aside: View, Content: View, Actions: View>: View {
                 withAnimation(Motion.disclosure) { shown = true }
             }
         }
-    }
-
-    private var bar: some View {
-        actions
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { actionsHeight = $0 }
     }
 }
 
@@ -919,17 +904,21 @@ private struct DisplayText: View {
     let text: String
     var long = false
     @Environment(\.welcomeSize) private var size
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        let points = long ? Welcome.clamp(40, size.width * 0.07, 80) : Welcome.clamp(52, size.width * 0.09, 96)
+        let web = long ? Welcome.clamp(40, size.width * 0.07, 80) : Welcome.clamp(52, size.width * 0.09, 96)
+        // At accessibility sizes the heading starts from Large Title's own 34 pt, so the scaled
+        // size (60 pt at the largest) keeps its longest word ("Interview") whole on a phone;
+        // wrapping happens before minimumScaleFactor, so scaling alone would break the word (P-70).
+        let points = typeSize.isAccessibilitySize ? min(web, 34) : web
         Text(verbatim: text)
             .font(.inter(.semibold, size: points, relativeTo: .largeTitle))
             // `leading-[1.02]`: Inter's own leading is about 1.21.
             .lineHeight(.multiple(factor: 1.02))
             .tracking(-0.04 * points)
             .foregroundStyle(.inkStrong)
-            // At the largest text sizes one word ("Interview") is wider than a phone: the heading
-            // shrinks just enough for its longest word instead of clipping it.
+            // A long single-word name can still be wider than the column: shrink rather than clip.
             .minimumScaleFactor(0.5)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)

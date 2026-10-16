@@ -221,6 +221,33 @@ private struct SplitBar: View {
     }
 }
 
+/// The bar's key (P-75): each of its colours with its name and count, so the bar isn't read by
+/// colour alone. System labels, each read as one element.
+private struct SplitLegend: View {
+    let tally: PlacementCopy.Tally
+
+    var body: some View {
+        Flow(spacing: 12, rowSpacing: 4) {
+            item("Right", tally.right, Color.meter)
+            item("Partly right", tally.partly, Color.meter.opacity(0.45))
+            item("Wrong", tally.wrong, Color.ink.opacity(0.1))
+        }
+    }
+
+    private func item(_ name: String, _ count: Int, _ swatch: Color) -> some View {
+        Label {
+            Text(verbatim: "\(name) \(count)")
+                .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
+                .foregroundStyle(Color.cardBody)
+                .monospacedDigit()
+        } icon: {
+            Circle().fill(swatch).frame(width: 8, height: 8)
+        }
+        .labelStyle(.titleAndIcon)
+        .accessibilityElement(children: .combine)
+    }
+}
+
 // MARK: - Start
 
 private struct PlacementStart: View {
@@ -704,6 +731,8 @@ private struct PlacementResults: View {
                 SplitBar(right: tally.right, partly: tally.partly, total: tally.answered)
                     .frame(height: 8)
                     .padding(.top, 8)
+                SplitLegend(tally: tally)
+                    .padding(.top, 8)
                 Divider().overlay(Color.cardBorder).padding(.top, 16)
                 Group {
                     if sideBySide {
@@ -935,9 +964,12 @@ private struct AnswerRow: View {
     }
 
     /// Starts the role's test; starting again replaces its last test, whose answers stay as practice.
+    /// A restart within the same millisecond still gets a later `startedAt`, so a late answer from
+    /// the old test never passes `submit`'s guard (P-73).
     static func start(_ role: String, _ items: [String], progress: ProgressStore) {
-        progress.savePlacement { _ in
-            Progress.Placement(role: role, items: items, startedAt: Progress.now(), finishedAt: nil, byRules: 0)
+        progress.savePlacement { last in
+            let startedAt = max(Progress.now(), (last?.startedAt ?? 0) + 1)
+            return Progress.Placement(role: role, items: items, startedAt: startedAt, finishedAt: nil, byRules: 0)
         }
     }
 

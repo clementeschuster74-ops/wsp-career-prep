@@ -3,13 +3,13 @@ import SwiftUI
 // src/components/questions/FilterControls.tsx: the Question Bank's and Study Sessions' filters,
 // built from system controls (FEATURES Q-13, Q-19, Q-20, Q-21).
 //
-// `FilterMenu`: the Filters button (a bordered button with the web's icon, "Filters" and the count
-// of what's on), then the chips of what's on (bordered buttons with an ×) and, with more than
-// one on, the inline Clear all. The button opens one presentation, a popover anchored to it whose
+// `FilterMenu`: the Filters button (the shared outline's box with the web's icon, "Filters" and the
+// count of what's on), then the chips of what's on (filled Tab capsules with an ×) and, with more
+// than one on, the inline Clear all. The button opens one presentation, a popover anchored to it whose
 // content adapts to a sheet in compact width: a sheet with medium and large detents and a grabber on
 // iPhone and in a compact iPad window, a popover on iPad and the Mac. Both show `FilterList`, a
-// grouped list titled "Filters": each facet (Frequency, Difficulty, Score, or Status), Starred where
-// the list has it, Sort by, then Clear all (destructive, disabled with nothing on). Options are
+// grouped list titled "Filters": each facet (Frequency, Difficulty, Score, or Status), Sort by,
+// then Clear all (destructive, disabled with nothing on). Options are
 // Button rows with the web's icon and a check; tapping the one that's on turns its facet off (the
 // caller's `onToggle`, QuestionBank's `toggledIn`), which a Picker can't do. Picking keeps it open.
 // `FilterButtons` is the same facets, then Starred, as button-style toggles for the question page's
@@ -101,35 +101,28 @@ enum FilterControls {
 
 // MARK: - Filters menu
 
-/// The list page's filters: the Filters button opening every facet (plus Starred and Sort where the
-/// list has them), and what's on beside it as removable chips, so the list never hides that it's
+/// The list page's filters: the Filters button opening every facet (plus Sort where the list has
+/// one), and what's on beside it as removable chips, so the list never hides that it's
 /// narrowed.
 struct FilterMenu: View {
     let facets: [FilterControls.Facet]
-    /// nil where a list can't be starred (Study Sessions); the group shows only with `onStarred`.
-    let starred: Bool?
     /// nil where a list has no sort (Study Sessions).
     let sort: FilterControls.SortMenu?
     let chips: [FilterControls.FilterChip]
     let onToggle: (String, String) -> Void
-    let onStarred: (() -> Void)?
     let onClear: () -> Void
 
     init(
         facets: [FilterControls.Facet],
-        starred: Bool? = nil,
         sort: FilterControls.SortMenu? = nil,
         chips: [FilterControls.FilterChip],
         onToggle: @escaping (String, String) -> Void,
-        onStarred: (() -> Void)? = nil,
         onClear: @escaping () -> Void
     ) {
         self.facets = facets
-        self.starred = starred
         self.sort = sort
         self.chips = chips
         self.onToggle = onToggle
-        self.onStarred = onStarred
         self.onClear = onClear
     }
 
@@ -199,11 +192,9 @@ struct FilterMenu: View {
         .popover(isPresented: $open) {
             FilterList(
                 facets: facets,
-                starred: onStarred == nil ? nil : (starred ?? false),
                 sort: sort,
                 anyOn: !chips.isEmpty,
                 onToggle: onToggle,
-                onStarred: { onStarred?() },
                 onClear: onClear)
                 .presentationCompactAdaptation(.sheet)
                 .presentationDetents([.medium, .large])
@@ -260,11 +251,9 @@ struct FilterChipButton: View {
 /// The Filters list, the same in the iPhone sheet and the iPad and Mac popover.
 private struct FilterList: View {
     let facets: [FilterControls.Facet]
-    let starred: Bool?
     let sort: FilterControls.SortMenu?
     let anyOn: Bool
     let onToggle: (String, String) -> Void
-    let onStarred: () -> Void
     let onClear: () -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -279,13 +268,6 @@ private struct FilterList: View {
                         }
                     } header: {
                         header(f.label, icon: f.icon)
-                    }
-                }
-                if let starred {
-                    SwiftUI.Section {
-                        row("Starred", icon: AnyView(
-                            Image(systemName: StudyMark.star.symbol(filled: starred))
-                                .foregroundStyle(starred ? Color.markStar : .iconMuted)), on: starred, action: onStarred)
                     }
                 }
                 if let sort {
@@ -329,7 +311,7 @@ private struct FilterList: View {
 
     /// What's picked, so a change taps.
     private var picks: [String] {
-        facets.flatMap(\.selected) + [sort?.value ?? "", starred == true ? "starred" : ""]
+        facets.flatMap(\.selected) + [sort?.value ?? ""]
     }
 
     private func header(_ title: String, icon: AnyView?) -> some View {
