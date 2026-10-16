@@ -496,3 +496,30 @@ struct ResumeLibraryGridTests {
         #expect(ResumeLibraryView.rows(resumes, columns: 2).map { $0.map(\.nodeID) } == [["r1", "r2"], ["r3"]])
     }
 }
+
+/// Paste or upload against app.js (`syncNewResumeSource`, `resumeFileProblem`,
+/// `importConversionProblem`) and state.mjs's new-resume title.
+struct ResumeImportRulesTests {
+    @Test func countsAndChecksFilesInTheWebsWords() {
+        #expect(ResumeImport.count("abc") == "3 / 30,000 characters")
+        #expect(ResumeImport.count(String(repeating: "a", count: 30_001)) == "30,001 / 30,000 characters. Shorten it to continue.")
+        #expect(ResumeImport.fileProblem(name: "cv.txt", size: 10, limit: 5_242_880) == "Choose a PDF or Word (.docx) file.")
+        #expect(ResumeImport.fileProblem(name: "cv.pdf", size: 0, limit: 5_242_880) == "This file is empty. Choose a resume containing text.")
+        #expect(ResumeImport.fileProblem(name: "cv.DOCX", size: 6_000_000, limit: 5_242_880) == "Choose a file smaller than 5 MB.")
+        #expect(ResumeImport.fileProblem(name: "cv.pdf", size: 100, limit: 5_242_880) == nil)
+    }
+
+    @Test func refusesAFileWithNoSectionsAndNamesTheImport() {
+        let personalOnly: JSONValue = .object(["audit": .object(["groups": .object([:])]), "validation": .object(["candidate": .object([
+            "sections": .array([.object(["type": .string("personal"), "entries": .array([.object([:])])])]),
+        ])])])
+        #expect(ResumeImport.conversionProblem(personalOnly) == "We couldn't find resume sections in this file. Choose a PDF or Word resume with selectable text.")
+        let candidate: JSONValue = .object([
+            "sections": .array([.object(["type": .string("personal"), "entries": .array([.object(["name": .string("AVERY LIN")])])])]),
+            "source": .object(["label": .string("cv.pdf")]),
+        ])
+        #expect(ResumeImport.title(candidate, typed: "") == "Avery Lin")
+        #expect(ResumeImport.title(candidate, typed: " IB 2026 ") == "IB 2026")
+        #expect(ResumeImport.title(.object(["source": .object(["label": .string("cv.pdf")])]), typed: "") == "cv")
+    }
+}
