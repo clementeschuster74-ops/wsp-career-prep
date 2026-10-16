@@ -539,9 +539,6 @@ struct QuestionBankView: View {
         }
     }
 
-    /// iPhone: the page's search field has focus; a tap anywhere in its box gives it focus.
-    @FocusState private var searching: Bool
-
     private var searchLabel: String { scope.yours ? "Search your list" : "Search all questions" }
 
     // MARK: Header
@@ -933,9 +930,7 @@ struct QuestionBankView: View {
             Image(icon: "lucide.search")
                 .font(.footnote.weight(.medium))
                 .foregroundStyle(.searchIcon)
-                // Decoration: the box's tap passes through it, and the box's tap gesture doesn't
-                // make it an element (one element, then none, as a plain hidden can leak).
-                .allowsHitTesting(false)
+                // Decoration (one element, then none, as a plain hidden can leak).
                 .accessibilityElement(children: .ignore)
                 .accessibilityHidden(true)
             TextField(label, text: Binding(get: { router.questionView.q }, set: { setQuery($0) }),
@@ -948,7 +943,6 @@ struct QuestionBankView: View {
                 .textInputAutocapitalization(.never)
                 #endif
                 .submitLabel(.search)
-                .focused($searching)
                 .accessibilityLabel(label)
                 .accessibilityAddTraits(.isSearchField)
                 .onKeyPress(.escape) {
@@ -956,7 +950,8 @@ struct QuestionBankView: View {
                     setQuery("")
                     return .handled
                 }
-                .frame(maxWidth: .infinity)
+                // The field fills the 44 pt box, so the box is its own target.
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             if !view.q.isEmpty {
                 Button { setQuery("") } label: {
                     // The web's plain X, 14 px at a 2 stroke (ListSearch.tsx:33).
@@ -971,11 +966,7 @@ struct QuestionBankView: View {
             }
         }
         .padding(.leading, 10)
-        // The box itself is 44 pt and every point of it is the field's: a tap anywhere focuses
-        // it (the clear button keeps its own tap).
         .frame(minHeight: 44)
-        .contentShape(.rect)
-        .onTapGesture { searching = true }
         .background(.surface, in: RoundedRectangle(cornerRadius: 8))
         .overlay(RoundedRectangle(cornerRadius: 8).strokeBorder(.controlBorder))
         .motion(Motion.reveal, value: view.q.isEmpty)
