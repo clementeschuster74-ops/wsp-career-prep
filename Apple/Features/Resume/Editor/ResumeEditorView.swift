@@ -22,7 +22,8 @@ import UniformTypeIdentifiers
 // "PDF export failed: …".
 //
 // Tailor for job opens the job sheet (`ResumeJobsSheet`); its Check job match opens Review's Skill
-// match. Not built yet (Apple/FEATURES.md): Version history, Library & workspace and Edit document.
+// match. Version history opens `ResumeVersionsSheet`. Not built yet (Apple/FEATURES.md): Library &
+// workspace and Edit document.
 
 struct ResumeEditorView: View {
     /// "Back to resumes" when presented full screen; nil when pushed (the system back button).
@@ -37,6 +38,7 @@ struct ResumeEditorView: View {
     @State private var deleting = false
     @State private var duplicating = false
     @State private var findingJobs = false
+    @State private var showingVersions = false
     @State private var tab: Tab = .resume
     /// What the student last opened or typed in on the Resume tab, which Coach looks at.
     @State private var opened: String?
@@ -121,6 +123,7 @@ struct ResumeEditorView: View {
         } message: {
             Text("Delete “\(library.current.map(ResumeLibraryView.title) ?? "")” and its saved chats from this device? This cannot be undone.")
         }
+        .sheet(isPresented: $showingVersions) { ResumeVersionsSheet() }
         .sheet(isPresented: $findingJobs) {
             if let id = library.current?.nodeID {
                 ResumeJobsSheet(resumeID: id) {
@@ -284,6 +287,12 @@ struct ResumeEditorView: View {
                 naming = true
             } label: {
                 Label("Save version", icon: "web.rb-menu-save-version")
+            }
+            Button {
+                library.endTextEdit()
+                showingVersions = true
+            } label: {
+                Label("Version history", icon: "web.rb-menu-versions")
             }
             if library.saveFailed {
                 // Saving stopped, so the work is only in memory: it can still leave the device.
