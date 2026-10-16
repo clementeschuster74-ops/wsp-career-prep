@@ -41,7 +41,7 @@ struct ResumeOutlineView: View {
                     }
                     .listRowBackground(Color.card)
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
-                        Button("Delete", systemImage: "trash", role: .destructive) { askDelete(section.nodeID) }
+                        Button(role: .destructive) { askDelete(section.nodeID) } label: { Label("Delete", icon: "lucide.trash") }
                         ResumeNodes.visibilityButton(section) { toggle(section.nodeID) }
                     }
                     .contextMenu {
@@ -53,7 +53,7 @@ struct ResumeOutlineView: View {
                             Label("Rename section", icon: "web.rb-rename")
                         }
                         ResumeNodes.visibilityButton(section) { toggle(section.nodeID) }
-                        Button("Delete section", systemImage: "trash", role: .destructive) { askDelete(section.nodeID) }
+                        Button(role: .destructive) { askDelete(section.nodeID) } label: { Label("Delete section", icon: "lucide.trash") }
                     }
                     .moveDisabled(section.nodeType == "personal")
                 }
@@ -69,10 +69,10 @@ struct ResumeOutlineView: View {
                 #endif
             }
             Section {
-                Button("Add section", systemImage: "plus") {
+                Button {
                     library.endTextEdit()
                     adding = true
-                }
+                } label: { Label("Add section", icon: "lucide.plus") }
                 .font(.inter(.medium, size: 16, relativeTo: .body))
                 .foregroundStyle(.ink)
                 .listRowBackground(Color.card)
