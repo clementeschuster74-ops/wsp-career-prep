@@ -172,4 +172,49 @@ struct ChatStoreTests {
         #expect(store.thread("a")?.messages.map(\.content) == ["\u{FEFF}Escaped", "\u{FEFF}Raw"])
         #expect(try setAside(next: url).isEmpty)
     }
+
+    /// A branched chat keeps the Coach's `branchOrigin` through a save; a chat that isn't one
+    /// writes no such key, so existing files stay the same.
+    @Test func aBranchOriginSurvivesASaveAndIsLeftOutWhenUnset() throws {
+        let url = temporaryFile()
+        try write(#"""
+        [{"id":"b","title":"Branch","createdAt":"2026-10-01T10:00:00.000Z","updatedAt":"2026-10-02T10:00:00.000Z",
+          "branchOrigin":{"sourceThreadId":"a","sourceMessageId":"m2","sourceTitle":"DCF basics","inheritedMessageCount":2}},
+         {"id":"c","title":"Plain","createdAt":"2026-10-01T10:00:00.000Z","updatedAt":"2026-10-02T10:00:00.000Z"}]
+        """#, to: url)
+        let origin = CoachChats.BranchOrigin(sourceThreadId: "a", sourceMessageId: "m2", sourceTitle: "DCF basics", inheritedMessageCount: 2)
+        let store = ChatStore(fileURL: url)
+        #expect(store.thread("b")?.branchOrigin == origin)
+        store.update("b") { $0.title = "Renamed" }
+        store.flush()
+        #expect(ChatStore(fileURL: url).thread("b")?.branchOrigin == origin)
+        let plain = try JSONEncoder().encode(try #require(store.thread("c")))
+        #expect(!String(decoding: plain, as: UTF8.self).contains("branchOrigin"))
+    }
+
+    /// One the Coach would refuse is dropped, and the chat still reads; the file is copied aside
+    /// first, as for anything else left out.
+    @Test func aMalformedBranchOriginIsIgnored() throws {
+        let url = temporaryFile()
+        try write(#"[{"id":"b","title":"Branch","createdAt":"2026-10-01T10:00:00.000Z","updatedAt":"2026-10-02T10:00:00.000Z","branchOrigin":{"sourceThreadId":"a"}}]"#, to: url)
+        #expect(ChatStore(fileURL: url).thread("b")?.branchOrigin == nil)
+        #expect(try setAside(next: url).count == 1)
+
+        let bad = [
+            #"{"sourceThreadId":"a","sourceMessageId":"m2","sourceTitle":"DCF","inheritedMessageCount":0}"#,
+            #"{"sourceThreadId":"a","sourceMessageId":"m2","sourceTitle":"DCF","inheritedMessageCount":1.5}"#,
+            #"{"sourceThreadId":"b","sourceMessageId":"m2","sourceTitle":"DCF","inheritedMessageCount":1}"#,
+            #"{"sourceThreadId":"a","sourceMessageId":" ","sourceTitle":"DCF","inheritedMessageCount":1}"#,
+            #"{"sourceThreadId":"a","sourceMessageId":"m2","sourceTitle":"  ","inheritedMessageCount":1}"#,
+            #"{"sourceThreadId":"a","sourceMessageId":"m2","inheritedMessageCount":1}"#,
+            #""a""#,
+        ]
+        for origin in bad {
+            let record = try #require(WSPPrep.Progress.parse(Data(#"""
+            {"id":"b","title":"Branch","createdAt":"2026-10-01T10:00:00.000Z","updatedAt":"2026-10-02T10:00:00.000Z","branchOrigin":\#(origin)}
+            """#.utf8)))
+            let thread = try #require(CoachChats.readThread(record), "\(origin)")
+            #expect(thread.branchOrigin == nil, "\(origin)")
+        }
+    }
 }
