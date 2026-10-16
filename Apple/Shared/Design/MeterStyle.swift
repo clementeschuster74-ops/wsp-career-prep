@@ -10,6 +10,8 @@ struct MeterStyle: ProgressViewStyle {
     var track: Color = Color.ink.opacity(0.1)
     /// The web's `h-1.5`; the placement runner passes 4, its `h-1`.
     var height: CGFloat = 6
+    /// The fill: Meter, or a tone where the web tints its score by it (Resume's Review figure).
+    var fill: Color = .meter
 
     func makeBody(configuration: Configuration) -> some View {
         Capsule()
@@ -18,7 +20,7 @@ struct MeterStyle: ProgressViewStyle {
             .overlay(alignment: .leading) {
                 GeometryReader { geo in
                     Capsule()
-                        .fill(.meter)
+                        .fill(fill)
                         .frame(width: geo.size.width * min(max(configuration.fractionCompleted ?? 0, 0), 1))
                 }
             }
