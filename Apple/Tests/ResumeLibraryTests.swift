@@ -328,3 +328,20 @@ struct ResumeDesignRulesTests {
         #expect(ResumePageRenders.cached(pages[1]) != nil)
     }
 }
+
+@MainActor
+struct ResumeEditorPolishTests {
+    @Test func namesTheBarAndSummarizesSections() {
+        #expect(ResumeEditorView.name(.object(["title": .string("Avery Lin — IB 2026")])) == "Avery Lin")
+        #expect(ResumeEditorView.name(.object(["title": .string("")])) == "Untitled resume")
+        let jobs: JSONValue = .object(["type": .string("experience"), "entries": .array([
+            .object(["organization": .string("Harrowgate Partners, LLC")]), .object(["organization": .string("Bank")]),
+            .object(["organization": .string("Fund")]),
+        ])])
+        #expect(ResumeOutlineView.contents(jobs) == "Harrowgate Partners +2")
+        let skills: JSONValue = .object(["type": .string("skills"), "entries": .array([
+            .object(["label": .string("Languages")]), .object(["label": .string("Tools")]),
+        ])])
+        #expect(ResumeOutlineView.contents(skills) == "Languages, Tools")
+    }
+}

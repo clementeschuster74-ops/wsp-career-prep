@@ -123,7 +123,9 @@ struct ResumeEditorView: View {
             }
         }
         .background(.page)
-        .navigationTitle(library.current.map(ResumeLibraryView.title) ?? "")
+        // The person's name, so the bar never cuts it off; the full title is in Rename.
+        .navigationTitle(library.current.map(Self.name) ?? "")
+        .navigationSubtitle(library.persists ? "Saved" : "Not saved on this device")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
@@ -135,6 +137,13 @@ struct ResumeEditorView: View {
         } else {
             page
         }
+    }
+
+    /// The title before " — " (the web's "Avery Lin — IB 2026" names the person first).
+    static func name(_ resume: JSONValue) -> String {
+        let title = ResumeLibraryView.title(resume)
+        let name = title.components(separatedBy: " — ").first?.trimmingCharacters(in: .whitespaces) ?? ""
+        return name.isEmpty ? title : name
     }
 
     @ToolbarContentBuilder private var chrome: some ToolbarContent {

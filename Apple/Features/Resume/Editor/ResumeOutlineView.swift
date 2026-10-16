@@ -37,6 +37,7 @@ struct ResumeOutlineView: View {
                     } label: {
                         ResumeRowLabel(
                             title: ResumeNodes.label(section, maxLength: .max),
+                            detail: Self.contents(section),
                             hidden: ResumeTree.editorHidden(section))
                     }
                     .listRowBackground(Color.card)
@@ -59,14 +60,15 @@ struct ResumeOutlineView: View {
                 }
                 .onMove { from, to in ResumeNodes.move(sections, from: from, to: to, report: report) }
             } header: {
-                #if os(iOS)
                 HStack {
+                    Text("Sections")
                     Spacer()
+                    #if os(iOS)
                     EditButton()
                         .font(.inter(.medium, size: 16, relativeTo: .body))
                         .textCase(nil)
+                    #endif
                 }
-                #endif
             }
             Section {
                 Button {
@@ -102,6 +104,25 @@ struct ResumeOutlineView: View {
                 if let id = deleting { delete(id) }
                 deleting = nil
             }
+        }
+    }
+
+    /// What a section holds, from its own data (the polish pass): the person's name for the
+    /// contact section, the row labels for a list of rows, else the first item's name up to its
+    /// first comma and "+n" for the rest.
+    static func contents(_ section: JSONValue) -> String {
+        let entries = section["entries"]?.items ?? []
+        switch section.nodeType {
+        case "personal":
+            return ResumePageSketch.clean(entries.first?.text("name") ?? "")
+        case "skills":
+            let labels = entries.map { ResumePageSketch.clean($0.text("label")) }.filter { !$0.isEmpty }
+            return labels.isEmpty ? ResumePageSketch.clean(entries.first?.text("value") ?? "") : labels.joined(separator: ", ")
+        default:
+            guard let first = entries.first else { return "" }
+            let name = ResumePageSketch.clean(first.text("organization")).split(separator: ",").first.map(String.init) ?? ""
+            guard !name.isEmpty else { return "" }
+            return entries.count > 1 ? "\(name) +\(entries.count - 1)" : name
         }
     }
 
