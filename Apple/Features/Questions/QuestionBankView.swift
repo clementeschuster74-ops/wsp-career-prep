@@ -923,21 +923,16 @@ struct QuestionBankView: View {
     }
 
     @FocusState private var searching: Bool
+    @ScaledMetric(relativeTo: .footnote) private var searchIcon: CGFloat = 13
 
     /// iPhone's search, in the page where the web's phone has it (the web's ListSearch): a
     /// magnifier, the field and, with text in it, the clear button; Escape clears. 44 pt tall with
     /// the web's 16 pt phone text; a search field to VoiceOver. A TextField's touch area is its text
-    /// line however tall its frame, so a tap layer behind the content focuses it from anywhere in
-    /// the box; nothing sits over the field or the clear button.
+    /// line however tall its frame, so a hidden tap layer behind the content, which also draws the
+    /// magnifier (a sibling of the field stayed in the tree as an unnamed node, hidden or not),
+    /// focuses it from anywhere in the box; nothing sits over the field or the clear button.
     private func searchField(_ label: String) -> some View {
         HStack(spacing: 6) {
-            Image(icon: "lucide.search")
-                .font(.footnote.weight(.medium))
-                .foregroundStyle(.searchIcon)
-                // Decoration: its taps fall through to the layer behind.
-                .allowsHitTesting(false)
-                .accessibilityElement(children: .ignore)
-                .accessibilityHidden(true)
             TextField(label, text: Binding(get: { router.questionView.q }, set: { setQuery($0) }),
                       prompt: Text(label).foregroundStyle(Color.searchPlaceholder))
                 .textFieldStyle(.plain)
@@ -970,10 +965,15 @@ struct QuestionBankView: View {
                 .transition(.opacity)
             }
         }
-        .padding(.leading, 10)
+        .padding(.leading, 10 + searchIcon + 6)
         .frame(minHeight: 44)
-        .background {
-            Color.clear
+        .background(alignment: .leading) {
+            Image(icon: "lucide.search")
+                .font(.footnote.weight(.medium))
+                .foregroundStyle(.searchIcon)
+                .frame(width: searchIcon)
+                .padding(.leading, 10)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
                 .contentShape(.rect)
                 .onTapGesture { searching = true }
                 .accessibilityHidden(true)
