@@ -20,9 +20,9 @@ import SwiftUI
 // iPhone presentation, against the web at 375 px: both lists are already one column there and
 // keep it, in the web's order, with nothing hidden or moved behind a tap. JumpBackIn is the same
 // short list of actions, as chips scrolling sideways (design 98cd0e4). In the overview, the web's
-// phone rules (≤600 px) apply:
-// each Pick up row stacks into three lines (the badge with the day at its end, then the title and
-// next step, then the progress and its meter) and drops the trailing arrow; the For you cards are
+// phone rules (≤600 px) apply, in the design's card (3d10cb7): each Pick up row puts the badge on
+// the title's first baseline, the title and next step wrapping beside it, the progress and its
+// meter under them and the day trailing, with no trailing arrow; the For you cards are
 // one column; a Finished row's action pill wraps to its own line only when the check, the meta
 // and the pill no longer fit on one (the title wraps in what is left, as the web's flex-1 does).
 // The rows open on a tap as on the web. iPad and Mac follow Laptop L: the Pick up rows are the
@@ -426,8 +426,9 @@ private struct SessionBorderedList<Rows: View>: View {
 }
 
 /// `.study-row`: the badge, the title over its next step, the progress over its meter, when, and an
-/// arrow. Laptop L: one line of five columns. Phone width (≤600 px) and accessibility sizes: the
-/// badge with the day at its end, the title, then the meter, and no arrow.
+/// arrow. Laptop L: one line of five columns. Phone width (≤600 px): the badge on the title's first
+/// baseline, the title, next step and progress beside it, the day trailing, no arrow. Accessibility
+/// sizes: the badge with the day at its end, the title, then the meter.
 private struct SessionPickUpRow: View {
     let item: SessionItems.SessionItem
     let when: String
@@ -451,7 +452,7 @@ private struct SessionPickUpRow: View {
                             .frame(width: 16)
                             .accessibilityHidden(true)
                     }
-                } else {
+                } else if typeSize.isAccessibilitySize {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack(alignment: .firstTextBaseline, spacing: 16) {
                             badge
@@ -461,9 +462,24 @@ private struct SessionPickUpRow: View {
                         titles
                         meter
                     }
+                } else {
+                    // The design's card (3d10cb7): the badge on the title's first baseline, the
+                    // title and next step wrapping, the progress beside its meter, the day trailing.
+                    HStack(alignment: .firstTextBaseline, spacing: 12) {
+                        badge
+                        VStack(alignment: .leading, spacing: 10) {
+                            titles
+                            HStack(spacing: 8) {
+                                progressText
+                                track.frame(maxWidth: 120)
+                            }
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        whenText
+                    }
                 }
             }
-            .padding(.vertical, 14)
+            .padding(.vertical, wide ? 14 : 16)
             .padding(.horizontal, 16)
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(Rectangle())
@@ -475,41 +491,51 @@ private struct SessionPickUpRow: View {
         #endif
     }
 
-    /// `.study-badge`: a Row-filled pill, 12 pt medium Bankers' Green.
+    /// The design's `.sl-badge` (3d10cb7): a Brand Soft pill, 12 pt semibold Bankers' Green.
     private var badge: some View {
         Text(SessionLists.badge(item.kind))
-            .font(.inter(.medium, size: 12, relativeTo: .caption))
+            .font(.inter(.semibold, size: 12, relativeTo: .caption))
             .foregroundStyle(.brand)
-            .padding(.vertical, 3)
-            .padding(.horizontal, 9)
-            .background(Color.row, in: Capsule())
+            .padding(.vertical, 2)
+            .padding(.horizontal, 10)
+            .background(Color.brandSoft, in: Capsule())
             .fixedSize()
     }
 
+    /// The title (15 pt semibold) over its next step (13 pt), both wrapping, never truncated.
     private var titles: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(item.title)
-                .font(.inter(.semibold, size: 14, relativeTo: .subheadline))
+                .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
+                .lineSpacing(22 - 15 * 1.21)
                 .foregroundStyle(.inkStrong)
-                .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
             Text(item.next)
-                .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
+                .font(.inter(.regular, size: 13, relativeTo: .footnote))
                 .foregroundStyle(.cardBody)
-                .lineLimit(typeSize.isAccessibilitySize ? nil : 1)
         }
         .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
     }
 
-    /// `.study-row-meter`: the progress over a 6 pt Tab-colored track filled in Meter.
+    private var progressText: some View {
+        Text(item.progress)
+            .font(.inter(.regular, size: 12, relativeTo: .caption))
+            .monospacedDigit()
+            .foregroundStyle(.cardBody)
+    }
+
+    /// A 6 pt Tab-colored track filled in Meter.
+    private var track: some View {
+        ProgressView(value: item.share)
+            .progressViewStyle(MeterStyle(track: .tab))
+            .accessibilityHidden(true)
+    }
+
+    /// `.study-row-meter`: the progress over its track.
     private var meter: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text(item.progress)
-                .font(.inter(.regular, size: 12, relativeTo: .caption))
-                .monospacedDigit()
-                .foregroundStyle(.cardBody)
-            ProgressView(value: item.share)
-                .progressViewStyle(MeterStyle(track: .tab))
-                .accessibilityHidden(true)
+            progressText
+            track
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
