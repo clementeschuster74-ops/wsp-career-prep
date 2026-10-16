@@ -736,8 +736,8 @@ private struct WelcomeScreen<Aside: View, Content: View, Actions: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var size = CGSize.zero
     @State private var bottomInset: CGFloat = 0
-    /// The screen's height without the keyboard, so the name step's keyboard doesn't pull its
-    /// heading up (onboarding shots: Name's heading sat 80 px above the other steps').
+    /// The tallest height seen at this width: the keyboard only ever shortens the screen, so the
+    /// name step's heading keeps the other steps' drop (onboarding shots: it sat 80 px higher).
     @State private var fullHeight: CGFloat = 0
     @State private var shown = false
 
@@ -785,11 +785,11 @@ private struct WelcomeScreen<Aside: View, Content: View, Actions: View>: View {
         }
         .opacity(shown ? 1 : 0)
         .background(.page)
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { size = $0 }
-        .background {
-            Color.clear
-                .ignoresSafeArea(.keyboard)
-                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fullHeight = $0 }
+        .onGeometryChange(for: CGSize.self) { $0.size } action: { next in
+            // A new width (rotation, a resized window) starts over; the same width keeps the
+            // tallest height, so the keyboard coming up changes nothing.
+            fullHeight = next.width == size.width ? max(fullHeight, next.height) : next.height
+            size = next
         }
         .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.bottom } action: { bottomInset = $0 }
         .environment(\.welcomeSize, size)
