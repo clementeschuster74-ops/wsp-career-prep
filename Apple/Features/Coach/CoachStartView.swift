@@ -165,6 +165,7 @@ struct CoachStartView: View {
         // remembered tab and type.
         .onDisappear {
             speech.stop()
+            field = false
             rise = true
             visit += 1
             draft = ""
@@ -354,6 +355,9 @@ struct CoachStartView: View {
         // Read the words before stopping: `text` reads the draft once listening ends.
         let text = self.text
         speech.stop()
+        // The field lets go before the screen is covered: a focus left set while the Chat is pushed
+        // came back stale, and the next tap raised the keyboard without its inset (P-85).
+        field = false
         switch Self.outcome(mode: mode, text: text, files: files, attached: attached, in: catalog) {
         case .notice(let message):
             notice = message
