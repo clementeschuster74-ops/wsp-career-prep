@@ -490,8 +490,9 @@ struct PaperLboView: View {
                 Text(verbatim: "Show solution").pillLabel()
                     .frame(maxWidth: compact ? CGFloat.infinity : nil)
                     #if os(iOS)
-                    // The filled pill's large size is 48 pt; the outline's own floor is 44.
-                    .frame(minHeight: 48)
+                    // Check answer's height: the filled pill's large size, 47 pt on a phone (the
+                    // outline's own floor is 44).
+                    .frame(minHeight: 47)
                     #endif
             }
             .pillButton(.secondary)
