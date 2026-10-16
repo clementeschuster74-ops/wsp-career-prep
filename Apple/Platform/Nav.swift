@@ -25,10 +25,11 @@ extension Page {
     /// The web's icon (nav.ts): an SF Symbol where one has the Lucide glyph's shape, the web's own
     /// glyph otherwise (Assets.xcassets/Lucide, from Apple/scripts/make-symbols.py), and the Coach
     /// mark for AI Coach (its symbol, web.coach-mark, so it scales as the others do), as the web's
-    /// menu shows it (SH-04). Home keeps Progress's chart (clemente, 2026-10-15).
+    /// menu shows it (SH-04). Home is a house, its own name's glyph (clemente, 2026-10-16).
+    /// Outline, as `symbolVariants(.none)` on the tab bar and sidebar keeps every icon.
     @MainActor var icon: Image {
         switch self {
-        case .progress: Image(icon: "lucide.chart-column-increasing")
+        case .progress: Image(systemName: "house")
         case .questions: Image(icon: "lucide.library-big")
         case .coach: Image(icon: "web.coach-mark")
         case .resume: Image(systemName: "doc.text")
