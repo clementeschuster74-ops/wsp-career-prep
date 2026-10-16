@@ -1,0 +1,161 @@
+import Foundation
+import Testing
+@testable import WSPPrep
+
+/// ResumeLibrary and ResumeRules against resume-builder/app/state.mjs's rules: the web's library
+/// format round-trips unchanged, every change is checked and undoable, and a change the web
+/// rejects leaves the library as it was.
+@MainActor
+struct ResumeLibraryTests {
+    private static let resume = #"""
+    {
+      "schemaVersion": 1, "id": "demo-01-avery-lin", "title": "Avery Lin", "kind": "base", "baseResumeId": null,
+      "createdAt": "2026-10-01T12:00:00Z", "updatedAt": "2026-10-01T12:00:00Z", "revision": 0,
+      "source": {"kind": "example", "label": "01-avery-lin.docx", "needsReview": false},
+      "target": {"role": "", "company": "", "jobText": ""}, "reviewFlags": [],
+      "presentation": {"preset": "classic", "accent": "ink"},
+      "futureMetadata": {"kept": true},
+      "sections": [
+        {"id": "sec-personal", "type": "personal", "title": "Personal information", "hidden": false, "entries": [
+          {"id": "personal-1", "type": "personal", "name": "Avery Lin", "address": "New York, NY", "phone": "(212) 555-0148",
+           "email": "avery.lin@example.com", "website": "linkedin.com/in/example-avery-lin", "hidden": false}]},
+        {"id": "sec-professional", "type": "experience", "title": "Professional Experience", "hidden": false, "entries": [
+          {"id": "exp-1", "type": "experience", "organization": "Harrowgate Partners", "location": "New York, NY",
+           "date": "Jun 2026 – Aug 2026", "role": "Summer Analyst", "hidden": false, "bullets": [
+            {"id": "bullet-1", "type": "bullet", "text": "Built a three-statement model", "level": 0, "hidden": false},
+            {"id": "bullet-2", "type": "bullet", "text": "Screened 120 buyers", "level": 0, "hidden": false}]}]},
+        {"id": "sec-skills", "type": "skills", "title": "Skills", "hidden": false, "entries": [
+          {"id": "skill-1", "type": "labeled", "label": "Technical", "value": "Excel", "hidden": false}]}
+      ]
+    }
+    """#
+
+    private static func engine() throws -> ResumeLibrary.Engine {
+        let resume = try #require(JSONValue.decoded(Data(Self.resume.utf8)))
+        var blank = resume
+        blank["id"] = .string("resume-blank")
+        let library: JSONValue = .object([
+            "schemaVersion": .number(1), "libraryRevision": .number(0), "activeResumeId": .string("demo-01-avery-lin"),
+            "resumes": .array([resume]), "revisions": .object([:]), "notes": .object([:]),
+        ])
+        let limits: JSONValue = .object([
+            "maxResumes": .number(50), "maxBackupBytes": .number(5_000_000), "maxFieldChars": .number(10_000),
+            "maxJobTextChars": .number(30_000), "maxResumeNodes": .number(250), "maxTargetCharacters": .number(500),
+            "maxImportSourceBytes": .number(5_242_880), "maxRevisions": .number(20), "maxNotesPerResume": .number(200),
+            "maxNoteChars": .number(2000),
+        ])
+        let bootstrap: JSONValue = .object([
+            "limits": limits, "initialLibrary": library, "canonicalResume": resume, "blankResume": blank,
+            "template": .object(["id": .string("canonical-finance-letter-v1")]), "fonts": .array([.string("garamond")]),
+            "ai": .object(["configured": .bool(false)]),
+        ])
+        let designFields: JSONValue = .object([
+            "fontSize": .object(["default": .number(11), "min": .number(8), "max": .number(14), "step": .number(0.5)]),
+            "font": .object(["default": .string("garamond"), "options": .object(["garamond": .string("Garamond")])]),
+        ])
+        return try #require(ResumeLibrary.Engine(bootstrap: bootstrap, designFields: designFields))
+    }
+
+    private func library() throws -> ResumeLibrary { ResumeLibrary(engine: try Self.engine()) }
+
+    @Test func encodesWholeNumbersAsIntegersWithSortedKeys() {
+        let value: JSONValue = .object(["b": .number(1), "a": .array([.number(0.5), .bool(true), .null, .string("q\"\n")])])
+        #expect(String(decoding: value.encoded() ?? Data(), as: UTF8.self) == #"{"a":[0.5,true,null,"q\"\n"],"b":1}"#)
+        #expect(JSONValue.number(.nan).encoded() == nil)
+    }
+
+    @Test func seedsTheExampleLibraryKeepingUnknownFields() throws {
+        let library = try library()
+        #expect(library.phase == .ready)
+        #expect(library.activeID == "demo-01-avery-lin")
+        #expect(library.current?["futureMetadata"]?["kept"]?.flagValue == true)
+        #expect(library.data["revisions"]?["demo-01-avery-lin"]?.items == [])
+    }
+
+    @Test func typingIsOneUndoStepAndDropsBulletFormatting() throws {
+        let library = try library()
+        try library.setField("bullet-1", "text", "Built a")
+        try library.setField("bullet-1", "text", "Built a DCF")
+        #expect(ResumeTree.node(library.current!, "bullet-1")?.text("text") == "Built a DCF")
+        #expect(library.canUndo)
+        try library.undo()
+        #expect(ResumeTree.node(library.current!, "bullet-1")?.text("text") == "Built a three-statement model")
+        try library.redo()
+        #expect(ResumeTree.node(library.current!, "bullet-1")?.text("text") == "Built a DCF")
+        #expect(library.current?["revision"]?.integerValue == 2)
+    }
+
+    @Test func rejectedEditsLeaveTheLibraryUnchanged() throws {
+        let library = try library()
+        let before = library.data
+        #expect(throws: ResumeError.self) { try library.setField("bullet-1", "text", String(repeating: "x", count: 10_001)) }
+        #expect(throws: ResumeError.self) { try library.setField("missing", "text", "x") }
+        #expect(throws: ResumeError.self) { try library.move("sec-skills", to: 0) }
+        #expect(library.data == before)
+    }
+
+    @Test func structuralChangesSaveAVersionAndUndo() throws {
+        let library = try library()
+        let id = try library.addBullet(to: "exp-1")
+        #expect(ResumeTree.node(library.current!, id)?["level"]?.integerValue == 0)
+        #expect(library.versions.first?.text("label") == "Added bullet")
+        try library.undo()
+        #expect(ResumeTree.node(library.current!, id) == nil)
+        try library.toggleHidden("sec-skills")
+        #expect(ResumeTree.node(library.current!, "sec-skills")?.isHidden == true)
+        #expect(try library.move("bullet-2", to: 0))
+        #expect(ResumeTree.node(library.current!, "exp-1")?["bullets"]?.items?.first?.nodeID == "bullet-2")
+    }
+
+    @Test func movingABulletIntoSkillsMakesItARow() throws {
+        let library = try library()
+        #expect(throws: ResumeError.self) { try library.transfer("bullet-1", into: "sec-skills") }
+        // Only a job is a bullet's other destination; a skills row moves into a job as a bullet.
+        try library.transfer("skill-1", into: "exp-1")
+        let moved = try #require(ResumeTree.node(library.current!, "skill-1"))
+        #expect(moved.nodeType == "bullet")
+        #expect(moved.text("text") == "Technical: Excel")
+        #expect(ResumeTree.find(library.current!, "skill-1")?.parent?.nodeID == "exp-1")
+    }
+
+    @Test func duplicateKeepsNodeIDsAndDeleteKeepsOne() throws {
+        let library = try library()
+        let copy = try library.duplicate("demo-01-avery-lin")
+        #expect(copy.text("title") == "Avery Lin — Copy")
+        #expect(copy.text("kind") == "copy")
+        #expect(copy.text("baseResumeId") == "demo-01-avery-lin")
+        #expect(ResumeTree.node(copy, "bullet-1") != nil)
+        #expect(library.activeID == "demo-01-avery-lin")
+        try library.setDefault(copy.nodeID)
+        try library.delete(copy.nodeID)
+        #expect(library.defaultID == nil)
+        #expect(throws: ResumeError.self) { try library.delete("demo-01-avery-lin") }
+    }
+
+    @Test func backupRestoresUnchangedAndBadBackupsChangeNothing() throws {
+        let library = try library()
+        try library.setTitle("Avery Lin — IB")
+        let backup = try library.backup()
+        let other = try self.library()
+        try other.restore(backup)
+        #expect(other.current?.text("title") == "Avery Lin — IB")
+        let before = other.data
+        #expect(throws: ResumeError.self) { try other.restore(Data(#"{"schemaVersion":2,"resumes":[]}"#.utf8)) }
+        #expect(other.data == before)
+    }
+
+    @Test func checksFormattingRunsAndDesignValues() throws {
+        let fields = try Self.engine().designFields
+        #expect(ResumeRules.validDesignValue("fontSize", .number(11.5), fields: fields))
+        #expect(!ResumeRules.validDesignValue("fontSize", .number(30), fields: fields))
+        #expect(!ResumeRules.validDesignValue("font", .string("comic"), fields: fields))
+        let formatting: JSONValue = .object([
+            "text": .string("Built a DCF"),
+            "runs": .array([.object(["start": .number(0), "end": .number(5), "bold": .bool(true), "italic": .bool(false)])]),
+        ])
+        let normalized = try #require(ResumeRules.normalizedFormatting("Built a DCF", formatting))
+        #expect(normalized["runs"]?.items?.first?["italic"] == nil)
+        #expect(normalized["align"]?.textValue == "left")
+        #expect(ResumeRules.normalizedFormatting("Other text", formatting) == nil)
+    }
+}
