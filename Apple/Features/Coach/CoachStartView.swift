@@ -320,7 +320,12 @@ struct CoachStartView: View {
                     attached = CoachMode.Attached(question: picked, open: false, shown: false)
                     field = true
                 })
-                : nil
+                : nil,
+            // The ChatGPT-like pill (design 98cd0e4): Surface with a hairline everywhere here, and
+            // one row on the Chat tab. It keys to the tab and text size only, never to an attachment
+            // or the picker, so nothing jumps under a tap (an attachment adds its own row above).
+            style: .surface,
+            oneRow: tab == .chat && !typeSize.isAccessibilitySize
         )
     }
 
