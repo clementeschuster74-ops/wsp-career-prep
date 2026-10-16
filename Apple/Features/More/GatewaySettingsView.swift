@@ -124,7 +124,7 @@ struct GatewaySettingsView: View {
                                 .textStyle(.body)
                                 .foregroundStyle(.ink)
                         } icon: {
-                            Image(systemName: "arrow.clockwise")
+                            Image(icon: "lucide.refresh-cw")
                                 .foregroundStyle(.iconMuted)
                         }
                         .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
@@ -225,7 +225,7 @@ struct GatewaySettingsView: View {
                     .textStyle(.label)
                     .foregroundStyle(.weak)
             } icon: {
-                Image(systemName: "exclamationmark.circle")
+                Image(icon: "lucide.circle-alert")
                     .foregroundStyle(.weak)
             }
         } else {

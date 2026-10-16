@@ -13,8 +13,9 @@ import SwiftUI
 // topic).
 //
 // iPhone presentation, against the web at 375 px: this page is the Home tab (clemente's mockup;
-// the spec's "Home and Explore", owner questions H1 and H2), titled "Home" large at the bar's
-// leading edge, on the bar's row (`.inlineLarge`), so the page starts right under the bar.
+// the spec's "Home and Explore", owner questions H1 and H2). Its title "Home" is hidden (kept for
+// VoiceOver, back buttons and the app switcher), so the page starts right under the bar with the
+// greeting and the role line.
 // - The web's top row (P-04) leaves the page: the "…" Progress actions are the navigation bar's
 //   item, then, a fixed space apart, the student's initials (the web's profile button), which open
 //   Profile and settings in a sheet with a close button. No wordmark: the bar isn't titled with
@@ -22,9 +23,9 @@ import SwiftUI
 // - One column, as the system's inset grouped list: each panel is a section, its heading the
 //   section's header and its card the section's rows (Weak spots, By topic and Recent a row each).
 //   What moved, and why: the mockup puts who you are preparing as, what to do and what
-//   you just did one tap from launch. So the greeting (one line), then the role row ("Preparing for",
-//   the role and the level from Your level; it opens the role choice in a sheet, HomeParts), then
-//   Recommended next step (text over its button), then Recent (the search's three newest, with
+//   you just did one tap from launch. So the greeting with the role line under it (the role and
+//   the level from Your level; it opens the role choice in a sheet, HomeParts), then
+//   Recommended next step (text over its button), then Recent (the search's two newest, with
 //   "See all" opening Search; the search's empty line with no history), then every Progress panel in the iPhone
 //   Progress order: This week, Practice, Your level (level, ladder, goal line, then the two gauges
 //   side by side), Score trend, Mock interviews, Weak spots, By topic. The next step and This week
@@ -109,10 +110,8 @@ struct ReportCardView: View {
             .onDisappear { router.showsPlan = false }
             .navigationTitle(Page.progress.label)
             #if os(iOS)
-            // iPhone: the title large at the bar's leading edge, on one row with its buttons, as
-            // Instagram's and Apple Fitness's home screens do, so the page starts right under it
-            // (clemente, 2026-10-16: "more compact at the top"). Inline in the iPad's detail column.
-            .toolbarTitleDisplayMode(isRegularWidth ? .inline : .inlineLarge)
+            // One compact bar. On iPhone the greeting takes the hidden title's place (below).
+            .toolbarTitleDisplayMode(.inline)
             #endif
             // The "…" Progress actions are the bar's trailing item (the Mac's toolbar), page-level
             // actions belonging in the toolbar (HIG toolbars). On iPhone the profile's initials follow,
@@ -144,14 +143,19 @@ struct ReportCardView: View {
             // iPhone Home (clemente's mockup): one grouped list. The greeting, the role, the next step
             // and recent work lead, then This week and Practice (decision 3) and the rest in order.
             List {
+                // One first row: the greeting, then the role and its level, which opens the role
+                // choice (the design thread's Home, 2026-10-16: no separate "Preparing for" card).
+                // Text on the page, not a card; both wrap at large text.
                 SwiftUI.Section {
-                    greeting(returning: returning, first: first)
-                        // The greeting is text on the page, not a card: no card padding above or
-                        // below it, so the first screen has room for the next step and Recent.
-                        .listRowInsets(.vertical, 0)
+                    // No gap: the role line's 44 pt target holds the space under the greeting.
+                    VStack(alignment: .leading, spacing: 0) {
+                        greetingLine(returning: returning, first: first)
+                            .fixedSize(horizontal: false, vertical: true)
+                        RoleLine(level: card.overall.level.rawValue)
+                    }
+                    .listRowInsets(.vertical, 0)
                 }
                 .listRowBackground(Color.clear)
-                RoleCard(level: card.overall.level.rawValue)
                 nextStep
                 RecentActivity(onOpenLesson: onOpenLesson)
                 ThisWeek(progress: progress)
@@ -175,12 +179,21 @@ struct ReportCardView: View {
                 }
             }
             .listStyle(.insetGrouped)
-            // The first screen is a whole page (clemente, 2026-10-16, "like Instagram"): the
-            // greeting, the role, the next step and Recent above the tab bar on a 390 x 844 phone,
-            // the rest a scroll away. The compact gaps between panels make that room.
-            .listSectionSpacing(.compact)
+            // The first screen is a whole page (clemente, 2026-10-16, "like Instagram", "show
+            // everything possible"): the greeting and role, the next step, Recent and This week
+            // above the tab bar on a 390 x 844 phone, the rest a scroll away. The design thread's
+            // spacing makes that room: 12 between sections, 28 pt headers, 14/16 card padding.
+            .listSectionSpacing(12)
+            .environment(\.defaultMinListHeaderHeight, 28)
+            // No empty band above the greeting where the hidden title was: the list's own top
+            // margin is the only gap under the bar (clemente, 2026-10-16, "show everything possible").
+            .contentMargins(.top, 4, for: .scrollContent)
             .scrollContentBackground(.hidden)
             .environment(\.panelsInList, true)
+            // The visible "Home" goes (clemente, 2026-10-16, "same here for home"); the greeting,
+            // the page's first row, wraps whole at any name and size. The title stays for
+            // VoiceOver, back buttons and the app switcher.
+            .toolbar(removing: .title)
         } else {
             cards(progress: progress, role: role, card: card, weak: weak, returning: returning, first: first, nextStep: nextStep)
         }
@@ -260,36 +273,37 @@ struct ReportCardView: View {
     /// clamp(36px, 8vw, 60px) and clamp(20px, 3.4vw, 26px).
     private func greeting(returning: Bool, first: String) -> some View {
         let big = min(60, max(36, viewport * 0.08))
-        let sub = isRegularWidth ? min(26, max(20, viewport * 0.034)) : 20
+        let sub = min(26, max(20, viewport * 0.034))
         return VStack(alignment: .leading, spacing: 8) {
-            // On iPhone the headline style under the large title "Home", so two display-size
-            // headings don't stack (the spec's Progress title decision).
-            Text(verbatim: ReportCardRules.greeting(returning: returning, first: first))
-                .font(isRegularWidth ? Font.inter(.semibold, size: big, relativeTo: .largeTitle) : TextStyle.headline.font)
-                .tracking(isRegularWidth ? -0.025 * big : TextStyle.headline.tracking)
-                .foregroundStyle(.inkStrong)
+            greetingLine(returning: returning, first: first, size: big)
                 .fixedSize(horizontal: false, vertical: true)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityHeading(.h1)
-                .accessibilityFocused($greetingFocused)
-            // iPhone: the greeting alone, one line; the role row and the next step right under it
-            // say the rest (clemente, 2026-10-16, compact top; logged in web-fixes).
-            if isRegularWidth {
-                Text(ReportCardRules.subline(returning: returning))
-                    .font(.inter(.regular, size: sub, relativeTo: .title2))
-                    .foregroundStyle(.muted)
-                    .fixedSize(horizontal: false, vertical: true)
+            Text(ReportCardRules.subline(returning: returning))
+                .font(.inter(.regular, size: sub, relativeTo: .title2))
+                .foregroundStyle(.muted)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+    }
+
+    /// The greeting itself, the page's first heading: display size on iPad and Mac; on iPhone 20 pt
+    /// semibold over the role line, the role line and the next step right under it saying the
+    /// rest (clemente, 2026-10-16, compact top; logged in web-fixes).
+    private func greetingLine(returning: Bool, first: String, size: CGFloat? = nil) -> some View {
+        Text(verbatim: ReportCardRules.greeting(returning: returning, first: first))
+            .font(.inter(.semibold, size: size ?? 20, relativeTo: size == nil ? .title3 : .largeTitle))
+            .tracking(size.map { -0.025 * $0 } ?? -0.3)
+            .foregroundStyle(.inkStrong)
+            .accessibilityAddTraits(.isHeader)
+            .accessibilityHeading(.h1)
+            .accessibilityFocused($greetingFocused)
+            .task(id: revealed) {
+                // Opening on Progress starts VoiceOver on the greeting, as a question's page does on
+                // its title; once, so coming back from another page leaves focus where the student put
+                // it. Not behind the welcome: it waits until the app shows.
+                guard revealed, !greeted else { return }
+                greeted = true
+                try? await Task.sleep(for: .milliseconds(500))
+                greetingFocused = true
             }
-        }
-        .task(id: revealed) {
-            // Opening on Progress starts VoiceOver on the greeting, as a question's page does on its
-            // title; once, so coming back from another page leaves focus where the student put it.
-            // Not behind the welcome: it waits until the app shows.
-            guard revealed, !greeted else { return }
-            greeted = true
-            try? await Task.sleep(for: .milliseconds(500))
-            greetingFocused = true
-        }
     }
 
     /// Two panels in the web's `lg:grid-cols-3`: the first spans two columns beside the third, the
@@ -476,6 +490,7 @@ private struct NextStepPanel: View {
                                 .accessibilityAddTraits(.isHeader)
                             stepContent(chosen.step, reason: chosen.reason)
                         }
+                        .listRowInsets(.homeCard)
                     }
                 }
                 .listRowBackground(Color.surface)
@@ -516,7 +531,7 @@ private struct NextStepPanel: View {
         } label: {
             HStack(spacing: 8) {
                 Text(verbatim: step.action.label)
-                Image(systemName: "arrow.right")
+                Image(icon: "lucide.arrow-right")
                     .accessibilityHidden(true)
             }
             // The web's `text-[14px]` on this one button, where the other pills are 13. It sits on
@@ -533,7 +548,8 @@ private struct NextStepPanel: View {
             }
             .frame(maxHeight: .infinity)
         } else {
-            VStack(alignment: .leading, spacing: 16) {
+            // 12 above the button in the Home list's tighter card (design thread, 2026-10-16).
+            VStack(alignment: .leading, spacing: inList ? 12 : 16) {
                 text
                 button
             }
@@ -667,7 +683,7 @@ private struct HowItWorks: View {
                 Text("How your level is worked out")
             } icon: {
                 // The web's Info at 16 px, stroke 2, in Icon Muted.
-                Image(systemName: "info.circle")
+                Image(icon: "lucide.info")
                     .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(.iconMuted)
             }
@@ -766,7 +782,7 @@ private struct WeakSpots: View {
         } label: {
             HStack(spacing: 6) {
                 Text("Study it")
-                Image(systemName: "arrow.right")
+                Image(icon: "lucide.arrow-right")
                     .font(.system(size: 12, weight: .medium))
                     .accessibilityHidden(true)
             }
@@ -858,6 +874,8 @@ private struct TopicRow: View {
     @Environment(Router.self) private var router
     @Environment(\.content) private var content
     @Environment(\.dynamicTypeSize) private var typeSize
+    /// The pill's arrow grows with its text.
+    @ScaledMetric(relativeTo: .footnote) private var arrowSize: CGFloat = 12
     @Environment(\.panelsInList) private var inList
 
     private var t: Readiness.TopicGrade { grade }
@@ -1010,8 +1028,8 @@ private struct TopicRow: View {
             } label: {
                 HStack(spacing: 6) {
                     Text(verbatim: action.label)
-                    Image(systemName: "arrow.right")
-                        .font(.system(size: 12, weight: .medium))
+                    Image(icon: "lucide.arrow-right")
+                        .font(.system(size: arrowSize, weight: .medium))
                         .accessibilityHidden(true)
                 }
             }
@@ -1019,7 +1037,7 @@ private struct TopicRow: View {
             .accessibilityLabel("\(action.label): \(t.topic)")
         } else {
             HStack(spacing: 4) {
-                Image(systemName: "checkmark")
+                Image(icon: "lucide.check")
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.levelEasy)
                     .accessibilityHidden(true)
@@ -1038,9 +1056,6 @@ private struct ConceptsNote: View {
     let text: String
     @State private var shown = false
 
-    /// Above and below the 11.5 pt line (about 14 tall): 44 pt in all.
-    private static let reach: CGFloat = 15
-
     var body: some View {
         Button {
             shown.toggle()
@@ -1053,14 +1068,12 @@ private struct ConceptsNote: View {
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 #if os(iOS)
-                // Web fix: the web's line is an 11.5 px span under 44 tall. The tap area grows to
-                // 44 pt; the layout and the look stay the line's own.
-                .padding(.vertical, Self.reach)
-                .contentShape(.rect)
-                .padding(.vertical, -Self.reach)
-                #else
-                .contentShape(.rect)
+                // Web fix: the web's line is an 11.5 px span under 44 tall. A real 44 pt frame,
+                // inside its own row (a hit shape padded past the row never gets the touch); the
+                // text keeps its size.
+                .frame(minHeight: 44, alignment: .leading)
                 #endif
+                .contentShape(.rect)
         }
         .buttonStyle(.borderless)
         .help(ReportCardRules.CONCEPTS_NOTE)
