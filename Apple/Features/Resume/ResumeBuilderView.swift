@@ -2,12 +2,10 @@ import SwiftUI
 import WebKit
 
 // src/components/resume/ResumeBuilder.tsx (FEATURES RB-02 to RB-09, RB-11): Resume Builder and
-// Networking, the gateway's editor in a first-party web view, or the web's opening and recovery
-// states. The native Resume Builder (`NativeResumeBuilder`, FEATURES RB-15 on) is built but not
-// routed yet: Resume Builder moves to it once it has the web editor's features and imports the
-// library the web view holds, so no resume seems to vanish. A DEBUG build launched with
-// `-NativeResumeBuilder` routes it natively, for checking the screens on the Mac; Release builds
-// don't have the switch.
+// Networking. Resume Builder is native (`NativeResumeBuilder`, FEATURES RB-15 on), which brings the
+// web editor's library over once as it opens (`ResumeWebImport`, RB-33), so no resume seems to
+// vanish. Networking stays the gateway's editor in a first-party web view, or the web's opening
+// and recovery states.
 //
 // One editor per window (App.tsx:220-224, `resumeVisited || resumeActive`): `ResumeEditor`, which
 // RootView owns as `@State` and injects with `.environment`, holds the opening state, the single
@@ -112,15 +110,11 @@ struct ResumeBuilderView: View {
     private var theme: ResumeEditor.Theme { colorScheme == .dark ? .dark : .light }
 
     var body: some View {
-        #if DEBUG
-        if view == .resume, NativeResumeBuilder.launchedNatively {
+        if view == .resume {
             NativeResumeBuilder()
         } else {
             webEditor
         }
-        #else
-        webEditor
-        #endif
     }
 
     private var webEditor: some View {
@@ -198,18 +192,13 @@ struct ResumeBuilderView: View {
 /// Resume Builder, native: the library ("Your resumes"), opening a resume in the native editor. On
 /// iPhone the editor covers the screen with its own stack (the design prototype's default); on iPad
 /// and Mac it is pushed on this destination's stack, beside the sidebar, with the system back
-/// button (Apple/docs/web-fixes.md, Navigation changes). Not routed yet (file header).
+/// button (Apple/docs/web-fixes.md, Navigation changes).
 struct NativeResumeBuilder: View {
     @State private var editing = false
     @Environment(\.isRegularWidth) private var regular
 
     /// Explicit, because the private state above would make the memberwise init file-private.
     init() {}
-
-    #if DEBUG
-    /// The DEBUG launch argument that routes Resume Builder natively before it ships (file header).
-    static let launchedNatively = ProcessInfo.processInfo.arguments.contains("-NativeResumeBuilder")
-    #endif
 
     var body: some View {
         ResumeLibraryView { _ in editing = true }

@@ -179,7 +179,10 @@ struct ResumeJobsSheet: View {
                         .listRowBackground(Color.card)
                 }
             } header: {
-                Text(verbatim: ResumeJobCatalog.count(shown.count, scope: scope, city: city)).textCase(nil)
+                // No count while the openings load: "0 jobs" would read as none.
+                if loading == nil || scope == .saved {
+                    Text(verbatim: ResumeJobCatalog.count(shown.count, scope: scope, city: city)).textCase(nil)
+                }
             }
         }
         .scrollContentBackground(.hidden)

@@ -29,7 +29,8 @@ import SwiftUI
 //
 // Find jobs (the bar) and the card's Tailor for job (when AI is on) open the job sheet
 // (`ResumeJobsSheet`); the tailored copy opens in the editor. The card's Preview opens
-// `ResumeLibraryPreview`, whose Edit now opens the resume.
+// `ResumeLibraryPreview`, whose Edit now opens the resume. The first time the library is ready, the
+// web editor's resumes, saved jobs and chats come over (`ResumeWebImport`), with a toast.
 
 struct ResumeLibraryView: View {
     /// Opens a resume in the editor; the library has made it the open one.
@@ -100,6 +101,11 @@ struct ResumeLibraryView: View {
             }
             .resumeToast($toast)
             .task { library.open() }
+            // The web editor's library, saved jobs and chats come over once (RB-33).
+            .task(id: library.phase) { await ResumeWebImport.shared.runOnce() }
+            .onChange(of: ResumeWebImport.shared.report) { _, report in
+                if let report { toast = ResumeToastMessage(text: report) }
+            }
     }
 
     @ViewBuilder private var content: some View {
@@ -518,6 +524,7 @@ struct ResumeLibraryView: View {
     private func delete(_ id: String) {
         do {
             try library.delete(id)
+            ResumeChatStore.shared.remove(id)
             toast = ResumeToastMessage(text: "Resume deleted.")
         } catch {
             toast = ResumeToastMessage(text: error.localizedDescription)

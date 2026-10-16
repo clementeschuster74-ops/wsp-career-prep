@@ -41,7 +41,10 @@ struct ResumeLibraryPreview: View {
                 #endif
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) {
-                        Button("Close preview", role: .cancel) { dismiss() }
+                        Button(role: .cancel) { dismiss() } label: {
+                            Label("Close preview", icon: "lucide.x")
+                        }
+                        .labelStyle(.iconOnly)
                     }
                 }
                 .safeAreaBar(edge: .bottom) { footer }
