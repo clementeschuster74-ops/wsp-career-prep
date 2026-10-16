@@ -42,16 +42,19 @@ struct RoleCard: View {
                 // One compact row (clemente, 2026-10-16: the tall green card held the next step
                 // below the fold): "Preparing for" and the role with its level, as a Settings row.
                 HStack(spacing: 8) {
-                    LabeledContent {
-                        Text(verbatim: "\(roles.role) · \(level)")
-                            .textStyle(.body)
-                            .foregroundStyle(.cardBody)
-                            .multilineTextAlignment(.trailing)
-                    } label: {
+                    // Label over value at every length: LabeledContent puts a long role
+                    // ("Investment Banking · Intern") under its label and a short one beside it, so
+                    // the row changed shape with the role (Mac check on 9a59485).
+                    VStack(alignment: .leading, spacing: 2) {
                         Text("Preparing for")
+                            .textStyle(.label)
+                            .foregroundStyle(.muted)
+                        Text(verbatim: "\(roles.role) · \(level)")
                             .textStyle(.body)
                             .foregroundStyle(.inkStrong)
                     }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     // The row opens a sheet; the chevron says there is more, as a pushed row's does.
                     Image(systemName: "chevron.forward")
                         .font(.footnote.weight(.semibold))
