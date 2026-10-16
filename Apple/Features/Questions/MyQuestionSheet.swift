@@ -161,8 +161,8 @@ final class MyQuestionModel {
 
     // Editing a field clears its error.
 
-    // Each setter stores what was typed first, so the field redraws even when the kept text is
-    // the old text (a character past the limit, a space before a point).
+    // The Question and Answer setters clamp; the sheet's `.onChange` shows the clamp in the field.
+    // `setPoint` stores what was typed first (a space before a point).
 
     func setQ(_ value: String) {
         q = MyQuestionForm.clamp(value, Progress.LIMITS.prompt)
