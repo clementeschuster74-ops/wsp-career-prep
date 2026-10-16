@@ -40,8 +40,9 @@ this question" from "you don't understand this idea".
 
 - Six destinations, as on the website: Progress (the landing page), Questions, AI Coach, Resume
   Builder, Networking, Books; plus Search, Pinned and History chats, and New conversation.
-- iPhone: a bottom tab bar (Progress, Questions, AI Coach, Search, More); Resume Builder,
-  Networking, Books, the profile and settings live under More. iPad and Mac: the website's sidebar
+- iPhone: one bottom tab bar of five equal tabs (AI Coach, Questions, Home, Explore, Search),
+  opening on Home; Resume Builder, Networking and Books live under Explore, and the profile and
+  settings open from the avatar on every tab root. iPad and Mac: the website's sidebar
   layout at Laptop L, with ⌘K search and menu commands; the Mac also has a Settings window (⌘,).
   Each navigation change from the website is listed in `Apple/docs/web-fixes.md`.
 - AI runs through the project's gateway (the same server routes the website uses, DeepSeek behind
@@ -54,7 +55,7 @@ this question" from "you don't understand this idea".
 ## Capabilities and Constraints
 
 - Same features as the website, none dropped, none added. Widgets, quick actions, Spotlight,
-  Shortcuts and the share sheet are proposals for the owner, not features.
+  Shortcuts and the backup share sheet are the approved native additions (owner, 2026-10-16).
 - Locked content: question prompts, answers, IDs, classifications, difficulty, order and
   relationships never change. Scores are out of 10; taught answers are capped at 4/10.
 - Locked meanings: Mastered, Starred and Weak are the student's own marks, never derived from the
@@ -103,3 +104,30 @@ Every screen works in light and dark, at every Dynamic Type size up to AX5, with
 are the website's `aria-label` text), Reduce Motion, 44 pt touch targets on iPhone and iPad, full
 keyboard use with a visible focus ring on iPad and Mac, and from a 320 pt wide iPhone to a large
 Mac window, in portrait and landscape.
+
+## Product Research
+
+A check of the app against a four-step mobile design process (2026-10-16); full report with
+sources in the project's shared files, `product-report/README.md`.
+
+- **Why a phone.** Students prep in 5 to 15 minute gaps and must say answers out loud: the app
+  opens on Home with a next step, the question card is a swipe deck, speech runs on the device,
+  and the whole bank and progress work offline.
+- **Competitors.** IB IQ, Superday AI and BankingDojo all offer 1,000+ questions, AI mocks and
+  progress; WSP matches them on features and wins on content authority (its own curriculum,
+  per-role frequency, concept tagging) and honest scoring. The pattern they lean on that this app
+  surfaces least on iPhone is a daily return hook; the approved widget is its place.
+- **Personas (assumptions until tested).** Primary: an undergraduate recruiting for an IB summer
+  analyst role, studying on a phone between classes. Also: an MBA candidate before a PE superday
+  (Paper LBO, mocks), a career switcher studying by plan on iPad or Mac, and the night-before
+  reviewer of Starred and Weak questions.
+- **Shortest path.** A returning student reaches a question in three taps (Home, Next step,
+  card); mock setup is the deepest key path.
+- **Gaps.** AI needs a gateway address typed into Profile › Gateway, so a fresh install has no AI
+  (a shipped build needs a default hosted gateway; owner decision). No real student has used the
+  app, and there is no real-device or TestFlight build until a Developer team exists. Spacing has
+  no declared 8 pt scale in `Apple/DESIGN.md`; Increase Contrast has no token variants.
+- **Next, in order.** Developer team and TestFlight; decide the shipped AI connection; five
+  usability sessions with Wall Street Prep Select students (answer an Always-asked question out
+  loud, review Weak questions, start a mock); daily-question widget in goal 3; write the spacing
+  scale down without re-spacing screens.
