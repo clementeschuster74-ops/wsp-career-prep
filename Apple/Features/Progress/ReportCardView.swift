@@ -13,7 +13,8 @@ import SwiftUI
 // topic).
 //
 // iPhone presentation, against the web at 375 px: this page is the Home tab (clemente's mockup;
-// the spec's "Home and Explore", owner questions H1 and H2), titled "Home" as a large title.
+// the spec's "Home and Explore", owner questions H1 and H2), titled "Home" large at the bar's
+// leading edge, on the bar's row (`.inlineLarge`), so the page starts right under the bar.
 // - The web's top row (P-04) leaves the page: the "…" Progress actions are the navigation bar's
 //   item, then, a fixed space apart, the student's initials (the web's profile button), which open
 //   Profile and settings in a sheet with a close button. No wordmark: the bar isn't titled with
@@ -21,8 +22,8 @@ import SwiftUI
 // - One column, as the system's inset grouped list: each panel is a section, its heading the
 //   section's header and its card the section's rows (Weak spots, By topic and Recent a row each).
 //   What moved, and why: the mockup puts who you are preparing as, what to do and what
-//   you just did one tap from launch. So the greeting, then the role card ("Preparing for", the
-//   role, the level from Your level, a row on Brand; it opens the role choice in a sheet, HomeParts), then
+//   you just did one tap from launch. So the greeting (one line), then the role row ("Preparing for",
+//   the role and the level from Your level; it opens the role choice in a sheet, HomeParts), then
 //   Recommended next step (text over its button), then Recent (the search's three newest, with
 //   "See all" opening Search; the search's empty line with no history), then every Progress panel in the iPhone
 //   Progress order: This week, Practice, Your level (level, ladder, goal line, then the two gauges
@@ -108,8 +109,10 @@ struct ReportCardView: View {
             .onDisappear { router.showsPlan = false }
             .navigationTitle(Page.progress.label)
             #if os(iOS)
-            // The tab root's large title on iPhone; inline in the iPad's detail column.
-            .navigationBarTitleDisplayMode(isRegularWidth ? .inline : .large)
+            // iPhone: the title large at the bar's leading edge, on one row with its buttons, as
+            // Instagram's and Apple Fitness's home screens do, so the page starts right under it
+            // (clemente, 2026-10-16: "more compact at the top"). Inline in the iPad's detail column.
+            .toolbarTitleDisplayMode(isRegularWidth ? .inline : .inlineLarge)
             #endif
             // The "…" Progress actions are the bar's trailing item (the Mac's toolbar), page-level
             // actions belonging in the toolbar (HIG toolbars). On iPhone the profile's initials follow,
@@ -143,6 +146,9 @@ struct ReportCardView: View {
             List {
                 SwiftUI.Section {
                     greeting(returning: returning, first: first)
+                        // The greeting is text on the page, not a card: no card padding above or
+                        // below it, so the first screen has room for the next step and Recent.
+                        .listRowInsets(.vertical, 0)
                 }
                 .listRowBackground(Color.clear)
                 RoleCard(level: card.overall.level.rawValue)
@@ -169,6 +175,10 @@ struct ReportCardView: View {
                 }
             }
             .listStyle(.insetGrouped)
+            // The first screen is a whole page (clemente, 2026-10-16, "like Instagram"): the
+            // greeting, the role, the next step and Recent above the tab bar on a 390 x 844 phone,
+            // the rest a scroll away. The compact gaps between panels make that room.
+            .listSectionSpacing(.compact)
             .scrollContentBackground(.hidden)
             .environment(\.panelsInList, true)
         } else {
@@ -262,10 +272,14 @@ struct ReportCardView: View {
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityHeading(.h1)
                 .accessibilityFocused($greetingFocused)
-            Text(ReportCardRules.subline(returning: returning))
-                .font(.inter(.regular, size: sub, relativeTo: .title2))
-                .foregroundStyle(.muted)
-                .fixedSize(horizontal: false, vertical: true)
+            // iPhone: the greeting alone, one line; the role row and the next step right under it
+            // say the rest (clemente, 2026-10-16, compact top; logged in web-fixes).
+            if isRegularWidth {
+                Text(ReportCardRules.subline(returning: returning))
+                    .font(.inter(.regular, size: sub, relativeTo: .title2))
+                    .foregroundStyle(.muted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .task(id: revealed) {
             // Opening on Progress starts VoiceOver on the greeting, as a question's page does on its
@@ -431,6 +445,7 @@ private struct NextStepPanel: View {
 
     @Environment(Router.self) private var router
     @Environment(\.content) private var content
+    @Environment(\.panelsInList) private var inList
 
     private struct Asked: Equatable {
         let body: String
@@ -443,11 +458,29 @@ private struct NextStepPanel: View {
         let cached = NextStep.cachedPick(body_)?.pick
         let pick: (id: String?, reason: String?) =
             asked?.body == body_ ? (asked?.pickId, asked?.reason) : (cached?.id, cached?.reason)
-        Panel(title: "Recommended next step", action: { EmptyView() }, content: {
-            if let chosen = ReportCardRules.recommended(steps, pickId: pick.id, reason: pick.reason) {
-                stepContent(chosen.step, reason: chosen.reason)
+        let chosen = ReportCardRules.recommended(steps, pickId: pick.id, reason: pick.reason)
+        Group {
+            if !inList {
+                Panel(title: "Recommended next step", action: { EmptyView() }, content: {
+                    if let chosen { stepContent(chosen.step, reason: chosen.reason) }
+                })
+            } else {
+                // The iPhone Home list (the prototype's compact top): the heading is the card's Brand kicker, not
+                // a header row above it, still a heading to VoiceOver.
+                SwiftUI.Section {
+                    if let chosen {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Recommended next step")
+                                .font(.inter(.semibold, size: 13, relativeTo: .footnote))
+                                .foregroundStyle(.brand)
+                                .accessibilityAddTraits(.isHeader)
+                            stepContent(chosen.step, reason: chosen.reason)
+                        }
+                    }
+                }
+                .listRowBackground(Color.surface)
             }
-        })
+        }
         .task(id: body_) {
             if NextStep.cachedPick(body_) != nil { return }
             try? await Task.sleep(for: .seconds(1))

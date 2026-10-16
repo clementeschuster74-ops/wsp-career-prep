@@ -32,9 +32,9 @@ extension Page {
         case .progress: Image(systemName: "house")
         case .questions: Image(icon: "lucide.library-big")
         case .coach: Image(icon: "web.coach-mark")
-        case .resume: Image(systemName: "doc.text")
+        case .resume: Image(icon: "lucide.file-text")
         case .networking: Image(icon: "lucide.users-round")
-        case .books: Image(systemName: "book")
+        case .books: Image(icon: "lucide.book-open")
         }
     }
 
@@ -56,4 +56,8 @@ extension Page {
         case .resume, .networking, .books: false
         }
     }
+
+    /// The iPhone tab bar's order, before Explore and Search: Home in the centre as the key action
+    /// (clemente, 2026-10-16). The iPad and Mac sidebar keep the web's order, Home first.
+    static let phoneTabs: [Page] = [.coach, .questions, .progress]
 }
