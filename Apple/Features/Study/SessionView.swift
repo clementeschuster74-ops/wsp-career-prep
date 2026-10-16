@@ -35,7 +35,8 @@ import SwiftUI
 // the session title truncating, the "1 of 10" pill) is the system navigation bar
 // (`.coachBreadcrumb`; Apple's guidelines: the system back button and edge swipe at every depth):
 // Back pops one level (to the start screen or the Study library), with the rest of the stack in its
-// long-press list; the session title is the inline title (the Mac's window title); and the pill is
+// long-press list; the session title is the inline title (the Mac's window title; on iPhone, where
+// the bar truncates it, it also opens the page in full, wrapping); and the pill is
 // the bar's primary action at every width, showing and hiding "In this session", the screen's
 // inspector (SessionRail's SessionRailButton and SessionRailInspector). "AI Coach" is the AI Coach
 // tab or sidebar item.
@@ -725,11 +726,22 @@ private struct SessionScreen: View {
         ScrollViewReader { proxy in
             ScrollView {
                 VStack(spacing: 0) {
+                    if !regular {
+                        // The title the phone's bar truncates, in full and wrapping.
+                        Text(model.title)
+                            .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
+                            .foregroundStyle(.inkStrong)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.horizontal, 4)
+                            .padding(.top, 16)
+                            .accessibilityAddTraits(.isHeader)
+                    }
                     thread
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { column = $0 }
                         .padding(.horizontal, 4)
-                        .padding(.top, 32)
+                        .padding(.top, regular ? 32 : 16)
                         .padding(.bottom, 24)
                         .frame(maxWidth: 720)
                         .frame(maxWidth: .infinity)
