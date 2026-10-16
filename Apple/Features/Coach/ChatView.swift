@@ -454,6 +454,8 @@ struct ChatView: View {
     /// (iPad keeps a visited destination alive while hidden).
     @State private var visible = false
     @State private var copied = 0
+    /// The conversation column's width, for the student's bubbles.
+    @State private var column: CGFloat = 0
     /// Where the conversation is scrolled, for Jump to latest message.
     @State private var position = ScrollPosition(edge: .bottom)
     /// Scrolled up more than a screen from the end.
@@ -492,8 +494,8 @@ struct ChatView: View {
         .background(.page)
         // The web's Ask breadcrumb as the navigation bar ("Chat"), with the Coach header's New chat
         // as its primary action.
-        .coachBreadcrumb(.ask) {
-            if case .ready = model.status { newChat }
+        .coachBreadcrumb(.ask, showsTrailing: model.status != .loading && model.status != .unavailable) {
+            newChat
         }
         .task {
             model.studentContext = { [progress, goals, learner, roles, catalog] in
@@ -573,6 +575,12 @@ struct ChatView: View {
     // MARK: Conversation (C-33)
 
     private var general: Bool { model.questionId == nil }
+
+    /// The student's bubble: at most 68% of the column (38rem); 88% on phones, as in study sessions.
+    private var bubbleMax: CGFloat {
+        guard column > 0 else { return .infinity }
+        return regular ? min(column * 0.68, 608) : column * 0.88
+    }
     private var empty: Bool { model.messages.isEmpty && !model.replying }
 
     private var conversation: some View {
@@ -591,7 +599,7 @@ struct ChatView: View {
                     emptyHeading
                 }
                 ForEach(model.messages) { message in
-                    MessageRow(message: message, copied: $copied)
+                    MessageRow(message: message, copied: $copied, bubbleMax: bubbleMax)
                         .transition(Motion.transition(reduceMotion: reduceMotion))
                 }
                 if model.replying {
@@ -607,6 +615,7 @@ struct ChatView: View {
             }
             .motion(Motion.reveal, value: model.messages.count)
             .frame(maxWidth: 820)
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { column = $0 }
             .padding(.horizontal, gutter)
             .padding(.vertical, 16)
             .frame(maxWidth: .infinity)
@@ -827,6 +836,7 @@ struct CoachLoading: View {
 private struct MessageRow: View {
     let message: CoachChats.Message
     @Binding var copied: Int
+    let bubbleMax: CGFloat
 
     var body: some View {
         switch message.role {
@@ -840,14 +850,14 @@ private struct MessageRow: View {
                         .accessibilityLabel("Attached files: \(parts.files.map(\.name).joined(separator: ", "))")
                 }
                 Text(parts.message)
-                    .textStyle(.body)
+                    .font(.inter(.regular, size: 16, relativeTo: .body))
                     .foregroundStyle(.ink)
                     .textSelection(.enabled)
-                    .padding(.horizontal, 14)
-                    .padding(.vertical, 10)
-                    .background(.row, in: .rect(cornerRadius: 18))
+                    .padding(.horizontal, 16)
+                    .padding(.vertical, 11)
+                    .background(.row, in: .rect(cornerRadius: 16, style: .continuous))
             }
-            .padding(.leading, 48)
+            .frame(maxWidth: bubbleMax, alignment: .trailing)
             .frame(maxWidth: .infinity, alignment: .trailing)
             .accessibilityElement(children: .combine)
         case .assistant:
@@ -859,11 +869,11 @@ private struct MessageRow: View {
                     copied += 1
                 } label: {
                     Image(systemName: "doc.on.doc")
+                        .foregroundStyle(.iconMuted)
                         .frame(width: 44, height: 44)
                         .contentShape(.rect)
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(.iconMuted)
+                .buttonStyle(.borderless)
                 .accessibilityLabel("Copy response")
                 .help("Copy response")
                 .padding(.leading, -12)
@@ -916,7 +926,7 @@ struct CoachRichText: View {
                 }
             }
         }
-        .textStyle(.body)
+        .font(.inter(.regular, size: 16, relativeTo: .body))
         .foregroundStyle(.ink)
         .lineSpacing(4)
         .tint(.brand)

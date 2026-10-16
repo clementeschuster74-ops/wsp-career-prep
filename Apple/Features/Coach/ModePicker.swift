@@ -3,9 +3,9 @@ import SwiftUI
 // Port of src/components/coach/ModePicker.tsx (FEATURES C-22, C-23, C-53).
 //
 // SessionPicker: the Sessions place's type picker, in the composer where a chat app keeps its model
-// picker: the web's pill (brand icon, name, muted chevron; 36 pt, 1 pt control border, capsule,
-// surface fill) opening a menu of Study and Mock interview with a Bankers' Green check on the
-// current type. The web's hover fill is the system's pointer highlight on iPad. Unlike the web, the
+// picker: the web's pill (brand icon, name, muted chevron in the shared `outlineButton`, Control
+// Border; 36 pt on the Mac, 44 on iPhone and iPad) opening a menu of Study and Mock interview with a
+// Bankers' Green check on the current type. The web's hover fill is the system's pointer highlight. Unlike the web, the
 // menu has no Chat (clemente, 2026-10-15: the picker is only for Study and Mock; the switch above is
 // the way to the Chat), so C-53 is not ported.
 // ModeLabel: inside a conversation the mode is fixed; the composer shows it as a quiet label.
@@ -74,13 +74,11 @@ struct SessionPicker: View {
             }
         }
         .menuStyle(.button)
-        .buttonStyle(.plain)
+        // The shared outline in Control Border: the system's press, pointer hover and Mac focus ring.
+        .outlineButton(.capsule, border: .controlBorder)
         .menuIndicator(.hidden)
         .menuOrder(.fixed)
         .fixedSize(horizontal: false, vertical: true)
-        #if os(iOS)
-        .hoverEffect(.highlight)
-        #endif
         .motion(Motion.reveal, value: value)
         .accessibilityLabel("Session type: \(current.name)")
         .sensoryFeedback(.selection, trigger: value)
@@ -115,14 +113,6 @@ struct SessionPicker: View {
                 .foregroundStyle(.iconMuted)
                 .frame(width: 16, height: 16)
         }
-        .padding(.leading, 12)
-        .padding(.trailing, 8)
-        .frame(minHeight: 36)
-        .background(.surface, in: Capsule())
-        .overlay(Capsule().strokeBorder(.controlBorder, lineWidth: 1))
-        // The pill is 36 pt tall; its hit area is 44 pt, as the web's ::after keeps.
-        .frame(minHeight: 44)
-        .contentShape(Rectangle())
     }
 }
 

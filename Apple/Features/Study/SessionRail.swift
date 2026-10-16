@@ -298,7 +298,11 @@ private struct RailContent: View {
                 .monospacedDigit()
                 .contentTransition(.numericText())
                 .motion(Motion.morph, value: props.status)
-            Meter(fraction: SessionRail.fraction(props.syllabus, props.status))
+            // The understood bar; the summary line above says the same, so VoiceOver skips it.
+            ProgressView(value: SessionRail.fraction(props.syllabus, props.status))
+                .progressViewStyle(MeterStyle(track: .tab))
+                .motion(Motion.morph, value: SessionRail.fraction(props.syllabus, props.status))
+                .accessibilityHidden(true)
                 .padding(.top, 2)
         }
     }
@@ -340,25 +344,6 @@ private struct RailContent: View {
         .overlay(alignment: .top) {
             Rectangle().fill(.cardBorder).frame(height: 1)
         }
-    }
-}
-
-/// The understood bar; the summary line above says the same, so VoiceOver skips it.
-private struct Meter: View {
-    let fraction: Double
-
-    var body: some View {
-        Capsule()
-            .fill(.tab)
-            .overlay(alignment: .leading) {
-                GeometryReader { g in
-                    Capsule().fill(.meter).frame(width: g.size.width * fraction)
-                }
-            }
-            .frame(height: 6)
-            .clipShape(Capsule())
-            .motion(Motion.morph, value: fraction)
-            .accessibilityHidden(true)
     }
 }
 
@@ -481,7 +466,7 @@ private struct ConversationRow: View {
             .contentShape(.rect(cornerRadius: 6))
         }
         // The system's press and focus effect, and (iPad) its pointer highlight for the web's hover.
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         #if os(iOS)
         .hoverEffect(.highlight)
         #endif

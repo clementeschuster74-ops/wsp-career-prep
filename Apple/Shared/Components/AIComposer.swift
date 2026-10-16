@@ -620,7 +620,7 @@ struct AIComposer: View {
                 .contentShape(.circle)
         }
         .menuStyle(.button)
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         .menuIndicator(.hidden)
         .fixedSize()
         .accessibilityLabel("Coach actions")
@@ -665,10 +665,9 @@ struct ComposerFileChips: View {
 
     var body: some View {
         if !files.isEmpty {
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: 6) { chips }
-                VStack(alignment: .leading, spacing: 6) { chips }
-            }
+            // The web's flex-wrap, 6 px (AIComposer.css:394-398): removing one moves no other row.
+            Flow(spacing: 6) { chips }
+                .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .contain)
             .accessibilityLabel("Attached files")
         }
@@ -690,12 +689,12 @@ struct ComposerFileChips: View {
                 } label: {
                     // Lucide X at 16 px.
                     Image(systemName: "xmark")
-                        .font(.system(size: 15, weight: .medium))
+                        .font(.system(size: 16, weight: .medium))
                         .foregroundStyle(.inkStrong)
                         .frame(minWidth: 44, minHeight: 44)
                         .contentShape(.capsule)
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(.borderless)
                 .accessibilityLabel("Remove \(file.name)")
                 .help("Remove \(file.name)")
                 #if os(iOS)

@@ -478,7 +478,7 @@ private struct SessionPickUpRow: View {
             .contentShape(Rectangle())
         }
         // The system's press and focus effect, and (iPad) its pointer highlight for the web's hover.
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         #if os(iOS)
         .hoverEffect(.highlight)
         #endif
@@ -516,17 +516,8 @@ private struct SessionPickUpRow: View {
                 .font(.inter(.regular, size: 12, relativeTo: .caption))
                 .monospacedDigit()
                 .foregroundStyle(.cardBody)
-            Capsule()
-                .fill(Color.tab)
-                .frame(height: 6)
-                .overlay(alignment: .leading) {
-                    GeometryReader { geometry in
-                        Capsule()
-                            .fill(Color.meter)
-                            .frame(width: geometry.size.width * min(max(item.share, 0), 1))
-                    }
-                }
-                .clipShape(Capsule())
+            ProgressView(value: item.share)
+                .progressViewStyle(MeterStyle(track: .tab))
                 .accessibilityHidden(true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -576,7 +567,7 @@ private struct SessionForYouCard: View {
             .contentShape(.rect(cornerRadius: 12, style: .continuous))
         }
         // The system's press and focus effect, and (iPad) its pointer highlight for the web's hover.
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         #if os(iOS)
         .hoverEffect(.highlight)
         #endif

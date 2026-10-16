@@ -23,7 +23,7 @@ import SwiftUI
 //
 // Native touches: the system's Liquid Glass popover and sheet, `.sensoryFeedback(.selection)` on a
 // pick, the badge's count rolls (`.numericText()`); chips fade in and out, none of it with Reduce
-// Motion. `FilterFlow` is the one custom piece: SwiftUI has no wrapping layout.
+// Motion. The wrapping lines are the shared `Flow`.
 
 // MARK: - Inputs and copy
 
@@ -137,7 +137,7 @@ struct FilterMenu: View {
     @State private var open = false
 
     var body: some View {
-        FilterFlow(spacing: 8) {
+        Flow(spacing: 8) {
             filtersButton
             ForEach(chips) { chip in
                 FilterChipButton(chip: chip).transition(.opacity)
@@ -361,8 +361,9 @@ private struct FilterList: View {
             .contentShape(Rectangle())
         }
         #if os(macOS)
-        // A Form draws a push button otherwise; the row is the target.
-        .buttonStyle(.plain)
+        // A Form draws a push button otherwise; the row is the target, borderless keeping the
+        // focus ring.
+        .buttonStyle(.borderless)
         #endif
         .accessibilityAddTraits(on ? .isSelected : [])
     }
@@ -379,10 +380,10 @@ struct FilterButtons: View {
     let onStarred: () -> Void
 
     var body: some View {
-        FilterFlow(spacing: 8) {
+        Flow(spacing: 8) {
             ForEach(facets) { f in
                 // Its options wrap as they need to, so a facet never flips between a row and a column.
-                FilterFlow(spacing: 6) { options(f) }
+                Flow(spacing: 6) { options(f) }
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel(Text(verbatim: f.label))
             }
@@ -433,53 +434,6 @@ struct ChipLabelStyle: LabelStyle {
 
 extension LabelStyle where Self == ChipLabelStyle {
     static var chip: ChipLabelStyle { ChipLabelStyle() }
-}
-
-// MARK: - Layout
-
-/// Lays the controls out left to right, centered on each line, and wraps them (the web's
-/// `flex flex-wrap items-center`), here and in the question page's Browsing line. One wider than
-/// the line gets the line's width.
-struct FilterFlow: Layout {
-    var spacing: CGFloat
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        arrange(proposal.width ?? .infinity, subviews).size
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        for (view, frame) in zip(subviews, arrange(bounds.width, subviews).frames) {
-            view.place(at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY), proposal: ProposedViewSize(frame.size))
-        }
-    }
-
-    private func arrange(_ width: CGFloat, _ subviews: Subviews) -> (frames: [CGRect], size: CGSize) {
-        var lines: [[(index: Int, size: CGSize)]] = [[]]
-        var lineWidth: CGFloat = 0
-        for (index, view) in subviews.enumerated() {
-            var size = view.sizeThatFits(.unspecified)
-            if size.width > width { size = view.sizeThatFits(ProposedViewSize(width: width, height: nil)) }
-            if lineWidth > 0 && lineWidth + size.width > width {
-                lines.append([])
-                lineWidth = 0
-            }
-            lines[lines.count - 1].append((index: index, size: size))
-            lineWidth += size.width + spacing
-        }
-        var frames = Array(repeating: CGRect.zero, count: subviews.count)
-        var y: CGFloat = 0, widest: CGFloat = 0
-        for line in lines where !line.isEmpty {
-            let height = line.map { $0.size.height }.max() ?? 0
-            var cursor: CGFloat = 0
-            for item in line {
-                frames[item.index] = CGRect(x: cursor, y: y + (height - item.size.height) / 2, width: item.size.width, height: item.size.height)
-                cursor += item.size.width + spacing
-            }
-            widest = max(widest, cursor - spacing)
-            y += height + spacing
-        }
-        return (frames, CGSize(width: max(widest, 0), height: max(y - spacing, 0)))
-    }
 }
 
 // MARK: - Preview

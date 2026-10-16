@@ -53,4 +53,13 @@ struct CoachMarkTests {
         }
         #expect(!wide.contains(CGPoint(x: 15.5, y: 17)))
     }
+
+    /// The tab and sidebar use the mark's symbol (make-symbols.py), which the catalog must carry.
+    @Test func theSymbolExists() {
+        #if canImport(UIKit)
+        #expect(UIImage(named: "web.coach-mark") != nil)
+        #else
+        #expect(NSImage(named: "web.coach-mark") != nil)
+        #endif
+    }
 }

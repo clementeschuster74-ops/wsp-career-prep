@@ -196,7 +196,14 @@ struct QuestionRow: View {
                 }
             }
         }
+        #if os(macOS)
+        // Borderless keeps the Mac's focus ring. The phone keeps the plain button: under
+        // `.borderless` the Mac measured the chip 2.8 pt off once the wordings opened (P-67, the
+        // frame-stability test); why the system style moves it isn't known.
+        .buttonStyle(.borderless)
+        #else
         .buttonStyle(.plain)
+        #endif
         .focused($rowFocused)
         .accessibilityValue(Text(verbatim: quickOpen ? "Expanded" : "Collapsed"))
         // The swipe actions and the context menu's marks, for VoiceOver.
@@ -401,7 +408,7 @@ private struct RowMeta: View {
     let onWays: () -> Void
 
     var body: some View {
-        MetaFlow(rowSpacing: 6) {
+        Flow(spacing: 12, rowSpacing: 6) {
             QuestionMetaLine(question: question, tier: tier, hideWays: true)
             if let score {
                 HStack(spacing: 6) {

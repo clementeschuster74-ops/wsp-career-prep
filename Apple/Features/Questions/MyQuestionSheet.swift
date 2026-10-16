@@ -165,13 +165,11 @@ final class MyQuestionModel {
     // the old text (a character past the limit, a space before a point).
 
     func setQ(_ value: String) {
-        q = value
         q = MyQuestionForm.clamp(value, Progress.LIMITS.prompt)
         errors[.q] = nil
     }
 
     func setA(_ value: String) {
-        a = value
         a = MyQuestionForm.clamp(value, Progress.LIMITS.answer)
         errors[.a] = nil
     }
@@ -300,8 +298,17 @@ struct MyQuestionSheet: View {
     /// The fields' text: the web's 14 px, 16 px on phones.
     private var fieldFont: Font { .inter(.regular, size: regular ? 14 : 16, relativeTo: regular ? .subheadline : .body) }
 
+    /// What the Question and Answer fields show, as typed. The model clamps; `.onChange` puts the
+    /// clamped text back in a later update, which the field shows (clamped in the same update, it
+    /// would equal the last render's text and the field would keep the extra characters).
+    @State private var qText: String
+    @State private var aText: String
+
     init(question: Progress.MyQuestion? = nil) {
-        _model = State(initialValue: MyQuestionModel(question: question))
+        let model = MyQuestionModel(question: question)
+        _model = State(initialValue: model)
+        _qText = State(initialValue: model.q)
+        _aText = State(initialValue: model.a)
     }
 
     var body: some View {
@@ -408,23 +415,29 @@ struct MyQuestionSheet: View {
     private var questionField: some View {
         TextField(
             "Question",
-            text: Binding(get: { model.q }, set: { model.setQ($0) }),
+            text: $qText,
             prompt: Text("As an interviewer would ask it").foregroundStyle(Color.placeholder),
             axis: .vertical
         )
         // The web's two-row textarea, growing with the text.
         .lineLimit(2...)
         .labelsHidden()
+        // Hidden, the title isn't spoken; VoiceOver would hear only the prompt.
+        .accessibilityLabel("Question")
         .font(fieldFont)
         .foregroundStyle(.ink)
         .focused($focus, equals: .q)
         .accessibilityHint(model.errors[.q] ?? "")
+        .onChange(of: qText) { _, text in
+            model.setQ(text)
+            if model.q != text { qText = model.q }
+        }
     }
 
     /// A `TextEditor`, so Return breaks lines on the Mac too. It has no prompt, so the web's
     /// placeholder sits where its first line starts (the editor's own text insets).
     private var answerField: some View {
-        TextEditor(text: Binding(get: { model.a }, set: { model.setA($0) }))
+        TextEditor(text: $aText)
             .font(fieldFont)
             .foregroundStyle(.ink)
             .scrollContentBackground(.hidden)
@@ -445,6 +458,10 @@ struct MyQuestionSheet: View {
             }
             .accessibilityLabel("Answer")
             .accessibilityHint(model.errors[.a] ?? "")
+            .onChange(of: aText) { _, text in
+                model.setA(text)
+                if model.a != text { aText = model.a }
+            }
     }
 
     private var pointsSection: some View {
@@ -490,6 +507,7 @@ struct MyQuestionSheet: View {
                 axis: .vertical
             )
             .labelsHidden()
+            .accessibilityLabel("Key points (optional)")
             .font(fieldFont)
             .foregroundStyle(.ink)
             .focused($focus, equals: .point(point.id))

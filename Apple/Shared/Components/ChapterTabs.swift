@@ -113,7 +113,7 @@ struct ChapterTabs: View {
                         .tag(choice)
                 }
             }
-            .systemSelect()
+            .systemSelect("Topic", value: ChapterTabRules.optionLabel(label(shown), count: number(shown)))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

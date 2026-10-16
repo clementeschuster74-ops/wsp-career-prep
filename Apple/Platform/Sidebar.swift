@@ -171,7 +171,7 @@ struct Sidebar: View {
             .contentShape(.rect)
         }
         // Its own hit area, not the whole row's, as the chat rows' "…" buttons need.
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         .popover(
             isPresented: Binding(get: { panel == p }, set: { if !$0, panel == p { panel = nil } }),
             arrowEdge: .trailing
@@ -198,6 +198,7 @@ struct Sidebar: View {
                 pin: pin,
                 focus: $focus
             )
+            .listRowBackground(chatRowBackground(active: isActive(row)))
             .swipeActions(edge: .trailing) {
                 if let pin {
                     PinItem(pinned: row.pinned, pin: pin).tint(.brand)
@@ -382,7 +383,7 @@ private struct ProfileSettingsLink: View {
         SettingsLink {
             ProfileAvatar(name: name)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         .accessibilityLabel("\(name), \(roleStore.role): profile and settings")
         .help("Profile and settings")
     }
@@ -392,7 +393,8 @@ private struct ProfileSettingsLink: View {
 // MARK: - Rows
 
 /// A chat, study session or mock in the sidebar (and the iPhone Search tab): its title,
-/// left-aligned, in medium Ink Strong while it's open. A chat also has a "…" button that opens Pin
+/// left-aligned, in Ink Strong on Row Tint while it's open (`chatRowBackground`), one weight so
+/// opening it never reflows the title. A chat also has a "…" button that opens Pin
 /// or Unpin (on hover or keyboard focus on the Mac, always on touch screens) and the same item in
 /// its context menu, with a pin mark while pinned. The list draws the row; the button keeps its own
 /// hit area so the "…" button beside it gets its taps.
@@ -410,15 +412,14 @@ struct ChatListRow: View {
     var body: some View {
         Button(action: open) {
             Text(row.title)
-                .font(.inter(active ? .medium : .regular, size: 14, relativeTo: .body))
+                .font(.inter(.regular, size: 14, relativeTo: .body))
                 .foregroundStyle(active ? Color.inkStrong : .ink)
                 .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
-                .padding(.leading, 16)
                 .padding(.trailing, pin == nil ? 16 : 44)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(.rect)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(.borderless)
         .accessibilityAddTraits(active ? [.isSelected] : [])
         .overlay(alignment: .trailing) {
             if let pin { more(pin) }
@@ -452,7 +453,7 @@ struct ChatListRow: View {
                     .contentShape(.rect(cornerRadius: 8))
             }
             .menuStyle(.button)
-            .buttonStyle(.plain)
+            .buttonStyle(.borderless)
             .menuIndicator(.hidden)
             .fixedSize()
             .focused(focus, equals: .more(row.id))
@@ -462,6 +463,12 @@ struct ChatListRow: View {
         .frame(width: 44, height: 44)
         .motion(Motion.feedback, value: showsMore)
     }
+}
+
+/// The open chat's Row Tint, as the web's `bg-row` (Sidebar.tsx:225), as the list's row background
+/// so the title keeps its place.
+private func chatRowBackground(active: Bool) -> some View {
+    RoundedRectangle(cornerRadius: 8).fill(active ? Color.row : .clear)
 }
 
 /// Pin or Unpin, with Lucide's Pin and PinOff.
@@ -498,8 +505,6 @@ struct ChatPanelView: View {
     let groups: [Sidebar.HistoryGroup]
     var isActive: (Sidebar.Row) -> Bool = { _ in false }
     let onChoose: (Sidebar.Row) -> Void
-
-    @State private var height: CGFloat = 0
 
     var body: some View {
         let shown = groups.filter { !$0.rows.isEmpty }
@@ -548,10 +553,12 @@ struct ChatPanelView: View {
                 }
             }
             .padding(8)
-            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height = $0 }
         }
         .scrollBounceBehavior(.basedOnSize)
-        .frame(width: 320, height: min(max(height, 52), 520))
+        // The popover takes the list's own height up to the web's 520 (Sidebar.tsx:60-70), from
+        // the scroll view's ideal size, so it opens at its size and never resizes.
+        .frame(width: 320)
+        .frame(maxHeight: 520)
         .presentationCompactAdaptation(.popover)
     }
 }
@@ -657,16 +664,18 @@ struct ChatHistorySections: View {
     private func rows(_ rows: [Sidebar.Row]) -> some View {
         ForEach(rows) { row in
             let pin: (() -> Void)? = row.kind == .chat ? { self.pin(row) } : nil
+            let active = Sidebar.isActive(row, page: router.page, top: router.paths[.coach]?.last)
             ChatListRow(
                 row: row,
-                active: Sidebar.isActive(row, page: router.page, top: router.paths[.coach]?.last),
+                active: active,
                 open: { Sidebar.open(row, router: router, bridge: bridge, openLesson: onOpenLesson) },
                 pin: pin,
                 focus: $focus
             )
-            .listRowInsets(EdgeInsets())
+            // The list's own leading inset is zero here, so the titles keep the web's 16 pt (px-4).
+            .listRowInsets(EdgeInsets(top: 0, leading: 16, bottom: 0, trailing: 0))
             .listRowSeparator(.hidden)
-            .listRowBackground(Color.clear)
+            .listRowBackground(chatRowBackground(active: active))
             .swipeActions(edge: .trailing) {
                 if let pin {
                     PinItem(pinned: row.pinned, pin: pin).tint(.brand)
