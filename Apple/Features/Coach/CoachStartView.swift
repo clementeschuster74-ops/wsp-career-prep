@@ -120,6 +120,9 @@ struct CoachStartView: View {
             viewport = max(0, height)
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        // When the keyboard shrinks the room, the end stays in view: the starters keep sitting on
+        // the composer and the greeting scrolls off the top, never a starter cut under the bar.
+        .defaultScrollAnchor(.bottom, for: .sizeChanges)
         .scrollDismissesKeyboard(.interactively)
         .safeAreaBar(edge: .bottom, spacing: 0) { dock }
         .background(.page)

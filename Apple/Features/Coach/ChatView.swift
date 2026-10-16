@@ -1310,7 +1310,8 @@ struct CoachRichText: View {
             }
             if let open = math {
                 if line.hasSuffix("$$") {
-                    blocks.append(.math((open + [String(line.dropLast(2))]).joined(separator: " ")))
+                    blocks.append(.math((open + [String(line.dropLast(2))]).joined(separator: "\n")
+                        .trimmingCharacters(in: .whitespacesAndNewlines)))
                     math = nil
                 } else {
                     math = open + [line]
@@ -1342,7 +1343,7 @@ struct CoachRichText: View {
             }
         }
         if let code { blocks.append(.code(code.joined(separator: "\n"))) }
-        if let math { blocks.append(.math(math.joined(separator: " "))) }
+        if let math { blocks.append(.math(math.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines))) }
         flush()
         return blocks
     }

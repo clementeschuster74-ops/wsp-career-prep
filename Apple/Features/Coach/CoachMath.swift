@@ -27,7 +27,12 @@ enum CoachMath {
 
     /// TeX as readable Unicode text.
     nonisolated static func text(_ tex: String) -> String {
-        var s = tex
+        // Environments (aligned, cases) keep only their rows; a bare & is an alignment mark.
+        let ampersand = "\u{E001}"
+        var s = tex.replacing("\\&", with: ampersand)
+            .replacing(#/\\(?:begin|end)\{[^{}]*\}/#, with: "")
+            .replacing("&", with: "")
+            .replacing(ampersand, with: "\\&")
         // Words in the formula, innermost first.
         for command in ["text", "textbf", "textit", "mathrm", "mathbf", "mathit", "operatorname"] {
             s = s.replacing(try! Regex("\\\\\(command)\\{([^{}]*)\\}")) { String($0.output[1].substring ?? "") }
@@ -45,8 +50,12 @@ enum CoachMath {
             }
         }
         s = s.replacing(#/\\([A-Za-z]+|.)/#) { symbols[String($0.1)] ?? String($0.1) }
+        // Each row on its own line (a `\\` break, or the block's own lines).
         return s.replacing(#/[{}]/#, with: "").replacing(#/ {2,}/#, with: " ")
-            .trimmingCharacters(in: .whitespaces)
+            .components(separatedBy: "\n")
+            .map { $0.trimmingCharacters(in: .whitespaces) }
+            .filter { !$0.isEmpty }
+            .joined(separator: "\n")
     }
 
     private nonisolated static func group(_ side: String) -> String {
@@ -75,6 +84,6 @@ enum CoachMath {
         "tau": "τ", "phi": "φ", "omega": "ω",
         "left": "", "right": "", "big": "", "Big": "", "displaystyle": "",
         "quad": " ", "qquad": " ", " ": " ", ",": " ", ";": " ", ":": " ", "!": "",
-        "%": "%", "$": "$", "&": "&", "_": "_", "#": "#",
+        "%": "%", "$": "$", "&": "&", "\\": "\n", "_": "_", "#": "#",
     ]
 }

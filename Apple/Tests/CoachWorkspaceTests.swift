@@ -191,7 +191,11 @@ struct CoachWorkspaceTests {
         #expect(CoachMath.text(#"PV = \frac{CF_t}{(1+r)^{t}}"#) == "PV = CFₜ/((1+r)^t)")
         // Inline: TeX between dollars is math; money stays money.
         #expect(CoachMath.inline(#"Margin is $\frac{a}{b}$ while it costs $5 and $10."#) == "Margin is a/b while it costs $5 and $10.")
-        #expect(CoachRichText.blocks("Before\n$$x^2$$\n$$\n\\pi r^2\n$$") == [.paragraph("Before"), .math("x^2"), .math(" \\pi r^2 ")])
+        #expect(CoachRichText.blocks("Before\n$$x^2$$\n$$\n\\pi r^2\n$$") == [.paragraph("Before"), .math("x^2"), .math("\\pi r^2")])
+        // A block's rows stay on their own lines: its own lines, a \\ break, an aligned environment.
+        let rows = CoachRichText.blocks("$$\nEBIT = EBITDA - D\\&A\nEBITDA = EBIT + D\\&A\n$$")
+        #expect(rows.map { if case .math(let tex) = $0 { CoachMath.text(tex) } else { "" } } == ["EBIT = EBITDA - D&A\nEBITDA = EBIT + D&A"])
+        #expect(CoachMath.text(#"\begin{aligned} a &= b \\ c &= d \end{aligned}"#) == "a = b\nc = d")
     }
 
     @Test func startersSendTheRolesPlanOrTheirWordsAndTheMockDrillSendsNothing() {
