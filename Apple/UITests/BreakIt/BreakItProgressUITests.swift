@@ -303,6 +303,15 @@ final class BreakItProgressGoalsUITests: XCTestCase {
             XCTFail("tapping the empty date did not set one (no Clear; screenshot and tree attached)")
         }
         #if os(iOS)
+        // Measured at the large detent: iOS 26 draws a medium-detent sheet inset and scaled about
+        // 0.96, so every control in it reads small (the sheet's own Cancel and Save about 41 pt,
+        // Clear 42.2, Home 3046b83 + 9e98219). The large detent is the sheet's own scale.
+        let bar = app.navigationBars["Edit goals"]
+        if bar.exists, bar.frame.minY > 150 {
+            bar.swipeUp()
+            let deadline = Date().addingTimeInterval(3)
+            while bar.frame.minY > 150, Date() < deadline { RunLoop.current.run(until: Date().addingTimeInterval(0.2)) }
+        }
         // 43.5: frames come back as 43.99999999999997 for a 44 pt control (break-it run 3).
         XCTAssertGreaterThanOrEqual(clear.frame.height, 43.5, "Clear interview date is \(clear.frame.height) pt tall")
         XCTAssertGreaterThanOrEqual(clear.frame.width, 43.5, "Clear interview date is \(clear.frame.width) pt wide")
