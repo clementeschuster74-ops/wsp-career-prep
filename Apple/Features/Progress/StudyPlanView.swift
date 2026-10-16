@@ -103,7 +103,6 @@ enum StudyPlanRules {
         "Your plan to \(Plan.formatDay(plan.interviewDate))"
     }
 
-    /// "6 weeks at 20 a week · made Thu, Oct 15 · planned by AI".
     /// The bar's subtitle, the start of the web's meta line: "6 weeks at 20 a week" (P-76: the
     /// whole line truncates there on a phone).
     static func pace(_ plan: Progress.StudyPlan) -> String {
