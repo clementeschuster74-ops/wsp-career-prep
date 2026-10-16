@@ -334,6 +334,8 @@ struct ResumeEditorPolishTests {
     @Test func namesTheBarAndSummarizesSections() {
         #expect(ResumeEditorView.name(.object(["title": .string("Avery Lin — IB 2026")])) == "Avery Lin")
         #expect(ResumeEditorView.name(.object(["title": .string("")])) == "Untitled resume")
+        #expect(ResumeEditorView.detail(.object(["title": .string("Avery Lin — IB 2026")])) == "IB 2026")
+        #expect(ResumeEditorView.detail(.object(["title": .string("Avery Lin")])) == nil)
         let jobs: JSONValue = .object(["type": .string("experience"), "entries": .array([
             .object(["organization": .string("Harrowgate Partners, LLC")]), .object(["organization": .string("Bank")]),
             .object(["organization": .string("Fund")]),
