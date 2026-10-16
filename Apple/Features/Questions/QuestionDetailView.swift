@@ -270,7 +270,8 @@ struct QuestionDetailView: View {
                 onStep: { go(walk, to: $0) },
                 onDialog: { dialog = $0 },
                 onDelete: { askDelete(walk) },
-                onPullUp: { flickStar(walk.open) }
+                onPullUp: { flickStar(walk.open) },
+                note: deckNote
             )
         }
         .focusable()
@@ -306,10 +307,6 @@ struct QuestionDetailView: View {
         }
         .padding(.bottom, 8)
         .background(Color.page)
-        .overlay(alignment: .bottom) {
-            // Just above the card's icon bar.
-            if let deckNote { DeckNoteView(note: deckNote).transition(.opacity) }
-        }
         .task(id: notes) {
             guard notes > 0 else { return }
             do { try await Task.sleep(for: .seconds(1.4)) } catch { return }
@@ -318,7 +315,7 @@ struct QuestionDetailView: View {
     }
 
     /// iPhone: the walk as cards a swipe moves between, one at a time, the system's view-aligned
-    /// scroll view with the neighbours peeking 26 pt in at the edges, a little shorter. The open question is
+    /// scroll view with the neighbours peeking 18 pt in at the edges, a little shorter. The open question is
     /// the live card; its neighbours show the same card closed, for the swipe only, and become the
     /// live card once it lands. Nothing wraps: past either end the scroll view's own bounce pulls
     /// back, and the note says it was the first or last question.
@@ -346,7 +343,7 @@ struct QuestionDetailView: View {
             .scrollTargetLayout()
             .offset(x: nudge)
         }
-        .contentMargins(.horizontal, 34, for: .scrollContent)
+        .contentMargins(.horizontal, 26, for: .scrollContent)
         .scrollTargetBehavior(.viewAligned(limitBehavior: .alwaysByOne))
         .scrollPosition(id: $paged)
         .scrollIndicators(.hidden)
@@ -1035,7 +1032,8 @@ private struct QuestionColumn<Card: View>: View {
         if regular { column } else {
             card
                 .padding(.horizontal, paged ? 0 : 16)
-                .padding(.vertical, 8)
+                .padding(.top, 8)
+                .padding(.bottom, 4)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
@@ -1078,7 +1076,7 @@ private struct NeighborPage: View {
                 walk: walk, revealed: false, fullOpen: false, waysOpen: false, drilling: false,
                 titleOpacity: 1, titleFocused: $titleFocused, focus: $focus,
                 onReveal: { _ in }, onFull: {}, onWays: {}, onCoach: {}, onTopic: {},
-                onStep: { _ in }, onDialog: { _ in }, onDelete: {}, onPullUp: {}
+                onStep: { _ in }, onDialog: { _ in }, onDelete: {}, onPullUp: {}, note: nil
             )
         }
         .allowsHitTesting(false)
@@ -1089,7 +1087,7 @@ private struct NeighborPage: View {
     }
 }
 
-/// iPhone: the deck's short note over the icon bar: "Starred" or "Unstarred" after a pull-up star, or
+/// iPhone: the deck's short note at the foot of the card's question and answer: "Starred" or "Unstarred" after a pull-up star, or
 /// that a swipe went past the first or last question.
 enum DeckNote: Equatable {
     case star(Bool), first, last
@@ -1126,8 +1124,7 @@ private struct DeckNoteView: View {
         .frame(minHeight: 36)
         .background(.surface, in: .capsule)
         .overlay(Capsule().strokeBorder(.cardBorder))
-        // Over the card's icon bar: the deck's and card's padding, the 56 pt bar, a gap.
-        .padding(.bottom, 100)
+        .padding(.bottom, 8)
         // VoiceOver hears the announcement instead.
         .accessibilityHidden(true)
     }
@@ -1136,8 +1133,8 @@ private struct DeckNoteView: View {
 /// iPhone: the question's one icon bar at the card's foot, so every action is in one place and the
 /// rest of the card is what is studied (clemente, 2026-10-16: icons "kind of like the current app
 /// is", with the Coach next to them, "on the actual card"). Mastered, Star and Weak (the list's
-/// marks), a hairline, the Coach mark (the drill for this question), then "…", 48 pt targets with
-/// 24 pt glyphs. The marks are system buttons with the toggle trait, as on the rows; the menu is
+/// marks), a hairline, the Coach mark (the drill for this question), then "…", 54 pt targets with
+/// 28 pt glyphs (clemente, 2026-10-16: "a little bigger"). The marks are system buttons with the toggle trait, as on the rows; the menu is
 /// the iPad card's own.
 private struct IconBar: View {
     let question: Question
@@ -1157,7 +1154,7 @@ private struct IconBar: View {
             HStack(spacing: 0) { items(divided: true) }
             Flow(spacing: 0) { items(divided: false) }
         }
-        .font(.system(size: 24, weight: .regular))
+        .font(.system(size: 28, weight: .regular))
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: "Actions for \(question.number)"))
@@ -1173,22 +1170,22 @@ private struct IconBar: View {
                 .foregroundStyle(starred ? Color.markStar : .iconMuted)
         }
         .accessibilityInputLabels([Text(verbatim: "Star"), Text(verbatim: "Starred")])
-        .frame(width: 48, height: 48)
+        .frame(width: 54, height: 54)
         tag(.weak)
         if divided {
             Rectangle()
                 .fill(.cardBorder)
-                .frame(width: 1, height: 24)
+                .frame(width: 1, height: 28)
                 .padding(.horizontal, 4)
                 .accessibilityHidden(true)
         }
         MarkButton(label: "Practice with Coach", tooltip: "Practice with Coach", toggle: nil, action: onCoach) {
-            CoachMark(size: 26).foregroundStyle(.brand)
+            CoachMark(size: 31).foregroundStyle(.brand)
         }
-        .frame(width: 48, height: 48)
+        .frame(width: 54, height: 54)
         .focused(focus, equals: .coach)
         .accessibilityValue(Text(verbatim: drilling ? "Expanded" : "Collapsed"))
-        MoreActionsMenu(question: question, side: 48, onDialog: onDialog, onDelete: onDelete)
+        MoreActionsMenu(question: question, side: 54, onDialog: onDialog, onDelete: onDelete)
     }
 
     private func tag(_ id: QuestionMeta.Tag) -> some View {
@@ -1200,7 +1197,7 @@ private struct IconBar: View {
             ui.icon.image(filled: on && ui.filled)
                 .foregroundStyle(on ? Color(ui.mark) : .iconMuted)
         }
-        .frame(width: 48, height: 48)
+        .frame(width: 54, height: 54)
     }
 
     private func animate(_ change: () -> Void) {
@@ -1212,7 +1209,8 @@ private struct IconBar: View {
 /// a problem; on the student's own question, Edit question and Delete question in its place.
 private struct MoreActionsMenu: View {
     let question: Question
-    /// The button's square: 44 pt on the card's action row, 48 pt in the iPhone's icon bar.
+    /// The button's square: 44 pt on the card's action row (a 24 pt glyph), 54 pt in the iPhone's
+    /// icon row (28 pt).
     let side: CGFloat
     let onDialog: (QuestionDetailView.Dialog) -> Void
     let onDelete: () -> Void
@@ -1240,7 +1238,7 @@ private struct MoreActionsMenu: View {
             Label("More actions", icon: "lucide.ellipsis")
                 .labelStyle(.iconOnly)
                 // The web's 28 px Ellipsis at a 1.75 stroke, sized as MetaSymbol maps a web box.
-                .font(.system(size: 24, weight: .regular))
+                .font(.system(size: side > 44 ? 28 : 24, weight: .regular))
                 .frame(width: side, height: side)
                 .contentShape(Circle())
         }
@@ -1294,6 +1292,9 @@ private struct QuestionCard: View {
     let onDelete: () -> Void
     /// iPhone: pulled up past the card's end, which stars or unstars the question.
     let onPullUp: () -> Void
+    /// iPhone: the deck's short note, shown at the foot of the question and answer, over the hint
+    /// and the icon row whatever their height.
+    let note: DeckNote?
 
     @Environment(ProgressStore.self) private var progress
     @Environment(\.isRegularWidth) private var regular
@@ -1327,6 +1328,9 @@ private struct QuestionCard: View {
                     .padding(.top, 16)
             } else {
                 middle
+                    .overlay(alignment: .bottom) {
+                        if let note { DeckNoteView(note: note).transition(.opacity) }
+                    }
                 answerHint
                 IconBar(
                     question: x, drilling: drilling, focus: focus,
