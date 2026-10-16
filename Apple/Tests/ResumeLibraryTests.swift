@@ -457,3 +457,30 @@ struct ResumeRenderGateTests {
         #expect(counter.most == 1)
     }
 }
+
+/// The Review's AI assessment and consistency rules against app.js (`latestReviewGrade`,
+/// `renderConsistency`).
+@MainActor
+struct ResumeReviewAssessmentTests {
+    @Test func keepsOnlyAGradeForThisResumeAndSource() {
+        let checks: JSONValue = .array((0..<5).map { _ in .object(["status": .string("pass"), "title": .string("Dates")]) })
+        let grade: JSONValue = .object([
+            "resumeId": .string("r1"), "checks": checks, "score": .number(81),
+            "criteria": .array([.object(["id": .string("impact")])]), "sourceHash": .string("h1"),
+        ])
+        let context: JSONValue = .object(["sourceHash": .string("h1")])
+        #expect(ResumeReview.validGrade(grade, context: context, resumeID: "r1") == grade)
+        #expect(ResumeReview.validGrade(grade, context: context, resumeID: "r2") == nil)
+        #expect(ResumeReview.validGrade(grade, context: .object(["sourceHash": .string("h2")]), resumeID: "r1") == nil)
+        #expect(ResumeReview.validGrade(nil, context: context, resumeID: "r1") == nil)
+    }
+
+    @Test func summarizesConsistencyInTheWebsWords() {
+        let safe: JSONValue = .object(["safeToAutoFix": .bool(true), "fix": .object(["value": .string("NY")])])
+        let review: JSONValue = .object(["message": .string("Check it")])
+        #expect(ResumeReviewView.consistencySummary(.object(["consistency": .object(["findings": .array([])])]))
+            == "No differences found in the checks below.")
+        #expect(ResumeReviewView.consistencySummary(.object(["consistency": .object(["findings": .array([safe, review])])]))
+            == "2 differences to review · 1 ready to apply")
+    }
+}
