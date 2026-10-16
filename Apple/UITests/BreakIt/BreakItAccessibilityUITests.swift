@@ -280,18 +280,20 @@ final class BreakItAccessibilityAuditUITests: XCTestCase {
 /// 3d8624c, Questions in dark: "Hit area is too small", no element) can only be found from those.
 @MainActor
 private func auditNamingEachIssue(_ app: XCUIApplication, _ test: XCTestCase) throws {
-    var failed = false
-    defer {
-        if failed {
-            let shot = XCTAttachment(screenshot: app.screenshot())
-            shot.name = "Audit failure: screen"
-            shot.lifetime = .keepAlways
-            test.add(shot)
-            let tree = XCTAttachment(string: app.debugDescription)
-            tree.name = "Audit failure: element tree"
-            tree.lifetime = .keepAlways
-            test.add(tree)
-        }
+    // Attached before the first failure is recorded, not after: with continueAfterFailure off the
+    // failure ends the test at once (break-it on 01d5fa0 + 18dd8de attached nothing).
+    var attached = false
+    func attach() {
+        guard !attached else { return }
+        attached = true
+        let shot = XCTAttachment(screenshot: app.screenshot())
+        shot.name = "Audit failure: screen"
+        shot.lifetime = .keepAlways
+        test.add(shot)
+        let tree = XCTAttachment(string: app.debugDescription)
+        tree.name = "Audit failure: element tree"
+        tree.lifetime = .keepAlways
+        test.add(tree)
     }
     try app.performAccessibilityAudit { issue in
         if let ghost = issue.element, !ghost.exists || !ghost.isHittable {
@@ -306,7 +308,7 @@ private func auditNamingEachIssue(_ app: XCUIApplication, _ test: XCTestCase) th
             print("Audit excused the bar's profile button (large content viewer): '\(bar.label)'.")
             return true
         }
-        failed = true
+        attach()
         let element = issue.element.map { "'\($0.label)' id '\($0.identifier)' at \($0.frame)" } ?? "no element"
         XCTFail("\(issue.compactDescription): \(element). \(issue.detailedDescription)")
         return true
