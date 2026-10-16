@@ -455,6 +455,10 @@ struct ChatView: View {
     /// (iPad keeps a visited destination alive while hidden).
     @State private var visible = false
     @State private var copied = 0
+    /// Read aloud, from a response's More response actions: the response being read, while the
+    /// voice speaks it.
+    @State private var voice = SpeechVoice()
+    @State private var reading: String?
     /// The conversation column's width, for the student's bubbles.
     @State private var column: CGFloat = 0
     /// The conversation's width, for the empty heading's `clamp(26px, 2.4vw, 32px)`.
@@ -526,6 +530,8 @@ struct ChatView: View {
             if showing { take() } else { pause() }
         }
         .onChange(of: bridge.pending) { take() }
+        // Another chat, or a new one: the response being read is no longer on screen.
+        .onChange(of: model.threadId) { voice.hush() }
         .onChange(of: model.status) {
             take()
             model.deliver(in: catalog)
@@ -557,6 +563,18 @@ struct ChatView: View {
     private func pause() {
         model.stop()
         speech.stop()
+        voice.hush()
+    }
+
+    /// Read aloud, or Stop reading on the response being read.
+    private func read(_ message: CoachChats.Message) {
+        if voice.speaking && reading == message.id {
+            voice.hush()
+            reading = nil
+            return
+        }
+        reading = message.id
+        voice.say(MessageRow.plain(message.content))
     }
 
     private func take() {
@@ -605,7 +623,9 @@ struct ChatView: View {
                     emptyHeading
                 }
                 ForEach(model.messages) { message in
-                    MessageRow(message: message, copied: $copied, bubbleMax: bubbleMax)
+                    MessageRow(
+                        message: message, copied: $copied, bubbleMax: bubbleMax,
+                        reading: voice.speaking && reading == message.id, onRead: { read(message) })
                         .transition(Motion.transition(reduceMotion: reduceMotion))
                 }
                 if model.replying {
@@ -850,11 +870,18 @@ struct CoachLoading: View {
 }
 
 /// One message: the student's in a Row Tint bubble on the right (its files listed above it), the
-/// Coach's as rich text across the column with Copy response.
-private struct MessageRow: View {
+/// Coach's as rich text across the column with the bundle's response actions under it, left
+/// aligned in one row as ChatGPT's app has them (`.coach-response-actions`): Copy response, Share
+/// response, and More response actions with Read aloud (Stop reading while it reads). Not here
+/// yet: Regenerate response and Branch in new chat (they need the bundle's response versions and
+/// branching in the chat store), and the menu's time line (native messages carry no time).
+struct MessageRow: View {
     let message: CoachChats.Message
     @Binding var copied: Int
     let bubbleMax: CGFloat
+    /// This response is being read aloud.
+    let reading: Bool
+    let onRead: () -> Void
     /// This response's copies; the latest shows "Response copied" and a check for 2 seconds.
     @State private var copies = 0
     @State private var justCopied = false
@@ -885,19 +912,36 @@ private struct MessageRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 CoachRichText(text: message.content)
                     .textSelection(.enabled)
-                Button {
-                    Self.copy(message.content)
-                    copied += 1
-                    copies += 1
-                } label: {
-                    Image(systemName: justCopied ? "checkmark" : "doc.on.doc")
-                        .foregroundStyle(.iconMuted)
-                        .frame(width: 44, height: 44)
-                        .contentShape(.rect)
+                HStack(spacing: 0) {
+                    Button {
+                        Self.copy(message.content)
+                        copied += 1
+                        copies += 1
+                    } label: {
+                        actionIcon(justCopied ? "checkmark" : "doc.on.doc")
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel(justCopied ? "Response copied" : "Copy response")
+                    .help(justCopied ? "Response copied" : "Copy response")
+                    ShareLink(item: Self.plain(message.content), subject: Text("Wall Street Prep Coach response")) {
+                        actionIcon("square.and.arrow.up")
+                    }
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("Share response")
+                    .help("Share response")
+                    Menu {
+                        Button(action: onRead) {
+                            Label(reading ? "Stop reading" : "Read aloud", systemImage: reading ? "stop" : "speaker.wave.2")
+                        }
+                    } label: {
+                        actionIcon("ellipsis")
+                    }
+                    .menuStyle(.button)
+                    .menuIndicator(.hidden)
+                    .buttonStyle(.borderless)
+                    .accessibilityLabel("More response actions")
+                    .help("More response actions")
                 }
-                .buttonStyle(.borderless)
-                .accessibilityLabel(justCopied ? "Response copied" : "Copy response")
-                .help(justCopied ? "Response copied" : "Copy response")
                 .padding(.leading, -12)
                 // The web's label and check, back to Copy response 2 seconds after the last copy.
                 .task(id: copies) {
@@ -909,6 +953,32 @@ private struct MessageRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    /// One action's icon, Icon Muted in a 44 pt square (the bundle's 32 px buttons, at Apple's
+    /// target size).
+    private func actionIcon(_ symbol: String) -> some View {
+        Image(systemName: symbol)
+            .foregroundStyle(.iconMuted)
+            .frame(width: 44, height: 44)
+            .contentShape(.rect)
+    }
+
+    /// A response as plain words, for Share and Read aloud: the Markdown's inline marks, heading
+    /// hashes, bullets and code fences dropped, its line breaks and list numbers kept.
+    nonisolated static func plain(_ markdown: String) -> String {
+        let lines = markdown.components(separatedBy: "\n").compactMap { line -> String? in
+            let t = line.trimmingCharacters(in: .whitespaces)
+            if t.hasPrefix("```") { return nil }
+            var rest = Substring(t)
+            if let r = rest.range(of: #"^(#{1,6}|[-*+])\s+"#, options: .regularExpression) {
+                rest = rest[r.upperBound...]
+            }
+            return (try? AttributedString(
+                markdown: String(rest), options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
+                .map { String($0.characters) } ?? String(rest)
+        }
+        return lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     static func copy(_ text: String) {
