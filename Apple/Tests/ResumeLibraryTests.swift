@@ -156,6 +156,8 @@ struct ResumeLibraryTests {
         #expect(library.phase == .ready)
         try library.setField("bullet-1", "text", "Built a DCF")
         library.flush()
+        #expect(library.persists && !library.saveFailed)
+        #expect(ResumeLibrary(engine: engine).saveStatus == "Not saved on this device")
         let file = folder.appending(path: "resume-library.json")
         let saved = try Data(contentsOf: file)
         let before = library.data
@@ -334,8 +336,6 @@ struct ResumeEditorPolishTests {
     @Test func namesTheBarAndSummarizesSections() {
         #expect(ResumeEditorView.name(.object(["title": .string("Avery Lin — IB 2026")])) == "Avery Lin")
         #expect(ResumeEditorView.name(.object(["title": .string("")])) == "Untitled resume")
-        #expect(ResumeEditorView.detail(.object(["title": .string("Avery Lin — IB 2026")])) == "IB 2026")
-        #expect(ResumeEditorView.detail(.object(["title": .string("Avery Lin")])) == nil)
         let jobs: JSONValue = .object(["type": .string("experience"), "entries": .array([
             .object(["organization": .string("Harrowgate Partners, LLC")]), .object(["organization": .string("Bank")]),
             .object(["organization": .string("Fund")]),

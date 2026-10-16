@@ -71,6 +71,12 @@ import os
     /// Bumped by every change of content or selection (state.mjs `generation`), so work started on
     /// an earlier state (a page render, a review) can tell it is stale.
     private(set) var generation = 0
+    /// A save is on its way to the file.
+    private(set) var saving = false
+    /// A write failed; changes since stay in memory for this run.
+    private(set) var saveFailed = false
+    @ObservationIgnored private var saves = 0
+    @ObservationIgnored private var tracking = false
     /// The unreadable file as it was, for Download original data while recovery shows.
     private(set) var recoveryOriginal: Data?
     private(set) var undoStack: [JSONValue] = []
@@ -222,9 +228,16 @@ import os
     /// Whether changes go to a file (false when the app's folder couldn't be opened: memory only).
     var persists: Bool { libraryWriter != nil }
 
+    /// The web's save status ("Saving…", "Saved", "Saving needs attention"), for the editor bar.
+    var saveStatus: String {
+        guard persists else { return "Not saved on this device" }
+        return saveFailed ? "Saving needs attention" : saving ? "Saving…" : "Saved"
+    }
+
     /// Writes any save still on its way (the shell's scene-phase flush).
     func flush() {
         libraryWriter?.flush()
+        if let libraryWriter { saveFailed = libraryWriter.stopped }
     }
 
     // MARK: Reading
@@ -931,7 +944,38 @@ import os
         }
         data = next
         generation += 1
-        libraryWriter?.save(next)
+        if let libraryWriter {
+            libraryWriter.save(next)
+            track(libraryWriter)
+        }
+    }
+
+    /// Follows saves to the file: `saving` until every save so far has drained, then the writer's
+    /// `stopped` copied into `saveFailed` (it isn't observable). One wait at a time, off the main
+    /// actor, however fast the student types.
+    private func track(_ writer: StoreWriter<JSONValue>) {
+        saves += 1
+        saving = true
+        guard !tracking else { return }
+        tracking = true
+        drain(writer)
+    }
+
+    private func drain(_ writer: StoreWriter<JSONValue>) {
+        let target = saves
+        DispatchQueue.global(qos: .utility).async {
+            writer.flush()
+            let stopped = writer.stopped
+            Task { @MainActor in
+                self.saveFailed = stopped
+                if self.saves == target {
+                    self.saving = false
+                    self.tracking = false
+                } else {
+                    self.drain(writer)
+                }
+            }
+        }
     }
 
     private func requireStructured() throws {
