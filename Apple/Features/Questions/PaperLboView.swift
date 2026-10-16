@@ -25,10 +25,11 @@ import SwiftUI
 /// - Difficulty is a segmented `Picker` in Bankers' Green. With estimates typed, picking a level
 ///   asks first; Keep working puts the picker back on the case's level.
 /// - "Replace your estimates with a new … case?" (New case or another level with estimates typed)
-///   is a system confirmation dialog anchored to the control that asked (a popover from it on iPad),
-///   with the web's copy and its two buttons: Replace, destructive, and Keep working, the cancel
-///   and the default action, so Return and Escape keep the estimates as the web's focused Keep
-///   working does. Closing it any way but Replace gives focus back to the control that asked.
+///   is a system alert with the web's copy and its two buttons, both always shown (iOS 26 turns a
+///   confirmation dialog into a popover without its cancel button): Replace, destructive, and Keep
+///   working, the cancel and the default action, so Return and Escape keep the estimates as the
+///   web's focused Keep working does. Closing it any way but Replace gives focus back to the
+///   control that asked.
 /// - The estimates are system text fields with the web's border and the system's focus.
 /// - "Assumptions & scoring", "Show calculations" and "See returns sensitivity" are `DisclosureGroup`s
 ///   (the web's `<details>`); the grid's cells are borderless buttons.
@@ -419,7 +420,7 @@ struct PaperLboView: View {
         if solved || (Utils.trim(draft.moicInput).isEmpty && Utils.trim(draft.irrInput).isEmpty) {
             return nextCase(to)
         }
-        // The web's inline Keep working / Replace group, as the system's confirmation dialog.
+        // The web's inline Keep working / Replace group, as the system's alert.
         replacing.open(to, from: asker)
     }
 
@@ -579,7 +580,7 @@ private struct LboReplaceDialog: ViewModifier {
     let onReplace: @MainActor () -> Void
 
     func body(content: Content) -> some View {
-        content.confirmationDialog(Text(verbatim: title), isPresented: isPresented, titleVisibility: .visible) {
+        content.alert(Text(verbatim: title), isPresented: isPresented) {
             Button("Replace", role: .destructive, action: onReplace)
             Button("Keep working", role: .cancel) {}
                 .keyboardShortcut(.defaultAction)
