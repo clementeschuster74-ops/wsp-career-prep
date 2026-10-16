@@ -702,6 +702,8 @@ private struct NameSheet: View {
                 SwiftUI.Section {
                     TextField("Name", text: $draft, prompt: Text("e.g. Before Friday’s superday"))
                         .labelsHidden()
+                        // The hidden label leaves VoiceOver only the prompt, so the field names itself.
+                        .accessibilityLabel(Text(verbatim: "Name"))
                         .font(.inter(.regular, size: 14, relativeTo: .subheadline))
                         .focused($focused)
                         .onSubmit(save)
@@ -784,6 +786,7 @@ struct AddToSetSheet: View {
                     HStack(spacing: 8) {
                         TextField("New set", text: $name, prompt: Text("Name it"))
                             .labelsHidden()
+                            .accessibilityLabel(Text(verbatim: "New set"))
                             .font(.inter(.regular, size: 14, relativeTo: .subheadline))
                             .onSubmit(add)
                         Button("Add", action: add)
