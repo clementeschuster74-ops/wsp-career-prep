@@ -508,7 +508,9 @@ struct AttachedQuestion: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             headButton(open ? "Hide answer" : "Show answer", action: onToggle) {
+                // The web's own glyph at its size-4, 16 pt (headButton's 15 is for SF's xmark).
                 Image(icon: "lucide.chevron-down")
+                    .font(.system(size: 16, weight: .medium))
                     .rotationEffect(.degrees(open ? 180 : 0))
                     .motion(Motion.feedback, value: open)
             }
@@ -528,7 +530,8 @@ struct AttachedQuestion: View {
     /// hover and focus.
     private func headButton<Icon: View>(_ label: String, action: @escaping () -> Void, @ViewBuilder icon: () -> Icon) -> some View {
         Button(action: action) {
-            // The web's size-4 icons at stroke 2: SF 15 medium.
+            // The web's size-4 icons at stroke 2: SF symbols at 15 medium (SF draws a size larger
+            // than Lucide); a web glyph sets its own 16 inside, which wins.
             icon()
                 .font(.system(size: 15, weight: .medium))
                 .foregroundStyle(Color.iconMuted)

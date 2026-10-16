@@ -103,9 +103,9 @@ struct SessionPicker: View {
                 .lineLimit(1)
                 .fixedSize()
             }
-            // The web's ChevronDown, size-4.
+            // The web's ChevronDown, size-4: its own glyph at 16 pt.
             Image(icon: "lucide.chevron-down")
-                .font(.system(size: 15, weight: .regular))
+                .font(.system(size: 16, weight: .regular))
                 .foregroundStyle(.iconMuted)
                 .frame(width: 16, height: 16)
         }
