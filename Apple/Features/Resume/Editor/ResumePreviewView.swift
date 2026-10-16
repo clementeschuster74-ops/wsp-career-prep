@@ -93,8 +93,12 @@ struct ResumePreviewView: View {
         let value = ResumeReviewView.shown(review, resume, kind: .resume, aiOn: aiOn)
         return Button(action: onReview) {
             Label {
-                Text(verbatim: value.map { "Resume score \($0)" } ?? "Resume score")
-                    .monospacedDigit()
+                // The widest label held in place, so the pill keeps its width when the score comes.
+                ZStack(alignment: .leading) {
+                    Text(verbatim: "Resume score 100").hidden()
+                    Text(verbatim: value.map { "Resume score \($0)" } ?? "Resume score")
+                }
+                .monospacedDigit()
             } icon: {
                 Image(icon: "web.rb-review")
                     .font(.system(size: 20))
@@ -147,8 +151,8 @@ struct ResumePreviewView: View {
             guard !Task.isCancelled else { return }
         }
         rendering = true
-        let reply = await ResumeGateway.live.file("/api/pdf", .object(["resume": resume]))
-        guard !Task.isCancelled else { return }
+        let reply = await ResumeRenderGate.run { await ResumeGateway.live.file("/api/pdf", .object(["resume": resume])) }
+        guard let reply, !Task.isCancelled else { return }
         rendering = false
         switch reply {
         case .file(let data):

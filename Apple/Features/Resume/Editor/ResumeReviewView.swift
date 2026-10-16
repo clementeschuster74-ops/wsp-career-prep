@@ -22,6 +22,7 @@ struct ResumeReviewView: View {
     let onCheckAgain: () -> Void
 
     @State private var library = ResumeLibrary.shared
+    @Environment(\.resumeReport) private var report
 
     init(review: ResumeReview, kind: Binding<Kind>, onCheckAgain: @escaping () -> Void) {
         self.review = review
@@ -57,7 +58,9 @@ struct ResumeReviewView: View {
                 if aiOn, kind == .resume {
                     Picker("Judged as", selection: Binding(
                         get: { resume["target"]?.text("field").isEmpty == false ? resume["target"]?.text("field") ?? "finance" : "finance" },
-                        set: { value in try? library.setTarget("field", value) }
+                        set: { value in
+                            do { try library.setTarget("field", value) } catch { report(error.localizedDescription) }
+                        }
                     )) {
                         ForEach(ResumeRules.resumeFields, id: \.id) { Text($0.label).tag($0.id) }
                     }
@@ -497,6 +500,7 @@ private struct ResumeTargetField: View {
     @State private var library = ResumeLibrary.shared
     @State private var text = ""
     @FocusState private var focused: Bool
+    @Environment(\.resumeReport) private var report
 
     init(field: String, label: String, placeholder: String, maximum: Int, multiline: Bool = false) {
         self.field = field
@@ -515,7 +519,7 @@ private struct ResumeTargetField: View {
             .onAppear { text = stored }
             .onChange(of: text) { _, typed in
                 guard typed != stored else { return }
-                try? library.setTarget(field, ResumeRules.clamped(typed, maximum: maximum))
+                do { try library.setTarget(field, ResumeRules.clamped(typed, maximum: maximum)) } catch { report(error.localizedDescription) }
                 if stored != typed { text = stored }
             }
             .onChange(of: stored) { _, value in if value != text { text = value } }

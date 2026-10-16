@@ -221,7 +221,9 @@ struct ResumeEditorView: View {
         guard let resume = library.current, building == nil else { return }
         building = format
         defer { building = nil }
-        let reply = await ResumeGateway.live.file("/api/\(format.rawValue)", .object(["resume": resume]))
+        guard let reply = await ResumeRenderGate.run({
+            await ResumeGateway.live.file("/api/\(format.rawValue)", .object(["resume": resume]))
+        }) else { return }
         switch reply {
         case .file(let data):
             exported = ResumeFile(data: data, format: format, filename: ResumeFile.filename(resume.text("title")))

@@ -431,3 +431,29 @@ struct ResumeReviewRulesTests {
         #expect(ResumeReviewView.requirementMeta(requirement("DCF", "missing", "required")) == "Missing · Required")
     }
 }
+
+/// No two engine page renders are in flight at once.
+@MainActor
+struct ResumeRenderGateTests {
+    @MainActor final class Counter {
+        var inFlight = 0
+        var most = 0
+    }
+
+    @Test func runsOneRenderAtATime() async {
+        let counter = Counter()
+        let renders = (0..<3).map { _ in
+            Task { @MainActor in
+                await ResumeRenderGate.run {
+                    counter.inFlight += 1
+                    counter.most = max(counter.most, counter.inFlight)
+                    try? await Task.sleep(for: .milliseconds(50))
+                    counter.inFlight -= 1
+                    return true
+                }
+            }
+        }
+        for render in renders { #expect(await render.value == true) }
+        #expect(counter.most == 1)
+    }
+}

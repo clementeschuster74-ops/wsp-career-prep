@@ -20,16 +20,23 @@ import Foundation
 
     /// Checks `resume` (at `generation`) after a pause, so typing checks once it settles. Run from
     /// `.task(id:)`, so a newer change cancels it. The web waits 250 ms for the read-back; the app
-    /// waits a second, since each check renders the page on the shared gateway.
+    /// waits a second, since each check renders the page on the shared gateway, and takes its turn
+    /// with the other renders (`ResumeRenderGate`): the read-back, then the skill match.
     func refresh(_ resume: JSONValue, generation: Int, aiOn: Bool) async {
         try? await Task.sleep(for: .seconds(1))
         guard !Task.isCancelled else { return }
         let gateway = ResumeGateway.live
         let jobText = resume["target"]?.text("jobText").trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        async let analyzing = gateway.post("/api/analyze", .object(["resume": resume, "sourceText": .string("")]))
-        async let matching = Self.jobMatch(resume, jobText, gateway)
-        let (checked, matched) = await (analyzing, matching)
-        guard !Task.isCancelled else { return }
+        guard let checked = await ResumeRenderGate.run({
+            await gateway.post("/api/analyze", .object(["resume": resume, "sourceText": .string("")]))
+        }), !Task.isCancelled else { return }
+        var matched: ResumeGateway.Reply?
+        if !jobText.isEmpty {
+            matched = await ResumeRenderGate.run {
+                await gateway.post("/api/job-match", .object(["resume": resume, "jobText": .string(jobText)]))
+            }
+            guard matched != nil, !Task.isCancelled else { return }
+        }
         if case .json(let value) = checked {
             analysis = value
             analysisError = nil
@@ -59,12 +66,6 @@ import Foundation
             qualityError = Self.message(rated)
             reviewed = nil
         }
-    }
-
-    /// The skill match, none without a job description.
-    private static func jobMatch(_ resume: JSONValue, _ jobText: String, _ gateway: ResumeGateway) async -> ResumeGateway.Reply? {
-        guard !jobText.isEmpty else { return nil }
-        return await gateway.post("/api/job-match", .object(["resume": resume, "jobText": .string(jobText)]))
     }
 
     private static func message(_ reply: ResumeGateway.Reply) -> String {
