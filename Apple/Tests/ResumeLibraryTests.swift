@@ -30,7 +30,7 @@ struct ResumeLibraryTests {
     }
     """#
 
-    private static func engine(maxBackupBytes: Int = 5_000_000) throws -> ResumeLibrary.Engine {
+    static func engine(maxBackupBytes: Int = 5_000_000) throws -> ResumeLibrary.Engine {
         let resume = try #require(JSONValue.decoded(Data(Self.resume.utf8)))
         var blank = resume
         blank["id"] = .string("resume-blank")
@@ -211,5 +211,41 @@ struct ResumeLibraryViewRulesTests {
         #expect(ResumeLibraryView.resultLine(0, kind: .tailored, query: " IB ") == "0 tailored resumes match “IB”.")
         #expect(ResumeLibraryView.edited("not a date") == "Edited recently")
         #expect(ResumeLibraryView.edited("2026-10-16T12:00:00.250Z").hasPrefix("Edited Oct 1"))
+    }
+}
+
+/// A bullet's formatting follows its text as the web's rich editor keeps it.
+@MainActor
+struct ResumeBulletFormattingTests {
+    private static func formatting(_ text: String, _ runs: [(Int, Int, String)]) -> JSONValue {
+        .object([
+            "text": .string(text), "align": .string("left"),
+            "runs": .array(runs.map { .object(["start": .number(Double($0.0)), "end": .number(Double($0.1)), $0.2: .bool(true)]) }),
+        ])
+    }
+
+    private static func runs(_ value: JSONValue?) -> [[Int]] {
+        (value?["runs"]?.items ?? []).map { [$0["start"]?.integerValue ?? -1, $0["end"]?.integerValue ?? -1] }
+    }
+
+    @Test func typingKeepsMarksAroundTheChange() {
+        let bold = Self.formatting("Built a DCF", [(0, 5, "bold"), (8, 11, "italic")])
+        // Typing at the end of the bold word continues it; the italic word moves along.
+        #expect(Self.runs(ResumeRules.shiftedFormatting(bold, from: "Built a DCF", to: "Builtt a DCF")) == [[0, 6], [9, 12]])
+        // Replacing the italic word keeps its mark on the replacement.
+        #expect(Self.runs(ResumeRules.shiftedFormatting(bold, from: "Built a DCF", to: "Built a LBO model")) == [[0, 5], [8, 17]])
+        // Deleting the bold word drops its run.
+        #expect(Self.runs(ResumeRules.shiftedFormatting(bold, from: "Built a DCF", to: " a DCF")) == [[3, 6]])
+    }
+
+    @Test func typingInAFormattedBulletIsOneUndoStep() throws {
+        let library = ResumeLibrary(engine: try ResumeLibraryTests.engine())
+        try library.setBulletContent("bullet-1", text: "Built a three-statement model",
+                                     formatting: Self.formatting("Built a three-statement model", [(0, 5, "bold")]), textEdit: false)
+        try library.typeBullet("bullet-1", "Built a three-statement model and DCF")
+        let bullet = try #require(ResumeTree.node(library.current!, "bullet-1"))
+        #expect(Self.runs(bullet["formatting"]) == [[0, 5]])
+        try library.undo()
+        #expect(ResumeTree.node(library.current!, "bullet-1")?.text("text") == "Built a three-statement model")
     }
 }

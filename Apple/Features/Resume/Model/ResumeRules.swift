@@ -149,6 +149,48 @@ enum ResumeRules {
         return text.range(of: "^mailto:[^@?]+@[^@?]+(?:\\?[^\\s]*)?$", options: [.regularExpression, .caseInsensitive]) != nil
     }
 
+    /// A bullet's normalized formatting moved onto its edited text, as typing in the web's rich
+    /// editor keeps it: the text both versions share at the start and the end keeps its marks;
+    /// what replaced a selection takes the marks of the run it starts in; text typed at the end of
+    /// a run continues it. Offsets count Unicode scalars, as the web's (`Array.from(text)`).
+    /// Where two runs would overlap, the earlier keeps the shared part. Nil when no run is left.
+    static func shiftedFormatting(_ formatting: JSONValue, from old: String, to new: String) -> JSONValue? {
+        let a = Array(old.unicodeScalars), b = Array(new.unicodeScalars)
+        var prefix = 0
+        while prefix < a.count, prefix < b.count, a[prefix] == b[prefix] { prefix += 1 }
+        var suffix = 0
+        while suffix < a.count - prefix, suffix < b.count - prefix, a[a.count - 1 - suffix] == b[b.count - 1 - suffix] { suffix += 1 }
+        // The changed part: old [prefix, oldEnd) became new [prefix, newEnd).
+        let oldEnd = a.count - suffix, newEnd = b.count - suffix
+        let inserting = prefix == oldEnd
+        func mapStart(_ index: Int) -> Int {
+            if index < prefix { return index }
+            if index < oldEnd { return prefix }
+            return index - oldEnd + newEnd
+        }
+        func mapEnd(_ index: Int) -> Int {
+            if index < prefix || (index == prefix && !inserting) { return index }
+            if index > oldEnd { return index - oldEnd + newEnd }
+            return newEnd
+        }
+        var previousEnd = 0
+        let runs: [JSONValue] = (formatting["runs"]?.items ?? []).compactMap { run in
+            guard let start = run["start"]?.integerValue, let end = run["end"]?.integerValue else { return nil }
+            let from = max(mapStart(start), previousEnd), to = mapEnd(end)
+            guard to > from else { return nil }
+            previousEnd = to
+            var moved = run
+            moved["start"] = .number(Double(from))
+            moved["end"] = .number(Double(to))
+            return moved
+        }
+        guard !runs.isEmpty else { return nil }
+        var shifted = formatting
+        shifted["text"] = .string(new)
+        shifted["runs"] = .array(runs)
+        return normalizedFormatting(new, shifted)
+    }
+
     /// `normalizeBulletFormatting(text, formatting)`: the runs kept in order with only their true
     /// marks, or nil when the formatting doesn't belong to `text` or breaks a rule. Ranges count
     /// Unicode code points.
