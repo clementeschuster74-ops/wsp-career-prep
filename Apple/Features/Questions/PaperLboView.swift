@@ -204,7 +204,7 @@ struct PaperLboView: View {
                             ForEach(PaperLbo.LBO_LEVELS) { l in
                                 HStack(spacing: 4) {
                                     Text(verbatim: l.label)
-                                    Image(systemName: "chevron.up.chevron.down").imageScale(.small)
+                                    Image(icon: "lucide.chevron-down").imageScale(.small)
                                 }
                                 .hidden()
                             }
@@ -1240,7 +1240,7 @@ private struct LboDisclosure<Content: View>: View {
                 Button { isExpanded = true } label: {
                     HStack {
                         label
-                        Image(systemName: "chevron.forward")
+                        Image(icon: "lucide.chevron-right")
                             .imageScale(.small)
                             .foregroundStyle(.muted)
                             .accessibilityHidden(true)

@@ -901,7 +901,7 @@ struct DrillPanel: View {
         if let openInCoach {
             ToolbarItem(placement: .primaryAction) {
                 Button(action: openInCoach) {
-                    Text("Open in AI Coach \(Image(systemName: "arrow.up.right"))")
+                    Text("Open in AI Coach \(Image(icon: "lucide.arrow-up-right"))")
                 }
                 .tint(.brand)
                 .accessibilityLabel("Open in AI Coach")

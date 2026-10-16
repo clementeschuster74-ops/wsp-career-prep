@@ -22,9 +22,9 @@ import SwiftUI
 // first line, the answer indented under the question.
 //
 // Built from SwiftUI's own controls: the row is a plain List row, the number and question its
-// `.plain` button, the marks SF Symbols (crown, star, triangle, filled in their colours when on, the
-// star's gold fill under its outline as the web's) in borderless buttons, with the system's focus
-// effect and pointer hover. The web draws its own outlines; the symbols are the closest system ones.
+// `.plain` button, the marks the web's own glyphs (crown, star, triangle, filled in their colours
+// when on, the star's gold fill under its outline as the web's) in borderless buttons, with the
+// system's focus effect and pointer hover.
 //
 // Native touches:
 // - Swipe actions (iOS): Star on the leading edge, Mastered and Weak on the trailing one, titled
@@ -280,25 +280,25 @@ struct QuestionRow: View {
         tagAction(.weak)
         Divider()
         Button { openQuestion() } label: {
-            Label("Open question", systemImage: "chevron.right")
+            Label("Open question", icon: "lucide.chevron-right")
         }
     }
 
     /// The swipe and context-menu twin of a tag button, with its tooltip as the title and the
-    /// symbol of what it does: filled to mark, the outline to unmark (as Star and its slash).
+    /// symbol of what it does: filled to mark, the outline to unmark (as Star).
     private func tagAction(_ id: QuestionMeta.Tag) -> some View {
         let on = tag == id
         let ui = TagUI.of(id)
-        let symbol = ui.icon.symbol(filled: false) + (on ? "" : ".fill")
+        let symbol = on || !ui.icon.fills ? ui.icon.symbol : ui.icon.symbol + ".fill"
         return Button { toggleTag(id) } label: {
-            Label(ui.icon.tooltip(on: on), systemImage: symbol)
+            Label(ui.icon.tooltip(on: on), icon: symbol)
         }
         .tint(Color(ui.mark))
     }
 
     private var starAction: some View {
         Button { toggleStar() } label: {
-            Label(StudyMark.star.tooltip(on: starred), systemImage: starred ? "star.slash" : "star.fill")
+            Label(StudyMark.star.tooltip(on: starred), icon: starred ? "web.star" : "web.star.fill")
         }
         .tint(Color.markStar)
     }
@@ -341,15 +341,13 @@ struct QuestionRow: View {
 // MARK: - Pieces
 
 extension StudyMark {
-    /// The mark as an SF Symbol, filled when on for the marks that fill (the triangle stays an
-    /// outline, as `fills` says).
-    func symbol(filled: Bool) -> String {
-        let name = switch self {
-        case .crown: "crown"
-        case .star: "star"
-        case .weak: "exclamationmark.triangle"
-        }
-        return filled && fills ? "\(name).fill" : name
+    /// The web's drawing of the mark, sized and coloured as a symbol: its outline, over its fill
+    /// twin in the same colour when filled (the triangle stays an outline, as `fills` says).
+    func image(filled: Bool) -> some View {
+        Image(icon: symbol)
+            .background {
+                if filled && fills { Image(icon: symbol + ".fill") }
+            }
     }
 }
 
@@ -360,7 +358,7 @@ private enum RowType {
     /// `text-[15px] leading-[1.55] font-medium`: the question (Inter's own line is 1.21 em).
     static let question = Font.custom(TextStyle.Weight.medium.postScriptName, size: 15, relativeTo: .body)
     static let questionLineSpacing: CGFloat = 5
-    /// The marks: the web's 26 px icons at a 1.75 stroke, as SF Symbols at 22 pt (title2), regular.
+    /// The marks: the web's 26 px icons at a 1.75 stroke, as its glyphs at 22 pt (title2), regular.
     static let mark = Font.title2
     /// `text-[15px] leading-relaxed`: the answer and the note.
     static let answer = Font.custom(TextStyle.Weight.regular.postScriptName, size: 15, relativeTo: .body)
@@ -477,7 +475,7 @@ private struct RowAnswer: View {
 @MainActor private enum RowMarks {
     static func tag(_ id: QuestionMeta.Tag, on: Bool) -> some View {
         let ui = TagUI.of(id)
-        return Image(systemName: ui.icon.symbol(filled: on && ui.filled))
+        return ui.icon.image(filled: on && ui.filled)
             .foregroundStyle(on ? Color(ui.mark) : .ink)
     }
 
@@ -487,7 +485,7 @@ private struct RowAnswer: View {
 
     /// lucide ChevronRight at a 1.75 stroke (regular).
     static var open: some View {
-        Image(systemName: "chevron.right")
+        Image(icon: "lucide.chevron-right")
             .fontWeight(.regular)
             .foregroundStyle(.iconMuted)
     }
@@ -495,16 +493,17 @@ private struct RowAnswer: View {
 
 /// The web's `.star-fill` star (index.css:1435-1443), on the rows, the bank's and Contents' Starred
 /// toggles and the question page's Filters: on, a Mark Star outline over a Mark Star Fill fill; off,
-/// the outline alone in the surrounding colour. Two SF Symbols, as no star symbol has two layers.
+/// the outline alone in the surrounding colour. The web's outline over its fill twin, as one glyph
+/// has no two colours.
 struct StarMark: View {
     let on: Bool
 
     var body: some View {
-        Image(systemName: StudyMark.star.symbol(filled: false))
+        Image(icon: StudyMark.star.symbol)
             .foregroundStyle(on ? AnyShapeStyle(Color.markStar) : AnyShapeStyle(HierarchicalShapeStyle.primary))
             .background {
                 if on {
-                    Image(systemName: StudyMark.star.symbol(filled: true))
+                    Image(icon: StudyMark.star.symbol + ".fill")
                         .foregroundStyle(Color.markStarFill)
                         .accessibilityHidden(true)
                 }

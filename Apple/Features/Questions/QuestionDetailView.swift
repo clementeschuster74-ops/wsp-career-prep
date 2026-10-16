@@ -21,8 +21,8 @@ import SwiftUI
 // aria-current crumb, with the topic as the Mac window's subtitle), with Filters and Contents as
 // its trailing items. Each opens one popover that is a sheet with medium and large detents in
 // compact width. Contents is a searchable plain List with the topic as a menu Picker and Starred
-// as a button Toggle; Reveal, Back and Next are system pill buttons; the marks are SF Symbols in
-// borderless buttons, as on the list's rows; "…" is a Menu, Shortcuts a borderless button with its
+// as a button Toggle; Reveal, Back and Next are system pill buttons; the marks are the web's
+// glyphs in borderless buttons, as on the list's rows; "…" is a Menu, Shortcuts a borderless button with its
 // popover, the note a sheet. Drawn here, where SwiftUI has no equivalent: the card itself (and the
 // iPhone's End of set page and star note, drawn as it is), its side edges (pointer-only strips that
 // step), and the docked Coach with its width grip.
@@ -387,8 +387,10 @@ struct QuestionDetailView: View {
     /// popover, 420 pt wide where the web slides in its drawer, a sheet with medium and large
     /// detents in compact width (full width on the web's phone too).
     private func contentsButton(_ walk: QuestionWalk) -> some View {
-        Button("Contents", systemImage: "list.number") {
+        Button {
             contentsOpen = true
+        } label: {
+            Label("Contents", icon: "lucide.list-ordered")
         }
         .popover(isPresented: $contentsOpen) { contentsPanel(walk) }
     }
@@ -423,7 +425,7 @@ struct QuestionDetailView: View {
                 Label(FilterControls.buttonLabel(on: walk.filters.count), icon: "lucide.sliders-horizontal")
             }
             Button { contentsOpen = true } label: {
-                Label("Contents", icon: "list.number")
+                Label("Contents", icon: "lucide.list-ordered")
             }
         } label: {
             Label("Filters and Contents", icon: "lucide.sliders-horizontal")
@@ -1014,7 +1016,7 @@ private struct StarNote: View {
         Label {
             Text(verbatim: Self.text(on: on))
         } icon: {
-            Image(systemName: StudyMark.star.symbol(filled: on))
+            StudyMark.star.image(filled: on)
                 .foregroundStyle(on ? Color.markStar : .iconMuted)
         }
         .font(.inter(.medium, size: 14, relativeTo: .subheadline))
@@ -1039,7 +1041,7 @@ private struct EndOfSet: View {
 
     var body: some View {
         VStack(spacing: 12) {
-            Image(systemName: "checkmark.circle")
+            Image(icon: "lucide.check")
                 .font(.system(size: 40, weight: .regular))
                 .foregroundStyle(.brand)
                 .accessibilityHidden(true)
@@ -1354,7 +1356,7 @@ private struct QuestionCard: View {
                 .accessibilityLabel(Text(verbatim: "Your note"))
             }
             HStack(spacing: 8) {
-                ToggleChip(icon: "doc.text", label: "Full answer", open: fullOpen, onToggle: onFull)
+                ToggleChip(icon: "lucide.file-text", label: "Full answer", open: fullOpen, onToggle: onFull)
                 if let label = MetaIcons.wordingsLabel(x) {
                     ToggleChip(icon: "lucide.messages-square", label: label, open: waysOpen, onToggle: onWays)
                 }
@@ -1447,7 +1449,7 @@ private struct QuestionCard: View {
             .accessibilityValue(Text(verbatim: drilling ? "Expanded" : "Collapsed"))
             moreMenu
         }
-        // The web's 30 px card icons at a 1.75 stroke, as SF Symbols at 28 pt (title), regular.
+        // The web's 30 px card icons at a 1.75 stroke, as its glyphs at 28 pt (title), regular.
         .font(.title)
         .padding(.trailing, -10)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
@@ -1459,7 +1461,7 @@ private struct QuestionCard: View {
         return MarkButton(label: ui.icon.accessibilityLabel(on: on), tooltip: ui.icon.tooltip(on: on), toggle: on) {
             withAnimation(Motion.resolved(Motion.control, reduceMotion: reduceMotion)) { progress.toggleTag(x.id, id) }
         } icon: {
-            Image(systemName: ui.icon.symbol(filled: on && ui.filled))
+            ui.icon.image(filled: on && ui.filled)
                 .foregroundStyle(on ? Color(ui.mark) : .iconMuted)
         }
     }
@@ -1469,7 +1471,7 @@ private struct QuestionCard: View {
         return MarkButton(label: StudyMark.star.accessibilityLabel(on: starred), tooltip: StudyMark.star.tooltip(on: starred), toggle: starred) {
             withAnimation(Motion.resolved(Motion.control, reduceMotion: reduceMotion)) { progress.toggleStar(x.id) }
         } icon: {
-            Image(systemName: StudyMark.star.symbol(filled: starred))
+            StudyMark.star.image(filled: starred)
                 .foregroundStyle(starred ? Color.markStar : .iconMuted)
         }
     }
@@ -1493,7 +1495,7 @@ private struct QuestionCard: View {
                 }
             }
         } label: {
-            Label("More actions", systemImage: "ellipsis")
+            Label("More actions", icon: "lucide.ellipsis")
                 .labelStyle(.iconOnly)
                 // The web's 28 px Ellipsis at a 1.75 stroke, sized as MetaSymbol maps a web box.
                 .font(.system(size: 24, weight: .regular))
@@ -1548,7 +1550,7 @@ private struct CardEdge: View {
 
     var body: some View {
         Button(action: action) {
-            Image(systemName: side == .leading ? "chevron.left" : "chevron.right")
+            Image(icon: side == .leading ? "lucide.chevron-left" : "lucide.chevron-right")
                 .font(.system(size: 16, weight: .medium))
                 .foregroundStyle(hovering ? Color.inkStrong : .iconMuted)
                 .frame(width: 32)
@@ -1630,9 +1632,9 @@ private struct StepButton: View {
     var body: some View {
         Button { if let target { onStep(target) } } label: {
             HStack(spacing: 8) {
-                if kind == .back { arrow("arrow.left") }
+                if kind == .back { arrow("lucide.arrow-left") }
                 if !iconOnly { Text(verbatim: kind == .back ? "Back" : "Next") }
-                if kind == .next { arrow("arrow.right") }
+                if kind == .next { arrow("lucide.arrow-right") }
             }
             .frame(minWidth: iconOnly ? 44 : nil, minHeight: iconOnly ? 44 : nil)
             .contentShape(.rect)
@@ -1679,7 +1681,7 @@ private struct ShortcutsButton: View {
 
     var body: some View {
         Button { open.toggle() } label: {
-            Label("Shortcuts", systemImage: "keyboard")
+            Label("Shortcuts", icon: "lucide.keyboard")
                 .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
                 // The target, 44 pt on iPad's touch screen, is the label's frame.
                 #if os(iOS)
@@ -1866,7 +1868,7 @@ private struct BrowsingLine: View {
         case .difficulty(let d): AnyView(DifficultyIcon(level: d))
         case .score(let b): AnyView(ScoreDot(band: b))
         case .tag(let t): AnyView(TagIcon(tag: t, on: true))
-        case .starred: AnyView(Image(systemName: StudyMark.star.symbol(filled: false)).foregroundStyle(.star))
+        case .starred: AnyView(StudyMark.star.image(filled: false).foregroundStyle(.star))
         }
     }
 }
@@ -2034,9 +2036,11 @@ private struct ContentsPanel: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 if progress.state.starred[x.id] == true {
-                    Image(systemName: StudyMark.star.symbol(filled: true))
+                    StudyMark.star.image(filled: true)
                         .font(.footnote)
                         .foregroundStyle(.markStar)
+                        // The web's glyph is decorative, so the mark becomes one named element.
+                        .accessibilityElement()
                         .accessibilityLabel(Text(verbatim: "Starred"))
                 }
             }
