@@ -19,7 +19,7 @@ import SwiftUI
 //
 // iPhone presentation, against the web at 375 px: both lists are already one column there and
 // keep it, in the web's order, with nothing hidden or moved behind a tap. JumpBackIn is the same
-// short list of actions, as chips scrolling sideways (design 98cd0e4). In the overview, the web's
+// short list of actions, one line each, stacked (as ChatGPT's). In the overview, the web's
 // phone rules (≤600 px) apply, in the design's card (3d10cb7): each Pick up row puts the badge on
 // the title's first baseline, the title and next step wrapping beside it, the progress and its
 // meter under them and the day trailing, with no trailing arrow; the For you cards are

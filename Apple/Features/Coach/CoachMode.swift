@@ -49,6 +49,21 @@ enum CoachMode: String, Codable, CaseIterable, Sendable {
         }
     }
 
+    /// Chat's heading instead of the web's one line: a few friendly prep lines, one picked per
+    /// visit to the start screen, some with the student's first name (clemente, 2026-10-16: "make
+    /// the text centered and fun, such as what are we going to learn today").
+    nonisolated static func askHeadings(name: String) -> [String] {
+        let first = name.split(separator: " ").first.map(String.init) ?? ""
+        let you = first.isEmpty ? "" : ", \(first)"
+        return [
+            "What are we going to learn today\(you)?",
+            "Which deal are we cracking today?",
+            "Ready to sharpen your technicals\(you)?",
+            "What should we master today?",
+            "Let's get you interview-ready\(you).",
+        ]
+    }
+
     /// The line under the heading, for the role being prepared for.
     func sub(_ role: String) -> String {
         switch self {
@@ -173,11 +188,14 @@ struct CoachGreeting: View {
     let mode: CoachMode
     /// The role being prepared for (`RoleStore.role`), named in Mock interview's line.
     let role: String
+    /// Chat's heading for this visit (`askHeadings`); nil keeps the web's.
+    let askHeading: String?
 
     /// Explicit: the private `@ScaledMetric` would make the memberwise init file-private.
-    init(mode: CoachMode, role: String) {
+    init(mode: CoachMode, role: String, askHeading: String? = nil) {
         self.mode = mode
         self.role = role
+        self.askHeading = askHeading
     }
 
     @Environment(\.isRegularWidth) private var isRegularWidth
@@ -207,7 +225,7 @@ struct CoachGreeting: View {
         let size: CGFloat = isRegularWidth ? 28 : 24
         let line: CGFloat = isRegularWidth ? 36 : 30
         return VStack(spacing: 8) {
-            Text(mode.heading)
+            Text(mode == .ask ? askHeading ?? mode.heading : mode.heading)
                 .font(.custom(TextStyle.Weight.medium.postScriptName, size: size, relativeTo: .title2))
                 .tracking(-0.02 * size)
                 .lineSpacing(max(0, line - size * 1.21))
