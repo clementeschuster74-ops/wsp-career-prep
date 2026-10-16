@@ -921,16 +921,12 @@ private struct DisplayText: View {
 
     var body: some View {
         let web = long ? Welcome.clamp(40, size.width * 0.07, 80) : Welcome.clamp(52, size.width * 0.09, 96)
-        // At accessibility sizes the heading starts from Large Title's own 34 pt, so the scaled
-        // size (60 pt at the largest) keeps its longest word ("Interview") whole on a phone;
-        // wrapping happens before minimumScaleFactor, so scaling alone would break the word (P-70).
-        let points = typeSize.isAccessibilitySize ? min(web, 34) : web
         Text(verbatim: text)
-            .font(.inter(.semibold, size: points, relativeTo: .largeTitle))
+            .font(.inter(.semibold, size: web, relativeTo: .largeTitle))
             // `leading-[1.02]`: Inter's own leading is about 1.21. At accessibility sizes the
             // tight leading cut the glyphs' tops and tails (the audit's "Text clipped"): Inter's own.
             .lineHeight(.multiple(factor: typeSize.isAccessibilitySize ? 1.21 : 1.02))
-            .tracking(-0.04 * points)
+            .tracking(-0.04 * web)
             .foregroundStyle(.inkStrong)
             // A long single-word name can still be wider than the column: shrink rather than clip.
             // Never at accessibility sizes, where the shrink would undo the reader's size (the
@@ -938,6 +934,10 @@ private struct DisplayText: View {
             .minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.5)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
+            // Already display size: it grows with the reader's size up to xxxLarge (about 61 pt on
+            // a phone) and holds there, never smaller a step up, so its longest word ("Interview")
+            // stays whole at every accessibility size (P-70).
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }
 
@@ -963,7 +963,7 @@ private struct QuestionHeading: View {
     var body: some View {
         let points = Welcome.clamp(34, size.width * 0.05, 56)
         Text(verbatim: text)
-            .font(.inter(.semibold, size: points, relativeTo: .largeTitle))
+            .font(.inter(.semibold, size: web, relativeTo: .largeTitle))
             // `leading-[1.08]`.
             .lineHeight(.multiple(factor: 1.08))
             .tracking(-0.035 * points)
