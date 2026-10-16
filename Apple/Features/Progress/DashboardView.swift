@@ -85,7 +85,20 @@ struct Panel<Action: View, Content: View>: View {
             action
         }
         .textCase(nil)
-        .frame(minHeight: 32)
+        .frame(minHeight: inList ? 28 : 32)
+    }
+}
+
+extension EdgeInsets {
+    /// A card's padding in the iPhone Home list: 14 above and below, 16 at the sides.
+    static let homeCard = EdgeInsets(top: 14, leading: 16, bottom: 14, trailing: 16)
+}
+
+extension View {
+    /// A 44 pt tall hit area for a short control in a section header, without the header growing
+    /// to it: the padding widens the hit shape and is then given back to the layout.
+    func headerHitArea() -> some View {
+        padding(.vertical, 13).contentShape(.rect).padding(.vertical, -13)
     }
 }
 
@@ -157,6 +170,7 @@ struct ThisWeek: View {
     @Environment(Plan.Builder.self) private var injectedPlanner: Plan.Builder?
     @Environment(Router.self) private var router
 
+    @Environment(\.panelsInList) private var inList
     @State private var editing = false
     /// Counts saves, for the one success haptic.
     @State private var saves = 0
@@ -172,6 +186,8 @@ struct ThisWeek: View {
         Panel(title: "This week") {
             Button("Edit goals", action: open)
                 .pillButton(.quiet)
+                // Its 44 pt target overhangs the 28 pt header instead of growing it.
+                .padding(.vertical, inList ? -8 : 0)
                 .focused($editFocused)
                 .sensoryFeedback(.success, trigger: saves)
                 // A popover on iPad and Mac; where the width is compact (iPhone, iPad Slide Over)
@@ -182,6 +198,7 @@ struct ThisWeek: View {
                 }
         } content: {
             summary(goals: goals, done: done)
+                .listRowInsets(inList ? .homeCard : nil)
         }
     }
 
@@ -213,6 +230,7 @@ struct ThisWeek: View {
                     if let date = goals.interviewDate {
                         Text(GoalsStore.interviewLine(date, goals.bank))
                             .fixedSize(horizontal: false, vertical: true)
+                            .frame(minHeight: 32, alignment: .leading)
                     } else {
                         // The web's underlined text link, opening the same form.
                         Button(action: open) {
