@@ -314,11 +314,13 @@ final class BreakItQuestionsUITests: XCTestCase {
         more.hit()
         // "Add to set…" as the menu shows it, matched on its words, so the ellipsis (… or ...) and
         // anything the menu adds around them don't matter.
-        let kinds = types([.button, .menuItem, .menuButton, .popUpButton])
+        // Any element type: run 5's iOS 26 menu rows were none of the button kinds.
         let addToSet = app.descendants(matching: .any)
-            .matching(NSPredicate(format: "label CONTAINS 'Add to set' AND elementType IN %@", kinds)).firstMatch
+            .matching(NSPredicate(format: "label CONTAINS 'Add to set' AND NOT label CONTAINS 'menu'")).firstMatch
         // The bar can still be settling after the push: a tap that opened nothing gets one more.
-        if !addToSet.waitForExistence(timeout: 3) { more.hit() }
+        // Only then: a second tap on an open menu lands on its last row, Report a problem (run 5).
+        if !addToSet.waitForExistence(timeout: 3) && !app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS 'Report a problem'")).firstMatch.exists { more.hit() }
         if !addToSet.waitForExistence(timeout: 5) {
             let shot = XCTAttachment(screenshot: app.screenshot())
             shot.name = "More actions menu without Add to set"
@@ -471,8 +473,18 @@ final class BreakItQuestionsUITests: XCTestCase {
         if keep.waitForExistence(timeout: 3) {
             keep.hit()
         } else {
-            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.05)).tap()
-            XCTAssertFalse(question.waitForExistence(timeout: 1) && question.isHittable, "The replace question has neither Keep working nor a tap outside to close it.")
+            // A tap well clear of the popover (the half of the screen it is not in), then a wait
+            // for it to go: run 5 read it straight after the tap, mid-dismissal.
+            let gone = NSPredicate(format: "exists == false")
+            let tapLow = question.frame.midY < app.frame.midY
+            app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: tapLow ? 0.92 : 0.12)).tap()
+            if XCTWaiter.wait(for: [expectation(for: gone, evaluatedWith: question)], timeout: 4) != .completed {
+                let shot = XCTAttachment(screenshot: app.screenshot())
+                shot.name = "Replace question after a tap outside"
+                shot.lifetime = .keepAlways
+                add(shot)
+                XCTFail("The replace question has neither Keep working nor a tap outside to close it.")
+            }
         }
         #endif
 

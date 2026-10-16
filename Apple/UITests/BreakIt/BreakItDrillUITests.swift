@@ -26,13 +26,14 @@ private extension XCUIApplication {
         descendants(matching: .any).matching(NSPredicate(format: "label == %@ OR identifier == %@", label, label)).firstMatch
     }
 
-    /// A menu entry showing `text` (a button on iOS 26, a menu item on the Mac), matched on its
-    /// words, so whatever the system adds around the title doesn't hide it.
+    /// A menu entry showing `text`, matched on its words and of any element type (run 5: iOS 26's
+    /// menu rows were neither buttons nor menu items), so whatever the system adds doesn't hide it.
     func menuEntry(_ text: String) -> XCUIElement {
-        let kinds = [XCUIElement.ElementType.button, .menuItem].map { NSNumber(value: $0.rawValue) }
-        return descendants(matching: .any)
-            .matching(NSPredicate(format: "label CONTAINS %@ AND elementType IN %@", text, kinds)).firstMatch
+        descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@ AND NOT label CONTAINS %@", text, "menu")).firstMatch
     }
+
+    /// The question's … menu is open: its Add to set entry, there on every question, is shown.
+    var moreMenuOpen: Bool { menuEntry("Add to set").exists }
 
     /// The note field is a vertical TextField: a text view on iOS, a text field on the Mac.
     var textEntry: XCUIElement {
@@ -72,7 +73,9 @@ private func openMoreItem(_ item: String, _ app: XCUIApplication, _ test: XCTest
     more.tap()
     let entry = app.menuEntry(item)
     // The bar can still be settling after the push: a tap that opened nothing gets one more.
-    if !entry.waitForExistence(timeout: 3) { more.tap() }
+    // Only when no menu is up: a second tap on an open menu lands on its last row (run 5 opened
+    // Report a problem on every screen that way).
+    if !entry.waitForExistence(timeout: 3) && !app.moreMenuOpen { more.tap() }
     if !entry.waitForExistence(timeout: 10) {
         let shot = XCTAttachment(screenshot: app.screenshot())
         shot.name = "More actions menu without \(item)"
