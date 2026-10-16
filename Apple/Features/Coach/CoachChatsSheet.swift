@@ -66,13 +66,17 @@ struct CoachChatsSheet: View {
             .listStyle(.plain)
             .overlay {
                 if lists.pinned.isEmpty && lists.recents.isEmpty {
-                    // The sidebar's own empty lines.
-                    Text(query.isEmpty ? Sidebar.Panel.history.empty : "No chats match “\(query)”.")
-                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                        .foregroundStyle(.cardBody)
-                        .multilineTextAlignment(.center)
-                        .padding(24)
-                        .allowsHitTesting(false)
+                    if query.isEmpty {
+                        // The sidebar's own empty line.
+                        Text(Sidebar.Panel.history.empty)
+                            .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                            .foregroundStyle(.cardBody)
+                            .multilineTextAlignment(.center)
+                            .padding(24)
+                            .allowsHitTesting(false)
+                    } else {
+                        ContentUnavailableView.search(text: query)
+                    }
                 }
             }
             .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search chats")
