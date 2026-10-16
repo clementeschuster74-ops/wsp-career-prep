@@ -40,6 +40,7 @@ struct Panel<Action: View, Content: View>: View {
     let content: Content
 
     @Environment(\.panelsInList) private var inList
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(title: String, @ViewBuilder action: () -> Action, @ViewBuilder content: () -> Content) {
         self.title = title
@@ -75,13 +76,18 @@ struct Panel<Action: View, Content: View>: View {
     }
 
     private var heading: some View {
-        HStack(spacing: 12) {
+        // At accessibility sizes the action goes under the title, so the title keeps the width
+        // and never breaks mid-word ("Practice" beside "30 days"); Dynamic Type, not a tap.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 12))
+        return layout {
             Text(title)
                 .textStyle(.title)
                 .foregroundStyle(.inkStrong)
                 .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
-            Spacer(minLength: 0)
             action
         }
         .textCase(nil)
