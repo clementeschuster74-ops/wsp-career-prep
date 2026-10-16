@@ -61,9 +61,9 @@ struct CoachStartView: View {
     @State private var greeting = Int.random(in: 0..<5)
     @State private var speech = SpeechRecognizer()
     @State private var viewport: CGFloat = 0
-    /// Kept at the end, so the starters sit on the composer (see `viewport`'s change).
-    @State private var position = ScrollPosition(edge: .bottom)
     @State private var width: CGFloat = 0
+    /// Where the bar put the switch's centre, in the window (see `centredSwitch`).
+    @State private var switchMid: CGFloat = 0
     @FocusState private var field: Bool
     /// focusComposer is used once per mount, not on every return to the screen.
     @State private var focusUsed = false
@@ -101,38 +101,39 @@ struct CoachStartView: View {
     private var switchInBar: Bool { !typeSize.isAccessibilitySize }
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 0) {
-                if !switchInBar {
-                    modeSwitch
-                        .controlSize(.large)
-                        .frame(maxWidth: regular ? 320 : .infinity)
-                        .padding(.top, regular ? 12 : 4)
-                        .padding(.bottom, 12)
+        ScrollViewReader { proxy in
+            ScrollView {
+                VStack(spacing: 0) {
+                    if !switchInBar {
+                        modeSwitch
+                            .controlSize(.large)
+                            .frame(maxWidth: regular ? 320 : .infinity)
+                            .padding(.top, regular ? 12 : 4)
+                            .padding(.bottom, 12)
+                    }
+                    intro
+                        .accessibilityElement(children: .contain)
+                        .accessibilityLabel(mode.name)
                 }
-                intro
-                    .accessibilityElement(children: .contain)
-                    .accessibilityLabel(mode.name)
+                // Fills the screen when it all fits, so the starters sit just above the composer.
+                .frame(maxWidth: 1120, minHeight: viewport, alignment: .top)
+                .padding(.horizontal, gutter)
+                .frame(maxWidth: .infinity, alignment: .top)
             }
-            // Fills the screen when it all fits, so the starters sit just above the composer.
-            .frame(maxWidth: 1120, minHeight: viewport, alignment: .top)
-            .padding(.horizontal, gutter)
-            .frame(maxWidth: .infinity, alignment: .top)
-        }
-        .onScrollGeometryChange(for: CGFloat.self) { geometry in
-            geometry.containerSize.height - geometry.contentInsets.top - geometry.contentInsets.bottom
-        } action: { old, height in
-            viewport = max(0, height)
-            // The keyboard or a growing draft shrinks the room through the bar's inset, which no
-            // scroll anchor follows: the end comes back into view, so the starters keep sitting on
-            // the composer and the greeting scrolls off the top, never a starter cut under the bar.
-            // Only on shrinking, so an interactive keyboard swipe isn't fought while it drags.
-            if height < old { position.scrollTo(edge: .bottom) }
+            .onScrollGeometryChange(for: CGFloat.self) { geometry in
+                geometry.containerSize.height - geometry.contentInsets.top - geometry.contentInsets.bottom
+            } action: { old, height in
+                viewport = max(0, height)
+                // The keyboard or a growing draft shrinks the room through the bar's inset, which no
+                // scroll anchor follows: the starters come back into view from their first row, so they
+                // sit on the composer when they fit (the scroll stops at the end) and the greeting
+                // scrolls off the top; at large text sizes the first starter stays at the top, never
+                // under the bar. Only on shrinking, so an interactive keyboard swipe isn't fought.
+                if height < old { proxy.scrollTo(actionsID, anchor: .top) }
+            }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-        // Opens at the end too: at large text sizes the page is taller than the screen.
-        .scrollPosition($position)
-        .defaultScrollAnchor(.bottom)
+        // Opens at the top: at large text sizes the page is taller than the screen and scrolls.
         .scrollDismissesKeyboard(.interactively)
         .safeAreaBar(edge: .bottom, spacing: 0) { dock }
         .background(.page)
@@ -142,9 +143,9 @@ struct CoachStartView: View {
         #endif
         .toolbar {
             if switchInBar {
-                // After ChatGPT's Chat | Work switch, centred in the bar: 136 pt leaves room
-                // between Chats and New chat, so the bar never pushes it off centre.
-                ToolbarItem(placement: .principal) { modeSwitch.frame(width: 136) }
+                // After ChatGPT's Chat | Work switch, centred in the bar (see `centredSwitch`).
+                ToolbarItem(placement: .principal) { centredSwitch }
+                    .sharedBackgroundVisibility(.hidden)
             }
             if let newConversation {
                 NewConversationItem(action: newConversation)
@@ -213,6 +214,19 @@ struct CoachStartView: View {
         .sensoryFeedback(.selection, trigger: tab)
     }
 
+    /// The bar lays its centre item out after the leading Chats button, not on the screen's centre
+    /// (the Mac measured it 55 pt left on the 17e), so the item takes the whole free width and the
+    /// switch moves to the window's centre inside it, staying inside the item so all of it takes
+    /// taps. 128 pt still clears Chats and New chat on an SE. The segmented control draws its own
+    /// track, so the item's glass is hidden, or it would stay behind where the bar put it.
+    private var centredSwitch: some View {
+        modeSwitch
+            .frame(width: 128)
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).midX } action: { switchMid = $0 }
+            .offset(x: regular || width == 0 || switchMid == 0 ? 0 : width / 2 - switchMid)
+            .frame(maxWidth: .infinity)
+    }
+
     // MARK: Greeting and actions (C-05, C-06)
 
     /// The greeting centred in the room above the actions, which sit just above the composer, as in
@@ -259,8 +273,10 @@ struct CoachStartView: View {
                 .id(type)
             }
         }
-        .id("\(tab.rawValue)-\(visit)")
+        .id(actionsID)
     }
+
+    private var actionsID: String { "\(tab.rawValue)-\(visit)" }
 
     // MARK: Dock (C-07 to C-10, C-17, C-18, C-54)
 
