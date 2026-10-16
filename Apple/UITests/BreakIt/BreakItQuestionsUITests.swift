@@ -347,6 +347,31 @@ final class BreakItQuestionsUITests: XCTestCase {
         goBack(app)
     }
 
+    /// New set's name field. Its label is hidden, so iOS may name it only by its prompt
+    /// (StudySetsView.swift:703), as Add to set's field is (run 7: no field named "Name").
+    @MainActor
+    private func newSetNameField(_ app: XCUIApplication) -> XCUIElement {
+        var name = field(app, "Name")
+        if !name.waitForExistence(timeout: 3) {
+            let kinds = types([.textField, .textView])
+            name = app.descendants(matching: .any).matching(NSPredicate(
+                format: "elementType IN %@ AND placeholderValue BEGINSWITH 'e.g. Before'", kinds
+            )).firstMatch
+        }
+        if !name.waitForExistence(timeout: 5) {
+            let shot = XCTAttachment(screenshot: app.screenshot())
+            shot.name = "New set without its name field"
+            shot.lifetime = .keepAlways
+            add(shot)
+            let tree = XCTAttachment(string: app.debugDescription)
+            tree.name = "New set (element tree)"
+            tree.lifetime = .keepAlways
+            add(tree)
+            XCTFail("New set opened no name field")
+        }
+        return name
+    }
+
     /// WHAT BREAKS: a double tap on New set's Save makes two sets with the same name and pushes the
     /// set screen twice. `NameSheet.save` has no guard: each call to `onSave` runs
     /// `saveSet(name:)`, which mints a new id, and the sheet is still up for a frame after the
@@ -366,8 +391,7 @@ final class BreakItQuestionsUITests: XCTestCase {
         let newSet = control(app, ["New set"])
         XCTAssertTrue(newSet.waitForExistence(timeout: 10))
         newSet.hit()
-        let name = field(app, "Name")
-        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        let name = newSetNameField(app)
         name.hit()
         name.typeText("Beta")
         let save = sheetButton(app, "Save")
@@ -398,8 +422,7 @@ final class BreakItQuestionsUITests: XCTestCase {
         let newSet = control(app, ["New set"])
         XCTAssertTrue(newSet.waitForExistence(timeout: 10))
         newSet.hit()
-        let name = field(app, "Name")
-        XCTAssertTrue(name.waitForExistence(timeout: 5))
+        let name = newSetNameField(app)
         name.hit()
         name.typeText("Beta")
         sheetButton(app, "Save").hit()
