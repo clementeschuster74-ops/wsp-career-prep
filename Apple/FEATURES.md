@@ -704,6 +704,7 @@ Not web features: Apple system integrations clemente approved (2026-10-15), buil
 | SYS-01 | Spotlight: every bank question found by number, wording or another wording; a result opens the question | n/a (SpotlightIndex.swift) | Core Spotlight index of the bundled bank, written once per bank; the student's own questions and progress stay out | Same; Mac Spotlight | 6 | built |
 | SYS-02 | Quick actions: AI Coach, Questions, Study sessions, New mock interview from the app icon; Share backup… beside Download backup | n/a (QuickActions.swift, WSPPrep-Info.plist, ProgressMenu.swift) | Touch and hold the app icon (static items, each opening its in-app address like a link, behind the welcome if it's up); the backup file through the share sheet | iPad same; Mac: Share backup… only (no Home Screen) | 6 | built |
 | SYS-03 | Shortcuts and Siri: Open AI Coach, Open Questions, Open study sessions, Start a mock interview (App Shortcuts with phrases), and Open question by number | n/a (AppShortcuts.swift) | App Intents that open the app at the same in-app address as the link, behind the welcome if it's up | Same; Mac Shortcuts | 6 | built |
+| SYS-04 | Question of the day widget: one bank question a day (small and medium); a tap opens it | n/a (Widgets/DailyQuestionWidget.swift, scripts/sync-widget-content.sh) | Home Screen widget; the day's pick runs through the bank in order by date, from a question list built into the extension; shows no progress (the widget can't read the app's store) | iPad same; Mac later | 6 | built |
 
 ## Not built on web yet
 
