@@ -35,7 +35,10 @@ import SwiftUI
 // bank questions only. The drill has no Stop (the web's neither), so Esc always means Close. The
 // docked panel keeps the web's header (`DrillHeader`): Coach mark, Coach, the number where it
 // fits, Open in AI Coach, Close; it drops the number, then Open's label (kept for VoiceOver), when
-// they don't fit, as the web hides the number under 360 px.
+// they don't fit, as the web hides the number under 360 px. The cover also follows the design
+// prototype's Drill: 40 pt under the bar, the question as asked as the page's 20 pt heading
+// instead of a chat line, the result on a flat card (20 pt padding, 14 pt gaps), and a hard scroll
+// edge under the bar so text never shows behind the title.
 //
 // One column as on the web; the student's bubbles keep the web's phone width (88%) at compact
 // width. A chat drill doesn't raise the keyboard on open on iPhone (iOS Safari doesn't either, the
@@ -857,6 +860,8 @@ struct DrillPanel: View {
         } else {
             NavigationStack {
                 conversation
+                    // A firm edge under the bar, so scrolled text never shows behind the title.
+                    .scrollEdgeEffectStyle(.hard, for: .top)
                     .background(.page)
                     .navigationTitle("Coach")
                     .navigationSubtitle(model.base.number)
@@ -901,7 +906,7 @@ struct DrillPanel: View {
         if let openInCoach {
             ToolbarItem(placement: .primaryAction) {
                 Button(action: openInCoach) {
-                    Text("Open in AI Coach \(Image(systemName: "arrow.up.right"))")
+                    Text("Open in AI Coach \(Image(icon: "lucide.arrow-up-right"))")
                 }
                 .tint(.brand)
                 .accessibilityLabel("Open in AI Coach")
@@ -1006,7 +1011,8 @@ struct DrillPanel: View {
         .motion(Motion.reveal, value: model.messages.count)
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { column = $0 }
         .padding(.horizontal, 24)
-        .padding(.top, 24)
+        // iPhone: room under the bar before the question (the prototype's Drill).
+        .padding(.top, regular ? 24 : 40)
         .padding(.bottom, 16)
         .frame(maxWidth: 768)
         .frame(maxWidth: .infinity)
@@ -1021,6 +1027,17 @@ struct DrillPanel: View {
 
     @ViewBuilder private func row(_ m: DrillPanelModel.Message) -> some View {
         switch m.from {
+        case .coach where !regular && m.id == model.messages.first?.id:
+            // iPhone: the question as asked is the page's heading, not one more chat line.
+            Text(m.text)
+                .font(.inter(.semibold, size: 20, relativeTo: .title3))
+                .tracking(-0.4)
+                .lineSpacing(Inter.leading(20, 1.4))
+                .foregroundStyle(.inkStrong)
+                .fixedSize(horizontal: false, vertical: true)
+                .textSelection(.enabled)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
         case .coach:
             Text(m.text)
                 .modifier(ConversationText())
@@ -1197,6 +1214,8 @@ struct DrillResultCard: View {
     let onStudy: (() -> Void)?
     let onNext: (() -> Void)?
 
+    @Environment(\.isRegularWidth) private var regular
+
     struct Option: Hashable, Sendable {
         var label: String
         var detail: String
@@ -1227,7 +1246,7 @@ struct DrillResultCard: View {
     var body: some View {
         let ten = Self.ten(score)
         let missed = Self.missed(score)
-        VStack(alignment: .leading, spacing: 16) {
+        VStack(alignment: .leading, spacing: regular ? 16 : 14) {
             scoreLine(ten)
             Text(debrief)
             if score.helped == true {
@@ -1295,6 +1314,14 @@ struct DrillResultCard: View {
         .foregroundStyle(.inkStrong)
         .fixedSize(horizontal: false, vertical: true)
         .frame(maxWidth: .infinity, alignment: .leading)
+        // iPhone: the result on its own flat card (the prototype's Drill), set off from the chat.
+        .padding(regular ? 0 : 20)
+        .background {
+            if !regular { RoundedRectangle(cornerRadius: 16, style: .continuous).fill(.surface) }
+        }
+        .overlay {
+            if !regular { RoundedRectangle(cornerRadius: 16, style: .continuous).strokeBorder(.cardBorder) }
+        }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Drill result")
     }

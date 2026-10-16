@@ -8,10 +8,11 @@ import SwiftUI
 // shown read-only, comes only from drills), the star saves it and the chevron opens its page.
 // Escape inside the row closes the answer and puts focus back on the row.
 //
-// iPhone (the web at 375 px, its `max-width: 700px` rules): the web's phone row, unchanged in what
-// it shows. The number shares a 44 pt first line with Mastered, Star, Weak and Open at the right;
-// the question runs full width under it, then the meta line, then the wordings; the answer opens
-// full width under the row. Nothing moved behind a tap: the row already leads with the question
+// iPhone (the web at 375 px, its `max-width: 700px` rules, in the design prototype's one row
+// format): the number and its last score share a 44 pt first line with Mastered, Star, Weak and
+// Open at the right; the question runs full width under it, then the meta line with the "N
+// wordings" chip beside the difficulty, then the wordings; the answer opens full width under the
+// row. Nothing moved behind a tap: the row already leads with the question
 // and its marks. Tooltips are pointer-only, as on the web's touch layout.
 // At accessibility text sizes (any device) the row takes this same stacked layout, so the question
 // never shares its width with the number column and four 44 pt buttons; the mark icons stop
@@ -22,9 +23,9 @@ import SwiftUI
 // first line, the answer indented under the question.
 //
 // Built from SwiftUI's own controls: the row is a plain List row, the number and question its
-// `.plain` button, the marks SF Symbols (crown, star, triangle, filled in their colours when on, the
-// star's gold fill under its outline as the web's) in borderless buttons, with the system's focus
-// effect and pointer hover. The web draws its own outlines; the symbols are the closest system ones.
+// `.plain` button, the marks the web's own glyphs (crown, star, triangle, filled in their colours
+// when on, the star's gold fill under its outline as the web's) in borderless buttons, with the
+// system's focus effect and pointer hover.
 //
 // Native touches:
 // - Swipe actions (iOS): Star on the leading edge, Mastered and Weak on the trailing one, titled
@@ -128,7 +129,7 @@ struct QuestionRow: View {
             .contextMenu { menu } preview: {
                 QuickOpenPeek(
                     question: x, tier: tier, starred: starred, tag: tag,
-                    score: Progress.lastScore(drill), band: Progress.scoreBandOf(drill), note: note
+                    score: lastScore, band: Progress.scoreBandOf(drill), note: note
                 )
             }
         #else
@@ -182,9 +183,16 @@ struct QuestionRow: View {
         Button { toggleAnswer(!quickOpen) } label: {
             if stacked {
                 VStack(alignment: .leading, spacing: 4) {
-                    RowNumber(number: x.number)
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .padding(.trailing, actionsWidth + 4)
+                    // The number, then its last score, on the marks' line (the score under it
+                    // when large text leaves no room beside it).
+                    Flow(spacing: 10, rowSpacing: 2) {
+                        RowNumber(number: x.number)
+                        if let score = lastScore {
+                            RowScore(score: score, band: Progress.scoreBandOf(drill))
+                        }
+                    }
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .padding(.trailing, actionsWidth + 4)
                     RowWording(text: x.q)
                 }
             } else {
@@ -214,9 +222,13 @@ struct QuestionRow: View {
         }
     }
 
+    /// The last drill score; none on the student's own questions, whose line is "Yours" and the
+    /// difficulty.
+    private var lastScore: Int? { Progress.isOwn(x) ? nil : Progress.lastScore(drill) }
+
     private var metaLine: some View {
         RowMeta(
-            question: x, tier: tier, score: Progress.lastScore(drill), band: Progress.scoreBandOf(drill),
+            question: x, tier: tier, score: stacked ? nil : lastScore, band: Progress.scoreBandOf(drill),
             hasNote: note != nil, waysOpen: waysOpen
         ) { waysOpen.toggle() }
     }
@@ -280,25 +292,25 @@ struct QuestionRow: View {
         tagAction(.weak)
         Divider()
         Button { openQuestion() } label: {
-            Label("Open question", systemImage: "chevron.right")
+            Label("Open question", icon: "lucide.chevron-right")
         }
     }
 
     /// The swipe and context-menu twin of a tag button, with its tooltip as the title and the
-    /// symbol of what it does: filled to mark, the outline to unmark (as Star and its slash).
+    /// symbol of what it does: filled to mark, the outline to unmark (as Star).
     private func tagAction(_ id: QuestionMeta.Tag) -> some View {
         let on = tag == id
         let ui = TagUI.of(id)
-        let symbol = ui.icon.symbol(filled: false) + (on ? "" : ".fill")
+        let symbol = on || !ui.icon.fills ? ui.icon.symbol : ui.icon.symbol + ".fill"
         return Button { toggleTag(id) } label: {
-            Label(ui.icon.tooltip(on: on), systemImage: symbol)
+            Label(ui.icon.tooltip(on: on), icon: symbol)
         }
         .tint(Color(ui.mark))
     }
 
     private var starAction: some View {
         Button { toggleStar() } label: {
-            Label(StudyMark.star.tooltip(on: starred), systemImage: starred ? "star.slash" : "star.fill")
+            Label(StudyMark.star.tooltip(on: starred), icon: starred ? "web.star" : "web.star.fill")
         }
         .tint(Color.markStar)
     }
@@ -341,15 +353,13 @@ struct QuestionRow: View {
 // MARK: - Pieces
 
 extension StudyMark {
-    /// The mark as an SF Symbol, filled when on for the marks that fill (the triangle stays an
-    /// outline, as `fills` says).
-    func symbol(filled: Bool) -> String {
-        let name = switch self {
-        case .crown: "crown"
-        case .star: "star"
-        case .weak: "exclamationmark.triangle"
-        }
-        return filled && fills ? "\(name).fill" : name
+    /// The web's drawing of the mark, sized and coloured as a symbol: its outline, over its fill
+    /// twin in the same colour when filled (the triangle stays an outline, as `fills` says).
+    func image(filled: Bool) -> some View {
+        Image(icon: symbol)
+            .background {
+                if filled && fills { Image(icon: symbol + ".fill") }
+            }
     }
 }
 
@@ -360,7 +370,7 @@ private enum RowType {
     /// `text-[15px] leading-[1.55] font-medium`: the question (Inter's own line is 1.21 em).
     static let question = Font.custom(TextStyle.Weight.medium.postScriptName, size: 15, relativeTo: .body)
     static let questionLineSpacing: CGFloat = 5
-    /// The marks: the web's 26 px icons at a 1.75 stroke, as SF Symbols at 22 pt (title2), regular.
+    /// The marks: the web's 26 px icons at a 1.75 stroke, as its glyphs at 22 pt (title2), regular.
     static let mark = Font.title2
     /// `text-[15px] leading-relaxed`: the answer and the note.
     static let answer = Font.custom(TextStyle.Weight.regular.postScriptName, size: 15, relativeTo: .body)
@@ -397,7 +407,8 @@ private struct RowWording: View {
     }
 }
 
-/// Under the question: its meta line, its last drill score, "Your note", then the "N wordings" chip.
+/// Under the question: its meta line, its last drill score (on the number's line instead when
+/// stacked), the "N wordings" chip beside the difficulty, then "Your note".
 private struct RowMeta: View {
     let question: Question
     let tier: Relevance.Tier?
@@ -410,17 +421,10 @@ private struct RowMeta: View {
     var body: some View {
         Flow(spacing: 12, rowSpacing: 6) {
             QuestionMetaLine(question: question, tier: tier, hideWays: true)
-            if let score {
-                HStack(spacing: 6) {
-                    ScoreDot(band: band)
-                    Text(verbatim: "Last score \(score)/10")
-                        .monospacedDigit()
-                        .contentTransition(.numericText(value: Double(score)))
-                }
-                .font(QuestionMetaLine.font)
-                .foregroundStyle(.muted)
-                .accessibilityElement(children: .combine)
+            if let label = MetaIcons.wordingsLabel(question) {
+                ToggleChip(icon: "lucide.messages-square", label: label, open: waysOpen, onToggle: onWays)
             }
+            if let score { RowScore(score: score, band: band) }
             if hasNote {
                 HStack(spacing: 6) {
                     // lucide NotebookPen, `size-3.5` at a 1.75 stroke.
@@ -431,10 +435,26 @@ private struct RowMeta: View {
                 .foregroundStyle(.muted)
                 .accessibilityElement(children: .combine)
             }
-            if let label = MetaIcons.wordingsLabel(question) {
-                ToggleChip(icon: "lucide.messages-square", label: label, open: waysOpen, onToggle: onWays)
-            }
         }
+    }
+}
+
+/// "Last score 8/10" after its band's dot, kept together.
+private struct RowScore: View {
+    let score: Int
+    let band: QuestionMeta.ScoreBand
+
+    var body: some View {
+        HStack(spacing: 6) {
+            ScoreDot(band: band)
+            Text(verbatim: "Last score \(score)/10")
+                .monospacedDigit()
+                .contentTransition(.numericText(value: Double(score)))
+        }
+        .font(QuestionMetaLine.font)
+        .foregroundStyle(.muted)
+        .fixedSize()
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -477,7 +497,7 @@ private struct RowAnswer: View {
 @MainActor private enum RowMarks {
     static func tag(_ id: QuestionMeta.Tag, on: Bool) -> some View {
         let ui = TagUI.of(id)
-        return Image(systemName: ui.icon.symbol(filled: on && ui.filled))
+        return ui.icon.image(filled: on && ui.filled)
             .foregroundStyle(on ? Color(ui.mark) : .ink)
     }
 
@@ -485,26 +505,26 @@ private struct RowAnswer: View {
         StarMark(on: on).foregroundStyle(.ink)
     }
 
-    /// lucide ChevronRight at a 1.75 stroke (regular).
+    /// lucide ChevronRight at a 1.75 stroke (regular), 18 pt as every web-style row's chevron.
     static var open: some View {
-        Image(systemName: "chevron.right")
-            .fontWeight(.regular)
+        MetaSymbol("lucide.chevron-right", size: 18, weight: .regular)
             .foregroundStyle(.iconMuted)
     }
 }
 
 /// The web's `.star-fill` star (index.css:1435-1443), on the rows, the bank's and Contents' Starred
 /// toggles and the question page's Filters: on, a Mark Star outline over a Mark Star Fill fill; off,
-/// the outline alone in the surrounding colour. Two SF Symbols, as no star symbol has two layers.
+/// the outline alone in the surrounding colour. The web's outline over its fill twin, as one glyph
+/// has no two colours.
 struct StarMark: View {
     let on: Bool
 
     var body: some View {
-        Image(systemName: StudyMark.star.symbol(filled: false))
+        Image(icon: StudyMark.star.symbol)
             .foregroundStyle(on ? AnyShapeStyle(Color.markStar) : AnyShapeStyle(HierarchicalShapeStyle.primary))
             .background {
                 if on {
-                    Image(systemName: StudyMark.star.symbol(filled: true))
+                    Image(icon: StudyMark.star.symbol + ".fill")
                         .foregroundStyle(Color.markStarFill)
                         .accessibilityHidden(true)
                 }
