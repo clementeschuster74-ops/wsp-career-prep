@@ -13,7 +13,8 @@ import SwiftUI
 // Order, top to bottom, as on the web: the bar (back to Questions, Filters, Contents), then the
 // card: the breadcrumb (topic / section / number) with the difficulty and Shortcuts, the question,
 // the answer once revealed (Key points to remember, Your note, the Full answer and N wordings chips
-// and what they open), the action row (Reveal answer at the left; Mastered, Star, Weak, Ask Coach
+// and what they open; on iPhone the answer replaces the question, and Full answer swaps with the
+// key points), the action row (Reveal answer at the left; Mastered, Star, Weak, Ask Coach
 // and … at the right), then Back / N of M / Next. The card's side edges step too.
 //
 // Built from system components. The web's top row is the navigation bar (the system back button
@@ -1395,6 +1396,15 @@ private struct QuestionCard: View {
                 .font(.inter(.semibold, size: 13, relativeTo: .subheadline))
                 .foregroundStyle(.inkStrong)
                 .fixedSize()
+                // With the question hidden behind the answer, its number carries the question's
+                // actions for VoiceOver.
+                .accessibilityActions {
+                    if revealed {
+                        Button("Hide answer") { onReveal(false) }
+                        if let prev = walk.neighbor(-1) { Button("Back") { onStep(prev) } }
+                        if let next = walk.neighbor(1) { Button("Next") { onStep(next) } }
+                    }
+                }
             Text(verbatim: "·").foregroundStyle(.iconFaint).accessibilityHidden(true)
             Button(action: onTopic) {
                 Text(verbatim: walk.chapterOf(x))
@@ -1496,16 +1506,18 @@ private struct QuestionCard: View {
             .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { stageWidth = $0 }
     }
 
-    /// iPhone: the question, and the answer once revealed, in the card's one scrolling part, so
-    /// the card stays put; the question centres while it is alone. A pull up that starts at its end
+    /// iPhone: the question, or the answer once revealed (the question gives way to it, clemente
+    /// 09:15Z; the card's top line still names it), in the card's one scrolling part, so the card
+    /// stays put; the question centres. A pull up that starts at its end
     /// and goes 64 pt past it (the scroll view's own bounce) stars the question; a drag that only
     /// scrolls to the end never does.
     private var middle: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                stage
                 if revealed {
                     answer.transition(.opacity)
+                } else {
+                    stage
                 }
             }
             .frame(minHeight: middleHeight, alignment: revealed ? .top : .center)
@@ -1532,9 +1544,15 @@ private struct QuestionCard: View {
 
     // MARK: The answer
 
+    /// iPhone, with key points: one button swaps the answer between the key points and the full
+    /// answer (clemente 09:14Z), above them so it stays under the finger; elsewhere the web's
+    /// Full answer chip opens the full answer under the key points.
+    private var swapsAnswer: Bool { !regular && !(x.keyPoints ?? []).isEmpty }
+
     private var answer: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let points = x.keyPoints, !points.isEmpty {
+            if swapsAnswer { answerChips.padding(.bottom, 20) }
+            if let points = x.keyPoints, !points.isEmpty, !(swapsAnswer && fullOpen) {
                 VStack(alignment: .leading, spacing: 10) {
                     CardLabel(text: "Key points to remember")
                     KeyPointList(points: points)
@@ -1543,6 +1561,7 @@ private struct QuestionCard: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel(Text(verbatim: "Key points to remember"))
             }
+            if fullOpen, swapsAnswer { idealAnswer }
             if !note.isEmpty {
                 VStack(alignment: .leading, spacing: 8) {
                     CardLabel(text: "Your note")
@@ -1558,26 +1577,9 @@ private struct QuestionCard: View {
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel(Text(verbatim: "Your note"))
             }
-            HStack(spacing: 8) {
-                ToggleChip(icon: "lucide.file-text", label: "Full answer", open: fullOpen, onToggle: onFull)
-                if let label = MetaIcons.wordingsLabel(x) {
-                    ToggleChip(icon: "lucide.messages-square", label: label, open: waysOpen, onToggle: onWays)
-                }
-            }
-            .padding(.top, 20)
-            if fullOpen {
-                VStack(alignment: .leading, spacing: 10) {
-                    CardLabel(text: "Ideal answer")
-                    AnswerText(text: x.a)
-                        .font(.inter(.regular, size: 16, relativeTo: .body))
-                        .lineSpacing(16 * 0.65 - 4)
-                        .foregroundStyle(.ink)
-                }
-                .frame(maxWidth: readingWidth, alignment: .leading)
-                .padding(.top, 20)
-                .transition(Motion.transition(reduceMotion: reduceMotion))
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel(Text(verbatim: "Ideal answer"))
+            if !swapsAnswer {
+                answerChips.padding(.top, 20)
+                if fullOpen { idealAnswer.padding(.top, 20) }
             }
             if let variants = x.variants, !variants.isEmpty {
                 Wordings(variants: variants, open: waysOpen, style: .page)
@@ -1585,8 +1587,46 @@ private struct QuestionCard: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, 24)
-        .overlay(alignment: .top) { Rectangle().fill(.cardBorder).frame(height: 1) }
+        .padding(.vertical, regular ? 24 : 12)
+        // Under the question on iPad and Mac; on iPhone the answer stands alone.
+        .overlay(alignment: .top) { if regular { Rectangle().fill(.cardBorder).frame(height: 1) } }
+    }
+
+    /// The Full answer chip (or, on iPhone with key points, the swap button), then the wordings'.
+    private var answerChips: some View {
+        HStack(spacing: 8) {
+            if swapsAnswer {
+                Button(action: onFull) {
+                    // Both names stacked, one shown, so the button keeps the wider one's width.
+                    ZStack {
+                        Label("Key points", icon: "lucide.list-checks").opacity(fullOpen ? 1 : 0)
+                        Label("Full answer", icon: "lucide.file-text").opacity(fullOpen ? 0 : 1)
+                    }
+                    .font(.inter(.medium, size: 12, relativeTo: .caption))
+                }
+                .pillButton(.secondary)
+                .accessibilityLabel(Text(verbatim: fullOpen ? "Show key points" : "Show full answer"))
+            } else {
+                ToggleChip(icon: "lucide.file-text", label: "Full answer", open: fullOpen, onToggle: onFull)
+            }
+            if let label = MetaIcons.wordingsLabel(x) {
+                ToggleChip(icon: "lucide.messages-square", label: label, open: waysOpen, onToggle: onWays)
+            }
+        }
+    }
+
+    private var idealAnswer: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            CardLabel(text: "Ideal answer")
+            AnswerText(text: x.a)
+                .font(.inter(.regular, size: 16, relativeTo: .body))
+                .lineSpacing(16 * 0.65 - 4)
+                .foregroundStyle(.ink)
+        }
+        .frame(maxWidth: readingWidth, alignment: .leading)
+        .transition(Motion.transition(reduceMotion: reduceMotion))
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text(verbatim: "Ideal answer"))
     }
 
     // MARK: Actions
