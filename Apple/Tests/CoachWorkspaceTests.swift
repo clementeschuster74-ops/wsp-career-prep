@@ -181,6 +181,7 @@ struct CoachWorkspaceTests {
     @Test func aResponseIsSharedAndReadAsPlainWords() {
         let md = "## Steps\n- **Add** back D&A\n1. Find `EBITDA`\n```\nx\n```\nSee [the guide](https://a.test)."
         #expect(MessageRow.plain(md) == "Steps\nAdd back D&A\n1. Find EBITDA\nx\nSee the guide.")
+        #expect(MessageRow.plain("Margin is $\\frac{a}{b}$.\n$$x^{2}$$\n$$\n\\pi r^2\n$$") == "Margin is a/b.\nx²\nπ r²")
     }
 
     @Test func theCoachsMathReadsAsText() {

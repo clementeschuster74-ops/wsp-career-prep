@@ -661,7 +661,7 @@ All rows are phase 5, outside this session, waiting on plan §8 item 6 (native r
 | X-65 | Orb look: blue sphere with drifting clouds and a slow breath, swelling with the mic level; still under reduced motion | src/components/questions/Orb.tsx:1-41; src/components/questions/Orb.css:1-105 | Orb view (TimelineView); static under Reduce Motion | Same | 2 | planned |
 | X-66 | Live voice caption is the line actually spoken (off in chat, where the transcript shows it); connecting shows as thinking | src/components/shared/LiveVoice.tsx:1-37 | Per §8 item 5 | Same | 4 | planned |
 | X-67 | Coach response actions: Regenerate response (last response; versions with Previous/Next and "{current} of {total}") and Branch in new chat | coach/index.html (bundle `jK` response actions, `regenerateResponse`, `branchThreadAtMessage`) | Action row under the response and its More menu, as Copy, Share and Read aloud | Same | 4 | built |
-| X-68 | Coach response action icons are the bundle's own (copy, check, share, more, read, stop, regenerate, branch, chevrons) | coach/index.html (bundle `kK` icons) | The bundle's glyphs as `web.*` symbols (web.copy, web.check, web.share, web.regenerate, web.more, web.read, web.stop, web.branch); version chevrons Lucide | Same | 4 | built |
+| X-68 | Coach response action icons are the bundle's own (copy, check, share, more, read, stop, regenerate, branch, chevrons) | coach/index.html (bundle `kK` icons) | The bundle's glyphs as `web.*` symbols (web.copy, web.check, web.share, web.regenerate, web.more, web.read, web.stop, web.branch); version chevrons web.chevron-left/right | Same | 4 | built |
 
 ## Not built on web yet
 
