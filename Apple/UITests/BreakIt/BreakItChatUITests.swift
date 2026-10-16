@@ -76,13 +76,15 @@ final class BreakItChatUITests: XCTestCase {
         XCTAssertTrue(app.shows("Coach is not connected").waitForExistence(timeout: 30))
         XCTAssertTrue(app.shows("interview preparation plan").exists, "The newest Ask is not the one held.")
     }
+
     /// GUARD for P-85: after an Ask opens the Chat and Back returns to the Chat-mode start screen,
-    /// a tap on the start composer raises the keyboard with the composer lifted above it, and
-    /// Return sends. Before e0919ef the field kept a stale focus under the pushed Chat, so the
-    /// keyboard came up over the composer (Mac, port 70404a1; a fresh start screen was fine).
-    /// STEPS: skip Welcome; open AI Coach; type an Ask in the composer and press Return; see
+    /// a tap on the start composer raises the keyboard with the composer and Send lifted above it.
+    /// Before e0919ef the field kept a stale focus under the pushed Chat, so the keyboard came up
+    /// over the composer (Mac, port 70404a1; a fresh start screen was fine). On the on-screen
+    /// keyboard Return is a new line (AIComposer: only a hardware Return sends), so Send sends.
+    /// STEPS: skip Welcome; open AI Coach; type an Ask in the composer and tap Send; see
     /// "Coach is not connected"; Back; tap the composer; the keyboard shows and the field and Send
-    /// sit above it; type a second Ask and press Return; the second Ask is held.
+    /// sit above it; type a second Ask and tap Send; the second Ask is held.
     /// EXPECTED: the composer stays above the keyboard on every visit (web: the field is in the
     /// page, never covered).
     /// SUSPECT: Apple/Features/Coach/CoachStartView.swift send() and onDisappear (focus).
@@ -108,8 +110,11 @@ final class BreakItChatUITests: XCTestCase {
         guard app.keyboards.firstMatch.waitForExistence(timeout: 5) else {
             throw XCTSkip("The simulator shows no software keyboard (I/O > Keyboard > Connect Hardware Keyboard is on).")
         }
-        field.typeText("What is EBITDA?\n")
-        XCTAssertTrue(app.shows("Coach is not connected").waitForExistence(timeout: 30), "Return did not send the first Ask.")
+        field.typeText("What is EBITDA?")
+        let first = sendButton(app)
+        XCTAssertNotNil(first, "No hittable Send beside the start composer.")
+        first?.tap()
+        XCTAssertTrue(app.shows("Coach is not connected").waitForExistence(timeout: 30), "Send did not send the first Ask.")
 
         let back = app.navigationBars.buttons
             .matching(NSPredicate(format: "identifier == 'BackButton' OR label == 'AI Coach' OR label == 'Back'")).firstMatch
@@ -130,15 +135,21 @@ final class BreakItChatUITests: XCTestCase {
         add(shot)
         XCTAssertLessThanOrEqual(again.frame.maxY, top + 1, "The start composer is under the keyboard (P-85).")
         again.typeText("Second ask")
-        let send = app.buttons.matching(NSPredicate(format: "label == 'Send'")).allElementsBoundByIndex
-            .first { $0.isHittable }
-        XCTAssertNotNil(send, "No hittable Send beside the start composer.")
-        if let send { XCTAssertLessThanOrEqual(send.frame.maxY, top + 1, "Send is under the keyboard (P-85).") }
-        again.typeText("\n")
-        XCTAssertTrue(app.shows("Coach is not connected").waitForExistence(timeout: 30), "Return did not send the second Ask.")
+        let send = sendButton(app)
+        XCTAssertNotNil(send, "No hittable Send beside the start composer after a Chat.")
+        guard let send else { return }
+        XCTAssertLessThanOrEqual(send.frame.maxY, top + 1, "Send is under the keyboard (P-85).")
+        send.tap()
+        XCTAssertTrue(app.shows("Coach is not connected").waitForExistence(timeout: 30), "Send did not send the second Ask.")
         XCTAssertTrue(app.shows("Second ask").exists, "The second Ask is not the one held.")
         #endif
     }
+}
+
+/// The composer's Send (the bar and voice rows each have one; only the shown one is hittable).
+@MainActor
+private func sendButton(_ app: XCUIApplication) -> XCUIElement? {
+    app.buttons.matching(NSPredicate(format: "label == 'Send'")).allElementsBoundByIndex.first { $0.isHittable }
 }
 
 /// The start screen's composer: a vertical-axis TextField, which XCUITest lists as a text view.
