@@ -94,15 +94,14 @@ private func openQuestions(_ app: XCUIApplication) {
 
 final class BreakItShellSearchTabUITests: XCTestCase {
     /// BREAKS: on iPhone the Search tab's field must appear focused when the tab is chosen, Cancel
-    /// must return to the tab it came from, and choosing Search again must bring the field back
-    /// (backlog "1 Shell", review 05:03Z; break-it plan area 1 "The Search tab"). The second
-    /// activation is the suspect: `searchPresented` is only set by ⌘K (`router.searching`), a tab
-    /// tap relies on `.tabViewSearchActivation(.searchTabSelection)`.
-    /// STEPS: enter the app; tap Search; check field + keyboard; tap Cancel; check Home is selected;
-    /// tap Search again; check field + keyboard.
-    /// EXPECTED: field with "Search your history" and the keyboard each time; Home selected after
-    /// Cancel (AppShell.swift:639-641 "dismissing it reselects the tab it came from"; web: the
-    /// palette's field, src/components/search/SearchDialog.tsx:188).
+    /// must end the search but keep the Search tab (a83646a), and choosing Search again after
+    /// another tab must bring the field back (backlog "1 Shell", review 05:03Z; break-it plan
+    /// area 1 "The Search tab"). The second activation is the suspect: focus comes only from
+    /// `searchPresented = true` in the tab selection setter (AppShell.swift).
+    /// STEPS: enter the app; tap Search; check field + keyboard; tap Cancel; Search is still
+    /// selected; tap Home, then Search again; check field + keyboard.
+    /// EXPECTED: field with "Search your history" and the keyboard each time (web: the palette's
+    /// field, src/components/search/SearchDialog.tsx:188); Cancel keeps the Search tab (a83646a).
     /// SUSPECT: Apple/Platform/AppShell.swift:686-713 (`CompactShell.selection`) and the
     /// `searchPresented` handling at :643-644 and :675-683.
     @MainActor
@@ -120,8 +119,14 @@ final class BreakItShellSearchTabUITests: XCTestCase {
         let cancel = app.buttons["Cancel"].waitForExistence(timeout: 3) ? app.buttons["Cancel"] : app.buttons["Close"]
         XCTAssertTrue(cancel.waitForExistence(timeout: 2), "Search tab: no Cancel")
         cancel.hit()
-        XCTAssertTrue(app.tabBars.buttons["Home"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.tabBars.buttons["Home"].isSelected, "Cancel did not return to Home")
+        // Since a83646a (Search a plain fifth tab, clemente's design 77b469c) Cancel only ends the
+        // search: the Search tab stays, the keyboard goes. Leaving by Home and coming back is the
+        // second visit.
+        XCTAssertTrue(search.isSelected, "Cancel left the Search tab")
+        let home = app.tabBars.buttons["Home"]
+        XCTAssertTrue(home.waitForExistence(timeout: 5))
+        home.hit()
+        XCTAssertTrue(home.isSelected, "Home did not open from Search")
 
         search.hit()
         XCTAssertTrue(field.waitForExistence(timeout: 5), "second tap: the field did not come back")
