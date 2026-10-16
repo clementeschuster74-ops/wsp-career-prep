@@ -1,5 +1,6 @@
 import Foundation
 import Testing
+import SwiftUI
 @testable import WSPPrep
 
 /// ResumeLibrary and ResumeRules against resume-builder/app/state.mjs's rules: the web's library
@@ -318,5 +319,12 @@ struct ResumeDesignRulesTests {
         #expect(ResumeDesignView.display("fontSize", .number(10.5), fields: Self.fields) == "10.5 pt")
         let fonts = ResumeDesignView.options("font", fields: Self.fields, fonts: ["garamond", "arial"], delimiters: nil)
         #expect(fonts.map(\.id) == ["garamond", "arial"])
+    }
+
+    @Test func keepsTheLastFewRenders() {
+        let pages = (0...ResumePageRenders.kept).map { JSONValue.object(["id": .string("r\($0)")]) }
+        for page in pages { ResumePageRenders.keep(Image(systemName: "doc"), for: page) }
+        #expect(ResumePageRenders.cached(pages[0]) == nil)
+        #expect(ResumePageRenders.cached(pages[1]) != nil)
     }
 }
