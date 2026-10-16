@@ -13,9 +13,9 @@ import AppKit
 // and Send. With voice on it stays the same pill, as on a call: the field still takes typing
 // (Return sends it), and Mute and End take the place of dictate, voice and send.
 //
-// iPhone (the web at 375 px): nothing moved. The composer keeps the web's narrow layout (its
-// container at 480 pt or less: the field on its own row, + and the controls under it), its
-// 16 px field on 24 px lines growing to min(192 px, 25% of the visible height), its 13 px status
+// Every width keeps the web's narrow layout (its container at 480 pt or less: the field on its own
+// row, + on the left and mode, mic and send on the right under it), as ChatGPT's composer, also on
+// iPad and the Mac where the web puts them in one row (clemente, 2026-10-16). Its 16 px field on 24 px lines growing to min(192 px, 25% of the visible height), its 13 px status
 // line and 20 px icons in 44 pt circles. What adapts is interaction only: the + menu is the
 // system menu, and the on-screen keyboard's Return starts a new line (Send sends; a hardware
 // keyboard's Return sends, as on the web). With a keyboard, ⌘↩ also sends, and Esc stops a reply
@@ -223,8 +223,6 @@ struct AIComposer: View {
     /// The draft before dictation started, which Cancel brings back.
     @State private var before = ""
     @State private var selection: TextSelection?
-    /// At most 480 pt wide: the field takes its own row (X-40).
-    @State private var narrow = true
     /// Cancel or Stop was pressed: the field gets focus back once the recorder gives way to it.
     @State private var backToField = false
     /// The slot a voice control was pressed in, focused again once voice starts or ends.
@@ -258,7 +256,6 @@ struct AIComposer: View {
             pill
         }
         .frame(maxWidth: .infinity)
-        .onGeometryChange(for: Bool.self) { $0.size.width <= 480 } action: { narrow = $0 }
         // The window's (or the screen's container's) height, measured by a view as tall as it.
         .background {
             Color.clear
@@ -332,16 +329,15 @@ struct AIComposer: View {
     // MARK: The pill
 
     /// A filled pill (Page with 6% Ink) with no box around it; the caret marks focus. Its rows: an
-    /// attachment, then + | field | mode and controls in one row, or, narrow, the field over a row
-    /// of + and the controls. The recorder keeps one row at every width.
+    /// attachment, then the field over a row of + and the mode and controls (the web's narrow
+    /// layout, X-40, at every width). The recorder is one row.
     private var pill: some View {
         let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
         return VStack(alignment: .leading, spacing: 4) {
             if let attachment {
                 attachment.padding(.top, 4)
             }
-            switch (recording, narrow) {
-            case (true, _):
+            if recording {
                 HStack(spacing: 8) {
                     cancelButton
                     WaveformView(heard: value, level: level)
@@ -349,23 +345,12 @@ struct AIComposer: View {
                     stopButton
                     recorderSendButton
                 }
-            case (false, true):
+            } else {
                 // Its own row, starting at the pill's padding as on the web.
                 textField
                 HStack(spacing: 8) {
                     if !actions.isEmpty { actionsMenu }
                     Spacer(minLength: 0)
-                    trailing
-                }
-            case (false, false):
-                HStack(alignment: .bottom, spacing: 8) {
-                    if actions.isEmpty {
-                        // Its slot stays, so the field starts where it does in every composer.
-                        Color.clear.frame(width: 44, height: 44).accessibilityHidden(true)
-                    } else {
-                        actionsMenu
-                    }
-                    textField
                     trailing
                 }
             }
