@@ -47,12 +47,13 @@ ASSETS = ROOT / "Apple/App/Assets.xcassets"
 LUCIDE = [
     "arrow-down-up", "arrow-left", "arrow-right", "arrow-up", "arrow-up-right", "audio-lines",
     "book-open", "calendar-clock", "calendar-days", "chart-no-axes-column-increasing", "check",
-    "chevron-down", "chevron-left", "chevron-right", "circle-alert", "clipboard-check",
-    "clipboard-list", "clock", "corner-down-left", "download", "ellipsis", "file-text", "gauge", "goal",
-    "graduation-cap", "info", "keyboard", "library-big", "list-checks", "list-ordered", "list-plus",
-    "menu", "message-square-plus", "message-square-text", "messages-square", "mic", "mic-off", "minus",
-    "notebook-pen", "paperclip", "pencil", "pin", "pin-off", "play", "plus", "refresh-cw",
-    "rotate-ccw", "save", "search", "sliders-horizontal", "square", "square-pen", "target", "trash",
+    "chevron-down", "chevron-left", "chevron-right", "circle-alert", "circle-dashed",
+    "clipboard-check", "clipboard-list", "clock", "corner-down-left", "download", "ellipsis",
+    "file-text", "flame", "gauge", "goal", "graduation-cap", "info", "keyboard", "library-big",
+    "list-checks", "list-ordered", "list-plus", "menu", "message-square-plus",
+    "message-square-text", "messages-square", "mic", "mic-off", "minus", "notebook-pen",
+    "paperclip", "pencil", "pin", "pin-off", "play", "plus", "refresh-cw", "repeat", "rotate-ccw",
+    "save", "search", "sliders-horizontal", "square", "square-pen", "target", "trash",
     "triangle-alert", "upload", "users-round", "x",
 ]
 # Lucide glyphs the web also draws filled (`fill="currentColor"`: the composer's stop square), as a

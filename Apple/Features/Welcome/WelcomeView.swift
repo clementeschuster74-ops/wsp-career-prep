@@ -627,7 +627,7 @@ private struct RoleList: View {
                     .foregroundStyle(chosen ? Color.brand : Color.ink)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "checkmark")
+                Image(icon: "lucide.check")
                     .fontWeight(.semibold)
                     .foregroundStyle(.brand)
                     .opacity(chosen ? 1 : 0)
@@ -734,6 +734,7 @@ private struct WelcomeScreen<Aside: View, Content: View, Actions: View>: View {
     private let actions: Actions
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var size = CGSize.zero
     @State private var bottomInset: CGFloat = 0
     @State private var shown = false
@@ -751,7 +752,9 @@ private struct WelcomeScreen<Aside: View, Content: View, Actions: View>: View {
         // The height with the bottom inset added back: the keyboard is part of that inset, so the
         // name step's heading keeps the other steps' drop with the keyboard up (onboarding shots:
         // it sat 80 px higher), while a shorter window still lowers it.
-        let drop = Welcome.clamp(32, (size.height + bottomInset) * 0.12, 152)
+        // At accessibility sizes the step starts 32 under the logo, so more of it shows above the
+        // pinned buttons; the rest scrolls clear of them (the bar insets the scroll content).
+        let drop = typeSize.isAccessibilitySize ? 32 : Welcome.clamp(32, (size.height + bottomInset) * 0.12, 152)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 16) {
@@ -861,13 +864,15 @@ private struct ChangeButtons<Content: View>: View {
 private struct BackButton: View {
     let action: () -> Void
     @Environment(\.welcomeSize) private var size
+    /// The arrow grows with the text it sits beside.
+    @ScaledMetric(relativeTo: .body) private var arrowSize: CGFloat = 14
 
     var body: some View {
         let narrow = size.width <= 400
         Button(action: action) {
             HStack(spacing: 6) {
-                Image(systemName: "arrow.left")
-                    .font(.system(size: 14, weight: .medium))
+                Image(icon: "lucide.arrow-left")
+                    .font(.system(size: arrowSize, weight: .medium))
                     .accessibilityHidden(true)
                 if !narrow { Text(verbatim: "Back") }
             }
@@ -892,13 +897,15 @@ private struct PillText: View {
     let title: String
     let kind: Kind
     var arrow = false
+    /// The arrow grows with the text it sits beside.
+    @ScaledMetric(relativeTo: .body) private var arrowSize: CGFloat = 14
 
     var body: some View {
         HStack(spacing: 8) {
             Text(verbatim: title)
             if arrow {
-                Image(systemName: "arrow.right")
-                    .font(.system(size: 14, weight: .medium))
+                Image(icon: "lucide.arrow-right")
+                    .font(.system(size: arrowSize, weight: .medium))
                     .accessibilityHidden(true)
             }
         }
@@ -917,20 +924,23 @@ private struct DisplayText: View {
 
     var body: some View {
         let web = long ? Welcome.clamp(40, size.width * 0.07, 80) : Welcome.clamp(52, size.width * 0.09, 96)
-        // At accessibility sizes the heading starts from Large Title's own 34 pt, so the scaled
-        // size (60 pt at the largest) keeps its longest word ("Interview") whole on a phone;
-        // wrapping happens before minimumScaleFactor, so scaling alone would break the word (P-70).
-        let points = typeSize.isAccessibilitySize ? min(web, 34) : web
         Text(verbatim: text)
-            .font(.inter(.semibold, size: points, relativeTo: .largeTitle))
-            // `leading-[1.02]`: Inter's own leading is about 1.21.
-            .lineHeight(.multiple(factor: 1.02))
-            .tracking(-0.04 * points)
+            .font(.inter(.semibold, size: web, relativeTo: .largeTitle))
+            // `leading-[1.02]`: Inter's own leading is about 1.21. At accessibility sizes the
+            // tight leading cut the glyphs' tops and tails (the audit's "Text clipped"): Inter's own.
+            .lineHeight(.multiple(factor: typeSize.isAccessibilitySize ? 1.21 : 1.02))
+            .tracking(-0.04 * web)
             .foregroundStyle(.inkStrong)
             // A long single-word name can still be wider than the column: shrink rather than clip.
-            .minimumScaleFactor(0.5)
+            // Never at accessibility sizes, where the shrink would undo the reader's size (the
+            // audit's "partially unsupported"); there the heading wraps at full size.
+            .minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.5)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
+            // Already display size: it grows with the reader's size up to xxxLarge (about 61 pt on
+            // a phone) and holds there, never smaller a step up, so its longest word ("Interview")
+            // stays whole at every accessibility size (P-70).
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 }
 

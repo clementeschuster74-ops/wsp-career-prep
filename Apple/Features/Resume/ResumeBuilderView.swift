@@ -3,7 +3,11 @@ import WebKit
 
 // src/components/resume/ResumeBuilder.tsx (FEATURES RB-02 to RB-09, RB-11): Resume Builder and
 // Networking, the gateway's editor in a first-party web view, or the web's opening and recovery
-// states.
+// states. The native Resume Builder (`NativeResumeBuilder`, FEATURES RB-15 on) is built but not
+// routed yet: Resume Builder moves to it once it has the web editor's features and imports the
+// library the web view holds, so no resume seems to vanish. A DEBUG build launched with
+// `-NativeResumeBuilder` routes it natively, for checking the screens on the Mac; Release builds
+// don't have the switch.
 //
 // One editor per window (App.tsx:220-224, `resumeVisited || resumeActive`): `ResumeEditor`, which
 // RootView owns as `@State` and injects with `.environment`, holds the opening state, the single
@@ -108,6 +112,18 @@ struct ResumeBuilderView: View {
     private var theme: ResumeEditor.Theme { colorScheme == .dark ? .dark : .light }
 
     var body: some View {
+        #if DEBUG
+        if view == .resume, NativeResumeBuilder.launchedNatively {
+            NativeResumeBuilder()
+        } else {
+            webEditor
+        }
+        #else
+        webEditor
+        #endif
+    }
+
+    private var webEditor: some View {
         ZStack {
             // Mounted under the opening card, as the web's iframe is under its overlay; only the
             // page showing hosts the one web view.
@@ -171,9 +187,45 @@ struct ResumeBuilderView: View {
 
     /// Lucide FileText at the web's `size-8`, text-muted.
     private var fileIcon: some View {
-        Image(systemName: "doc.text")
+        Image(icon: "lucide.file-text")
             .font(.system(size: 32))
             .foregroundStyle(.muted)
+    }
+}
+
+// MARK: - Resume Builder, native
+
+/// Resume Builder, native: the library ("Your resumes"), opening a resume in the native editor. On
+/// iPhone the editor covers the screen with its own stack (the design prototype's default); on iPad
+/// and Mac it is pushed on this destination's stack, beside the sidebar, with the system back
+/// button (Apple/docs/web-fixes.md, Navigation changes). Not routed yet (file header).
+struct NativeResumeBuilder: View {
+    @State private var editing = false
+    @Environment(\.isRegularWidth) private var regular
+
+    /// Explicit, because the private state above would make the memberwise init file-private.
+    init() {}
+
+    #if DEBUG
+    /// The DEBUG launch argument that routes Resume Builder natively before it ships (file header).
+    static let launchedNatively = ProcessInfo.processInfo.arguments.contains("-NativeResumeBuilder")
+    #endif
+
+    var body: some View {
+        ResumeLibraryView { _ in editing = true }
+        #if os(iOS)
+            .fullScreenCover(isPresented: Binding(get: { editing && !regular }, set: { editing = $0 })) {
+                // Each of the editor's tabs has its own stack.
+                ResumeEditorView(onClose: { editing = false })
+            }
+            .navigationDestination(isPresented: Binding(get: { editing && regular }, set: { editing = $0 })) {
+                ResumeEditorView(onClose: nil)
+            }
+        #else
+            .navigationDestination(isPresented: $editing) {
+                ResumeEditorView(onClose: nil)
+            }
+        #endif
     }
 }
 

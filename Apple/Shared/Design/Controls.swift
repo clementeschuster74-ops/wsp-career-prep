@@ -16,14 +16,17 @@ extension View {
         Menu {
             pickerStyle(.inline).labelsHidden()
         } label: {
-            HStack(spacing: 4) {
+            // A value that wraps at large text sizes reads flush left, the chevron on its first
+            // line: a Menu's label centres its lines otherwise.
+            HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(verbatim: value)
+                    .multilineTextAlignment(.leading)
                 Image(icon: "lucide.chevron-down")
                     .imageScale(.small)
                     .accessibilityHidden(true)
             }
             .foregroundStyle(.tint)
-            .frame(minHeight: 44)
+            .frame(minHeight: 44, alignment: .leading)
             .contentShape(.rect)
         }
         .accessibilityLabel(title)

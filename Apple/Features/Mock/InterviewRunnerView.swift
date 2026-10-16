@@ -18,7 +18,8 @@ import SwiftUI
 // the Mock chip, the setup line truncating, "Round 1 of 4 · 1 of 12" and End) is the system
 // navigation bar (`.coachBreadcrumb`; Apple's guidelines: the system back button and edge swipe at
 // every depth): Back, with the rest of the stack in its long-press list, the Mock chip and the setup
-// line as the title, the counter as its subtitle (the Mac's window subtitle, `navigationSubtitle`),
+// line as the title (on iPhone the one topic, else the mix, so it never truncates, with the whole
+// line wrapping at the top of the transcript), the counter as its subtitle (the Mac's window subtitle, `navigationSubtitle`),
 // and End as the bar's primary action ("End" on iPhone, the web's own ≤430 px label, "End
 // interview" wider; VoiceOver hears "End interview"). "AI Coach" is the AI Coach tab or sidebar
 // item. Results are the same bar titled "Results". Nothing is dropped.
@@ -115,6 +116,9 @@ struct InterviewStage: Equatable, Sendable {
     let between: Bool
     /// "Round 1 of 4 · 3 of 48", or "3 of 8" for one round.
     let counter: String
+    /// The phone's bar title, short enough not to truncate: the one topic picked, else the mix
+    /// ("Technical"); the whole setup line sits at the top of the transcript instead.
+    let shortTitle: String
 
     init(_ m: Progress.MockInterview) {
         setup = Mock.Setup(m.setup)
@@ -128,6 +132,7 @@ struct InterviewStage: Equatable, Sendable {
         let done = m.rounds.reduce(0) { $0 + $1.answers.count }
         let asking = m.current.map { !$0.followUp } ?? false
         counter = (rounds > 1 ? "Round \(round + 1) of \(rounds) · " : "") + "\(min(done + (asking ? 1 : 0), total)) of \(total)"
+        shortTitle = setup.topics.count == 1 ? setup.topics[0] : Mock.MIXES[setup.mix]!.label
     }
 
     /// The results card's line: "Average across 8 questions", with each round's average on a Superday.
@@ -448,7 +453,7 @@ private struct RunningInterview: View {
         .frame(maxWidth: .infinity)
         .padding(.horizontal, gutter)
         // The counter is the bar's subtitle, End its primary action (M-34, M-47).
-        .coachBreadcrumb(.mock, current: Mock.setupLine(stage.setup), subtitle: stage.counter) {
+        .coachBreadcrumb(.mock, current: regular ? Mock.setupLine(stage.setup) : stage.shortTitle, subtitle: stage.counter) {
             endButton
         }
     }
@@ -472,6 +477,13 @@ private struct RunningInterview: View {
             ScrollView {
                 VStack(spacing: 0) {
                     VStack(alignment: .leading, spacing: 20) {
+                        if !regular {
+                            // The setup line the phone's bar title shortens, in full and wrapping.
+                            Text(Mock.setupLine(stage.setup))
+                                .font(inter(.regular, 13, .footnote))
+                                .foregroundStyle(.muted)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                         if stage.round == 0, let setupTurns = m.setupTurns {
                             SetupDisclosure(turns: setupTurns)
                         }

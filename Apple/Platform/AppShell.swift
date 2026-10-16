@@ -44,11 +44,11 @@ import SwiftUI
 //   are the Search tab (SearchView in its own NavigationStack, with Sidebar.swift's
 //   ChatHistorySections), where the search that finds the rest already is. It is the fifth of five
 //   equal tabs, one tab bar with no separate search button (clemente, 2026-10-16, design 77b469c),
-//   so its field sits at the top of the page (`searchable` on its stack, always shown, so no other
-//   tab root carries it): selecting the tab, or ⌘K on a hardware keyboard, opens it focused, and
-//   the tab it came from shows as it was left, as the web's palette closes. A result opens in
-//   its own tab (the selection follows `router.page`; any navigation, `Router.navigations`,
-//   closes Search and Explore).
+//   so its field sits at the top of the page (`searchable` on its stack, so no other tab root
+//   carries it), under a bar holding only the profile, with no title: selecting the tab, or ⌘K on
+//   a hardware keyboard, opens it focused, and the tab it came from shows as it was left, as the
+//   web's palette closes. A result opens in its own tab (the selection follows `router.page`; any
+//   navigation, `Router.navigations`, closes Search and Explore).
 // - The top bar's New conversation (shown on AI Coach pages) is a toolbar button in the navigation
 //   bar of every AI Coach screen: the start screen's, and `coachBreadcrumb`'s on the others except
 //   the Chat, whose New chat is its one pencil (spec, Chat bars).
@@ -648,14 +648,30 @@ private struct CompactShell: View {
             Tab(value: ShellRules.CompactTab.search) {
                 NavigationStack {
                     SearchView(query: $searchQuery, onOpenLesson: openLesson)
+                        // No big "Search" title: the tab already says where you are, so the chats
+                        // start right under the field (clemente, 2026-10-16). The title stays for
+                        // VoiceOver and the app switcher.
+                        .toolbar(removing: .title)
+                        // The bar's row, which iPhone always keeps above a search field at rest,
+                        // holds the profile, as every other tab root's does (Mac shots,
+                        // search-81534ae/: hiding the bar hides the field with it).
+                        .toolbar { ProfileBarItem() }
+                        #if os(iOS)
+                        .navigationBarTitleDisplayMode(.inline)
+                        #endif
                 }
                 // The search tab's field, on this tab's stack only: on the tab view, iOS also drew
                 // it under every other tab root's large title, pushing Home's first screen down
                 // (clemente, 2026-10-16). It keeps the system search field's own input traits:
-                // turning autocorrection off here would reach the Search tab's other fields.
+                // turning autocorrection off here would reach the Search tab's other fields. iOS
+                // only: the Mac never shows this shell (it is always regular width); its
+                // `searchable` is RegularShell's `searchStack`, in the window toolbar. (The bar's
+                // principal slot, tried in 2703862, still drew the field under the row on iPhone.)
+                #if os(iOS)
                 .searchable(
                     text: $searchQuery, isPresented: $searchPresented,
                     placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search your history"))
+                #endif
                 // The keyboard's Search key opens the first row, as Enter does on the web.
                 .onSubmit(of: .search) {
                     openFirstResult(
