@@ -363,7 +363,7 @@ struct QuestionDetailView: View {
             let button = StepButton(kind: .next, target: next, primary: prominent, onStep: { go(walk, to: $0) })
             if prominent {
                 // Page, not white, on the green, as the shared brand pill (dark theme contrast).
-                button.buttonStyle(.glassProminent).tint(.brand).foregroundStyle(Color.page)
+                button.buttonStyle(.borderedProminent).tint(.brand).foregroundStyle(Color.page)
             } else {
                 button
             }
@@ -1197,7 +1197,7 @@ private struct QuestionCard: View {
                     case .report: onDialog(.report)
                     }
                 } label: {
-                    Label { Text(verbatim: action.label(hasNote: !note.isEmpty)) } icon: { Image(icon: action.icon) }
+                    action.menuLabel(hasNote: !note.isEmpty)
                 }
             }
         } label: {
@@ -1918,7 +1918,7 @@ enum QuestionMoreAction: Hashable, Sendable {
         }
     }
 
-    /// Its `Image(icon:)`: the web's NotebookPen and ListPlus, the others SF Symbols of the same shape.
+    /// Its icon: the web's NotebookPen and ListPlus, the others SF Symbols of the same shape.
     var icon: String {
         switch self {
         case .note: "lucide.notebook-pen"
@@ -1926,6 +1926,16 @@ enum QuestionMoreAction: Hashable, Sendable {
         case .edit: "pencil.line"
         case .delete: "trash"
         case .report: "flag"
+        }
+    }
+
+    /// Its menu item. The system menu takes a symbol by its asset name; `Image(icon:)`'s decorative
+    /// image drops the item from it.
+    @ViewBuilder func menuLabel(hasNote: Bool) -> some View {
+        if Image.isWebGlyph(icon) {
+            Label(label(hasNote: hasNote), image: icon)
+        } else {
+            Label(label(hasNote: hasNote), systemImage: icon)
         }
     }
 }
