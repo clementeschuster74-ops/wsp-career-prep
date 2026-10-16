@@ -583,3 +583,34 @@ struct ResumeJobRulesTests {
         #expect(ResumeJobsSheet.firmMessage(stale, watch: nil) == "The latest openings couldn't be loaded. You can check the firm’s website directly.")
     }
 }
+
+/// The bullet format bar against bullet-editor.mjs's `readBulletEditor` shape.
+struct ResumeBulletFormatTests {
+    @Test func togglesAMarkOnTheSelectionAndOffWhenAllHaveIt() throws {
+        let text = "Led a $2bn sale"
+        let bold = try #require(ResumeBulletFormat.toggled("bold", 4..<8, text, nil))
+        #expect(bold["runs"] == .array([.object(["start": .number(4), "end": .number(8), "bold": .bool(true)])]))
+        #expect(bold.text("align") == "left")
+        #expect(ResumeBulletFormat.has("bold", 4..<8, text, bold))
+        #expect(!ResumeBulletFormat.has("bold", 0..<8, text, bold))
+        // All of it bold: the toggle takes it off; the alignment stays, as the web's editor keeps it.
+        #expect(ResumeBulletFormat.toggled("bold", 4..<8, text, bold)?["runs"] == .array([]))
+    }
+
+    @Test func linksClearsAndAligns() throws {
+        let text = "See deck"
+        let linked = try #require(ResumeBulletFormat.linked("https://example.com", 4..<8, text, nil))
+        #expect(ResumeBulletFormat.link(4..<8, text, linked) == "https://example.com")
+        #expect(ResumeRules.normalizedFormatting(text, linked) != nil)
+        #expect(ResumeBulletFormat.cleared(0..<8, text, linked)?["runs"] == .array([]))
+        let centered = try #require(ResumeBulletFormat.aligned("center", text, nil))
+        #expect(ResumeBulletFormat.align(text, centered) == "center")
+        #expect(ResumeBulletFormat.aligned("default", text, centered) == nil)
+    }
+
+    @Test func countsScalarsAsTheWebDoes() {
+        let text = "🚀 up"
+        let range = text.index(text.startIndex, offsetBy: 2)..<text.endIndex
+        #expect(ResumeBulletFormat.offsets(range, in: text) == 2..<4)
+    }
+}
