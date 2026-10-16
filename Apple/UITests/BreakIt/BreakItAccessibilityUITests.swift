@@ -68,8 +68,8 @@ private func openQuestions(_ app: XCUIApplication) {
 #if os(iOS)
 /// Scrolls the iPhone Home list slowly until `element` is on screen (its rows are lazy).
 @MainActor
-private func reveal(_ element: XCUIElement, in app: XCUIApplication) -> Bool {
-    for _ in 0..<12 {
+private func reveal(_ element: XCUIElement, in app: XCUIApplication, tries: Int = 12) -> Bool {
+    for _ in 0..<tries {
         if element.exists && element.isHittable { return true }
         app.swipeUp(velocity: .slow)
     }
@@ -116,8 +116,17 @@ final class BreakItAccessibilityTargetsUITests: XCTestCase {
         XCTAssertTrue(reveal(edit, in: app), "Edit goals is not on Home")
         // 43.5: frames come back as 43.99999999999997 for a 44 pt control (break-it run 3).
         XCTAssertGreaterThanOrEqual(edit.frame.height, 43.5, "Edit goals is \(edit.frame.height) pt tall")
-        let info = app.buttons["How your level is worked out"]
-        XCTAssertTrue(reveal(info, in: app), "The level info button is not on Home")
+        // CONTAINS: in a list section header the label can come back joined with the header's
+        // ("Your level, How your level is worked out", as Clear did in Edit goals). Home's first
+        // screen grew (This week, Recent and Practice above Your level, 251df67), so more swipes.
+        let info = app.buttons.matching(NSPredicate(format: "label CONTAINS 'How your level is worked out'")).firstMatch
+        if !reveal(info, in: app, tries: 24) {
+            let tree = XCTAttachment(string: app.debugDescription)
+            tree.name = "Home after looking for the level info button (element tree)"
+            tree.lifetime = .keepAlways
+            add(tree)
+            XCTFail("The level info button is not on Home (tree attached)")
+        }
         XCTAssertGreaterThanOrEqual(info.frame.width, 43.5, "info button is \(info.frame.width) pt wide")
         XCTAssertGreaterThanOrEqual(info.frame.height, 43.5, "info button is \(info.frame.height) pt tall")
         #else
