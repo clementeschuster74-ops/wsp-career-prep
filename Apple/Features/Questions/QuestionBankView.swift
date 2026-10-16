@@ -861,20 +861,20 @@ struct QuestionBankView: View {
             stateToggle(option.label, hint: ui.hint, on: on, color: Color(ui.color), tint: Color(ui.tint).opacity(ui.tintOpacity)) {
                 update { $0.tags = QuestionBank.toggleTag(option.id, in: $0.tags) }
             } icon: {
-                ui.icon.image(filled: on && ui.filled)
+                ui.icon.image(filled: false)
             }
         }
         stateToggle("Starred", hint: "Your saved questions", on: view.starred, color: .star, tint: Color.star.opacity(0.1)) {
             update { $0.starred.toggle() }
         } icon: {
-            StarMark(on: view.starred)
+            Image(icon: StudyMark.star.symbol)
         }
     }
 
-    /// A study state as the system's button toggle in the shared outline's box (the web's
-    /// `stateGroup`, QuestionBank.tsx:577-583): Ink on Surface inside a Control Border rule; on, the
-    /// state's soft tint under the state's colour (the web's pressed state). Only its colours
-    /// change. Its tooltip says what it shows. Its Label is `.chip`: in a List row the automatic
+    /// A study state as a toggle in the shared outline's box (the web's `stateGroup`,
+    /// QuestionBank.tsx:577-583), with the rows' outline marks: Ink on Surface inside a Control
+    /// Border rule; on, the state's soft tint with no rule under the state's colour (the design
+    /// prototype's `.chip.m-on`). Only its colours change. Its tooltip says what it shows. Its Label is `.chip`: in a List row the automatic
     /// style is the row's (an accent icon in the row's icon column), which shrank these buttons to
     /// their icons with the title hidden.
     private func stateToggle<Icon: View>(_ label: String, hint: String, on: Bool, color: Color, tint: Color, toggle: @escaping () -> Void, @ViewBuilder icon: () -> Icon) -> some View {
@@ -891,8 +891,8 @@ struct QuestionBankView: View {
                 // Inside the label: the outline sets Ink on it.
                 .foregroundStyle(on ? color : Color.ink)
         }
-        .toggleStyle(.button)
-        .outlineButton(.box, fill: on ? tint : nil, border: .controlBorder)
+        .toggleStyle(ChipToggleStyle())
+        .outlineButton(.box, fill: on ? tint : nil, border: on ? .clear : .controlBorder)
         // Whole words: a state too wide for the room left starts the next line (ToolbarFlow).
         .lineLimit(1)
         .fixedSize()
@@ -1199,6 +1199,15 @@ private struct ToolbarFlow: Layout {
         }
         let bottom = frames.map(\.maxY).max() ?? 0
         return (frames, CGSize(width: width.isFinite ? width : widest, height: bottom))
+    }
+}
+
+/// A toggle drawn as a plain button in the surrounding button style (the shared outline), still a
+/// toggle to VoiceOver. The system's `.button` toggle style adds its own selected capsule around
+/// that outline, so an on state showed two surfaces.
+private struct ChipToggleStyle: ToggleStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        Button { configuration.isOn.toggle() } label: { configuration.label }
     }
 }
 
