@@ -893,9 +893,13 @@ struct QuestionBankView: View {
         tagIcon("Starred", hint: "Your saved questions", on: view.starred, color: .markStar) {
             update { $0.starred.toggle() }
         } icon: {
-            StarMark(on: view.starred)
+            StarMark(on: view.starred, offStyle: AnyShapeStyle(Color.iconMuted))
         }
     }
+
+    /// The marks' 24 pt glyph in a 30 pt box, growing with the text as the rows' marks do.
+    @ScaledMetric(relativeTo: .title2) private var tagGlyph: CGFloat = 24
+    @ScaledMetric(relativeTo: .title2) private var tagBox: CGFloat = 30
 
     private func tagIcon<Icon: View>(_ label: String, hint: String, on: Bool, color: Color, toggle: @escaping () -> Void, @ViewBuilder icon: () -> Icon) -> some View {
         let image = icon()
@@ -905,9 +909,9 @@ struct QuestionBankView: View {
         })) {
             Label { Text(verbatim: label) } icon: {
                 image
-                    .font(.system(size: 24, weight: .regular))
+                    .font(.system(size: tagGlyph, weight: .regular))
                     .foregroundStyle(on ? color : Color.iconMuted)
-                    .frame(width: 30, height: 30)
+                    .frame(width: tagBox, height: tagBox)
             }
         }
         .toggleStyle(.button)
