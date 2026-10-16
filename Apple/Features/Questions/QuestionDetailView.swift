@@ -297,6 +297,8 @@ struct QuestionDetailView: View {
                     onList: { leave(to: view, back: true) }
                 )
                 .containerRelativeFrame(.horizontal)
+                // Reachable only while it is the page shown.
+                .accessibilityHidden(paged != EndOfSet.id)
                 .id(EndOfSet.id)
             }
             .scrollTargetLayout()
@@ -995,6 +997,9 @@ private struct NeighborPage: View {
             )
         }
         .allowsHitTesting(false)
+        // One element, then none: the card's system controls (the … menu) are UIKit-backed and
+        // can stay reachable under a plain hidden modifier.
+        .accessibilityElement(children: .ignore)
         .accessibilityHidden(true)
     }
 }
