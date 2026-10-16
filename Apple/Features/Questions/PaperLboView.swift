@@ -199,14 +199,28 @@ struct PaperLboView: View {
                             .font(.inter(.regular, size: 14, relativeTo: .subheadline))
                             .foregroundStyle(.muted)
                             .accessibilityHidden(true)
-                        levelControl(levelPicker.systemSelect("Difficulty", value: levelLabel))
-                            .font(.inter(.medium, size: 14, relativeTo: .subheadline))
+                        // Sized to the widest level, so picking one never moves New case or the timer.
+                        ZStack(alignment: .leading) {
+                            ForEach(PaperLbo.LBO_LEVELS) { l in
+                                HStack(spacing: 4) {
+                                    Text(verbatim: l.label)
+                                    Image(systemName: "chevron.up.chevron.down").imageScale(.small)
+                                }
+                                .hidden()
+                            }
+                            levelControl(levelPicker.systemSelect("Difficulty", value: levelLabel))
+                        }
+                        .font(.inter(.medium, size: 14, relativeTo: .subheadline))
                     }
                     if !solved {
                         newCaseButton
                         timerButton
                     }
                 }
+                // The page's heading for VoiceOver: the Question Bank's tab names it on screen.
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(Text(verbatim: "Paper LBO"))
+                .accessibilityAddTraits(.isHeader)
                 if timer.status != .idle { timerReadout }
             } else {
                 fullHeader

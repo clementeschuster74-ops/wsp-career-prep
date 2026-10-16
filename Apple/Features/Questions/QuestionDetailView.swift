@@ -2190,8 +2190,6 @@ enum CoachWidth {
     }
 }
 
-/// The question's … menu, in the web's order: Leave a note (Edit your note once there is one), Add
-/// to set…, then Report a problem; on the student's own question, Edit and Delete in its place.
 /// iPhone: when a pull on the card stars its question. `past` is how far the scroll view is pulled
 /// past the end of its content (negative short of it).
 enum StarPull {
@@ -2203,6 +2201,8 @@ enum StarPull {
     static func stars(fromEnd: Bool, released past: CGFloat) -> Bool { fromEnd && past > 64 }
 }
 
+/// The question's … menu, in the web's order: Leave a note (Edit your note once there is one), Add
+/// to set…, then Report a problem; on the student's own question, Edit and Delete in its place.
 enum QuestionMoreAction: Hashable, Sendable {
     case note, set, edit, delete, report
 
