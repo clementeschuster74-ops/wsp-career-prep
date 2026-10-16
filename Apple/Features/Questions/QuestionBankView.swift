@@ -28,10 +28,11 @@ import SwiftUI
 //   tall with 16 pt text, scrolling with the page, with the web's × clear button inside it. It is
 //   the list's filter field, so it isn't the bar's `.searchable` drawer, which sat above the view
 //   tabs and made the header jump between the tabs that have it and those that don't (senior
-//   review, finding 9). Mastered, Weak, Starred and Filters follow, wrapping as the web's do, then
-//   the Filters chips: system toggles and buttons in the shared outline's boxes (`outlineButton`)
-//   and Tab capsules, 44 pt on touch screens, with a little more room than the web's 6 px around
-//   them.
+//   review, finding 9). The rest is the design prototype's compact header (clemente 08:15Z, "I
+//   hate how empty it looks"): the view and Topic selects share one line, Mastered, Weak and
+//   Starred one row, and the count its line with Filters at the end, then the Filters chips
+//   (accessibility sizes keep the stacked web layout): system toggles and buttons in the shared
+//   outline's boxes (`outlineButton`) and Tab capsules, 44 pt on touch screens.
 // - The view tabs are the system menu picker on phones (clemente, 22:12Z), with the full names.
 //   The topic chips are ChapterTabs' phone "Topic" select, as on the web.
 // - The empty state's "Search all questions" and "Clear filters" sit under the message as 44 pt
@@ -478,6 +479,7 @@ struct QuestionBankView: View {
     @Environment(\.content) private var content
     @Environment(\.isRegularWidth) private var isRegularWidth
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// The one row whose answer is open (the web's `quickId`).
     @State private var quickId: String?
@@ -500,6 +502,9 @@ struct QuestionBankView: View {
     private var depth: String { roleStore.depth }
     private var scope: QuestionBank.Scope { QuestionBank.scope(view, role, depth, in: content) }
     /// The web's `--workspace-gutter`: 12 pt on phones, clamp(28, 3.5vw, 64) wider.
+    /// iPhone below the accessibility sizes: the design prototype's compact header (one scope line,
+    /// the three states in a row, the count beside Filters).
+    private var dense: Bool { !isRegularWidth && !typeSize.isAccessibilitySize }
     private var gutter: CGFloat { isRegularWidth ? min(max(28, width * 0.035), 64) : 12 }
 
     var body: some View {
@@ -614,21 +619,27 @@ struct QuestionBankView: View {
         return ScrollViewReader { proxy in
             List {
                 VStack(alignment: .leading, spacing: 0) {
-                    header(lists.scope.tab)
                     if lists.scope.tab == .mine {
+                        header(lists.scope.tab)
                         mineTop(lists.own.count)
                     } else {
-                        topics(lists)
-                            .padding(.top, isRegularWidth ? 20 : 16)
-                        toolbar
+                        if dense {
+                            // The prototype's scope line: the view select, then the topic's, which
+                            // truncates rather than wrapping when its name is long.
+                            HStack(spacing: 16) {
+                                viewTabs(lists.scope.tab).fixedSize(horizontal: true, vertical: false)
+                                topics(lists).lineLimit(1)
+                            }
+                            .padding(.top, 4)
+                        } else {
+                            header(lists.scope.tab)
+                            topics(lists)
+                                .padding(.top, isRegularWidth ? 20 : 16)
+                        }
+                        tools(lists)
                             .padding(.top, isRegularWidth ? 16 : 12)
-                        if !lists.questions.isEmpty {
-                            Text(verbatim: QuestionBank.countLabel(lists.questions.count))
-                                .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
-                                .monospacedDigit()
-                                .foregroundStyle(.cardBody)
-                                .rolling(lists.questions.count, reduceMotion: reduceMotion)
-                                .padding(.top, 8)
+                        if !dense && !lists.questions.isEmpty {
+                            countLine(lists).padding(.top, 8)
                         }
                     }
                 }
@@ -799,16 +810,32 @@ struct QuestionBankView: View {
         }
     }
 
+    /// "66 questions", rolling to its new number.
+    private func countLine(_ lists: QuestionBank.Lists) -> some View {
+        Text(verbatim: QuestionBank.countLabel(lists.questions.count))
+            .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
+            .monospacedDigit()
+            .foregroundStyle(.cardBody)
+            .rolling(lists.questions.count, reduceMotion: reduceMotion)
+    }
+
     /// The study states, then one Filters menu with what's on as chips. On iPhone the search leads,
-    /// at the full width with the rest on the lines under it (`max-[700px]:w-full`); on iPad and Mac
-    /// it's the toolbar's search field.
-    @ViewBuilder private var toolbar: some View {
+    /// at the full width with the rest on the lines under it (`max-[700px]:w-full`): the three
+    /// states in a row, then the count with Filters at the line's end and the chips under them (the
+    /// design prototype's count bar). On iPad and Mac it's the toolbar's search field.
+    @ViewBuilder private func tools(_ lists: QuestionBank.Lists) -> some View {
         if isRegularWidth {
             toolbarItems
         } else {
             VStack(alignment: .leading, spacing: 10) {
                 searchField(searchLabel)
-                toolbarItems
+                if dense {
+                    ToolbarFlow(spacing: 8) { stateToggles }
+                    // Always a lead (empty with no questions), so Filters keeps its place.
+                    filterMenu(lead: AnyView(Group { if !lists.questions.isEmpty { countLine(lists) } }))
+                } else {
+                    toolbarItems
+                }
             }
         }
     }
@@ -820,7 +847,7 @@ struct QuestionBankView: View {
     private var toolbarItems: some View {
         ToolbarFlow(spacing: isRegularWidth ? 8 : 6) {
             stateToggles
-            filterMenu
+            filterMenu()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -870,7 +897,7 @@ struct QuestionBankView: View {
         .accessibilityHint(Text(verbatim: hint))
     }
 
-    private var filterMenu: some View {
+    private func filterMenu(lead: AnyView? = nil) -> some View {
         typealias Option = FilterControls.FacetOption
         let facets = [
             FilterControls.Facet(
@@ -905,7 +932,8 @@ struct QuestionBankView: View {
                 onChange: { id in update { $0.sort = QuestionMeta.SortId(rawValue: id) ?? .number } }),
             chips: chips,
             onToggle: { key, id in update { QuestionBank.toggling(key, id, in: &$0) } },
-            onClear: { router.questionView = QuestionBank.clearAll(view, scope) }
+            onClear: { router.questionView = QuestionBank.clearAll(view, scope) },
+            lead: lead
         )
     }
 
