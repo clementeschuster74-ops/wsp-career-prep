@@ -54,6 +54,7 @@ struct PlacementTestViewTests {
         // No date, or one already past: no plan clause.
         #expect(PlacementCopy.facts(items, interviewDate: nil, in: catalog)[3].detail == "Right, partly right or wrong.")
         #expect(PlacementCopy.facts(items, interviewDate: "2000-01-03", in: catalog)[3].detail == "Right, partly right or wrong.")
+        #expect(PlacementCopy.facts(["x"], interviewDate: nil, in: catalog)[0].title == "1 question from your list")
         // A short list (few questions left for the role): 20 × 90 s.
         #expect(PlacementCopy.facts(Array(repeating: "x", count: 20), interviewDate: nil, in: catalog)[1].title == "30 min")
     }

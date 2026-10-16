@@ -273,7 +273,8 @@ private struct PlacementStart: View {
 
     var body: some View {
         let items = Placement.selectTest(role, progress.state.drills, in: catalog)
-        let facts = PlacementCopy.facts(items, interviewDate: goals.goals.interviewDate, in: catalog)
+        // The plan clause only where the intro, which says it already, is hidden (iPhone).
+        let facts = PlacementCopy.facts(items, interviewDate: regular ? nil : goals.goals.interviewDate, in: catalog)
         VStack(alignment: .leading, spacing: 0) {
             // iPhone (clemente's own canvas edit, 2026-10-16): the bar's "Placement test" names the
             // page (VoiceOver reads it there) and the facts say it all, so no heading or intro.
@@ -1131,7 +1132,7 @@ enum PlacementCopy {
             // clemente (2026-10-16, his own canvas edit): one short line each, the time plainly
             // ("N min" with the clock, from the test's own length), so the start fits one screen
             // (web-fixes "Placement test, start").
-            Fact(icon: "lucide.library-big", title: "\(items.count) questions from your list",
+            Fact(icon: "lucide.library-big", title: "\(items.count) \(items.count == 1 ? "question" : "questions") from your list",
                  detail: topicsLine(topicCounts(items, in: catalog))),
             Fact(icon: "lucide.clock", title: "\(items.count * Placement.SECONDS_PER_QUESTION / 60) min",
                  detail: "\(Placement.SECONDS_PER_QUESTION) seconds a question, never cut off."),
