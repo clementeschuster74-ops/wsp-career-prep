@@ -6,7 +6,8 @@ import UniformTypeIdentifiers
 // it (design/ResumeEditor.dc.html): the resume's title in the navigation bar, back to "Your
 // resumes" at its leading edge, and Download and Resume actions ("…") at its trailing edge, with
 // Undo, Redo and Rename as one control group at the top of the actions. Below, the editor's own
-// tab bar (the web's phone tabs): Resume (`ResumeOutlineView`) and Preview (`ResumePreviewView`).
+// tab bar (the web's phone tabs): Resume (`ResumeOutlineView`), Design (`ResumeDesignView`) and
+// Preview (`ResumePreviewView`).
 //
 // iPhone: presented full screen over the library, each tab with its own stack, the prototype's
 // default, so the editor has the whole screen. iPad and Mac: pushed on the Resume Builder's stack
@@ -18,7 +19,7 @@ import UniformTypeIdentifiers
 // since the app has no downloads folder; a refusal (a page that overflows) shows the web's
 // "PDF export failed: …".
 //
-// Not built yet (Apple/FEATURES.md): the Coach, Design and Review tabs, Tailor for job, Version
+// Not built yet (Apple/FEATURES.md): the Coach and Review tabs, Tailor for job, Version
 // history, Paste or upload, Library & workspace and Edit document.
 
 struct ResumeEditorView: View {
@@ -40,9 +41,9 @@ struct ResumeEditorView: View {
     @AppStorage("ai-resume-builder:skip-resume-duplicate-confirmation:v1") private var skipDuplicateConfirmation = false
     @Environment(\.dismiss) private var dismiss
 
-    /// The editor's tabs, in the web's order (Coach, Design and Review come as they're built).
+    /// The editor's tabs, in the web's order (Coach and Review come as they're built).
     enum Tab: Hashable {
-        case resume, preview
+        case resume, design, preview
     }
 
     init(onClose: (() -> Void)?) {
@@ -53,6 +54,9 @@ struct ResumeEditorView: View {
         TabView(selection: $tab) {
             SwiftUI.Tab("Resume", systemImage: "doc.text", value: Tab.resume) {
                 page { ResumeOutlineView() }
+            }
+            SwiftUI.Tab("Design", image: "lucide.sliders-horizontal", value: Tab.design) {
+                page { ResumeDesignView() }
             }
             SwiftUI.Tab("Preview", systemImage: "eye", value: Tab.preview) {
                 page { ResumePreviewView() }

@@ -11,6 +11,8 @@ import SwiftUI
 //
 // Custom view: SwiftUI has no PDF view, so `ResumePDFView` hosts PDFKit's, which scrolls, pinches
 // to zoom and reads the page to VoiceOver. 100% is the Letter page at 612 pt wide.
+// Custom view: the failure card over the last page (a card surface and border with the message
+// and Retry), since SwiftUI has no inline banner.
 //
 // Not built yet (Apple/FEATURES.md RB-31): the Resume score chip, which opens Review.
 

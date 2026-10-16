@@ -739,6 +739,16 @@ import os
         }
     }
 
+    /// The role style's Normal (the web's `data-role-normal`): no role marks.
+    func clearRoleStyle() throws {
+        try mutate(versionLabel: "Reset role font style") { resume in
+            var format = resume["presentation"]?["format"] ?? .object([:])
+            format["roleStyle"] = .string("normal")
+            for key in ["roleBold", "roleItalic", "roleUnderline", "roleStrike"] { format[key] = .number(0) }
+            resume["presentation"]?["format"] = format
+        }
+    }
+
     /// Reset formatting (`resetFormatting`): no custom format, the ink accent, and bullets keep only
     /// their links (left aligned).
     func resetFormatting() throws {

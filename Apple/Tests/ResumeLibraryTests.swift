@@ -280,3 +280,43 @@ struct ResumeExportTests {
         #expect(ResumePreviewView.Zoom.width.scale == nil)
     }
 }
+
+@MainActor
+struct ResumeDesignRulesTests {
+    static let fields: JSONValue = .object([
+        "fontSize": .object(["group": .string("Typography"), "default": .number(11), "min": .number(8), "max": .number(14), "unit": .string("pt")]),
+        "sectionGap": .object(["group": .string("Spacing"), "default": .number(6.2), "min": .number(0), "max": .number(18), "unit": .string("pt")]),
+        "roleStyle": .object(["default": .string("italic"), "options": .object(["normal": .string("Regular"), "italic": .string("Italic"), "bold": .string("Bold")])]),
+        "roleBold": .object(["default": .number(0), "min": .number(0), "max": .number(1), "binary": .bool(true)]),
+        "roleItalic": .object(["default": .number(1), "min": .number(0), "max": .number(1), "binary": .bool(true)]),
+        "font": .object(["default": .string("garamond"), "options": .object(["garamond": .string("Garamond"), "arial": .string("Arial"), "times": .string("Times New Roman")])]),
+    ])
+    static let template: JSONValue = .object([
+        "spacing": .object(["sectionBeforePt": .number(6.2)]),
+        "presets": .object([
+            "workday": .object(["format": .object(["fontSize": .number(9.5), "roleStyle": .string("bold")])]),
+            "compact": .object(["spacing": .object(["sectionBeforePt": .number(4.5)])]),
+        ]),
+    ])
+
+    @Test func resolvesTheTemplateThenTheStudentsValues() {
+        let workday = ResumeDesignView.resolved(.object(["preset": .string("workday")]), template: Self.template, fields: Self.fields)
+        #expect(workday["fontSize"] == .number(9.5))
+        #expect(workday["roleBold"] == .number(1))
+        #expect(workday["roleItalic"] == .number(0))
+        let compact = ResumeDesignView.resolved(
+            .object(["preset": .string("compact"), "format": .object(["fontSize": .number(12), "roleItalic": .number(0)])]),
+            template: Self.template, fields: Self.fields)
+        #expect(compact["sectionGap"] == .number(4.5))
+        #expect(compact["fontSize"] == .number(12))
+        #expect(compact["roleItalic"] == .number(0))
+        #expect(compact["accentColor"] == .string("#303030"))
+    }
+
+    @Test func showsSpacingInInchesAndKeepsServedFonts() {
+        #expect(ResumeDesignView.display("sectionGap", .number(36), fields: Self.fields) == "0.5 in")
+        #expect(ResumeDesignView.display("fontSize", .number(10.5), fields: Self.fields) == "10.5 pt")
+        let fonts = ResumeDesignView.options("font", fields: Self.fields, fonts: ["garamond", "arial"], delimiters: nil)
+        #expect(fonts.map(\.id) == ["garamond", "arial"])
+    }
+}
