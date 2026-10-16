@@ -15,7 +15,8 @@ import SwiftUI
 //   typing."), as the web does where live voice can't run.
 //
 // Header (clemente, 2026-10-16, after ChatGPT's iOS app: the Coach took too much room): on every
-// width the system bar holds the Chat | Study switch as its centre item, with no visible title
+// width the system bar holds the Chat | Study switch as its centre item (on iPhone after a leading
+// Chats button, CoachChatsSheet.swift), with no visible title
 // ("AI Coach" stays the navigation title for VoiceOver, the back menu and the Mac window), New
 // conversation as its trailing item, then the profile's initials on iPhone; the role ("Preparing
 // for") is set in Profile and settings, not on this page (clemente, 2026-10-15). At accessibility
@@ -135,6 +136,11 @@ struct CoachStartView: View {
                 NewConversationItem(action: newConversation)
             }
             #if os(iOS)
+            // iPhone: Chats leading, where ChatGPT keeps its sidebar (design bb5510e); iPad and Mac
+            // have the system sidebar.
+            if !regular {
+                ToolbarItem(placement: .topBarLeading) { CoachChatsButton(onOpenLesson: onOpenLesson) }
+            }
             // The tab root's profile initials on iPhone, a fixed space after New conversation.
             if !regular {
                 ToolbarSpacer(.fixed, placement: .primaryAction)
