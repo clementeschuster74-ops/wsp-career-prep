@@ -269,7 +269,8 @@ struct ResumeImportSheet: View {
     }
 
     private func finish(_ message: String) {
-        guard let id = library.activeID else { return }
+        let id = library.activeID
+        guard !id.isEmpty else { return }
         name = ""
         status = nil
         failed = false
