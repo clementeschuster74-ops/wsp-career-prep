@@ -205,14 +205,16 @@ import os
         phase = .ready
     }
 
-    /// Recovery's Start over: the example library replaces the unreadable one (its copy stays aside).
+    /// Reset library (recovery): the example library replaces the unreadable one, whose copy stays
+    /// aside. Nothing changes when the save is refused.
     func resetLibrary() throws {
         guard let engine else { throw Self.notReady }
-        let saved = data
+        let saved = (data, phase)
         seed(engine)
         let seeded = data
-        data = saved
+        (data, phase) = saved
         try commit(seeded)
+        phase = .ready
         clearHistory()
         recoveryOriginal = nil
     }
