@@ -31,7 +31,7 @@ struct ComposerAction {
 
     /// Chat, study and drills attach a bank question the same way (X-36).
     static func attachQuestion(_ action: @escaping @MainActor () -> Void) -> ComposerAction {
-        ComposerAction(icon: "book", label: "Attach question", detail: "Choose from Questions", action: action)
+        ComposerAction(icon: "lucide.book-open", label: "Attach question", detail: "Choose from Questions", action: action)
     }
 
     /// Text files staged for the next message, as Chat stages them (X-37). The host keeps the files
@@ -39,9 +39,9 @@ struct ComposerAction {
     /// composer's attachment slot, and adds `.composerFileImporter(…)`; this row opens it.
     static func addFiles(_ action: @escaping @MainActor () -> Void) -> ComposerAction {
         #if os(macOS)
-        return ComposerAction(icon: "paperclip", label: "Add files", detail: "Upload from computer", action: action)
+        return ComposerAction(icon: "lucide.paperclip", label: "Add files", detail: "Upload from computer", action: action)
         #else
-        return ComposerAction(icon: "paperclip", label: "Add files", detail: "Choose from Files", action: action)
+        return ComposerAction(icon: "lucide.paperclip", label: "Add files", detail: "Choose from Files", action: action)
         #endif
     }
 }
@@ -464,7 +464,7 @@ struct AIComposer: View {
             before = value
             if SpeechRecognizer.speechSupported { onDictate() }
         } label: {
-            Image(systemName: "mic")
+            Image(icon: "lucide.mic")
         }
         .roundControl()
         .disabled(disabled || busy)
@@ -482,7 +482,7 @@ struct AIComposer: View {
                 refocus = .voice
                 onVoice()
             } label: {
-                Image(systemName: "waveform")
+                Image(icon: "lucide.audio-lines")
             }
             // Unavailable, a Muted icon that still says why.
             .roundControl(foreground: voiceReady ? .ink : .muted)
@@ -500,7 +500,7 @@ struct AIComposer: View {
         Button {
             if stopping { onStop?() } else { send() }
         } label: {
-            Image(systemName: stopping ? "stop.fill" : "arrow.up")
+            Image(icon: stopping ? "lucide.square.fill" : "lucide.arrow-up")
                 .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
         }
         .motion(Motion.control, value: stopping)
@@ -517,7 +517,7 @@ struct AIComposer: View {
         Button {
             onMuteVoice?()
         } label: {
-            Image(systemName: "mic.slash")
+            Image(icon: "lucide.mic-off")
         }
         // Live, a quiet ink-tinted circle; off, solid Weak red with the Paper icon.
         .roundControl(
@@ -535,7 +535,7 @@ struct AIComposer: View {
             refocus = .voice
             onEndVoice?()
         } label: {
-            Image(systemName: "xmark")
+            Image(icon: "lucide.x")
         }
         // Solid Ink, neutral as a call's hang-up.
         .roundControl(fill: .ink, border: .ink, foreground: .page)
@@ -554,7 +554,7 @@ struct AIComposer: View {
             onChange(before)
             backToField = true
         } label: {
-            Image(systemName: "xmark")
+            Image(icon: "lucide.x")
         }
         .roundControl(border: .controlBorder)
         .accessibilityLabel("Cancel dictation")
@@ -568,7 +568,7 @@ struct AIComposer: View {
             onDictate()
             backToField = true
         } label: {
-            Image(systemName: "square.fill").font(.system(size: 14))
+            Image(icon: "lucide.square.fill").font(.system(size: 14))
         }
         .roundControl(border: .controlBorder)
         .focused($controlFocus, equals: .stop)
@@ -587,7 +587,7 @@ struct AIComposer: View {
                 backToField = true
             }
         } label: {
-            Image(systemName: "arrow.up")
+            Image(icon: "lucide.arrow-up")
         }
         .roundControl(fill: .brand, border: .brand, foreground: .onInk)
         .disabled(disabled || busy)
@@ -611,7 +611,7 @@ struct AIComposer: View {
                 .disabled(busy || disabled)
             }
         } label: {
-            Image(systemName: "plus")
+            Image(icon: "lucide.plus")
                 .font(.system(size: 20))
                 .foregroundStyle(.ink)
                 .frame(width: 44, height: 44)
@@ -686,7 +686,7 @@ struct ComposerFileChips: View {
                     field.wrappedValue = true
                 } label: {
                     // Lucide X at 16 px.
-                    Image(systemName: "xmark")
+                    Image(icon: "lucide.x")
                         .font(.system(size: 16, weight: .medium))
                         .foregroundStyle(.inkStrong)
                         .frame(minWidth: 44, minHeight: 44)

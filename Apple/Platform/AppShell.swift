@@ -796,7 +796,7 @@ struct NewConversationItem: ToolbarContent {
         }
         ToolbarItem(placement: .primaryAction) {
             Button(action: action) {
-                Image(systemName: "square.and.pencil")
+                Image(icon: "lucide.square-pen")
             }
             .accessibilityLabel("New conversation")
             .help("New conversation")

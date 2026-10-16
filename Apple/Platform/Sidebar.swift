@@ -108,7 +108,7 @@ struct Sidebar: View {
             SwiftUI.Section("Chats") {
                 NavigationLink(value: SidebarItem.search) {
                     Label { rowTitle("Search") } icon: {
-                        rowIcon(Image(systemName: "magnifyingglass"), for: .search)
+                        rowIcon(Image(icon: "lucide.search"), for: .search)
                     }
                 }
                 flyout(.pinned)
@@ -165,7 +165,7 @@ struct Sidebar: View {
             Label {
                 rowTitle(p.title).foregroundStyle(.ink)
             } icon: {
-                Image(systemName: p.symbol).foregroundStyle(.ink)
+                Image(icon: p.symbol).foregroundStyle(.ink)
             }
             .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
             .contentShape(.rect)
@@ -290,8 +290,8 @@ extension Sidebar {
         /// Lucide's Pin and Clock.
         var symbol: String {
             switch self {
-            case .pinned: "pin"
-            case .history: "clock"
+            case .pinned: "lucide.pin"
+            case .history: "lucide.clock"
             }
         }
 
@@ -343,7 +343,7 @@ extension Sidebar {
             [HistoryGroup(label: "Chats", symbol: "lucide.message-square-text", rows: chats.filter(\.pinned))]
         case .history:
             [
-                HistoryGroup(label: "Study sessions", symbol: "book", rows: study),
+                HistoryGroup(label: "Study sessions", symbol: "lucide.book-open", rows: study),
                 HistoryGroup(label: "Mock interviews", symbol: "lucide.messages-square", rows: mocks),
                 HistoryGroup(label: "Chats", symbol: "lucide.message-square-text", rows: chats.filter { !$0.pinned }),
             ]
@@ -437,7 +437,7 @@ struct ChatListRow: View {
         return ZStack {
             #if os(macOS)
             if row.pinned && !showsMore {
-                Image(systemName: "pin")
+                Image(icon: "lucide.pin")
                     .font(.system(size: 14, weight: .medium))
                     .foregroundStyle(.iconMuted)
                     .accessibilityHidden(true)
@@ -446,7 +446,7 @@ struct ChatListRow: View {
             Menu {
                 PinItem(pinned: row.pinned, pin: pin)
             } label: {
-                Image(systemName: "ellipsis")
+                Image(icon: "lucide.ellipsis")
                     .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(.muted)
                     .frame(width: 44, height: 44)
@@ -478,7 +478,7 @@ private struct PinItem: View {
 
     var body: some View {
         Button(action: pin) {
-            Label(pinned ? "Unpin" : "Pin", systemImage: pinned ? "pin.slash" : "pin")
+            Label(pinned ? "Unpin" : "Pin", icon: pinned ? "lucide.pin-off" : "lucide.pin")
         }
     }
 }

@@ -32,9 +32,9 @@ extension Page {
         case .progress: Image(systemName: "house")
         case .questions: Image(icon: "lucide.library-big")
         case .coach: Image(icon: "web.coach-mark")
-        case .resume: Image(systemName: "doc.text")
+        case .resume: Image(icon: "lucide.file-text")
         case .networking: Image(icon: "lucide.users-round")
-        case .books: Image(systemName: "book")
+        case .books: Image(icon: "lucide.book-open")
         }
     }
 

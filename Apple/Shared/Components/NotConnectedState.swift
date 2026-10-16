@@ -172,7 +172,7 @@ struct FailedReplyRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let failure {
-                Label(failure, systemImage: "exclamationmark.circle")
+                Label(failure, icon: "lucide.circle-alert")
                     .textStyle(.label)
                     .foregroundStyle(.ink)
             } else {
@@ -182,7 +182,7 @@ struct FailedReplyRow: View {
             }
             if let onRetry {
                 Button(action: onRetry) {
-                    Label("Retry response", systemImage: "arrow.clockwise")
+                    Label("Retry response", icon: "lucide.refresh-cw")
                 }
                 .pillButton(.secondary)
             }
