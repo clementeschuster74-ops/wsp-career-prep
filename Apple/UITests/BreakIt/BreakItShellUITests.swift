@@ -48,13 +48,14 @@ private extension XCUIApplication {
         button(beginning: "Open question ")
     }
 
-    /// A menu entry showing `text` (a button on iOS 26, a menu item on the Mac), matched on its
-    /// words, so whatever the system adds around the title doesn't hide it.
+    /// A menu entry showing `text`, matched on its words and of any element type (run 5: iOS 26's
+    /// menu rows were neither buttons nor menu items), so whatever the system adds doesn't hide it.
     func menuEntry(_ text: String) -> XCUIElement {
-        let kinds = [XCUIElement.ElementType.button, .menuItem].map { NSNumber(value: $0.rawValue) }
-        return descendants(matching: .any)
-            .matching(NSPredicate(format: "label CONTAINS %@ AND elementType IN %@", text, kinds)).firstMatch
+        descendants(matching: .any).matching(NSPredicate(format: "label CONTAINS %@ AND NOT label CONTAINS %@", text, "menu")).firstMatch
     }
+
+    /// The question's … menu is open: its Add to set entry, there on every question, is shown.
+    var moreMenuOpen: Bool { menuEntry("Add to set").exists }
 }
 
 /// A fresh store shows the Welcome: Get started, Skip, Continue (role), Not sure yet, Go to Progress.
@@ -206,7 +207,8 @@ final class BreakItShellCommandsBehindSheetUITests: XCTestCase {
         more.hit()
         let leave = app.menuEntry("Leave a note")
         // The bar can still be settling after the push: a tap that opened nothing gets one more.
-        if !leave.waitForExistence(timeout: 3) { more.hit() }
+        // Only when no menu is up: a second tap on an open menu lands on its last row (run 5).
+        if !leave.waitForExistence(timeout: 3) && !app.moreMenuOpen { more.hit() }
         if !leave.waitForExistence(timeout: 5) {
             let tree = XCTAttachment(string: app.debugDescription)
             tree.name = "More actions menu (element tree)"
