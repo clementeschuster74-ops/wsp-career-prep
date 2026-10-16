@@ -8,7 +8,7 @@ import SwiftUI
 // window's `Router.showsPlan`, opened from This week's plan line.
 //
 // Order, as on the web (P-65), in three groups set apart by space: the greeting; today (Practice,
-// the recommended next step, This week; on iPhone the role, the next step and Recent lead, below);
+// the recommended next step, This week; on iPhone the role, the next step, This week and Recent lead, below);
 // where you stand (Your level, Score trend, Mock interviews); what to work on (Weak spots, By
 // topic).
 //
@@ -25,9 +25,10 @@ import SwiftUI
 //   What moved, and why: the mockup puts who you are preparing as, what to do and what
 //   you just did one tap from launch. So the greeting, then the role row ("Preparing for",
 //   the role and the level from Your level; it opens the role choice in a sheet, HomeParts), then
-//   Recommended next step (text over its button), then Recent (the search's three newest, with
-//   "See all" opening Search; the search's empty line with no history), then every Progress panel in the iPhone
-//   Progress order: This week, Practice, Your level (level, ladder, goal line, then the two gauges
+//   Recommended next step (text over its button), then This week (whole on the first screen,
+//   clemente, 2026-10-16), then Recent (the search's three newest, with "See all" opening Search;
+//   the search's empty line with no history), then every Progress panel in the iPhone Progress
+//   order: Practice, Your level (level, ladder, goal line, then the two gauges
 //   side by side), Score trend, Mock interviews, Weak spots, By topic. The next step and This week
 //   stay above Practice (the senior review's decision 3, clemente, 2026-10-15): for a new student
 //   the grid is empty and pushed the Start button under the tab bar. Whole sections move, each with its own spacing, copy
@@ -140,8 +141,8 @@ struct ReportCardView: View {
 
         #if os(iOS)
         if !isRegularWidth {
-            // iPhone Home (clemente's mockup): one grouped list. The greeting, the role, the next step
-            // and recent work lead, then This week and Practice (decision 3) and the rest in order.
+            // iPhone Home (clemente's mockup): one grouped list. The greeting, the role, the next step,
+            // This week and recent work lead, then Practice (decision 3) and the rest in order.
             List {
                 SwiftUI.Section {
                     greetingLine(returning: returning, first: first)
@@ -153,8 +154,10 @@ struct ReportCardView: View {
                 .listRowBackground(Color.clear)
                 RoleCard(level: card.overall.level.rawValue)
                 nextStep
-                RecentActivity(onOpenLesson: onOpenLesson)
+                // This week before Recent, so the first screen holds it whole (clemente,
+                // 2026-10-16, "I would try to add this week"); Recent peeks above the tab bar.
                 ThisWeek(progress: progress)
+                RecentActivity(onOpenLesson: onOpenLesson)
                 PracticeView(progress: progress)
                 Panel(title: "Your level", action: {
                     HowItWorks(role: role)
