@@ -627,7 +627,7 @@ private struct RoleList: View {
                     .foregroundStyle(chosen ? Color.brand : Color.ink)
                     .multilineTextAlignment(.leading)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                Image(systemName: "checkmark")
+                Image(icon: "lucide.check")
                     .fontWeight(.semibold)
                     .foregroundStyle(.brand)
                     .opacity(chosen ? 1 : 0)
@@ -866,7 +866,7 @@ private struct BackButton: View {
         let narrow = size.width <= 400
         Button(action: action) {
             HStack(spacing: 6) {
-                Image(systemName: "arrow.left")
+                Image(icon: "lucide.arrow-left")
                     .font(.system(size: 14, weight: .medium))
                     .accessibilityHidden(true)
                 if !narrow { Text(verbatim: "Back") }
@@ -897,7 +897,7 @@ private struct PillText: View {
         HStack(spacing: 8) {
             Text(verbatim: title)
             if arrow {
-                Image(systemName: "arrow.right")
+                Image(icon: "lucide.arrow-right")
                     .font(.system(size: 14, weight: .medium))
                     .accessibilityHidden(true)
             }
@@ -928,7 +928,9 @@ private struct DisplayText: View {
             .tracking(-0.04 * points)
             .foregroundStyle(.inkStrong)
             // A long single-word name can still be wider than the column: shrink rather than clip.
-            .minimumScaleFactor(0.5)
+            // Never at accessibility sizes, where the shrink would undo the reader's size (the
+            // audit's "partially unsupported"); there the heading wraps at full size.
+            .minimumScaleFactor(typeSize.isAccessibilitySize ? 1 : 0.5)
             .fixedSize(horizontal: false, vertical: true)
             .accessibilityAddTraits(.isHeader)
     }

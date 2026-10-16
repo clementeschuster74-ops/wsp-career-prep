@@ -49,11 +49,10 @@ enum SearchResults {
     enum Kind: String, Hashable, Sendable {
         case study, mock, chat
 
-        /// Lucide's BookOpen, MessagesSquare and MessageSquareText, as the sidebar draws them: the
-        /// open book is the SF Symbol, the two bubbles the web's own glyphs (`Image(icon:)`).
+        /// Lucide's BookOpen, MessagesSquare and MessageSquareText, the web's own glyphs.
         var symbol: String {
             switch self {
-            case .study: "book"
+            case .study: "lucide.book-open"
             case .mock: "lucide.messages-square"
             case .chat: "lucide.message-square-text"
             }

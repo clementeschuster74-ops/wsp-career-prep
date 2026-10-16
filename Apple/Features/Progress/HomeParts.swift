@@ -56,7 +56,7 @@ struct RoleCard: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     // The row opens a sheet; the chevron says there is more, as a pushed row's does.
-                    Image(systemName: "chevron.forward")
+                    Image(icon: "lucide.chevron-right")
                         .font(.footnote.weight(.semibold))
                         .foregroundStyle(.iconMuted)
                 }
