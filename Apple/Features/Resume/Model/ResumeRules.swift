@@ -79,6 +79,19 @@ enum ResumeRules {
         return !text.unicodeScalars.contains { $0.value <= 0x08 || (0x0E...0x1F).contains($0.value) }
     }
 
+    /// `text` cut to `maximum` Unicode scalars (the count `isText` checks), at a whole character,
+    /// as a field's `maxlength` stops typing.
+    static func clamped(_ text: String, maximum: Int) -> String {
+        guard text.unicodeScalars.count > maximum else { return text }
+        var kept = "", count = 0
+        for character in text {
+            count += character.unicodeScalars.count
+            guard count <= maximum else { break }
+            kept.append(character)
+        }
+        return kept
+    }
+
     /// The web's `safeJson`: finite numbers and no prototype keys anywhere.
     static func isSafe(_ value: JSONValue) -> Bool {
         switch value {

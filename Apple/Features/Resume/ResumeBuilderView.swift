@@ -1,11 +1,11 @@
 import SwiftUI
 import WebKit
 
-// src/components/resume/ResumeBuilder.tsx (FEATURES RB-02 to RB-09, RB-11): Networking, the
-// gateway's editor in a first-party web view, or the web's opening and recovery states. Resume
-// Builder is native (`NativeResumeBuilder`: ResumeLibraryView and ResumeEditorView, with the
-// engine's routes through ResumeGateway); what follows about the web view now applies to
-// Networking, and the shared `ResumeEditor` helpers give the native library its recovery copy.
+// src/components/resume/ResumeBuilder.tsx (FEATURES RB-02 to RB-09, RB-11): Resume Builder and
+// Networking, the gateway's editor in a first-party web view, or the web's opening and recovery
+// states. The native Resume Builder (`NativeResumeBuilder`, FEATURES RB-15 on) is built but not
+// routed yet: Resume Builder moves to it once it has the web editor's features and imports the
+// library the web view holds, so no resume seems to vanish.
 //
 // One editor per window (App.tsx:220-224, `resumeVisited || resumeActive`): `ResumeEditor`, which
 // RootView owns as `@State` and injects with `.environment`, holds the opening state, the single
@@ -63,8 +63,8 @@ import WebKit
 // same-origin `target=_blank` links (needs a WKUIDelegate) and view changes made inside the editor
 // itself (embedded.mjs posts those only to a parent).
 
-/// The Resume Builder and Networking destinations: one view, `.resume` (native) or `.networking`
-/// (the window's one `ResumeEditor` web view).
+/// The Resume Builder and Networking destinations: one view, `.resume` or `.networking`, both
+/// showing the window's one `ResumeEditor`.
 struct ResumeBuilderView: View {
     /// The editor's views, with navigation.mjs's names as raw values.
     enum Kind: String, CaseIterable, Sendable {
@@ -110,15 +110,6 @@ struct ResumeBuilderView: View {
     private var theme: ResumeEditor.Theme { colorScheme == .dark ? .dark : .light }
 
     var body: some View {
-        if view == .resume {
-            NativeResumeBuilder()
-        } else {
-            webEditor
-        }
-    }
-
-    /// Networking: the gateway's editor in the window's one web view.
-    private var webEditor: some View {
         ZStack {
             // Mounted under the opening card, as the web's iframe is under its overlay; only the
             // page showing hosts the one web view.
@@ -190,13 +181,16 @@ struct ResumeBuilderView: View {
 
 // MARK: - Resume Builder, native
 
-/// Resume Builder: the native library ("Your resumes"), opening a resume in the native editor. On
+/// Resume Builder, native: the library ("Your resumes"), opening a resume in the native editor. On
 /// iPhone the editor covers the screen with its own stack (the design prototype's default); on iPad
 /// and Mac it is pushed on this destination's stack, beside the sidebar, with the system back
-/// button (Apple/docs/web-fixes.md, Navigation changes).
-private struct NativeResumeBuilder: View {
+/// button (Apple/docs/web-fixes.md, Navigation changes). Not routed yet (file header).
+struct NativeResumeBuilder: View {
     @State private var editing = false
     @Environment(\.isRegularWidth) private var regular
+
+    /// Explicit, because the private state above would make the memberwise init file-private.
+    init() {}
 
     var body: some View {
         ResumeLibraryView { _ in editing = true }

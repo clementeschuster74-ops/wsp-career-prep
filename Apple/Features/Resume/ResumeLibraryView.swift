@@ -18,6 +18,10 @@ import SwiftUI
 // its tab pair the system segmented picker, its delete confirm() a system alert, its duplicate
 // dialog a small sheet with the toggle, and its status line a toast (`ResumeToast`).
 //
+// Custom views, where SwiftUI has none: the page sketch (`ResumePageSketch`), and the tile's two
+// badges, the prototype's "Example" outline capsule and "Default" brand pill (`.rl-tag`,
+// `.rl-default`), drawn as text in a capsule with standard modifiers.
+//
 // Not built yet (Apple/FEATURES.md): Paste or upload, Find jobs, Tailor for job and the card's
 // Preview, which open screens this thread builds next.
 
@@ -275,7 +279,7 @@ struct ResumeLibraryView: View {
                     actions(resume, title: title, example: example, isDefault: isDefault)
                 } label: {
                     Image(systemName: "ellipsis")
-                        .font(.system(size: 20))
+                        .font(.system(.title3))
                         .foregroundStyle(.iconMuted)
                         .frame(width: 44, height: 44)
                         .contentShape(Rectangle())

@@ -63,15 +63,18 @@ struct ResumeConfirmSheet: View {
             HStack(spacing: 10) {
                 Button { dismiss() } label: { Text("Cancel").frame(maxWidth: .infinity) }
                     .pillButton(.secondary)
+                    .keyboardShortcut(.cancelAction)
                 if destructive {
                     // The web's `secondary danger`: the outline with the error ink.
                     Button(role: .destructive) { onConfirm(dontAsk) } label: { Text(confirm).frame(maxWidth: .infinity) }
                         .outlineButton(foreground: .weak)
                         .controlSize(.large)
                         .font(.inter(.regular, size: TextStyle.label.size, relativeTo: .footnote))
+                        .keyboardShortcut(.defaultAction)
                 } else {
                     Button { onConfirm(dontAsk) } label: { Text(confirm).frame(maxWidth: .infinity) }
                         .pillButton(.primary)
+                        .keyboardShortcut(.defaultAction)
                 }
             }
             .padding(.top, 20)

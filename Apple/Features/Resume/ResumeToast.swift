@@ -5,7 +5,8 @@ import SwiftUI
 // web's 5 s. Custom view: SwiftUI has no toast. It is a flat pill above the bottom edge (the tab
 // bar or the home indicator), announced to VoiceOver as it shows, the web's role="status"; it is
 // the prototype's Ink Strong pill (design/Resume.dc.html `.rl-toast`), errors included, since the
-// message says what went wrong. It fades in place, so Reduce Motion changes nothing.
+// message says what went wrong. It fades in place with the app's reveal motion (none with Reduce
+// Motion).
 
 /// A message for `resumeToast(_:)`; a new one with the same text shows again.
 struct ResumeToastMessage: Equatable {
@@ -45,6 +46,6 @@ private struct ResumeToast: ViewModifier {
                         }
                 }
             }
-            .animation(.easeOut(duration: 0.2), value: message)
+            .motion(Motion.reveal, value: message)
     }
 }
