@@ -17,7 +17,9 @@ import SwiftUI
 // menu. One 12 pt rhythm runs from the search field to New resume to the Base/Job tailored switch
 // (clemente, 2026-10-16); tiles sit 16 pt apart in a row and 28 pt between rows, titles wrap in
 // full, and each row's footers (Example or the date, and "…") line up. New resume takes the full
-// width; Paste or upload shares it once that screen is built. The web's h1 is the system navigation bar's title, its search the system search field,
+// width with Paste or upload, side by side, stacked when large text doesn't fit them. Both open
+// the New resume sheet (`ResumeImportSheet`), the web's dialog; Paste or upload without the blank
+// option. The web's h1 is the system navigation bar's title, its search the system search field,
 // its tab pair the system segmented picker, its delete confirm() a system alert, its duplicate
 // dialog a small sheet with the toggle, and its status line a toast (`ResumeToast`).
 //
@@ -25,8 +27,9 @@ import SwiftUI
 // badges, the prototype's "Example" outline capsule and "Default" brand pill (`.rl-tag`,
 // `.rl-default`), drawn as text in a capsule with standard modifiers.
 //
-// Not built yet (Apple/FEATURES.md): Paste or upload, Find jobs, Tailor for job and the card's
-// Preview, which open screens this thread builds next.
+// Find jobs (the bar) and the card's Tailor for job (when AI is on) open the job sheet
+// (`ResumeJobsSheet`); the tailored copy opens in the editor. The card's Preview opens
+// `ResumeLibraryPreview`, whose Edit now opens the resume.
 
 struct ResumeLibraryView: View {
     /// Opens a resume in the editor; the library has made it the open one.
@@ -35,9 +38,14 @@ struct ResumeLibraryView: View {
     @State private var library = ResumeLibrary.shared
     @State private var kind: Kind = .base
     @State private var query = ""
-    @State private var naming = false
-    @State private var newName = ""
+    /// The New resume sheet: nil when closed, else whether it is Paste or upload.
+    @State private var importing: Bool?
+    /// Pasted text, kept until a resume is made, as on the web.
+    @State private var pasted = ""
     @State private var duplicating: String?
+    /// The resume Find jobs or Tailor for job makes a copy of.
+    @State private var tailoring: String?
+    @State private var previewing: String?
     @State private var deleting: String?
     @State private var resetting = false
     @State private var toast: ResumeToastMessage?
@@ -68,6 +76,28 @@ struct ResumeLibraryView: View {
         content
             .background(.page)
             .navigationTitle("Your resumes")
+            .toolbar {
+                if library.phase == .ready {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button(action: findJobs) {
+                            Label("Find jobs", icon: "web.rb-library-jobs")
+                        }
+                    }
+                }
+            }
+            .sheet(isPresented: Binding(get: { tailoring != nil }, set: { if !$0 { tailoring = nil } })) {
+                if let id = tailoring {
+                    ResumeJobsSheet(resumeID: id) { message in
+                        toast = ResumeToastMessage(text: message)
+                        onOpen(library.activeID)
+                    }
+                }
+            }
+            .sheet(isPresented: Binding(get: { previewing != nil }, set: { if !$0 { previewing = nil } })) {
+                if let id = previewing {
+                    ResumeLibraryPreview(resumeID: id) { open(id) }
+                }
+            }
             .resumeToast($toast)
             .task { library.open() }
     }
@@ -108,14 +138,11 @@ struct ResumeLibraryView: View {
         let shown = Self.shown(library.resumes, kind: kind, query: query, defaultID: library.defaultID)
         return ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                Button {
-                    newName = ""
-                    naming = true
-                } label: {
-                    Label("New resume", icon: "web.rb-library-add")
-                        .frame(maxWidth: .infinity)
+                // Side by side, stacked when large text doesn't fit; it follows the text size only.
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 12) { creation }
+                    VStack(spacing: 12) { creation }
                 }
-                .pillButton(.primary)
 
                 Picker("Resume type", selection: $kind) {
                     ForEach(Kind.allCases) { kind in
@@ -157,12 +184,11 @@ struct ResumeLibraryView: View {
             let count = Self.shown(library.resumes, kind: kind, query: query, defaultID: library.defaultID).count
             AccessibilityNotification.Announcement(Self.resultLine(count, kind: kind, query: query)).post()
         }
-        .alert("New resume", isPresented: $naming) {
-            TextField("Untitled resume", text: $newName)
-            Button("Cancel", role: .cancel) {}
-            Button("Create blank resume") { createBlank() }
-        } message: {
-            Text("Resume name (optional)")
+        .sheet(isPresented: Binding(get: { importing != nil }, set: { if !$0 { importing = nil } })) {
+            ResumeImportSheet(importOnly: importing == true, pasted: $pasted) { id, message in
+                if !message.isEmpty { toast = ResumeToastMessage(text: message) }
+                onOpen(id)
+            }
         }
         .sheet(isPresented: Binding(get: { duplicating != nil }, set: { if !$0 { duplicating = nil } })) {
             // The web's duplicate dialog (index.html:748-755).
@@ -189,6 +215,20 @@ struct ResumeLibraryView: View {
         }
     }
 
+    /// New resume and Paste or upload.
+    @ViewBuilder private var creation: some View {
+        Button { importing = false } label: {
+            Label("New resume", icon: "web.rb-library-add")
+                .frame(maxWidth: .infinity)
+        }
+        .pillButton(.primary)
+        Button { importing = true } label: {
+            Label("Paste or upload", icon: "web.rb-library-upload")
+                .frame(maxWidth: .infinity)
+        }
+        .pillButton(.secondary)
+    }
+
     #if os(iOS)
     private static let searchPlacement = SearchFieldPlacement.navigationBarDrawer(displayMode: .always)
     #else
@@ -213,7 +253,7 @@ struct ResumeLibraryView: View {
                 ? "Try a different title, role, or company, or clear your search."
                 : kind == .tailored
                 ? "Open a base resume, then choose Tailor for job from resume actions."
-                : "Start a new resume.", // The web's "Paste or upload your resume above, or start a new one." once Paste or upload is built.
+                : "Paste or upload your resume above, or start a new one.",
             icon: { EmptyView() },
             actions: {
                 if searching {
@@ -221,11 +261,8 @@ struct ResumeLibraryView: View {
                 } else if kind == .tailored {
                     Button("View base resumes") { kind = .base }.pillButton(.secondary)
                 } else {
-                    Button("New resume") {
-                        newName = ""
-                        naming = true
-                    }
-                    .pillButton(.secondary)
+                    Button("New resume") { importing = false }
+                        .pillButton(.secondary)
                 }
             }
         )
@@ -342,7 +379,11 @@ struct ResumeLibraryView: View {
     /// The card's More actions, also its context menu.
     @ViewBuilder private func actions(_ resume: JSONValue, title: String, example: Bool, isDefault: Bool) -> some View {
         let id = resume.nodeID
+        Button { previewing = id } label: { Label("Preview", icon: "web.rb-eye") }
         Button { askDuplicate(id) } label: { Label("Duplicate", icon: "web.rb-menu-duplicate") }
+        if library.engine?.aiConfigured == true {
+            Button { tailor(id) } label: { Label("Tailor for job", icon: "web.rb-menu-tailor") }
+        }
         if !example {
             Button(isDefault ? "Default resume" : "Set as default", systemImage: "star") { setDefault(id) }
                 .disabled(isDefault)
@@ -417,13 +458,27 @@ struct ResumeLibraryView: View {
         }
     }
 
-    private func createBlank() {
-        do {
-            let id = try library.create(blank: true, title: newName)
-            onOpen(id)
-        } catch {
-            toast = ResumeToastMessage(text: error.localizedDescription)
+    /// Find jobs tailors the student's own resume (the open one, the default, then the latest),
+    /// never an example.
+    private func findJobs() {
+        let latest = library.resumes.sorted { $0.text("updatedAt") > $1.text("updatedAt") }
+        let first = [library.current, library.defaultID.flatMap { library.resume($0) }].compactMap { $0 }
+        let own = (first + latest).first { !ResumeLibrary.isExample($0) }
+        guard let own else {
+            toast = ResumeToastMessage(text: "Add your own resume first. Paste or upload it, then find jobs to tailor it for.")
+            return
         }
+        tailoring = own.nodeID
+    }
+
+    private func tailor(_ id: String) {
+        guard !full else {
+            let limit = library.engine?.limits.maxResumes ?? ResumeLimits().maxResumes
+            toast = ResumeToastMessage(
+                text: "The library limit is \(limit) resumes. Back up the library, then remove a resume before creating another copy.")
+            return
+        }
+        tailoring = id
     }
 
     private var full: Bool {
