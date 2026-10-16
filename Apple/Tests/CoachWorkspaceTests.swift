@@ -373,6 +373,15 @@ struct CoachWorkspaceTests {
         let turns = ChatModel.turns(model.messages + [reply], inherited: origin.inheritedMessageCount)
         #expect(turns.count == 3)
         #expect(ChatModel.originTurn(turns, origin) == turns[1].id)
+        // Regenerating the copied reply adds a turn after the line, as the bundle shows it, and the
+        // history then carries both replies, as the screen does.
+        gateway.reply.withLock { $0 = .complete("Again") }
+        model.regenerate(in: catalog)
+        await settle(model)
+        #expect(ChatModel.turns(model.messages, inherited: 2).map { $0.versions.map(\.content) } == [["Explain WACC"], ["First"], ["Again"]])
+        model.send("Thanks", in: catalog)
+        await settle(model)
+        #expect(gateway.sent.withLock { $0.last?.history.map(\.content) } == ["Explain WACC", "First", "Again"])
         #expect(ChatModel.branchTitle("Branch · Branch · WACC") == "Branch · WACC")
     }
 
