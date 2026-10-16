@@ -21,8 +21,9 @@ import SwiftUI
 //
 // iPhone (the web at 375 px, shots mobile/*/20-questions, 22-questions-mine, 24-paper-lbo), what
 // moved and why:
-// - The h1 "Questions" becomes the navigation bar's large title. "Preparing for [role]" is set in
-//   Profile and settings, not on this page (clemente, 2026-10-15).
+// - The h1 "Questions" is not shown: the tab names the page, so the view tabs start under the bar
+//   (clemente, 2026-10-16); the title stays for VoiceOver and back buttons. "Preparing for [role]"
+//   is set in Profile and settings, not on this page (clemente, 2026-10-15).
 // - The search box stays where the web's phone has it: full width under the Topic select, 44 pt
 //   tall with 16 pt text, scrolling with the page, with the web's × clear button inside it. It is
 //   the list's filter field, so it isn't the bar's `.searchable` drawer, which sat above the view
@@ -522,7 +523,10 @@ struct QuestionBankView: View {
         .sensoryFeedback(.selection, trigger: picks)
         .navigationTitle("Questions")
         #if os(iOS)
-        .navigationBarTitleDisplayMode(isRegularWidth ? .inline : .large)
+        .navigationBarTitleDisplayMode(.inline)
+        // iPhone: no visible title (clemente, 2026-10-16: "its obvious"); the tab names the page and
+        // the title stays for VoiceOver and back buttons, so the view tabs start under the bar.
+        .toolbar(removing: isRegularWidth ? nil : .title)
         // The tab root's profile initials on iPhone.
         .toolbar {
             if !isRegularWidth {
@@ -539,8 +543,8 @@ struct QuestionBankView: View {
 
     // MARK: Header
 
-    /// The view tabs, over every view, under the bar's title "Questions" (the page's heading on
-    /// every device).
+    /// The view tabs, over every view, under the bar's title "Questions" (hidden on iPhone, where the
+    /// tab names the page; VoiceOver still reads it).
     private func header(_ selected: QuestionBank.ViewTab) -> some View {
         viewTabs(selected)
             .padding(.top, isRegularWidth ? 24 : 4)
