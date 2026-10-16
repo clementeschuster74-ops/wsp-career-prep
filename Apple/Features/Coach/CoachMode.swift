@@ -231,11 +231,16 @@ struct CoachGreeting: View {
                 .lineSpacing(max(0, line - size * 1.21))
                 .foregroundStyle(.inkStrong)
                 .accessibilityAddTraits(.isHeader)
-            Text(mode.sub(role))
-                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 14, relativeTo: .subheadline))
-                .lineSpacing(14 * (1.5 - 1.21))
-                .foregroundStyle(.cardBody)
-                .frame(maxWidth: subWidth)
+            // iPhone shows Chat's and Study's heading alone, as ChatGPT does (the design prototype's
+            // Coach drops the explanatory line); the placeholder and the chips say the rest. Mock
+            // interview keeps its line, which names the role being practised for (C-04).
+            if isRegularWidth || mode == .mock {
+                Text(mode.sub(role))
+                    .font(.custom(TextStyle.Weight.regular.postScriptName, size: 14, relativeTo: .subheadline))
+                    .lineSpacing(14 * (1.5 - 1.21))
+                    .foregroundStyle(.cardBody)
+                    .frame(maxWidth: subWidth)
+            }
         }
         .multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true)
