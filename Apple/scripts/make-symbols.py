@@ -7,7 +7,8 @@ nearest SF Symbol. Run after `npm ci`; picosvg outlines Lucide's strokes, which 
 Also the marks the web draws itself, read from their files and stroked as Lucide's are: the study
 marks (MetaIcons.tsx `mark(...)`: the crown, star and weak triangle) and the AI Coach mark
 (CoachMark.tsx: its stroked bubble and filled sparkles, in a 32 box), and the Coach bundle's own
-copy and check action icons (coach/index.html `kK`, Lucide's box and strokes).
+copy and check action icons (coach/index.html `kK`, Lucide's box and strokes), and the study
+session's concept marks (SessionRail.tsx `ConceptMark`, in a 16 box at the web's fixed strokes).
 
 Writes Apple/App/Assets.xcassets/{Lucide,Phosphor,Web}/<name>.symbolset, used as
 `Image(icon: "lucide.save")`.
@@ -17,7 +18,8 @@ Each is a static template with all 27 variants. The icon's box is the point size
 `.font(.system(size: 16, weight: .medium))` draws the web's 16 px icon. The weight picks Lucide's
 strokeWidth: Regular 1.75, Medium 2 (Lucide's default), Semibold 2.25, Bold 2.5. Phosphor keeps its
 regular outline at every weight; its `.fill` twin adds the duotone fill area, for LessonIcon to lay
-under the outline as it does an SF Symbol's .fill (the web's .icon-duotone, index.css). A mark's
+under the outline as it does an SF Symbol's .fill (the web's .icon-duotone, index.css). The lesson
+status icons are Phosphor's fill weight, as the web draws them. A mark's
 `.fill` twin adds its first path filled (the web's `.mark-fill`), for MarkIcon to lay under it."""
 import json
 import re
@@ -26,7 +28,7 @@ import shutil
 import subprocess
 
 from picosvg.svg import SVG
-from picosvg.svg_pathops import bounding_box, transform, union
+from picosvg.svg_pathops import bounding_box, difference, transform, union
 from picosvg.svg_transform import Affine2D
 from picosvg.svg_types import SVGPath
 
@@ -35,16 +37,34 @@ ASSETS = ROOT / "Apple/App/Assets.xcassets"
 # The web icons no SF Symbol matches (design-review/web-fidelity/findings.md §1 and §3), and the
 # web's own glyph clemente chose for Explore (the phone menu's Menu).
 LUCIDE = [
-    "chart-no-axes-column-increasing", "clipboard-check", "download",
-    "gauge", "goal", "library-big", "list-plus", "menu", "message-square-plus",
-    "message-square-text", "messages-square", "notebook-pen", "refresh-cw", "save",
-    "sliders-horizontal", "upload", "users-round",
+    "arrow-down-up", "arrow-left", "arrow-right", "arrow-up", "arrow-up-right", "audio-lines",
+    "book-open", "calendar-clock", "calendar-days", "chart-no-axes-column-increasing", "check",
+    "chevron-down", "chevron-left", "chevron-right", "circle-alert", "clipboard-check",
+    "clipboard-list", "clock", "corner-down-left", "download", "ellipsis", "file-text", "gauge", "goal",
+    "graduation-cap", "info", "keyboard", "library-big", "list-checks", "list-ordered", "list-plus",
+    "menu", "message-square-plus", "message-square-text", "messages-square", "mic", "mic-off", "minus",
+    "notebook-pen", "paperclip", "pencil", "pin", "pin-off", "play", "plus", "refresh-cw",
+    "rotate-ccw", "save", "search", "sliders-horizontal", "square", "square-pen", "target", "trash",
+    "triangle-alert", "upload", "users-round", "x",
 ]
-PHOSPHOR = {
-    "Bridge": "bridge", "Calculator": "calculator", "CoinVertical": "coin-vertical", "Coins": "coins",
-    "Factory": "factory", "Handshake": "handshake", "RocketLaunch": "rocket-launch", "Scales": "scales",
-    "Strategy": "strategy",
-}
+# Phosphor's regular outline, each with its duotone `.fill` twin: the lesson icons
+# (src/data/chapters/*.ts) and the rest of the web's Phosphor glyphs.
+PHOSPHOR = [
+    "ArrowFatDown", "ArrowsClockwise", "ArrowsCounterClockwise", "ArrowsLeftRight", "ArrowsMerge",
+    "ArrowsSplit", "Bank", "Barbell", "Bell", "Bridge", "Briefcase", "Broadcast", "Bug",
+    "BuildingOffice", "Buildings", "Calculator", "CalendarDots", "ChartBar", "ChartLine",
+    "ChartLineUp", "ChartPie", "ChartPieSlice", "CheckSquare", "Clock", "Cloud", "CoinVertical",
+    "Coins", "Compass", "Crosshair", "CurrencyDollar", "Diamond", "DiceFive", "Drop", "Equals",
+    "Factory", "FastForward", "FileText", "Files", "FirstAidKit", "FlowArrow", "Function", "GasPump",
+    "Gauge", "Gavel", "Gear", "GridFour", "Handshake", "Hourglass", "HourglassMedium", "HouseLine",
+    "Infinity", "Lightbulb", "Link", "ListBullets", "MagnifyingGlass", "MapTrifold", "Megaphone",
+    "Money", "Notebook", "Package", "PaintBrush", "Percent", "Receipt", "RocketLaunch", "Ruler",
+    "Scales", "Shapes", "ShieldCheck", "ShieldWarning", "ShoppingCart", "SignOut", "Signature",
+    "SlidersHorizontal", "Stack", "Storefront", "Strategy", "Target", "TreeStructure", "TrendDown",
+    "Trophy", "User", "UsersThree", "WarningCircle", "Warning", "Waveform", "Wrench",
+]
+# Phosphor's fill weight, without a twin: the lesson status icons (CurriculumSections.tsx StatusIcon).
+PHOSPHOR_FILL = ["CheckCircle", "CircleHalf"]
 # The web's own mark components (src/components/questions/MetaIcons.tsx) and their symbol names.
 MARKS = {"Crown": "crown", "Star": "star", "Weak": "weak"}
 # The Coach's response action icons drawn here as its bundle draws them.
@@ -54,34 +74,46 @@ STROKES = [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3]
 COLUMNS = [559.711, 856.422, 1153.13, 1449.84, 1746.56, 2043.27, 2339.98, 2636.69, 2933.4]
 SCALES = {"S": (0.783, 696), "M": (1.0, 1126), "L": (1.29, 1556)}  # Apple's factor; template baseline
 SOURCES = {"Lucide": "lucide-react", "Phosphor": "@phosphor-icons/react", "Web": "own"}
-BOXES = {"Phosphor": 256, "web.coach-mark": 32}  # viewBox sizes other than Lucide's 24
+BOXES = {"Phosphor": 256, "web.coach-mark": 32} | {f"web.concept-{s}": 16 for s in ("understood", "shaky", "current", "not-started")}  # viewBox sizes other than Lucide's 24
 CAP = 70.459  # San Francisco's cap height at 100 pt; the system centres a symbol on it
 
 # Prints each icon's elements as [tag, attributes]: Lucide's node list, and Phosphor's regular and
-# duotone React fragments (the duotone's fill area is the child with opacity 0.2).
+# duotone React fragments (the duotone's fill area is the child with opacity 0.2), or its fill.
 DUMP = """
-const [lucide, phosphor] = JSON.parse(process.argv[1])
+const [lucide, phosphor, phosphorFill] = JSON.parse(process.argv[1])
+const kebab = n => n.replace(/(?<!^)(?=[A-Z])/g, '-').toLowerCase()
 const kids = el => [el.props.children].flat().filter(Boolean).map(({ type, props: { children, ...a } }) => [type, a])
 const out = {}
 for (const n of lucide) {
   out['lucide.' + n] = (await import(`./node_modules/lucide-react/dist/esm/icons/${n}.mjs`)).__iconData.node
 }
-for (const [n, name] of Object.entries(phosphor)) {
+for (const n of phosphor) {
   const weights = (await import(`./node_modules/@phosphor-icons/react/dist/defs/${n}.es.js`)).default
-  out['phosphor.' + name] = kids(weights.get('regular'))
-  out['phosphor.' + name + '.fill'] = kids(weights.get('regular')).concat(kids(weights.get('duotone')).filter(([, a]) => a.opacity))
+  out['phosphor.' + kebab(n)] = kids(weights.get('regular'))
+  out['phosphor.' + kebab(n) + '.fill'] = kids(weights.get('regular')).concat(kids(weights.get('duotone')).filter(([, a]) => a.opacity))
+}
+for (const n of phosphorFill) {
+  const weights = (await import(`./node_modules/@phosphor-icons/react/dist/defs/${n}.es.js`)).default
+  out['phosphor.' + kebab(n)] = kids(weights.get('fill'))
 }
 console.log(JSON.stringify(out))
 """
 
 
 def outline(elements, box, stroke):
-    """The icon as one filled path in its own box: strokes outlined, overlaps merged."""
+    """The icon as one filled path in its own box: strokes outlined, overlaps merged, and the
+    elements marked `knockout` (drawn in the page colour on the web) cut out."""
     paint = f'fill="none" stroke="black" stroke-width="{stroke}" stroke-linecap="round" stroke-linejoin="round"' if stroke else 'fill="black"'
-    body = "".join(f"<{tag} " + " ".join(f'{k}="{v}"' for k, v in a.items() if k not in ("key", "opacity")) + "/>" for tag, a in elements)
-    svg = SVG.fromstring(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {box} {box}" {paint}>{body}</svg>')
-    shapes = [s.as_cmd_seq() for s in svg.topicosvg(ndigits=4).shapes()]
-    return list(union(shapes, ["nonzero"] * len(shapes)))
+
+    def shapes(part):
+        body = "".join(f"<{tag} " + " ".join(f'{k}="{v}"' for k, v in a.items() if k not in ("key", "opacity", "knockout")) + "/>" for tag, a in part)
+        svg = SVG.fromstring(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {box} {box}" {paint}>{body}</svg>')
+        return [s.as_cmd_seq() for s in svg.topicosvg(ndigits=4).shapes()]
+
+    drawn = shapes([e for e in elements if "knockout" not in e[1]])
+    shape = list(union(drawn, ["nonzero"] * len(drawn)))
+    cut = shapes([e for e in elements if "knockout" in e[1]])
+    return list(difference([shape, *cut], ["nonzero"] * (len(cut) + 1))) if cut else shape
 
 
 def marks():
@@ -160,9 +192,35 @@ def coach_actions():
     return out
 
 
+def concept_marks():
+    """SessionRail.tsx's ConceptMark, one symbol per state, at its own fixed strokes: understood is
+    the filled disc with its check cut out; the rest are the ring, with the shaky half or the
+    current dot filled."""
+    src = (ROOT / "src/components/session/SessionRail.tsx").read_text()
+    mark = src[src.index("function ConceptMark("):]
+    mark = mark[:mark.index("\n}\n")]
+
+    def els(tag):
+        return [{k.replace("strokeWidth", "stroke-width").replace("strokeLinecap", "stroke-linecap").replace("strokeLinejoin", "stroke-linejoin"): v
+                 for k, v in re.findall(r'(\w+)="([^"]*)"', a)} for a in re.findall(rf"<{tag}\b(.*?)/>", mark, re.S)]
+
+    disc, ring, dot = els("circle")
+    check, half = els("path")
+    assert disc.get("fill") == "currentColor" and ring.get("fill") == "none" and dot.get("fill") == "currentColor", "ConceptMark's circles changed"
+    assert "stroke-width" in check and half.get("fill") == "currentColor", "ConceptMark's paths changed"
+    fill = {"fill": "black", "stroke": "none"}
+    ring = ring | {"stroke": "black"}
+    return {
+        "web.concept-understood": ([["circle", disc | fill], ["path", check | {"stroke": "black", "knockout": "1"}]], False),
+        "web.concept-shaky": ([["circle", ring], ["path", half | fill]], False),
+        "web.concept-current": ([["circle", ring], ["circle", dot | fill]], False),
+        "web.concept-not-started": ([["circle", ring]], False),
+    }
+
+
 def main():
-    icons = json.loads(subprocess.check_output(["node", "--input-type=module", "-e", DUMP, json.dumps([LUCIDE, PHOSPHOR])], cwd=ROOT, text=True))
-    symbols = {name: (elements, False) for name, elements in icons.items()} | marks() | coach_mark() | coach_actions()
+    icons = json.loads(subprocess.check_output(["node", "--input-type=module", "-e", DUMP, json.dumps([LUCIDE, PHOSPHOR, PHOSPHOR_FILL])], cwd=ROOT, text=True))
+    symbols = {name: (elements, False) for name, elements in icons.items()} | marks() | coach_mark() | coach_actions() | concept_marks()
     contents = {"info": {"author": "xcode", "version": 1}}
     for folder in SOURCES:
         shutil.rmtree(ASSETS / folder, ignore_errors=True)
