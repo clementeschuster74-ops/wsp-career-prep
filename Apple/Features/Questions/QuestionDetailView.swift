@@ -335,7 +335,7 @@ struct QuestionDetailView: View {
             filtersOpen.toggle()
         } label: {
             HStack(spacing: 8) {
-                Label { Text(verbatim: "Filters") } icon: { Image(icon: "lucide.sliders-horizontal") }
+                Label(icon: "lucide.sliders-horizontal") { Text(verbatim: "Filters") }
                 if on > 0 {
                     Text(verbatim: "\(on)")
                         .font(.inter(.semibold, size: 10.5, relativeTo: .caption2))
@@ -417,13 +417,13 @@ struct QuestionDetailView: View {
     private func listMenu(_ walk: QuestionWalk) -> some View {
         Menu {
             Button { filtersOpen = true } label: {
-                Label(FilterControls.buttonLabel(on: walk.filters.count), image: "lucide.sliders-horizontal")
+                Label(FilterControls.buttonLabel(on: walk.filters.count), icon: "lucide.sliders-horizontal")
             }
             Button { contentsOpen = true } label: {
-                Label("Contents", systemImage: "list.number")
+                Label("Contents", icon: "list.number")
             }
         } label: {
-            Label("Filters and Contents", image: "lucide.sliders-horizontal")
+            Label("Filters and Contents", icon: "lucide.sliders-horizontal")
         }
         .popover(isPresented: $filtersOpen) { filtersPanel(walk) }
         .popover(isPresented: $contentsOpen) { contentsPanel(walk) }
@@ -1480,7 +1480,7 @@ private struct QuestionCard: View {
                     case .report: onDialog(.report)
                     }
                 } label: {
-                    action.menuLabel(hasNote: !note.isEmpty)
+                    Label(action.label(hasNote: !note.isEmpty), icon: action.icon)
                 }
             }
         } label: {
@@ -2213,16 +2213,6 @@ enum QuestionMoreAction: Hashable, Sendable {
         case .edit: "pencil.line"
         case .delete: "trash"
         case .report: "flag"
-        }
-    }
-
-    /// Its menu item. The system menu takes a symbol by its asset name; `Image(icon:)`'s decorative
-    /// image drops the item from it.
-    @ViewBuilder func menuLabel(hasNote: Bool) -> some View {
-        if Image.isWebGlyph(icon) {
-            Label(label(hasNote: hasNote), image: icon)
-        } else {
-            Label(label(hasNote: hasNote), systemImage: icon)
         }
     }
 }
