@@ -1157,15 +1157,17 @@ struct MessageRow: View {
             }
             if inMath { return CoachMath.text(t) }
             if let formulas = CoachMath.display(t) { return formulas.map(CoachMath.text).joined(separator: "\n") }
+            // Rules and setext underlines are drawn, not words.
+            if t.contains(/^([-*_])(\s*\1){2,}$|^=+$/) { return nil }
             var rest = Substring(t)
-            if let r = rest.range(of: #"^(#{1,6}|[-*+])\s+"#, options: .regularExpression) {
+            if let r = rest.range(of: #"^((#{1,6}|[-*+])\s+|>\s?)"#, options: .regularExpression) {
                 rest = rest[r.upperBound...]
             }
             return (try? AttributedString(
                 markdown: CoachMath.inline(String(rest)), options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
                 .map { String($0.characters) } ?? String(rest)
         }
-        return lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
+        return lines.joined(separator: "\n").replacing(/\n{3,}/, with: "\n\n").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
     static func copy(_ text: String) {
@@ -1242,6 +1244,10 @@ struct CoachRichText: View {
         case code(String)
         /// A `$$…$$` formula, as TeX.
         case math(String)
+        /// A `>` quote's lines (a blank one parts paragraphs).
+        case quote(String)
+        /// A `---` thematic break.
+        case rule
         case paragraph(String)
     }
 
@@ -1268,6 +1274,18 @@ struct CoachRichText: View {
                         .font(.system(.body, design: .serif))
                         .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity)
+                case .quote(let lines):
+                    // The bundle's .coach-rich-text blockquote: a 2 px line-strong frame, 16 px
+                    // corners, the page fill and muted words.
+                    inline(lines)
+                        .foregroundStyle(.muted)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.vertical, 12)
+                        .padding(.horizontal, 16)
+                        .background(.page, in: .rect(cornerRadius: 16))
+                        .overlay { RoundedRectangle(cornerRadius: 16).strokeBorder(.controlBorder, lineWidth: 2) }
+                case .rule:
+                    Divider().accessibilityHidden(true)
                 case .paragraph(let line):
                     inline(line)
                 }
@@ -1293,9 +1311,12 @@ struct CoachRichText: View {
         var paragraph: [String] = []
         var code: [String]?
         var math: [String]?
+        var quote: [String] = []
         func flush() {
             if !paragraph.isEmpty { blocks.append(.paragraph(paragraph.joined(separator: "\n"))) }
             paragraph = []
+            if !quote.isEmpty { blocks.append(.quote(quote.joined(separator: "\n"))) }
+            quote = []
         }
         for raw in text.components(separatedBy: "\n") {
             let line = raw.trimmingCharacters(in: .whitespaces)
@@ -1318,9 +1339,22 @@ struct CoachRichText: View {
                 }
                 continue
             }
+            if let match = line.firstMatch(of: /^>\s?(.*)$/) {
+                if !paragraph.isEmpty { flush() }
+                quote.append(String(match.1))
+                continue
+            }
+            if !quote.isEmpty { flush() }
             if line.hasPrefix("```") {
                 flush()
                 code = []
+            } else if line.contains(/^[-=]+$/), !paragraph.isEmpty {
+                // A setext underline: the paragraph above is a heading, as remark reads it.
+                blocks.append(.heading(paragraph.joined(separator: " ")))
+                paragraph = []
+            } else if line.contains(/^([-*_])(\s*\1){2,}$/) {
+                flush()
+                blocks.append(.rule)
             } else if let formulas = CoachMath.display(line) {
                 flush()
                 blocks += formulas.map(Block.math)

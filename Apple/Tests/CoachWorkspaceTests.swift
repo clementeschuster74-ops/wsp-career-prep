@@ -614,4 +614,13 @@ struct CoachWorkspaceTests {
             .paragraph("Para\nline"), .code("code"),
         ])
     }
+
+    @Test func aRuleAndAQuoteAreDrawnNotTyped() {
+        #expect(CoachRichText.blocks("One\n\n---\n\n> Quoted\n> on\n>\n> two\nAfter\n* * *") == [
+            .paragraph("One"), .rule, .quote("Quoted\non\n\ntwo"), .paragraph("After"), .rule,
+        ])
+        // Right under a paragraph, --- underlines it as a heading, as remark reads it.
+        #expect(CoachRichText.blocks("Valuation\n---\nText") == [.heading("Valuation"), .paragraph("Text")])
+        #expect(MessageRow.plain("One\n\n---\n\n> Quoted\n>\n> two") == "One\n\nQuoted\n\ntwo")
+    }
 }
