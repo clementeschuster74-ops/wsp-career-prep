@@ -202,13 +202,13 @@ struct CoachGreeting: View {
     }
 
     private func copy(_ mode: CoachMode) -> some View {
-        // 28/36 on desktop, 24/32 at phone width (max-width: 700px); Inter's own line is 1.21em.
+        // 28/36 on desktop, 24/30 at phone width; Inter's own line is 1.21em. Medium, lighter than a
+        // page title, centred, as ChatGPT's greeting (clemente, 2026-10-16; design 98cd0e4).
         let size: CGFloat = isRegularWidth ? 28 : 24
-        let line: CGFloat = isRegularWidth ? 36 : 32
-        // Centred, as ChatGPT's greeting (clemente, 2026-10-16).
+        let line: CGFloat = isRegularWidth ? 36 : 30
         return VStack(spacing: 8) {
             Text(mode.heading)
-                .font(.custom(TextStyle.Weight.semibold.postScriptName, size: size, relativeTo: .title))
+                .font(.custom(TextStyle.Weight.medium.postScriptName, size: size, relativeTo: .title2))
                 .tracking(-0.02 * size)
                 .lineSpacing(max(0, line - size * 1.21))
                 .foregroundStyle(.inkStrong)
