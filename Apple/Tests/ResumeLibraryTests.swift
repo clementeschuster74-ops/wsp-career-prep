@@ -181,3 +181,35 @@ struct ResumeLibraryTests {
         #expect(ResumeRules.normalizedFormatting("Other text", formatting) == nil)
     }
 }
+
+/// The library screen's order, search and wording against app.js `renderResumeLibrary` and
+/// `libraryDate`.
+@MainActor
+struct ResumeLibraryViewRulesTests {
+    private static func resume(_ id: String, _ title: String, kind: String = "base", updated: String, role: String = "") -> JSONValue {
+        .object([
+            "id": .string(id), "title": .string(title), "kind": .string(kind), "updatedAt": .string(updated),
+            "target": .object(["role": .string(role), "company": .string(""), "jobText": .string("")]),
+        ])
+    }
+
+    @Test func ordersExamplesLastThenDefaultThenLatestAndSearchesRoleToo() {
+        let resumes = [
+            Self.resume("demo-01", "Avery Lin", updated: "2026-10-16T00:00:00Z"),
+            Self.resume("r-old", "Old copy", updated: "2026-10-01T00:00:00Z"),
+            Self.resume("r-new", "New copy", updated: "2026-10-10T00:00:00Z", role: "Summer  Analyst"),
+            Self.resume("r-tailored", "For Lazard", kind: "tailored", updated: "2026-10-12T00:00:00Z"),
+        ]
+        let base = ResumeLibraryView.shown(resumes, kind: .base, query: "", defaultID: "r-old")
+        #expect(base.map(\.nodeID) == ["r-old", "r-new", "demo-01"])
+        #expect(ResumeLibraryView.shown(resumes, kind: .base, query: " summer analyst ", defaultID: nil).map(\.nodeID) == ["r-new"])
+        #expect(ResumeLibraryView.shown(resumes, kind: .tailored, query: "", defaultID: nil).map(\.nodeID) == ["r-tailored"])
+    }
+
+    @Test func wordsTheResultLineAndEditDateAsTheWeb() {
+        #expect(ResumeLibraryView.resultLine(1, kind: .base, query: "") == "1 base resume.")
+        #expect(ResumeLibraryView.resultLine(0, kind: .tailored, query: " IB ") == "0 tailored resumes match “IB”.")
+        #expect(ResumeLibraryView.edited("not a date") == "Edited recently")
+        #expect(ResumeLibraryView.edited("2026-10-16T12:00:00.250Z").hasPrefix("Edited Oct 1"))
+    }
+}
