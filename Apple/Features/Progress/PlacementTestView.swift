@@ -1116,9 +1116,10 @@ enum PlacementCopy {
         [
             Fact(icon: "lucide.library-big", title: "\(items.count) questions",
                  detail: topicsLine(topicCounts(items, in: catalog))),
-            // clemente (2026-10-16): the time plainly ("60 min" with the clock), each fact one short
-            // line, so the start fits one screen (web-fixes "Placement test, start").
-            Fact(icon: "lucide.clock", title: "60 min",
+            // clemente (2026-10-16): the time plainly ("N min" with the clock, from the test's own
+            // length), each fact one short line, so the start fits one screen (web-fixes
+            // "Placement test, start").
+            Fact(icon: "lucide.clock", title: "\(items.count * Placement.SECONDS_PER_QUESTION / 60) min",
                  detail: "\(Placement.SECONDS_PER_QUESTION) seconds a question, never cut off."),
             Fact(icon: "lucide.mic", title: "Out loud or typed",
                  detail: "Dictate or type two to four sentences."),
