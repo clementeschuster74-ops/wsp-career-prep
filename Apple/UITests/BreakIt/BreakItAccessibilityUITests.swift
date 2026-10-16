@@ -116,16 +116,22 @@ final class BreakItAccessibilityTargetsUITests: XCTestCase {
         XCTAssertTrue(reveal(edit, in: app), "Edit goals is not on Home")
         // 43.5: frames come back as 43.99999999999997 for a 44 pt control (break-it run 3).
         XCTAssertGreaterThanOrEqual(edit.frame.height, 43.5, "Edit goals is \(edit.frame.height) pt tall")
-        // CONTAINS: in a list section header the label can come back joined with the header's
-        // ("Your level, How your level is worked out", as Clear did in Edit goals). Home's first
-        // screen grew (This week, Recent and Practice above Your level, 251df67), so more swipes.
-        let info = app.buttons.matching(NSPredicate(format: "label CONTAINS 'How your level is worked out'")).firstMatch
-        if !reveal(info, in: app, tries: 24) {
+        // Any element type, CONTAINS: in a list section header the label can come back joined with
+        // the header's, or as a non-button. Stop as soon as it or its panel's heading is in the tree
+        // (the list is lazy: once scrolled past, both leave it; 25c54e3 + 052044c ended at By topic).
+        let info = app.descendants(matching: .any)
+            .matching(NSPredicate(format: "label CONTAINS 'How your level is worked out'")).firstMatch
+        let heading = app.staticTexts["Your level"]
+        for _ in 0..<30 where !info.exists && !heading.exists { app.swipeUp(velocity: .slow) }
+        for _ in 0..<4 where info.exists && !info.isHittable { app.swipeUp(velocity: .slow) }
+        if !info.exists {
             let tree = XCTAttachment(string: app.debugDescription)
-            tree.name = "Home after looking for the level info button (element tree)"
+            tree.name = "Home at Your level (element tree)"
             tree.lifetime = .keepAlways
             add(tree)
-            XCTFail("The level info button is not on Home (tree attached)")
+            XCTFail(heading.exists
+                ? "Your level is on screen but its info button is not exposed to accessibility (tree attached)"
+                : "Never reached Your level on Home (tree attached)")
         }
         XCTAssertGreaterThanOrEqual(info.frame.width, 43.5, "info button is \(info.frame.width) pt wide")
         XCTAssertGreaterThanOrEqual(info.frame.height, 43.5, "info button is \(info.frame.height) pt tall")
