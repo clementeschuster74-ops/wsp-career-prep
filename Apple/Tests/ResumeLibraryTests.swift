@@ -30,7 +30,7 @@ struct ResumeLibraryTests {
     }
     """#
 
-    private static func engine() throws -> ResumeLibrary.Engine {
+    private static func engine(maxBackupBytes: Int = 5_000_000) throws -> ResumeLibrary.Engine {
         let resume = try #require(JSONValue.decoded(Data(Self.resume.utf8)))
         var blank = resume
         blank["id"] = .string("resume-blank")
@@ -39,7 +39,7 @@ struct ResumeLibraryTests {
             "resumes": .array([resume]), "revisions": .object([:]), "notes": .object([:]),
         ])
         let limits: JSONValue = .object([
-            "maxResumes": .number(50), "maxBackupBytes": .number(5_000_000), "maxFieldChars": .number(10_000),
+            "maxResumes": .number(50), "maxBackupBytes": .number(Double(maxBackupBytes)), "maxFieldChars": .number(10_000),
             "maxJobTextChars": .number(30_000), "maxResumeNodes": .number(250), "maxTargetCharacters": .number(500),
             "maxImportSourceBytes": .number(5_242_880), "maxRevisions": .number(20), "maxNotesPerResume": .number(200),
             "maxNoteChars": .number(2000),
@@ -142,6 +142,28 @@ struct ResumeLibraryTests {
         let before = other.data
         #expect(throws: ResumeError.self) { try other.restore(Data(#"{"schemaVersion":2,"resumes":[]}"#.utf8)) }
         #expect(other.data == before)
+    }
+
+    @Test func aChangeOverTheBackupLimitIsRefusedAndNothingIsLost() throws {
+        let folder = FileManager.default.temporaryDirectory.appending(path: "ResumeLibraryTests-\(UUID().uuidString)")
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let size = try #require(try ResumeLibrary(engine: Self.engine()).data.encoded()).count
+        let engine = try Self.engine(maxBackupBytes: size + 200)
+        try #require(engine.stored.encoded()).write(to: folder.appending(path: "resume-engine.json"))
+        let library = ResumeLibrary(folder: folder)
+        #expect(library.phase == .ready)
+        try library.setField("bullet-1", "text", "Built a DCF")
+        library.flush()
+        let file = folder.appending(path: "resume-library.json")
+        let saved = try Data(contentsOf: file)
+        let before = library.data
+        #expect(throws: ResumeError("limit-exceeded", "The library exceeds the backup size limit.")) {
+            try library.setField("bullet-1", "text", String(repeating: "x", count: 1000))
+        }
+        library.flush()
+        #expect(library.data == before)
+        #expect(try Data(contentsOf: file) == saved)
     }
 
     @Test func checksFormattingRunsAndDesignValues() throws {

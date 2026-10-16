@@ -71,6 +71,8 @@ import os
     /// Bumped by every change of content or selection (state.mjs `generation`), so work started on
     /// an earlier state (a page render, a review) can tell it is stale.
     private(set) var generation = 0
+    /// The unreadable file as it was, for Download original data while recovery shows.
+    private(set) var recoveryOriginal: Data?
     private(set) var undoStack: [JSONValue] = []
     private(set) var redoStack: [JSONValue] = []
     @ObservationIgnored private var textCheckpoint: JSONValue?
@@ -160,15 +162,24 @@ import os
             seed(engine)
             return
         }
-        guard let saved = (try? Data(contentsOf: libraryURL)).flatMap(JSONValue.decoded),
+        let raw = try? Data(contentsOf: libraryURL)
+        guard let saved = raw.flatMap(JSONValue.decoded),
               let migrated = try? ResumeRules.migrated(saved, limits: engine.limits, designFields: engine.designFields)
         else {
-            _ = StoreFiles.setAside(libraryURL, keepingOriginal: true)
+            if recoveryOriginal == nil { _ = StoreFiles.setAside(libraryURL, keepingOriginal: true) }
+            recoveryOriginal = raw ?? Data()
             phase = .recovery
             return
         }
         data = migrated
+        recoveryOriginal = nil
         phase = .ready
+    }
+
+    /// Retry recovery: reads the saved file again.
+    func retryRecovery() {
+        guard phase == .recovery, let engine else { return }
+        load(engine)
     }
 
     /// The example library as the web starts a fresh one (app.js:8179-8183): the first resume open
@@ -195,12 +206,15 @@ import os
     }
 
     /// Recovery's Start over: the example library replaces the unreadable one (its copy stays aside).
-    func resetLibrary() {
-        guard let engine else { return }
+    func resetLibrary() throws {
+        guard let engine else { throw Self.notReady }
+        let saved = data
         seed(engine)
+        let seeded = data
+        data = saved
+        try commit(seeded)
         clearHistory()
-        generation += 1
-        save()
+        recoveryOriginal = nil
     }
 
     /// Writes any save still on its way (the shell's scene-phase flush).
@@ -242,8 +256,8 @@ import os
         guard id != activeID else { return }
         var next = data
         next["activeResumeId"] = .string(id)
+        try commit(next)
         clearHistory()
-        commit(next)
     }
 
     /// New resume (`createFromTemplate`): the engine's blank resume, or a copy of its canonical
@@ -285,11 +299,9 @@ import os
         var next = data
         next["resumes"] = .array(resumes + [value])
         next["revisions"]?[value.nodeID] = .array([])
-        if activate {
-            next["activeResumeId"] = .string(value.nodeID)
-            clearHistory()
-        }
-        commit(next)
+        if activate { next["activeResumeId"] = .string(value.nodeID) }
+        try commit(next)
+        if activate { clearHistory() }
         return value
     }
 
@@ -331,11 +343,10 @@ import os
         next["revisions"]?[id] = nil
         next["notes"]?[id] = nil
         if defaultID == id { next["defaultResumeId"] = nil }
-        if activeID == id {
-            next["activeResumeId"] = .string(list[max(0, index - 1)].nodeID)
-            clearHistory()
-        }
-        commit(next)
+        let wasOpen = activeID == id
+        if wasOpen { next["activeResumeId"] = .string(list[max(0, index - 1)].nodeID) }
+        try commit(next)
+        if wasOpen { clearHistory() }
     }
 
     /// Set as default (`setDefaultResume`).
@@ -343,7 +354,7 @@ import os
         guard resume(id) != nil else { throw ResumeError("not-found", "Resume not found.") }
         var next = data
         next["defaultResumeId"] = .string(id)
-        commit(next)
+        try commit(next)
     }
 
     // MARK: Editing the open resume
@@ -707,10 +718,10 @@ import os
 
     /// Save named version (`saveVersion`): a snapshot of the open resume, newest first, at most
     /// `maxRevisions` kept.
-    func saveVersion(_ label: String = "Manual version") {
+    func saveVersion(_ label: String = "Manual version") throws {
         var next = data
         Self.addVersion(&next, label, limit: engine?.limits.maxRevisions ?? 20)
-        commit(next)
+        try commit(next)
     }
 
     /// Restore (`restoreVersion`): the open resume becomes the version, after a "Before restore"
@@ -727,8 +738,8 @@ import os
         restored["updatedAt"] = .string(Self.now())
         restored["revision"] = .number(Double((current["revision"]?.integerValue ?? 0) + 1))
         Self.replace(&next, current.nodeID, with: restored)
+        try commit(next)
         pushUndo(current)
-        commit(next)
     }
 
     private static func addVersion(_ library: inout JSONValue, _ label: String, limit: Int) {
@@ -762,22 +773,22 @@ import os
         try requireStructured()
         endTextEdit()
         guard let previous = undoStack.last, let current else { return }
-        undoStack.removeLast()
-        redoStack.append(current)
         var next = data
         Self.replace(&next, current.nodeID, with: previous)
-        commit(next)
+        try commit(next)
+        undoStack.removeLast()
+        redoStack.append(current)
     }
 
     func redo() throws {
         try requireStructured()
         endTextEdit()
         guard let following = redoStack.last, let current else { return }
-        redoStack.removeLast()
-        undoStack.append(current)
         var next = data
         Self.replace(&next, current.nodeID, with: following)
-        commit(next)
+        try commit(next)
+        redoStack.removeLast()
+        undoStack.append(current)
     }
 
     // MARK: Backup
@@ -799,10 +810,14 @@ import os
         }
         guard let value = JSONValue.decoded(file) else { throw ResumeError("invalid-library", "Backup library is invalid.") }
         let next = try ResumeRules.migrated(value, limits: engine.limits, designFields: engine.designFields)
-        textCheckpoint = nil
+        // The library it replaces stays beside it, unchanged.
+        if let libraryURL, FileManager.default.fileExists(atPath: libraryURL.path(percentEncoded: false)) {
+            libraryWriter?.flush()
+            _ = StoreFiles.setAside(libraryURL, keepingOriginal: true)
+        }
+        try commit(next)
         clearHistory()
         phase = .ready
-        commit(next)
     }
 
     // MARK: Committing
@@ -817,13 +832,13 @@ import os
         guard let before = current else { throw Self.notReady }
         var resume = before
         try change(&resume)
-        try replaceCurrent(Self.touched(resume), typing: false)
+        try replaceCurrent(Self.touched(resume), typing: false, versionLabel: versionLabel)
         pushUndo(before)
-        if !versionLabel.isEmpty { saveVersion(versionLabel) }
     }
 
-    /// The open resume becomes `resume`, when it passes the rules; otherwise nothing changes.
-    private func replaceCurrent(_ resume: JSONValue, typing: Bool) throws {
+    /// The open resume becomes `resume` (saved as a version too, with a label), when it passes the
+    /// rules; otherwise nothing changes.
+    private func replaceCurrent(_ resume: JSONValue, typing: Bool, versionLabel: String = "") throws {
         guard let engine else { throw Self.notReady }
         guard ResumeRules.isSafe(resume), ResumeRules.validResume(resume, limits: engine.limits, designFields: engine.designFields) else {
             throw ResumeError("invalid-library", typing ? "Field is invalid or too long; your draft was not saved."
@@ -831,7 +846,8 @@ import os
         }
         var next = data
         Self.replace(&next, activeID, with: resume)
-        commit(next)
+        if !versionLabel.isEmpty { Self.addVersion(&next, versionLabel, limit: engine.limits.maxRevisions) }
+        try commit(next)
     }
 
     private func pushUndo(_ snapshot: JSONValue) {
@@ -846,21 +862,19 @@ import os
         textCheckpoint = nil
     }
 
-    private func commit(_ next: JSONValue) {
+    /// `next` replaces the library with the next library revision and goes to the writer
+    /// (state.mjs `write`). A library over the backup size limit is refused before anything
+    /// changes, as the web refuses to write it, so no change is ever kept only in memory.
+    private func commit(_ next: JSONValue) throws {
+        var next = next
+        next["libraryRevision"] = .number(Double((next["libraryRevision"]?.integerValue ?? 0) + 1))
+        let limit = engine?.limits.maxBackupBytes ?? ResumeLimits().maxBackupBytes
+        guard let encoded = next.encoded(), encoded.count <= limit else {
+            throw ResumeError("limit-exceeded", "The library exceeds the backup size limit.")
+        }
         data = next
         generation += 1
-        save()
-    }
-
-    /// Hands the library to the writer with the next library revision (state.mjs `write`). A
-    /// library over the backup size limit isn't written; the web refuses it the same way.
-    private func save() {
-        data["libraryRevision"] = .number(Double((data["libraryRevision"]?.integerValue ?? 0) + 1))
-        if let engine, (data.encoded()?.count ?? .max) > engine.limits.maxBackupBytes {
-            Self.logger.warning("Resume library exceeds the backup size limit; not saved.")
-            return
-        }
-        libraryWriter?.save(data)
+        libraryWriter?.save(next)
     }
 
     private func requireStructured() throws {
