@@ -103,8 +103,8 @@ struct SessionPicker: View {
                 .lineLimit(1)
                 .fixedSize()
             }
-            // ChevronDown size-4 at stroke 1.75 is SF 15 regular.
-            Image(systemName: "chevron.down")
+            // The web's ChevronDown, size-4.
+            Image(icon: "lucide.chevron-down")
                 .font(.system(size: 15, weight: .regular))
                 .foregroundStyle(.iconMuted)
                 .frame(width: 16, height: 16)

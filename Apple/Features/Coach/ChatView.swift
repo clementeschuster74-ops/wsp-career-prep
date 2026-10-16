@@ -799,8 +799,8 @@ struct ChatView: View {
                 position.scrollTo(edge: .bottom)
             }
         } label: {
-            // The bundle's chevron (22 px at stroke 1.8 is SF 20 regular).
-            Image(systemName: model.replying ? "ellipsis" : "chevron.down")
+            // The bundle's chevron, 22 px; SF's ellipsis while a reply comes in.
+            Image(icon: model.replying ? "ellipsis" : "lucide.chevron-down")
                 .font(.system(size: 20, weight: .regular))
                 .symbolEffect(.variableColor.iterative, isActive: model.replying && !reduceMotion)
                 .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
