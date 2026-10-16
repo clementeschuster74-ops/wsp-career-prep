@@ -484,3 +484,15 @@ struct ResumeReviewAssessmentTests {
             == "2 differences to review · 1 ready to apply")
     }
 }
+
+/// The library grid: as many columns as fit, in rows whose footers line up.
+@MainActor
+struct ResumeLibraryGridTests {
+    @Test func fitsColumnsAndFillsRowsInOrder() {
+        #expect(ResumeLibraryView.columns(width: 370, tile: 150) == 2)
+        #expect(ResumeLibraryView.columns(width: 370, tile: 320) == 1)
+        #expect(ResumeLibraryView.columns(width: 0, tile: 150) == 1)
+        let resumes: [JSONValue] = (1...3).map { .object(["id": .string("r\($0)")]) }
+        #expect(ResumeLibraryView.rows(resumes, columns: 2).map { $0.map(\.nodeID) } == [["r1", "r2"], ["r3"]])
+    }
+}

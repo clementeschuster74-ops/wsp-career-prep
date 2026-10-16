@@ -14,7 +14,10 @@ import SwiftUI
 // prototype's (design/Resume.dc.html, clemente's final reference): page tiles in two columns on
 // iPhone (one at accessibility sizes, as many as fit on iPad and Mac) in place of the web's one
 // column of large cards, with Duplicate moved into the "…" menu, which is also the tile's context
-// menu. The web's h1 is the system navigation bar's title, its search the system search field,
+// menu. One 12 pt rhythm runs from the search field to New resume to the Base/Job tailored switch
+// (clemente, 2026-10-16); tiles sit 16 pt apart in a row and 28 pt between rows, titles wrap in
+// full, and each row's footers (Example or the date, and "…") line up. New resume takes the full
+// width; Paste or upload shares it once that screen is built. The web's h1 is the system navigation bar's title, its search the system search field,
 // its tab pair the system segmented picker, its delete confirm() a system alert, its duplicate
 // dialog a small sheet with the toggle, and its status line a toast (`ResumeToast`).
 //
@@ -39,6 +42,8 @@ struct ResumeLibraryView: View {
     @State private var resetting = false
     @State private var toast: ResumeToastMessage?
     @State private var original: URL?
+    /// The grid's width, for its column count; it changes only when the window does.
+    @State private var width: CGFloat = 0
     /// The web's SKIP_RESUME_DUPLICATE_KEY.
     @AppStorage("ai-resume-builder:skip-resume-duplicate-confirmation:v1") private var skipDuplicateConfirmation = false
     @ScaledMetric(relativeTo: .body) private var tileWidth: CGFloat = 150
@@ -102,12 +107,13 @@ struct ResumeLibraryView: View {
     private var grid: some View {
         let shown = Self.shown(library.resumes, kind: kind, query: query, defaultID: library.defaultID)
         return ScrollView {
-            VStack(alignment: .leading, spacing: 14) {
+            VStack(alignment: .leading, spacing: 12) {
                 Button {
                     newName = ""
                     naming = true
                 } label: {
                     Label("New resume", icon: "web.rb-library-add")
+                        .frame(maxWidth: .infinity)
                 }
                 .pillButton(.primary)
 
@@ -123,22 +129,24 @@ struct ResumeLibraryView: View {
                     empty
                 } else {
                     // The prototype's two columns on iPhone (one at accessibility sizes), as many
-                    // as fit wider.
-                    LazyVGrid(
-                        columns: [GridItem(.adaptive(minimum: min(tileWidth, 320)), spacing: 14, alignment: .top)],
-                        alignment: .leading,
-                        spacing: 26
-                    ) {
-                        ForEach(shown, id: \.nodeID) { resume in
-                            tile(resume)
+                    // as fit wider. A Grid, so each row is as tall as its tallest tile and the
+                    // footers line up; the library holds few resumes, so nothing needs to be lazy.
+                    let columns = Self.columns(width: width, tile: min(tileWidth, 320))
+                    Grid(alignment: .topLeading, horizontalSpacing: Self.columnGap, verticalSpacing: 28) {
+                        ForEach(Array(Self.rows(shown, columns: columns).enumerated()), id: \.offset) { _, row in
+                            GridRow(alignment: .top) {
+                                ForEach(row, id: \.nodeID) { resume in
+                                    tile(resume)
+                                }
+                            }
                         }
                     }
-                    .padding(.top, 8)
                 }
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
             .frame(maxWidth: 1120, alignment: .leading)
             .padding(.horizontal, regular ? 40 : 16)
-            .padding(.top, regular ? 24 : 10)
+            .padding(.top, regular ? 24 : 12)
             .padding(.bottom, 64)
             .frame(maxWidth: .infinity)
         }
@@ -243,8 +251,8 @@ struct ResumeLibraryView: View {
                         .font(.inter(.semibold, size: 14, relativeTo: .subheadline))
                         .tracking(-0.14)
                         .foregroundStyle(.inkStrong)
-                        .lineLimit(2, reservesSpace: true)
                         .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
                     // The web's target line, for a tailored resume or copy with a role or company.
                     let target = Self.target(resume)
                     if !target.isEmpty {
@@ -261,6 +269,9 @@ struct ResumeLibraryView: View {
             .accessibilityLabel("\(example ? "Open example resume" : active ? "Continue editing" : "Open resume"): \(title)")
             // The label replaces the tile's text, so the badge and the target line are its value.
             .accessibilityValue(Text(verbatim: ([isDefault ? "Default" : ""] + [Self.target(resume)]).filter { !$0.isEmpty }.joined(separator: ", ")))
+
+            // The row's tallest title sets its height; the footer keeps to the bottom.
+            Spacer(minLength: 0)
 
             HStack(spacing: 8) {
                 if example {
@@ -293,6 +304,7 @@ struct ResumeLibraryView: View {
             }
             .frame(minHeight: 44)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .contextMenu {
             actions(resume, title: title, example: example, isDefault: isDefault)
         }
@@ -466,6 +478,18 @@ struct ResumeLibraryView: View {
     }
 
     // MARK: Rules (app.js renderResumeLibrary, libraryDate)
+
+    static let columnGap: CGFloat = 16
+
+    /// As many columns of at least `tile` points as fit `width`, at least one.
+    static func columns(width: CGFloat, tile: CGFloat) -> Int {
+        max(1, Int((width + columnGap) / (tile + columnGap)))
+    }
+
+    /// The tiles in rows of `columns`.
+    static func rows(_ resumes: [JSONValue], columns: Int) -> [[JSONValue]] {
+        stride(from: 0, to: resumes.count, by: columns).map { Array(resumes[$0..<min($0 + columns, resumes.count)]) }
+    }
 
     static func kind(of resume: JSONValue) -> Kind { ResumeLibrary.isTailored(resume) ? .tailored : .base }
 
