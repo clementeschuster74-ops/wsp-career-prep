@@ -1312,6 +1312,8 @@ private struct QuestionCard: View {
     @State private var pullFromEnd = false
     /// iPhone: the card's turn about its vertical axis while it flips, in degrees (`flip`).
     @State private var turn: Double = 0
+    /// iPhone: VoiceOver's place on the answer side (its first chip), as the question gives way.
+    @AccessibilityFocusState private var answerFocused: Bool
 
     private var x: Question { walk.open }
     private var note: String { progress.noteOf(x.id) ?? "" }
@@ -1357,6 +1359,16 @@ private struct QuestionCard: View {
         .onHover { hovering = $0 }
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: x.q))
+        // iPhone: the question leaves when the answer shows (and comes back when it hides), so
+        // VoiceOver follows to the answer's first control, or back to the question, once the
+        // turn has swapped the sides.
+        .onChange(of: revealed) { _, shown in
+            guard !regular else { return }
+            Task {
+                try? await Task.sleep(for: .milliseconds(300))
+                if shown { answerFocused = true } else { titleFocused.wrappedValue = true }
+            }
+        }
     }
 
     // MARK: Header
@@ -1403,6 +1415,10 @@ private struct QuestionCard: View {
                         Button("Hide answer") { onReveal(false) }
                         if let prev = walk.neighbor(-1) { Button("Back") { onStep(prev) } }
                         if let next = walk.neighbor(1) { Button("Next") { onStep(next) } }
+                        let starred = progress.state.starred[x.id] == true
+                        Button(StudyMark.star.accessibilityLabel(on: starred)) {
+                            withAnimation(Motion.resolved(Motion.control, reduceMotion: reduceMotion)) { progress.toggleStar(x.id) }
+                        }
                     }
                 }
             Text(verbatim: "·").foregroundStyle(.iconFaint).accessibilityHidden(true)
@@ -1606,8 +1622,10 @@ private struct QuestionCard: View {
                 }
                 .pillButton(.secondary)
                 .accessibilityLabel(Text(verbatim: fullOpen ? "Show key points" : "Show full answer"))
+                .accessibilityFocused($answerFocused)
             } else {
                 ToggleChip(icon: "lucide.file-text", label: "Full answer", open: fullOpen, onToggle: onFull)
+                    .accessibilityFocused($answerFocused)
             }
             if let label = MetaIcons.wordingsLabel(x) {
                 ToggleChip(icon: "lucide.messages-square", label: label, open: waysOpen, onToggle: onWays)
