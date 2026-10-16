@@ -7,12 +7,13 @@ nearest SF Symbol. Run after `npm ci`; picosvg outlines Lucide's strokes, which 
 Also the marks the web draws itself, read from their files and stroked as Lucide's are: the study
 marks (MetaIcons.tsx `mark(...)`: the crown, star and weak triangle) and the AI Coach mark
 (CoachMark.tsx: its stroked bubble and filled sparkles, in a 32 box), and the Coach bundle's own
-copy, check, share, more, read, stop, branch and regenerate action icons (coach/index.html `kK`,
-Lucide's box and strokes; regenerate in its image's own box and stroke), and the study session's
+copy, check, share, more, read, stop, branch, chevron-left, chevron-right and regenerate action
+icons (coach/index.html `kK`, Lucide's box and strokes; regenerate in its image's own box and stroke), and the study session's
 concept marks (SessionRail.tsx `ConceptMark`, in a 16 box at the web's fixed strokes), and the
 Resume Builder's own icons (resume-builder/app/assets/figma/*.svg, as `web.rb-<file>`, in their own
-boxes; Regular draws the file's stroke and the other weights scale it as Lucide's do). Each
-`-active` file is its plain twin in another colour, so it isn't a symbol of its own: the view tints.
+boxes; Regular draws the file's stroke and the other weights scale it as Lucide's do), with its
+inline Templates grid and Hide/Show eyes. Each `-active` file is its plain twin in another
+colour, so it isn't a symbol of its own: the view tints.
 
 Writes Apple/App/Assets.xcassets/{Lucide,Phosphor,Web}/<name>.symbolset, used as
 `Image(icon: "lucide.save")`.
@@ -78,7 +79,7 @@ PHOSPHOR_FILL = ["CheckCircle", "CircleHalf"]
 # The web's own mark components (src/components/questions/MetaIcons.tsx) and their symbol names.
 MARKS = {"Crown": "crown", "Star": "star", "Weak": "weak"}
 # The Coach's response action icons drawn here as its bundle draws them.
-COACH_ACTIONS = ["copy", "check", "share", "more", "read", "stop", "branch"]
+COACH_ACTIONS = ["copy", "check", "share", "more", "read", "stop", "branch", "chevron-left", "chevron-right"]
 WEIGHTS = ["Ultralight", "Thin", "Light", "Regular", "Medium", "Semibold", "Bold", "Heavy", "Black"]
 STROKES = [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3]
 COLUMNS = [559.711, 856.422, 1153.13, 1449.84, 1746.56, 2043.27, 2339.98, 2636.69, 2933.4]
@@ -294,7 +295,29 @@ def resume_icons():
         name = "web.rb-" + file.stem
         BOXES[name] = box
         out[name] = (elements, False)
-    return out
+    return out | resume_inline()
+
+
+def resume_inline():
+    """The Resume Builder's inline icons that have no figma file, in a 24 box at its 1.7 stroke
+    (styles.css): the Templates grid (index.html `#design-templates`) and an item's Hide and
+    Show eyes (app.js `itemVisibility`: `eye` hides, `eye-off` shows a hidden item)."""
+    app = ROOT / "resume-builder/app"
+    templates = re.search(r'id="design-templates".*?<svg[^>]*>(.*?)</svg>', (app / "index.html").read_text(), re.S)
+    visibility = re.search(r"function itemVisibility\(.*?\? '(.*?)'\s*: '(.*?)';", (app / "app.js").read_text(), re.S)
+    assert templates and visibility, "the Resume Builder's Templates or Hide/Show icon moved"
+
+    def elements(markup):
+        found = [[tag, dict(re.findall(r'([\w-]+)="([^"]*)"', attrs)) | {"weight": "1.7"}]
+                 for tag, attrs in re.findall(r"<(path|rect|circle)\b([^>]*?)/?>", markup)]
+        assert found, f"no shapes in {markup[:40]}"
+        return found
+
+    return {
+        "web.rb-templates": (elements(templates.group(1)), False),
+        "web.rb-eye": (elements(visibility.group(2)), False),
+        "web.rb-eye-off": (elements(visibility.group(1)), False),
+    }
 
 
 def main():

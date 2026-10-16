@@ -337,7 +337,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | C-03 | Remembered tab and session type; Back returns there | src/lib/coachMode.ts:50-79 | `@AppStorage` | Same | 4 | built |
 | C-04 | Mode greeting copy (Chat, Study, Mock with role line), crossfade | src/lib/coachMode.ts:14-48 | Greeting header | Same | 4 | built |
 | C-05 | Action rows rise in once, then crossfade | src/components/coach/CoachStart.tsx:60-61,161-168 | Same; crossfade under Reduce Motion | Same | 4 | built |
-| C-06 | Chat suggestions: Build a prep plan, Quiz a weak area, Run a mock drill | src/components/coach/CoachStart.tsx:140-146,174-187 | Suggestion rows | Same | 4 | built |
+| C-06 | Chat suggestions: Build a prep plan, Quiz a weak area, Run a mock drill | src/components/coach/CoachStart.tsx:140-146,174-187 | Suggestion rows just above the composer (the design prototype; the web's `margin-top: auto`), staying on it with the keyboard up | Same | 4 | built |
 | C-07 | Chat send opens Coach chat with message + files (Send disabled empty; "Ask Coach") | src/components/coach/CoachStart.tsx:97-116 | Bottom composer → Chat conversation | Same | 4 | built |
 | C-08 | Send attached question alone (answerShown passed) | src/components/coach/CoachStart.tsx:105-108 | sendEmpty with attachment | Same | 4 | built |
 | C-09 | Attached question + text ("{number} · {question}" then text) | src/components/coach/CoachStart.tsx:109-114 | Same | Same | 4 | built |
@@ -355,7 +355,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | C-21 | Voice not set up: "Voice isn't set up on this server." typing continues | src/components/coach/CoachStart.tsx:238-239 | Status line | Same | 4 | planned |
 | C-22 | Session type picker (Chat, Study, Mock interview; keyboard) | src/components/coach/ModePicker.tsx:11-153 | The web's session type pill on the composer (icon, name, chevron) opening a menu of Study and Mock interview; no Chat, unlike the web (clemente, 2026-10-15) | Same | 4 | built |
 | C-23 | Picker pill stable width; "Mock" short label | src/components/coach/ModePicker.tsx:86-109 | Fixed-width label | Same | 4 | built |
-| C-24 | Jump back in (≤3 in progress) / For you / A good place to start; See all | src/components/coach/SessionLists.tsx:29-115 | List above composer | Same | 4 | built |
+| C-24 | Jump back in (≤3 in progress) / For you / A good place to start; See all | src/components/coach/SessionLists.tsx:29-115 | List just above the composer (the design prototype; the web's `margin-top: auto`), staying on it with the keyboard up | Same | 4 | built |
 | C-25 | Study suggestions "For you · N concepts" | src/components/coach/SessionLists.tsx:65-79; src/data/forYou.ts:17-51 | Rows | Same | 4 | built |
 | C-26 | Mock suggestions ("20 min · Standard") open setup | src/components/coach/SessionLists.tsx:80-91 | Rows | Same | 4 | built |
 | C-27 | Study live search while typing ("Matching sessions", ≤4; no match copy; waits while dictating) | src/components/coach/SessionLists.tsx:43-63 | List replaces suggestions | Same | 4 | built |
@@ -463,7 +463,7 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | M-17 | Skip takes the default ("Skipped: …") | src/components/mock/MockCoordinator.tsx:348-364 | Skip button | Same | 4 | built |
 | M-18 | Confirmation sentence + top-up note + held-feedback line | src/components/mock/MockCoordinator.tsx:108-119; src/data/mock.ts:261-282 | Coordinator message | Same | 4 | built |
 | M-19 | Setup thread (answered questions as small cards) | src/components/mock/MockCoordinator.tsx:667-698 | Transcript | Same | 4 | built |
-| M-20 | Type instead / Show choices swap on phones | src/components/mock/MockCoordinator.tsx:583-641 | Toggle between card and composer | n/a (both shown) | 4 | built |
+| M-20 | Type instead / Show choices swap on phones | src/components/mock/MockCoordinator.tsx:583-641 | Toggle between card and composer: the card's "Something else" opens the composer, "Show choices" in its + menu (or sending) brings the card back | n/a (both shown) | 4 | built |
 | M-21 | Free-text setup via AI coordinator; start directly when decided | src/components/mock/MockCoordinator.tsx:371-477 | Composer → `/api/interview` coordinator | Same | 4 | built |
 | M-22 | Coordinator fallback "I couldn't follow that…" | src/components/mock/MockCoordinator.tsx:411-415 | Message + same card | Same | 4 | built |
 | M-23 | Typing indicator "Setting up your {role} interview" | src/components/mock/MockCoordinator.tsx:607 | Typing indicator | Same | 4 | built |
@@ -681,6 +681,8 @@ Plan §8 item 6 is decided (2026-10-16, clemente: "connect resume builder and bu
 | X-64 | Dialog dismissal: Escape, a backdrop click or a Close button plays the exit, then focus returns to what opened it | src/components/shared/Modal.tsx:6-9,25-34,64-75 | `.sheet` dismissal; focus restored | Same | 0 | planned |
 | X-65 | Orb look: blue sphere with drifting clouds and a slow breath, swelling with the mic level; still under reduced motion | src/components/questions/Orb.tsx:1-41; src/components/questions/Orb.css:1-105 | Orb view (TimelineView); static under Reduce Motion | Same | 2 | planned |
 | X-66 | Live voice caption is the line actually spoken (off in chat, where the transcript shows it); connecting shows as thinking | src/components/shared/LiveVoice.tsx:1-37 | Per §8 item 5 | Same | 4 | planned |
+| X-67 | Coach response actions: Regenerate response (last response; versions with Previous/Next and "{current} of {total}") and Branch in new chat | coach/index.html (bundle `jK` response actions, `regenerateResponse`, `branchThreadAtMessage`) | Action row under the response and its More menu, as Copy, Share and Read aloud | Same | 4 | built |
+| X-68 | Coach response action icons are the bundle's own (copy, check, share, more, read, stop, regenerate, branch, chevrons) | coach/index.html (bundle `kK` icons) | The bundle's glyphs as `web.*` symbols (web.copy, web.check, web.share, web.regenerate, web.more, web.read, web.stop, web.branch); version chevrons web.chevron-left/right | Same | 4 | built |
 
 ## Not built on web yet
 
