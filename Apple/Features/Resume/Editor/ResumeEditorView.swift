@@ -1,18 +1,25 @@
 import SwiftUI
+import UniformTypeIdentifiers
 
 // resume-builder/app/app.js's editor shell (index.html top bar, Resume actions menu, the rename,
 // duplicate, save-version and delete dialogs) for the open resume, as the design prototype draws
 // it (design/ResumeEditor.dc.html): the resume's title in the navigation bar, back to "Your
-// resumes" at its leading edge, and Resume actions ("…") at its trailing edge with Undo, Redo and
-// Rename as one control group at the top. The Resume tab's sections fill the page
-// (`ResumeOutlineView`).
+// resumes" at its leading edge, and Download and Resume actions ("…") at its trailing edge, with
+// Undo, Redo and Rename as one control group at the top of the actions. Below, the editor's own
+// tab bar (the web's phone tabs): Resume (`ResumeOutlineView`) and Preview (`ResumePreviewView`).
 //
-// iPhone: presented full screen over the library from its own stack, the prototype's default, so
-// the editor has the whole screen. iPad and Mac: pushed on the Resume Builder's stack beside the
-// sidebar, where the system back button returns to the library (web-fixes, Navigation changes).
+// iPhone: presented full screen over the library, each tab with its own stack, the prototype's
+// default, so the editor has the whole screen. iPad and Mac: pushed on the Resume Builder's stack
+// beside the sidebar, where the system back button returns to the library and an item opened in
+// the Resume tab pushes on that stack (web-fixes, Navigation changes).
 //
-// Not built yet (Apple/FEATURES.md): the Coach, Design, Preview and Review tabs, Download, Tailor
-// for job, Version history, Paste or upload, Library & workspace and Edit document.
+// Download (the web's download popover): Download PDF or Download DOCX asks the engine for the
+// file (`/api/pdf`, `/api/docx`, the resume as it is now) and hands it to the system's save panel,
+// since the app has no downloads folder; a refusal (a page that overflows) shows the web's
+// "PDF export failed: …".
+//
+// Not built yet (Apple/FEATURES.md): the Coach, Design and Review tabs, Tailor for job, Version
+// history, Paste or upload, Library & workspace and Edit document.
 
 struct ResumeEditorView: View {
     /// "Back to resumes" when presented full screen; nil when pushed (the system back button).
@@ -26,45 +33,43 @@ struct ResumeEditorView: View {
     @State private var versionName = ""
     @State private var deleting = false
     @State private var duplicating = false
+    @State private var tab: Tab = .resume
+    /// The format being built, while the engine makes it.
+    @State private var building: ResumeFile.Format?
+    @State private var exported: ResumeFile?
     @AppStorage("ai-resume-builder:skip-resume-duplicate-confirmation:v1") private var skipDuplicateConfirmation = false
     @Environment(\.dismiss) private var dismiss
+
+    /// The editor's tabs, in the web's order (Coach, Design and Review come as they're built).
+    enum Tab: Hashable {
+        case resume, preview
+    }
 
     init(onClose: (() -> Void)?) {
         self.onClose = onClose
     }
 
     var body: some View {
-        SwiftUI.Group {
-            if library.current != nil {
-                ResumeOutlineView()
-            } else {
-                EmptyState("That resume is no longer in the library.", titleStyle: .page) { EmptyView() }
-                    .padding(.horizontal, 16)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+        TabView(selection: $tab) {
+            SwiftUI.Tab("Resume", systemImage: "doc.text", value: Tab.resume) {
+                page { ResumeOutlineView() }
             }
-        }
-        .background(.page)
-        .navigationTitle(library.current.map(ResumeLibraryView.title) ?? "")
-        #if os(iOS)
-        .navigationBarTitleDisplayMode(.inline)
-        #endif
-        .toolbar {
-            if let onClose {
-                ToolbarItem(placement: .navigation) {
-                    Button {
-                        library.endTextEdit()
-                        onClose()
-                    } label: {
-                        Label("Back to resumes", systemImage: "chevron.left")
-                    }
-                    .labelStyle(.iconOnly)
-                }
+            SwiftUI.Tab("Preview", systemImage: "eye", value: Tab.preview) {
+                page { ResumePreviewView() }
             }
-            ToolbarItem(placement: .primaryAction) { actions }
         }
         .environment(\.resumeReport) { toast = ResumeToastMessage(text: $0) }
-        .resumeToast($toast)
+        .onChange(of: tab) { library.endTextEdit() }
         .onDisappear { library.endTextEdit() }
+        .fileExporter(
+            isPresented: Binding(get: { exported != nil }, set: { if !$0 { exported = nil } }),
+            document: exported,
+            contentType: exported?.format.type ?? .pdf,
+            defaultFilename: exported?.filename
+        ) { result in
+            if case .failure(let error) = result { toast = ResumeToastMessage(text: error.localizedDescription) }
+            exported = nil
+        }
         .alert("Rename resume", isPresented: $renaming) {
             TextField("Document title", text: $title)
             Button("Cancel", role: .cancel) {}
@@ -98,6 +103,88 @@ struct ResumeEditorView: View {
                 duplicating = false
                 duplicate()
             }
+        }
+    }
+
+    /// A tab's page: the open resume's title and the editor's bar, in the tab's own stack when the
+    /// editor is full screen.
+    @ViewBuilder private func page<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        let page = SwiftUI.Group {
+            if library.current != nil {
+                content()
+            } else {
+                EmptyState("That resume is no longer in the library.", titleStyle: .page) { EmptyView() }
+                    .padding(.horizontal, 16)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            }
+        }
+        .background(.page)
+        .navigationTitle(library.current.map(ResumeLibraryView.title) ?? "")
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+        .toolbar { chrome }
+        // Above the tab bar, inside the tab.
+        .resumeToast($toast)
+        if onClose != nil {
+            NavigationStack { page }
+        } else {
+            page
+        }
+    }
+
+    @ToolbarContentBuilder private var chrome: some ToolbarContent {
+        if let onClose {
+            ToolbarItem(placement: .navigation) {
+                Button {
+                    library.endTextEdit()
+                    onClose()
+                } label: {
+                    Label("Back to resumes", systemImage: "chevron.left")
+                }
+                .labelStyle(.iconOnly)
+            }
+        }
+        ToolbarItemGroup(placement: .primaryAction) {
+            download
+            actions
+        }
+    }
+
+    // MARK: Download (app.js downloadResume)
+
+    private var download: some View {
+        Menu {
+            Section("Download resume") {
+                ForEach(ResumeFile.Format.allCases, id: \.self) { format in
+                    Button(format.menuLabel, systemImage: format == .pdf ? "doc.richtext" : "doc.text") {
+                        Task { await build(format) }
+                    }
+                }
+            }
+        } label: {
+            if building != nil {
+                ProgressView().accessibilityLabel("Download")
+            } else {
+                Label("Download", systemImage: "arrow.down.to.line")
+            }
+        }
+        .disabled(building != nil || library.current == nil)
+    }
+
+    private func build(_ format: ResumeFile.Format) async {
+        library.endTextEdit()
+        guard let resume = library.current, building == nil else { return }
+        building = format
+        defer { building = nil }
+        let reply = await ResumeGateway.live.file("/api/\(format.rawValue)", .object(["resume": resume]))
+        switch reply {
+        case .file(let data):
+            exported = ResumeFile(data: data, format: format, filename: ResumeFile.filename(resume.text("title")))
+        case .failed(let error):
+            toast = ResumeToastMessage(text: "\(format.rawValue.uppercased()) export failed: \(error.message)")
+        case .json:
+            toast = ResumeToastMessage(text: "\(format.rawValue.uppercased()) export failed: \(ResumeGateway.unreadable.message)")
         }
     }
 
@@ -196,4 +283,50 @@ struct ResumeEditorView: View {
 extension EnvironmentValues {
     /// Shows a Resume Builder message (an edit the library refused) in the editor's toast.
     @Entry var resumeReport: @MainActor (String) -> Void = { _ in }
+}
+
+/// A PDF or DOCX from the engine, for the save panel.
+struct ResumeFile: FileDocument {
+    enum Format: String, CaseIterable {
+        case pdf, docx
+
+        var type: UTType {
+            self == .pdf ? .pdf : UTType("org.openxmlformats.wordprocessingml.document") ?? .data
+        }
+
+        /// The web's download menu items.
+        var menuLabel: String { self == .pdf ? "Download PDF" : "Download DOCX" }
+    }
+
+    static let readableContentTypes: [UTType] = [Format.pdf.type, Format.docx.type]
+
+    let data: Data
+    let format: Format
+    let filename: String
+
+    init(data: Data, format: Format, filename: String) {
+        self.data = data
+        self.format = format
+        self.filename = filename
+    }
+
+    init(configuration: ReadConfiguration) throws {
+        data = configuration.file.regularFileContents ?? Data()
+        format = configuration.contentType == Format.pdf.type ? .pdf : .docx
+        filename = configuration.file.filename ?? "resume"
+    }
+
+    func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
+        FileWrapper(regularFileWithContents: data)
+    }
+
+    /// The web's file name: the title's letters and digits joined by dashes, lowercased, or
+    /// "resume"; the save panel adds the extension.
+    static func filename(_ title: String) -> String {
+        let words = title.unicodeScalars
+            .split { !($0.isASCII && CharacterSet.alphanumerics.contains($0)) }
+            .map { String($0) }
+        let name = words.joined(separator: "-").lowercased()
+        return name.isEmpty ? "resume" : name
+    }
 }
