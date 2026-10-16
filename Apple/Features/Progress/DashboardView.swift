@@ -409,8 +409,10 @@ struct InterviewDateField: View {
                     .foregroundStyle(.inkStrong)
             }
             .outlineButton(.box, border: .controlBorder)
-            .accessibilityLabel("Interview date")
-            .accessibilityValue("None")
+            // Named for what it does: the row's own label is already "Interview date", and two
+            // elements with one name in a row leave VoiceOver, Voice Control and UI tests guessing
+            // which is the button.
+            .accessibilityLabel("Set interview date")
         }
     }
 }
