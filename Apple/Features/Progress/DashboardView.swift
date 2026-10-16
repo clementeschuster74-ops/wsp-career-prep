@@ -373,7 +373,7 @@ private struct GoalsForm: View {
                 Text("Optional")
             }
             LabeledContent("Interview date") {
-                DateField(date: $date)
+                InterviewDateField(date: $date)
             }
             Picker("Weekly goal", selection: $weekly) {
                 ForEach(GoalsStore.WEEKLY_GOALS, id: \.self) { Text("\($0) a week").tag($0) }
@@ -401,7 +401,7 @@ private struct GoalsForm: View {
 /// The web's `<input type="date">`, which may be empty (no interview yet), on the Welcome's day
 /// helpers (`Welcome.day`, `Welcome.dayText`). Set, it is the system's compact date picker with a
 /// clear button beside it; empty, the web's field with "mm/dd/yyyy", a button that starts it on today.
-private struct DateField: View {
+struct InterviewDateField: View {
     @Binding var date: String
 
     var body: some View {

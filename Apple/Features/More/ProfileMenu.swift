@@ -150,6 +150,8 @@ struct ProfileCard: View {
                 .navigationTitle("Profile and settings")
                 .navigationBarTitleDisplayMode(.inline)
         }
+        // A tap outside the popover doesn't drop a half-typed edit.
+        .interactiveDismissDisabled(draft != nil)
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Profile and settings")
         #else
@@ -305,7 +307,7 @@ private struct ProfileEditBar: ViewModifier {
 /// SD-11 (clemente, 2026-10-16): the name and the interview date, which the web changes only in
 /// Welcome and Edit goals. Viewing: the identity, a button that starts editing as Edit does, and
 /// the details. Editing: a Name field (Welcome's 24 characters) and the interview date as the
-/// system's compact date picker with Clear, or Add date when there is none, under Welcome's line.
+/// control Edit goals uses (`InterviewDateField`), under Welcome's line.
 /// On iOS a `Form` section, with Edit, Cancel and Save in the bar (`profileEditBar`); the Mac card
 /// has no bar, so its Edit, Cancel and Save sit in the card.
 private struct ProfileEditor: View {
@@ -392,30 +394,11 @@ private struct ProfileEditor: View {
         } label: {
             fieldLabel("Name")
         }
-        let date = draft?.date ?? ""
-        if let day = Welcome.day(date) {
-            HStack(spacing: 8) {
-                DatePicker(selection: Binding(get: { day }, set: { draft?.date = Welcome.dayText($0) }), displayedComponents: .date) {
-                    fieldLabel("Interview date")
-                }
-                .datePickerStyle(.compact)
-                Button { draft?.date = "" } label: {
-                    Text(verbatim: "Clear").frame(minHeight: 44)
-                }
-                .buttonStyle(.borderless)
-                .accessibilityLabel("Clear interview date")
-            }
-        } else {
-            LabeledContent {
-                Button {
-                    draft?.date = Welcome.dayText(Date(timeIntervalSince1970: Progress.now() / 1000))
-                } label: {
-                    Text(verbatim: "Add date").frame(minHeight: 44)
-                }
-                .buttonStyle(.borderless)
-            } label: {
-                fieldLabel("Interview date")
-            }
+        // Edit goals' own interview-date control.
+        LabeledContent {
+            InterviewDateField(date: Binding(get: { draft?.date ?? "" }, set: { draft?.date = $0 }))
+        } label: {
+            fieldLabel("Interview date")
         }
     }
 
