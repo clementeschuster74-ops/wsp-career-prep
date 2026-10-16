@@ -195,7 +195,7 @@ private struct ArrowLabel: View {
     var body: some View {
         HStack(spacing: 8) {
             Text(verbatim: title)
-            if arrow { Image(systemName: "arrow.right").accessibilityHidden(true) }
+            if arrow { Image(icon: "lucide.arrow-right").accessibilityHidden(true) }
         }
     }
 }
@@ -553,10 +553,11 @@ private struct PlacementAsk: View {
                     Label {
                         Text(verbatim: "Listening · Stop")
                     } icon: {
-                        Image(systemName: "circle.fill").imageScale(.small)
+                        // The web's 8 px Brand dot (PlacementTest.tsx:370), not a glyph.
+                        Circle().fill(.brand).frame(width: 8, height: 8)
                     }
                 } else {
-                    Label { Text(verbatim: "Dictate") } icon: { Image(systemName: "mic") }
+                    Label { Text(verbatim: "Dictate") } icon: { Image(icon: "lucide.mic") }
                 }
             }
             // On the label: the outline colours it Ink otherwise.
@@ -897,7 +898,7 @@ private struct AnswerRow: View {
                     .padding(.vertical, 8)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 HStack(spacing: 4) {
-                    Image(systemName: PlacementCopy.resultIcon(result))
+                    Image(icon: PlacementCopy.resultIcon(result))
                         .font(.system(size: 11, weight: .bold))
                         .foregroundStyle(result == .right ? Color.meter : Color.iconMuted)
                         .accessibilityHidden(true)
@@ -1090,11 +1091,11 @@ enum PlacementCopy {
         [
             Fact(icon: "lucide.library-big", title: "\(items.count) questions",
                  detail: topicsLine(topicCounts(items, in: catalog))),
-            Fact(icon: "clock", title: "About an hour",
+            Fact(icon: "lucide.clock", title: "About an hour",
                  detail: "Each question has a \(Placement.SECONDS_PER_QUESTION)-second guide; it never cuts you off."),
-            Fact(icon: "mic", title: "Out loud or typed",
+            Fact(icon: "lucide.mic", title: "Out loud or typed",
                  detail: "Speak your answer with dictation, or type it. Two to four sentences is enough."),
-            Fact(icon: "checklist", title: "Scored at the end",
+            Fact(icon: "lucide.list-checks", title: "Scored at the end",
                  detail: "Each answer is scored against the question’s key points: right, partly right or wrong. There’s no feedback until you finish."),
             Fact(icon: "lucide.save", title: "Stop whenever you like",
                  detail: "Every answer is saved as you go and counts as practice."),
@@ -1216,9 +1217,9 @@ enum PlacementCopy {
 
     static func resultIcon(_ r: PlanSchema.TestResult) -> String {
         switch r {
-        case .right: "checkmark"
-        case .partly: "minus"
-        case .wrong: "xmark"
+        case .right: "lucide.check"
+        case .partly: "lucide.minus"
+        case .wrong: "lucide.x"
         }
     }
 

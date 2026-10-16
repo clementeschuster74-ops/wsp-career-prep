@@ -205,7 +205,7 @@ struct ThisWeek: View {
                 .padding(.top, 8)
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 8) {
-                    Image(systemName: "calendar")
+                    Image(icon: "lucide.calendar-days")
                         .font(.system(size: 14, weight: .medium))
                         .frame(width: 16, height: 16)
                         .foregroundStyle(.iconMuted)
@@ -392,8 +392,10 @@ struct InterviewDateField: View {
                 .datePickerStyle(.compact)
                 .labelsHidden()
                 // The quiet pill as an icon: 44 pt on iPhone and iPad.
-                Button("Clear interview date", systemImage: "xmark.circle.fill") {
+                Button {
                     date = ""
+                } label: {
+                    Label("Clear interview date", icon: "lucide.x")
                 }
                 .labelStyle(.iconOnly)
                 .pillButton(.quiet)
@@ -481,7 +483,7 @@ struct MockSummary: View {
                 } label: {
                     HStack(spacing: 8) {
                         Text(s.button)
-                        Image(systemName: "arrow.right")
+                        Image(icon: "lucide.arrow-right")
                             .font(.system(size: 13, weight: .medium))
                             .accessibilityHidden(true)
                     }

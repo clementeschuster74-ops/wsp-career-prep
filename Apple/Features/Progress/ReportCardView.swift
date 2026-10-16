@@ -516,7 +516,7 @@ private struct NextStepPanel: View {
         } label: {
             HStack(spacing: 8) {
                 Text(verbatim: step.action.label)
-                Image(systemName: "arrow.right")
+                Image(icon: "lucide.arrow-right")
                     .accessibilityHidden(true)
             }
             // The web's `text-[14px]` on this one button, where the other pills are 13. It sits on
@@ -667,7 +667,7 @@ private struct HowItWorks: View {
                 Text("How your level is worked out")
             } icon: {
                 // The web's Info at 16 px, stroke 2, in Icon Muted.
-                Image(systemName: "info.circle")
+                Image(icon: "lucide.info")
                     .font(.system(size: 16, weight: .medium))
                     .foregroundStyle(.iconMuted)
             }
@@ -766,7 +766,7 @@ private struct WeakSpots: View {
         } label: {
             HStack(spacing: 6) {
                 Text("Study it")
-                Image(systemName: "arrow.right")
+                Image(icon: "lucide.arrow-right")
                     .font(.system(size: 12, weight: .medium))
                     .accessibilityHidden(true)
             }
@@ -1010,7 +1010,7 @@ private struct TopicRow: View {
             } label: {
                 HStack(spacing: 6) {
                     Text(verbatim: action.label)
-                    Image(systemName: "arrow.right")
+                    Image(icon: "lucide.arrow-right")
                         .font(.system(size: 12, weight: .medium))
                         .accessibilityHidden(true)
                 }
@@ -1019,7 +1019,7 @@ private struct TopicRow: View {
             .accessibilityLabel("\(action.label): \(t.topic)")
         } else {
             HStack(spacing: 4) {
-                Image(systemName: "checkmark")
+                Image(icon: "lucide.check")
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundStyle(.levelEasy)
                     .accessibilityHidden(true)
