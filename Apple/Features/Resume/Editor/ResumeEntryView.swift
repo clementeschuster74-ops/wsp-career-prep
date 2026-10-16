@@ -200,9 +200,19 @@ private struct ResumeBulletRow: View {
     let inJob: Bool
 
     @State private var library = ResumeLibrary.shared
+    /// What the field shows as typed; see `ResumeTextRow.text`.
+    @State private var text: String
     @FocusState private var focused: Bool
     @Environment(\.resumeReport) private var report
     @Environment(\.resumeMove) private var move
+
+    init(bullet: JSONValue, inJob: Bool) {
+        self.bullet = bullet
+        self.inJob = inJob
+        _text = State(initialValue: bullet.text("text"))
+    }
+
+    private var stored: String { bullet.text("text") }
 
     var body: some View {
         let id = bullet.nodeID
@@ -210,16 +220,7 @@ private struct ResumeBulletRow: View {
             Text(verbatim: "•")
                 .foregroundStyle(.muted)
                 .accessibilityHidden(true)
-            TextField(
-                "Bullet",
-                text: Binding(
-                    get: { library.current.flatMap { ResumeTree.node($0, id) }?.text("text") ?? "" },
-                    set: { value in
-                        do { try library.typeBullet(id, value) } catch { report(error.localizedDescription) }
-                    }),
-                prompt: Text("New bullet"),
-                axis: .vertical
-            )
+            TextField("Bullet", text: $text, prompt: Text("New bullet"), axis: .vertical)
             .font(.inter(.regular, size: 16, relativeTo: .body))
             .foregroundStyle(bullet.isHidden ? Color.muted : Color.ink)
             .focused($focused)
@@ -234,6 +235,15 @@ private struct ResumeBulletRow: View {
             .menuIndicator(.hidden)
             .buttonStyle(.borderless)
         }
+        .onChange(of: text) { _, typed in
+            guard typed != stored else { return }
+            let limit = library.engine?.limits.maxFieldChars ?? ResumeLimits().maxFieldChars
+            run { try library.typeBullet(id, ResumeRules.clamped(typed, maximum: limit)) }
+            // A refused or cut keystroke: show what was kept, in a later update.
+            let kept = library.current.flatMap { ResumeTree.node($0, id) }?.text("text") ?? stored
+            if kept != typed { text = kept }
+        }
+        .onChange(of: stored) { _, value in if value != text { text = value } }
         .onChange(of: focused) { _, focused in if !focused { library.endTextEdit() } }
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
             Button("Delete", systemImage: "trash", role: .destructive) { run { try library.remove(id) } }
@@ -290,6 +300,11 @@ struct ResumeTextRow: View {
     let kind: Kind
 
     @State private var library = ResumeLibrary.shared
+    /// What the field shows as typed. Each change is written to the library; when the library
+    /// keeps something else (a refused keystroke, or text cut at the field limit), a later update
+    /// puts that back here, which the field then shows. Bound straight to the library, a refused
+    /// keystroke would equal the last render's text and stay on screen unsaved.
+    @State private var text: String
     @FocusState private var focused: Bool
     @Environment(\.resumeReport) private var report
 
@@ -301,7 +316,14 @@ struct ResumeTextRow: View {
         self.placeholder = placeholder
         self.multiline = multiline
         self.kind = kind
+        _text = State(initialValue: Self.value(ResumeLibrary.shared.current, nodeID, field))
     }
+
+    private static func value(_ resume: JSONValue?, _ nodeID: String, _ field: String) -> String {
+        resume.flatMap { ResumeTree.node($0, nodeID) }?.text(field) ?? ""
+    }
+
+    private var stored: String { Self.value(library.current, nodeID, field) }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -309,16 +331,7 @@ struct ResumeTextRow: View {
                 .font(.inter(.medium, size: 13, relativeTo: .footnote))
                 .foregroundStyle(.muted)
                 .accessibilityHidden(true)
-            TextField(
-                label,
-                text: Binding(
-                    get: { library.current.flatMap { ResumeTree.node($0, nodeID) }?.text(field) ?? "" },
-                    set: { value in
-                        do { try library.setField(nodeID, field, value) } catch { report(error.localizedDescription) }
-                    }),
-                prompt: Text(placeholder),
-                axis: .vertical
-            )
+            TextField(label, text: $text, prompt: Text(placeholder), axis: .vertical)
             .lineLimit(multiline ? 3... : 1...)
             .font(.inter(.regular, size: 16, relativeTo: .body))
             .foregroundStyle(.ink)
@@ -326,6 +339,15 @@ struct ResumeTextRow: View {
             .modifier(ResumeFieldKind(kind: kind))
         }
         .padding(.vertical, 2)
+        .onChange(of: text) { _, typed in
+            guard typed != stored else { return }
+            let limit = library.engine?.limits.maxFieldChars ?? ResumeLimits().maxFieldChars
+            do { try library.setField(nodeID, field, ResumeRules.clamped(typed, maximum: limit)) } catch {
+                report(error.localizedDescription)
+            }
+            if stored != typed { text = stored }
+        }
+        .onChange(of: stored) { _, value in if value != text { text = value } }
         .onChange(of: focused) { _, focused in if !focused { library.endTextEdit() } }
     }
 }
