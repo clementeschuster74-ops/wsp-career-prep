@@ -651,17 +651,15 @@ struct ChatView: View {
                 position.scrollTo(edge: .bottom)
             }
         } label: {
-            Image(systemName: model.replying ? "ellipsis" : "arrow.down")
-                .font(.system(size: 16, weight: .semibold))
-                // The web's muted arrow, not the app tint.
-                .foregroundStyle(.muted)
+            // The bundle's chevron (22 px at stroke 1.8 is SF 20 regular).
+            Image(systemName: model.replying ? "ellipsis" : "chevron.down")
+                .font(.system(size: 20, weight: .regular))
                 .symbolEffect(.variableColor.iterative, isActive: model.replying && !reduceMotion)
                 .contentTransition(reduceMotion ? .opacity : .symbolEffect(.replace))
         }
-        .buttonStyle(.glass)
-        .buttonBorderShape(.circle)
-        // The web's 44 px round button.
-        .controlSize(.large)
+        // The web's flat 44 pt round button (embedded.css:880-884): Page fill, a 16% Ink hairline,
+        // Muted icon. Glass stays on system chrome only.
+        .outlineButton(.circle, fill: .page, border: Color.ink.opacity(0.16), foreground: .muted)
         .accessibilityLabel("Jump to latest message")
         .help("Jump to latest message")
         .padding(.bottom, 12)
