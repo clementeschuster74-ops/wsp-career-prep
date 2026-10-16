@@ -98,6 +98,8 @@ import AppKit
     private(set) var reply = ""
     private(set) var replying = false
     private(set) var end: TurnEnd?
+    /// The words a Stop kept, which Retry replaces (the turn's complete versions stay).
+    private var stoppedId: String?
     /// The Coach's own note about the open chat (a question that isn't in the bank).
     private(set) var notice: String?
     /// Counts sends, for the send haptic.
@@ -349,6 +351,17 @@ import AppKit
 
     /// Sends the last message again, in place of the reply that stopped or failed.
     func retry(in catalog: Catalog) {
+        resend(in: catalog, dropping: stoppedId)
+    }
+
+    /// Regenerate response (the bundle's `regenerateResponse`): asks again for the last message's
+    /// reply, which is added as the turn's newest version, the earlier ones kept.
+    func regenerate(in catalog: Catalog) {
+        guard end == nil, messages.last?.role == .assistant else { return }
+        resend(in: catalog, dropping: nil)
+    }
+
+    private func resend(in catalog: Catalog, dropping: String?) {
         guard !replying, case .ready(let catalogVersion?) = status, let id = threadId, let thread,
               let i = thread.messages.lastIndex(where: { $0.role == .user })
         else { return }
@@ -360,8 +373,33 @@ import AppKit
             notice = Self.CONTEXT_UNAVAILABLE
             return
         }
-        chats.update(id) { $0.messages = Array($0.messages.prefix(i + 1)) }
+        if let dropping { chats.update(id) { $0.messages.removeAll { $0.id == dropping } } }
         respond(in: id, to: thread.messages[i], context: context, catalogVersion: catalogVersion)
+    }
+
+    /// One exchange as the bundle groups it: a student's message, or a Coach reply with its
+    /// versions (the replies in a row, oldest first; Regenerate adds one).
+    struct Turn: Identifiable, Hashable, Sendable {
+        var versions: [CoachChats.Message]
+        var id: String { versions[0].id }
+        var role: CoachChats.Message.Role { versions[0].role }
+    }
+
+    nonisolated static func turns(_ messages: [CoachChats.Message]) -> [Turn] {
+        var turns: [Turn] = []
+        for message in messages {
+            if message.role == .assistant, let last = turns.last, last.role == .assistant {
+                turns[turns.count - 1].versions.append(message)
+            } else {
+                turns.append(Turn(versions: [message]))
+            }
+        }
+        return turns
+    }
+
+    /// The history the Coach is sent: each turn's newest version.
+    nonisolated static func latestVersions(_ messages: [CoachChats.Message]) -> [CoachChats.Message] {
+        turns(messages).compactMap(\.versions.last)
     }
 
     /// Whether Retry can help after this ending.
@@ -378,13 +416,14 @@ import AppKit
         guard let thread = chats.thread(id), let i = thread.messages.firstIndex(where: { $0.id == user.id }) else { return }
         let request = CoachAPI.request(
             threadId: id, messageId: user.id, message: user.content,
-            earlier: Array(thread.messages[..<i]), context: context,
+            earlier: Self.latestVersions(Array(thread.messages[..<i])), context: context,
             catalogVersion: catalogVersion, studentContext: studentContext())
         turn += 1
         let mine = turn
         reply = ""
         replying = true
         end = nil
+        stoppedId = nil
         replyThread = id
         let updates = client.stream(request)
         task = Task { [weak self] in
@@ -424,8 +463,9 @@ import AppKit
         task?.cancel()
         task = nil
         if !reply.isEmpty, let id = replyThread {
-            let text = reply
-            chats.update(id) { $0.messages.append(CoachChats.Message(id: UUID().uuidString.lowercased(), role: .assistant, content: text)) }
+            let kept = CoachChats.Message(id: UUID().uuidString.lowercased(), role: .assistant, content: reply)
+            chats.update(id) { $0.messages.append(kept) }
+            stoppedId = kept.id
         }
         reply = ""
         replying = false
@@ -459,6 +499,8 @@ struct ChatView: View {
     /// voice speaks it.
     @State private var voice = SpeechVoice()
     @State private var reading: String?
+    /// The version each reply shows, by its turn; the newest when unset, as in the bundle.
+    @State private var shownVersion: [String: Int] = [:]
     /// The conversation column's width, for the student's bubbles.
     @State private var column: CGFloat = 0
     /// The conversation's width, for the empty heading's `clamp(26px, 2.4vw, 32px)`.
@@ -626,11 +668,22 @@ struct ChatView: View {
                 if empty {
                     emptyHeading
                 }
-                ForEach(model.messages) { message in
-                    MessageRow(
-                        message: message, copied: $copied, bubbleMax: bubbleMax,
-                        reading: voice.speaking && reading == message.id, onRead: { read(message) })
-                        .transition(Motion.transition(reduceMotion: reduceMotion))
+                let turns = ChatModel.turns(model.messages)
+                ForEach(turns) { turn in
+                    let last = turn.role == .assistant && turn.id == turns.last?.id
+                    // A reply being regenerated gives way to the new one streaming in below.
+                    if !(last && model.replying) {
+                        let index = min(shownVersion[turn.id] ?? turn.versions.count - 1, turn.versions.count - 1)
+                        let message = turn.versions[index]
+                        MessageRow(
+                            message: message, copied: $copied, bubbleMax: bubbleMax,
+                            reading: voice.speaking && reading == message.id, onRead: { read(message) },
+                            version: index, versionCount: turn.versions.count,
+                            onVersion: { shownVersion[turn.id] = $0 },
+                            onRegenerate: last && model.end == nil
+                                ? { shownVersion[turn.id] = nil; model.regenerate(in: catalog) } : nil)
+                            .transition(Motion.transition(reduceMotion: reduceMotion))
+                    }
                 }
                 if model.replying {
                     if model.reply.isEmpty {
@@ -876,9 +929,9 @@ struct CoachLoading: View {
 /// One message: the student's in a Row Tint bubble on the right (its files listed above it), the
 /// Coach's as rich text across the column with the bundle's response actions under it, left
 /// aligned in one row as ChatGPT's app has them (`.coach-response-actions`): Copy response, Share
-/// response, and More response actions with Read aloud (Stop reading while it reads). Not here
-/// yet: Regenerate response and Branch in new chat (they need the bundle's response versions and
-/// branching in the chat store), and the menu's time line (native messages carry no time).
+/// response, Regenerate response (the last reply only), and More response actions with Read aloud
+/// (Stop reading while it reads); then, once a reply has versions, Previous and Next response
+/// version around "2 of 3". Not here yet (FEATURES X-67): Branch in new chat and the menu's time.
 struct MessageRow: View {
     let message: CoachChats.Message
     @Binding var copied: Int
@@ -886,6 +939,12 @@ struct MessageRow: View {
     /// This response is being read aloud.
     let reading: Bool
     let onRead: () -> Void
+    /// The version showing, of `versionCount`, and the turn's switch between them.
+    var version = 0
+    var versionCount = 1
+    var onVersion: (Int) -> Void = { _ in }
+    /// nil where the reply can't be regenerated (all but the last).
+    var onRegenerate: (() -> Void)?
     /// This response's copies; the latest shows "Response copied" and a check for 2 seconds.
     @State private var copies = 0
     @State private var justCopied = false
@@ -916,7 +975,8 @@ struct MessageRow: View {
             VStack(alignment: .leading, spacing: 4) {
                 CoachRichText(text: message.content)
                     .textSelection(.enabled)
-                HStack(spacing: 0) {
+                // Wraps at large type sizes, the versions as one piece.
+                Flow(spacing: 0) {
                     Button {
                         Self.copy(message.content)
                         copied += 1
@@ -933,6 +993,14 @@ struct MessageRow: View {
                     .buttonStyle(.borderless)
                     .accessibilityLabel("Share response")
                     .help("Share response")
+                    if let onRegenerate {
+                        Button(action: onRegenerate) {
+                            actionIcon("arrow.clockwise")
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel("Regenerate response")
+                        .help("Regenerate response")
+                    }
                     Menu {
                         Button(action: onRead) {
                             Label(reading ? "Stop reading" : "Read aloud", systemImage: reading ? "stop" : "speaker.wave.2")
@@ -945,6 +1013,9 @@ struct MessageRow: View {
                     .buttonStyle(.borderless)
                     .accessibilityLabel("More response actions")
                     .help("More response actions")
+                    if versionCount > 1 {
+                        versions
+                    }
                 }
                 .padding(.leading, -12)
                 // The web's label and check, back to Copy response 2 seconds after the last copy.
@@ -957,6 +1028,33 @@ struct MessageRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+    }
+
+    /// The bundle's `.coach-response-versions`: Previous, "2 of 3", Next. The ends disable rather
+    /// than hide, so the row never shifts.
+    private var versions: some View {
+        HStack(spacing: 0) {
+            Button { onVersion(version - 1) } label: {
+                actionIcon("chevron.left")
+            }
+            .buttonStyle(.borderless)
+            .disabled(version == 0)
+            .accessibilityLabel("Previous response version")
+            .help("Previous response version")
+            Text("\(version + 1) of \(versionCount)")
+                .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                .monospacedDigit()
+                .foregroundStyle(.muted)
+            Button { onVersion(version + 1) } label: {
+                actionIcon("chevron.right")
+            }
+            .buttonStyle(.borderless)
+            .disabled(version == versionCount - 1)
+            .accessibilityLabel("Next response version")
+            .help("Next response version")
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Response versions")
     }
 
     /// One action's icon, Icon Muted in a 44 pt square (the bundle's 32 px buttons, at Apple's

@@ -332,6 +332,23 @@ struct CoachWorkspaceTests {
         #expect(gateway.sent.withLock { $0.last?.history.isEmpty } == true)
     }
 
+    @Test func regenerateAddsAVersionAndTheNextTurnSendsOnlyTheNewest() async throws {
+        let (model, _, gateway, catalog) = try await setUp()
+        gateway.status.withLock { $0 = Self.ready }
+        gateway.reply.withLock { $0 = .complete("First") }
+        await model.connect()
+        model.send("Explain WACC", in: catalog)
+        await settle(model)
+        gateway.reply.withLock { $0 = .complete("Second") }
+        model.regenerate(in: catalog)
+        await settle(model)
+        #expect(model.messages.map(\.content) == ["Explain WACC", "First", "Second"])
+        #expect(ChatModel.turns(model.messages).map { $0.versions.map(\.content) } == [["Explain WACC"], ["First", "Second"]])
+        model.send("And the cost of debt?", in: catalog)
+        await settle(model)
+        #expect(gateway.sent.withLock { $0.last?.history.map(\.content) } == ["Explain WACC", "Second"])
+    }
+
     @Test func aFailedTurnShowsTheCoachsCopyAndSavesNoReply() async throws {
         let (model, _, gateway, catalog) = try await setUp()
         gateway.status.withLock { $0 = Self.ready }
