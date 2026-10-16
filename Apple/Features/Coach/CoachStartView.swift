@@ -151,6 +151,12 @@ struct CoachStartView: View {
             }
             #endif
         }
+        #if os(iOS)
+        // iPhone: while the student is writing (the field focused, or words in it) the tab bar gets
+        // out of the way, and it comes back once the field is empty and let go (clemente,
+        // 2026-10-16: "make the bottom bar disappear, and if you need it should open up").
+        .toolbarVisibility(!regular && (field || !text.isEmpty) ? .hidden : .automatic, for: .tabBar)
+        #endif
         .environment(\.coachActionsRise, rise)
         .composerFileImporter(isPresented: $importing, files: $files, text: text, notice: $notice, field: $field)
         .task {
