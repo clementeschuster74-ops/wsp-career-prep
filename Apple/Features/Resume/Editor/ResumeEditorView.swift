@@ -22,7 +22,10 @@ import UniformTypeIdentifiers
 // "PDF export failed: …".
 //
 // Tailor for job opens the job sheet (`ResumeJobsSheet`); its Check job match opens Review's Skill
-// match. Not built yet (Apple/FEATURES.md): Version history, Library & workspace and Edit document.
+// match. Version history opens `ResumeVersionsSheet`. Coach's conversation (`ResumeCoach`) lives
+// here, so Review's Fix resume with AI sends to it, and Full control's app actions open the tabs,
+// Version history and Jobs. Library & workspace holds Back up library and Restore backup. Not
+// built yet (Apple/FEATURES.md RB-32): Edit document.
 
 struct ResumeEditorView: View {
     /// "Back to resumes" when presented full screen; nil when pushed (the system back button).
@@ -37,10 +40,14 @@ struct ResumeEditorView: View {
     @State private var deleting = false
     @State private var duplicating = false
     @State private var findingJobs = false
+    @State private var showingVersions = false
+    @State private var restoring = false
     @State private var tab: Tab = .resume
     /// What the student last opened or typed in on the Resume tab, which Coach looks at.
     @State private var opened: String?
     @State private var review = ResumeReview()
+    /// Coach's conversation, which Review's Fix resume with AI sends to as well.
+    @State private var coach = ResumeCoach()
     @State private var reviewKind: ResumeReviewView.Kind = .resume
     /// Check again's count, so the checks run again at once.
     @State private var checks = 0
@@ -66,7 +73,7 @@ struct ResumeEditorView: View {
                 page { ResumeOutlineView() }
             }
             SwiftUI.Tab("Coach", image: "web.coach-mark", value: Tab.coach) {
-                page { ResumeCoachView(nodeID: opened) }
+                page { ResumeCoachView(nodeID: opened, coach: coach) }
             }
             SwiftUI.Tab("Design", image: "web.rb-phone-design", value: Tab.design) {
                 page { ResumeDesignView() }
@@ -75,7 +82,13 @@ struct ResumeEditorView: View {
                 page { ResumePreviewView(review: review) { tab = .review } }
             }
             SwiftUI.Tab("Review", image: "web.rb-review", value: Tab.review) {
-                page { ResumeReviewView(review: review, kind: $reviewKind) { checks += 1 } }
+                page {
+                    ResumeReviewView(review: review, kind: $reviewKind, coach: coach) { checks += 1 } onFix: {
+                        // `#review-with-ai`: Coach fixes the whole resume and applies what it may.
+                        tab = .coach
+                        coach.send(ResumeCoach.fixPrompt, nodeID: nil, applyAutomatically: true)
+                    }
+                }
             }
             .accessibilityValue(Text(verbatim: ResumeReviewView.spoken(
                 review, library.current ?? .null, aiOn: aiOn, generation: library.generation)))
@@ -89,7 +102,13 @@ struct ResumeEditorView: View {
         .environment(\.resumeReport) { toast = ResumeToastMessage(text: $0) }
         .environment(\.resumeOpened) { opened = $0 }
         .onChange(of: tab) { library.endTextEdit() }
-        .onDisappear { library.endTextEdit() }
+        .onAppear { coach.open = { openView($0, $1) } }
+        // Coach follows the open resume (a tailored copy opens in place).
+        .onChange(of: library.activeID, initial: true) { coach.load(library.activeID) }
+        .onDisappear {
+            library.endTextEdit()
+            coach.save()
+        }
         .fileExporter(
             isPresented: Binding(get: { exported != nil }, set: { if !$0 { exported = nil } }),
             document: exported,
@@ -98,6 +117,9 @@ struct ResumeEditorView: View {
         ) { result in
             if case .failure(let error) = result { toast = ResumeToastMessage(text: error.localizedDescription) }
             exported = nil
+        }
+        .fileImporter(isPresented: $restoring, allowedContentTypes: [.json]) { result in
+            if case .success(let url) = result { Task { await restore(url) } }
         }
         .alert("Rename resume", isPresented: $renaming) {
             TextField("Document title", text: $title)
@@ -121,6 +143,7 @@ struct ResumeEditorView: View {
         } message: {
             Text("Delete “\(library.current.map(ResumeLibraryView.title) ?? "")” and its saved chats from this device? This cannot be undone.")
         }
+        .sheet(isPresented: $showingVersions) { ResumeVersionsSheet() }
         .sheet(isPresented: $findingJobs) {
             if let id = library.current?.nodeID {
                 ResumeJobsSheet(resumeID: id) {
@@ -285,11 +308,32 @@ struct ResumeEditorView: View {
             } label: {
                 Label("Save version", icon: "web.rb-menu-save-version")
             }
-            if library.saveFailed {
-                // Saving stopped, so the work is only in memory: it can still leave the device.
+            Button {
+                library.endTextEdit()
+                showingVersions = true
+            } label: {
+                Label("Version history", icon: "web.rb-menu-versions")
+            }
+            // Library & workspace (index.html:92-101). The web's Reset workspace layout resets its
+            // resizable panes, which the app doesn't have (the system sizes the split view).
+            Menu {
+                // Also how work leaves the device when saving has stopped.
                 ShareLink(item: ResumeBackupFile(), preview: SharePreview("Resume library backup")) {
-                    Label("Back up library", icon: "lucide.download")
+                    Label {
+                        Text("Back up library")
+                        Text("Includes resumes, versions and review notes. Coach chats and saved jobs stay on this device.")
+                    } icon: {
+                        Image(icon: "lucide.download")
+                    }
                 }
+                Button {
+                    library.endTextEdit()
+                    restoring = true
+                } label: {
+                    Label("Restore backup", icon: "web.rb-menu-upload")
+                }
+            } label: {
+                Label("Library & workspace", icon: "web.rb-menu-library")
             }
             Divider()
             Button(role: .destructive) {
@@ -302,6 +346,66 @@ struct ResumeEditorView: View {
         } label: {
             Label("Resume actions", icon: "web.rb-more")
         }
+    }
+
+    /// Restore backup (app.js `#restore-file`): the engine checks the backup (`/api/validate-backup`),
+    /// then the library takes it with its own checks; nothing changes when either refuses it.
+    private func restore(_ url: URL) async {
+        let scoped = url.startAccessingSecurityScopedResource()
+        defer { if scoped { url.stopAccessingSecurityScopedResource() } }
+        let size = (try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0
+        guard size <= 150 * 1024 * 1024 else {
+            toast = ResumeToastMessage(text: "Restore failed: Backup exceeds the 150 MB limit.")
+            return
+        }
+        guard let file = try? Data(contentsOf: url), let value = JSONValue.decoded(file) else {
+            toast = ResumeToastMessage(text: "Restore failed: Backup library is invalid.")
+            return
+        }
+        // A backup with Docs documents (document-store.mjs `DOCUMENT_BACKUP_KIND`) holds the library
+        // beside them; resumes that live as documents can't open here yet (RB-32 Edit document).
+        let backup = value.text("kind") == "resume-document-backup" ? value["library"] ?? .null : value
+        guard !(backup["resumes"]?.items ?? []).contains(where: { $0["documentRef"] != nil }) else {
+            toast = ResumeToastMessage(text: "Restore failed: This backup has complete Docs documents, which the app can't open yet. Restore it in the web editor.")
+            return
+        }
+        guard let data = backup.encoded() else {
+            toast = ResumeToastMessage(text: "Restore failed: Backup library is invalid.")
+            return
+        }
+        let generation = library.generation
+        let reply = await ResumeGateway.live.post("/api/validate-backup", .object(["backup": backup]))
+        if case .failed(let error) = reply {
+            toast = ResumeToastMessage(text: "Restore failed: \(error.message)")
+            return
+        }
+        guard library.generation == generation else {
+            toast = ResumeToastMessage(text: "Restore cancelled because the resume library changed during validation.")
+            return
+        }
+        do {
+            try library.restore(data)
+            toast = ResumeToastMessage(text: "Resume library restored.")
+        } catch {
+            toast = ResumeToastMessage(text: "Restore failed: \(error.localizedDescription)")
+        }
+    }
+
+    /// Full control's "open" app action (`executeCoachAppAction`): the views the editor has.
+    private func openView(_ target: String, _ nodeID: String?) -> Bool {
+        switch target {
+        case "resume":
+            if let nodeID { opened = nodeID }
+            tab = .resume
+        case "coach": tab = .coach
+        case "design": tab = .design
+        case "preview": tab = .preview
+        case "review": tab = .review
+        case "versions": showingVersions = true
+        case "jobs": findingJobs = true
+        default: return false
+        }
+        return true
     }
 
     private func undo(redo: Bool) {
@@ -354,6 +458,7 @@ struct ResumeEditorView: View {
         guard let id = library.current?.nodeID else { return }
         do {
             try library.delete(id)
+            ResumeChatStore.shared.remove(id)
             if let onClose { onClose() } else { dismiss() }
         } catch {
             toast = ResumeToastMessage(text: error.localizedDescription)

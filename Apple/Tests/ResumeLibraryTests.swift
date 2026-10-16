@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Testing
 import SwiftUI
@@ -581,5 +582,207 @@ struct ResumeJobRulesTests {
         #expect(ResumeJobCatalog.tailored(.object([:])) == "Copy created. AI found no supported content changes for this job.")
         let stale: JSONValue = .object(["company": .string("Bank"), "stale": .bool(true)])
         #expect(ResumeJobsSheet.firmMessage(stale, watch: nil) == "The latest openings couldn't be loaded. You can check the firm’s website directly.")
+    }
+
+    /// RB-33: the web editor's library, saved jobs and chats come over once, and nothing repeats.
+    @Test func bringsOverTheWebEditorsResumesJobsAndChats() throws {
+        let library = ResumeLibrary(engine: try ResumeLibraryTests.engine())
+        var web = library.data
+        var mine = try #require(library.current)
+        mine["id"] = .string("resume-web-1")
+        var document = mine
+        document["id"] = .string("resume-doc")
+        document["documentRef"] = .object(["id": .string("doc-1")])
+        web["resumes"] = .array((web["resumes"]?.items ?? []) + [mine, document])
+        let source = ResumeSavedJobs(folder: nil)
+        try source.save(Self.job("Analyst", "Bank"))
+        let archive: JSONValue = .object([
+            "version": .number(2), "activeId": .string("chat-1"),
+            "chats": .array([.object(["id": .string("chat-1"), "draft": .string(""), "messages": .array([])])]),
+        ])
+        func text(_ value: JSONValue?) throws -> String { String(decoding: try #require(value?.encoded()), as: UTF8.self) }
+        let stored = [
+            ResumeWebImport.libraryKey: try text(web),
+            ResumeWebImport.jobsKey: try text(source.stored["savedJobs"]),
+            ResumeWebImport.stagesKey: try text(source.stored["jobStages"]),
+            ResumeWebImport.chatsPrefix + "resume-web-1": try text(archive),
+        ]
+        let jobs = ResumeSavedJobs(folder: nil)
+        let chats = ResumeChatStore(folder: nil)
+        // The complete document stays behind, named, and doesn't hold back the rest.
+        let first = ResumeWebImport.bring(stored, library: library, jobs: jobs, chats: chats)
+        #expect(first.brought == ["1 resume", "saved jobs", "Coach chats"])
+        #expect(first.failures == ["resume-doc": ResumeWebImport.documentReason])
+        #expect(library.resume("resume-web-1") != nil && library.resume("resume-doc") == nil)
+        #expect(jobs.jobs.count == 1)
+        #expect(chats.archive("resume-web-1") == archive)
+        let again = ResumeWebImport.bring(stored, library: library, jobs: jobs, chats: chats)
+        #expect(again.brought.isEmpty && again.failures == first.failures)
+        #expect(ResumeWebImport.message(brought: ["3 resumes"], failures: ["a": "The resume library is full."])
+            == "Brought over 3 resumes from the web editor. 1 resume couldn't come over: The resume library is full.")
+    }
+}
+
+/// The bullet format bar against bullet-editor.mjs's `readBulletEditor` shape.
+struct ResumeBulletFormatTests {
+    @Test func togglesAMarkOnTheSelectionAndOffWhenAllHaveIt() throws {
+        let text = "Led a $2bn sale"
+        let bold = try #require(ResumeBulletFormat.toggled("bold", 4..<8, text, nil))
+        #expect(bold["runs"] == .array([.object(["start": .number(4), "end": .number(8), "bold": .bool(true)])]))
+        #expect(bold.text("align") == "left")
+        #expect(ResumeBulletFormat.has("bold", 4..<8, text, bold))
+        #expect(!ResumeBulletFormat.has("bold", 0..<8, text, bold))
+        // All of it bold: the toggle takes it off; the alignment stays, as the web's editor keeps it.
+        #expect(ResumeBulletFormat.toggled("bold", 4..<8, text, bold)?["runs"] == .array([]))
+    }
+
+    @Test func linksClearsAndAligns() throws {
+        let text = "See deck"
+        let linked = try #require(ResumeBulletFormat.linked("https://example.com", 4..<8, text, nil))
+        #expect(ResumeBulletFormat.link(4..<8, text, linked) == "https://example.com")
+        #expect(ResumeRules.normalizedFormatting(text, linked) != nil)
+        #expect(ResumeBulletFormat.cleared(0..<8, text, linked)?["runs"] == .array([]))
+        let centered = try #require(ResumeBulletFormat.aligned("center", text, nil))
+        #expect(ResumeBulletFormat.align(text, centered) == "center")
+        #expect(ResumeBulletFormat.aligned("default", text, centered) == nil)
+    }
+
+    @Test func countsScalarsAsTheWebDoes() {
+        let text = "🚀 up"
+        let range = text.index(text.startIndex, offsetBy: 2)..<text.endIndex
+        #expect(ResumeBulletFormat.offsets(range, in: text) == 2..<4)
+    }
+}
+
+/// Coach's proposals against app.js `coachChangeDescription`, `coachAppliedSummary`,
+/// `coachRequestedValue`, `coachReviewMatches` and state.mjs `applyValidatedCandidate`.
+@MainActor
+struct ResumeCoachTests {
+    private static func hash(_ value: JSONValue) -> String {
+        SHA256.hash(data: Data(value.canonical.utf8)).map { String(format: "%02x", $0) }.joined()
+    }
+
+    private static func validation(_ current: JSONValue, _ candidate: JSONValue, hash: String? = nil) -> JSONValue {
+        .object([
+            "valid": .bool(true), "status": .string("validated"), "resumeId": .string(current.nodeID),
+            "baseRevision": current["revision"] ?? .null, "selectedChangeIds": .array([.string("c1")]),
+            "sourceHash": .string(String(repeating: "a", count: 64)), "proposalHash": .string(String(repeating: "b", count: 64)),
+            "candidateHash": .string(hash ?? Self.hash(candidate)), "candidate": candidate,
+        ])
+    }
+
+    @Test func appliesOnlyAValidatedCandidateWithItsHash() throws {
+        let library = ResumeLibrary(engine: try ResumeLibraryTests.engine())
+        let current = try #require(library.current)
+        var candidate = current
+        ResumeTree.update(&candidate, "bullet-1") { $0["text"] = .string("Built a three-statement LBO model") }
+        // A wrong hash, or a change outside the sections, changes nothing.
+        #expect(throws: ResumeError.self) {
+            try library.applyValidatedCandidate(Self.validation(current, candidate, hash: String(repeating: "c", count: 64)), formatting: [:])
+        }
+        var retitled = candidate
+        retitled["title"] = .string("Someone else")
+        #expect(throws: ResumeError.self) { try library.applyValidatedCandidate(Self.validation(current, retitled), formatting: [:]) }
+        #expect(library.current == current)
+
+        try library.applyValidatedCandidate(Self.validation(current, candidate), formatting: [:])
+        #expect(library.current.flatMap { ResumeTree.node($0, "bullet-1") }?.text("text") == "Built a three-statement LBO model")
+        #expect(library.current?["revision"]?.integerValue == 1)
+        try library.undo()
+        #expect(library.current == current)
+    }
+
+    @Test func describesAndSummarizesChangesAsTheWeb() throws {
+        let library = ResumeLibrary(engine: try ResumeLibraryTests.engine())
+        let resume = try #require(library.current)
+        let fields = library.engine?.designFields ?? .null
+        let rewrite: JSONValue = .object([
+            "id": .string("c1"), "kind": .string("replace-field"), "targetId": .string("bullet-1"),
+            "field": .string("text"), "value": .string("Built an LBO model"),
+        ])
+        #expect(ResumeCoach.name("bullet-1", in: resume) == "Harrowgate Partners: Built a three-statement model")
+        #expect(ResumeCoach.describe(rewrite, in: resume, fields: fields)
+            == "Harrowgate Partners: Built a three-statement model · Replace text with “Built an LBO model”")
+        var message = ResumeCoach.Message(role: "assistant", content: "Done.", proposal: .object(["changes": .array([rewrite])]))
+        message.applied = true
+        message.appliedChangeIDs = ["c1"]
+        #expect(ResumeCoach.summary(message, in: resume, fields: fields) == "Updated wording for Harrowgate Partners: Built a three-statement model.")
+        let size: JSONValue = .object([
+            "id": .string("c2"), "kind": .string("set-formatting"), "targetId": .string(resume.nodeID),
+            "field": .string("fontSize"), "value": .number(12),
+        ])
+        #expect(ResumeCoach.comparison(size, .number(12), fields: fields) == "12")
+        #expect(ResumeCoach.requested(size, .object(["sourceText": .string("Change the font size to 12")]), fields: fields))
+        #expect(!ResumeCoach.requested(size, .object(["sourceText": .string("Make it fit on one page")]), fields: fields))
+    }
+
+    @Test func keepsThePermissionAndMatchesOnlyTheCheckedSelection() throws {
+        let library = ResumeLibrary(engine: try ResumeLibraryTests.engine())
+        let defaults = try #require(UserDefaults(suiteName: "resume-coach-\(UUID().uuidString)"))
+        let coach = ResumeCoach(library: library, defaults: defaults, store: ResumeChatStore(folder: nil))
+        #expect(coach.permission == .ask)
+        coach.setPermission(.auto)
+        #expect(ResumeCoach(library: library, defaults: defaults, store: ResumeChatStore(folder: nil)).permission == .auto)
+
+        let resume = try #require(library.current)
+        let change: JSONValue = .object(["id": .string("c1"), "kind": .string("replace-field"), "targetId": .string("bullet-1")])
+        var message = ResumeCoach.Message(
+            role: "assistant", content: "Here is a draft.",
+            context: .object(["revision": resume["revision"] ?? .null, "updatedAt": resume["updatedAt"] ?? .null]),
+            proposal: .object([
+                "runId": .string("run-1"), "changes": .array([change]),
+                "visualReview": .object(["status": .string("pass"), "selectedChangeIds": .array([.string("c1")])]),
+            ])
+        )
+        #expect(!coach.isStale(message))
+        #expect(coach.reviewMatches(message))
+        message.excluded = ["c1"]
+        #expect(!coach.reviewMatches(message))
+        #expect(message.json(stale: false)["proposalState"] == .string("pending"))
+    }
+
+    @Test func savesEachResumesChatsInTheWebsShape() throws {
+        let library = ResumeLibrary(engine: try ResumeLibraryTests.engine())
+        let store = ResumeChatStore(folder: nil)
+        let defaults = try #require(UserDefaults(suiteName: "resume-coach-\(UUID().uuidString)"))
+        let coach = ResumeCoach(library: library, defaults: defaults, store: store)
+        coach.load(library.activeID)
+        coach.newChat()
+        #expect(coach.chats.count == 1)
+        coach.draft = "Tighten my summer bullets"
+        coach.newChat()
+        #expect(coach.chats.count == 2)
+        let archive = try #require(store.archive(library.activeID))
+        #expect(archive["version"]?.integerValue == 2)
+        #expect(archive["chats"]?.items?.first?.text("draft") == "Tighten my summer bullets")
+        coach.deleteChat(coach.chats[0].id)
+        coach.deleteChat(coach.chats[0].id)
+        #expect(coach.chats.count == 1)
+    }
+
+    @Test func readsTheWebsArchiveKeepingWhatItDoesntUse() throws {
+        let long = "Rewrite my Harrowgate bullets so they lead with the deal size and the result"
+        let web: JSONValue = .object([
+            "version": .number(2), "activeId": .string("chat-2"),
+            "chats": .array([.object([
+                "id": .string("chat-1"), "createdAt": .string("2026-10-01T12:00:00Z"), "updatedAt": .string("2026-10-01T12:00:00Z"),
+                "draft": .string(""), "scrollTop": .number(120),
+                "messages": .array([
+                    .object(["role": .string("user"), "content": .string(long)]),
+                    .object(["role": .string("assistant"), "content": .string("Here is a stronger version."),
+                             "grade": .object(["score": .number(80)])]),
+                ]),
+            ])]),
+        ])
+        guard case .chats(let chats, let active) = ResumeCoach.saved(web) else {
+            Issue.record("The web's archive should read")
+            return
+        }
+        #expect(active == "chat-1")
+        #expect(chats[0].displayTitle == "Rewrite my Harrowgate bullets so they lead with…")
+        #expect(chats[0].stored["scrollTop"] == .number(120))
+        #expect(chats[0].stored["messages"]?.items?.last?["grade"] == .object(["score": .number(80)]))
+        #expect(ResumeCoach.saved(.object(["version": .number(2), "deleted": .bool(true)])) == .empty)
+        #expect(ResumeCoach.saved(.object(["version": .number(1), "chats": .array([])])) == .unreadable)
     }
 }
