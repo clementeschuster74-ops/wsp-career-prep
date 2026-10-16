@@ -405,6 +405,9 @@ struct ChatListRow: View {
     /// Pins or unpins; nil for study sessions and mocks.
     let pin: (() -> Void)?
     var focus: FocusState<Sidebar.Focus?>.Binding
+    /// The whole title on as many lines as it needs (the AI Coach's Chats sheet, design 98cd0e4);
+    /// the sidebar keeps one line, two at accessibility sizes.
+    var wraps = false
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var hovering = false
@@ -414,7 +417,8 @@ struct ChatListRow: View {
             Text(row.title)
                 .font(.inter(.regular, size: 14, relativeTo: .body))
                 .foregroundStyle(active ? Color.inkStrong : .ink)
-                .lineLimit(dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                .lineLimit(wraps ? nil : dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                .multilineTextAlignment(.leading)
                 .padding(.trailing, pin == nil ? 16 : 44)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(.rect)
