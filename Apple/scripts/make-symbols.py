@@ -9,7 +9,10 @@ marks (MetaIcons.tsx `mark(...)`: the crown, star and weak triangle) and the AI 
 (CoachMark.tsx: its stroked bubble and filled sparkles, in a 32 box), and the Coach bundle's own
 copy, check, share, more, read, stop, branch and regenerate action icons (coach/index.html `kK`,
 Lucide's box and strokes; regenerate in its image's own box and stroke), and the study session's
-concept marks (SessionRail.tsx `ConceptMark`, in a 16 box at the web's fixed strokes).
+concept marks (SessionRail.tsx `ConceptMark`, in a 16 box at the web's fixed strokes), and the
+Resume Builder's own icons (resume-builder/app/assets/figma/*.svg, as `web.rb-<file>`, in their own
+boxes; Regular draws the file's stroke and the other weights scale it as Lucide's do). Each
+`-active` file is its plain twin in another colour, so it isn't a symbol of its own: the view tints.
 
 Writes Apple/App/Assets.xcassets/{Lucide,Phosphor,Web}/<name>.symbolset, used as
 `Image(icon: "lucide.save")`.
@@ -23,6 +26,7 @@ under the outline as it does an SF Symbol's .fill (the web's .icon-duotone, inde
 status icons are Phosphor's fill weight, as the web draws them. A mark's
 `.fill` twin adds its first path filled (the web's `.mark-fill`), for MarkIcon to lay under it."""
 import json
+import math
 import re
 from pathlib import Path
 import shutil
@@ -111,8 +115,12 @@ def outline(elements, box, stroke):
     elements marked `knockout` (drawn in the page colour on the web) cut out."""
     paint = f'fill="none" stroke="black" stroke-width="{stroke}" stroke-linecap="round" stroke-linejoin="round"' if stroke else 'fill="black"'
 
+    def scaled(a):
+        # `weight`: the web's own stroke, drawn at Regular and scaled with the other weights.
+        return a | {"stroke-width": round(float(a["weight"]) * stroke / STROKES[3], 4)} if "weight" in a else a
+
     def shapes(part):
-        body = "".join(f"<{tag} " + " ".join(f'{k}="{v}"' for k, v in a.items() if k not in ("key", "opacity", "knockout")) + "/>" for tag, a in part)
+        body = "".join(f"<{tag} " + " ".join(f'{k}="{v}"' for k, v in scaled(a).items() if k not in ("key", "opacity", "knockout", "weight")) + "/>" for tag, a in part)
         svg = SVG.fromstring(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {box} {box}" {paint}>{body}</svg>')
         return [s.as_cmd_seq() for s in svg.topicosvg(ndigits=4).shapes()]
 
@@ -248,11 +256,52 @@ def concept_marks():
     }
 
 
+def resume_icons():
+    """Each Resume Builder icon's drawn paths: stroked ones keep the file's stroke as their Regular
+    weight, filled ones fill, and a filled shape's strokes are cut out of it (review-warning's
+    exclamation). `back`'s round button chrome (the unnamed paths) is left to the view, and its arrow
+    sits in an 18 box like the other toolbar icons; a box that isn't square (job-chevron's) is
+    centred in a square one."""
+    out = {}
+    for file in sorted((ROOT / "resume-builder/app/assets/figma").glob("*.svg")):
+        if file.stem.endswith("-active"):
+            assert file.with_name(file.stem.removesuffix("-active") + ".svg").exists(), f"{file.name} has no plain twin"
+            continue
+        svg = ET.fromstring(file.read_text())
+        width, height = (float(v) for v in svg.get("viewBox").split()[2:])
+        paths = [p for p in svg.findall(".//{*}path") if (p.get("id") or "").startswith("Vector")]
+        assert paths, f"{file.name} has no Vector paths"
+        if file.stem == "back":
+            width = height = 18
+            for p in paths:
+                p.set("d", SVGPath(d=p.get("d")).move(-9, -9).d)
+        # The Black stroke must stay inside the box: a file drawn closer to its edge than that
+        # (bullet-link, preview, job-chevron) gets the least whole-unit growth that holds it.
+        edges = [SVGPath(d=p.get("d")).bounding_box() for p in paths]
+        margin = min(min(x, y, width - x - w, height - y - h) for x, y, w, h in edges)
+        reach = max((float(p.get("stroke-width", "1")) for p in paths if p.get("fill", "none") == "none"), default=0) * STROKES[-1] / STROKES[3] / 2
+        box = math.ceil(max(width, height) + 2 * max(0, reach - margin))
+        move = f"translate({(box - width) / 2} {(box - height) / 2})"
+        filled = any(p.get("fill", "none") != "none" for p in paths)
+        elements = []
+        for p in paths:
+            a = {"d": p.get("d"), "transform": move}
+            if p.get("fill", "none") != "none":
+                a |= {"fill": "black", "stroke": "none"}
+            else:
+                a |= {"weight": p.get("stroke-width", "1")} | ({"stroke": "black", "knockout": "1"} if filled else {})
+            elements.append(["path", a])
+        name = "web.rb-" + file.stem
+        BOXES[name] = box
+        out[name] = (elements, False)
+    return out
+
+
 def main():
     icons = json.loads(subprocess.check_output(["node", "--input-type=module", "-e", DUMP, json.dumps([LUCIDE, PHOSPHOR, PHOSPHOR_FILL])], cwd=ROOT, text=True))
     symbols = {name: (elements, False) for name, elements in icons.items()}
     symbols |= {f"lucide.{n}.fill": (icons[f"lucide.{n}"], True) for n in LUCIDE_FILL}
-    symbols |= marks() | coach_mark() | coach_actions() | coach_regenerate() | concept_marks()
+    symbols |= marks() | coach_mark() | coach_actions() | coach_regenerate() | concept_marks() | resume_icons()
     contents = {"info": {"author": "xcode", "version": 1}}
     for folder in SOURCES:
         shutil.rmtree(ASSETS / folder, ignore_errors=True)
