@@ -56,12 +56,8 @@ struct SessionPicker: View {
         SwiftUI.Menu {
             Picker("Mode", selection: Binding(get: { value }, set: { onChange($0) })) {
                 ForEach(types, id: \.self) { type in
-                    SwiftUI.Label {
-                        Text(pickerMode(type).name)
-                    } icon: {
-                        Image(icon: pickerMode(type).symbol)
-                    }
-                    .tag(type)
+                    Label(pickerMode(type).name, icon: pickerMode(type).symbol)
+                        .tag(type)
                 }
             }
             .pickerStyle(.inline)

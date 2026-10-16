@@ -1,9 +1,8 @@
 import SwiftUI
 
 // The AI Coach start screen (src/components/coach/CoachStart.tsx, the web's /coach), laid out like
-// a chat app's: the title and the small Chat | Study switch on top; then the greeting with
-// a short list of actions under it, and the composer at the bottom, where it stays in a
-// conversation.
+// a chat app's: the Chat | Study switch in the bar; the greeting centred, a short list of actions
+// above the composer, and the composer at the bottom, where it stays in a conversation.
 //   Chat: the general Coach. Sending, or a starter, opens the Chat with that message (C-06, C-07).
 //   The + menu's Attach question puts a bank question on the composer; sent alone it opens the
 //   Chat about that question, and with words it goes as their first line (C-08, C-09).
@@ -15,30 +14,24 @@ import SwiftUI
 //   the web's own unavailable state (dimmed, "Voice isn't available right now. You can keep
 //   typing."), as the web does where live voice can't run.
 //
-// iPhone presentation, against the web at 375 px: the web's phone header puts "AI Coach" and the
-// role on one row and the switch on a row under them (the Coach mark already drops below 400 px).
-// Natively that header is the system navigation bar: "AI Coach" as the tab root's large title
-// (collapsing on scroll, like the web's page heading), and New conversation as its bar button
-// (the web's phone top bar pencil), then the profile's initials; the role ("Preparing for") is set
-// in Profile and settings, not on this page (clemente, 2026-10-15). The switch keeps its own
-// full-width row at the top of the screen. The greeting, the starters directly
+// Header (clemente, 2026-10-16, after ChatGPT's iOS app: the Coach took too much room): on every
+// width the system bar holds the Chat | Study switch as its centre item (on iPhone after a leading
+// Chats button, CoachChatsSheet.swift), with no visible title
+// ("AI Coach" stays the navigation title for VoiceOver, the back menu and the Mac window), New
+// conversation as its trailing item, then the profile's initials on iPhone; the role ("Preparing
+// for") is set in Profile and settings, not on this page (clemente, 2026-10-15). At accessibility
+// sizes the switch drops back into the page as its first row. The greeting, the starters directly
 // above the composer (within thumb reach), and the composer with the disclaimer under it keep the
 // web's order; the composer sits in the bottom safe-area inset above the tab bar and the keyboard,
 // as every composer does, and the screen scrolls under it when the greeting and rows don't fit
 // (the web's short-screen rule). Nothing is hidden or reordered.
-// iPad and Mac: the web's Laptop L header row (the title with its mark, the switch centred, the
-// role at the end) moved into the system navigation bar, per Apple's guidelines, so the bar and its
-// back button show at every depth: "AI Coach" is the bar title (the window title on the Mac) in
-// place of the in-page h1, the switch is the bar's centre item, and New conversation is its
-// trailing item. At accessibility sizes the switch drops back into the page as its first row. The
-// 760 pt column stays, with the starters just above the composer as on the web.
-// Layout: the page is at least the screen's height, and a Spacer between the greeting and the
-// starters takes what's left (the web's `margin-top: auto`); nothing is measured, so a switch moves
-// nothing above the starters.
-// Native touches: large title on iPhone; New conversation as its own glass bar item; the web's
-// Chat | Study switch (CoachSwitch.tsx, C-02) is the system's segmented control, tinted Bankers'
-// Green, with a selection haptic; on iPad and Mac the title and the switch in the system bar
-// instead of an in-page header row; the composer in the system's safe-area bar, with the scroll
+// iPad and Mac: the 760 pt column stays, with the starters just above the composer as on the web.
+// Layout: the page is at least the screen's height, and Spacers above and below the greeting share
+// what's left, so it sits centred and the starters stay just above the composer (the web's
+// `margin-top: auto`); nothing is measured, so a switch moves nothing below the greeting.
+// Native touches: New conversation as its own glass bar item; the web's Chat | Study switch
+// (CoachSwitch.tsx, C-02) is the system's segmented control in the bar, tinted Bankers' Green,
+// with a selection haptic; the composer in the system's safe-area bar, with the scroll
 // edge effect in place of a painted fade.
 
 /// The AI Coach start screen: the AI Coach destination's root.
@@ -66,6 +59,8 @@ struct CoachStartView: View {
     @State private var visit = 0
     @State private var speech = SpeechRecognizer()
     @State private var viewport: CGFloat = 0
+    /// Kept at the end, so the starters sit on the composer (see `viewport`'s change).
+    @State private var position = ScrollPosition(edge: .bottom)
     @State private var width: CGFloat = 0
     @FocusState private var field: Bool
     /// focusComposer is used once per mount, not on every return to the screen.
@@ -99,8 +94,8 @@ struct CoachStartView: View {
     /// The web's workspace gutter: 12 pt on phones, clamp(28px, 3.5vw, 64px) wider.
     private var gutter: CGFloat { regular ? min(64, max(28, width * 0.035)) : 12 }
 
-    /// iPad and Mac put the switch in the bar, unless the text is at an accessibility size.
-    private var switchInBar: Bool { regular && !typeSize.isAccessibilitySize }
+    /// The switch is the bar's centre item, unless the text is at an accessibility size.
+    private var switchInBar: Bool { !typeSize.isAccessibilitySize }
 
     var body: some View {
         ScrollView {
@@ -123,25 +118,39 @@ struct CoachStartView: View {
         }
         .onScrollGeometryChange(for: CGFloat.self) { geometry in
             geometry.containerSize.height - geometry.contentInsets.top - geometry.contentInsets.bottom
-        } action: { _, height in
+        } action: { old, height in
             viewport = max(0, height)
+            // The keyboard or a growing draft shrinks the room through the bar's inset, which no
+            // scroll anchor follows: the end comes back into view, so the starters keep sitting on
+            // the composer and the greeting scrolls off the top, never a starter cut under the bar.
+            // Only on shrinking, so an interactive keyboard swipe isn't fought while it drags.
+            if height < old { position.scrollTo(edge: .bottom) }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        // Opens at the end too: at large text sizes the page is taller than the screen.
+        .scrollPosition($position)
+        .defaultScrollAnchor(.bottom)
         .scrollDismissesKeyboard(.interactively)
         .safeAreaBar(edge: .bottom, spacing: 0) { dock }
         .background(.page)
         .navigationTitle("AI Coach")
         #if os(iOS)
-        .navigationBarTitleDisplayMode(regular ? .inline : .large)
+        .navigationBarTitleDisplayMode(.inline)
         #endif
         .toolbar {
             if switchInBar {
-                ToolbarItem(placement: .principal) { modeSwitch.fixedSize() }
+                // The prototype's 148 pt capsule (design bb5510e), after ChatGPT's Chat | Work switch.
+                ToolbarItem(placement: .principal) { modeSwitch.frame(width: 148) }
             }
             if let newConversation {
                 NewConversationItem(action: newConversation)
             }
             #if os(iOS)
+            // iPhone: Chats leading, where ChatGPT keeps its sidebar (design bb5510e); iPad and Mac
+            // have the system sidebar.
+            if !regular {
+                ToolbarItem(placement: .topBarLeading) { CoachChatsButton(onOpenLesson: onOpenLesson) }
+            }
             // The tab root's profile initials on iPhone, a fixed space after New conversation.
             if !regular {
                 ToolbarSpacer(.fixed, placement: .primaryAction)
@@ -149,6 +158,12 @@ struct CoachStartView: View {
             }
             #endif
         }
+        #if os(iOS)
+        // iPhone: while the field is focused the tab bar gets out of the way; letting the field go
+        // (the keyboard swiped down) brings it back with the draft kept (clemente, 2026-10-16: "make
+        // the bottom bar disappear, and if you need it should open up").
+        .toolbarVisibility(!regular && field ? .hidden : .automatic, for: .tabBar)
+        #endif
         .environment(\.coachActionsRise, rise)
         .composerFileImporter(isPresented: $importing, files: $files, text: text, notice: $notice, field: $field)
         .task {
@@ -166,6 +181,7 @@ struct CoachStartView: View {
         // remembered tab and type.
         .onDisappear {
             speech.stop()
+            field = false
             rise = true
             visit += 1
             draft = ""
@@ -194,9 +210,11 @@ struct CoachStartView: View {
 
     // MARK: Greeting and actions (C-05, C-06)
 
-    /// The greeting under the header, the actions just above the composer (`margin-top: auto`).
+    /// The greeting centred in the room above the actions, which sit just above the composer, as in
+    /// ChatGPT's app (clemente, 2026-10-16).
     private var intro: some View {
         VStack(alignment: .leading, spacing: 0) {
+            Spacer(minLength: 0)
             CoachGreeting(mode: mode, role: roles.role)
             Spacer(minLength: 0)
             actions
@@ -206,7 +224,7 @@ struct CoachStartView: View {
         .frame(maxWidth: .infinity)
     }
 
-    /// The greeting's distance below the header (`padding-top: 32px`).
+    /// The greeting's least distance below the header (`padding-top: 32px`).
     nonisolated static let introTop: CGFloat = 32
 
     @ViewBuilder private var actions: some View {
@@ -353,7 +371,12 @@ struct CoachStartView: View {
         // Read the words before stopping: `text` reads the draft once listening ends.
         let text = self.text
         speech.stop()
-        switch Self.outcome(mode: mode, text: text, files: files, attached: attached, in: catalog) {
+        let outcome = Self.outcome(mode: mode, text: text, files: files, attached: attached, in: catalog)
+        // A send that opens another screen lets go of the field first: a focus left set while the
+        // Chat is pushed came back stale, and the next tap raised the keyboard without its inset
+        // (P-85). A notice keeps the student typing here.
+        if case .notice = outcome {} else { field = false }
+        switch outcome {
         case .notice(let message):
             notice = message
         case .coach(let request):

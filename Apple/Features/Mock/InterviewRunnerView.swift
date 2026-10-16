@@ -31,7 +31,8 @@ import SwiftUI
 //   programmatic focus either, so the interviewer's question stays visible. After an answer it gets
 //   focus back only if it had it.
 // - Results scroll as one column, as the web's do below 640 px ("What went well" above "What to work
-//   on").
+//   on"); New mock interview sits under the scroll in the system's bottom bar, not after the last
+//   question (design a30ca92).
 // iPad and Mac follow Laptop L: an 820 pt stage, the summary's two lists side by side.
 // Native touches: the system back button with its long-press history; End as a system toolbar
 // button; the round counter as the navigation subtitle; on iPhone the tab bar hides while the
@@ -764,24 +765,32 @@ private struct InterviewResults: View {
                     eachQuestion(answers)
                         .padding(.top, 40)
                 }
-                Button(action: onNew) {
-                    HStack(spacing: 16) {
-                        Text("New mock interview")
-                        Image(systemName: "arrow.right")
-                            .font(.system(size: 15, weight: .medium))
-                            .accessibilityHidden(true)
-                    }
-                }
-                // `.interview-primary`: the Bankers' Green pill with an arrow.
-                .pillButton(.brand)
-                .padding(.top, 32)
             }
             .frame(maxWidth: 820, alignment: .leading)
-            .padding(.bottom, 64)
+            .padding(.bottom, 32)
             .frame(maxWidth: .infinity)
             .padding(.horizontal, gutter)
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        // The page's one action stays in reach under the scroll, with the system scroll edge
+        // effect behind it, in place of the web's button after the last question (design a30ca92,
+        // clemente 2026-10-16).
+        .safeAreaBar(edge: .bottom, spacing: 0) {
+            Button(action: onNew) {
+                HStack(spacing: 16) {
+                    Text("New mock interview")
+                    Image(icon: "lucide.arrow-right")
+                        .font(.system(size: 15, weight: .medium))
+                        .accessibilityHidden(true)
+                }
+            }
+            // `.interview-primary`: the Bankers' Green pill with an arrow.
+            .pillButton(.brand)
+            .frame(maxWidth: 820, alignment: .leading)
+            .frame(maxWidth: .infinity)
+            .padding(.horizontal, gutter)
+            .padding(.vertical, 12)
+        }
         .background(.page)
         .coachBreadcrumb(.mock, current: "Results")
     }

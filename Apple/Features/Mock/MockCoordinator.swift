@@ -19,11 +19,13 @@ import SwiftUI
 // stack in its long-press list, the Mock chip and "Setup" as the title (the Mac's window title).
 // "AI Coach" is the AI Coach tab or sidebar item.
 // iPhone presentation, against the web at 375 px (shot mobile/35-mock-new): the web's phone order:
-// the coordinator's lines and the student's bubbles, then the open question's card, then "Type
-// instead". The card is docked in the bottom bar, in thumb reach, rather than at the end of the
-// page (native spec, Mock interviews; web-fixes row). As on the web the card replaces the composer;
-// "Type instead" (or "Something else" in the card) swaps in the composer, which rides above the
-// keyboard in the same bar with "Show choices" over it. Nothing is hidden or reordered. iPad and Mac
+// the coordinator's lines and the student's bubbles, then the open question's card. The card is
+// docked in the bottom bar, in thumb reach, rather than at the end of the page (native spec, Mock
+// interviews; web-fixes row). As on the web the card replaces the composer;
+// the card's "Something else" swaps in the composer, which rides above the keyboard in the same bar,
+// and "Show choices" in the composer's + menu (or sending) brings the card back. The web's "Type
+// instead" / "Show choices" pill is not drawn: "Something else" already does what it did (the design
+// prototype, 2026-10-16; Navigation changes in Apple/docs/web-fixes.md). iPad and Mac
 // follow Laptop L (laptop-l/35-mock-new): the thread in an 820 pt column, and the card docked above
 // the composer at the bottom, both always shown (no switch). On every width, at accessibility text
 // sizes or when the card is taller than 60% of the screen, the card goes into the page flow
@@ -587,7 +589,7 @@ private struct MockSetupScreen: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var audio = ConversationVoice()
-    /// On a phone the open card replaces the composer; "Type instead" swaps them.
+    /// On a phone the open card replaces the composer; "Something else" and "Show choices" swap them.
     @State private var ownWords = false
     @State private var width: CGFloat = 0
     /// The screen's height without the keyboard, so raising it can't move the card out of the bar.
@@ -630,7 +632,6 @@ private struct MockSetupScreen: View {
                         // The web's dock in the page: 12 above, 16 below.
                         VStack(spacing: 0) {
                             card.id(Self.cardID)
-                            if swaps { switchButton.padding(.bottom, 8) }
                         }
                         .padding(.top, 12)
                         .padding(.bottom, 16)
@@ -734,35 +735,8 @@ private struct MockSetupScreen: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { cardHeight = $0 }
     }
 
-    private var switchButton: some View {
-        Button {
-            let wasOwnWords = ownWords
-            ownWords.toggle()
-            // Focus follows the swap: into the composer, or back to the card (which takes the
-            // keyboard once the composer lets it go).
-            if wasOwnWords { field = false } else { Task { field = true } }
-        } label: {
-            // `.mock-dock-switch`: 13.5 pt Muted, its 16 px icon at stroke 1.75.
-            Label {
-                Text(ownWords ? "Show choices" : "Type instead")
-                    .font(.inter(.regular, size: 13.5, relativeTo: .footnote))
-            } icon: {
-                Image(systemName: ownWords ? "checklist" : "keyboard")
-                    .font(.system(size: 15, weight: .regular))
-            }
-            .labelStyle(.titleAndIcon)
-            .foregroundStyle(.muted)
-        }
-        // The app's quiet text button.
-        .pillButton(.quiet)
-        // The web's `aria-expanded`: whether the composer is open for an answer in own words.
-        .accessibilityValue(ownWords ? "Expanded" : "Collapsed")
-        .frame(maxWidth: .infinity, alignment: .trailing)
-    }
-
-    /// iPad and Mac: the composer and the docked card. iPhone: the docked card with "Type
-    /// instead", or, while it's in use, the composer with "Show choices" over it; with the card in
-    /// the page and the composer not in use, nothing.
+    /// iPad and Mac: the composer and the docked card. iPhone: the docked card, or, while it's in
+    /// use, the composer; with the card in the page and the composer not in use, nothing.
     @ViewBuilder private var dock: some View {
         if !swaps || inOwnWords || docked {
             dockContent
@@ -773,7 +747,6 @@ private struct MockSetupScreen: View {
         let typing = swaps && inOwnWords
         return VStack(spacing: 0) {
             if docked && !typing { card }
-            if swaps { switchButton.padding(.bottom, 8) }
             if !swaps || typing { composer }
         }
         .frame(maxWidth: 820)
@@ -797,11 +770,7 @@ private struct MockSetupScreen: View {
             level: { audio.speech.level() },
             onDictate: { audio.onDictate() },
             onVoice: { audio.onVoice() },
-            actions: [
-                ComposerAction(icon: "lucide.sliders-horizontal", label: "Adjust interview setup") {
-                    model.adjust()
-                }
-            ],
+            actions: composerActions,
             error: audio.speech.error,
             voiceActive: audio.voiceActive,
             voiceMicOff: audio.voiceMicOff,
@@ -809,6 +778,21 @@ private struct MockSetupScreen: View {
             onEndVoice: { audio.onEndVoice() },
             mode: AnyView(ModeLabel(mode: .mock))
         )
+    }
+
+    /// "Adjust interview setup", then on a phone, while the composer took the card's place by a tap
+    /// (not voice or dictation, which hold it), "Show choices" (M-20, the web's switch's icon).
+    private var composerActions: [ComposerAction] {
+        var actions = [
+            ComposerAction(icon: "lucide.sliders-horizontal", label: "Adjust interview setup") { model.adjust() }
+        ]
+        if swaps && ownWords && !audio.voiceActive && !dictating {
+            actions.append(ComposerAction(icon: "lucide.list-checks", label: "Show choices") {
+                ownWords = false
+                field = false
+            })
+        }
+        return actions
     }
 
     private func send() {
