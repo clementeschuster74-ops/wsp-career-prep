@@ -57,6 +57,8 @@ struct CoachStartView: View {
     @State private var rise = true
     /// Bumped on leaving, so coming back is a first view again (the web remounts CoachStart).
     @State private var visit = 0
+    /// Which of Chat's headings this visit shows: picked once, again on leaving, never while shown.
+    @State private var greeting = Int.random(in: 0..<5)
     @State private var speech = SpeechRecognizer()
     @State private var viewport: CGFloat = 0
     /// Kept at the end, so the starters sit on the composer (see `viewport`'s change).
@@ -75,6 +77,7 @@ struct CoachStartView: View {
     @Environment(Router.self) private var router
     @Environment(CoachBridge.self) private var bridge
     @Environment(RoleStore.self) private var roles
+    @Environment(LearnerStore.self) private var learner
     @Environment(\.isRegularWidth) private var regular
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.shellNewConversation) private var newConversation
@@ -139,8 +142,9 @@ struct CoachStartView: View {
         #endif
         .toolbar {
             if switchInBar {
-                // The prototype's 148 pt capsule (design bb5510e), after ChatGPT's Chat | Work switch.
-                ToolbarItem(placement: .principal) { modeSwitch.frame(width: 148) }
+                // After ChatGPT's Chat | Work switch, centred in the bar: 136 pt leaves room
+                // between Chats and New chat, so the bar never pushes it off centre.
+                ToolbarItem(placement: .principal) { modeSwitch.frame(width: 136) }
             }
             if let newConversation {
                 NewConversationItem(action: newConversation)
@@ -184,6 +188,7 @@ struct CoachStartView: View {
             field = false
             rise = true
             visit += 1
+            greeting = Int.random(in: 0..<5)
             draft = ""
             notice = ""
             picking = false
@@ -215,7 +220,7 @@ struct CoachStartView: View {
     private var intro: some View {
         VStack(alignment: .leading, spacing: 0) {
             Spacer(minLength: 0)
-            CoachGreeting(mode: mode, role: roles.role)
+            CoachGreeting(mode: mode, role: roles.role, askHeading: askHeading)
             Spacer(minLength: 0)
             actions
         }
@@ -224,13 +229,18 @@ struct CoachStartView: View {
         .frame(maxWidth: .infinity)
     }
 
+    private var askHeading: String {
+        let lines = CoachMode.askHeadings(name: learner.learner.name)
+        return lines[greeting % lines.count]
+    }
+
     /// The greeting's least distance below the header (`padding-top: 32px`).
     nonisolated static let introTop: CGFloat = 32
 
     @ViewBuilder private var actions: some View {
         Group {
             if tab == .chat {
-                ActionList(title: "Suggestions", hideTitle: true, arrangement: .row) {
+                ActionList(title: "Suggestions", hideTitle: true) {
                     ActionRow(icon: "list.clipboard", title: "Build a prep plan") {
                         bridge.openCoach(.ask(text: Self.prepPlan(roles.role)))
                     }
@@ -479,40 +489,32 @@ extension EnvironmentValues {
     @Entry var coachActionsRise: Bool = false
 }
 
-/// A short list of actions above the composer, like ChatGPT's starters (design 98cd0e4): a 13 pt
-/// heading with an optional action at its end (Study's See all), then the actions as quiet chips:
-/// Chat's three share one row (`.row`), Study's and Mock's scroll sideways (`.rail`), and at
-/// accessibility sizes they stack in a column so none is cut at the screen's edge. A row's chips
-/// share the tallest one's height, so no title is clipped. `hideTitle` names it for VoiceOver only,
-/// when the chips speak for themselves; `empty` replaces the chips with a line (no match). It fades
-/// in when it appears; on the start screen's first view its chips also rise in turn.
+/// A short list of actions above the composer, as ChatGPT's starters (clemente, 2026-10-16: "lines
+/// stack on top of each other with the most useful at the top, make the lines a little thicker"):
+/// a 13 pt heading with an optional action at its end (Study's See all), then one line per action,
+/// stacked, no fills or borders. `hideTitle` names it for VoiceOver only, when the lines speak for
+/// themselves; `empty` replaces the lines with a sentence (no match). It fades in when it appears;
+/// on the start screen's first view its lines also rise in turn.
 struct ActionList<Rows: View, Action: View>: View {
-    enum Arrangement { case row, rail }
-
     let title: String
     let hideTitle: Bool
-    let arrangement: Arrangement
     let empty: String?
     let rows: Rows
     let action: Action
 
     @Environment(\.coachActionsRise) private var rise
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @ScaledMetric(relativeTo: .body) private var chipWidth: CGFloat = 175
     @State private var entered = false
 
     init(
         title: String,
         hideTitle: Bool = false,
-        arrangement: Arrangement = .rail,
         empty: String? = nil,
         @ViewBuilder rows: () -> Rows,
         @ViewBuilder action: () -> Action
     ) {
         self.title = title
         self.hideTitle = hideTitle
-        self.arrangement = arrangement
         self.empty = empty
         self.rows = rows()
         self.action = action()
@@ -544,9 +546,8 @@ struct ActionList<Rows: View, Action: View>: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else {
                 Group(subviews: rows) { subviews in
-                    let chips = ForEach(Array(subviews.enumerated()), id: \.element.id) { index, row in
+                    ForEach(Array(subviews.enumerated()), id: \.element.id) { index, row in
                         row
-                            .frame(width: arrangement == .rail && !typeSize.isAccessibilitySize ? chipWidth : nil)
                             .opacity(rise && !entered ? 0 : 1)
                             .offset(y: rise && !entered && !reduceMotion ? 8 : 0)
                             .animation(
@@ -554,25 +555,6 @@ struct ActionList<Rows: View, Action: View>: View {
                                     .delay(Double(index) * 0.03),
                                 value: entered
                             )
-                    }
-                    // Each arrangement is held at its ideal height, so a chip's flexible frame
-                    // takes the tallest chip's height, not the page's spare room.
-                    if typeSize.isAccessibilitySize {
-                        VStack(spacing: 8) { chips }
-                            .fixedSize(horizontal: false, vertical: true)
-                    } else if arrangement == .row {
-                        HStack(alignment: .top, spacing: 8) { chips }
-                            .fixedSize(horizontal: false, vertical: true)
-                    } else {
-                        ScrollView(.horizontal) {
-                            HStack(alignment: .top, spacing: 8) { chips }
-                                .fixedSize(horizontal: false, vertical: true)
-                                .scrollTargetLayout()
-                        }
-                        .scrollTargetBehavior(.viewAligned)
-                        .scrollIndicators(.hidden)
-                        // Chips scroll past the page's gutter to the screen's edge.
-                        .scrollClipDisabled()
                     }
                 }
             }
@@ -587,21 +569,14 @@ struct ActionList<Rows: View, Action: View>: View {
 }
 
 extension ActionList where Action == EmptyView {
-    init(
-        title: String,
-        hideTitle: Bool = false,
-        arrangement: Arrangement = .rail,
-        empty: String? = nil,
-        @ViewBuilder rows: () -> Rows
-    ) {
-        self.init(title: title, hideTitle: hideTitle, arrangement: arrangement, empty: empty, rows: rows) { EmptyView() }
+    init(title: String, hideTitle: Bool = false, empty: String? = nil, @ViewBuilder rows: () -> Rows) {
+        self.init(title: title, hideTitle: hideTitle, empty: empty, rows: rows) { EmptyView() }
     }
 }
 
-/// One action as a chip (`.coach-act`, design 98cd0e4): a 20 pt muted icon above the title (beside
-/// it at accessibility sizes), a meta line under the title, Bankers' Green for a suggestion and
-/// muted for work in progress, on a flat Row fill with 18 pt corners and no border. Titles wrap
-/// rather than truncate.
+/// One action as a line (ChatGPT's starter rows, a little thicker): a 20 pt muted icon, the title
+/// in 16 pt, wrapping rather than truncating, and a meta line under it, Bankers' Green for a
+/// suggestion and muted for work in progress; at least 56 pt tall, with the system's press.
 struct ActionRow: View {
     /// An `Image(icon:)` name: an SF Symbol, or the web's own Lucide glyph.
     let icon: String
@@ -610,7 +585,6 @@ struct ActionRow: View {
     let suggestion: Bool
     let action: () -> Void
 
-    @Environment(\.dynamicTypeSize) private var typeSize
     @ScaledMetric(relativeTo: .body) private var iconSize: CGFloat = 20
 
     init(
@@ -628,20 +602,17 @@ struct ActionRow: View {
     }
 
     var body: some View {
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(HStackLayout(alignment: .center, spacing: 12))
-            : AnyLayout(VStackLayout(alignment: .leading, spacing: 6))
         Button(action: action) {
-            layout {
+            HStack(spacing: 14) {
                 // Lucide at stroke 2 is SF medium.
                 Image(icon: icon)
                     .font(.system(size: iconSize, weight: .medium))
                     .foregroundStyle(.iconMuted)
-                    .frame(width: iconSize, height: iconSize)
+                    .frame(width: iconSize)
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title)
-                        .font(.custom(TextStyle.Weight.medium.postScriptName, size: 15, relativeTo: .body))
+                        .font(.custom(TextStyle.Weight.regular.postScriptName, size: 16, relativeTo: .body))
                         .foregroundStyle(.inkStrong)
                     if let meta {
                         Text(meta)
@@ -651,26 +622,18 @@ struct ActionRow: View {
                 }
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.vertical, 12)
+            .padding(.vertical, 8)
             .padding(.horizontal, 14)
-            .frame(minHeight: 60)
+            .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
+            .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         }
-        .buttonStyle(ActionChipStyle())
+        // The system's press, focus effect and (iPad) pointer highlight.
+        .buttonStyle(.borderless)
         #if os(iOS)
         .hoverEffect(.highlight)
         #endif
-    }
-}
-
-/// The chip's flat fill, a shade darker while pressed (`.coach-act:active`); only the fill changes.
-private struct ActionChipStyle: ButtonStyle {
-    func makeBody(configuration: Configuration) -> some View {
-        let shape = RoundedRectangle(cornerRadius: 18, style: .continuous)
-        configuration.label
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(configuration.isPressed ? Color.tab : Color.row, in: shape)
-            .contentShape(shape)
     }
 }
 
