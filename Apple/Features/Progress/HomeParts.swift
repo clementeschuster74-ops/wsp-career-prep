@@ -48,7 +48,9 @@ struct RoleLine: View {
             }
             .font(.inter(.medium, size: 13, relativeTo: .footnote))
             .foregroundStyle(.muted)
-            .headerHitArea()
+            // A real 44 pt target: a list hit-tests a row only inside its own bounds.
+            .frame(minHeight: 44, alignment: .leading)
+            .contentShape(.rect)
         }
         .buttonStyle(.borderless)
         .accessibilityLabel("Preparing for \(roles.role)")
@@ -102,7 +104,8 @@ struct RecentActivity: View {
                 } label: {
                     Text("See all")
                         .textStyle(.label)
-                        .headerHitArea()
+                        .frame(minHeight: 44)
+                        .contentShape(.rect)
                 }
                 .buttonStyle(.borderless)
                 .tint(.brand)
