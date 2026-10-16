@@ -453,9 +453,9 @@ import AppKit
         }?.id
     }
 
-    /// The history the Coach is sent: each turn's newest version.
-    nonisolated static func latestVersions(_ messages: [CoachChats.Message]) -> [CoachChats.Message] {
-        turns(messages).compactMap(\.versions.last)
+    /// The history the Coach is sent: each turn's newest version, the turns grouped as on screen.
+    nonisolated static func latestVersions(_ messages: [CoachChats.Message], inherited: Int? = nil) -> [CoachChats.Message] {
+        turns(messages, inherited: inherited).compactMap(\.versions.last)
     }
 
     /// Whether Retry can help after this ending.
@@ -472,7 +472,8 @@ import AppKit
         guard let thread = chats.thread(id), let i = thread.messages.firstIndex(where: { $0.id == user.id }) else { return }
         let request = CoachAPI.request(
             threadId: id, messageId: user.id, message: user.content,
-            earlier: Self.latestVersions(Array(thread.messages[..<i])), context: context,
+            earlier: Self.latestVersions(Array(thread.messages[..<i]), inherited: thread.branchOrigin?.inheritedMessageCount),
+            context: context,
             catalogVersion: catalogVersion, studentContext: studentContext())
         turn += 1
         let mine = turn
@@ -729,8 +730,9 @@ struct ChatView: View {
                 let originAfter = ChatModel.originTurn(turns, origin)
                 ForEach(turns) { turn in
                     let last = turn.role == .assistant && turn.id == turns.last?.id
-                    // A reply being regenerated gives way to the new one streaming in below.
-                    if !(last && model.replying) {
+                    // A reply being regenerated gives way to the new one streaming in below, except a
+                    // branch's last copied reply: as in the bundle, the new one is a turn of its own.
+                    if !(last && model.replying && turn.id != originAfter) {
                         let index = min(shownVersion[turn.id] ?? turn.versions.count - 1, turn.versions.count - 1)
                         let message = turn.versions[index]
                         MessageRow(
