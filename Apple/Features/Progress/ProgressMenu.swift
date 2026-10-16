@@ -40,7 +40,10 @@ struct ProgressMenu: View {
             }
             // Native only: the same file through the share sheet (AirDrop, Mail, Messages), so a
             // backup can go straight to another device (FEATURES SYS-02).
-            ShareLink(item: ProgressBackup(store: progress), preview: SharePreview("Progress backup")) {
+            ShareLink(
+                item: ProgressBackup(store: progress),
+                preview: SharePreview(Self.fileStem(at: .now) + ".json", image: Image(systemName: "doc.text"))
+            ) {
                 Label("Share backup…", icon: "square.and.arrow.up")
             }
             Button {
