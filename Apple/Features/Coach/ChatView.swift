@@ -1112,7 +1112,7 @@ struct MessageRow: View {
     private var versions: some View {
         HStack(spacing: 0) {
             Button { onVersion(version - 1) } label: {
-                actionIcon("lucide.chevron-left")
+                actionIcon("web.chevron-left")
             }
             .buttonStyle(.borderless)
             .disabled(version == 0)
@@ -1123,7 +1123,7 @@ struct MessageRow: View {
                 .monospacedDigit()
                 .foregroundStyle(.muted)
             Button { onVersion(version + 1) } label: {
-                actionIcon("lucide.chevron-right")
+                actionIcon("web.chevron-right")
             }
             .buttonStyle(.borderless)
             .disabled(version == versionCount - 1)
@@ -1144,17 +1144,25 @@ struct MessageRow: View {
     }
 
     /// A response as plain words, for Share and Read aloud: the Markdown's inline marks, heading
-    /// hashes, bullets and code fences dropped, its line breaks and list numbers kept.
+    /// hashes, bullets and code fences dropped, math as text (`CoachMath`), its line breaks and list
+    /// numbers kept.
     nonisolated static func plain(_ markdown: String) -> String {
+        var inMath = false
         let lines = markdown.components(separatedBy: "\n").compactMap { line -> String? in
             let t = line.trimmingCharacters(in: .whitespaces)
             if t.hasPrefix("```") { return nil }
+            if t == "$$" {
+                inMath.toggle()
+                return nil
+            }
+            if inMath { return CoachMath.text(t) }
+            if let tex = CoachMath.display(t) { return CoachMath.text(tex) }
             var rest = Substring(t)
             if let r = rest.range(of: #"^(#{1,6}|[-*+])\s+"#, options: .regularExpression) {
                 rest = rest[r.upperBound...]
             }
             return (try? AttributedString(
-                markdown: String(rest), options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
+                markdown: CoachMath.inline(String(rest)), options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace)))
                 .map { String($0.characters) } ?? String(rest)
         }
         return lines.joined(separator: "\n").trimmingCharacters(in: .whitespacesAndNewlines)
