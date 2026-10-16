@@ -272,8 +272,11 @@ the system. The desk is flat: depth on content is tonal (Paper, Surface, Row, Ta
 where surfaces meet. The question card keeps the website's soft two-layer lift; nothing else on the
 desk carries a resting shadow.
 
-**The Glass-Is-Chrome Rule.** Liquid Glass only on system chrome. Never on cards, panels, rows or the
-composer, and never hand-rolled with blur on content.
+**The Glass-Is-Chrome Rule.** Liquid Glass only on system chrome: the tab bar, toolbars and their
+items, system sheets and popovers. Content uses the website's flat surfaces (Card with Card Border,
+`outlineButton`, `pillButton`): no `.glassEffect`, `GlassEffectContainer`, or `.glass` or
+`.glassProminent` button styles on cards, panels, rows, the composer or any button in the page, and
+never hand-rolled with blur on content.
 
 ## Shapes
 

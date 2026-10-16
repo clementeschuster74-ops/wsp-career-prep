@@ -819,6 +819,8 @@ struct QuestionBankView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    @ScaledMetric(relativeTo: .footnote) private var toggleIcon: CGFloat = 14
+
     @ViewBuilder private var stateToggles: some View {
         ForEach(QuestionMeta.TAGS, id: \.id) { option in
             let ui = TagUI.of(option.id)
@@ -848,7 +850,8 @@ struct QuestionBankView: View {
             picks += 1
             toggle()
         })) {
-            Label { Text(verbatim: label) } icon: { image }
+            // The web's 14 px icon at a 1.75 stroke, not the label's size and weight.
+            Label { Text(verbatim: label) } icon: { image.font(.system(size: toggleIcon, weight: .regular)) }
                 .labelStyle(.chip)
                 .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
                 .contentTransition(.symbolEffect(.replace))
