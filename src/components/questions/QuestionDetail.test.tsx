@@ -244,3 +244,27 @@ test('a behavioral answer is coaching on how to answer, not an answer to give', 
   expect(screen.getByRole('button', { name: /^How to answer/, hidden: true })).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /^Full answer/, hidden: true })).toBeNull()
 })
+
+test('a drilled question says how the last drill went, with every past attempt one tap away', async () => {
+  const user = userEvent.setup()
+  const { recordDrill, resetProgress } = await import('@/data/progress')
+  resetProgress()
+  const id = questionByNumber('ACC-5')!.id
+  recordDrill(id, {
+    verdict: 'needs-work',
+    points: ['missed', 'missed', 'hit'],
+    takeaway: 'Missed the tax shield.',
+  })
+  recordDrill(id, { verdict: 'almost', points: ['hit', 'hit', 'missed'] })
+  renderWith()
+  expect(screen.getByText('Almost There last time.')).toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Reveal answer' }))
+  await user.click(screen.getByRole('button', { name: /^2 past attempts/ }))
+  const past = within(screen.getByRole('region', { name: 'Past attempts' }))
+  const rows = past.getAllByRole('listitem')
+  expect(rows).toHaveLength(2)
+  // Newest first
+  expect(rows[0]).toHaveTextContent('Almost There')
+  expect(rows[1]).toHaveTextContent(/Shaky.*Missed the tax shield\./)
+  resetProgress()
+})
