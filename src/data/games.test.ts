@@ -85,6 +85,10 @@ test('cue words that give the order away are stripped from the steps', () => {
   expect(withoutCue('Add that it depends on the cost of capital')).toBe(
     'It depends on the cost of capital',
   )
+  expect(withoutCue('Income statement first: pre-tax income down $10.')).toBe(
+    'Income statement: pre-tax income down $10.',
+  )
+  expect(withoutCue('Balance sheet last: it balances.')).toBe('Balance sheet: it balances.')
   expect(withoutCue('State the formula')).toBe('State the formula')
 })
 
