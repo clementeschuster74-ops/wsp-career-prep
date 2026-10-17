@@ -85,9 +85,10 @@ export function VoiceView({
 
       {line !== undefined && (
         <p
-          // Focusable so a long line can be scrolled from the keyboard
+          // Focusable so a long line can be scrolled from the keyboard. A longer line fades at either
+          // edge instead of being cut mid-line; at its start and end the text clears the fades.
           tabIndex={0}
-          className="mt-[clamp(4px,2dvh,16px)] max-h-[4.5lh] min-h-[4.5lh] w-full max-w-[64ch] shrink-0 overflow-y-auto text-center text-[14px] leading-[1.5] text-muted"
+          className="mt-[clamp(4px,2dvh,16px)] max-h-[4.5lh] min-h-[4.5lh] w-full max-w-[64ch] shrink-0 overflow-y-auto [mask-image:linear-gradient(transparent,#000_0.5lh,#000_calc(100%-1lh),transparent)] pt-[0.5lh] pb-[1lh] text-center text-[14px] leading-[1.5] text-muted"
         >
           {line}
         </p>
