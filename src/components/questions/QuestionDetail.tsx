@@ -7,6 +7,7 @@ import {
   EyeOff,
   FileText,
   Flag,
+  History,
   Keyboard,
   ListOrdered,
   ListPlus,
@@ -38,11 +39,14 @@ import {
   recordReveal,
   setNote,
   toggleStar,
+  scoreBandOf,
   toggleTag,
   useProgress,
+  type DrillRecord,
   type MyQuestion,
 } from '@/data/progress'
-import { TAGS } from '@/data/questionMeta'
+import { TAGS, bandLabel, bandOf, type ScoreBand } from '@/data/questionMeta'
+import { outOf10 } from '@/data/drill'
 import { DIFFICULTIES, numberOf, type Question } from '@/data/questions'
 import { BEHAVIORAL } from '@/data/mock'
 import { findLesson } from '@/data/sessions'
@@ -57,7 +61,15 @@ import { brandButton, quietButton } from '@/components/shared/buttons'
 import { AnswerText } from './AnswerText'
 import { CoachMark } from '@/components/shared/CoachMark'
 import { DrillPanel } from './DrillPanel'
-import { DifficultyIcon, StarIcon, TAG_UI, ToggleChip, Tooltip, Wordings } from './MetaIcons'
+import {
+  DifficultyIcon,
+  ScoreDot,
+  StarIcon,
+  TAG_UI,
+  ToggleChip,
+  Tooltip,
+  Wordings,
+} from './MetaIcons'
 import { KeyPointList } from './KeyPoints'
 import { ReportDialog } from './ReportProblem'
 import { MyQuestionDialog } from './MyQuestionDialog'
@@ -140,8 +152,15 @@ export function QuestionDetail({
   // wordings open on request, each for the question on screen.
   const [fullFor, setFullFor] = useState<string | null>(null)
   const [waysFor, setWaysFor] = useState<string | null>(null)
+  const [pastFor, setPastFor] = useState<string | null>(null)
   const full = fullFor === x.id
   const ways = waysFor === x.id
+  const past = pastFor === x.id
+  const pastId = useId()
+  // How the latest drill went, and every saved attempt (the last six), newest first.
+  const lastDrill = progress.drills[x.id]
+  const band = scoreBandOf(lastDrill)
+  const attempts = [...(lastDrill?.attempts ?? [])].filter((a) => a.points.length).reverse()
   const fullId = useId()
   // The student's private note, written from the … menu; shown with the answer.
   const note = progress.notes[x.id] ?? ''
@@ -313,6 +332,7 @@ export function QuestionDetail({
             >
               {x.q}
             </h1>
+            {band !== 'none' && <LastDrill band={band} record={lastDrill} />}
           </div>
 
           <div
@@ -353,7 +373,27 @@ export function QuestionDetail({
                       controls={wordingsId}
                     />
                   )}
+                  {attempts.length > 0 && (
+                    <ToggleChip
+                      icon={History}
+                      label={`${attempts.length} past ${attempts.length === 1 ? 'attempt' : 'attempts'}`}
+                      open={past}
+                      onToggle={() => setPastFor(past ? null : x.id)}
+                      controls={pastId}
+                    />
+                  )}
                 </div>
+                {attempts.length > 0 && (
+                  <div
+                    id={pastId}
+                    className="answer-reveal"
+                    data-open={past}
+                    aria-hidden={!past}
+                    inert={!past}
+                  >
+                    <PastAttempts attempts={attempts} question={x.q} />
+                  </div>
+                )}
                 <div
                   id={fullId}
                   className="answer-reveal"
@@ -1140,6 +1180,66 @@ function BrowsingLine({
         </>
       )}
     </div>
+  )
+}
+
+// Above the card's actions once it's been drilled, in line with them: how the latest drill went and, when the AI scored it,
+// what it missed (in general terms, never the answer), which is what to work on this time.
+function LastDrill({ band, record }: { band: ScoreBand; record?: DrillRecord }) {
+  const last = record?.attempts?.at(-1)
+  const takeaway = last?.takeaway?.trim()
+  const when = new Date(last?.at ?? record?.at ?? 0).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+  })
+  const [lead, rest] =
+    band === 'shaky'
+      ? ['Shaky last time.', takeaway || 'Drill it again to firm it up.']
+      : band === 'almost'
+        ? ['Almost There last time.', takeaway || 'One more clean run nails it.']
+        : [`You nailed this on ${when}.`, 'Drill it again anytime to keep it fresh.']
+  return (
+    <p className="mb-4 flex max-w-[560px] items-baseline gap-2 text-left text-[14px] leading-snug text-card-body">
+      <ScoreDot band={band} />
+      <span>
+        <span className="font-medium text-ink-strong">{lead}</span> {rest}
+      </span>
+    </p>
+  )
+}
+
+// Every saved attempt, newest first: when, how it went, and what it missed.
+function PastAttempts({
+  attempts,
+  question,
+}: {
+  attempts: DrillRecord['attempts'] & {}
+  question: string
+}) {
+  return (
+    <section aria-label="Past attempts" className="answer-reveal-body max-w-[66ch]">
+      <h2 className="question-card-label pt-5">Past attempts</h2>
+      <ol className="mt-2.5 divide-y divide-card-border">
+        {attempts.map((a) => (
+          <li key={a.at} className="flex gap-3 py-2.5 text-[14px] leading-snug">
+            <span className="w-14 shrink-0 text-muted tabular-nums">
+              {new Date(a.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+            </span>
+            <span className="min-w-0">
+              <span className="flex items-center gap-1.5 font-medium text-ink-strong">
+                <ScoreDot band={bandOf(outOf10(a.points, a.helped))} />
+                {bandLabel(outOf10(a.points, a.helped))}
+                {a.helped && <span className="font-normal text-muted">· with help</span>}
+              </span>
+              {a.takeaway && <span className="mt-0.5 block text-card-body">{a.takeaway}</span>}
+              {a.wording && a.wording !== question && (
+                <span className="mt-0.5 block text-muted">Asked as: {a.wording}</span>
+              )}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
   )
 }
 
