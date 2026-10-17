@@ -804,8 +804,8 @@
     },
     {
       "path": "wsp-voice.mjs",
-      "bytes": 16418,
-      "sha256": "fb6ee70e77afd4de09634de048f451009142f394437185a5f97491a97cde5d85"
+      "bytes": 18630,
+      "sha256": "83db50e8d63c59a9ce108c16e505b98290cc37e25494d4c27e0140c4551431a7"
     }
   ]
 }
