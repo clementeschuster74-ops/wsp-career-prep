@@ -291,7 +291,7 @@ body {
 }
 /* Voice is the AI Coach's (wsp-voice.mjs), so its controls are too: Voice an icon button beside
    Dictate; while it is on, Mute is an ink-tinted circle (Danger red when muted) and End is the one
-   solid green control, in Send's place. Its orb has no backdrop, colors or hide toggle, and swells to
+   solid brand control, in Send's place. Its orb has no backdrop, colors or hide toggle, and swells to
    the student's voice. */
 :root #coach-orb-toggle[hidden],
 :root label[for='coach-voice-palette'],
@@ -631,7 +631,7 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-/* Hover is a Hairline Hover border and a Row Tint body; green stays for selected and current. */
+/* Hover is a Hairline Hover border and a Row Tint body; the brand tint stays for selected and current. */
 .resume-library-card:has(.resume-library-card-open:hover) {
   border-color: var(--color-card-border-hover);
 }
