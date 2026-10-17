@@ -127,7 +127,14 @@ test('mock interview turns from metadata send the unchanged full question', asyn
   const followUp = { last: true, history: [], answer: 'Synthetic follow-up' }
   await aiInterviewAnswer('Investment Banking', info, answer)
   await aiInterviewFollowUp('Investment Banking', info, followUp)
-  const question = { q: full.q, a: full.a, keyPoints: full.keyPoints }
+  // The interviewer judges delivery against the answer framework, as a drill does
+  expect(full.framework?.length).toBeGreaterThan(0)
+  const question = {
+    q: full.q,
+    a: full.a,
+    keyPoints: full.keyPoints,
+    framework: full.framework,
+  }
   expect(fetch.mock.calls.map(([, init]) => String(init?.body))).toEqual([
     JSON.stringify({ kind: 'answer', role: 'Investment Banking', question, ...answer }),
     JSON.stringify({ kind: 'followup', role: 'Investment Banking', question, ...followUp }),

@@ -39,3 +39,25 @@ for (const remove of ['reset', 'replace'] as const) {
     expect(Object.keys(currentProgress().drills)).toHaveLength(0)
   })
 }
+
+test('the answer clock stops while the retained interview is hidden and starts again when it comes back', () => {
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] })
+  try {
+    const mock = startMock(DEFAULT_SETUP, 'Investment Banking', { drills: {}, starred: {} })
+    saveMock(mock)
+    const clock = () => screen.queryByRole('timer', { name: 'Time on this answer' })
+    const { rerender } = render(<InterviewRunner id={mock.id} onNew={() => {}} />)
+    act(() => void vi.advanceTimersByTime(100_000))
+    expect(clock()).toHaveTextContent('1:40 / 2:00')
+
+    // Away for an hour: no clock, and no tick left running
+    rerender(<InterviewRunner id={mock.id} active={false} onNew={() => {}} />)
+    expect(clock()).not.toBeInTheDocument()
+    expect(vi.getTimerCount()).toBe(0)
+    act(() => void vi.advanceTimersByTime(3_600_000))
+    rerender(<InterviewRunner id={mock.id} onNew={() => {}} />)
+    expect(clock()).toHaveTextContent('0:00 / 2:00')
+  } finally {
+    vi.useRealTimers()
+  }
+})

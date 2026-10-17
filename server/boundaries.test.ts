@@ -106,6 +106,59 @@ test('a drill question may carry its answer framework; other unknown or oversize
   expect(fetch).toHaveBeenCalledTimes(1)
 })
 
+test('an interview request may carry a format, long, a delivery and the setup’s format; other unknown fields still get 400', async () => {
+  vi.stubEnv('DEEPSEEK_API_KEY', 'synthetic')
+  const fetch = vi.fn().mockImplementation(() =>
+    Response.json({
+      choices: [
+        { message: { content: JSON.stringify({ overall: 'Fine.', strengths: [], improve: [] }) } },
+      ],
+      usage: { prompt_tokens: 10, completion_tokens: 4 },
+    }),
+  )
+  vi.stubGlobal('fetch', fetch)
+  const answer = {
+    kind: 'answer',
+    role: 'IB',
+    question: { q: 'Q', a: 'A', keyPoints: ['P'], framework: ['Lead'] },
+    followUps: false,
+    last: false,
+    history: [],
+    answer: 'x',
+  }
+  const summary = {
+    kind: 'summary',
+    role: 'IB',
+    answers: [{ q: 'x', score: 9, takeaway: '', delivery: 'fail' }],
+  }
+  const coordinator = (setup: object) => ({
+    kind: 'coordinator',
+    message: 'm',
+    answering: null,
+    role: 'IB',
+    setup,
+    roles: ['IB'],
+    topics: [],
+    lists: { 'needs-work': 0, starred: 0, 'not-tried': 0 },
+    history: [],
+  })
+  const ok = [
+    { ...answer, format: 'coffee-chat', long: true },
+    { ...answer, format: 'resume-story' },
+    { ...summary, format: 'coffee-chat' },
+    coordinator({ mix: 'behavioral', format: 'resume-story', from: 'resume-story', count: 1 }),
+  ]
+  for (const body of ok) expect((await interview(request(body))).status).not.toBe(400)
+  for (const bad of [
+    { ...answer, format: 'speed-dating' },
+    { ...answer, long: 'yes' },
+    { ...answer, extra: 1 },
+    { ...summary, answers: [{ q: 'x', score: 9, takeaway: '', delivery: 'meh' }] },
+    coordinator({ format: 'speed-dating' }),
+  ])
+    expect((await interview(request(bad))).status).toBe(400)
+})
+
 test('kill switch and concurrency stop calls, release after completion, and redact logs', async () => {
   vi.stubEnv('DEEPSEEK_API_KEY', 'synthetic-secret')
   vi.stubEnv('AI_DISABLED', '1')
