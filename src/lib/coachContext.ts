@@ -1,4 +1,5 @@
 import { focusAreas } from '@/data/focus'
+import { bandLabel, bandOf } from '@/data/questionMeta'
 import { learnerSummary } from '@/data/nextStep'
 import { planApplies, planWeek, weekItems } from '@/data/plan'
 import { currentProgress, lastScore } from '@/data/progress'
@@ -22,7 +23,7 @@ const asked = (x: Question, score?: number) => ({
   number: x.number,
   topic: chapterOf(x) ?? 'own question',
   question: x.q.length > 90 ? x.q.slice(0, 89) + '…' : x.q,
-  ...(score === undefined ? {} : { lastScore: score }),
+  ...(score === undefined ? {} : { lastDrill: bandLabel(score) }),
 })
 
 export function coachContext(now = Date.now()): string {
@@ -60,7 +61,7 @@ export function coachContext(now = Date.now()): string {
       missedIn: c.missedIn.map((x) => x.number),
     })),
     lowestScores: questionsByIds(Object.keys(drills))
-      .filter((x) => !weak.includes(x.id) && (score(x.id) ?? 10) < 8)
+      .filter((x) => !weak.includes(x.id) && bandOf(score(x.id)) !== 'nailed')
       .sort((a, b) => score(a.id)! - score(b.id)!)
       .map((x) => asked(x, score(x.id))),
     // Always-asked questions for this role not practiced yet, two per topic, by priority.

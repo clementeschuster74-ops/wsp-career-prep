@@ -2,6 +2,7 @@ import { CHAPTERS, type Chapter, type Role } from './curriculum'
 import { conceptsOf, focusAreas } from './focus'
 import { pickWording } from './drill'
 import { lastScore, newConversation, type DrillRecord, type MockInterview } from './progress'
+import { bandOf } from './questionMeta'
 import { questionByNumber, TOPIC_QUESTIONS, type QuestionInfo as Question } from './questionIndex'
 import { askTierOf, inPrep, type AskTier } from './relevance'
 
@@ -91,8 +92,8 @@ export const SOURCES: Record<Source, { label: string; detail: string; empty: str
   },
   'needs-work': {
     label: 'What needs work',
-    detail: 'Questions you scored under 6, and your weak spots',
-    empty: 'Drill some questions first. What you score under 6 shows up here.',
+    detail: 'Questions you’re Shaky on, and your weak spots',
+    empty: 'Drill some questions first. What comes out Shaky shows up here.',
   },
   starred: {
     label: 'Starred',
@@ -137,7 +138,7 @@ export function sourceQuestions(
   const weak = new Set(focusAreas(lists.drills, {}).concepts.map((c) => c.concept.id))
   return all.filter((x) => {
     const score = lastScore(lists.drills[x.id])
-    return (score !== undefined && score < 6) || conceptsOf(x).some((c) => weak.has(c))
+    return bandOf(score) === 'shaky' || conceptsOf(x).some((c) => weak.has(c))
   })
 }
 

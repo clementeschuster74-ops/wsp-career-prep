@@ -1,20 +1,22 @@
 import type { Role } from './curriculum'
 import { lastScore, type DrillRecord } from './progress'
+import { bandOf } from './questionMeta'
 import type { QuestionInfo as Question } from './questionIndex'
 import { yourList, type ListTopic } from './relevance'
 
 // The Report Card: how ready the student is for a role, from how they've drilled.
 //
-// Readiness rests on the role's always- and usually-asked questions (see data/relevance; the list
+// Readiness rests on the role's always- and often-asked questions (see data/relevance; the list
 // Questions opens on), not everything that might come up. Two things are measured on them, and
 // shown separately, because they need different fixes:
 //   coverage: how many of those questions they've practiced
 //   strength: their average latest score on the ones they've practiced
 // The first levels go by the lower of what the two support, so a few great drills can't look far
 // along, and lots of shaky ones can't either. The top level is stricter: every always-asked
-// question practiced with none under 5 (those are the ones they'll almost certainly get), 90% of
-// the usually-asked ones, and a GOAL_AVERAGE average. Each topic gets its level the same way from
-// its own questions. Sometimes-asked questions are extra practice and don't count. Topics come in
+// question practiced with none Shaky (those are the ones they'll almost certainly get), 90% of
+// the often-asked ones, and a GOAL_AVERAGE average. Each topic gets its level the same way from
+// its own questions. Rarely-asked questions are extra practice and don't count. Students see bands
+// (questionMeta's bandOf), never these numbers. Topics come in
 // the list's order, the same as the Question Bank's topic tabs.
 
 // Career-ladder labels are tongue-in-cheek; drills still measure practice, not interview outcomes.
@@ -29,17 +31,17 @@ const NEEDS = [
   { coverage: 0.25, strength: 6 },
   { coverage: 0.6, strength: 7.5 },
 ]
-// The top level's share of the usually-asked questions practiced.
+// The top level's share of the often-asked questions practiced.
 const TOP = { usually: 0.9 }
 
 const round1 = (n: number) => Math.round(n * 10) / 10
 const practicedIn = (xs: Question[], drills: Record<string, DrillRecord>) =>
   xs.filter((x) => lastScore(drills[x.id]) !== undefined)
-// Under 5 on the latest try: the questions to redo first.
+// Shaky on the latest try: the questions to redo first.
 const isLow = (x: Question, drills: Record<string, DrillRecord>) =>
-  (lastScore(drills[x.id]) ?? 10) < 5
+  bandOf(lastScore(drills[x.id])) === 'shaky'
 
-// Coverage and strength over the always- and usually-asked questions, the level they support, and
+// Coverage and strength over the always- and often-asked questions, the level they support, and
 // what's left to the top level.
 function measure(always: Question[], usually: Question[], drills: Record<string, DrillRecord>) {
   const core = [...always, ...usually]
@@ -51,7 +53,7 @@ function measure(always: Question[], usually: Question[], drills: Record<string,
   const alwaysLow = always.filter((x) => isLow(x, drills)).length
   const usuallyPracticed = practicedIn(usually, drills).length
   const usuallyNeeded = Math.ceil(TOP.usually * usually.length)
-  // What the top level takes in practice: every always-asked question and 90% of the usually-asked.
+  // What the top level takes in practice: every always-asked question and 90% of the often-asked.
   const topNeeded = always.length + usuallyNeeded
   const topPracticed = alwaysPracticed + Math.min(usuallyPracticed, usuallyNeeded)
   const top =
@@ -83,7 +85,7 @@ function measure(always: Question[], usually: Question[], drills: Record<string,
           )
   // The goal is the top level, Managing Director; the others are milestones on the way. What's
   // left to reach it, in the order to do it: practice the questions still needed, redo the
-  // always-asked ones under 5 and raise the average.
+  // always-asked ones still Shaky and raise the average.
   const toGoal = {
     more: topNeeded - topPracticed,
     strength: GOAL_AVERAGE,
@@ -116,8 +118,8 @@ export type Measure = ReturnType<typeof measure>
 
 export type TopicGrade = Measure & {
   topic: ListTopic['topic']
-  // Always- and usually-asked questions not practiced yet, and practiced ones by latest score:
-  // under 5, and 5–7.
+  // Always- and often-asked questions not practiced yet, and practiced ones by latest band: Shaky,
+  // and Almost There.
   untested: Question[]
   practicedQuestions: Question[]
   low: Question[]
@@ -133,10 +135,7 @@ export function topicGrade(t: ListTopic, drills: Record<string, DrillRecord>): T
     untested: core.filter((x) => lastScore(drills[x.id]) === undefined),
     practicedQuestions: practicedIn(core, drills),
     low: core.filter((x) => isLow(x, drills)),
-    mid: core.filter((x) => {
-      const n = lastScore(drills[x.id])
-      return n !== undefined && n >= 5 && n <= 7
-    }),
+    mid: core.filter((x) => bandOf(lastScore(drills[x.id])) === 'almost'),
   }
 }
 

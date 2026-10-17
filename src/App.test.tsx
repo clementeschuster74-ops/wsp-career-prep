@@ -818,7 +818,7 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
   expect(readiness.getByText('Goal: Managing Director.')).toBeInTheDocument()
   expect(
     readiness.getByText(
-      /^Left: practice 193 more questions · redo 1 always-asked question scored under 5 · raise your average to 8\.5 \(now \d\.\d\)\.$/,
+      /^Left: practice 193 more questions · redo 1 always-asked question still Shaky · bring your average close to Nailed It \(now Shaky\)\.$/,
     ),
   ).toBeInTheDocument()
   // Practice over time comes first, then one next step (unfinished work first, else the first

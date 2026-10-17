@@ -19,7 +19,8 @@ import { PlacementTest } from './PlacementTest'
 import { ProgressMenu } from './ProgressMenu'
 import { Practice } from './Practice'
 import { ScoreTrend } from './ScoreTrend'
-import { GOAL_AVERAGE, LEVELS, reportCard, type Measure, type TopicGrade } from '@/data/readiness'
+import { LEVELS, reportCard, type Measure, type TopicGrade } from '@/data/readiness'
+import { bandLabel } from '@/data/questionMeta'
 import { useRole } from '@/lib/role'
 import { Tooltip } from '@/components/questions/MetaIcons'
 import { RolePicker } from '@/components/shared/RolePicker'
@@ -122,9 +123,9 @@ function Dashboard() {
             />
             <Gauge
               label="Strength"
-              value={card.overall.strength === null ? '—' : card.overall.strength.toFixed(1)}
+              value={card.overall.strength === null ? '—' : bandLabel(card.overall.strength)}
               share={(card.overall.strength ?? 0) / 10}
-              detail="Average latest score on them"
+              detail="How your latest drills on them went, on average"
             />
           </dl>
         </div>
@@ -222,7 +223,7 @@ function WeakSpots({ weak }: { weak: Record<string, string[]> }) {
 
 // By topic's table columns, shared by its header and rows. A long topic name wraps rather than
 // being cut off.
-const TOPIC_COLUMNS = 'grid grid-cols-[minmax(9rem,1fr)_132px_56px_minmax(104px,0.5fr)_10rem] gap-4'
+const TOPIC_COLUMNS = 'grid grid-cols-[minmax(9rem,1fr)_132px_92px_minmax(104px,0.5fr)_10rem] gap-4'
 
 // A topic on the list, opening it on Your list. The level, with how many of its always- and
 // usually-asked questions you've practiced and how many of its concepts you understand, your
@@ -230,7 +231,7 @@ const TOPIC_COLUMNS = 'grid grid-cols-[minmax(9rem,1fr)_132px_56px_minmax(104px,
 // the topic back, opening Your list on just those questions.
 function TopicRow({ grade: t }: { grade: TopicGrade }) {
   const progress = useProgress()
-  const action = topicAction(t, progress.drills)
+  const action = topicAction(t)
   const avg = t.strength
   const started = t.practiced > 0
   const concepts = useMemo(
@@ -286,10 +287,7 @@ function TopicRow({ grade: t }: { grade: TopicGrade }) {
             </span>
           )}
         </span>
-        <span
-          data-empty={avg === null ? '' : undefined}
-          className="text-[13px] text-ink tabular-nums"
-        >
+        <span data-empty={avg === null ? '' : undefined} className="text-[13px] text-ink">
           <span className="sr-only">Average score </span>
           <span aria-hidden="true" className="hidden text-muted">
             Avg{' '}
@@ -302,7 +300,7 @@ function TopicRow({ grade: t }: { grade: TopicGrade }) {
               <span className="sr-only">none yet</span>
             </>
           ) : (
-            avg.toFixed(1)
+            bandLabel(avg)
           )}
         </span>
         {started ? (
@@ -394,16 +392,16 @@ function HowItWorks({ role }: { role: Role }) {
           </p>
           <p>
             <span className="font-medium text-ink-strong">Coverage</span> is how many of them you’ve
-            practiced. <span className="font-medium text-ink-strong">Strength</span> is your average
-            latest score on those.
+            practiced. <span className="font-medium text-ink-strong">Strength</span> is how your
+            latest drills on those went, on average.
           </p>
           <p>The levels:</p>
           <ul className="space-y-1">
-            <li>Analyst: 25% covered, averaging 6+</li>
-            <li>Associate: 60% covered, averaging 7.5+</li>
+            <li>Analyst: a quarter covered, at the top of Shaky on average</li>
+            <li>Associate: 60% covered, Almost There on average</li>
             <li>
-              Managing Director: every always-asked question practiced with none under 5, 90% of the
-              often-asked ones, averaging {GOAL_AVERAGE}+
+              Managing Director: every always-asked question practiced with none Shaky, 90% of the
+              often-asked ones, and close to Nailed It on average
             </li>
           </ul>
           <p>
@@ -484,7 +482,7 @@ function Gauge({
   )
 }
 
-// "Left: practice 12 more questions · raise your average to 8.5 (now 5.2)."
+// "Left: practice 12 more questions · bring your average close to Nailed It (now Shaky)."
 // What's left to reach the goal, in the order to do it.
 function goalText(m: Measure) {
   if (m.done) return 'You’ve reached it. Keep it fresh with a mock interview.'
@@ -492,9 +490,9 @@ function goalText(m: Measure) {
   const n = (k: number, what: string) => `${k} ${what}${k === 1 ? '' : 's'}`
   const parts = [
     g.more > 0 && `practice ${n(g.more, 'more question')}`,
-    g.alwaysLow > 0 && `redo ${n(g.alwaysLow, 'always-asked question')} scored under 5`,
+    g.alwaysLow > 0 && `redo ${n(g.alwaysLow, 'always-asked question')} still Shaky`,
     (m.strength ?? 0) < g.strength &&
-      `raise your average to ${g.strength}${m.strength !== null ? ` (now ${m.strength.toFixed(1)})` : ''}`,
+      `bring your average close to Nailed It${m.strength !== null ? ` (now ${bandLabel(m.strength)})` : ''}`,
   ].filter(Boolean) as string[]
   return `Left: ${parts.join(' · ')}.`
 }
