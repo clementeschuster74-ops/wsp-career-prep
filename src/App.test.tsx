@@ -803,7 +803,7 @@ test('clearing a search of your list goes back to the topic you were on', async 
   expect(window.location.search).toBe('?list=yours&topic=valuation')
 })
 
-test('Report Card: readiness for the role, topic grades, and a weak concept to learn or test', async () => {
+test('Home: the level for the role, the path, topic grades, and a weak concept to learn or test', async () => {
   const user = userEvent.setup()
   // Two drills that missed the same concept
   const { recordDrill } = await import('@/data/progress')
@@ -817,35 +817,31 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
       .keyPoints!.filter((p) => !/^Watch out/.test(p))
       .map(() => 'missed'),
   })
-  // Old Focus Areas links land on the Report Card
+  // Old Focus Areas links land on Home, at its own address
   window.history.replaceState(null, '', '/focus-areas')
   render(<App />)
+  await waitFor(() => expect(window.location.pathname).toBe('/home'))
   const readiness = within(await screen.findByRole('region', { name: 'Your level' }))
-  // A level, not a number, with coverage and strength shown separately and what the next level takes
+  // A level, not a number, and what's left to reach the top one: all 58 always-asked and 117
+  // (90%) of the often-asked questions (ACC-5 and ACC-6 are always asked for Investment Banking)
   expect(readiness.getByText('Intern', { selector: 'p' })).toBeInTheDocument()
-  // Measured on the always- and often-asked questions, the same list the Question Bank opens on
-  // (ACC-5 and ACC-6 are always asked for Investment Banking)
-  expect(readiness.getByText('2 of 187 always- and often-asked questions')).toBeInTheDocument()
-  // The goal is the top level, with what's left to reach it: all 58 always-asked and 117 (90%) of
-  // the often-asked questions
+  expect(readiness.getByText('0 of 5 stages done.')).toBeInTheDocument()
   expect(readiness.getByText('Goal: Managing Director.')).toBeInTheDocument()
   expect(
     readiness.getByText(
       /^Left: practice 173 more questions · redo 1 always-asked question still Shaky · bring your average close to Nailed It \(now Shaky\)\.$/,
     ),
   ).toBeInTheDocument()
-  // Practice over time comes first, then one next step (unfinished work first, else the first
-  // practice on the list)
-  const nextStep = screen.getByRole('region', { name: 'Recommended next step' })
+  // Up next comes first, the path's five stages under it, the stage you're on marked
+  const upNext = screen.getByRole('region', { name: 'Up next' })
+  expect(within(upNext).getByRole('button', { name: /^Continue: / })).toBeInTheDocument()
+  const path = screen.getByRole('region', { name: 'Your path to ready' })
   expect(
-    screen.getByRole('region', { name: 'Practice' }).compareDocumentPosition(nextStep) &
-      Node.DOCUMENT_POSITION_FOLLOWING,
-  ).toBeTruthy()
-  expect(
-    within(nextStep).getByRole('button', {
-      name: /^(Resume|Continue|Start drill|Start)$/,
-    }),
-  ).toBeInTheDocument()
+    within(path)
+      .getAllByRole('heading', { level: 3 })
+      .map((h) => h.textContent),
+  ).toEqual(['Your Story', 'Core Technicals', 'Depth', 'Behavioral Stories', 'Mock Interviews'])
+  expect(within(path).getByText('You’re here')).toBeInTheDocument()
   const topics = within(screen.getByRole('region', { name: 'By topic' }))
   const row = (topic: string) =>
     topics.getByRole('button', { name: topic }).closest('li') as HTMLElement
