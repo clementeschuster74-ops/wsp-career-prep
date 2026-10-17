@@ -111,7 +111,7 @@ export function scoreByWeek(p: Progress, weeks = 12, now = Date.now()) {
       // Rounded: a daylight-saving change makes some weeks an hour long or short.
       const i = Math.round((startOfWeek(a.at) - first) / (7 * DAY))
       if (i < 0 || i >= weeks || !a.points.length) continue
-      out[i].total += outOf10(a.points, a.helped)
+      out[i].total += outOf10(a.points, a.helped, a.delivery)
       out[i].answers++
     }
   return out.map((w) => ({

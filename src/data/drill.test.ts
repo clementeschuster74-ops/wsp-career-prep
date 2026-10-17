@@ -1,4 +1,4 @@
-import { qualityOf, scoreAnswer, scorePoint } from './drill'
+import { outOf10, qualityOf, scoreAnswer, scoreFromAI, scorePoint } from './drill'
 import { questionByNumber } from './questions'
 
 const acc5 = questionByNumber('ACC-5')!
@@ -45,4 +45,39 @@ test('drills pick any wording at random, never the one asked last', async () => 
   // Every wording comes up, the main one included
   expect([...seen].sort()).toEqual([...all].sort())
   for (let i = 0; i < 100; i++) expect(pickWording(acc5, [], acc5.q)).not.toBe(acc5.q)
+})
+
+test('Nailed It takes every key point and a delivery pass; a delivery fail tops out at 9', () => {
+  const all: ('hit' | 'missed')[] = ['hit', 'hit', 'hit', 'hit']
+  expect(outOf10(all)).toBe(10)
+  expect(outOf10(all, false, 'pass')).toBe(10)
+  expect(outOf10(all, false, 'fail')).toBe(9)
+  // Delivery only matters at the top, and being taught still caps it at 4
+  expect(outOf10(['hit', 'hit', 'missed', 'missed'], false, 'fail')).toBe(5)
+  expect(outOf10(all, true, 'pass')).toBe(4)
+})
+
+test("the AI's delivery read comes through, and a complete answer built badly isn't ready", () => {
+  const x = questionByNumber('ACC-1')!
+  const must = x.keyPoints!.filter((p) => !/^Watch out/.test(p))
+  const ai = {
+    results: must.map(() => 'hit' as const),
+    notes: must.map(() => ''),
+    fell_into_trap: false,
+  }
+  const score = scoreFromAI(x, {
+    ...ai,
+    delivery: 'fail',
+    delivery_note: 'Lead with what each statement shows, then how they connect.',
+  })!
+  expect(score.delivery).toEqual({
+    result: 'fail',
+    note: 'Lead with what each statement shows, then how they connect.',
+  })
+  expect(score.verdict).toBe('almost')
+  // Without a delivery read (rules scoring, older replies) nothing is added or capped
+  const plain = scoreFromAI(x, ai)!
+  expect(plain).not.toHaveProperty('delivery')
+  expect(plain.verdict).toBe('ready')
+  expect(scoreAnswer(x, 'anything')).not.toHaveProperty('delivery')
 })

@@ -18,13 +18,22 @@ export type AIAttempt = {
   fell_into_trap: boolean
   takeaway: string
   missed: string[]
+  delivery: 'pass' | 'fail'
+  delivery_note: string
   reply: string
 }
 
-// The question, and the student's own note on it so the Coach can build on it.
+// The question, its answer framework (to judge delivery against), and the student's own note on it
+// so the Coach can build on it.
 const payload = (x: Question) => {
   const note = noteOf(x.id)
-  return { q: x.q, a: x.a, keyPoints: x.keyPoints ?? [], ...(note ? { note } : {}) }
+  return {
+    q: x.q,
+    a: x.a,
+    keyPoints: x.keyPoints ?? [],
+    ...(x.framework?.length ? { framework: x.framework } : {}),
+    ...(note ? { note } : {}),
+  }
 }
 
 const post = <T>(body: unknown, valid: (value: unknown) => boolean, signal?: AbortSignal) =>

@@ -80,6 +80,32 @@ test('every endpoint answers malformed or incomplete bodies with 400, never the 
   expect(fetch).not.toHaveBeenCalled()
 })
 
+test('a drill question may carry its answer framework; other unknown or oversized fields still get 400', async () => {
+  vi.stubEnv('DEEPSEEK_API_KEY', 'synthetic')
+  const fetch = vi.fn().mockImplementation(() =>
+    Response.json({
+      choices: [{ message: { content: JSON.stringify({ explanation: 'Taught.' }) } }],
+      usage: { prompt_tokens: 10, completion_tokens: 4 },
+    }),
+  )
+  vi.stubGlobal('fetch', fetch)
+  const explain = (question: object) => ({
+    kind: 'explain',
+    question: { ...chat.question, ...question },
+    history: [],
+  })
+  expect((await drill(request(explain({ framework: ['Lead', 'Walk the cash'] })))).status).toBe(200)
+  expect(fetch).toHaveBeenCalledTimes(1)
+  for (const bad of [
+    { extra: 1 },
+    { framework: 'Lead' },
+    { framework: [1] },
+    { framework: Array(21).fill('step') },
+  ])
+    expect((await drill(request(explain(bad)))).status).toBe(400)
+  expect(fetch).toHaveBeenCalledTimes(1)
+})
+
 test('kill switch and concurrency stop calls, release after completion, and redact logs', async () => {
   vi.stubEnv('DEEPSEEK_API_KEY', 'synthetic-secret')
   vi.stubEnv('AI_DISABLED', '1')

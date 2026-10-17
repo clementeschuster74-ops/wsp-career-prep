@@ -106,6 +106,8 @@ test('score cardinality and enum violations cannot reach progress', async () => 
     fell_into_trap: false,
     takeaway: '',
     missed: [],
+    delivery: 'pass',
+    delivery_note: 'You led with the answer.',
     reply: 'Good.',
   }
   reply(valid)
@@ -115,6 +117,8 @@ test('score cardinality and enum violations cannot reach progress', async () => 
     { ...valid, results: results.map(() => 'right') },
     { ...valid, notes: [null] },
     { ...valid, fell_into_trap: 'false' },
+    { ...valid, delivery: 'maybe' },
+    { ...valid, delivery_note: undefined },
   ]) {
     reply(bad)
     expect(await aiAttempt(question, turn)).toBeNull()

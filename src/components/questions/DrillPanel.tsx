@@ -215,7 +215,14 @@ export function DrillPanel({
         }
 
         if (stage.first)
-          score = { ...score, first: outOf10(stage.first.points.map((p) => p.result)) }
+          score = {
+            ...score,
+            first: outOf10(
+              stage.first.points.map((p) => p.result),
+              false,
+              stage.first.delivery?.result,
+            ),
+          }
         if (stage.helped) score = markHelped(score)
         recordDrill(
           x.id,
@@ -224,6 +231,7 @@ export function DrillPanel({
             points: score.points.map((p) => p.result),
             helped: score.helped,
             takeaway: score.takeaway,
+            delivery: score.delivery?.result,
           },
           asked,
         )
@@ -310,6 +318,7 @@ export function DrillPanel({
               score: outOf10(
                 last.score.points.map((p) => p.result),
                 last.score.helped,
+                last.score.delivery?.result,
               ),
               takeaway: last.score.takeaway ?? '',
             }
@@ -635,6 +644,7 @@ export function DrillPanel({
                   score={m.score}
                   debrief={m.text}
                   ideal={x.a}
+                  framework={x.framework}
                   onStudy={openStudy}
                   // A retry is asked in one of the question's other wordings, when it has them
                   onRetry={() => {
@@ -726,6 +736,7 @@ function ResultCard({
   score,
   debrief,
   ideal,
+  framework,
   onRetry,
   onStudy,
   onNext,
@@ -734,12 +745,14 @@ function ResultCard({
   score: DrillScore
   debrief: string
   ideal: string
+  // The answer's order, shown when delivery fell short
+  framework?: string[]
   onRetry: () => void
   onStudy?: () => void
   onNext?: () => void
 }) {
   const points = score.points.map((p) => p.result)
-  const ten = outOf10(points, score.helped)
+  const ten = outOf10(points, score.helped, score.delivery?.result)
   // What was missed: the AI's sentences, or (scored without AI) the key points that fell short.
   const missed = score.missed ?? score.points.filter((p) => p.result !== 'hit').map((p) => p.point)
   const next = [
@@ -775,6 +788,25 @@ function ResultCard({
           Since you needed help on this one, it counts as Shaky for now. Drill it again later to
           raise it.
         </p>
+      )}
+      {/* Content (the key points, below) and delivery: how the answer was built */}
+      {score.delivery?.note && (
+        <div>
+          <p className="font-semibold">
+            {score.delivery.result === 'pass' ? 'Well built' : 'How you built it'}
+          </p>
+          <p className="mt-1">{score.delivery.note}</p>
+          {score.delivery.result === 'fail' && framework && framework.length > 0 && (
+            <ol className="mt-2 space-y-1 border-l-[3px] border-card-border-hover pl-4 text-[13.5px] text-ink">
+              {framework.map((step, i) => (
+                <li key={step} className="flex gap-2">
+                  <span className="shrink-0 font-medium text-muted">{i + 1}.</span>
+                  {step}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
       )}
       {missed.length > 0 && (
         <div>

@@ -16,6 +16,8 @@ const scored: AIAttempt = {
   fell_into_trap: false,
   takeaway: '',
   missed: [],
+  delivery: 'pass',
+  delivery_note: 'You led with the answer.',
   reply: 'Synthetic completed score',
 }
 function pending<T>() {
