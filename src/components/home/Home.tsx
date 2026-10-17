@@ -92,8 +92,11 @@ import { AchievementsCard, AllAchievements } from './Achievements'
 export function Home() {
   const { path } = useLocation()
   const sub = subpath(path, 'report-card')
-  // Each of Home's pages opens at its top (Your path then goes to a stage a link names)
-  useLayoutEffect(() => window.scrollTo(0, 0), [sub])
+  // Each of Home's pages opens at its top (Your path then goes to a stage a link names). Braces:
+  // Chrome's scrollTo returns a promise, and an effect must return nothing but a cleanup.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+  }, [sub])
   return sub === 'test' ? (
     <PlacementTest />
   ) : sub === 'achievements' ? (
