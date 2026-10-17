@@ -832,16 +832,11 @@ test('Home: the level for the role, the path, topic grades, and a weak concept t
       /^Left: practice 173 more questions · redo 1 always-asked question still Shaky · bring your average close to Nailed It \(now Shaky\)\.$/,
     ),
   ).toBeInTheDocument()
-  // Up next comes first, the path's five stages under it, the stage you're on marked
+  // The recommended next step, and the path as a strip of its five stages
   const upNext = screen.getByRole('region', { name: 'Up next' })
   expect(within(upNext).getByRole('button', { name: /^Continue: / })).toBeInTheDocument()
-  const path = screen.getByRole('region', { name: 'Your path to ready' })
-  expect(
-    within(path)
-      .getAllByRole('heading', { level: 3 })
-      .map((h) => h.textContent),
-  ).toEqual(['Your Story', 'Core Technicals', 'Depth', 'Behavioral Stories', 'Mock Interviews'])
-  expect(within(path).getByText('You’re here')).toBeInTheDocument()
+  const path = within(screen.getByRole('region', { name: 'Your path' }))
+  expect(path.getByRole('button', { name: /^Your Story: .*you’re here$/ })).toBeInTheDocument()
   const topics = within(screen.getByRole('region', { name: 'By topic' }))
   const row = (topic: string) =>
     topics.getByRole('button', { name: topic }).closest('li') as HTMLElement

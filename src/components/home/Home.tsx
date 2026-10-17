@@ -7,15 +7,23 @@ import {
   UserCheckIcon,
   type Icon as PhosphorIcon,
 } from '@phosphor-icons/react'
-import { ArrowRight, Check, CircleCheck, MoveRight } from 'lucide-react'
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { ArrowRight, Check, ChevronDown, ChevronLeft, CircleCheck, MoveRight } from 'lucide-react'
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react'
 import { suggestionsFor } from '@/components/mock/suggestions'
-import { Panel, ThisWeek } from '@/components/report/Dashboard'
+import { Bar, Panel, ThisWeek } from '@/components/report/Dashboard'
 import { PlacementTest } from '@/components/report/PlacementTest'
 import { ProgressMenu } from '@/components/report/ProgressMenu'
 import { ByTopic, HowItWorks, Ladder } from '@/components/report/ReportCard'
 import { ScoreTrend } from '@/components/report/ScoreTrend'
-import { secondaryButton } from '@/components/shared/buttons'
+import { quietButton, secondaryButton } from '@/components/shared/buttons'
 import { RolePicker } from '@/components/shared/RolePicker'
 import { dayKey, practiceDays, streaks } from '@/data/activity'
 import { MOCKS, mockKindOf, mockKindOfSetup, mockResult } from '@/data/behavioral'
@@ -62,30 +70,43 @@ import { sessionStatus } from '@/data/sessionStatus'
 import { daysUntil, useGoals } from '@/lib/goals'
 import { useRole } from '@/lib/role'
 import { navigate, useLocation } from '@/lib/router'
-import { PAGE_PATH, questionsUrl, subpath } from '@/lib/routes'
+import { PAGE_PATH, PATH_PATH, questionsUrl, subpath } from '@/lib/routes'
 import { useStudentName } from '@/lib/student'
 import { cn } from '@/lib/utils'
 import { useWeakLessons } from '@/lib/weakLessons'
+import { AchievementsCard, AllAchievements } from './Achievements'
 
-// Home, the landing page (docs/unified-version-plan.md, M5): where the student stands and what to
-// do now, in one dense screen. The path to ready for their role (five stages, data/path) with Up
-// next above it, and a rail beside it: their level, the practice streak, this week's plan and
-// what they left unfinished. Under both, their profile: statistics, weak spots, mock interviews,
-// the score trend and each topic.
+// Home, the landing page (docs/unified-version-plan.md, M5): a dashboard that fits on one screen
+// (decided with the student-facing review, 2026-10-17): the practice streak, this week, your level
+// and achievements across the top, then the recommended next step, the key numbers and your path
+// as a strip of five stages. Scrolling down: what you left unfinished, weak spots, mock
+// interviews, the score trend, and each topic at the bottom. The path's checklists have a page of
+// their own, Your path.
 //
-//   /home        Home (old /progress, /report-card links land here)
-//   /home/test   the placement test
+//   /home                Home (old /progress, /report-card links land here)
+//   /home/path           Your path: the five stages with their checklists
+//   /home/test           the placement test
+//   /home/achievements   every achievement
 
 export function Home() {
   const { path } = useLocation()
-  return subpath(path, 'report-card') === 'test' ? <PlacementTest /> : <Overview />
+  const sub = subpath(path, 'report-card')
+  return sub === 'test' ? (
+    <PlacementTest />
+  ) : sub === 'achievements' ? (
+    <AllAchievements />
+  ) : sub === 'path' ? (
+    <YourPath />
+  ) : (
+    <Overview />
+  )
 }
 
-function Overview() {
+// What Home and Your path both read: readiness for the role, the path's stages and their
+// checklists, and the stage you're on.
+function usePath() {
   const progress = useProgress()
   const role = useRole()
-  const goals = useGoals()
-  const weak = useWeakLessons(progress)
   const r = readiness(role, progress)
   const path = stages(r, progress.drills)
   const here = currentStage(path)
@@ -93,88 +114,238 @@ function Overview() {
   const items = Object.fromEntries(
     STAGE_IDS.map((id) => [id, stageItems(id, r, progress.drills, mockTo)]),
   ) as Record<StageId, Item[]>
+  return { progress, role, r, path, here, items }
+}
+
+// Focus starts on the page's title when it opens on its own (or from the welcome screen); arriving
+// from the sidebar leaves it there.
+function useTitleFocus() {
+  const title = useRef<HTMLHeadingElement>(null)
+  useEffect(() => {
+    if (document.activeElement === document.body) title.current?.focus({ preventScroll: true })
+  }, [])
+  return title
+}
+
+function Overview() {
+  const { progress, role, r, path, here, items } = usePath()
+  const goals = useGoals()
+  const weak = useWeakLessons(progress)
   const nextItem = here ? items[here.id].find((x) => !x.done) : undefined
   const returning = (['drills', 'sessions', 'conversations', 'mocks'] as const).some(
     (k) => Object.keys(progress[k]).length > 0,
   )
   const first = useStudentName().split(' ')[0]
-  // Opening on Home (or coming in from the welcome screen) starts focus on its greeting; arriving
-  // from the sidebar leaves focus there.
-  const title = useRef<HTMLHeadingElement>(null)
-  useEffect(() => {
-    if (document.activeElement === document.body) title.current?.focus({ preventScroll: true })
-  }, [])
+  const title = useTitleFocus()
   const days = goals.interviewDate ? daysUntil(goals.interviewDate) : null
 
   return (
-    <div className="home mx-auto max-w-[1180px] pt-10 pb-16">
-      {/* The role it's tailored to and the data controls sit top right */}
-      <div className="flex items-end justify-end gap-1">
-        <div className="min-w-0 max-[700px]:flex-1">
-          <RolePicker />
+    <div className="home mx-auto max-w-[1180px] pt-8 pb-16">
+      {/* Who it's for, and the role it's tailored to with the data controls at the right */}
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
+        <div className="min-w-0">
+          <h1
+            ref={title}
+            tabIndex={-1}
+            className="page-greeting text-[clamp(26px,4vw,32px)] leading-tight font-semibold tracking-tight text-ink-strong outline-none"
+          >
+            {returning ? 'Welcome back' : 'Welcome'}, {first}
+          </h1>
+          <p className="mt-1 text-[14px] text-card-body">
+            Preparing for {role}
+            {days !== null && days >= 0 && (
+              <>
+                {' · '}
+                {days === 0
+                  ? 'interview today'
+                  : `interview in ${days} ${days === 1 ? 'day' : 'days'}`}
+              </>
+            )}
+          </p>
         </div>
-        <ProgressMenu />
+        <div className="flex items-end gap-1 max-[700px]:w-full">
+          <div className="min-w-0 max-[700px]:flex-1">
+            <RolePicker />
+          </div>
+          <ProgressMenu />
+        </div>
       </div>
+
+      {/* At a glance, without scrolling: the streak, this week, your level, achievements */}
+      <div className="mt-6 grid items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Streak progress={progress} next={nextItem} />
+        <ThisWeek progress={progress} />
+        <WhereYouStand r={r} path={path} />
+        <AchievementsCard />
+      </div>
+      {here && (
+        <UpNext
+          stage={here}
+          items={items[here.id]}
+          card={r.card}
+          progress={progress}
+          role={role}
+          weak={weak}
+        />
+      )}
+      <Stats role={role} progress={progress} className="mt-4" />
+      <PathStrip path={path} here={here} className="mt-4" />
+
+      {/* Scrolling down: what's unfinished and what keeps slipping, mocks, the trend, each topic */}
+      <div className="mt-10 grid items-start gap-6 lg:grid-cols-2">
+        <JumpBackIn role={role} progress={progress} />
+        <WeakSpots progress={progress} />
+        <MockHistory role={role} progress={progress} />
+        <ScoreTrend progress={progress} />
+      </div>
+      <ByTopic topics={r.card.topics} className="mt-6" />
+    </div>
+  )
+}
+
+// Your path: the five stages to ready, each with its checklist. The stage you're on starts open;
+// the others fold to a line (a done one says so), opened on demand.
+function YourPath() {
+  const { progress, role, r, path, here, items } = usePath()
+  const weak = useWeakLessons(progress)
+  const title = useTitleFocus()
+  const done = path.filter((s) => s.done).length
+  return (
+    <div className="mx-auto max-w-[860px] pt-6 pb-16">
+      <button
+        type="button"
+        onClick={() => navigate(PAGE_PATH['report-card'])}
+        className={cn(quietButton, 'touch-target -ml-2.5')}
+      >
+        <ChevronLeft className="size-3.5" strokeWidth={2} />
+        Home
+      </button>
       <h1
         ref={title}
         tabIndex={-1}
-        className="page-greeting mt-3 text-[clamp(28px,5vw,36px)] leading-tight font-semibold tracking-tight text-ink-strong"
+        className="mt-3 text-[28px] leading-9 font-semibold tracking-tight text-ink-strong outline-none"
       >
-        {returning ? 'Welcome back' : 'Welcome'}, {first}
+        Your path
       </h1>
-      <p className="mt-1 text-[15px] text-card-body">
-        Your path to ready for {role}
-        {days !== null && days >= 0 && (
-          <>
-            {' · '}
-            {days === 0 ? 'interview today' : `interview in ${days} ${days === 1 ? 'day' : 'days'}`}
-          </>
-        )}
+      <p className="mt-1 text-[14px] text-card-body tabular-nums">
+        Five stages to ready for {role} · {done} of {path.length} done
       </p>
-
-      {/* The path in the main column, the rail beside it from 1280px (under it, two across, below) */}
-      <div className="mt-8 grid items-start gap-x-8 gap-y-8 xl:grid-cols-[minmax(0,1fr)_300px]">
-        <section aria-label="Your path to ready" className="min-w-0">
-          {here && (
-            <UpNext
-              stage={here}
-              items={items[here.id]}
-              card={r.card}
-              progress={progress}
-              role={role}
-              weak={weak}
-            />
-          )}
-          <ol>
-            {path.map((s, i) => (
-              <PathStage
-                key={s.id}
-                stage={s}
-                n={i + 1}
-                last={i === path.length - 1}
-                here={s.id === here?.id}
-                items={items[s.id]}
-              />
-            ))}
-          </ol>
-        </section>
-        <div className="grid min-w-0 gap-6 sm:grid-cols-2 xl:grid-cols-1">
-          <WhereYouStand r={r} path={path} />
-          <Streak progress={progress} next={nextItem} />
-          <ThisWeek progress={progress} />
-          <JumpBackIn role={role} progress={progress} />
-        </div>
-      </div>
-
-      {/* Their profile: how it's going, what keeps slipping, and every topic */}
-      <Stats role={role} progress={progress} className="mt-12" />
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
-        <WeakSpots progress={progress} />
-        <MockHistory role={role} progress={progress} />
-      </div>
-      <ScoreTrend progress={progress} className="mt-6" />
-      <ByTopic topics={r.card.topics} className="mt-6" />
+      {here && (
+        <UpNext
+          stage={here}
+          items={items[here.id]}
+          card={r.card}
+          progress={progress}
+          role={role}
+          weak={weak}
+        />
+      )}
+      <ol aria-label="Your path to ready" className="mt-6">
+        {path.map((s, i) => (
+          <PathStage
+            key={s.id}
+            stage={s}
+            n={i + 1}
+            last={i === path.length - 1}
+            here={s.id === here?.id}
+            items={items[s.id]}
+          />
+        ))}
+      </ol>
     </div>
+  )
+}
+
+// The path on Home as one strip: the five stages left to right on a line (stacked on phones), each
+// with where it stands, the one you're on marked. The whole strip opens Your path.
+function PathStrip({
+  path,
+  here,
+  className,
+}: {
+  path: Stage[]
+  here: Stage | null
+  className?: string
+}) {
+  const done = path.filter((s) => s.done).length
+  return (
+    <Panel
+      id="path-title"
+      title="Your path"
+      className={className}
+      action={
+        <button
+          type="button"
+          onClick={() => navigate(PATH_PATH)}
+          className="group flex items-center gap-1 text-[12.5px] font-medium text-brand hover:underline"
+        >
+          {done} of {path.length} stages done · Open
+          <MoveRight
+            aria-hidden="true"
+            className="size-3.5 transition-transform group-hover:translate-x-0.5"
+            strokeWidth={2}
+          />
+        </button>
+      }
+    >
+      <ol className="grid gap-2 sm:grid-cols-5 sm:gap-3">
+        {path.map((s, i) => {
+          const on = s.id === here?.id
+          return (
+            <li key={s.id} className="relative min-w-0">
+              {/* The line to the next stage, behind the circles */}
+              {i < path.length - 1 && (
+                <span
+                  aria-hidden="true"
+                  className="absolute top-4 left-8 hidden h-0.5 w-[calc(100%-1.25rem)] bg-card-border sm:block"
+                />
+              )}
+              <button
+                type="button"
+                onClick={() => navigate(`${PATH_PATH}#${s.id}`)}
+                aria-label={`${s.name}: ${s.done ? 'done' : s.status}${on ? ', you’re here' : ''}`}
+                className="relative flex w-full items-center gap-3 rounded-lg p-1 text-left transition-colors hover:bg-row sm:flex-col sm:items-start sm:gap-2"
+              >
+                <StageMark stage={s} n={i + 1} here={on} />
+                <span className="min-w-0">
+                  <span
+                    className={cn(
+                      'block text-[13px] leading-snug font-semibold',
+                      on || s.done ? 'text-ink-strong' : 'text-card-body',
+                    )}
+                  >
+                    {s.name}
+                  </span>
+                  <span className="block text-[11.5px] leading-snug text-muted tabular-nums">
+                    {s.done ? 'Done' : s.status}
+                  </span>
+                  {/* How far along, as a thin meter */}
+                  <Bar value={s.fill} className="mt-1.5 h-1 w-24 sm:w-full" />
+                </span>
+              </button>
+            </li>
+          )
+        })}
+      </ol>
+    </Panel>
+  )
+}
+
+// A stage's circle: a check once done, else its number, filled in for the stage you're on.
+function StageMark({ stage, n, here }: { stage: Stage; n: number; here: boolean }) {
+  return (
+    <span
+      className={cn(
+        'relative flex size-8 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold tabular-nums',
+        stage.done
+          ? 'bg-progress text-on-ink'
+          : here
+            ? 'bg-ink-strong text-on-ink'
+            : 'border-2 border-card-border bg-page text-card-body',
+      )}
+    >
+      {stage.done ? <Check className="size-4" strokeWidth={3} aria-label="Done" /> : n}
+    </span>
   )
 }
 
@@ -246,7 +417,7 @@ function UpNext({
   const step = useRecommendedStep(steps, learner)
   if (!step) return null
   return (
-    <section aria-label="Up next" className="mb-5">
+    <section aria-label="Up next" className="mt-4">
       <button
         type="button"
         onClick={() => navigate(step.action.to)}
@@ -297,8 +468,11 @@ function PathStage({
   items: Item[]
 }) {
   const Icon = STAGE_ICON[stage.id]
+  const { hash } = useLocationHash()
+  const [open, setOpen] = useState(here || hash === stage.id)
+  const list = useId()
   return (
-    <li className={cn('relative flex gap-4', !last && 'pb-4')}>
+    <li id={stage.id} className={cn('relative flex scroll-mt-6 gap-4', !last && 'pb-4')}>
       {/* The line down to the next stage */}
       {!last && (
         <span
@@ -306,19 +480,8 @@ function PathStage({
           className="absolute top-9 bottom-1 left-[15px] w-0.5 bg-card-border"
         />
       )}
-      <span
-        className={cn(
-          'relative flex size-8 shrink-0 items-center justify-center rounded-full text-[13px] font-semibold tabular-nums',
-          stage.done
-            ? 'bg-progress text-on-ink'
-            : here
-              ? 'bg-ink-strong text-on-ink'
-              : 'border-2 border-card-border bg-page text-card-body',
-        )}
-      >
-        {stage.done ? <Check className="size-4" strokeWidth={3} aria-label="Done" /> : n}
-      </span>
-      <div className="min-w-0 flex-1 rounded-xl border border-card-border bg-surface px-5 pt-4 pb-1">
+      <StageMark stage={stage} n={n} here={here} />
+      <div className="min-w-0 flex-1 rounded-xl border border-card-border bg-surface px-5 py-4">
         <div
           className="flex items-center gap-3"
           style={{ '--color-icon-fill': ICON_FILLS[(n - 1) % 2] } as CSSProperties}
@@ -330,33 +493,53 @@ function PathStage({
             className="icon-duotone shrink-0 text-ink-strong"
           />
           <div className="min-w-0 flex-1">
-            <h3 className="text-[16px] leading-snug font-semibold text-ink-strong">{stage.name}</h3>
+            <h2 className="text-[16px] leading-snug font-semibold text-ink-strong">{stage.name}</h2>
             <p className="mt-0.5 text-[12px] text-card-body">{stage.about}</p>
-            {/* Where it stands goes under the name on phones, in the corner on wider screens */}
-            {!here && (
-              <p className="mt-0.5 text-[12px] text-muted tabular-nums sm:hidden">{stage.status}</p>
-            )}
+            <p className="mt-0.5 text-[12px] text-muted tabular-nums">
+              {stage.done ? 'Done' : stage.status}
+            </p>
           </div>
-          {here ? (
+          {here && (
             <span className="shrink-0 self-start rounded-full bg-brand-soft px-2.5 py-0.5 text-[11.5px] font-medium text-brand">
               You’re here
             </span>
-          ) : (
-            <span className="hidden shrink-0 self-start text-[12px] text-muted tabular-nums sm:block">
-              {stage.status}
-            </span>
           )}
         </div>
-        <ul aria-label={`${stage.name} checklist`} className="mt-3 pb-2">
-          {items.map((x) => (
-            <li key={x.id}>
-              <ItemRow item={x} />
-            </li>
-          ))}
-        </ul>
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={list}
+          onClick={() => setOpen((o) => !o)}
+          className="group mt-2 -ml-2 flex min-h-9 items-center gap-1 rounded-lg px-2 text-[12.5px] font-medium text-ink-strong hover:bg-row"
+        >
+          <ChevronDown
+            aria-hidden="true"
+            className={cn(
+              'size-4 transition-transform motion-reduce:transition-none',
+              open && 'rotate-180',
+            )}
+            strokeWidth={2}
+          />
+          {open ? 'Hide checklist' : `Show checklist (${items.length})`}
+        </button>
+        {open && (
+          <ul id={list} aria-label={`${stage.name} checklist`} className="mt-1">
+            {items.map((x) => (
+              <li key={x.id}>
+                <ItemRow item={x} />
+              </li>
+            ))}
+          </ul>
+        )}
       </div>
     </li>
   )
+}
+
+// The address's #fragment (a stage, from Home's strip).
+function useLocationHash() {
+  const [hash] = useState(() => window.location.hash.slice(1))
+  return { hash }
 }
 
 // An item as one row of its stage's checklist, the whole row the link: a check on the left (empty

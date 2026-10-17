@@ -9,6 +9,7 @@ import {
   PinOff,
   Search,
   SquarePen,
+  Target,
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
@@ -26,6 +27,7 @@ import { useLocation } from '@/lib/router'
 import { DemoMenu, showDemo } from './DemoMenu'
 import { ProfileMenu } from './ProfileMenu'
 import { PAGE_PATH } from '@/lib/routes'
+import { useRole } from '@/lib/role'
 
 // The search shortcut (App.tsx takes ⌘K or Ctrl+K), labelled for this platform.
 const SEARCH_KEYS = /Mac|iP(hone|ad|od)/.test(navigator.platform) ? '⌘K' : 'Ctrl K'
@@ -318,6 +320,22 @@ function RowSection({
   )
 }
 
+// The drill sets the student has worked in (data/drillOrder), worked out once the question data
+// loads, so the sidebar doesn't carry it on the first screen.
+type DrillItem = { id: string; title: string; at: number; to: string }
+function useDrillHistory(drills: ReturnType<typeof useProgress>['drills']) {
+  const role = useRole()
+  const [items, setItems] = useState<DrillItem[]>([])
+  useEffect(() => {
+    let live = true
+    void import('@/data/drillOrder').then((m) => live && setItems(m.drillHistory(role, drills)))
+    return () => {
+      live = false
+    }
+  }, [role, drills])
+  return items
+}
+
 // The student's profile (with the theme inside it) and, for reviewers, demo progress, pinned below
 // the sidebar.
 function FooterRow({ collapsed }: { collapsed: boolean }) {
@@ -445,12 +463,17 @@ export function Sidebar({
     const to = `${PAGE_PATH['mock-interviews']}/${m.id}`
     return { ...m, active: path === to, open: () => openFromSidebar(() => goTo(to)) }
   })
+  const drills: Row[] = useDrillHistory(progress.drills).map((d) => ({
+    ...d,
+    open: () => openFromSidebar(() => goTo(d.to)),
+  }))
   const pinned = chatRows(true)
   const recent = chatRows(false)
   const groups: Group[] =
     panel === 'pinned'
       ? [{ label: 'Chats', icon: MessageSquareText, rows: pinned }]
       : [
+          { label: 'Drills', icon: Target, rows: drills },
           { label: 'Study sessions', icon: BookOpen, rows: study },
           { label: 'Mock interviews', icon: MessagesSquare, rows: mocks },
           { label: 'Chats', icon: MessageSquareText, rows: recent },
@@ -464,7 +487,7 @@ export function Sidebar({
   const short = (rows: Row[], n: number) => rows.filter((r, i) => i < n || r.id === keptId)
   const pinnedShown = short(pinned, mobile ? 3 : room)
   const recents = short(
-    [...recent, ...study, ...mocks].sort((a, b) => b.at - a.at),
+    [...recent, ...drills, ...study, ...mocks].sort((a, b) => b.at - a.at),
     mobile ? 3 : Math.min(8, Math.max(0, room - pinnedShown.length)),
   )
   const shown = pinnedShown.length + recents.length

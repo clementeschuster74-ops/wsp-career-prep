@@ -186,3 +186,25 @@ export function drillSetQuestions(
         .filter((x): x is Question => !!x)
   }
 }
+
+// The Core and Depth sets the student has drilled in, newest first by their last drill, for the
+// sidebar's History: each reopens where it picks up.
+export function drillHistory(role: Role, drills: Record<string, DrillRecord>) {
+  return chaptersFor(role)
+    .flatMap((topic) =>
+      SET_TIERS.flatMap((tier) => {
+        const xs = setQuestions(role, topic, tier)
+        const drilled = xs.filter((x) => drills[x.id])
+        if (!drilled.length) return []
+        return [
+          {
+            id: `drill ${SET_KIND[tier]}:${topic}`,
+            title: setName(topic, tier),
+            at: Math.max(...drilled.map((x) => drills[x.id].at)),
+            to: setUrl(topic, tier, tierStart(xs, drills).number),
+          },
+        ]
+      }),
+    )
+    .sort((a, b) => b.at - a.at)
+}

@@ -66,7 +66,7 @@ export function PlacementTest() {
           className={cn(quietButton, 'touch-target -ml-2.5')}
         >
           <ChevronLeft className="size-3.5" strokeWidth={2} />
-          Progress
+          Home
         </button>
         {!test || params.has('new') ? (
           <Start role={role} />
