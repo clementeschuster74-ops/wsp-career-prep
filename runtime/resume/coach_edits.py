@@ -505,12 +505,15 @@ def rename_section(resume: dict, raw: dict, notes: str, used: set[str]) -> dict:
             "value": title, "rationale": ai._intake_rationale(raw["rationale"])}
 
 
-def delete_section(resume: dict, raw: dict, used: set[str]) -> dict:
+def delete_section(resume: dict, raw: dict, used: set[str], named: set[str] | None = None) -> dict:
+    """named: on a Fix request, the items its finding says to remove; it may delete only a section holding just those."""
     if set(raw) != {"kind", "target_id", "rationale"} or raw.get("kind") != "delete_section" or not isinstance(raw["target_id"], str):
         raise ValueError("Choose a section to delete.")
     section = next((s for s in resume["sections"] if s["id"] == raw["target_id"]), None)
     if section is None:
         raise ValueError("Only a whole resume section can be deleted.")
+    if named is not None and not (section.get("entries") and {entry["id"] for entry in section["entries"]} <= named):
+        raise ValueError("A fix removes only the item its finding says to remove.")
     return {"id": ai._intake_change_id(used), "kind": "delete-section", "targetId": section["id"],
             "sectionTitle": section["title"], "hidden": bool(section.get("hidden")),
             "removedItemCount": sum(1 for _ in iter_nodes({"sections": [section]})) - 1,
@@ -592,11 +595,11 @@ def add_entry(resume: dict, raw: dict, request: str, selected_id: str | None, us
             "rationale": ai._intake_rationale(raw["rationale"])}
 
 
-def removal_findings(envelope: dict) -> set[str]:
+def removal_findings(envelope: dict) -> set[str] | None:
     """Items a flagged finding says to remove, when the latest request asks to fix what the resume checks flagged
-    (Fix with AI): the student named them by asking, as selecting one does."""
+    (Fix with AI): the student named them by asking, as selecting one does. None when it is not such a request."""
     if "flagged in my resume checks" not in envelope["recent_messages"][-1]["content"].lower():
-        return set()
+        return None
     return {item["nodeId"] for item in envelope.get("resume_findings", ())
             if item.get("nodeId") and re.search(r"\b(?:remove|delete|cut|drop)\b", item["problem"], re.I)}
 
@@ -1047,9 +1050,9 @@ def generate(resume: dict, envelope: dict, visual: dict, limit: int, *, attempts
                                   "targetId": raw["target_id"], "field": raw["field"], "value": raw["value"],
                                   "rationale": raw["rationale"], "evidenceIds": ["applied-history"]}
                     elif raw.get("kind") == "delete_section":
-                        change = delete_section(resume, raw, used)
+                        change = delete_section(resume, raw, used, removal_findings(envelope))
                     elif raw.get("kind") == "remove_item":
-                        change = remove_item(resume, raw, notes, selected_id, used, removal_findings(envelope))
+                        change = remove_item(resume, raw, notes, selected_id, used, removal_findings(envelope) or set())
                     elif raw.get("kind") == "add_section":
                         change = add_section(resume, raw, notes, used)
                     elif raw.get("kind") in {"add_skill_row", "add_education", "add_role"}:

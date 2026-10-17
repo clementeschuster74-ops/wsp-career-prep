@@ -115,5 +115,18 @@ fix = {"recent_messages": [{"role": "user", "content": "Fix all issues flagged i
 change = remove_item(demo, {"kind": "remove_item", "target_id": bullet_id, "rationale": "Requested."}, fix["recent_messages"][0]["content"], None, set(), removal_findings(fix))
 assert change["targetId"] == bullet_id, change
 other = {**fix, "recent_messages": [{"role": "user", "content": "Remove something."}]}
-assert removal_findings(other) == set(), "Only a Fix request removes what a finding names"
+assert removal_findings(other) is None, "Only a Fix request removes what a finding names"
+# On a Fix request a section may go only when it holds just the item its finding says to remove.
+from coach_edits import delete_section
+lone = {"id": "sec-lone", "type": "skills", "title": "References", "entries": [{"id": "lab-lone", "type": "labeled", "label": "", "value": "Available upon request"}]}
+with_lone = {**demo, "sections": [*demo["sections"], lone]}
+lone_fix = {**fix, "resume_findings": [{**finding, "nodeId": "lab-lone", "field": "value", "problem": "Filler; remove it."}]}
+delete = {"kind": "delete_section", "target_id": "sec-lone", "rationale": "Requested."}
+assert delete_section(with_lone, delete, set(), removal_findings(lone_fix))["targetId"] == "sec-lone"
+for named in (removal_findings(fix), set()):
+    try:
+        delete_section(with_lone, delete, set(), named)
+        raise AssertionError("A Fix deleted a section its finding does not name")
+    except ValueError:
+        pass
 print("ok: invented claims and fragments rejected; tailoring kept 2 valid changes and reported 4 dropped items")

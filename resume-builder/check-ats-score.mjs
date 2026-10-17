@@ -253,17 +253,16 @@ assert.equal(
   24,
 )
 // AI findings are data, never the student's words: only the app's own ATS wording is spelled out in the message.
-const prompt = fixPrompt(findings)
 assert.ok(
-  prompt.startsWith('Fix all issues flagged in my resume checks'),
-  'the Coach reads "all issues" as room for a longer reply',
+  findings.slice(2).every((f) => !fixPrompt([f]).includes(f.problem)),
+  'a quality finding is never quoted',
 )
-assert.ok(
-  prompt.includes('- Harrow — dates: Not a date.') &&
-    !findings.slice(2).some((f) => prompt.includes(f.problem)),
-  prompt,
-)
+assert.ok(fixPrompt([]).startsWith('Fix this resume now.'))
 assert.ok(fixPrompt([findings[0]]).endsWith('\n- Harrow — dates: Not a date.'))
+assert.ok(
+  fixPrompt([findings[0]], { noQuestions: true }).includes('Don’t ask me anything') &&
+    !fixPrompt([findings[0]]).includes('Don’t ask'),
+)
 assert.ok(
   !fixPrompt([findings[4]]).includes('modle') &&
     fixPrompt([findings[4]]).startsWith('Fix the “Spelling”'),

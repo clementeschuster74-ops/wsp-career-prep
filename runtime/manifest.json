@@ -35,7 +35,7 @@
     {
       "path": "resume/ai_service.py",
       "sourceSha256": "7fd3aa3d3d0b37b362a13cd6a00f797feb4225d1300e7d67d8c8c4d59a32e5a5",
-      "packagedSha256": "0a3ec5424a5970dbb69ba9b1d8eb65a7f3cd99d241d13c6f258746bbaeeeb4a1"
+      "packagedSha256": "e1a3a2aa5507bd5eef8566779f0ab74cba82e0581caf435d90d0ea350ad3964e"
     },
     {
       "path": "resume/bb_job_feeds.py",
@@ -45,12 +45,12 @@
     {
       "path": "resume/coach_edits.py",
       "sourceSha256": "e8b3047bbc1ddd7dfe9515d5a4086d03941dd855de614c39d2b4b0b59d20a39e",
-      "packagedSha256": "caa0ff4065d95f931cc07c6547793189fae23a8c4a066806f9acc36472ec3d7c"
+      "packagedSha256": "77d67920051fb71a462187baec8d38f6cfd7cefe03b74c479436bc05de10c2ee"
     },
     {
       "path": "resume/coach_run.py",
       "sourceSha256": "0240155be0cc61b1c56606d61fae60724f0ec4a0fa1a170f86921734a984bbe9",
-      "packagedSha256": "dbde891ad1e709d6ca901f773e5e813073fac972e7415097225a0a0a78ee44c6"
+      "packagedSha256": "47272badea91cf256ced2254dc031adc6f8b4468ebeac0357673bbaee58cab21"
     },
     {
       "path": "resume/deployment.py",
