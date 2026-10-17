@@ -505,6 +505,7 @@ function ActionsMenu({ actions, disabled }: { actions: Action[]; disabled: boole
 export function Typing({ label, children }: { label: string; children?: ReactNode }) {
   return (
     <p
+      role="status"
       className="enter-fade flex items-center gap-2 py-2 text-[13.5px] text-muted"
       aria-label={label}
     >

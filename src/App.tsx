@@ -239,7 +239,6 @@ export default function App() {
             at={params.has('m') ? Number(params.get('m')) : undefined}
             // Another conversation (or a new one) reopens the session on it
             onOpenConversation={(id) => openConversation(lessonId!, id)}
-            onOpenLesson={openLesson}
           />
         ) : page === 'question-bank' || page === 'paper-lbo' ? (
           <Suspense fallback={null}>

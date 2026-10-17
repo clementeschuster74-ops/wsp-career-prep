@@ -161,8 +161,10 @@ export function parseDrillSet(raw: string | null): DrillSet | null {
   return lesson ? null : { kind: kind as 'core' | 'depth' | 'redo', topic }
 }
 
-// A path inside the app, nothing a link could use to leave it.
-const appPath = (raw: string | null) => (raw && /^\/(?![/\\])/.test(raw) ? raw : null)
+// A path inside the app, nothing a link could use to leave it. Tabs and line breaks are out too:
+// the URL parser drops them, so "/\t/evil.test" would become "//evil.test".
+const appPath = (raw: string | null) =>
+  raw && /^\/(?![/\\])/.test(raw) && !/[\t\n\r]/.test(raw) ? raw : null
 
 // Where Brain Teasers is: a week of games, or one game on one day (see components/games).
 export type TeasersView = { game?: 'group-it' | 'order-up'; day?: string; week?: string }

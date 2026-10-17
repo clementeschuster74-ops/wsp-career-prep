@@ -615,7 +615,10 @@ export function DrillPanel({
             error={speech.error}
           />
         ) : (
-          <div className="mx-auto w-full max-w-3xl flex-1 space-y-4 px-6 pt-6 pb-4">
+          <div
+            className="mx-auto w-full max-w-3xl flex-1 space-y-4 px-6 pt-6 pb-4"
+            aria-live="polite"
+          >
             {messages.map((m) =>
               m.from === 'coach' ? (
                 <p
@@ -643,7 +646,8 @@ export function DrillPanel({
                   debrief={m.text}
                   ideal={x.a}
                   framework={x.framework}
-                  onStudy={openStudy}
+                  // Once the study stage has started, another click would only open a second conversation
+                  onStudy={stage.kind === 'study' ? undefined : openStudy}
                   // A retry is asked in one of the question's other wordings, when it has them
                   onRetry={() => {
                     const next = pickWording(base, drillHistory(base.id)?.asked, asked)

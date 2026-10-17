@@ -367,12 +367,3 @@ export const planApplies = (
   plan.role === role &&
   plan.interviewDate === interviewDate &&
   interviewDate >= dayKey(Date.now())
-
-// The next thing to do on the plan: the first item not done, this week or after.
-export function nextPlanItem(plan: StudyPlan, progress: Progress, now = Date.now()) {
-  for (let w = planWeek(plan, now); w < plan.weeks.length; w++) {
-    const item = weekItems(plan, w, progress).find((i) => !i.done)
-    if (item) return { ...item, week: w }
-  }
-  return null
-}

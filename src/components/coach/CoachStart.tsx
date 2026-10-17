@@ -182,7 +182,7 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
                   title="Quiz a weak area"
                   onClick={() => ask('Quiz a weak area')}
                 />
-                <ActionRow icon={UsersRound} title="Run a mock drill" onClick={mockDrill} />
+                <ActionRow icon={UsersRound} title="Run a mock interview" onClick={mockDrill} />
               </ActionList>
             ) : (
               <div>

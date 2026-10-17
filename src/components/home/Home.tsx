@@ -11,6 +11,7 @@ import { ArrowRight, Check, ChevronDown, ChevronLeft, CircleCheck, MoveRight } f
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -23,7 +24,7 @@ import { PlacementTest } from '@/components/report/PlacementTest'
 import { ProgressMenu } from '@/components/report/ProgressMenu'
 import { ByTopic, HowItWorks, Ladder } from '@/components/report/ReportCard'
 import { ScoreTrend } from '@/components/report/ScoreTrend'
-import { quietButton, secondaryButton } from '@/components/shared/buttons'
+import { brandButton, quietButton, secondaryButton } from '@/components/shared/buttons'
 import { RolePicker } from '@/components/shared/RolePicker'
 import { dayKey, practiceDays, streaks } from '@/data/activity'
 import { MOCKS, mockKindOf, mockKindOfSetup, mockResult } from '@/data/behavioral'
@@ -91,6 +92,8 @@ import { AchievementsCard, AllAchievements } from './Achievements'
 export function Home() {
   const { path } = useLocation()
   const sub = subpath(path, 'report-card')
+  // Each of Home's pages opens at its top (Your path then goes to a stage a link names)
+  useLayoutEffect(() => window.scrollTo(0, 0), [sub])
   return sub === 'test' ? (
     <PlacementTest />
   ) : sub === 'achievements' ? (
@@ -139,7 +142,7 @@ function Overview() {
   const days = goals.interviewDate ? daysUntil(goals.interviewDate) : null
 
   return (
-    <div className="home mx-auto max-w-[1180px] pt-8 pb-16">
+    <div className="home mx-auto pt-8 pb-16">
       {/* Who it's for, and the role it's tailored to with the data controls at the right */}
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
@@ -155,7 +158,9 @@ function Overview() {
             <p className="mt-1 text-[14px] text-card-body">
               {days === 0
                 ? 'Interview today'
-                : `Interview in ${days} ${days === 1 ? 'day' : 'days'}`}
+                : days === 1
+                  ? 'Interview tomorrow'
+                  : `Interview in ${days} days`}
             </p>
           )}
         </div>
@@ -167,26 +172,49 @@ function Overview() {
         </div>
       </div>
 
-      {/* At a glance, without scrolling: the streak, this week, your level, achievements */}
-      <div className="mt-6 grid items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <Streak progress={progress} next={nextItem} />
-        <ThisWeek progress={progress} />
-        <WhereYouStand r={r} path={path} />
-        <AchievementsCard />
+      {/* Without scrolling, a Z in the order things matter (the reading order too). Across the
+          top: what to do next, the largest card, then the streak. Down the diagonal to this week,
+          then across: the four counts as small squares, ending on your level. Below, a band of
+          where you are on the way: the path and achievements. */}
+      <div className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-12">
+        <UpNext
+          stage={here}
+          items={here ? items[here.id] : []}
+          progress={progress}
+          role={role}
+          className="md:col-span-2 xl:col-span-7"
+        />
+        <Streak progress={progress} next={nextItem} className="xl:col-span-5" />
+        <ThisWeek progress={progress} className="xl:col-span-4" />
+        <Stats role={role} progress={progress} className="xl:col-span-4" />
+        <WhereYouStand r={r} path={path} className="xl:col-span-4" />
       </div>
-      {here && <UpNext stage={here} items={items[here.id]} progress={progress} role={role} />}
-      <Stats role={role} progress={progress} className="mt-4" />
-      <PathStrip path={path} here={here} className="mt-4" />
+      <div className="mt-8 grid gap-3 xl:grid-cols-12">
+        <PathStrip path={path} here={here} className="xl:col-span-9" />
+        <AchievementsCard className="xl:col-span-3" />
+      </div>
 
       {/* Scrolling down: what's unfinished and what keeps slipping, mocks, the trend, each topic */}
-      <div className="mt-10 grid items-start gap-6 lg:grid-cols-2">
+      <div className="mt-12 grid items-start gap-6 lg:grid-cols-2">
         <JumpBackIn role={role} progress={progress} />
         <WeakSpots progress={progress} />
         <MockHistory role={role} progress={progress} />
         <ScoreTrend progress={progress} />
       </div>
       <ByTopic topics={r.card.topics} className="mt-6" />
+      <PageFade />
     </div>
+  )
+}
+
+// The page fades into the window's bottom edge while there's more below, so a card is never
+// sliced there; at the end it rests in the page's bottom padding, over nothing.
+function PageFade() {
+  return (
+    <div
+      aria-hidden="true"
+      className="pointer-events-none sticky bottom-0 -mb-10 h-10 bg-linear-to-b from-transparent to-page"
+    />
   )
 }
 
@@ -196,8 +224,13 @@ function YourPath() {
   const { progress, role, path, here, items } = usePath()
   const title = useTitleFocus()
   const done = path.filter((s) => s.done).length
+  // A stage named in the address (from Home's strip) is scrolled to, open
+  const { hash } = useLocationHash()
+  useEffect(() => {
+    if (hash) document.getElementById(hash)?.scrollIntoView({ block: 'start' })
+  }, [hash])
   return (
-    <div className="mx-auto max-w-[860px] pt-6 pb-16">
+    <div className="page-narrow mx-auto pt-6 pb-16">
       <button
         type="button"
         onClick={() => navigate(PAGE_PATH['report-card'])}
@@ -216,7 +249,13 @@ function YourPath() {
       <p className="mt-1 text-[14px] text-card-body tabular-nums">
         Five stages to ready for {role} · {done} of {path.length} done
       </p>
-      {here && <UpNext stage={here} items={items[here.id]} progress={progress} role={role} />}
+      <UpNext
+        stage={here}
+        items={here ? items[here.id] : []}
+        progress={progress}
+        role={role}
+        className="mt-5"
+      />
       <ol aria-label="Your path to ready" className="mt-6">
         {path.map((s, i) => (
           <PathStage
@@ -229,6 +268,7 @@ function YourPath() {
           />
         ))}
       </ol>
+      <PageFade />
     </div>
   )
 }
@@ -356,65 +396,73 @@ const STAGE_ICON: Record<StageId, PhosphorIcon> = {
 // An item's name where it stands alone: a category's Core or Depth set by its set name ("Core
 // Valuation"), anything else as it is.
 const itemName = (stage: StageId, x: Item) =>
-  stage === 'core' || stage === 'depth'
+  (stage === 'core' || stage === 'depth') && x.id !== 'depth:average'
     ? setName(x.title as Chapter, stage === 'core' ? 'always' : 'usually')
     : x.title
 
-// The one thing to do next, above the path: the AI's pick among the unfinished items of the stage
-// you're on (server/nextStep, from what you've done), else the first of them. One line, what's
-// left to do on it, and the whole card is the link.
+// The one thing to do next, the largest card: the AI's pick among the unfinished items of the stage
+// you're on (server/nextStep, from what you've done), else the first of them; with every stage
+// done, a mock interview to keep it fresh. The whole card is the link.
 function UpNext({
   stage,
   items,
   progress,
   role,
+  className,
 }: {
-  stage: Stage
+  stage: Stage | null
   items: Item[]
   progress: Progress
   role: Role
+  className?: string
 }) {
   const goals = useGoals()
-  const steps: Step[] = items
-    .filter((x) => !x.done)
-    .map((x) => ({
-      id: `path:${x.id}`,
-      title: itemName(stage.id, x),
-      detail: x.task,
-      action: { label: 'Continue', to: x.to },
-    }))
+  const steps: Step[] = stage
+    ? items
+        .filter((x) => !x.done)
+        .map((x) => ({
+          id: `path:${x.id}`,
+          title: itemName(stage.id, x),
+          detail: x.task,
+          action: { label: 'Continue', to: x.to },
+        }))
+    : []
   const learner = useMemo(() => learnerModel(role, progress, goals), [role, progress, goals])
-  const step = useRecommendedStep(steps, learner)
-  if (!step) return null
+  const picked: (Step & { reason?: string }) | undefined = useRecommendedStep(steps, learner)
+  const step = picked ?? {
+    id: 'done',
+    title: 'Every stage is done',
+    detail: 'Keep it fresh with a mock interview.',
+    action: { label: 'Mock interviews', to: PAGE_PATH['mock-interviews'] },
+  }
   return (
-    <section aria-label="Up next" className="mt-4">
+    <section aria-label="Up next" className={cn('flex min-w-0', className)}>
       <button
         type="button"
         onClick={() => navigate(step.action.to)}
-        aria-label={`Continue: ${step.title}. ${step.detail}`}
-        className="group flex w-full flex-col items-start gap-3 rounded-xl border border-brand/40 bg-brand-soft px-5 py-4 text-left transition-[border-color,box-shadow] hover:border-brand hover:shadow-sm sm:flex-row sm:items-center sm:gap-4"
+        aria-label={`${step.action.label}: ${step.title}. ${step.detail}`}
+        className="group flex w-full flex-col items-start rounded-xl border border-brand/40 bg-brand-soft px-6 pt-5 pb-6 text-left transition-[border-color,box-shadow] hover:border-brand hover:shadow-sm"
       >
-        <span className="min-w-0 self-stretch sm:flex-1 sm:self-auto">
-          <span className="block text-[16.5px] leading-snug">
-            <span className="font-semibold text-brand">Up next: </span>
-            <span className="font-semibold text-ink-strong">{step.title}</span>
-            <span className="text-[13px] text-card-body"> · {step.detail}</span>
-          </span>
-          {step.reason && (
-            <span className="mt-1 block text-[12.5px] text-card-body">
-              {step.reason} <span className="text-muted">· Picked by AI</span>
-            </span>
-          )}
+        <span className="text-[13px] font-semibold text-brand">
+          Up next{picked && stage ? ` · ${stage.name}` : ''}
         </span>
-        <span
-          aria-hidden="true"
-          className="flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-brand px-4 text-[13px] font-medium whitespace-nowrap text-on-ink"
-        >
-          Continue
-          <MoveRight
-            className="size-3.5 transition-transform group-hover:translate-x-0.5"
-            strokeWidth={2}
-          />
+        <span className="mt-2 block text-[24px] leading-tight font-semibold tracking-tight text-balance text-ink-strong">
+          {step.title}
+        </span>
+        <span className="mt-1.5 block text-[14px] text-card-body">{step.detail}</span>
+        {step.reason && (
+          <span className="mt-3 block text-[13px] leading-normal text-card-body">
+            {step.reason} <span className="text-muted">· Picked by AI</span>
+          </span>
+        )}
+        <span aria-hidden="true" className="mt-auto pt-5">
+          <span className={cn(brandButton, 'h-10 px-4 text-[13.5px]')}>
+            {step.action.label}
+            <MoveRight
+              className="size-3.5 transition-transform group-hover:translate-x-0.5"
+              strokeWidth={2}
+            />
+          </span>
         </span>
       </button>
     </section>
@@ -554,11 +602,24 @@ function ItemRow({ item }: { item: Item }) {
 
 // Where you stand for your role: the level (Intern to Managing Director, from your technical
 // drills) on its ladder, and the path's stages done. How it's worked out is behind the info button.
-function WhereYouStand({ r, path }: { r: Readiness; path: Stage[] }) {
+function WhereYouStand({
+  r,
+  path,
+  className,
+}: {
+  r: Readiness
+  path: Stage[]
+  className?: string
+}) {
   const done = path.filter((s) => s.done).length
   const { technical } = r
   return (
-    <Panel id="stand-title" title="Your level" action={<HowItWorks role={r.role} />}>
+    <Panel
+      id="stand-title"
+      title="Your level"
+      action={<HowItWorks role={r.role} />}
+      className={className}
+    >
       <p className="text-[22px] leading-7 font-semibold text-ink-strong">
         {r.ready ? LEVELS[LEVELS.length - 1] : technical.level}
       </p>
@@ -578,7 +639,15 @@ function WhereYouStand({ r, path }: { r: Readiness; path: Stage[] }) {
 // Practice streak: the run so far with Scott's flame (grey at 0), your best, and the last seven
 // days as dated tiles (filled when you practiced, today outlined until you do); unless today's
 // done, a nudge to the next thing on your path.
-function Streak({ progress, next }: { progress: Progress; next?: Item }) {
+function Streak({
+  progress,
+  next,
+  className,
+}: {
+  progress: Progress
+  next?: Item
+  className?: string
+}) {
   const days = useMemo(() => practiceDays(progress), [progress])
   const streak = streaks(days)
   // The last seven days, today last, as of when Home opened
@@ -595,15 +664,16 @@ function Streak({ progress, next }: { progress: Progress; next?: Item }) {
     <Panel
       id="streak-title"
       title="Practice streak"
+      className={className}
       action={
         streak.longest > 0 && (
           <span className="text-[12px] text-card-body tabular-nums">Best: {streak.longest}</span>
         )
       }
     >
-      <p className="flex items-center gap-2.5">
+      <p className="flex items-center gap-3">
         <FlameIcon
-          size={26}
+          size={44}
           weight="duotone"
           aria-hidden="true"
           className={cn(
@@ -616,14 +686,14 @@ function Streak({ progress, next }: { progress: Progress; next?: Item }) {
             } as CSSProperties
           }
         />
-        <span className="text-[24px] leading-none font-bold text-ink-strong tabular-nums">
+        <span className="text-[32px] leading-none font-bold text-ink-strong tabular-nums">
           {streak.current}
         </span>
         <span className="text-[13px] text-card-body">
           {streak.current === 1 ? 'day' : 'days'} in a row
         </span>
       </p>
-      <ol aria-label="The last seven days" className="mt-4 grid grid-cols-7 gap-1.5">
+      <ol aria-label="The last seven days" className="mt-auto grid grid-cols-7 gap-1.5 pt-4">
         {week.map((d) => {
           const key = dayKey(d.getTime())
           const active = days.has(key)
@@ -776,7 +846,7 @@ function Stats({
   return (
     <section
       aria-label="Statistics"
-      className={cn('grid gap-3 sm:grid-cols-2 lg:grid-cols-4', className)}
+      className={cn('grid auto-rows-fr grid-cols-2 gap-3', className)}
     >
       <Stat
         value={drilled}
@@ -799,19 +869,19 @@ function Stat({ value, label, to }: { value: number; label: string; to: string }
     <button
       type="button"
       onClick={() => navigate(to)}
-      className="group flex items-center gap-3 rounded-xl border border-card-border bg-surface px-5 py-4 text-left transition-[border-color,box-shadow] hover:border-card-border-hover hover:shadow-sm"
+      className="group flex flex-col justify-between gap-2 rounded-xl border border-card-border bg-surface px-4 pt-3 pb-3.5 text-left transition-[border-color,box-shadow] hover:border-card-border-hover hover:shadow-sm"
     >
-      <span className="min-w-0 flex-1">
-        <span className="block text-[24px] leading-tight font-bold text-ink-strong tabular-nums">
+      <span className="flex w-full items-start justify-between gap-2">
+        <span className="text-[26px] leading-tight font-bold text-ink-strong tabular-nums">
           {value.toLocaleString()}
         </span>
-        <span className="block text-[13px] text-card-body">{label}</span>
+        <MoveRight
+          aria-hidden="true"
+          className="mt-1.5 size-4 shrink-0 text-icon-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink-strong"
+          strokeWidth={1.75}
+        />
       </span>
-      <MoveRight
-        aria-hidden="true"
-        className="size-4 shrink-0 text-icon-muted transition-transform group-hover:translate-x-0.5 group-hover:text-ink-strong"
-        strokeWidth={1.75}
-      />
+      <span className="text-[13px] leading-snug text-card-body">{label}</span>
     </button>
   )
 }

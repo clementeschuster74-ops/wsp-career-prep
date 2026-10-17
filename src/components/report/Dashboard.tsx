@@ -42,7 +42,7 @@ export function Panel({
         </h2>
         {action}
       </div>
-      <div className="mt-2 flex-1">{children}</div>
+      <div className="mt-2 flex flex-1 flex-col">{children}</div>
     </section>
   )
 }
@@ -59,7 +59,7 @@ export function Bar({ value, className }: { value: number; className?: string })
   )
 }
 
-export function ThisWeek({ progress }: { progress: Progress }) {
+export function ThisWeek({ progress, className }: { progress: Progress; className?: string }) {
   const goals = useGoals()
   const role = useRole()
   const [editing, setEditing] = useState(false)
@@ -83,6 +83,7 @@ export function ThisWeek({ progress }: { progress: Progress }) {
     <Panel
       id="week-title"
       title="This week"
+      className={cn('@container', className)}
       action={
         !editing && (
           <button
@@ -100,16 +101,21 @@ export function ThisWeek({ progress }: { progress: Progress }) {
         {editing ? (
           <GoalsForm onSave={save} onCancel={close} />
         ) : (
-          <>
-            <p className="text-[13px] text-card-body">
-              <span className="text-[20px] leading-7 font-semibold text-ink-strong">{done}</span>
-              {` of ${goals.weeklyGoal} questions and concepts`}
-            </p>
-            <Bar value={done / goals.weeklyGoal} className="mt-2 h-1.5" />
-            <p className="mt-2 text-[12px] text-card-body">
-              {left > 0 ? `${left} to go by Saturday.` : 'Weekly goal reached.'}
-            </p>
-            <div className="mt-4 space-y-2.5 border-t border-card-border pt-3 text-[13px] text-ink">
+          // The goal; the interview and the plan beside it once the card is wide, else under it
+          <div className="grid gap-4 @lg:grid-cols-2 @lg:gap-6">
+            <div>
+              <p className="text-[13px] text-card-body">
+                <span className="text-[28px] leading-8 font-bold text-ink-strong tabular-nums">
+                  {done}
+                </span>
+                {` of ${goals.weeklyGoal} questions and concepts`}
+              </p>
+              <Bar value={done / goals.weeklyGoal} className="mt-2.5 h-2" />
+              <p className="mt-2 text-[12px] text-card-body">
+                {left > 0 ? `${left} to go by Saturday.` : 'Weekly goal reached.'}
+              </p>
+            </div>
+            <div className="space-y-2.5 border-t border-card-border pt-3 text-[13px] text-ink @lg:border-t-0 @lg:border-l @lg:pt-1 @lg:pl-6">
               <div className="flex items-center gap-2">
                 <CalendarDays className="size-4 shrink-0 text-icon-muted" strokeWidth={2} />
                 {goals.interviewDate ? (
@@ -126,7 +132,7 @@ export function ThisWeek({ progress }: { progress: Progress }) {
               </div>
               <PlanLine />
             </div>
-          </>
+          </div>
         )}
       </div>
     </Panel>

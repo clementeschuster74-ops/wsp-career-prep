@@ -5,13 +5,10 @@ import {
   ChevronRight,
   Eye,
   EyeOff,
-  FileText,
   Flag,
-  History,
   Keyboard,
   ListOrdered,
   ListPlus,
-  MessagesSquare,
   NotebookPen,
   PenLine,
   SlidersHorizontal,
@@ -55,22 +52,15 @@ import { useDismiss } from '@/lib/dismiss'
 import { loadDrillMode, type DrillMode } from '@/lib/drillMode'
 import { runSummary, type Run } from '@/lib/run'
 import { exit, play } from '@/lib/motion'
-import { cn, normalize } from '@/lib/utils'
+import { cn, normalize, rovingTabs } from '@/lib/utils'
+import { segmentTab, segmentTrack, useSegmentFade } from '@/components/shared/segmented'
 import { ActionMenu } from '@/components/shared/ActionMenu'
 import { DialogCard, Modal } from '@/components/shared/Modal'
 import { brandButton, quietButton } from '@/components/shared/buttons'
 import { AnswerText } from './AnswerText'
 import { CoachMark } from '@/components/shared/CoachMark'
 import { DrillPanel } from './DrillPanel'
-import {
-  DifficultyIcon,
-  ScoreDot,
-  StarIcon,
-  TAG_UI,
-  ToggleChip,
-  Tooltip,
-  Wordings,
-} from './MetaIcons'
+import { DifficultyIcon, ScoreDot, StarIcon, TAG_UI, Tooltip, Wordings } from './MetaIcons'
 import { KeyPointList } from './KeyPoints'
 import { ReportDialog } from './ReportProblem'
 import { MyQuestionDialog } from './MyQuestionDialog'
@@ -120,6 +110,17 @@ export type Sealed = {
   onFinish: () => void
 }
 
+// A revealed answer's views; the last one picked is kept on this device (QuestionDetail).
+type AnswerView = 'points' | 'framework' | 'full' | 'wordings' | 'past' | 'note'
+const VIEW_KEY = 'answerView'
+const savedView = (): AnswerView => {
+  try {
+    return (localStorage.getItem(VIEW_KEY) as AnswerView | null) ?? 'points'
+  } catch {
+    return 'points'
+  }
+}
+
 export function QuestionDetail({
   autoDrill = false,
   list,
@@ -161,22 +162,40 @@ export function QuestionDetail({
   const [shownFor, setShownFor] = useState<string | null>(null)
   const revealed = shownFor === x.id
   const answerId = useId()
-  // Revealed, the key points show and the card fits on screen; the full answer and the other
-  // wordings open on request, each for the question on screen.
-  const [fullFor, setFullFor] = useState<string | null>(null)
-  const [waysFor, setWaysFor] = useState<string | null>(null)
-  const [pastFor, setPastFor] = useState<string | null>(null)
-  const full = fullFor === x.id
-  const ways = waysFor === x.id
-  const past = pastFor === x.id
-  const pastId = useId()
   // How the latest drill went, and every saved attempt (the last six), newest first.
   const lastDrill = progress.drills[x.id]
   const band = scoreBandOf(lastDrill)
   const attempts = [...(lastDrill?.attempts ?? [])].filter((a) => a.points.length).reverse()
-  const fullId = useId()
   // The student's private note, written from the … menu; shown with the answer.
   const note = progress.notes[x.id] ?? ''
+  // Revealed, the answer shows one view at a time, picked on a segmented row: the key points, the
+  // framework, the full answer, the other wordings, past attempts, your note (whichever this
+  // question has). The pick carries to the next question, and is remembered on this device.
+  const views = (
+    [
+      x.keyPoints?.length && { id: 'points', label: 'Key points' },
+      x.framework?.length && { id: 'framework', label: 'Framework' },
+      { id: 'full', label: coaching ? 'How to answer' : 'Full answer' },
+      x.variants?.length && { id: 'wordings', label: `${x.variants.length + 1} wordings` },
+      attempts.length && {
+        id: 'past',
+        label: `${attempts.length} past ${attempts.length === 1 ? 'attempt' : 'attempts'}`,
+      },
+      note && { id: 'note', label: 'Your note' },
+    ] as const
+  ).filter((v) => !!v) as { id: AnswerView; label: string }[]
+  const [picked, setPicked] = useState<AnswerView>(savedView)
+  const view = views.some((v) => v.id === picked) ? picked : views[0].id
+  const pickView = (v: AnswerView) => {
+    setPicked(v)
+    try {
+      localStorage.setItem(VIEW_KEY, v)
+    } catch {
+      // Storage can be blocked; the pick then lasts while the page is open.
+    }
+  }
+  const viewsId = useId()
+  const { track: viewTrack, fade: viewFade } = useSegmentFade(view)
   const own = !!progress.mine[x.id]
   const answerRef = useRef<HTMLDivElement>(null)
   const answerToggleRef = useRef<HTMLButtonElement>(null)
@@ -219,7 +238,6 @@ export function QuestionDetail({
   const [contentsOpen, setContentsOpen] = useState(false)
   const [finishing, setFinishing] = useState(false)
   const [noting, setNoting] = useState(false)
-  const wordingsId = useId()
   const prev = index > 0 ? list[index - 1] : undefined
   const next = index < list.length - 1 ? list[index + 1] : undefined
 
@@ -245,13 +263,19 @@ export function QuestionDetail({
   // Ignored while typing, in menus, and inside the Coach's panel (which handles its own Escape).
   const onKeyDown = useEffectEvent((e: KeyboardEvent) => {
     const el = e.target as HTMLElement
+    if (e.metaKey || e.ctrlKey || e.altKey) return
     if (el.closest('input, textarea, select, [contenteditable], dialog, [role="menu"]')) return
     if (e.key === 'Escape') {
       if (drilling && !document.querySelector('.question-main :is([role="menu"], .wsp-popover)'))
         endDrill()
     } else if (e.key === 'ArrowLeft' && prev) onGo(index - 1)
     else if (e.key === 'ArrowRight' && next) onGo(index + 1)
-    else if ((e.key === ' ' || e.key === 'Enter') && !el.closest('button, a, summary')) {
+    else if (
+      (e.key === ' ' || e.key === 'Enter') &&
+      !el.closest(
+        'button, a, summary, input, textarea, select, [role="tab"], [role="switch"], [role="menuitem"], [contenteditable]',
+      )
+    ) {
       e.preventDefault()
       setRevealed(!revealed)
     }
@@ -388,84 +412,66 @@ export function QuestionDetail({
               inert={!revealed}
             >
               <div className="answer-reveal-body">
-                <div className="border-t border-card-border py-6">
-                  {x.keyPoints && x.keyPoints.length > 0 && <KeyPoints points={x.keyPoints} />}
-                  {x.framework && x.framework.length > 0 && <Framework steps={x.framework} />}
-                  {x.coachTip && <CoachTip tip={x.coachTip} />}
-                  {note && (
-                    <section aria-label="Your note" className="mt-5 max-w-[66ch]">
-                      <h2 className="question-card-label">Your note</h2>
-                      <p className="mt-2 text-[15px] leading-relaxed whitespace-pre-line text-ink">
-                        {note}
-                      </p>
-                    </section>
-                  )}
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    <ToggleChip
-                      icon={FileText}
-                      label={coaching ? 'How to answer' : 'Full answer'}
-                      open={full}
-                      onToggle={() => setFullFor(full ? null : x.id)}
-                      controls={fullId}
-                    />
-                    {x.variants && x.variants.length > 0 && (
-                      <ToggleChip
-                        icon={MessagesSquare}
-                        label={`${x.variants.length + 1} wordings`}
-                        open={ways}
-                        onToggle={() => setWaysFor(ways ? null : x.id)}
-                        controls={wordingsId}
-                      />
-                    )}
-                    {attempts.length > 0 && (
-                      <ToggleChip
-                        icon={History}
-                        label={`${attempts.length} past ${attempts.length === 1 ? 'attempt' : 'attempts'}`}
-                        open={past}
-                        onToggle={() => setPastFor(past ? null : x.id)}
-                        controls={pastId}
-                      />
-                    )}
-                  </div>
-                  {attempts.length > 0 && (
-                    <div
-                      id={pastId}
-                      className="answer-reveal"
-                      data-open={past}
-                      aria-hidden={!past}
-                      inert={!past}
-                    >
-                      <PastAttempts attempts={attempts} question={x.q} />
-                    </div>
-                  )}
+                <div className="border-t border-card-border pt-4 pb-6">
                   <div
-                    id={fullId}
-                    className="answer-reveal"
-                    data-open={full}
-                    aria-hidden={!full}
-                    inert={!full}
+                    ref={viewTrack}
+                    role="tablist"
+                    aria-label="Show"
+                    {...rovingTabs}
+                    className={segmentTrack}
+                    style={viewFade}
                   >
-                    <section
-                      aria-label={coaching ? 'How to answer' : 'Ideal answer'}
-                      className="answer-reveal-body"
-                    >
-                      <h2 className="question-card-label pt-5">
-                        {coaching ? 'How to answer' : 'Ideal answer'}
-                      </h2>
-                      <AnswerText
-                        text={x.a}
-                        className="mt-2.5 max-w-[66ch] text-[16px] leading-[1.65] text-ink"
-                      />
-                    </section>
+                    {views.map((v) => (
+                      <button
+                        key={v.id}
+                        type="button"
+                        role="tab"
+                        id={`${viewsId}-${v.id}`}
+                        aria-selected={v.id === view}
+                        aria-controls={`${viewsId}-panel`}
+                        tabIndex={v.id === view ? 0 : -1}
+                        onClick={() => pickView(v.id)}
+                        className={segmentTab(v.id === view)}
+                      >
+                        {v.label}
+                      </button>
+                    ))}
                   </div>
-                  {x.variants && x.variants.length > 0 && (
-                    <Wordings
-                      id={wordingsId}
-                      variants={x.variants}
-                      open={ways}
-                      className="max-w-[66ch] [&_section>p]:pt-5 [&_section>p]:text-[13px] [&_section>p]:font-semibold"
-                    />
-                  )}
+                  <div
+                    id={`${viewsId}-panel`}
+                    role="tabpanel"
+                    aria-labelledby={`${viewsId}-${view}`}
+                    className="mt-5"
+                  >
+                    {view === 'points' && <KeyPoints points={x.keyPoints!} />}
+                    {view === 'framework' && <Framework steps={x.framework!} />}
+                    {/* The coaching tip goes with the first view, the answer at a glance */}
+                    {view === views[0].id && x.coachTip && <CoachTip tip={x.coachTip} />}
+                    {view === 'full' && (
+                      <section aria-label={coaching ? 'How to answer' : 'Ideal answer'}>
+                        <AnswerText
+                          text={x.a}
+                          className="max-w-[66ch] text-[16px] leading-[1.65] text-ink"
+                        />
+                      </section>
+                    )}
+                    {view === 'wordings' && (
+                      <Wordings
+                        id={`${viewsId}-wordings`}
+                        variants={x.variants!}
+                        open
+                        className="max-w-[66ch] [&_section>p]:pt-0 [&_section>p]:text-[13px] [&_section>p]:font-semibold"
+                      />
+                    )}
+                    {view === 'past' && <PastAttempts attempts={attempts} question={x.q} />}
+                    {view === 'note' && (
+                      <section aria-label="Your note" className="max-w-[66ch]">
+                        <p className="text-[15px] leading-relaxed whitespace-pre-line text-ink">
+                          {note}
+                        </p>
+                      </section>
+                    )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -1199,7 +1205,7 @@ function Contents({
             type="button"
             aria-label="Close contents"
             data-close
-            className="flex size-7 items-center justify-center rounded-md text-icon-muted hover:bg-row hover:text-ink-strong"
+            className="touch-target flex size-7 items-center justify-center rounded-md text-icon-muted hover:bg-row hover:text-ink-strong"
           >
             <X className="size-4" strokeWidth={2} />
           </button>
@@ -1226,7 +1232,7 @@ function Contents({
           className="mx-5 mb-3"
         />
         <div className="mx-5 mb-2 flex items-center gap-2">
-          <label className="flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-lg border border-control-border px-3">
+          <label className="touch-target flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-lg border border-control-border px-3">
             <Search className="size-3.5 shrink-0 text-search-icon" strokeWidth={2} />
             <input
               type="search"
@@ -1242,7 +1248,7 @@ function Contents({
             aria-pressed={starredOnly}
             onClick={() => setStarredOnly((v) => !v)}
             className={cn(
-              'flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-control-border px-2.5 text-[12.5px] whitespace-nowrap transition-colors',
+              'touch-target flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-control-border px-2.5 text-[12.5px] whitespace-nowrap transition-colors',
               starredOnly
                 ? 'border-star bg-star/10 font-medium text-star'
                 : 'text-ink hover:bg-row',
@@ -1409,9 +1415,8 @@ function PastAttempts({
   question: string
 }) {
   return (
-    <section aria-label="Past attempts" className="answer-reveal-body max-w-[66ch]">
-      <h2 className="question-card-label pt-5">Past attempts</h2>
-      <ol className="mt-2.5 divide-y divide-card-border">
+    <section aria-label="Past attempts" className="max-w-[66ch]">
+      <ol className="-mt-2.5 divide-y divide-card-border">
         {attempts.map((a) => (
           <li key={a.at} className="flex gap-3 py-2.5 text-[14px] leading-snug">
             <span className="w-14 shrink-0 text-muted tabular-nums">
@@ -1438,8 +1443,7 @@ function PastAttempts({
 // The order to say it in (Scott's answer framework), numbered in the text's own color.
 function Framework({ steps }: { steps: string[] }) {
   return (
-    <section aria-label="Answer framework" className="mt-5 max-w-[66ch]">
-      <h2 className="question-card-label mb-2.5">Answer framework</h2>
+    <section aria-label="Answer framework" className="max-w-[66ch]">
       <ol className="space-y-2">
         {steps.map((step, i) => (
           <li key={step} className="flex gap-3 text-[14.5px] leading-normal text-ink">
@@ -1468,7 +1472,6 @@ function CoachTip({ tip }: { tip: string }) {
 function KeyPoints({ points }: { points: string[] }) {
   return (
     <section aria-label="Key points to remember" className="max-w-[66ch]">
-      <h2 className="question-card-label mb-2.5">Key points to remember</h2>
       <KeyPointList points={points} />
     </section>
   )

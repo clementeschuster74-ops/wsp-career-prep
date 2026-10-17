@@ -96,6 +96,7 @@ test('from is a path inside the app, never another address', () => {
     'https://evil.test',
     '//evil.test',
     '/\\evil.test',
+    '/\t/evil.test',
     'progress',
     'javascript:alert(1)',
   ])

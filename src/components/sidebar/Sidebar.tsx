@@ -4,12 +4,12 @@ import {
   Clock,
   Ellipsis,
   MessageSquareText,
-  MessagesSquare,
   Pin,
   PinOff,
   Search,
   SquarePen,
   Target,
+  UsersRound,
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
@@ -475,7 +475,7 @@ export function Sidebar({
       : [
           { label: 'Drills', icon: Target, rows: drills },
           { label: 'Study sessions', icon: BookOpen, rows: study },
-          { label: 'Mock interviews', icon: MessagesSquare, rows: mocks },
+          { label: 'Mock interviews', icon: UsersRound, rows: mocks },
           { label: 'Chats', icon: MessageSquareText, rows: recent },
         ]
   // The expanded sidebar's History: everything unpinned, newest first; its flyout and Search find

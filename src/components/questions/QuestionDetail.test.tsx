@@ -271,6 +271,7 @@ describe('the note', () => {
     expect(screen.getByRole('button', { name: 'More actions' })).toHaveFocus()
     // It shows with the answer, and the menu offers to edit it
     await u.click(screen.getByRole('button', { name: 'Reveal answer' }))
+    await u.click(screen.getByRole('tab', { name: 'Your note' }))
     expect(screen.getByRole('region', { name: 'Your note' })).toHaveTextContent(
       'Use EBITDA margin!',
     )
@@ -306,21 +307,22 @@ describe('the note', () => {
   })
 })
 
-test('the answer shows its framework and coaching tip; a behavioral one is how to answer', async () => {
+test('the answer shows its coaching tip, its framework a tab away; a behavioral one is how to answer', async () => {
   const user = userEvent.setup()
   renderWith(undefined, 'ACC-4')
   await user.click(screen.getByRole('button', { name: 'Reveal answer' }))
+  expect(screen.getByRole('region', { name: 'Coaching tip' })).toHaveTextContent(/tax shield/)
+  await user.click(screen.getByRole('tab', { name: 'Framework' }))
   const framework = screen.getByRole('region', { name: 'Answer framework' })
   expect(within(framework).getAllByRole('listitem')).toHaveLength(3)
   expect(within(framework).getAllByRole('listitem')[0]).toHaveTextContent(/^1Income statement/)
-  expect(screen.getByRole('region', { name: 'Coaching tip' })).toHaveTextContent(/tax shield/)
-  expect(screen.getByRole('button', { name: /^Full answer/ })).toBeInTheDocument()
+  expect(screen.getByRole('tab', { name: /^Full answer/ })).toBeInTheDocument()
 })
 
 test('a behavioral answer is coaching on how to answer, not an answer to give', () => {
   renderWith(undefined, 'BEH-2')
-  expect(screen.getByRole('button', { name: /^How to answer/, hidden: true })).toBeInTheDocument()
-  expect(screen.queryByRole('button', { name: /^Full answer/, hidden: true })).toBeNull()
+  expect(screen.getByRole('tab', { name: /^How to answer/, hidden: true })).toBeInTheDocument()
+  expect(screen.queryByRole('tab', { name: /^Full answer/, hidden: true })).toBeNull()
 })
 
 test('a drilled question says how the last drill went, with every past attempt one tap away', async () => {
@@ -342,7 +344,7 @@ test('a drilled question says how the last drill went, with every past attempt o
     .closest('[aria-describedby]')!
   expect(chip).toHaveAccessibleDescription('One more clean run nails it.')
   await user.click(screen.getByRole('button', { name: 'Reveal answer' }))
-  await user.click(screen.getByRole('button', { name: /^2 past attempts/ }))
+  await user.click(screen.getByRole('tab', { name: /^2 past attempts/ }))
   const past = within(screen.getByRole('region', { name: 'Past attempts' }))
   const rows = past.getAllByRole('listitem')
   expect(rows).toHaveLength(2)

@@ -13,7 +13,7 @@ it('rejects foreign and stale readiness, recovers, suspends while hidden, and de
   const root = render(<CoachWorkspace />)
   const old = screen.getByTitle('Coach workspace') as HTMLIFrameElement
   expect(old).toHaveAttribute('src', `${window.location.origin}/coach/?view=coach`)
-  expect(screen.getByRole('status', { name: 'Loading Coach' })).toBeInTheDocument()
+  expect(screen.getByRole('status')).toHaveTextContent('Loading the Coach')
   expect(old).toHaveAttribute('inert')
   expect(old).toHaveAttribute('aria-hidden', 'true')
   fireEvent(
@@ -24,7 +24,7 @@ it('rejects foreign and stale readiness, recovers, suspends while hidden, and de
       data: { type: 'wsp-coach-ready' },
     }),
   )
-  expect(screen.getByRole('status')).toBeInTheDocument()
+  expect(screen.getByRole('status')).toHaveTextContent('Loading the Coach')
   act(() => vi.advanceTimersByTime(15000))
   const oldWindow = old.contentWindow
   fireEvent.click(screen.getByRole('button', { name: 'Reconnect' }))
@@ -37,7 +37,7 @@ it('rejects foreign and stale readiness, recovers, suspends while hidden, and de
       data: { type: 'wsp-coach-ready' },
     }),
   )
-  expect(screen.getByRole('status')).toBeInTheDocument()
+  expect(screen.getByRole('status')).toHaveTextContent('Loading the Coach')
   fireEvent(
     window,
     new MessageEvent('message', {
@@ -78,7 +78,7 @@ it('says at once that the Coach is not connected when its frame loads an error p
   adapter.setAttribute('src', '/coach/embedded.js')
   frame.contentDocument!.append(adapter)
   act(() => frame.dispatchEvent(new Event('load')))
-  expect(screen.getByRole('status', { name: 'Loading Coach' })).toBeInTheDocument()
+  expect(screen.getByRole('status')).toHaveTextContent('Loading the Coach')
   // Anything else (the local workspace isn't running) fails now, not after 15 seconds.
   adapter.remove()
   act(() => frame.dispatchEvent(new Event('load')))

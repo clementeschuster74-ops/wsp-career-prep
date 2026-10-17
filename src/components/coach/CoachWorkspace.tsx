@@ -93,18 +93,9 @@ export function CoachWorkspace({ active = true }: { active?: boolean }) {
       data-loading={status !== 'ready' || undefined}
     >
       {status === 'loading' ? (
-        <div className="coach-loading-skeleton" role="status" aria-label="Loading Coach">
-          <div className="coach-skeleton-rail" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </div>
-          <div className="coach-skeleton-content" aria-hidden="true">
-            <div className="coach-skeleton-heading" />
-            <div className="coach-skeleton-description" />
-            <div className="coach-skeleton-composer" />
-          </div>
-        </div>
+        <p className="sr-only" role="status">
+          Loading the Coach
+        </p>
       ) : (
         status === 'unavailable' && (
           <div
