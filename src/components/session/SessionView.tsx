@@ -35,6 +35,7 @@ import { ModeLabel } from '../coach/ModePicker'
 import { SessionRail, SessionSheetButton } from './SessionRail'
 
 // The picker reads the whole Question Bank, so it loads when first opened.
+const DrillAction = lazy(() => import('./DrillAction'))
 const QuestionPicker = lazy(() => import('./QuestionPicker'))
 const AttachedQuestion = lazy(() =>
   import('./QuestionPicker').then((m) => ({ default: m.AttachedQuestion })),
@@ -88,7 +89,8 @@ export function SessionView({
 }) {
   const [{ title, plan, messages: opening }] = useState(() => openSession(session))
   const lessonId = session.kind === 'lesson' ? session.lessonId : null
-  const lesson = lessonId ? findLesson(lessonId)?.lesson : undefined
+  const found = lessonId ? findLesson(lessonId) : null
+  const lesson = found?.lesson
   const syllabus = lessonId ? syllabusFor(lessonId) : []
   // From Focus Areas, `focus` is a concept id (older links carried its title).
   const focusItem = focus ? conceptItem(focus) : null
@@ -455,6 +457,11 @@ export function SessionView({
   return (
     <div className="study-session flex h-[100dvh] flex-col pt-3">
       <Breadcrumb mode="study" current={title}>
+        {found && (
+          <Suspense fallback={null}>
+            <DrillAction chapter={found.chapter} lessonId={found.lesson.id} />
+          </Suspense>
+        )}
         {rail && <SessionSheetButton {...rail} />}
       </Breadcrumb>
 
