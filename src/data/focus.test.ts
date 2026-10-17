@@ -1,4 +1,4 @@
-import { conceptsOf, conceptsUnderstood, focusAreas } from './focus'
+import { conceptsOf, conceptsUnderstood, focusAreas, questionsFor } from './focus'
 import type { PointResult } from './drill'
 import type { DrillRecord } from './progress'
 import { questionByNumber } from './questions'
@@ -110,6 +110,49 @@ test("a topic's concepts count as understood from a study session or from clean 
   expect(conceptsUnderstood('acc-fs-1', history(drill('ACC-1', tested[0])), {}).understood).toBe(
     new Set(tested).size - 1,
   )
+})
+
+test('a concept is understood by its latest evidence: a hit or a study session, until a later setback', () => {
+  const syllabus = syllabusFor('acc-fs-1').map((i) => i.id)
+  // A concept this topic teaches, and drills that score only it (everything else missed), so the
+  // count is about it alone
+  const concept = syllabus.find((c) => questionsFor(c).length >= 1)!
+  const [q] = questionsFor(concept)
+  const only = (result: PointResult = 'hit', helped = false, from?: string) => ({
+    id: q.id,
+    attempt: {
+      at: clock++,
+      verdict: 'almost' as const,
+      points: conceptsOf(q).map((c): PointResult => (c === concept ? result : 'missed')),
+      helped,
+      ...(from ? { from } : {}),
+    },
+  })
+  const study = (status: 'understood' | 'shaky') => ({
+    'acc-fs-1': { [concept]: { status, at: clock++ } },
+  })
+  const count = (drills: Record<string, DrillRecord>, sessions = {}) =>
+    conceptsUnderstood('acc-fs-1', drills, sessions).understood
+
+  // One hit in one question, or a study session, is enough
+  expect(count(history(only()))).toBe(1)
+  expect(count({}, study('understood'))).toBe(1)
+  // A partial answer isn't
+  expect(count(history(only('partial')))).toBe(0)
+  // A later miss, partial, or needing it taught takes it back off
+  expect(count(history(only(), only('missed')))).toBe(0)
+  expect(count(history(only(), only('partial')))).toBe(0)
+  expect(count(history(only(), only('hit', true)))).toBe(0)
+  // The latest evidence wins: studied after a miss counts; shaky in a session after a hit doesn't
+  expect(count(history(only('missed')), study('understood'))).toBe(1)
+  expect(count(history(only()), study('shaky'))).toBe(0)
+  // ...and so does a single drill hit after a shaky check, or after an earlier miss
+  const shaky = study('shaky')
+  expect(count(history(only()), shaky)).toBe(1)
+  expect(count(history(only('missed'), only()))).toBe(1)
+  // An attempt moved from a merged question gives no evidence
+  expect(count(history(only('hit', false, 'acc-statements-999')))).toBe(0)
+  expect(count(history(only(), only('missed', false, 'acc-statements-999')))).toBe(1)
 })
 
 test("an attempt moved from a merged question counts for its score, not for the kept one's concepts", () => {
