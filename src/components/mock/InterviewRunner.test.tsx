@@ -1,7 +1,7 @@
-import { render, screen, within } from '@testing-library/react'
+import { act, cleanup, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { DEFAULT_SETUP, startMock } from '@/data/mock'
-import { resetProgress, saveMock } from '@/data/progress'
+import { mockById, resetProgress, saveMock } from '@/data/progress'
 import { InterviewRunner } from './InterviewRunner'
 
 // A fake interviewer standing in for server/interview.ts: every answer hits every key point, with
@@ -134,4 +134,243 @@ test('a running interview keeps setup collapsed without losing the recorded conv
   expect(setup).toBeVisible()
   await user.click(screen.getByText('Show interview setup'))
   expect(setup).not.toBeVisible()
+})
+
+// A fake interviewer that records every request and answers with `reply(body)`.
+function interviewer(reply: (body: Record<string, any>, must: string[]) => object = () => ({})) {
+  const bodies: Record<string, any>[] = []
+  vi.stubGlobal('fetch', async (_url: string, init: { body: string }) => {
+    const body = JSON.parse(init.body)
+    bodies.push(body)
+    const must = (body.question?.keyPoints ?? []).filter((p: string) => !/^Watch out/.test(p))
+    return {
+      ok: true,
+      json: async () =>
+        body.kind === 'summary'
+          ? { overall: 'Fine.', strengths: [], improve: [] }
+          : {
+              results: must.map(() => 'hit'),
+              takeaway: '',
+              // A follow-up's reply has no follow-up of its own
+              ...(body.kind === 'answer' && { follow_up: '' }),
+              reply: 'Okay.',
+              ...reply(body, must),
+            },
+    }
+  })
+  return bodies
+}
+const empty = { drills: {}, starred: {} }
+const answerBox = () => screen.getByRole('textbox', { name: 'Your answer' })
+const clock = () => screen.getByRole('timer', { name: 'Time on this answer' })
+
+test('the answer clock runs against the limit: grey, amber past three quarters, red past it, and restarts on the next question', async () => {
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] })
+  try {
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime })
+    interviewer()
+    const m = startMock(
+      { ...DEFAULT_SETUP, mix: 'technical', length: 'quick' },
+      'Investment Banking',
+      empty,
+    )
+    saveMock(m)
+    render(<InterviewRunner id={m.id} onNew={() => {}} />)
+    expect(clock()).toHaveTextContent('0:00 / 2:00')
+    expect(clock()).toHaveClass('text-muted')
+    act(() => void vi.advanceTimersByTime(91_000))
+    expect(clock()).toHaveTextContent('1:31 / 2:00')
+    expect(clock()).toHaveClass('text-level-medium')
+    act(() => void vi.advanceTimersByTime(30_000))
+    expect(clock()).toHaveTextContent('2:01 / 2:00')
+    expect(clock()).toHaveClass('text-level-hard')
+
+    await user.type(answerBox(), 'Short answer{Enter}')
+    expect(await screen.findByText('2 of 8')).toBeInTheDocument()
+    expect(clock()).toHaveTextContent('0:00 / 2:00')
+    expect(mockById(m.id)!.current!.at).toBeGreaterThan(m.startedAt)
+  } finally {
+    vi.useRealTimers()
+  }
+})
+
+test('a Coffee chat’s clock is 90 seconds, and its requests carry the format', async () => {
+  const user = userEvent.setup()
+  const bodies = interviewer()
+  const m = startMock(
+    {
+      ...DEFAULT_SETUP,
+      mix: 'behavioral',
+      format: 'coffee-chat',
+      count: 4,
+      difficulty: 'standard',
+    },
+    'Investment Banking',
+    empty,
+  )
+  saveMock(m)
+  render(<InterviewRunner id={m.id} onNew={() => {}} />)
+  expect(clock()).toHaveTextContent('0:00 / 1:30')
+  expect(screen.getByText('1 of 4')).toBeInTheDocument()
+  await user.type(answerBox(), 'I study finance.{Enter}')
+  expect(await screen.findByText('2 of 4')).toBeInTheDocument()
+  expect(bodies[0]).toMatchObject({ kind: 'answer', format: 'coffee-chat' })
+  expect(bodies[0].long).toBeUndefined()
+  // The script goes in order: yourself, then why the firm
+  expect(screen.getByText(/Why our firm\?/)).toBeInTheDocument()
+})
+
+test('an answer that runs long makes the interviewer cut in and fails its delivery; a short one does not', async () => {
+  const user = userEvent.setup()
+  const bodies = interviewer((body) =>
+    body.long ? { delivery: 'fail', reply: 'Let me stop you there. Okay.' } : { delivery: 'pass' },
+  )
+  const m = startMock(
+    { ...DEFAULT_SETUP, mix: 'technical', length: 'quick' },
+    'Investment Banking',
+    empty,
+  )
+  saveMock(m)
+  render(<InterviewRunner id={m.id} onNew={() => {}} />)
+  await user.click(answerBox())
+  await user.paste('word '.repeat(430))
+  await user.keyboard('{Enter}')
+  expect(await screen.findByText(/^Let me stop you there\./)).toBeInTheDocument()
+  expect(bodies[0].long).toBe(true)
+  // Every key point hit, but badly built: Almost There, not Nailed It
+  expect(mockById(m.id)!.rounds[0].answers[0]).toMatchObject({ score: 9, delivery: 'fail' })
+
+  await user.type(answerBox(), 'A short one.{Enter}')
+  expect(await screen.findByText('3 of 8')).toBeInTheDocument()
+  expect(bodies[1].long).toBeUndefined()
+  expect(mockById(m.id)!.rounds[0].answers[1]).toMatchObject({ score: 10, delivery: 'pass' })
+})
+
+test('typed answers past the limit fail on length even when the AI is unavailable', async () => {
+  const user = userEvent.setup()
+  vi.stubGlobal('fetch', async () => ({ ok: false }))
+  const m = startMock(
+    { ...DEFAULT_SETUP, mix: 'technical', length: 'quick' },
+    'Investment Banking',
+    empty,
+  )
+  saveMock(m)
+  render(<InterviewRunner id={m.id} onNew={() => {}} />)
+  await user.click(answerBox())
+  await user.paste('revenue '.repeat(430))
+  await user.keyboard('{Enter}')
+  expect(await screen.findByText('2 of 8')).toBeInTheDocument()
+  expect(mockById(m.id)!.rounds[0].answers[0].delivery).toBe('fail')
+})
+
+test('delivery is kept per answer, shown in the results and sent in the summary; a reply without one still scores on content', async () => {
+  const user = userEvent.setup()
+  let n = 0
+  const bodies = interviewer((body) => {
+    if (body.kind !== 'answer') return {}
+    // The first answer is badly built; the second reply has no delivery verdict at all
+    return n++ === 0 ? { delivery: 'fail', takeaway: '' } : {}
+  })
+  const m = startMock(
+    { ...DEFAULT_SETUP, mix: 'technical', count: 2, difficulty: 'standard' },
+    'Investment Banking',
+    empty,
+  )
+  saveMock(m)
+  render(<InterviewRunner id={m.id} onNew={() => {}} />)
+  await user.type(answerBox(), 'First.{Enter}')
+  expect(await screen.findByText('2 of 2')).toBeInTheDocument()
+  await user.type(answerBox(), 'Second.{Enter}')
+  expect(await screen.findByRole('heading', { name: 'Mock interview results' })).toBeInTheDocument()
+  const answers = mockById(m.id)!.rounds[0].answers
+  expect(answers[0]).toMatchObject({ score: 9, delivery: 'fail' })
+  expect(answers[1].score).toBe(10)
+  expect(answers[1].delivery).toBeUndefined()
+  expect(bodies.at(-1)).toMatchObject({
+    kind: 'summary',
+    answers: [
+      expect.objectContaining({ delivery: 'fail' }),
+      expect.not.objectContaining({ delivery: expect.anything() }),
+    ],
+  })
+  const rows = within(screen.getByRole('region', { name: 'Each question' })).getAllByRole('button')
+  expect(rows[0]).toHaveTextContent('Almost There')
+  expect(rows[0]).toHaveTextContent('Poorly built')
+  expect(rows[1]).toHaveTextContent('Nailed It')
+  // Saved like a drill, with its delivery
+  const saved = JSON.parse(localStorage.getItem('question-progress') ?? '{}')
+  expect(
+    Object.values(saved.drills as Record<string, { attempts: { delivery?: string }[] }>)
+      .flatMap((d) => d.attempts)
+      .map((a) => a.delivery),
+  ).toEqual(['fail', undefined])
+})
+
+test('a follow-up keeps the first answer’s delivery cap', async () => {
+  const user = userEvent.setup()
+  interviewer((body, must) =>
+    body.kind === 'answer'
+      ? { results: must.map(() => 'missed'), delivery: 'fail', follow_up: 'And if rates rose?' }
+      : {},
+  )
+  const m = startMock(
+    { ...DEFAULT_SETUP, mix: 'technical', length: 'quick', difficulty: 'advanced' },
+    'Investment Banking',
+    empty,
+  )
+  saveMock(m)
+  render(<InterviewRunner id={m.id} onNew={() => {}} />)
+  await user.type(answerBox(), 'Not sure.{Enter}')
+  expect(await screen.findByText('And if rates rose?')).toBeInTheDocument()
+  await user.type(answerBox(), 'Then it falls.{Enter}')
+  expect(await screen.findByText('2 of 8')).toBeInTheDocument()
+  expect(mockById(m.id)!.rounds[0].answers[0]).toMatchObject({ score: 9, delivery: 'fail' })
+})
+
+test('follow-ups are allowed past the easy questions, never at Standard, and always for a Resume story', async () => {
+  const cases = [
+    ['adaptive', 'easy', false],
+    ['adaptive', 'medium', true],
+    ['adaptive', 'hard', true],
+    ['standard', 'easy', false],
+    ['advanced', 'hard', true],
+  ] as const
+  for (const [difficulty, target, expected] of cases) {
+    cleanup()
+    resetProgress()
+    const bodies = interviewer()
+    const m = startMock(
+      { ...DEFAULT_SETUP, mix: 'technical', length: 'quick', difficulty },
+      'Investment Banking',
+      empty,
+    )
+    m.target = target
+    saveMock(m)
+    render(<InterviewRunner id={m.id} onNew={() => {}} />)
+    await userEvent.setup().type(answerBox(), 'Answer{Enter}')
+    await screen.findByText('2 of 8')
+    expect(bodies[0].followUps, `${difficulty} at ${target}`).toBe(expected)
+  }
+
+  cleanup()
+  resetProgress()
+  const bodies = interviewer((body) =>
+    body.kind === 'answer' ? { follow_up: 'Why that firm?' } : {},
+  )
+  const story = startMock(
+    {
+      ...DEFAULT_SETUP,
+      mix: 'behavioral',
+      format: 'resume-story',
+      count: 1,
+      difficulty: 'standard',
+    },
+    'Investment Banking',
+    empty,
+  )
+  saveMock(story)
+  render(<InterviewRunner id={story.id} onNew={() => {}} />)
+  await userEvent.setup().type(answerBox(), 'I started in accounting.{Enter}')
+  expect(await screen.findByText('Why that firm?')).toBeInTheDocument()
+  expect(bodies[0]).toMatchObject({ followUps: true, format: 'resume-story' })
 })

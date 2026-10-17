@@ -251,6 +251,78 @@ test('scores reach the tutor and the mock summary as bands, never numbers', asyn
   expect(tutor + summary).not.toMatch(/\/10/)
 })
 
+test('mock prompts carry the format persona, the long cut-in, the delivery standard and the framework', async () => {
+  vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+  const fetch = vi.fn().mockImplementation(() =>
+    reply({
+      results: ['hit'],
+      takeaway: '',
+      delivery: 'pass',
+      follow_up: '',
+      reply: 'Okay.',
+    }),
+  )
+  vi.stubGlobal('fetch', fetch)
+  const base = {
+    kind: 'answer' as const,
+    role: 'Investment Banking',
+    question: {
+      q: 'Tell me about yourself.',
+      a: 'A',
+      keyPoints: ['Story'],
+      framework: ['Present', 'Past'],
+    },
+    followUps: false,
+    last: false,
+    history: [],
+    answer: 'I am a student.',
+  }
+  const prompts = async (req: Parameters<typeof interviewTurn>[0]) => {
+    await interviewTurn(req)
+    const [system, input] = JSON.parse(fetch.mock.calls.at(-1)![1].body).messages.map(
+      (m: { content: string }) => m.content,
+    )
+    return { system: system as string, input: input as string }
+  }
+  const plain = await prompts(base)
+  expect(plain.system).not.toContain('coffee chat')
+  expect(plain.system).not.toContain('Let me stop you there')
+  expect(plain.system).toContain('How to judge delivery (separately from content):')
+  expect(plain.system).toContain('- delivery: "pass" or "fail"')
+  expect(plain.input).toContain('Answer framework (the order to say it in):\n1. Present\n2. Past')
+
+  const chat = await prompts({ ...base, format: 'coffee-chat', long: true })
+  expect(chat.system).toContain("it's a casual coffee chat, a networking call")
+  expect(chat.system).toContain('delivery is "fail", and your reply opens by cutting in')
+  expect(chat.system).toContain('Let me stop you there.')
+
+  const story = await prompts({ ...base, format: 'resume-story', followUps: true })
+  expect(story.system).toContain('This walkthrough always gets one: never empty.')
+
+  fetch.mockImplementation(() => reply({ overall: 'Good.', strengths: ['A'], improve: ['B'] }))
+  const summary = await prompts({
+    kind: 'summary',
+    role: 'IB',
+    format: 'coffee-chat',
+    answers: [
+      { q: 'Tell me about yourself.', score: 9, takeaway: '', delivery: 'fail' },
+      { q: 'Why our firm?', score: 10, takeaway: '', delivery: 'pass' },
+    ],
+  })
+  expect(summary.system).toContain('judge it as networking')
+  expect(summary.input).toContain('1. Tell me about yourself. (Almost There, poorly built)')
+  expect(summary.input).toContain('2. Why our firm? (Nailed It)')
+  for (const text of [
+    plain.system,
+    plain.input,
+    chat.system,
+    story.system,
+    summary.system,
+    summary.input,
+  ])
+    expect(text).not.toMatch(/\/10/)
+})
+
 test('study files reach the tutor fenced as the student’s material, capped, with junk dropped', async () => {
   vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
   const fetch = vi
