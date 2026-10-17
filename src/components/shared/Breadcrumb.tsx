@@ -72,6 +72,12 @@ export function Breadcrumb({
             <span className="max-[430px]:sr-only">{m.name.split(' ')[0]}</span>
           </li>
         )}
+        {/* In a mock the mode chip stands between them */}
+        {current && mode !== 'mock' && (
+          <li aria-hidden="true" className="text-icon-faint">
+            /
+          </li>
+        )}
         {current && (
           <li
             className="min-w-0 truncate font-medium text-ink-strong"

@@ -66,6 +66,7 @@ test('a mock interview asks question after question with no scores, then assesse
   expect(
     within(screen.getByRole('region', { name: 'How it went' })).getByText('10.0/10'),
   ).toBeInTheDocument()
+  expect(screen.getByText('Passed: this counts as a technical mock passed.')).toBeInTheDocument()
   // One heading level below the page's "AI Coach", and each answer opens its question
   expect(screen.getByRole('heading', { name: 'Mock interview results' }).tagName).toBe('H2')
   const rows = within(screen.getByRole('region', { name: 'Each question' })).getAllByRole('button')

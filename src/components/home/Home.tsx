@@ -324,7 +324,8 @@ function PathStrip({
                 className="relative flex w-full items-center gap-3 rounded-lg p-1 text-left transition-colors hover:bg-row sm:flex-col sm:items-start sm:gap-2"
               >
                 <StageMark stage={s} n={i + 1} here={on} />
-                <span className="min-w-0">
+                {/* Full column width, so every stage's meter is the same length */}
+                <span className="min-w-0 sm:self-stretch">
                   <span
                     className={cn(
                       'block text-[13px] leading-snug font-semibold',
@@ -500,17 +501,18 @@ function PathStage({
       )}
       <StageMark stage={stage} n={n} here={here} />
       <div className="min-w-0 flex-1 rounded-xl border border-card-border bg-surface px-5 py-4">
+        {/* On a phone the icon goes and You're here wraps under the text, which keeps its width */}
         <div
-          className="flex items-center gap-3"
+          className="flex flex-wrap items-center gap-x-3 gap-y-2"
           style={{ '--color-icon-fill': ICON_FILLS[(n - 1) % 2] } as CSSProperties}
         >
           <Icon
             size={36}
             weight="duotone"
             aria-hidden="true"
-            className="icon-duotone shrink-0 text-ink-strong"
+            className="icon-duotone shrink-0 text-ink-strong max-sm:hidden"
           />
-          <div className="min-w-0 flex-1">
+          <div className="min-w-40 flex-1">
             <h2 className="text-[16px] leading-snug font-semibold text-ink-strong">{stage.name}</h2>
             <p className="mt-0.5 text-[12px] text-card-body">{stage.about}</p>
             <p className="mt-0.5 text-[12px] text-muted tabular-nums">
@@ -584,12 +586,15 @@ function ItemRow({ item }: { item: Item }) {
           strokeWidth={2}
         />
       )}
-      {/* A long title wraps to a second line rather than being cut off */}
-      <span className="line-clamp-2 min-w-0 flex-1 text-[14px] leading-snug font-medium text-ink-strong">
-        {item.title}
-      </span>
-      <span className="shrink-0 text-[12.5px] whitespace-nowrap text-card-body tabular-nums">
-        {item.detail}
+      {/* A long title wraps to a second line rather than being cut off; on a phone where it
+          stands goes under it, leaving the title the row's width */}
+      <span className="min-w-0 flex-1 sm:flex sm:items-center sm:gap-3">
+        <span className="line-clamp-2 text-[14px] leading-snug font-medium text-ink-strong sm:flex-1">
+          {item.title}
+        </span>
+        <span className="block text-[12.5px] whitespace-nowrap text-card-body tabular-nums sm:shrink-0">
+          {item.detail}
+        </span>
       </span>
       <MoveRight
         aria-hidden="true"
@@ -940,7 +945,9 @@ function WeakRow({ weak: w }: { weak: WeakConcept }) {
           {w.concept.title}
         </span>
         <span className="block truncate text-[12px] text-card-body">
-          {CHAPTER_SHORT[w.concept.topic]} · missed in {n} {n === 1 ? 'question' : 'questions'}
+          {/* Shaky in a study session alone can make it weak, with no question missed */}
+          {CHAPTER_SHORT[w.concept.topic]}
+          {n > 0 && ` · missed in ${n} ${n === 1 ? 'question' : 'questions'}`}
           {w.shaky ? ' · Shaky in a study session' : ''}
         </span>
       </span>

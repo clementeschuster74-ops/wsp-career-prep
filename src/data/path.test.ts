@@ -1,7 +1,7 @@
 import { afterEach, expect, test } from 'vitest'
 import { ROLES } from './curriculum'
 import { loadDemoProgress } from './demo'
-import { currentStage, stages } from './path'
+import { currentStage, stageItems, stages } from './path'
 import { resetProgress, type DrillRecord, type Progress } from './progress'
 import { readiness, reportCard } from './readiness'
 
@@ -54,3 +54,16 @@ test('every always- and often-asked question nailed: both technical stages done'
   // Statuses say bands, never numbers
   expect(by.depth.status).toMatch(/average Nailed It$/)
 })
+
+test.each(ROLES)(
+  'the Depth checklist adds up to the stage: every row done is the stage done (%s)',
+  (role) => {
+    loadDemoProgress(role)
+    const p = stored()
+    const r = readiness(role, p)
+    const depth = stages(r, p.drills).find((s) => s.id === 'depth')!
+    const rows = stageItems('depth', r, p.drills)
+    expect(rows.at(-1)?.id).toBe('depth:average')
+    expect(rows.every((x) => x.done)).toBe(depth.done)
+  },
+)

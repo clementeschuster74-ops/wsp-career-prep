@@ -325,6 +325,9 @@ select {
 .mock-transcript {
   overscroll-behavior: contain;
   scrollbar-gutter: stable;
+  /* Scrolled, it fades into the top edge rather than cutting a line there (its top padding keeps
+     the first message clear of it at rest). */
+  mask-image: linear-gradient(transparent, #000 16px);
 }
 /* One neutral composer focus treatment, not a nested outline around the text itself. */
 .ai-composer {
@@ -372,7 +375,7 @@ select {
   }
   .mock-stage .mock-transcript {
     min-height: 112px;
-    padding-block: 4px;
+    padding-block: 16px 4px;
   }
   .mock-dock {
     padding-bottom: 8px;
@@ -1229,6 +1232,9 @@ select {
 }
 .study-transcript {
   overscroll-behavior: contain;
+  /* Scrolled, it fades into the top edge rather than cutting a line there (its top padding keeps
+     the first message clear of it at rest). */
+  mask-image: linear-gradient(transparent, #000 16px);
 }
 .study-composer-dock {
   margin-bottom: max(24px, env(safe-area-inset-bottom));
@@ -1296,6 +1302,7 @@ select {
     min-height: 0;
     max-height: none;
     overflow: visible;
+    mask-image: none;
   }
   .mock-setup .mock-dock {
     flex: none;
@@ -2253,6 +2260,11 @@ select {
     max-width: 100%;
     flex-wrap: wrap;
   }
+  /* A wrapped control fills its rows, so no row ends in an empty cell */
+  .filter-options > * {
+    flex-grow: 1;
+    justify-content: center;
+  }
   .mobile-topic-picker {
     display: flex;
     align-items: center;
@@ -2523,7 +2535,7 @@ select {
 }
 /* Revealed, the question steps back to a heading on top of the answer, in the same frame. */
 .question-stage[data-revealed] {
-  margin-block: 0 auto;
+  margin-block: 0 16px;
 }
 .question-stage[data-revealed] .question-title {
   font-size: clamp(18px, 12px + 1.4cqi, 22px);
