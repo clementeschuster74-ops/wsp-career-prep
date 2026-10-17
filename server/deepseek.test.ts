@@ -188,6 +188,36 @@ test('mock scoring keeps its prompt rules; only the model call changed', async (
   expect(input).toContain('Key points to score, in order:\n0. FCF\n1. WACC')
 })
 
+test('scores reach the tutor and the mock summary as bands, never numbers', async () => {
+  vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+  const fetch = vi
+    .fn()
+    .mockResolvedValueOnce(reply({ reply: 'Nice.', current: 'a', updates: [] }))
+    .mockResolvedValueOnce(reply({ overall: 'Good.', strengths: ['A'], improve: ['B'] }))
+  vi.stubGlobal('fetch', fetch)
+  await sessionTurn({
+    lesson: { title: 'Terminal Value', intro: 'Two methods.' },
+    syllabus: [{ id: 'a', title: 'Gordon growth', goal: 'Explain it.' }],
+    status: {},
+    current: 'a',
+    focus: null,
+    history: [],
+    text: 'Hi',
+    fromDrill: { number: '1.01', q: 'Walk me through a DCF.', score: 7, takeaway: 'Skipped WACC.' },
+  })
+  await interviewTurn({
+    kind: 'summary',
+    role: 'IB',
+    answers: [{ q: 'Walk me through a DCF.', score: 3, takeaway: 'Skipped WACC.' }],
+  })
+  const [tutor, summary] = fetch.mock.calls.map(
+    (c) => JSON.parse(c[1].body).messages[1].content as string,
+  )
+  expect(tutor).toContain('and it went Almost There: Skipped WACC.')
+  expect(summary).toContain('1. Walk me through a DCF. (Shaky): Skipped WACC.')
+  expect(tutor + summary).not.toMatch(/\/10/)
+})
+
 test('study files reach the tutor fenced as the student’s material, capped, with junk dropped', async () => {
   vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
   const fetch = vi

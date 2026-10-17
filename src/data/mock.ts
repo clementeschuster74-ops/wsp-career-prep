@@ -68,9 +68,9 @@ export const LENGTHS: Record<
   },
   superday: {
     label: 'Superday',
-    detail: '4 rounds of 12, a new interviewer each round',
+    detail: '4 rounds of 6, about an hour, a new interviewer each round',
     rounds: 4,
-    perRound: 12,
+    perRound: 6,
   },
 }
 export const MIXES: Record<Mix, { label: string; detail: string }> = {
