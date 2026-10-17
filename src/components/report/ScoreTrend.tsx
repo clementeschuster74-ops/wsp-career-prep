@@ -5,8 +5,9 @@ import type { Progress } from '@/data/progress'
 import { useIndicator } from '@/lib/motion'
 import { Panel } from './Dashboard'
 
-// Whether the student is improving: their average drill score for each of the last 12 weeks, one
-// column per week out of 10. Weeks without a scored drill stay empty rather than reading as 0.
+// Whether the student is improving: how their drills went each of the last 12 weeks, one column
+// per week, against the bands (Shaky, Almost There, Nailed It), never as numbers. Weeks without a
+// scored drill stay empty rather than reading as Shaky.
 
 const WEEKS = 12
 const date = (t: number) =>
@@ -39,24 +40,24 @@ export function ScoreTrend({ progress, className }: { progress: Progress; classN
       id="trend-title"
       title="Score trend"
       className={className}
-      action={<span className="text-[12px] text-card-body">Average drill score by week</span>}
+      action={<span className="text-[12px] text-card-body">How your drills went, by week</span>}
     >
       {weeks.some((w) => w.average !== null) ? (
         <>
           <div className="mt-2 flex gap-2">
-            {/* The scale: 0, 5 and 10, with hairlines across the plot */}
+            {/* The scale in bands, never numbers: where Almost There and Nailed It begin */}
             <div
               aria-hidden="true"
-              className="relative h-[136px] w-5 shrink-0 text-[11px] text-muted"
+              className="relative h-[136px] w-[72px] shrink-0 text-[10.5px] leading-none text-muted"
             >
-              <span className="absolute top-0 right-0 -translate-y-1/2 tabular-nums">10</span>
-              <span className="absolute top-1/2 right-0 -translate-y-1/2 tabular-nums">5</span>
-              <span className="absolute right-0 bottom-0 translate-y-1/2 tabular-nums">0</span>
+              <span className="absolute top-0 right-0 -translate-y-1/2">Nailed It</span>
+              <span className="absolute top-[30%] right-0 -translate-y-1/2">Almost There</span>
+              <span className="absolute right-0 bottom-0 translate-y-1/2">Shaky</span>
             </div>
             <div className="relative min-w-0 flex-1">
               <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[136px]">
                 <span className="absolute inset-x-0 top-0 border-t border-card-border" />
-                <span className="absolute inset-x-0 top-1/2 border-t border-card-border" />
+                <span className="absolute inset-x-0 top-[30%] border-t border-card-border" />
                 <span className="absolute inset-x-0 bottom-0 border-t border-card-border-hover" />
               </div>
               <div

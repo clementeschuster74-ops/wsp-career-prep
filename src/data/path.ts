@@ -1,8 +1,10 @@
-import type { Milestone, MilestoneGroup } from './behavioral'
+import { PASS, type Milestone, type MilestoneGroup, type MockKind } from './behavioral'
+import { drillSetUrl, setUrl, tierStart } from './drillOrder'
 import { lastScore, type DrillRecord } from './progress'
 import { bandLabel, bandOf } from './questionMeta'
-import type { QuestionInfo as Question } from './questionIndex'
+import { questionByNumber, type QuestionInfo as Question } from './questionIndex'
 import { GOAL_AVERAGE, TOP, type Readiness } from './readiness'
+import { PAGE_PATH } from '@/lib/routes'
 
 // The path to ready (from Scott's version, docs/unified-version-plan.md N2): a role's readiness
 // laid out as five stages in a suggested order. Nothing new is measured: the stages split the
@@ -109,3 +111,119 @@ export function stages(r: Readiness, drills: Record<string, DrillRecord>): Stage
 
 // The stage to work on now: the first one not done, or none once ready.
 export const currentStage = (xs: Stage[]) => xs.find((s) => !s.done) ?? null
+
+// An item on a stage's checklist: what it is, where it stands (`detail`, the checklist's right
+// side), what's left to do on it in words (`task`, for Up next: "Redo your 3 Shaky questions"),
+// where it opens, and whether it's done.
+export type Item = {
+  id: string
+  title: string
+  detail: string
+  task: string
+  to: string
+  done: boolean
+}
+
+// Everything a stage is made of, as a checklist that adds up to it, in the role's order:
+//   Your Story          its questions
+//   Core Technicals     a category each, its always-asked questions
+//   Depth               a category each, its often-asked questions
+//   Behavioral Stories  the four stories and the signature piece, a question each
+//   Mock Interviews     the three mocks to pass (`mockTo` opens the one suggested for each kind)
+// Each opens exactly what it counts, as a sealed drill from Home that picks up where it left off.
+export function stageItems(
+  stage: StageId,
+  r: Readiness,
+  drills: Record<string, DrillRecord>,
+  mockTo: Partial<Record<MockKind, string>> = {},
+): Item[] {
+  const home = PAGE_PATH['report-card']
+  const group = (g: MilestoneGroup) => r.behavioral.milestones.filter((m) => m.group === g)
+  const band = (x: Question) => bandOf(lastScore(drills[x.id]))
+  const qs = (k: number) => `${k} ${k === 1 ? 'question' : 'questions'}`
+  const question = (m: Milestone): Item => {
+    const score = lastScore(drills[questionByNumber(m.number!)?.id ?? ''])
+    return {
+      id: m.id,
+      title: m.name,
+      detail: bandLabel(score),
+      // Done once it's Nailed It
+      task:
+        score === undefined
+          ? 'Answer it for the first time'
+          : `Get it to Nailed It (last time: ${bandLabel(score)})`,
+      to: drillSetUrl({ kind: m.group === 'story' ? 'story' : 'stories' }, m.number!, home),
+      done: m.done,
+    }
+  }
+  switch (stage) {
+    case 'story':
+      return group('story').map(question)
+    case 'stories':
+      return [...group('stories'), ...group('piece')].map(question)
+    case 'core':
+      return r.card.topics.flatMap(({ topic, always }) => {
+        if (!always.length) return []
+        const fresh = always.filter((x) => band(x) === 'none').length
+        const shaky = always.filter((x) => band(x) === 'shaky').length
+        const drilled = always.length - fresh
+        return [
+          {
+            id: `core:${topic}`,
+            title: topic,
+            detail: `${drilled} of ${always.length}` + (shaky ? ` · ${shaky} Shaky` : ''),
+            // Done once every one is drilled and none is Shaky
+            task: !drilled
+              ? `Drill its ${qs(always.length)}`
+              : fresh
+                ? `Drill the ${fresh} left` + (shaky ? `, then redo ${shaky} Shaky` : '')
+                : `Redo your ${shaky} Shaky ${shaky === 1 ? 'question' : 'questions'}`,
+            to: setUrl(topic, 'always', tierStart(always, drills).number, home),
+            done: !fresh && !shaky,
+          },
+        ]
+      })
+    case 'depth':
+      return r.card.topics.flatMap(({ topic, usually }) => {
+        if (!usually.length) return []
+        const scores = usually.map((x) => lastScore(drills[x.id])).filter((s) => s !== undefined)
+        const needed = Math.ceil(TOP.usually * usually.length)
+        const average = scores.length ? scores.reduce((a, c) => a + c, 0) / scores.length : null
+        const more = needed - scores.length
+        const low = average !== null && average < GOAL_AVERAGE
+        // Done once enough are drilled (90%) with an average near Nailed It
+        const raise = `bring your average near Nailed It${average === null ? '' : ` (now ${bandLabel(average)})`}`
+        return [
+          {
+            id: `depth:${topic}`,
+            title: topic,
+            detail:
+              `${scores.length} of ${usually.length}` +
+              (average === null ? '' : ` · ${bandLabel(average)}`),
+            task: !scores.length
+              ? `Drill ${needed} of its ${qs(usually.length)}`
+              : more > 0
+                ? `Drill ${more} more` + (low ? ` and ${raise}` : '')
+                : raise[0].toUpperCase() + raise.slice(1),
+            to: setUrl(topic, 'usually', tierStart(usually, drills).number, home),
+            done: more <= 0 && !low && average !== null,
+          },
+        ]
+      })
+    case 'mocks':
+      return group('mock').map((m) => ({
+        id: m.id,
+        title: m.name,
+        detail: m.detail,
+        // Done once passed
+        task:
+          m.detail === 'Not yet'
+            ? 'Take one and pass it'
+            : m.detail.startsWith('Too short')
+              ? `Retake it and answer at least ${PASS.min}`
+              : `Retake it (best so far: ${m.detail.replace(/^Best /, '')})`,
+        to: (m.mock && mockTo[m.mock]) ?? PAGE_PATH['mock-interviews'],
+        done: m.done,
+      }))
+  }
+}

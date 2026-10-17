@@ -41,9 +41,9 @@ const SessionsOverview = lazy(() =>
   import('@/components/coach/SessionLists').then((m) => ({ default: m.SessionsOverview })),
 )
 // Progress, the landing page, reads the same questions, so it loads on demand too.
-const ReportCard = lazy(() =>
-  import('@/components/report/ReportCard').then((m) => ({ default: m.ReportCard })),
-)
+// Home is the landing page: its code starts loading with the app, not after the first render.
+const homeModule = import('@/components/home/Home')
+const Home = lazy(() => homeModule.then((m) => ({ default: m.Home })))
 // Once the first screen is up, fetch the other big pages in the background so they open fast:
 // after the question data every page shares, so a page still loading it isn't slowed down.
 const prefetch = () =>
@@ -53,7 +53,6 @@ const prefetch = () =>
     void import('@/components/mock/MockInterviews')
     void import('@/components/mock/MockHome')
     void import('@/components/coach/SessionLists')
-    void import('@/components/report/ReportCard')
   })
 if (typeof window !== 'undefined')
   window.addEventListener('load', () => (window.requestIdleCallback ?? setTimeout)(prefetch))
@@ -246,7 +245,7 @@ export default function App() {
           </Suspense>
         ) : page === 'report-card' ? (
           <Suspense fallback={null}>
-            <ReportCard />
+            <Home />
           </Suspense>
         ) : page === 'mock-interviews' ? (
           mockHome && (
