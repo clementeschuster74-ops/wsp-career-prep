@@ -238,6 +238,11 @@ export function QuestionDetail({
   const [contentsOpen, setContentsOpen] = useState(false)
   const [finishing, setFinishing] = useState(false)
   const [noting, setNoting] = useState(false)
+  // Opened from the Note chip and the note deleted, the chip is gone: focus goes back to the question
+  useEffect(() => {
+    if (!noting && document.activeElement === document.body)
+      titleRef.current?.focus({ preventScroll: true })
+  }, [noting])
   const prev = index > 0 ? list[index - 1] : undefined
   const next = index < list.length - 1 ? list[index + 1] : undefined
 
@@ -263,7 +268,8 @@ export function QuestionDetail({
   // Ignored while typing, in menus, and inside the Coach's panel (which handles its own Escape).
   const onKeyDown = useEffectEvent((e: KeyboardEvent) => {
     const el = e.target as HTMLElement
-    if (e.metaKey || e.ctrlKey || e.altKey) return
+    // Handled already (arrows moving along a tab row)
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return
     if (el.closest('input, textarea, select, [contenteditable], dialog, [role="menu"]')) return
     if (e.key === 'Escape') {
       if (drilling && !document.querySelector('.question-main :is([role="menu"], .wsp-popover)'))
@@ -341,17 +347,18 @@ export function QuestionDetail({
           className="question-card min-w-0 rounded-2xl border border-card-border bg-surface"
         >
           {/* One line whatever the question: the section gives way first, then the topic */}
-          <div className="flex min-h-11 shrink-0 items-center gap-x-4 text-[13px] text-muted">
+          <div className="flex min-h-11 shrink-0 items-center gap-x-4 text-[13px] text-muted max-sm:gap-x-3">
             <nav aria-label="Breadcrumb" className="min-w-0">
               <ol className="flex min-w-0 items-center gap-2">
-                <li className="min-w-0 truncate">
+                <li className="min-w-0 truncate max-sm:min-w-11">
                   {bank ? (
                     <button
                       type="button"
                       onClick={bank.onTopic}
-                      className="min-h-11 max-w-full truncate underline-offset-2 hover:text-ink-strong hover:underline"
+                      className="flex min-h-11 max-w-full items-center underline-offset-2 hover:text-ink-strong hover:underline"
                     >
-                      {chapterOf(x)}
+                      {/* (a button's own text doesn't take an ellipsis) */}
+                      <span className="truncate">{chapterOf(x)}</span>
                     </button>
                   ) : (
                     chapterOf(x)
@@ -362,7 +369,10 @@ export function QuestionDetail({
                     <li aria-hidden="true" className="text-icon-faint max-[480px]:hidden">
                       /
                     </li>
-                    <li className="min-w-0 truncate max-[480px]:hidden" title={section}>
+                    <li
+                      className="min-w-0 shrink-[999] truncate max-[480px]:hidden"
+                      title={section}
+                    >
                       {section}
                     </li>
                   </>
@@ -377,13 +387,15 @@ export function QuestionDetail({
             </nav>
             <span className="flex min-h-11 shrink-0 items-center gap-1.5">
               <DifficultyIcon level={x.difficulty} />
-              {difficulty}
+              {/* Beside a last-drill chip, phones keep only the bars, so the number still fits */}
+              <span className={cn(band !== 'none' && 'max-sm:sr-only')}>{difficulty}</span>
             </span>
             {/* How the last drill went: a chip in the row, so it never adds a line */}
             {band !== 'none' && <LastDrill band={band} record={lastDrill} />}
             {/* Right-aligned, in a slot of its own so the row doesn't shift when a note exists */}
             <div className="ml-auto flex shrink-0 items-center">
-              <div className="flex w-11 justify-end sm:w-[4.75rem]">
+              {/* (on phones only once there is one: that room goes to the breadcrumb) */}
+              <div className={cn('flex w-11 justify-end sm:w-[4.75rem]', !note && 'max-sm:w-0')}>
                 {note && <NoteChip note={note} onOpen={() => setNoting(true)} />}
               </div>
               <Shortcuts />

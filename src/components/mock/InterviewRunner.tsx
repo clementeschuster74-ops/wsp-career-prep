@@ -25,6 +25,7 @@ import {
   type MockInterview,
 } from '@/data/progress'
 import { questionByNumber } from '@/data/questionIndex'
+import { MOCK_NAME, PASS, mockKindOf, mockResult } from '@/data/behavioral'
 import type { Role } from '@/data/curriculum'
 import { aiInterviewAnswer, aiInterviewFollowUp, aiInterviewSummary } from '@/lib/interviewAI'
 import { useSpeech } from '@/lib/speech'
@@ -545,6 +546,18 @@ function Results({ m, onNew }: { m: MockInterview; onNew: () => void }) {
   const answers = m.rounds.flatMap((r) => r.answers)
   const avg = average(answers.map((a) => a.score))
   const setup = m.setup as MockSetup
+  // The three kinds that count toward Ready say whether this one passed, and if not, why.
+  const kind = mockKindOf(m)
+  const result = kind && mockResult(m.role as Role, m)
+  const verdict =
+    result &&
+    (result.passed
+      ? `Passed: this counts as ${MOCK_NAME[kind].toLowerCase()} passed.`
+      : result.answers < PASS.min
+        ? `Not passed: too short. A pass needs at least ${PASS.min} answers.`
+        : result.shakyAlways
+          ? `Not passed: ${result.shakyAlways} always-asked ${result.shakyAlways === 1 ? 'question' : 'questions'} came back Shaky.`
+          : `Not passed: ${result.good} of ${result.answers} answers at Almost There or better; a pass needs ${Math.ceil(PASS.share * result.answers)}.`)
   return (
     <div className="mx-auto max-w-[820px] pt-3 pb-16">
       <Breadcrumb mode="mock" current="Results" />
@@ -570,6 +583,7 @@ function Results({ m, onNew }: { m: MockInterview; onNew: () => void }) {
                 .join(' · ')}`}
           </p>
         </div>
+        {verdict && <p className="mt-2 text-[14px] font-medium text-ink-strong">{verdict}</p>}
         {m.summary ? (
           <>
             <p className="mt-4 text-[14.5px] leading-[1.6] text-ink-strong">{m.summary.overall}</p>
@@ -579,9 +593,11 @@ function Results({ m, onNew }: { m: MockInterview; onNew: () => void }) {
             </div>
           </>
         ) : (
-          answers.length === 0 && (
-            <p className="mt-3 text-[13px] text-card-body">No questions were answered.</p>
-          )
+          <p className="mt-3 text-[13px] text-card-body">
+            {answers.length === 0
+              ? 'No questions were answered.'
+              : 'The written assessment isn’t here: the AI couldn’t be reached when the interview ended.'}
+          </p>
         )}
       </section>
 

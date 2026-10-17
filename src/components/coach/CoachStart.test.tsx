@@ -167,7 +167,7 @@ test('the Chat | Study switch: arrows move and select, and the choice is remembe
   expect(localStorage.getItem('coach-tab')).toBe('sessions')
 })
 
-test('the session type picker: a radio menu by keyboard, remembered, Escape returns, Chat leaves', async () => {
+test('the session type picker: a radio menu of Study and Mock interview by keyboard, remembered, Escape returns', async () => {
   const user = userEvent.setup()
   coachTab.set('sessions')
   render(<App />)
@@ -175,6 +175,10 @@ test('the session type picker: a radio menu by keyboard, remembered, Escape retu
   pill.focus()
   await user.keyboard('{ArrowDown}')
   const menu = within(screen.getByRole('menu', { name: 'Mode' }))
+  expect(menu.getAllByRole('menuitemradio').map((item) => item.textContent)).toEqual([
+    'Study',
+    'Mock interview',
+  ])
   expect(menu.getByRole('menuitemradio', { name: /^Study/ })).toHaveFocus()
   expect(menu.getByRole('menuitemradio', { name: /^Study/ })).toHaveAttribute(
     'aria-checked',
@@ -194,13 +198,6 @@ test('the session type picker: a radio menu by keyboard, remembered, Escape retu
   // Mock's suggestions sit above the bar, under their heading; each row's meta is just time and level
   expect(await screen.findByRole('heading', { name: 'A good place to start' })).toBeVisible()
   expect(screen.getAllByText(/^[^·]+ · (Standard|Advanced|Adaptive)$/)).toHaveLength(2)
-  // Chat, first in the menu, goes back to the Chat tab with the field focused
-  await user.click(screen.getByRole('button', { name: 'Session type: Mock interview' }))
-  await user.keyboard('{Home}{Enter}')
-  expect(tab('Chat')).toHaveAttribute('aria-selected', 'true')
-  expect(field()).toHaveFocus()
-  expect(screen.queryByRole('button', { name: /^Session type/ })).not.toBeInTheDocument()
-  expect(sessionType.get()).toBe('mock')
 })
 
 test('Study: typing lists matching sessions; Enter opens the best one or says none matched', async () => {
@@ -213,7 +210,7 @@ test('Study: typing lists matching sessions; Enter opens the best one or says no
   expect(window.location.pathname).toMatch(/^\/sessions\/./)
   // Inside: AI Coach / Study / the session, and the fixed mode in the composer
   expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent(
-    /^AI Coach\/Study\s*Terminal Value/,
+    /^AI Coach\/Study\/Terminal Value/,
   )
   expect(screen.getByTitle('The mode is set for this conversation')).toHaveTextContent('Study')
   await user.click(screen.getByRole('button', { name: 'Back to Study' }))
@@ -368,7 +365,7 @@ test('the study library: in progress, For you and finished, then every session',
   window.history.replaceState(null, '', '/sessions')
   render(<App />)
   expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent(
-    /^AI Coach\/Study\s*All sessions/,
+    /^AI Coach\/Study\/All sessions/,
   )
   const pick = within(await screen.findByRole('region', { name: 'Pick up where you left off' }))
   expect(pick.getByRole('button', { name: /^Study/ })).toHaveTextContent(

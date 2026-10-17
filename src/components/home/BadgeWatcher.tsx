@@ -6,7 +6,8 @@ import { navigate } from '@/lib/router'
 import { ACHIEVEMENTS_PATH } from '@/lib/routes'
 
 // Watches progress for newly earned achievements (data/badges), records them, and says so once in
-// a small toast that opens the list. The checks read the question data, so they load on demand;
+// a small toast at the top right (under the phone's top bar), clear of every composer and Next
+// button, that opens the list. The checks read the question data, so they load on demand;
 // several at once (a first visit with progress already made) get one toast for all.
 export function BadgeWatcher() {
   const progress = useProgress()
@@ -42,7 +43,7 @@ export function BadgeWatcher() {
   return (
     <div aria-live="polite">
       {toast && (
-        <div className="enter-fade fixed right-5 bottom-[max(20px,env(safe-area-inset-bottom))] z-50 flex max-w-[calc(100vw-40px)] items-center gap-2.5 rounded-xl bg-ink-strong py-2 pr-2 pl-3.5 text-[13px] text-on-ink shadow-lg">
+        <div className="enter-fade fixed top-4 right-5 z-50 flex max-w-[calc(100vw-40px)] items-center gap-2.5 rounded-xl bg-ink-strong py-2 pr-2 pl-3.5 text-[13px] text-on-ink shadow-lg max-[900px]:top-[calc(68px+env(safe-area-inset-top))]">
           <Award aria-hidden="true" className="size-4 shrink-0" strokeWidth={2} />
           <button
             type="button"
@@ -58,7 +59,7 @@ export function BadgeWatcher() {
             type="button"
             aria-label="Dismiss"
             onClick={() => setToast(null)}
-            className="flex size-8 shrink-0 items-center justify-center rounded-full hover:bg-on-ink/15"
+            className="touch-target flex size-8 shrink-0 items-center justify-center rounded-full hover:bg-on-ink/15"
           >
             <X className="size-3.5" strokeWidth={2} />
           </button>

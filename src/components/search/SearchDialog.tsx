@@ -57,6 +57,7 @@ export function SearchDialog({
   const [active, setActive] = useState(0)
   const id = useId()
   const q = query.trim()
+  const words = q.toLowerCase().split(/\s+/)
 
   const studied = studyHistory(progress)
   const lastStudied = new Map(studied.map((s) => [s.id, s.at]))
@@ -93,15 +94,27 @@ export function SearchDialog({
                   },
                 ],
           ),
-          mock: searchMocks(q, progress.mocks).map((h) => ({
-            key: h.mock.id,
-            kind: 'mock',
-            title: mockTitle(h.mock),
-            meta: h.mock.role,
-            at: h.mock.updatedAt,
-            snippet: snippet(h.snippet),
-            open: () => onOpenMock(h.mock.id),
-          })),
+          // By name ("Coffee chat"), then by what was said.
+          mock: [
+            ...Object.values(progress.mocks)
+              .filter((m) => words.every((w) => mockTitle(m).toLowerCase().includes(w)))
+              .sort((a, b) => b.updatedAt - a.updatedAt)
+              .map((m) => ({ mock: m, snippet: undefined })),
+            ...searchMocks(q, progress.mocks).map((h) => ({
+              mock: h.mock,
+              snippet: snippet(h.snippet),
+            })),
+          ]
+            .filter((h, i, all) => all.findIndex((x) => x.mock.id === h.mock.id) === i)
+            .map((h) => ({
+              key: h.mock.id,
+              kind: 'mock',
+              title: mockTitle(h.mock),
+              meta: h.mock.role,
+              at: h.mock.updatedAt,
+              snippet: h.snippet,
+              open: () => onOpenMock(h.mock.id),
+            })),
           chat: searchChats(q, chats).map(chatRow),
         }
         return GROUPS.map(([kind, label]) => [label, found[kind]] as [string, Row[]]).filter(

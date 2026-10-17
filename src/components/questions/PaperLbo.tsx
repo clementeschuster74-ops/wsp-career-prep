@@ -20,6 +20,7 @@ import {
   type LboResult,
 } from '@/lib/paperLbo'
 import { brandButton, secondaryButton } from '@/components/shared/buttons'
+import { useSegmentFade } from '@/components/shared/segmented'
 import { useIndicator } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
@@ -631,6 +632,8 @@ function Sensitivity({ c }: { c: LboCase }) {
       ? x.exitMultiple === picked.exitMultiple && x.repaymentPercent === picked.repaymentPercent
       : x.base,
   )!
+  // On a phone the table scrolls sideways, fading at the edge with more rather than cutting it
+  const { track, fade } = useSegmentFade(null)
   const reading = (r: LboResult | null) =>
     r ? `${moicText(r.moic)} MOIC · ${pct(r.irrPercent, 2)} Annual IRR` : 'Outside this model'
   return (
@@ -642,9 +645,11 @@ function Sensitivity({ c }: { c: LboCase }) {
         Only the exit multiple and debt repayment vary.
       </p>
       <div
+        ref={track}
         role="region"
         aria-label="Returns sensitivity"
         tabIndex={0}
+        style={fade}
         className="mt-3 overflow-x-auto rounded-[10px] border border-card-border"
       >
         <table className="w-full min-w-[34rem] border-collapse text-[13px] tabular-nums">

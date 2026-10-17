@@ -184,13 +184,17 @@ export function stageItems(
         ]
       })
     case 'depth': {
-      // The stage counts its questions across categories and averages them all, so a category's
-      // row is done once it has its share drilled or the stage has enough overall, and the average
-      // is one row of its own: every row done is the stage done.
+      // The stage counts its questions across categories and averages them all, with the average
+      // a row of its own. A category's row is done once it has its share drilled (or the stage has
+      // enough overall) and its own average is near Nailed It (or the overall one is): so a Shaky
+      // category isn't ticked while the average still holds you back, and every row done is the
+      // stage done.
       const all = r.card.topics.flatMap((t) => t.usually)
       const enough =
         all.filter((x) => lastScore(drills[x.id]) !== undefined).length >=
         Math.ceil(TOP.usually * all.length)
+      const { strength } = r.technical
+      const strong = (strength ?? 0) >= GOAL_AVERAGE
       const rows = r.card.topics
         .filter((t) => t.usually.length)
         .map(({ topic, usually }) => {
@@ -198,24 +202,26 @@ export function stageItems(
           const needed = Math.ceil(TOP.usually * usually.length)
           const average = scores.length ? scores.reduce((a, c) => a + c, 0) / scores.length : 0
           const more = needed - scores.length
+          const covered = more <= 0 || enough
           const item: Item = {
             id: `depth:${topic}`,
             title: topic,
             detail:
               `${scores.length} of ${usually.length}` +
               (scores.length ? ` · ${bandLabel(average)}` : ''),
-            task: scores.length
-              ? `Drill ${more} more`
-              : `Drill ${needed} of its ${qs(usually.length)}`,
+            task: !scores.length
+              ? `Drill ${needed} of its ${qs(usually.length)}`
+              : covered
+                ? `Bring its average near Nailed It (now ${bandLabel(average)})`
+                : `Drill ${more} more`,
             to: setUrl(topic, 'usually', tierStart(usually, drills).number, home),
-            done: more <= 0 || enough,
+            done: covered && (average >= GOAL_AVERAGE || strong),
           }
           return { item, average }
         })
       if (!rows.length) return []
       // The category furthest from Nailed It is where to raise the average
       const weakest = rows.reduce((w, x) => (x.average < w.average ? x : w))
-      const { strength } = r.technical
       return [
         ...rows.map((x) => x.item),
         {
@@ -224,7 +230,7 @@ export function stageItems(
           detail: bandLabel(strength),
           task: `Bring your average near Nailed It${strength === null ? '' : ` (now ${bandLabel(strength)})`}`,
           to: weakest.item.to,
-          done: (strength ?? 0) >= GOAL_AVERAGE,
+          done: strong,
         },
       ]
     }

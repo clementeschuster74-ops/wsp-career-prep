@@ -53,7 +53,8 @@ function forYou(
   const out: Suggestion[] = []
   const weak = count('needs-work')
   if (weak > 0) {
-    const k = Math.min(weak, 8)
+    // Never fewer than a mock needs to pass (PASS.min): a short list is topped up from the role's.
+    const k = Math.max(PASS.min, Math.min(weak, 8))
     out.push({
       id: 'needs-work',
       title: 'Strengthen your weak areas',
@@ -81,8 +82,8 @@ function forYou(
     const setup = {
       ...DEFAULT_SETUP,
       source: 'starred' as const,
-      count: Math.min(starred, MAX_COUNT),
-      whole: true,
+      count: Math.max(PASS.min, Math.min(starred, MAX_COUNT)),
+      whole: starred >= PASS.min,
     }
     out.push({
       id: 'starred',

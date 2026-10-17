@@ -5,11 +5,9 @@ import { exit } from '@/lib/motion'
 import { cn } from '@/lib/utils'
 
 const TYPES: SessionType[] = ['study', 'mock']
-// The menu also offers Chat, the way back to the Chat tab without scrolling up to it.
-const MODES: CoachMode[] = ['ask', ...TYPES]
 
 // Sessions' type picker, in the composer where a chat app keeps its model picker: a pill that opens
-// a compact radio menu of Chat, Study and Mock interview (the heading above explains the one picked).
+// a compact radio menu of Study and Mock interview (the heading above explains the one picked).
 // Arrows, Home and End move; Enter or Space picks; Escape (back to the pill), Tab or a click
 // elsewhere closes it, playing its exit; focus moves at once.
 export function SessionPicker({
@@ -117,7 +115,7 @@ export function SessionPicker({
           onKeyDown={onMenuKey}
           className="coach-picker-menu"
         >
-          {MODES.map((mode) => {
+          {TYPES.map((mode) => {
             const m = COACH_MODES[mode]
             return (
               <button
@@ -128,8 +126,7 @@ export function SessionPicker({
                 className="coach-picker-item"
                 onClick={() => {
                   onChange(mode)
-                  // Chat has no picker, so focus is left where onChange put it.
-                  close(mode !== 'ask')
+                  close()
                 }}
               >
                 <m.icon

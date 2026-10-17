@@ -111,7 +111,8 @@ function Screen({ aside, children }: { aside?: ReactNode; children: ReactNode })
 // in the same place on every step; Back sits at the end (its label hidden on narrow screens).
 function Actions({ back, children }: { back?: ReactNode; children: ReactNode }) {
   return (
-    <div className="sticky bottom-0 mt-6 flex flex-wrap items-center gap-2 bg-page pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:gap-3">
+    // Content scrolling under it fades out above it rather than being cut mid-line
+    <div className="sticky bottom-0 mt-6 flex flex-wrap items-center gap-2 bg-page pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-b before:from-transparent before:to-page sm:gap-3">
       {children}
       {back && <span className="ml-auto">{back}</span>}
     </div>
@@ -212,7 +213,8 @@ function Setup({ onEnter, onLeave }: { onEnter: () => void; onLeave: () => void 
           className={cn('flex items-center gap-3', !counted && 'invisible')}
           aria-hidden={!counted}
         >
-          <span className="flex gap-1.5" aria-hidden="true">
+          {/* The dots go below 360px, where they'd push the count off the screen */}
+          <span className="flex gap-1.5 max-[360px]:hidden" aria-hidden="true">
             {Array.from({ length: ASKED }, (_, i) => (
               <span
                 key={i}

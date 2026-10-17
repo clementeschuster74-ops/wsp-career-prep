@@ -84,6 +84,32 @@ const renderList = (onGo = vi.fn(), onTopic = vi.fn()) => {
   )
 }
 
+test('arrows on the answer views move along them, not to another question', async () => {
+  const user = userEvent.setup()
+  const onGo = vi.fn()
+  const [a, b] = [questionByNumber('ACC-78')!, questionByNumber('ACC-79')!]
+  render(
+    <QuestionDetail
+      list={[a, b]}
+      index={0}
+      chapterOf={chapterOf}
+      onGo={onGo}
+      onOpenLesson={() => {}}
+    />,
+  )
+  await user.click(screen.getByRole('button', { name: 'Reveal answer' }))
+  const tabs = screen.getAllByRole('tab')
+  tabs[0].focus()
+  await user.keyboard('{ArrowRight}')
+  expect(tabs[1]).toHaveFocus()
+  expect(onGo).not.toHaveBeenCalled()
+  await user.click(screen.getByRole('heading', { level: 1 }))
+  await user.keyboard('{Meta>}{ArrowRight}{/Meta}')
+  expect(onGo).not.toHaveBeenCalled()
+  await user.keyboard('{ArrowRight}')
+  expect(onGo).toHaveBeenCalledWith(1)
+})
+
 test('a question opens as a study card; the Coach opens only on request, beside it', async () => {
   const user = userEvent.setup()
   const onGo = vi.fn()
