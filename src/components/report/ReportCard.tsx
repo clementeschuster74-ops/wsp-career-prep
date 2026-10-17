@@ -120,7 +120,7 @@ function Dashboard() {
               label="Coverage"
               value={`${Math.round(card.overall.coverage * 100)}%`}
               share={card.overall.coverage}
-              detail={`${card.overall.practiced} of ${card.overall.total} always- and usually-asked questions`}
+              detail={`${card.overall.practiced} of ${card.overall.total} always- and often-asked questions`}
             />
             <Gauge
               label="Strength"
@@ -400,7 +400,7 @@ function HowItWorks({ role }: { role: Role }) {
         >
           <p>
             Your level rests on the{' '}
-            <span className="font-medium text-ink-strong">always- and usually-asked questions</span>{' '}
+            <span className="font-medium text-ink-strong">always- and often-asked questions</span>{' '}
             for {role}, the same list Questions opens on.
           </p>
           <p>
@@ -414,18 +414,18 @@ function HowItWorks({ role }: { role: Role }) {
             <li>Associate: 60% covered, averaging 7.5+</li>
             <li>
               Managing Director: every always-asked question practiced with none under 5, 90% of the
-              usually-asked ones, averaging {GOAL_AVERAGE}+ (at Comprehensive depth, also a quarter
-              of the sometimes-asked ones)
+              often-asked ones, averaging {GOAL_AVERAGE}+ (at Comprehensive depth, also a quarter of
+              the rarely-asked ones)
             </li>
           </ul>
           <p>
             Managing Director is the goal; the others are milestones on the way. Each topic’s next
             step gets you closer to it: practice its questions, then raise your average, then (at
-            Comprehensive depth) practice some of its sometimes-asked ones.
+            Comprehensive depth) practice some of its rarely-asked ones.
           </p>
           <p>
             Each topic gets its level the same way, from its own questions. A topic with only
-            sometimes-asked questions for your role isn’t graded.
+            rarely-asked questions for your role isn’t graded.
           </p>
         </div>
       )}
@@ -511,7 +511,7 @@ function goalText(m: Measure) {
     g.alwaysLow > 0 && `redo ${n(g.alwaysLow, 'always-asked question')} scored under 5`,
     (m.strength ?? 0) < g.strength &&
       `raise your average to ${g.strength}${m.strength !== null ? ` (now ${m.strength.toFixed(1)})` : ''}`,
-    g.extraMore > 0 && `practice ${n(g.extraMore, 'sometimes-asked question')}`,
+    g.extraMore > 0 && `practice ${n(g.extraMore, 'rarely-asked question')}`,
   ].filter(Boolean) as string[]
   return `Left: ${parts.join(' · ')}.`
 }

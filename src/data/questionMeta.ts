@@ -40,8 +40,8 @@ export const loadedQuestions: { byId?: (id: string) => Question | undefined } = 
 export type ListTier = 'always' | 'usually' | 'sometimes'
 export const LIST_TIERS: { id: ListTier; label: string; word: string }[] = [
   { id: 'always', label: 'Always asked', word: 'always-asked' },
-  { id: 'usually', label: 'Usually asked', word: 'usually-asked' },
-  { id: 'sometimes', label: 'Sometimes asked', word: 'sometimes-asked' },
+  { id: 'usually', label: 'Often asked', word: 'often-asked' },
+  { id: 'sometimes', label: 'Rarely asked', word: 'rarely-asked' },
 ]
 export const TIER_LABEL = Object.fromEntries(LIST_TIERS.map((t) => [t.id, t])) as Record<
   ListTier,

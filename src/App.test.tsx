@@ -701,7 +701,7 @@ test('drilling a question in the side panel: answer, coaching and one retry, a r
 
 test('filters can change from the question page without leaving the question', async () => {
   const user = userEvent.setup()
-  window.history.replaceState(null, '', '/questions/ACC-111?topic=accounting&difficulty=hard')
+  window.history.replaceState(null, '', '/questions/ACC-115?topic=accounting&difficulty=hard')
   render(<App />)
   const title = (await screen.findByRole('heading', { level: 1 })).textContent
 
@@ -811,15 +811,15 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
   const readiness = within(await screen.findByRole('region', { name: 'Your level' }))
   // A level, not a number, with coverage and strength shown separately and what the next level takes
   expect(readiness.getByText('Intern', { selector: 'p' })).toBeInTheDocument()
-  // Measured on the always- and usually-asked questions, the same list the Question Bank opens on
-  // (ACC-5 and ACC-6 are usually asked for Investment Banking)
-  expect(readiness.getByText('2 of 315 always- and usually-asked questions')).toBeInTheDocument()
-  // The goal is the top level, with what's left to reach it: all 28 always-asked and 259 (90%) of
-  // the usually-asked questions
+  // Measured on the always- and often-asked questions, the same list the Question Bank opens on
+  // (ACC-5 and ACC-6 are always asked for Investment Banking)
+  expect(readiness.getByText('2 of 209 always- and often-asked questions')).toBeInTheDocument()
+  // The goal is the top level, with what's left to reach it: all 63 always-asked and 132 (90%) of
+  // the often-asked questions
   expect(readiness.getByText('Goal: Managing Director.')).toBeInTheDocument()
   expect(
     readiness.getByText(
-      /^Left: practice 285 more questions · raise your average to 8\.5 \(now \d\.\d\)\.$/,
+      /^Left: practice 193 more questions · redo 1 always-asked question scored under 5 · raise your average to 8\.5 \(now \d\.\d\)\.$/,
     ),
   ).toBeInTheDocument()
   // Practice over time comes first, then one next step (unfinished work first, else the first
@@ -840,7 +840,7 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
   // No old Core / Light labels; each topic says where it stands and what to do next
   expect(row('Accounting')).not.toHaveTextContent(/Core/)
   expect(row('Accounting')).toHaveTextContent(
-    /Intern.*2 of 65 practiced.*\d+ of \d+ concepts understood.*Practice$/,
+    /Intern.*2 of 38 practiced.*\d+ of \d+ concepts understood.*Practice$/,
   )
   expect(row('Accounting')).toHaveTextContent(/\d+% to goal/)
   // How many concepts are understood says what it counts, on hover and on focus
@@ -854,7 +854,7 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
     'data-empty',
   )
   // A topic with nothing practiced yet: not tested, and no "0% to goal"
-  expect(row('Brainteasers')).toHaveTextContent(/Not tested.*0 of 1 practiced.*Practice$/)
+  expect(row('Brainteasers')).toHaveTextContent(/Not tested.*0 of 2 practiced.*Practice$/)
   expect(row('Brainteasers')).not.toHaveTextContent(/to goal/)
   // "Not tested yet" is folded into the table
   expect(screen.queryByRole('region', { name: 'Not tested yet' })).not.toBeInTheDocument()
@@ -864,9 +864,9 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
   await waitFor(() => expect(window.location.pathname).toBe('/questions'))
   expect(window.location.search).toBe('?list=yours&topic=accounting&score=none')
   expect(screen.queryByRole('region', { name: 'Drill' })).not.toBeInTheDocument()
-  // Accounting's 65 always- and usually-asked questions, less the two drilled
+  // Accounting's 38 always- and often-asked questions, less the two drilled
   await screen.findByRole('list', { name: 'Your list' })
-  expect(shownCount()).toBe(63)
+  expect(shownCount()).toBe(36)
   await user.click(
     within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', {
       name: 'Progress',
@@ -882,7 +882,7 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
     within(screen.getByRole('region', { name: 'By topic' }))
       .getByRole('button', { name: 'Brainteasers' })
       .closest('li'),
-  ).toHaveTextContent('0 of 48 practiced')
+  ).toHaveTextContent('0 of 24 practiced')
   expect(localStorage.getItem('role')).toBe('Sales & Trading')
 
   // No "next 3 things" for now
@@ -1094,16 +1094,16 @@ test('All questions filters by how often a question is asked for the role', asyn
   const all = shownCount()
   await pick(user, 'Frequency', 'Always asked')
   expect(window.location.search).toBe('?topic=valuation&tier=always')
-  // Valuation's 5 always-asked questions for Investment Banking
-  expect(shownCount()).toBe(5)
+  // Valuation's 15 always-asked questions for Investment Banking
+  expect(shownCount()).toBe(15)
   expect(shownCount()).toBeLessThan(all)
   expect(main().getByRole('button', { name: 'Remove Always asked' })).toBeInTheDocument()
-  // Sometimes asked is an option only at Comprehensive depth
+  // Rarely asked is an option only at Comprehensive depth
   await openFilters(user)
   await user.hover(main().getByRole('menuitem', { name: /^Frequency/ }))
   expect(
     within(main().getByRole('menu', { name: 'Frequency' })).queryByRole('menuitemradio', {
-      name: 'Sometimes asked',
+      name: 'Rarely asked',
     }),
   ).not.toBeInTheDocument()
 })
@@ -1127,7 +1127,7 @@ test('the Question Bank opens on your list for the role, with everything under A
   expect(rows.every((r) => r.textContent!.startsWith('ACC-'))).toBe(true)
   expect(main().queryByRole('heading', { name: 'Accounting' })).not.toBeInTheDocument()
   expect(rows[0].closest('li')).toHaveTextContent(/^ACC-1\s*Walk me through.*Always asked/)
-  expect(rows[1].closest('li')).toHaveTextContent(/^ACC-2\s*Walk me through.*Usually asked/)
+  expect(rows[1].closest('li')).toHaveTextContent(/^ACC-2\s*Walk me through.*Always asked/)
   expect(main().queryByRole('group', { name: /: Always asked$/ })).not.toBeInTheDocument()
 
   // A question opened from the list steps through the list
@@ -1154,11 +1154,11 @@ test('the Question Bank opens on your list for the role, with everything under A
   ).toHaveLength(50)
   expect(main().getByRole('button', { name: 'Page 2' })).toBeInTheDocument()
   await pick(user, 'Frequency', 'Always asked')
-  expect(shownCount()).toBe(28)
+  expect(shownCount()).toBe(63)
   expect(shownCount()).toBeLessThan(everything)
   expect(window.location.search).toBe('?list=yours&topic=all&tier=always')
   expect(
-    within(main().getByRole('list', { name: 'Your list' })).queryByText('Usually asked'),
+    within(main().getByRole('list', { name: 'Your list' })).queryByText('Often asked'),
   ).not.toBeInTheDocument()
   await openFilters(user)
   expect(main().getByRole('menuitem', { name: /^Difficulty/ })).toBeInTheDocument()
@@ -1166,7 +1166,7 @@ test('the Question Bank opens on your list for the role, with everything under A
 
   // The role decides the list
   await user.selectOptions(main().getByRole('combobox', { name: 'Role' }), 'Corporate FP&A')
-  expect(shownCount()).toBe(19)
+  expect(shownCount()).toBe(32)
 
   // All questions is the whole bank, by topic, keeping the filters
   await user.click(screen.getByRole('tab', { name: 'All questions' }))
@@ -1181,10 +1181,10 @@ test('Comprehensive depth adds the sometimes-asked questions to your list', asyn
   window.history.replaceState(null, '', '/questions?list=yours&topic=all')
   render(<App />)
   await screen.findByRole('list', { name: 'Your list' })
-  // 28 always-, 287 usually- and 1,319 sometimes-asked for Investment Banking
-  expect(shownCount()).toBe(1634)
-  await pick(user, 'Frequency', 'Sometimes asked')
-  expect(shownCount()).toBe(1319)
+  // 63 always-, 146 often- and 124 rarely-asked for Investment Banking
+  expect(shownCount()).toBe(333)
+  await pick(user, 'Frequency', 'Rarely asked')
+  expect(shownCount()).toBe(124)
   expect(window.location.search).toBe('?list=yours&topic=all&tier=sometimes')
 })
 
