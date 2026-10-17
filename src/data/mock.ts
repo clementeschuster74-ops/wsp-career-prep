@@ -1,4 +1,4 @@
-import { CHAPTERS, type Chapter, type Role } from './curriculum'
+import { BEHAVIORAL_CHAPTER, CHAPTERS, type Chapter, type Role } from './curriculum'
 import { conceptsOf, focusAreas } from './focus'
 import { pickWording } from './drill'
 import { lastScore, newConversation, type DrillRecord, type MockInterview } from './progress'
@@ -15,7 +15,7 @@ import { askTierOf, inPrep, type AskTier } from './relevance'
 // what the Question Bank and Report Card point to. A source or topic that runs short tops up with
 // list questions first, then the rest of the bank.
 
-export const BEHAVIORAL: Chapter = 'Behavioral / Practical Judgment'
+export const BEHAVIORAL = BEHAVIORAL_CHAPTER
 
 export type Mix = 'full' | 'technical' | 'behavioral'
 export type Source = 'all' | 'needs-work' | 'starred' | 'not-tried'
