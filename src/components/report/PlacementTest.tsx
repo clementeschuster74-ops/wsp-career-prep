@@ -151,7 +151,7 @@ function Start({ role }: { role: Role }) {
         interview.{' '}
         {days >= 0
           ? `Then your plan for the ${days === 1 ? 'day' : `${days} days`} to ${formatDay(goals.interviewDate!)} is built from what you got right.`
-          : 'Then, with your interview date set on Progress, your plan is built from what you got right.'}
+          : 'Then, with your interview date set on Home, your plan is built from what you got right.'}
       </p>
       {/* One fact per row: what it is, then the detail; side by side when there's room */}
       <dl className="mt-8 divide-y divide-card-border border-y border-card-border">
@@ -470,7 +470,7 @@ function Results({ test }: { test: Placement }) {
                 ? `Your plan to ${formatDay(plan.interviewDate)} is ready: ${plan.weeks.length} ${plan.weeks.length === 1 ? 'week' : 'weeks'} at ${plan.weeklyGoal} a week.`
                 : goals.interviewDate && daysUntil(goals.interviewDate) >= 0
                   ? 'Your plan isn’t built yet.'
-                  : 'Add your interview date on Progress to get a plan from these results.'}
+                  : 'Add your interview date on Home to get a plan from these results.'}
           </p>
           {plan && !building ? (
             <button type="button" onClick={() => navigate(PLAN_PATH)} className={primary}>

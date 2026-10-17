@@ -622,6 +622,7 @@ export function MockCoordinator({
       <section
         ref={transcriptRef}
         aria-label="Set up a mock interview"
+        aria-live="polite"
         className="mock-transcript min-h-0 flex-1 space-y-5 overflow-y-auto pt-6 pb-6"
       >
         <SetupThread turns={turns} />

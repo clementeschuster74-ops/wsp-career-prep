@@ -1,15 +1,5 @@
 import { expect, test } from 'vitest'
-import {
-  activityByDay,
-  dayKey,
-  nextDay,
-  practiceByTopic,
-  practiceStats,
-  practiceDays,
-  practiceThisWeek,
-  scoreByWeek,
-  streaks,
-} from './activity'
+import { practiceStats, practiceDays, practiceThisWeek, scoreByWeek, streaks } from './activity'
 import type { Progress } from './progress'
 import { questionByNumber } from './questions'
 
@@ -39,23 +29,10 @@ const progress = {
   games: {},
 } as unknown as Progress
 
-test('counts every answer and concept on its day', () => {
-  const days = activityByDay(progress)
-  expect(days.get(dayKey(daysAgo(0)))).toEqual({ answered: 1, concepts: 0 })
-  expect(days.get(dayKey(daysAgo(1)))).toEqual({ answered: 1, concepts: 1 })
-  expect(days.get(dayKey(daysAgo(40)))).toEqual({ answered: 1, concepts: 0 })
-})
-
 test('stats follow the range; the streak runs back from today', () => {
   const week = practiceStats(progress, 7, now)
   expect(week).toMatchObject({ answered: 2, concepts: 1, activeDays: 2, streak: 2, sinceLast: 0 })
   expect(practiceStats(progress, null, now)).toMatchObject({ answered: 3, concepts: 1 })
-})
-
-test('practice by topic, most practiced first', () => {
-  expect(practiceByTopic(progress, 7, now)).toEqual([
-    { topic: 'Accounting', total: 3, answered: 2, concepts: 1 },
-  ])
 })
 
 test('this week counts from Sunday; the score trend averages each week', () => {
@@ -65,18 +42,6 @@ test('this week counts from Sunday; the score trend averages each week', () => {
   expect(weeks).toHaveLength(12)
   expect(weeks.at(-1)).toMatchObject({ answers: 2, average: 7.5 })
   expect(weeks.at(-2)).toMatchObject({ answers: 0, average: null })
-})
-
-// A narrow card shows days 182 to 363 (26 weeks), today being 363.
-test('practice grid keys stay within the days shown', () => {
-  expect(nextDay('ArrowLeft', 185, 182, 363)).toBe(185) // the oldest week shown: no further
-  expect(nextDay('ArrowLeft', 196, 182, 363)).toBe(189)
-  expect(nextDay('ArrowUp', 182, 182, 363)).toBe(182)
-  expect(nextDay('ArrowRight', 360, 182, 363)).toBe(363) // past today: today
-  expect(nextDay('ArrowDown', 363, 182, 363)).toBe(363)
-  expect(nextDay('Home', 300, 182, 363)).toBe(182)
-  expect(nextDay('End', 200, 182, 363)).toBe(363)
-  expect(nextDay('a', 200, 182, 363)).toBeNull()
 })
 
 test('streaks run back from today, or from yesterday while today has none, and keep the longest', () => {

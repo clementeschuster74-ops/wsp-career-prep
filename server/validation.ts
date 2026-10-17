@@ -117,7 +117,7 @@ const interview = {
     { kind: choices('answer'), ...interviewCommon, followUps: boolean },
     { format, long: boolean, learner },
   ),
-  followup: object({ kind: choices('followup'), ...interviewCommon }, { format, learner }),
+  followup: object({ kind: choices('followup'), ...interviewCommon }, { format }),
   summary: object(
     {
       kind: choices('summary'),

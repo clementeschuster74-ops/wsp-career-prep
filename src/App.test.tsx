@@ -107,7 +107,8 @@ test('chapter tabs switch the curriculum', async () => {
   await user.click(tabs.getByRole('tab', { name: /^Valuation\d+$/ }))
   expect(screen.getByRole('heading', { name: 'Intrinsic Valuation' })).toBeInTheDocument()
 
-  await user.click(tabs.getByRole('tab', { name: /^Industry\d+$/ }))
+  // A short tab name is read out in full
+  await user.click(tabs.getByRole('tab', { name: /^Industry \/ Deal Judgment, \d+$/ }))
   expect(screen.getByRole('heading', { name: 'Deal Judgment' })).toBeInTheDocument()
 
   // Topics outside the Red Book
@@ -131,11 +132,11 @@ test('clicking a card opens its coaching session, and back returns to the page',
   )
   expect(screen.getByTitle('The mode is set for this conversation')).toHaveTextContent('Study')
   expect(screen.queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument()
-  // The scripted opener is the fallback once the tutor's request, which first builds the student
+  // The plain opener is the fallback once the tutor's request, which first builds the student
   // model, finds no AI
   expect(
     await screen.findByText(
-      /why do you think they prefer it over net income/,
+      /Let's dive into Margins, EBITDA & Non-Recurring Items/,
       {},
       { timeout: 5000 },
     ),
@@ -633,7 +634,7 @@ test('the URL records where you are, so links and reloads land in the same place
   expect(window.location.pathname).toBe('/coach')
 })
 
-test('revealing shows the key points, then the full answer and other wordings on request; the next question starts hidden', async () => {
+test('revealing shows the key points; the full answer and other wordings are views to switch to; the next question starts hidden', async () => {
   const user = userEvent.setup()
   window.history.replaceState(null, '', '/questions/ACC-1')
   render(<App />)
@@ -643,16 +644,17 @@ test('revealing shows the key points, then the full answer and other wordings on
     'aria-expanded',
     'true',
   )
-  // The key points, so the card fits on screen; the full answer and "Also asked as" open on request
+  // The key points first; one view at a time, switched on the Show row
   const points = screen.getByRole('region', { name: 'Key points to remember' })
   expect(within(points).getAllByRole('listitem').length).toBeGreaterThanOrEqual(3)
   expect(screen.queryByRole('region', { name: 'Ideal answer' })).toBeNull()
-  expect(screen.queryByRole('region', { name: 'Also asked as' })).toBeNull()
-  await user.click(screen.getByRole('button', { name: 'Full answer' }))
-  const answer = screen.getByRole('region', { name: 'Ideal answer' })
-  expect(points.compareDocumentPosition(answer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  await user.click(screen.getByRole('button', { name: /^\d+ wordings$/ }))
+  const show = within(screen.getByRole('tablist', { name: 'Show' }))
+  await user.click(show.getByRole('tab', { name: 'Full answer' }))
+  expect(screen.getByRole('region', { name: 'Ideal answer' })).toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'Key points to remember' })).toBeNull()
+  await user.click(show.getByRole('tab', { name: /^\d+ wordings$/ }))
   expect(screen.getByRole('region', { name: 'Also asked as' })).toBeInTheDocument()
+  expect(screen.queryByRole('region', { name: 'Ideal answer' })).toBeNull()
   // Next is the main action now; the next question opens with its answer hidden
   await user.click(screen.getByRole('button', { name: /^Next question:/ }))
   expect(screen.getByRole('button', { name: 'Reveal answer' })).toHaveAttribute(
@@ -1160,11 +1162,11 @@ test('topic counts follow the filters and the search; a topic with none fades bu
   expect(count(/^Valuation\d+$/)).toBe(hardIn('Valuation'))
   expect(count(/^Accounting\d+$/)).toBe(shownCount())
 
-  // Nothing is drilled, so Nailed It leaves every topic at 0: faded, yet each still opens
+  // Nothing is drilled, so Nailed It leaves every topic at 0: muted, yet each still opens
   await pick(user, 'Score', 'Nailed It')
   const valuation = topics.getByRole('tab', { name: /^Valuation0$/ })
   expect(valuation).not.toHaveAttribute('aria-disabled')
-  expect(valuation).toHaveClass('opacity-60')
+  expect(valuation).toHaveClass('text-muted')
   expect(topics.getByRole('tab', { name: /^Accounting0$/ })).toHaveAttribute(
     'aria-selected',
     'true',
@@ -1172,7 +1174,7 @@ test('topic counts follow the filters and the search; a topic with none fades bu
   await user.click(valuation)
   expect(window.location.search).toContain('topic=valuation')
   expect(topics.getByRole('tab', { name: /^Valuation0$/ })).toHaveAttribute('aria-selected', 'true')
-  expect(topics.getByRole('tab', { name: /^Valuation0$/ })).not.toHaveClass('opacity-60')
+  expect(topics.getByRole('tab', { name: /^Valuation0$/ })).not.toHaveClass('text-muted')
 
   // A search narrows every topic's count too
   await user.click(main().getByRole('button', { name: 'Remove Score Nailed It' }))
@@ -1226,7 +1228,7 @@ test('a search says how many matches are outside the role, and Show Them tags th
   ).toBeInTheDocument()
   expect(main().queryByRole('button', { name: /^MKT-42\D/ })).not.toBeInTheDocument()
   // Hidden from the topic chips' counts as well
-  expect(main().getByRole('tab', { name: /^Corp Fin0$/ })).toBeInTheDocument()
+  expect(main().getByRole('tab', { name: /^Corporate Finance \/ Markets, 0$/ })).toBeInTheDocument()
 
   await user.click(main().getByRole('button', { name: 'Show Them' }))
   expect(window.location.search).toContain('outside=1')
@@ -1234,7 +1236,7 @@ test('a search says how many matches are outside the role, and Show Them tags th
     .getByRole('button', { name: /^MKT-42\D/ })
     .closest('li')!
   expect(within(row).getByText('Not asked for Investment Banking')).toBeInTheDocument()
-  expect(main().getByRole('tab', { name: /^Corp Fin1$/ })).toBeInTheDocument()
+  expect(main().getByRole('tab', { name: /^Corporate Finance \/ Markets, 1$/ })).toBeInTheDocument()
 })
 
 const ibCount = (topic: Chapter, tiers: string[]) =>

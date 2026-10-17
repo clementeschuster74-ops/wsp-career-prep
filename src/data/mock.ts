@@ -255,30 +255,6 @@ export function pickNext(opts: {
 }
 
 // A short line naming a setup, e.g. "Full interview · Adaptive · Interview length".
-// The setup in a plain sentence, e.g. "A full interview for Investment Banking", "A technical
-// interview on LBO / Sponsors for Private Equity, on what needs work".
-export function setupTitle(s: MockSetup, role: Role) {
-  if (s.format) return `A ${FORMATS[s.format].label.toLowerCase()} for ${role}`
-  const kind =
-    s.length === 'superday'
-      ? s.mix === 'full'
-        ? 'A Superday'
-        : `A ${s.mix === 'technical' ? 'technical' : 'behavioral'} Superday`
-      : s.mix === 'full'
-        ? 'A full interview'
-        : s.mix === 'technical'
-          ? 'A technical interview'
-          : 'A behavioral & fit interview'
-  const on = s.mix !== 'behavioral' && s.topics.length ? ` on ${s.topics.join(', ')}` : ''
-  const from: Record<Source, string> = {
-    all: '',
-    'needs-work': ', on what needs work',
-    starred: ', on your starred questions',
-    'not-tried': ', on questions you haven’t tried',
-  }
-  return `${kind}${on} for ${role}${from[s.source]}`
-}
-
 export const setupLine = (s: MockSetup) =>
   s.format
     ? FORMATS[s.format].label

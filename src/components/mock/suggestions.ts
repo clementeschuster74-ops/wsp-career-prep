@@ -1,4 +1,5 @@
 import { CHAPTER_SHORT, chaptersFor, type Chapter, type Role } from '@/data/curriculum'
+import { PASS } from '@/data/behavioral'
 import { bandOf } from '@/data/questionMeta'
 import { BEHAVIORAL, DEFAULT_SETUP, MAX_COUNT, type MockSetup, type Source } from '@/data/mock'
 import { catalogFor } from '@/data/mockCatalog'
@@ -96,9 +97,10 @@ function forYou(
       group: 'for-you',
     })
   }
-  // Nothing to work on yet: start with what matters most for the role.
+  // Nothing to work on yet: start with what matters most for the role, with enough questions for
+  // the mock to count as passed (PASS.min).
   const untried = count('not-tried')
-  if (!weak && !topics.length && untried > 0) {
+  if (!weak && !topics.length && untried >= PASS.min) {
     const k = Math.min(untried, 8)
     out.push({
       id: 'not-tried',

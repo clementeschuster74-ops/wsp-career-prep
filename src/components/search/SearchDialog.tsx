@@ -1,4 +1,4 @@
-import { BookOpen, MessageSquareText, MessagesSquare, Search, X } from 'lucide-react'
+import { BookOpen, MessageSquareText, Search, UsersRound, X } from 'lucide-react'
 import { useEffect, useId, useState, type ReactNode } from 'react'
 import { useCoachChats } from '@/data/coachChats'
 import {
@@ -31,7 +31,7 @@ type Row = {
   open: () => void
 }
 
-const ICON = { study: BookOpen, mock: MessagesSquare, chat: MessageSquareText }
+const ICON = { study: BookOpen, mock: UsersRound, chat: MessageSquareText }
 const GROUPS: [Kind, string][] = [
   ['study', 'Study sessions'],
   ['mock', 'Mock interviews'],

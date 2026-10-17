@@ -88,7 +88,7 @@ export function stages(r: Readiness, drills: Record<string, DrillRecord>): Stage
       fill: depthParts.reduce((a, b) => a + b, 0) / depthParts.length,
       status:
         of(Math.min(usuallyDrilled, needed), needed, 'drilled') +
-        (strength === null ? '' : ` · average ${bandLabel(strength)}`),
+        (strength === null || !usuallyDrilled ? '' : ` · average ${bandLabel(strength)}`),
     },
     {
       id: 'stories',
@@ -127,7 +127,7 @@ export type Item = {
 // Everything a stage is made of, as a checklist that adds up to it, in the role's order:
 //   Your Story          its questions
 //   Core Technicals     a category each, its always-asked questions
-//   Depth               a category each, its often-asked questions
+//   Depth               a category each, its often-asked questions, then the average
 //   Behavioral Stories  the four stories and the signature piece, a question each
 //   Mock Interviews     the three mocks to pass (`mockTo` opens the one suggested for each kind)
 // Each opens exactly what it counts, as a sealed drill from Home that picks up where it left off.
@@ -183,33 +183,51 @@ export function stageItems(
           },
         ]
       })
-    case 'depth':
-      return r.card.topics.flatMap(({ topic, usually }) => {
-        if (!usually.length) return []
-        const scores = usually.map((x) => lastScore(drills[x.id])).filter((s) => s !== undefined)
-        const needed = Math.ceil(TOP.usually * usually.length)
-        const average = scores.length ? scores.reduce((a, c) => a + c, 0) / scores.length : null
-        const more = needed - scores.length
-        const low = average !== null && average < GOAL_AVERAGE
-        // Done once enough are drilled (90%) with an average near Nailed It
-        const raise = `bring your average near Nailed It${average === null ? '' : ` (now ${bandLabel(average)})`}`
-        return [
-          {
+    case 'depth': {
+      // The stage counts its questions across categories and averages them all, so a category's
+      // row is done once it has its share drilled or the stage has enough overall, and the average
+      // is one row of its own: every row done is the stage done.
+      const all = r.card.topics.flatMap((t) => t.usually)
+      const enough =
+        all.filter((x) => lastScore(drills[x.id]) !== undefined).length >=
+        Math.ceil(TOP.usually * all.length)
+      const rows = r.card.topics
+        .filter((t) => t.usually.length)
+        .map(({ topic, usually }) => {
+          const scores = usually.map((x) => lastScore(drills[x.id])).filter((s) => s !== undefined)
+          const needed = Math.ceil(TOP.usually * usually.length)
+          const average = scores.length ? scores.reduce((a, c) => a + c, 0) / scores.length : 0
+          const more = needed - scores.length
+          const item: Item = {
             id: `depth:${topic}`,
             title: topic,
             detail:
               `${scores.length} of ${usually.length}` +
-              (average === null ? '' : ` · ${bandLabel(average)}`),
-            task: !scores.length
-              ? `Drill ${needed} of its ${qs(usually.length)}`
-              : more > 0
-                ? `Drill ${more} more` + (low ? ` and ${raise}` : '')
-                : raise[0].toUpperCase() + raise.slice(1),
+              (scores.length ? ` · ${bandLabel(average)}` : ''),
+            task: scores.length
+              ? `Drill ${more} more`
+              : `Drill ${needed} of its ${qs(usually.length)}`,
             to: setUrl(topic, 'usually', tierStart(usually, drills).number, home),
-            done: more <= 0 && !low && average !== null,
-          },
-        ]
-      })
+            done: more <= 0 || enough,
+          }
+          return { item, average }
+        })
+      if (!rows.length) return []
+      // The category furthest from Nailed It is where to raise the average
+      const weakest = rows.reduce((w, x) => (x.average < w.average ? x : w))
+      const { strength } = r.technical
+      return [
+        ...rows.map((x) => x.item),
+        {
+          id: 'depth:average',
+          title: 'Your average',
+          detail: bandLabel(strength),
+          task: `Bring your average near Nailed It${strength === null ? '' : ` (now ${bandLabel(strength)})`}`,
+          to: weakest.item.to,
+          done: (strength ?? 0) >= GOAL_AVERAGE,
+        },
+      ]
+    }
     case 'mocks':
       return group('mock').map((m) => ({
         id: m.id,

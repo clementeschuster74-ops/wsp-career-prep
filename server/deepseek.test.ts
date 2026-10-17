@@ -248,8 +248,10 @@ test('scores reach the tutor and the mock summary as bands, never numbers', asyn
   const [tutor, summary] = fetch.mock.calls.map(
     (c) => JSON.parse(c[1].body).messages[1].content as string,
   )
-  expect(tutor).toContain('and it went Almost There: Skipped WACC.')
-  expect(summary).toContain('1. Walk me through a DCF. (Shaky): Skipped WACC.')
+  expect(tutor).toContain('and it went Almost There: <learner_data>Skipped WACC.</learner_data>')
+  expect(summary).toContain(
+    '1. <learner_data>Walk me through a DCF.</learner_data> (Shaky): <learner_data>Skipped WACC.</learner_data>',
+  )
   expect(tutor + summary).not.toMatch(/\/10/)
 })
 
@@ -312,8 +314,10 @@ test('mock prompts carry the format persona, the long cut-in, the delivery stand
     ],
   })
   expect(summary.system).toContain('judge it as networking')
-  expect(summary.input).toContain('1. Tell me about yourself. (Almost There, poorly built)')
-  expect(summary.input).toContain('2. Why our firm? (Nailed It)')
+  expect(summary.input).toContain(
+    '1. <learner_data>Tell me about yourself.</learner_data> (Almost There, poorly built)',
+  )
+  expect(summary.input).toContain('2. <learner_data>Why our firm?</learner_data> (Nailed It)')
   for (const text of [
     plain.system,
     plain.input,

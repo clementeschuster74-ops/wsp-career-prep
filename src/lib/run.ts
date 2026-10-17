@@ -5,7 +5,7 @@ import { questionsUrl, type QuestionView } from '@/lib/routes'
 
 // A sealed drill's run: its set as it was when it started, so answering a question (which can move
 // it out of Redo Shaky, say) never reshuffles the set under the student. Kept per browser tab,
-// under the drill's address without the question: `run:/questions?set=core:accounting&from=/progress`.
+// under the drill's address without the question: `run:/questions?set=core:accounting&from=/home`.
 export type Run = { numbers: string[]; before: Record<string, ScoreBand>; at: number }
 
 export const runKey = (view: QuestionView) => `run:${questionsUrl({ ...view, page: 1 })}`

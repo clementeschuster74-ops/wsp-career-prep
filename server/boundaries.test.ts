@@ -430,7 +430,6 @@ test('every AI request may carry the student model; a bad one gets 400 and no pr
     ],
     [session, sessionBody],
     [interview, answer],
-    [interview, { kind: 'followup', role: 'IB', question, history: [], answer: 'x', last: false }],
     [interview, { kind: 'summary', role: 'IB', answers: [] }],
   ] as const
   for (const [post, body] of cases) {

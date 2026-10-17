@@ -21,7 +21,7 @@ export function ProgressMenu() {
     const url = URL.createObjectURL(new Blob([backupText()], { type: 'application/json' }))
     const a = document.createElement('a')
     a.href = url
-    a.download = `wsp-interview-prep-progress-${new Date().toISOString().slice(0, 10)}.json`
+    a.download = `wall-street-prep-interview-progress-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
     URL.revokeObjectURL(url)
   }
@@ -75,8 +75,9 @@ export function ProgressMenu() {
           onConfirm={resetProgress}
           onClose={close}
         >
-          This clears your drills, marks, notes, your own questions, study sessions and mock
-          interviews from this browser. Download a backup first to keep a copy.
+          This clears your drills, marks, notes, your own questions, study sets and sessions, mock
+          interviews, Brain Teaser results, placement test, study plan and achievements from this
+          browser. Download a backup first to keep a copy.
         </Confirm>
       )}
       {ask?.kind === 'error' && (

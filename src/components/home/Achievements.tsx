@@ -1,6 +1,6 @@
 import { Check, ChevronLeft } from 'lucide-react'
 import { useEffect, useMemo, useRef } from 'react'
-import { Panel } from '@/components/report/Dashboard'
+import { Bar, Panel } from '@/components/report/Dashboard'
 import { quietButton } from '@/components/shared/buttons'
 import { badgeStatus, type BadgeKind } from '@/data/badges'
 import { useProgress } from '@/data/progress'
@@ -10,7 +10,7 @@ import { ACHIEVEMENTS_PATH, PAGE_PATH } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 
 // Achievements (data/badges): milestones from what the app already saves, never part of readiness.
-// On Home, a card with how many are earned and the latest three, with View all; the whole list at
+// On Home, a card with how many are earned, the latest three and the one you're nearest, with View all; the whole list at
 // /home/achievements, by kind, each earned one with its date and the rest with where they stand.
 
 const useBadges = () => {
@@ -21,14 +21,19 @@ const useBadges = () => {
 const date = (t: number) =>
   new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 
-export function AchievementsCard() {
+export function AchievementsCard({ className }: { className?: string }) {
   const badges = useBadges()
   const earned = badges.filter((b) => b.earned)
   const latest = [...earned].sort((a, b) => (b.at ?? 0) - (a.at ?? 0)).slice(0, 3)
+  // The count badge you're nearest to, once you've started on one
+  const next = badges
+    .flatMap((b) => (!b.earned && b.have && b.need ? [{ ...b, part: b.have / b.need }] : []))
+    .sort((a, b) => b.part - a.part)[0]
   return (
     <Panel
       id="achievements-title"
       title="Achievements"
+      className={className}
       action={
         <button
           type="button"
@@ -53,6 +58,20 @@ export function AchievementsCard() {
           ))}
         </ul>
       )}
+      {next && (
+        <div className="mt-3 border-t border-card-border pt-3">
+          <p className="flex items-baseline justify-between gap-2 text-[12.5px]">
+            <span className="min-w-0 truncate text-ink" title={next.detail}>
+              <span className="text-muted">Next: </span>
+              {next.name}
+            </span>
+            <span className="shrink-0 text-muted tabular-nums">
+              {next.have} of {next.need}
+            </span>
+          </p>
+          <Bar value={next.part} className="mt-1.5 h-1.5" />
+        </div>
+      )}
     </Panel>
   )
 }
@@ -72,9 +91,12 @@ export function AllAchievements() {
   const badges = useBadges()
   const earned = badges.filter((b) => b.earned).length
   const title = useRef<HTMLHeadingElement>(null)
-  useEffect(() => title.current?.focus({ preventScroll: true }), [])
+  // Focus starts on the title when the page opens on its own; from the sidebar it stays there.
+  useEffect(() => {
+    if (document.activeElement === document.body) title.current?.focus({ preventScroll: true })
+  }, [])
   return (
-    <div className="mx-auto max-w-[820px] pt-6 pb-16">
+    <div className="page-narrow mx-auto pt-6 pb-16">
       <button
         type="button"
         onClick={() => navigate(PAGE_PATH['report-card'])}

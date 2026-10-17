@@ -859,6 +859,11 @@ html[data-embedded-host='coach']
   > .coach-session[data-empty='false'] {
   padding-block-end: 0;
 }
+/* The conversation scrolls up under the Coach's crumb bar: it fades into the top edge there, never
+   cut at a hard line (the session's top padding keeps the first line clear at rest). */
+html[data-embedded-host='coach'] .coach-session[data-empty='false'] {
+  mask-image: linear-gradient(transparent, #000 16px);
+}
 html[data-embedded-host='coach'] .coach-session[data-empty='false'] > .coach-composer-dock {
   padding-block: 12px max(24px, env(safe-area-inset-bottom));
   background: var(--bg);

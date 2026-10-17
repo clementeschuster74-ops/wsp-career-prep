@@ -1,10 +1,9 @@
 import type { Question } from './questionMeta'
 import { normalize } from '@/lib/utils'
 
-// Scoring for a one-question drill. The prototype has no AI, so it checks the student's answer
-// against each key point by the point's important words. A real model call would replace
-// `scorePoint`, using the same key points as its rubric; the rest of the flow
-// stays the same.
+// Scoring for a one-question drill. The AI scores it (scoreFromAI) against the key points as its
+// rubric; when it can't be reached, this checks the student's answer against each key point by the
+// point's important words.
 
 export type PointResult = 'hit' | 'partial' | 'missed'
 export type Verdict = 'ready' | 'almost' | 'needs-work'

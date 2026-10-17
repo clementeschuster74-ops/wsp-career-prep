@@ -122,10 +122,10 @@ export async function interviewTurn(req: InterviewRequest) {
   if (req.kind === 'summary') {
     return ask<{ overall: string; strengths: string[]; improve: string[] }>(
       `The interview is over. Step out of interviewer mode and give the candidate an honest, specific assessment, the way a mentor would after a mock. overall: 2 or 3 sentences on how it went. strengths: up to 3 short things they did well, concrete. improve: up to 3 short, specific things to work on, most important first. Base it only on the results below; don't invent. Results show as Shaky, Almost There, or Nailed It; never mention numbers or scores out of 10. "Poorly built" means the answer was hard to follow (buried, jumbled or too long), even where it covered the points.${req.format === 'coffee-chat' ? ' This was a coffee chat, so judge it as networking: how clear and likable their story was, and how good their questions were.' : ''}`,
-      `Role: ${req.role}\n\nEach question with how it went and what it missed:\n${req.answers
+      `Role: ${data(req.role)}\n\nEach question with how it went and what it missed:\n${req.answers
         .map(
           (a, i) =>
-            `${i + 1}. ${a.q} (${bandLabel(a.score)}${a.delivery === 'fail' ? ', poorly built' : ''})${a.takeaway ? `: ${a.takeaway}` : ''}`,
+            `${i + 1}. ${data(a.q)} (${bandLabel(a.score)}${a.delivery === 'fail' ? ', poorly built' : ''})${a.takeaway ? `: ${data(a.takeaway)}` : ''}`,
         )
         .join('\n')}`,
       interviewSummaryReply,

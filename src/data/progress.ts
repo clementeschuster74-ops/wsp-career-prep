@@ -914,11 +914,6 @@ export function recordReveal(id: string) {
   update({ ...progress, ...logged('reveal', id) })
 }
 
-export function toggleFocus(id: string) {
-  const { [id]: was, ...rest } = progress.focus
-  update({ ...progress, focus: was ? rest : { ...rest, [id]: Date.now() } })
-}
-
 export function recordSessionConcept(lessonId: string, concept: string, status: SessionStatus) {
   const was = progress.sessions[lessonId] ?? {}
   update({
@@ -1150,14 +1145,6 @@ export function conversationToResume(lessonId: string) {
 }
 
 export const conversationById = (id: string): Conversation | undefined => progress.conversations[id]
-
-// Where a conversation began, in a few words.
-export const originLabel = (c: Conversation) =>
-  c.origin.kind === 'drill'
-    ? `from drill ${c.origin.number}`
-    : c.origin.kind === 'focus'
-      ? 'from Progress'
-      : 'started in Study'
 
 // Saves a mock interview as it goes, stamped with when.
 export function saveMock(m: Omit<MockInterview, 'updatedAt'>) {

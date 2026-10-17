@@ -280,12 +280,15 @@
     markVoice(trigger, !parent.wspLiveVoice.voiceUnavailable())
     if (hadFocus) trigger?.focus()
   }
+  // Polls for a value; stops when the time is up or the student ends voice (no polling for
+  // minutes after the orb is gone).
   const wait = (test, ms) =>
     new Promise((resolve, reject) => {
       const until = Date.now() + ms
       ;(function check() {
         const value = test()
         if (value) resolve(value)
+        else if (!voice) reject(new Error('Voice ended.'))
         else if (Date.now() > until) reject(new Error('The Coach did not answer in time.'))
         else setTimeout(check, 100)
       })()

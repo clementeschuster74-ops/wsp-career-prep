@@ -149,7 +149,7 @@ function TopicRow({ grade: t }: { grade: TopicGrade }) {
             </button>
           ) : (
             <span className="flex items-center gap-1 text-[12px] font-medium text-ink-strong">
-              <Check className="size-3.5 text-level-easy" strokeWidth={2} />
+              <Check className="size-3.5 text-progress" strokeWidth={2} />
               Done
             </span>
           )}

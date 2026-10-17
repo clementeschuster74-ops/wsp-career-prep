@@ -989,7 +989,7 @@ function Pager({
   const from = (page - 1) * pageSize + 1
   const to = Math.min(page * pageSize, total)
   const arrow =
-    'flex size-8 items-center justify-center rounded-md text-ink transition-colors hover:bg-row disabled:pointer-events-none disabled:text-icon-faint'
+    'touch-target flex size-8 items-center justify-center rounded-md text-ink transition-colors hover:bg-row disabled:pointer-events-none disabled:text-icon-faint'
   return (
     <nav
       aria-label="Pages"
@@ -1037,7 +1037,7 @@ function Pager({
                 aria-current={n === page ? 'page' : undefined}
                 onClick={() => onPage(n)}
                 className={cn(
-                  'h-8 min-w-8 rounded-md px-2 transition-colors',
+                  'touch-target h-8 min-w-8 rounded-md px-2 transition-colors',
                   n === page ? 'bg-tab font-medium text-ink-strong' : 'text-ink hover:bg-row',
                 )}
               >
