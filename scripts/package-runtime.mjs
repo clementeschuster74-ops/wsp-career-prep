@@ -260,6 +260,10 @@ execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-font
 execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-lockfile.patch'], {
   cwd: root,
 })
+// Resume AI is DeepSeek only (no OpenAI fallback); the Coach reads the ATS misses and quality findings, and a Fix may remove what a finding says to remove.
+execFileSync('git', ['apply', '--directory=runtime/resume', 'scripts/resume-score.patch'], {
+  cwd: root,
+})
 // These are authoritative release sources, not upstream snapshots. The Coach's question data
 // is generated from the main Question Bank by build-coach.mjs.
 for (const file of [
@@ -316,7 +320,8 @@ await writeFile(
         'Gemini live-voice issuer removed (GPT-Live runs in the gateway)',
         'Resume ATS read-back score, import parser, AI privacy and speed (resume-runtime.patch)',
         'Check job match lists keyword gaps (after Resume-Matcher)',
-        'Resume score grades quality and spelling with AI',
+        'Resume score is the ATS read-back; AI grades quality and spelling beside it',
+        'Resume AI is DeepSeek only and the Coach reads the ATS misses and quality findings (resume-score.patch)',
         'Bounded paid transports, redacted request logs and background Gemini admission',
         'Resume Arial falls back to Liberation Sans where Arial is not installed',
         'Resume lockfile takes source-map-js 1.2.2',

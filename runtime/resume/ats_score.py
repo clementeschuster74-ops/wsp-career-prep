@@ -11,13 +11,14 @@ from datetime import date
 import re
 import unicodedata
 
-from document_io import INVISIBLE_MARKS, _parse_pdf, _presentation, pdf_glyphs, printable
+from document_io import INVISIBLE_MARKS, _parse_pdf, _presentation, audit_with_page_fit, pdf_glyphs, printable
 from resume_import import _DATE, heading_kind
-from resume_core import MONTH_PATTERN, display_entry_date, not_scored_reason, resolve_design, text_fragments, unread_parts, visible_node_ids
+from resume_core import MONTH_PATTERN, analyze_resume, display_entry_date, not_scored_reason, resolve_design, text_fragments, unread_parts, visible_node_ids
 
 CONTACT_FIELDS = (("name", "Name", 4), ("email", "Email", 4), ("phone", "Phone", 3), ("address", "Location", 2), ("website", "Link", 2))
 # Parse points scale with what there is to read: a full resume has these headings, fields and words.
 FULL_HEADINGS, FULL_ENTRY_FIELDS, FULL_WORDS = 3, 6, 100
+READBACK_CHARS = 6000  # of the parsed text the quality review sees
 SEASONS = {"spring": 3, "summer": 6, "fall": 9, "autumn": 9, "winter": 12}
 # Orders the two ends of a range; whether a date is readable at all is the importer's _DATE, the one rule for both.
 SINGLE_DATE = re.compile(
@@ -272,9 +273,10 @@ def _text(resume: dict, text: str, rows: list) -> dict:
     return _component("text", "Readable text", 15 * share * min(1, len(words) / FULL_WORDS) - (2 if glyph_errors or unprintable else 0), 15, summary)
 
 
-def ats_block(resume: dict, pdf: bytes | None, objective_score: int | None, page_fit: dict | None, as_of: str) -> dict:
-    """Score how this resume's exported PDF reads back. `pdf` is None when no export exists. While contact or a
-    core section couldn't be read from the uploaded file, the score is withheld (None) with that reason."""
+def ats_read(resume: dict, pdf: bytes | None, objective_score: int | None, page_fit: dict | None, as_of: str) -> tuple[dict, str]:
+    """Score how this resume's exported PDF reads back, and return the text the parser read. `pdf` is None when no
+    export exists. While contact or a core section couldn't be read from the uploaded file, the score is withheld
+    (None) with that reason."""
     today = date.fromisoformat(as_of)
     rows: list[dict] = []
     parsed, text, failed = None, "", False
@@ -296,4 +298,24 @@ def ats_block(resume: dict, pdf: bytes | None, objective_score: int | None, page
         components = [_contact(resume, parsed, rows), _sections(resume, text, rows), _entries(resume, parsed, today, rows), _text(resume, text, rows)]
     components.append(content)
     return {"score": None if not_scored else sum(item["earned"] for item in components), "notScored": not_scored, "components": components, "fields": rows,
-            "parser": "read-back of the exported PDF by this app's resume parser", "explanation": EXPLANATION}
+            "parser": "read-back of the exported PDF by this app's resume parser", "explanation": EXPLANATION}, text
+
+
+def ats_block(resume: dict, pdf: bytes | None, objective_score: int | None, page_fit: dict | None, as_of: str) -> dict:
+    return ats_read(resume, pdf, objective_score, page_fit, as_of)[0]
+
+
+def readback(resume: dict) -> dict:
+    """What a parser read from this resume's exported PDF, for the AI quality review: the score, the text it read and
+    every field it did not read as written (with the node and field to fix when known). Contact values are masked by
+    the caller's ai_privacy scope when this goes to a provider."""
+    audit = audit_with_page_fit(resume, "", keep_pdf=True)
+    pdf = audit.pop("pdf", None)
+    today = date.today().isoformat()
+    analysis = analyze_resume(resume, page_fit=audit["pageFit"], bullet_lines=audit["bulletLines"], bullet_layouts=audit["bulletLayouts"], as_of=today)
+    ats, text = ats_read(resume, pdf, analysis["score"], audit["pageFit"], today)
+    clip = lambda value: value if value is None or len(value) <= 200 else value[:200] + "…"
+    return {"score": ats["score"], "parsedText": text[:READBACK_CHARS],
+            "misses": [{"label": row["label"], "wrote": clip(row["expected"]), "read": clip(row["read"]), "problem": row["cause"],
+                        "nodeId": row["nodeId"], "field": row["field"]} for row in ats["fields"] if row["ok"] is False],
+            "notChecked": [row["label"] for row in ats["fields"] if row["ok"] is None]}
