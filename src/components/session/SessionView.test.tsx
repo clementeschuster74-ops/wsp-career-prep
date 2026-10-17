@@ -50,6 +50,18 @@ test('a study session works through its concepts, saving each check', async () =
   expect(saved.sessions['acc-fs-3'][syllabus[0].id].status).toBe('understood')
 })
 
+test('the field hints that the coach gives the full answer on request, and follows an attached question', async () => {
+  const user = userEvent.setup()
+  render(<SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} onOpenLesson={() => {}} />)
+  await screen.findByText('Welcome. Why is depreciation called non-cash?')
+  const field = screen.getByRole('textbox', { name: 'Your response' })
+  expect(field).toHaveAttribute('placeholder', 'Answer, or ask for the full answer')
+  const picker = await openPicker(user)
+  await user.click(picker.getAllByRole('button', { name: /^[A-Z]+-\d+\b/ })[0])
+  await screen.findByRole('group', { name: /^Attached/ })
+  expect(field).toHaveAttribute('placeholder', 'Ask about this question')
+})
+
 test('In this session: each concept’s state, the current goal, the conversations and New conversation', async () => {
   const user = userEvent.setup()
   recordSessionConcept('acc-fs-3', syllabus[2].id, 'shaky')

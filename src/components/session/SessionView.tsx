@@ -512,7 +512,15 @@ export function SessionView({
             <AIComposer
               inputRef={inputRef}
               label="Your response"
-              placeholder={attached ? 'Ask about this question' : 'Answer in your own words'}
+              // The hint sits in the field: a tutor will give the full answer when asked, which
+              // students wouldn't otherwise guess.
+              placeholder={
+                attached
+                  ? 'Ask about this question'
+                  : tutored
+                    ? 'Answer, or ask for the full answer'
+                    : 'Answer in your own words'
+              }
               value={shown}
               onChange={(value) => {
                 if (speech.listening) speech.stop()
