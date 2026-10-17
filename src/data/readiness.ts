@@ -36,7 +36,7 @@ const NEEDS = [
   { coverage: 0.6, strength: 7.5 },
 ]
 // The top level's share of the often-asked questions practiced.
-const TOP = { usually: 0.9 }
+export const TOP = { usually: 0.9 }
 
 const round1 = (n: number) => Math.round(n * 10) / 10
 const practicedIn = (xs: Question[], drills: Record<string, DrillRecord>) =>
@@ -120,22 +120,22 @@ function measure(always: Question[], usually: Question[], drills: Record<string,
 }
 export type Measure = ReturnType<typeof measure>
 
-export type TopicGrade = Measure & {
-  topic: ListTopic['topic']
-  // Always- and often-asked questions not practiced yet, and practiced ones by latest band: Shaky,
-  // and Almost There.
-  untested: Question[]
-  practicedQuestions: Question[]
-  low: Question[]
-  mid: Question[]
-}
+export type TopicGrade = Measure &
+  ListTopic & {
+    // Always- and often-asked questions not practiced yet, and practiced ones by latest band: Shaky,
+    // and Almost There.
+    untested: Question[]
+    practicedQuestions: Question[]
+    low: Question[]
+    mid: Question[]
+  }
 
 export function topicGrade(t: ListTopic, drills: Record<string, DrillRecord>): TopicGrade {
   // Always-asked first, so its next step starts with them
   const core = [...t.always, ...t.usually]
   return {
     ...measure(t.always, t.usually, drills),
-    topic: t.topic,
+    ...t,
     untested: core.filter((x) => lastScore(drills[x.id]) === undefined),
     practicedQuestions: practicedIn(core, drills),
     low: core.filter((x) => isLow(x, drills)),
