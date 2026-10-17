@@ -30,9 +30,9 @@ are no accounts.
   interview's setup (`/mock-interviews/new`).
 - **Progress**: Recommended next step, This week (weekly goal, interview date, the study plan),
   Your level, By topic, Weak spots, Score trend, Mock interviews.
-- **Role and depth**: six roles (`src/data/curriculum.ts:78-85`), Investment Banking by default.
-  Depth is Focused (always- and usually-asked questions) or Comprehensive (adds sometimes-asked)
-  (`src/lib/role.ts:6-14`). One setting for the whole app.
+- **Role**: six roles (`src/data/curriculum.ts:78-85`), Investment Banking by default
+  (`src/lib/role.ts`). One setting for the whole app. There is no depth setting: the prep is always
+  the role's always- and often-asked questions.
 
 How the practice works:
 
@@ -50,8 +50,8 @@ How the practice works:
 - **Level** (`src/data/readiness.ts:7-36`): coverage (share of the list's always- and
   usually-asked questions practiced) and strength (average latest score). Intern, then Analyst
   (25%, 6+), Associate (60%, 7.5+). Managing Director needs every always-asked question practiced
-  with none under 5, 90% of the usually-asked ones, an average of 8.5+ and, at Comprehensive depth,
-  a quarter of the sometimes-asked ones. Levels name practice, never interview readiness.
+  with none under 5, 90% of the usually-asked ones, an average of 8.5+. Rarely-asked questions
+  don't count. Levels name practice, never interview readiness.
 - **Weak spot** (`src/data/focus.ts:64-91`): a concept missed in two or more different questions,
   needed taught, or left shaky in a study session; two hits in a row clear it.
 
@@ -80,9 +80,9 @@ in `src/data/`:
   point is a trap, not scored), an optional framework and coach tip, a difficulty, other wordings
   (`variants`) and the numbers of merged duplicates (`aliases`).
 - **Ratings** show as Always, Often and Rarely asked (stored as `always`, `usually`, `sometimes`;
-  `src/data/questionMeta.ts:40-45`). Your list is the always- and often-asked questions; at
-  Comprehensive depth the rarely-asked join it; never-asked ones are on no list
-  (`src/data/relevance.ts:9-31`). Counts at this commit (Scott's 2026-10-14 retag):
+  `src/data/questionMeta.ts:40-45`). Your list, readiness and the plan are the always- and
+  often-asked questions; rarely-asked ones are extra practice under All questions (Frequency
+  filter), and never-asked ones are on no list (`src/data/relevance.ts`). Counts at this commit (Scott's 2026-10-14 retag):
 
   | Role                         | Always | Often | Rarely | Never |
   | ---------------------------- | -----: | ----: | -----: | ----: |
@@ -93,7 +93,7 @@ in `src/data/`:
   | Corporate FP&A               |     32 |    92 |    122 | 1,606 |
   | Sales & Trading              |     33 |    94 |    126 | 1,599 |
 
-- **Other browser storage**: `role` and `depth` (`src/lib/role.ts:16-17`), Coach chats in
+- **Other browser storage**: `role` (`src/lib/role.ts`; the retired `depth` key is removed on load), Coach chats in
   IndexedDB `wspCoach.v1` (`src/data/coachChats.ts:8`). Progress export, import and reset are the
   only data controls (`src/components/report/ProgressMenu.tsx`).
 - **Demo progress** (`src/data/demo.ts`): the sidebar's flask menu loads a made-up student for
@@ -112,7 +112,7 @@ until that date (`src/data/plan.ts:269-276`).
 
 **The test** (`src/data/placement.ts`, at `/progress/test`):
 
-- 50 questions (`TEST_SIZE`) from the role's Focused list, only `quick` placement items. Each topic
+- 50 questions (`TEST_SIZE`) from the role's list (always- and often-asked), only `quick` placement items. Each topic
   gets a share in proportion to its list (always-asked counted double), at least 2; about two
   thirds always-asked within a topic; picks prefer undrilled questions, an easy-medium-hard spread
   and untested concepts. Topics take turns, easier first. The same progress gives the same test.
@@ -127,7 +127,7 @@ until that date (`src/data/plan.ts:269-276`).
 **The plan** (`src/data/plan.ts`, `src/data/planSchema.ts`, `server/plan.ts`):
 
 - The browser builds the request: test results by topic, today and the interview date, the bank,
-  the weekly goal (10, 20, 30 or 50, `src/data/planSchema.ts:5`), the Focused list's questions not
+  the weekly goal (10, 20, 30 or 50, `src/data/planSchema.ts:5`), the list's questions not
   already at 8+, and the study sessions that teach the student's weak concepts.
 - `POST /api/plan` asks DeepSeek expert (temperature 0, thinking off, one JSON object, inputs sent
   as untrusted data) with a 75 s budget (`server/deepseek.ts:95`); the browser gives up at 80 s.

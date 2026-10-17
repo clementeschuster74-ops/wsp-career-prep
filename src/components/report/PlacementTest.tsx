@@ -309,7 +309,7 @@ function Ask({
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-[12px] text-card-body">
           {CHAPTER_SHORT[item.topic]} ·{' '}
-          {TIER_LABEL[tierOf(role, 'focused', x) === 'always' ? 'always' : 'usually'].label}
+          {TIER_LABEL[tierOf(role, x) === 'always' ? 'always' : 'usually'].label}
         </p>
         <p
           className={cn(

@@ -235,7 +235,7 @@ export function topicAction(
   }
   const questions = (n: number) => (n === 1 ? 'question' : 'questions')
   // Steps 1 and 2 need no Frequency filter: the topic on Your list is its always- and usually-asked
-  // questions (at Comprehensive depth its sometimes-asked ones too, after them).
+  // questions.
   // 1. Practice the always- and usually-asked questions not done yet.
   if (g.more > 0)
     return drill(
@@ -274,14 +274,6 @@ export function topicAction(
       ),
     }
   }
-  // 3. At Comprehensive depth, some of the sometimes-asked ones.
-  if (g.extraMore > 0)
-    return drill(
-      'Practice',
-      `${g.extraMore} rarely-asked ${questions(g.extraMore)} left to practice.`,
-      t.extraUntested,
-      { tiers: ['sometimes'], scores: ['none'] },
-    )
   return null
 }
 
@@ -354,11 +346,9 @@ export function learnerSummary(
     averageScore: card.overall.strength === null ? null : +card.overall.strength.toFixed(1),
     topics: card.topics.map((t) => ({
       topic: t.topic,
-      level: t.graded ? (t.practiced ? t.level : 'not tested') : 'not graded',
-      practiced: t.graded
-        ? `${t.practiced} of ${t.total} always- or often-asked`
-        : `${t.extraPracticed} of ${t.extra} rarely-asked`,
-      average: t.graded && t.strength !== null ? +t.strength.toFixed(1) : null,
+      level: t.practiced ? t.level : 'not tested',
+      practiced: `${t.practiced} of ${t.total} always- or often-asked`,
+      average: t.strength !== null ? +t.strength.toFixed(1) : null,
     })),
     weakSpots: Object.values(weak).flat().slice(0, 10),
     placementTest:

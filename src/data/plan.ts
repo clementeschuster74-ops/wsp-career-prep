@@ -48,13 +48,13 @@ export function planRequest(
     bank: goals.bank,
     weeklyGoal: goals.weeklyGoal,
     topics: testTopics(items),
-    // The always- and usually-asked questions only, whatever the depth: a plan's weeks are short.
-    questions: yourListFlat(role, 'focused')
+    // The always- and usually-asked questions only: a plan's weeks are short.
+    questions: yourListFlat(role)
       .filter((x) => (lastScore(progress.drills[x.id]) ?? 0) < 8)
       .map((x) => ({
         number: x.number,
         topic: chapterOf(x),
-        tier: tierOf(role, 'focused', x) === 'always' ? 'always' : 'usually',
+        tier: tierOf(role, x) === 'always' ? 'always' : 'usually',
         difficulty: x.difficulty,
         test: results.get(x.id) ?? null,
         score: lastScore(progress.drills[x.id]) ?? null,

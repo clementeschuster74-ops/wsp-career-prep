@@ -26,20 +26,19 @@ describe('placement test', () => {
   it('picks 50 different questions from the role list, spread across its topics', () => {
     expect(ids).toHaveLength(TEST_SIZE)
     expect(new Set(ids).size).toBe(TEST_SIZE)
-    const list = new Set(yourListFlat(ROLE, 'focused').map((x) => x.id))
+    const list = new Set(yourListFlat(ROLE).map((x) => x.id))
     expect(ids.every((id) => list.has(id))).toBe(true)
     const perTopic = new Map<string, number>()
     for (const x of questions) perTopic.set(chapterOf(x), (perTopic.get(chapterOf(x)) ?? 0) + 1)
     // At least 2 from every topic, or all it has when it has fewer quick ones on the list
-    for (const t of yourList(ROLE, 'focused')) {
+    for (const t of yourList(ROLE)) {
       const room = listQuestions(t).filter((x) => quick.includes(x.number)).length
       if (room) expect(perTopic.get(t.topic)).toBeGreaterThanOrEqual(Math.min(2, room))
     }
     // About two thirds always-asked within a topic, or every quick always-asked one it has
     const always = (x: { number: string }) =>
-      quick.includes(x.number) &&
-      tierOf(ROLE, 'focused', x as (typeof questions)[number]) === 'always'
-    for (const t of yourList(ROLE, 'focused')) {
+      quick.includes(x.number) && tierOf(ROLE, x as (typeof questions)[number]) === 'always'
+    for (const t of yourList(ROLE)) {
       const picked = questions.filter((x) => chapterOf(x) === t.topic)
       const available = t.always.filter(always).length
       expect(picked.filter(always).length).toBeGreaterThanOrEqual(

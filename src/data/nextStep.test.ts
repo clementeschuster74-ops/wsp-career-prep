@@ -21,7 +21,7 @@ const ID = 'acc-statements-001'
 const current = () => renderHook(() => useProgress()).result.current
 const steps = (goals = NO_DATE, weak = {}) => {
   const p = current()
-  return nextSteps(reportCard(ROLE, 'focused', p.drills), p, ROLE, goals, weak)
+  return nextSteps(reportCard(ROLE, p.drills), p, ROLE, goals, weak)
 }
 
 afterEach(() => resetProgress())
@@ -59,7 +59,7 @@ test('the learner summary is made of saved facts, newest first', () => {
   toggleStar(ID)
   recordDrill(ID, { verdict: 'almost', points: ['hit', 'missed'] })
   const p = current()
-  const s = learnerSummary(reportCard(ROLE, 'focused', p.drills), p, ROLE, NO_DATE)
+  const s = learnerSummary(reportCard(ROLE, p.drills), p, ROLE, NO_DATE)
   expect(s.recent.map((e) => e.did)).toEqual([
     expect.stringMatching(/^answered \S+ \(Accounting\), scored \d+\/10$/),
     expect.stringMatching(/^starred \S+$/),

@@ -1,7 +1,8 @@
 import { expect, test } from 'vitest'
 import type { DrillRecord } from './progress'
 import { GOAL_AVERAGE, LEVELS, reportCard, topicGrade } from './readiness'
-import { yourList } from './relevance'
+import { askTierOf, yourList } from './relevance'
+import { TOPIC_QUESTIONS } from './questionIndex'
 
 // A drill whose latest attempt scored `hits` out of 10 key points.
 const scored = (hits: number): DrillRecord => ({
@@ -16,9 +17,7 @@ const scored = (hits: number): DrillRecord => ({
   ],
 })
 const ib = 'Investment Banking'
-const accounting = (depth: 'focused' | 'comprehensive') =>
-  yourList(ib, depth).find((t) => t.topic === 'Accounting')!
-const t = accounting('focused')
+const t = yourList(ib).find((t) => t.topic === 'Accounting')!
 const core = [...t.always, ...t.usually]
 const usuallyNeeded = Math.ceil(0.9 * t.usually.length)
 const all = (xs: { id: string }[], hits: number) =>
@@ -55,7 +54,7 @@ test('an always-asked question under 5 holds back the top level, even with a hig
   expect(g.done).toBe(false)
 })
 
-test('90% of the usually-asked is enough at Focused depth', () => {
+test('90% of the usually-asked is enough', () => {
   const drills = { ...all(t.always, 10), ...all(t.usually.slice(0, usuallyNeeded), 9) }
   const g = topicGrade(t, drills)
   expect(g.toGoal.more).toBe(0)
@@ -68,21 +67,17 @@ test('90% of the usually-asked is enough at Focused depth', () => {
   expect(topicGrade(t, short).level).toBe('Associate')
 })
 
-test('at Comprehensive depth the top level also takes a quarter of the sometimes-asked', () => {
-  const wide = accounting('comprehensive')
-  expect(wide.sometimes.length).toBeGreaterThan(0)
+test('rarely-asked questions are extra practice: they never change a grade', () => {
+  const rarely = TOPIC_QUESTIONS.Accounting.filter((x) => askTierOf(ib, x) === 'sometimes')
+  expect(rarely.length).toBeGreaterThan(0)
   const strong = all(core, 10)
-  const g = topicGrade(wide, strong)
-  expect(g.toGoal.extraMore).toBe(Math.ceil(wide.sometimes.length / 4))
-  expect(g.done).toBe(false)
-  const done = topicGrade(wide, { ...strong, ...all(wide.sometimes, 10) })
-  expect(done.level).toBe('Managing Director')
-  expect(done.done).toBe(true)
+  // The top level needs nothing from them, and practicing them adds nothing
+  expect(topicGrade(t, strong).done).toBe(true)
+  expect(topicGrade(t, { ...strong, ...all(rarely, 3) })).toEqual(topicGrade(t, strong))
 })
 
 test('the whole card measures the always- and usually-asked questions on the list', () => {
-  const card = reportCard(ib, 'focused', {})
+  const card = reportCard(ib, {})
   expect(card.overall.total).toBe(209)
-  expect(card.topics.map((x) => x.topic)).toEqual(yourList(ib, 'focused').map((x) => x.topic))
-  expect(card.topics.every((x) => x.graded)).toBe(true)
+  expect(card.topics.map((x) => x.topic)).toEqual(yourList(ib).map((x) => x.topic))
 })
