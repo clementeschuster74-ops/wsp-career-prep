@@ -18,8 +18,8 @@ export type AIAttempt = {
   fell_into_trap: boolean
   takeaway: string
   missed: string[]
-  delivery: 'pass' | 'fail'
-  delivery_note: string
+  delivery?: 'pass' | 'fail'
+  delivery_note?: string
   reply: string
 }
 

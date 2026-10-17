@@ -118,11 +118,15 @@ test('score cardinality and enum violations cannot reach progress', async () => 
     { ...valid, notes: [null] },
     { ...valid, fell_into_trap: 'false' },
     { ...valid, delivery: 'maybe' },
-    { ...valid, delivery_note: undefined },
+    { ...valid, delivery_note: 7 },
   ]) {
     reply(bad)
     expect(await aiAttempt(question, turn)).toBeNull()
   }
+  // A reply without delivery still scores on content, rather than falling back to the rules
+  const { delivery: _d, delivery_note: _n, ...content } = valid
+  reply(content)
+  expect(await aiAttempt(question, turn)).toEqual(content)
 })
 
 test('coordinator only accepts offered roles/topics and known setup enums', async () => {
