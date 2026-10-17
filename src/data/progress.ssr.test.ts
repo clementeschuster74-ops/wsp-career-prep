@@ -43,7 +43,6 @@ test('SSR can query empty progress without browser globals or side effects', () 
           assert.equal(p.mockById('missing'), undefined);
           assert.deepEqual(p.mocksByDate(p.currentProgress()), []);
           assert.deepEqual(p.setsByDate(p.currentProgress()), []);
-          assert.equal(p.scoreLabel(), undefined);
           assert.equal(p.lastScore(), undefined);
           assert.equal(p.scoreBandOf(), 'none');
           assert.deepEqual(p.readBackup(p.backupText()).progress, empty);

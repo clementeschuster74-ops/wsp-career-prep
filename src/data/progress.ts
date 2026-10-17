@@ -5,7 +5,7 @@ import { outOf10, type PointResult, type Verdict } from './drill'
 import type { PlanReply } from './planSchema'
 import {
   DIFFICULTIES,
-  SCORE_BANDS,
+  bandOf,
   type Difficulty,
   type Question,
   type ScoreBand,
@@ -1124,14 +1124,6 @@ export function progressWriteGuard(id?: string): () => boolean {
 export const currentProgress = () => progress
 export const useProgress = () => useSyncExternalStore(subscribe, currentProgress)
 
-// How a question's latest drill scored, out of 10 ("7/10"). Drills saved before scores were kept per
-// key point have no score to show; drilling again gives one. Undefined when it hasn't been drilled.
-export function scoreLabel(record?: DrillRecord) {
-  if (!record) return undefined
-  const score = lastScore(record)
-  return score === undefined ? 'Not scored' : `${score}/10`
-}
-
 // The latest drill's score out of 10, when there is one.
 export function lastScore(record?: DrillRecord) {
   const last = record?.attempts?.at(-1)
@@ -1140,7 +1132,5 @@ export function lastScore(record?: DrillRecord) {
 
 // Which score band a question falls in, for the Question Bank's Score filter.
 export function scoreBandOf(record?: DrillRecord): ScoreBand {
-  const score = lastScore(record)
-  if (score === undefined) return 'none'
-  return SCORE_BANDS.find((b) => score >= b.min && score <= b.max)!.id
+  return bandOf(lastScore(record))
 }

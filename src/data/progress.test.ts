@@ -133,3 +133,21 @@ test('deleting an own question drops its logged actions and logs the deletion', 
     ['mine-delete', mine.id],
   ])
 })
+
+test('scores show as bands: Shaky to 6, Almost There to 9, Nailed It at 10', async () => {
+  const { bandOf, bandLabel } = await import('./questionMeta')
+  expect([undefined, 0, 6, 6.5, 7, 9.9, 10].map(bandOf)).toEqual([
+    'none',
+    'shaky',
+    'shaky',
+    'shaky',
+    'almost',
+    'almost',
+    'nailed',
+  ])
+  expect(bandLabel(8)).toBe('Almost There')
+  // Older links with number ranges land on the band that holds most of the range.
+  const { readQuestionView } = await import('@/lib/routes')
+  expect(readQuestionView(new URLSearchParams('score=5-7')).scores).toEqual(['shaky'])
+  expect(readQuestionView(new URLSearchParams('score=8-10')).scores).toEqual(['almost'])
+})
