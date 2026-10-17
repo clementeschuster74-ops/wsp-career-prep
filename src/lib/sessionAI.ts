@@ -1,4 +1,5 @@
 import { aiPost } from './aiTransport'
+import { withLearner } from './withLearner'
 import { sessionReply, validReply } from '@/data/aiReplies'
 import type { ConceptRecord } from '@/data/focus'
 import type { SessionStatus, SyllabusItem } from '@/data/syllabus'
@@ -35,7 +36,7 @@ export async function aiSession(
   const ids = [...body.syllabus.map((item) => item.id), ...(body.focus ? [body.focus.id] : [])]
   return aiPost<SessionReply>(
     '/api/session',
-    body,
+    await withLearner(body),
     30_000,
     (value) => validReply(sessionReply(ids), value),
     signal,

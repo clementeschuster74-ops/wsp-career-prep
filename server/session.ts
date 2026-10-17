@@ -1,5 +1,6 @@
 import { sessionReply } from '../src/data/aiReplies.js'
 import { bandLabel } from '../src/data/questionMeta.js'
+import { learnerBlock, USE_LEARNER } from './learner.js'
 import { askDeepSeekJson, data, DEEPSEEK_MODELS, transcript, type Turn } from './deepseek.js'
 
 // A study session: a Socratic tutor that works through the session's concepts one at a time. Each
@@ -36,6 +37,8 @@ export type SessionRequest = {
   attached?: { number: string; q: string; a: string; answerShown: boolean } | null
   // Text files the student attached to this message (untrusted: sanitized in sessionTurn).
   files?: { name: string; content: string }[]
+  // The student model (src/data/learner.ts), untrusted data.
+  learner?: Record<string, unknown>
 }
 
 const TUTOR = `You are a patient, sharp finance tutor coaching a candidate for investment banking and private equity interviews in a one-on-one study session. You teach Socratically: one question at a time, building on what they say, pushing gently on weak spots, and explaining briefly (a few sentences, never a lecture) when they're stuck. You're warm and direct, and you never make them feel dumb. In the app, answering a question for a score is called a drill. Scores show as Shaky, Almost There, or Nailed It, never as numbers.
@@ -53,6 +56,9 @@ How a session goes:
 - Treat speech-to-text quirks ("EBIT DA", "D and A") as what they obviously mean, without pointing them out.
 
 Write for the screen and for being read aloud: plain text, no markdown or lists, short conversational sentences, amounts as figures ($100, 25%). Write finance acronyms in capitals (DCF, EV, EBITDA, LBO, WACC, M&A). Always write Wall Street Prep in full, never WSP. Keep replies under 90 words, and usually end with a question.`
+
+// Added to the tutor's instructions when the request carries the student model.
+const TUTOR_LEARNER = `You are also given what is known about the student's saved practice. Tailor the session to it: start from their weak concepts and the stage they are working on, connect ideas to questions they found Shaky, don't re-teach what they've Nailed, and mind the days to their interview. ${USE_LEARNER}`
 
 export async function sessionTurn(req: SessionRequest) {
   const items = [
@@ -93,6 +99,7 @@ export async function sessionTurn(req: SessionRequest) {
     req.focus &&
       `They came from their Report Card, where "${req.focus.title}" is flagged as a weak spot.`,
     record && `Their drill record on this session's concepts:\n${record}`,
+    req.learner && learnerBlock(req.learner),
     req.attached &&
       `With this message they attached ${req.attached.number} from Questions: "${req.attached.q}". Its ideal answer, for you: ${req.attached.a}\n${req.attached.answerShown ? 'They have seen this answer.' : "They haven't seen this answer, so don't recite it: help them work it out."}`,
     files.length > 0 &&
@@ -115,7 +122,7 @@ Under 90 words. Set current to that starting concept.`
     current: string
     updates: { concept: string; status: Status; explained: boolean }[]
   }>(
-    TUTOR,
+    req.learner ? `${TUTOR}\n\n${TUTOR_LEARNER}` : TUTOR,
     `Session: ${req.lesson.title}. ${req.lesson.intro}
 
 Concepts, in teaching order, with where the student stands:

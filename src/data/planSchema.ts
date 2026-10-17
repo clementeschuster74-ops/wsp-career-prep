@@ -2,6 +2,8 @@
 // plan) and the server (which asks DeepSeek and checks its reply). Plain functions only, so it
 // runs in both. See docs/CURRENT_STATE.md.
 
+import { checkLearner } from './learnerSchema.js'
+
 export const WEEKLY_GOALS = [10, 20, 30, 50] as const
 const MAX_WEEKS = 12
 
@@ -38,6 +40,8 @@ export type PlanRequest = {
   }[]
   mocks: PlanMock[]
   sessions: { id: string; title: string; topic: string; weak: string[] }[]
+  // The student model (data/learner.ts), as context for the summary and the order.
+  learner?: Record<string, unknown>
 }
 
 export type PlanWeek = { focus: string; sessions: string[]; questions: string[]; mocks: PlanMock[] }
@@ -112,7 +116,9 @@ const requestShape = exact({
 
 // The request, if it's well formed: the interview no earlier than today and within two years.
 export function checkRequest(raw: unknown): PlanRequest | null {
-  if (!requestShape(raw)) return null
+  if (!raw || typeof raw !== 'object') return null
+  const { learner, ...rest } = raw as Record<string, unknown>
+  if (!requestShape(rest) || (learner !== undefined && !checkLearner(learner))) return null
   const r = raw as PlanRequest
   const days = dayNumber(r.interviewDate) - dayNumber(r.today)
   return days >= 0 && days <= 730 ? r : null
