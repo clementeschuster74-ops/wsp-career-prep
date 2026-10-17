@@ -107,7 +107,7 @@ test('chapter tabs switch the curriculum', async () => {
   await user.click(tabs.getByRole('tab', { name: /^Valuation\d+$/ }))
   expect(screen.getByRole('heading', { name: 'Intrinsic Valuation' })).toBeInTheDocument()
 
-  await user.click(tabs.getByRole('tab', { name: /^Industry \/ Deal Judgment\d+$/ }))
+  await user.click(tabs.getByRole('tab', { name: /^Industry\d+$/ }))
   expect(screen.getByRole('heading', { name: 'Deal Judgment' })).toBeInTheDocument()
 
   // Topics outside the Red Book
@@ -1087,14 +1087,16 @@ test('All questions puts the topics in order of how much they matter for the rol
   // Each topic says how many questions it has
   expect(tabs()[0]).toHaveTextContent(/^Accounting\d+$/)
   // Every topic can be browsed; your list (not a topic filter) is what narrows to what matters
-  expect(tabs().find((t) => /^LBO \/ Sponsors\d+$/.test(t.textContent!))).toHaveAttribute(
+  expect(tabs().find((t) => /^LBOs\d+$/.test(t.textContent!))).toHaveAttribute(
     'aria-selected',
     'true',
   )
   expect(main().queryByRole('button', { name: 'Core topics only' })).not.toBeInTheDocument()
 
   await user.selectOptions(main().getByRole('combobox', { name: 'Role' }), 'Sales & Trading')
-  expect(tabs()[0]).toHaveTextContent('Corporate Finance / Markets')
+  // Topics go by their short names, the full one on hover
+  expect(tabs()[0]).toHaveTextContent(/^Corp Fin\d+$/)
+  expect(tabs()[0]).toHaveAttribute('title', 'Corporate Finance / Markets')
 })
 
 test('All questions filters by how often a question is asked for the role', async () => {
@@ -1227,7 +1229,7 @@ test('a search says how many matches are outside the role, and Show Them tags th
   ).toBeInTheDocument()
   expect(main().queryByRole('button', { name: /^MKT-42\D/ })).not.toBeInTheDocument()
   // Hidden from the topic chips' counts as well
-  expect(main().getByRole('tab', { name: /^Corporate Finance \/ Markets0$/ })).toBeInTheDocument()
+  expect(main().getByRole('tab', { name: /^Corp Fin0$/ })).toBeInTheDocument()
 
   await user.click(main().getByRole('button', { name: 'Show Them' }))
   expect(window.location.search).toContain('outside=1')
@@ -1235,7 +1237,7 @@ test('a search says how many matches are outside the role, and Show Them tags th
     .getByRole('button', { name: /^MKT-42\D/ })
     .closest('li')!
   expect(within(row).getByText('Not asked for Investment Banking')).toBeInTheDocument()
-  expect(main().getByRole('tab', { name: /^Corporate Finance \/ Markets1$/ })).toBeInTheDocument()
+  expect(main().getByRole('tab', { name: /^Corp Fin1$/ })).toBeInTheDocument()
 })
 
 test('your list is the prep only: nothing outside the role to show', async () => {
