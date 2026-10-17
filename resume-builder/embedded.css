@@ -3,55 +3,57 @@
    same names, same values; check-design-tokens.mjs and test_embedded_tokens.py fail when they drift.
    The third block points the upstream names at them, so the theme switch only redefines the mirror. */
 :root {
-  --color-page: #fafbfa;
+  --color-page: #f6f8f9;
   --color-surface: #ffffff;
   --color-on-ink: #ffffff;
   --color-ink-strong: #0f1318;
   --color-ink: #1f242b;
-  --color-muted: #606e65;
-  --color-placeholder: #657269;
-  --color-icon-muted: #66756c;
-  --color-icon-faint: #7c8780;
-  --color-control-border: #7f8d84;
-  --color-tab: #e7ece9;
-  --color-search-icon: #747474;
-  --color-search-placeholder: #69756d;
-  --color-row: #edf2ef;
-  --color-card-border: #dfe6e1;
-  --color-card-border-hover: #bdcdc2;
-  --color-card-body: #5e6a63;
-  --color-brand: #236747;
-  --color-brand-soft: #dfede4;
-  --color-focus: #287d56;
+  --color-muted: #58626b;
+  --color-placeholder: #5f6972;
+  --color-icon-muted: #68737c;
+  --color-icon-faint: #7a8690;
+  --color-control-border: #76828c;
+  --color-tab: #e6eaee;
+  --color-search-icon: #6c7680;
+  --color-search-placeholder: #5f6972;
+  --color-row: #eef1f4;
+  --color-card-border: #dfe3e7;
+  --color-card-border-hover: #c4cace;
+  --color-card-body: #58626b;
+  --color-brand: #06709e;
+  --color-brand-soft: #e3f1f8;
+  --color-focus: #06709e;
   --color-shaky: #8a5a12;
+  --color-progress: #1f744c;
   --color-weak: #b42318;
 }
 :root[data-wsp-theme='dark'] {
-  --color-page: #101614;
-  --color-surface: #1b2420;
+  --color-page: #0f1216;
+  --color-surface: #1b2025;
   --color-on-ink: #0f1318;
-  --color-ink-strong: #f4f7f5;
-  --color-ink: #e8efe9;
-  --color-muted: #c4d0c7;
-  --color-placeholder: #b9c8be;
-  --color-icon-muted: #b9c8be;
-  --color-icon-faint: #a8bbae;
-  --color-control-border: #617669;
-  --color-tab: #28362e;
-  --color-search-icon: #b9c8be;
-  --color-search-placeholder: #b9c8be;
-  --color-row: #1d2a22;
-  --color-card-border: #2b3730;
-  --color-card-border-hover: #405348;
-  --color-card-body: #c4d0c7;
-  --color-brand: #a0e6bc;
-  --color-brand-soft: #263e30;
-  --color-focus: #92ddb1;
+  --color-ink-strong: #f2f4f6;
+  --color-ink: #e6e9ed;
+  --color-muted: #c2c9d0;
+  --color-placeholder: #bcc4cb;
+  --color-icon-muted: #bcc4cb;
+  --color-icon-faint: #a6afb7;
+  --color-control-border: #6b7783;
+  --color-tab: #2a3037;
+  --color-search-icon: #bcc4cb;
+  --color-search-placeholder: #bcc4cb;
+  --color-row: #222830;
+  --color-card-border: #262b31;
+  --color-card-border-hover: #3a414a;
+  --color-card-body: #c2c9d0;
+  --color-brand: #86d3f7;
+  --color-brand-soft: #12354a;
+  --color-focus: #86d3f7;
   --color-shaky: #e0a42c;
+  --color-progress: #8cd6ab;
   --color-weak: #f0756d;
 }
 /* Upstream's variables, pointed at those tokens, so both themes follow them. Primary buttons are
-   Ink Strong (DESIGN.md); Bankers' Green stays the action color of Coach's send. */
+   Ink Strong (DESIGN.md); the brand cyan stays the action color of Coach's send. */
 :root {
   --header-height: 0px;
   --wsp-page: var(--color-page);
@@ -81,7 +83,7 @@
   --color-soft-action: var(--color-brand-soft);
   --soft-blue-bg: var(--color-brand-soft);
   --color-selected-surface: var(--color-brand-soft);
-  --color-success: var(--color-brand);
+  --color-success: var(--color-progress);
   --color-warning: var(--color-shaky);
   --color-danger: var(--color-weak);
   --color-reverse: var(--color-on-ink);
@@ -92,7 +94,7 @@
   --button-secondary-fg: var(--color-ink);
   --input-bg: var(--color-surface);
   --input-border: var(--color-control-border);
-  --color-modal-overlay: rgb(16 28 21 / 30%);
+  --color-modal-overlay: rgb(15 19 24 / 30%);
 }
 /* The outer WSP shell owns product navigation; document geometry stays untouched. */
 .app-header {
@@ -954,7 +956,7 @@ body .superdoc-toolbar-overflow .sd-font-combobox__field {
 }
 :root[data-wsp-theme='dark'] {
   color-scheme: dark;
-  --color-modal-overlay: rgb(3 9 6 / 44%);
+  --color-modal-overlay: rgb(0 0 0 / 44%);
 }
 :root[data-wsp-theme='dark'] .figma-icon {
   filter: brightness(0) invert(0.83);

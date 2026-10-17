@@ -47,72 +47,72 @@ html:is([data-embedded-host='coach'], [data-embedded-host='books']) .app-shell {
 :root,
 [data-theme='light'] {
   --embedded-composer-ink: #1f242b;
-  --embedded-message-surface: #edf2ef;
-  --embedded-focus: #287d56;
-  --embedded-control-border: #7f8d84;
+  --embedded-message-surface: #eef1f4;
+  --embedded-focus: #06709e;
+  --embedded-control-border: #76828c;
   --embedded-mic-off: #b42318; /* the app's --color-weak */
-  --bg: #fafbfa;
+  --bg: #f6f8f9;
   --shell: #fff;
   --surface: #fff;
-  --surface-2: #fafbfa;
-  --surface-3: #edf2ef;
-  --surface-4: #e7ece9;
+  --surface-2: #f6f8f9;
+  --surface-3: #eef1f4;
+  --surface-4: #e6eaee;
   --control-bg: #fff;
   --text: #1f242b;
-  --muted: #606e65;
-  --subtle: #606e65;
-  --accent: #236747;
-  --accent-strong: #236747;
-  --link: #236747;
-  --border-accent: #287d56;
-  --focus-ring: #287d56;
-  --metadata-accent: #236747;
-  --study-action-icon: #236747;
-  --action: #236747;
-  --action-hover: #1b5037;
-  --action-ink: #fafbfa;
-  --line: #dfe6e1;
-  --line-strong: #bdcdc2;
-  --divider: #dfe6e1;
-  --border-control: #bdcdc2;
+  --muted: #58626b;
+  --subtle: #58626b;
+  --accent: #06709e;
+  --accent-strong: #06709e;
+  --link: #06709e;
+  --border-accent: #06709e;
+  --focus-ring: #06709e;
+  --metadata-accent: #06709e;
+  --study-action-icon: #06709e;
+  --action: #06709e;
+  --action-hover: #055a80;
+  --action-ink: #f6f8f9;
+  --line: #dfe3e7;
+  --line-strong: #c4cace;
+  --divider: #dfe3e7;
+  --border-control: #c4cace;
 }
 [data-theme='dark'] {
-  --embedded-composer-ink: #e8efe9;
-  --embedded-message-surface: #1d2a22;
-  --embedded-focus: #75c59c;
-  --embedded-control-border: #617669;
+  --embedded-composer-ink: #e6e9ed;
+  --embedded-message-surface: #222830;
+  --embedded-focus: #86d3f7;
+  --embedded-control-border: #6b7783;
   --embedded-mic-off: #f0756d;
-  --bg: #101614;
-  --shell: #1b2420;
-  --surface: #1b2420;
-  --surface-2: #141c18;
-  --surface-3: #28362e;
-  --surface-4: #344239;
-  --control-bg: #28362e;
-  --text: #f4f7f5;
-  --muted: #c4d0c7;
-  --subtle: #b9c8be;
-  --accent: #8be0af;
-  --accent-strong: #a8edc4;
-  --link: #8be0af;
-  --border-accent: #75c59c;
-  --focus-ring: #75c59c;
-  --metadata-accent: #8be0af;
-  --study-action-icon: #8be0af;
-  --action: #a0e6bc;
-  --action-hover: #beeecf;
-  --action-ink: #101614;
-  --line: #2b3730;
-  --line-strong: #344239;
-  --divider: #2b3730;
-  --border-control: #344239;
+  --bg: #0f1216;
+  --shell: #1b2025;
+  --surface: #1b2025;
+  --surface-2: #15191e;
+  --surface-3: #2a3037;
+  --surface-4: #2e343b;
+  --control-bg: #2a3037;
+  --text: #f2f4f6;
+  --muted: #c2c9d0;
+  --subtle: #bcc4cb;
+  --accent: #86d3f7;
+  --accent-strong: #a9e0fa;
+  --link: #86d3f7;
+  --border-accent: #86d3f7;
+  --focus-ring: #86d3f7;
+  --metadata-accent: #86d3f7;
+  --study-action-icon: #86d3f7;
+  --action: #86d3f7;
+  --action-hover: #a9e0fa;
+  --action-ink: #0f1216;
+  --line: #262b31;
+  --line-strong: #2e343b;
+  --divider: #262b31;
+  --border-control: #2e343b;
 }
 /* Legacy controls must consume the embedded theme, not edition-specific blue. */
 html[data-embedded-host] {
   --wsp-focus: var(--focus-ring);
   --border-subtle: var(--line);
   --accent-ink: var(--action-ink);
-  --modal-backdrop: rgb(3 9 6 / 44%);
+  --modal-backdrop: rgb(0 0 0 / 44%);
 }
 html[data-embedded-host]
   :is(.coach-view, .coach-history-sheet-layer)

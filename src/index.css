@@ -2,56 +2,53 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Shared WSP workspace: neutral working surfaces and a restrained mint accent. */
+/* Shared WSP workspace: cool blue-grey working surfaces, a cyan accent (Scott's brand family,
+   darkened for contrast) and green kept for progress only. */
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
 
-  --color-page: #fafbfa;
+  --color-page: #f6f8f9;
   --color-surface: #ffffff;
   --color-on-ink: #ffffff;
-  --color-sidebar: #f1f4f2;
-  --color-sidebar-border: #dfe5e1;
+  --color-sidebar: #ffffff;
+  --color-sidebar-border: #e8ebee;
   --color-ink-strong: #0f1318;
   --color-ink: #1f242b;
-  --color-muted: #606e65;
-  --color-muted-faint: #626f66;
-  --color-placeholder: #657269;
-  --color-icon-muted: #66756c;
-  --color-icon-faint: #7c8780;
+  --color-muted: #58626b;
+  --color-muted-faint: #5c666f;
+  --color-placeholder: #5f6972;
+  --color-icon-muted: #68737c;
+  --color-icon-faint: #7a8690;
 
-  --color-field-border: #d9e0dc;
+  --color-field-border: #dadfe4;
   /* Interactive control and field outlines: at least 3:1 against page, surface and row tint. */
-  --color-control-border: #7f8d84;
-  --color-tab: #e7ece9;
+  --color-control-border: #76828c;
+  --color-tab: #e6eaee;
 
-  --color-crumb: #536a83;
-  --color-student: #dfede4;
-  --color-report: #e8f0eb;
-  --color-meter: #287d56;
-  /* Chart marks: the meter green, and a darker step in dark mode that still reads as a mark. */
-  --color-chart: #287d56;
-  --color-student-ink: #244e38;
-  --color-send: #c4cfdd;
-  --color-box-border: #d9d9d9;
-  --color-track-inactive: #5c5c5c;
+  --color-meter: #0a89c4;
+  /* Chart marks: the meter cyan, and a softer step in dark mode that still reads as a mark. */
+  --color-chart: #0a89c4;
+  /* Progress is the one place green stays: mastered, understood, done, correct, your level. */
+  --color-progress: #1f744c;
+  --color-progress-soft: #e3f1ea;
 
-  --color-search-border: #e3e3e1;
-  --color-search-border-focus: #b9bec4;
-  --color-search-icon: #747474;
-  --color-search-placeholder: #69756d;
+  --color-search-border: #e1e5e8;
+  --color-search-border-focus: var(--color-focus);
+  --color-search-icon: #6c7680;
+  --color-search-placeholder: #5f6972;
 
-  --color-row: #edf2ef;
+  --color-row: #eef1f4;
 
   --color-card: #ffffff;
-  --color-card-border: #dfe6e1;
-  --color-card-border-hover: #bdcdc2;
-  --color-card-body: #5e6a63;
+  --color-card-border: #dfe3e7;
+  --color-card-border-hover: #c4cace;
+  --color-card-body: #58626b;
 
   --color-status: #454b52;
 
-  --color-brand: #236747;
-  --color-brand-soft: #dfede4;
-  --color-focus: #287d56;
+  --color-brand: #06709e;
+  --color-brand-soft: #e3f1f8;
+  --color-focus: #06709e;
   /* A study concept the quick check found shaky: 4.5:1 or more on surfaces, for its icon and text. */
   --color-shaky: #8a5a12;
   /* Study states: Weak's red and Starred's gold; each label passes 4.5:1 on its 10% tint. */
@@ -63,9 +60,9 @@
   --color-mark-weak: #ff3b30;
   --color-mark-star: #c48600;
   --color-mark-star-fill: #ffbe0b;
-  /* How often a question is asked: a warm flame for always, a blue loop for usually. */
-  --color-tier-always: #e0605a;
-  --color-tier-usually: #4362d4;
+  /* How often a question is asked: a coral flame for always, a cyan loop for usually. */
+  --color-tier-always: #da5233;
+  --color-tier-usually: #0a89c4;
 
   /* Question difficulty dots retain the established semantic colors. */
   --color-level-easy: #3fb27f;
@@ -76,49 +73,43 @@
 /* Dark theme: the same tokens, redefined. Toggled by the `dark` class on <html>. */
 .dark {
   color-scheme: dark;
-  --color-page: #101614;
-  --color-surface: #1b2420;
+  --color-page: #0f1216;
+  --color-surface: #1b2025;
   --color-on-ink: #0f1318;
-  --color-sidebar: #141c18;
-  --color-sidebar-border: #2b3730;
-  --color-ink-strong: #f4f7f5;
-  --color-ink: #e8efe9;
-  --color-muted: #c4d0c7;
-  --color-muted-faint: #b9c8be;
-  --color-placeholder: #b9c8be;
-  --color-icon-muted: #b9c8be;
-  --color-icon-faint: #a8bbae;
+  --color-sidebar: #15191e;
+  --color-sidebar-border: #262b31;
+  --color-ink-strong: #f2f4f6;
+  --color-ink: #e6e9ed;
+  --color-muted: #c2c9d0;
+  --color-muted-faint: #bcc4cb;
+  --color-placeholder: #bcc4cb;
+  --color-icon-muted: #bcc4cb;
+  --color-icon-faint: #a6afb7;
 
-  --color-field-border: #344239;
-  --color-control-border: #617669;
-  --color-tab: #28362e;
+  --color-field-border: #2e343b;
+  --color-control-border: #6b7783;
+  --color-tab: #2a3037;
 
-  --color-crumb: #b5c4d9;
-  --color-student: #263e30;
-  --color-report: #1b2d23;
-  --color-meter: #8cd6ab;
-  --color-chart: #33a370;
-  --color-student-ink: #e2f2e8;
-  --color-send: #3a424c;
-  --color-box-border: #2f353c;
-  --color-track-inactive: #b9c8be;
+  --color-meter: #5cc0ee;
+  --color-chart: #4aaee3;
+  --color-progress: #8cd6ab;
+  --color-progress-soft: #1d3a2c;
 
-  --color-search-border: #344239;
-  --color-search-border-focus: #75c59c;
-  --color-search-icon: #b9c8be;
-  --color-search-placeholder: #b9c8be;
+  --color-search-border: #2e343b;
+  --color-search-icon: #bcc4cb;
+  --color-search-placeholder: #bcc4cb;
 
-  --color-row: #1d2a22;
+  --color-row: #222830;
 
-  --color-card: #18221c;
-  --color-card-border: #2b3730;
-  --color-card-border-hover: #405348;
-  --color-card-body: #c4d0c7;
+  --color-card: #181c21;
+  --color-card-border: #262b31;
+  --color-card-border-hover: #3a414a;
+  --color-card-body: #c2c9d0;
 
-  --color-status: #d8e0dc;
-  --color-brand: #a0e6bc;
-  --color-brand-soft: #263e30;
-  --color-focus: #92ddb1;
+  --color-status: #d3d9de;
+  --color-brand: #86d3f7;
+  --color-brand-soft: #12354a;
+  --color-focus: #86d3f7;
   --color-shaky: #e0a42c;
   --color-weak: #f0756d;
   --color-star: #f5c451;
@@ -126,8 +117,8 @@
   --color-mark-weak: #ff5c57;
   --color-mark-star: #ffc21a;
   --color-mark-star-fill: #ffd23f;
-  --color-tier-always: #f0857f;
-  --color-tier-usually: #8ea2f0;
+  --color-tier-always: #ff7f61;
+  --color-tier-usually: #5cc0ee;
 }
 
 body {
@@ -728,8 +719,8 @@ select {
   align-self: flex-end;
 }
 /* The switch: two equal tabs on a Surface track ringed by the Control Border (inset, so the tabs keep
-   44px), and a Bankers' Green Soft pill (its sliding indicator, drawn 4px inside the tab) ringed in
-   Bankers' Green, with the selected label green too, like a selected topic chip: the soft fill
+   44px), and a Prep Cyan Soft pill (its sliding indicator, drawn 4px inside the tab) ringed in
+   Prep Cyan, with the selected label cyan too, like a selected topic chip: the soft fill
    alone is too faint to tell which tab is on. */
 .coach-switch {
   position: relative;
@@ -880,7 +871,7 @@ select {
   background: var(--color-surface);
   box-shadow: 0 8px 24px #0000001f;
 }
-/* A row: a plain muted icon, the name, and a Bankers' Green check on the current type. */
+/* A row: a plain muted icon, the name, and a Prep Cyan check on the current type. */
 .wsp-composer-controls .coach-picker .coach-picker-item {
   display: flex;
   gap: 10px;
@@ -986,7 +977,7 @@ select {
     transition: none;
   }
 }
-/* The breadcrumb's type: a quiet Bankers' Green Soft chip. */
+/* The breadcrumb's type: a quiet Prep Cyan Soft chip. */
 .wsp-crumb-mode {
   display: inline-flex;
   align-items: center;
