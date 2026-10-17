@@ -13,9 +13,6 @@ import {
   useProgress,
 } from '@/data/progress'
 import { currentUrl, historyState, navigate } from '@/lib/router'
-import { PAGE_PATH } from '@/lib/routes'
-import { useRole } from '@/lib/role'
-import { drillQuestions, drillUrl, tierStart } from '@/data/drillOrder'
 import { conceptItem, syllabusFor } from '@/data/syllabus'
 import {
   TUTOR_OFFLINE,
@@ -34,11 +31,11 @@ import { useSpeech } from '@/lib/speech'
 import { AIComposer, Typing, attachQuestion, useComposerFiles } from '../shared/AIComposer'
 import { useLiveComposer } from '@/lib/liveVoice'
 import { Breadcrumb } from '../shared/Breadcrumb'
-import { secondaryButton } from '../shared/buttons'
 import { ModeLabel } from '../coach/ModePicker'
 import { SessionRail, SessionSheetButton } from './SessionRail'
 
 // The picker reads the whole Question Bank, so it loads when first opened.
+const DrillAction = lazy(() => import('./DrillAction'))
 const QuestionPicker = lazy(() => import('./QuestionPicker'))
 const AttachedQuestion = lazy(() =>
   import('./QuestionPicker').then((m) => ({ default: m.AttachedQuestion })),
@@ -104,9 +101,6 @@ export function SessionView({
   ]
   const tutored = checklist.length > 0
   const progress = useProgress()
-  // The topic's own questions, as a sealed drill that returns here
-  const role = useRole()
-  const prep = found ? drillQuestions(role, found.chapter, found.lesson.id) : []
   const status = Object.fromEntries(
     Object.entries((lessonId && progress.sessions[lessonId]) || {}).map(([id, v]) => [
       id,
@@ -463,26 +457,10 @@ export function SessionView({
   return (
     <div className="study-session flex h-[100dvh] flex-col pt-3">
       <Breadcrumb mode="study" current={title}>
-        {found && prep.length > 0 && (
-          <button
-            type="button"
-            onClick={() =>
-              navigate(
-                drillUrl(
-                  found.chapter,
-                  found.lesson.id,
-                  tierStart(prep, progress.drills).number,
-                  `${PAGE_PATH.coaching}/${found.lesson.id}`,
-                ),
-              )
-            }
-            className={secondaryButton}
-          >
-            Drill {prep.length}{' '}
-            <span className="max-[430px]:sr-only">
-              {prep.length === 1 ? 'Question' : 'Questions'}
-            </span>
-          </button>
+        {found && (
+          <Suspense fallback={null}>
+            <DrillAction chapter={found.chapter} lessonId={found.lesson.id} />
+          </Suspense>
         )}
         {rail && <SessionSheetButton {...rail} />}
       </Breadcrumb>
