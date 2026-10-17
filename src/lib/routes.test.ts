@@ -128,6 +128,7 @@ test('options within a filter add up: frequency, difficulty and score each take 
 
 test('the place a drill came from is named for Back', () => {
   expect(placeLabel('/home')).toBe('Home')
+  expect(placeLabel('/home/path')).toBe('Your path')
   expect(placeLabel('/progress')).toBe('Home')
   expect(placeLabel('/questions?list=drills')).toBe('Drills')
   expect(placeLabel('/questions')).toBe('Drills')

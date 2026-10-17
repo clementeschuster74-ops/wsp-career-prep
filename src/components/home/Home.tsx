@@ -110,7 +110,7 @@ export function Home() {
 
 // What Home and Your path both read: readiness for the role, the path's stages and their
 // checklists, and the stage you're on.
-function usePath() {
+function usePath(from?: string) {
   const progress = useProgress()
   const role = useRole()
   const r = readiness(role, progress)
@@ -118,7 +118,7 @@ function usePath() {
   const here = currentStage(path)
   const mockTo = useMockLinks(role, progress)
   const items = Object.fromEntries(
-    STAGE_IDS.map((id) => [id, stageItems(id, r, progress.drills, mockTo)]),
+    STAGE_IDS.map((id) => [id, stageItems(id, r, progress.drills, mockTo, from)]),
   ) as Record<StageId, Item[]>
   return { progress, role, r, path, here, items }
 }
@@ -224,7 +224,7 @@ function PageFade() {
 // Your path: the five stages to ready, each with its checklist. The stage you're on starts open;
 // the others fold to a line (a done one says so), opened on demand.
 function YourPath() {
-  const { progress, role, path, here, items } = usePath()
+  const { progress, role, path, here, items } = usePath(PATH_PATH)
   const title = useTitleFocus()
   const done = path.filter((s) => s.done).length
   // A stage named in the address (from Home's strip) is scrolled to, open

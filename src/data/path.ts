@@ -130,14 +130,15 @@ export type Item = {
 //   Depth               a category each, its often-asked questions, then the average
 //   Behavioral Stories  the four stories and the signature piece, a question each
 //   Mock Interviews     the three mocks to pass (`mockTo` opens the one suggested for each kind)
-// Each opens exactly what it counts, as a sealed drill from Home that picks up where it left off.
+// Each opens exactly what it counts, as a sealed drill that picks up where it left off and returns
+// to `home`, the page it was opened from (Home, or Your path).
 export function stageItems(
   stage: StageId,
   r: Readiness,
   drills: Record<string, DrillRecord>,
   mockTo: Partial<Record<MockKind, string>> = {},
+  home: string = PAGE_PATH['report-card'],
 ): Item[] {
-  const home = PAGE_PATH['report-card']
   const group = (g: MilestoneGroup) => r.behavioral.milestones.filter((m) => m.group === g)
   const band = (x: Question) => bandOf(lastScore(drills[x.id]))
   const qs = (k: number) => `${k} ${k === 1 ? 'question' : 'questions'}`
