@@ -78,6 +78,34 @@ test('nested corruption is discarded without discarding unrelated valid records'
   expect(p.currentProgress().placement).toBeUndefined()
 })
 
+test('an attempt keeps how the answer was built; earlier attempts without it stay valid; a bad value is dropped', async () => {
+  const p = await import('./progress')
+  p.recordDrill('q', { verdict: 'almost', points: ['hit', 'hit'], delivery: 'fail' })
+  expect(p.currentProgress().drills.q.attempts?.[0].delivery).toBe('fail')
+  // All key points with a delivery fail reads as 9 (Almost There), not 10
+  expect(p.lastScore(p.currentProgress().drills.q)).toBe(9)
+  p.restoreBackup(
+    backup({
+      ...empty(),
+      drills: {
+        old: { at: 1, verdict: 'ready', attempts: [{ at: 1, verdict: 'ready', points: ['hit'] }] },
+        built: {
+          at: 1,
+          verdict: 'ready',
+          attempts: [{ at: 1, verdict: 'ready', points: ['hit'], delivery: 'pass' }],
+        },
+        garbage: {
+          at: 1,
+          verdict: 'ready',
+          attempts: [{ at: 1, verdict: 'ready', points: ['hit'], delivery: 'maybe' }],
+        },
+      },
+    }),
+  )
+  expect(Object.keys(p.currentProgress().drills).sort()).toEqual(['built', 'old'])
+  expect(p.lastScore(p.currentProgress().drills.old)).toBe(10)
+})
+
 test('blocked and quota-limited storage retains memory and warns without saved text', async () => {
   const p = await import('./progress')
   const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
