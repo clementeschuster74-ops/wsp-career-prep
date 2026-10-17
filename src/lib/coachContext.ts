@@ -8,7 +8,7 @@ import { askTierOf } from '@/data/relevance'
 import { findLesson } from '@/data/sessions'
 import { currentGoals } from '@/lib/goals'
 import { currentLearner } from '@/lib/learner'
-import { currentDepth, currentRole } from '@/lib/role'
+import { currentRole } from '@/lib/role'
 
 // What the AI Coach knows about the student, sent with each Coach chat request (coach/embedded.js
 // reads it through lib/coachBridge) so "quiz a weak area" or "build a prep plan" starts from their
@@ -31,7 +31,7 @@ export function coachContext(now = Date.now()): string {
   const role = currentRole()
   const { drills, sessions } = progress
   const score = (id: string) => lastScore(drills[id])
-  const card = reportCard(role, currentDepth(), drills)
+  const card = reportCard(role, drills)
   const { concepts } = focusAreas(drills, {}, sessions)
   // Weak concepts by the session that teaches them, as Progress passes them (lib/weakLessons).
   const weakLessons: Record<string, string[]> = {}

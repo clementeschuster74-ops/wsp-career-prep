@@ -117,42 +117,34 @@ const sourceTiers: Record<string, { tiers: Record<Role, Rating> }> = Object.assi
   ...Object.values(tierFiles),
 )
 test('every role keeps the exact source Your List and topic order with canonical full hydration', () => {
-  for (const role of ROLES)
-    for (const depth of ['focused', 'comprehensive'] as const) {
-      const topics = chaptersFor(role)
-        .map((topic) => {
-          const xs = CURRICULA[topic]
-            .flatMap((s) => original[s.id] ?? [])
-            .sort(
-              (a, b) => Number(a.number.replace(/\D/g, '')) - Number(b.number.replace(/\D/g, '')),
-            )
-          const rated = (x: Question) => sourceTiers[x.number].tiers[role]
-          const tier = (x: Question) =>
-            rated(x) === 'never' || (rated(x) === 'sometimes' && depth === 'focused')
-              ? 'other'
-              : rated(x)
-          const rank: Record<string, number> = { always: 0, usually: 1, sometimes: 2, other: 3 }
-          const expected = [...xs].sort((a, b) => rank[tier(a)] - rank[tier(b)])
-          const actual = topicQuestionsFor(role, depth, topic).map((x) => questionById(x.id))
-          expect(actual).toEqual(expected)
-          for (const x of actual) expect(x).toBe(questionById(x.id))
-          return {
-            topic,
-            always: xs.filter((x) => tier(x) === 'always'),
-            usually: xs.filter((x) => tier(x) === 'usually'),
-            sometimes: xs.filter((x) => tier(x) === 'sometimes'),
-          }
-        })
-        .filter((t) => t.always.length + t.usually.length + t.sometimes.length)
-      expect(
-        yourList(role, depth).map((t) => ({
-          topic: t.topic,
-          always: t.always.map((x) => questionById(x.id)),
-          usually: t.usually.map((x) => questionById(x.id)),
-          sometimes: t.sometimes.map((x) => questionById(x.id)),
-        })),
-      ).toEqual(topics)
-    }
+  for (const role of ROLES) {
+    const topics = chaptersFor(role)
+      .map((topic) => {
+        const xs = CURRICULA[topic]
+          .flatMap((s) => original[s.id] ?? [])
+          .sort((a, b) => Number(a.number.replace(/\D/g, '')) - Number(b.number.replace(/\D/g, '')))
+        const rated = (x: Question) => sourceTiers[x.number].tiers[role]
+        const tier = (x: Question) => (rated(x) === 'never' ? 'other' : rated(x))
+        const rank: Record<string, number> = { always: 0, usually: 1, sometimes: 2, other: 3 }
+        const expected = [...xs].sort((a, b) => rank[tier(a)] - rank[tier(b)])
+        const actual = topicQuestionsFor(role, topic).map((x) => questionById(x.id))
+        expect(actual).toEqual(expected)
+        for (const x of actual) expect(x).toBe(questionById(x.id))
+        return {
+          topic,
+          always: xs.filter((x) => tier(x) === 'always'),
+          usually: xs.filter((x) => tier(x) === 'usually'),
+        }
+      })
+      .filter((t) => t.always.length + t.usually.length)
+    expect(
+      yourList(role).map((t) => ({
+        topic: t.topic,
+        always: t.always.map((x) => questionById(x.id)),
+        usually: t.usually.map((x) => questionById(x.id)),
+      })),
+    ).toEqual(topics)
+  }
 })
 
 test('section, topic, alias and ID lookups preserve canonical references, duplicates and own fallback', () => {
@@ -184,7 +176,7 @@ test('section, topic, alias and ID lookups preserve canonical references, duplic
     mocked.mockRestore()
   }
   for (const role of ROLES) {
-    const fullList = yourList(role, 'comprehensive')
+    const fullList = yourList(role)
       .flatMap(listQuestions)
       .map((x) => bank.questionById(x.id))
     for (const [i, x] of fullList.entries())
