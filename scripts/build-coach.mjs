@@ -254,6 +254,29 @@ for (const [before, after] of [
   )
   adaptedComposer = adaptedComposer.replace(before, after)
 }
+// Money is text: a single $ never opens math, so "$100 of debt and $50 of cash" stays plain. Math is
+// $$...$$ (inline or on its own line); \(...\) becomes $$...$$. The upstream $-before-a-digit
+// escaping only guarded single-dollar math, and it broke $$1 + r$$, so it goes too.
+const richTextPath = resolve(source, 'src/features/coach/CoachRichText.tsx')
+let adaptedRichText = await readFile(richTextPath, 'utf8')
+assert.equal(
+  sha256(adaptedRichText),
+  'f3928090cb51a5d2e03b59d75688bffd578e1bc36f9d552e71bbbb7437361199',
+  'Coach rich text source changed; review currency adaptation.',
+)
+for (const [before, after] of [
+  [
+    /function hasInlineMathCloser[\s\S]*?\n}\n\nfunction normalizeMathText[\s\S]*?\n}\n/,
+    'function normalizeMathText(source: string): string {\n  return source.replace(/\\\\\\((.+?)\\\\\\)/gu, (_match, formula: string) => `$$${formula}$$`);\n}\n',
+  ],
+  [
+    'remarkPlugins={[remarkGfm, remarkMath]}',
+    'remarkPlugins={[remarkGfm, [remarkMath, { singleDollarTextMath: false }]]}',
+  ],
+]) {
+  assert.equal(adaptedRichText.split(before).length, 2, 'Coach rich text boundary changed.')
+  adaptedRichText = adaptedRichText.replace(before, () => after)
+}
 const appPath = resolve(source, 'src/App.tsx')
 let adaptedApp = await readFile(appPath, 'utf8')
 assert.equal(
@@ -494,6 +517,7 @@ const replacements = new Map([
   [sessionPath, adaptedSession],
   [transcriptPath, adaptedTranscript],
   [clipboardPath, adaptedClipboard],
+  [richTextPath, adaptedRichText],
   [composerPath, adaptedComposer],
   [appPath, adaptedApp],
   [packsPath, packs],
