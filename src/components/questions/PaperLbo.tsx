@@ -567,7 +567,7 @@ function Grade({ ok, label, review }: { ok: boolean; label: string; review: stri
     <li
       className={cn(
         'rounded-r-lg border-l-2 bg-page px-3.5 py-2.5 text-[13.5px]',
-        ok ? 'border-brand' : 'border-weak',
+        ok ? 'border-progress' : 'border-weak',
       )}
     >
       <span className="block text-muted tabular-nums">{label}</span>
