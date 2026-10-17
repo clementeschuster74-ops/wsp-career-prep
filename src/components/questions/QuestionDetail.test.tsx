@@ -1,5 +1,5 @@
 import userEvent from '@testing-library/user-event'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import { chapterOf, questionByNumber } from '@/data/questions'
 import { QuestionDetail } from './QuestionDetail'
 
@@ -261,7 +261,12 @@ test('a drilled question says how the last drill went, with every past attempt o
   })
   recordDrill(id, { verdict: 'almost', points: ['hit', 'hit', 'missed'] })
   renderWith()
-  expect(screen.getByText('Almost There last time.')).toBeInTheDocument()
+  // A chip in the card's top row; the one thing to work on is its description
+  const top = screen.getByRole('article').firstElementChild as HTMLElement
+  const chip = within(top)
+    .getByText(/^Almost There/)
+    .closest('[aria-describedby]')!
+  expect(chip).toHaveAccessibleDescription('One more clean run nails it.')
   await user.click(screen.getByRole('button', { name: 'Reveal answer' }))
   await user.click(screen.getByRole('button', { name: /^2 past attempts/ }))
   const past = within(screen.getByRole('region', { name: 'Past attempts' }))
@@ -271,4 +276,34 @@ test('a drilled question says how the last drill went, with every past attempt o
   expect(rows[0]).toHaveTextContent('Almost There')
   expect(rows[1]).toHaveTextContent(/Shaky.*Missed the tax shield\./)
   resetProgress()
+})
+
+test('the card is one frame: a drilled question adds no row above the actions, only a chip in the top row', async () => {
+  const { recordDrill, resetProgress } = await import('@/data/progress')
+  resetProgress()
+  renderWith(undefined, 'ACC-4')
+  const frame = (card: HTMLElement) => ({
+    classes: card.className,
+    // What sits between the top row and the actions: the scrolling body, and nothing else
+    middle: [...card.children].map((c) => c.className.split(' ')[0] || c.tagName),
+  })
+  const bare = frame(screen.getByRole('article'))
+  cleanup()
+  recordDrill(questionByNumber('ACC-5')!.id, {
+    verdict: 'almost',
+    points: ['hit', 'hit', 'missed'],
+    takeaway: 'Skipped where the cash comes from.',
+  })
+  renderWith(undefined, 'ACC-5')
+  const card = screen.getByRole('article')
+  expect(frame(card)).toEqual(bare)
+  const top = card.firstElementChild as HTMLElement
+  const chip = within(top)
+    .getByText(/^Almost There/)
+    .closest('[aria-describedby]')!
+  expect(chip).toHaveAccessibleDescription('Skipped where the cash comes from.')
+  expect(card.querySelector('.question-body')).not.toHaveTextContent(/last time/)
+  // Revealing swaps the body's content, not the frame
+  await userEvent.setup().click(screen.getByRole('button', { name: 'Reveal answer' }))
+  expect(frame(card)).toEqual(bare)
 })
