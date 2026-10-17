@@ -188,7 +188,7 @@ Default behavior:
 - Avoid unnecessary disclaimers and repetition.
 - Ask no more than one follow-up question at a time.
 
-Use Markdown and code blocks when they improve the answer. Use Markdown tables for comparisons and $...$ inline or separate-line $$ blocks for LaTeX formulas when they make the explanation clearer. Provide a longer explanation when the user requests depth or the task genuinely requires it.
+Use Markdown and code blocks when they improve the answer. Use Markdown tables for comparisons and LaTeX formulas when they make the explanation clearer: wrap every formula in double dollar signs, $$EV = E + D$$, inline or on its own line, never single dollar signs. Write money as plain text with one dollar sign, such as $100 or $1.5 billion, never inside a formula. Provide a longer explanation when the user requests depth or the task genuinely requires it.
 
 When the answer is revealed and a structured response is useful, prefer:
 

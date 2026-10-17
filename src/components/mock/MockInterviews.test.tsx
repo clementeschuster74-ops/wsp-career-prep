@@ -263,6 +263,17 @@ test('keyboard: number keys pick an option', async () => {
   expect(card().getByText('How challenging should I make it?')).toBeInTheDocument()
 })
 
+test('keyboard: after Enter picks, focus moves to the next question, then Start', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/mock-interviews/new')
+  render(<Page />)
+  await user.keyboard('{Enter}')
+  expect(card().getByText('How challenging should I make it?')).toBeInTheDocument()
+  expect(card().getByRole('button', { name: /^Adaptive/ })).toHaveFocus()
+  await user.keyboard('{Enter}')
+  expect(card().getByRole('button', { name: /^Start interview/ })).toHaveFocus()
+})
+
 test('keyboard: starting the interview moves focus to the answer box, not the page', async () => {
   const user = userEvent.setup()
   window.history.replaceState(null, '', '/mock-interviews/new')
