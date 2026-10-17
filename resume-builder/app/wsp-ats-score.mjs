@@ -144,22 +144,18 @@ export function scoreFindings(ats, review) {
   return found.filter((finding) => finding.problem).slice(0, 24)
 }
 
-// The chat message for a Fix: one finding, or all of them ("Fix resume with AI"); the generic request when nothing is
-// flagged. Quality findings travel only as data (scoreFindings): the Coach treats the student's own words as facts it
-// may use, and an AI finding's suggestions are not the student's facts. ATS misses are the app's own wording about the
-// student's text (for example the standard headings to use), so they are spelled out. "Fix all issues" also tells the
-// Coach a longer answer is expected (its short-reply limit would otherwise reject a reply covering several findings),
-// and "flagged in my resume checks" lets it remove what a finding says to remove (coach_edits.removal_findings).
-export function fixPrompt(findings) {
-  const ats = findings
-    .filter((finding) => finding.source === 'ats')
-    .map((finding) => `\n- ${finding.label}: ${finding.problem}`.slice(0, 240))
-    .join('')
-  if (findings.length === 1)
-    return `Fix the ${findings[0].label ? `“${findings[0].label}” ` : ''}problem flagged in my resume checks, using only my existing facts (remove the item if the check says to), and keep everything else as it is.${ats}`
-  return findings.length
-    ? `Fix all issues flagged in my resume checks, using only my existing facts; remove what they say to remove. Keep transaction ownership intact and flag anything that needs my input.${ats}`
-    : 'Fix this resume now. Improve the writing, formatting and page fit using only my existing facts. Keep all content and transaction ownership intact. Apply supported improvements and flag anything that needs my input.'
+// The chat message for a Fix: one finding ("Fix resume with AI" sends them one at a time), or the generic request when
+// nothing is flagged. Quality findings travel only as data (scoreFindings): the Coach treats the student's own words as
+// facts it may use, and an AI finding's suggestions are not the student's facts. ATS misses are the app's own wording
+// about the student's text (for example the standard headings to use), so they are spelled out. "flagged in my resume
+// checks" lets the Coach remove what a finding says to remove (coach_edits.removal_findings). In "Fix resume with AI"
+// (noQuestions) the Coach makes the part of the fix those facts support instead of asking; the run lists the rest.
+export function fixPrompt([finding], { noQuestions = false } = {}) {
+  if (!finding)
+    return 'Fix this resume now. Improve the writing, formatting and page fit using only my existing facts. Keep all content and transaction ownership intact. Apply supported improvements and flag anything that needs my input.'
+  const ats =
+    finding.source === 'ats' ? `\n- ${finding.label}: ${finding.problem}`.slice(0, 240) : ''
+  return `Fix the ${finding.label ? `“${finding.label}” ` : ''}problem flagged in my resume checks, using only my existing facts (remove the item if the check says to), and keep everything else as it is.${noQuestions ? ' Don’t ask me anything: make every improvement those facts support now, even if it only partly fixes the problem, and add no new numbers or claims.' : ''}${ats}`
 }
 
 const CRITERIA = {

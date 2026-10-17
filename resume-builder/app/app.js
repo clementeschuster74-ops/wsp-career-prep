@@ -56,6 +56,7 @@ let storageError;
 let analysisStateToken;
 // The AI quality review beside the ATS score (/api/quality-review): it runs after a pause in editing.
 let qualityReview = null;
+let fixAllRun = null;
 let qualityStateToken;
 let qualityError = "";
 let qualityController = null;
@@ -2458,6 +2459,7 @@ async function nameCoachConversation(chat, resumeId) {
 
 function stopCoachForNavigation(resumeId = store.current().id) {
   const session = coachSession(resumeId);
+  if (fixAllRun) fixAllRun.stopped = true;
   if (coachController) {
     coachController.abort();
     coachController = null;
@@ -2991,12 +2993,13 @@ function renderCoach({ scrollToLatest = false } = {}) {
     </fieldset></div>`;
   const streamingText = coachStreams.get(session);
   if (streamingText) markup += `<article class="coach-message assistant" data-coach-stream aria-label="AI response" aria-busy="true"><div class="coach-rich-text" inert>${coachReplyMarkup({ content: streamingText })}</div></article>`;
+  const progress = fixAllRun && status.state === "loading" ? `Fixing ${fixAllRun.at} of ${fixAllRun.total}…` : status.text;
   if (status.state === "loading" && !streamingText) {
-    markup += `<div class="coach-status coach-run-progress" data-state="loading"><span class="coach-spinner" aria-hidden="true"></span><span>${escapeHtml(status.text)}</span></div>`;
+    markup += `<div class="coach-status coach-run-progress" data-state="loading"><span class="coach-spinner" aria-hidden="true"></span><span>${escapeHtml(progress)}</span></div>`;
   } else if (status.text && !["ok", "loading"].includes(status.state)) markup += `<p class="coach-status" role="status" data-state="${escapeHtml(status.state)}">${escapeHtml(status.text)}</p>`;
   // Announce progress and success without duplicating the change card visually.
   const responseStatus = $("#coach-response-status");
-  const announcement = ["loading", "ok"].includes(status.state) ? status.text : "";
+  const announcement = ["loading", "ok"].includes(status.state) ? progress : "";
   if (responseStatus.textContent !== announcement) responseStatus.textContent = announcement;
   // Keep the transcript mounted during unrelated resume renders and while reading history.
   if (coachMarkup !== markup || changedResume) {
@@ -3238,7 +3241,6 @@ async function sendCoachMessage({ retry = false, mode = "auto", prompt = "", voi
   els.coachVoiceState.hidden = true;
   setStatus(els.coachVoiceState, "");
   const preservedDraft = (retry || prompt) && composerAtStart.trim() !== content ? composerAtStart : "";
-  if (applyAutomatically) selectPreviewNode(RESUME_ROOT_ID);
   const resume = deepClone(store.current());
   const stateToken = store.stateToken();
   const selectionId = selectedPreviewNodeId || RESUME_ROOT_ID;
@@ -3305,7 +3307,11 @@ async function sendCoachMessage({ retry = false, mode = "auto", prompt = "", voi
     const reply = result.reply || result.message || result.content;
     if (typeof reply !== "string" || !reply.trim()) throw new Error("Coach returned an empty response. Try again.");
     if (reply.length > 6000) throw new Error("Coach returned a response that was too long. Try again.");
-    if (applyAutomatically && result.proposal?.changes.some(change => !["replace-field", "set-formatting", "reorder"].includes(change.kind))) {
+    // Automatic edits keep the structure; a Fix may also remove the item its finding says to remove, or the section
+    // holding only that item (both checked server-side).
+    const findingRemoval = change => findings.length === 1 && (change.kind === "remove-item" || change.kind === "delete-section"
+      && resume.sections.find(section => section.id === change.targetId)?.entries?.map(entry => entry.id).join() === findings[0].nodeId);
+    if (applyAutomatically && result.proposal?.changes.some(change => !["replace-field", "set-formatting", "reorder"].includes(change.kind) && !findingRemoval(change))) {
       throw new Error("This draft changes the resume’s structure. Nothing was applied. Ask Coach for a specific edit instead.");
     }
     bootstrap.ai.status = result.context?.status || "Request succeeded";
@@ -3617,7 +3623,58 @@ function fixWithAi(findings, { applyAutomatically = false } = {}) {
   selectPreviewNode(only && findNode(store.current(), only) ? only : RESUME_ROOT_ID);
   selectTab("ai");
   openCoachConversation();
-  void sendCoachMessage({ mode: "chat", applyAutomatically, prompt: fixPrompt(findings), findings });
+  return sendCoachMessage({ mode: "chat", applyAutomatically, prompt: fixPrompt(findings, { noQuestions: applyAutomatically }), findings });
+}
+
+// "Fix resume with AI": the first eight findings one at a time through the single Fix, applying each change the
+// Coach's check passes (Undo restores) and moving on after an item it can't change or that fails. The Coach makes what
+// the existing facts support without asking; the summary lists what changed, what needs the student's facts (also a
+// partial fix whose reply names a missing fact) and what failed. A finding on a field this run already changed is left
+// for the next check; Stop or leaving the chat ends the run. The score and quality review refresh once, at the end.
+async function fixAllWithAi() {
+  const findings = currentFindings().slice(0, 8);
+  if (!findings.length) return void fixWithAi([], { applyAutomatically: true });
+  if (fixAllRun || coachController || activeDictation || store.current().documentRef || !coachEditsAllowed()) return;
+  const session = coachSession(), resumeId = store.current().id;
+  const run = fixAllRun = { at: 0, total: findings.length, stopped: false };
+  const changed = [], needsInput = [], failed = [], later = [], touched = new Set();
+  try {
+    for (const finding of findings) {
+      if (run.stopped || session !== coachSession() || store.current().id !== resumeId) break;
+      run.at += 1;
+      if (touched.has(`${finding.nodeId}:${finding.field}`) || finding.nodeId && !findNode(store.current(), finding.nodeId)) { later.push(finding); continue; }
+      const start = session.messages.length;
+      await fixWithAi([finding], { applyAutomatically: true });
+      const reply = session.messages.slice(start).findLast(message => message.role === "assistant");
+      if (reply?.applied) {
+        const applied = reply.proposal.changes.filter(change => reply.appliedChangeIds.includes(change.id));
+        changed.push(...applied.map(change => change.kind !== "reorder" ? coachChangeDescription(change)
+          : change.targetId === resumeId ? "Reordered sections" : `Reordered ${nodeName(change.targetId)}`));
+        for (const change of applied) touched.add(`${change.targetId}:${change.field}`);
+        if (/\?|\b(?:add|share|need|needs|tell me)\b/i.test(reply.content)) needsInput.push(finding);
+      } else if (!run.stopped) (reply && !["error", "warn"].includes(session.status.state) ? needsInput : failed).push(finding);
+      // A skipped item puts its request back in the composer for a retry; the run moves on instead.
+      if (session.draft === fixPrompt([finding], { noQuestions: true })) session.draft = "";
+      session.retryContent = "";
+      renderCoach();
+    }
+  } finally {
+    fixAllRun = null;
+    if (session === coachSession()) {
+      const list = items => items.map(item => `\n- ${item}`).join("");
+      const finding = item => `${item.label ? `${item.label}: ` : ""}${item.problem}`;
+      const stopped = run.at < run.total || run.stopped ? `Stopped after ${run.at} of ${run.total}. ` : "";
+      session.messages.push({ role: "assistant", content: [
+        `${stopped}${changed.length ? `Changed ${changed.length} item${changed.length === 1 ? "" : "s"}. Undo restores each one.` : "Nothing changed."}${list(changed)}`,
+        needsInput.length ? `Needs your own facts:${list(needsInput.map(finding))}` : "",
+        failed.length ? `Couldn’t fix here, so try Fix with AI on each:${list(failed.map(finding))}` : "",
+        later.length ? `Already changed in this run, so check again before fixing:${list(later.map(finding))}` : "",
+      ].filter(Boolean).join("\n\n") });
+      session.status = { text: `${stopped}${changed.length} changed, ${needsInput.length + failed.length + later.length} left for you.`, state: "ok" };
+      renderCoach({ scrollToLatest: true });
+    }
+    runAnalysis();
+  }
 }
 
 function renderScoreShortcut({ failed = false } = {}) {
@@ -3699,7 +3756,7 @@ function syncReviewFixControl() {
     : coachPermission === "read-only" ? "Enable edits in Coach permissions to use AI fixes."
     : !bootstrap?.ai?.configured ? `${AI_OFF} Fix flagged items in the editor.`
     : bootstrap.ai.renderer?.available === false ? "Page rendering is unavailable. Restart the local server."
-    : coachController || activeDictation ? "Finish the current Coach request or recording first." : "";
+    : coachController || activeDictation || fixAllRun ? "Finish the current Coach request or recording first." : "";
   // AI off: one note (under Assess) replaces both AI actions; no disabled buttons.
   const aiOff = !bootstrap?.ai?.configured;
   button.hidden = aiOff;
@@ -3957,7 +4014,7 @@ async function runJobMatch(resume, stateToken, signal) {
 }
 
 async function runAnalysis({ announce = false } = {}) {
-  if (store.current()?.documentRef || docsWorkspace?.active()) return;
+  if (store.current()?.documentRef || docsWorkspace?.active() || fixAllRun) return;
   clearTimeout(analysisTimer);
   scheduleQualityReview();
   // Startup shows the library first: check the resume that is opened, not the one behind it.
@@ -7594,7 +7651,7 @@ function bindStaticEvents() {
     target?.click(); target?.focus(); target?.scrollIntoView({block: "nearest", inline: "nearest"});
   });
   $("#review-assess").addEventListener("click", assessCurrentResume);
-  $("#review-with-ai").addEventListener("click", () => fixWithAi(currentFindings(), { applyAutomatically: true }));
+  $("#review-with-ai").addEventListener("click", () => fixAllWithAi());
   els.fixAllConsistency.addEventListener("click", () => applyConsistencyFindings(analysis?.consistency?.findings || []));
   els.consistencyList.addEventListener("click", (event) => {
     if (event.target.closest("[data-consistency-retry]")) {
@@ -7658,7 +7715,7 @@ function bindStaticEvents() {
     const ai = event.target.closest("[data-issue-ai]");
     if (ai) openBulletCoach(ai.dataset.issueAi);
     const fix = event.target.closest("[data-finding-fix]");
-    if (fix) fixWithAi(currentFindings().filter(finding => finding.id === fix.dataset.findingFix));
+    if (fix && !fixAllRun) fixWithAi(currentFindings().filter(finding => finding.id === fix.dataset.findingFix));
   });
   els.jobResults.addEventListener("click", (event) => {
     const target = event.target.closest("[data-issue-node]");
@@ -7872,6 +7929,7 @@ function bindStaticEvents() {
   });
   resizeCoachInput();
   els.coachSend?.addEventListener("click", () => {
+    if (fixAllRun) fixAllRun.stopped = true;
     if (coachController) coachController.abort();
     else sendCoachMessage();
   });

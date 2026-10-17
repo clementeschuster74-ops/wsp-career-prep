@@ -1,41 +1,55 @@
 // Installed inside the copied application's init, using its existing state owners.
-export function installWorkspaceNavigation({ docsWorkspace, crmWorkspace, store, flushFields, openResumeLibrary, cancelVoice, reportError }) {
-  let revision = 0;
-  let pending = Promise.resolve();
-  let returnToLibrary = true;
-  const currentView = () => document.body.dataset.appSection === 'crm' ? 'networking' : 'resume';
-  window.addEventListener('wsp-resume-navigate', event => {
-    const { view, requestId } = event.detail || {};
-    if (!['resume', 'networking'].includes(view) || !Number.isSafeInteger(requestId)) return;
-    const requestRevision = ++revision;
+export function installWorkspaceNavigation({
+  docsWorkspace,
+  crmWorkspace,
+  store,
+  flushFields,
+  openResumeLibrary,
+  cancelVoice,
+  reportError,
+}) {
+  let revision = 0
+  let pending = Promise.resolve()
+  let returnToLibrary = true
+  const currentView = () => (document.body.dataset.appSection === 'crm' ? 'networking' : 'resume')
+  window.addEventListener('wsp-resume-navigate', (event) => {
+    const { view, requestId } = event.detail || {}
+    if (!['resume', 'networking'].includes(view) || !Number.isSafeInteger(requestId)) return
+    const requestRevision = ++revision
     const run = async () => {
-      if (requestRevision !== revision) return;
+      if (requestRevision !== revision) return
       try {
         if (view !== currentView()) {
-          const library = document.getElementById('resume-library-dialog');
-          if ([...document.querySelectorAll('dialog[open]')].some(dialog => dialog !== library)) {
-            throw new Error('Finish or close the open form before switching workspaces. Your draft is unchanged.');
+          const library = document.getElementById('resume-library-dialog')
+          if ([...document.querySelectorAll('dialog[open]')].some((dialog) => dialog !== library)) {
+            throw new Error(
+              'Finish or close the open form before switching workspaces. Your draft is unchanged.',
+            )
           }
           if (view === 'networking') {
-            cancelVoice();
+            cancelVoice()
             await docsWorkspace.navigate(async () => {
-              if (await flushFields() === false) throw new Error('Finish the current edit before opening Networking.');
-              await store.saveNow();
-              if (requestRevision !== revision) return;
-              returnToLibrary = library.open;
-              crmWorkspace.show();
-            });
+              if ((await flushFields()) === false)
+                throw new Error('Finish the current edit before opening Networking.')
+              await store.saveNow()
+              if (requestRevision !== revision) return
+              returnToLibrary = library.open
+              crmWorkspace.show()
+            })
           } else {
-            crmWorkspace.hide();
-            if (returnToLibrary) openResumeLibrary();
-            window.dispatchEvent(new Event('resize'));
+            crmWorkspace.hide()
+            if (returnToLibrary) openResumeLibrary()
+            window.dispatchEvent(new Event('resize'))
           }
         }
       } catch (error) {
-        if (requestRevision === revision) reportError(error);
+        if (requestRevision === revision) reportError(error)
       }
-      if (requestRevision === revision) window.dispatchEvent(new CustomEvent('wsp-resume-view', { detail: { view: currentView(), requestId } }));
-    };
-    pending = pending.then(run, run);
-  });
+      if (requestRevision === revision)
+        window.dispatchEvent(
+          new CustomEvent('wsp-resume-view', { detail: { view: currentView(), requestId } }),
+        )
+    }
+    pending = pending.then(run, run)
+  })
 }

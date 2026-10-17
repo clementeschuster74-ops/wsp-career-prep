@@ -283,15 +283,16 @@ turn carries.
   quality grade and never changes the number. It sees the resume text and the parser's read-back
   (the parsed text and every miss, contact details masked like every Resume AI request) and returns
   ratings, spelling and up to eight findings tied to a field (moved to the field whose text they
-  quote when the model names the wrong one). "Fix with AI" on a miss or finding, and "Fix resume
-  with AI" for all of them, send those findings to the Resume Coach as `findings`, which proposes
-  edits through the usual check and apply flow (`runtime/resume/ai_service.py` `_coach_findings`).
-  The chat message never quotes an AI finding (the Coach treats the student's words as facts it may
-  use); only the app's own ATS wording is spelled out (`resume-builder/ats-score.mjs` `fixPrompt`).
-  A Fix may remove an item a finding says to remove (`coach_edits.removal_findings`, from
-  `scripts/resume-score.patch`). A whole-resume Fix on a weak resume can still end with nothing
-  changed when the drafts keep rewriting skills or summary rows the student never supplied values
-  for; the single-item Fix is the reliable path.
+  quote when the model names the wrong one). "Fix with AI" on a miss or finding sends it to the
+  Resume Coach as `findings`, which proposes edits through the usual check and apply flow
+  (`runtime/resume/ai_service.py` `_coach_findings`). The chat message never quotes an AI finding
+  (the Coach treats the student's words as facts it may use); only the app's own ATS wording is
+  spelled out (`resume-builder/ats-score.mjs` `fixPrompt`). A Fix may remove an item a finding says
+  to remove (`coach_edits.removal_findings`, from `scripts/resume-score.patch`). "Fix resume with
+  AI" (`fixAllWithAi` in `resume-builder/app/app.js`) runs the first eight findings one at a time
+  through that same Fix, applies each change the check passes (one Undo each), skips the rest and a
+  finding on a field it already changed, shows "Fixing 2 of 6…", ends with one summary (changed,
+  needs your facts) and refreshes the score and quality review once; Stop ends it early.
 - **QA agents** (`npm run qa`): a simulated student and a judge, both on the expert model, run real
   drills and study sessions; check mock interviews by hand. Compare a model change with
   `DRILL_MODEL=<candidate>`.
