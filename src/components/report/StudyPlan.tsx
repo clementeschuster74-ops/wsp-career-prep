@@ -23,8 +23,8 @@ import { navigate, useLocation } from '@/lib/router'
 import { PAGE_PATH, PLAN_PATH, TEST_PATH } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 
-// The study plan on Progress, under the interview date in This week: the way in to the placement
-// test, then the plan's current week, with the whole plan in a dialog (at /progress?plan).
+// The study plan on Home, under the interview date in This week: the way in to the placement
+// test, then the plan's current week, with the whole plan in a dialog (at /home?plan).
 
 const link =
   'text-left text-ink underline decoration-card-border-hover underline-offset-4 transition-colors hover:decoration-ink'

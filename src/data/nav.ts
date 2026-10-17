@@ -1,6 +1,6 @@
 import {
   FileText,
-  BookOpen,
+  BookMarked,
   UsersRound,
   House,
   LibraryBig,
@@ -61,7 +61,7 @@ export const PAGES: { id: Page; label: string; icon: LucideIcon; blurb: string }
   {
     id: 'books',
     label: 'Books',
-    icon: BookOpen,
+    icon: BookMarked,
     blurb: 'Your book library is empty.',
   },
 ]

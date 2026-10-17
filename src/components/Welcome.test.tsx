@@ -71,7 +71,7 @@ test('first open: landing, name, role, interview date, then Home', async () => {
     screen.getByText('Preparing for Private Equity. Interview on Fri, Nov 20, 2099.'),
   ).toBeInTheDocument()
   expect(stored('learner')).toEqual({ name: 'Mary Ann', declined: false })
-  await user.click(screen.getByRole('button', { name: /Go to Progress/ }))
+  await user.click(screen.getByRole('button', { name: /Go to Home/ }))
   expect(inApp()).toBeInTheDocument()
 })
 
@@ -88,7 +88,7 @@ test('Back returns a step with the answer kept; Skip and Not sure yet are rememb
   expect(heading()).toHaveTextContent(/^You’re set\.$/)
   expect(stored('learner')).toEqual({ name: '', declined: true })
   expect(stored('goals').interviewDate).toBeNull()
-  await user.click(screen.getByRole('button', { name: /Go to Progress/ }))
+  await user.click(screen.getByRole('button', { name: /Go to Home/ }))
   unmount()
   sessionStorage.clear()
   open()
