@@ -150,17 +150,14 @@ function Overview() {
           >
             {returning ? 'Welcome back' : 'Welcome'}, {first}
           </h1>
-          <p className="mt-1 text-[14px] text-card-body">
-            Preparing for {role}
-            {days !== null && days >= 0 && (
-              <>
-                {' · '}
-                {days === 0
-                  ? 'interview today'
-                  : `interview in ${days} ${days === 1 ? 'day' : 'days'}`}
-              </>
-            )}
-          </p>
+          {/* The role is on the picker beside it; this says how long is left */}
+          {days !== null && days >= 0 && (
+            <p className="mt-1 text-[14px] text-card-body">
+              {days === 0
+                ? 'Interview today'
+                : `Interview in ${days} ${days === 1 ? 'day' : 'days'}`}
+            </p>
+          )}
         </div>
         <div className="flex items-end gap-1 max-[700px]:w-full">
           <div className="min-w-0 max-[700px]:flex-1">
