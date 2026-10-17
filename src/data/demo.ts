@@ -12,7 +12,7 @@ import { syllabusFor } from './syllabus'
 import { midSentence } from '@/lib/utils'
 
 // Demo progress, for people reviewing the prototype: a made-up student partway through preparing
-// for the role, so the Report Card, Your list's filters, For you and the sidebar have something to
+// for the role, so Home, the question filters, For you and the sidebar have something to
 // show. Built from the role's list, so it fits whichever role is picked. It replaces the browser's
 // progress (Reset clears it). Deterministic: the same role always gets the same history.
 //
@@ -48,7 +48,7 @@ function drill(x: Question, scores: number[], daysAgo: number): DrillRecord {
 }
 
 export function loadDemoProgress(role: Role) {
-  // Technical topics only, as the Report Card lists them
+  // Technical topics only, as Home's By topic lists them
   const list = yourList(role).filter((t) => t.topic !== BEHAVIORAL_CHAPTER)
   const [t1, t2, t3, t4] = list.map((t) => [...t.always, ...t.usually])
   const drills: Record<string, DrillRecord> = {}

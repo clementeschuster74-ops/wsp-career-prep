@@ -5,7 +5,7 @@ import { bandOf } from './questionMeta'
 import type { QuestionInfo as Question } from './questionIndex'
 import { yourList, type ListTopic } from './relevance'
 
-// The Report Card: how ready the student is for a role, from how they've drilled.
+// Readiness: how ready the student is for a role, from how they've drilled (Home's level).
 //
 // Readiness rests on the role's always- and often-asked questions (see data/relevance; the list
 // Questions opens on), not everything that might come up. Two things are measured on them, and

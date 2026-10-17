@@ -12,7 +12,7 @@ import { askTierOf, inPrep, type AskTier } from './relevance'
 // technical only, or behavioral only, optionally narrowed to topics), a source (everything, or the
 // student's own lists: what needs work, starred, not tried yet), difficulty, and length. Questions
 // come from the role's list (see data/relevance), always-asked ones most often, so an interview tests
-// what the Question Bank and Report Card point to. A source or topic that runs short tops up with
+// what Questions and Home point to. A source or topic that runs short tops up with
 // list questions first, then the rest of the bank.
 
 export const BEHAVIORAL = BEHAVIORAL_CHAPTER

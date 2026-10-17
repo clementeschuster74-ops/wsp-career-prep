@@ -272,8 +272,11 @@ export function placeLabel(path: string | null | undefined) {
   // Questions opens on Drills; an old Your list link is All questions now
   const list = new URLSearchParams(query).get('list')
   if (list === 'drills' || (!list && !query)) return 'Drills'
-  return (
-    { mine: 'My questions', sets: 'Sets', set: 'Sets', teasers: 'Brain Teasers' }[list] ??
-    'All questions'
-  )
+  const named: Record<string, string> = {
+    mine: 'My questions',
+    sets: 'Sets',
+    set: 'Sets',
+    teasers: 'Brain Teasers',
+  }
+  return named[list ?? ''] ?? 'All questions'
 }

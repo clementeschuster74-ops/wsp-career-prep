@@ -13,8 +13,8 @@ import { currentUrl } from '@/lib/router'
 import { movedHome, PAGE_PATH } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 
-// A landing moment before the app, once per tab, when it opens on Progress (a deep link, a
-// Progress link with a query, or a reload mid-task goes straight in). A new student gets the
+// A landing moment before the app, once per tab, when it opens on Home (a deep link, a
+// Home link with a query, or a reload mid-task goes straight in). A new student gets the
 // landing, then a short setup: name, role and interview date, one at a time. Anyone who has used
 // the app before gets a welcome back, by name if they gave one.
 const SEEN = 'welcomed'
@@ -383,7 +383,7 @@ function RoleStep({ back, onNext }: { back: ReactNode; onNext: () => void }) {
   )
 }
 
-// The interview date, the same one Progress counts down to (lib/goals), saved the same way (so a
+// The interview date, the same one Home counts down to (lib/goals), saved the same way (so a
 // study plan is rebuilt for it); optional, and Not sure yet clears it.
 function DateStep({ back, onNext }: { back: ReactNode; onNext: () => void }) {
   const goals = useGoals()
@@ -413,7 +413,7 @@ function DateStep({ back, onNext }: { back: ReactNode; onNext: () => void }) {
         <label htmlFor="interview-date">When is your interview?</label>
       </h1>
       <p id="interview-date-hint" className={cn(subline, 'mt-4')}>
-        Progress counts down to it, and the placement test plans your weeks around it.
+        Home counts down to it, and the placement test plans your weeks around it.
       </p>
       <input
         id="interview-date"
@@ -462,7 +462,7 @@ function Done({ name, back, onEnter }: { name: string; back: ReactNode; onEnter:
           onClick={onEnter}
           className={cn(primaryButton, big, 'gap-2')}
         >
-          Go to Progress
+          Go to Home
           <ArrowRight className="size-4" strokeWidth={2} />
         </button>
       </Actions>

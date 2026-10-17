@@ -35,7 +35,7 @@ import { suggestionsFor, type Suggestion } from './suggestions'
 // asking, one question at a time, in a card docked above the composer (not the role: it comes from
 // the app's setting, and can be changed through Adjust setup or by saying so); a suggested interview
 // arrives with them filled in and goes straight to "Ready to begin?". Clicking an option moves on
-// instantly; anything the student says in their own words goes to Claude, which turns it into
+// instantly; anything the student says in their own words goes to the AI, which turns it into
 // changes to the setup. The app always decides what to ask next. The role here is for this
 // interview only; it doesn't change the app's "Preparing for" setting.
 
@@ -385,7 +385,7 @@ export function MockCoordinator({
       answer: answered(picked.join(', ')),
     })
 
-  // In their own words, in the composer: Claude turns it into setup changes.
+  // In their own words, in the composer: the AI turns it into setup changes.
   const say = async (message: string) => {
     if (!activeRef.current || busyRef.current) return
     busyRef.current = true
@@ -687,7 +687,7 @@ export function MockCoordinator({
 
 // The setup conversation: the student's messages, the coordinator's (a line, then a note), and each
 // question answered from its card. A question itself shows only in its card (and, once answered,
-// with its answer), so it's never on screen twice; voice and Claude still get it from the turn.
+// with its answer), so it's never on screen twice; voice and the AI still get it from the turn.
 export function SetupThread({ turns }: { turns: SetupTurn[] }) {
   return (
     <>
