@@ -287,6 +287,26 @@ test('study files reach the tutor fenced as the student’s material, capped, wi
   expect(input.match(/<file name=/g)).toHaveLength(3)
 })
 
+test('the tutor gives the full answer or says where the student is on request, and calls drills drills', async () => {
+  vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+  const fetch = vi.fn().mockImplementation(() => reply({ reply: 'Ok.', current: 'a', updates: [] }))
+  vi.stubGlobal('fetch', fetch)
+  await sessionTurn({
+    lesson: { title: 'Terminal Value', intro: 'Two methods.' },
+    syllabus: [{ id: 'a', title: 'Gordon growth', goal: 'Explain it.' }],
+    status: {},
+    current: 'a',
+    focus: null,
+    history: [],
+    text: 'Just tell me.',
+  })
+  const system: string = JSON.parse(fetch.mock.calls[0][1].body).messages[0].content
+  expect(system).toContain('If the student asks for the answer outright')
+  expect(system).toContain('If the student asks where they are')
+  expect(system).toContain('answering a question for a score is called a drill')
+  expect(system).not.toMatch(/practic/i)
+})
+
 test('a tutor repeating an earlier question is asked again; short check-ins may repeat', async () => {
   vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
   const loop = 'Right. Now, what is the difference between operating income and EBITDA?'
