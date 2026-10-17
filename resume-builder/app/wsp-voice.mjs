@@ -29,13 +29,13 @@ var i = {
 	busy: "Voice is busy right now. Try again in a few minutes.",
 	network: "Couldn't reach voice. Check your connection and try again.",
 	provider: "Voice couldn't start. Try again, or keep typing."
-}, o = 120, s = .02, c = .05, l = class extends Error {
+}, o = 120, s = .02, c = s / 2, l = 1200, u = 3e3, d = .05, f = 3e4, p = 5e3, m = 15e3, h = "Your browser is holding back the coach’s sound. Tap anywhere to turn it on.", g = class extends Error {
 	code;
 	constructor(e, t) {
 		super(t), this.code = e;
 	}
-}, u = null;
-function d(e, t, n) {
+}, _ = null;
+function v(e, t, n) {
 	let r = e.at(-1);
 	return r?.role === t ? [...e.slice(0, -1), {
 		role: t,
@@ -45,14 +45,14 @@ function d(e, t, n) {
 		text: n
 	}];
 }
-function f(e, t) {
+function y(e, t) {
 	if (!e) return 0;
 	e.getFloatTimeDomainData(t);
 	let n = 0;
 	for (let e of t) n += e * e;
 	return Math.min(1, Math.sqrt(n / t.length) * 4);
 }
-var p = class {
+var b = class {
 	snap = {
 		status: "idle",
 		muted: !1,
@@ -79,8 +79,12 @@ var p = class {
 	startedAt = 0;
 	lastActivity = 0;
 	speakingUntil = 0;
+	awaitingUntil = 0;
 	pending = 0;
-	heardUpTo = 0;
+	droppedTimer = 0;
+	startTimer = 0;
+	heardTurn = 0;
+	heardChars = 0;
 	queue = Promise.resolve();
 	opening = "";
 	inputLevel = 0;
@@ -116,7 +120,7 @@ var p = class {
 	}
 	async start(e = "") {
 		if (this.live || this.snap.status === "connecting" || this.snap.status === "closing") return;
-		u && u !== this && u.end("replaced"), u = this, this.opening = e.trim(), this.heardUpTo = 0;
+		_ && _ !== this && _.end("replaced"), _ = this, this.opening = e.trim(), this.heardTurn = this.heardChars = 0;
 		let t = ++this.starts;
 		this.set({
 			status: "connecting",
@@ -129,18 +133,24 @@ var p = class {
 			closeReason: null
 		});
 		try {
-			let e = this.options.stream ?? await navigator.mediaDevices.getUserMedia({ audio: !0 }).catch(() => {
-				throw new l("microphone", "Microphone access is needed for voice. Allow it in the browser and try again.");
+			let e = this.options.stream ?? await navigator.mediaDevices.getUserMedia({ audio: {
+				echoCancellation: !0,
+				noiseSuppression: !0,
+				autoGainControl: !0
+			} }).catch(() => {
+				throw new g("microphone", "Microphone access is needed for voice. Allow it in the browser and try again.");
 			});
 			if (t !== this.starts || this.getSnapshot().status !== "connecting") return e.getTracks().forEach((e) => e.stop());
-			this.mic = e, e.getAudioTracks().forEach((e) => e.enabled = !this.snap.muted), this.context = new AudioContext(), this.input = this.analyse(this.mic);
+			this.mic = e, e.getAudioTracks().forEach((e) => e.enabled = !this.snap.muted), this.context = new AudioContext(), this.context.resume().catch(() => void 0), this.input = this.analyse(this.mic);
 			let n = this.peer = new RTCPeerConnection();
 			this.audio = new Audio(), this.audio.autoplay = !0, n.addEventListener("track", ({ track: e }) => {
 				if (this.peer !== n || !this.audio) return;
 				let t = new MediaStream([e]);
-				this.audio.srcObject = t, this.audio.play().catch(() => void 0), this.output = this.analyse(t);
+				this.audio.srcObject = t, this.playAudio(), this.output = this.analyse(t);
 			}), n.addEventListener("connectionstatechange", () => {
-				n.connectionState === "failed" && this.peer === n && this.fail(new l("network", "The voice connection dropped. Try again."));
+				if (this.peer !== n) return;
+				let e = () => this.fail(new g("network", "The voice connection dropped. Try again."));
+				clearTimeout(this.droppedTimer), n.connectionState === "failed" ? e() : n.connectionState === "disconnected" && (this.droppedTimer = window.setTimeout(e, p));
 			});
 			for (let e of this.mic.getAudioTracks()) n.addTrack(e, this.mic);
 			let r = this.channel = n.createDataChannel("oai-events");
@@ -149,12 +159,12 @@ var p = class {
 					this.onEvent(JSON.parse(e));
 				} catch {}
 			}), r.addEventListener("close", () => {
-				this.channel === r && this.snap.status !== "ended" && this.finish();
+				this.channel === r && this.snap.status !== "ended" && (this.snap.status === "closing" ? this.finish() : this.fail(new g("network", "The voice connection dropped. Try again.")));
 			}), await n.setLocalDescription(await n.createOffer());
 			let o = new AbortController();
 			this.requests.add(o);
 			try {
-				await m(n, o.signal);
+				await x(n, o.signal);
 			} finally {
 				this.requests.delete(o);
 			}
@@ -163,22 +173,24 @@ var p = class {
 				sdp: n.localDescription?.sdp,
 				mode: this.options.mode ?? "chat"
 			}).catch(() => {
-				throw new l("network", a.network);
+				throw new g("network", a.network);
 			});
 			if (!s.ok) {
 				let e = s.status === 404 ? "not-configured" : typeof c?.error?.code == "string" && Object.hasOwn(i, c.error.code) ? i[c.error.code] : "provider";
-				throw new l(e, a[e]);
+				throw new g(e, a[e]);
 			}
 			if (this.peer !== n) return;
-			let u = c?.transport?.sdp;
-			if (typeof u != "string" || !u.trim() || u.length > 6e4) throw new l("provider", a.provider);
+			let l = c?.transport?.sdp;
+			if (typeof l != "string" || !l.trim() || l.length > 6e4) throw new g("provider", a.provider);
 			await n.setRemoteDescription({
 				type: "answer",
-				sdp: u
-			});
+				sdp: l
+			}), this.startTimer = window.setTimeout(() => {
+				this.peer === n && this.snap.status === "connecting" && this.fail(new g("network", a.network));
+			}, m);
 		} catch (e) {
 			if (t !== this.starts) return;
-			this.fail(e instanceof l ? e : new l("provider", a.provider));
+			this.fail(e instanceof g ? e : new g("provider", a.provider));
 		}
 	}
 	setMuted(e) {
@@ -192,7 +204,7 @@ var p = class {
 		}] }), this.send("session.thinking.append", {
 			delegation_id: null,
 			content: `The candidate typed: ${t}`
-		}), this.heardUpTo = this.snap.transcript.length, this.answer(null, t));
+		}), this.markHeard(), this.answer(null, t));
 	}
 	end(e = "user", t = !1) {
 		if (this.snap.status !== "ended" && this.snap.status !== "error" && this.snap.status !== "idle") {
@@ -217,15 +229,15 @@ var p = class {
 		switch (e.type) {
 			case "session.started":
 				if (this.ticker) return;
-				this.startedAt = this.lastActivity = Date.now(), this.ticker = window.setInterval(() => this.tick(), 100), this.set({ status: "listening" }), this.opening && this.send("session.commentary.append", {
+				clearTimeout(this.startTimer), this.startedAt = this.lastActivity = Date.now(), this.ticker = window.setInterval(() => this.tick(), 100), this.set({ status: "listening" }), this.opening && (this.send("session.commentary.append", {
 					delegation_id: null,
 					content: this.opening
-				});
+				}), this.awaitingUntil = Date.now() + u);
 				break;
 			case "session.input_transcript.delta":
 			case "session.output_transcript.delta":
 				if (typeof e.delta != "string" || e.delta.length > 16e3) return;
-				this.lastActivity = Date.now(), this.set({ transcript: d(this.snap.transcript, e.type.includes("input") ? "user" : "assistant", e.delta) });
+				this.lastActivity = Date.now(), this.set({ transcript: v(this.snap.transcript, e.type.includes("input") ? "user" : "assistant", e.delta) });
 				break;
 			case "session.delegation.created":
 				if (typeof e.delegation?.id != "string" || !e.delegation.id || e.delegation.id.length > 200) return;
@@ -249,7 +261,7 @@ var p = class {
 			try {
 				t = await (this.delegate ? this.relay(r) : this.ask()) || t;
 			} catch {}
-			n === this.starts && (this.pending--, this.lastActivity = Date.now(), this.send("session.commentary.append", {
+			n === this.starts && (this.pending--, this.lastActivity = Date.now(), this.awaitingUntil = Date.now() + u, this.send("session.commentary.append", {
 				delegation_id: e,
 				content: t
 			}));
@@ -286,20 +298,48 @@ var p = class {
 		}
 	}
 	heard() {
-		let e = this.snap.transcript, t = e.slice(this.heardUpTo).filter((e) => e.role === "user").map((e) => e.text.trim()).join(" ").trim();
-		return this.heardUpTo = e.length, t;
+		let e = this.snap.transcript.flatMap((e, t) => e.role === "user" && t >= this.heardTurn ? [e.text.slice(t === this.heardTurn ? this.heardChars : 0).trim()] : []).filter(Boolean).join(" ");
+		return this.markHeard(), e;
+	}
+	markHeard() {
+		let e = this.snap.transcript;
+		this.heardTurn = Math.max(0, e.length - 1), this.heardChars = e.at(-1)?.text.length ?? 0;
 	}
 	async relay(e) {
-		return e ? (await this.delegate(e)).slice(0, 1800) : "I didn't catch that. Could you say it again?";
+		if (!e) return "I didn't catch that. Could you say it again?";
+		let t, n = new Promise((e, n) => {
+			t = setTimeout(() => n(/* @__PURE__ */ Error("The coach took too long")), f);
+		});
+		try {
+			return (await Promise.race([this.delegate(e), n])).slice(0, 1800);
+		} finally {
+			clearTimeout(t);
+		}
+	}
+	playAudio() {
+		let e = this.audio;
+		e && (this.context?.resume().catch(() => void 0), e.play().then(() => {
+			this.audio === e && this.snap.error?.code === "audio" && this.set({ error: null });
+		}, () => {
+			this.audio === e && (this.set({ error: {
+				code: "audio",
+				message: h
+			} }), document.addEventListener("click", () => this.playAudio(), {
+				once: !0,
+				capture: !0
+			}));
+		}));
 	}
 	tick() {
 		let e = Date.now();
-		this.inputLevel = f(this.input, this.buffer), this.outputLevel = f(this.output, this.buffer), this.outputLevel > s && (this.speakingUntil = e + 400);
-		let t = e < this.speakingUntil;
-		if ((t || this.pending || !this.snap.muted && this.inputLevel > c) && (this.lastActivity = e), e - this.startedAt > this.maxMs) return this.end("limit");
+		this.inputLevel = y(this.input, this.buffer), this.outputLevel = y(this.output, this.buffer);
+		let t = this.snap.status === "speaking";
+		this.outputLevel > (t ? c : s) && (this.speakingUntil = e + l, this.awaitingUntil = 0);
+		let n = e < this.speakingUntil;
+		if ((n || this.pending || this.snap.muted || this.inputLevel > d) && (this.lastActivity = e), e - this.startedAt > this.maxMs) return this.end("limit");
 		if (!this.snap.notice && e - this.startedAt > this.maxMs - o * 1e3 && this.set({ notice: "About 2 minutes left in this voice session" }), e - this.lastActivity > this.idleMs) return this.end("idle");
-		let n = t ? "speaking" : this.pending ? "thinking" : "listening";
-		this.live && n !== this.snap.status && this.set({ status: n });
+		let r = n ? "speaking" : this.pending || e < this.awaitingUntil ? "thinking" : "listening";
+		this.live && r !== this.snap.status && this.set({ status: r });
 	}
 	fail(e) {
 		this.snap.status !== "ended" && (e.code === "not-configured" && Date.now() + 6e4, this.release(), this.set({
@@ -311,62 +351,65 @@ var p = class {
 		}));
 	}
 	finish() {
-		this.release(), this.set({ status: "ended" });
+		this.release(), this.set({
+			status: "ended",
+			error: this.snap.error?.code === "audio" ? null : this.snap.error
+		});
 	}
 	release() {
 		this.starts++;
 		for (let e of this.requests) e.abort();
-		this.requests.clear(), this.queue = Promise.resolve(), clearInterval(this.ticker), this.ticker = 0, clearTimeout(this.closeTimer), this.mic?.getTracks().forEach((e) => e.stop());
+		this.requests.clear(), this.queue = Promise.resolve(), clearInterval(this.ticker), this.ticker = 0, clearTimeout(this.closeTimer), clearTimeout(this.droppedTimer), clearTimeout(this.startTimer), this.awaitingUntil = 0, this.mic?.getTracks().forEach((e) => e.stop());
 		let e = this.channel, t = this.peer;
-		this.channel = null, this.peer = null, e?.close(), t?.close(), this.context?.close().catch(() => void 0), this.audio && (this.audio.srcObject = null), this.peer = this.channel = this.mic = this.audio = this.context = this.input = this.output = null, this.pending = 0, this.inputLevel = this.outputLevel = 0, u === this && (u = null);
+		this.channel = null, this.peer = null, e?.close(), t?.close(), this.context?.close().catch(() => void 0), this.audio && (this.audio.srcObject = null), this.peer = this.channel = this.mic = this.audio = this.context = this.input = this.output = null, this.pending = 0, this.inputLevel = this.outputLevel = 0, _ === this && (_ = null);
 	}
 };
-function m(e, t) {
+function x(e, t) {
 	return new Promise((n, r) => {
 		let i = () => {
 			clearTimeout(s), e.removeEventListener("icegatheringstatechange", o), t.removeEventListener("abort", a);
 		}, a = () => {
-			i(), r(new l("network", "Voice could not connect. Try again."));
+			i(), r(new g("network", "Voice could not connect. Try again."));
 		}, o = () => {
 			e.iceGatheringState === "complete" && (i(), n());
 		}, s = setTimeout(a, 1e4);
 		e.addEventListener("icegatheringstatechange", o), t.addEventListener("abort", a, { once: !0 }), t.aborted ? a() : o();
 	});
 }
-typeof window < "u" && (window.addEventListener("pagehide", () => u?.end("hidden", !0)), document.addEventListener("visibilitychange", () => {
-	document.visibilityState === "hidden" && u?.end("hidden");
+typeof window < "u" && (window.addEventListener("pagehide", () => _?.end("hidden", !0)), document.addEventListener("visibilitychange", () => {
+	document.visibilityState === "hidden" && _?.end("hidden");
 }));
 //#endregion
 //#region src/lib/orb.ts
-var h = {
+var S = {
 	speaking: [2.9, 3],
 	listening: [1, 1],
 	thinking: [2, 1]
 };
-function g(e, t) {
-	let [n, r] = h[t];
+function C(e, t) {
+	let [n, r] = S[t];
 	for (let t of e.getAnimations?.({ subtree: !0 }) ?? []) t.updatePlaybackRate(t.effect.target === e ? n : r);
 }
 //#endregion
 //#region src/components/questions/Orb.css?inline
-var _ = ".orb{background:radial-gradient(circle at 50% 18%,#2a55e0 0%,#3b6cf2 38%,#7ea2f7 70%,#cfdcfd 100%);border-radius:9999px;width:100%;height:100%;position:relative;overflow:hidden;box-shadow:inset 0 -18px 40px #ffffff59}.orb-cloud{filter:blur(6px);background:radial-gradient(closest-side,#ffffffe6,#fff0);border-radius:9999px;position:absolute}.orb-cloud-a{width:75%;height:45%;animation:9s ease-in-out infinite orb-drift-a;top:50%;left:-10%}.orb-cloud-b{width:60%;height:55%;animation:11s ease-in-out infinite orb-drift-b;top:35%;right:-12%}.orb-cloud-c{width:55%;height:30%;animation:13s ease-in-out infinite reverse orb-drift-a;bottom:-8%;left:25%}@property --orb-t{syntax:\"<number>\";inherits:false;initial-value:0}@property --orb-base{syntax:\"<number>\";inherits:false;initial-value:.98}@property --orb-swell{syntax:\"<number>\";inherits:false;initial-value:.03}.orb{scale:calc(var(--orb-base) + var(--orb-t) * var(--orb-swell));transition:--orb-base .3s ease-out,--orb-swell .3s ease-out,opacity .3s ease-out;animation:3.2s ease-in-out infinite orb-breathe}.orb-speaking{--orb-base:1;--orb-swell:.05}.orb-thinking{opacity:.85}@keyframes orb-drift-a{0%,to{transform:translate(0)rotate(0)}50%{transform:translate(14%,-12%)rotate(12deg)}}@keyframes orb-drift-b{0%,to{transform:translate(0)rotate(0)}50%{transform:translate(-16%,10%)rotate(-10deg)}}@keyframes orb-breathe{50%{--orb-t:1}}@media (prefers-reduced-motion:reduce){.orb,.orb-cloud{animation:none!important}}", v = {
+var w = ".orb{background:radial-gradient(circle at 50% 18%,#2a55e0 0%,#3b6cf2 38%,#7ea2f7 70%,#cfdcfd 100%);border-radius:9999px;width:100%;height:100%;position:relative;overflow:hidden;box-shadow:inset 0 -18px 40px #ffffff59}.orb-cloud{filter:blur(6px);background:radial-gradient(closest-side,#ffffffe6,#fff0);border-radius:9999px;position:absolute}.orb-cloud-a{width:75%;height:45%;animation:9s ease-in-out infinite orb-drift-a;top:50%;left:-10%}.orb-cloud-b{width:60%;height:55%;animation:11s ease-in-out infinite orb-drift-b;top:35%;right:-12%}.orb-cloud-c{width:55%;height:30%;animation:13s ease-in-out infinite reverse orb-drift-a;bottom:-8%;left:25%}@property --orb-t{syntax:\"<number>\";inherits:false;initial-value:0}@property --orb-base{syntax:\"<number>\";inherits:false;initial-value:.98}@property --orb-swell{syntax:\"<number>\";inherits:false;initial-value:.03}.orb{scale:calc(var(--orb-base) + var(--orb-t) * var(--orb-swell));transition:--orb-base .3s ease-out,--orb-swell .3s ease-out,opacity .3s ease-out;animation:3.2s ease-in-out infinite orb-breathe}.orb-speaking{--orb-base:1;--orb-swell:.05}.orb-thinking{opacity:.85}@keyframes orb-drift-a{0%,to{transform:translate(0)rotate(0)}50%{transform:translate(14%,-12%)rotate(12deg)}}@keyframes orb-drift-b{0%,to{transform:translate(0)rotate(0)}50%{transform:translate(-16%,10%)rotate(-10deg)}}@keyframes orb-breathe{50%{--orb-t:1}}.orb-level{transform:scale(calc(1 + var(--orb-level,0) * .07));border-radius:9999px}@media (prefers-reduced-motion:reduce){.orb,.orb-cloud{animation:none!important}.orb-level{outline:0 solid color-mix(in srgb, currentColor 35%, transparent);outline-offset:3px;transform:none}.orb-level[data-state=speaking]{outline-width:2px}.orb-level[data-state=thinking]{outline-width:2px;outline-style:dotted}}", T = {
 	connecting: "connecting",
 	listening: "listening",
 	speaking: "speaking",
 	thinking: "thinking",
 	ended: "idle",
 	error: "idle"
-}, y = class extends e {
+}, E = class extends e {
 	start(e, t) {
 		if (e !== "live") return super.start(e, t);
 		if (this.voice || this.controller.signal.aborted) return;
 		this.mode = e;
-		let n = this.voice = new p({ mode: "resume" }), { signal: r } = this.controller;
+		let n = this.voice = new b({ mode: "resume" }), { signal: r } = this.controller;
 		n.setDelegate((e) => (this.onTranscript("user", e), this.onToolCall("edit_resume", {
 			signal: r,
 			userText: e
 		}).then(({ reply: e }) => e || "", (e) => e.message).then((e) => e.replace(/[*_#`>|]+/g, "")))), n.subscribe(() => {
-			let { status: e, error: t } = n.getSnapshot(), r = v[e];
+			let { status: e, error: t } = n.getSnapshot(), r = T[e];
 			r && r !== this.phase && (r === "idle" && (clearInterval(this.meter), this.controller.abort()), this.state(r), t && this.onError(t.message));
 		}), this.meter = setInterval(() => this.onLevel(this.phase === "listening" ? n.level() : 0, 0), 100), n.start();
 	}
@@ -383,15 +426,15 @@ var _ = ".orb{background:radial-gradient(circle at 50% 18%,#2a55e0 0%,#3b6cf2 38
 		this.voice ? this.voice.end("user", !0) : super.cancel();
 	}
 };
-function b(e) {
-	document.head.append(Object.assign(document.createElement("style"), { textContent: _ }));
+function D(e) {
+	document.head.append(Object.assign(document.createElement("style"), { textContent: w }));
 	let t = document.createElement("div");
 	t.innerHTML = "<span class=\"orb-cloud orb-cloud-a\"></span><span class=\"orb-cloud orb-cloud-b\"></span><span class=\"orb-cloud orb-cloud-c\"></span>", e.replaceChildren(t);
 	let n;
 	return {
 		update(e) {
 			let r = e === "speaking" ? "speaking" : ["listening", "disabled"].includes(e) ? "listening" : "thinking";
-			r !== n && (t.className = `orb orb-${n = r}`, g(t, r));
+			r !== n && (t.className = `orb orb-${n = r}`, C(t, r));
 		},
 		destroy() {
 			t.remove();
@@ -399,4 +442,4 @@ function b(e) {
 	};
 }
 //#endregion
-export { y as VoiceSession, b as mountVoiceOrb, t as voiceSupported };
+export { E as VoiceSession, D as mountVoiceOrb, t as voiceSupported };
