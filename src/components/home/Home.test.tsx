@@ -61,7 +61,7 @@ test('Home shows the path as a strip of five stages that opens Your path', async
   expect(window.location.hash).toBe('#core')
 })
 
-test('Your path: five stages, the one you’re on open, each item opening its sealed drill from Home', async () => {
+test('Your path: five stages, the one you’re on open, each item opening its sealed drill that returns to Your path', async () => {
   setRole(IB)
   vi.stubGlobal(
     'fetch',
@@ -88,7 +88,7 @@ test('Your path: five stages, the one you’re on open, each item opening its se
   const url = new URL(window.location.href)
   expect(url.pathname).toMatch(/^\/questions\/ACC-/)
   expect(url.searchParams.get('set')).toBe('core:accounting')
-  expect(url.searchParams.get('from')).toBe('/home')
+  expect(url.searchParams.get('from')).toBe('/home/path')
   expect(url.searchParams.get('drill')).toBe('1')
 })
 

@@ -266,7 +266,7 @@ export function placeLabel(path: string | null | undefined) {
   if (!path) return 'Questions'
   const [pathname, query = ''] = path.split('?')
   const page = pageOf(pathname)
-  if (page === 'report-card') return 'Home'
+  if (page === 'report-card') return pathname === PATH_PATH ? 'Your path' : 'Home'
   if (page === 'coaching')
     return pathname.length > PAGE_PATH.coaching.length + 1 ? 'Study session' : 'Study sessions'
   if (page === 'mock-interviews') return 'Mock interviews'
