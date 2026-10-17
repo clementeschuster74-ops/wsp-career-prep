@@ -12,7 +12,8 @@ import type { OrbState } from '@/lib/orb'
 
 export type LiveVoiceStatus =
   'idle' | 'connecting' | 'listening' | 'speaking' | 'thinking' | 'closing' | 'ended' | 'error'
-export type LiveVoiceErrorCode = 'microphone' | 'not-configured' | 'busy' | 'network' | 'provider'
+export type LiveVoiceErrorCode =
+  'microphone' | 'not-configured' | 'busy' | 'network' | 'provider' | 'audio'
 export type LiveVoiceEndReason = 'user' | 'idle' | 'limit' | 'hidden' | 'replaced'
 export interface LiveTurn {
   role: 'user' | 'assistant'
@@ -43,7 +44,7 @@ export interface LiveVoiceOptions {
 }
 
 // The gateway's codes. A missing, rejected or used-up key all mean voice can't run on this server.
-type ServerError = Exclude<LiveVoiceErrorCode, 'microphone'>
+type ServerError = Exclude<LiveVoiceErrorCode, 'microphone' | 'audio'>
 const SERVER_ERRORS: Record<string, ServerError> = {
   VOICE_NOT_CONFIGURED: 'not-configured',
   VOICE_ACCESS: 'not-configured',
@@ -63,12 +64,26 @@ const SERVER_MESSAGES: Record<ServerError, string> = {
 let unavailableUntil = 0
 export const voiceUnavailable = () => Date.now() < unavailableUntil
 // Sized for a full mock interview: a 60-minute interview that runs long is never cut off, but a
-// forgotten session still ends. Candidates pause to think, and muting keeps the session alive.
+// forgotten session still ends. Candidates pause to think, and muting keeps the session alive
+// (muted time counts as activity; only silence with the mic open runs the idle clock down).
 export const MAX_SESSION_SECONDS = 75 * 60
 export const IDLE_SECONDS = 5 * 60
 const HEADS_UP_SECONDS = 2 * 60
 const SPEAKING_LEVEL = 0.02
+// Once speaking, a quieter tail (a soft word ending, a breath) still holds it...
+const HOLDING_LEVEL = SPEAKING_LEVEL / 2
+// ...and so does a pause between sentences, so the status doesn't flicker to Listening.
+const SPEAKING_HOLD_MS = 1200
+// A reply is on its way to the speaker: Thinking holds this long, or until the audio starts.
+const AUDIO_WAIT_MS = 3000
 const TALKING_LEVEL = 0.05
+// A delegate (the screen's own turn) that never answers must not wedge the conversation.
+const DELEGATE_MS = 30_000
+// A dropped connection gets this long to come back; a session that never starts, this long.
+const DROPPED_MS = 5000
+const START_MS = 15_000
+const AUDIO_BLOCKED = 'Your browser is holding back the coach’s sound. Tap anywhere to turn it on.'
+export const LEFT_PAGE = 'Voice ended because you left the page.'
 
 class VoiceFailure extends Error {
   readonly code: LiveVoiceErrorCode
@@ -132,8 +147,14 @@ export class LiveVoice {
   private startedAt = 0
   private lastActivity = 0
   private speakingUntil = 0
+  private awaitingUntil = 0
   private pending = 0
-  private heardUpTo = 0
+  private droppedTimer = 0
+  private startTimer = 0
+  // What of the transcript was already handed to a turn: turns before heardTurn, and the first
+  // heardChars characters of heardTurn (later words merge into the same turn).
+  private heardTurn = 0
+  private heardChars = 0
   private queue: Promise<void> = Promise.resolve()
   private opening = ''
   private inputLevel = 0
@@ -185,7 +206,7 @@ export class LiveVoice {
     // oxlint-disable-next-line typescript/no-this-alias -- the tab-wide one-session registry
     current = this
     this.opening = opening.trim()
-    this.heardUpTo = 0
+    this.heardTurn = this.heardChars = 0
     const start = ++this.starts
     this.set({
       status: 'connecting',
@@ -200,12 +221,16 @@ export class LiveVoice {
     try {
       const mic =
         this.options.stream ??
-        (await navigator.mediaDevices.getUserMedia({ audio: true }).catch(() => {
-          throw new VoiceFailure(
-            'microphone',
-            'Microphone access is needed for voice. Allow it in the browser and try again.',
-          )
-        }))
+        (await navigator.mediaDevices
+          .getUserMedia({
+            audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+          })
+          .catch(() => {
+            throw new VoiceFailure(
+              'microphone',
+              'Microphone access is needed for voice. Allow it in the browser and try again.',
+            )
+          }))
       // While the browser asked for the microphone, the session may have ended or been restarted
       // (never start a session nobody is in), or the mic muted (the new track starts muted).
       if (start !== this.starts || this.getSnapshot().status !== 'connecting')
@@ -213,6 +238,9 @@ export class LiveVoice {
       this.mic = mic
       mic.getAudioTracks().forEach((track) => (track.enabled = !this.snap.muted))
       this.context = new AudioContext()
+      // Created after an await, so on iPhone it starts suspended (silent levels, no sound). Not
+      // awaited: a refused resume can stay pending until a tap, which playAudio retries.
+      void this.context.resume().catch(() => undefined)
       this.input = this.analyse(this.mic)
       const peer = (this.peer = new RTCPeerConnection())
       this.audio = new Audio()
@@ -221,12 +249,18 @@ export class LiveVoice {
         if (this.peer !== peer || !this.audio) return
         const stream = new MediaStream([track])
         this.audio!.srcObject = stream
-        void this.audio!.play().catch(() => undefined)
+        this.playAudio()
         this.output = this.analyse(stream)
       })
       peer.addEventListener('connectionstatechange', () => {
-        if (peer.connectionState === 'failed' && this.peer === peer)
+        if (this.peer !== peer) return
+        const dropped = () =>
           this.fail(new VoiceFailure('network', 'The voice connection dropped. Try again.'))
+        clearTimeout(this.droppedTimer)
+        if (peer.connectionState === 'failed') dropped()
+        // A blip (a network switch) often heals itself; a connection that stays down does not.
+        else if (peer.connectionState === 'disconnected')
+          this.droppedTimer = window.setTimeout(dropped, DROPPED_MS)
       })
       for (const track of this.mic.getAudioTracks()) peer.addTrack(track, this.mic)
       // The event channel must exist before the offer.
@@ -240,7 +274,10 @@ export class LiveVoice {
         }
       })
       channel.addEventListener('close', () => {
-        if (this.channel === channel && this.snap.status !== 'ended') this.finish()
+        if (this.channel !== channel || this.snap.status === 'ended') return
+        // Closing on our own end is expected; closing under a live session is a lost connection.
+        if (this.snap.status === 'closing') this.finish()
+        else this.fail(new VoiceFailure('network', 'The voice connection dropped. Try again.'))
       })
       await peer.setLocalDescription(await peer.createOffer())
       const gathering = new AbortController()
@@ -274,6 +311,11 @@ export class LiveVoice {
       if (typeof sdp !== 'string' || !sdp.trim() || sdp.length > 60_000)
         throw new VoiceFailure('provider', SERVER_MESSAGES.provider)
       await peer.setRemoteDescription({ type: 'answer', sdp })
+      // session.started should follow within seconds; never leave "Connecting…" up forever.
+      this.startTimer = window.setTimeout(() => {
+        if (this.peer === peer && this.snap.status === 'connecting')
+          this.fail(new VoiceFailure('network', SERVER_MESSAGES.network))
+      }, START_MS)
     } catch (error) {
       if (start !== this.starts) return
       this.fail(
@@ -299,7 +341,7 @@ export class LiveVoice {
       delegation_id: null,
       content: `The candidate typed: ${typed}`,
     })
-    this.heardUpTo = this.snap.transcript.length
+    this.markHeard()
     void this.answer(null, typed)
   }
 
@@ -335,11 +377,14 @@ export class LiveVoice {
     switch (event.type) {
       case 'session.started':
         if (this.ticker) return
+        clearTimeout(this.startTimer)
         this.startedAt = this.lastActivity = Date.now()
         this.ticker = window.setInterval(() => this.tick(), 100)
         this.set({ status: 'listening' })
-        if (this.opening)
+        if (this.opening) {
           this.send('session.commentary.append', { delegation_id: null, content: this.opening })
+          this.awaitingUntil = Date.now() + AUDIO_WAIT_MS
+        }
         break
       case 'session.input_transcript.delta':
       case 'session.output_transcript.delta':
@@ -399,6 +444,8 @@ export class LiveVoice {
       if (generation !== this.starts) return
       this.pending--
       this.lastActivity = Date.now()
+      // Until the reply's audio starts, the coach is still thinking, not waiting on the student.
+      this.awaitingUntil = Date.now() + AUDIO_WAIT_MS
       this.send('session.commentary.append', { delegation_id: delegationId, content })
     }
     this.queue = this.queue.then(run)
@@ -441,36 +488,77 @@ export class LiveVoice {
 
   // Study and mock: what the candidate said since the last turn.
   private heard() {
-    const turns = this.snap.transcript
-    const said = turns
-      .slice(this.heardUpTo)
-      .filter((turn) => turn.role === 'user')
-      .map((turn) => turn.text.trim())
+    const said = this.snap.transcript
+      .flatMap((turn, index) =>
+        turn.role === 'user' && index >= this.heardTurn
+          ? [turn.text.slice(index === this.heardTurn ? this.heardChars : 0).trim()]
+          : [],
+      )
+      .filter(Boolean)
       .join(' ')
-      .trim()
-    this.heardUpTo = turns.length
+    this.markHeard()
     return said
+  }
+
+  private markHeard() {
+    const turns = this.snap.transcript
+    this.heardTurn = Math.max(0, turns.length - 1)
+    this.heardChars = turns.at(-1)?.text.length ?? 0
   }
 
   // ...goes to the screen's own turn, whose reply is what voice says.
   private async relay(said: string) {
     if (!said) return "I didn't catch that. Could you say it again?"
-    return (await this.delegate!(said)).slice(0, 1800)
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => reject(new Error('The coach took too long')), DELEGATE_MS)
+    })
+    try {
+      return (await Promise.race([this.delegate!(said), timeout])).slice(0, 1800)
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+
+  // Plays the coach's audio. A browser may refuse until the student touches the page (iPhone):
+  // say so, and try again on the next tap, which also wakes a suspended audio context.
+  private playAudio() {
+    const audio = this.audio
+    if (!audio) return
+    void this.context?.resume().catch(() => undefined)
+    audio.play().then(
+      () => {
+        if (this.audio === audio && this.snap.error?.code === 'audio') this.set({ error: null })
+      },
+      () => {
+        if (this.audio !== audio) return
+        this.set({ error: { code: 'audio', message: AUDIO_BLOCKED } })
+        document.addEventListener('click', () => this.playAudio(), { once: true, capture: true })
+      },
+    )
   }
 
   private tick() {
     const now = Date.now()
     this.inputLevel = rms(this.input, this.buffer)
     this.outputLevel = rms(this.output, this.buffer)
-    if (this.outputLevel > SPEAKING_LEVEL) this.speakingUntil = now + 400
+    const speakingNow = this.snap.status === 'speaking'
+    if (this.outputLevel > (speakingNow ? HOLDING_LEVEL : SPEAKING_LEVEL)) {
+      this.speakingUntil = now + SPEAKING_HOLD_MS
+      this.awaitingUntil = 0 // the reply's audio has started
+    }
     const speaking = now < this.speakingUntil
-    if (speaking || this.pending || (!this.snap.muted && this.inputLevel > TALKING_LEVEL))
+    if (speaking || this.pending || this.snap.muted || this.inputLevel > TALKING_LEVEL)
       this.lastActivity = now
     if (now - this.startedAt > this.maxMs) return this.end('limit')
     if (!this.snap.notice && now - this.startedAt > this.maxMs - HEADS_UP_SECONDS * 1000)
       this.set({ notice: 'About 2 minutes left in this voice session' })
     if (now - this.lastActivity > this.idleMs) return this.end('idle')
-    const status = speaking ? 'speaking' : this.pending ? 'thinking' : 'listening'
+    const status = speaking
+      ? 'speaking'
+      : this.pending || now < this.awaitingUntil
+        ? 'thinking'
+        : 'listening'
     if (this.live && status !== this.snap.status) this.set({ status })
   }
 
@@ -483,7 +571,8 @@ export class LiveVoice {
 
   private finish() {
     this.release()
-    this.set({ status: 'ended' })
+    // A blocked-sound notice belongs to the session that just ended.
+    this.set({ status: 'ended', error: this.snap.error?.code === 'audio' ? null : this.snap.error })
   }
 
   private release() {
@@ -494,6 +583,9 @@ export class LiveVoice {
     clearInterval(this.ticker)
     this.ticker = 0
     clearTimeout(this.closeTimer)
+    clearTimeout(this.droppedTimer)
+    clearTimeout(this.startTimer)
+    this.awaitingUntil = 0
     this.mic?.getTracks().forEach((track) => track.stop())
     const channel = this.channel,
       peer = this.peer
@@ -556,7 +648,8 @@ export function useLiveVoice(options: LiveVoiceOptions & { delegate?: Delegate }
     voice.setDelegate(options.delegate)
   })
   const snapshot = useSyncExternalStore(voice.subscribe, voice.getSnapshot)
-  useEffect(() => () => voice.end(), [voice])
+  // Leaving the screen releases the microphone now, not after a graceful close.
+  useEffect(() => () => voice.end('user', true), [voice])
   return { voice, snapshot }
 }
 
@@ -583,8 +676,10 @@ export function useLiveComposer(mode: LiveVoiceMode, delegate?: (said: string) =
     onEndVoice: () => voice.end(),
     send: (text: string) => voice.sendText(text),
     status:
-      error?.message ??
+      // The blocked-sound notice is shown by the voice view, beside the orb.
+      (error?.code === 'audio' ? undefined : error?.message) ??
       notice ??
+      (status === 'ended' && snapshot.endReason === 'hidden' ? LEFT_PAGE : null) ??
       (status === 'connecting'
         ? 'Connecting voice…'
         : status === 'closing'
