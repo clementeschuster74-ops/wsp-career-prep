@@ -13,7 +13,7 @@ const app = read('../src/index.css'),
 const HEX = /#[0-9a-f]{3,8}\b/gi
 const blocks = (css) =>
   [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({
-    selector: selector.split(';').pop().trim(),
+    selector: selector.split(';').pop().trim().replace(/\s+/g, ' '),
     body,
   }))
 const declarations = (body) =>

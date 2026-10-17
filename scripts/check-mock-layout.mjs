@@ -88,7 +88,7 @@ try {
       const background = () => card.evaluate((el) => getComputedStyle(el).backgroundColor)
       assert.equal(
         await background(),
-        theme === 'dark' ? 'rgb(29, 42, 34)' : 'rgba(0, 0, 0, 0)',
+        theme === 'dark' ? 'rgb(34, 40, 48)' : 'rgba(0, 0, 0, 0)',
         'Dark recommendations are visible before hover; light styling stays unchanged',
       )
       if (theme === 'dark') {
@@ -110,7 +110,7 @@ try {
       )
       assert.equal(
         await background(),
-        theme === 'dark' ? 'rgb(40, 54, 46)' : 'rgb(237, 242, 239)',
+        theme === 'dark' ? 'rgb(42, 48, 55)' : 'rgb(238, 241, 244)',
         'Hover retains distinct feedback',
       )
       await page.mouse.move(0, 0)

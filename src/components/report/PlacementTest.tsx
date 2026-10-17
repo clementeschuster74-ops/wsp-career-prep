@@ -425,8 +425,11 @@ function Split({
       aria-hidden="true"
       className={cn('flex gap-0.5 overflow-hidden rounded-full bg-ink/10', className)}
     >
-      <span className="bg-meter" style={{ width: `${total ? (right / total) * 100 : 0}%` }} />
-      <span className="bg-meter/45" style={{ width: `${total ? (partly / total) * 100 : 0}%` }} />
+      <span className="bg-progress" style={{ width: `${total ? (right / total) * 100 : 0}%` }} />
+      <span
+        className="bg-progress/45"
+        style={{ width: `${total ? (partly / total) * 100 : 0}%` }}
+      />
     </span>
   )
 }
@@ -537,7 +540,7 @@ function Results({ test }: { test: Placement }) {
                       <Icon
                         className={cn(
                           'size-3.5',
-                          result === 'right' ? 'text-meter' : 'text-icon-muted',
+                          result === 'right' ? 'text-progress' : 'text-icon-muted',
                         )}
                         strokeWidth={2.5}
                       />

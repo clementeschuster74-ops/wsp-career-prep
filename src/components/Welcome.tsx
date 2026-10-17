@@ -537,7 +537,7 @@ function Return({ onEnter }: { onEnter: () => void }) {
           <>
             <Greeting lead="Welcome back" name={name} />
             <p className={cn(subline, 'mt-6')}>
-              {/* The role in green, as it shows when chosen */}
+              {/* The role in the brand color, as it shows when chosen */}
               Preparing for <span className="font-medium text-brand">{role}</span>.
             </p>
             <Actions>

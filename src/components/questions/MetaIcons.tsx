@@ -155,9 +155,9 @@ export const StarIcon = mark(
 export const TAG_UI = {
   mastered: {
     icon: CrownIcon,
-    color: 'text-brand',
+    color: 'text-progress',
     mark: 'text-mark-mastered',
-    tint: 'bg-brand-soft',
+    tint: 'bg-progress-soft',
     filled: true,
     hint: 'Questions you marked mastered',
   },

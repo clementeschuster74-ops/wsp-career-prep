@@ -240,7 +240,7 @@ function PlanRow({ item, onOpen }: { item: PlanItem; onOpen: () => void }) {
     >
       {item.done ? (
         <>
-          <Check className="size-3.5 shrink-0 text-meter" strokeWidth={2.5} />
+          <Check className="size-3.5 shrink-0 text-progress" strokeWidth={2.5} />
           <span className="sr-only">Done:</span>
         </>
       ) : (
