@@ -2320,7 +2320,7 @@ select {
     grid-template-columns: minmax(0, 1fr) auto;
     grid-template-rows: 44px auto;
     gap: 0 4px;
-    padding: 4px 0 14px;
+    padding: 4px 6px 14px;
   }
   .question-row-actions {
     grid-area: 1 / 2;
@@ -2352,6 +2352,7 @@ select {
   }
   .question-row-answer {
     margin-inline: 0;
+    padding-inline: 6px;
   }
   .role-picker {
     min-width: 0;
@@ -2454,6 +2455,35 @@ select {
   .answer-reveal {
     transition: none !important;
   }
+}
+
+/* Question rows: no full-width rules. A hairline, inset to the text, sits between rows and steps
+   aside for the hovered or open row (an open row is a card of its own). The focus ring is drawn on
+   the row's stretched link, so it follows the row's rounded corners. */
+.question-list > li {
+  position: relative;
+}
+.question-list > li:is([data-open]) {
+  margin-block: 4px;
+}
+.question-list > li + li::before {
+  content: '';
+  position: absolute;
+  inset: -1px 12px auto;
+  height: 1px;
+  background: var(--color-card-border);
+  transition: opacity var(--motion-feedback);
+}
+.question-list > li:is(:hover, [data-open]) + li::before,
+.question-list > li:is(:hover, [data-open])::before {
+  opacity: 0;
+}
+.question-row-summary > button:focus-visible {
+  outline: none;
+}
+.question-row-summary > button:focus-visible::after {
+  outline: 2px solid var(--color-focus);
+  outline-offset: -2px;
 }
 
 /* A question's study card (QuestionDetail): the question large and centered, the answer at a

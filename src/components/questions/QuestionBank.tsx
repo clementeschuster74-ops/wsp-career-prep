@@ -872,7 +872,7 @@ export function QuestionBank({
                       </span>
                     </div>
                   )}
-                  <ul className="question-list divide-y divide-card-border border-y border-card-border">
+                  <ul className="question-list">
                     {g.questions.map((x) => (
                       <QuestionRow
                         key={x.id}
