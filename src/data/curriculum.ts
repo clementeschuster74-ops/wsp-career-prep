@@ -164,3 +164,9 @@ export const priorityFor = (role: Role, chapter: Chapter): Priority =>
 const RANK: Record<Priority, number> = { high: 0, medium: 1, low: 2, varies: 3 }
 export const chaptersFor = (role: Role) =>
   [...CHAPTERS].sort((a, b) => RANK[priorityFor(role, a)] - RANK[priorityFor(role, b)])
+
+// Behavioral questions count toward a role's Behavioral readiness (data/behavioral), so Technical
+// readiness is measured on the other topics only.
+export const BEHAVIORAL_CHAPTER: Chapter = 'Behavioral / Practical Judgment'
+export const technicalChaptersFor = (role: Role): Chapter[] =>
+  chaptersFor(role).filter((c) => c !== BEHAVIORAL_CHAPTER)
