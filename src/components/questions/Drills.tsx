@@ -59,12 +59,14 @@ export function Drills({ onOpenLesson }: { onOpenLesson: (lessonId: string) => v
       replace: true,
     })
 
+  // One primary button on the page: the next step of the first category, in the role's order,
+  // with something left to do; every other set's button is secondary.
+  const lead = categories.find(({ topic }) => upNext(role, topic, drills, here))?.topic
   return (
     <ul aria-label="Categories" className="question-list @container mt-5">
       {categories.map(({ topic, sets, redo }) => {
         const open = opened === topic
-        // The category's next step is its main button
-        const next = upNext(role, topic, drills, here)
+        const next = topic === lead ? upNext(role, topic, drills, here) : null
         const panelId = `drills-${topicSlug(topic)}`
         return (
           <li
@@ -74,7 +76,12 @@ export function Drills({ onOpenLesson }: { onOpenLesson: (lessonId: string) => v
           >
             <div className="grid gap-x-6 gap-y-3 px-3 py-4 @[46rem]:grid-cols-[12rem_1fr_1fr_8.5rem] @[46rem]:items-center">
               <div className="flex items-center justify-between gap-3 @[46rem]:block">
-                <h2 className="text-[15px] leading-snug font-semibold text-ink-strong">{topic}</h2>
+                <h2
+                  title={CHAPTER_SHORT[topic] === topic ? undefined : topic}
+                  className="text-[15px] leading-snug font-semibold text-ink-strong"
+                >
+                  {CHAPTER_SHORT[topic]}
+                </h2>
                 <button
                   type="button"
                   aria-expanded={open}
