@@ -15,13 +15,15 @@ import {
 } from '@/data/questionMeta'
 
 // Every screen's address. Pages:
-//   /questions                  Question Bank list (filters in the query, below)
+//   /questions                  the Drills tab (also list=drills; a category opens with topic=)
+//   /questions?topic=valuation  All questions (filters in the query, below)
 //   /questions/ACC-12           one question (same query: the list it's stepping through)
 //   /questions?list=sets        the student's study sets; list=set&set=<id> one set, in its order
 //   /questions/ACC-12?set=core:accounting&from=/home   a sealed drill: the question in a named
 //                               set (see DrillSet), opened from `from`, so it is stepped through
 //                               alone and Back and Finish return there
 //   /questions?list=mine        the student's own questions (MY-1…), opened as /questions/MY-1?list=mine
+//   /questions?list=teasers     Brain Teasers (&game=group-it|order-up&day=2026-10-16, &week=<monday>)
 //   /sessions?topic=valuation   Study Sessions, on a topic tab
 //   /sessions/acc-fs-1          one study session
 //   /coach                      the AI Coach start screen; /ask is Ask's chat (the embedded Coach)
@@ -91,12 +93,17 @@ export const topicSlug = (t: Chapter | 'all') => (t === 'all' ? 'all' : TOPIC_SL
 export const topicFromSlug = (slug: string | null): Chapter | 'all' | null =>
   slug === 'all' ? 'all' : (slug && SLUG_TOPIC[slug]) || null
 
-// What the Question Bank list is showing. `yours` is the role's list (see data/relevance); a bare
-// /questions opens on it. On All questions `topic` is the topic shown (null when the URL doesn't
-// say, so a question link without one can default to the question's own topic); on your list it's
-// a topic filter, null for every topic.
+// What the Question Bank list is showing. A bare /questions opens on the Drills tab. On All
+// questions `topic` is the topic shown (null when the URL doesn't say, so a question link without
+// one can default to the question's own topic).
 export type QuestionView = {
+  // The role's list (always and often asked) is All questions on those two frequencies. Old
+  // list=yours links read as that; this only lets a caller ask for it by name.
   yours: boolean
+  // The Drills tab (list=drills), with `topic` the category opened.
+  drills?: boolean
+  // The Brain Teasers tab (list=teasers) and where it is.
+  teasers?: TeasersView | null
   // My questions (list=mine): the student's own, with no topic or filters.
   mine?: boolean
   topic: Chapter | 'all' | null
@@ -135,6 +142,7 @@ export type DrillSet =
   | { kind: 'lesson' | 'extra'; topic: Chapter; lesson: string }
   | { kind: 'starred' | 'story' | 'stories' }
 
+const YOURS: ListTier[] = ['always', 'usually']
 const SET_KINDS = ['core', 'depth', 'redo', 'lesson', 'extra', 'starred', 'story', 'stories']
 
 export function drillSetParam(s: DrillSet) {
@@ -156,6 +164,10 @@ export function parseDrillSet(raw: string | null): DrillSet | null {
 // A path inside the app, nothing a link could use to leave it.
 const appPath = (raw: string | null) => (raw && /^\/(?![/\\])/.test(raw) ? raw : null)
 
+// Where Brain Teasers is: a week of games, or one game on one day (see components/games).
+export type TeasersView = { game?: 'group-it' | 'order-up'; day?: string; week?: string }
+const GAME_IDS = ['group-it', 'order-up']
+
 // The options of a filter that are named, in their usual order. Options within a filter add up.
 const pick = <T extends string>(raw: string | null, allowed: readonly { id: T }[]) =>
   allowed.map((a) => a.id).filter((id) => raw?.split(',').includes(id))
@@ -164,17 +176,27 @@ export function readQuestionView(params: URLSearchParams): QuestionView {
   const list = params.get('list')
   // Without list=set, `set` names a drill's set; it carries its category, which a bare link needs.
   const drillSet = list === 'set' ? null : parseDrillSet(params.get('set'))
+  const tiers = pick(
+    params.get('tier')?.replace('must-know', 'always').replace('essential', 'usually') ?? null,
+    LIST_TIERS,
+  )
   return {
-    yours: list === 'yours',
+    yours: false,
+    drills: list === 'drills',
+    teasers:
+      list === 'teasers'
+        ? {
+            game: GAME_IDS.find((g) => g === params.get('game')) as TeasersView['game'],
+            day: params.get('day') ?? undefined,
+            week: params.get('week') ?? undefined,
+          }
+        : null,
     mine: list === 'mine',
     topic:
       topicFromSlug(params.get('topic')) ??
       (drillSet && 'topic' in drillSet ? drillSet.topic : null),
-    // Older links name the tiers must-know and essential.
-    tiers: pick(
-      params.get('tier')?.replace('must-know', 'always').replace('essential', 'usually') ?? null,
-      LIST_TIERS,
-    ),
+    // Older links name the tiers must-know and essential, and list=yours is those two.
+    tiers: list === 'yours' && !tiers.length ? YOURS : tiers,
     q: params.get('q') ?? '',
     difficulties: pick(params.get('difficulty'), DIFFICULTIES),
     // Older links name number ranges; each goes to the band holding most of it.
@@ -206,21 +228,21 @@ export const setsUrl = (set: string, number?: string) =>
 export function questionsUrl(view: QuestionView, number?: string, drill = false) {
   if (view.set != null) return setsUrl(view.set, number)
   if (view.mine) return `${PAGE_PATH['question-bank']}${number ? `/${number}` : ''}?list=mine`
+  // The tabs without a question: a bare /questions is Drills, so Drills says so only with a category.
+  const tab = view.teasers ? 'teasers' : view.drills ? 'drills' : null
+  if (tab) {
+    const t = view.teasers
+    const own = new URLSearchParams({ list: tab })
+    if (view.drills && view.topic && view.topic !== 'all') own.set('topic', topicSlug(view.topic))
+    for (const k of ['game', 'day', 'week'] as const) if (t?.[k]) own.set(k, t[k])
+    return `${PAGE_PATH['question-bank']}?${own}`
+  }
   const params = new URLSearchParams()
-  // Your list unfiltered is just /questions; filtered, or a question opened from it, says so.
-  const filtered =
-    !!view.topic ||
-    view.tiers.length > 0 ||
-    view.difficulties.length > 0 ||
-    view.scores.length > 0 ||
-    view.tags.length > 0 ||
-    view.starred ||
-    (!!view.sort && view.sort !== 'number')
-  if (view.yours && (number || filtered)) params.set('list', 'yours')
   // A drill's set already names its category.
   const setTopic = view.drillSet && 'topic' in view.drillSet ? view.drillSet.topic : null
   if (view.topic && view.topic !== setTopic) params.set('topic', topicSlug(view.topic))
-  if (view.tiers.length) params.set('tier', view.tiers.join(','))
+  const tiers = view.yours && !view.tiers.length ? YOURS : view.tiers
+  if (tiers.length) params.set('tier', tiers.join(','))
   if (view.q) params.set('q', view.q)
   if (view.difficulties.length) params.set('difficulty', view.difficulties.join(','))
   if (view.scores.length) params.set('score', view.scores.join(','))

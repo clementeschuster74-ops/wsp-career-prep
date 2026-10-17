@@ -1,5 +1,5 @@
 import userEvent from '@testing-library/user-event'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { chapterOf, questionByNumber } from '@/data/questions'
 import { QuestionDetail } from './QuestionDetail'
 
@@ -9,14 +9,16 @@ const renderWith = (lessons?: string[], number = 'ACC-5') => {
     <QuestionDetail
       list={[question]}
       index={0}
-      browsing={{ scope: 'Accounting', filters: [] }}
-      topic="Accounting"
-      listFor={() => [question]}
-      onSwitch={() => {}}
+      bank={{
+        browsing: { scope: 'Accounting', filters: [] },
+        topic: 'Accounting',
+        listFor: () => [question],
+        onSwitch: () => {},
+        onBack: () => {},
+        onTopic: () => {},
+      }}
       chapterOf={chapterOf}
       onGo={() => {}}
-      onBack={() => {}}
-      onTopic={() => {}}
       onOpenLesson={() => {}}
     />,
   )
@@ -67,14 +69,16 @@ const renderList = (onGo = vi.fn(), onTopic = vi.fn()) => {
     <QuestionDetail
       list={list}
       index={0}
-      browsing={{ scope: 'Accounting', filters: [] }}
-      topic="Accounting"
-      listFor={() => list}
-      onSwitch={() => {}}
+      bank={{
+        browsing: { scope: 'Accounting', filters: [] },
+        topic: 'Accounting',
+        listFor: () => list,
+        onSwitch: () => {},
+        onBack: () => {},
+        onTopic,
+      }}
       chapterOf={chapterOf}
       onGo={onGo}
-      onBack={() => {}}
-      onTopic={onTopic}
       onOpenLesson={() => {}}
     />,
   )
@@ -194,14 +198,14 @@ test('docked, the panel’s left edge resizes it from the keyboard and remembers
   vi.unstubAllGlobals()
 })
 
-test('the … menu is a keyboard menu: Leave a note, Add to set, then Report a problem', async () => {
+test('the … menu is a keyboard menu: Add note, Add to set, then Report a problem', async () => {
   const user = userEvent.setup()
   renderList()
   const more = screen.getByRole('button', { name: 'More actions' })
   more.focus()
   await user.keyboard('{Enter}')
   const menu = within(screen.getByRole('menu', { name: 'More actions' }))
-  expect(menu.getByRole('menuitem', { name: 'Leave a note' })).toHaveFocus()
+  expect(menu.getByRole('menuitem', { name: 'Add note' })).toHaveFocus()
   await user.keyboard('{Escape}')
   await waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument())
   expect(more).toHaveFocus()
@@ -213,19 +217,93 @@ test('the … menu is a keyboard menu: Leave a note, Add to set, then Report a p
   expect(screen.getByRole('dialog', { name: 'Report a problem with ACC-5' })).toBeInTheDocument()
 })
 
-test('a note is written in its own dialog, then shows with the answer', async () => {
-  const user = userEvent.setup()
-  renderList()
-  await user.click(screen.getByRole('button', { name: 'More actions' }))
-  await user.click(screen.getByRole('menuitem', { name: 'Leave a note' }))
-  const dialog = within(screen.getByRole('dialog', { name: 'Your note on ACC-5' }))
-  await user.type(dialog.getByRole('textbox', { name: 'Note' }), 'Use EBITDA margin')
-  await user.click(dialog.getByRole('button', { name: 'Save' }))
-  expect(screen.queryByRole('dialog', { name: 'Your note on ACC-5' })).not.toBeInTheDocument()
-  await user.click(screen.getByRole('button', { name: 'Reveal answer' }))
-  expect(screen.getByRole('region', { name: 'Your note' })).toHaveTextContent('Use EBITDA margin')
-  await user.click(screen.getByRole('button', { name: 'More actions' }))
-  expect(screen.getByRole('menuitem', { name: 'Edit your note' })).toBeInTheDocument()
+describe('the note', () => {
+  const user = () => userEvent.setup()
+  beforeEach(async () => {
+    const { resetProgress } = await import('@/data/progress')
+    resetProgress()
+  })
+  const open = async (u: ReturnType<typeof user>, name = 'Add note') => {
+    await u.click(screen.getByRole('button', { name: 'More actions' }))
+    await u.click(screen.getByRole('menuitem', { name }))
+    return screen.getByRole('dialog', { name: 'Note on ACC-5' })
+  }
+  // A browser's Escape on a modal dialog is its cancel event (jsdom doesn't send one)
+  const escape = () =>
+    fireEvent(
+      screen.getByRole('dialog', { name: 'Note on ACC-5' }),
+      new Event('cancel', { cancelable: true }),
+    )
+  const saved = async () => (await import('@/data/progress')).noteOf(questionByNumber('ACC-5')!.id)
+
+  test('opens in a panel on the question, with its number and text, focused on the field', async () => {
+    const u = user()
+    renderList()
+    const panel = within(await open(u))
+    expect(panel.getByRole('textbox', { name: 'Note' })).toHaveFocus()
+    expect(panel.getByText('ACC-5')).toBeInTheDocument()
+    expect(panel.getByText(questionByNumber('ACC-5')!.q)).toBeInTheDocument()
+    expect(
+      panel.getByText(/The AI Coach sees it when you practice this question/),
+    ).toBeInTheDocument()
+    // Saved as you type: no buttons for it
+    expect(panel.queryByRole('button', { name: /^(Save|Cancel)$/ })).not.toBeInTheDocument()
+    expect(panel.queryByRole('button', { name: 'Delete note' })).not.toBeInTheDocument()
+  })
+
+  test('autosaves after a pause, says so, and Escape closes it back on the menu button', async () => {
+    const u = user()
+    renderList()
+    const panel = within(await open(u))
+    await u.type(panel.getByRole('textbox', { name: 'Note' }), 'Use EBITDA margin')
+    expect(await saved()).toBeUndefined()
+    expect(panel.getByRole('status')).toHaveTextContent('')
+    // The pause is 400ms
+    await waitFor(async () => expect(await saved()).toBe('Use EBITDA margin'), { timeout: 2000 })
+    expect(panel.getByRole('status')).toHaveTextContent('Saved')
+    // What is typed in the last moments is kept when it closes
+    await u.type(panel.getByRole('textbox', { name: 'Note' }), '!')
+    escape()
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog', { name: 'Note on ACC-5' })).not.toBeInTheDocument(),
+    )
+    expect(await saved()).toBe('Use EBITDA margin!')
+    expect(screen.getByRole('button', { name: 'More actions' })).toHaveFocus()
+    // It shows with the answer, and the menu offers to edit it
+    await u.click(screen.getByRole('button', { name: 'Reveal answer' }))
+    expect(screen.getByRole('region', { name: 'Your note' })).toHaveTextContent(
+      'Use EBITDA margin!',
+    )
+    await u.click(screen.getByRole('button', { name: 'More actions' }))
+    expect(screen.getByRole('menuitem', { name: 'Edit note' })).toBeInTheDocument()
+  })
+
+  test('a note shows as a chip in the top row, previewing its first line, without changing the card', async () => {
+    const { setNote } = await import('@/data/progress')
+    const u = user()
+    renderList()
+    const card = screen.getByRole('article')
+    const frame = () => [card.className, ...[...card.children].map((c) => c.className)]
+    const before = frame()
+    expect(screen.queryByRole('button', { name: 'Edit note' })).not.toBeInTheDocument()
+    act(() => setNote(questionByNumber('ACC-5')!.id, 'First line\nSecond line'))
+    const chip = within(card.firstElementChild as HTMLElement).getByRole('button', {
+      name: 'Edit note',
+    })
+    expect(chip).toHaveAccessibleDescription('First line')
+    expect(frame()).toEqual(before)
+    // It opens the same panel, with the note in it
+    await u.click(chip)
+    const panel = within(screen.getByRole('dialog', { name: 'Note on ACC-5' }))
+    expect(panel.getByRole('textbox', { name: 'Note' })).toHaveValue('First line\nSecond line')
+    // Delete note clears it, and the chip goes
+    await u.click(panel.getByRole('button', { name: 'Delete note' }))
+    expect(await saved()).toBeUndefined()
+    expect(panel.getByRole('textbox', { name: 'Note' })).toHaveValue('')
+    expect(panel.queryByRole('button', { name: 'Delete note' })).not.toBeInTheDocument()
+    escape()
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Edit note' })).toBeNull())
+  })
 })
 
 test('the answer shows its framework and coaching tip; a behavioral one is how to answer', async () => {
@@ -257,7 +335,12 @@ test('a drilled question says how the last drill went, with every past attempt o
   })
   recordDrill(id, { verdict: 'almost', points: ['hit', 'hit', 'missed'] })
   renderWith()
-  expect(screen.getByText('Almost There last time.')).toBeInTheDocument()
+  // A chip in the card's top row; the one thing to work on is its description
+  const top = screen.getByRole('article').firstElementChild as HTMLElement
+  const chip = within(top)
+    .getByText(/^Almost There/)
+    .closest('[aria-describedby]')!
+  expect(chip).toHaveAccessibleDescription('One more clean run nails it.')
   await user.click(screen.getByRole('button', { name: 'Reveal answer' }))
   await user.click(screen.getByRole('button', { name: /^2 past attempts/ }))
   const past = within(screen.getByRole('region', { name: 'Past attempts' }))
@@ -267,4 +350,34 @@ test('a drilled question says how the last drill went, with every past attempt o
   expect(rows[0]).toHaveTextContent('Almost There')
   expect(rows[1]).toHaveTextContent(/Shaky.*Missed the tax shield\./)
   resetProgress()
+})
+
+test('the card is one frame: a drilled question adds no row above the actions, only a chip in the top row', async () => {
+  const { recordDrill, resetProgress } = await import('@/data/progress')
+  resetProgress()
+  renderWith(undefined, 'ACC-4')
+  const frame = (card: HTMLElement) => ({
+    classes: card.className,
+    // What sits between the top row and the actions: the scrolling body, and nothing else
+    middle: [...card.children].map((c) => c.className.split(' ')[0] || c.tagName),
+  })
+  const bare = frame(screen.getByRole('article'))
+  cleanup()
+  recordDrill(questionByNumber('ACC-5')!.id, {
+    verdict: 'almost',
+    points: ['hit', 'hit', 'missed'],
+    takeaway: 'Skipped where the cash comes from.',
+  })
+  renderWith(undefined, 'ACC-5')
+  const card = screen.getByRole('article')
+  expect(frame(card)).toEqual(bare)
+  const top = card.firstElementChild as HTMLElement
+  const chip = within(top)
+    .getByText(/^Almost There/)
+    .closest('[aria-describedby]')!
+  expect(chip).toHaveAccessibleDescription('Skipped where the cash comes from.')
+  expect(card.querySelector('.question-body')).not.toHaveTextContent(/last time/)
+  // Revealing swaps the body's content, not the frame
+  await userEvent.setup().click(screen.getByRole('button', { name: 'Reveal answer' }))
+  expect(frame(card)).toEqual(bare)
 })

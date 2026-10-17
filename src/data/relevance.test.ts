@@ -46,6 +46,6 @@ test('old links with the earlier tier ids land on the new ones', () => {
   expect(view('list=yours&tier=must-know').tiers).toEqual(['always'])
   expect(view('tier=essential').tiers).toEqual(['usually'])
   expect(questionsUrl(view('list=yours&tier=must-know&score=none'))).toBe(
-    '/questions?list=yours&tier=always&score=none',
+    '/questions?tier=always&score=none',
   )
 })

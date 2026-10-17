@@ -16,14 +16,16 @@ const props = () => {
   return {
     list: [question],
     index: 0,
-    browsing: { scope: 'Accounting', filters: [] },
-    topic: 'Accounting' as const,
-    listFor: () => [question],
-    onSwitch: () => {},
+    bank: {
+      browsing: { scope: 'Accounting', filters: [] },
+      topic: 'Accounting',
+      listFor: () => [question],
+      onSwitch: () => {},
+      onBack: () => {},
+      onTopic: () => {},
+    },
     chapterOf,
     onGo: () => {},
-    onBack: () => {},
-    onTopic: () => {},
     onOpenLesson: () => {},
   }
 }
