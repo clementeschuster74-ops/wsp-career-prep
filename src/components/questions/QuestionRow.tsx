@@ -2,7 +2,7 @@ import { ChevronRight, MessagesSquare, NotebookPen } from 'lucide-react'
 import { Fragment, useId, useRef, useState } from 'react'
 import { lastScore, scoreBandOf, toggleStar, toggleTag, type DrillRecord } from '@/data/progress'
 import { numberOf, type Question } from '@/data/questions'
-import { TAGS, type ListTier, type Tag } from '@/data/questionMeta'
+import { TAGS, bandLabel, type ListTier, type Tag } from '@/data/questionMeta'
 import { cn } from '@/lib/utils'
 import {
   QuestionMeta,
@@ -96,9 +96,9 @@ export function QuestionRow({
           >
             <QuestionMeta question={x} tier={tier} hideWays />
             {score !== undefined && (
-              <span className="flex items-center gap-1.5 text-[13px] text-muted tabular-nums">
+              <span className="flex items-center gap-1.5 text-[13px] text-muted">
                 <ScoreDot band={scoreBandOf(drill)} />
-                Last score {score}/10
+                {bandLabel(score)}
               </span>
             )}
             {note && (

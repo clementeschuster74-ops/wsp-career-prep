@@ -1,4 +1,5 @@
 import { ArrowRight, ChevronRight, Minus, Plus, X } from 'lucide-react'
+import { bandLabel } from '@/data/questionMeta'
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { outOf10, scoreAnswer, verdictOf } from '@/data/drill'
 import {
@@ -521,8 +522,8 @@ function Results({ m, onNew }: { m: MockInterview; onNew: () => void }) {
                   onClick={() => navigate(`${PAGE_PATH['question-bank']}/${a.number}`)}
                   className="-mx-2 flex w-[calc(100%+16px)] items-start gap-4 rounded-lg px-2 py-3 text-left hover:bg-row"
                 >
-                  <span className="w-14 shrink-0 pt-px text-[14px] font-semibold text-ink-strong tabular-nums">
-                    {outOf(a.score)}
+                  <span className="w-24 shrink-0 pt-px text-[14px] font-semibold text-ink-strong">
+                    {bandLabel(a.score)}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14px] text-ink">{a.asked}</span>

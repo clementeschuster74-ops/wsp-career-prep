@@ -1,4 +1,5 @@
 import { ArrowUpRight, X } from 'lucide-react'
+import { bandLabel } from '@/data/questionMeta'
 import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
   coachTurn,
@@ -744,7 +745,7 @@ function ResultCard({
   const next = [
     {
       label: 'Try again',
-      detail: ten === 10 ? 'Redo it to lock it in.' : 'Redo it and aim for a 10.',
+      detail: ten === 10 ? 'Redo it to lock it in.' : 'Redo it and aim to nail it.',
       onClick: onRetry,
     },
     onStudy && {
@@ -761,18 +762,18 @@ function ResultCard({
       className={cn('scroll-mt-4 space-y-4 text-[14.5px] leading-[1.6] text-ink-strong', className)}
     >
       <p className="text-[15px] font-semibold">
-        Score: {ten}/10
+        {bandLabel(ten)}
         {score.first !== undefined && (
           <span className="ml-2 text-[13px] font-normal text-muted">
-            First try: {score.first}/10
+            First try: {bandLabel(score.first)}
           </span>
         )}
       </p>
       <p>{debrief}</p>
       {score.helped && (
         <p className="text-card-body">
-          Since you needed help on this one, it’s capped at 4 for now. Drill it again later to raise
-          it.
+          Since you needed help on this one, it counts as Shaky for now. Drill it again later to
+          raise it.
         </p>
       )}
       {missed.length > 0 && (
