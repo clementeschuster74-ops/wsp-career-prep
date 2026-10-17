@@ -49,7 +49,7 @@ const instructions = (req: PlanRequest) => {
 - "weeks": exactly ${weeks} objects, week 1 starting today. Each has exactly "focus" (at most 6 words: just the week's main topics, like "Valuation, M&A"), "sessions" (study session ids from the data) and "questions" (question numbers from the data).
 - Each week: at most 2 sessions and at most ${req.weeklyGoal - 2} questions. Fill weeks while material lasts.
 - Use only ids given in the data, each at most once in the whole plan.
-- Order, across the whole plan: the study sessions for weak concepts in week 1 or 2; then every question the placement test got wrong or partly right; then untested always-asked questions, weakest topic on the test first; then always-asked ones scoring under 8; only then usually-asked ones. No usually-asked question may come before an always-asked or missed one. Within that order, keep a week's questions to a few topics. Topics come in the order given, most important first. End the last week's focus with ", then a mock interview".
+- Order, across the whole plan: the study sessions for weak concepts in week 1 or 2; then every question the placement test got wrong or partly right; then untested always-asked questions, weakest topic on the test first; then always-asked ones scoring under 8; only then often-asked ones (tier "usually"). No often-asked question may come before an always-asked or missed one. Within that order, keep a week's questions to a few topics. Topics come in the order given, most important first. End the last week's focus with ", then a mock interview".
 - "summary": at most 2 sentences and 45 words, plain and direct, to the candidate ("you"). Say what the plan does first and why, from the test results. Don't give counts or say whether the weekly goal is enough; the app adds that. Never promise readiness or results.
 - Write finance acronyms in capitals: DCF, EV, EBITDA, LBO, WACC, M&A. Always write Wall Street Prep in full, never WSP.${
     req.bank
@@ -60,7 +60,7 @@ const instructions = (req: PlanRequest) => {
 }
 
 // Said with the second try, after a reply that broke a rule.
-const RECHECK = `Your previous reply broke a rule. Before answering, keep each week to at most 2 sessions and the question limit, each focus to 6 words and the summary to 45 words, put no usually-asked question in a week before an always-asked or missed one, use only ids from the data, and use none twice.`
+const RECHECK = `Your previous reply broke a rule. Before answering, keep each week to at most 2 sessions and the question limit, each focus to 6 words and the summary to 45 words, put no often-asked question in a week before an always-asked or missed one, use only ids from the data, and use none twice.`
 
 // A checked plan (a reply that breaks a rule is retried once), all within a minute and a quarter.
 // Throws when there's still none.

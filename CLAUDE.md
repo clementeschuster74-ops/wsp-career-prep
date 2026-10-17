@@ -17,7 +17,7 @@ instructions. The parent folder's `PRODUCT.md`/`DESIGN.md` describe another prod
 ## Layout
 
 - `src/`: the app (Vite, React 19, TypeScript, Tailwind v4; `@/` = `src/`). Questions in
-  `src/data/questions/` (2,104, locked); progress in `localStorage` (`src/data/progress.ts`).
+  `src/data/questions/` (1,852, locked); progress in `localStorage` (`src/data/progress.ts`).
 - `server/`: AI prompts and calls; `api/` wraps them as HTTP. Keys stay server-side.
 - `resume-builder/` (frontend + gateway `server.py`), `coach/` (frozen bundle `index.html`, adapted
   only via `embedded.js`/`embedded.css`), `runtime/` (Resume and Coach engines).

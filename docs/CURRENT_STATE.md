@@ -68,7 +68,7 @@ in `src/data/`:
 
 | Path                         | Holds                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `questions/`, `variants/`    | 2,104 questions in 10 topics and 26 section files (`src/data/questionData.test.ts:40`). A `variants/` file is the reviewed version of its section and replaces it at build time (`scripts/question-data.mjs:32-46`). Locked: never edit.                                                                                                                                                                                                                      |
+| `questions/`, `variants/`    | 1,852 questions in 10 topics and 26 section files (`src/data/questionData.test.ts:40`). A `variants/` file is the reviewed version of its section and replaces it at build time (`scripts/question-data.mjs:32-46`). Locked: never edit.                                                                                                                                                                                                                      |
 | `askTiers/`                  | One file per topic, keyed by question number: `{ tiers: { <role>: always \| usually \| sometimes \| never }, why }`. Only `tiers` reaches the browser (`scripts/question-data.mjs:51-59`).                                                                                                                                                                                                                                                                    |
 | `concepts/`                  | Per topic: `concepts` (1,026 in all), `tags` (each question's scored key points mapped to concepts) and `syllabus` (each study session's concept list).                                                                                                                                                                                                                                                                                                       |
 | `chapters/`, `curriculum.ts` | The 107 study sessions in 26 sections; topics, roles and each topic's priority per role, from the Red Book.                                                                                                                                                                                                                                                                                                                                                   |
@@ -79,18 +79,19 @@ in `src/data/`:
   session(s), the question, an ideal answer written as speech, 3-4 key points (a last "Watch out:"
   point is a trap, not scored), an optional framework and coach tip, a difficulty, other wordings
   (`variants`) and the numbers of merged duplicates (`aliases`).
-- **Ratings** show as Always, Usually and Sometimes asked (`src/data/questionMeta.ts:40-45`). Your
-  list is the always- and usually-asked questions; at Comprehensive depth the sometimes-asked join
-  it; never-asked ones are on no list (`src/data/relevance.ts:9-31`). Counts at this commit:
+- **Ratings** show as Always, Often and Rarely asked (stored as `always`, `usually`, `sometimes`;
+  `src/data/questionMeta.ts:40-45`). Your list is the always- and often-asked questions; at
+  Comprehensive depth the rarely-asked join it; never-asked ones are on no list
+  (`src/data/relevance.ts:9-31`). Counts at this commit (Scott's 2026-10-14 retag):
 
-  | Role                         | Always | Usually | Sometimes | Never |
-  | ---------------------------- | -----: | ------: | --------: | ----: |
-  | Investment Banking           |     28 |     287 |     1,319 |   470 |
-  | Private Equity               |     35 |     264 |     1,234 |   571 |
-  | Restructuring                |     33 |     209 |       885 |   977 |
-  | Hedge Fund / Equity Research |     24 |     246 |     1,287 |   547 |
-  | Corporate FP&A               |     19 |     144 |       854 | 1,087 |
-  | Sales & Trading              |     13 |     140 |       789 | 1,162 |
+  | Role                         | Always | Often | Rarely | Never |
+  | ---------------------------- | -----: | ----: | -----: | ----: |
+  | Investment Banking           |     63 |   146 |    124 | 1,519 |
+  | Private Equity               |     58 |   142 |    118 | 1,534 |
+  | Restructuring                |     53 |   121 |    112 | 1,566 |
+  | Hedge Fund / Equity Research |     49 |   129 |    116 | 1,558 |
+  | Corporate FP&A               |     32 |    92 |    122 | 1,606 |
+  | Sales & Trading              |     33 |    94 |    126 | 1,599 |
 
 - **Other browser storage**: `role` and `depth` (`src/lib/role.ts:16-17`), Coach chats in
   IndexedDB `wspCoach.v1` (`src/data/coachChats.ts:8`). Progress export, import and reset are the

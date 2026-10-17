@@ -86,7 +86,7 @@ export const DIFFICULTIES: Record<Difficulty, { label: string; detail: string }>
 export const SOURCES: Record<Source, { label: string; detail: string; empty: string }> = {
   all: {
     label: 'Your list',
-    detail: 'The always- and usually-asked questions for your role',
+    detail: 'The always- and often-asked questions for your role',
     empty: '',
   },
   'needs-work': {
