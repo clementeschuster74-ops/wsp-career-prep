@@ -4,7 +4,8 @@ import { cn, rovingTabs } from '@/lib/utils'
 // Topic chips, one per topic: the selected one is highlighted in the brand green. They wrap onto
 // another row when they don't fit; phones get a select instead.
 // `order` puts the tabs in another order (e.g. by role). `all` adds a last tab for every topic,
-// selected when `value` is null. `count` puts a number beside each topic's name.
+// selected when `value` is null. `count` puts a number beside each topic's name; a topic with none
+// fades but stays clickable.
 export function ChapterTabs({
   value,
   onChange,
@@ -33,6 +34,7 @@ export function ChapterTabs({
         selected
           ? 'border-brand bg-brand-soft font-medium text-brand'
           : 'border-transparent bg-row text-card-body hover:bg-tab hover:text-ink-strong',
+        n === 0 && !selected && 'opacity-60 hover:opacity-100 focus-visible:opacity-100',
       )}
     >
       {label}

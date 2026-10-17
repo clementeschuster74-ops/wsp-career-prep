@@ -1,6 +1,7 @@
 import {
   ChevronDown,
   CircleDashed,
+  CircleOff,
   Flame,
   MessagesSquare,
   PenLine,
@@ -215,11 +216,14 @@ export const MetaPipe = () => (
 export function QuestionMeta({
   question: x,
   tier,
+  notAsked,
   hideWays = false,
   className,
 }: {
   question: Question
   tier?: ListTier | 'other'
+  // "Not asked for Private Equity", for a question never asked for the role.
+  notAsked?: string
   hideWays?: boolean
   className?: string
 }) {
@@ -229,6 +233,12 @@ export function QuestionMeta({
         <span className="flex items-center gap-1.5">
           <TierIcon tier={tier} />
           {TIER_LABEL[tier].label}
+        </span>
+      )}
+      {notAsked && (
+        <span className="flex items-center gap-1.5">
+          <CircleOff aria-hidden="true" className="size-3.5 text-icon-muted" strokeWidth={2} />
+          {notAsked}
         </span>
       )}
       {isOwn(x) && (

@@ -12,8 +12,8 @@ import { StarIcon } from './MetaIcons'
 
 // Filters for the Question Bank and Study Sessions. FilterMenu (below) is the list pages' Filters
 // menu. FilterButtons is the same facets as rows of buttons (Asked on your list, Difficulty, Score,
-// then Starred), used in the question page's Filters panel. Either way one option per facet is on at
-// a time: picking another switches to it, and picking the one that's on turns the facet off.
+// then Starred), used in the question page's Filters panel. Either way options within a facet add
+// up (Hard or Medium) and the facets narrow together; picking an option that's on turns it off.
 
 export type FacetOption = { id: string; label: string; icon?: ReactNode }
 export type Facet = { key: string; label: string; options: FacetOption[]; selected: string[] }
@@ -90,8 +90,8 @@ const menuItems = (level: Element | null | undefined) =>
 
 // The list page's filters, in the style of a search app's filter menu: one Filters button opens a
 // menu of facets (plus Starred and Sort), each opening its options to the side. What's on shows
-// beside the button as removable chips, so the list never hides that it's narrowed. Options are
-// one per facet, as with the buttons: picking the one that's on turns the facet off.
+// beside the button as removable chips, so the list never hides that it's narrowed. Options add up
+// within a facet, as with the buttons; Sort alone takes one.
 export function FilterMenu({
   facets,
   starred,
@@ -219,6 +219,7 @@ export function FilterMenu({
     isOn: (id: string) => boolean,
     pick: (id: string) => void,
     heading: string,
+    multi: boolean,
   ) => (
     <div key={key} className="relative">
       <button
@@ -260,7 +261,7 @@ export function FilterMenu({
             <button
               key={o.id}
               type="button"
-              role="menuitemradio"
+              role={multi ? 'menuitemcheckbox' : 'menuitemradio'}
               data-item
               aria-checked={isOn(o.id)}
               onClick={() => pick(o.id)}
@@ -334,11 +335,16 @@ export function FilterMenu({
                 f.key,
                 f.label,
                 f.icon,
-                f.options.find((o) => f.selected.includes(o.id))?.label,
+                // What's on, e.g. "Hard, Medium"
+                f.options
+                  .filter((o) => f.selected.includes(o.id))
+                  .map((o) => o.label)
+                  .join(', '),
                 f.options,
                 (id) => f.selected.includes(id),
                 (id) => onToggle(f.key, id),
                 'Filter by',
+                true,
               ),
             )}
             {onStarred && (
@@ -371,6 +377,7 @@ export function FilterMenu({
                 (id) => id === sort.value,
                 sort.onChange,
                 'Sort by',
+                false,
               )}
             <div className="my-1.5 h-px bg-card-border" />
             <button
