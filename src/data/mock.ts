@@ -3,7 +3,7 @@ import { conceptsOf, focusAreas } from './focus'
 import { pickWording } from './drill'
 import { lastScore, newConversation, type DrillRecord, type MockInterview } from './progress'
 import { questionByNumber, TOPIC_QUESTIONS, type QuestionInfo as Question } from './questionIndex'
-import { askTierOf, tierOf, type AskTier } from './relevance'
+import { askTierOf, inPrep, type AskTier } from './relevance'
 
 // Mock interviews: what an interview is on, how hard and how long, and which questions it asks.
 //
@@ -108,9 +108,8 @@ export const SOURCES: Record<Source, { label: string; detail: string; empty: str
 
 // How often each question is asked for the role decides how often it comes up: always-asked most,
 // sometimes-asked only now and then, never-asked not at all while anything else is left. A source
-// like Your list is the role's list at Focused depth (always + usually), whatever the student's.
+// like Your list is the role's prep (always + usually asked).
 const TIER_WEIGHT: Record<AskTier, number> = { always: 3, usually: 1.5, sometimes: 0.2, never: 0 }
-const listed = (role: Role, x: Question) => tierOf(role, 'focused', x) !== 'other'
 
 // The topics an interview draws from.
 function topicsFor(setup: MockSetup): readonly Chapter[] {
@@ -129,7 +128,7 @@ export function sourceQuestions(
   topics?: readonly Chapter[],
 ) {
   const all = (topics ?? CHAPTERS).flatMap((c) => TOPIC_QUESTIONS[c])
-  if (source === 'all') return all.filter((x) => listed(role, x))
+  if (source === 'all') return all.filter((x) => inPrep(role, x))
   if (source === 'starred') return all.filter((x) => lists.starred[x.id])
   if (source === 'not-tried')
     return all.filter(
@@ -159,7 +158,7 @@ export function interviewPool(setup: MockSetup, role: Role, lists: Lists) {
   if (own.length >= needed) return { pool: own, toppedUp: 0, own }
   const inOwn = new Set(own.map((x) => x.id))
   const rest = topics.flatMap((c) => TOPIC_QUESTIONS[c]).filter((x) => !inOwn.has(x.id))
-  const onList = rest.filter((x) => listed(role, x))
+  const onList = rest.filter((x) => inPrep(role, x))
   const extra = own.length + onList.length >= needed ? onList : rest
   // Picking from everything isn't a top-up of a list of your own.
   const toppedUp = setup.source === 'all' ? 0 : Math.min(extra.length, needed - own.length)

@@ -2,7 +2,6 @@ import { chaptersFor, type Chapter, type Role } from './curriculum'
 import { isOwn, lastScore, type DrillRecord } from './progress'
 import type { Question, SortId } from './questionMeta'
 import { TIER_RANK, tierOf } from './relevance'
-import type { Depth } from '@/lib/role'
 
 const numberOrder = new Intl.Collator(undefined, { numeric: true }).compare
 const DIFFICULTY_RANK = { easy: 0, medium: 1, hard: 2 }
@@ -11,7 +10,6 @@ export function orderQuestions(
   xs: Question[],
   sort: SortId,
   role: Role,
-  depth: Depth,
   drills: Record<string, DrillRecord>,
   topicOf: (x: Question) => Chapter | undefined,
 ) {
@@ -19,7 +17,7 @@ export function orderQuestions(
   const [by, dir] = sort.split('-')
   const key = (x: Question): number | undefined =>
     by === 'asked'
-      ? TIER_RANK[tierOf(role, depth, x)]
+      ? TIER_RANK[tierOf(role, x)]
       : by === 'difficulty'
         ? DIFFICULTY_RANK[x.difficulty]
         : by === 'score'
