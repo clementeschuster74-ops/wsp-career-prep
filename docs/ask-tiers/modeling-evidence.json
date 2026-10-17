@@ -1,0 +1,388 @@
+{
+  "sources": [
+    {
+      "id": "s1",
+      "title": "CFI: Financial modeling interview questions",
+      "url": "https://corporatefinanceinstitute.com/resources/career/financial-modeling-interview-questions/",
+      "roles": ["Investment Banking", "Private Equity", "Corporate FP&A"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s2",
+      "title": "CFI: Excel test, 20 questions",
+      "url": "https://corporatefinanceinstitute.com/resources/excel/excel-test/",
+      "roles": ["Corporate FP&A", "Investment Banking"],
+      "kind": "practice test",
+      "access": "fetched"
+    },
+    {
+      "id": "s3",
+      "title": "CFI: FP&A interview questions",
+      "url": "https://corporatefinanceinstitute.com/resources/career/fpa-interview-questions/",
+      "roles": ["Corporate FP&A"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s4",
+      "title": "WSP: Financial modeling guide and best practices",
+      "url": "https://www.wallstreetprep.com/knowledge/financial-modeling/",
+      "roles": ["Investment Banking", "Private Equity", "Corporate FP&A"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s5",
+      "title": "WSP: Standard LBO modeling test (1-hour)",
+      "url": "https://www.wallstreetprep.com/knowledge/leveraged-buyout-lbo-modeling-1-hour-practice-test/",
+      "roles": ["Private Equity", "Investment Banking"],
+      "kind": "modeling test",
+      "access": "fetched"
+    },
+    {
+      "id": "s6",
+      "title": "Mergers & Inquisitions: LBO modeling test tutorial",
+      "url": "https://mergersandinquisitions.com/lbo-modeling-test/",
+      "roles": ["Private Equity"],
+      "kind": "modeling test",
+      "access": "fetched"
+    },
+    {
+      "id": "s7",
+      "title": "Mergers & Inquisitions: 3-statement model tutorial and test",
+      "url": "https://mergersandinquisitions.com/3-statement-model/",
+      "roles": ["Investment Banking", "Private Equity"],
+      "kind": "modeling test",
+      "access": "fetched"
+    },
+    {
+      "id": "s8",
+      "title": "BIWS: Balance sheet in models and interviews",
+      "url": "https://breakingintowallstreet.com/kb/accounting/balance-sheet/",
+      "roles": ["Investment Banking", "Private Equity"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s9",
+      "title": "BIWS: LBO model interview questions",
+      "url": "https://breakingintowallstreet.com/kb/leveraged-buyouts-and-lbo-models/lbo-interview-questions/",
+      "roles": ["Private Equity"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s10",
+      "title": "WallStreetMojo: Top 20 financial modeling interview questions",
+      "url": "https://www.wallstreetmojo.com/financial-modeling-interview-questions-answers/",
+      "roles": ["Investment Banking", "Corporate FP&A", "Hedge Fund / Equity Research"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s11",
+      "title": "Adaface: 105 financial modeling interview questions",
+      "url": "https://adaface.com/blog/financial-modeling-interview-questions",
+      "roles": [
+        "Investment Banking",
+        "Private Equity",
+        "Corporate FP&A",
+        "Hedge Fund / Equity Research"
+      ],
+      "kind": "question bank",
+      "access": "fetched"
+    },
+    {
+      "id": "s12",
+      "title": "Cube: FP&A interview questions",
+      "url": "https://cubesoftware.com/blog/fpa-interview-questions",
+      "roles": ["Corporate FP&A"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s13",
+      "title": "HiPeople: Financial modeling interview questions",
+      "url": "https://hipeople.io/interview-questions/financial-modeling-interview-questions",
+      "roles": ["Corporate FP&A", "Investment Banking"],
+      "kind": "question bank",
+      "access": "fetched"
+    },
+    {
+      "id": "s14",
+      "title": "WSO: FP&A interview questions and answers",
+      "url": "https://www.wallstreetoasis.com/resources/interviews/fpa-interview-questions",
+      "roles": ["Corporate FP&A"],
+      "kind": "guide",
+      "access": "snippet only (fetch blocked 403)"
+    },
+    {
+      "id": "s15",
+      "title": "WSO forum: Fortune 50 FP&A interview questions",
+      "url": "https://www.wallstreetoasis.com/forum/corporate/fortune-50-fpa-interview-questions",
+      "roles": ["Corporate FP&A"],
+      "kind": "interview reports",
+      "access": "snippet only (fetch blocked 403)"
+    },
+    {
+      "id": "s16",
+      "title": "WSO forum: Modeling with circular references / Problems with model",
+      "url": "https://www.wallstreetoasis.com/forum/investment-banking/modeling-with-circular-references",
+      "roles": ["Investment Banking", "Private Equity"],
+      "kind": "forum",
+      "access": "snippet only"
+    },
+    {
+      "id": "s17",
+      "title": "WSO forum: 3-statement modeling case study",
+      "url": "https://www.wallstreetoasis.com/forum/investment-banking/3-statement-modeling-case-study",
+      "roles": ["Investment Banking", "Private Equity"],
+      "kind": "interview reports",
+      "access": "snippet only"
+    },
+    {
+      "id": "s18",
+      "title": "Dataford: VLOOKUP vs INDEX/MATCH vs XLOOKUP (financial analyst interview reports)",
+      "url": "https://dataford.io/questions/explain-the-difference-between-vlookup-xlookup-and-indexmatch-and-when-you-would-choose-one-over-the-other",
+      "roles": ["Corporate FP&A"],
+      "kind": "interview reports",
+      "access": "snippet only"
+    },
+    {
+      "id": "s19",
+      "title": "Reddit r/excel: IB final-round Excel test without mouse, data tables",
+      "url": "https://redlib.hbubli.cc/r/Excel/comments/1jao96g/stub/mhqcgv2",
+      "roles": ["Investment Banking"],
+      "kind": "interview report",
+      "access": "snippet only"
+    },
+    {
+      "id": "s20",
+      "title": "RestructuringInterviews: Top 15 restructuring interview questions",
+      "url": "https://restructuringinterviews.com/pages/top-15-restructuring-interview-questions",
+      "roles": ["Restructuring"],
+      "kind": "guide",
+      "access": "snippet only"
+    },
+    {
+      "id": "s21",
+      "title": "Glassdoor: Trading operations interview questions (Excel)",
+      "url": "https://static.glassdoor.de/Interview/trading-operations-interview-questions-SRCH_KO0,18_IP18.htm",
+      "roles": ["Sales & Trading"],
+      "kind": "interview reports",
+      "access": "snippet only"
+    },
+    {
+      "id": "s22",
+      "title": "Equity research interview guides (NoraHQ guide, Wall Street Playbook ER sample)",
+      "url": "https://interview.norahq.com/interview-guides/equity-research-analyst-interview-questions-guide-2026",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide",
+      "access": "snippet only"
+    },
+    {
+      "id": "s23",
+      "title": "WSP: Finance interview questions and answers",
+      "url": "https://www.wallstreetprep.com/knowledge/finance-interview-questions-and-answers/",
+      "roles": ["Investment Banking", "Private Equity"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s24",
+      "title": "IGotAnOffer: Amazon finance manager interview",
+      "url": "https://igotanoffer.com/en/advice/amazon-finance-manager-interview",
+      "roles": ["Corporate FP&A"],
+      "kind": "interview reports",
+      "access": "snippet only (fetch blocked 403)"
+    },
+    {
+      "id": "s25",
+      "title": "BIWS: PIK interest tutorial for LBO models",
+      "url": "https://breakingintowallstreet.com/kb/leveraged-buyouts-and-lbo-models/pik-interest/",
+      "roles": ["Private Equity", "Restructuring"],
+      "kind": "guide",
+      "access": "snippet only"
+    },
+    {
+      "id": "s26",
+      "title": "HiBob: FP&A interview questions",
+      "url": "https://www.hibob.com/blog/fpa-interview-questions/",
+      "roles": ["Corporate FP&A"],
+      "kind": "guide",
+      "access": "snippet only"
+    },
+    {
+      "id": "s27",
+      "title": "Financial Edge: circularity switch lesson",
+      "url": "https://felix.fe.training/video-lesson/lesson/checking-a-model-for-integrity-and-errors/?video=1320",
+      "roles": ["Investment Banking", "Private Equity"],
+      "kind": "training",
+      "access": "snippet only"
+    },
+    {
+      "id": "s28",
+      "title": "Financial modeling interview Q guides (80-question PDF; 240-question payhip guide)",
+      "url": "https://blocks-images-prod.btw.so/80-financial-modeling-interview-questions-and-answers-1726052971855amd.pdf",
+      "roles": ["Investment Banking", "Private Equity", "Corporate FP&A"],
+      "kind": "question bank",
+      "access": "snippet only"
+    },
+    {
+      "id": "s29",
+      "title": "WSO forum: Most useful Excel modeling functions",
+      "url": "https://www.wallstreetoasis.com/forum/investment-banking/most-useful-excel-modeling-functions",
+      "roles": ["Investment Banking"],
+      "kind": "forum",
+      "access": "snippet only"
+    },
+    {
+      "id": "s30",
+      "title": "WSO forum: Automatically draw on a revolver in Excel",
+      "url": "https://www.wallstreetoasis.com/forums/automatically-draw-on-a-revolver-in-excel",
+      "roles": ["Investment Banking", "Private Equity"],
+      "kind": "forum",
+      "access": "snippet only"
+    }
+  ],
+  "matches": {
+    "FM-10": ["s10", "s11", "s15", "s18", "s29"],
+    "FM-11": ["s2", "s11"],
+    "FM-12": ["s18"],
+    "FM-60": ["s1"],
+    "FM-137": ["s11", "s29"],
+    "FM-62": ["s29"],
+    "FM-31": ["s1"],
+    "FM-13": ["s1", "s5", "s6", "s11", "s19"],
+    "FM-14": ["s1", "s22"],
+    "FM-34": ["s5", "s6"],
+    "FM-21": ["s11"],
+    "FM-65": ["s1"],
+    "FM-66": ["s11", "s13"],
+    "FM-36": ["s1", "s10", "s11", "s13"],
+    "FM-15": ["s1", "s2", "s4"],
+    "FM-16": ["s1", "s4"],
+    "FM-37": ["s1", "s3", "s10", "s12"],
+    "FM-22": ["s4"],
+    "FM-69": ["s4", "s10"],
+    "FM-114": ["s4"],
+    "FM-70": ["s2", "s19", "s29"],
+    "FM-115": ["s4"],
+    "FM-91": ["s4", "s2"],
+    "FM-147": ["s4"],
+    "FM-92": ["s1", "s4"],
+    "FM-117": ["s11"],
+    "FM-17": ["s4", "s16"],
+    "FM-18": ["s11", "s12"],
+    "FM-71": ["s1", "s2"],
+    "FM-72": ["s2"],
+    "FM-73": ["s4"],
+    "FM-39": ["s11"],
+    "FM-74": ["s1"],
+    "FM-75": ["s1", "s11", "s13"],
+    "FM-120": ["s1", "s11"],
+    "FM-111": ["s10"],
+    "FM-1": ["s1", "s3", "s11", "s12", "s13", "s23"],
+    "FM-2": ["s1", "s8"],
+    "FM-23": ["s23", "s26"],
+    "FM-24": ["s3", "s10", "s12", "s23"],
+    "FM-27": ["s23"],
+    "FM-40": ["s10"],
+    "FM-95": ["s3", "s14"],
+    "FM-3": ["s1", "s3", "s10", "s12", "s14", "s22"],
+    "FM-4": ["s3", "s10", "s22"],
+    "FM-5": ["s3", "s10", "s11", "s12", "s14", "s22"],
+    "FM-46": ["s7"],
+    "FM-47": ["s11"],
+    "FM-48": ["s11", "s12", "s14"],
+    "FM-49": ["s11"],
+    "FM-77": ["s22", "s24", "s26"],
+    "FM-50": ["s10", "s11"],
+    "FM-98": ["s10", "s11"],
+    "FM-127": ["s14"],
+    "FM-125": ["s7"],
+    "FM-6": ["s5", "s16", "s27", "s28"],
+    "FM-7": ["s4", "s11", "s16", "s27", "s28"],
+    "FM-51": ["s4", "s5", "s16", "s27"],
+    "FM-52": ["s7"],
+    "FM-20": ["s5", "s28", "s30"],
+    "FM-128": ["s30"],
+    "FM-53": ["s5", "s6"],
+    "FM-79": ["s5"],
+    "FM-131": ["s5", "s6", "s20", "s25"],
+    "FM-81": ["s5", "s6", "s30"],
+    "FM-82": ["s4"],
+    "FM-8": ["s8", "s16", "s28"],
+    "FM-9": ["s16", "s28"],
+    "FM-56": ["s4", "s7", "s16"],
+    "FM-57": ["s4", "s28"],
+    "FM-83": ["s8"],
+    "FM-105": ["s8"],
+    "FM-118": ["s16"],
+    "FM-134": ["s16", "s27"],
+    "FM-150": ["s9"]
+  },
+  "unmatched": [
+    {
+      "question": "NPV vs XNPV / XIRR in Excel",
+      "sources": ["s1", "s10", "s11"],
+      "note": "Commonly cited; no bank question covers it."
+    },
+    {
+      "question": "Walk me through a model you have built / build process",
+      "sources": ["s1", "s10", "s11", "s12"],
+      "note": "Experience question; closest is FM-69 layout but not a match."
+    },
+    {
+      "question": "What makes a good financial (FP&A) model?",
+      "sources": ["s3", "s12", "s10", "s1"],
+      "note": "Closest bank items FM-37 and FM-16; worded around audit and inputs."
+    },
+    {
+      "question": "Budgeting vs forecasting; building a rolling forecast",
+      "sources": ["s3", "s12", "s14"],
+      "note": "FP&A process staple; not in this bank."
+    },
+    {
+      "question": "Variance analysis (budget vs actual)",
+      "sources": ["s14", "s26"],
+      "note": "FP&A staple; not in this bank."
+    },
+    {
+      "question": "Pivot tables",
+      "sources": ["s15", "s21"],
+      "note": "FP&A and S&T Excel tests; not in this bank."
+    },
+    {
+      "question": "How to forecast free cash flow",
+      "sources": ["s1"],
+      "note": "Covered in valuation bank more than here."
+    },
+    {
+      "question": "Seasonality in a forecast",
+      "sources": ["s11"],
+      "note": "Not in bank."
+    },
+    {
+      "question": "Excel functions that slow a large model (volatile functions)",
+      "sources": ["s10"],
+      "note": "Partly FM-148 and FM-111."
+    },
+    {
+      "question": "SUMPRODUCT weighted average, EOMONTH, IF with absolute refs",
+      "sources": ["s2"],
+      "note": "Excel test mechanics; partly FM-11."
+    },
+    {
+      "question": "Approximating IRR / back-solving for IRR",
+      "sources": ["s9"],
+      "note": "Belongs to LBO bank."
+    },
+    {
+      "question": "Revolver availability, unused commitment fee",
+      "sources": ["s5"],
+      "note": "Partly FM-20."
+    }
+  ]
+}

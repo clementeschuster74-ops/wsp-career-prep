@@ -1,0 +1,38 @@
+[
+  {
+    "number": "LBO-181",
+    "field": "a",
+    "problem": "Overstated: most repricings and refinancings are done on their own, not paired with a dividend recap.",
+    "fix": "'then reprice or refinance, often pairing it with a dividend recap.' -> 'then reprice or refinance, sometimes pairing it with a dividend recap.'"
+  },
+  {
+    "number": "LBO-181",
+    "field": "keyPoints[3]",
+    "problem": "Keep key point consistent with the softened answer.",
+    "fix": "'often with a dividend recap' -> 'sometimes with a dividend recap'"
+  },
+  {
+    "number": "FM-158",
+    "field": "a",
+    "problem": "The conditional example returned a dollar sum of rate x balance, not a weighted average; it needs dividing by the matching balances.",
+    "fix": "'and you can add conditions inside, like =SUMPRODUCT((Type=\"Term Loan\")*Rates*Balances).' -> 'and you can add conditions, like =SUMPRODUCT((Type=\"Term Loan\")*Rates*Balances)/SUMIF(Type,\"Term Loan\",Balances) for the term loans only.'"
+  },
+  {
+    "number": "MKT-380",
+    "field": "a",
+    "problem": "Key point 4 (a hike can weaken a currency if markets expected more) was not supported anywhere in the answer.",
+    "fix": "'Commodity prices move currencies like the Canadian and Australian dollar.' -> 'Commodity prices move currencies like the Canadian and Australian dollar. And what matters is the surprise versus expectations, so a hike can weaken a currency if markets expected more.'"
+  },
+  {
+    "number": "MKT-381",
+    "field": "a",
+    "problem": "Misstated cause and effect: options are quoted in implied vol by convention; non-constant vol and jumps explain why implied vol varies by strike (skew).",
+    "fix": "'Real volatility isn't constant, which is why we see skew and quote options in implied vol.' -> 'In reality volatility changes and prices jump, so the implied vol that matches market prices differs by strike and expiry, which is the skew and term structure.'"
+  },
+  {
+    "number": "MKT-381",
+    "field": "keyPoints[3]",
+    "problem": "Keep key point consistent with the corrected answer.",
+    "fix": "'vol isn't constant in reality, hence skew and implied vol quoting' -> 'vol isn't constant and prices jump, so implied vol varies by strike (skew)'"
+  }
+]

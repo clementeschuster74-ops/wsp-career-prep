@@ -444,7 +444,9 @@
       "Close with the concerns large holders have about liquidity and lock-ups."
     ],
     "coachTip": "Commit to cash as the default, then give the conditions that flip it. Mentioning tax deferral in a qualifying reorganization adds depth.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": ["As a seller, would you rather be paid in cash or stock?"],
+    "aliases": ["IND-77"]
   },
   {
     "id": "ma-accretion-024",
@@ -641,26 +643,6 @@
     "difficulty": "medium"
   },
   {
-    "id": "ma-accretion-034",
-    "number": "MA-13",
-    "lesson": "ma-ad-3",
-    "q": "What is goodwill and how is it created in an acquisition?",
-    "a": "Goodwill is the amount by which the purchase price exceeds the fair value of the target's identifiable net assets, meaning its assets minus liabilities after write-ups and after recognizing identifiable intangibles. It represents things that can't be separately identified, such as the assembled workforce, expected synergies, and the value of the business as a going concern. It's recorded as an asset on the acquirer's balance sheet, isn't amortized under U.S. GAAP, and is tested for impairment at least annually.",
-    "keyPoints": [
-      "Purchase price minus fair value of identifiable net assets",
-      "Net assets after write-ups and identified intangibles",
-      "Represents workforce, synergies, going-concern value",
-      "Not amortized under U.S. GAAP; tested for impairment annually"
-    ],
-    "framework": [
-      "Define goodwill: purchase price minus the fair value of identifiable net assets.",
-      "Say what it represents: workforce, synergies and going-concern value.",
-      "Close with the accounting: not amortized under U.S. GAAP, tested for impairment annually."
-    ],
-    "coachTip": "Be precise that net assets are measured after write-ups and identified intangibles. Using book value is the common shortcut that gets marked down.",
-    "difficulty": "easy"
-  },
-  {
     "id": "ma-accretion-035",
     "number": "MA-75",
     "lesson": "ma-ad-3",
@@ -742,27 +724,6 @@
     "difficulty": "easy"
   },
   {
-    "id": "ma-accretion-039",
-    "number": "MA-164",
-    "lesson": "ma-ad-3",
-    "q": "What happens if the purchase price is less than the fair value of the target's net assets?",
-    "a": "That's a bargain purchase, sometimes called negative goodwill. Before recording it, the acquirer must reassess whether it has correctly identified and measured all assets and liabilities, since true bargains are rare. If the gap remains, it's recognized immediately as a gain on the income statement, not as a negative asset. Bargain purchases usually happen in distressed or forced sales, where the seller needs to exit quickly.",
-    "keyPoints": [
-      "Bargain purchase, or negative goodwill",
-      "First reassess all assets and liabilities identified and measured",
-      "Remaining gap: immediate gain on the income statement",
-      "Usually in distressed or forced sales"
-    ],
-    "framework": [
-      "Name it: a bargain purchase, or negative goodwill.",
-      "Say the acquirer must first reassess its fair value measurements.",
-      "Explain the treatment: an immediate gain on the income statement.",
-      "Close with when it happens: distressed or forced sales."
-    ],
-    "coachTip": "Mention the reassessment step before recording a gain. It shows you know accountants treat a true bargain as rare.",
-    "difficulty": "hard"
-  },
-  {
     "id": "ma-accretion-040",
     "number": "MA-131",
     "lesson": "ma-ad-3",
@@ -790,26 +751,6 @@
       "Combined equity = acquirer equity + new shares − expensed costs"
     ],
     "coachTip": "Start with \"because the acquirer bought it.\" Then explain that combined equity is acquirer equity plus new shares minus expensed costs, which shows you can follow it through.",
-    "difficulty": "easy"
-  },
-  {
-    "id": "ma-accretion-042",
-    "number": "MA-103",
-    "lesson": "ma-ad-3",
-    "q": "What's the difference between goodwill and other intangible assets created in a deal?",
-    "a": "Other intangibles are identifiable: they can be separated or arise from contracts or legal rights, such as customer relationships, trade names, technology, patents, and backlog. They're valued individually and most are amortized over their useful lives, though some, like certain trade names, are indefinite-lived. Goodwill is the residual left after all identifiable assets are valued. It isn't amortized for book purposes and is only tested for impairment.",
-    "keyPoints": [
-      "Intangibles are identifiable: separable or contractual/legal",
-      "E.g. customer relationships, trade names, technology, backlog",
-      "Most amortized; some trade names indefinite-lived",
-      "Goodwill is the residual, not amortized, impairment-tested only"
-    ],
-    "framework": [
-      "Define other intangibles as identifiable, with examples.",
-      "Explain their treatment: valued individually, mostly amortized, some indefinite-lived.",
-      "Contrast goodwill: the residual, not amortized, only impairment-tested."
-    ],
-    "coachTip": "Use the word \"identifiable\" and the separable or contractual test. Calling goodwill the residual makes the contrast clear.",
     "difficulty": "easy"
   },
   {
@@ -892,26 +833,6 @@
       "Close with the income statement: subtract NCI's share before EPS."
     ],
     "coachTip": "The point that trips people up is consolidating 100% despite owning 70%. Say that first, then explain how NCI backs out the part not owned.",
-    "difficulty": "hard"
-  },
-  {
-    "id": "ma-accretion-047",
-    "number": "MA-166",
-    "lesson": "ma-ad-3",
-    "q": "How is a minority stake of 20-50% accounted for, and how does it differ from an acquisition?",
-    "a": "A stake of roughly 20-50% with significant influence is accounted for under the equity method. The investor records a single asset for the investment, increases it by its share of the investee's net income, reduces it by dividends received, and records its share of the investee's income as one line on the income statement. There's no consolidation of revenue, assets, or debt and no goodwill line. Any premium paid is embedded in the investment balance. Control, usually above 50%, triggers full consolidation and purchase accounting.",
-    "keyPoints": [
-      "20–50% with significant influence: equity method",
-      "Single investment asset: plus share of NI, minus dividends",
-      "Share of income as one line on the income statement",
-      "No consolidation or goodwill line; control over 50% triggers purchase accounting"
-    ],
-    "framework": [
-      "Name the method: the equity method for 20-50% with significant influence.",
-      "Explain the mechanics: one asset, plus share of income, minus dividends.",
-      "Contrast with control above 50%: full consolidation and purchase accounting."
-    ],
-    "coachTip": "Make the contrast explicit: one line on each statement versus full consolidation. Noting that any premium sits inside the investment balance adds precision.",
     "difficulty": "hard"
   },
   {
@@ -1005,7 +926,9 @@
       "Close by comparing the value with the premium paid."
     ],
     "coachTip": "End by comparing synergy value with the premium. That turns a valuation exercise into a judgment on whether the price makes sense.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": ["How would you estimate the value of synergies in a deal?"],
+    "aliases": ["IND-187"]
   },
   {
     "id": "ma-accretion-053",
@@ -1257,7 +1180,13 @@
       "Close with why NOLs are worth less than face value."
     ],
     "coachTip": "Give the Section 382 formula, equity value times the long-term tax-exempt rate. Concluding that NOLs are worth less than face value shows you see the valuation impact.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": [
+      "How are a target's NOLs treated in an acquisition?",
+      "What happens to a target's NOLs in an acquisition?",
+      "How does Section 382 limit the use of a target's NOLs after an acquisition?"
+    ],
+    "aliases": ["ACC-113"]
   },
   {
     "id": "ma-accretion-066",
@@ -1298,7 +1227,14 @@
       "Close with when no DTL is created: asset deals and 338(h)(10)."
     ],
     "coachTip": "Lead with book basis versus tax basis. Ending on asset deals and 338(h)(10) shows you know the DTL depends on deal structure.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": [
+      "How can an acquisition create a deferred tax liability?",
+      "Why do asset write-ups in an acquisition create a deferred tax liability?",
+      "How do deferred tax liabilities arise in purchase accounting?",
+      "Why does writing up assets in an LBO create a deferred tax liability?"
+    ],
+    "aliases": ["ACC-114", "LBO-162"]
   },
   {
     "id": "ma-accretion-068",
@@ -1338,7 +1274,13 @@
       "Close with the seller's side: higher tax in an asset deal, especially for C corps."
     ],
     "coachTip": "Cover both sides of the table. Ending on why the seller resists an asset deal shows you understand the negotiation, not just the buyer's benefit.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": [
+      "How does the tax treatment differ between an asset purchase and a stock purchase?",
+      "What's the difference between an asset deal and a stock deal from a tax perspective?",
+      "Why might a buyer prefer an asset purchase over a stock purchase for tax purposes?"
+    ],
+    "aliases": ["ACC-219"]
   },
   {
     "id": "ma-accretion-070",
@@ -1644,21 +1586,6 @@
     "difficulty": "medium"
   },
   {
-    "id": "ma-accretion-086",
-    "number": "MA-49",
-    "lesson": "ma-ad-6",
-    "q": "What is a seller note?",
-    "a": "A seller note is a loan from the seller to the buyer covering part of the purchase price. Instead of receiving all cash at closing, the seller gets a promissory note that the buyer repays over time with interest. It's common in smaller private deals and LBOs. It reduces the cash and third-party financing the buyer needs, and it's usually subordinated to the buyer's senior debt.",
-    "keyPoints": [
-      "Loan from the seller covering part of the price",
-      "Seller gets a promissory note repaid over time with interest",
-      "Reduces cash and third-party financing the buyer needs",
-      "Common in smaller private deals and LBOs; usually subordinated"
-    ],
-    "coachTip": "Define it as the seller lending part of the price, then say why it helps: less cash and third-party debt needed. Noting it is usually subordinated shows you know its place in the capital structure.",
-    "difficulty": "easy"
-  },
-  {
     "id": "ma-accretion-087",
     "number": "MA-140",
     "lesson": "ma-ad-6",
@@ -1704,15 +1631,21 @@
     "number": "MA-50",
     "lesson": "ma-ad-6",
     "q": "What is a working capital peg?",
-    "a": "A working capital peg is a target level of net working capital that the business must deliver at closing. The purchase price is adjusted dollar for dollar after closing if actual working capital differs from the peg: if it's higher, the buyer pays more, and if it's lower, the price is reduced. It ensures the buyer gets a business with a normal level of working capital needed to operate, rather than one drained of receivables and inventory or loaded with payables.",
+    "a": "A working capital peg is a target level of net working capital that the business must deliver at closing. The purchase price is adjusted dollar for dollar after closing if actual working capital differs from the peg: if it's higher, the buyer pays more, and if it's lower, the price is reduced. It ensures the buyer gets a business with a normal level of working capital needed to operate, rather than one drained of receivables and inventory or loaded with payables. The peg is usually set at a normalized level, such as the trailing 12-month average, to strip out seasonality.",
     "keyPoints": [
       "Target level of net working capital at closing",
       "Price adjusted dollar for dollar vs. the peg",
-      "Above peg: buyer pays more; below: price reduced",
+      "Usually set at a normalized average, e.g. trailing 12 months",
       "Ensures a normal working capital level, not a drained business"
     ],
     "coachTip": "Say the price adjusts dollar for dollar against the peg, in both directions. Explaining that it stops the buyer receiving a drained business shows why it exists.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": [
+      "What is a working capital peg in an M&A transaction?",
+      "What is a net working capital peg?",
+      "What is a working capital target in a purchase agreement?"
+    ],
+    "aliases": ["ACC-210"]
   },
   {
     "id": "ma-accretion-090",
@@ -1849,7 +1782,9 @@
       "Close with why it is the standard convention."
     ],
     "coachTip": "Give the equity proceeds bridge: price plus cash, minus debt, plus or minus the working capital adjustment. That formula is what interviewers want to hear.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": ["What does it mean when a deal is structured on a cash-free, debt-free basis?"],
+    "aliases": ["LBO-70"]
   },
   {
     "id": "ma-accretion-097",

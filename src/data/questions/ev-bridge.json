@@ -78,28 +78,13 @@
       "Close with the fix: add the outside stake so EV matches consolidated EBITDA."
     ],
     "coachTip": "Make it about matching EV to consolidated EBITDA. That consistency argument is what the interviewer is listening for, not that NCI is \"a claim\" like debt.",
-    "difficulty": "easy"
-  },
-  {
-    "id": "ev-bridge-005",
-    "number": "EV-25",
-    "lesson": "ev-b-1",
-    "q": "Why is preferred stock added in the bridge from equity value to enterprise value?",
-    "a": "Preferred stock is a claim on the business that ranks ahead of common equity. It's also usually entitled to a fixed dividend and a liquidation preference, which makes it behave much like debt. Common equity value doesn't include the preferred holders' claim, so it gets added back to reach the total value available to all capital providers. It's usually added at its liquidation preference or market value. Convertible preferred that is in the money may instead be counted in diluted shares.",
-    "keyPoints": [
-      "Preferred ranks ahead of common equity",
-      "Fixed dividend and liquidation preference: debt-like",
-      "Not in common equity value, so add it to reach EV",
-      "Watch out: in-the-money convertible preferred goes in diluted shares instead"
+    "difficulty": "easy",
+    "variants": [
+      "Why do you add noncontrolling interest when calculating enterprise value?",
+      "Why do you add minority interest when calculating enterprise value?",
+      "Why is noncontrolling interest added in the enterprise value bridge?"
     ],
-    "framework": [
-      "Say where it ranks: ahead of common equity.",
-      "Explain why it's debt-like: fixed dividend and liquidation preference.",
-      "Explain why it's added: common equity value doesn't include it.",
-      "Close with the convertible exception."
-    ],
-    "coachTip": "Mention that in-the-money convertible preferred goes into diluted shares instead. Counting it in both places is the error interviewers probe for.",
-    "difficulty": "easy"
+    "aliases": ["ACC-33"]
   },
   {
     "id": "ev-bridge-006",
@@ -241,47 +226,6 @@
       "Close with the cause: capital structure alone."
     ],
     "coachTip": "Use numbers; the example makes the point in one breath. Say \"capital structure\" explicitly, since that is the answer they want named.",
-    "difficulty": "medium"
-  },
-  {
-    "id": "ev-bridge-013",
-    "number": "EV-54",
-    "lesson": "ev-b-1",
-    "q": "Why is EV/EBITDA generally better than P/E for comparing companies?",
-    "a": "EV/EBITDA is capital-structure neutral. Both EV and EBITDA sit before financing, so companies with different leverage can be compared directly. P/E is affected by interest expense, tax rates, and non-cash items like D&A. Two identical businesses with different amounts of debt will have different P/Es. EBITDA also strips out depreciation policy differences, although it ignores the capex needed to sustain the business, which is its main weakness.",
-    "keyPoints": [
-      "EV/EBITDA is capital-structure neutral: both pre-financing",
-      "P/E is distorted by interest, taxes, and D&A",
-      "Identical businesses with different debt have different P/Es",
-      "Watch out: EBITDA ignores capex needed to sustain the business"
-    ],
-    "framework": [
-      "Answer with the main reason: EV/EBITDA is capital-structure neutral.",
-      "Explain what distorts P/E: interest, taxes and D&A.",
-      "Close with EBITDA's weakness: it ignores capex."
-    ],
-    "coachTip": "Lead with capital-structure neutral. Naming EBITDA's blind spot, the capex it ignores, keeps the answer balanced instead of one-sided.",
-    "difficulty": "medium"
-  },
-  {
-    "id": "ev-bridge-014",
-    "number": "EV-14",
-    "lesson": "ev-b-1",
-    "q": "How do you get from the enterprise value in a DCF to an implied share price?",
-    "a": "Start with the enterprise value from the DCF, which is the present value of unlevered free cash flows plus terminal value. Subtract debt, preferred stock, and noncontrolling interest, and add cash and non-operating assets like equity investments. That gives implied equity value. Divide it by diluted shares outstanding to get the implied share price. Diluted shares depend on the share price itself, so this step is usually solved iteratively.",
-    "keyPoints": [
-      "DCF EV = PV of unlevered FCF + PV of terminal value",
-      "Subtract debt, preferred, NCI; add cash and non-operating assets",
-      "Implied equity value ÷ diluted shares = implied share price",
-      "Watch out: diluted shares depend on the price, so it's circular"
-    ],
-    "framework": [
-      "Start with DCF EV: PV of unlevered free cash flow plus terminal value.",
-      "Bridge to equity: subtract debt, preferred and NCI; add cash and non-operating assets.",
-      "Divide by diluted shares to get the implied price.",
-      "Close with the circularity in diluted shares."
-    ],
-    "coachTip": "This is the bridge in reverse, so flip the signs carefully. Flagging the circularity in diluted shares is the detail that separates a strong answer.",
     "difficulty": "medium"
   },
   {
@@ -527,18 +471,25 @@
       "Close with the shared logic: both keep EV consistent with consolidated EBITDA."
     ],
     "coachTip": "Answer the \"why opposite\" part with one principle: match EV to what's in consolidated EBITDA. The symmetry is what the interviewer wants to hear.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": [
+      "Why do you subtract equity method investments when calculating enterprise value?",
+      "Why are equity method investments subtracted from enterprise value?",
+      "How do you treat equity-method investments and noncontrolling interests in a DCF bridge?"
+    ],
+    "aliases": ["ACC-108", "VAL-214"]
   },
   {
     "id": "ev-bridge-027",
     "number": "EV-56",
     "lesson": "ev-b-2",
     "q": "Should lease liabilities be included as debt in enterprise value?",
-    "a": "It depends on how EBITDA is defined, and consistency is the rule. If lease costs are excluded from EBITDA, as under IFRS 16, where lease expense is split into depreciation and interest, then lease liabilities should be included in EV. If rent is an operating expense that reduces EBITDA, as with operating leases under US GAAP, then leases should be excluded from EV. Including the liability while also deducting rent in EBITDA would double-count the lease.",
+    "a": "It depends on how EBITDA is defined, and consistency is the rule. If lease costs are excluded from EBITDA, as under IFRS 16, where lease expense is split into depreciation and interest, then lease liabilities should be included in EV. If rent is an operating expense that reduces EBITDA, as with operating leases under US GAAP, then leases should be excluded from EV. Including the liability while also deducting rent in EBITDA would double-count the lease. Finance leases, whose cost already sits below EBITDA as depreciation and interest, are usually treated as debt either way.",
     "keyPoints": [
       "Depends on EBITDA definition: consistency is the rule",
       "Lease cost excluded from EBITDA (IFRS 16): include lease liability",
       "Rent deducted in EBITDA (US GAAP operating leases): exclude it",
+      "Finance leases are treated as debt either way",
       "Watch out: including both double-counts the lease"
     ],
     "framework": [
@@ -548,7 +499,12 @@
       "Close with the double-count you're avoiding."
     ],
     "coachTip": "Don't stop at \"it depends.\" Say exactly what it depends on, the EBITDA definition, and give both cases.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": [
+      "Should lease liabilities be included in net debt when calculating enterprise value?",
+      "Are lease liabilities debt when you calculate enterprise value?"
+    ],
+    "aliases": ["ACC-222"]
   },
   {
     "id": "ev-bridge-028",
@@ -692,27 +648,6 @@
     "difficulty": "medium"
   },
   {
-    "id": "ev-bridge-035",
-    "number": "EV-124",
-    "lesson": "ev-b-2",
-    "q": "How do you treat net operating losses (NOLs) in the enterprise value bridge?",
-    "a": "NOLs have value because they reduce future cash taxes. If they aren't reflected in the projected cash flows, you can treat their present value of tax savings as a non-operating asset and subtract it when computing EV. For trading multiples, many analysts ignore NOLs unless they're large. In a DCF, it's usually cleaner to model NOL usage directly in the tax line. Either way, don't count them twice, and remember that ownership changes in an acquisition can limit how much can be used each year.",
-    "keyPoints": [
-      "NOLs reduce future cash taxes, so they have value",
-      "If not in cash flows: subtract PV of tax savings as non-operating asset",
-      "In a DCF, cleaner to model NOL usage in the tax line",
-      "Watch out: don't count twice; ownership changes can limit usage"
-    ],
-    "framework": [
-      "Start with why they matter: they reduce future cash taxes.",
-      "Give the bridge option: subtract the PV of tax savings as a non-operating asset.",
-      "Give the DCF option: model them in the tax line instead.",
-      "Close with the warnings: don't count them twice, and ownership changes can limit usage."
-    ],
-    "coachTip": "Name both places NOLs can live, the bridge or the cash flows, then say pick one. The double-count warning is what shows you've built a model with them.",
-    "difficulty": "hard"
-  },
-  {
     "id": "ev-bridge-036",
     "number": "EV-125",
     "lesson": "ev-b-2",
@@ -731,7 +666,13 @@
       "Close with the M&A argument about fulfillment cost."
     ],
     "coachTip": "Present both sides, then say what most analysts do. The point that the obligation is to deliver, not to refund cash, is what makes the standard treatment make sense.",
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "variants": [
+      "Should deferred revenue be treated as a debt-like item in a valuation or M&A deal?",
+      "Is deferred revenue a debt-like item in an M&A transaction?",
+      "How should you treat deferred revenue in an acquisition?"
+    ],
+    "aliases": ["ACC-197"]
   },
   {
     "id": "ev-bridge-037",
@@ -792,27 +733,14 @@
       "Close with the acquirer's view: many vest or convert on a change of control."
     ],
     "coachTip": "Frame it as claims on common equity. The change-of-control point gives a concrete reason a buyer can't ignore them.",
-    "difficulty": "easy"
-  },
-  {
-    "id": "ev-bridge-040",
-    "number": "EV-31",
-    "lesson": "ev-b-3",
-    "q": "What is the treasury stock method?",
-    "a": "The treasury stock method estimates net new shares from in-the-money options and warrants. It assumes all in-the-money options are exercised and the company receives the exercise price as cash. The company then uses those proceeds to buy back shares at the current share price. The net dilution is the shares issued minus the shares repurchased. It captures that holders pay cash to exercise, which partly offsets the dilution.",
-    "keyPoints": [
-      "Estimates net new shares from in-the-money options and warrants",
-      "Assume exercise; company receives the exercise price in cash",
-      "Proceeds buy back shares at current price",
-      "Net dilution = shares issued − shares repurchased"
+    "difficulty": "easy",
+    "variants": [
+      "Why do you use diluted shares rather than basic shares to calculate implied share price?",
+      "Why do you use diluted rather than basic shares when calculating a company's equity value or share price?",
+      "Why use diluted shares instead of basic shares to calculate equity value?",
+      "Why do you use the fully diluted share count in valuation?"
     ],
-    "framework": [
-      "Assume in-the-money options are exercised and the company receives the strike price in cash.",
-      "Assume the proceeds buy back shares at the current price.",
-      "Close with net dilution: shares issued minus shares repurchased."
-    ],
-    "coachTip": "Explain why the buyback assumption exists: the exercise cash partly offsets the dilution. Say 'net new shares' so it's clear you don't add the full option count.",
-    "difficulty": "easy"
+    "aliases": ["ACC-20", "VAL-51"]
   },
   {
     "id": "ev-bridge-041",
@@ -847,7 +775,12 @@
       "TSM is based on the current share price"
     ],
     "coachTip": "Give the holder's logic first: nobody pays the strike for a share they could buy cheaper in the market. Adding that they could become dilutive later shows you know the exclusion is a snapshot.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": [
+      "Why are out-of-the-money options excluded from the diluted share count?",
+      "Why don't out-of-the-money options count toward diluted shares?"
+    ],
+    "aliases": ["ACC-71"]
   },
   {
     "id": "ev-bridge-043",
@@ -888,7 +821,13 @@
       "Close with comps versus M&A, where unvested RSUs usually accelerate."
     ],
     "coachTip": "Lead with \"no exercise price, so add the full share count.\" Splitting comps from M&A shows you know practice varies by context.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": [
+      "How do you treat restricted stock units in the diluted share count?",
+      "How are RSUs treated differently from options in the diluted share count?",
+      "How do you treat RSUs versus options when calculating diluted shares?"
+    ],
+    "aliases": ["ACC-110", "VAL-168"]
   },
   {
     "id": "ev-bridge-045",
@@ -909,7 +848,14 @@
       "Close with the double-count warning."
     ],
     "coachTip": "The question asks about both shares and EV, so cover both sides of the move. Counting it as debt and shares at once is the mistake to call out.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": [
+      "How do you treat convertible bonds when calculating equity value per share?",
+      "How do you account for convertible bonds in the diluted share count?",
+      "How do convertible bonds affect the diluted share count?",
+      "How does the if-converted method work?"
+    ],
+    "aliases": ["ACC-109", "VAL-91"]
   },
   {
     "id": "ev-bridge-046",
@@ -930,7 +876,11 @@
       "Close with why holders convert: $160 million of stock beats $100 million."
     ],
     "coachTip": "Do both adjustments out loud: shares in, debt out. The $160 million versus $100 million check shows why conversion is rational.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": [
+      "A company has a $100 million convertible bond with a conversion price of $25, and its stock trades at $40. How do you treat it?"
+    ],
+    "aliases": ["VAL-169"]
   },
   {
     "id": "ev-bridge-047",
@@ -966,7 +916,9 @@
       "Often issued with mezzanine debt, preferred, or SPACs"
     ],
     "coachTip": "Say \"same as options, treasury stock method\" first. Noting they usually come attached to mezzanine debt, preferred or SPACs shows you know where to look for them.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": ["How do you treat warrants in the diluted share count?"],
+    "aliases": ["VAL-136"]
   },
   {
     "id": "ev-bridge-049",
@@ -1026,7 +978,12 @@
       "Close with consistency across the comp set."
     ],
     "coachTip": "Split the answer by context and give the M&A answer with certainty. The buyer pays for options that accelerate, so there's no debate there.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": [
+      "Should you use all outstanding options or only exercisable options when calculating diluted shares?",
+      "Should you count all outstanding options or only exercisable ones in the diluted share count?"
+    ],
+    "aliases": ["ACC-184", "VAL-170"]
   },
   {
     "id": "ev-bridge-052",
@@ -1067,7 +1024,11 @@
       "Close with the fixes: Excel iteration, algebra, or the current price as an approximation."
     ],
     "coachTip": "State both dependencies so the loop is clear. Noting the current-price shortcut gets less precise as the implied price moves away shows judgment.",
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "variants": [
+      "Why can calculating a DCF-implied share price create a circular reference with the diluted share count?"
+    ],
+    "aliases": ["ACC-226"]
   },
   {
     "id": "ev-bridge-054",
@@ -1108,7 +1069,12 @@
       "Close with the bridge: principal stays as debt and only 1.5 million shares are added."
     ],
     "coachTip": "Contrast 1.5 million shares with the 4 million under if-converted. Saying the principal stays in debt shows you followed it into the bridge too.",
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "variants": [
+      "What is net share settlement for a convertible bond, and how does it affect dilution?",
+      "How does net share settlement change the treatment of a convertible bond?"
+    ],
+    "aliases": ["ACC-227", "VAL-212"]
   },
   {
     "id": "ev-bridge-056",

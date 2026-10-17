@@ -887,12 +887,6 @@
       "ind-retail-metrics",
       "lease-ebitda-effects"
     ],
-    "IND-174": [
-      "lease-ebitda-effects",
-      "lease-ebitda-effects",
-      "lease-ebitda-effects",
-      "lease-accounting"
-    ],
     "IND-36": [
       "turnover-ratios",
       "ind-inventory-turnover",
@@ -963,12 +957,6 @@
       "liquidity-vs-solvency"
     ],
     "IND-175": ["ind-cramdown", "ind-cramdown", "ind-cramdown", "ind-cramdown"],
-    "IND-135": [
-      "ind-13-week-cash-flow",
-      "ind-13-week-cash-flow",
-      "ind-13-week-cash-flow",
-      "ind-13-week-cash-flow"
-    ],
     "IND-105": [
       "ind-debtor-vs-creditor-advisory",
       "ind-debtor-vs-creditor-advisory",
@@ -1082,7 +1070,6 @@
       "ev-industry-leverage"
     ],
     "IND-142": ["ind-aftermarket", "ind-aftermarket", "ind-aftermarket", "ind-aftermarket"],
-    "IND-179": ["ind-cyclical-pe", "ind-cyclical-pe", "ind-cyclical-pe"],
     "IND-143": [
       "ind-industrial-working-capital",
       "growth-consumes-cash",
@@ -1095,7 +1082,6 @@
       "ind-raw-material-pass-through",
       "ind-raw-material-pass-through"
     ],
-    "IND-145": ["val-ev-ebit", "lbo-capex-intensity", "val-ev-ebit", "val-ev-ebit"],
     "IND-180": ["lbo-buy-and-build", "lbo-buy-and-build", "lbo-buy-and-build"],
     "IND-12": [
       "ind-oil-gas-value-chain",
@@ -1132,25 +1118,7 @@
     "IND-74": ["ma-justifying-premium", "ma-justifying-premium", "val-precedents-process"],
     "IND-14": ["ind-synergy-types", "ind-synergy-types", "ind-synergy-types", "ind-synergy-types"],
     "IND-75": ["ma-accretion-limits", "ma-accretion-limits", "ind-value-creation-test"],
-    "IND-76": [
-      "ma-acquirer-stock-reaction",
-      "ma-acquirer-stock-reaction",
-      "ma-acquirer-stock-reaction",
-      "ma-acquirer-stock-reaction"
-    ],
     "IND-15": ["ma-why-deals-fail", "ma-integration-risk", "ma-why-deals-fail", "lbo-diligence"],
-    "IND-77": [
-      "ma-cash-vs-stock-tradeoffs",
-      "ma-cash-vs-stock-tradeoffs",
-      "ma-cash-vs-stock-tradeoffs",
-      "ma-cash-vs-stock-tradeoffs"
-    ],
-    "IND-148": [
-      "ind-deal-financing",
-      "ind-deal-financing",
-      "ind-deal-financing",
-      "ind-deal-financing"
-    ],
     "IND-184": [
       "roic-vs-wacc",
       "ind-value-creation-test",
@@ -1183,14 +1151,6 @@
       "ma-conglomerate-discount",
       "ma-conglomerate-discount"
     ],
-    "IND-46": [
-      "lbo-cash-flow-stability",
-      "lbo-candidate-traits",
-      "lbo-solve-backwards",
-      "lbo-exit-routes"
-    ],
-    "IND-187": ["ma-valuing-synergies", "ma-valuing-synergies", "ma-valuing-synergies"],
-    "IND-151": ["lbo-diligence", "lbo-diligence", "ind-risk-allocation-terms"],
     "IND-16": [
       "mkt-business-model-analysis",
       "ind-unit-economics",
@@ -1222,12 +1182,6 @@
       "ind-asset-light-vs-heavy"
     ],
     "IND-49": ["lbo-diligence", "lbo-diligence", "lbo-diligence", "lbo-diligence"],
-    "IND-153": [
-      "operating-leverage",
-      "operating-leverage",
-      "operating-leverage",
-      "ev-industry-leverage"
-    ],
     "IND-113": [
       "ind-cyclicality-assessment",
       "ind-cyclicality-assessment",
@@ -1257,12 +1211,6 @@
       "ind-buyer-selection",
       "lbo-candidate-traits"
     ],
-    "IND-20": [
-      "lbo-vs-strategic",
-      "lbo-vs-strategic",
-      "lbo-debt-capacity-price",
-      "lbo-vs-strategic"
-    ],
     "IND-81": ["ind-seller-case", "ind-seller-case", "ind-seller-case", "ind-seller-case"],
     "IND-51": ["ind-pitch-book", "ind-pitch-book", "val-football-field", "ind-pitch-book"],
     "IND-156": [
@@ -1282,18 +1230,6 @@
       "ind-ability-to-pay",
       "ind-ability-to-pay",
       "ind-ability-to-pay"
-    ],
-    "IND-157": [
-      "ma-antitrust-review",
-      "ma-antitrust-review",
-      "ma-antitrust-review",
-      "ma-antitrust-review"
-    ],
-    "IND-115": [
-      "ind-synergy-types",
-      "ind-synergy-types",
-      "ind-synergy-types",
-      "ma-justifying-premium"
     ],
     "IND-29": [
       "lbo-cash-flow-stability",
@@ -1336,7 +1272,6 @@
       "ind-deal-walkthrough"
     ],
     "IND-53": ["ind-deal-choice", "ind-deal-choice", "ind-deal-choice", "ind-deal-choice"],
-    "IND-22": ["ind-deal-facts", "ind-deal-facts", "ind-deal-facts", "ind-deal-facts"],
     "IND-84": [
       "val-precedents-process",
       "val-multiple-drivers",
@@ -1378,17 +1313,10 @@
       "lbo-exit-routes"
     ],
     "IND-88": ["ind-deal-pushback", "ind-deal-pushback", "ind-deal-pushback", "ind-deal-pushback"],
-    "IND-118": ["ind-deal-choice", "ind-deal-choice", "ind-deal-choice", "ind-deal-choice"],
     "IND-194": [
       "ind-termination-fees",
       "ind-termination-fees",
       "ind-termination-fees",
-      "ind-termination-fees"
-    ],
-    "IND-195": [
-      "ma-deal-protections",
-      "ma-deal-protections",
-      "ma-deal-protections",
       "ind-termination-fees"
     ],
     "IND-196": [

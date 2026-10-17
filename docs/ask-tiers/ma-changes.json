@@ -1,0 +1,402 @@
+[
+  {
+    "number": "MA-10",
+    "role": "Investment Banking",
+    "from": "always",
+    "to": "usually",
+    "reason": "Common financing question, but not asked in nearly every interview.",
+    "sources": ["s1", "s4", "s7", "s8", "s24"]
+  },
+  {
+    "number": "MA-18",
+    "role": "Private Equity",
+    "from": "always",
+    "to": "usually",
+    "reason": "Common in PE but not nearly every interview; LBO topic carries a near-duplicate.",
+    "sources": ["s1", "s26"]
+  },
+  {
+    "number": "MA-28",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Basic definition listed by four independent sources.",
+    "sources": ["s1", "s2", "s3", "s24"]
+  },
+  {
+    "number": "MA-2",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Listed by three independent IB sources.",
+    "sources": ["s1", "s2", "s7"]
+  },
+  {
+    "number": "MA-44",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "PPA cited by three sources as a core merger model topic.",
+    "sources": ["s1", "s4", "s8"]
+  },
+  {
+    "number": "MA-107",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Synergies in the merger model cited by three sources.",
+    "sources": ["s3", "s4", "s10"]
+  },
+  {
+    "number": "MA-79",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Valuing synergies cited by three IB sources.",
+    "sources": ["s2", "s5", "s8"]
+  },
+  {
+    "number": "MA-19",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Asset vs stock purchase cited by two IB sources.",
+    "sources": ["s1", "s8"]
+  },
+  {
+    "number": "MA-70",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Why accept short-term dilution cited by two A/D sources.",
+    "sources": ["s9", "s10"]
+  },
+  {
+    "number": "MA-170",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "WSP's M&A list includes 338(h)(10); realistic at technical firms.",
+    "sources": ["s1"]
+  },
+  {
+    "number": "MA-31",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Sale process step a banker runs; fair game in IB interviews.",
+    "sources": []
+  },
+  {
+    "number": "MA-92",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Sale process step a banker runs; fair game in IB interviews.",
+    "sources": []
+  },
+  {
+    "number": "MA-94",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Sale process step a banker runs; fair game in IB interviews.",
+    "sources": []
+  },
+  {
+    "number": "MA-95",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Sale process step a banker runs; fair game in IB interviews.",
+    "sources": []
+  },
+  {
+    "number": "MA-34",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Deal term bankers negotiate; fair game alongside breakup fees.",
+    "sources": []
+  },
+  {
+    "number": "MA-56",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Deal term bankers negotiate; fair game alongside breakup fees.",
+    "sources": []
+  },
+  {
+    "number": "MA-57",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Deal term bankers negotiate; fair game alongside breakup fees.",
+    "sources": []
+  },
+  {
+    "number": "MA-147",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Deal term bankers negotiate; fair game alongside breakup fees.",
+    "sources": []
+  },
+  {
+    "number": "MA-59",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Purchase agreement basics are fair game for M&A bankers.",
+    "sources": []
+  },
+  {
+    "number": "MA-35",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Paired with poison pill, which is already sometimes for IB.",
+    "sources": []
+  },
+  {
+    "number": "MA-36",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Common takeover defense term; fair game where hostile deals come up.",
+    "sources": []
+  },
+  {
+    "number": "MA-62",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Direct follow-up to the hostile takeover question rated sometimes.",
+    "sources": []
+  },
+  {
+    "number": "MA-38",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Spin-off mechanics are fair game; MA-6 and MA-65 are sometimes.",
+    "sources": []
+  },
+  {
+    "number": "MA-64",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Carve-outs are fair game; MA-6 already covers them as sometimes.",
+    "sources": []
+  },
+  {
+    "number": "MA-109",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Simpler than MA-137, which is already sometimes for IB.",
+    "sources": []
+  },
+  {
+    "number": "MA-85",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Natural follow-up to earnout questions rated sometimes for IB.",
+    "sources": []
+  },
+  {
+    "number": "MA-139",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Earnout modeling is fair game in technical merger model interviews.",
+    "sources": []
+  },
+  {
+    "number": "MA-49",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Seller notes come up in middle-market sell-side work.",
+    "sources": []
+  },
+  {
+    "number": "MA-89",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Section 382 limits appear in merger model training; fair game at technical firms.",
+    "sources": []
+  },
+  {
+    "number": "MA-138",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Valuing NOLs is a realistic follow-up to MA-27 for IB.",
+    "sources": []
+  },
+  {
+    "number": "MA-4",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "PE associates review CIMs constantly; realistic question.",
+    "sources": []
+  },
+  {
+    "number": "MA-94",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Buy-side process or deal term PE deal teams deal with directly.",
+    "sources": []
+  },
+  {
+    "number": "MA-95",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Buy-side process or deal term PE deal teams deal with directly.",
+    "sources": []
+  },
+  {
+    "number": "MA-147",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Buy-side process or deal term PE deal teams deal with directly.",
+    "sources": []
+  },
+  {
+    "number": "MA-150",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Buy-side process or deal term PE deal teams deal with directly.",
+    "sources": []
+  },
+  {
+    "number": "MA-56",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Buy-side process or deal term PE deal teams deal with directly.",
+    "sources": []
+  },
+  {
+    "number": "MA-34",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Buy-side process or deal term PE deal teams deal with directly.",
+    "sources": []
+  },
+  {
+    "number": "MA-57",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Buy-side process or deal term PE deal teams deal with directly.",
+    "sources": []
+  },
+  {
+    "number": "MA-131",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Writing off existing goodwill is a classic LBO purchase accounting point.",
+    "sources": []
+  },
+  {
+    "number": "MA-43",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Equity elimination is part of LBO balance sheet combination.",
+    "sources": []
+  },
+  {
+    "number": "MA-103",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Follows MA-75, which is sometimes for PE.",
+    "sources": []
+  },
+  {
+    "number": "MA-52",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Overpaying in auctions is a realistic PE judgment question.",
+    "sources": []
+  },
+  {
+    "number": "MA-10",
+    "role": "Private Equity",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "Sponsors pay cash; stock consideration rarely matters in PE interviews.",
+    "sources": []
+  },
+  {
+    "number": "MA-89",
+    "role": "Restructuring",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "Deeper follow-up to MA-27; RX guides checked show no M&A questions.",
+    "sources": ["s16", "s17"]
+  },
+  {
+    "number": "MA-61",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Bid selection matters in distressed 363 auctions.",
+    "sources": []
+  },
+  {
+    "number": "MA-20",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Distressed sales are usually run as auctions; realistic.",
+    "sources": []
+  },
+  {
+    "number": "MA-130",
+    "role": "Hedge Fund / Equity Research",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "Merger-arb specific; ER guides checked show no M&A questions.",
+    "sources": ["s19"]
+  },
+  {
+    "number": "MA-73",
+    "role": "Hedge Fund / Equity Research",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No HF/ER evidence; a judgment follow-up rather than a staple.",
+    "sources": ["s19"]
+  },
+  {
+    "number": "MA-62",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Proxy fights are realistic for activist and event-driven funds.",
+    "sources": []
+  },
+  {
+    "number": "MA-69",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Corp dev source asks whether accretion proves value; realistic for FP&A.",
+    "sources": ["s11"]
+  }
+]

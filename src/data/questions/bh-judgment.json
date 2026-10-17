@@ -391,7 +391,9 @@
       "Spend most of the answer on what you changed afterward."
     ],
     "coachTip": "Pick a mistake that actually cost something. A trivial one sounds evasive; a real one handled well is what builds credibility.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": ["What's the most costly mistake you've made?"],
+    "aliases": ["BEH-144"]
   },
   {
     "id": "bh-judgment-020",
@@ -621,27 +623,6 @@
     ],
     "coachTip": "Lead with the error, not an apology. Have the fix ready before you speak, and go in person or by phone if it's significant.",
     "difficulty": "easy"
-  },
-  {
-    "id": "bh-judgment-031",
-    "number": "BEH-144",
-    "lesson": "bh-j-2",
-    "q": "What's the most costly mistake you've made?",
-    "a": "This is a harder version of the mistake question. The interviewer wants honesty about a meaningful error and evidence that you've grown.\nChoose a real mistake with real consequences (lost time, money, or credibility) that doesn't involve dishonesty. Use STAR, explain your role directly, describe how you handled the aftermath, and what specifically changed in how you work.\nAvoid shrinking it into something trivial or dwelling on the damage. The balance should be about 30% the mistake and 70% your response and the lesson.",
-    "keyPoints": [
-      "A real mistake with real cost, no dishonesty",
-      "STAR; own your role directly",
-      "About 30% the mistake, 70% response and lesson",
-      "Watch out: don't shrink it into something trivial"
-    ],
-    "framework": [
-      "Name a real mistake with real cost.",
-      "Own your role directly.",
-      "Spend most of the answer on how you handled the aftermath.",
-      "Close with what specifically changed in how you work."
-    ],
-    "coachTip": "Keep it about 30% mistake, 70% response and lesson. Shrinking it into something trivial is the common failure on the costly mistake question.",
-    "difficulty": "hard"
   },
   {
     "id": "bh-judgment-032",
@@ -1076,7 +1057,11 @@
       "Close with avoiding casual slips in public places."
     ],
     "coachTip": "Answer quickly and firmly. Hesitating on confidentiality is a red flag; adding the point about casual slips in public shows it's a habit.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": [
+      "A recruiter or a friend at a competitor asks what deals your firm is working on. What do you say?"
+    ],
+    "aliases": ["BEH-90"]
   },
   {
     "id": "bh-judgment-053",
@@ -1323,26 +1308,6 @@
     ],
     "coachTip": "Show a process for gray areas, not a reflex. The test of how it would look if it became public is a useful line to include.",
     "difficulty": "medium"
-  },
-  {
-    "id": "bh-judgment-065",
-    "number": "BEH-90",
-    "lesson": "bh-j-4",
-    "q": "A recruiter or a friend at a competitor asks what deals your firm is working on. What do you say?",
-    "a": "This is a confidentiality check. The interviewer wants to hear a clear, professional boundary.\nDecline politely and don't hint, confirm, or deny anything nonpublic. You can discuss publicly announced transactions and general career topics.\nExample: \"I'd keep it to public deals and say I can't talk about anything else.\" Show that you'd stay friendly while holding the line, and that this applies even in casual settings.",
-    "keyPoints": [
-      "Decline politely",
-      "Don't hint, confirm, or deny anything nonpublic",
-      "Public deals and career topics are fine",
-      "Watch out: the line holds in casual settings too"
-    ],
-    "framework": [
-      "Decline politely.",
-      "Don't hint, confirm or deny anything nonpublic.",
-      "Offer what you can discuss: public deals and career topics."
-    ],
-    "coachTip": "Stay friendly while holding the line. Saying it applies in casual settings too shows the boundary is automatic, not situational.",
-    "difficulty": "easy"
   },
   {
     "id": "bh-judgment-066",

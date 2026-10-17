@@ -1,0 +1,1522 @@
+[
+  {
+    "id": "ev-bridge-001",
+    "number": "EV-1",
+    "aliases": [],
+    "lesson": "ev-b-1",
+    "q": "What is the difference between equity value and enterprise value?",
+    "variants": [],
+    "a": "Equity value is the value of the company that belongs to common shareholders only, which for a public company is diluted shares times share price. Enterprise value is the value of the core operating business to all capital providers: debt holders, preferred holders, minority interest holders, and common shareholders. Put simply, equity value is what the shares are worth, while enterprise value is what the operations are worth regardless of how they are financed.",
+    "keyPoints": [
+      "Equity value: common shareholders only, diluted shares × price",
+      "EV: core operations, value to all capital providers",
+      "EV is independent of how operations are financed",
+      "Watch out: don't call EV \"what the company is worth to shareholders\""
+    ],
+    "framework": [
+      "Define equity value: common shareholders only, diluted shares times share price.",
+      "Define enterprise value: the core operations, valued for all capital providers.",
+      "Close with the one-line contrast: what the shares are worth versus what the operations are worth, regardless of financing."
+    ],
+    "coachTip": "Lead with who each value belongs to: common shareholders versus all capital providers. Avoid describing EV as what the company is worth to shareholders; that's equity value.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-bridge-002",
+    "number": "EV-2",
+    "aliases": [],
+    "lesson": "ev-b-1",
+    "q": "Walk me through the bridge from equity value to enterprise value.",
+    "variants": [],
+    "a": "Start with diluted equity value, add debt, preferred stock, and noncontrolling (minority) interest, then subtract cash and other non-operating assets such as equity-method investments. The additions are other claims on the operating business besides common equity. The subtractions are assets that aren't part of core operations, so they're excluded from the value of the operating business. To go from enterprise value back to equity value, reverse the signs.",
+    "keyPoints": [
+      "Start from diluted equity value",
+      "Add debt, preferred stock, noncontrolling interest",
+      "Subtract cash and non-operating assets like equity investments",
+      "Additions are other claims; subtractions aren't core operations"
+    ],
+    "framework": [
+      "Start from diluted equity value.",
+      "Add the other claims: debt, preferred stock, noncontrolling interest.",
+      "Subtract cash and other non-operating assets like equity-method investments.",
+      "Close with the logic: additions are other claims, subtractions aren't core operations."
+    ],
+    "coachTip": "Give the reason for each sign, not just the list. \"Add other claims, subtract non-operating assets\" lets you handle any item they throw at you next.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-bridge-003",
+    "number": "EV-23",
+    "aliases": [],
+    "lesson": "ev-b-1",
+    "q": "Why do we subtract cash when calculating enterprise value?",
+    "variants": [],
+    "a": "Cash is a non-operating asset. Enterprise value is meant to capture only the value of the core operations. An acquirer who buys the whole business gets the cash too, which effectively lowers the net price paid, so it comes out of EV. Cash also produces interest income, not EBITDA, so pulling it out keeps EV consistent with operating metrics like EBITDA and EBIT.",
+    "keyPoints": [
+      "Cash is a non-operating asset",
+      "Acquirer gets the cash, lowering the net price paid",
+      "Cash earns interest income, not EBITDA",
+      "Keeps EV consistent with EBITDA and EBIT multiples"
+    ],
+    "framework": [
+      "Answer first: cash is a non-operating asset.",
+      "Give the buyer's view: an acquirer gets the cash, which lowers the net price.",
+      "Close with consistency: cash earns interest income, not EBITDA, so it comes out to match EV/EBITDA."
+    ],
+    "coachTip": "Give both reasons: the buyer gets the cash back, and cash doesn't produce EBITDA. The consistency point is the one that shows you understand multiples.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-bridge-004",
+    "number": "EV-24",
+    "aliases": ["ACC-33"],
+    "lesson": "ev-b-1",
+    "q": "Why do you add noncontrolling (minority) interest when calculating enterprise value?",
+    "variants": [
+      "Why do you add noncontrolling interest when calculating enterprise value?",
+      "Why do you add minority interest when calculating enterprise value?",
+      "Why is noncontrolling interest added in the enterprise value bridge?"
+    ],
+    "a": "When a parent owns more than 50% of a subsidiary, it consolidates 100% of that subsidiary's revenue and EBITDA even though it doesn't own all of it. Equity value only reflects the parent's share, so we add the value of the stake owned by outside shareholders. That way enterprise value covers 100% of the operations, matching the fully consolidated EBITDA in the denominator of a multiple like EV/EBITDA.",
+    "keyPoints": [
+      ">50% owned subsidiary: 100% of its EBITDA is consolidated",
+      "Equity value only reflects the parent's share",
+      "Add the outside holders' stake so EV covers 100%",
+      "Matches numerator to consolidated EBITDA in EV/EBITDA"
+    ],
+    "framework": [
+      "Start with consolidation: above 50% ownership, 100% of the subsidiary's EBITDA is included.",
+      "Note that equity value only reflects the parent's share.",
+      "Close with the fix: add the outside stake so EV matches consolidated EBITDA."
+    ],
+    "coachTip": "Make it about matching EV to consolidated EBITDA. That consistency argument is what the interviewer is listening for, not that NCI is \"a claim\" like debt.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-bridge-006",
+    "number": "EV-26",
+    "aliases": [],
+    "lesson": "ev-b-1",
+    "q": "Why is enterprise value often described as the true purchase price of a business?",
+    "variants": [],
+    "a": "An acquirer that buys all the equity also takes on the target's debt and other obligations, and it gets the target's cash. Think of buying a house: the price is the equity you put down plus the mortgage you assume, less any cash left in the house. Enterprise value captures that full economic cost of owning the operations, not just the check written to shareholders.",
+    "keyPoints": [
+      "Buyer pays for the equity and assumes the debt",
+      "Buyer also gets the target's cash",
+      "House analogy: down payment + mortgage, less cash inside",
+      "EV = full economic cost of owning the operations"
+    ],
+    "framework": [
+      "Explain what the buyer takes on: the equity, plus the debt, and gets the cash.",
+      "Use the house analogy: down payment plus mortgage, less cash left inside.",
+      "Close by tying it back: EV is the full cost of owning the operations."
+    ],
+    "coachTip": "The house analogy works because it's quick and concrete. Use it, then come back to the finance terms so it doesn't sound like you're avoiding them.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-bridge-007",
+    "number": "EV-27",
+    "aliases": [],
+    "lesson": "ev-b-1",
+    "q": "What is the difference between the market value and the book value of equity?",
+    "variants": [],
+    "a": "Book value of equity is the accounting figure on the balance sheet: contributed capital plus retained earnings, less treasury stock and other adjustments. It's largely based on historical cost. Market value of equity is share price times diluted shares, which reflects investors' expectations of future cash flows. For valuation and the EV bridge we use market value, because book value says little about what the business is worth today.",
+    "keyPoints": [
+      "Book equity: balance sheet, largely historical cost",
+      "Market equity: share price × diluted shares",
+      "Market value reflects expected future cash flows",
+      "Use market value for valuation and the EV bridge"
+    ],
+    "framework": [
+      "Define book value: the balance sheet figure, largely historical cost.",
+      "Define market value: share price times diluted shares, reflecting expected cash flows.",
+      "Close with which one you use for valuation and why."
+    ],
+    "coachTip": "End on why market value is used: book value reflects history, not what the business is worth today. That line turns a definition into a judgment.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-bridge-008",
+    "number": "EV-13",
+    "aliases": [],
+    "lesson": "ev-b-1",
+    "q": "A company has a $20 share price, 100 million diluted shares, $500 million of debt, $200 million of cash, and $50 million of noncontrolling interest. What is its enterprise value?",
+    "variants": [],
+    "a": "Enterprise value is $2,350 million.\nEquity value is $20 times 100 million, or $2,000 million. Add $500 million of debt, subtract $200 million of cash, and add $50 million of noncontrolling interest, and you get $2,350 million.\nEquity value is the starting point, other capital claims are added, and non-operating cash is subtracted.",
+    "keyPoints": [
+      "Equity value: $20 × 100m = $2,000m",
+      "+ $500m debt − $200m cash + $50m NCI",
+      "Answer: EV = $2,350m",
+      "Watch out: subtract cash, don't add it"
+    ],
+    "framework": [
+      "Give the answer first: $2,350 million.",
+      "Compute equity value: $20 times 100 million.",
+      "Walk the bridge: add debt, subtract cash, add NCI."
+    ],
+    "coachTip": "Say the answer, then show the steps so the interviewer can check you. Name each sign as you apply it; subtracting cash is where people slip.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-009",
+    "number": "EV-3",
+    "aliases": [],
+    "lesson": "ev-b-1",
+    "q": "Which valuation multiples use enterprise value and which use equity value? Why does it matter?",
+    "variants": [],
+    "a": "EV multiples pair EV with metrics that belong to all capital providers, before interest: EV/Revenue, EV/EBITDA, EV/EBIT, and EV/unlevered free cash flow. Equity multiples pair equity value with metrics that belong only to shareholders, after interest: P/E, price/book, and equity value/levered free cash flow. The numerator and denominator must refer to the same group of investors. Otherwise the multiple mixes claims. EV/net income, for example, would compare value to all investors against earnings left only for shareholders.",
+    "keyPoints": [
+      "EV multiples: EV/Revenue, EV/EBITDA, EV/EBIT, EV/UFCF",
+      "Equity multiples: P/E, P/B, equity value/levered FCF",
+      "Numerator and denominator must match the same investors",
+      "Watch out: EV/net income mixes all-investor value with equity earnings"
+    ],
+    "framework": [
+      "Give the EV multiples and what they pair with: pre-interest metrics for all capital providers.",
+      "Give the equity multiples: post-interest metrics for shareholders only.",
+      "State the rule: numerator and denominator must refer to the same investors.",
+      "Close with a broken example like EV/net income."
+    ],
+    "coachTip": "The \"why it matters\" part is the rule about matching investors. A mismatched example, EV over net income, proves you understand it rather than memorized two lists.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-bridge-010",
+    "number": "EV-52",
+    "aliases": [],
+    "lesson": "ev-b-1",
+    "q": "Can enterprise value be negative? What would that tell you?",
+    "variants": [],
+    "a": "Yes. EV is negative when cash and non-operating assets exceed equity value plus debt and other claims. For example, a company with a $100 million market cap, no debt, and $150 million of cash has an EV of -$50 million. That usually means the market expects the operating business to burn cash or destroy value, or it doubts the cash is really available to shareholders. You see it with distressed companies or cash-rich firms with poor prospects.",
+    "keyPoints": [
+      "Yes, when cash exceeds equity value plus debt and claims",
+      "Example: $100m market cap, no debt, $150m cash = −$50m EV",
+      "Market expects operations to burn cash or destroy value",
+      "Or doubts the cash really reaches shareholders"
+    ],
+    "framework": [
+      "Answer first: yes.",
+      "Say when: cash and non-operating assets exceed equity value plus debt and other claims.",
+      "Give a quick example with numbers.",
+      "Close with what it signals about the market's view."
+    ],
+    "coachTip": "Say yes, then explain what the market is telling you: it expects the operations to destroy value or doubts the cash is really available. The interpretation is the harder half.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-011",
+    "number": "EV-53",
+    "aliases": [],
+    "lesson": "ev-b-1",
+    "q": "Can equity value be negative?",
+    "variants": [],
+    "a": "Market equity value can't be negative, because share price and share count can't go below zero. Shareholders have limited liability, so the worst case is a price near zero. Book value of equity can be negative, though. That happens after years of accumulated losses, or when large buybacks or debt-funded dividends push treasury stock or distributions above retained earnings and contributed capital. Negative book equity doesn't necessarily mean the business is in trouble.",
+    "keyPoints": [
+      "Market equity value can't be negative: price floors at zero",
+      "Limited liability: worst case is a price near zero",
+      "Book equity can be negative: accumulated losses, buybacks, recap dividends",
+      "Watch out: negative book equity doesn't necessarily mean distress"
+    ],
+    "framework": [
+      "Market value first: no, the share price floors at zero under limited liability.",
+      "Book value next: yes, from accumulated losses, buybacks or debt-funded dividends.",
+      "Close by noting negative book equity doesn't necessarily mean distress."
+    ],
+    "coachTip": "Split market from book before answering, since the answer differs. Saying negative book equity can come from buybacks, not just losses, shows you know real examples.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-012",
+    "number": "EV-92",
+    "aliases": [],
+    "lesson": "ev-b-1",
+    "q": "Why might two companies with the same enterprise value have very different equity values?",
+    "variants": [],
+    "a": "Enterprise value measures the operating business, and equity value is what remains for shareholders after other claims. If both companies have operations worth $1 billion but one has $600 million of net debt and the other has net cash of $100 million, equity values are $400 million and $1.1 billion. The difference comes entirely from capital structure: how much debt, preferred, and minority interest sits ahead of common shareholders, and how much cash the company holds.",
+    "keyPoints": [
+      "EV = operations; equity value = what's left for shareholders",
+      "Difference comes entirely from capital structure",
+      "Example: $1bn EV, $600m net debt vs $100m net cash",
+      "Equity values: $400m vs $1.1bn"
+    ],
+    "framework": [
+      "Restate the split: EV is the operations, equity value is what's left for shareholders.",
+      "Give the numeric example: same $1 billion EV, $600 million net debt versus $100 million net cash.",
+      "Close with the cause: capital structure alone."
+    ],
+    "coachTip": "Use numbers; the example makes the point in one breath. Say \"capital structure\" explicitly, since that is the answer they want named.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-015",
+    "number": "EV-93",
+    "aliases": [],
+    "lesson": "ev-b-1",
+    "q": "When calculating equity value for a trading comp, which share count and share price should you use?",
+    "variants": [],
+    "a": "Use the current share price and the most recent basic share count, usually from the cover of the latest 10-Q or 10-K, because it's more current than the balance sheet figure. Then add dilution from options, RSUs, warrants, and in-the-money convertibles using the treasury stock and if-converted methods at that same price. Avoid the weighted average diluted share count from the income statement. It's backward-looking and built for EPS, not for today's value.",
+    "keyPoints": [
+      "Current share price",
+      "Latest basic shares from the 10-Q/10-K cover page",
+      "Add dilution via treasury stock and if-converted methods at that price",
+      "Watch out: not the income statement's weighted average diluted shares"
+    ],
+    "framework": [
+      "Price: the current share price.",
+      "Shares: the latest basic count from the 10-Q or 10-K cover page.",
+      "Add dilution with TSM and if-converted at that same price.",
+      "Close with what not to use: the income statement's weighted average diluted shares."
+    ],
+    "coachTip": "Name the source, the cover page of the latest filing. Saying why you avoid the weighted average count shows you know it is built for EPS, not today's value.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-016",
+    "number": "EV-94",
+    "aliases": [],
+    "lesson": "ev-b-1",
+    "q": "If you discount levered free cash flow instead of unlevered free cash flow, what value do you get?",
+    "variants": [],
+    "a": "Discounting levered free cash flow at the cost of equity gives equity value directly. Those cash flows are what remain for shareholders after interest and debt repayment. Unlevered free cash flow discounted at WACC gives enterprise value, since it's the cash available to all capital providers. If the assumptions are consistent, the two approaches should roughly reconcile through the bridge. In practice they rarely match exactly because of changing leverage and discount rate assumptions.",
+    "keyPoints": [
+      "Levered FCF at cost of equity gives equity value directly",
+      "Unlevered FCF at WACC gives enterprise value",
+      "The two should roughly reconcile through the bridge",
+      "Rarely match exactly: leverage and discount rate assumptions shift"
+    ],
+    "framework": [
+      "Answer first: equity value, when discounted at the cost of equity.",
+      "Contrast with unlevered FCF at WACC, which gives EV.",
+      "Close with how they should reconcile, and why they rarely match exactly."
+    ],
+    "coachTip": "Pair each cash flow with its discount rate: levered with cost of equity, unlevered with WACC. Getting that pairing right is most of the answer.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-017",
+    "number": "EV-95",
+    "aliases": [],
+    "lesson": "ev-b-1",
+    "q": "Should noncontrolling interest be added at book value or market value?",
+    "variants": [],
+    "a": "In theory market value, since EV should reflect the current value of every claim. In practice most analysts use book value from the balance sheet, because the subsidiary usually isn't publicly traded and a market value isn't available. If the subsidiary is listed, or its value clearly differs from book, a better approach is its market value or a multiple of its EBITDA times the outside ownership percentage. That matters when minority interest is a large part of the bridge.",
+    "keyPoints": [
+      "In theory: market value, like every other claim",
+      "In practice: book value, since the subsidiary usually isn't traded",
+      "Better if material: sub's market value or EBITDA multiple × outside ownership %",
+      "Matters when NCI is a large part of the bridge"
+    ],
+    "framework": [
+      "Theory first: market value, like every other claim.",
+      "Practice next: book value, since the subsidiary usually isn't traded.",
+      "Close with the better approach when NCI is material."
+    ],
+    "coachTip": "Give theory, then practice, then when it matters. Explaining why book is the default, no market price is available, shows you've done it rather than read about it.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-018",
+    "number": "EV-123",
+    "aliases": [],
+    "lesson": "ev-b-1",
+    "q": "A company trades at 8x EV/EBITDA but 30x P/E. What could explain the gap?",
+    "variants": [],
+    "a": "The gap comes from items between EBITDA and net income, and from capital structure. High leverage means heavy interest expense, which depresses net income relative to EBITDA and inflates P/E. The same happens with large D&A, such as a capital-intensive or acquisitive company with big amortization. A high tax rate or one-time charges like impairments or restructuring also drag down net income. Look at leverage, D&A as a percentage of EBITDA, and non-recurring items to explain it.",
+    "keyPoints": [
+      "Gap comes from items between EBITDA and net income",
+      "High leverage: heavy interest expense depresses net income",
+      "Large D&A or amortization from acquisitions",
+      "High tax rate or one-time charges like impairments"
+    ],
+    "framework": [
+      "Frame it: the gap comes from items between EBITDA and net income.",
+      "Name the causes: high leverage, large D&A, high taxes, one-time charges.",
+      "Close with what you'd check to confirm which one it is."
+    ],
+    "coachTip": "Walk down from EBITDA to net income: leverage, D&A, taxes, then one-time charges. Ending with what you'd actually check shows you'd diagnose it, not just list possibilities.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "ev-bridge-019",
+    "number": "EV-96",
+    "aliases": ["EV-77"],
+    "lesson": "ev-b-1",
+    "q": "Is enterprise value truly independent of capital structure?",
+    "variants": [
+      "If a company adds debt to its capital structure, can enterprise value change in practice? Explain."
+    ],
+    "a": "Only approximately. In a Modigliani-Miller world without taxes or distress costs, changing the debt/equity mix doesn't change enterprise value, because the claims just get reshuffled. In reality, moderate debt can increase value through the interest tax shield, while excessive debt can reduce it through financial distress costs and lost flexibility. For quick what-if questions we treat EV as unchanged by financing transactions. Longer term, the optimal mix can change the value of the operations.",
+    "keyPoints": [
+      "Only approximately",
+      "Modigliani-Miller: no taxes or distress costs, mix doesn't change EV",
+      "Reality: tax shield adds value; distress costs subtract it",
+      "For quick what-ifs, treat EV as unchanged by financing"
+    ],
+    "framework": [
+      "Answer first: only approximately.",
+      "Give the theory: in Modigliani-Miller, the mix doesn't change EV.",
+      "Give reality: the tax shield adds value, distress costs subtract it.",
+      "Close with the convention for quick what-if questions."
+    ],
+    "coachTip": "Say \"only approximately\" and name Modigliani-Miller. Then reassure them you still treat EV as unchanged for quick what-ifs, so your other answers stay consistent.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-020",
+    "number": "EV-28",
+    "aliases": [],
+    "lesson": "ev-b-2",
+    "q": "What items typically count as debt in the enterprise value bridge?",
+    "variants": [],
+    "a": "Include all interest-bearing obligations: term loans, bonds and notes, drawn revolver balances, commercial paper, and finance or capital leases. Include both the current portion and the long-term portion. Many analysts also add debt-like items such as unfunded pension obligations, and sometimes operating lease liabilities, depending on how EBITDA is defined. Operating liabilities like accounts payable and accrued expenses are excluded because they're part of working capital, not financing.",
+    "keyPoints": [
+      "All interest-bearing debt: loans, bonds, drawn revolver, commercial paper",
+      "Finance/capital leases; current and long-term portions",
+      "Often debt-like items: unfunded pensions, sometimes operating leases",
+      "Watch out: exclude accounts payable and accrued expenses (working capital)"
+    ],
+    "framework": [
+      "List the interest-bearing debt: loans, bonds, drawn revolver, commercial paper, finance leases.",
+      "Add that both current and long-term portions count.",
+      "Mention debt-like items such as unfunded pensions.",
+      "Close with what's excluded: payables and accrued expenses."
+    ],
+    "coachTip": "Ending with what doesn't count, accounts payable and accrued expenses, shows you know the line between financing and working capital.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-bridge-021",
+    "number": "EV-29",
+    "aliases": [],
+    "lesson": "ev-b-2",
+    "q": "Why do we use net debt rather than just total debt?",
+    "variants": [],
+    "a": "Net debt is total debt minus cash and cash equivalents. It reflects the burden that would remain if the company used its cash to repay debt. Cash is non-operating and could pay off part of the debt immediately, so netting it gives a truer picture of leverage and of the claims ahead of equity. That's why leverage ratios like net debt/EBITDA, and the EV bridge itself, usually work with net debt.",
+    "keyPoints": [
+      "Net debt = total debt − cash and equivalents",
+      "Cash could repay part of the debt immediately",
+      "Truer picture of leverage and claims ahead of equity",
+      "Used in net debt/EBITDA and the EV bridge"
+    ],
+    "framework": [
+      "Define it: total debt minus cash and equivalents.",
+      "Explain why: cash could repay part of the debt right away.",
+      "Close with where it's used: leverage ratios and the EV bridge."
+    ],
+    "coachTip": "Frame net debt as the burden left if the company paid down debt with its cash. That makes the logic obvious without reciting a formula.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-bridge-022",
+    "number": "EV-78",
+    "aliases": [],
+    "lesson": "ev-b-2",
+    "q": "Why don't we subtract accounts receivable or inventory the way we subtract cash?",
+    "variants": [],
+    "a": "Receivables and inventory are operating assets. The business needs them to generate its revenue and EBITDA, so their value is already captured in the operating value that EV measures. Cash beyond what's needed to operate is non-operating: it earns interest income, not EBITDA, and could be paid out without affecting operations. Subtracting working capital items would double-count, since they're already part of how the business produces its cash flows.",
+    "keyPoints": [
+      "Receivables and inventory are operating assets",
+      "Needed to generate revenue and EBITDA, already in EV",
+      "Excess cash earns interest, not EBITDA, and can be paid out",
+      "Watch out: subtracting working capital would double-count"
+    ],
+    "framework": [
+      "Answer first: receivables and inventory are operating assets.",
+      "Explain that their value is already in the EBITDA EV is measured against.",
+      "Contrast with excess cash, which earns interest and can be paid out.",
+      "Close with the double-count problem."
+    ],
+    "coachTip": "Draw the line between operating and non-operating. Saying subtracting working capital would double-count shows you understand what EV already includes.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-bridge-023",
+    "number": "EV-79",
+    "aliases": [],
+    "lesson": "ev-b-2",
+    "q": "How do you treat a revolving credit facility in the bridge?",
+    "variants": [],
+    "a": "Only the drawn balance counts as debt, because that's the amount actually owed. The undrawn portion is just available capacity and isn't a claim on the business today. If the revolver is drawn at the balance sheet date and the cash is still sitting on the balance sheet, the two offset in net debt. Letters of credit issued under the revolver are usually excluded too unless they've been drawn.",
+    "keyPoints": [
+      "Only the drawn balance counts as debt",
+      "Undrawn capacity isn't a claim today",
+      "Drawn revolver cash still on hand offsets in net debt",
+      "Undrawn letters of credit usually excluded"
+    ],
+    "framework": [
+      "Answer first: only the drawn balance counts.",
+      "Explain that undrawn capacity isn't a claim today.",
+      "Close with the edge cases: drawn cash still on hand nets out, and undrawn letters of credit are excluded."
+    ],
+    "coachTip": "Say \"drawn balance only\" in the first sentence. The point that a drawn revolver held as cash offsets in net debt shows you've thought it through.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-bridge-024",
+    "number": "EV-80",
+    "aliases": [],
+    "lesson": "ev-b-2",
+    "q": "What does it mean when a company has negative net debt, and how does that affect EV versus equity value?",
+    "variants": [],
+    "a": "Negative net debt, or net cash, means cash exceeds total debt. In that case enterprise value is lower than equity value, because subtracting net cash reduces the value attributed to the operations. For example, a company with $1 billion of equity value, $100 million of debt, and $300 million of cash has an EV of $800 million. It's common for cash-rich tech companies and asset-light businesses with little borrowing.",
+    "keyPoints": [
+      "Negative net debt = net cash: cash exceeds debt",
+      "EV is lower than equity value",
+      "Example: $1bn equity + $100m debt − $300m cash = $800m EV",
+      "Common for cash-rich tech and asset-light companies"
+    ],
+    "framework": [
+      "Define it: cash exceeds debt, so the company has net cash.",
+      "Give the effect: EV is lower than equity value.",
+      "Close with a quick numeric example and the types of companies where you see it."
+    ],
+    "coachTip": "State the direction clearly, EV below equity value, then prove it with the $800 million example. Mentioning cash-rich tech gives it a real-world anchor.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-bridge-025",
+    "number": "EV-30",
+    "aliases": ["EV-126"],
+    "lesson": "ev-b-2",
+    "q": "What is a non-operating asset, and why is it subtracted when calculating enterprise value?",
+    "variants": [
+      "A company owns a large portfolio of real estate unrelated to its core operations. How should you handle it in the valuation?"
+    ],
+    "a": "A non-operating asset is something the company owns that isn't needed to run the core business and doesn't contribute to operating metrics like EBITDA. Examples include excess cash, marketable securities, equity-method investments, and non-core assets held for sale. They're subtracted because enterprise value is meant to value only the operations. Their income shows up below EBITDA, so leaving them in EV would make EV/EBITDA overstated and inconsistent. Their value still belongs to shareholders, so they're added back when bridging from EV to equity value.",
+    "keyPoints": [
+      "Not needed to run the business, not in EBITDA",
+      "Examples: excess cash, securities, equity investments, assets held for sale",
+      "Subtracted so EV values only operations",
+      "Added back when going from EV to equity value"
+    ],
+    "framework": [
+      "Define it: not needed to run the business and not in EBITDA.",
+      "Give examples: excess cash, securities, equity investments, assets held for sale.",
+      "Explain why it's subtracted: EV values only operations, matching EBITDA.",
+      "Close by noting the value is added back going from EV to equity value."
+    ],
+    "coachTip": "Tie the definition to EBITDA: if the asset's income isn't in EBITDA, it comes out of EV. That one test lets you classify any item they name.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-bridge-026",
+    "number": "EV-55",
+    "aliases": ["ACC-108", "VAL-214"],
+    "lesson": "ev-b-2",
+    "q": "How do you treat an equity-method investment in the bridge, and why is its sign opposite to noncontrolling interest?",
+    "variants": [
+      "Why do you subtract equity method investments when calculating enterprise value?",
+      "Why are equity method investments subtracted from enterprise value?",
+      "How do you treat equity-method investments and noncontrolling interests in a DCF bridge?"
+    ],
+    "a": "An equity-method investment, where the company owns roughly 20-50% of another business, gets subtracted when moving from equity value to EV. The investee's revenue and EBITDA aren't consolidated, so they're not in the numerator's matching metric, and the stake is effectively a non-operating asset like cash. Noncontrolling interest works the opposite way: 100% of the subsidiary's EBITDA is consolidated but the company doesn't own all of it, so the outside stake is added. Both adjustments keep EV consistent with consolidated EBITDA.",
+    "keyPoints": [
+      "Equity-method stake (~20–50%): subtract it",
+      "Investee's EBITDA isn't consolidated, so it's like cash",
+      "NCI is added: 100% of sub's EBITDA consolidated but not owned",
+      "Both keep EV consistent with consolidated EBITDA"
+    ],
+    "framework": [
+      "Equity-method stake first: subtract it, because the investee's EBITDA isn't consolidated.",
+      "NCI next: add it, because 100% of the subsidiary's EBITDA is consolidated but not owned.",
+      "Close with the shared logic: both keep EV consistent with consolidated EBITDA."
+    ],
+    "coachTip": "Answer the \"why opposite\" part with one principle: match EV to what's in consolidated EBITDA. The symmetry is what the interviewer wants to hear.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-027",
+    "number": "EV-56",
+    "aliases": ["ACC-222"],
+    "lesson": "ev-b-2",
+    "q": "Should lease liabilities be included as debt in enterprise value?",
+    "variants": [
+      "Should lease liabilities be included in net debt when calculating enterprise value?",
+      "Are lease liabilities debt when you calculate enterprise value?"
+    ],
+    "a": "It depends on how EBITDA is defined, and consistency is the rule. If lease costs are excluded from EBITDA, as under IFRS 16, where lease expense is split into depreciation and interest, then lease liabilities should be included in EV. If rent is an operating expense that reduces EBITDA, as with operating leases under US GAAP, then leases should be excluded from EV. Including the liability while also deducting rent in EBITDA would double-count the lease. Finance leases, whose cost already sits below EBITDA as depreciation and interest, are usually treated as debt either way.",
+    "keyPoints": [
+      "Depends on EBITDA definition: consistency is the rule",
+      "Lease cost excluded from EBITDA (IFRS 16): include lease liability",
+      "Rent deducted in EBITDA (US GAAP operating leases): exclude it",
+      "Finance leases are treated as debt either way",
+      "Watch out: including both double-counts the lease"
+    ],
+    "framework": [
+      "Open with the rule: it depends on how EBITDA is defined, and consistency wins.",
+      "If lease cost is excluded from EBITDA, as under IFRS 16, include the liability.",
+      "If rent reduces EBITDA, as with US GAAP operating leases, exclude it.",
+      "Close with the double-count you're avoiding."
+    ],
+    "coachTip": "Don't stop at \"it depends.\" Say exactly what it depends on, the EBITDA definition, and give both cases.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-028",
+    "number": "EV-97",
+    "aliases": [],
+    "lesson": "ev-b-2",
+    "q": "How do you treat an unfunded pension obligation in the bridge?",
+    "variants": [],
+    "a": "An unfunded pension deficit is a debt-like claim. The company owes those future payments to employees, just as it owes interest and principal to lenders, so many analysts add it to EV. It's often added on an after-tax basis, because pension contributions are generally tax-deductible, so the true economic cost is lower than the headline deficit. Stay consistent with EBITDA: if pension expense is treated as operating, avoid double-counting related costs.",
+    "keyPoints": [
+      "Unfunded pension deficit is a debt-like claim",
+      "Many analysts add it to EV",
+      "Often added after tax, since contributions are deductible",
+      "Watch out: don't double-count if pension expense is in EBITDA"
+    ],
+    "framework": [
+      "Classify it: a debt-like claim, so many analysts add it.",
+      "Explain the after-tax adjustment: contributions are deductible.",
+      "Close with the consistency check against pension expense in EBITDA."
+    ],
+    "coachTip": "Adding it after tax is the detail that sets this answer apart. Explain why in one line: contributions are deductible, so the real cost is lower.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-029",
+    "number": "EV-98",
+    "aliases": [],
+    "lesson": "ev-b-2",
+    "q": "Should you subtract all of the cash on the balance sheet when calculating enterprise value?",
+    "variants": [],
+    "a": "Not always. Restricted cash, such as collateral or regulatory deposits, isn't freely available and is often excluded. Some businesses also need a minimum level of operating cash to run day to day, like retailers with cash in registers, so part of the balance is arguably an operating asset. Cash trapped abroad may face taxes if repatriated. In practice most analysts subtract all unrestricted cash and equivalents for simplicity, but in a transaction these distinctions are often negotiated.",
+    "keyPoints": [
+      "Not always all of it",
+      "Restricted cash isn't freely available, often excluded",
+      "Minimum operating cash is arguably an operating asset",
+      "In practice most subtract all unrestricted cash; deals negotiate it"
+    ],
+    "framework": [
+      "Answer first: not always.",
+      "Give the exceptions: restricted cash, minimum operating cash, trapped foreign cash.",
+      "Close with practice: most subtract all unrestricted cash, but deals negotiate it."
+    ],
+    "coachTip": "Show you know the exceptions, then admit the shortcut most analysts use. That combination sounds practical rather than academic.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-030",
+    "number": "EV-81",
+    "aliases": [],
+    "lesson": "ev-b-2",
+    "q": "How do you treat short-term investments and marketable securities?",
+    "variants": [],
+    "a": "Treat them like cash and subtract them in the bridge, as long as they're liquid and not needed for operations. Examples include Treasury bills, money market funds, and short-term corporate bonds. Their returns show up as interest or investment income, not EBITDA, so leaving them in EV would make EV/EBITDA inconsistent. Longer-term or illiquid strategic investments may need separate valuation, but the principle is the same: non-operating assets come out of EV.",
+    "keyPoints": [
+      "Treat like cash: subtract in the bridge",
+      "If liquid and not needed for operations: T-bills, money market funds",
+      "Returns are interest income, not EBITDA",
+      "Illiquid strategic investments may need separate valuation"
+    ],
+    "framework": [
+      "Answer first: treat them like cash and subtract them.",
+      "Give the condition and examples: liquid and not needed for operations, like T-bills.",
+      "Close with the reason, interest income isn't EBITDA, and note illiquid investments may need separate valuation."
+    ],
+    "coachTip": "Link the treatment to EBITDA: the returns are investment income, so the asset comes out of EV. The liquidity condition shows you won't subtract everything labeled an investment.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-bridge-031",
+    "number": "EV-99",
+    "aliases": [],
+    "lesson": "ev-b-2",
+    "q": "When does it matter whether you use market value or book value of debt?",
+    "variants": [],
+    "a": "It matters when the two differ significantly, which usually happens when a company's credit quality has changed or interest rates have moved sharply since issuance. For a distressed company whose bonds trade at 60% of par, book value overstates the debt claim investors assign today. Market value gives a more accurate EV. For healthy companies with debt near par, the difference is small, so most analysts use book value. In an acquisition, what matters is the amount needed to repay or refinance, including any prepayment premiums.",
+    "keyPoints": [
+      "Matters when market and book diverge significantly",
+      "Credit quality changes or big interest rate moves",
+      "Distressed bonds at 60% of par: book overstates the claim",
+      "In M&A, use the repayment amount including prepayment premiums"
+    ],
+    "framework": [
+      "Say when it matters: when market and book diverge, after credit changes or rate moves.",
+      "Give the distressed example: bonds at 60% of par.",
+      "Note that for healthy companies book value is fine.",
+      "Close with M&A: use the repayment amount, including prepayment premiums."
+    ],
+    "coachTip": "Separate valuation from M&A. In a deal the buyer has to repay or refinance the debt, including any prepayment premiums, so market value stops being the relevant number.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-032",
+    "number": "EV-100",
+    "aliases": [],
+    "lesson": "ev-b-2",
+    "q": "What are debt-like items, and why do they come up in M&A negotiations?",
+    "variants": [],
+    "a": "Debt-like items are obligations that aren't formally debt but represent cash the buyer will have to pay that isn't reflected in normalized EBITDA. Examples include unfunded pensions, accrued but unpaid bonuses, deferred compensation, unpaid taxes, earnouts from prior deals, litigation settlements, and environmental liabilities. In a deal, the buyer argues they reduce the equity purchase price dollar for dollar, like debt. Sellers push back, so the definition of net debt in the purchase agreement often becomes a heavily negotiated point.",
+    "keyPoints": [
+      "Obligations that aren't formal debt but will cost the buyer cash",
+      "Examples: unfunded pensions, unpaid bonuses, taxes, earnouts, litigation",
+      "Buyers argue they cut equity price dollar for dollar",
+      "Net debt definition is heavily negotiated in the purchase agreement"
+    ],
+    "framework": [
+      "Define them: obligations that aren't formal debt but will cost the buyer cash outside normalized EBITDA.",
+      "Give several examples, starting with unfunded pensions and unpaid bonuses.",
+      "Close with the negotiation: buyers want them to cut the price dollar for dollar, sellers push back."
+    ],
+    "coachTip": "The M&A angle is the point: net debt's definition directly moves the equity check. Saying it gets negotiated in the purchase agreement shows deal awareness.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-033",
+    "number": "EV-101",
+    "aliases": [],
+    "lesson": "ev-b-2",
+    "q": "A company has an equity value of $1,000, debt of $400, cash of $150, an equity-method investment worth $80, noncontrolling interest of $60, and preferred stock of $50. What is enterprise value?",
+    "variants": [],
+    "a": "Enterprise value is $1,280.\nStart with equity value of $1,000, add $400 of debt, subtract $150 of cash, and subtract the $80 equity investment. Then add $60 of noncontrolling interest and $50 of preferred stock, which gets you to $1,280.\nDebt, NCI, and preferred are claims ahead of or alongside common holders, while cash and the equity investment are non-operating assets whose income isn't in EBITDA.",
+    "keyPoints": [
+      "$1,000 + $400 debt − $150 cash − $80 equity investment",
+      "+ $60 NCI + $50 preferred",
+      "Answer: EV = $1,280",
+      "Watch out: subtract the equity investment, don't add it"
+    ],
+    "framework": [
+      "Give the answer first: $1,280.",
+      "Walk the bridge in order: add debt, subtract cash, subtract the equity investment.",
+      "Then add NCI and preferred, and say why each sign goes the way it does."
+    ],
+    "coachTip": "Group the items into claims you add and non-operating assets you subtract before doing the math. The equity investment is the trap; subtract it.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-034",
+    "number": "EV-102",
+    "aliases": [],
+    "lesson": "ev-b-2",
+    "q": "How would you treat assets held for sale or discontinued operations in the bridge?",
+    "variants": [],
+    "a": "If the company is exiting a business and its results are excluded from the continuing EBITDA you use in multiples, treat it as a non-operating asset. Subtract its expected sale value, net of taxes and transaction costs, when calculating EV. That keeps EV consistent with the continuing-operations metric. If you left it in EV while its earnings were excluded from EBITDA, the multiple would be overstated. Related liabilities held for sale are netted against the asset.",
+    "keyPoints": [
+      "If excluded from continuing EBITDA, treat as non-operating",
+      "Subtract expected sale value, net of taxes and costs",
+      "Keeps EV consistent with continuing-operations metrics",
+      "Net related liabilities held for sale against the asset"
+    ],
+    "framework": [
+      "State the condition: if its results are excluded from continuing EBITDA, it's non-operating.",
+      "Give the treatment: subtract the expected sale value, net of taxes and costs.",
+      "Close with why, consistency with the continuing metric, and netting related liabilities."
+    ],
+    "coachTip": "Anchor on consistency with continuing EBITDA. Mentioning that you subtract value net of taxes and costs shows you're thinking about what shareholders actually get.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-036",
+    "number": "EV-125",
+    "aliases": ["ACC-197"],
+    "lesson": "ev-b-2",
+    "q": "Is deferred revenue debt-like?",
+    "variants": [
+      "Should deferred revenue be treated as a debt-like item in a valuation or M&A deal?",
+      "Is deferred revenue a debt-like item in an M&A transaction?",
+      "How should you treat deferred revenue in an acquisition?"
+    ],
+    "a": "It's debated. Deferred revenue represents cash already collected for goods or services the company still has to deliver, so there's a future obligation. The company, however, usually only bears the cost of delivering, not a cash refund. Most analysts treat it as an operating working-capital item and exclude it from net debt, especially for recurring subscription businesses where it rolls over continuously. In M&A, buyers sometimes argue that the cost to fulfill acquired deferred revenue is a debt-like item, particularly if the seller has pulled forward collections.",
+    "keyPoints": [
+      "It's debated",
+      "Cash collected for future delivery, but only delivery cost is owed",
+      "Most treat it as working capital, excluded from net debt",
+      "In M&A, buyers may argue fulfillment cost is debt-like"
+    ],
+    "framework": [
+      "Open with \"it's debated.\"",
+      "Make the case for debt-like: cash collected, obligation still owed.",
+      "Make the case against: only delivery cost is owed, and most treat it as working capital.",
+      "Close with the M&A argument about fulfillment cost."
+    ],
+    "coachTip": "Present both sides, then say what most analysts do. The point that the obligation is to deliver, not to refund cash, is what makes the standard treatment make sense.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "ev-bridge-038",
+    "number": "EV-127",
+    "aliases": [],
+    "lesson": "ev-b-2",
+    "q": "A company has $1 billion of cash, but $600 million is held in foreign subsidiaries and would face a 10% tax if brought home. How much cash would you subtract in the bridge?",
+    "variants": [],
+    "a": "Arguably $940 million. The $400 million of domestic cash is fully available, and the $600 million held abroad is worth $540 million after the 10% repatriation tax. Most analysts would simply subtract the full $1 billion for trading comps. In an acquisition, or when trapped cash is material, adjusting for repatriation costs gives a more realistic view of cash actually available to shareholders. Some cash may also be needed to fund foreign operations, which argues for an even smaller deduction.",
+    "keyPoints": [
+      "Domestic $400m fully available",
+      "Foreign $600m × (1 − 10%) = $540m",
+      "Answer: arguably $940m",
+      "Most analysts subtract the full $1bn for trading comps"
+    ],
+    "framework": [
+      "Give the answer first: arguably $940 million.",
+      "Show the math: $400 million domestic plus $600 million times 90%.",
+      "Close with practice: most subtract the full $1 billion for comps, but adjust in a deal or when it's material."
+    ],
+    "coachTip": "Say \"arguably,\" then show the math. Admitting that most comps ignore the adjustment shows you know theory from practice.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "ev-bridge-039",
+    "number": "EV-4",
+    "aliases": ["ACC-20", "VAL-51"],
+    "lesson": "ev-b-3",
+    "q": "Why do we use diluted shares rather than basic shares when calculating equity value?",
+    "variants": [
+      "Why do you use diluted shares rather than basic shares to calculate implied share price?",
+      "Why do you use diluted rather than basic shares when calculating a company's equity value or share price?",
+      "Why use diluted shares instead of basic shares to calculate equity value?",
+      "Why do you use the fully diluted share count in valuation?"
+    ],
+    "a": "Diluted shares include securities that could become common stock, such as options, warrants, RSUs, and convertibles, which would share in the company's value. Using basic shares would overstate value per share, because it ignores those future claims. Equity value should reflect everyone with a potential claim on common equity. An acquirer especially needs this, because many of these securities vest or convert on a change of control.",
+    "keyPoints": [
+      "Diluted shares include options, warrants, RSUs, convertibles",
+      "These securities would share in the company's value",
+      "Basic shares overstate value per share",
+      "Many vest or convert on a change of control"
+    ],
+    "framework": [
+      "Say what diluted shares include: options, warrants, RSUs, convertibles.",
+      "Explain why: they'd share in the value, so basic shares overstate value per share.",
+      "Close with the acquirer's view: many vest or convert on a change of control."
+    ],
+    "coachTip": "Frame it as claims on common equity. The change-of-control point gives a concrete reason a buyer can't ignore them.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-bridge-041",
+    "number": "EV-15",
+    "aliases": [],
+    "lesson": "ev-b-3",
+    "q": "A company has 100 million basic shares and a $50 share price. It has 10 million options outstanding with a $20 exercise price. What is the diluted share count?",
+    "variants": [],
+    "a": "Diluted shares are 106 million.\nThe options are in the money ($50 > $20), so all 10m are exercised.\nProceeds = 10m x $20 = $200m\nShares repurchased = $200m / $50 = 4m\nNet new shares = 10m - 4m = 6m\nDiluted shares = 100m + 6m = 106m",
+    "keyPoints": [
+      "In the money: $50 > $20, all 10m exercised",
+      "Proceeds $200m buy back $200m ÷ $50 = 4m shares",
+      "Net new shares = 6m",
+      "Answer: 106m diluted shares"
+    ],
+    "framework": [
+      "Give the answer first: 106 million.",
+      "Confirm the options are in the money.",
+      "Walk the math: proceeds, shares repurchased, net new shares, diluted total."
+    ],
+    "coachTip": "Check in the money out loud before calculating. It takes two seconds and shows you know when the method applies.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-042",
+    "number": "EV-32",
+    "aliases": ["ACC-71"],
+    "lesson": "ev-b-3",
+    "q": "Why are only in-the-money options included in diluted shares?",
+    "variants": [
+      "Why are out-of-the-money options excluded from the diluted share count?",
+      "Why don't out-of-the-money options count toward diluted shares?"
+    ],
+    "a": "A rational holder only exercises an option if the share price is above the exercise price. Otherwise they'd pay more for a share than it's worth in the market. Out-of-the-money options wouldn't be exercised today, so they don't create dilution and are excluded. They still have time value and could become dilutive later, but the treasury stock method is based on the current share price, so they're left out.",
+    "keyPoints": [
+      "Holders only exercise if price is above exercise price",
+      "Out-of-the-money options create no dilution today",
+      "They still have time value and could become dilutive",
+      "TSM is based on the current share price"
+    ],
+    "coachTip": "Give the holder's logic first: nobody pays the strike for a share they could buy cheaper in the market. Adding that they could become dilutive later shows you know the exclusion is a snapshot.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-bridge-043",
+    "number": "EV-33",
+    "aliases": [],
+    "lesson": "ev-b-3",
+    "q": "Where do you find the information needed to calculate diluted shares?",
+    "variants": [],
+    "a": "The latest basic share count is on the cover page of the most recent 10-Q or 10-K. Option and RSU details, including number outstanding, weighted average exercise prices, and often tranches by exercise price, are in the stock-based compensation footnote of the 10-K. Convertible terms, such as conversion price and principal, are in the debt footnote. For the most current option data, especially in M&A, you'd use the proxy or the company's latest disclosures or data room.",
+    "keyPoints": [
+      "Basic shares: cover page of latest 10-Q/10-K",
+      "Options and RSUs: stock-based compensation footnote",
+      "Convertible terms: debt footnote",
+      "M&A: proxy, latest disclosures, or data room"
+    ],
+    "framework": [
+      "Basic shares: the cover page of the latest 10-Q or 10-K.",
+      "Options and RSUs: the stock-based compensation footnote.",
+      "Convertibles: the debt footnote.",
+      "Close with M&A sources: the proxy, latest disclosures or data room."
+    ],
+    "coachTip": "Name specific locations, not just \"the 10-K.\" Mentioning that options come in tranches by exercise price shows you've actually pulled the data.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-bridge-044",
+    "number": "EV-57",
+    "aliases": ["ACC-110", "VAL-168"],
+    "lesson": "ev-b-3",
+    "q": "How do you treat RSUs in the diluted share count?",
+    "variants": [
+      "How do you treat restricted stock units in the diluted share count?",
+      "How are RSUs treated differently from options in the diluted share count?",
+      "How do you treat RSUs versus options when calculating diluted shares?"
+    ],
+    "a": "RSUs have no exercise price, so the treasury stock method has no proceeds to offset them. The full number of shares is added to diluted shares. In trading comps, some analysts include only vested RSUs or all outstanding RSUs, and practice varies. In M&A, unvested RSUs often accelerate on a change of control, so all outstanding RSUs are typically included. Performance-based units may be included at target or expected vesting levels.",
+    "keyPoints": [
+      "No exercise price, so no TSM proceeds offset",
+      "Add the full number of RSU shares",
+      "Comps: practice varies between vested and all outstanding",
+      "M&A: include all, since unvested RSUs usually accelerate"
+    ],
+    "framework": [
+      "Start with the difference: no exercise price, so no TSM proceeds.",
+      "Give the result: add the full number of shares.",
+      "Close with comps versus M&A, where unvested RSUs usually accelerate."
+    ],
+    "coachTip": "Lead with \"no exercise price, so add the full share count.\" Splitting comps from M&A shows you know practice varies by context.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-045",
+    "number": "EV-58",
+    "aliases": ["ACC-109", "VAL-91"],
+    "lesson": "ev-b-3",
+    "q": "How do you treat convertible bonds when calculating diluted shares and enterprise value?",
+    "variants": [
+      "How do you treat convertible bonds when calculating equity value per share?",
+      "How do you account for convertible bonds in the diluted share count?",
+      "How do convertible bonds affect the diluted share count?",
+      "How does the if-converted method work?"
+    ],
+    "a": "First check whether the convertible is in the money: is the share price above the conversion price? If it is, use the if-converted method. Add the shares it converts into to diluted shares, and remove the bond from debt, since it would no longer be repaid in cash. If it's out of the money, leave it as debt and add no shares. Counting it as both debt and shares would double-count the same claim.",
+    "keyPoints": [
+      "Check if share price is above the conversion price",
+      "In the money: if-converted, add shares, remove the bond from debt",
+      "Out of the money: keep as debt, add no shares",
+      "Watch out: counting as both debt and shares double-counts"
+    ],
+    "framework": [
+      "Start with the test: is the share price above the conversion price?",
+      "In the money: add the conversion shares and remove the bond from debt.",
+      "Out of the money: keep it as debt and add no shares.",
+      "Close with the double-count warning."
+    ],
+    "coachTip": "The question asks about both shares and EV, so cover both sides of the move. Counting it as debt and shares at once is the mistake to call out.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-046",
+    "number": "EV-59",
+    "aliases": ["VAL-169"],
+    "lesson": "ev-b-3",
+    "q": "A company has $100 million of convertible bonds with a $25 conversion price, and the stock trades at $40. How do you treat them?",
+    "variants": [
+      "A company has a $100 million convertible bond with a conversion price of $25, and its stock trades at $40. How do you treat it?"
+    ],
+    "a": "The bonds are in the money because $40 is above the $25 conversion price, so treat them as converted. The bonds convert into $100m / $25 = 4 million shares. Add 4 million shares to the diluted share count and remove the $100 million from debt in the bridge. Converted, the holders get 4m x $40 = $160 million of stock, more than the $100 million face value, which is why they'd convert.",
+    "keyPoints": [
+      "In the money: $40 > $25 conversion price",
+      "$100m ÷ $25 = 4m shares added to diluted count",
+      "Remove the $100m from debt in the bridge",
+      "Holders get 4m × $40 = $160m, more than $100m face"
+    ],
+    "framework": [
+      "Confirm it's in the money: $40 is above $25.",
+      "Compute the shares: $100 million divided by $25 is 4 million.",
+      "Make both adjustments: add 4 million shares, remove $100 million of debt.",
+      "Close with why holders convert: $160 million of stock beats $100 million."
+    ],
+    "coachTip": "Do both adjustments out loud: shares in, debt out. The $160 million versus $100 million check shows why conversion is rational.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-047",
+    "number": "EV-34",
+    "aliases": [],
+    "lesson": "ev-b-3",
+    "q": "What happens to the diluted share count as the share price rises?",
+    "variants": [],
+    "a": "The diluted share count rises. More options and convertibles move into the money, so more securities are included. And for options already in the money, each dollar of exercise proceeds buys back fewer shares at the higher price, so net dilution from the treasury stock method increases. As an extreme, as the share price gets very high, net dilution approaches the full number of options outstanding.",
+    "keyPoints": [
+      "Diluted share count rises",
+      "More options and convertibles move into the money",
+      "TSM proceeds buy back fewer shares at a higher price",
+      "At very high prices, net dilution nears all options outstanding"
+    ],
+    "framework": [
+      "Answer first: it rises.",
+      "Give the first reason: more options and convertibles move into the money.",
+      "Give the second: proceeds buy back fewer shares at a higher price.",
+      "Close with the limit: net dilution approaches all options outstanding."
+    ],
+    "coachTip": "Give both effects, not just one. Most people mention more options coming into the money and forget the buyback math gets weaker too.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-bridge-048",
+    "number": "EV-82",
+    "aliases": ["VAL-136"],
+    "lesson": "ev-b-3",
+    "q": "How are warrants treated in the diluted share count?",
+    "variants": ["How do you treat warrants in the diluted share count?"],
+    "a": "Warrants are treated like options, using the treasury stock method. If the warrant's exercise price is below the current share price, assume exercise, use the cash proceeds to buy back shares at the current price, and add the net new shares. Out-of-the-money warrants are excluded. Warrants are often issued alongside debt or preferred, such as in mezzanine deals or SPACs, so check the equity footnotes for them.",
+    "keyPoints": [
+      "Treated like options: treasury stock method",
+      "Only in-the-money warrants included",
+      "Proceeds buy back shares; add the net new shares",
+      "Often issued with mezzanine debt, preferred, or SPACs"
+    ],
+    "coachTip": "Say \"same as options, treasury stock method\" first. Noting they usually come attached to mezzanine debt, preferred or SPACs shows you know where to look for them.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-bridge-049",
+    "number": "EV-103",
+    "aliases": [],
+    "lesson": "ev-b-3",
+    "q": "What's the difference between the treasury stock method and the if-converted method?",
+    "variants": [],
+    "a": "The treasury stock method applies to options and warrants, where holders pay cash to exercise. It assumes that cash is used to buy back shares, so only net new shares are counted. The if-converted method applies to convertible bonds and convertible preferred, where holders give up the security instead of paying cash. All the conversion shares are added, and the corresponding debt or preferred is removed from the bridge. Both methods only count securities that are in the money.",
+    "keyPoints": [
+      "TSM: options and warrants, holders pay cash",
+      "TSM counts only net new shares after buyback",
+      "If-converted: convertibles, holders give up the security",
+      "If-converted adds all shares and removes the debt or preferred"
+    ],
+    "framework": [
+      "TSM first: options and warrants, holders pay cash, count only net new shares.",
+      "If-converted next: convertibles, holders give up the security, add all shares and remove the debt or preferred.",
+      "Close with what they share: both count only in-the-money securities."
+    ],
+    "coachTip": "Anchor the difference on what the holder hands over: cash versus the security itself. That explains why one nets shares and the other removes debt.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-050",
+    "number": "EV-104",
+    "aliases": [],
+    "lesson": "ev-b-3",
+    "q": "What's the difference between the diluted shares on the income statement and the diluted shares you use for valuation?",
+    "variants": [],
+    "a": "The income statement figure is a weighted average over the reporting period, calculated under accounting rules for EPS. It lags the current capital structure. It can also exclude anti-dilutive securities or use average share prices. For valuation, you want a point-in-time count: the latest basic shares plus dilution calculated at today's share price, or at the offer price in M&A. Using the weighted average can misstate equity value, especially after buybacks or share issuances.",
+    "keyPoints": [
+      "Income statement: weighted average over the period, built for EPS",
+      "Lags the current capital structure; accounting rules apply",
+      "Valuation: point-in-time basic shares plus dilution at today's price",
+      "Watch out: weighted average misstates after buybacks or issuances"
+    ],
+    "framework": [
+      "Describe the income statement figure: a weighted average over the period, built for EPS.",
+      "Explain why it lags: past buybacks, issuances and accounting rules.",
+      "Close with what valuation needs: point-in-time shares plus dilution at today's or the offer price."
+    ],
+    "coachTip": "The key contrast is weighted average versus point in time. Giving a case where they diverge, like a big buyback, makes it concrete.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-051",
+    "number": "EV-105",
+    "aliases": ["ACC-184", "VAL-170"],
+    "lesson": "ev-b-3",
+    "q": "Should you use outstanding options or only exercisable options in the diluted share count?",
+    "variants": [
+      "Should you use all outstanding options or only exercisable options when calculating diluted shares?",
+      "Should you count all outstanding options or only exercisable ones in the diluted share count?"
+    ],
+    "a": "In M&A, use all outstanding options. Unvested options typically vest on a change of control, so the buyer must pay for them. In trading comps, some analysts use only exercisable, or vested, options since unvested ones can't be exercised yet, but many use all outstanding options to be conservative. Whichever you choose, apply it consistently across the comparable set.",
+    "keyPoints": [
+      "M&A: all outstanding options",
+      "Unvested options typically vest on change of control",
+      "Comps: some use exercisable only, many use all outstanding",
+      "Apply the choice consistently across the comp set"
+    ],
+    "framework": [
+      "M&A first: use all outstanding options, since unvested ones typically vest on a change of control.",
+      "Comps next: practice varies between exercisable only and all outstanding.",
+      "Close with consistency across the comp set."
+    ],
+    "coachTip": "Split the answer by context and give the M&A answer with certainty. The buyer pays for options that accelerate, so there's no debate there.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-052",
+    "number": "EV-128",
+    "aliases": [],
+    "lesson": "ev-b-3",
+    "q": "Why should you apply the treasury stock method tranche by tranche rather than using the weighted average exercise price for all options?",
+    "variants": [],
+    "a": "Options usually come in tranches with different exercise prices. Some tranches may be in the money while others aren't. Using a single weighted average price can wrongly include or exclude everything. For example, if half the options have a $10 strike and half a $50 strike, the average is $30. At a $35 share price, the averaged approach treats all as in the money. In reality only the $10 tranche would be exercised. Calculating each tranche separately gives a more accurate dilution figure.",
+    "keyPoints": [
+      "Tranches have different exercise prices",
+      "An average strike can wrongly include or exclude everything",
+      "Example: $10 and $50 strikes average $30; at $35 only $10 tranche exercises",
+      "Calculate each tranche separately"
+    ],
+    "framework": [
+      "Start with the fact: options come in tranches with different strikes.",
+      "Explain the problem: an average strike can include or exclude everything wrongly.",
+      "Run the $10 and $50 example at a $35 share price.",
+      "Close: calculate each tranche separately."
+    ],
+    "coachTip": "Use the example; it makes the error obvious in seconds. The point is that exercise is a yes or no decision per tranche, which an average can't capture.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "ev-bridge-053",
+    "number": "EV-129",
+    "aliases": ["ACC-226"],
+    "lesson": "ev-b-3",
+    "q": "Why does calculating diluted shares create circularity when deriving an implied share price, and how do you handle it?",
+    "variants": [
+      "Why can calculating a DCF-implied share price create a circular reference with the diluted share count?"
+    ],
+    "a": "The treasury stock method needs a share price to decide which options are in the money and how many shares are repurchased. But the implied share price itself depends on diluted shares: implied equity value divided by diluted shares. So the inputs depend on the output. In Excel you resolve this with iterative calculation, or with an algebraic solution for simple cases. A quick approximation is to compute dilution at the current price, but that's less precise if the implied price differs a lot.",
+    "keyPoints": [
+      "TSM needs a share price to compute dilution",
+      "Implied price = implied equity value ÷ diluted shares",
+      "Inputs depend on the output: circular",
+      "Solve with Excel iteration or algebra for simple cases"
+    ],
+    "framework": [
+      "Show one direction: TSM needs a share price to compute dilution.",
+      "Show the other: the implied price is equity value divided by diluted shares.",
+      "Close with the fixes: Excel iteration, algebra, or the current price as an approximation."
+    ],
+    "coachTip": "State both dependencies so the loop is clear. Noting the current-price shortcut gets less precise as the implied price moves away shows judgment.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "ev-bridge-054",
+    "number": "EV-130",
+    "aliases": [],
+    "lesson": "ev-b-3",
+    "q": "In an acquisition, what share price do you use to calculate dilution from options and convertibles?",
+    "variants": [],
+    "a": "Use the offer price, not the current trading price. The buyer pays the offer price for every share, including those created when options are exercised or bonds convert. A higher offer price brings more securities into the money and increases net dilution from the treasury stock method. So the total equity purchase price rises faster than the per-share premium alone would suggest. Many convertibles also have make-whole or change-of-control provisions that increase the shares issued in a deal.",
+    "keyPoints": [
+      "Use the offer price, not the current trading price",
+      "Higher price brings more securities into the money",
+      "Equity purchase price rises faster than the premium alone",
+      "Watch out: make-whole or change-of-control provisions add shares"
+    ],
+    "framework": [
+      "Answer first: the offer price.",
+      "Explain why: the buyer pays that price for every share, including new ones.",
+      "Give the consequence: more dilution, so the equity purchase price rises faster than the premium.",
+      "Close with make-whole and change-of-control provisions."
+    ],
+    "coachTip": "Say \"offer price\" immediately. The follow-on point, that higher offers increase dilution, so total cost grows faster than the premium, is what impresses.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "ev-bridge-055",
+    "number": "EV-131",
+    "aliases": ["ACC-227", "VAL-212"],
+    "lesson": "ev-b-3",
+    "q": "What is net share settlement for convertible bonds, and how does it change the dilution calculation?",
+    "variants": [
+      "What is net share settlement for a convertible bond, and how does it affect dilution?",
+      "How does net share settlement change the treatment of a convertible bond?"
+    ],
+    "a": "Under net share settlement, the company repays the bond's principal in cash on conversion and issues shares only for the conversion value above principal. So dilution is much smaller than under the if-converted method. For example, a $100 million convert with a $25 conversion price, and stock at $40, has conversion value of $160 million. The company pays $100 million in cash and issues $60m / $40 = 1.5 million shares, rather than 4 million. In the bridge, the principal stays as debt and only the 1.5 million shares are added.",
+    "keyPoints": [
+      "Principal repaid in cash; shares only for value above principal",
+      "Example: conversion value 4m × $40 = $160m",
+      "Shares issued: $60m ÷ $40 = 1.5m, not 4m",
+      "Principal stays as debt in the bridge"
+    ],
+    "framework": [
+      "Define it: principal repaid in cash, shares only for the value above principal.",
+      "Run the example: $160 million conversion value, $100 million cash, 1.5 million shares.",
+      "Close with the bridge: principal stays as debt and only 1.5 million shares are added."
+    ],
+    "coachTip": "Contrast 1.5 million shares with the 4 million under if-converted. Saying the principal stays in debt shows you followed it into the bridge too.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "ev-bridge-056",
+    "number": "EV-132",
+    "aliases": [],
+    "lesson": "ev-b-3",
+    "q": "How do you treat convertible preferred stock in the bridge?",
+    "variants": [],
+    "a": "Compare the value of converting with the liquidation preference. If the conversion value (conversion shares times share price) exceeds the liquidation preference, the holders would convert. Add the conversion shares to diluted shares and don't add preferred in the bridge. If it's out of the money, leave the shares out and add the preferred at its liquidation preference, as a debt-like claim ahead of common. Including both would double-count.",
+    "keyPoints": [
+      "Compare conversion value with liquidation preference",
+      "Conversion value higher: add conversion shares, don't add preferred",
+      "Out of the money: add preferred at liquidation preference",
+      "Watch out: including both double-counts"
+    ],
+    "framework": [
+      "Set the test: compare conversion value with the liquidation preference.",
+      "If conversion wins: add the shares and leave preferred out of the bridge.",
+      "If not: leave the shares out and add preferred at its liquidation preference.",
+      "Close with the double-count warning."
+    ],
+    "coachTip": "Name the test, conversion value versus liquidation preference, before the treatment. It's the same logic as a convertible bond, and saying so shows you see the pattern.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "ev-bridge-057",
+    "number": "EV-133",
+    "aliases": [],
+    "lesson": "ev-b-3",
+    "q": "How do you treat performance-based stock units in the diluted share count?",
+    "variants": [],
+    "a": "Performance share units vest only if targets such as EPS growth or relative total shareholder return are met, and the number of shares can range from zero to a multiple of target. Most analysts include them at target, or at the expected payout if the company discloses progress. In M&A, the merger agreement usually specifies treatment, often vesting at target or actual performance to date. That can differ meaningfully from the headline number, so read the agreement.",
+    "keyPoints": [
+      "Vest only if targets like EPS growth or TSR are met",
+      "Payout ranges from zero to a multiple of target",
+      "Usually included at target or expected payout",
+      "M&A: merger agreement specifies treatment, so read it"
+    ],
+    "framework": [
+      "Describe them: vest only if targets are met, with payouts from zero to a multiple of target.",
+      "Give the usual treatment: include at target or expected payout.",
+      "Close with M&A: the merger agreement specifies treatment, so read it."
+    ],
+    "coachTip": "Explain the payout range first, since that's why treatment is a judgment call. Saying you'd read the merger agreement shows you know where the real answer lives.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "ev-bridge-058",
+    "number": "EV-5",
+    "aliases": ["EV-35"],
+    "lesson": "ev-b-4",
+    "q": "A company raises $100 million of debt and holds the proceeds as cash. What happens to its enterprise value and equity value?",
+    "variants": [
+      "A company uses $100 million of cash to repay debt. What happens to enterprise value and equity value?"
+    ],
+    "a": "Neither changes. Debt rises by $100 million and cash rises by $100 million, so net debt is unchanged, and enterprise value, which reflects the operations, stays the same. Equity value is also unchanged. Shareholders haven't received or contributed anything; the company has simply borrowed money it's holding. In reality there may be minor effects from interest costs or market reactions, but the standard answer is no change.",
+    "keyPoints": [
+      "Neither changes",
+      "Debt and cash both up $100m, net debt unchanged",
+      "Shareholders received or contributed nothing",
+      "Minor real-world effects from interest cost aside"
+    ],
+    "framework": [
+      "Answer first: neither changes.",
+      "EV: debt and cash both rise $100 million, so net debt is unchanged.",
+      "Equity value: shareholders received or contributed nothing.",
+      "Close with the minor real-world effects."
+    ],
+    "coachTip": "Give the answer in the first two words, then prove it through the bridge. Separating the standard answer from real-world effects shows you know which one they want.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-bridge-059",
+    "number": "EV-6",
+    "aliases": [],
+    "lesson": "ev-b-4",
+    "q": "A company issues $100 million of new shares for cash. What happens to its equity value and enterprise value?",
+    "variants": [],
+    "a": "Equity value rises by $100 million, because new shares were issued at market value and the company now holds $100 million more in assets. Enterprise value doesn't change. The $100 million increase in equity value is offset by the $100 million increase in cash, which is subtracted in the bridge. The operations are no different, only the balance sheet has more cash. The share price stays the same in theory, since the shares were sold at fair value.",
+    "keyPoints": [
+      "Equity value up $100m",
+      "EV unchanged: higher equity offset by higher cash",
+      "Operations are the same, just more cash",
+      "Share price unchanged in theory: shares sold at fair value"
+    ],
+    "framework": [
+      "Answer first: equity value up $100 million, EV unchanged.",
+      "Explain EV: the higher equity is offset by the higher cash in the bridge.",
+      "Close with the share price: unchanged in theory, since shares sold at fair value."
+    ],
+    "coachTip": "Walk through the bridge so the EV answer isn't just asserted. Adding that the share price doesn't change preempts the likely follow-up.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-bridge-061",
+    "number": "EV-36",
+    "aliases": [],
+    "lesson": "ev-b-4",
+    "q": "What happens to enterprise value and equity value after a 2-for-1 stock split?",
+    "variants": [],
+    "a": "Neither changes. The share count doubles and the share price halves, so equity value, price times shares, is identical, and EV is unaffected because nothing about the operations or the balance sheet has changed. A split is purely cosmetic; it just divides the same pie into more slices. Per-share metrics like EPS and dividends per share halve, but multiples like P/E and EV/EBITDA don't change.",
+    "keyPoints": [
+      "Neither changes",
+      "Shares double, price halves: equity value identical",
+      "Purely cosmetic: same pie, more slices",
+      "EPS halves, but P/E and EV/EBITDA don't change"
+    ],
+    "framework": [
+      "Answer first: neither changes.",
+      "Explain: shares double, price halves, equity value is identical.",
+      "Close with what does change: per-share metrics halve, multiples don't."
+    ],
+    "coachTip": "Say \"purely cosmetic\" early. Pointing out that EPS halves but P/E stays the same shows you can separate per-share figures from ratios.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-bridge-063",
+    "number": "EV-7",
+    "aliases": [],
+    "lesson": "ev-b-4",
+    "q": "A company pays a $50 million dividend. What happens to its equity value and enterprise value?",
+    "variants": [],
+    "a": "Equity value falls by $50 million, and enterprise value doesn't change. The cash leaves the company and goes to shareholders, so the company is worth $50 million less to them. The share price drops by about the dividend per share on the ex-dividend date. Shareholders are no worse off, though: they now hold the $50 million in cash outside the company. EV is unchanged because the equity decline is offset by the lower cash, which reduces what is subtracted in the bridge.",
+    "keyPoints": [
+      "Equity value falls $50m",
+      "EV unchanged: lower cash offsets lower equity in the bridge",
+      "Share price drops by about the dividend on ex-date",
+      "Shareholders no worse off: they hold the cash"
+    ],
+    "framework": [
+      "Answer first: equity value falls $50 million, EV unchanged.",
+      "Explain EV: lower equity is offset by lower cash in the bridge.",
+      "Close with shareholders: the share price drops by the dividend, but they hold the cash."
+    ],
+    "coachTip": "Show the bridge offset for EV, then add that shareholders aren't worse off. That second point heads off the common confusion about dividends destroying value.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-bridge-064",
+    "number": "EV-16",
+    "aliases": [],
+    "lesson": "ev-b-4",
+    "q": "A company uses $100 million of cash to buy back shares. What happens to equity value, enterprise value, and the share price?",
+    "variants": [],
+    "a": "Equity value falls by $100 million, enterprise value stays the same, and the share price theoretically doesn't change. The company pays out $100 million of cash to retire shares, so equity value drops by that amount. The lower cash balance offsets it in the bridge, which keeps EV constant. The share price stays the same because both the equity value and the share count fall proportionately, assuming the shares were bought at fair value.",
+    "keyPoints": [
+      "Equity value falls $100m",
+      "EV unchanged: lower cash offsets lower equity",
+      "Share price unchanged in theory",
+      "Equity value and share count fall proportionately at fair value"
+    ],
+    "framework": [
+      "Answer all three first: equity value down $100 million, EV unchanged, share price unchanged.",
+      "Explain EV: lower cash offsets lower equity in the bridge.",
+      "Explain the price: equity value and share count fall proportionately at fair value."
+    ],
+    "coachTip": "The question asks three things, so answer all three up front. The share price part is where people slip; tie it to buying back at fair value.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-065",
+    "number": "EV-60",
+    "aliases": ["EV-63"],
+    "lesson": "ev-b-4",
+    "q": "A company borrows $100 million and uses it to buy back shares. What happens to enterprise value and equity value?",
+    "variants": [
+      "A company borrows $100 million and pays it out as a special dividend. What happens to enterprise value and equity value?"
+    ],
+    "a": "Equity value falls by $100 million and enterprise value stays the same. The buyback reduces equity value by $100 million, and debt rises by $100 million. In the bridge, lower equity plus higher debt nets out, so EV is unchanged. Capital structure has shifted toward debt, which increases leverage and financial risk without changing the operations. In practice the tax shield could add some value, while higher distress risk could reduce it.",
+    "keyPoints": [
+      "Equity value falls $100m",
+      "Debt rises $100m, so EV unchanged",
+      "Capital structure shifts toward debt, more leverage",
+      "Tax shield could add value; distress risk could reduce it"
+    ],
+    "framework": [
+      "Answer first: equity value falls $100 million, EV unchanged.",
+      "Explain EV: lower equity and higher debt net out in the bridge.",
+      "Close with the shift in capital structure and the tax shield versus distress trade-off."
+    ],
+    "coachTip": "Show the bridge offset, then note the company is now more levered. That turns a mechanical answer into one about risk.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-066",
+    "number": "EV-61",
+    "aliases": [],
+    "lesson": "ev-b-4",
+    "q": "A company borrows $200 million to acquire another company for $200 million. What happens to enterprise value and equity value?",
+    "variants": [],
+    "a": "Enterprise value rises by $200 million and equity value doesn't change, assuming the company paid fair value. The company now owns a larger operating business, so EV increases by the value of the acquired operations. The acquisition was financed entirely with debt, so the increase in EV goes to debt holders. Equity value stays flat. If the market thinks the price was too high or synergies are large, equity value could move.",
+    "keyPoints": [
+      "EV rises $200m: bigger operating business",
+      "Equity value unchanged, assuming fair price",
+      "Debt financing: the EV increase goes to debt holders",
+      "Overpaying or synergies could move equity value"
+    ],
+    "framework": [
+      "Answer first: EV rises $200 million, equity value unchanged.",
+      "Explain EV: the company now owns more operations.",
+      "Explain equity: the debt holders funded it, so the increase goes to them.",
+      "Close with when equity value could move: overpaying or synergies."
+    ],
+    "coachTip": "Contrast this with the pure financing cases: here operations change, so EV moves. Saying the funding source decides who captures the increase makes it click.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-067",
+    "number": "EV-62",
+    "aliases": ["EV-83"],
+    "lesson": "ev-b-4",
+    "q": "A company issues $200 million of new shares to acquire another company. What happens to enterprise value and equity value?",
+    "variants": [
+      "A company issues $100 million of shares and uses all of the proceeds to buy new equipment. What happens to equity value and enterprise value?"
+    ],
+    "a": "Both rise by $200 million, assuming a fair price. The company issues $200 million of stock, which increases equity value. It uses that value to acquire $200 million of operations, which increases EV. Debt and cash don't change. Existing shareholders own a smaller percentage of a bigger company, but their stake's value is unchanged if the deal was fairly priced.",
+    "keyPoints": [
+      "Both rise by $200m, assuming a fair price",
+      "Stock issuance raises equity value",
+      "$200m of acquired operations raises EV",
+      "Existing holders own less of a bigger company, same value"
+    ],
+    "framework": [
+      "Answer first: both rise $200 million, assuming a fair price.",
+      "Equity value: the stock issuance adds $200 million.",
+      "EV: $200 million of acquired operations.",
+      "Close with existing holders: smaller percentage, same value."
+    ],
+    "coachTip": "Compare it to the debt-funded version: same EV change, different equity result. Noting existing holders own less of a bigger company shows you see the dilution point.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-069",
+    "number": "EV-106",
+    "aliases": [],
+    "lesson": "ev-b-4",
+    "q": "A company sells a division for $300 million in cash, which equals the division's value. What happens to enterprise value and equity value?",
+    "variants": [],
+    "a": "Enterprise value falls by $300 million and equity value doesn't change. The company has swapped $300 million of operations for $300 million of cash. The operating business is smaller, so EV drops, while shareholders own the same total value, just in a different form. If the price differed from what the market assumed the division was worth, or if taxes on the gain are significant, equity value could change.",
+    "keyPoints": [
+      "EV falls $300m: smaller operating business",
+      "Equity value unchanged: operations swapped for cash",
+      "Shareholders hold the same value in a different form",
+      "A price different from market view, or taxes on the gain, could move it"
+    ],
+    "framework": [
+      "Answer first: EV falls $300 million, equity value unchanged.",
+      "Explain: operations are swapped for cash.",
+      "Close with what could move equity value: a different price than the market assumed, or taxes on the gain."
+    ],
+    "coachTip": "Frame it as a swap from operations to cash. Mentioning taxes on the gain shows you know \"fair value\" doesn't mean shareholders keep every dollar.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-070",
+    "number": "EV-107",
+    "aliases": [],
+    "lesson": "ev-b-4",
+    "q": "A company's convertible bonds convert into shares. What happens to enterprise value and equity value?",
+    "variants": [],
+    "a": "Equity value rises and enterprise value stays the same. Debt falls by the bonds' value and equity value rises by the value of the new shares. If you were already treating the in-the-money convertible as converted in diluted shares, nothing changes on a diluted basis, since the conversion was already reflected. On a basic, book-debt basis, it's a shift from debt to equity with no effect on the operations, so EV is unchanged.",
+    "keyPoints": [
+      "Equity value rises; EV unchanged",
+      "Debt falls by the bonds' value, equity rises by the new shares",
+      "If already treated as converted, nothing changes on a diluted basis",
+      "Shift from debt to equity, no effect on operations"
+    ],
+    "framework": [
+      "Answer first: equity value rises, EV unchanged.",
+      "Explain: debt falls and equity rises by the same claim.",
+      "Close with the diluted view: if already treated as converted, nothing changes."
+    ],
+    "coachTip": "Separate the basic view from the diluted view. Saying nothing changes if you'd already counted it as converted shows you understand why the if-converted method exists.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-071",
+    "number": "EV-108",
+    "aliases": [],
+    "lesson": "ev-b-4",
+    "q": "If a company's stock price doubles, what happens to its EV/EBITDA and P/E multiples?",
+    "variants": [],
+    "a": "Both multiples rise, but P/E rises proportionally more. Equity value doubles, so P/E doubles, because earnings haven't changed. EV rises by the same dollar amount as equity value, but not by the same percentage unless the company has no net debt. For a company with net debt, EV/EBITDA rises by less than 2x. For a company with net cash, it rises by more. Diluted shares may also rise as more options move into the money, adding a bit more to equity value.",
+    "keyPoints": [
+      "Both rise; P/E rises proportionally more",
+      "Equity value doubles, so P/E doubles",
+      "EV rises by the same dollars, less in % terms with net debt",
+      "Watch out: with net cash, EV/EBITDA rises more than 2x"
+    ],
+    "framework": [
+      "Answer first: both rise, P/E proportionally more.",
+      "Explain P/E: equity value doubles and earnings don't change.",
+      "Explain EV/EBITDA: EV rises by the same dollars, not the same percentage.",
+      "Close with the net cash exception, where EV/EBITDA rises more than 2x."
+    ],
+    "coachTip": "The detail that wins this is the net cash case: EV/EBITDA rises more than P/E. Most people assume P/E always moves more.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "ev-bridge-072",
+    "number": "EV-37",
+    "aliases": [],
+    "lesson": "ev-b-4",
+    "q": "In theory, why don't financing transactions change enterprise value?",
+    "variants": [],
+    "a": "Enterprise value measures the operating assets, which produce cash flow for all investors. Raising debt, issuing shares, paying dividends, or repurchasing stock changes how the claims on those assets are split, and how much cash is held, but not the operations themselves. It's the pie-slicing idea from Modigliani-Miller. In practice, financing can affect EV indirectly: debt adds a tax shield, excess leverage raises distress costs, and cash raised can fund value-creating investments.",
+    "keyPoints": [
+      "EV measures operating assets serving all investors",
+      "Financing only re-slices claims and changes cash",
+      "Pie-slicing idea from Modigliani-Miller",
+      "Indirect effects: tax shield, distress costs, funded investments"
+    ],
+    "framework": [
+      "Define EV as the value of the operating assets for all investors.",
+      "Explain that financing only re-slices the claims and changes cash.",
+      "Name the Modigliani-Miller pie idea.",
+      "Close with the real-world indirect effects."
+    ],
+    "coachTip": "Use the pie-slicing image; it captures the whole idea. Ending with the exceptions shows you know the theory is a starting point.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "ev-bridge-073",
+    "number": "EV-134",
+    "aliases": [],
+    "lesson": "ev-b-4",
+    "q": "A company records a $50 million goodwill impairment. What happens to its enterprise value and equity value?",
+    "variants": [],
+    "a": "Market-based EV and equity value shouldn't change directly. The impairment is non-cash and usually reflects information the market has already priced in, namely that a past acquisition underperformed. Book equity falls by $50 million, adjusted for any tax effect, and reported net income drops. But there's no cash impact, so the value of the operations is the same. If the impairment reveals something new to investors, the share price could fall, but that's a reaction to information, not to the accounting entry.",
+    "keyPoints": [
+      "Market-based EV and equity value shouldn't change directly",
+      "Impairment is non-cash and usually already priced in",
+      "Book equity and reported net income fall",
+      "Price moves only if it reveals new information"
+    ],
+    "framework": [
+      "Answer first: market EV and equity value shouldn't change directly.",
+      "Explain: it's non-cash and usually already priced in.",
+      "Note what does change: book equity and reported net income.",
+      "Close with when the price could move: new information."
+    ],
+    "coachTip": "Separate market value from book value. Saying any price move comes from the information, not the accounting entry, is the distinction they're testing.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "ev-bridge-074",
+    "number": "EV-135",
+    "aliases": [],
+    "lesson": "ev-b-4",
+    "q": "A company's bonds fall from par to 70 cents on the dollar because its credit quality deteriorates. How does that affect enterprise value?",
+    "variants": [],
+    "a": "It depends on whether you use book or market value of debt. With book debt, EV only changes to the extent the equity value falls, and it likely will fall, since the credit deterioration signals weaker operations. With market-value debt, EV falls both from the equity decline and from the 30% drop in debt value, which better reflects the reduced value of the operations. For distressed companies, market value of debt gives a more accurate EV, since book value overstates what creditors expect to receive.",
+    "keyPoints": [
+      "Depends on book vs market value of debt",
+      "Book debt: EV changes only as equity value falls",
+      "Market debt: EV also falls from the 30% drop in debt value",
+      "Market value is more accurate for distressed companies"
+    ],
+    "framework": [
+      "Open with \"it depends on book versus market value of debt.\"",
+      "Book debt: EV moves only as equity value falls.",
+      "Market debt: EV also falls from the 30% drop in debt value.",
+      "Close with which is more accurate for distressed companies."
+    ],
+    "coachTip": "Note that equity value likely falls too, since weaker credit signals weaker operations. Then say market value is the better measure when a company is distressed.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "ev-bridge-075",
+    "number": "EV-136",
+    "aliases": [],
+    "lesson": "ev-b-4",
+    "q": "Option holders exercise in-the-money options: the company receives the exercise price in cash and issues new shares. How do equity value and enterprise value change?",
+    "variants": [],
+    "a": "On a basic share basis, equity value rises by the cash received, since new shares are issued at the exercise price but trade at market. Cash rises by the same amount, so EV is unchanged. On a diluted basis, if you already used the treasury stock method, nothing changes. The TSM assumed exactly this exercise and a buyback with the proceeds. Now the shares are in the basic count and the cash is on the balance sheet, so the diluted view is essentially the same.",
+    "keyPoints": [
+      "Basic basis: equity value up by the cash received",
+      "Cash up by the same amount, so EV unchanged",
+      "Diluted basis with TSM: nothing changes",
+      "TSM already assumed this exercise and buyback"
+    ],
+    "framework": [
+      "Basic basis first: equity value up by the cash received, cash up the same, EV unchanged.",
+      "Diluted basis next: if you already used TSM, nothing changes.",
+      "Close with why: TSM already assumed this exercise and buyback."
+    ],
+    "coachTip": "Give both views, basic and diluted. Saying TSM already assumed exactly this shows you understand what the method is for.",
+    "difficulty": "hard"
+  }
+]

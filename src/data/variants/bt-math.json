@@ -1,0 +1,853 @@
+[
+  {
+    "id": "bt-math-001",
+    "number": "BT-8",
+    "aliases": ["BT-146", "BT-144"],
+    "lesson": "bt-m-1",
+    "q": "Your dinner bill is $86. What's a 15% tip?",
+    "variants": ["What's 8.25% sales tax on a $240 purchase?", "What's 3.5% of 2.4 billion?"],
+    "a": "Split 15% into 10% + 5%.\n10% of 86 = 8.60.\n5% is half of that = 4.30.\n15% = 8.60 + 4.30 = $12.90.\nThe same trick works for 20% (double the 10%) and 18% (20% minus 2%). Building percentages from 10% and 1% is the fastest general method.",
+    "keyPoints": ["Split 15% into 10% + 5%", "10% = $8.60; 5% = $4.30", "Answer: $12.90"],
+    "coachTip": "Say the split out loud: 10% plus half of that. Interviewers want to see a method you can reuse for 18% or 20%, not just the number.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-math-002",
+    "number": "BT-9",
+    "aliases": ["BT-22"],
+    "lesson": "bt-m-1",
+    "q": "What's 17 times 23?",
+    "variants": ["What's 48 times 52?"],
+    "a": "I'd use the difference of squares, since both numbers are 3 away from 20.\n17 times 23 is (20 minus 3) times (20 plus 3), which is 400 minus 9, or 391.\nTo check, 17 times 20 is 340, plus 17 times 3 is 51, which gives 391.\nSo the answer is 391.",
+    "keyPoints": [
+      "Both are 3 from 20: difference of squares",
+      "(20 − 3)(20 + 3) = 400 − 9",
+      "Answer: 391"
+    ],
+    "framework": [
+      "Name the pattern: both numbers are 3 away from 20.",
+      "Compute 400 minus 9.",
+      "Check with a second route and state 391."
+    ],
+    "coachTip": "Spot that both numbers sit 3 from 20 before you start multiplying. Naming the difference of squares shows a method, and a quick second route confirms 391.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-math-004",
+    "number": "BT-106",
+    "aliases": [],
+    "lesson": "bt-m-1",
+    "q": "What's 25 times 64?",
+    "variants": [],
+    "a": "25 is 100 over 4, so I'd multiply by 100 and divide by 4.\n64 divided by 4 is 16, and 16 times 100 is 1,600.\nSo it's 1,600. Similarly, 50 is 100 over 2 and 125 is 1,000 over 8. Swapping these numbers for fractions makes many products trivial.",
+    "keyPoints": ["25 = 100/4", "64 ÷ 4 = 16, × 100", "Answer: 1,600"],
+    "coachTip": "Swap 25 for 100 over 4 and the problem becomes one division. Saying that substitution out loud shows the interviewer a habit, not a lucky guess.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-math-005",
+    "number": "BT-107",
+    "aliases": [],
+    "lesson": "bt-m-1",
+    "q": "What's 99 times 87?",
+    "variants": [],
+    "a": "I'd treat 99 as 100 minus 1.\n87 times 100 is 8,700. Then I subtract 87, and 8,700 minus 87 is 8,613.\nSo it's 8,613. You can use the same move for 98, which is 100 minus 2, 101, which is 100 plus 1, 999, which is 1,000 minus 1, and so on.",
+    "keyPoints": ["Treat 99 as 100 − 1", "8,700 − 87", "Answer: 8,613"],
+    "coachTip": "Treat 99 as 100 minus 1 and say so. The subtraction of 87 is where people slip, so say 8,700 minus 87 carefully.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-math-006",
+    "number": "BT-76",
+    "aliases": [],
+    "lesson": "bt-m-1",
+    "q": "What's 43 squared?",
+    "variants": [],
+    "a": "I'd expand around a round number. 40 plus 3, squared, is 40 squared plus 2 times 40 times 3 plus 3 squared, which is 1,600 plus 240 plus 9, or 1,849.\nAnother way is that 43 squared is (43 minus 3) times (43 plus 3), plus 3 squared. That's 40 times 46 plus 9, which is 1,840 plus 9, or 1,849.\nSo the answer is 1,849.",
+    "keyPoints": ["Expand (40 + 3)²", "1,600 + 240 + 9", "Answer: 1,849"],
+    "framework": [
+      "Split 43 into 40 plus 3.",
+      "Square each piece and add the cross term: 1,600 plus 240 plus 9.",
+      "State 1,849."
+    ],
+    "coachTip": "Break 43 into 40 plus 3 and say each piece: 1,600, 240 and 9. Calling out the cross term, 2 times 40 times 3, avoids the most common slip.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-math-007",
+    "number": "BT-10",
+    "aliases": ["BT-86", "BT-79"],
+    "lesson": "bt-m-1",
+    "q": "A stock falls 20% and then rises 20%. Is it back where it started?",
+    "variants": [
+      "One year a fund returns +50%, and the next year -50%. What's the average return, and what did investors actually earn?",
+      "A company raises prices 10%, and unit volume falls 10%. What happens to revenue?"
+    ],
+    "a": "No. It's down 4%.\nStart at $100. After a 20% drop, it's at $80. A 20% gain on $80 is $16, which gets you to $96.\nIn multipliers, 0.8 times 1.2 is 0.96, a 4% net loss. In general, a gain and loss of x% always nets to minus x squared, and here 0.2 squared is 4%.\nThe lesson is that percentage changes compound, so they don't simply add.",
+    "keyPoints": [
+      "Answer: no, it's down 4%",
+      "0.8 × 1.2 = 0.96",
+      "Equal gain and loss of x% nets to −x²",
+      "Watch out: percentage changes compound, they don't add"
+    ],
+    "framework": [
+      "Answer first: no, it's down 4%.",
+      "Show it with $100: down to $80, then up to $96.",
+      "Generalize: multipliers compound, so equal moves net to minus x squared."
+    ],
+    "coachTip": "Answer \"no, it's down 4%\" in your first sentence, then prove it with $100. The general rule, a net loss of x squared, shows you understand why.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-math-008",
+    "number": "BT-23",
+    "aliases": [],
+    "lesson": "bt-m-1",
+    "q": "A price rises 25%. What percentage decline takes it back to the original price?",
+    "variants": [],
+    "a": "20%.\nStart at 100 and rise 25% to 125. To get back to 100, you need to lose 25 out of 125, and 25 over 125 is 1/5, or 20%.\nThe general rule is that to undo a gain of g, you need a decline of g over 1 plus g. For a 25% gain, that's 0.25 over 1.25, which is 20%. Going the other way, a 50% loss needs a 100% gain to recover.",
+    "keyPoints": [
+      "Answer: 20%",
+      "Lose 25 out of 125",
+      "Rule: undo gain g with a decline of g ÷ (1 + g)",
+      "Watch out: it's not 25%; the base is now larger"
+    ],
+    "framework": [
+      "Answer first: 20%.",
+      "Show it: lose 25 out of 125.",
+      "Give the general rule, g divided by 1 plus g."
+    ],
+    "coachTip": "The trap is saying 25%. Lead with 20% and explain that the decline is measured from the larger base of 125.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-math-009",
+    "number": "BT-108",
+    "aliases": [],
+    "lesson": "bt-m-1",
+    "q": "What is 1/7 as a percentage?",
+    "variants": [],
+    "a": "1/7 is 0.142857, repeating, which is about 14.29%.\nIt's useful to know that every seventh has the same repeating digits, just starting at a different point. 2/7 is about 28.57%, 3/7 about 42.86%, 4/7 about 57.14%, 5/7 about 71.43% and 6/7 about 85.71%.\nTo check, 7 times 14.29% is about 100%.",
+    "keyPoints": [
+      "1/7 = 0.142857 repeating",
+      "Answer: about 14.29%",
+      "Other sevenths reuse the same digits"
+    ],
+    "coachTip": "Knowing that all the sevenths reuse the same repeating digits is the detail that stands out. It shows you've memorized a pattern, not one fact.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-math-010",
+    "number": "BT-51",
+    "aliases": [],
+    "lesson": "bt-m-1",
+    "q": "Sales grew from $350 million to $420 million. What's the growth rate?",
+    "variants": [],
+    "a": "Growth is the change divided by the starting value.\nThe change is 420 minus 350, which is 70, and 70 over 350 is 1/5, or 20%.\nThe common mistake is dividing by the ending value, 70 over 420, which is about 16.7%. That's the answer to a different question: by what percentage would sales need to fall to get back to $350M?",
+    "keyPoints": [
+      "Growth = change ÷ starting value",
+      "70 ÷ 350 = 1/5",
+      "Answer: 20%",
+      "Watch out: dividing by the ending value gives 16.7%"
+    ],
+    "framework": [
+      "State the formula: change divided by the starting value.",
+      "Compute 70 over 350 and give 20%.",
+      "Flag the trap of dividing by 420."
+    ],
+    "coachTip": "Divide by the starting value and say so. Mentioning that dividing by the ending value gives 16.7% shows you know the trap without falling into it.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-math-011",
+    "number": "BT-143",
+    "aliases": [],
+    "lesson": "bt-m-1",
+    "q": "What's 1,250 times 16?",
+    "variants": [],
+    "a": "1,250 is 10,000 divided by 8.\nSo 1,250 times 16 is 10,000 times 16 over 8, which is 10,000 times 2, or 20,000.\nAlternatively, I can halve and double: 1,250 times 16 is 2,500 times 8, which is 5,000 times 4, which is 10,000 times 2, or 20,000.\nSo the answer is 20,000.",
+    "keyPoints": ["1,250 = 10,000 ÷ 8", "10,000 × 16 ÷ 8 = 10,000 × 2", "Answer: 20,000"],
+    "coachTip": "Swap 1,250 for 10,000 over 8 and it collapses to 10,000 times 2. Saying the substitution shows a fraction habit interviewers like.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-math-012",
+    "number": "BT-77",
+    "aliases": [],
+    "lesson": "bt-m-1",
+    "q": "An item sells for $360 after a 20% discount. What was the original price?",
+    "variants": [],
+    "a": "The sale price is 80% of the original.\nSo the original is 360 divided by 0.8, which is 360 times 5/4, or 450. The answer is $450.\nTo check, 20% of 450 is 90, and 450 minus 90 is 360.\nThe trap is adding 20% of $360 back, which gives $432. The discount was taken off the original price, not the sale price.",
+    "keyPoints": [
+      "Sale price is 80% of the original",
+      "360 ÷ 0.8",
+      "Answer: $450",
+      "Watch out: adding 20% of $360 back gives $432"
+    ],
+    "framework": [
+      "Set it up: the sale price is 80% of the original.",
+      "Divide 360 by 0.8 to get $450.",
+      "Check it, and name the trap of adding 20% of $360 back."
+    ],
+    "coachTip": "The sale price is 80% of the original, so divide by 0.8. Naming the $432 trap shows you know why adding 20% back fails.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-math-013",
+    "number": "BT-109",
+    "aliases": [],
+    "lesson": "bt-m-1",
+    "q": "What's 16% of 25?",
+    "variants": [],
+    "a": "I'd swap the order, since x% of y always equals y% of x.\n16% of 25 is the same as 25% of 16, which is 16 divided by 4, or 4.\nThis trick is handy whenever one of the numbers is a friendly percentage like 25%, 50% or 20%. For example, 8% of 50 is 50% of 8, which is 4.",
+    "keyPoints": ["x% of y = y% of x", "25% of 16 = 4", "Answer: 4"],
+    "coachTip": "Swap the order: 16% of 25 equals 25% of 16. Naming that rule turns an awkward percentage into a quarter of 16.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-math-015",
+    "number": "BT-52",
+    "aliases": [],
+    "lesson": "bt-m-1",
+    "q": "A company has an enterprise value of $1.44 billion and EBITDA of $120 million. What's the EV/EBITDA multiple?",
+    "variants": [],
+    "a": "It's 1,440 divided by 120, which is 12.\nThe shortcut is that 120 times 12 is 1,440, since 12 times 12 is 144. So the answer is 12.0x.\nWork in consistent units, both in millions, to avoid misplacing zeros. Knowing your squares to 20, like 12 squared is 144 and 15 squared is 225, speeds up a lot of these.",
+    "keyPoints": ["Consistent units: 1,440 ÷ 120", "12 × 12 = 144", "Answer: 12.0x"],
+    "coachTip": "Put both figures in millions before dividing. Spotting 12 times 12 is 144 makes the answer immediate, and stating it as 12.0x sounds like a banker.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-math-016",
+    "number": "BT-53",
+    "aliases": [],
+    "lesson": "bt-m-1",
+    "q": "A company's operating margin went from 20% to 25%. Did margin increase by 5% or by 25%?",
+    "variants": [],
+    "a": "Both descriptions are used, so be precise.\nIt rose 5 percentage points, or 500 basis points (bps).\nIn relative terms, it rose 25% (5 / 20).\nIn finance, say \"up 500 bps\" or \"up 5 percentage points\" for margins and rates. Saying \"up 5%\" is ambiguous and can sound careless in an interview.",
+    "keyPoints": [
+      "Up 5 percentage points, or 500 bps",
+      "Relative increase: 25% (5 ÷ 20)",
+      "Say \"500 bps\" for margins and rates",
+      "Watch out: \"up 5%\" is ambiguous"
+    ],
+    "framework": [
+      "Give the absolute change: 5 percentage points, or 500 bps.",
+      "Give the relative change: 25%.",
+      "Say which wording finance uses for margins and why \"up 5%\" is ambiguous."
+    ],
+    "coachTip": "Lead with \"500 basis points\" rather than \"5%\". Then give the 25% relative change, so the interviewer sees you know both and which one finance uses.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-math-017",
+    "number": "BT-145",
+    "aliases": [],
+    "lesson": "bt-m-1",
+    "q": "What's 999 times 999?",
+    "variants": [],
+    "a": "I'd use 1,000 minus 1, squared, which is 1,000,000 minus 2 times 1,000 plus 1. That's 1,000,000 minus 2,000 plus 1, or 998,001.\nAnother way is 999 times 1,000 is 999,000, minus 999 is 998,001.\nSo it's 998,001. As a pattern check, 99 squared is 9,801 and 9 squared is 81, and the nines-squared pattern, n minus 1 nines, then an 8, then n minus 1 zeros, then a 1, confirms it.",
+    "keyPoints": ["(1,000 − 1)²", "1,000,000 − 2,000 + 1", "Answer: 998,001"],
+    "framework": [
+      "Rewrite 999 as 1,000 minus 1 and expand.",
+      "Compute 1,000,000 minus 2,000 plus 1.",
+      "Confirm with 999,000 minus 999 and state 998,001."
+    ],
+    "coachTip": "Use 1,000 minus 1, squared, and say each term. A second route, 999,000 minus 999, confirms it in seconds.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-math-018",
+    "number": "BT-174",
+    "aliases": [],
+    "lesson": "bt-m-1",
+    "q": "Estimate the square root of 2,000 without a calculator.",
+    "variants": [],
+    "a": "I'd find the nearest perfect squares: 44 squared is 1,936 and 45 squared is 2,025.\n2,000 is 64 above 1,936, and the gap between the squares is 89, so the root is about 44 plus 64/89, which is about 44.7.\nTo check, 44.7 squared is 44 squared plus 2 times 44 times 0.7 plus 0.49, which is 1,936 plus 61.6 plus 0.49, about 1,998. That's close.\nSo the answer is about 44.7. Or you could use the square root of 20 times 10, which is about 4.47 times 10.",
+    "keyPoints": [
+      "Bracket it: 44² = 1,936, 45² = 2,025",
+      "Interpolate: 44 + 64/89",
+      "Answer: about 44.7"
+    ],
+    "framework": [
+      "Bracket it: 44 squared is 1,936 and 45 squared is 2,025.",
+      "Interpolate within the gap to about 44.7.",
+      "Check by squaring 44.7."
+    ],
+    "coachTip": "Bracket it between 44 squared and 45 squared before estimating. Interpolating within that gap gets you to 44.7 with a method the interviewer can follow.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-math-019",
+    "number": "BT-54",
+    "aliases": [],
+    "lesson": "bt-m-1",
+    "q": "A portfolio is 60% in an asset returning 10% and 40% in one returning 5%. What's the portfolio return?",
+    "variants": [],
+    "a": "It's a weighted average: 0.6 times 10% plus 0.4 times 5%, which is 6% plus 2%, or 8%.\nAs a sanity check, the answer should sit between 5% and 10%, and closer to 10% because that asset has the larger weight. 8% passes.\nThe same weighted-average math gives you a blended cost of capital or a blended interest rate.",
+    "keyPoints": [
+      "Weighted average: 0.6 × 10% + 0.4 × 5%",
+      "Answer: 8%",
+      "Sanity check: between 5% and 10%, closer to 10%"
+    ],
+    "framework": [
+      "Set it up as a weighted average.",
+      "Compute 6% plus 2% for 8%.",
+      "Sanity check that it sits closer to the heavier-weighted return."
+    ],
+    "coachTip": "Do the weighted average, then sanity check that 8% sits between 5% and 10% and closer to 10%. That check shows you can catch your own errors.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-math-021",
+    "number": "BT-55",
+    "aliases": [],
+    "lesson": "bt-m-1",
+    "q": "An acquirer pays $500 million in stock for a target. Its shares trade at $25. How many new shares does it issue?",
+    "variants": [],
+    "a": "Shares issued is the purchase price divided by the share price, so 500M divided by 25, which is 20M shares.\nThe shortcut is that dividing by 25 is the same as multiplying by 4 and dividing by 100. 500 times 4 is 2,000, and 2,000 divided by 100 is 20.\nSo it's 20 million new shares. You'd then compare that with the existing share count to judge dilution.",
+    "keyPoints": [
+      "Shares issued = price paid ÷ share price",
+      "500M ÷ 25 (× 4 ÷ 100)",
+      "Answer: 20 million new shares",
+      "Compare with existing shares for dilution"
+    ],
+    "framework": [
+      "State the formula: price paid divided by share price.",
+      "Compute 500M divided by 25 with the times-4 shortcut.",
+      "Close by comparing to existing shares for dilution."
+    ],
+    "coachTip": "Show the divide-by-25 shortcut: multiply by 4, divide by 100. Ending with a comparison to existing shares links the arithmetic to dilution, which is the real point.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-math-022",
+    "number": "BT-56",
+    "aliases": [],
+    "lesson": "bt-m-1",
+    "q": "A stock trades at $40 and earnings per share are $2.50. What's the P/E ratio?",
+    "variants": [],
+    "a": "P/E is 40 divided by 2.50, which is 16.\nThe shortcut is that 2.50 goes into 10 four times, so into 40 it goes 16 times. So it's 16.0x.\nThe inverse, the earnings yield, is 2.5 over 40, or 6.25%. Being able to flip between a multiple and a yield quickly is useful.",
+    "keyPoints": ["P/E = 40 ÷ 2.50", "Answer: 16.0x", "Earnings yield is the inverse: 6.25%"],
+    "framework": [
+      "Compute 40 divided by 2.50 using how many times 2.50 goes into 10.",
+      "State 16.0x.",
+      "Flip it to the earnings yield of 6.25%."
+    ],
+    "coachTip": "Get 16.0x quickly, then flip it to a 6.25% earnings yield. Moving between a multiple and a yield is what makes this more than division.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-math-023",
+    "number": "BT-147",
+    "aliases": [],
+    "lesson": "bt-m-1",
+    "q": "A company has revenue of $4.2 billion, and total operating costs are 83% of revenue. What's operating profit?",
+    "variants": [],
+    "a": "The margin is 100% minus 83%, which is 17%.\n17% of 4.2B: 10% is 420M and 7% is 294M, so the total is 714M. That's $714 million.\nComputing from the 17% margin rather than subtracting 83% of revenue saves an extra large multiplication.\nAs a sanity check, 17% is a bit under a fifth, and a fifth of 4.2B is 840M, so 714M is in the right range.",
+    "keyPoints": [
+      "Margin = 100% − 83% = 17%",
+      "10% = 420M, 7% = 294M",
+      "Answer: $714 million",
+      "Sanity check: a bit under a fifth of $4.2B"
+    ],
+    "framework": [
+      "Get the margin: 100% minus 83% is 17%.",
+      "Build 17% of $4.2B from 10% and 7%.",
+      "Sanity check against a fifth of $4.2B."
+    ],
+    "coachTip": "Find the 17% margin first instead of computing 83% of revenue. It saves a large multiplication, and the one-fifth check catches errors.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-math-024",
+    "number": "BT-148",
+    "aliases": [],
+    "lesson": "bt-m-1",
+    "q": "What is 3/16 as a percentage?",
+    "variants": [],
+    "a": "I'd build from known fractions. 1/8 is 12.5%, so 1/16 is 6.25%, and 3/16 is 3 times 6.25%, or 18.75%.\nKnowing the eighths, 12.5, 25, 37.5, 50, 62.5, 75 and 87.5, and the sixteenths, in 6.25% steps, helps with quick conversions.\nAs a check, 3/16 is a bit less than 1/5, which is 20%, so 18.75% makes sense.",
+    "keyPoints": ["1/16 = 6.25%", "3 × 6.25%", "Answer: 18.75%"],
+    "coachTip": "Build from 1/8 to 1/16, then triple it. Checking that 18.75% sits just under 1/5 shows you sanity-check conversions.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-math-025",
+    "number": "BT-175",
+    "aliases": [],
+    "lesson": "bt-m-1",
+    "q": "What's 23 times 47 times 11?",
+    "variants": [],
+    "a": "I'd take it one step at a time.\nFirst, 23 times 47 is 23 times 50 minus 23 times 3, which is 1,150 minus 69, or 1,081.\nThen, multiplying by 11, 1,081 times 10 plus 1,081 is 10,810 plus 1,081, which is 11,891.\nSo the answer is 11,891. To check the last digit, 3 times 7 times 1 ends in 1, which matches.",
+    "keyPoints": [
+      "23 × 47 = 1,150 − 69 = 1,081",
+      "× 11 = 10,810 + 1,081",
+      "Answer: 11,891",
+      "Check the last digit: 3 × 7 × 1 ends in 1"
+    ],
+    "framework": [
+      "Compute 23 times 47 as 23 times 50 minus 69.",
+      "Multiply 1,081 by 11 as times 10 plus itself.",
+      "Check the last digit and state 11,891."
+    ],
+    "coachTip": "Do one multiplication at a time and say each result. The last-digit check at the end is a quick way to show you verified 11,891.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-math-026",
+    "number": "BT-176",
+    "aliases": [],
+    "lesson": "bt-m-1",
+    "q": "What's 1/17 as a decimal, to about three significant figures?",
+    "variants": [],
+    "a": "I'd anchor on something close. 1/16 is 0.0625, so 1/17 must be slightly smaller.\nA better route is that 17 times 6 is 102, so 6/102 is 1/17. That means 1/17 is 0.06 times 100/102, which is about 0.06 times 0.980, or about 0.0588.\nTo check, 17 times 0.0588 is 0.9996, about 1.\nSo the answer is about 0.0588, or 5.88%.",
+    "keyPoints": [
+      "Anchor: 1/16 = 0.0625, so 1/17 is a bit less",
+      "17 × 6 = 102, so 1/17 = 0.06 × 100/102",
+      "Answer: about 0.0588"
+    ],
+    "framework": [
+      "Anchor on 1/16 to show 1/17 is slightly smaller.",
+      "Refine with 17 times 6 is 102 to get about 0.0588.",
+      "Check by multiplying back by 17."
+    ],
+    "coachTip": "Anchor on 1/16 to show 1/17 is a bit smaller, then use 17 times 6 is 102 to refine. Checking 17 times 0.0588 closes it cleanly.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-math-027",
+    "number": "BT-78",
+    "aliases": [],
+    "lesson": "bt-m-1",
+    "q": "Revenue grows 10% and operating margin expands from 20% to 22%. By how much does operating profit grow?",
+    "variants": [],
+    "a": "Profit is revenue times margin, so the growth factors multiply.\nThe revenue factor is 1.10, and the margin factor is 22 over 20, which is also 1.10. So the profit factor is 1.10 times 1.10, or 1.21, which is 21% growth.\nTo check, take revenue from 100 to 110. Profit goes from 20 to 110 times 22%, which is 24.2, and 24.2 over 20 is 1.21.\nThe common mistake is adding the two changes to get 20%, which misses the cross term.",
+    "keyPoints": [
+      "Profit = revenue × margin; factors multiply",
+      "1.10 × (22/20) = 1.10 × 1.10",
+      "Answer: 21% growth",
+      "Watch out: adding to 20% misses the cross term"
+    ],
+    "framework": [
+      "State the setup: profit is revenue times margin, so factors multiply.",
+      "Multiply 1.10 by 22 over 20 to get 1.21.",
+      "Check with revenue of 100 and name the adding trap."
+    ],
+    "coachTip": "Say that profit is revenue times margin, so the growth factors multiply. Then name the trap: adding 10% and 10% to get 20% misses the cross term.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-math-029",
+    "number": "BT-80",
+    "aliases": [],
+    "lesson": "bt-m-1",
+    "q": "A store offers 20% off, then an additional 15% off the discounted price. What's the total discount?",
+    "variants": [],
+    "a": "I'd multiply the remaining fractions: 0.80 times 0.85 is 0.68.\nSo the customer pays 68% of the original price, and the total discount is 32%.\nIt's not 35%, because the second discount applies to a smaller base. The shortcut is a plus b minus a times b, so 20% plus 15% minus 3%, which is 32%.",
+    "keyPoints": [
+      "Multiply what's left: 0.80 × 0.85 = 0.68",
+      "Answer: 32% total discount",
+      "Shortcut: a + b − ab",
+      "Watch out: not 35%; the second discount hits a smaller base"
+    ],
+    "framework": [
+      "Multiply the remaining fractions: 0.80 times 0.85.",
+      "State the total discount of 32%.",
+      "Explain why it isn't 35% and give the a plus b minus ab shortcut."
+    ],
+    "coachTip": "Multiply what's left rather than adding the discounts. Saying why it's 32% and not 35% shows you understand the second discount hits a smaller base.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-math-030",
+    "number": "BT-177",
+    "aliases": [],
+    "lesson": "bt-m-1",
+    "q": "What's 17 cubed?",
+    "variants": [],
+    "a": "I'd square it first: 17 squared is 289.\nThen 289 times 17 is 289 times 10 plus 289 times 7, which is 2,890 plus 2,023, or 4,913.\nAs a check, 17 is 20 times 0.85, so 17 cubed equals 20 cubed times 0.85 cubed, which is about 8,000 times 0.61, or about 4,900.\nSo the answer is 4,913.",
+    "keyPoints": ["Square first: 17² = 289", "289 × 17 = 2,890 + 2,023", "Answer: 4,913"],
+    "framework": [
+      "Square 17 to get 289.",
+      "Multiply 289 by 17 as 2,890 plus 2,023.",
+      "Sanity check the size and state 4,913."
+    ],
+    "coachTip": "Square first, then multiply by 17 in two pieces. A rough check near 4,900 confirms you didn't drop a digit.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-math-031",
+    "number": "BT-11",
+    "aliases": ["BT-81", "BT-150", "BT-110"],
+    "lesson": "bt-m-2",
+    "q": "What's the Rule of 72, and how long does it take money to double at 8% a year?",
+    "variants": [
+      "At 6% a year, about how long does it take an investment to double? To triple?",
+      "An account earns 1% per month, compounded monthly. About how long does it take to double?",
+      "If inflation runs at 3% a year, how long until money loses half its purchasing power?"
+    ],
+    "a": "You divide 72 by the annual rate, in percent, to get the approximate number of years to double.\nAt 8%, that's 72 divided by 8, or 9 years.\nTo check, 1.08 to the 9th is about 2.0. It works because ln 2 is about 0.69, and using 72 rather than 69 corrects for annual compounding at typical rates. 72 is also divisible by a lot of numbers: 2, 3, 4, 6, 8, 9 and 12.\nIt runs in reverse too. To double in 6 years, you need about 72 divided by 6, or 12%.",
+    "keyPoints": [
+      "Years to double ≈ 72 ÷ rate",
+      "At 8%: 9 years",
+      "Works in reverse: double in 6 years needs ~12%"
+    ],
+    "framework": [
+      "State the rule: 72 divided by the rate gives years to double.",
+      "Apply it: 9 years at 8%.",
+      "Show it in reverse: doubling in 6 years needs about 12%."
+    ],
+    "coachTip": "Give 9 years quickly, then check it: 1.08 to the 9th is about 2. Explaining why 72 beats 69 for annual compounding shows you know where the rule comes from.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-math-033",
+    "number": "BT-24",
+    "aliases": ["BT-25", "BT-26", "BT-82", "BT-85", "BT-87"],
+    "lesson": "bt-m-2",
+    "q": "A private equity investment doubles over 5 years. What's the approximate IRR?",
+    "variants": [
+      "An investment returns 3x its money over 5 years. What's the approximate IRR?",
+      "An LBO returns 2.5x over 5 years. Roughly what IRR is that?",
+      "An investment doubles in 3 years. What's the annualized return?",
+      "What annual return do you need to turn an investment into 4x over 6 years?",
+      "Someone claims a deal earned a 30% IRR by returning 2x over 4 years. Does that sound right?"
+    ],
+    "a": "About 15%.\nWith the Rule of 72, doubling in 5 years means about 72 divided by 5, or 14.4%. More precisely, the fifth root of 2 is about 1.149, so the IRR is about 14.9%.\nTo check, 1.15 to the 5th is 1.3225 times 1.3225 times 1.15, which is about 2.01.\nSome useful benchmarks: 2x in 3 years is about 26%, 2x in 4 years about 19%, 2x in 5 years about 15%, and 2x in 7 years about 10%.",
+    "keyPoints": [
+      "Rule of 72: 72 ÷ 5 ≈ 14.4%",
+      "More precisely: 2^(1/5) ≈ 1.149",
+      "Answer: about 15%",
+      "Benchmarks: 2x in 3 years ≈ 26%, in 7 years ≈ 10%"
+    ],
+    "framework": [
+      "Answer first: about 15%.",
+      "Show the Rule of 72, then refine with the fifth root of 2.",
+      "Check with 1.15 to the 5th and mention the benchmarks."
+    ],
+    "coachTip": "Answer \"about 15%\" first, then show the Rule of 72 and the more precise root. Knowing the benchmark table signals you've done PE math before.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-math-037",
+    "number": "BT-57",
+    "aliases": [],
+    "lesson": "bt-m-2",
+    "q": "$100 is invested at 10% a year, compounded annually. What's it worth after 3 years?",
+    "variants": [],
+    "a": "After year 1, it's 100 times 1.1, or 110. After year 2, 110 times 1.1 is 121. After year 3, 121 times 1.1 is 133.10.\nSo the answer is $133.10.\nCompare that with simple interest, which is 100 plus 3 times 10, or 130. The extra $3.10 is interest earned on interest.",
+    "keyPoints": [
+      "Compound yearly: 110, 121, 133.10",
+      "Answer: $133.10",
+      "Vs. simple interest: $130; the $3.10 is interest on interest"
+    ],
+    "framework": [
+      "Compound year by year: 110, 121, 133.10.",
+      "State $133.10.",
+      "Compare with simple interest and explain the $3.10."
+    ],
+    "coachTip": "Show each year's value: 110, 121, 133.10. Comparing with $130 under simple interest makes the interest-on-interest point concrete.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-math-038",
+    "number": "BT-149",
+    "aliases": [],
+    "lesson": "bt-m-2",
+    "q": "Estimate 1.05 to the 10th power.",
+    "variants": [],
+    "a": "With the Rule of 72, at 5% money doubles in about 14.4 years, so 10 years gives less than 2x.\nMore precisely, ln 1.05 is about 0.0488, and times 10 that's 0.488. e to the 0.488 is about 1.63.\nOr I can step through it: 1.05 squared is 1.1025, 1.05 to the 4th is about 1.2155, 1.05 to the 5th is about 1.2763, and 1.05 to the 10th is 1.2763 squared, about 1.629.\nSo the answer is about 1.63.",
+    "keyPoints": [
+      "Rule of 72: doubling takes ~14.4 years, so under 2x",
+      "Step: 1.05⁵ ≈ 1.276, then square it",
+      "Answer: about 1.63"
+    ],
+    "framework": [
+      "Bound it with the Rule of 72: under 2x.",
+      "Step up to 1.05 to the 5th, then square it.",
+      "State about 1.63."
+    ],
+    "coachTip": "Use the Rule of 72 to bound it under 2, then get the number by squaring 1.05 to the 5th. Bounding first shows you know roughly where the answer lands.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-math-040",
+    "number": "BT-178",
+    "aliases": [],
+    "lesson": "bt-m-2",
+    "q": "Why does the Rule of 72 work, and when is it inaccurate?",
+    "variants": [],
+    "a": "Doubling time T satisfies (1 + r)^T = 2, so T = ln(2) / ln(1 + r).\nFor small r, ln(1 + r) is about r, so T is about 0.693 / r, the \"rule of 69.3.\"\nWith annual compounding, ln(1 + r) is a bit less than r, so the ideal numerator rises with the rate. At about 8%, it's about 72. 72 is also easy to divide.\nIt's less accurate at high rates (at 30%, the exact answer is 2.64 years vs. 72 / 30 = 2.4) and for continuous compounding, where 69.3 is exact.",
+    "keyPoints": [
+      "Doubling: T = ln 2 ÷ ln(1 + r)",
+      "For small r, T ≈ 0.693 ÷ r (rule of 69.3)",
+      "Annual compounding lifts the numerator to ~72 near 8%",
+      "Less accurate at high rates; 69.3 is exact if continuous"
+    ],
+    "framework": [
+      "Set up the doubling equation and solve for T.",
+      "Show the small-rate approximation gives 69.3.",
+      "Explain why annual compounding lifts it to about 72.",
+      "Name where it breaks down with a high-rate example."
+    ],
+    "coachTip": "Derive it from ln 2 divided by ln of 1 plus r, then explain why 72 beats 69.3 for annual compounding. Giving a high-rate example shows where it breaks.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-math-041",
+    "number": "BT-179",
+    "aliases": [],
+    "lesson": "bt-m-2",
+    "q": "Compare two deals: 3x your money over 7 years, or 2x over 3 years. Which has the higher IRR?",
+    "variants": [],
+    "a": "Deal A, 3x over 7 years: 3^(1/7). ln(3) / 7 = 1.0986 / 7, about 0.157, and e^0.157 is about 1.17, so about 17%.\nDeal B, 2x over 3 years: 2^(1/3) is about 1.26, so about 26%.\nDeal B has the higher IRR. Deal A has the higher multiple (MOIC).\nWhich is better depends on whether you can reinvest the proceeds from B at a good rate for the remaining 4 years. That's the classic IRR vs. MOIC tradeoff PE firms discuss.",
+    "keyPoints": [
+      "3x over 7 years ≈ 17% IRR",
+      "2x over 3 years ≈ 26% IRR",
+      "B has the higher IRR; A has the higher MOIC",
+      "Depends on reinvesting B's proceeds for 4 more years"
+    ],
+    "framework": [
+      "Compute the IRR for each deal.",
+      "State that B has the higher IRR and A the higher MOIC.",
+      "Close on reinvestment risk for B's remaining 4 years."
+    ],
+    "coachTip": "Separate IRR from MOIC explicitly: B wins on IRR, A on multiple. Raising the reinvestment question is what makes this sound like a PE answer.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-math-042",
+    "number": "BT-180",
+    "aliases": [],
+    "lesson": "bt-m-2",
+    "q": "An asset loses 12% of its value every year. Roughly how long until it's worth half?",
+    "variants": [],
+    "a": "The Rule of 72 gives 72 divided by 12, or 6 years. But for declines, the rule overstates the time.\nExactly, 0.88 to the T equals 0.5, so T is ln 0.5 over ln 0.88, which is 0.693 over 0.128, about 5.4 years.\nTo check, 0.88 squared is 0.774, 0.88 to the 4th is about 0.600, to the 5th about 0.528, and to the 6th about 0.464. So half falls between years 5 and 6.\nThe answer is about 5.4 years, and I'd point out that the rule is approximate and runs slightly long for decay.",
+    "keyPoints": [
+      "Rule of 72: 72 ÷ 12 = 6 years",
+      "Exact: ln 0.5 ÷ ln 0.88 ≈ 5.4 years",
+      "Answer: about 5.4 years",
+      "Watch out: the rule runs long for declines"
+    ],
+    "framework": [
+      "Start with the Rule of 72: about 6 years.",
+      "Solve exactly for about 5.4 years.",
+      "Check with powers of 0.88 and note the rule runs long for decay."
+    ],
+    "coachTip": "Point out that the Rule of 72 runs long for declines. Getting 5.4 years from the exact calculation, then confirming between years 5 and 6, shows care.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-math-044",
+    "number": "BT-83",
+    "aliases": ["BT-113"],
+    "lesson": "bt-m-2",
+    "q": "What's the present value of $1,000 received in 3 years, at a 10% discount rate?",
+    "variants": ["What's the present value of $1 received in 10 years at a 7% discount rate?"],
+    "a": "The PV is 1,000 divided by 1.1 cubed, which is 1,000 divided by 1.331.\n1 over 1.331 is about 0.751, so the PV is about $751. To check, 751 times 1.331 is about 1,000.\nIt helps to know the 10% discount factors for years 1 to 5: 0.909, 0.826, 0.751, 0.683 and 0.621.",
+    "keyPoints": [
+      "PV = 1,000 ÷ 1.1³ = 1,000 ÷ 1.331",
+      "Answer: about $751",
+      "Know 10% factors: 0.909, 0.826, 0.751"
+    ],
+    "framework": [
+      "Set up the PV: 1,000 divided by 1.1 cubed.",
+      "Use the 0.751 factor to get about $751.",
+      "Check by multiplying back."
+    ],
+    "coachTip": "Knowing the 10% discount factors by heart makes this instant. Say 0.751 and check by multiplying back by 1.331.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-math-045",
+    "number": "BT-58",
+    "aliases": ["BT-151"],
+    "lesson": "bt-m-2",
+    "q": "Your money doubles every 7 years. How much will $10,000 be worth in 21 years?",
+    "variants": ["You invest $10,000 at 7% a year for 30 years. Roughly what's it worth?"],
+    "a": "21 years is 3 doubling periods. So $10,000 becomes $20,000, then $40,000, then $80,000.\nThe answer is $80,000, or 2 cubed, which is 8x.\nThat implies about 72 divided by 7, about 10.3% a year. Counting doublings is the fastest way to estimate long-horizon compounding. And after 28 years, it would be 2 to the 4th, or 16x, which is $160,000.",
+    "keyPoints": ["21 years = 3 doublings", "2³ = 8x", "Answer: $80,000"],
+    "framework": [
+      "Count the doublings: 21 years is 3 periods.",
+      "Apply 2 cubed, 8x, to get $80,000.",
+      "Note the implied rate of about 10%."
+    ],
+    "coachTip": "Count doublings instead of computing a rate. Three doublings is 8x, and that framing gets you to $80,000 in seconds.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-math-046",
+    "number": "BT-59",
+    "aliases": ["BT-181"],
+    "lesson": "bt-m-2",
+    "q": "A company's revenue grew from $50 million to $100 million over 6 years. What's the CAGR?",
+    "variants": [
+      "Revenue triples from $100 million to $300 million over 10 years. Estimate the CAGR."
+    ],
+    "a": "It doubled in 6 years, so the Rule of 72 gives 72 divided by 6, or 12%.\nExactly, it's the sixth root of 2 minus 1, about 12.2%. To check, 1.12 to the 6th is 1.2544 cubed, about 1.974, which is close to 2.\nSo the answer is about 12%. For a doubling, the Rule of 72 gets you within a few tenths of a percent, which is plenty for an interview.",
+    "keyPoints": [
+      "Doubled in 6 years: 72 ÷ 6 = 12%",
+      "Exact: 2^(1/6) − 1 ≈ 12.2%",
+      "Answer: about 12%"
+    ],
+    "framework": [
+      "Spot that revenue doubled in 6 years.",
+      "Apply the Rule of 72 for about 12%.",
+      "Check against the exact sixth root of 2."
+    ],
+    "coachTip": "Spot that it doubled before doing any math. The Rule of 72 then gives 12% immediately, and the exact check shows it's close enough.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-math-049",
+    "number": "BT-111",
+    "aliases": [],
+    "lesson": "bt-m-2",
+    "q": "What's the difference between 10% simple interest and 10% compound interest over 2 years on $100?",
+    "variants": [],
+    "a": "Simple interest is only on the original principal, so it's 100 plus 10 plus 10, or $120, a 20% total return.\nCompound interest earns interest on interest, so it's 100 times 1.1 times 1.1, or $121, a 21% total return.\nThe extra $1 is 10% interest on the first year's $10 of interest.\nOver long horizons the gap grows a lot. Over 20 years, simple gives 3x and compound about 6.7x.",
+    "keyPoints": [
+      "Simple: $120 (interest on principal only)",
+      "Compound: $121",
+      "The extra $1 is interest on the first year's interest",
+      "The gap grows a lot over long horizons"
+    ],
+    "framework": [
+      "Compute simple interest: $120.",
+      "Compute compound interest: $121.",
+      "Explain the extra $1 and how the gap grows over time."
+    ],
+    "coachTip": "Pinpoint the extra $1 as interest on the first year's interest. Adding how the gap grows over 20 years shows why the distinction matters.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-math-050",
+    "number": "BT-182",
+    "aliases": [],
+    "lesson": "bt-m-2",
+    "q": "If you invest $1 at 100% annual interest compounded continuously, what do you have after one year?",
+    "variants": [],
+    "a": "e, about $2.718.\nI'd build it up. Compounded annually, you get $2.00. Semiannually, 1.5 squared is 2.25. Quarterly, 1.25 to the 4th is about 2.44. Monthly, 1 plus 1/12, to the 12th, is about 2.61. And daily, it's about 2.7146.\nThe limit of 1 plus 1 over n, to the n, as n grows is e, about 2.71828.\nIn general, continuous compounding at rate r for t years gives e to the rt. That's also why 69.3 is the exact doubling rule under continuous compounding.",
+    "keyPoints": [
+      "Answer: e, about $2.718",
+      "More frequent compounding: 2.00, 2.25, 2.44, 2.61…",
+      "Limit of (1 + 1/n)ⁿ is e",
+      "General: continuous compounding gives e^(rt)"
+    ],
+    "framework": [
+      "Answer first: e, about $2.718.",
+      "Build it up: annual, semiannual, quarterly, monthly, daily.",
+      "Generalize to e to the rt."
+    ],
+    "coachTip": "Answer \"e\" first, then show the compounding sequence converging toward it. Ending with e to the rt links it back to finance.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-math-051",
+    "number": "BT-84",
+    "aliases": [],
+    "lesson": "bt-m-2",
+    "q": "What's the value of a stream of $5 a year that grows 3% a year forever, at a 10% discount rate? What if it doesn't grow?",
+    "variants": [],
+    "a": "It's a growing perpetuity, so the PV is the cash flow over r minus g. That's 5 divided by 0.10 minus 0.03, or 5 over 0.07, about $71.4.\nWith no growth, it's 5 divided by 0.10, or $50.\nSo the growth assumption adds about 43% to the value, which is why terminal growth rates in a DCF get so much scrutiny.\nAs a sanity check, g has to stay below r, otherwise the formula breaks.",
+    "keyPoints": [
+      "Growing perpetuity: CF ÷ (r − g)",
+      "5 ÷ 0.07 ≈ $71.4; with no growth, 5 ÷ 0.10 = $50",
+      "Growth adds about 43%",
+      "Watch out: g must stay below r"
+    ],
+    "framework": [
+      "Apply the growing perpetuity: 5 divided by 0.07.",
+      "Give the no-growth value: 5 divided by 0.10.",
+      "Explain the 43% gap and the rule that g must stay below r."
+    ],
+    "coachTip": "Give both values, then say what the gap means: growth adds about 43%. That links the math to why terminal growth gets so much scrutiny in a DCF.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-math-053",
+    "number": "BT-183",
+    "aliases": [],
+    "lesson": "bt-m-2",
+    "q": "A credit card charges 18% APR, compounded monthly. What's the effective annual rate?",
+    "variants": [],
+    "a": "The monthly rate is 18% divided by 12, or 1.5%. So the effective annual rate is 1.015 to the 12th, minus 1.\n1.015 squared is 1.030225. To the 4th, that's about 1.06136. To the 8th, about 1.12649. Times the 4th power again gives about 1.19562.\nSo the EAR is about 19.6%.\nAs a shortcut, 12 times ln 1.015 is about 12 times 0.01489, which is 0.1787, and e to the 0.1787 is about 1.196.\nMore frequent compounding always pushes the effective rate above the quoted APR.",
+    "keyPoints": [
+      "Monthly rate = 18% ÷ 12 = 1.5%",
+      "EAR = 1.015¹² − 1",
+      "Answer: about 19.6%",
+      "Compounding always pushes EAR above APR"
+    ],
+    "framework": [
+      "Convert to the monthly rate: 1.5%.",
+      "Compound 1.015 to the 12th by repeated squaring.",
+      "State about 19.6% and explain why EAR exceeds APR."
+    ],
+    "coachTip": "Convert to the monthly rate first, then compound. Ending with why EAR always beats APR shows you understand the concept, not just the arithmetic.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-math-055",
+    "number": "BT-184",
+    "aliases": [],
+    "lesson": "bt-m-2",
+    "q": "Country A's economy is twice the size of Country B's. A grows at 3% a year and B at 6%. Roughly when does B catch up?",
+    "variants": [],
+    "a": "B needs to double relative to A.\nOn relative growth, 1.06 over 1.03 is about 1.029, so B gains about 2.9% a year on A.\nWith the Rule of 72, 72 divided by 2.9 is about 25 years. Exactly, it's ln 2 over ln 1.0291, about 0.693 over 0.0287, which is about 24 years.\nSo the answer is about 24 to 25 years.\nThe key move is to compound the growth-rate gap, not each economy separately. That's a useful shortcut for comparing any two growth paths.",
+    "keyPoints": [
+      "B must double relative to A",
+      "Relative growth: 1.06 ÷ 1.03 ≈ 2.9% a year",
+      "Answer: about 24–25 years",
+      "Compound the gap, not each economy separately"
+    ],
+    "framework": [
+      "Reframe: B needs to double relative to A.",
+      "Get the relative growth rate of about 2.9%.",
+      "Apply the Rule of 72 and refine to about 24 years."
+    ],
+    "coachTip": "Compound the growth gap, not each economy separately. Framing it as B needing to double relative to A makes it a one-step Rule of 72 problem.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-math-056",
+    "number": "BT-112",
+    "aliases": [],
+    "lesson": "bt-m-2",
+    "q": "Is 1.1 to the 7th power more or less than 2?",
+    "variants": [],
+    "a": "Slightly less.\nWith the Rule of 72, at 10% doubling takes 7.2 years, so 7 years falls just short.\nTo compute it, 1.1 squared is 1.21, 1.1 to the 4th is 1.4641, 1.1 to the 6th is 1.4641 times 1.21, about 1.7716, and 1.1 to the 7th is about 1.949.\nSo it's about 1.95, just under 2.",
+    "keyPoints": [
+      "Rule of 72: doubling at 10% takes 7.2 years",
+      "1.1⁷ ≈ 1.95",
+      "Answer: slightly less than 2"
+    ],
+    "framework": [
+      "Answer with the Rule of 72: slightly less.",
+      "Confirm by building up the powers of 1.1.",
+      "State about 1.95."
+    ],
+    "coachTip": "Use the Rule of 72 to answer before computing: doubling takes 7.2 years at 10%, so 7 years falls short. The exact powers then confirm it.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-math-059",
+    "number": "BT-185",
+    "aliases": [],
+    "lesson": "bt-m-2",
+    "q": "An investment fund charges a 2% annual fee. Over 30 years, roughly how much of your ending wealth does that fee cost you?",
+    "variants": [],
+    "a": "The fee reduces your growth factor by about 2% a year, so ending wealth is about 0.98 to the 30th of what it would be without fees. That's approximate, since the exact ratio is (1 plus r minus 0.02) over (1 plus r), to the 30th.\nFor 0.98 to the 30th, 30 times ln 0.98 is 30 times minus 0.0202, about minus 0.606, and e to the minus 0.606 is about 0.55.\nSo you keep about 55% and lose about 45% of your potential ending wealth.\nAs a Rule of 72 check, losing 2% a year halves the value in about 36 years, so losing about 45% over 30 years fits.",
+    "keyPoints": [
+      "Ending wealth scales by about 0.98³⁰",
+      "0.98³⁰ ≈ e^(−0.606) ≈ 0.55",
+      "You lose about 45% of potential ending wealth",
+      "Check: 72 ÷ 2 = 36 years to halve"
+    ],
+    "framework": [
+      "Set up the effect: ending wealth scales by about 0.98 to the 30th.",
+      "Compute it with logs: about 0.55.",
+      "State that you lose about 45% and check with the Rule of 72."
+    ],
+    "coachTip": "Give the answer as share of wealth lost, about 45%, not just the fee rate. That framing shows why a 2% fee is so costly over 30 years.",
+    "difficulty": "hard"
+  }
+]

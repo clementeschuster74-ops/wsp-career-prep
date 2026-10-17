@@ -1,0 +1,130 @@
+[
+  {
+    "number": "IND-91",
+    "role": "Restructuring",
+    "from": "usually",
+    "to": "always",
+    "reason": "Fulcrum identification is a core RX technical cited by four independent guides.",
+    "sources": ["s14", "s15", "s16", "s17"]
+  },
+  {
+    "number": "IND-175",
+    "role": "Restructuring",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Cramdown is part of plan confirmation, a standard RX follow-up topic.",
+    "sources": ["s14", "s16"]
+  },
+  {
+    "number": "IND-15",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Deal risks are the standard follow-up after any deal walk-through.",
+    "sources": ["s1", "s7"]
+  },
+  {
+    "number": "IND-87",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Guides say to know a deal's financing; it is a routine deal follow-up.",
+    "sources": ["s4", "s5", "s6"]
+  },
+  {
+    "number": "IND-108",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "never",
+    "reason": "Only REPE candidates are asked to compare REPE with corporate PE.",
+    "sources": []
+  },
+  {
+    "number": "IND-93",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "never",
+    "reason": "Distribution waterfalls are tested in REPE, not real estate banking interviews.",
+    "sources": ["s26", "s27"]
+  },
+  {
+    "number": "IND-139",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "never",
+    "reason": "Preferred return mechanics are a REPE waterfall topic, not tested in banking.",
+    "sources": ["s26", "s27"]
+  },
+  {
+    "number": "IND-146",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Energy PE funds underwrite on F&D costs; consistent with reserves at sometimes.",
+    "sources": ["s20"]
+  },
+  {
+    "number": "IND-95",
+    "role": "Corporate FP&A",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "An investor valuation framing; FP&A interviews focus on drivers instead.",
+    "sources": ["s39", "s40"]
+  },
+  {
+    "number": "IND-18",
+    "role": "Corporate FP&A",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "Asks how investors value revenue; FP&A interviews rarely frame it this way.",
+    "sources": ["s39", "s40"]
+  },
+  {
+    "number": "IND-30",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "FP&A at operators gets industry KPI questions; matches retail and industrial metrics.",
+    "sources": ["s39", "s40"]
+  },
+  {
+    "number": "IND-126",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Hospital FP&A roles test operating metrics; matches other sector KPI questions.",
+    "sources": ["s39", "s40"]
+  },
+  {
+    "number": "IND-100",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Payor mix drives provider revenue, a core FP&A topic at providers.",
+    "sources": ["s24", "s39"]
+  },
+  {
+    "number": "IND-40",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "NOI is the core operating metric FP&A tracks at real estate companies.",
+    "sources": ["s18", "s26"]
+  },
+  {
+    "number": "IND-122",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Revenue drivers are FP&A's core subject; ad-tech FP&A would ask it.",
+    "sources": ["s39", "s41"]
+  },
+  {
+    "number": "IND-98",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "SaaS FP&A interviews cover gross margin drivers alongside ARR and CAC.",
+    "sources": ["s22", "s39"]
+  }
+]

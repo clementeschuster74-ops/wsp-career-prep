@@ -344,7 +344,6 @@
   "tags": {
     "BT-8": ["bt-build-from-10-and-1", "bt-build-from-10-and-1", "bt-build-from-10-and-1"],
     "BT-9": ["bt-difference-of-squares", "bt-difference-of-squares", "bt-difference-of-squares"],
-    "BT-22": ["bt-difference-of-squares", "bt-difference-of-squares", "bt-difference-of-squares"],
     "BT-106": ["bt-friendly-fractions", "bt-friendly-fractions", "bt-friendly-fractions"],
     "BT-107": ["bt-round-and-adjust", "bt-round-and-adjust", "bt-round-and-adjust"],
     "BT-76": ["bt-binomial-squares", "bt-binomial-squares", "bt-binomial-squares"],
@@ -359,7 +358,6 @@
     "BT-143": ["bt-friendly-fractions", "bt-friendly-fractions", "bt-friendly-fractions"],
     "BT-77": ["bt-percentage-base", "bt-percentage-base", "bt-percentage-base"],
     "BT-109": ["bt-friendly-fractions", "bt-friendly-fractions", "bt-friendly-fractions"],
-    "BT-144": ["bt-build-from-10-and-1", "bt-build-from-10-and-1", "bt-build-from-10-and-1"],
     "BT-52": ["bt-finance-ratios", "bt-finance-ratios", "bt-finance-ratios"],
     "BT-53": ["bt-points-vs-percent", "bt-points-vs-percent", "bt-points-vs-percent"],
     "BT-145": ["bt-binomial-squares", "bt-binomial-squares", "bt-binomial-squares"],
@@ -369,7 +367,6 @@
       "bt-bracket-and-interpolate"
     ],
     "BT-54": ["bt-weighted-average", "bt-weighted-average", "bt-sanity-check"],
-    "BT-146": ["bt-build-from-10-and-1", "bt-build-from-10-and-1", "bt-build-from-10-and-1"],
     "BT-55": [
       "bt-finance-ratios",
       "bt-finance-ratios",
@@ -396,11 +393,6 @@
       "bt-compounding-percentages",
       "bt-compounding-percentages"
     ],
-    "BT-79": [
-      "bt-compounding-percentages",
-      "bt-compounding-percentages",
-      "bt-compounding-percentages"
-    ],
     "BT-80": [
       "bt-compounding-percentages",
       "bt-compounding-percentages",
@@ -408,19 +400,9 @@
     ],
     "BT-177": ["bt-binomial-squares", "bt-round-and-adjust", "bt-binomial-squares"],
     "BT-11": ["bt-rule-of-72", "bt-rule-of-72", "bt-rule-of-72"],
-    "BT-81": ["bt-rule-of-72", "bt-rule-of-72", "bt-sanity-check"],
     "BT-24": ["bt-rule-of-72", "lbo-irr-benchmarks", "lbo-irr-benchmarks", "lbo-irr-benchmarks"],
-    "BT-25": [
-      "bt-bracket-and-interpolate",
-      "bt-bracket-and-interpolate",
-      "lbo-irr-benchmarks",
-      "lbo-irr-benchmarks"
-    ],
-    "BT-26": ["lbo-irr-benchmarks", "bt-bracket-and-interpolate", "lbo-irr-benchmarks"],
-    "BT-82": ["bt-rule-of-72", "lbo-irr-benchmarks", "lbo-irr-benchmarks"],
     "BT-57": ["bt-compound-interest", "bt-compound-interest", "bt-compound-interest"],
     "BT-149": ["bt-rule-of-72", "bt-compound-interest", "bt-compound-interest"],
-    "BT-110": ["bt-rule-of-72", "bt-natural-log-shortcuts", "bt-rule-of-72"],
     "BT-178": [
       "bt-natural-log-shortcuts",
       "bt-natural-log-shortcuts",
@@ -434,17 +416,9 @@
       "lbo-irr-benchmarks"
     ],
     "BT-180": ["bt-rule-of-72", "bt-natural-log-shortcuts", "bt-rule-of-72-limits"],
-    "BT-150": ["bt-rule-of-72", "bt-rule-of-72-limits", "bt-effective-annual-rate"],
     "BT-83": ["bt-present-value", "bt-present-value", "bt-present-value"],
     "BT-58": ["bt-count-doublings", "bt-count-doublings", "bt-count-doublings"],
     "BT-59": ["bt-rule-of-72", "lbo-irr-benchmarks", "lbo-irr-benchmarks"],
-    "BT-181": [
-      "lbo-irr-benchmarks",
-      "bt-natural-log-shortcuts",
-      "lbo-irr-benchmarks",
-      "bt-count-doublings"
-    ],
-    "BT-151": ["bt-rule-of-72", "bt-count-doublings", "bt-count-doublings"],
     "BT-111": [
       "bt-compound-interest",
       "bt-compound-interest",
@@ -458,17 +432,11 @@
       "bt-effective-annual-rate"
     ],
     "BT-84": ["bt-perpetuity", "bt-perpetuity", "bt-perpetuity"],
-    "BT-85": ["bt-count-doublings", "lbo-irr-benchmarks", "lbo-irr-benchmarks"],
     "BT-183": [
       "bt-effective-annual-rate",
       "bt-effective-annual-rate",
       "bt-effective-annual-rate",
       "bt-effective-annual-rate"
-    ],
-    "BT-86": [
-      "bt-compounding-percentages",
-      "bt-compounding-percentages",
-      "bt-compounding-percentages"
     ],
     "BT-184": [
       "bt-count-doublings",
@@ -477,8 +445,6 @@
       "bt-compounding-percentages"
     ],
     "BT-112": ["bt-rule-of-72", "bt-bracket-and-interpolate", "bt-rule-of-72"],
-    "BT-87": ["lbo-irr-benchmarks", "lbo-irr-benchmarks", "lbo-irr-benchmarks", "bt-sanity-check"],
-    "BT-113": ["bt-rule-of-72", "bt-present-value", "bt-present-value"],
     "BT-185": [
       "bt-compound-interest",
       "bt-natural-log-shortcuts",
@@ -488,7 +454,6 @@
     "BT-4": ["bt-expected-value", "bt-expected-value", "bt-expected-value", "bt-risk-of-ruin"],
     "BT-67": ["bt-work-backwards", "bt-work-backwards", "bt-expected-value", "bt-expected-value"],
     "BT-38": ["bt-count-outcomes", "bt-count-outcomes", "bt-count-outcomes", "bt-count-outcomes"],
-    "BT-68": ["bt-complement-rule", "bt-complement-rule", "bt-complement-rule"],
     "BT-39": ["bt-recursion-states", "bt-recursion-states", "bt-geometric-waiting"],
     "BT-17": ["bt-complement-rule", "bt-complement-rule", "bt-combinations"],
     "BT-40": ["bt-conditional-probability", "bt-conditional-probability", "bt-combinations"],
@@ -498,7 +463,6 @@
       "bt-conditional-probability"
     ],
     "BT-127": ["bt-count-outcomes", "bt-conditional-probability", "bt-conditional-probability"],
-    "BT-99": ["bt-geometric-waiting", "bt-geometric-waiting", "bt-recursion-states"],
     "BT-162": [
       "bt-geometric-waiting",
       "bt-geometric-waiting",
@@ -843,12 +807,6 @@
       "bt-finite-life",
       "bt-cash-flow-valuation"
     ],
-    "BT-157": [
-      "bt-expected-value",
-      "bt-cash-flow-valuation",
-      "bt-risk-discount-rate",
-      "bt-expected-value"
-    ],
     "BT-66": ["bt-cash-flow-valuation", "bt-cash-flow-valuation", "bt-cash-flow-valuation"],
     "BT-36": ["bt-expected-value", "bt-expected-value", "bt-expected-value", "bt-expected-value"],
     "BT-120": [
@@ -871,7 +829,6 @@
       "bt-earnings-multiple",
       "bt-value-driver"
     ],
-    "BT-97": ["bt-comparable-sales", "bt-value-driver", "bt-value-driver", "bt-comparable-sales"],
     "BT-159": [
       "bt-cash-flow-valuation",
       "bt-expected-value",
@@ -897,7 +854,6 @@
       "bt-strategic-premium"
     ],
     "BT-3": ["bt-perpetuity", "bt-perpetuity", "bt-perpetuity", "bt-risk-discount-rate"],
-    "BT-160": ["bt-expected-value", "bt-value-driver", "bt-expected-value", "bt-asset-floor"],
     "BT-125": ["bt-cash-flow-valuation", "bt-value-driver", "bt-finite-life", "bt-value-driver"],
     "BT-37": ["bt-cap-rate", "bt-cap-rate", "bt-cap-rate", "bt-cap-rate"],
     "BT-161": ["bt-cash-flow-valuation", "bt-perpetuity", "bt-cash-flow-valuation"],

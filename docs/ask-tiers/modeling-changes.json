@@ -1,0 +1,322 @@
+[
+  {
+    "number": "FM-40",
+    "role": "Investment Banking",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "Match house rating for the same SBC walk-through (ACC-87).",
+    "sources": []
+  },
+  {
+    "number": "FM-40",
+    "role": "Private Equity",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "Match house rating for the same SBC walk-through (ACC-87).",
+    "sources": []
+  },
+  {
+    "number": "FM-40",
+    "role": "Hedge Fund / Equity Research",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "Match house rating for the same SBC walk-through (ACC-87).",
+    "sources": []
+  },
+  {
+    "number": "FM-41",
+    "role": "Investment Banking",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "Match house rating for accrued expense walk-throughs (ACC-142).",
+    "sources": []
+  },
+  {
+    "number": "FM-26",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Match house rating for the dividend walk-through (ACC-10).",
+    "sources": []
+  },
+  {
+    "number": "FM-42",
+    "role": "Hedge Fund / Equity Research",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Match house HF rating for debt and interest walk-throughs (ACC-2, ACC-74).",
+    "sources": []
+  },
+  {
+    "number": "FM-45",
+    "role": "Private Equity",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Match house rating for the identical DSO calculation (ACC-51).",
+    "sources": []
+  },
+  {
+    "number": "FM-45",
+    "role": "Hedge Fund / Equity Research",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Match house rating for the identical DSO calculation (ACC-51).",
+    "sources": []
+  },
+  {
+    "number": "FM-24",
+    "role": "Hedge Fund / Equity Research",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Match house rating for the PP&E purchase walk-through (ACC-6).",
+    "sources": ["s23"]
+  },
+  {
+    "number": "FM-24",
+    "role": "Corporate FP&A",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "PP&E questions recur in FP&A guides; matches ACC-6.",
+    "sources": ["s3", "s12", "s10"]
+  },
+  {
+    "number": "FM-131",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Match house PIK rating (ACC-34); PIK appears in standard LBO tests.",
+    "sources": ["s5", "s6"]
+  },
+  {
+    "number": "FM-131",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Credit funds can ask; house PIK rating for HF is sometimes.",
+    "sources": ["s25"]
+  },
+  {
+    "number": "FM-7",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Standard follow-up to the circularity question; five sources list it.",
+    "sources": ["s4", "s11", "s16", "s27", "s28"]
+  },
+  {
+    "number": "FM-7",
+    "role": "Private Equity",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Standard follow-up to the circularity question; PE tests use circular interest.",
+    "sources": ["s5", "s11", "s16", "s28"]
+  },
+  {
+    "number": "FM-7",
+    "role": "Restructuring",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Standard follow-up to the circularity question in revolver-heavy models.",
+    "sources": ["s11", "s16", "s28"]
+  },
+  {
+    "number": "FM-7",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "If the circularity question comes up, the follow-up can too.",
+    "sources": ["s11"]
+  },
+  {
+    "number": "FM-9",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "The standard follow-up to the balance sheet troubleshooting question.",
+    "sources": ["s16", "s28"]
+  },
+  {
+    "number": "FM-9",
+    "role": "Private Equity",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "The standard follow-up to the balance sheet troubleshooting question.",
+    "sources": ["s16", "s28"]
+  },
+  {
+    "number": "FM-9",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Rated with FM-8 for HF; a natural follow-up.",
+    "sources": []
+  },
+  {
+    "number": "FM-8",
+    "role": "Restructuring",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "RX modeling is revolver and 3-statement heavy; rate like IB.",
+    "sources": ["s8", "s16", "s28"]
+  },
+  {
+    "number": "FM-36",
+    "role": "Private Equity",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Four sources list it; PE models live on IRR sensitivities.",
+    "sources": ["s1", "s10", "s11", "s13"]
+  },
+  {
+    "number": "FM-75",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Three sources ask how you confirm a model's numbers are right.",
+    "sources": ["s1", "s11", "s13"]
+  },
+  {
+    "number": "FM-71",
+    "role": "Corporate FP&A",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Auditing tools asked in CFI guide and Excel test; FP&A reviews models.",
+    "sources": ["s1", "s2"]
+  },
+  {
+    "number": "FM-110",
+    "role": "Corporate FP&A",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No source cites date lookups; trims the FP&A lookup list.",
+    "sources": []
+  },
+  {
+    "number": "FM-130",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "IB models carry revolvers; this loop could come up in a test.",
+    "sources": ["s5", "s30"]
+  },
+  {
+    "number": "FM-141",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "PE tests combine circular interest with data tables.",
+    "sources": ["s5"]
+  },
+  {
+    "number": "FM-100",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "PE tests rely on iterative calculation; rated like IB and RX.",
+    "sources": ["s5"]
+  },
+  {
+    "number": "FM-129",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Circularity concepts are fair game in PE tests; rated like IB.",
+    "sources": ["s5"]
+  },
+  {
+    "number": "FM-119",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "PE tests rely on iterative calculation; rated like IB and RX.",
+    "sources": ["s5"]
+  },
+  {
+    "number": "FM-79",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "PE tests need iterative calculation enabled to run.",
+    "sources": ["s5"]
+  },
+  {
+    "number": "FM-79",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "RX circularity questions are rated sometimes; this setting is part of it.",
+    "sources": []
+  },
+  {
+    "number": "FM-143",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "RX values reorganized companies with DCFs; matches FM-14.",
+    "sources": []
+  },
+  {
+    "number": "FM-143",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "FP&A interviews can include DCF walk-throughs; matches FM-14.",
+    "sources": ["s24"]
+  },
+  {
+    "number": "FM-106",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "RX models are working capital heavy; sign errors could come up.",
+    "sources": []
+  },
+  {
+    "number": "FM-85",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "RX work starts from historical balance sheets; fair game.",
+    "sources": []
+  },
+  {
+    "number": "FM-104",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Rated like the other balance sheet debugging puzzles for RX.",
+    "sources": []
+  },
+  {
+    "number": "FM-124",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Impairments hit corporate results; house rates impairments sometimes for FP&A.",
+    "sources": []
+  },
+  {
+    "number": "FM-98",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Corporate finance teams forecast buybacks and dividends.",
+    "sources": ["s11"]
+  },
+  {
+    "number": "FM-102",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "FP&A forecasts interest expense; a simple calculation could come up.",
+    "sources": []
+  },
+  {
+    "number": "FM-52",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Matches FM-102; FP&A forecasts interest expense.",
+    "sources": []
+  }
+]

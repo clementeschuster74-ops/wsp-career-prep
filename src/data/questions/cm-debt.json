@@ -18,7 +18,9 @@
       "Close with who holds each: banks, CLOs and loan funds versus high yield funds and insurers."
     ],
     "coachTip": "Organize the comparison by feature rather than describing each instrument separately. Security, rate type, prepayment and covenants side by side shows you know why the two price differently.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": ["Compare bank loans like term loans with high-yield bonds."],
+    "aliases": ["EV-70"]
   },
   {
     "id": "cm-debt-003",
@@ -59,28 +61,9 @@
       "Close with subordinated lenders absorbing losses right after equity, so they need a higher coupon."
     ],
     "coachTip": "Frame it as risk and reward: lower rate because of higher recovery and more control. Mentioning recovery in default, not just ranking, is what makes the answer complete.",
-    "difficulty": "easy"
-  },
-  {
-    "id": "cm-debt-005",
-    "number": "MKT-58",
-    "lesson": "cm-d-1",
-    "q": "What is mezzanine debt?",
-    "a": "Mezzanine debt is a layer of financing that sits between senior debt and equity. It is usually unsecured and subordinated, carries a high coupon that often mixes cash interest with PIK interest, and sometimes comes with equity kickers like warrants. Sponsors use it to stretch total leverage beyond what senior lenders will provide without contributing more equity. It is expensive, typically with all-in target returns well above senior debt, but cheaper than equity and more flexible on terms.",
-    "keyPoints": [
-      "Sits between senior debt and equity",
-      "Unsecured, subordinated; cash plus PIK coupon, sometimes warrants",
-      "Stretches leverage without more sponsor equity",
-      "Costlier than senior debt, cheaper than equity"
-    ],
-    "framework": [
-      "Place it in the capital structure: between senior debt and equity.",
-      "Describe the terms: unsecured, subordinated, cash plus PIK coupon, sometimes warrants.",
-      "Explain why sponsors use it: more leverage without a bigger equity check.",
-      "Close on cost: pricier than senior debt, cheaper than equity."
-    ],
-    "coachTip": "Lead with its position between senior debt and equity, then the reason sponsors pay up for it. The cost comparison on both sides shows you understand where it fits.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": ["Why does senior debt carry a lower interest rate than subordinated debt?"],
+    "aliases": ["EV-69"]
   },
   {
     "id": "cm-debt-006",
@@ -120,7 +103,9 @@
       "Close with pricing: the TLB pays a higher spread for its back-ended repayment."
     ],
     "coachTip": "Anchor the answer on who holds each one. Banks versus CLOs explains most of the other differences, from amortization to covenants.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": ["What is the difference between a Term Loan A and a Term Loan B?"],
+    "aliases": ["EV-111"]
   },
   {
     "id": "cm-debt-008",
@@ -141,7 +126,9 @@
       "Close with the cost: the balance compounds and leverage rises."
     ],
     "coachTip": "Don't stop at the definition. Say that electing PIK costs more and grows the debt, which hurts everyone junior to it.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": ["What is a PIK toggle note?", "What is a PIK toggle?"],
+    "aliases": ["ACC-185"]
   },
   {
     "id": "cm-debt-009",
@@ -183,7 +170,12 @@
       "Close with the cost and the first-out and last-out split behind the scenes."
     ],
     "coachTip": "Lead with certainty of execution as the main draw. Mentioning the first-out and last-out split among lenders shows you know it isn't truly one risk layer.",
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "variants": [
+      "What is unitranche debt, and why do borrowers use it?",
+      "What is unitranche debt, and why has private credit become common in LBOs?"
+    ],
+    "aliases": ["EV-141", "LBO-121"]
   },
   {
     "id": "cm-debt-011",
@@ -225,26 +217,6 @@
     ],
     "coachTip": "Flag that \"senior\" in senior notes doesn't mean secured. Candidates often rank senior unsecured notes above second lien, and that's the trap here.",
     "difficulty": "medium"
-  },
-  {
-    "id": "cm-debt-013",
-    "number": "MKT-308",
-    "lesson": "cm-d-1",
-    "q": "What is the absolute priority rule, and does it always hold in practice?",
-    "a": "The absolute priority rule says that in a bankruptcy each class of claims must be paid in full before any junior class gets anything, so equity should receive nothing unless all creditors are made whole. In practice there are frequent deviations. Senior creditors sometimes give junior classes or equity a small recovery to avoid litigation and speed up the process, and valuation disputes, plan negotiations and new-money rights can shift value. Out-of-court liability management deals can also reshuffle priority before any bankruptcy occurs.",
-    "keyPoints": [
-      "Each class paid in full before any junior class receives anything",
-      "Equity gets nothing unless creditors are made whole",
-      "In practice deviations are common: gifting, settlements, valuation fights",
-      "Watch out: don't claim it always holds strictly"
-    ],
-    "framework": [
-      "State the rule: each class is paid in full before any junior class gets anything.",
-      "Say plainly that it often doesn't hold strictly in real cases.",
-      "Give the reasons: gifting to avoid litigation, valuation fights, new-money rights, and liability management before any filing."
-    ],
-    "coachTip": "The question invites you to say it doesn't always hold. Give one concrete reason, like seniors gifting value to speed up the case, rather than just saying \"negotiations.\"",
-    "difficulty": "hard"
   },
   {
     "id": "cm-debt-014",
@@ -501,7 +473,14 @@
       "Close with why arrangers use it: adjusting pricing without changing the headline spread."
     ],
     "coachTip": "The detail that separates answers is amortizing OID over about four years, not full maturity, because loans usually repay early. That's where the 25 basis points per point comes from.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": [
+      "What is original issue discount, and how does it affect the lender's return?",
+      "What is original issue discount, or OID?",
+      "What is OID?",
+      "What is original issue discount on debt?"
+    ],
+    "aliases": ["ACC-68", "LBO-154"]
   },
   {
     "id": "cm-debt-027",
@@ -978,7 +957,11 @@
       "Close with the typical terms: senior secured, bank-provided, maintenance or springing covenant."
     ],
     "coachTip": "The credit card comparison works if you add the two-part pricing. Drawn interest plus an undrawn commitment fee is the detail that shows you know how revolvers actually work.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": [
+      "What is a revolving credit facility, and where does it sit in the capital stack?"
+    ],
+    "aliases": ["EV-87"]
   },
   {
     "id": "cm-debt-050",
@@ -1001,27 +984,6 @@
     "difficulty": "easy"
   },
   {
-    "id": "cm-debt-051",
-    "number": "MKT-43",
-    "lesson": "cm-d-4",
-    "q": "How is a revolver used in an LBO model?",
-    "a": "The revolver acts as the funding plug. Each period, the model calculates cash available after operating needs, mandatory debt payments and a minimum cash balance. If there is a shortfall, the revolver is drawn to cover it; if there is excess cash, the revolver is repaid first before any optional prepayment of term debt. That creates circularity because revolver interest depends on the balance, which depends on cash flow after interest, so modelers use average balances with iterative calculation or a circuit breaker.",
-    "keyPoints": [
-      "The funding plug each period",
-      "Shortfall after mandatory payments and minimum cash → draw",
-      "Excess cash repays the revolver first, before optional paydown",
-      "Watch out: creates circularity; use iteration or a circuit breaker"
-    ],
-    "framework": [
-      "Call it the funding plug.",
-      "Explain the draw: cash after operating needs, mandatory payments and minimum cash, with any shortfall drawn.",
-      "Explain the repayment: excess cash repays the revolver first.",
-      "Close with the circularity and how modelers handle it."
-    ],
-    "coachTip": "Lay out the cash waterfall order: mandatory payments, minimum cash, then revolver. Raising the circularity yourself shows you've built one, not just read about it.",
-    "difficulty": "medium"
-  },
-  {
     "id": "cm-debt-052",
     "number": "MKT-121",
     "lesson": "cm-d-4",
@@ -1040,7 +1002,9 @@
       "Close with the model order: mandatory first, then optional."
     ],
     "coachTip": "Mention event-driven mandatory prepayments like the cash sweep. Most answers treat this as a two-way split, and the third category shows you've read a credit agreement.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": ["What's the difference between mandatory amortization and optional repayment?"],
+    "aliases": ["LBO-41"]
   },
   {
     "id": "cm-debt-053",
@@ -1328,7 +1292,12 @@
       "Close with where each shows up: loans versus high yield bonds."
     ],
     "coachTip": "Make the point that failing a maintenance test is a default even if the company did nothing. That's the practical difference between the two.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": [
+      "What is the difference between maintenance covenants and incurrence covenants?",
+      "What are debt covenants, and what's the difference between maintenance and incurrence covenants?"
+    ],
+    "aliases": ["EV-110", "LBO-55"]
   },
   {
     "id": "cm-debt-067",
@@ -1390,7 +1359,9 @@
       "Close with the revolver's springing covenant."
     ],
     "coachTip": "Explain it as a supply and demand outcome, not a legal quirk. Noting that the revolver often keeps a springing covenant shows you know it isn't covenant-free.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": ["What does it mean for a loan to be covenant-lite?"],
+    "aliases": ["LBO-120"]
   },
   {
     "id": "cm-debt-070",

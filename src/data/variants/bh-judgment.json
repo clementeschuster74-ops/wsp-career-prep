@@ -1,0 +1,1872 @@
+[
+  {
+    "id": "bh-judgment-001",
+    "number": "BEH-14",
+    "aliases": ["BEH-15", "BEH-109"],
+    "lesson": "bh-j-1",
+    "q": "Your MD and your VP both give you urgent tasks due at the same time. What do you do?",
+    "variants": [
+      "You've been given two assignments from two deal teams with the same deadline. How do you prioritize?",
+      "An associate asks you to drop everything for a new request while you're finishing your VP's model. What do you do?"
+    ],
+    "a": "The interviewer is testing judgment and communication, not whether you can guess who outranks whom. The worst answers are silently picking one or trying to do both and delivering both late.\nA strong approach:\n1. Estimate how long each task will take.\n2. Tell both people about the conflict quickly and transparently.\n3. Ask the person staffing you, often the VP or associate, to set the priority, or get the two to align.\n4. Look for ways to do both, such as getting help from another analyst or delivering a partial version first.\nExample: \"I'd tell my VP the MD needs a deck by 9am and ask which to finish first, rather than guess.\"",
+    "keyPoints": [
+      "Estimate how long each task will take",
+      "Flag the conflict to both, quickly and transparently",
+      "Let the staffer set priority, or get them to align",
+      "Watch out: don't silently pick one or deliver both late"
+    ],
+    "framework": [
+      "Estimate how long each task will take.",
+      "Tell both people about the conflict right away.",
+      "Ask whoever staffs you to set the priority, or get the two to align.",
+      "Offer ways to deliver both, like help from another analyst or a partial version first."
+    ],
+    "coachTip": "Don't guess who outranks whom. The right move is surfacing the conflict fast and letting the seniors decide, which is exactly what the interviewer is listening for.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-003",
+    "number": "BEH-58",
+    "aliases": [],
+    "lesson": "bh-j-1",
+    "q": "It's 11pm and you realize you won't finish a deliverable due first thing tomorrow. What do you do?",
+    "variants": [],
+    "a": "This tests whether you raise problems early and honestly. Surprising your team at 8am is far worse than an uncomfortable message tonight.\nFirst, figure out what can realistically get done and what's left. Then tell your associate or VP now, with specifics: what's finished, what's outstanding, how long it will take, and options such as getting help, a simplified version, or delivering part now and the rest later.\nExample: \"The model is done, but I still need to check the comps pages. I can finish by 10am, or send what I have at 7 with the comps flagged.\" Don't pull an all-nighter and then send sloppy work without warning anyone.",
+    "keyPoints": [
+      "Assess what's done and what's left",
+      "Tell your associate or VP tonight, with specifics",
+      "Offer options: help, simpler version, partial delivery",
+      "Watch out: no silent all-nighter ending in sloppy work"
+    ],
+    "framework": [
+      "Work out what's done and what's left.",
+      "Tell your associate or VP tonight, with specifics.",
+      "Offer options: help, a simpler version, or partial delivery now.",
+      "Close with the example message you'd actually send."
+    ],
+    "coachTip": "Tonight beats tomorrow morning. An uncomfortable message at 11pm is far better than a surprise at 8am, and quoting the message you'd send makes the answer concrete.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-004",
+    "number": "BEH-7",
+    "aliases": [],
+    "lesson": "bh-j-1",
+    "q": "How do you manage several projects at once?",
+    "variants": [],
+    "a": "The interviewer wants concrete habits, not \"I'm very organized.\" Analysts often run three or four deals at a time.\nDescribe your system: a running list of every task with its deadline and requester, daily prioritization, breaking large tasks into pieces, and keeping each team updated on status and capacity. Mention tools you actually use.\nGive an example from school, work, or activities where you juggled multiple commitments and delivered all of them. Show you know when to ask for help or flag a conflict.",
+    "keyPoints": [
+      "A running task list with deadlines and requesters",
+      "Daily prioritization; break big tasks into pieces",
+      "Keep each team updated on status and capacity",
+      "Watch out: \"I'm very organized\" isn't an answer"
+    ],
+    "framework": [
+      "Describe your system: a running task list with deadlines and requesters.",
+      "Explain daily prioritization and breaking big tasks into pieces.",
+      "Show how you keep each team updated on status and capacity.",
+      "Close with an example where you juggled several commitments and delivered."
+    ],
+    "coachTip": "Describe habits you actually use, not traits. \"I'm very organized\" says nothing; a task list with requesters and deadlines shows how you'd run three deals at once.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-006",
+    "number": "BEH-29",
+    "aliases": [],
+    "lesson": "bh-j-1",
+    "q": "Tell me about a time you had more work than you could handle.",
+    "variants": [],
+    "a": "Everyone gets overloaded; the interviewer wants to know how you respond. Good answers show prioritization, communication, and asking for help.\nUse STAR. Describe the situation and what was competing, how you decided what came first, who you told and when, and how things turned out. Include what you'd do differently.\nAvoid stories where you simply worked harder and everything was fine; that misses the point. The strongest answers include a moment where you flagged the problem or renegotiated a deadline.",
+    "keyPoints": [
+      "STAR: what was competing and how you prioritized",
+      "Who you told, and when",
+      "Outcome and what you'd do differently",
+      "Watch out: \"I just worked harder\" misses the point"
+    ],
+    "framework": [
+      "Set up what was competing for your time.",
+      "Explain how you decided what came first.",
+      "Describe who you told and when.",
+      "Close with the outcome and what you'd do differently."
+    ],
+    "coachTip": "Include the moment you flagged the problem or renegotiated a deadline. \"I just worked harder\" misses what they're testing, which is how you handle overload.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-007",
+    "number": "BEH-140",
+    "aliases": [],
+    "lesson": "bh-j-1",
+    "q": "You have an important family event this weekend, and a staffer asks you to take on a new deal that will need weekend work. What do you do?",
+    "variants": [],
+    "a": "This is an uncomfortable judgment test. The interviewer wants to see honesty, commitment, and problem-solving, not an automatic \"I'd cancel everything\" or a flat refusal.\nFirst, understand what's actually needed and when. Then be upfront about the commitment and propose solutions: working before and after the event, being reachable for a few hours, or covering specific pieces. Truly important events like a wedding or family emergency are usually respected when you communicate early.\nExample: \"I'd tell them I have a family commitment Saturday afternoon and offer to work Saturday morning and all day Sunday.\"",
+    "keyPoints": [
+      "Understand what's actually needed and when",
+      "Be upfront about the commitment, early",
+      "Propose solutions: work around the event, stay reachable",
+      "Watch out: neither \"I'd cancel everything\" nor a flat refusal"
+    ],
+    "framework": [
+      "Find out what's actually needed and when.",
+      "Tell the staffer about the commitment early and honestly.",
+      "Propose a plan that covers the work around the event.",
+      "Close with the specific offer you'd make."
+    ],
+    "coachTip": "Avoid both extremes. Neither \"I'd cancel everything\" nor a flat no; a specific offer like working Saturday morning and all of Sunday shows commitment and honesty.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-judgment-008",
+    "number": "BEH-110",
+    "aliases": [],
+    "lesson": "bh-j-1",
+    "q": "Your VP wants a turnaround so quick that you think accuracy will suffer. What do you do?",
+    "variants": [],
+    "a": "The interviewer is testing whether you can push back respectfully and protect quality without being difficult.\nDon't just accept silently and send flawed work, and don't refuse. Explain the trade-off with specifics and offer options: a version with clearly flagged caveats, prioritizing the most important pages, or asking for a short extension or extra help.\nExample: \"I can get you the full valuation in two hours, but I won't be able to check the comps thoroughly. Would you rather have the key pages fully checked by then and the rest tonight?\" Let the VP decide with full information.",
+    "keyPoints": [
+      "Explain the speed versus accuracy trade-off specifically",
+      "Offer options: flagged caveats, key pages first, extension",
+      "Let the VP decide with full information",
+      "Watch out: don't silently send flawed work or refuse"
+    ],
+    "framework": [
+      "Explain the speed versus accuracy trade-off with specifics.",
+      "Offer options: flagged caveats, key pages first, or an extension or extra help.",
+      "Let the VP decide with full information."
+    ],
+    "coachTip": "Make the trade-off concrete, like which pages you can't check in time. Specific options let the VP decide quickly, which reads as helpful rather than difficult.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-010",
+    "number": "BEH-71",
+    "aliases": [],
+    "lesson": "bh-j-1",
+    "q": "Tell me about a time you missed a deadline.",
+    "variants": [],
+    "a": "The interviewer wants ownership and learning. Claiming you've never missed one isn't credible, and blaming others is worse.\nUse STAR. Keep the setup short, be clear about your role in the miss, describe how and when you communicated it, and explain what you do differently now. The lesson should be concrete, such as estimating time more conservatively or flagging risk earlier.\nChoose a real miss with manageable consequences. Example: \"I underestimated a data pull and told my manager only an hour before the deadline. Now I flag anything that might slip as soon as I see it.\"",
+    "keyPoints": [
+      "STAR with a short setup and clear ownership",
+      "How and when you communicated the miss",
+      "A concrete lesson: estimate conservatively, flag earlier",
+      "Watch out: don't claim you've never missed one or blame others"
+    ],
+    "framework": [
+      "Set up the situation in a sentence or two.",
+      "Own your part in the miss clearly.",
+      "Explain how and when you communicated it.",
+      "Close with the concrete change you've made since."
+    ],
+    "coachTip": "Make the lesson specific, like flagging risk the moment you see it. A vague \"I learned to manage time better\" sounds rehearsed.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-judgment-011",
+    "number": "BEH-59",
+    "aliases": [],
+    "lesson": "bh-j-1",
+    "q": "An MD emails you a request directly, bypassing your associate and VP. How do you handle it?",
+    "variants": [],
+    "a": "This tests how you handle hierarchy and keep your team informed. Ignoring the MD is unacceptable, but working around your deal team can cause problems.\nAcknowledge the MD's request promptly and start working on it, while copying or informing your associate or VP so they know what's on your plate and can review the output. If it conflicts with other deadlines, raise that with your staffer.\nExample: \"I'd reply to the MD that I'm on it and let my VP know right away, both so they can check it and in case it affects their timelines.\" Keeping everyone informed avoids duplicated work and surprises.",
+    "keyPoints": [
+      "Acknowledge the MD promptly and start the work",
+      "Inform your associate or VP right away",
+      "Raise any deadline conflicts with your staffer",
+      "Watch out: don't ignore the MD or work around your team"
+    ],
+    "framework": [
+      "Acknowledge the MD promptly and start the work.",
+      "Let your associate or VP know right away.",
+      "Raise any deadline conflicts with your staffer."
+    ],
+    "coachTip": "Do both: respond to the MD and inform your team. Choosing one over the other is the trap, since either option creates a surprise for someone.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-012",
+    "number": "BEH-83",
+    "aliases": [],
+    "lesson": "bh-j-1",
+    "q": "How do you keep your staffer or manager aware of how busy you are?",
+    "variants": [],
+    "a": "Staffers can't allocate work well if they don't know your capacity. The interviewer wants to see proactive, honest communication.\nDescribe regular updates: a quick summary of your live projects, their deadlines, and expected hours; flagging immediately when something new comes in or a deal heats up; and being honest when you're at capacity instead of accepting everything.\nAlso show you'll speak up when you have room for more. Avoid implying you'd complain about workload; the tone should be \"here's my capacity so you can plan.\"",
+    "keyPoints": [
+      "Regular summary: live projects, deadlines, expected hours",
+      "Flag immediately when new work arrives or a deal heats up",
+      "Speak up when you have room for more too",
+      "Watch out: tone is planning, not complaining"
+    ],
+    "framework": [
+      "Describe your regular update: live projects, deadlines, expected hours.",
+      "Say you flag immediately when new work arrives or a deal heats up.",
+      "Add that you speak up when you have room for more."
+    ],
+    "coachTip": "Mention telling your staffer when you have capacity, not just when you're full. It shows the updates are about planning, not complaining.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-013",
+    "number": "BEH-30",
+    "aliases": [],
+    "lesson": "bh-j-1",
+    "q": "You're given a vague assignment with a tight deadline. What's your first step?",
+    "variants": [],
+    "a": "The interviewer is testing whether you clarify before diving in. Guessing wrong on scope wastes time you don't have.\nAsk a few focused questions up front: what the output is for, who will see it, the format, and any precedents to use. Confirm the deadline. Then outline your approach and send a quick check-in early, such as the first page or a skeleton, before building the rest.\nExample: \"I'd take two minutes to confirm the purpose and find a past example, then send an outline within the hour to make sure I'm on track.\"",
+    "keyPoints": [
+      "Ask focused questions: purpose, audience, format, precedents",
+      "Confirm the deadline",
+      "Send an outline or first page early to check direction",
+      "Watch out: don't guess the scope and dive in"
+    ],
+    "framework": [
+      "Ask a few focused questions: purpose, audience, format, precedents.",
+      "Confirm the deadline.",
+      "Send an outline or first page early to check direction before building the rest."
+    ],
+    "coachTip": "The early check-in is what sets this apart. Sending a skeleton within the hour shows you protect a tight deadline from rework on the wrong scope.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-014",
+    "number": "BEH-84",
+    "aliases": [],
+    "lesson": "bh-j-1",
+    "q": "How would you organize your day during a busy stretch on a live deal?",
+    "variants": [],
+    "a": "The interviewer wants to see a practical system for staying on top of fast-moving work.\nDescribe starting the day by reviewing your task list and deadlines, confirming priorities with your team, blocking time for focused work like models, and batching smaller tasks like emails and data requests. Check in at natural points so there are no surprises, and update your list as new asks come in.\nMention how you protect accuracy when you're busy, such as a quick checking routine before anything goes out.",
+    "keyPoints": [
+      "Start with task list, deadlines, and team priorities",
+      "Block focused time for models; batch small tasks",
+      "Check in at natural points; update the list constantly",
+      "Watch out: keep a checking routine even when busy"
+    ],
+    "framework": [
+      "Start the day with your task list, deadlines and team priorities.",
+      "Block time for focused work and batch small tasks.",
+      "Check in at natural points and update the list as asks come in.",
+      "Close with the checking routine you keep even when busy."
+    ],
+    "coachTip": "End with how you protect accuracy. A busy-day system that skips checking is the one interviewers worry about.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-015",
+    "number": "BEH-112",
+    "aliases": [],
+    "lesson": "bh-j-1",
+    "q": "Two clients need materials at the same time and your team is short-staffed. How would you handle it?",
+    "variants": [],
+    "a": "This tests prioritization under real constraints and your willingness to escalate rather than silently struggle.\nIdentify what each client actually needs and when, where you can reuse work, and what can be simplified. Tell your senior banker about the resource issue early and propose a plan, such as which deliverable goes first and whether someone from another team can help.\nShow you understand that client relationships are what matters most, so the goal is to deliver both on time and accurately, with senior bankers making any trade-off decisions.",
+    "keyPoints": [
+      "What each client needs and when",
+      "Reuse work and simplify where possible",
+      "Flag the staffing issue early and propose a plan",
+      "Watch out: seniors make trade-offs; don't silently struggle"
+    ],
+    "framework": [
+      "Work out what each client needs and when.",
+      "Find work you can reuse or simplify.",
+      "Flag the staffing issue to your senior banker early, with a proposed plan.",
+      "Close with the goal: both clients served, with seniors making any trade-offs."
+    ],
+    "coachTip": "Escalate with a plan, not a problem. Proposing which deliverable goes first and where help could come from shows you're solving it, not just flagging it.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-016",
+    "number": "BEH-141",
+    "aliases": [],
+    "lesson": "bh-j-1",
+    "q": "You've worked several late nights in a row and you're asked to stay late again. How do you handle it?",
+    "variants": [],
+    "a": "The interviewer wants to know you're realistic about the job and have strategies for sustainability, without sounding like you'll complain or crash.\nAcknowledge that stretches like this happen and that you'd get the work done. Describe how you stay effective: taking short breaks, eating and sleeping when you can, checking your work more carefully when you're tired, and recovering after the push.\nAlso show judgment: if fatigue is causing mistakes, it's better to tell your associate than to send flawed work. Avoid framing it as a grievance or claiming you never get tired.",
+    "keyPoints": [
+      "Acknowledge stretches happen; you'd get it done",
+      "Stay effective: breaks, food, sleep, recovery",
+      "Check work more carefully when tired",
+      "Watch out: if fatigue causes errors, tell your associate"
+    ],
+    "framework": [
+      "Acknowledge that stretches happen and you'd get the work done.",
+      "Explain how you stay effective: breaks, food, sleep, recovery.",
+      "Say you check work more carefully when tired.",
+      "Close with the judgment call: tell your associate if fatigue is causing mistakes."
+    ],
+    "coachTip": "Show you're realistic, not heroic. Saying you'd tell your associate before sending flawed work shows judgment that matters more than stamina.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-judgment-017",
+    "number": "BEH-60",
+    "aliases": [],
+    "lesson": "bh-j-1",
+    "q": "Tell me about a time you had to say no to someone or push back on a request.",
+    "variants": [],
+    "a": "The interviewer wants to see that you can protect your commitments professionally. Analysts who say yes to everything end up missing deadlines.\nUse STAR. Describe the request, why you couldn't take it on as asked, how you communicated, and what you offered instead, such as a later time, a partial version, or a referral to someone else. Show the relationship stayed intact.\nExample: \"I explained I was committed to another deadline through Thursday and offered to start Friday morning. They got someone else to cover the urgent piece and I took the rest.\"",
+    "keyPoints": [
+      "STAR: the request and why you couldn't take it as asked",
+      "How you communicated and what you offered instead",
+      "The relationship stayed intact",
+      "Watch out: saying yes to everything leads to missed deadlines"
+    ],
+    "framework": [
+      "Describe the request and why you couldn't take it on as asked.",
+      "Explain how you communicated.",
+      "Say what you offered instead.",
+      "Close with how the relationship stayed intact."
+    ],
+    "coachTip": "The alternative you offered is the heart of the story. Saying no without offering a later time or partial version sounds uncooperative.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-018",
+    "number": "BEH-16",
+    "aliases": [],
+    "lesson": "bh-j-2",
+    "q": "You find an error in a presentation that's already been sent to a client. What do you do?",
+    "variants": [],
+    "a": "The interviewer is testing integrity and judgment. Hiding it or quietly fixing it is the wrong answer; so is panicking and emailing the client yourself.\nA strong answer:\n1. Confirm it's actually an error and understand its impact.\n2. Tell your associate or VP right away, with the fix ready.\n3. Let the senior banker decide how to communicate with the client.\n4. Figure out how it happened and prevent it next time.\nExample: \"I'd go straight to my VP, explain the error and what it affects, show the corrected page, and let them decide how to handle the client.\"",
+    "keyPoints": [
+      "Confirm it's an error and understand its impact",
+      "Tell your associate or VP right away, fix ready",
+      "Senior banker decides how to tell the client",
+      "Watch out: don't hide it or email the client yourself"
+    ],
+    "framework": [
+      "Confirm it's an error and understand its impact.",
+      "Tell your associate or VP right away, with the fix ready.",
+      "Let the senior banker decide how to tell the client.",
+      "Close with how you'd prevent it next time."
+    ],
+    "coachTip": "Two wrong answers sit on either side: quietly fixing it, and emailing the client yourself. Going straight to your VP with the fix ready is the answer.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-019",
+    "number": "BEH-17",
+    "aliases": ["BEH-144"],
+    "lesson": "bh-j-2",
+    "q": "Tell me about a time you made a mistake.",
+    "variants": ["What's the most costly mistake you've made?"],
+    "a": "The interviewer wants ownership, honesty, and learning. Picking a trivial mistake or blaming others both undermine you.\nUse STAR. Describe a real mistake with real consequences, how you discovered it, how quickly you owned and fixed it, and what you changed afterward. Spend most of the answer on the response and the lesson.\nExample: \"I sent a report with outdated data because I didn't refresh a link. I flagged it within the hour, sent a corrected version, and now I run a checklist before anything goes out.\" Avoid mistakes involving dishonesty or ones that suggest chronic carelessness.",
+    "keyPoints": [
+      "STAR: a real mistake with real consequences",
+      "How quickly you owned and fixed it",
+      "Most of the answer on the response and the lesson",
+      "Watch out: no trivial mistakes, dishonesty, or blame"
+    ],
+    "framework": [
+      "Name a real mistake with real consequences.",
+      "Explain how you found it and how fast you owned and fixed it.",
+      "Spend most of the answer on what you changed afterward."
+    ],
+    "coachTip": "Pick a mistake that actually cost something. A trivial one sounds evasive; a real one handled well is what builds credibility.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-020",
+    "number": "BEH-61",
+    "aliases": [],
+    "lesson": "bh-j-2",
+    "q": "You spot a mistake in your VP's work. What do you do?",
+    "variants": [],
+    "a": "This tests whether you'll speak up to someone senior, and whether you do it tactfully. Staying silent is a failure of the analyst's core job.\nDouble-check that it's really an error. Then raise it privately and quickly, framed as a question or an observation rather than a correction: \"I noticed the EBITDA on page 5 doesn't match the model. Should I update it?\" Offer to make the fix.\nTiming matters: if it's going to a client soon, raise it immediately. Senior bankers appreciate analysts who catch errors; how you raise it is what builds trust.",
+    "keyPoints": [
+      "Double-check it's really an error",
+      "Raise it privately and quickly, framed as a question",
+      "Offer to make the fix; raise immediately if client-bound",
+      "Watch out: staying silent fails the analyst's core job"
+    ],
+    "framework": [
+      "Double-check that it's really an error.",
+      "Raise it privately and quickly, framed as a question.",
+      "Offer to make the fix.",
+      "Note that you'd raise it immediately if it's going to a client soon."
+    ],
+    "coachTip": "Phrase it as a question, like \"should I update it?\" It flags the error without correcting your VP, and that tone is what builds trust.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-021",
+    "number": "BEH-113",
+    "aliases": [],
+    "lesson": "bh-j-2",
+    "q": "The night before a board meeting, you discover a formula error in your model that changes the valuation. What do you do?",
+    "variants": [],
+    "a": "This is a pressure test of integrity. The interviewer wants to hear that you'd raise it immediately, even though it's embarrassing and the timing is terrible.\nQuickly assess the impact: which outputs change and by how much. Then call or message your associate or VP right away, explain what happened, and bring the corrected numbers. Help update every affected page and check whether other analyses depend on the same error.\nDon't wait until morning hoping it isn't noticed, and don't make major changes without telling anyone. Afterward, explain what you'll do to avoid a repeat.",
+    "keyPoints": [
+      "Quickly assess which outputs change and by how much",
+      "Tell your associate or VP immediately, corrected numbers in hand",
+      "Update every affected page; check dependent analyses",
+      "Watch out: don't wait until morning hoping no one notices"
+    ],
+    "framework": [
+      "Assess the impact: which outputs change and by how much.",
+      "Contact your associate or VP immediately, with corrected numbers.",
+      "Help update every affected page and check dependent analyses.",
+      "Close with how you'd avoid a repeat."
+    ],
+    "coachTip": "Bring the corrected numbers when you call. Raising it tonight with the fix in hand turns an embarrassing moment into proof you can be trusted.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-022",
+    "number": "BEH-31",
+    "aliases": [],
+    "lesson": "bh-j-2",
+    "q": "How do you check your work before sending it?",
+    "variants": [],
+    "a": "The interviewer wants a real process, since attention to detail is one of the most important analyst traits.\nDescribe specific habits: making sure numbers tie to the model and sources, checking totals and footnotes, reviewing consistency across pages (dates, names, units), printing or reviewing on a different screen, reading slowly with fresh eyes, and using a personal checklist of your common errors.\nMention that you check more carefully when you're rushed or tired, not less. A concrete example of an error you caught makes the answer more credible.",
+    "keyPoints": [
+      "Numbers tie to the model and sources",
+      "Check totals, footnotes, cross-page consistency",
+      "Fresh eyes, different screen, personal error checklist",
+      "Watch out: check more carefully when rushed, not less"
+    ],
+    "framework": [
+      "Start with tying numbers to the model and sources.",
+      "Then check totals, footnotes and consistency across pages.",
+      "Describe how you get fresh eyes and use a personal error checklist.",
+      "Close with an error you caught this way."
+    ],
+    "coachTip": "Say you check more carefully when rushed, not less. A real error you caught makes the process believable.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-023",
+    "number": "BEH-32",
+    "aliases": [],
+    "lesson": "bh-j-2",
+    "q": "You notice a number in a pitch book doesn't tie to the source document. What do you do?",
+    "variants": [],
+    "a": "This is a basic diligence check. The interviewer wants to see that you investigate before fixing and communicate what you find.\nTrace the number: check whether the difference comes from a different period, a pro forma adjustment, a unit mismatch, or an actual error. If it's an error, fix it everywhere it appears and let your associate know what changed. If it's a judgment call, such as which source to use, ask.\nExample: \"I'd figure out why the numbers differ before touching anything, then tell my associate what I found and how I fixed it.\"",
+    "keyPoints": [
+      "Investigate before fixing",
+      "Possible causes: period, pro forma, units, or real error",
+      "Fix everywhere it appears and tell your associate",
+      "Watch out: ask if it's a judgment call on sources"
+    ],
+    "framework": [
+      "Trace the number before changing anything.",
+      "Work through the likely causes: period, pro forma, units, or a real error.",
+      "If it's an error, fix it everywhere and tell your associate what changed.",
+      "If it's a judgment call on sources, ask."
+    ],
+    "coachTip": "Investigate before you fix. Many mismatches are period or pro forma differences, and changing a correct number is its own error.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-024",
+    "number": "BEH-142",
+    "aliases": [],
+    "lesson": "bh-j-2",
+    "q": "Your associate tells you to ignore an error because it's \"immaterial.\" You disagree. What do you do?",
+    "variants": [],
+    "a": "The interviewer is testing whether you can respectfully push back while respecting the hierarchy. There's nuance: sometimes the associate is right.\nFirst, understand their reasoning and the actual size of the error. If you still think it matters, for example because it's a number the client will check or it could damage credibility, explain your concern once, clearly and respectfully, with a quick fix if possible.\nIf they still say leave it and there's no ethical issue, accept the decision. If it could mislead the client in a meaningful way, raise it with the VP. Example: \"It's small, but the client's CFO will tie this number out. I can fix it in five minutes.\"",
+    "keyPoints": [
+      "Understand their reasoning and the error's real size",
+      "Raise your concern once, respectfully, with a quick fix",
+      "Accept their call if there's no ethical issue",
+      "Watch out: escalate to the VP only if it misleads the client"
+    ],
+    "framework": [
+      "Understand their reasoning and the error's real size.",
+      "If it still matters, raise your concern once, respectfully, with a quick fix.",
+      "Accept their call if there's no ethical issue.",
+      "Escalate to the VP only if it would meaningfully mislead the client."
+    ],
+    "coachTip": "Raise it once, then let it go. Offering a five-minute fix makes it easy to say yes; repeating the argument makes it a hierarchy problem.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-judgment-025",
+    "number": "BEH-114",
+    "aliases": [],
+    "lesson": "bh-j-2",
+    "q": "You catch an error, but fixing it properly would mean missing a deadline. What do you do?",
+    "variants": [],
+    "a": "The interviewer is testing priorities: accuracy versus timeliness, and whether you keep seniors informed.\nDon't send known-wrong work without saying so, and don't blow the deadline without warning. Tell your associate or VP immediately, explain the error and how long the proper fix takes, and suggest options: a quick fix to the key numbers now with the rest to follow, or a short extension.\nExample: \"I found an issue in the share count that affects the per-share values. I can fix the summary page in 20 minutes; the backup pages will take another hour. How would you like to handle it?\"",
+    "keyPoints": [
+      "Tell your associate or VP immediately",
+      "Explain the error and how long the proper fix takes",
+      "Offer options: fix key numbers now, rest later, or extension",
+      "Watch out: never send known-wrong work without saying so"
+    ],
+    "framework": [
+      "Tell your associate or VP immediately.",
+      "Explain the error and how long the proper fix takes.",
+      "Offer options: fix the key numbers now and the rest later, or a short extension."
+    ],
+    "coachTip": "Never send known-wrong work without saying so. Give timings for each option so the senior can decide in one reply.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-027",
+    "number": "BEH-33",
+    "aliases": [],
+    "lesson": "bh-j-2",
+    "q": "How do you avoid making the same mistake twice?",
+    "variants": [],
+    "a": "The interviewer is testing learning habits. Everyone makes mistakes as a new analyst; repeating them is what damages trust.\nDescribe concrete practices: writing down each correction you receive, building a personal checklist from your errors, understanding why each mistake happened (rushing, not knowing a convention, a broken link), and fixing the process, not just the output.\nGive a brief example of a mistake you eliminated this way. Avoid claiming you never repeat mistakes.",
+    "keyPoints": [
+      "Write down every correction you receive",
+      "Build a personal checklist from your errors",
+      "Find the root cause and fix the process, not just output",
+      "Watch out: don't claim you never repeat mistakes"
+    ],
+    "framework": [
+      "Say you write down every correction you receive.",
+      "Explain how you find the root cause of each mistake.",
+      "Describe the checklist and process fixes that follow.",
+      "Close with one mistake you eliminated this way."
+    ],
+    "coachTip": "Fix the process, not just the output. Saying why a mistake happened, like a broken link or a convention you didn't know, shows you'll actually stop repeating it.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-028",
+    "number": "BEH-143",
+    "aliases": [],
+    "lesson": "bh-j-2",
+    "q": "A colleague's mistake is being blamed on you. What do you do?",
+    "variants": [],
+    "a": "This tests maturity and fairness. The interviewer wants to see you address it without throwing a teammate under the bus or silently accepting blame.\nFocus first on fixing the problem. Then talk privately with the colleague, since they may not know. If the misunderstanding persists with your senior banker, clarify the facts calmly and without accusation: \"I want to make sure the record is accurate; that section was updated after I handed it off.\"\nShow you care more about the team's work and the fix than about credit. Avoid getting defensive or making it personal.",
+    "keyPoints": [
+      "Fix the problem first",
+      "Talk privately with the colleague",
+      "If needed, clarify facts calmly with the senior banker",
+      "Watch out: don't throw a teammate under the bus"
+    ],
+    "framework": [
+      "Fix the problem first.",
+      "Talk privately with the colleague.",
+      "If it persists, clarify the facts calmly with the senior banker.",
+      "Close by showing you cared more about the fix than the credit."
+    ],
+    "coachTip": "Lead with fixing the problem. Saying you'd correct the record calmly, without accusation, shows maturity; getting defensive is what interviewers watch for.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-judgment-030",
+    "number": "BEH-34",
+    "aliases": ["BEH-115"],
+    "lesson": "bh-j-2",
+    "q": "How would you tell your MD that you made an error?",
+    "variants": [
+      "After your MD has praised your analysis, you discover a mistake in it. What do you do?"
+    ],
+    "a": "The interviewer wants to see composure and directness. Over-apologizing, burying the lead, or making excuses all hurt.\nA good structure: state the issue plainly, explain the impact, show the fix you've already prepared, and mention what you'll do to prevent it. Keep it brief.\nExample: \"I found a mistake in the comps I sent this morning: two companies were using the wrong fiscal year. It lowers the median multiple slightly. I've updated the pages and added a check for this going forward.\" Tell them in person or by phone if it's significant.",
+    "keyPoints": [
+      "State the issue plainly, then the impact",
+      "Show the fix you've already prepared",
+      "Say how you'll prevent it; in person if significant",
+      "Watch out: no over-apologizing, burying the lead, or excuses"
+    ],
+    "framework": [
+      "State the issue plainly.",
+      "Give the impact.",
+      "Show the fix you've already prepared.",
+      "Close with how you'll prevent it."
+    ],
+    "coachTip": "Lead with the error, not an apology. Have the fix ready before you speak, and go in person or by phone if it's significant.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-032",
+    "number": "BEH-85",
+    "aliases": [],
+    "lesson": "bh-j-2",
+    "q": "What do you do when you're not sure whether something is an error?",
+    "variants": [],
+    "a": "The interviewer is testing judgment. Guessing is risky; interrupting someone for every small question also isn't ideal.\nInvestigate first: check the source, the model, precedent documents, or ask a peer analyst. If it's still unclear, ask your associate with a specific question and your hypothesis: \"The revenue here differs from the 10-K by $5 million. I think it's a pro forma adjustment, but can you confirm?\"\nFlag the uncertainty rather than letting something ambiguous go out. Batch minor questions when possible.",
+    "keyPoints": [
+      "Investigate first: source, model, precedents, a peer",
+      "Ask your associate a specific question with your hypothesis",
+      "Flag uncertainty; batch minor questions",
+      "Watch out: don't let something ambiguous go out"
+    ],
+    "framework": [
+      "Investigate first: source, model, precedents or a peer.",
+      "If it's still unclear, ask your associate a specific question with your hypothesis.",
+      "Close by saying you'd flag the uncertainty rather than let it go out."
+    ],
+    "coachTip": "Ask with a hypothesis. \"I think it's a pro forma adjustment, can you confirm?\" shows you did the work before interrupting anyone.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-033",
+    "number": "BEH-116",
+    "aliases": [],
+    "lesson": "bh-j-2",
+    "q": "You notice your MD made an error in an email that's about to go to a client. What do you do?",
+    "variants": [],
+    "a": "This tests whether you'll speak up to the most senior person and how quickly. Timing is everything.\nIf the email hasn't gone out, flag it immediately, briefly and respectfully, through the fastest channel: \"Quick flag before this goes out: the purchase price should be $450 million, not $405 million.\" If it has gone out, tell the MD right away so they can decide whether to send a correction.\nDon't hesitate out of deference. Senior bankers value analysts who catch their mistakes. Keep the tone helpful, not critical.",
+    "keyPoints": [
+      "Flag it immediately via the fastest channel",
+      "Brief and respectful, with the correct figure",
+      "If already sent, tell the MD so they decide on a correction",
+      "Watch out: don't hesitate out of deference"
+    ],
+    "framework": [
+      "Flag it immediately through the fastest channel.",
+      "Keep it brief and respectful, with the correct figure.",
+      "If it has already gone out, tell the MD so they can decide on a correction."
+    ],
+    "coachTip": "Speed matters more than deference here. A one-line note with the right number before the email goes out is the answer.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-034",
+    "number": "BEH-35",
+    "aliases": ["BEH-111"],
+    "lesson": "bh-j-2",
+    "q": "How do you balance speed and accuracy?",
+    "variants": ["When time is short, how do you decide what \"good enough\" looks like?"],
+    "a": "The interviewer wants to hear that accuracy is non-negotiable, but that you're also aware deadlines matter.\nExplain that key numbers and client-facing content must always be right, while you can adjust polish and extra analysis to fit the time available. Describe habits that make you faster without cutting corners: templates, keyboard shortcuts, checking as you build, and clarifying scope upfront.\nIf time forces a trade-off, tell the requester instead of making the call silently. Example: \"I'd rather deliver a correct version slightly late with notice than an on-time version with errors.\"",
+    "keyPoints": [
+      "Key numbers and client content are non-negotiable",
+      "Polish and extra analysis flex with time",
+      "Speed habits: templates, shortcuts, check as you build",
+      "Watch out: don't make the trade-off call silently"
+    ],
+    "framework": [
+      "Say what never bends: key numbers and client-facing content.",
+      "Say what flexes: polish and extra analysis.",
+      "Describe the habits that make you faster without cutting corners.",
+      "Close with what you'd do when time forces a trade-off: tell the requester."
+    ],
+    "coachTip": "Answer with a rule, not a balance. Accuracy on key numbers is fixed; everything else flexes, and the trade-off call belongs to the requester.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-035",
+    "number": "BEH-8",
+    "aliases": [],
+    "lesson": "bh-j-3",
+    "q": "Tell me about a time you worked on a team.",
+    "variants": [],
+    "a": "Banking is all teamwork, and the interviewer wants to see how you contribute, communicate, and support others.\nUse STAR. Pick a team with a real goal and challenge, describe your specific role, how you collaborated (dividing work, keeping everyone updated, helping when someone fell behind), and the outcome.\nMake your personal contribution clear but credit the team. Avoid stories where you did everything yourself, or where the team is just a backdrop. Bonus if it involved deadlines or pressure similar to a deal.",
+    "keyPoints": [
+      "STAR with a real goal and challenge",
+      "Your specific role and how you collaborated",
+      "Clear personal contribution, credit to the team",
+      "Watch out: not a story where you did everything"
+    ],
+    "framework": [
+      "Set up the team, its goal and the challenge.",
+      "Describe your specific role.",
+      "Explain how you collaborated.",
+      "Close with the outcome, crediting the team."
+    ],
+    "coachTip": "Make your role clear without making it a solo story. Deadline pressure similar to a deal makes the example more relevant.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-036",
+    "number": "BEH-18",
+    "aliases": [],
+    "lesson": "bh-j-3",
+    "q": "Tell me about a time you disagreed with a teammate.",
+    "variants": [],
+    "a": "The interviewer wants to see respectful disagreement and good judgment, not blame. The disagreement should be about the work, not personalities.\nUse STAR. Explain the disagreement, how you tried to understand their view, how you made your case (with evidence), and how it was resolved, whether through compromise, a decision from someone senior, or data.\nShow you can disagree and still commit. Example: \"We disagreed on which comps to include, so I laid out both sets and we asked our associate to decide. I went with her call and we moved on.\" Avoid making the teammate the villain.",
+    "keyPoints": [
+      "STAR: a disagreement about the work, not personalities",
+      "Understand their view; make your case with evidence",
+      "Disagree, then commit to the decision",
+      "Watch out: don't make the teammate the villain"
+    ],
+    "framework": [
+      "Explain the disagreement about the work.",
+      "Show how you understood their view.",
+      "Explain how you made your case with evidence.",
+      "Close with how it was resolved and how you committed to the decision."
+    ],
+    "coachTip": "End with disagree and commit. Showing you went with the decision and moved on matters more than whether you won.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-037",
+    "number": "BEH-22",
+    "aliases": [],
+    "lesson": "bh-j-3",
+    "q": "Tell me about a difficult person you worked with.",
+    "variants": [],
+    "a": "This is a test of maturity. The interviewer is watching how you describe others; if you sound bitter or blame the other person, that's the red flag.\nUse STAR. Describe the behavior objectively, what you did to understand the person's perspective or pressures, the concrete steps you took to make it work, and the outcome. Show what you learned about working with different styles.\nExample: \"My project partner went silent before deadlines. I realized he was overwhelmed, so we split the work into smaller checkpoints, and it went much better.\" Keep it professional and avoid gossip-style detail.",
+    "keyPoints": [
+      "Describe the behavior objectively",
+      "Understand their perspective and pressures",
+      "Concrete steps you took and the outcome",
+      "Watch out: sounding bitter or blaming is the red flag"
+    ],
+    "framework": [
+      "Describe the behavior objectively.",
+      "Explain what you did to understand their perspective.",
+      "Describe the concrete steps you took.",
+      "Close with the outcome and what you learned."
+    ],
+    "coachTip": "How you describe the other person is the test. Any bitterness or blame is the red flag, so explain what was driving their behavior.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-judgment-038",
+    "number": "BEH-19",
+    "aliases": [],
+    "lesson": "bh-j-3",
+    "q": "A member of your team isn't pulling their weight. What do you do?",
+    "variants": [],
+    "a": "The interviewer wants to see you address problems directly and fairly without immediately escalating or silently covering for the person.\nStart by talking to them privately, since there may be a reason such as workload, confusion, or personal issues. Clarify expectations and offer help. If the problem continues and threatens the work, raise it with whoever manages the team, focused on the deliverable rather than the person.\nUse a real example if you have one. Avoid stories where you just did all their work or complained to others.",
+    "keyPoints": [
+      "Talk to them privately first; there may be a reason",
+      "Clarify expectations and offer help",
+      "If it persists, escalate focused on the deliverable",
+      "Watch out: don't silently do their work or complain"
+    ],
+    "framework": [
+      "Talk to them privately first, since there may be a reason.",
+      "Clarify expectations and offer help.",
+      "If it continues, raise it with the team lead, focused on the deliverable.",
+      "Use a real example if you have one."
+    ],
+    "coachTip": "Start with a private conversation, not escalation. Silently doing their work or complaining to others are the two answers to avoid.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-039",
+    "number": "BEH-9",
+    "aliases": [],
+    "lesson": "bh-j-3",
+    "q": "What role do you usually play on a team?",
+    "variants": [],
+    "a": "The interviewer wants self-awareness and flexibility. As an analyst, you'll mostly be the one doing the work and supporting others, so avoid sounding like you need to be in charge.\nDescribe your natural role, such as organizer, analyst, or the person who keeps things moving, with a quick example. Then show you can adapt: leading when needed and executing well when someone else is leading.\nExample: \"I often end up organizing the timeline and making sure pieces come together, but on my internship I was happy to focus on execution and learn from the associates.\"",
+    "keyPoints": [
+      "Your natural role, with a quick example",
+      "Show you adapt: lead or execute as needed",
+      "As an analyst you'll mostly execute and support",
+      "Watch out: don't sound like you need to be in charge"
+    ],
+    "framework": [
+      "Name your natural role with a quick example.",
+      "Show you adapt: lead when needed, execute when someone else leads.",
+      "Close by tying it to the analyst role, where you'll mostly execute and support."
+    ],
+    "coachTip": "Show you're happy executing. Analysts mostly do the work and support others, so needing to be in charge is the wrong signal.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-040",
+    "number": "BEH-63",
+    "aliases": [],
+    "lesson": "bh-j-3",
+    "q": "Tell me about a time you disagreed with your boss.",
+    "variants": [],
+    "a": "The interviewer wants to see that you can respectfully challenge someone senior with evidence, then accept the decision.\nUse STAR. Describe the disagreement (about work, not personal), how and when you raised it (privately, with data), how the boss responded, and the outcome. It's fine if you didn't win, as long as you handled it well and learned something.\nExample: \"I thought our revenue assumptions were too aggressive, so I showed my manager the historical growth rates. She kept her view but added a downside case, which made sense.\" Avoid stories where you went over your boss's head without cause.",
+    "keyPoints": [
+      "STAR: a work disagreement, raised privately with data",
+      "How your boss responded and the outcome",
+      "Fine if you didn't win; accept the decision",
+      "Watch out: don't go over your boss's head without cause"
+    ],
+    "framework": [
+      "Explain the work disagreement.",
+      "Describe how you raised it: privately, with data.",
+      "Give your boss's response and the outcome.",
+      "Close with what you learned, even if you didn't win."
+    ],
+    "coachTip": "It's fine if you lost the argument. What matters is that you raised it privately with evidence and then accepted the decision.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-041",
+    "number": "BEH-145",
+    "aliases": [],
+    "lesson": "bh-j-3",
+    "q": "A senior colleague criticizes your work harshly in front of the team. How do you handle it?",
+    "variants": [],
+    "a": "This tests composure. The interviewer wants to see that you stay professional in the moment and handle it constructively afterward.\nIn the moment, stay calm, acknowledge the feedback, and focus on fixing the issue, without being defensive. Afterward, take what's valid and act on it. If the delivery was a pattern or crossed a line, consider a private conversation to understand expectations, or speak to a mentor.\nExample: \"I'd thank them, fix the issue, and later ask if they had a few minutes to walk me through what they're looking for so I get it right next time.\"",
+    "keyPoints": [
+      "Stay calm and professional in the moment",
+      "Acknowledge it and fix the issue",
+      "Later, privately ask what they're looking for",
+      "Watch out: don't get defensive in front of the team"
+    ],
+    "framework": [
+      "Stay calm in the moment and acknowledge the feedback.",
+      "Fix the issue.",
+      "Later, privately ask what they're looking for.",
+      "If it's a pattern, consider a private conversation or a mentor's advice."
+    ],
+    "coachTip": "Separate the moment from the follow-up. Composure in front of the team, then a private question about expectations, is what interviewers want to hear.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-judgment-042",
+    "number": "BEH-36",
+    "aliases": [],
+    "lesson": "bh-j-3",
+    "q": "Tell me about a time you helped a struggling teammate.",
+    "variants": [],
+    "a": "The interviewer wants to see that you're a team player who looks out for others, a trait that matters when deal teams are stretched.\nUse STAR. Describe how you noticed the person was struggling, what you did (offered to take work, explained a concept, checked in), how you balanced it with your own responsibilities, and the result.\nKeep the teammate's dignity intact; the story shouldn't make them look incompetent. Show empathy and practical help.",
+    "keyPoints": [
+      "STAR: how you noticed they were struggling",
+      "Practical help: took work, explained, checked in",
+      "Balanced with your own responsibilities",
+      "Watch out: keep the teammate's dignity intact"
+    ],
+    "framework": [
+      "Explain how you noticed the teammate was struggling.",
+      "Describe the practical help you gave.",
+      "Show how you balanced it with your own work.",
+      "Close with the result."
+    ],
+    "coachTip": "Protect the teammate's dignity in how you tell it. The story should show your empathy, not their incompetence.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-043",
+    "number": "BEH-146",
+    "aliases": [],
+    "lesson": "bh-j-3",
+    "q": "A fellow analyst takes credit for your work in front of a VP. What do you do?",
+    "variants": [],
+    "a": "The interviewer wants to see maturity. Confronting them publicly or complaining to others looks bad; staying quiet forever isn't great either.\nDon't react in the moment. Later, talk to the analyst privately and calmly, since it may have been unintentional. Going forward, keep seniors informed of your contributions naturally, such as sending your own work directly or summarizing progress yourself.\nOnly escalate if it's a persistent pattern. Example: \"I'd ask them privately how they see the division of work and make sure future updates show clearly who did what.\"",
+    "keyPoints": [
+      "Don't react in the moment",
+      "Talk privately and calmly; it may be unintentional",
+      "Make your contributions visible going forward",
+      "Watch out: escalate only if it's a persistent pattern"
+    ],
+    "framework": [
+      "Don't react in the moment.",
+      "Talk to the analyst privately and calmly later.",
+      "Make your contributions visible going forward.",
+      "Escalate only if it becomes a pattern."
+    ],
+    "coachTip": "Assume it may have been unintentional. A private conversation plus clearer updates going forward solves it without making an enemy.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-judgment-044",
+    "number": "BEH-37",
+    "aliases": [],
+    "lesson": "bh-j-3",
+    "q": "How do you work with people whose working style is different from yours?",
+    "variants": [],
+    "a": "Deal teams include very different personalities. The interviewer wants to see flexibility and curiosity rather than frustration.\nDescribe how you figure out others' preferences (detail versus summary, email versus a call, early drafts versus polished) and adjust. Give a concrete example of adapting to someone different and the positive result.\nShow you see the value in different styles. Avoid framing people as \"difficult\" just because they work differently.",
+    "keyPoints": [
+      "Figure out others' preferences: detail, channel, draft stage",
+      "Adjust your approach to fit them",
+      "A concrete example with a positive result",
+      "Watch out: different doesn't mean \"difficult\""
+    ],
+    "framework": [
+      "Explain how you figure out others' preferences.",
+      "Describe how you adjust your approach.",
+      "Close with a concrete example and its positive result."
+    ],
+    "coachTip": "Name specific preferences, like detail versus summary or email versus a call. It shows you read people, and never call someone difficult just for being different.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-045",
+    "number": "BEH-117",
+    "aliases": [],
+    "lesson": "bh-j-3",
+    "q": "Describe a time a team you were on failed.",
+    "variants": [],
+    "a": "The interviewer wants to see accountability within a group context and what you learned.\nUse STAR. Explain what went wrong, focusing on causes like unclear roles, poor communication, or unrealistic scope, and your own part in it. Then describe what you'd do differently and how you've applied that since.\nAvoid blaming teammates or saying you did your part perfectly and others let you down. Owning a share of a group failure shows maturity.",
+    "keyPoints": [
+      "STAR: causes like unclear roles or poor communication",
+      "Own your share of the failure",
+      "What you'd do differently and have applied since",
+      "Watch out: don't say you did your part perfectly"
+    ],
+    "framework": [
+      "Explain what went wrong and the causes.",
+      "Own your share of the failure.",
+      "Close with what you'd do differently and how you've applied it since."
+    ],
+    "coachTip": "Own a piece of it. Saying you did your part perfectly and others let you down is the answer interviewers are screening for.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-046",
+    "number": "BEH-86",
+    "aliases": [],
+    "lesson": "bh-j-3",
+    "q": "How would you work with a colleague in a different office and time zone on a deal?",
+    "variants": [],
+    "a": "Cross-office deals are common. The interviewer is testing communication and planning.\nDescribe practical habits: agreeing on handoff times, sending clear end-of-day summaries so work continues overnight, being specific in requests, confirming who owns what, and making yourself available at overlapping hours when needed.\nIf you have a relevant example, such as a remote team project, use it. Show you'd be proactive about avoiding miscommunication rather than waiting for problems.",
+    "keyPoints": [
+      "Agree on handoff times and who owns what",
+      "Clear end-of-day summaries so work continues overnight",
+      "Be specific in requests; available at overlap hours",
+      "Watch out: be proactive, not waiting for miscommunication"
+    ],
+    "framework": [
+      "Agree up front on handoff times and who owns what.",
+      "Send clear end-of-day summaries so work continues overnight.",
+      "Be specific in requests and available at overlapping hours.",
+      "Close with a relevant example if you have one."
+    ],
+    "coachTip": "Give concrete habits like end-of-day handoff notes. They show you'd prevent miscommunication rather than react to it.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-047",
+    "number": "BEH-87",
+    "aliases": [],
+    "lesson": "bh-j-3",
+    "q": "How do you build relationships with new colleagues quickly?",
+    "variants": [],
+    "a": "Analysts rely on peers and seniors for help and staffing, so the interviewer wants to see you're approachable and proactive.\nDescribe genuine habits: introducing yourself, asking people about their work, offering help, being reliable on small tasks, and following through on commitments. Mention that trust in banking comes mainly from doing good work consistently.\nGive a quick example, such as how you integrated into a team during an internship. Keep it authentic rather than sounding like a networking strategy.",
+    "keyPoints": [
+      "Introduce yourself; ask about people's work",
+      "Offer help and follow through on commitments",
+      "Trust comes mainly from consistently good work",
+      "Watch out: shouldn't sound like a networking strategy"
+    ],
+    "framework": [
+      "Describe how you start: introduce yourself and ask about people's work.",
+      "Offer help and follow through on commitments.",
+      "Say trust comes mainly from consistently good work.",
+      "Close with a quick example."
+    ],
+    "coachTip": "Keep it about reliability, not networking. In banking, trust comes from doing small tasks well and on time.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-048",
+    "number": "BEH-118",
+    "aliases": [],
+    "lesson": "bh-j-3",
+    "q": "Tell me about a time you had to give someone difficult feedback.",
+    "variants": [],
+    "a": "The interviewer wants to see honesty delivered with tact, which you'll need when working with peers and eventually junior analysts.\nUse STAR. Describe why the feedback was necessary, how you prepared, how you delivered it (privately, specific, focused on behavior and impact, not personality), and what happened.\nExample: \"A teammate's sections were consistently late, which held up the rest of us. I told him privately how it affected the group and asked what would help. We set earlier internal deadlines and it improved.\"",
+    "keyPoints": [
+      "STAR: why the feedback was necessary",
+      "Delivered privately, specifically, on behavior and impact",
+      "Ask what would help; show the result",
+      "Watch out: critique behavior, not personality"
+    ],
+    "framework": [
+      "Explain why the feedback was necessary.",
+      "Describe how you prepared.",
+      "Explain how you delivered it: privately, specifically, on behavior and impact.",
+      "Close with what happened."
+    ],
+    "coachTip": "Show you asked what would help, not just what was wrong. Feedback that leads to a fix, like earlier internal deadlines, is the strong version.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-049",
+    "number": "BEH-119",
+    "aliases": [],
+    "lesson": "bh-j-3",
+    "q": "Two of your teammates are in a conflict that's affecting the project. What do you do?",
+    "variants": [],
+    "a": "The interviewer is testing maturity and whether you can keep work moving without taking sides.\nFocus on the work: talk to each person to understand the issue, look for a practical solution such as clarifying roles or dividing tasks, and keep things professional. If it keeps harming the deliverable, raise it with whoever is leading the team.\nAvoid gossip, picking a side, or trying to be a therapist. Example: \"I'd suggest we clarify exactly who owns what so they don't have to negotiate every piece.\"",
+    "keyPoints": [
+      "Focus on the work, not the conflict",
+      "Talk to each person; clarify roles or divide tasks",
+      "If it keeps hurting the deliverable, tell the team lead",
+      "Watch out: don't take sides, gossip, or play therapist"
+    ],
+    "framework": [
+      "Keep the focus on the work.",
+      "Talk to each person to understand the issue.",
+      "Propose a practical fix, like clarifying roles or dividing tasks.",
+      "If it keeps hurting the deliverable, raise it with the team lead."
+    ],
+    "coachTip": "Solve the work problem, not the relationship. Clarifying who owns what removes the friction without you taking sides or playing therapist.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-050",
+    "number": "BEH-38",
+    "aliases": [],
+    "lesson": "bh-j-3",
+    "q": "How would your teammates describe you?",
+    "variants": [],
+    "a": "The interviewer wants to hear how you come across to peers, backed by examples.\nPick two or three traits teammates would genuinely mention, such as dependable, calm under pressure, or willing to help, and support each with a quick example or real feedback you've received.\nAdding a trait that's slightly less flattering but honest, such as \"sometimes a bit too detail-focused,\" can make the answer more believable. Avoid generic claims without evidence.",
+    "keyPoints": [
+      "2–3 traits teammates would genuinely mention",
+      "Support each with an example or real feedback",
+      "An honest, slightly less flattering trait adds credibility",
+      "Watch out: generic claims without evidence"
+    ],
+    "framework": [
+      "Pick two or three traits teammates would actually mention.",
+      "Back each with an example or real feedback.",
+      "Close with one honest, slightly less flattering trait."
+    ],
+    "coachTip": "Quote real feedback when you can. An honest, slightly less flattering trait makes the positive ones believable.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-051",
+    "number": "BEH-120",
+    "aliases": [],
+    "lesson": "bh-j-3",
+    "q": "You think your associate's approach to a model is wrong. What do you do?",
+    "variants": [],
+    "a": "This tests whether you can raise a technical concern with someone senior without undermining them.\nFirst, check your reasoning; there may be context you don't have. Then raise it privately as a question with evidence: \"I noticed we're using a 10% growth rate, but the historicals are closer to 5%. Is there a reason to assume acceleration?\"\nIf they explain and it makes sense, move on. If you still think it's wrong and it matters, you might offer an alternative case. Accept their final call unless there's a serious issue.",
+    "keyPoints": [
+      "Check your reasoning; they may have context",
+      "Raise it privately as a question with evidence",
+      "If it still matters, offer an alternative case",
+      "Watch out: accept their final call unless it's serious"
+    ],
+    "framework": [
+      "Check your reasoning; they may have context you don't.",
+      "Raise it privately as a question, with evidence.",
+      "If it still matters, offer an alternative case.",
+      "Close by accepting their final call unless it's serious."
+    ],
+    "coachTip": "Lead with a question and a data point, like historical growth versus the assumption. It challenges the model without challenging the associate.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-052",
+    "number": "BEH-39",
+    "aliases": ["BEH-90"],
+    "lesson": "bh-j-4",
+    "q": "A friend asks you about a deal you're working on. What do you say?",
+    "variants": [
+      "A recruiter or a friend at a competitor asks what deals your firm is working on. What do you say?"
+    ],
+    "a": "The interviewer is checking your understanding of confidentiality, which is non-negotiable in banking.\nThe answer is simple: you don't discuss deal details, client names, or anything nonpublic with anyone outside the deal team, including friends and family. You can talk about your job generally, such as the hours or the type of work.\nExample: \"I'd tell them I can't talk about specific deals and change the subject.\" Show you'd also avoid casual slips, like discussing work in public places or leaving documents visible.",
+    "keyPoints": [
+      "No deal details, client names, or nonpublic information",
+      "Applies to friends and family too",
+      "You can discuss the job in general terms",
+      "Watch out: avoid casual slips in public places"
+    ],
+    "framework": [
+      "State the rule: no deal details, client names or nonpublic information.",
+      "Say it applies to friends and family too.",
+      "Say what you can talk about: the job in general.",
+      "Close with avoiding casual slips in public places."
+    ],
+    "coachTip": "Answer quickly and firmly. Hesitating on confidentiality is a red flag; adding the point about casual slips in public shows it's a habit.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-053",
+    "number": "BEH-20",
+    "aliases": [],
+    "lesson": "bh-j-4",
+    "q": "Tell me about a time you faced an ethical dilemma.",
+    "variants": [],
+    "a": "The interviewer is testing your values and judgment. The best stories involve a real tension, such as loyalty versus honesty or pressure to cut corners, not a clear-cut situation.\nUse STAR. Describe the situation, why it was difficult, what you considered, what you did, and the outcome. Show that you acted on principle even if it was uncomfortable, and that you sought guidance when appropriate.\nAvoid stories that reveal you did something unethical, or where the \"dilemma\" was trivial. Keep the details professional.",
+    "keyPoints": [
+      "STAR with a real tension, not a clear-cut case",
+      "What you considered and why it was hard",
+      "You acted on principle and sought guidance",
+      "Watch out: no trivial dilemmas or stories where you acted unethically"
+    ],
+    "framework": [
+      "Set up a situation with real tension.",
+      "Explain why it was hard and what you considered.",
+      "Describe what you did, including any guidance you sought.",
+      "Close with the outcome."
+    ],
+    "coachTip": "Choose a real tension, like loyalty versus honesty. A clear-cut case doesn't show judgment, and a story where you acted unethically ends the interview.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-054",
+    "number": "BEH-64",
+    "aliases": [],
+    "lesson": "bh-j-4",
+    "q": "You overhear confidential information about a company whose stock you own. What do you do?",
+    "variants": [],
+    "a": "This tests your understanding of insider trading and compliance. There's a clear right answer.\nDon't trade on it or share it. Report the situation to compliance, which will guide you, since you may need to restrict trading in that stock. Don't discuss the information with anyone.\nAlso mention that banks typically require employees to pre-clear personal trades and disclose holdings, so you'd follow those rules from day one. Example: \"I wouldn't touch the position, and I'd tell compliance right away so they can advise me.\"",
+    "keyPoints": [
+      "Don't trade on it or share it",
+      "Report it to compliance right away",
+      "You may need to restrict trading in that stock",
+      "Watch out: know pre-clearance and disclosure rules from day one"
+    ],
+    "framework": [
+      "Say you wouldn't trade on it or share it.",
+      "Report it to compliance right away.",
+      "Accept any restriction on trading that stock.",
+      "Close with pre-clearance and disclosure rules you'd follow from day one."
+    ],
+    "coachTip": "Go to compliance first. This has a clear right answer, so give it without hedging, then show you know about pre-clearing personal trades.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-055",
+    "number": "BEH-72",
+    "aliases": [],
+    "lesson": "bh-j-4",
+    "q": "Your VP asks you to adjust assumptions so the valuation reaches a certain number. What do you do?",
+    "variants": [],
+    "a": "This is a classic gray area. Adjusting assumptions isn't inherently wrong; valuation involves judgment. The line is whether the assumptions become indefensible or misleading.\nFirst, understand why: there may be legitimate reasons, such as new information or a different scenario. Explore whether reasonable assumptions support that number, and show the VP the sensitivity. If the only way to get there is with unsupportable inputs, say so respectfully with evidence.\nExample: \"I can get there with 8% growth, but the company has never grown more than 4%. Should we present it as an upside case?\" Escalate only if there's real pressure to mislead.",
+    "keyPoints": [
+      "Adjusting assumptions isn't inherently wrong",
+      "Understand why; show the VP the sensitivity",
+      "Say so respectfully if inputs become indefensible",
+      "Watch out: escalate only if there's real pressure to mislead"
+    ],
+    "framework": [
+      "Say adjusting assumptions isn't wrong in itself.",
+      "Understand the reason for the target number.",
+      "Show the VP what assumptions would get there, with sensitivities.",
+      "If inputs become indefensible, say so with evidence and suggest an alternative like an upside case."
+    ],
+    "coachTip": "Don't treat this as a simple ethics refusal. Valuation involves judgment, so the line is defensibility; framing it as an upside case is the strong move.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-judgment-056",
+    "number": "BEH-121",
+    "aliases": [],
+    "lesson": "bh-j-4",
+    "q": "You notice a colleague is regularly padding expense reports. What do you do?",
+    "variants": [],
+    "a": "The interviewer wants to see integrity balanced with fairness. Ignoring it isn't acceptable, but going straight to HR over a possible misunderstanding may not be right either.\nMake sure you actually know what you've seen. You might mention it to the colleague directly if appropriate. If it's clear and ongoing, report it through the proper channel, such as your manager, compliance, or an ethics hotline.\nAvoid gossip. Example: \"If I were confident it was intentional, I'd report it through the firm's process. Expense fraud is a trust issue, and staying silent makes me part of it.\"",
+    "keyPoints": [
+      "Make sure you actually know what you saw",
+      "Possibly raise it with the colleague directly",
+      "If clear and ongoing, report through proper channels",
+      "Watch out: ignoring it isn't an option; avoid gossip"
+    ],
+    "framework": [
+      "Make sure you actually know what you saw.",
+      "Consider raising it with the colleague directly.",
+      "If it's clear and ongoing, report it through the proper channel.",
+      "Close by explaining why staying silent isn't an option."
+    ],
+    "coachTip": "Balance certainty and action. Confirm what you saw first, but once you're confident, report it through the firm's process rather than gossiping.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-057",
+    "number": "BEH-88",
+    "aliases": [],
+    "lesson": "bh-j-4",
+    "q": "You receive an email meant for another deal team that contains confidential information. What do you do?",
+    "variants": [],
+    "a": "This tests your understanding of information barriers. Bankers on different deals often can't share information, even inside the same firm.\nDon't read further, forward, or act on it. Let the sender know it reached the wrong person, delete it as instructed, and notify compliance if it's sensitive, especially if it relates to a company you're working on or covering.\nExample: \"I'd stop reading, tell the sender, and loop in compliance so they can document it.\"",
+    "keyPoints": [
+      "Stop reading; don't forward or act on it",
+      "Tell the sender it reached the wrong person",
+      "Notify compliance if it's sensitive",
+      "Watch out: information barriers apply inside the same firm"
+    ],
+    "framework": [
+      "Stop reading and don't forward or act on it.",
+      "Tell the sender it reached the wrong person.",
+      "Notify compliance if it's sensitive."
+    ],
+    "coachTip": "Mention information barriers. Even inside the same firm, deal teams often can't share information, and knowing that shows you understand why compliance gets involved.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-058",
+    "number": "BEH-147",
+    "aliases": [],
+    "lesson": "bh-j-4",
+    "q": "A client asks you for information about a competitor that your firm also advises. What do you do?",
+    "variants": [],
+    "a": "This tests your understanding of client confidentiality and conflicts. You can never share one client's nonpublic information with another.\nPolitely decline without confirming or denying anything about the other relationship, and redirect to what you can offer, such as public information and general market perspective. Tell your senior banker about the request, since it may be relevant to conflict management.\nExample: \"I'd say I can only discuss publicly available information, share what I can from public sources, and let my VP know the client asked.\"",
+    "keyPoints": [
+      "Never share one client's nonpublic information with another",
+      "Decline without confirming or denying the relationship",
+      "Offer public information; tell your senior banker",
+      "Watch out: even hinting at the relationship is a breach"
+    ],
+    "framework": [
+      "Decline politely without confirming or denying the other relationship.",
+      "Offer public information and general market perspective instead.",
+      "Tell your senior banker about the request."
+    ],
+    "coachTip": "Don't even confirm the firm advises the competitor. Redirecting to public information keeps the client relationship intact while holding the line.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-judgment-059",
+    "number": "BEH-89",
+    "aliases": [],
+    "lesson": "bh-j-4",
+    "q": "What precautions would you take when working on a deal in public, like on a train or in an airport?",
+    "variants": [],
+    "a": "The interviewer is checking your awareness of everyday confidentiality risks, which is where many leaks actually happen.\nMention practical steps: using a privacy screen, not opening sensitive documents in crowded places, avoiding deal discussions on phone calls in public, using code names, locking your laptop when you step away, and not printing materials you might leave behind.\nShow that confidentiality is a habit, not just a rule you know. A short, practical answer is best.",
+    "keyPoints": [
+      "Privacy screen; no sensitive documents in crowds",
+      "No deal calls in public; use code names",
+      "Lock your laptop; don't print materials",
+      "Watch out: confidentiality is a habit, not just a rule"
+    ],
+    "framework": [
+      "Start with screens and documents: privacy screen, nothing sensitive in crowds.",
+      "Add calls and names: no deal calls in public, use code names.",
+      "Close with physical habits: lock your laptop, don't print materials."
+    ],
+    "coachTip": "Keep it short and practical. A few concrete habits show confidentiality is something you do, not just a rule you've read.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-060",
+    "number": "BEH-148",
+    "aliases": [],
+    "lesson": "bh-j-4",
+    "q": "Your manager asks you to backdate a document. What do you do?",
+    "variants": [],
+    "a": "This tests whether you'll stand firm when a senior person asks for something that's likely improper. Backdating can be fraudulent depending on the context.\nFirst, understand the request; sometimes \"dated as of\" is legitimate and clearly labeled. If it would misrepresent when something happened, respectfully decline and explain your concern. Offer an alternative, such as dating it accurately with an effective-date clause, and consult compliance or legal if pressured.\nExample: \"I'm not comfortable changing the date. Could we check with legal about using an effective-date clause instead?\"",
+    "keyPoints": [
+      "Understand the request; \"dated as of\" can be legitimate",
+      "Decline respectfully if it misrepresents timing",
+      "Offer an effective-date clause; consult legal or compliance",
+      "Watch out: backdating can be fraud"
+    ],
+    "framework": [
+      "Understand the request, since \"dated as of\" can be legitimate.",
+      "If it would misrepresent timing, decline respectfully and explain why.",
+      "Offer an alternative like an effective-date clause.",
+      "Consult legal or compliance if pressured."
+    ],
+    "coachTip": "Clarify before refusing. Knowing that \"dated as of\" can be legitimate shows nuance, and offering an effective-date clause shows you're solving the problem.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-judgment-061",
+    "number": "BEH-149",
+    "aliases": [],
+    "lesson": "bh-j-4",
+    "q": "A senior banker makes an inappropriate comment to a junior colleague. What do you do?",
+    "variants": [],
+    "a": "The interviewer is testing values and courage within a hierarchy. There's no single script, but doing nothing is a weak answer.\nCheck on the colleague privately and ask how they'd like to handle it. Depending on the severity and their wishes, you could support them in reporting it, raise it with a trusted senior person or HR, or use the firm's reporting channels. If it happens in front of you, you can redirect the conversation in the moment.\nShow that you take workplace conduct seriously and know firms have processes for this. Avoid dismissing it as \"just banter.\"",
+    "keyPoints": [
+      "Check on the colleague privately; respect their wishes",
+      "Support reporting via HR, a senior person, or firm channels",
+      "Redirect the conversation if it happens in front of you",
+      "Watch out: doing nothing or calling it \"banter\" is weak"
+    ],
+    "framework": [
+      "Check on the colleague privately and ask how they'd like to handle it.",
+      "Support them in reporting through HR, a trusted senior or firm channels.",
+      "If it happens in front of you, redirect the conversation in the moment."
+    ],
+    "coachTip": "Center the affected colleague. Asking what they want before acting shows judgment, and dismissing it as banter is the weak answer.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-judgment-062",
+    "number": "BEH-122",
+    "aliases": [],
+    "lesson": "bh-j-4",
+    "q": "You're asked to use data or models from your previous employer. What do you do?",
+    "variants": [],
+    "a": "This tests your understanding of confidentiality obligations that continue after you leave a job.\nDon't use proprietary materials, client data, or confidential templates from a former employer, even if you have copies. You can use your general skills and knowledge, but not their confidential work product.\nIf a colleague asks you to bring something in, explain politely that you can't, and offer to rebuild the analysis from public sources. Example: \"I'd be glad to build it from scratch, but those files belong to my old firm.\"",
+    "keyPoints": [
+      "Never use a former employer's proprietary files or data",
+      "General skills and knowledge are fine",
+      "Offer to rebuild from public sources",
+      "Watch out: having copies doesn't make them yours to use"
+    ],
+    "framework": [
+      "Say you wouldn't use a former employer's proprietary files or data.",
+      "Explain that general skills and knowledge are fine.",
+      "Offer to rebuild the analysis from public sources."
+    ],
+    "coachTip": "Draw the line between what you know and what they own. Offering to rebuild from scratch turns a refusal into help.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-063",
+    "number": "BEH-150",
+    "aliases": [],
+    "lesson": "bh-j-4",
+    "q": "You suspect a teammate is trading ahead of deal announcements. What do you do?",
+    "variants": [],
+    "a": "This is serious misconduct, and the interviewer wants to see you recognize that and act through the right channel.\nDon't investigate on your own or confront them in a way that could tip them off. Report your concern to compliance promptly with the facts you have. Firms have processes and legal obligations for this, and reporting protects you and the firm.\nShow you understand the stakes: insider trading is illegal, can bring criminal penalties, and damages client trust. Personal loyalty doesn't change the answer.",
+    "keyPoints": [
+      "Report to compliance promptly with the facts",
+      "Don't investigate or confront them yourself",
+      "Insider trading is illegal, with criminal penalties",
+      "Watch out: personal loyalty doesn't change the answer"
+    ],
+    "framework": [
+      "Report your concern to compliance promptly with the facts.",
+      "Don't investigate or confront them yourself.",
+      "Close with why: insider trading is illegal and damages client trust."
+    ],
+    "coachTip": "Explain why you wouldn't confront them: it could tip them off. Saying loyalty doesn't change the answer shows you understand the stakes.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-judgment-064",
+    "number": "BEH-65",
+    "aliases": [],
+    "lesson": "bh-j-4",
+    "q": "What would you do if asked to do something that made you uncomfortable but wasn't clearly wrong?",
+    "variants": [],
+    "a": "The interviewer wants to see judgment in gray areas: neither blind compliance nor reflexive refusal.\nDescribe a process: pause and understand the request and its purpose, ask clarifying questions, think about whether it would look bad if it became public, and seek advice from a trusted senior person or compliance. Often the discomfort is resolved by context; if not, voice your concern respectfully.\nExample: \"I'd ask why it's being done that way. If I still had concerns, I'd raise them or check with compliance before going ahead.\"",
+    "keyPoints": [
+      "Pause and understand the request and its purpose",
+      "Ask clarifying questions; would it look bad if public?",
+      "Seek advice from a trusted senior or compliance",
+      "Watch out: neither blind compliance nor reflexive refusal"
+    ],
+    "framework": [
+      "Pause and understand the request and its purpose.",
+      "Ask clarifying questions and consider how it would look if public.",
+      "Seek advice from a trusted senior or compliance.",
+      "Close by voicing your concern respectfully if it isn't resolved."
+    ],
+    "coachTip": "Show a process for gray areas, not a reflex. The test of how it would look if it became public is a useful line to include.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-066",
+    "number": "BEH-91",
+    "aliases": [],
+    "lesson": "bh-j-4",
+    "q": "What does integrity mean to you in a professional setting?",
+    "variants": [],
+    "a": "The interviewer wants a thoughtful, personal answer, not a dictionary definition.\nDescribe integrity in practical terms: doing what you said you'd do, being honest about mistakes, protecting confidential information, and making the right call when no one is watching. Tie it to banking, where clients trust the firm with sensitive information and decisions.\nSupport it with a short example from your own experience, such as owning an error or declining a shortcut. Keep it brief and sincere.",
+    "keyPoints": [
+      "Practical terms: do what you said you'd do",
+      "Honest about mistakes; protect confidential information",
+      "Tie it to client trust in banking",
+      "Watch out: not a dictionary definition; give a real example"
+    ],
+    "framework": [
+      "Define integrity in practical terms: doing what you said you'd do.",
+      "Add honesty about mistakes and protecting confidential information.",
+      "Tie it to client trust in banking.",
+      "Close with a short example from your own experience."
+    ],
+    "coachTip": "Skip the dictionary definition. One real example, like owning an error or declining a shortcut, carries the whole answer.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-067",
+    "number": "BEH-123",
+    "aliases": [],
+    "lesson": "bh-j-4",
+    "q": "A client wants to leave a known problem with the business out of the marketing materials for buyers. What do you do?",
+    "variants": [],
+    "a": "This tests your understanding of disclosure and the bank's reputational and legal exposure. It's a real gray area in how things are presented.\nAs an analyst, you'd raise it with your deal team rather than handling it with the client yourself. The senior bankers will usually work with the client and counsel on how to present the issue. There's a difference between framing a risk thoughtfully and omitting a material fact.\nExample: \"I'd flag it to my VP. Buyers will likely find it in diligence, and hiding it could hurt the deal and the firm's credibility.\"",
+    "keyPoints": [
+      "Raise it with your deal team, not the client",
+      "Senior bankers and counsel decide how to present it",
+      "Framing a risk differs from omitting a material fact",
+      "Watch out: buyers will likely find it in diligence"
+    ],
+    "framework": [
+      "Raise it with your deal team rather than the client.",
+      "Let senior bankers and counsel decide how to present it.",
+      "Close with the distinction between framing a risk and omitting a material fact."
+    ],
+    "coachTip": "Know your lane: as an analyst you flag it to your VP. Adding that buyers will likely find it in diligence shows you see the business risk, not just the ethics.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-068",
+    "number": "BEH-124",
+    "aliases": [],
+    "lesson": "bh-j-4",
+    "q": "Your associate asks if you checked every number in a deck, and you skipped a few pages to save time. What do you say?",
+    "variants": [],
+    "a": "The interviewer is testing honesty under mild pressure. A small lie here is how trust gets destroyed.\nTell the truth, immediately and specifically: which pages you didn't check and when you can finish. Then check them.\nExample: \"I checked everything except the appendix pages. I can finish those in 20 minutes.\" It's uncomfortable in the moment, but an associate who later finds an error on a page you said you checked will stop trusting all your work. Show that you understand that.",
+    "keyPoints": [
+      "Tell the truth immediately",
+      "Name exactly which pages you skipped",
+      "Say when you'll finish, then check them",
+      "Watch out: one small lie destroys trust in all your work"
+    ],
+    "framework": [
+      "Tell the truth immediately.",
+      "Name exactly which pages you skipped.",
+      "Say when you'll finish, then check them."
+    ],
+    "coachTip": "Be specific about what you skipped. A small lie here makes your associate doubt every page you've ever checked.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-069",
+    "number": "BEH-10",
+    "aliases": [],
+    "lesson": "bh-j-5",
+    "q": "Do you have any questions for me?",
+    "variants": [],
+    "a": "Always say yes. This is part of the evaluation: your questions show your preparation, curiosity, and what you care about.\nAsk two or three thoughtful questions that you couldn't answer from the website and that fit the interviewer's role, such as about their experience, how the group works, or what makes analysts successful. Follow up on their answers.\nExamples: \"What separates the analysts who do best in their first year?\" or \"What's a recent project that you found especially interesting?\" Avoid questions about pay, hours, or anything that sounds like you're already planning to leave.",
+    "keyPoints": [
+      "Always say yes; questions are part of the evaluation",
+      "2–3 thoughtful questions not answerable from the website",
+      "Tailor to their role and follow up on answers",
+      "Watch out: no pay, hours, or exit questions"
+    ],
+    "framework": [
+      "Say yes.",
+      "Ask two or three thoughtful questions you couldn't answer from the website.",
+      "Tailor them to the interviewer's role.",
+      "Follow up on their answers."
+    ],
+    "coachTip": "Your follow-up matters as much as the question. Responding to their answer turns a scripted question into a real conversation.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-070",
+    "number": "BEH-66",
+    "aliases": [],
+    "lesson": "bh-j-5",
+    "q": "It's your fifth interview of the day and you've already asked your prepared questions. The interviewer asks if you have any questions. What do you do?",
+    "variants": [],
+    "a": "The interviewer won't know what you asked others, so it's fine to repeat a question, but tailoring shows you're still engaged.\nPrepare more questions than you think you need, and use material from earlier interviews: \"Another banker mentioned the group is doing more sponsor work. How has that changed the analyst experience?\" You can also ask about the interviewer's own path, which is unique to them.\nAvoid saying \"No, all my questions have been answered,\" which can sound disengaged.",
+    "keyPoints": [
+      "Repeating a question is fine; they don't know",
+      "Prepare more questions than you need",
+      "Use material from earlier interviews or ask their path",
+      "Watch out: \"all my questions were answered\" sounds disengaged"
+    ],
+    "framework": [
+      "Ask a question, even if you've asked it before.",
+      "Use something from an earlier interview to make it specific.",
+      "Or ask about the interviewer's own path."
+    ],
+    "coachTip": "Build on earlier interviews, like a point another banker raised. It shows you're still engaged on the fifth conversation, which is the real test.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-071",
+    "number": "BEH-40",
+    "aliases": [],
+    "lesson": "bh-j-5",
+    "q": "What kinds of questions should you avoid asking at the end of an interview?",
+    "variants": [],
+    "a": "Coaching point: the wrong question can undo a good interview, because it suggests misplaced priorities or poor preparation.\nAvoid:\n- Compensation, bonuses, or vacation\n- Hours and work-life balance framed as a worry\n- Exit opportunities or how quickly people leave\n- Anything easily found online\n- Questions that are too personal, or yes/no questions\nFocus instead on the interviewer's experience, what makes people successful, and how the group works. You can learn about pay and hours later from analysts or HR.",
+    "keyPoints": [
+      "Avoid pay, bonuses, vacation",
+      "Avoid hours as a worry and exit opportunities",
+      "Avoid anything online, too personal, or yes/no",
+      "Instead: their experience, success factors, how the group works"
+    ],
+    "framework": [
+      "List the categories to avoid: pay and perks, hours as a worry, exits.",
+      "Add the preparation traps: anything online, too personal, yes or no.",
+      "Close with what to ask instead."
+    ],
+    "coachTip": "Explain why each category hurts: it signals misplaced priorities or weak preparation. Then show you know where pay and hours questions belong instead.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-072",
+    "number": "BEH-92",
+    "aliases": [],
+    "lesson": "bh-j-5",
+    "q": "You have about two minutes left. What single question would you ask?",
+    "variants": [],
+    "a": "When time is short, the interviewer wants to see you prioritize. Pick one strong, open question and don't rush through three.\nGood choices invite a quick but meaningful answer: \"What's one thing you wish you'd known when you started as an analyst?\" or \"What do you think makes someone stand out on this team?\"\nAfterward, thank them briefly and mention you'd love to follow up. Avoid launching into a complex question they can't answer in the time left.",
+    "keyPoints": [
+      "Pick one strong, open question",
+      "It should invite a quick but meaningful answer",
+      "Thank them briefly and mention following up",
+      "Watch out: don't cram in three or ask something complex"
+    ],
+    "framework": [
+      "Pick one strong, open question.",
+      "Make sure it invites a quick but meaningful answer.",
+      "Thank them briefly and mention following up."
+    ],
+    "coachTip": "Respect the clock. One open question asked well beats three rushed ones, and ending on time shows you read the room.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-073",
+    "number": "BEH-41",
+    "aliases": [],
+    "lesson": "bh-j-5",
+    "q": "What kinds of questions work best when your interviewer is an MD?",
+    "variants": [],
+    "a": "An MD's perspective is strategic and client-focused, so tailor questions to what they know best.\nGood topics: how they see the sector or group evolving, what they look for in the best analysts, how they built client relationships, what types of deals they find most interesting, and how the firm competes for mandates.\nExample: \"How do you see the group's client base changing over the next few years?\" Avoid granular day-to-day questions they're less suited to answer, and anything that sounds like a request for an offer.",
+    "keyPoints": [
+      "Strategic, client-focused topics",
+      "Sector evolution, what they look for in analysts",
+      "Client relationships, interesting deals, competing for mandates",
+      "Watch out: skip granular day-to-day questions"
+    ],
+    "framework": [
+      "Match the questions to an MD's strategic, client-focused view.",
+      "Choose from sector direction, what they look for in analysts, or client relationships.",
+      "Close with one example question."
+    ],
+    "coachTip": "Ask about the sector or clients, not the day-to-day. MDs are best placed to talk strategy, and asking them about staffing wastes the chance.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-074",
+    "number": "BEH-42",
+    "aliases": [],
+    "lesson": "bh-j-5",
+    "q": "What kinds of questions work best when your interviewer is an analyst?",
+    "variants": [],
+    "a": "Analysts can speak to the day-to-day, so this is your chance to learn what the job is actually like, as long as you keep it professional.\nGood topics: what a typical week looks like, how staffing works, how much client exposure analysts get, what training helped them most, and what they wish they'd known.\nExample: \"What surprised you most in your first few months?\" Even with a peer-level interviewer, avoid complaining-style questions about hours or pay; they are still evaluating you.",
+    "keyPoints": [
+      "Day-to-day topics: typical week, staffing",
+      "Client exposure, helpful training, what they wish they'd known",
+      "Keep it professional",
+      "Watch out: they're still evaluating you; no complaint-style questions"
+    ],
+    "framework": [
+      "Use the chance to learn the day-to-day.",
+      "Choose from typical week, staffing, client exposure, training, or what they wish they'd known.",
+      "Close with one example question."
+    ],
+    "coachTip": "Remember they're still evaluating you. Ask about the job, but skip anything that sounds like complaining about hours or pay.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-075",
+    "number": "BEH-67",
+    "aliases": [],
+    "lesson": "bh-j-5",
+    "q": "Is it ever okay to ask about hours, pay, or exit opportunities?",
+    "variants": [],
+    "a": "This is a common candidate question worth thinking through. These topics matter, but raising them in an interview can signal the wrong priorities.\nIn general, save pay and benefits for HR or after an offer. Hours and lifestyle are better asked informally in networking conversations with analysts. If you want to raise culture or workload, frame it positively: \"How do teams handle busy stretches?\" instead of \"How late do you work?\"\nAvoid asking about exits entirely, since it suggests you're already planning to leave.",
+    "keyPoints": [
+      "Save pay and benefits for HR or after an offer",
+      "Ask about hours informally in networking calls",
+      "Frame workload positively: how teams handle busy stretches",
+      "Watch out: avoid asking about exits entirely"
+    ],
+    "framework": [
+      "Save pay and benefits for HR or after an offer.",
+      "Ask about hours informally in networking calls.",
+      "If you raise workload, frame it positively.",
+      "Avoid exit questions entirely."
+    ],
+    "coachTip": "Reframe rather than avoid. \"How do teams handle busy stretches?\" gets the information without signaling worry.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-076",
+    "number": "BEH-151",
+    "aliases": [],
+    "lesson": "bh-j-5",
+    "q": "An interview went poorly, and at the end you're asked if you have questions. What do you do?",
+    "variants": [],
+    "a": "Coaching point: the end of the interview is a chance to recover some ground, so don't mentally check out.\nAsk a genuine, engaged question and let your interest come through. If you struggled with something specific, like a technical question, you can briefly and confidently follow up: \"I'd like to revisit the question on deferred taxes. I think I rushed it.\" Then give the correct answer concisely.\nKeep it composed and don't apologize repeatedly. Interviewers often remember how you ended more than the stumble itself.",
+    "keyPoints": [
+      "Don't mentally check out",
+      "Ask a genuine, engaged question",
+      "Briefly revisit a stumble with the correct answer",
+      "Watch out: don't apologize repeatedly"
+    ],
+    "framework": [
+      "Stay engaged and ask a genuine question.",
+      "Briefly revisit a stumble with the correct answer.",
+      "Close composed, without repeated apologies."
+    ],
+    "coachTip": "Revisiting a missed question with the right answer can recover real ground. Keep it short and confident; interviewers often remember the ending more than the stumble.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-judgment-077",
+    "number": "BEH-125",
+    "aliases": [],
+    "lesson": "bh-j-5",
+    "q": "In a private equity interview, what questions should you ask the investment team?",
+    "variants": [],
+    "a": "Coaching point: PE interviewers want to see that you think like an investor and understand how their fund operates.\nGood topics: how the firm sources deals, what makes an investment attractive for them, how involved associates are with portfolio companies, how investment committee decisions get made, and what they've learned from a deal that didn't go as planned.\nExample: \"What's something you look for in a deal that others in the market might overlook?\" Avoid questions about fund size or returns you could find in public sources, and don't ask about carried interest.",
+    "keyPoints": [
+      "Show you think like an investor",
+      "Deal sourcing, what makes an investment attractive",
+      "Portfolio involvement, IC process, lessons from a bad deal",
+      "Watch out: no public-info fund questions or carried interest"
+    ],
+    "framework": [
+      "Ask questions that show you think like an investor.",
+      "Choose from sourcing, what makes a deal attractive, portfolio involvement or the IC process.",
+      "Close with a question about lessons from a deal that didn't go to plan."
+    ],
+    "coachTip": "Ask how they think about deals, not about fund size or carry. A question on what they look for that others miss shows investor thinking.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-078",
+    "number": "BEH-152",
+    "aliases": [],
+    "lesson": "bh-j-5",
+    "q": "You ask about work-life balance and the interviewer responds, \"Is that a concern for you?\" How do you respond?",
+    "variants": [],
+    "a": "This is an awkward moment that tests composure and whether your question revealed a real worry.\nStay calm and reframe honestly: explain you're committed to the demands of the job and are asking because you want to understand how the team handles busy periods and stays effective. Show you've already done research on the lifestyle.\nExample: \"Not at all. I know the hours are demanding. I'm curious how the team stays effective over long stretches, since I want to set good habits early.\" Then move on to another question.",
+    "keyPoints": [
+      "Stay calm and reframe honestly",
+      "Committed to the demands; show you've researched the lifestyle",
+      "Asking how the team stays effective in busy periods",
+      "Watch out: move on; don't dwell or get defensive"
+    ],
+    "framework": [
+      "Answer calmly that it isn't a concern.",
+      "Show you know the demands and have researched the lifestyle.",
+      "Reframe your question around how the team stays effective.",
+      "Move on to another question."
+    ],
+    "coachTip": "Answer briefly and move on. Dwelling on it or getting defensive confirms the worry they're probing for.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-judgment-079",
+    "number": "BEH-93",
+    "aliases": [],
+    "lesson": "bh-j-5",
+    "q": "What's a good question to ask about the interviewer's own experience at the firm?",
+    "variants": [],
+    "a": "Coaching point: people enjoy talking about their experience, and these questions build rapport while teaching you about the firm.\nGood options: \"What's kept you here?\", \"What's been the most rewarding deal you've worked on?\", \"How has your role changed as you've become more senior?\" or \"What did you find hardest in your first year?\"\nListen actively and ask a follow-up based on their answer, which shows genuine interest. Avoid questions that feel too personal or put them on the spot.",
+    "keyPoints": [
+      "People enjoy talking about their experience",
+      "What's kept you here, most rewarding deal, hardest first year",
+      "Listen and ask a follow-up based on their answer",
+      "Watch out: not too personal or put-on-the-spot"
+    ],
+    "framework": [
+      "Pick a question about their path, like what's kept them here or their hardest first year.",
+      "Listen actively.",
+      "Ask a follow-up based on their answer."
+    ],
+    "coachTip": "The follow-up is what builds rapport. Picking up on something specific they said shows genuine interest rather than a script.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-080",
+    "number": "BEH-126",
+    "aliases": [],
+    "lesson": "bh-j-5",
+    "q": "How can you ask about a firm's culture without asking a generic question?",
+    "variants": [],
+    "a": "Coaching point: \"What's the culture like?\" usually gets a generic answer. Specific questions get more useful responses and show that you've thought about it.\nTry questions about concrete behavior: \"How do senior bankers typically give feedback to analysts?\", \"How are analysts staffed across deals?\", \"What do people do when a team is stretched?\" or \"Can you give an example of something that reflects how this group works?\"\nConnect back to what you've heard in networking to show preparation.",
+    "keyPoints": [
+      "Ask about concrete behavior, not \"the culture\"",
+      "Feedback style, staffing, what happens when stretched",
+      "Connect back to what you heard in networking",
+      "Watch out: \"What's the culture like?\" gets a generic answer"
+    ],
+    "framework": [
+      "Replace the generic culture question with one about concrete behavior.",
+      "Pick a specific angle: feedback, staffing, or what happens when teams are stretched.",
+      "Connect it to what you heard in networking."
+    ],
+    "coachTip": "Ask about behavior, not culture. \"How do senior bankers give feedback?\" gets a real answer; \"what's the culture like?\" gets a brochure.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-081",
+    "number": "BEH-127",
+    "aliases": [],
+    "lesson": "bh-j-5",
+    "q": "Should you ask about a specific deal the firm worked on? How?",
+    "variants": [],
+    "a": "Coaching point: asking about a deal shows preparation and commercial interest, but it has to be done carefully.\nPick a publicly announced transaction and ask about something the interviewer can discuss, such as strategic rationale, market reaction, or what made it interesting, not confidential details. If they weren't on the deal, they can still comment on the sector.\nExample: \"I read about the firm's role in that acquisition. What do you think made it a compelling fit for the buyer?\" Be ready for them to turn the question back on you.",
+    "keyPoints": [
+      "Yes, but only a publicly announced deal",
+      "Ask about rationale, market reaction, what made it interesting",
+      "Be ready for them to turn it back on you",
+      "Watch out: don't ask for confidential details"
+    ],
+    "framework": [
+      "Pick a publicly announced deal.",
+      "Ask about something they can discuss, like rationale or market reaction.",
+      "Be ready to give your own view when they turn it back on you."
+    ],
+    "coachTip": "Prepare your own opinion of the deal before asking. Interviewers often turn the question around, and having a view ready is what makes it work.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-082",
+    "number": "BEH-128",
+    "aliases": [],
+    "lesson": "bh-j-5",
+    "q": "The interviewer turns your question around and asks, \"What have you heard about us?\" How do you respond?",
+    "variants": [],
+    "a": "This tests whether your research and networking are real. Stay composed and share what you've learned.\nMention specific, positive points from your research and conversations: the group's strengths, its deal types, and what people told you about the culture or analyst experience. Then explain why that appeals to you and, if appropriate, return to your original question.\nAvoid repeating rumors, rankings chatter, or anything negative. Example: \"Several analysts mentioned how much responsibility junior people get on live deals, which is a big part of why I'm excited.\"",
+    "keyPoints": [
+      "Stay composed; share specific positive points",
+      "Draw on research and real conversations",
+      "Explain why it appeals, then return to your question",
+      "Watch out: no rumors, rankings chatter, or negatives"
+    ],
+    "framework": [
+      "Share specific positive points from research and real conversations.",
+      "Explain why they appeal to you.",
+      "Return to your original question if appropriate."
+    ],
+    "coachTip": "Name what people told you, not what rankings say. Specifics from real conversations prove your networking happened.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-083",
+    "number": "BEH-43",
+    "aliases": [],
+    "lesson": "bh-j-5",
+    "q": "Is it appropriate to ask about next steps or the timeline at the end of an interview?",
+    "variants": [],
+    "a": "Coaching point: yes, as long as it's brief and polite. It shows interest and helps you plan, especially if you have other processes running.\nPhrase it simply at the end: \"What are the next steps in the process?\" or \"When should I expect to hear back?\" If you have a competing deadline, you can mention it professionally, usually to HR or recruiting.\nDon't make this your only question, and avoid sounding pushy or asking how you did.",
+    "keyPoints": [
+      "Yes, briefly and politely at the end",
+      "\"What are the next steps?\" is enough",
+      "Mention competing deadlines professionally, usually to HR",
+      "Watch out: don't make it your only question or ask how you did"
+    ],
+    "framework": [
+      "Ask briefly and politely at the end.",
+      "Keep it simple: what are the next steps.",
+      "Mention competing deadlines professionally, usually to HR."
+    ],
+    "coachTip": "Make it your last question, never your only one. Asking how you did is the version that hurts.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-084",
+    "number": "BEH-153",
+    "aliases": [],
+    "lesson": "bh-j-5",
+    "q": "Should you ask the interviewer, \"Is there anything in my background that concerns you?\"",
+    "variants": [],
+    "a": "Coaching point: this can be powerful, but it's risky and depends on how the interview went and the interviewer's style.\nThe upside: it shows confidence and gives you a chance to address a concern directly. The downside: it can put the interviewer on the spot and highlight a weakness they hadn't focused on.\nIf you ask, do it confidently and be ready to respond calmly to anything they raise without getting defensive. In a short or formal interview, a question about the team or role is usually a safer choice.",
+    "keyPoints": [
+      "Can be powerful but risky; depends on the interview",
+      "Upside: shows confidence, chance to address concerns",
+      "Downside: may spotlight a weakness they missed",
+      "Watch out: if you ask, respond calmly, never defensively"
+    ],
+    "framework": [
+      "Weigh the upside: it shows confidence and lets you address a concern.",
+      "Weigh the downside: it can spotlight a weakness they missed.",
+      "Close with when you'd ask and how you'd respond."
+    ],
+    "coachTip": "Give a conditional answer and say what decides it: how the interview went and how formal it is. If you ask, respond calmly to whatever comes back.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-judgment-085",
+    "number": "BEH-94",
+    "aliases": [],
+    "lesson": "bh-j-5",
+    "q": "What's a good question to ask about training and development?",
+    "variants": [],
+    "a": "Coaching point: questions about development show you're focused on getting good at the job, which interviewers like to see.\nGood options: \"How does the formal training connect to what analysts do on deals?\", \"How do analysts get feedback after a project?\", \"What does a strong first-year analyst do to develop quickly?\" or \"Is there a mentorship program, and how does it work in practice?\"\nFrame it around learning and contributing, not around what the firm will do for you. Follow up with a specific question based on their answer.",
+    "keyPoints": [
+      "Ask how training connects to real deal work",
+      "Feedback after projects, how strong analysts develop, mentorship",
+      "Follow up based on their answer",
+      "Watch out: frame it around learning, not what the firm owes you"
+    ],
+    "framework": [
+      "Ask how training connects to real deal work.",
+      "Or ask about feedback, how strong analysts develop, or mentorship.",
+      "Follow up based on their answer."
+    ],
+    "coachTip": "Frame it around getting good at the job. A question about how strong first-years develop reads as ambition; one about what the firm provides reads as entitlement.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-judgment-086",
+    "number": "BEH-129",
+    "aliases": [],
+    "lesson": "bh-j-5",
+    "q": "On a networking call, the banker says, \"So what can I help you with?\" What do you ask?",
+    "variants": [],
+    "a": "Coaching point: in networking, the questions are the whole conversation, and a vague start wastes the banker's time.\nOpen with a brief introduction and your goal, then ask two or three focused questions: how they chose their group, what their day-to-day looks like, what they think makes analysts successful, and advice for someone in your position.\nExample: \"I'm a junior focused on healthcare banking. I'd love to hear how you chose your group and what you'd recommend I focus on to prepare.\" End by thanking them and asking if there's anyone else you should speak to.",
+    "keyPoints": [
+      "Brief introduction and your goal first",
+      "2–3 focused questions: group choice, day-to-day, advice",
+      "End with thanks and ask who else to speak to",
+      "Watch out: a vague start wastes the banker's time"
+    ],
+    "framework": [
+      "Open with a brief introduction and your goal.",
+      "Ask two or three focused questions.",
+      "Close with thanks and ask who else you should speak to."
+    ],
+    "coachTip": "Have your goal ready in one sentence. A vague opening wastes the banker's time, and asking who else to speak to keeps your network growing.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-087",
+    "number": "BEH-161",
+    "aliases": [],
+    "lesson": "bh-j-1",
+    "q": "Tell me about a time you had to make a decision with incomplete information.",
+    "variants": [
+      "How do you make decisions when you don't have all the facts?",
+      "Describe a time you had to act before you had all the data.",
+      "How do you handle ambiguity when a decision can't wait?"
+    ],
+    "a": "The interviewer wants to see that you can act under uncertainty without being reckless.\nExample: \"In my internship I had to send a revenue estimate for a private target to my VP by end of day, and the company's data room was missing a full year of results. I used the two years we had, checked the trend against three public comparables, and built a range instead of a single number. In the email, I flagged the missing year and the assumption I'd made, and noted the result would change if the data came in. It did the next week, and the estimate held within about five percent.\"\nShow you separate what you know from what you're assuming, and say so to the people relying on you.",
+    "keyPoints": [
+      "Separate known facts from assumptions",
+      "Use a range or a reasonable proxy, not paralysis",
+      "Flag the gaps and assumptions to the people relying on you",
+      "Watch out: don't present a guess as a certainty"
+    ],
+    "framework": [
+      "Set up the decision and what information was missing.",
+      "Explain how you filled the gap: a proxy, a range, a cross-check.",
+      "Say how you flagged the assumptions to the people relying on you.",
+      "Close with how the decision held up."
+    ],
+    "coachTip": "Separate what you knew from what you assumed, and say you told people which was which. Presenting a guess as certain is what interviewers screen for.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-088",
+    "number": "BEH-162",
+    "aliases": [],
+    "lesson": "bh-j-3",
+    "q": "How would you explain financial results to someone without a finance background?",
+    "variants": [
+      "Tell me about a time you explained something technical to a non-finance audience.",
+      "How would you walk a department head through why they missed budget?",
+      "How do you make numbers understandable for business partners?"
+    ],
+    "a": "FP&A teams ask this because half the job is translating numbers for operators. The interviewer wants plain language, a focus on what drives the result, and a clear so-what.\nExample: \"I'd start with the one thing they care about: we were 8% over budget on costs this quarter. Then I'd give the two or three drivers in their terms, like overtime from the delayed hire and a price increase from one supplier, and skip the accounting terms. I'd end with what it means for the rest of the year and what they could change. And I'd check they followed by asking what they'd do first.\"\nStart with the conclusion, use their vocabulary, and tie it to a decision.",
+    "keyPoints": [
+      "Lead with the headline number and conclusion",
+      "Explain two or three drivers in the listener's terms",
+      "End with what it means and what they can do",
+      "Watch out: don't hide behind jargon or every detail"
+    ],
+    "framework": [
+      "Lead with the headline number and conclusion.",
+      "Explain two or three drivers in the listener's terms.",
+      "Close with what it means and what they can do.",
+      "Check they followed."
+    ],
+    "coachTip": "Start with the conclusion and end with a decision. The test is translation, so drop accounting terms and use the listener's vocabulary.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-judgment-089",
+    "number": "BEH-164",
+    "aliases": [],
+    "lesson": "bh-j-2",
+    "q": "How would you deliver bad news to a client?",
+    "variants": [
+      "A client's order was filled at a much worse price than expected. How do you tell them?",
+      "Tell me about a time you had to give someone news they didn't want to hear.",
+      "How do you handle telling a client that something went wrong?"
+    ],
+    "a": "The interviewer is testing honesty, speed and composure in client relationships.\nExample: \"First I'd make sure I had the facts right, what happened and the impact, and tell my senior right away, since if it was our error the desk, and sometimes compliance, needs to be involved. Then I'd call quickly, rather than email or wait for them to find out. I'd lead with the news plainly: the order filled at a worse price than we discussed, and here's why. Then I'd say what we can do now and what we'll change. Clients forgive bad outcomes far more readily than surprises or spin.\"\nBe direct and fast, own your part, and bring a next step.",
+    "keyPoints": [
+      "Confirm the facts and align with your senior first",
+      "Tell the client quickly and plainly, ideally by phone",
+      "Bring a next step or fix",
+      "Watch out: don't delay, spin or bury the news"
+    ],
+    "framework": [
+      "Confirm the facts and tell your senior first.",
+      "Call the client quickly rather than emailing or waiting.",
+      "Lead with the news plainly, then why.",
+      "Close with what you'll do now and what will change."
+    ],
+    "coachTip": "Speed and plain language are the answer. Clients forgive bad outcomes more readily than surprises or spin, so lead with the news, not the context.",
+    "difficulty": "medium"
+  }
+]

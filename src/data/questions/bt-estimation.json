@@ -1113,27 +1113,6 @@
     "difficulty": "easy"
   },
   {
-    "id": "bt-estimation-054",
-    "number": "BT-160",
-    "lesson": "bt-e-2",
-    "q": "How would you value a biotech company whose only drug is in Phase II trials?",
-    "a": "I'd use a risk-adjusted NPV, or rNPV.\nFirst, I'd model peak sales if it's approved: patient population times market share times price, rising over several years and falling after the patent expires.\nThen I'd subtract costs: the remaining trial costs, manufacturing and the commercial launch.\nNext, I'd apply phase probabilities. Going from Phase II to approval might be roughly 20 to 30% cumulatively, so I'd weight each year's cash flow by the probability of reaching that stage.\nI'd discount at a rate suited to the company, with the probability weighting capturing the trial risk.\nThen I'd add the cash on the balance sheet and consider partnership or licensing value.\nThe market value often trades around cash plus a probability-weighted slice of peak sales.",
-    "keyPoints": [
-      "Risk-adjusted NPV (rNPV)",
-      "Peak sales = patients × share × price, falling after patent",
-      "Weight cash flows by phase odds (~20–30% to approval)",
-      "Add balance sheet cash and partnership value"
-    ],
-    "framework": [
-      "Name the method: risk-adjusted NPV.",
-      "Model peak sales and the curve after patent expiry, less trial, manufacturing and launch costs.",
-      "Weight each year's cash flow by the odds of reaching that phase, then discount.",
-      "Add balance sheet cash and partnership value."
-    ],
-    "coachTip": "Use rNPV and explain that probability weighting, not a high discount rate, captures trial risk. That distinction is what biotech interviewers look for.",
-    "difficulty": "hard"
-  },
-  {
     "id": "bt-estimation-055",
     "number": "BT-125",
     "lesson": "bt-e-2",

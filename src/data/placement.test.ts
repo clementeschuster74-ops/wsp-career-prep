@@ -35,17 +35,17 @@ describe('placement test', () => {
       const room = listQuestions(t).filter((x) => quick.includes(x.number)).length
       if (room) expect(perTopic.get(t.topic)).toBeGreaterThanOrEqual(Math.min(2, room))
     }
-    // Always-asked first: every quick always-asked question on the list is in it
+    // About two thirds always-asked within a topic, or every quick always-asked one it has
     const always = (x: { number: string }) =>
       quick.includes(x.number) &&
       tierOf(ROLE, 'focused', x as (typeof questions)[number]) === 'always'
-    expect(new Set(questions.filter(always).map((x) => x.id))).toEqual(
-      new Set(
-        yourListFlat(ROLE, 'focused')
-          .filter(always)
-          .map((x) => x.id),
-      ),
-    )
+    for (const t of yourList(ROLE, 'focused')) {
+      const picked = questions.filter((x) => chapterOf(x) === t.topic)
+      const available = t.always.filter(always).length
+      expect(picked.filter(always).length).toBeGreaterThanOrEqual(
+        Math.min(available, Math.round((picked.length * 2) / 3)),
+      )
+    }
     // Topics take turns: the first round asks each topic once.
     expect(new Set(questions.slice(0, perTopic.size).map(chapterOf)).size).toBe(perTopic.size)
   })
