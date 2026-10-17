@@ -12,32 +12,39 @@ export type VoicePhase = 'speaking' | 'listening' | 'thinking' | 'missed'
 // always in view: the orb shrinks on short screens (and the page or mock stage scrolls, with the
 // composer pinned, only when even a small orb doesn't fit). In a fixed-height stage (`fit`, the mock
 // interview) it takes exactly the room left; on the drill's scrolling page it follows screen height.
+// Where the interviewer's line is shown (`line` given, even before it arrives) its room is kept, so
+// the orb never resizes as the line grows.
 export function VoiceView({
   autoFocus = false,
   fit = false,
   line,
   phase,
   level,
+  getLevel,
   onDone,
   muted,
   error,
+  retry = 'Turn the mic on to try again.',
 }: {
   autoFocus?: boolean
   fit?: boolean
   line?: string
   phase: VoicePhase
   level: number
+  // Read every animation frame instead of `level` when given (the orb eases to it without
+  // re-rendering this view).
+  getLevel?: () => number
   // Ends the answer from the orb; without it (GPT-Live hears the end itself) the orb is just a picture.
   onDone?: () => void
   muted: boolean
   error?: string | null
+  // What to do about `error`, shown as the status line.
+  retry?: string
 }) {
   const orbState: OrbState =
     phase === 'speaking' ? 'speaking' : phase === 'listening' ? 'listening' : 'thinking'
   const hearing = phase === 'listening' && !muted
   const canEnd = hearing && !!onDone
-  // The mic toggle below is the one way to reopen the mic.
-  const retry = 'Turn the mic on to try again.'
   const cue = muted
     ? 'Microphone muted'
     : error
@@ -67,16 +74,17 @@ export function VoiceView({
           <Orb
             state={orbState}
             level={hearing ? level : 0}
+            getLevel={hearing ? getLevel : undefined}
             size={fit ? 'min(180px, 100cqh)' : 'clamp(64px, 22dvh, 180px)'}
           />
         </button>
       </div>
 
-      {line && (
+      {line !== undefined && (
         <p
           // Focusable so a long line can be scrolled from the keyboard
           tabIndex={0}
-          className="mt-[clamp(4px,2dvh,16px)] max-h-[4.5lh] w-full max-w-[64ch] shrink-0 overflow-y-auto text-center text-[14px] leading-[1.5] text-muted"
+          className="mt-[clamp(4px,2dvh,16px)] max-h-[4.5lh] min-h-[4.5lh] w-full max-w-[64ch] shrink-0 overflow-y-auto text-center text-[14px] leading-[1.5] text-muted"
         >
           {line}
         </p>
