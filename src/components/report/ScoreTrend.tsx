@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
+import { bandLabel } from '@/data/questionMeta'
 import { scoreByWeek } from '@/data/activity'
 import type { Progress } from '@/data/progress'
 import { useIndicator } from '@/lib/motion'
@@ -25,7 +26,7 @@ export function ScoreTrend({ progress, className }: { progress: Progress; classN
     const label = i === last ? 'This week' : `Week of ${date(w.start)}`
     return w.average === null
       ? `${label}: no scored drills`
-      : `${label}: average ${w.average.toFixed(1)} across ${plural(w.answers, 'answer')}`
+      : `${label}: ${bandLabel(w.average)} on average across ${plural(w.answers, 'answer')}`
   }
   const move = (i: number) => {
     const next = Math.max(0, Math.min(last, i))

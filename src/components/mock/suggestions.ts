@@ -1,4 +1,5 @@
 import { CHAPTER_SHORT, chaptersFor, type Chapter, type Role } from '@/data/curriculum'
+import { bandOf } from '@/data/questionMeta'
 import { BEHAVIORAL, DEFAULT_SETUP, MAX_COUNT, type MockSetup, type Source } from '@/data/mock'
 import { catalogFor } from '@/data/mockCatalog'
 import { lastScore, type DrillRecord } from '@/data/progress'
@@ -27,8 +28,7 @@ export const timeOf = (s: MockSetup) =>
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
-// The technical topics the student has done worst on lately (average last score under 6), worst
-// first.
+// The technical topics the student has done worst on lately (Shaky on average), worst first.
 function weakestTopics(role: Role, drills: Record<string, DrillRecord>): Chapter[] {
   return chaptersFor(role)
     .filter((c) => c !== BEHAVIORAL)
@@ -38,7 +38,7 @@ function weakestTopics(role: Role, drills: Record<string, DrillRecord>): Chapter
         .filter((n): n is number => n !== undefined)
       return { c, avg: scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 10 }
     })
-    .filter((t) => t.avg < 6)
+    .filter((t) => bandOf(t.avg) === 'shaky')
     .sort((a, b) => a.avg - b.avg)
     .slice(0, 2)
     .map((t) => t.c)
@@ -58,7 +58,7 @@ function forYou(
       title: 'Strengthen your weak areas',
       time: timeOf({ ...DEFAULT_SETUP, count: k }),
       detail: 'Built around the topics where you’ve struggled most recently.',
-      note: `You have ${plural(weak, 'question you scored under 6 or that tests a weak spot', 'questions you scored under 6 or that test your weak spots')}. ${weak > k ? `I’ll pick ${k} of them.` : 'I’ll ask all of them.'}`,
+      note: `You have ${plural(weak, 'Shaky question or one that tests a weak spot', 'Shaky questions or ones that test your weak spots')}. ${weak > k ? `I’ll pick ${k} of them.` : 'I’ll ask all of them.'}`,
       setup: { ...DEFAULT_SETUP, source: 'needs-work', count: k },
       group: 'for-you',
     })
