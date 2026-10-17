@@ -3,8 +3,8 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import { chapterOf, questionByNumber } from '@/data/questions'
 import { QuestionDetail } from './QuestionDetail'
 
-const renderWith = (lessons?: string[]) => {
-  const question = { ...questionByNumber('ACC-5')!, lessons }
+const renderWith = (lessons?: string[], number = 'ACC-5') => {
+  const question = { ...questionByNumber(number)!, lessons }
   render(
     <QuestionDetail
       list={[question]}
@@ -226,4 +226,21 @@ test('a note is written in its own dialog, then shows with the answer', async ()
   expect(screen.getByRole('region', { name: 'Your note' })).toHaveTextContent('Use EBITDA margin')
   await user.click(screen.getByRole('button', { name: 'More actions' }))
   expect(screen.getByRole('menuitem', { name: 'Edit your note' })).toBeInTheDocument()
+})
+
+test('the answer shows its framework and coaching tip; a behavioral one is how to answer', async () => {
+  const user = userEvent.setup()
+  renderWith(undefined, 'ACC-4')
+  await user.click(screen.getByRole('button', { name: 'Reveal answer' }))
+  const framework = screen.getByRole('region', { name: 'Answer framework' })
+  expect(within(framework).getAllByRole('listitem')).toHaveLength(3)
+  expect(within(framework).getAllByRole('listitem')[0]).toHaveTextContent(/^1Income statement/)
+  expect(screen.getByRole('region', { name: 'Coaching tip' })).toHaveTextContent(/tax shield/)
+  expect(screen.getByRole('button', { name: /^Full answer/ })).toBeInTheDocument()
+})
+
+test('a behavioral answer is coaching on how to answer, not an answer to give', () => {
+  renderWith(undefined, 'BEH-2')
+  expect(screen.getByRole('button', { name: /^How to answer/, hidden: true })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /^Full answer/, hidden: true })).toBeNull()
 })

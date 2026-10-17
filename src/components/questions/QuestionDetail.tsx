@@ -44,6 +44,7 @@ import {
 } from '@/data/progress'
 import { TAGS } from '@/data/questionMeta'
 import { DIFFICULTIES, numberOf, type Question } from '@/data/questions'
+import { BEHAVIORAL } from '@/data/mock'
 import { findLesson } from '@/data/sessions'
 import { openCoach } from '@/lib/coachBridge'
 import { useDismiss } from '@/lib/dismiss'
@@ -116,6 +117,8 @@ export function QuestionDetail({
 }) {
   const progress = useProgress()
   const x = list[index]
+  // Behavioral answers are coaching on how to build your own, not an answer to give.
+  const coaching = chapterOf(x) === BEHAVIORAL
   const starred = !!progress.starred[x.id]
   // Every study session that covers this question, the main one first.
   const sessions = [...new Set([x.lesson, ...(x.lessons ?? [])])].flatMap((id) => {
@@ -323,6 +326,8 @@ export function QuestionDetail({
             <div className="answer-reveal-body">
               <div className="border-t border-card-border py-6">
                 {x.keyPoints && x.keyPoints.length > 0 && <KeyPoints points={x.keyPoints} />}
+                {x.framework && x.framework.length > 0 && <Framework steps={x.framework} />}
+                {x.coachTip && <CoachTip tip={x.coachTip} />}
                 {note && (
                   <section aria-label="Your note" className="mt-5 max-w-[66ch]">
                     <h2 className="question-card-label">Your note</h2>
@@ -334,7 +339,7 @@ export function QuestionDetail({
                 <div className="mt-5 flex flex-wrap gap-2">
                   <ToggleChip
                     icon={FileText}
-                    label="Full answer"
+                    label={coaching ? 'How to answer' : 'Full answer'}
                     open={full}
                     onToggle={() => setFullFor(full ? null : x.id)}
                     controls={fullId}
@@ -356,8 +361,13 @@ export function QuestionDetail({
                   aria-hidden={!full}
                   inert={!full}
                 >
-                  <section aria-label="Ideal answer" className="answer-reveal-body">
-                    <h2 className="question-card-label pt-5">Ideal answer</h2>
+                  <section
+                    aria-label={coaching ? 'How to answer' : 'Ideal answer'}
+                    className="answer-reveal-body"
+                  >
+                    <h2 className="question-card-label pt-5">
+                      {coaching ? 'How to answer' : 'Ideal answer'}
+                    </h2>
                     <AnswerText
                       text={x.a}
                       className="mt-2.5 max-w-[66ch] text-[16px] leading-[1.65] text-ink"
@@ -1130,6 +1140,35 @@ function BrowsingLine({
         </>
       )}
     </div>
+  )
+}
+
+// The order to say it in (Scott's answer framework), numbered in the text's own color.
+function Framework({ steps }: { steps: string[] }) {
+  return (
+    <section aria-label="Answer framework" className="mt-5 max-w-[66ch]">
+      <h2 className="question-card-label mb-2.5">Answer framework</h2>
+      <ol className="space-y-2">
+        {steps.map((step, i) => (
+          <li key={step} className="flex gap-3 text-[14.5px] leading-normal text-ink">
+            <span aria-hidden="true" className="w-4 shrink-0 text-right text-muted tabular-nums">
+              {i + 1}
+            </span>
+            <span>{step}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+// One line from the coach on how to land it.
+function CoachTip({ tip }: { tip: string }) {
+  return (
+    <section aria-label="Coaching tip" className="mt-5 max-w-[66ch]">
+      <h2 className="question-card-label mb-2">Coaching tip</h2>
+      <p className="text-[14.5px] leading-relaxed text-ink">{tip}</p>
+    </section>
   )
 }
 
