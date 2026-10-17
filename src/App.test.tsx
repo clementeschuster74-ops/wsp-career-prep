@@ -131,7 +131,15 @@ test('clicking a card opens its coaching session, and back returns to the page',
   )
   expect(screen.getByTitle('The mode is set for this conversation')).toHaveTextContent('Study')
   expect(screen.queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument()
-  expect(screen.getByText(/why do you think they prefer it over net income/)).toBeInTheDocument()
+  // The scripted opener is the fallback once the tutor's request, which first builds the student
+  // model, finds no AI
+  expect(
+    await screen.findByText(
+      /why do you think they prefer it over net income/,
+      {},
+      { timeout: 5000 },
+    ),
+  ).toBeInTheDocument()
 
   // Send is off until there's text; Enter sends, and with no AI here the tutor says so
   const input = screen.getByRole('textbox', { name: 'Your response' })

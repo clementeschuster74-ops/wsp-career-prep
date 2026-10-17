@@ -31,6 +31,8 @@ test('metadata attempts send the unchanged full question, rubric and answer fram
     kind: 'attempt',
     question: { q: full.q, a: full.a, keyPoints: full.keyPoints, framework: full.framework },
     ...turn,
+    // The student model goes with every drill call (data/learner.ts).
+    learner: expect.objectContaining({ role: 'Investment Banking' }),
   })
 })
 
@@ -135,9 +137,16 @@ test('mock interview turns from metadata send the unchanged full question', asyn
     keyPoints: full.keyPoints,
     framework: full.framework,
   }
-  expect(fetch.mock.calls.map(([, init]) => String(init?.body))).toEqual([
-    JSON.stringify({ kind: 'answer', role: 'Investment Banking', question, ...answer }),
-    JSON.stringify({ kind: 'followup', role: 'Investment Banking', question, ...followUp }),
+  // The answer turn carries the student model; the follow-up scoring turn doesn't need it.
+  expect(fetch.mock.calls.map(([, init]) => JSON.parse(String(init?.body)))).toEqual([
+    {
+      kind: 'answer',
+      role: 'Investment Banking',
+      question,
+      ...answer,
+      learner: expect.objectContaining({ role: 'Investment Banking' }),
+    },
+    { kind: 'followup', role: 'Investment Banking', question, ...followUp },
   ])
 })
 
@@ -161,7 +170,8 @@ test('once the full questions have loaded, a metadata attempt starts its request
   expect(fetch).not.toHaveBeenCalled()
   await first
   const second = aiAttempt(info, turn)
-  expect(fetch).toHaveBeenCalledTimes(2)
+  // Only the student model is awaited now, not the answer chunk.
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(2))
   await second
   expect(fetch.mock.calls[1][1]?.body).toBe(fetch.mock.calls[0][1]?.body)
 })

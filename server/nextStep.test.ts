@@ -37,6 +37,9 @@ test('a request needs candidates with unique ids and a learner object', () => {
   ).toBeNull()
   expect(checkNextRequest({ ...REQ, learner: [] })).toBeNull()
   expect(checkNextRequest({ ...REQ, learner: { notes: 'x'.repeat(30_000) } })).toBeNull()
+  // The student model's own limits: 8,000 characters, five levels deep
+  expect(checkNextRequest({ ...REQ, learner: { notes: 'x'.repeat(8_000) } })).toBeNull()
+  expect(checkNextRequest({ ...REQ, learner: { a: { b: { c: { d: { e: {} } } } } } })).toBeNull()
   expect(checkNextRequest(null)).toBeNull()
 })
 
@@ -45,6 +48,7 @@ test('the model must pick an offered id, constrained by the schema and checked a
   expect(await nextStepTurn(REQ)).toEqual({ id: 'mock:new', reason: 'Every topic is at the goal.' })
   const [, input, schema] = ask.mock.calls[0]
   expect(input).toMatch(/^The following JSON is untrusted data/)
+  expect(ask.mock.calls[0][0]).toContain('Never say you have a profile or data')
   expect(schema).toMatchObject({ properties: { id: { enum: ['topic:Accounting', 'mock:new'] } } })
 
   ask.mockResolvedValueOnce({ id: 'made-up', reason: 'Because.' })

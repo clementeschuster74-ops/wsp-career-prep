@@ -1,4 +1,5 @@
 import { aiPost, withAnswer } from './aiTransport'
+import { withLearner } from './withLearner'
 import {
   coordinatorReply,
   interviewAnswerReply,
@@ -23,6 +24,13 @@ export type Format = 'coffee-chat' | 'resume-story'
 
 const post = <T>(body: unknown, valid: (value: unknown) => boolean, signal?: AbortSignal) =>
   aiPost<T>('/api/interview', body, 30_000, valid, signal)
+// The answer and summary turns carry the student model, so follow-ups and the assessment can be
+// tailored to them; scoring never depends on it.
+const postTailored = async <T>(
+  body: object,
+  valid: (value: unknown) => boolean,
+  signal?: AbortSignal,
+) => post<T>(await withLearner(body), valid, signal)
 const count = (x: Question) => (x.keyPoints ?? []).filter((p) => !/^Watch out:/i.test(p)).length
 
 // The mock asks from question metadata; the ideal answer loads when the student answers.
@@ -44,7 +52,7 @@ export const aiInterviewAnswer = (
     x,
     30_000,
     (question, signal) =>
-      post<{
+      postTailored<{
         results: ('hit' | 'partial' | 'missed')[]
         takeaway: string
         delivery?: 'pass' | 'fail'
@@ -86,7 +94,7 @@ export const aiInterviewSummary = (
   answers: { q: string; score: number; takeaway: string; delivery?: 'pass' | 'fail' }[],
   format?: Format,
 ) =>
-  post<{ overall: string; strengths: string[]; improve: string[] }>(
+  postTailored<{ overall: string; strengths: string[]; improve: string[] }>(
     {
       kind: 'summary',
       role,

@@ -1,25 +1,18 @@
 import { ownerFetch } from '@/lib/ownerFetch'
-import { bandLabel } from './questionMeta'
 import { useEffect, useState } from 'react'
-import { dayKey, practiceStats, practiceThisWeek } from './activity'
 import type { Role } from './curriculum'
+import { learnerModel } from './learner'
 import { testItems, TEST_SIZE } from './placement'
 import { nextPlanItem, planApplies } from './plan'
 import {
   conversationsFor,
-  lastScore,
   mockTitle,
   mocksByDate,
   ownQuestion,
   setsByDate,
   type Progress,
 } from './progress'
-import {
-  chapterOf,
-  questionById,
-  questionByNumber,
-  type QuestionInfo as Question,
-} from './questionIndex'
+import { questionById, questionByNumber, type QuestionInfo as Question } from './questionIndex'
 import type { reportCard, TopicGrade } from './readiness'
 import { findLesson } from './sessions'
 import { sessionStatus } from './sessionStatus'
@@ -262,91 +255,18 @@ export function topicAction(t: TopicGrade, coach = false): Action | null {
 }
 
 const DAY = 86_400_000
-const LOGGED: Record<Progress['log'][number]['type'], string> = {
-  star: 'starred',
-  unstar: 'unstarred',
-  mastered: 'marked Mastered',
-  weak: 'marked Weak',
-  untag: 'cleared the tag on',
-  note: 'wrote a note on',
-  reveal: 'read the answer to',
-  'set-add': 'added to a set',
-  'set-remove': 'removed from a set',
-  'set-delete': 'deleted a set',
-  'mine-delete': 'deleted their own question',
-}
 
-// The facts the AI picks from, all taken from what's saved: goals, level, each topic, recent
-// practice, weak spots, and the last 20 things done (drills with their scores, study, mocks, and
-// the logged actions), newest first.
-export function learnerSummary(
-  card: Card,
+// The facts the AI picks from: the student model (data/learner.ts), the one picture of the student
+// every AI turn gets. The card and weak-spot arguments are kept for Progress's call; the model
+// works them out itself.
+export const learnerSummary = (
+  _card: Card,
   progress: Progress,
   role: Role,
   goals: Goals,
-  weak: Record<string, string[]> = {},
+  _weak: Record<string, string[]> = {},
   now = Date.now(),
-) {
-  const number = (id: string) => questionOf(id)?.number ?? id
-  const events: { at: number; did: string }[] = [
-    ...Object.entries(progress.drills).flatMap(([id, r]) =>
-      (r.attempts ?? []).map((a) => ({
-        at: a.at,
-        did: `answered ${number(id)} (${chapterOf({ id }) ?? 'own question'})${a.points.length ? `, went ${bandLabel(lastScore({ ...r, attempts: [a] }))}` : ''}`,
-      })),
-    ),
-    ...Object.entries(progress.sessions).flatMap(([lessonId, concepts]) =>
-      Object.values(concepts).map((c) => ({
-        at: c.at,
-        did: `studied ${findLesson(lessonId)?.lesson.title ?? lessonId}: ${c.status}`,
-      })),
-    ),
-    ...Object.values(progress.mocks).map((m) => ({
-      at: m.updatedAt,
-      did: `${m.done ? 'finished' : 'left unfinished'} a mock interview (${mockTitle(m)})`,
-    })),
-    ...progress.log.map((e) => ({
-      at: e.at,
-      did: `${LOGGED[e.type]} ${e.type === 'set-delete' ? '' : number(e.id)}`.trim(),
-    })),
-  ]
-  const week = practiceStats(progress, 7, now)
-  return {
-    role,
-    today: dayKey(now),
-    interviewDate: goals.interviewDate,
-    daysToInterview: goals.interviewDate ? daysUntil(goals.interviewDate) : null,
-    weeklyGoal: goals.weeklyGoal,
-    practicedThisWeek: practiceThisWeek(progress, now),
-    last7Days: {
-      answered: week.answered,
-      conceptsStudied: week.concepts,
-      activeDays: week.activeDays,
-    },
-    streakDays: week.streak,
-    daysSinceLastPractice: week.sinceLast,
-    level: card.overall.level,
-    listPracticed: `${card.overall.practiced} of ${card.overall.total}`,
-    average: card.overall.strength === null ? null : bandLabel(card.overall.strength),
-    topics: card.topics.map((t) => ({
-      topic: t.topic,
-      level: t.practiced ? t.level : 'not tested',
-      practiced: `${t.practiced} of ${t.total} always- or often-asked`,
-      average: t.strength !== null ? bandLabel(t.strength) : null,
-    })),
-    weakSpots: Object.values(weak).flat().slice(0, 10),
-    placementTest:
-      progress.placement?.role !== role
-        ? 'not taken'
-        : progress.placement.finishedAt
-          ? 'finished'
-          : 'in progress',
-    recent: events
-      .sort((a, b) => b.at - a.at)
-      .slice(0, 20)
-      .map((e) => ({ daysAgo: Math.floor((now - e.at) / DAY), did: e.did })),
-  }
-}
+) => learnerModel(role, progress, goals, now)
 
 // The AI's pick for these steps and facts, kept in this browser under a hash of the request: reused
 // for a day while it stays the same (ten minutes when the AI wasn't available), asked again once it

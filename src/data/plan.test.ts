@@ -45,6 +45,8 @@ test('a superseded plan cannot overwrite the latest request or clear its buildin
     first = buildPlan(req)
     last = buildPlan({ ...req, interviewDate: '2099-11-21' })
   })
+  // Each request leaves once the student model is built.
+  await vi.waitFor(() => expect(resolves).toHaveLength(2))
   await act(async () => {
     resolves[0]({ ok: false })
     await first
@@ -64,14 +66,8 @@ test('a superseded plan cannot overwrite the latest request or clear its buildin
 test('reset wins over an in-flight plan build', async () => {
   const { buildPlan, planRequest } = await import('./plan')
   const { currentProgress } = await import('./progress')
-  let finish!: (value: unknown) => void
-  vi.stubGlobal(
-    'fetch',
-    () =>
-      new Promise((resolve) => {
-        finish = resolve
-      }),
-  )
+  const finishes: ((value: unknown) => void)[] = []
+  vi.stubGlobal('fetch', () => new Promise((resolve) => finishes.push(resolve)))
   const pending = buildPlan(
     planRequest(
       'Investment Banking',
@@ -79,8 +75,9 @@ test('reset wins over an in-flight plan build', async () => {
       currentProgress(),
     ),
   )
+  await vi.waitFor(() => expect(finishes).toHaveLength(1))
   resetProgress()
-  finish({ ok: false })
+  finishes[0]({ ok: false })
   await pending
   expect(currentProgress().plan).toBeUndefined()
   const fresh = buildPlan(
@@ -90,7 +87,8 @@ test('reset wins over an in-flight plan build', async () => {
       currentProgress(),
     ),
   )
-  finish({ ok: false })
+  await vi.waitFor(() => expect(finishes).toHaveLength(2))
+  finishes[1]({ ok: false })
   await fresh
   expect(currentProgress().plan?.interviewDate).toBe('2099-11-21')
   vi.unstubAllGlobals()

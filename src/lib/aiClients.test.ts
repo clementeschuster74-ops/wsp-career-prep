@@ -186,11 +186,41 @@ test('deadline covers a hanging response body and abort invalidates an already d
     }))
     const abort = new AbortController()
     const late = aiSession(session, abort.signal)
-    await Promise.resolve()
+    // The request leaves once the student model is built.
+    await vi.waitFor(() => expect(finish).toBeTypeOf('function'))
     abort.abort()
     finish({ reply: 'Late', current: 'done', updates: [] })
     expect(await late).toBeNull()
   } finally {
     vi.useRealTimers()
   }
+})
+
+test('the student model goes with the tutor, the drill and the mock answer and summary, and with nothing else', async () => {
+  const fetch = vi.fn(async (_url: unknown, _init?: RequestInit) => ({ ok: false }))
+  vi.stubGlobal('fetch', fetch)
+  await aiAttempt(question, turn)
+  await aiChat(question, [], [], '')
+  await aiExplain(question, [])
+  await aiSession(session)
+  await aiInterviewAnswer('Investment Banking', question, turn)
+  await aiInterviewSummary('Investment Banking', [])
+  await aiInterviewFollowUp('Investment Banking', question, turn)
+  await aiCoordinator(coordinator)
+  const bodies = fetch.mock.calls.map(([, init]) => JSON.parse(String(init?.body)))
+  expect(bodies.map((b) => 'learner' in b)).toEqual([
+    true,
+    true,
+    true,
+    true,
+    true,
+    true,
+    false,
+    false,
+  ])
+  // Built from what is saved, and the same one each time
+  expect(bodies[0].learner).toMatchObject({ role: expect.any(String), questions: { drilled: 0 } })
+  expect(
+    new Set(bodies.flatMap((b) => ('learner' in b ? [JSON.stringify(b.learner)] : []))).size,
+  ).toBe(1)
 })
