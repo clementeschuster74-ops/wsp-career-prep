@@ -2006,6 +2006,23 @@ select {
   padding-top: 14px;
   border-top: 1px solid var(--color-card-border);
 }
+.profile-action {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: calc(100% + 16px);
+  min-height: 44px;
+  margin-inline: -8px;
+  padding-inline: 8px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--color-ink-strong);
+  transition: background-color var(--motion-feedback);
+}
+.profile-action:hover {
+  background: var(--color-row);
+}
 .profile-option {
   display: flex;
   align-items: center;

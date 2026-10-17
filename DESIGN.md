@@ -446,9 +446,10 @@ note panel: a side sheet from 900px, a bottom sheet below, saving as you type. T
   the right. On phones they become a bar fixed to the bottom with 48px buttons; Shortcuts goes.
   The question text lives only in the buttons' accessible names.
 
-Report a problem is a small dialog (what's wrong, an optional note, Send) that posts to the Coach's
-question-reports service and says plainly whether it was sent; it never shows success it didn't
-get. The Coach opens docked beside the card from 1024px and full screen below; closing it returns
+Report a problem is a small dialog (what's wrong, a note, Send) that posts to the gateway, which
+keeps it for the owner, and says plainly whether it was sent; it never shows success it didn't get.
+On a question it opens from the "…" menu and the note is optional; for anything else it opens from
+Report a problem at the foot of the profile card, on every page, and asks what happened. The Coach opens docked beside the card from 1024px and full screen below; closing it returns
 focus to the Coach button.
 
 ### AI Composer (signature)

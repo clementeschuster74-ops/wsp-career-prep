@@ -24,6 +24,7 @@ import time
 from threading import BoundedSemaphore, Condition, Event, Lock, Thread
 
 import live_voice
+from reports import ReportStore, parse as parse_report
 
 ROOT = Path(__file__).resolve().parent
 PROJECT = ROOT.parent
@@ -129,6 +130,10 @@ def paid_route(path, body):
     return PAID_ROUTES.get(path)
 
 
+# The app's reports and the Coach's own Flag; the gateway keeps them itself (reports.py).
+REPORT_PATHS = {'/api/reports', '/coach-api/question-reports'}
+
+
 def body_limit(path):
     if path == '/_internal/ai-admission':
         return 1024
@@ -136,6 +141,8 @@ def body_limit(path):
         return 4096
     if path == '/api/voice/transcribe':
         return 6 * 1024 * 1024  # A two-minute recording (live_voice.MAX_AUDIO) in base64 and JSON.
+    if path in REPORT_PATHS:
+        return 16 * 1024
     if path.startswith('/coach-api/'):
         return 8192 if path.endswith('/generate') else 128 * 1024
     if re.fullmatch(r'/api/(?:drill(?:/status)?|session|interview|plan(?:/next)?|voice(?:/status)?)', path):
@@ -233,6 +240,7 @@ class WorkspaceHTTPServer(ThreadingHTTPServer):
         self.ready_timeout = setting(environment, 'WSP_READY_TIMEOUT', 15, minimum=0, maximum=90)
         self.drain_timeout = setting(environment, 'WSP_DRAIN_TIMEOUT', 10, minimum=0, maximum=20)
         self.readiness = {}
+        self.reports = None  # A ReportStore once main() picks the reports file.
         self.draining = Event()
         self.active = Condition()
         self.active_sockets = set()
@@ -412,7 +420,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.slot_admitted:
                 self.server.slots.release()
             if path.startswith(('/api/', '/coach-api/', '/_internal/')):
-                known = path in PAID_ROUTES or path in {'/api/import', '/api/job-watch', '/_internal/ai-admission'}
+                known = path in PAID_ROUTES or path in REPORT_PATHS or path in {'/api/import', '/api/job-watch', '/_internal/ai-admission'}
                 route = path if known else '/coach-api/other' if path.startswith('/coach-api/') else '/api/other'
                 print(json.dumps({'id': self.request_id, 'route': route, 'status': self.response_status,
                                   'ms': round((time.monotonic() - started) * 1000, 1), 'provider': self.provider,
@@ -653,6 +661,38 @@ class Handler(BaseHTTPRequestHandler):
                 watcher.join(timeout=.3)
             upstream.close()
 
+    def admit(self, weight):
+        forwarded = self.headers.get('X-Forwarded-For', '') if len(self.headers.get_all('X-Forwarded-For', [])) <= 1 else ''
+        ip = trusted_ip(self.client_address[0], forwarded, self.server.controls.trusted_proxies)
+        return self.server.controls.admit(ip, weight, hosted=bool(self.server.public_origin), owner=self.owner())
+
+    def owner(self):
+        return self.headers.get('X-WSP-Owner', '') if len(self.headers.get_all('X-WSP-Owner', [])) == 1 else ''
+
+    def report(self, path):
+        store = self.server.reports
+        if self.command == 'GET' and path == '/api/reports':
+            # The owner's inbox: open on this computer; hosted, only with the owner key.
+            key = self.server.controls.owner
+            if self.server.public_origin and not (key and hmac.compare_digest(sha256(self.owner().encode()).digest(), sha256(key.encode()).digest())):
+                return self.error(403, 'Only the owner may read reports.')
+            return self.respond(200, json.dumps({'reports': store.recent() if store else []}, ensure_ascii=False).encode())
+        if self.command != 'POST' or self.headers.get('Content-Type', '').split(';')[0] != 'application/json':
+            return self.error(405, 'Method not allowed.')
+        status, retry = self.admit(0)  # A report costs no AI budget but shares the per-IP limit.
+        if status != 200:
+            return self.admission_error(status, retry)
+        if not store:  # Hosted without WSP_REPORTS_FILE: say so rather than keep reports a restart erases.
+            return self.respond(503, b'{"status":"retryable","code":"provider_failure"}')
+        try:
+            report = parse_report(self.request_body, self.headers.get('User-Agent', ''))
+        except (ValueError, UnicodeError):
+            return self.respond(400, b'{"status":"rejected","code":"validation"}')
+        outcome, received = store.add(report)
+        if outcome == 'full':
+            return self.respond(503, b'{"status":"retryable","code":"provider_failure"}')
+        self.respond(201 if outcome == 'accepted' else 409, json.dumps({'status': outcome, 'acceptedAt': received}).encode())
+
     def route(self, path):
         if path == '/_internal/ai-admission':
             return self.internal_admission()
@@ -679,20 +719,19 @@ class Handler(BaseHTTPRequestHandler):
                 if not self.server.controls.ai_slots.acquire(blocking=False):
                     return self.admission_error(503, 1)
                 self.ai_admitted = True
-                forwarded = self.headers.get('X-Forwarded-For', '') if len(self.headers.get_all('X-Forwarded-For', [])) <= 1 else ''
-                ip = trusted_ip(self.client_address[0], forwarded, self.server.controls.trusted_proxies)
-                owner = self.headers.get('X-WSP-Owner', '') if len(self.headers.get_all('X-WSP-Owner', [])) == 1 else ''
-                status, retry = self.server.controls.admit(ip, weight, hosted=bool(self.server.public_origin), owner=owner)
+                status, retry = self.admit(weight)
                 if status != 200:
                     return self.admission_error(status, retry)
         if path in {'/coach-api/live/session', '/coach-api/live/delegate'}:
             return self.live(path.rsplit('/', 1)[1])
         if path in {'/api/voice', '/api/voice/status', '/api/voice/transcribe'}:
             return self.audio(path)
+        if path in REPORT_PATHS:
+            return self.report(path)
         if path == '/version' and self.command in {'GET', 'HEAD'}:
             return self.proxy(self.server.interview_port)
         if path.startswith('/coach-api/'):
-            if not re.fullmatch(r'/coach-api/(?:coach(?:/[a-z-]+)?|books(?:/[A-Za-z0-9:._/-]+)?|study-playlists/(?:status|generate)|question-reports)', path):
+            if not re.fullmatch(r'/coach-api/(?:coach(?:/[a-z-]+)?|books(?:/[A-Za-z0-9:._/-]+)?|study-playlists/(?:status|generate))', path):
                 return self.error(404, 'Unknown Coach endpoint.')
             return self.proxy(self.server.coach_port, self.path.replace('/coach-api/', '/api/', 1))
         if re.fullmatch(r'/api/(?:drill(?:/status)?|session|interview|plan(?:/next)?)', path):
@@ -760,6 +799,9 @@ if __name__ == '__main__':
     server.backend_port = args.backend_port
     server.coach_port = args.coach_port
     server.interview_port = args.interview_port
+    # Reports need a file that outlives a restart: hosted, only where WSP_REPORTS_FILE points (a disk).
+    reports_file = os.environ.get('WSP_REPORTS_FILE') or (None if origin else str(PROJECT / '.private' / 'reports.jsonl'))
+    server.reports = reports_file and ReportStore(Path(reports_file))
     print(f'WSP workspace: {origin or f"http://{args.host}:{args.port}"}/', flush=True)
     def stop(signum, _frame):
         raise SystemExit(128 + signum)
