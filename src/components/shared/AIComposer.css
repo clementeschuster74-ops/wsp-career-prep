@@ -75,8 +75,8 @@
 .wsp-composer-controls .wsp-composer-send {
   border: 1px solid var(--color-card-border-hover);
 }
-/* Send: the one solid Bankers' Green control. End voice in its place is solid Ink, as a call's
-   hang-up is neutral (a second green would read as "send"). */
+/* Send: the one solid brand (Prep Cyan) control. End voice in its place is solid Ink, as a call's
+   hang-up is neutral (a second brand fill would read as "send"). */
 .wsp-composer-controls .wsp-composer-send:not(:disabled) {
   border: 1px solid var(--color-brand);
   background: var(--color-brand);
