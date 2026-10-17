@@ -48,6 +48,11 @@
 
   --color-brand: #06709e;
   --color-brand-soft: #e3f1f8;
+  /* The voice orb: the brand cyan, deep where it is lit to pale at the rim (Orb.css). */
+  --orb-1: #06709e;
+  --orb-2: #0a89c4;
+  --orb-3: #5cc0ee;
+  --orb-4: #e3f1f8;
   --color-focus: #06709e;
   /* A study concept the quick check found shaky: 4.5:1 or more on surfaces, for its icon and text. */
   --color-shaky: #8a5a12;
@@ -109,6 +114,10 @@
   --color-status: #d3d9de;
   --color-brand: #86d3f7;
   --color-brand-soft: #12354a;
+  --orb-1: #0a89c4;
+  --orb-2: #2fa6df;
+  --orb-3: #86d3f7;
+  --orb-4: #cfeefc;
   --color-focus: #86d3f7;
   --color-shaky: #e0a42c;
   --color-weak: #f0756d;
