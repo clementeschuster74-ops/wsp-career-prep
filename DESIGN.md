@@ -391,11 +391,15 @@ Refined and restrained.
   "AI Coach / Chat", or "AI Coach / Sessions /" the type as a small Prep Cyan Soft chip
   (Study or Mock) and the page (truncating). Back returns to the start screen on the same place
   and type. On phones "AI Coach" drops out and the chip shows only its icon.
-- **Tabs** (Questions): medium-weight text tabs on a hairline baseline; selected is Ink Strong over
-  a 2px Prep Cyan underline that slides between tabs, unselected is Muted. Paper LBO is a tab like
-  the rest: the tool fills the page under the same title and tabs. Below 481px All questions and My
-  questions read "All" and "Mine" so the tabs fit one line from 320px. [Placeholder: the Drills tab
-  and the Brain Teasers tab join the tabs: in progress.]
+- **Tabs** (Questions): Drills, All questions, My questions, Sets, Paper LBO, Brain Teasers:
+  medium-weight text tabs on a hairline baseline; selected is Ink Strong over a 2px Prep Cyan
+  underline that slides between tabs, unselected is Muted. Paper LBO and Brain Teasers fill the
+  page under the same title and tabs. Below 481px they read All, Mine, LBO and Teasers so the six
+  fit one line from 320px.
+- **Drills** (`src/components/questions/Drills.tsx`): a row per category, its Core and Depth status
+  with a thin bar, one action per set (Start, Continue or Review; the one the student should do
+  next is primary) and Redo Shaky only when something is Shaky; Study by topic opens one category
+  at a time, each topic with its concepts-understood meter, Study and one overflow menu.
 - **Empty lists** (no sets, no questions of your own, an empty set): `EmptyList`, a centred 15px
   semibold heading, one Card Body line on how to fill it, and its one primary action.
 - **Dialogs** (a note, Confirm, Report a problem, a set, your own question): `DialogCard` in
@@ -409,14 +413,19 @@ metadata line of icon plus label pairs (frequency in ink, difficulty with its co
 score with its band dot, read-only, and the "N wordings" control), and quiet 20px icon toggles
 (crown, star, triangle) plus an open chevron on the right, in 44px round hit areas, level with the
 prompt's first line. The whole row reveals the answer inline; the
-chevron opens the question. Rows are separated by hairlines, not boxed.
+chevron opens the question. Hover is a rounded Row Tint; an open row and its answer become one
+rounded Surface card; between rows, inset hairlines hide next to a hovered or open row.
 
 ### Study card (signature)
 
 A question's own page (QuestionDetail): above it, a quiet "‹ Questions" back link, with
-Filters and Contents on the right (icons only on phones). [Placeholder: the fixed
-question card frame, the note panel and the sealed-drill bar are in progress; see Rules from the
-2026-10-17 review.] The card, a 16px-radius Surface with a soft two-layer lift, one centered column up to 780px wide, reads top to bottom:
+Filters and Contents on the right (icons only on phones). In a sealed drill the bar reads "Back
+to <where it came from>" and the set with its place ("Core Accounting · 3 of 14"), and Filters and
+Contents leave. The card has one fixed height (`--question-card-h`): its top row stays one line, the
+question or answer scrolls inside with a soft fade, and the actions and Back / Next are pinned, so
+nothing moves between questions, on reveal or with a note. The last result is a chip in the top
+row ("Almost There last time", its takeaway in the tooltip); a note is a Note chip that opens the
+note panel: a side sheet from 900px, a bottom sheet below, saving as you type. The card, a 16px-radius Surface with a soft two-layer lift, one centered column up to 780px wide, reads top to bottom:
 
 - **Top row**: a muted breadcrumb, Topic / Section / **ID** (the section truncates first), then
   the difficulty. No score: it isn't what the student needs while studying the card.
@@ -641,8 +650,8 @@ The student's review of the merged app set these. They apply to every surface.
   puts many facts on one screen; a list page puts its filters, tabs and rows within reach of one
   another.
 - **Lists are rounded rows**, not boxed cards and not ruled-off lines: full-width rows with rounded
-  hover and selected fills, as in Home's checklists, Weak spots and Mock interviews. The Question
-  Row (below, still hairline-separated) is being brought in line: in progress.
+  hover and selected fills, as in Home's checklists, Weak spots, Mock interviews and the Question
+  Row, where an open row and its answer read as one card.
 - **Results are bands, never numbers.** A question's result is Shaky, Almost There or Nailed It
   (Not Drilled before a first try); the score trend, the mock cards ("Last: Almost There"), Home's
   mock history (Passed or Not passed, else a band on average) and each question of a mock use the

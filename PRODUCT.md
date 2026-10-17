@@ -56,9 +56,12 @@ Six-item sidebar (`src/data/nav.ts`), with New conversation, Search, Pinned and 
   topic. **Your path** (`/home/path`) opens the five stages (Your Story, Core Technicals, Depth,
   Behavioral Stories, Mock Interviews) with their checklists, and **Achievements**
   (`/home/achievements`) lists every badge.
-- **Questions**: browse questions by topic with multi-select filters, Weak / Starred / Mastered,
-  drill any question. Questions never asked for the role are hidden until "Show Them".
-  [Placeholder: Drills tab and sealed drills (Core, Depth, Redo Shaky): in progress.]
+- **Questions**: opens on **Drills**: each category with its Core (always asked) and Depth (often
+  asked) sets, Redo Shaky, and its study topics (Drill These Questions, Extra Practice). A drill is
+  sealed: it steps through its set in a fixed order, says where it came from, and ends with a short
+  summary. All questions browses by topic with multi-select filters and Weak / Starred / Mastered;
+  questions never asked for the role stay hidden until "Show Them". Brain Teasers (daily games) is
+  a tab here too.
 - **AI Coach**: one AI workspace with a Chat | Study switch: Chat (open coaching) and Study, whose
   picker starts a Study session (tutored concept sessions) or a Mock interview (realistic, no
   coaching until the end; standard interviews plus a Coffee chat and a Resume story).
