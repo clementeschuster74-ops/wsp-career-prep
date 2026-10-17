@@ -15,7 +15,7 @@ import {
 } from './MetaIcons'
 import { AnswerText } from './AnswerText'
 
-// The whole row shows its answer inline (tinted while open); its wordings open under the question.
+// The whole row shows its answer inline (open, row and answer are one card); its wordings open under the question.
 // The crown and triangle tag it Mastered or Weak (the student's call; its score, shown read-only,
 // comes only from drills), the star saves it and the arrow opens the question's page.
 export function QuestionRow({
@@ -61,6 +61,12 @@ export function QuestionRow({
 
   return (
     <li
+      data-open={quickOpen || undefined}
+      // Open, the header and its answer are one card; closed, only the hover tints the row
+      className={cn(
+        'rounded-xl border border-transparent transition-colors',
+        quickOpen && 'border-card-border bg-surface',
+      )}
       onKeyDown={(event) => {
         if (quickOpen && event.key === 'Escape') {
           event.stopPropagation()
@@ -70,8 +76,8 @@ export function QuestionRow({
     >
       <div
         className={cn(
-          'question-row-main relative flex items-center gap-1 px-3 transition-colors hover:bg-row',
-          quickOpen && 'bg-tab',
+          'question-row-main relative flex items-center gap-1 rounded-xl px-3 transition-colors',
+          !quickOpen && 'hover:bg-row',
         )}
       >
         <div className="question-row-summary mr-2 min-w-0 flex-1 py-5">
@@ -82,7 +88,7 @@ export function QuestionRow({
             aria-expanded={quickOpen}
             aria-controls={panelId}
             onClick={() => onQuickToggle(!quickOpen)}
-            className="flex w-full items-start gap-3 text-left after:absolute after:inset-0"
+            className="flex w-full items-start gap-3 text-left after:absolute after:inset-0 after:rounded-xl"
           >
             {/* Permanent number, the same under any filter */}
             <span className="mt-[2.5px] w-[62px] shrink-0 text-[12px] font-medium whitespace-nowrap text-muted tabular-nums">
@@ -196,7 +202,7 @@ export function QuestionRow({
         className="answer-reveal"
       >
         <div className="answer-reveal-body">
-          <div className="question-row-answer mr-3 mb-6 ml-[87px] max-w-[60ch] pt-3">
+          <div className="question-row-answer mr-3 mb-4 ml-[87px] max-w-[60ch] pt-3">
             <p className="mb-2 text-[12px] font-medium text-muted">Ideal answer</p>
             <AnswerText text={x.a} className="text-[15px] leading-relaxed text-ink" />
             {note && (

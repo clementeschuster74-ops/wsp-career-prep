@@ -25,7 +25,7 @@ export function YourList({
 }) {
   const progress = useProgress()
   return (
-    <ul aria-label={label} className="mt-5 divide-y divide-card-border border-y border-card-border">
+    <ul aria-label={label} className="question-list mt-5">
       {questions.map((x) => (
         <QuestionRow
           key={x.id}
