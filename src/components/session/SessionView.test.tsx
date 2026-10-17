@@ -2,6 +2,8 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { conversationById, recordSessionConcept, resetProgress } from '@/data/progress'
 import { syllabusFor } from '@/data/syllabus'
+import { drillQuestions } from '@/data/drillOrder'
+import { currentRole } from '@/lib/role'
 import { SessionView } from './SessionView'
 
 // A fake tutor standing in for server/session.ts: opens on the first concept, then marks it
@@ -494,4 +496,17 @@ test('a fresh turn after reset starts a new saved conversation without restoring
     fromDrill: null,
   })
   expect(screen.getByText('First answer')).toBeInTheDocument()
+})
+
+test("a study session offers a drill on its topic's questions, returning to the session", async () => {
+  const user = userEvent.setup()
+  const [first] = drillQuestions(currentRole(), 'Accounting', 'acc-fs-3')
+  const n = drillQuestions(currentRole(), 'Accounting', 'acc-fs-3').length
+  expect(n).toBeGreaterThan(1)
+  render(<SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} onOpenLesson={() => {}} />)
+  await user.click(screen.getByRole('button', { name: `Drill ${n} Questions` }))
+  expect(window.location.pathname).toBe(`/questions/${first.number}`)
+  const params = new URLSearchParams(window.location.search)
+  expect(params.get('set')).toBe('lesson:accounting:acc-fs-3')
+  expect(params.get('from')).toBe('/sessions/acc-fs-3')
 })

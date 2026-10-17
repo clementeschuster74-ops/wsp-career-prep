@@ -53,6 +53,7 @@ import { findLesson } from '@/data/sessions'
 import { openCoach } from '@/lib/coachBridge'
 import { useDismiss } from '@/lib/dismiss'
 import { loadDrillMode, type DrillMode } from '@/lib/drillMode'
+import { runSummary, type Run } from '@/lib/run'
 import { exit, play } from '@/lib/motion'
 import { cn, normalize } from '@/lib/utils'
 import { ActionMenu } from '@/components/shared/ActionMenu'
@@ -93,25 +94,8 @@ export type Browsing = {
 // the session ("Study the concepts").
 const SHOW_SESSIONS = false
 
-export function QuestionDetail({
-  autoDrill = false,
-  list,
-  index,
-  browsing,
-  topic,
-  listFor,
-  onSwitch,
-  onShowAll,
-  chapterOf,
-  onGo,
-  onBack,
-  onTopic,
-  onOpenLesson,
-}: {
-  // Open with the Coach's drill already started (a ?drill=1 link from Progress or a study plan).
-  autoDrill?: boolean
-  list: Question[]
-  index: number
+// The Question Bank's list around the question: its filters and Contents, a way back to the list.
+export type Bank = {
   browsing: Browsing
   // The topic being browsed (or "My questions"), the same filters applied to any topic, and a way
   // to open a question from another topic (which then becomes the list being browsed).
@@ -120,11 +104,40 @@ export function QuestionDetail({
   onSwitch: (topic: Chapter, question: Question) => void
   // Drops the filters but stays on this question; absent when nothing is filtered.
   onShowAll?: () => void
-  chapterOf: (q: Question) => string
-  onGo: (index: number) => void
   onBack: () => void
   // All questions in the open question's topic, from the breadcrumb.
   onTopic: () => void
+}
+
+// A sealed drill has none of that: the question is limited to its set (`list`, in the order it
+// started in), named here, with Back to where it was opened and a Finish after the last question.
+export type Sealed = {
+  name: string
+  // Where Back and Finish return to ("Drills", "Progress")
+  back: string
+  run: Run
+  onBack: () => void
+  onFinish: () => void
+}
+
+export function QuestionDetail({
+  autoDrill = false,
+  list,
+  index,
+  bank,
+  sealed,
+  chapterOf,
+  onGo,
+  onOpenLesson,
+}: {
+  // Open with the Coach's drill already started (a ?drill=1 link from Progress or a study plan).
+  autoDrill?: boolean
+  list: Question[]
+  index: number
+  bank?: Bank
+  sealed?: Sealed
+  chapterOf: (q: Question) => string
+  onGo: (index: number) => void
   onOpenLesson: (lessonId: string, from?: string) => void
 }) {
   const progress = useProgress()
@@ -204,6 +217,7 @@ export function QuestionDetail({
   }
   const tag = progress.tags[x.id]
   const [contentsOpen, setContentsOpen] = useState(false)
+  const [finishing, setFinishing] = useState(false)
   const wordingsId = useId()
   const prev = index > 0 ? list[index - 1] : undefined
   const next = index < list.length - 1 ? list[index + 1] : undefined
@@ -259,24 +273,38 @@ export function QuestionDetail({
         <div className="flex min-h-14 items-center gap-1 py-1.5">
           <button
             type="button"
-            onClick={onBack}
-            aria-label="Back to Questions"
+            onClick={sealed ? sealed.onBack : bank?.onBack}
+            aria-label={`Back to ${sealed ? sealed.back : 'Questions'}`}
             className="-ml-1.5 flex h-11 shrink-0 items-center gap-1.5 rounded-[10px] pr-3 pl-1.5 text-[13.5px] font-medium text-muted transition-colors hover:bg-row hover:text-ink-strong"
           >
             <ChevronLeft aria-hidden="true" className="size-4" strokeWidth={2} />
-            Questions
+            {sealed ? sealed.back : 'Questions'}
           </button>
-          <span className="flex-1" />
-          {/* Which list this is, and its filters, folded into one button */}
-          <FiltersMenu browsing={browsing} position={position} onShowAll={onShowAll} />
-          <button
-            type="button"
-            onClick={() => setContentsOpen(true)}
-            className="-mr-3 flex h-11 items-center gap-2 rounded-[10px] px-3 text-[13.5px] text-ink transition-colors hover:bg-row hover:text-ink-strong max-sm:min-w-11 max-sm:justify-center"
-          >
-            <ListOrdered aria-hidden="true" className="size-4" strokeWidth={2} />
-            <span className="max-sm:sr-only">Contents</span>
-          </button>
+          {sealed ? (
+            <p className="min-w-0 flex-1 truncate text-right text-[13.5px] font-medium text-ink-strong tabular-nums">
+              {sealed.name} · {position}
+            </p>
+          ) : (
+            <span className="flex-1" />
+          )}
+          {bank && (
+            <>
+              {/* Which list this is, and its filters, folded into one button */}
+              <FiltersMenu
+                browsing={bank.browsing}
+                position={position}
+                onShowAll={bank.onShowAll}
+              />
+              <button
+                type="button"
+                onClick={() => setContentsOpen(true)}
+                className="-mr-3 flex h-11 items-center gap-2 rounded-[10px] px-3 text-[13.5px] text-ink transition-colors hover:bg-row hover:text-ink-strong max-sm:min-w-11 max-sm:justify-center"
+              >
+                <ListOrdered aria-hidden="true" className="size-4" strokeWidth={2} />
+                <span className="max-sm:sr-only">Contents</span>
+              </button>
+            </>
+          )}
         </div>
 
         {/* The card reads top to bottom: where it sits, the question, the answer once revealed,
@@ -290,13 +318,17 @@ export function QuestionDetail({
             <nav aria-label="Breadcrumb" className="max-w-full min-w-0">
               <ol className="flex min-w-0 items-center gap-2">
                 <li className="shrink-0">
-                  <button
-                    type="button"
-                    onClick={onTopic}
-                    className="flex min-h-11 items-center underline-offset-2 hover:text-ink-strong hover:underline"
-                  >
-                    {chapterOf(x)}
-                  </button>
+                  {bank ? (
+                    <button
+                      type="button"
+                      onClick={bank.onTopic}
+                      className="flex min-h-11 items-center underline-offset-2 hover:text-ink-strong hover:underline"
+                    >
+                      {chapterOf(x)}
+                    </button>
+                  ) : (
+                    chapterOf(x)
+                  )}
                 </li>
                 {section && (
                   <>
@@ -505,7 +537,12 @@ export function QuestionDetail({
                   <CoachMark className="mark-icon size-[30px]" />
                 </button>
               </Tooltip>
-              <MoreMenu question={x} note={note} own={progress.mine[x.id]} onDeleted={onBack} />
+              <MoreMenu
+                question={x}
+                note={note}
+                own={progress.mine[x.id]}
+                onDeleted={() => (sealed ? sealed.onBack : bank?.onBack)?.()}
+              />
             </div>
           </div>
 
@@ -526,16 +563,27 @@ export function QuestionDetail({
             <span className="shrink-0 text-center text-[13px] whitespace-nowrap text-muted tabular-nums">
               {position}
             </span>
-            <button
-              type="button"
-              disabled={!next}
-              onClick={() => onGo(index + 1)}
-              aria-label={next ? `Next question: ${next.q}` : 'Next'}
-              className={cn(step, revealed && next ? brand : quiet, 'pr-3 pl-4')}
-            >
-              Next
-              <ArrowRight aria-hidden="true" className="size-4" strokeWidth={2} />
-            </button>
+            {/* A sealed drill ends here: Finish shows how it went and returns to where it began */}
+            {sealed && !next ? (
+              <button
+                type="button"
+                onClick={() => setFinishing(true)}
+                className={cn(step, brand, 'pr-4 pl-4')}
+              >
+                Finish
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={!next}
+                onClick={() => onGo(index + 1)}
+                aria-label={next ? `Next question: ${next.q}` : 'Next'}
+                className={cn(step, revealed && next ? brand : quiet, 'pr-3 pl-4')}
+              >
+                Next
+                <ArrowRight aria-hidden="true" className="size-4" strokeWidth={2} />
+              </button>
+            )}
           </nav>
           {/* The card's side edges are Back and Next too, for the pointer (the keyboard has the
               buttons above and the arrow keys) */}
@@ -584,16 +632,20 @@ export function QuestionDetail({
           </div>
         )}
 
-        {contentsOpen && (
+        {finishing && sealed && (
+          <FinishDialog sealed={sealed} onClose={() => setFinishing(false)} />
+        )}
+
+        {contentsOpen && bank && (
           <Contents
             list={list}
             index={index}
-            browsing={browsing}
-            topic={topic}
-            listFor={listFor}
+            browsing={bank.browsing}
+            topic={bank.topic}
+            listFor={bank.listFor}
             onSwitch={(t, q) => {
               setContentsOpen(false)
-              onSwitch(t, q)
+              bank.onSwitch(t, q)
             }}
             chapterOf={chapterOf}
             onPick={(i) => {
@@ -629,16 +681,50 @@ export function QuestionDetail({
             }
             // Another question picked in the panel: it opens here, the panel staying open. One
             // outside this list opens in its own topic, as from Contents.
-            onSwitchQuestion={(q) => {
-              const at = list.findIndex((y) => y.id === q.id)
-              if (at >= 0) onGo(at)
-              // The picker offers only the bank's questions, which each have a topic.
-              else onSwitch(chapterOf(q) as Chapter, q)
-            }}
+            // (None in a sealed drill, which stays on its set.)
+            onSwitchQuestion={
+              bank
+                ? (q) => {
+                    const at = list.findIndex((y) => y.id === q.id)
+                    if (at >= 0) onGo(at)
+                    // The picker offers only the bank's questions, which each have a topic.
+                    else bank.onSwitch(chapterOf(q) as Chapter, q)
+                  }
+                : undefined
+            }
           />
         </CoachPanel>
       )}
     </div>
+  )
+}
+
+// What a sealed drill came to when its last question is done: how many were drilled, how many came
+// up a band, how many are at Nailed It. Back returns to where the drill began.
+function FinishDialog({ sealed, onClose }: { sealed: Sealed; onClose: () => void }) {
+  const { drills } = useProgress()
+  const r = runSummary(sealed.run, drills)
+  const rows = [
+    ['Drilled', `${r.drilled} of ${r.total}`],
+    ['Came up a band', r.up],
+    ['Nailed It', r.nailed],
+  ]
+  return (
+    <DialogCard title={sealed.name} width={400} onClose={onClose}>
+      <dl className="mt-3 divide-y divide-card-border border-y border-card-border text-[14px]">
+        {rows.map(([label, value]) => (
+          <div key={label} className="flex min-h-11 items-center justify-between gap-4">
+            <dt className="text-card-body">{label}</dt>
+            <dd className="font-medium text-ink-strong tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-5 flex justify-end">
+        <button type="button" onClick={sealed.onFinish} className={cn(brandButton, 'px-5')}>
+          Back to {sealed.back}
+        </button>
+      </div>
+    </DialogCard>
   )
 }
 

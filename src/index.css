@@ -2474,8 +2474,8 @@ select {
   background: var(--color-card-border);
   transition: opacity var(--motion-feedback);
 }
-.question-list > li:is(:hover, [data-open]) + li::before,
-.question-list > li:is(:hover, [data-open])::before {
+.question-list > li:is(:has(.question-row-main:hover), [data-open]) + li::before,
+.question-list > li:is(:has(.question-row-main:hover), [data-open])::before {
   opacity: 0;
 }
 .question-row-summary > button:focus-visible {

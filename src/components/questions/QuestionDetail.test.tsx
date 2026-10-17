@@ -9,14 +9,16 @@ const renderWith = (lessons?: string[], number = 'ACC-5') => {
     <QuestionDetail
       list={[question]}
       index={0}
-      browsing={{ scope: 'Accounting', filters: [] }}
-      topic="Accounting"
-      listFor={() => [question]}
-      onSwitch={() => {}}
+      bank={{
+        browsing: { scope: 'Accounting', filters: [] },
+        topic: 'Accounting',
+        listFor: () => [question],
+        onSwitch: () => {},
+        onBack: () => {},
+        onTopic: () => {},
+      }}
       chapterOf={chapterOf}
       onGo={() => {}}
-      onBack={() => {}}
-      onTopic={() => {}}
       onOpenLesson={() => {}}
     />,
   )
@@ -67,14 +69,16 @@ const renderList = (onGo = vi.fn(), onTopic = vi.fn()) => {
     <QuestionDetail
       list={list}
       index={0}
-      browsing={{ scope: 'Accounting', filters: [] }}
-      topic="Accounting"
-      listFor={() => list}
-      onSwitch={() => {}}
+      bank={{
+        browsing: { scope: 'Accounting', filters: [] },
+        topic: 'Accounting',
+        listFor: () => list,
+        onSwitch: () => {},
+        onBack: () => {},
+        onTopic,
+      }}
       chapterOf={chapterOf}
       onGo={onGo}
-      onBack={() => {}}
-      onTopic={onTopic}
       onOpenLesson={() => {}}
     />,
   )
