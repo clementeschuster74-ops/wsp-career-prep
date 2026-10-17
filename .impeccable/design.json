@@ -4,44 +4,53 @@
   "title": "Design System: WSP Interview Prep",
   "extensions": {
     "colorMeta": {
-      "bankers-green": {
+      "prep-cyan": {
         "role": "primary",
-        "displayName": "Bankers' Green",
-        "canonical": "#236747",
+        "displayName": "Prep Cyan",
+        "canonical": "#06709e",
+        "dark": "#86d3f7",
         "tonalRamp": [
-          "oklch(15% 0.08 158)",
-          "oklch(25% 0.08 158)",
-          "oklch(35% 0.08 158)",
-          "oklch(45% 0.08 158)",
-          "oklch(58% 0.08 158)",
-          "oklch(70% 0.08 158)",
-          "oklch(83% 0.08 158)",
-          "oklch(95% 0.08 158)"
+          "oklch(15% 0.08 235)",
+          "oklch(25% 0.08 235)",
+          "oklch(35% 0.08 235)",
+          "oklch(45% 0.08 235)",
+          "oklch(58% 0.08 235)",
+          "oklch(70% 0.08 235)",
+          "oklch(83% 0.08 235)",
+          "oklch(95% 0.08 235)"
         ]
       },
-      "bankers-green-soft": {
+      "prep-cyan-soft": {
         "role": "primary",
-        "displayName": "Bankers' Green Soft",
-        "canonical": "#dfede4"
+        "displayName": "Prep Cyan Soft",
+        "canonical": "#e3f1f8",
+        "dark": "#12354a"
       },
       "progress-green": {
         "role": "primary",
         "displayName": "Progress Green",
-        "canonical": "#287d56"
+        "canonical": "#1f744c",
+        "dark": "#8cd6ab"
+      },
+      "progress-green-soft": {
+        "role": "primary",
+        "displayName": "Progress Green Soft",
+        "canonical": "#e3f1ea",
+        "dark": "#1d3a2c"
       },
       "page": {
         "role": "neutral",
         "displayName": "Paper",
-        "canonical": "#fafbfa",
+        "canonical": "#f6f8f9",
         "tonalRamp": [
-          "oklch(15% 0.008 155)",
-          "oklch(25% 0.008 155)",
-          "oklch(35% 0.008 155)",
-          "oklch(45% 0.008 155)",
-          "oklch(58% 0.008 155)",
-          "oklch(70% 0.008 155)",
-          "oklch(83% 0.008 155)",
-          "oklch(95% 0.008 155)"
+          "oklch(15% 0.006 250)",
+          "oklch(25% 0.006 250)",
+          "oklch(35% 0.006 250)",
+          "oklch(45% 0.006 250)",
+          "oklch(58% 0.006 250)",
+          "oklch(70% 0.006 250)",
+          "oklch(83% 0.006 250)",
+          "oklch(95% 0.006 250)"
         ]
       },
       "surface": {
@@ -52,17 +61,17 @@
       "sidebar": {
         "role": "neutral",
         "displayName": "Sidebar Wash",
-        "canonical": "#f1f4f2"
+        "canonical": "#ffffff"
       },
       "row": {
         "role": "neutral",
         "displayName": "Row Tint",
-        "canonical": "#edf2ef"
+        "canonical": "#eef1f4"
       },
       "tab": {
         "role": "neutral",
         "displayName": "Tab Tint",
-        "canonical": "#e7ece9"
+        "canonical": "#e6eaee"
       },
       "ink-strong": {
         "role": "neutral",
@@ -76,19 +85,19 @@
       },
       "muted": {
         "role": "neutral",
-        "displayName": "Muted Sage",
-        "canonical": "#606e65"
+        "displayName": "Muted Slate",
+        "canonical": "#58626b"
       },
       "card-border": {
         "role": "neutral",
         "displayName": "Hairline",
-        "canonical": "#dfe6e1"
+        "canonical": "#dfe3e7"
       },
       "control-border": {
         "role": "neutral",
         "displayName": "Control Border",
-        "canonical": "#7f8d84",
-        "dark": "#617669",
+        "canonical": "#76828c",
+        "dark": "#6b7783",
         "purpose": "Borders of form controls: search fields and filter buttons."
       },
       "level-easy": {
@@ -114,7 +123,7 @@
       },
       "headline": {
         "displayName": "Headline",
-        "purpose": "Workspace page titles with a green icon."
+        "purpose": "Workspace page titles with a cyan icon."
       },
       "title": {
         "displayName": "Title",
@@ -198,7 +207,7 @@
       "refersTo": "button-primary",
       "description": "Default primary action: a full pill (`primaryButton`).",
       "html": "<button class=\"ds-btn-primary\">Start drill</button>",
-      "css": ".ds-btn-primary{height:36px;padding:0 14px;border:0;border-radius:9999px;background:var(--color-ink-strong,#0f1318);color:var(--color-page,#fafbfa);font:500 12.5px/1 Inter,system-ui,sans-serif;transition:background-color 120ms}.ds-btn-primary:hover{background:var(--color-ink,#1f242b)}.ds-btn-primary:focus-visible{outline:2px solid var(--color-focus,#287d56);outline-offset:3px}"
+      "css": ".ds-btn-primary{height:36px;padding:0 14px;border:0;border-radius:9999px;background:var(--color-ink-strong,#0f1318);color:var(--color-page,#f6f8f9);font:500 12.5px/1 Inter,system-ui,sans-serif;transition:background-color 120ms}.ds-btn-primary:hover{background:var(--color-ink,#1f242b)}.ds-btn-primary:focus-visible{outline:2px solid var(--color-focus,#06709e);outline-offset:3px}"
     },
     {
       "name": "Brand Button",
@@ -206,7 +215,7 @@
       "refersTo": "button-brand",
       "description": "The key action in a flow, such as starting a mock interview: a full pill (`brandButton`).",
       "html": "<button class=\"ds-btn-brand\">Start interview</button>",
-      "css": ".ds-btn-brand{height:36px;padding:0 14px;border:0;border-radius:9999px;background:var(--color-brand,#236747);color:var(--color-page,#fafbfa);font:500 12.5px/1 Inter,system-ui,sans-serif}.ds-btn-brand:hover{filter:brightness(.95)}.ds-btn-brand:focus-visible{outline:2px solid var(--color-focus,#287d56);outline-offset:3px}"
+      "css": ".ds-btn-brand{height:36px;padding:0 14px;border:0;border-radius:9999px;background:var(--color-brand,#06709e);color:var(--color-page,#f6f8f9);font:500 12.5px/1 Inter,system-ui,sans-serif}.ds-btn-brand:hover{filter:brightness(.95)}.ds-btn-brand:focus-visible{outline:2px solid var(--color-focus,#06709e);outline-offset:3px}"
     },
     {
       "name": "Secondary Button",
@@ -214,7 +223,7 @@
       "refersTo": "button-secondary",
       "description": "Quiet outline action: a full pill (`secondaryButton`). Every filled and outlined text button in the app is a pill.",
       "html": "<button class=\"ds-btn-secondary\">Study the concept</button>",
-      "css": ".ds-btn-secondary{height:36px;padding:0 14px;border:1px solid var(--color-card-border-hover,#bdcdc2);border-radius:9999px;background:var(--color-surface,#fff);color:var(--color-ink,#1f242b);font:400 12.5px/1 Inter,system-ui,sans-serif;transition:background-color 120ms}.ds-btn-secondary:hover{background:var(--color-row,#edf2ef)}.ds-btn-secondary:focus-visible{outline:2px solid var(--color-focus,#287d56);outline-offset:3px}"
+      "css": ".ds-btn-secondary{height:36px;padding:0 14px;border:1px solid var(--color-card-border-hover,#c4cace);border-radius:9999px;background:var(--color-surface,#fff);color:var(--color-ink,#1f242b);font:400 12.5px/1 Inter,system-ui,sans-serif;transition:background-color 120ms}.ds-btn-secondary:hover{background:var(--color-row,#eef1f4)}.ds-btn-secondary:focus-visible{outline:2px solid var(--color-focus,#06709e);outline-offset:3px}"
     },
     {
       "name": "Search Field",
@@ -222,37 +231,37 @@
       "refersTo": "input-search",
       "description": "List search with icon.",
       "html": "<label class=\"ds-search\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><circle cx=\"11\" cy=\"11\" r=\"8\"/><path d=\"m21 21-4.3-4.3\"/></svg><input placeholder=\"Search all questions\"></label>",
-      "css": ".ds-search{display:flex;align-items:center;gap:6px;min-height:38px;width:340px;max-width:100%;padding-left:10px;border:1px solid var(--color-control-border,#7f8d84);border-radius:8px;background:var(--color-surface,#fff);color:var(--color-search-icon,#747474)}.ds-search:has(input:focus-visible){outline:2px solid var(--color-focus,#287d56);outline-offset:3px}.ds-search input{flex:1;min-width:0;border:0;background:transparent;outline:none;font:400 13px Inter,system-ui,sans-serif;color:var(--color-ink,#1f242b);caret-color:var(--color-brand,#236747)}"
+      "css": ".ds-search{display:flex;align-items:center;gap:6px;min-height:38px;width:340px;max-width:100%;padding-left:10px;border:1px solid var(--color-control-border,#76828c);border-radius:8px;background:var(--color-surface,#fff);color:var(--color-search-icon,#747474)}.ds-search:has(input:focus-visible){outline:2px solid var(--color-focus,#06709e);outline-offset:3px}.ds-search input{flex:1;min-width:0;border:0;background:transparent;outline:none;font:400 13px Inter,system-ui,sans-serif;color:var(--color-ink,#1f242b);caret-color:var(--color-brand,#06709e)}"
     },
     {
       "name": "Topic Chip",
       "kind": "chip",
       "refersTo": "chip-topic",
-      "description": "Topic filter; selected state uses Bankers' Green Soft.",
+      "description": "Topic filter; selected state uses Prep Cyan Soft.",
       "html": "<button class=\"ds-chip\">Valuation</button><button class=\"ds-chip\" aria-selected=\"true\">Accounting</button>",
-      "css": ".ds-chip{min-height:34px;padding:0 12px;margin-right:8px;border:1px solid transparent;border-radius:7px;background:var(--color-row,#edf2ef);color:var(--color-card-body,#5e6a63);font:400 12px Inter,system-ui,sans-serif}.ds-chip[aria-selected=true]{background:var(--color-brand-soft,#dfede4);color:var(--color-brand,#236747);border-color:var(--color-brand,#236747);font-weight:500}.ds-chip:focus-visible{outline:2px solid var(--color-focus,#287d56);outline-offset:3px}"
+      "css": ".ds-chip{min-height:34px;padding:0 12px;margin-right:8px;border:1px solid transparent;border-radius:7px;background:var(--color-row,#eef1f4);color:var(--color-card-body,#58626b);font:400 12px Inter,system-ui,sans-serif}.ds-chip[aria-selected=true]{background:var(--color-brand-soft,#e3f1f8);color:var(--color-brand,#06709e);border-color:var(--color-brand,#06709e);font-weight:500}.ds-chip:focus-visible{outline:2px solid var(--color-focus,#06709e);outline-offset:3px}"
     },
     {
       "name": "Sidebar Item",
       "kind": "nav",
       "refersTo": "nav-item-active",
-      "description": "Sidebar navigation row; active uses Bankers' Green.",
+      "description": "Sidebar navigation row; active uses Prep Cyan.",
       "html": "<nav class=\"ds-nav\"><a class=\"ds-nav-item\" aria-current=\"page\">Question Bank</a><a class=\"ds-nav-item\">AI Coach</a><a class=\"ds-nav-item\">Report Card</a></nav>",
-      "css": ".ds-nav{display:flex;flex-direction:column;gap:2px;width:220px;padding:8px;background:var(--color-sidebar,#f1f4f2)}.ds-nav-item{display:block;padding:9px 10px;border-radius:8px;color:var(--color-ink,#1f242b);font:400 13.5px Inter,system-ui,sans-serif;text-decoration:none;transition:background-color 120ms}.ds-nav-item:hover{background:var(--color-row,#edf2ef)}.ds-nav-item[aria-current=page]{background:var(--color-brand-soft,#dfede4);color:var(--color-brand,#236747);font-weight:600}"
+      "css": ".ds-nav{display:flex;flex-direction:column;gap:2px;width:220px;padding:8px;background:var(--color-sidebar,#ffffff)}.ds-nav-item{display:block;padding:9px 10px;border-radius:8px;color:var(--color-ink,#1f242b);font:400 13.5px Inter,system-ui,sans-serif;text-decoration:none;transition:background-color 120ms}.ds-nav-item:hover{background:var(--color-row,#eef1f4)}.ds-nav-item[aria-current=page]{background:var(--color-brand-soft,#e3f1f8);color:var(--color-brand,#06709e);font-weight:600}"
     },
     {
       "name": "Question Row",
       "kind": "custom",
       "description": "Signature list row: ID, prompt, metadata.",
-      "html": "<article class=\"ds-qrow\"><div class=\"ds-qid\">ACC-1</div><h3>Walk me through the three financial statements.</h3><p><span class=\"ds-dot\"></span>Easy \u00b7 Always asked \u00b7 Asked 5 ways</p></article>",
-      "css": ".ds-qrow{padding:18px 0;border-top:1px solid var(--color-card-border,#dfe6e1);font-family:Inter,system-ui,sans-serif;max-width:640px}.ds-qid{font:500 11.5px Inter,system-ui,sans-serif;letter-spacing:.08em;color:var(--color-muted,#606e65)}.ds-qrow h3{margin:6px 0;font:600 15px/1.4 Inter,system-ui,sans-serif;letter-spacing:-.015em;color:var(--color-ink-strong,#0f1318)}.ds-qrow p{margin:0;font:400 12px Inter,system-ui,sans-serif;color:var(--color-card-body,#5e6a63)}.ds-dot{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--color-level-easy,#3fb27f)}"
+      "html": "<article class=\"ds-qrow\"><div class=\"ds-qid\">ACC-1</div><h3>Walk me through the three financial statements.</h3><p><span class=\"ds-dot\"></span>Easy · Always asked · Asked 5 ways</p></article>",
+      "css": ".ds-qrow{padding:18px 0;border-top:1px solid var(--color-card-border,#dfe3e7);font-family:Inter,system-ui,sans-serif;max-width:640px}.ds-qid{font:500 11.5px Inter,system-ui,sans-serif;letter-spacing:.08em;color:var(--color-muted,#58626b)}.ds-qrow h3{margin:6px 0;font:600 15px/1.4 Inter,system-ui,sans-serif;letter-spacing:-.015em;color:var(--color-ink-strong,#0f1318)}.ds-qrow p{margin:0;font:400 12px Inter,system-ui,sans-serif;color:var(--color-card-body,#58626b)}.ds-dot{display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--color-level-easy,#3fb27f)}"
     }
   ],
   "narrative": {
     "northStar": "The Analyst's Desk",
     "overview": "Density is that of a working tool, not a marketing page: small, precise Inter type (mostly 12 to\n14px), hairline borders, rows separated by dividers rather than boxed into cards, and one 1120px\ncontent column inside generous fluid gutters. It reads as an official Wall Street Prep product:\ndirect, rigorous, calm, practical. Every color and component has a dark-theme twin of the same\nname, so both themes are first-class.",
     "keyCharacteristics": [
-      "Neutral paper and ink; green carries meaning (selection, progress, brand mark), never fills space.",
+      "Neutral paper and ink; cyan carries selection and the brand mark, green only progress; neither fills space.",
       "Flat at rest; depth comes from tonal steps (page, surface, row, tab), not shadows.",
       "Small, exact type with tight negative tracking on headings.",
       "Refined and restrained controls: gentle 6 to 12px corners, hairline borders.",
@@ -261,7 +270,7 @@
     "rules": [
       {
         "name": "The Highlighter Rule",
-        "body": "Bankers' Green marks what is selected, current or improving. It is never a large background fill or a decorative wash. If more than a sliver of a screen is green, something is wrong.",
+        "body": "Prep Cyan marks what is selected or current, and Progress Green marks what is done, understood, mastered or improving. Neither is a large background fill or a decorative wash; if more than a sliver of a screen is colored, something is wrong. Green never marks selection, links or the focus ring: those are cyan.",
         "section": "colors"
       },
       {
@@ -287,18 +296,18 @@
     ],
     "dos": [
       "**Do** use the `--color-*` tokens for every color so light and dark stay twins.",
-      "**Do** keep Bankers' Green for selection, progress and the brand mark (The Highlighter Rule).",
+      "**Do** keep Prep Cyan for selection and the brand mark, and Progress Green for progress only (The Highlighter Rule).",
       "**Do** keep surfaces flat at rest and use tone plus hairlines for structure.",
-      "**Do** keep every interactive target at least 44px on touch, with the 2px Progress Green focus ring visible, and honor `prefers-reduced-motion`.",
+      "**Do** keep every interactive target at least 44px on touch, with the 2px Prep Cyan focus ring visible, and honor `prefers-reduced-motion`.",
       "**Do** use the motion tokens and the shared indicator (see Motion). Motion communicates state and continuity, and never delays access to content.",
       "**Do** show the study states as Mastered | Weak, then Starred: Mastered and Weak are the two ends of one score (a single choice), Starred is a bookmark that combines with either. Flag reports a problem and is never a bookmark.",
       "**Do** design empty, loading, error, long-content, expanded and collapsed states, and check every change at 320px, 390px, tablet, laptop and large desktop and at 200% zoom with no horizontal overflow.",
       "**Do** keep dialogs focus-contained with Escape to close and focus restored afterwards; announce status changes to screen readers; never convey meaning by color alone."
     ],
     "donts": [
-      "**Don't** use the blue #0B8ECC from older WSP design notes; the brand color is Bankers' Green.",
+      "**Don't** use the old Bankers' Green (#236747) or the blue #0B8ECC from older WSP design notes; the brand color is Prep Cyan, and green means progress.",
       "**Don't** add a second typeface or decorative display type.",
-      "**Don't** add resting shadows, gradients or large green fills to panels and cards.",
+      "**Don't** add resting shadows, gradients or large colored fills to panels and cards.",
       "**Don't** restyle the difficulty colors or the Weak / Starred / Mastered / Flag states; their meanings are locked.",
       "**Don't** use glass, glows, bevels, bouncing or decorative animation, novelty AI visuals or generic chatbot styling.",
       "**Don't** show fake functionality: no attachment, browsing, model-selection or voice controls that don't work, and never imply Coach has question context when it doesn't."

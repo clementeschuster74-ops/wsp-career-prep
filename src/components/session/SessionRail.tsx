@@ -216,11 +216,13 @@ function ConceptMark({ state }: { state: SessionStatus | 'current' | 'not-starte
       viewBox="0 0 16 16"
       className={cn(
         'enter-fade mt-0.5 size-4 shrink-0',
-        state === 'understood' || state === 'current'
-          ? 'text-meter'
-          : state === 'shaky'
-            ? 'text-shaky'
-            : 'text-icon-faint',
+        state === 'understood'
+          ? 'text-progress'
+          : state === 'current'
+            ? 'text-brand'
+            : state === 'shaky'
+              ? 'text-shaky'
+              : 'text-icon-faint',
       )}
       role="img"
       aria-label={label}
