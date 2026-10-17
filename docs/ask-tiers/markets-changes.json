@@ -1,0 +1,402 @@
+[
+  {
+    "number": "MKT-51",
+    "role": "Corporate FP&A",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "FP&A interviews rarely ask for a stock pitch; low-importance role.",
+    "sources": []
+  },
+  {
+    "number": "MKT-84",
+    "role": "Corporate FP&A",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "Rate views are occasional in FP&A, not a standard question.",
+    "sources": []
+  },
+  {
+    "number": "MKT-51",
+    "role": "Restructuring",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "Restructuring screens on credit and distress, not equity pitches.",
+    "sources": []
+  },
+  {
+    "number": "MKT-159",
+    "role": "Restructuring",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "Follows the stock pitch, which is now sometimes for Restructuring.",
+    "sources": []
+  },
+  {
+    "number": "MKT-159",
+    "role": "Sales & Trading",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "S&T pitches are trade ideas; full valuation of a pitched stock is a deeper follow-up.",
+    "sources": []
+  },
+  {
+    "number": "MKT-158",
+    "role": "Sales & Trading",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "Variant view is equity-pitch language; S&T asks what is priced in (MKT-187).",
+    "sources": ["s12"]
+  },
+  {
+    "number": "MKT-266",
+    "role": "Sales & Trading",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "Price targets are equity research language; S&T trade ideas use entry and stop levels.",
+    "sources": ["s1"]
+  },
+  {
+    "number": "MKT-25",
+    "role": "Sales & Trading",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No S&T source cites the Sharpe ratio; it is a buy-side question.",
+    "sources": []
+  },
+  {
+    "number": "MKT-119",
+    "role": "Sales & Trading",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "Macaulay versus modified is a deeper follow-up to the duration staple (MKT-5).",
+    "sources": []
+  },
+  {
+    "number": "MKT-154",
+    "role": "Sales & Trading",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "Overlaps MKT-85 on curve shape; one of the pair is enough on the list.",
+    "sources": ["s18"]
+  },
+  {
+    "number": "MKT-308",
+    "role": "Restructuring",
+    "from": "always",
+    "to": "usually",
+    "reason": "One source; deep waterfall questions live in EV-44 and EV-139, so not every interview here.",
+    "sources": ["s17"]
+  },
+  {
+    "number": "MKT-308",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Distressed debt funds test priority; never was too strict for credit investors.",
+    "sources": ["s3"]
+  },
+  {
+    "number": "MKT-67",
+    "role": "Restructuring",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "Definitional follow-up; the covenant staples are MKT-7, MKT-8 and MKT-126.",
+    "sources": []
+  },
+  {
+    "number": "MKT-195",
+    "role": "Restructuring",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "Overlaps MKT-1 and MKT-8; a deeper follow-up rather than a standard question.",
+    "sources": []
+  },
+  {
+    "number": "MKT-239",
+    "role": "Restructuring",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "A specific covenant; fair game but not a standard Restructuring question.",
+    "sources": []
+  },
+  {
+    "number": "MKT-273",
+    "role": "Restructuring",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "Knowing what distressed funds do is useful context, not a usual question.",
+    "sources": []
+  },
+  {
+    "number": "MKT-40",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Leveraged finance and high yield desks can ask this; never was too strict.",
+    "sources": []
+  },
+  {
+    "number": "MKT-236",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Leveraged finance and high yield desks can ask this; never was too strict.",
+    "sources": []
+  },
+  {
+    "number": "MKT-319",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Leveraged finance and high yield desks can ask this; never was too strict.",
+    "sources": []
+  },
+  {
+    "number": "MKT-67",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Basic covenant vocabulary is fair game for credit sales and trading.",
+    "sources": []
+  },
+  {
+    "number": "MKT-226",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Credit and distressed funds compare lien and unsecured claims.",
+    "sources": ["s3"]
+  },
+  {
+    "number": "MKT-321",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Unrestricted subsidiaries drive liability management, a live credit fund topic.",
+    "sources": []
+  },
+  {
+    "number": "MKT-239",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Credit fund analysts read restricted payments baskets; fair game.",
+    "sources": []
+  },
+  {
+    "number": "MKT-309",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Holdco PIK notes are a leveraged finance product bankers structure.",
+    "sources": []
+  },
+  {
+    "number": "MKT-318",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Repricings are routine leveraged finance mandates for bankers.",
+    "sources": []
+  },
+  {
+    "number": "MKT-320",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Leveraged finance bankers negotiate EBITDA definitions in credit agreements.",
+    "sources": []
+  },
+  {
+    "number": "MKT-240",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Springing revolver covenants are standard in bank leveraged loan structuring.",
+    "sources": []
+  },
+  {
+    "number": "MKT-229",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Rate floors are standard loan terms leveraged finance bankers set.",
+    "sources": []
+  },
+  {
+    "number": "MKT-2",
+    "role": "Investment Banking",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No IB source cites coupon versus yield; MKT-3 covers the bond basics.",
+    "sources": []
+  },
+  {
+    "number": "MKT-46",
+    "role": "Hedge Fund / Equity Research",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No buy-side source cites IPO underpricing; ECM is a banking sub-area.",
+    "sources": []
+  },
+  {
+    "number": "MKT-145",
+    "role": "Hedge Fund / Equity Research",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No buy-side source cites follow-on reactions; fair game for ER, not usual.",
+    "sources": []
+  },
+  {
+    "number": "MKT-186",
+    "role": "Hedge Fund / Equity Research",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No buy-side source cites convertible issuance; a deeper follow-up.",
+    "sources": []
+  },
+  {
+    "number": "MKT-26",
+    "role": "Hedge Fund / Equity Research",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "Textbook EMH forms are rarely asked; MKT-53 tests the same idea practically.",
+    "sources": []
+  },
+  {
+    "number": "MKT-117",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Leveraged finance guide lists current yield among bond yield measures.",
+    "sources": ["s2"]
+  },
+  {
+    "number": "MKT-117",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Street of Walls hedge fund list includes a current yield calculation.",
+    "sources": ["s5"]
+  },
+  {
+    "number": "MKT-34",
+    "role": "Hedge Fund / Equity Research",
+    "from": "usually",
+    "to": "always",
+    "reason": "Market view is asked in almost every hedge fund screen.",
+    "sources": ["s5", "s10", "s20"]
+  },
+  {
+    "number": "MKT-84",
+    "role": "Sales & Trading",
+    "from": "usually",
+    "to": "always",
+    "reason": "Rate outlook cited by seven S&T and markets sources.",
+    "sources": ["s1", "s4", "s11", "s12", "s16", "s22", "s24"]
+  },
+  {
+    "number": "MKT-84",
+    "role": "Hedge Fund / Equity Research",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Hedge fund lists include fed funds, rate drivers and a rate forecast.",
+    "sources": ["s5", "s10"]
+  },
+  {
+    "number": "MKT-52",
+    "role": "Hedge Fund / Equity Research",
+    "from": "usually",
+    "to": "always",
+    "reason": "Risk and bear case pushback follows nearly every pitch.",
+    "sources": ["s9", "s10", "s12"]
+  },
+  {
+    "number": "MKT-51",
+    "role": "Sales & Trading",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "S&T guides list pitching a stock alongside trade ideas.",
+    "sources": ["s1", "s4"]
+  },
+  {
+    "number": "MKT-350",
+    "role": "Hedge Fund / Equity Research",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Position sizing is a standard pod shop follow-up to the pitch.",
+    "sources": ["s12", "s23"]
+  },
+  {
+    "number": "MKT-60",
+    "role": "Restructuring",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Restructuring lists ask for YTM on discounted bonds.",
+    "sources": ["s13", "s3"]
+  },
+  {
+    "number": "MKT-175",
+    "role": "Sales & Trading",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Gamma is the standard follow-up to delta in derivatives interviews.",
+    "sources": ["s1", "s21"]
+  },
+  {
+    "number": "MKT-189",
+    "role": "Sales & Trading",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Delta hedging is cited by two derivatives interview sources.",
+    "sources": ["s1", "s21"]
+  },
+  {
+    "number": "MKT-260",
+    "role": "Sales & Trading",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "FX and rate effects on the dollar are common S&T macro questions.",
+    "sources": ["s1", "s22", "s25"]
+  },
+  {
+    "number": "MKT-153",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Rates and valuation is a common market awareness follow-up.",
+    "sources": ["s7", "s22"]
+  },
+  {
+    "number": "MKT-153",
+    "role": "Private Equity",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Rates and valuation is a common market awareness follow-up.",
+    "sources": ["s7", "s22"]
+  },
+  {
+    "number": "MKT-151",
+    "role": "Private Equity",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Rates drive LBO financing; cited in PE market questions.",
+    "sources": ["s7", "s22"]
+  },
+  {
+    "number": "MKT-47",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "IPO pricing appears in both IPO and ECM interview lists.",
+    "sources": ["s14", "s15"]
+  },
+  {
+    "number": "MKT-142",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Greenshoe appears in both IPO and ECM interview lists.",
+    "sources": ["s14", "s15"]
+  }
+]

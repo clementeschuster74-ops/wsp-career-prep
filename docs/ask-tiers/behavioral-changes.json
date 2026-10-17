@@ -1,0 +1,258 @@
+[
+  {
+    "number": "BEH-6",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "The success story is one of the three core stories every candidate preps.",
+    "sources": ["s9", "s25"]
+  },
+  {
+    "number": "BEH-6",
+    "role": "Private Equity",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "The success story is one of the three core stories every candidate preps.",
+    "sources": []
+  },
+  {
+    "number": "BEH-6",
+    "role": "Restructuring",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "The success story is one of the three core stories every candidate preps.",
+    "sources": []
+  },
+  {
+    "number": "BEH-6",
+    "role": "Hedge Fund / Equity Research",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "The success story is one of the three core stories every candidate preps.",
+    "sources": []
+  },
+  {
+    "number": "BEH-6",
+    "role": "Corporate FP&A",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "The success story is one of the three core stories every candidate preps.",
+    "sources": ["s11", "s12"]
+  },
+  {
+    "number": "BEH-19",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Freeloading teammate prompt is cited in IB, S&T and hedge fund lists.",
+    "sources": ["s3", "s9"]
+  },
+  {
+    "number": "BEH-19",
+    "role": "Restructuring",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Freeloading teammate prompt is cited in IB, S&T and hedge fund lists.",
+    "sources": []
+  },
+  {
+    "number": "BEH-19",
+    "role": "Hedge Fund / Equity Research",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Freeloading teammate prompt is cited in IB, S&T and hedge fund lists.",
+    "sources": ["s14"]
+  },
+  {
+    "number": "BEH-19",
+    "role": "Sales & Trading",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Freeloading teammate prompt is cited in IB, S&T and hedge fund lists.",
+    "sources": ["s9"]
+  },
+  {
+    "number": "BEH-7",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Juggling competing deadlines appears in most banking and markets lists.",
+    "sources": ["s2", "s4", "s9"]
+  },
+  {
+    "number": "BEH-7",
+    "role": "Restructuring",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Juggling competing deadlines appears in most banking and markets lists.",
+    "sources": []
+  },
+  {
+    "number": "BEH-7",
+    "role": "Hedge Fund / Equity Research",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Juggling competing deadlines appears in most banking and markets lists.",
+    "sources": ["s14"]
+  },
+  {
+    "number": "BEH-7",
+    "role": "Sales & Trading",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Juggling competing deadlines appears in most banking and markets lists.",
+    "sources": ["s21"]
+  },
+  {
+    "number": "BEH-29",
+    "role": "Hedge Fund / Equity Research",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Listed verbatim among hedge fund behavioral questions.",
+    "sources": ["s14"]
+  },
+  {
+    "number": "BEH-55",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Feedback questions are cited as more likely than the plain weakness question.",
+    "sources": ["s4", "s9", "s10"]
+  },
+  {
+    "number": "BEH-55",
+    "role": "Restructuring",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Feedback questions are cited as more likely than the plain weakness question.",
+    "sources": []
+  },
+  {
+    "number": "BEH-55",
+    "role": "Corporate FP&A",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Feedback questions are cited as more likely than the plain weakness question.",
+    "sources": ["s11", "s24"]
+  },
+  {
+    "number": "BEH-69",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Commitment check cited in banking and hedge fund lists.",
+    "sources": ["s6", "s10"]
+  },
+  {
+    "number": "BEH-69",
+    "role": "Restructuring",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Commitment check cited in banking and hedge fund lists.",
+    "sources": []
+  },
+  {
+    "number": "BEH-69",
+    "role": "Hedge Fund / Equity Research",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Commitment check cited in banking and hedge fund lists.",
+    "sources": ["s14"]
+  },
+  {
+    "number": "BEH-27",
+    "role": "Restructuring",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "RX interviewers test whether you know what an RX banker does.",
+    "sources": ["s28"]
+  },
+  {
+    "number": "BEH-106",
+    "role": "Corporate FP&A",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Influencing decisions is core for FP&A; persuading clients is core in sales.",
+    "sources": ["s11", "s23"]
+  },
+  {
+    "number": "BEH-106",
+    "role": "Sales & Trading",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Influencing decisions is core for FP&A; persuading clients is core in sales.",
+    "sources": ["s21"]
+  },
+  {
+    "number": "BEH-60",
+    "role": "Corporate FP&A",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Pushing back on business leaders is a standard FP&A behavioral theme.",
+    "sources": ["s11", "s23"]
+  },
+  {
+    "number": "BEH-49",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "usually",
+    "reason": "S&T asks why this desk or product, the analog of why this group.",
+    "sources": ["s7"]
+  },
+  {
+    "number": "BEH-47",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "A project from the resume can realistically come up in S&T.",
+    "sources": []
+  },
+  {
+    "number": "BEH-96",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "S&T candidates with an investment club are asked about it.",
+    "sources": []
+  },
+  {
+    "number": "BEH-110",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Speed versus accuracy pressure from a senior is realistic outside banking.",
+    "sources": []
+  },
+  {
+    "number": "BEH-110",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Speed versus accuracy pressure from a senior is realistic outside banking.",
+    "sources": []
+  },
+  {
+    "number": "BEH-83",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Framed as staffer or manager, so it applies to corporate teams.",
+    "sources": []
+  },
+  {
+    "number": "BEH-141",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Close and budget season bring late-night stretches in FP&A too.",
+    "sources": []
+  },
+  {
+    "number": "BEH-147",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Conflicts of interest are realistic in restructuring advisory work.",
+    "sources": []
+  }
+]

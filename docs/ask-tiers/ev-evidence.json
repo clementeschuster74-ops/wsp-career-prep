@@ -1,0 +1,434 @@
+{
+  "sources": [
+    {
+      "id": "s1",
+      "title": "WSP: Enterprise value guide",
+      "url": "https://www.wallstreetprep.com/knowledge/enterprise-value/",
+      "roles": ["Investment Banking", "Private Equity", "Hedge Fund / Equity Research"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s2",
+      "title": "Mergers & Inquisitions: IB interview questions and answers",
+      "url": "https://mergersandinquisitions.com/investment-banking-interview-questions-and-answers/",
+      "roles": ["Investment Banking"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s3",
+      "title": "WSP: Restructuring interview technical questions",
+      "url": "https://www.wallstreetprep.com/knowledge/restructuring-interview-guide-technical-questions/",
+      "roles": ["Restructuring"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s4",
+      "title": "WSP: 25 private equity interview questions",
+      "url": "https://www.wallstreetprep.com/knowledge/25-private-equity-interview-questions-you-must-know/",
+      "roles": ["Private Equity"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s5",
+      "title": "IB Interview Questions: EV, equity value and the bridge",
+      "url": "https://ibinterviewquestions.com/prep/guides/valuation/enterprise-value-equity-value-and-the-bridge",
+      "roles": ["Investment Banking"],
+      "kind": "guide",
+      "access": "search snippet (fetch 403)"
+    },
+    {
+      "id": "s6",
+      "title": "Restructuring Interviews: Top 15 restructuring interview questions",
+      "url": "https://restructuringinterviews.com/pages/top-15-restructuring-interview-questions",
+      "roles": ["Restructuring"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s7",
+      "title": "CFI: Equity research interview questions",
+      "url": "https://corporatefinanceinstitute.com/resources/career/equity-research-interview-questions",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s8",
+      "title": "WSP: Treasury stock method",
+      "url": "https://www.wallstreetprep.com/knowledge/treasury-stock-method/",
+      "roles": ["Investment Banking", "Hedge Fund / Equity Research"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s9",
+      "title": "Mergers & Inquisitions: Restructuring investment banking",
+      "url": "https://mergersandinquisitions.com/restructuring-investment-banking/",
+      "roles": ["Restructuring"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s10",
+      "title": "Duke Economics: Sample finance interview questions (IB, Research, S&T, LevFin)",
+      "url": "https://econ.duke.edu/sites/econ.duke.edu/files/documents/Sample%20Interview%20Questions%20-%20Finance_0.pdf",
+      "roles": ["Investment Banking", "Hedge Fund / Equity Research", "Sales & Trading"],
+      "kind": "university career list",
+      "access": "fetched PDF"
+    },
+    {
+      "id": "s11",
+      "title": "Glassdoor: IB analyst interview reports (Truist, BMO, RBC, aggregated IBD)",
+      "url": "https://static.glassdoor.fr/Interview/analyst-ibd-interview-questions-SRCH_KO0,11_IP47.htm",
+      "roles": ["Investment Banking"],
+      "kind": "candidate reports",
+      "access": "search snippets"
+    },
+    {
+      "id": "s12",
+      "title": "WSO: IB interview question, what happens to EV when...",
+      "url": "https://www.wallstreetoasis.com/forums/ib-interview-question-what-happens-to-enterprise-value-when",
+      "roles": ["Investment Banking"],
+      "kind": "forum",
+      "access": "search snippet (fetch 403)"
+    },
+    {
+      "id": "s13",
+      "title": "WSO: Asked in interview, why P/E higher than EV/EBITDA",
+      "url": "https://www.wallstreetoasis.com/forum/investment-banking/asked-question-during-an-interview-why-pe-ratio-is-higher-than-evebitda",
+      "roles": ["Investment Banking"],
+      "kind": "forum",
+      "access": "search snippet"
+    },
+    {
+      "id": "s14",
+      "title": "DayTrading.com: 87+ IB interview questions",
+      "url": "https://www.daytrading.com/investment-banking-interview-questions",
+      "roles": ["Investment Banking"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s15",
+      "title": "WSO: FP&A interview questions",
+      "url": "https://www.wallstreetoasis.com/resources/interviews/fpa-interview-questions",
+      "roles": ["Corporate FP&A"],
+      "kind": "guide",
+      "access": "search snippet (fetch 403)"
+    },
+    {
+      "id": "s16",
+      "title": "WSO: Leveraged finance interview, what to prep",
+      "url": "https://www.wallstreetoasis.com/forums/leveraged-finance-interview-what-to-prep",
+      "roles": ["Investment Banking", "Private Equity"],
+      "kind": "forum",
+      "access": "search snippet"
+    },
+    {
+      "id": "s17",
+      "title": "Restructuring Interviews: Distressed debt interview questions",
+      "url": "https://restructuringinterviews.com/blogs/restructuring/distressed-debt-interview-questions",
+      "roles": ["Restructuring", "Hedge Fund / Equity Research"],
+      "kind": "guide",
+      "access": "search snippet"
+    },
+    {
+      "id": "s18",
+      "title": "WSO: Popular accounting/finance interview questions",
+      "url": "https://www.wallstreetoasis.com/forums/popular-accountingfinance-questions",
+      "roles": ["Investment Banking"],
+      "kind": "forum",
+      "access": "search snippet"
+    },
+    {
+      "id": "s19",
+      "title": "Glassdoor: Equity research associate interview reports",
+      "url": "https://static.glassdoor.com.br/Interview/equity-research-associate-interview-questions-SRCH_KO0,25_IP10.htm",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "candidate reports",
+      "access": "search snippet"
+    },
+    {
+      "id": "s20",
+      "title": "Financial Edge: Equity and enterprise value bridge",
+      "url": "https://www.fe.training/free-resources/valuation/equity-and-enterprise-value-bridge/",
+      "roles": ["Investment Banking"],
+      "kind": "guide",
+      "access": "search snippet"
+    },
+    {
+      "id": "s21",
+      "title": "IB Interview Questions: Unitranche, second lien, mezzanine beyond TLB (DCM)",
+      "url": "https://ibinterviewquestions.com/guides/debt-capital-markets/unitranche-second-lien-mezzanine-beyond-tlb",
+      "roles": ["Investment Banking", "Private Equity"],
+      "kind": "guide",
+      "access": "search snippet"
+    },
+    {
+      "id": "s22",
+      "title": "WSO: Non-controlling interests and equity investments",
+      "url": "https://www.wallstreetoasis.com/forum/investment-banking/non-controlling-interests-and-equity-investments",
+      "roles": ["Investment Banking"],
+      "kind": "forum",
+      "access": "search snippet"
+    },
+    {
+      "id": "s23",
+      "title": "WSO: Is cash a non-operating asset (cites M&I EV question)",
+      "url": "https://www.wallstreetoasis.com/forum/investment-banking/is-cash-a-non-operating-asset",
+      "roles": ["Investment Banking"],
+      "kind": "forum",
+      "access": "search snippet"
+    }
+  ],
+  "matches": {
+    "EV-1": {
+      "Investment Banking": ["s1", "s2", "s5", "s11", "s14", "s20"],
+      "Private Equity": ["s1"],
+      "Hedge Fund / Equity Research": ["s7", "s19"]
+    },
+    "EV-2": {
+      "Investment Banking": ["s5", "s11", "s14", "s20"]
+    },
+    "EV-23": {
+      "Investment Banking": ["s1", "s5", "s23"]
+    },
+    "EV-3": {
+      "Investment Banking": ["s1"],
+      "Hedge Fund / Equity Research": ["s7", "s19"]
+    },
+    "EV-24": {
+      "Investment Banking": ["s20", "s22"]
+    },
+    "EV-55": {
+      "Investment Banking": ["s20", "s22"]
+    },
+    "EV-52": {
+      "Investment Banking": ["s1"],
+      "Hedge Fund / Equity Research": ["s7"]
+    },
+    "EV-54": {
+      "Investment Banking": ["s13"],
+      "Hedge Fund / Equity Research": ["s7", "s19"]
+    },
+    "EV-123": {
+      "Investment Banking": ["s13"],
+      "Hedge Fund / Equity Research": ["s7"]
+    },
+    "EV-14": {
+      "Investment Banking": ["s14"]
+    },
+    "EV-94": {
+      "Investment Banking": ["s1"],
+      "Hedge Fund / Equity Research": ["s7"]
+    },
+    "EV-30": {
+      "Investment Banking": ["s5", "s23"]
+    },
+    "EV-97": {
+      "Investment Banking": ["s11"]
+    },
+    "EV-98": {
+      "Investment Banking": ["s23"]
+    },
+    "EV-4": {
+      "Investment Banking": ["s5"]
+    },
+    "EV-31": {
+      "Investment Banking": ["s5", "s8"],
+      "Hedge Fund / Equity Research": ["s8"]
+    },
+    "EV-15": {
+      "Investment Banking": ["s5"]
+    },
+    "EV-32": {
+      "Investment Banking": ["s8"]
+    },
+    "EV-57": {
+      "Investment Banking": ["s5", "s8"]
+    },
+    "EV-58": {
+      "Investment Banking": ["s5", "s8"]
+    },
+    "EV-128": {
+      "Investment Banking": ["s8"]
+    },
+    "EV-132": {
+      "Investment Banking": ["s5"]
+    },
+    "EV-5": {
+      "Investment Banking": ["s1", "s12"]
+    },
+    "EV-6": {
+      "Investment Banking": ["s2", "s11", "s12"]
+    },
+    "EV-7": {
+      "Investment Banking": ["s2", "s12"]
+    },
+    "EV-62": {
+      "Investment Banking": ["s2"]
+    },
+    "EV-37": {
+      "Investment Banking": ["s1"]
+    },
+    "EV-35": {
+      "Private Equity": ["s4"]
+    },
+    "EV-77": {
+      "Investment Banking": ["s12"]
+    },
+    "EV-8": {
+      "Investment Banking": ["s18"],
+      "Private Equity": ["s4"]
+    },
+    "EV-9": {
+      "Private Equity": ["s4"]
+    },
+    "EV-17": {
+      "Private Equity": ["s4"]
+    },
+    "EV-41": {
+      "Investment Banking": ["s2"],
+      "Hedge Fund / Equity Research": ["s7"],
+      "Corporate FP&A": ["s15"]
+    },
+    "EV-68": {
+      "Investment Banking": ["s2"],
+      "Corporate FP&A": ["s15"]
+    },
+    "EV-137": {
+      "Hedge Fund / Equity Research": ["s7"]
+    },
+    "EV-18": {
+      "Investment Banking": ["s14"],
+      "Corporate FP&A": ["s15"]
+    },
+    "EV-39": {
+      "Investment Banking": ["s10"],
+      "Private Equity": ["s4"],
+      "Restructuring": ["s6", "s9"]
+    },
+    "EV-40": {
+      "Investment Banking": ["s16"],
+      "Restructuring": ["s9"]
+    },
+    "EV-110": {
+      "Investment Banking": ["s16"],
+      "Private Equity": ["s16"]
+    },
+    "EV-111": {
+      "Private Equity": ["s4"]
+    },
+    "EV-10": {
+      "Investment Banking": ["s10"],
+      "Hedge Fund / Equity Research": ["s10"],
+      "Private Equity": ["s4"],
+      "Restructuring": ["s9", "s17"]
+    },
+    "EV-44": {
+      "Restructuring": ["s3", "s9"],
+      "Sales & Trading": ["s10"]
+    },
+    "EV-86": {
+      "Private Equity": ["s4"],
+      "Restructuring": ["s6"]
+    },
+    "EV-70": {
+      "Investment Banking": ["s10", "s16"],
+      "Private Equity": ["s4"]
+    },
+    "EV-71": {
+      "Investment Banking": ["s14", "s21"],
+      "Private Equity": ["s4", "s21"]
+    },
+    "EV-139": {
+      "Restructuring": ["s6", "s17"]
+    },
+    "EV-140": {
+      "Restructuring": ["s3", "s17"]
+    },
+    "EV-142": {
+      "Restructuring": ["s3"]
+    },
+    "EV-141": {
+      "Investment Banking": ["s21"],
+      "Private Equity": ["s21"]
+    },
+    "EV-113": {
+      "Private Equity": ["s21"]
+    },
+    "EV-143": {
+      "Investment Banking": ["s21"]
+    },
+    "EV-112": {
+      "Restructuring": ["s6"]
+    },
+    "EV-135": {
+      "Restructuring": ["s6"]
+    },
+    "EV-144": {
+      "Private Equity": ["s4"]
+    },
+    "EV-63": {
+      "Private Equity": ["s4"]
+    },
+    "EV-19": {
+      "Sales & Trading": ["s10"]
+    },
+    "EV-20": {
+      "Sales & Trading": ["s10"]
+    },
+    "EV-49": {
+      "Investment Banking": ["s10", "s14"],
+      "Sales & Trading": ["s10"]
+    }
+  },
+  "unmatched": [
+    {
+      "question": "Given EBITDA, a multiple and a senior secured plus unsecured debt stack, where would each tranche and the equity trade if Chapter 11 looks likely?",
+      "roles": ["Restructuring", "Hedge Fund / Equity Research"],
+      "sources": ["s6"],
+      "note": "EV-139 covers the waterfall but not the trading-price framing"
+    },
+    {
+      "question": "Unsecured notes due in a year are covered by liquidity but trade at 60. Why?",
+      "roles": ["Restructuring", "Hedge Fund / Equity Research"],
+      "sources": ["s6"],
+      "note": "Not in the bank"
+    },
+    {
+      "question": "Why would a company issue notes at a discount to face value?",
+      "roles": ["Investment Banking"],
+      "sources": ["s16"],
+      "note": "OID may be covered in cm-debt; not in EV bank"
+    },
+    {
+      "question": "How could a company raise more debt without increasing interest payments?",
+      "roles": ["Investment Banking"],
+      "sources": ["s16"],
+      "note": "Not in the bank"
+    },
+    {
+      "question": "If leverage and interest coverage are both 5x, what is the interest rate?",
+      "roles": ["Restructuring"],
+      "sources": ["s6"],
+      "note": "Close to ACC-215 in accounting; EV-39 only partially"
+    },
+    {
+      "question": "Rollover equity and sources and uses in an LBO capital structure",
+      "roles": ["Private Equity"],
+      "sources": ["s4"],
+      "note": "Belongs to the LBO bank"
+    },
+    {
+      "question": "How do credit ratings and structural rank affect a bond (LevFin topic list)",
+      "roles": ["Investment Banking", "Sales & Trading"],
+      "sources": ["s10"],
+      "note": "Structural subordination is MKT-225 in cm-debt"
+    }
+  ]
+}

@@ -44,7 +44,6 @@
   "MKT-179": { "quick": true, "seconds": 60 },
   "MKT-180": { "quick": true, "seconds": 30 },
   "MKT-109": { "quick": true, "seconds": 30 },
-  "MKT-297": { "quick": true, "seconds": 60 },
   "MKT-110": { "quick": true, "seconds": 30 },
   "MKT-298": { "quick": false, "seconds": 60 },
   "MKT-299": { "quick": true, "seconds": 60 },
@@ -55,10 +54,8 @@
   "MKT-372": { "quick": true, "seconds": 30 },
   "MKT-222": { "quick": true, "seconds": 30 },
   "MKT-373": { "quick": true, "seconds": 60 },
-  "MKT-302": { "quick": true, "seconds": 60 },
   "MKT-303": { "quick": false, "seconds": 60 },
   "MKT-39": { "quick": true, "seconds": 30 },
-  "MKT-112": { "quick": true, "seconds": 30 },
   "MKT-181": { "quick": true, "seconds": 30 },
   "MKT-113": { "quick": true, "seconds": 30 },
   "MKT-182": { "quick": true, "seconds": 30 },
@@ -76,6 +73,5 @@
   "MKT-378": { "quick": true, "seconds": 30 },
   "MKT-224": { "quick": true, "seconds": 30 },
   "MKT-381": { "quick": true, "seconds": 60 },
-  "MKT-382": { "quick": true, "seconds": 60 },
-  "MKT-383": { "quick": false, "seconds": 60 }
+  "MKT-382": { "quick": true, "seconds": 60 }
 }

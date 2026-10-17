@@ -1,0 +1,1293 @@
+[
+  {
+    "id": "bt-estimation-001",
+    "number": "BT-1",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "Before we do a specific one: how do you approach a market sizing question in general?",
+    "variants": [],
+    "a": "First, I'd clarify the scope: the geography, whether we're counting units or dollars, and the time period, per day or per year.\nThen I'd choose an approach. Top-down starts from the population, then the share that uses the product, then the usage rate. Bottom-up works from the supply side, so the number of outlets times their capacity.\nNext, I'd state round, defensible assumptions out loud and write them down, and do the math in round numbers.\nFinally, I'd sanity check the result against something I know, ideally with a second approach.\nThe interviewer cares more about a clear, logical structure than about landing the exact number.",
+    "keyPoints": [
+      "Clarify scope first: geography, units vs. dollars, time period",
+      "Pick top-down (demand) or bottom-up (supply) and say why",
+      "State round assumptions out loud; do round-number math",
+      "Sanity check, ideally with a second approach"
+    ],
+    "framework": [
+      "Clarify scope first: geography, units or dollars, and the time period.",
+      "Pick top-down or bottom-up and say why it fits this question.",
+      "State round assumptions out loud and do the math in round numbers.",
+      "Close with a sanity check, ideally from a second approach."
+    ],
+    "coachTip": "Spend your first sentence on scope, not numbers. Asking whether they want units or dollars, per day or per year, shows you won't solve the wrong problem.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-estimation-002",
+    "number": "BT-12",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "How many gas stations are there in the US?",
+    "variants": [],
+    "a": "I'd start on the demand side, then work out capacity per station.\nThere are about 330M people and about 250M cars in the US. A typical car fills up about once a week, so that's 250M fill-ups a week, or about 35M a day.\nOn capacity, a station has about 8 pumps. Each fill-up takes about 5 minutes, so a pump could do about 190 over a 16-hour day, or about 1,500 for the station. But pumps sit idle most of the day, busy maybe 15% of the time, so a station handles about 230 fill-ups a day.\nSo 35M divided by 230 is about 150,000 stations.\nThat gives roughly 130,000 to 160,000. The structure matters more than the exact figure.",
+    "keyPoints": [
+      "Demand: ~250M cars × one fill-up a week ≈ 35M a day",
+      "Capacity: 8 pumps × ~190 slots × ~15% busy ≈ 230 a day",
+      "Answer: roughly 130,000 to 160,000 stations",
+      "Watch out: pumps aren't busy all day; apply utilization"
+    ],
+    "framework": [
+      "Set up the structure: daily fill-up demand divided by fill-ups one station can handle.",
+      "Size demand from cars times one fill-up a week, converted to a daily figure.",
+      "Build station capacity from pumps, minutes per fill-up and how busy pumps really are.",
+      "Divide and give a range of roughly 130,000 to 160,000."
+    ],
+    "coachTip": "The step people skip is utilization. A pump isn't busy all 16 hours, and saying so before you divide is what makes the capacity number believable.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-estimation-003",
+    "number": "BT-13",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "How many golf balls fit in a school bus?",
+    "variants": [],
+    "a": "I'd estimate the bus volume, then divide by the space each ball takes up.\nThe interior is about 8 feet wide, 6 feet high and 35 feet long, so about 1,700 cubic feet. Take out about 10% for seats, and that leaves about 1,500 cubic feet.\nThere are 1,728 cubic inches in a cubic foot, so 1,500 times 1,728 is about 2.6M cubic inches.\nA golf ball is about 1.7 inches across, which is a volume of about 2.5 cubic inches. Random packing fills about 65% of the space, so each ball effectively takes up about 4 cubic inches.\nSo 2.6M divided by 4 is about 650,000.\nMy answer is roughly 500,000 to 700,000. The logic counts more than the exact number.",
+    "keyPoints": [
+      "Bus volume: ~8 × 6 × 35 ft, less seats ≈ 1,500 cubic ft",
+      "Convert: × 1,728 cubic inches per cubic ft ≈ 2.6M",
+      "Each ball takes ~4 cubic inches with ~65% packing",
+      "Answer: roughly 500,000–700,000"
+    ],
+    "framework": [
+      "Say the structure up front: bus volume divided by space per ball.",
+      "Estimate interior dimensions, subtract seats and convert to cubic inches.",
+      "Size one ball, then apply about 65% packing to get space per ball.",
+      "Divide and give a range of roughly 500,000 to 700,000."
+    ],
+    "coachTip": "Two adjustments separate a strong answer: taking out room for seats and applying a packing factor. Skip packing and each ball counts as 2.5 cubic inches instead of about 4, which inflates the total badly.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-estimation-004",
+    "number": "BT-14",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "How many piano tuners are there in Chicago?",
+    "variants": [],
+    "a": "Chicago has about 3M people. At 2.5 people per household, that's about 1.2M households.\nIf 1 in 20 households owns a piano, that's about 60,000 pianos. Add about 10,000 for schools, churches and venues, and we're at about 70,000.\nA piano gets tuned about once a year, so that's about 70,000 tunings a year.\nA tuner does about 4 tunings a day, travel included, over 250 working days, so about 1,000 a year.\nSo 70,000 divided by 1,000 is about 70.\nThat gives roughly 50 to 100 piano tuners.",
+    "keyPoints": [
+      "~3M people ÷ 2.5 per household ≈ 1.2M households",
+      "1 in 20 own a piano, plus institutions ≈ 70,000 pianos",
+      "One tuning a year; a tuner does ~1,000 a year",
+      "Answer: roughly 50–100 tuners"
+    ],
+    "framework": [
+      "Go from population to households, then to pianos, adding schools, churches and venues.",
+      "Turn pianos into tunings a year at about one tuning each.",
+      "Work out one tuner's annual capacity from tunings a day and working days.",
+      "Divide demand by capacity and give a range of 50 to 100."
+    ],
+    "coachTip": "This is the classic, so the interviewer knows the numbers. What they're watching is whether you remember institutional pianos and limit a tuner's day for travel time.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-estimation-005",
+    "number": "BT-28",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "How many barbers are there in New York City?",
+    "variants": [],
+    "a": "NYC has about 8.5M people, and about half are male, so about 4.2M men.\nIf men get a cut about every 5 weeks, that's about 10 a year, so 42M haircuts a year. I'd ignore women and salons, since the question is about barbers.\nA barber does about 12 cuts a day, at 30 minutes each plus gaps, over 250 days, so about 3,000 a year.\nSo 42M divided by 3,000 is about 14,000.\nThat gives roughly 10,000 to 15,000 barbers. You want to say your assumptions clearly, because the interviewer cares about the structure.",
+    "keyPoints": [
+      "~4.2M men × ~10 cuts a year ≈ 42M haircuts",
+      "A barber does ~12 a day × 250 days ≈ 3,000 a year",
+      "Answer: roughly 10,000–15,000 barbers",
+      "Watch out: scope to barbers; leave out salons and women's cuts"
+    ],
+    "framework": [
+      "Scope it: barbers, so count men's haircuts and leave out salons.",
+      "Size demand from men in the city times cuts a year.",
+      "Estimate one barber's annual capacity from cuts a day and working days.",
+      "Divide and land on roughly 10,000 to 15,000."
+    ],
+    "coachTip": "Scope is the trap here. Say early that you're counting men's barber cuts and leaving out salons, so your demand number matches the question.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-estimation-006",
+    "number": "BT-60",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "How many cups of coffee does a large national coffee chain sell per day in the US?",
+    "variants": [],
+    "a": "I'd go supply side: stores times drinks per store.\nI'll assume about 15,000 US locations. That's an assumption I'd state and let the interviewer adjust.\nA store is open about 15 hours and is busy in the morning. Say it averages about 35 drinks an hour, so about 500 a day.\nThen 15,000 times 500 is about 7.5M drinks a day.\nAs a sanity check, that's about 1 drink per 45 Americans per day, which seems plausible for the market leader.\nSo roughly 7 to 8 million cups a day.",
+    "keyPoints": [
+      "Supply side: stores × drinks per store",
+      "~15,000 stores × ~500 drinks a day",
+      "Answer: roughly 7–8 million cups a day",
+      "Sanity check: ~1 drink per 45 Americans a day"
+    ],
+    "framework": [
+      "Choose the supply side: stores times drinks per store.",
+      "State the store count as an assumption the interviewer can change.",
+      "Build drinks per store from hours open and an average hourly rate.",
+      "Multiply, then sanity check against drinks per American per day."
+    ],
+    "coachTip": "Call the store count an assumption and invite the interviewer to adjust it. The sanity check of one drink per 45 Americans a day is what makes the final number credible.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-estimation-007",
+    "number": "BT-61",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "What is the size of the US disposable diaper market in dollars?",
+    "variants": [],
+    "a": "There are about 3.6M US births a year, and most kids wear diapers until about age 2.5, so about 9M children are in diapers at any time.\nUsage falls from about 10 a day as a newborn to about 4 a day later on. Call it an average of about 6 a day, or about 2,200 a year.\nSo 9M times 2,200 is about 20B diapers a year.\nAt about $0.25 a diaper, that's about $5B.\nSo the answer is about $5B a year, plus a smaller adult incontinence market if they want that included. The structure matters more than the exact figure.",
+    "keyPoints": [
+      "~3.6M births a year × ~2.5 years ≈ 9M kids in diapers",
+      "~6 a day ≈ 2,200 a year each ≈ 20B diapers",
+      "× ~$0.25 each ≈ $5B a year",
+      "Mention adult incontinence as a separate add-on"
+    ],
+    "framework": [
+      "Size the users: annual births times years in diapers.",
+      "Set an average daily usage across ages and turn it into diapers a year.",
+      "Multiply to total diapers, then by price per diaper for dollars.",
+      "Close with the answer and flag adult incontinence as a separate market."
+    ],
+    "coachTip": "Average usage across ages instead of using newborn rates for everyone. Then mention adult incontinence as a separate add-on so you show you thought about scope.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-estimation-008",
+    "number": "BT-152",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "How many airplanes are in the sky over the US at any given moment?",
+    "variants": [],
+    "a": "US airlines carry about 2.5M passengers a day. At about 120 passengers per flight, that's about 20,000 commercial flights a day.\nThe average flight is about 2 hours, and most flying happens over about 18 hours of the day.\nSo the average number of commercial planes aloft is 20,000 times 2, divided by 18, which is about 2,200. The peak is higher, maybe 3,000 to 4,000.\nThen I'd add cargo, private and general aviation, which could roughly double the count at busy times.\nThat gives roughly 3,000 to 5,000 at a busy daytime moment. I'd explain the flights-times-duration logic, since that's the key insight.",
+    "keyPoints": [
+      "~2.5M passengers ÷ ~120 per flight ≈ 20,000 flights a day",
+      "Planes aloft = flights × duration ÷ flying hours",
+      "Add cargo, private and general aviation at peak",
+      "Answer: roughly 3,000–5,000 at a busy moment"
+    ],
+    "framework": [
+      "Get daily flights from passengers divided by passengers per flight.",
+      "Convert to planes aloft: flights times duration, divided by flying hours.",
+      "Adjust from average to peak and add cargo, private and general aviation.",
+      "Give a range of roughly 3,000 to 5,000 at a busy moment."
+    ],
+    "coachTip": "Lead with the insight: planes aloft equals flights times flight duration divided by flying hours. Interviewers care more about that logic than the passenger count.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-estimation-009",
+    "number": "BT-62",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "How many tennis balls are sold in the US each year?",
+    "variants": [],
+    "a": "I'd segment the buyers.\nAssume about 18M Americans play tennis at least occasionally.\nAbout 5M are regular players who use a new can of 3 balls about monthly, so 5M times 36 is about 180M balls.\nThe other 13M or so are casual players who buy about 1 can a year, which is about 40M balls.\nThen add about 20% for clubs, schools, coaching baskets and dog toys, which is about 45M.\nThat totals about 265M balls, or about 90M cans.\nSo roughly 250 to 300 million balls a year.",
+    "keyPoints": [
+      "Segment buyers: ~5M regular players, ~13M casual",
+      "Regulars ~36 balls a year; casuals ~1 can a year",
+      "Add ~20% for clubs, schools, coaching and dog toys",
+      "Answer: roughly 250–300 million balls a year"
+    ],
+    "framework": [
+      "Start with the total player base, then split it into regular and casual players.",
+      "Give each segment its own usage rate and convert cans to balls.",
+      "Add a share for clubs, schools, coaching and other uses.",
+      "Total it and give a range of roughly 250 to 300 million balls."
+    ],
+    "coachTip": "Segmenting regular and casual players is what makes this answer. One average usage rate across all 18M players would badly overstate or understate it.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-estimation-010",
+    "number": "BT-29",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "How many smartphones are sold in the US each year?",
+    "variants": [],
+    "a": "There are about 330M people. Take out young children and a small share of non-users, and about 85% have a smartphone, so about 280M users.\nPeople replace phones about every 2.5 to 3 years because of wear, upgrades and breakage.\nSo 280M divided by 2.75 is about 100M phones a year.\nThen add about 10% for business devices and second phones.\nThat gives roughly 100 to 120 million a year. Replacement-cycle logic like this works for most mature durable goods.",
+    "keyPoints": [
+      "~280M users (about 85% of the population)",
+      "Replacement cycle of ~2.5–3 years",
+      "280M ÷ 2.75 ≈ 100M, plus ~10% business and second phones",
+      "Answer: roughly 100–120 million a year"
+    ],
+    "framework": [
+      "Size the installed base: population times the share with a smartphone.",
+      "Set a replacement cycle and divide the base by it.",
+      "Add a share for business devices and second phones.",
+      "Give a range of roughly 100 to 120 million a year."
+    ],
+    "coachTip": "Name the method out loud: users divided by replacement cycle. That stock-and-replacement logic is what the interviewer wants to see, and it carries to any mature durable good.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-estimation-011",
+    "number": "BT-88",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "How many windows are there in Manhattan?",
+    "variants": [],
+    "a": "I'd split it by building type.\nStarting with residential, there are about 1.6M residents at about 2 per apartment, so about 800,000 units. At about 5 windows each, that's about 4M.\nFor offices, assume about 500M square feet of office space and about one window per 150 square feet of floor area. That's about 3.3M.\nEverything else, meaning hotels, retail, schools, hospitals and public buildings, adds about 1M.\nThat totals about 8 to 9M windows.\nSo roughly 8 to 10 million. The key is a clean segmentation with a defensible assumption for each segment.",
+    "keyPoints": [
+      "Segment by building type: residential, office, other",
+      "Residential: ~800,000 apartments × ~5 windows ≈ 4M",
+      "Office: ~500M sq ft ÷ ~150 sq ft per window ≈ 3.3M",
+      "Answer: roughly 8–10 million"
+    ],
+    "framework": [
+      "Segment by building type: residential, office and everything else.",
+      "Size residential from apartments times windows per unit.",
+      "Size offices from square footage divided by area per window.",
+      "Add the other buildings and total to roughly 8 to 10 million."
+    ],
+    "coachTip": "Announce the segmentation before any numbers. A clean split by building type, with one defensible ratio per segment, matters far more than the total.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-estimation-012",
+    "number": "BT-114",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "How big is the US pet food market in dollars?",
+    "variants": [],
+    "a": "Assume there are about 80M pet dogs and 60M pet cats in the US.\nDog food runs about $40 a month, or about $480 a year, so 80M times $480 is about $38B.\nCat food runs about $25 a month, or about $300 a year, so 60M times $300 is about $18B.\nOther pets, like fish, birds and small animals, add about $2 to 3B.\nThat totals about $58B.\nSo roughly $55 to 60B a year. I'd also mention that premiumization pushes up spending per pet, which affects how the market grows.",
+    "keyPoints": [
+      "~80M dogs × ~$480 a year ≈ $38B",
+      "~60M cats × ~$300 a year ≈ $18B",
+      "Other pets add ~$2–3B; total roughly $55–60B",
+      "Mention premiumization as the growth driver"
+    ],
+    "framework": [
+      "Set up the structure: pets by type times annual food spend each.",
+      "Size dog food, then cat food, each with its own annual spend.",
+      "Add a small amount for other pets and total it.",
+      "Close with the range and premiumization as the growth driver."
+    ],
+    "coachTip": "Size dogs and cats separately, since their food spending differs. Closing with premiumization as the growth driver shows you understand the market, not just its size.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-estimation-013",
+    "number": "BT-63",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "How many hotel rooms are there in New York City?",
+    "variants": [],
+    "a": "I'd work from demand.\nAssume about 60M visitors a year, and about 60% stay overnight in a hotel, so about 36M.\nThe average stay is 3 nights with 2 guests per room, so 36M times 3, divided by 2, is about 54M room-nights a year.\nHotels run at about 85% occupancy, so the rooms needed are 54M divided by 365 times 0.85. That's 54M divided by about 310, or about 175,000.\nBusiness travelers are partly in the visitor count already, so I wouldn't add much for them.\nThat gives roughly 125,000 to 175,000 rooms. I'd say which assumption, hotel share or stay length, drives the answer most.",
+    "keyPoints": [
+      "Work from demand: ~60M visitors, ~60% in hotels",
+      "3 nights, 2 per room ≈ 54M room-nights a year",
+      "÷ (365 × 85% occupancy) ≈ 175,000 rooms",
+      "Answer: roughly 125,000–175,000; name the key assumption"
+    ],
+    "framework": [
+      "Say you'll work from demand: visitors who stay in hotels.",
+      "Convert to room-nights a year using stay length and guests per room.",
+      "Divide by 365 times occupancy to get the rooms needed.",
+      "Give the range and name the assumption that drives it most."
+    ],
+    "coachTip": "The occupancy adjustment is where answers go wrong. Rooms needed are room-nights divided by 365 times occupancy, and naming the assumption that drives the result shows judgment.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-estimation-014",
+    "number": "BT-30",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "How many pizzas are eaten in the US each year?",
+    "variants": [],
+    "a": "There are about 330M people.\nAssume the average person eats pizza about every other week, 3 slices each time, which is 3/8 of a pizza.\nPer person, that's 26 occasions times 3/8, or about 10 pizzas a year.\nSo 330M times 10 is about 3.3B pizzas.\nAs a sanity check, that's about 9M pizzas a day nationally, or about 30 a day for each of the roughly 300,000 outlets that sell pizza, counting pizzerias, chains and frozen through grocery. That's plausible.\nSo roughly 3 billion pizzas a year.",
+    "keyPoints": [
+      "Pizza every other week, 3/8 of a pie each time",
+      "≈ 10 pizzas per person a year × 330M people",
+      "Answer: roughly 3 billion a year",
+      "Sanity check: ~30 a day per pizza outlet"
+    ],
+    "framework": [
+      "Set the per-person rate: how often people eat pizza and how much each time.",
+      "Convert that to pizzas per person a year.",
+      "Multiply by the population.",
+      "Sanity check with pizzas per outlet per day."
+    ],
+    "coachTip": "The sanity check makes this one. Translating 3B pizzas into about 30 a day per outlet turns a guess into something the interviewer can believe.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-estimation-015",
+    "number": "BT-92",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "How many wedding dresses are sold in the US each year?",
+    "variants": [],
+    "a": "There are about 330M people with an 80-year lifespan, which gives about 4M people per age cohort.\nAbout 70% marry at least once, plus remarriages of about 20%, so 4M times 0.7 times 1.2 is about 3.4M people marrying a year, or about 1.7M weddings.\nMost weddings have one bride buying a dress. I'd take out about 20% for rentals, borrowed dresses and courthouse weddings without one.\nSo 1.7M times 0.8 is about 1.4M dresses.\nThat gives roughly 1.3 to 1.5 million a year.",
+    "keyPoints": [
+      "~4M people per age cohort (330M ÷ 80 years)",
+      "× 70% marry × 1.2 for remarriages ≈ 1.7M weddings",
+      "Less ~20% with no bought dress",
+      "Answer: roughly 1.3–1.5 million a year"
+    ],
+    "framework": [
+      "Get an age cohort from population divided by lifespan.",
+      "Apply the share that marries, add remarriages and divide by two for weddings.",
+      "Take out weddings with no bought dress.",
+      "Give a range of roughly 1.3 to 1.5 million."
+    ],
+    "coachTip": "Count weddings, not people marrying. Dividing by two for couples and adjusting for remarriages are the steps that separate a careful answer.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-estimation-016",
+    "number": "BT-64",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "How many ATMs are there in the US?",
+    "variants": [],
+    "a": "I'd go supply side, by location type.\nThere are about 75,000 bank branches, averaging about 2 ATMs each, so about 150,000.\nGas stations and convenience stores are about 150,000 locations, and about 60% have an ATM, so about 90,000.\nOther retail, bars, restaurants, casinos, airports, malls and hotels add about 200,000.\nThat totals about 440,000.\nSo roughly 400,000 to 450,000. A demand-side check, adults times withdrawals per month divided by the withdrawals an ATM can handle, should land in the same range.",
+    "keyPoints": [
+      "Supply side, by location type",
+      "Banks: ~75,000 branches × ~2 ≈ 150,000",
+      "Gas and convenience ~90,000; other retail ~200,000",
+      "Answer: roughly 400,000–450,000"
+    ],
+    "framework": [
+      "Choose the supply side and segment by location type.",
+      "Size bank ATMs from branches times machines per branch.",
+      "Add gas stations, convenience stores and other retail.",
+      "Total it and mention a demand-side cross-check."
+    ],
+    "coachTip": "Segment by location type, since ATM density differs so much between banks and gas stations. Mentioning a demand-side cross-check shows you can test your own answer.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-estimation-017",
+    "number": "BT-115",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "What is the annual US market for lawn mowers?",
+    "variants": [],
+    "a": "There are about 130M households, and about 65% are in single-family homes, so about 85M.\nAbout 75% of those have a lawn they mow themselves, which is about 64M mowing households.\nA mower lasts about 8 years, so that's about 8M replacement units a year. Add about 0.5M for landscapers and commercial buyers, and we're at about 8.5M units.\nThe blended price, mostly push mowers at about $300 with some riders at $2,000 or more, is about $400.\nSo 8.5M times $400 is about $3.4B.\nThat gives roughly 8 million units and $3 to 4B a year.",
+    "keyPoints": [
+      "~85M single-family homes, ~75% mow ≈ 64M households",
+      "~8-year life ≈ 8M replacements, plus commercial",
+      "× ~$400 blended price ≈ $3.4B",
+      "Answer: ~8 million units, $3–4B a year"
+    ],
+    "framework": [
+      "Narrow households to single-family homes that mow their own lawn.",
+      "Divide by mower life for replacement units, then add commercial buyers.",
+      "Multiply units by a blended price for the dollar market.",
+      "Give both answers: about 8 million units and $3 to 4B."
+    ],
+    "coachTip": "Use the replacement cycle: mowing households divided by mower life. Then a blended price that reflects mostly push mowers keeps the dollar figure grounded.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-estimation-018",
+    "number": "BT-116",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "How many golf courses are there in the US?",
+    "variants": [],
+    "a": "I'd compare demand, meaning rounds played, with capacity per course.\nAssume about 25M golfers averaging about 20 rounds a year, a few avid players and many casual ones. That's about 500M rounds.\nOn capacity, tee times every 10 minutes, times 4 players, over about 10 hours is about 240 players a day.\nCourses run at about 40% utilization over about 250 playable days, so 240 times 0.4 times 250 is about 24,000 rounds per course per year.\nSo 500M divided by 24,000 is about 21,000 courses.\nThat gives roughly 17,000 to 21,000.",
+    "keyPoints": [
+      "Demand: ~25M golfers × ~20 rounds ≈ 500M rounds",
+      "Capacity: ~240 players a day × 40% × 250 days ≈ 24,000",
+      "500M ÷ 24,000 ≈ 21,000",
+      "Answer: roughly 17,000 to 21,000 courses"
+    ],
+    "framework": [
+      "Set up the structure: total rounds played divided by rounds per course.",
+      "Size demand from golfers times rounds a year.",
+      "Build course capacity from tee times, utilization and playable days.",
+      "Divide and give a range of roughly 17,000 to 21,000."
+    ],
+    "coachTip": "Lead with the demand-versus-capacity structure. Applying utilization and playable days to course capacity is the step that makes the per-course number realistic.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-estimation-019",
+    "number": "BT-31",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "How many new cars are sold in the US each year?",
+    "variants": [],
+    "a": "There are about 330M people and about 1 vehicle for every 1.3 people, so about 250M vehicles on the road.\nA vehicle lasts about 15 years before it's scrapped.\nFor the fleet to stay the same size, you need about 250M divided by 15, or about 17M new vehicles a year.\nThen I'd adjust for fleet growth, which pushes it up a little, and for cars bought used, which are already in the stock, so no change.\nThat gives roughly 16 to 18 million new vehicles a year. This stock-divided-by-lifespan approach works for any durable good.",
+    "keyPoints": [
+      "Stock ÷ lifespan: ~250M vehicles ÷ ~15 years",
+      "≈ 17M new vehicles a year to hold the fleet steady",
+      "Answer: roughly 16 to 18 million",
+      "Watch out: used-car sales don't add to new demand"
+    ],
+    "framework": [
+      "Size the fleet from population and people per vehicle.",
+      "Divide by vehicle lifespan to get the new cars needed to hold the fleet steady.",
+      "Adjust for fleet growth and explain why used sales don't change it.",
+      "Give a range of roughly 16 to 18 million."
+    ],
+    "coachTip": "Say \"stock divided by lifespan\" in your first sentence. Then point out that used-car sales don't add to new demand, which is the trap most people walk into.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-estimation-020",
+    "number": "BT-117",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "How many rideshare trips are taken in New York City on a typical day?",
+    "variants": [],
+    "a": "NYC has about 7M adults.\nAssume 20% use rideshare in a given week, averaging 2 trips, so 1.4M times 2 is about 2.8M trips a week.\nAdd about 25% for commuters and tourists, and that's about 3.5M trips a week.\nThen 3.5M divided by 7 is about 500,000 trips a day, with weekends busier than weekdays.\nAs a sanity check, if a driver does about 20 trips a day, that's about 25,000 drivers working on a given day, which is plausible for a city this size.\nSo roughly 500,000 to 700,000 trips a day.",
+    "keyPoints": [
+      "~7M adults, 20% ride weekly × 2 trips ≈ 2.8M a week",
+      "Add ~25% for commuters and tourists ≈ 3.5M a week",
+      "÷ 7 ≈ 500,000 trips a day",
+      "Answer: roughly 500,000–700,000; check via driver count"
+    ],
+    "framework": [
+      "Start with adults and the share who ride in a given week.",
+      "Multiply by trips per rider and add commuters and tourists.",
+      "Convert weekly trips to a daily figure.",
+      "Sanity check with the number of drivers it implies."
+    ],
+    "coachTip": "Build from weekly behavior, which is easier to reason about than a daily rate. The driver-count check at the end shows you can test your own number.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-estimation-021",
+    "number": "BT-93",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "How big is the US toothpaste market in dollars?",
+    "variants": [],
+    "a": "There are about 130M households averaging 2.5 people.\nA household with two people brushing twice a day finishes a standard tube in about a month, so I'll assume about 12 tubes per household per year.\nThat's 130M times 12, or about 1.6B tubes a year.\nAt about $2.50 a tube, mixing value brands with premium whitening, that's about $4B.\nI'd discount that a little for households that buy in bulk at lower prices.\nSo roughly $3 to 4B a year. The unit assumptions, tubes per household, matter more than the exact price.",
+    "keyPoints": [
+      "~130M households × ~12 tubes a year ≈ 1.6B tubes",
+      "× ~$2.50 a tube ≈ $4B",
+      "Discount a bit for bulk buying",
+      "Answer: roughly $3–4B; units matter more than price"
+    ],
+    "framework": [
+      "Start with households as the buying unit.",
+      "Justify tubes per household a year from brushing habits.",
+      "Multiply to tubes, then by a blended price for dollars.",
+      "Shade down for bulk buying and give a range of $3 to 4B."
+    ],
+    "coachTip": "Spend your effort on the unit assumption, tubes per household, and justify it from how fast two people finish a tube. Price is secondary.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-estimation-022",
+    "number": "BT-153",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "How many gallons of gasoline does the US consume per day?",
+    "variants": [],
+    "a": "There are about 250M light vehicles, driven about 12,000 miles a year on average.\nAverage fuel economy is about 25 mpg, so each vehicle uses about 480 gallons a year.\nThat's 250M times 480, or about 120B gallons a year.\nAnd 120B divided by 365 is about 330M gallons a day.\nThen add about 5% for small engines, boats and gasoline commercial vans, and take out about 5% for electric and hybrid vehicles. That's roughly a wash.\nSo roughly 330 to 370 million gallons a day. Diesel for heavy trucks is separate.",
+    "keyPoints": [
+      "~250M vehicles × ~12,000 miles ÷ 25 mpg ≈ 480 gallons each",
+      "≈ 120B gallons a year ÷ 365 ≈ 330M a day",
+      "Small engines and EVs roughly cancel out",
+      "Answer: roughly 330–370 million gallons a day"
+    ],
+    "framework": [
+      "Set up the chain: vehicles times miles driven, divided by fuel economy.",
+      "Get gallons per vehicle, then gallons a year for the fleet.",
+      "Convert to a daily figure.",
+      "Net out small engines against EVs and give the range."
+    ],
+    "coachTip": "Chain it cleanly: vehicles times miles divided by mpg. Noting that small engines and EVs roughly cancel shows you considered adjustments without overcomplicating it.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-estimation-023",
+    "number": "BT-118",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "How many dentists are there in the US?",
+    "variants": [],
+    "a": "There are about 330M people. Assume about 60% see a dentist regularly, about twice a year, so about 400M visits a year.\nA dentist, with hygienists doing many of the cleanings, sees about 10 patients a day over about 240 days, so about 2,400 visits a year.\nThen 400M divided by 2,400 is about 165,000.\nAdd academic, public-health and specialist dentists who see fewer patients, and we're at about 180,000 to 200,000.\nSo roughly 150,000 to 200,000 dentists.",
+    "keyPoints": [
+      "~60% of 330M visit twice a year ≈ 400M visits",
+      "A dentist handles ~2,400 visits a year",
+      "400M ÷ 2,400 ≈ 165,000, plus non-clinical dentists",
+      "Answer: roughly 150,000–200,000"
+    ],
+    "framework": [
+      "Size demand: share of people who see a dentist times visits a year.",
+      "Set one dentist's annual capacity, with hygienists doing many cleanings.",
+      "Divide demand by capacity.",
+      "Add academic and specialist dentists and give the range."
+    ],
+    "coachTip": "Account for hygienists when you set a dentist's capacity. That detail keeps patients per day realistic, and adding non-clinical dentists at the end shows care.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-estimation-024",
+    "number": "BT-154",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "How many card payments (credit and debit) are made in the US each day?",
+    "variants": [],
+    "a": "There are about 260M adults. Assume about 85% use a card regularly, so about 220M card users.\nOn frequency, coffee, lunch, gas, groceries, online orders and subscriptions average about 1.5 card transactions per user per day.\nSo 220M times 1.5 is about 330M transactions a day.\nAdd about 15% for business and corporate cards, and that's about 380M.\nAs a cross-check, that's about 140B a year, or about 540 transactions per adult per year, which seems reasonable.\nSo roughly 350 to 400 million a day.",
+    "keyPoints": [
+      "~220M card users × ~1.5 transactions a day",
+      "≈ 330M, plus ~15% for business cards",
+      "Answer: roughly 350–400 million a day",
+      "Cross-check: ~540 transactions per adult per year"
+    ],
+    "framework": [
+      "Size card users from adults times the share who use cards.",
+      "Build transactions per user per day from everyday purchases.",
+      "Multiply and add business and corporate cards.",
+      "Cross-check with transactions per adult per year."
+    ],
+    "coachTip": "Build frequency from everyday purchases like coffee, lunch and gas so the per-user rate feels real. The per-adult annual cross-check shows you tested the result.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-estimation-025",
+    "number": "BT-155",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "How many elevators are there in New York City?",
+    "variants": [],
+    "a": "I'd segment by building type.\nOn the residential side, there are about 3.5M housing units, and about 40% are in elevator buildings, so 1.4M units. At about one elevator per 50 units, that's about 28,000.\nOn the commercial side, assume about 650M square feet of office space and about one elevator per 25,000 square feet, so about 26,000.\nHotels, hospitals, schools, retail and government buildings, plus freight elevators, add about 15,000 to 20,000.\nThat totals about 70,000 to 75,000.\nSo roughly 70,000. The important moves are recognizing that most small buildings have none and sizing by units or square feet served.",
+    "keyPoints": [
+      "Residential: ~1.4M units in elevator buildings ÷ 50 ≈ 28,000",
+      "Commercial: ~650M sq ft ÷ 25,000 ≈ 26,000",
+      "Other buildings and freight add ~15,000–20,000",
+      "Answer: roughly 70,000; most small buildings have none"
+    ],
+    "framework": [
+      "Segment by building type: residential, commercial and other.",
+      "Size residential from units in elevator buildings divided by units per elevator.",
+      "Size commercial from office square footage divided by area per elevator.",
+      "Add other buildings and freight, then total to roughly 70,000."
+    ],
+    "coachTip": "Say early that most small buildings have no elevator. Sizing by units or square feet served, not by building count, is the move interviewers look for.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-estimation-026",
+    "number": "BT-94",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "How many laptops do US college students buy each year?",
+    "variants": [],
+    "a": "Assume about 19M students in US colleges and universities, and about 90% use a personal laptop.\nA laptop lasts about 4 years, roughly one college career, so about a quarter of students buy one each year. Most buy as incoming freshmen or to replace one that broke.\nSo 19M times 0.9, divided by 4, is about 4.3M.\nThen add about 10% for early replacements from damage.\nThat gives roughly 4.5 to 5 million laptops a year.",
+    "keyPoints": [
+      "~19M students × ~90% with a laptop",
+      "~4-year life, so a quarter buy each year",
+      "≈ 4.3M, plus ~10% early replacements",
+      "Answer: roughly 4.5–5 million a year"
+    ],
+    "framework": [
+      "Size the base: college students times the share with a laptop.",
+      "Use a roughly four-year life to say a quarter buy each year.",
+      "Add early replacements from damage.",
+      "Give a range of roughly 4.5 to 5 million."
+    ],
+    "coachTip": "Tie the laptop's life to the length of a college career. That makes \"a quarter buy each year\" an easy step for the interviewer to accept.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-estimation-027",
+    "number": "BT-32",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "How many babies are born in the US each day?",
+    "variants": [],
+    "a": "There are about 330M people with an average lifespan of about 80 years.\nWith a roughly stable population, about 330M divided by 80, or about 4M people, are born each year.\nFertility is a bit below replacement and the age structure is aging, so I'd shade that down to about 3.6M.\nThen 3.6M divided by 365 is about 10,000 a day.\nSo roughly 10,000 births a day. The population-divided-by-lifespan shortcut is useful in a lot of sizing questions.",
+    "keyPoints": [
+      "Population ÷ lifespan: 330M ÷ 80 ≈ 4M a year",
+      "Shade down to ~3.6M for below-replacement fertility",
+      "3.6M ÷ 365 ≈ 10,000",
+      "Answer: roughly 10,000 births a day"
+    ],
+    "framework": [
+      "Use population divided by lifespan for annual births.",
+      "Shade it down for below-replacement fertility and an aging population.",
+      "Divide by 365 for a daily figure.",
+      "Land on roughly 10,000 a day."
+    ],
+    "coachTip": "Lead with the population-divided-by-lifespan shortcut, then adjust it. Shading for below-replacement fertility shows you know the shortcut is a starting point.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-estimation-028",
+    "number": "BT-95",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "How many basketballs are sold in the US each year?",
+    "variants": [],
+    "a": "Assume about 25M Americans play basketball at least occasionally, many of them kids and teens.\nA personal ball lasts about 3 years, since outdoor balls wear out faster and kids outgrow sizes, so that's about 8M balls a year.\nThen there are institutional buyers. About 100,000 schools, rec centers, gyms and leagues each buying about 20 balls a year is about 2M.\nAdd about 1M for gifts and toy balls.\nThat gives roughly 10 to 12 million basketballs a year.",
+    "keyPoints": [
+      "~25M players, a ball lasts ~3 years ≈ 8M balls",
+      "Institutions: ~100,000 × 20 balls ≈ 2M",
+      "Add ~1M for gifts and toy balls",
+      "Answer: roughly 10–12 million a year"
+    ],
+    "framework": [
+      "Start with players and a replacement cycle for personal balls.",
+      "Add institutional buyers: schools, gyms, rec centers and leagues.",
+      "Add gifts and toy balls.",
+      "Total to roughly 10 to 12 million."
+    ],
+    "coachTip": "Don't stop at individual players. Institutional buyers like schools and leagues are a real share of demand, and including them shows you segmented the market.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-estimation-029",
+    "number": "BT-119",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "How much do Americans spend on movie theater popcorn each year?",
+    "variants": [],
+    "a": "Assume about 1B movie theater admissions a year, which is about 330M people times about 3 visits.\nAbout 1 in 3 admissions results in a popcorn purchase, since groups share and some people skip it, so about 330M popcorn sales.\nThe average price is about $8, so 330M times $8 is about $2.6B.\nIt's worth adding that popcorn has a very high gross margin, which is why theaters depend on concessions even though ticket revenue is larger.\nSo roughly $2.5 to 3B a year.",
+    "keyPoints": [
+      "~1B admissions (330M people × ~3 visits)",
+      "~1 in 3 buys popcorn ≈ 330M sales",
+      "× ~$8 ≈ $2.6B",
+      "Answer: roughly $2.5–3B; mention the very high margin"
+    ],
+    "framework": [
+      "Size admissions from population times visits a year.",
+      "Apply the share of admissions that buy popcorn.",
+      "Multiply by average price.",
+      "Close with the range and the margin point."
+    ],
+    "coachTip": "Use an attach rate on admissions rather than assuming everyone buys. Mentioning popcorn's very high margin shows you know why theaters care about this number.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-estimation-030",
+    "number": "BT-15",
+    "aliases": ["BT-97"],
+    "lesson": "bt-e-2",
+    "q": "How would you value a painting?",
+    "variants": ["How would you value a rare baseball card?"],
+    "a": "A painting has no cash flows, so its value comes mainly from comparables and qualitative factors.\nFirst, I'd look at comparable sales: recent auction and private-sale prices for the same artist, period, size and medium.\nThen I'd adjust for condition, for provenance, which is the ownership history and authentication, for exhibition history, and for how rare the artist's work is on the market.\nI'd also factor in market conditions: current collector demand and how liquid the art market is.\nIf it's leased to a museum or used as collateral, you could add an income or option-like view, but that's rare.\nAn appraiser would give a range, and the auction result is the market's final answer.",
+    "keyPoints": [
+      "No cash flows, so comparable sales drive value",
+      "Comps: same artist, period, size and medium",
+      "Adjust for condition, provenance, exhibition history, rarity",
+      "Give a range; the auction is the final answer"
+    ],
+    "framework": [
+      "Lead with why: there are no cash flows, so comparables drive value.",
+      "Find comparable sales by artist, period, size and medium.",
+      "Adjust for condition, provenance, exhibition history and rarity, then market conditions.",
+      "Give a range and note that the auction sets the final price."
+    ],
+    "coachTip": "Say \"no cash flows\" in your first sentence. It explains why you're using comparable sales and qualitative adjustments instead of a DCF.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-estimation-031",
+    "number": "BT-16",
+    "aliases": [],
+    "lesson": "bt-e-2",
+    "q": "How would you value a professional sports team?",
+    "variants": [],
+    "a": "First, I'd look at recent franchise sales in the same league. Those are usually quoted as a multiple of revenue, for example 6x to 10x, since profits are often thin or managed.\nSecond, I'd run a DCF of the cash flows: media rights, national and local, plus tickets, sponsorships and concessions, less player salaries and operating costs.\nThird, I'd add asset value, like stadium ownership, real estate around the venue, and stakes in regional networks.\nAnd finally there's a scarcity premium. The number of teams is fixed, and trophy buyers pay for prestige, so prices often exceed what a pure DCF would support.\nThen I'd triangulate these and explain why the multiple is high.",
+    "keyPoints": [
+      "Comps: recent franchise sales as a revenue multiple",
+      "DCF: media, tickets, sponsorships less salaries and costs",
+      "Add assets: stadium, real estate, network stakes",
+      "Scarcity and prestige premium push price above DCF"
+    ],
+    "framework": [
+      "Start with recent franchise sales as a revenue multiple.",
+      "Run a DCF of media, ticket and sponsorship cash flows less salaries and costs.",
+      "Add assets like the stadium, nearby real estate and network stakes.",
+      "Close with the scarcity premium and why the multiple runs high."
+    ],
+    "coachTip": "The scarcity premium is the point that sets this answer apart. Explain why prices exceed a pure DCF instead of treating the high multiple as an error.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-estimation-032",
+    "number": "BT-2",
+    "aliases": [],
+    "lesson": "bt-e-2",
+    "q": "How would you value a local pizza shop?",
+    "variants": [],
+    "a": "I'd treat it as a small business and value its cash flow.\nFirst, I'd normalize earnings: revenue less food, labor, rent and utilities. Then add back owner perks, and adjust to a market salary for the owner if they work there. That gives you seller's discretionary earnings, or EBITDA.\nNext, I'd apply a small-business multiple, typically about 2x to 4x, depending on location, lease terms, customer loyalty and how much the business depends on the owner.\nI'd check that with a simple DCF using a high discount rate, 20% or more, for small-business risk.\nAnd I'd add the equipment's value, or treat it as a floor.\nFor example, $120K of normalized earnings times 3 is about $360K.",
+    "keyPoints": [
+      "Normalize earnings: add back perks, market salary for owner",
+      "Apply a small-business multiple of ~2x–4x",
+      "Cross-check with a DCF at a 20%+ discount rate",
+      "Equipment value as a floor; e.g. $120K × 3 ≈ $360K"
+    ],
+    "framework": [
+      "Normalize earnings: add back owner perks and charge a market salary for the owner.",
+      "Apply a small-business multiple and name what moves it.",
+      "Cross-check with a high-discount-rate DCF and use equipment as a floor.",
+      "Finish with a worked number, like $120K times 3."
+    ],
+    "coachTip": "Normalizing earnings is what interviewers watch for. Replacing the owner's pay with a market salary shows you understand what a buyer is actually getting.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-estimation-033",
+    "number": "BT-33",
+    "aliases": [],
+    "lesson": "bt-e-2",
+    "q": "How would you value a lemonade stand?",
+    "variants": [],
+    "a": "First, I'd estimate profit. Say it sells 50 cups a day at $1.00, with about $0.25 per cup in costs. That's about $37 a day, and over about 60 summer days, about $2,250 a year.\nThen I'd adjust for labor. If you'd have to pay someone $15 an hour to staff it, the economic profit may be close to zero.\nFew buyers would pay more than 1x to 2x a year's profit, because the business is easy to copy and has no moat.\nThe floor value is the table, pitcher and sign, maybe $50.\nSo it's worth little beyond its assets, unless it has a great location that can't be copied. That's the real lesson about competitive advantage.",
+    "keyPoints": [
+      "Estimate profit: ~$37 a day × 60 days ≈ $2,250 a year",
+      "Charge a market wage and economic profit is ~zero",
+      "No moat, so at most 1x–2x profit",
+      "Worth little beyond its assets (~$50) unless location is unique"
+    ],
+    "framework": [
+      "Estimate annual profit from cups, price, cost and selling days.",
+      "Charge a market wage for labor and show economic profit near zero.",
+      "Explain the low multiple: there's no moat.",
+      "Close on asset value as the floor, unless the location can't be copied."
+    ],
+    "coachTip": "The real lesson is competitive advantage. Charging a market wage and noting there's no moat shows why it's worth little beyond its assets.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-estimation-034",
+    "number": "BT-34",
+    "aliases": [],
+    "lesson": "bt-e-2",
+    "q": "How would you value a hot dog cart in Manhattan?",
+    "variants": [],
+    "a": "I'd start with revenue. About 250 hot dogs and drinks a day at about $4 average is about $1,000 a day, and over about 300 days, that's $300K a year.\nOn costs, food runs about 30%, plus the permit, commissary and cart upkeep at about $60K a year. That leaves operating profit of about $150K before paying the operator.\nSubtract a market wage for the operator of about $50K, and economic earnings are about $100K.\nThe key asset is the permit and location, which can be scarce and valuable. At about 2x to 3x earnings, the value is about $200 to 300K, and that depends heavily on whether the permit transfers.\nThe spot, not the cart, drives the value.",
+    "keyPoints": [
+      "Revenue: ~$1,000 a day × 300 days ≈ $300K",
+      "Less costs and a market wage ≈ $100K economic earnings",
+      "Value ≈ 2x–3x earnings, about $200–300K",
+      "The permit and spot drive value, not the cart"
+    ],
+    "framework": [
+      "Build revenue from daily sales, average ticket and operating days.",
+      "Subtract food, permit and upkeep costs, then a market wage for the operator.",
+      "Apply a small-business multiple to economic earnings.",
+      "Close on the permit and location as the source of value."
+    ],
+    "coachTip": "End on the permit. Saying the spot, not the cart, drives value shows you found the real asset, and whether the permit transfers changes the answer.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-estimation-035",
+    "number": "BT-89",
+    "aliases": [],
+    "lesson": "bt-e-2",
+    "q": "How would you value a startup that has no revenue yet?",
+    "variants": [],
+    "a": "Traditional DCF and multiples don't work well here, so I'd use several lenses.\nFirst, comparable financings: the pre-money valuations similar-stage companies in the sector raised at.\nSecond, the venture method. You estimate the exit value, for example year-5 revenue times a sector multiple, then discount it back at a VC target return of 40 to 60%, adjusting for future dilution.\nThird, a scenario-weighted DCF, where you probability-weight the success and failure outcomes.\nAnd the qualitative drivers: team, market size, product traction and IP.\nFor example, a $500M exit in 5 years at 50% is 500 divided by 1.5 to the fifth, or 500 divided by 7.6, which is about $66M today, before dilution.",
+    "keyPoints": [
+      "DCF and multiples don't work; use several lenses",
+      "Comparable financings at a similar stage",
+      "Venture method: exit value discounted at 40–60%",
+      "Adjust for dilution; weigh team, market, traction, IP"
+    ],
+    "framework": [
+      "Explain why standard methods fail without revenue.",
+      "Cover comparable financings at a similar stage.",
+      "Walk through the venture method and a probability-weighted DCF.",
+      "Finish with qualitative drivers and a worked venture-method example."
+    ],
+    "coachTip": "Say up front that DCF and multiples don't work well, then show you know the venture method. Work a quick example and note it's before dilution, which you'd still adjust for.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-estimation-036",
+    "number": "BT-90",
+    "aliases": [],
+    "lesson": "bt-e-2",
+    "q": "How would you value a toll bridge?",
+    "variants": [],
+    "a": "It's an infrastructure asset with predictable cash flows, so a DCF is the natural method.\nRevenue is daily crossings times the toll. For example, 50,000 cars times $5 times 365 is about $91M a year. Then I'd project traffic growth and toll increases, which are often tied to inflation or set by the concession.\nOn costs, there's operations, maintenance and periodic major capital spending. Margins are high, often 60 to 70% EBITDA.\nThen the term matters. The concession may end in N years, so I'd value the cash flows to the end of the term, with no terminal value if the bridge reverts to the government.\nThe discount rate should be low, reflecting stable, monopoly-like cash flows, adjusted for regulatory risk and competing crossings.\nAnd I'd cross-check with infrastructure transaction multiples.",
+    "keyPoints": [
+      "DCF: crossings × toll, with traffic and toll growth",
+      "High margins, often 60–70% EBITDA",
+      "Value only to the concession end; no terminal value if it reverts",
+      "Low discount rate for monopoly-like cash flows"
+    ],
+    "framework": [
+      "Say a DCF fits because cash flows are predictable.",
+      "Build revenue from crossings and tolls, then costs and margins.",
+      "Value only to the end of the concession, with no terminal value if it reverts.",
+      "Pick a low discount rate and cross-check with infrastructure multiples."
+    ],
+    "coachTip": "The concession term is the detail that separates answers. No terminal value if the bridge reverts to the government changes the DCF meaningfully.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-estimation-037",
+    "number": "BT-35",
+    "aliases": [],
+    "lesson": "bt-e-2",
+    "q": "How would you value a house?",
+    "variants": [],
+    "a": "The main method is comparable sales: recent sales of similar homes nearby, adjusted for square footage, bedrooms and bathrooms, lot size, condition and features. Price per square foot is the common shortcut.\nThen there's the income approach. If it could be rented, you take the annual net rent divided by a cap rate. For example, $30K of net rent divided by 5% is $600K.\nAnd there's replacement cost, which is land value plus the cost to rebuild, less depreciation. That's useful for unusual properties.\nAppraisers weight comparable sales most heavily for owner-occupied homes. The same three methods, market, income and cost, apply to almost any real asset.",
+    "keyPoints": [
+      "Comparable sales is the main method; price per sq ft",
+      "Income approach: net rent ÷ cap rate",
+      "Replacement cost: land plus rebuild, less depreciation",
+      "Market, income, cost apply to almost any real asset"
+    ],
+    "framework": [
+      "Lead with comparable sales and the price-per-square-foot shortcut.",
+      "Add the income approach: net rent divided by a cap rate.",
+      "Add replacement cost for unusual properties.",
+      "Close with which method gets the most weight for an owner-occupied home."
+    ],
+    "coachTip": "Name all three methods, then say which one appraisers weight most for a home. Noting that market, income and cost apply to almost any real asset adds depth.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-estimation-038",
+    "number": "BT-65",
+    "aliases": [],
+    "lesson": "bt-e-2",
+    "q": "How would you value a star athlete's contract to a team?",
+    "variants": [],
+    "a": "I'd compare the player's incremental value with the cost.\nOn the field, that's the extra wins the player adds over a replacement-level player, for example wins above replacement, converted to dollars at the market price per win, based on what teams pay free agents per win.\nOff the field, there's jersey sales, extra ticket and media demand, and sponsorships.\nThen I'd project that over the contract term using aging curves, since performance usually declines, and factor in injury risk.\nAnd I'd discount the net value at the team's cost of capital.\nIf the present value of the value created exceeds the present value of the salary, the deal is worth it. Many long contracts are expected to lose value in the later years.",
+    "keyPoints": [
+      "Wins above replacement × market price per win",
+      "Add off-field value: jerseys, tickets, sponsorships",
+      "Project with aging curves and injury risk; discount",
+      "Worth it if PV of value exceeds PV of salary"
+    ],
+    "framework": [
+      "Frame it as the player's incremental value against the salary.",
+      "Value on-field wins over a replacement player, then off-field revenue.",
+      "Project over the term with aging and injury risk, then discount.",
+      "Conclude by comparing PV of value created with PV of salary."
+    ],
+    "coachTip": "Frame it as incremental value versus cost from the start. Mentioning aging curves shows you know why long contracts often lose value in later years.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-estimation-039",
+    "number": "BT-156",
+    "aliases": [],
+    "lesson": "bt-e-2",
+    "q": "How would you value a patent?",
+    "variants": [],
+    "a": "The most common method is relief-from-royalty: what would the owner pay to license this technology? You take the royalty rate times projected product revenue, after tax, and discount it over the patent's remaining life.\nA second approach is incremental cash flow, the extra profit the patent allows, through a price premium or lower costs, compared with not having it.\nA third is the market approach, looking at prices paid for comparable patents or licenses, though good comparables are scarce.\nThe key adjustments are the remaining legal life, how strong it is against legal challenges and workarounds, and the probability the product succeeds commercially.\nFor example, a 5% royalty on $100M of sales for 8 years, after tax at 25%, is about $3.75M a year, which you'd then discount.",
+    "keyPoints": [
+      "Relief-from-royalty: royalty × revenue, after tax, discounted",
+      "Alternatives: incremental cash flow or comparable licenses",
+      "Adjust for remaining life, legal strength, commercial odds",
+      "Example: 5% × $100M, after 25% tax ≈ $3.75M a year"
+    ],
+    "framework": [
+      "Lead with relief-from-royalty and how it works.",
+      "Mention incremental cash flow and comparable licenses as alternatives.",
+      "Adjust for remaining life, legal strength and commercial odds.",
+      "Finish with a worked royalty example."
+    ],
+    "coachTip": "Lead with relief-from-royalty and explain it in one line. Then name the adjustments, especially remaining legal life and strength against challenges.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-estimation-041",
+    "number": "BT-66",
+    "aliases": [],
+    "lesson": "bt-e-2",
+    "q": "How would you value a college degree?",
+    "variants": [],
+    "a": "I'd treat it as an investment and compute its NPV.\nOn the cost side, there's tuition and fees plus the earnings you give up while in school. For example, 4 years times $30K of tuition plus $30K of lost wages is about $240K.\nThe benefit is the lifetime earnings premium over a high school graduate. Say $25K a year more, growing with experience, over about 40 years.\nI'd discount both at a reasonable rate, say 5 to 7%, and adjust for taxes.\nI'd also adjust for selection bias, because some of the premium reflects who goes to college, not the degree itself.\nAt $25K a year for 40 years at 6%, the PV is about $375K, which is above the cost. But the answer depends heavily on the major and the school.",
+    "keyPoints": [
+      "Treat it as an investment: NPV of benefits less costs",
+      "Cost: tuition plus forgone wages, ~$240K",
+      "Benefit: lifetime earnings premium (~$25K a year) discounted",
+      "Watch out: adjust for selection bias"
+    ],
+    "framework": [
+      "Frame the degree as an investment and say you'll compute its NPV.",
+      "Size the cost: tuition plus wages given up while in school.",
+      "Value the lifetime earnings premium, discounted and after tax.",
+      "Adjust for selection bias and note the answer depends on major and school."
+    ],
+    "coachTip": "Including forgone wages in the cost and adjusting for selection bias are the two points that separate a thoughtful answer from a plain NPV.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-estimation-042",
+    "number": "BT-36",
+    "aliases": [],
+    "lesson": "bt-e-2",
+    "q": "How would you value a lottery ticket?",
+    "variants": [],
+    "a": "I'd use expected value.\nFirst, list each prize tier with its probability. The EV is the sum of each prize times its probability.\nThen adjust the jackpot. The lump-sum option is far below the advertised annuity amount, taxes take a large share, and the jackpot may be split if several people win.\nFor example, a $2 ticket with a 1-in-300M chance at a $300M lump sum is worth about $1 from the jackpot before taxes, plus maybe $0.30 from small prizes. After taxes and splitting, the EV is well below $2.\nSo the EV is almost always negative. People buy tickets for the entertainment, not the value.",
+    "keyPoints": [
+      "EV = sum of prize × probability across tiers",
+      "Cut the jackpot: lump sum, taxes, split winners",
+      "EV is almost always below the ticket price",
+      "People buy for entertainment, not value"
+    ],
+    "framework": [
+      "Define expected value across prize tiers.",
+      "Adjust the jackpot for lump sum, taxes and split winners.",
+      "Work a quick example against the ticket price.",
+      "Conclude that EV is negative and people buy for entertainment."
+    ],
+    "coachTip": "Go past the headline EV. Cutting the jackpot for the lump sum, taxes and split winners is what shows the EV falls well below the ticket price.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-estimation-043",
+    "number": "BT-120",
+    "aliases": [],
+    "lesson": "bt-e-2",
+    "q": "How would you value a vineyard?",
+    "variants": [],
+    "a": "I'd combine land value with operating value.\nFor the land, I'd use comparable sales of vineyard land per acre in the region. The appellation drives this, and prices vary enormously.\nFor the operations, I'd use a DCF or an EBITDA multiple, built on yield per acre, grape or wine prices, production and aging costs, and inventory that's held for years.\nThe brand matters too, since an established label and distribution may add value beyond the land and crop.\nAnd I'd weigh the risks, like weather, vine age, since a replant means years with no crop, water rights and regulation.\nMany buyers pay for lifestyle and prestige, so prices often exceed a pure cash-flow value, just like with sports teams.",
+    "keyPoints": [
+      "Land: comparable per-acre sales; appellation drives price",
+      "Operations: DCF or EBITDA multiple; inventory held for years",
+      "Add brand value; weigh weather, vine age, water rights",
+      "Lifestyle buyers often pay above cash-flow value"
+    ],
+    "framework": [
+      "Split the value into land and operations.",
+      "Value land with per-acre comparables, driven by appellation.",
+      "Value operations with a DCF or multiple, then add brand value.",
+      "Weigh the risks and note that lifestyle buyers pay above cash-flow value."
+    ],
+    "coachTip": "Split land from operations right away. Mentioning inventory held for years and lifestyle buyers shows you know what makes vineyards different.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-estimation-044",
+    "number": "BT-158",
+    "aliases": [],
+    "lesson": "bt-e-2",
+    "q": "How would you value a gold mine?",
+    "variants": [],
+    "a": "I'd use a net asset value, or NAV, approach, which is a DCF over the life of the mine.\nFirst, I'd estimate the reserves, the recoverable ounces, which is tonnes times grade times recovery rate.\nThen I'd lay out a production schedule of ounces per year until the mine is depleted. There's no terminal value, since the resource runs out.\nCash flow per ounce is the gold price less the all-in sustaining cost. From that I'd subtract initial and sustaining capital spending, royalties, taxes, and closure and reclamation costs at the end.\nI'd discount at a rate that reflects country and operating risk, often 5% for safe jurisdictions and higher elsewhere.\nI'd also consider option value if gold prices rise, since that makes marginal ore economic.\nPublic miners trade at a multiple of NAV, or P/NAV.",
+    "keyPoints": [
+      "NAV: DCF over mine life, no terminal value",
+      "Reserves = tonnes × grade × recovery",
+      "Cash per ounce: gold price less all-in sustaining cost",
+      "Subtract capex and closure costs; public miners trade on P/NAV"
+    ],
+    "framework": [
+      "Name the method: NAV, a DCF over the mine's life.",
+      "Estimate reserves from tonnes, grade and recovery, then a production schedule.",
+      "Build cash per ounce, subtract capex, royalties, taxes and closure costs, then discount.",
+      "Close with option value and how public miners trade on P/NAV."
+    ],
+    "coachTip": "Stress that there's no terminal value because the resource runs out. That one point shows you understand why mines are valued differently from going concerns.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-estimation-045",
+    "number": "BT-121",
+    "aliases": [],
+    "lesson": "bt-e-2",
+    "q": "How would you value a parking garage?",
+    "variants": [],
+    "a": "It's an income-producing real asset.\nRevenue is spaces times occupancy times rate. For example, 400 spaces times 80% times $20 a day times 300 days is about $1.9M. Then add monthly contracts and events.\nSubtract operating costs, like staff, maintenance, insurance and property tax, to get net operating income. Say that's $1.1M.\nDivide that by a market cap rate for parking assets, for example 7%, and $1.1M divided by 0.07 is about $16M.\nFinally, consider the land's alternative use. In a dense city, the site may be worth more redeveloped than as parking, so take the higher of the two values.",
+    "keyPoints": [
+      "Revenue: spaces × occupancy × rate × days",
+      "Less operating costs = NOI",
+      "NOI ÷ cap rate: $1.1M ÷ 7% ≈ $16M",
+      "Compare with the land's redevelopment value; take the higher"
+    ],
+    "framework": [
+      "Build revenue from spaces, occupancy, rate and days, plus contracts and events.",
+      "Subtract operating costs to get NOI.",
+      "Divide by a market cap rate.",
+      "Compare with the land's redevelopment value and take the higher."
+    ],
+    "coachTip": "Don't stop at the cap rate value. Comparing it with the site's redevelopment value and taking the higher shows you think like an investor.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-estimation-046",
+    "number": "BT-96",
+    "aliases": [],
+    "lesson": "bt-e-2",
+    "q": "How would you value a laundromat?",
+    "variants": [],
+    "a": "Revenue is machines times turns per day times price. For example, 40 machines times 5 turns times $4 times 360 days is about $288K.\nCosts are utilities, which are large, plus rent, repairs, cleaning and attendant labor, about $180K in total, leaving about $108K of cash flow.\nApply a small-business multiple of about 3x to 4x, and you get about $325K to $430K.\nThe key checks are the remaining lease term, which is critical because moving machines is expensive, the age of the machines and replacement capital spending, local competition, and whether the business is semi-absentee.\nLaundromats are valued mainly on stable cash flow and the lease.",
+    "keyPoints": [
+      "Revenue: machines × turns × price ≈ $288K",
+      "Less utilities, rent, labor ≈ $108K cash flow",
+      "× ~3x–4x ≈ $325K–$430K",
+      "Key checks: lease term and machine age"
+    ],
+    "framework": [
+      "Build revenue from machines, turns per day, price and days.",
+      "Subtract utilities, rent and labor to get cash flow.",
+      "Apply a small-business multiple.",
+      "Close with the checks: lease term, machine age, competition."
+    ],
+    "coachTip": "Name the lease as the key check. Moving machines is expensive, so the remaining lease term can matter as much as the cash flow.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-estimation-047",
+    "number": "BT-122",
+    "aliases": [],
+    "lesson": "bt-e-2",
+    "q": "How would you value a popular YouTube channel?",
+    "variants": [],
+    "a": "First, I'd lay out the revenue streams: ad revenue, which is views times revenue per thousand views, plus sponsorships, merchandise and memberships.\nThen I'd normalize earnings and separate what's tied to the creator personally from what's transferable. If the creator leaves, much of the value may go with them.\nI'd apply a multiple of cash flow, often only 2x to 4x, because of platform algorithm risk, audience decay and key-person dependence. Or I'd use a DCF with a steep revenue decline and a high discount rate.\nAnd I'd adjust for content durability. Evergreen videos that keep earning are worth more than trend-driven ones.\nFor example, $500K a year of cash flow times 3 is about $1.5M.",
+    "keyPoints": [
+      "Revenue: ads (views × RPM), sponsors, merch, memberships",
+      "Separate creator-dependent value from transferable value",
+      "Low multiple (~2x–4x) for platform and key-person risk",
+      "Evergreen content is worth more than trend-driven"
+    ],
+    "framework": [
+      "Lay out the revenue streams: ads, sponsors, merchandise and memberships.",
+      "Normalize earnings and separate what depends on the creator.",
+      "Apply a low multiple or steep-decline DCF and adjust for evergreen content.",
+      "Finish with a worked example."
+    ],
+    "coachTip": "Separating creator-dependent value from transferable value is the core of this answer. It explains the low multiple better than platform risk alone.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-estimation-049",
+    "number": "BT-159",
+    "aliases": ["BT-157"],
+    "lesson": "bt-e-2",
+    "q": "How would you value a film before it is released?",
+    "variants": ["How would you value a Broadway show before it opens?"],
+    "a": "I'd use a scenario-weighted cash flow model.\nFirst, I'd map out the revenue windows: theatrical box office, where the studio keeps roughly half, then home entertainment, streaming and TV licensing, international, and merchandise.\nThen I'd build scenarios, a flop, a base case and a hit, using comparable films by genre, budget, stars and franchise status.\nFrom that I'd subtract the production budget, marketing, which is often a large share of the budget, and participations, meaning profit shares.\nThen I'd probability-weight and discount.\nOn top of that there's franchise option value. A hit creates sequel rights, which can be worth more than the film itself.\nThe payoff is highly skewed, which is why studios manage a portfolio of films.",
+    "keyPoints": [
+      "Revenue windows: box office (studio keeps ~half), streaming, TV",
+      "Scenarios from comparable films; probability-weight and discount",
+      "Subtract budget, marketing and participations",
+      "Add franchise option value from sequels"
+    ],
+    "framework": [
+      "Map the revenue windows from box office through streaming, TV and merchandise.",
+      "Build flop, base and hit scenarios from comparable films.",
+      "Subtract budget, marketing and participations, then probability-weight and discount.",
+      "Add franchise option value and note the skewed payoff."
+    ],
+    "coachTip": "Franchise option value is the point that lifts this answer. A hit creates sequel rights that can be worth more than the film itself.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-estimation-050",
+    "number": "BT-123",
+    "aliases": [],
+    "lesson": "bt-e-2",
+    "q": "How would you value a dental practice?",
+    "variants": [],
+    "a": "First, I'd normalize earnings: collections less staff, rent, supplies and lab fees. Then I'd replace the owner-dentist's pay with a market associate salary to get the true economic profit, or EBITDA.\nNext, I'd apply a multiple. Small single-dentist practices sell at lower multiples, while larger multi-location practices bought by consolidators can command much higher ones.\nThe key drivers are the active patient count and retention, the payer mix of insurance vs. cash, how many hygienists there are, since hygiene is a recurring revenue base, and whether the owner will stay through a transition.\nAs a rule of thumb, many practice sales are quoted as a percentage of annual collections, for example 60 to 80%.",
+    "keyPoints": [
+      "Normalize: replace owner pay with a market associate salary",
+      "Apply a multiple; consolidators pay more for larger practices",
+      "Drivers: patient count, payer mix, hygiene base, owner transition",
+      "Rule of thumb: ~60–80% of annual collections"
+    ],
+    "framework": [
+      "Normalize earnings with a market associate salary in place of owner pay.",
+      "Apply a multiple and explain why consolidators pay more.",
+      "Name the drivers: patient count, payer mix, hygiene base and owner transition.",
+      "Close with the rule of thumb on annual collections."
+    ],
+    "coachTip": "Replace the owner-dentist's pay with a market associate salary before you apply any multiple. That normalization step is what the interviewer is listening for.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-estimation-051",
+    "number": "BT-124",
+    "aliases": [],
+    "lesson": "bt-e-2",
+    "q": "How would you value a stadium naming rights deal?",
+    "variants": [],
+    "a": "I'd value it from the sponsor's side, as a marketing return.\nFirst, I'd look at exposure: TV broadcasts, media mentions, attendees and signage impressions. I'd compare that with what the same number of impressions would cost in traditional advertising.\nThen I'd add the extras, like hospitality suites, tickets, business-to-business relationships and brand association.\nI'd also check comparable deals, meaning the annual fees paid for similar venues and markets.\nThen I'd discount the annual value over the contract term, often 10 to 20 or more years, adjusting for risks like team relocation, poor performance or reputational events.\nThe team values the same stream as contracted revenue, often at a low discount rate.",
+    "keyPoints": [
+      "Value from the sponsor's side as marketing return",
+      "Impressions vs. the cost of equivalent advertising",
+      "Add hospitality and B2B value; check comparable deals",
+      "Discount over the term for relocation and reputational risk"
+    ],
+    "framework": [
+      "Pick the sponsor's view: naming rights as a marketing return.",
+      "Price impressions against equivalent advertising, then add hospitality and B2B value.",
+      "Check comparable deals.",
+      "Discount over the term for relocation, performance and reputational risk."
+    ],
+    "coachTip": "Say whose side you're valuing it from. Framing it as the sponsor's marketing return, priced against equivalent advertising, gives the answer a clear anchor.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-estimation-052",
+    "number": "BT-98",
+    "aliases": [],
+    "lesson": "bt-e-2",
+    "q": "How would you value an internet domain name?",
+    "variants": [],
+    "a": "I'd start with comparable sales, meaning prices of similar domains by length, extension, keyword search volume and commercial intent. A .com usually commands a premium.\nThen I'd look at traffic and revenue. If it gets type-in traffic, I'd value the ad or lead-generation income it earns as a multiple of cash flow.\nThere's also strategic value to a specific buyer. A company whose brand matches the domain may pay far more than anyone else.\nAnd liquidity matters. There are few buyers, so the realistic value is what the likely buyer would pay, not an average.\nShort, generic, commercial .com names sit at the top of the range.",
+    "keyPoints": [
+      "Comparable sales by length, extension, keyword value",
+      ".com commands a premium",
+      "Value any type-in traffic or lead-gen income",
+      "Strategic buyer may pay far more; few buyers, so it's thin"
+    ],
+    "framework": [
+      "Start with comparable sales by length, extension and keyword value.",
+      "Value any type-in traffic or lead-generation income.",
+      "Add strategic value to a buyer whose brand matches.",
+      "Close on thin liquidity and what the likely buyer would pay."
+    ],
+    "coachTip": "The strategic buyer point lifts this answer. With few buyers, value is what the likely buyer would pay, not an average of past sales.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-estimation-053",
+    "number": "BT-3",
+    "aliases": [],
+    "lesson": "bt-e-2",
+    "q": "Someone offers to sell you a business that will generate $1 million of cash every year forever. How much would you pay?",
+    "variants": [],
+    "a": "I'd value it as a perpetuity, where the PV is the cash flow divided by the discount rate.\nThe key is picking a required return that reflects the risk. At 10%, $1M divided by 0.10 is $10M. At 8%, it's $12.5M, and at 5%, it's $20M.\nIf the cash flow grows, I'd use the growing perpetuity, CF divided by r minus g. At 10% with 2% growth, that's $1M divided by 0.08, or $12.5M.\nI'd also ask the right questions: how certain is the $1M, what are the risks, and what's the opportunity cost?\nThe point is that value depends on risk and growth, not just the cash flow.",
+    "keyPoints": [
+      "Perpetuity: PV = cash flow ÷ discount rate",
+      "At 10%: $10M; at 8%: $12.5M; at 5%: $20M",
+      "With growth: CF ÷ (r − g)",
+      "Ask how certain the $1M is; value depends on risk"
+    ],
+    "framework": [
+      "Name it as a perpetuity: cash flow divided by the discount rate.",
+      "Show values at a few discount rates.",
+      "Extend to a growing perpetuity.",
+      "Close with the questions you'd ask about risk and certainty."
+    ],
+    "coachTip": "Show a range of discount rates instead of committing to one. It makes the point that the value depends on risk, which is what the question is testing.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-estimation-055",
+    "number": "BT-125",
+    "aliases": [],
+    "lesson": "bt-e-2",
+    "q": "How would you value a music catalog?",
+    "variants": [],
+    "a": "It's a royalty stream, so I'd use a DCF or a multiple of royalty income.\nRevenue comes from streaming, radio, sync licensing for film and ads, and physical and download sales, split between the master recording and the publishing rights.\nThen there's the decay curve. Newer songs decline quickly after release, while mature catalogs settle into a slow, stable decline or even growth, so I'd model each by age.\nI'd look at the rights term too. Copyright runs for decades, but you need to check reversion or termination rights.\nI'd discount at a moderate rate, since the cash flows are relatively stable. Transactions are often quoted as a multiple of the net publisher's or label share.\nEvergreen hits with sync demand command the highest multiples.",
+    "keyPoints": [
+      "Royalty stream: DCF or multiple of royalty income",
+      "Split master and publishing rights",
+      "Model decay by song age; mature catalogs are stable",
+      "Check reversion rights; evergreen hits get top multiples"
+    ],
+    "framework": [
+      "Frame it as a royalty stream valued by DCF or a multiple.",
+      "Lay out revenue sources and split master from publishing rights.",
+      "Model decay by song age and check reversion rights.",
+      "Close on why evergreen hits get the highest multiples."
+    ],
+    "coachTip": "Model decay by song age. Showing that newer songs fall fast while mature catalogs stabilize is what separates a real answer from a generic DCF.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-estimation-056",
+    "number": "BT-37",
+    "aliases": [],
+    "lesson": "bt-e-2",
+    "q": "How would you value an apartment building?",
+    "variants": [],
+    "a": "I'd use the income approach with a cap rate.\nFirst, gross potential rent is units times monthly rent times 12. For example, 50 units times $2,000 times 12 is $1.2M.\nSubtract vacancy, say 5%, and you get about $1.14M of effective gross income.\nThen subtract operating expenses, like taxes, insurance, maintenance and management, say 40%, and that's net operating income of about $685K.\nDivide by a market cap rate, say 5.5%, and you get about $12.5M.\nI'd cross-check with price per unit and price per square foot from comparable sales. A lower cap rate means a higher value, reflecting lower perceived risk or higher expected growth.",
+    "keyPoints": [
+      "Income approach: NOI ÷ cap rate",
+      "Rent × 12, less vacancy, less opex ≈ $685K NOI",
+      "$685K ÷ 5.5% ≈ $12.5M",
+      "Lower cap rate means higher value; cross-check per unit"
+    ],
+    "framework": [
+      "Name the method: NOI divided by cap rate.",
+      "Build NOI from gross rent, less vacancy, less operating expenses.",
+      "Divide by a market cap rate.",
+      "Cross-check per unit and explain the cap rate's link to value."
+    ],
+    "coachTip": "Walk the steps from gross rent to NOI in order with numbers. Ending on why a lower cap rate means a higher value shows you understand what drives it.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bt-estimation-057",
+    "number": "BT-161",
+    "aliases": [],
+    "lesson": "bt-e-2",
+    "q": "How would you value a subscription business's customer base?",
+    "variants": [],
+    "a": "I'd use customer lifetime value, or LTV.\nFirst, the margin per customer is monthly revenue per user times gross margin. For example, $50 times 80% is $40 a month, or $480 a year.\nThen there's retention. Annual churn of 20% means an average customer life of about 5 years.\nA simple LTV is the annual margin divided by the discount rate plus churn, so $480 divided by 0.10 plus 0.20, which is about $1,600.\nMultiply that by the current customer count, and you have the value of the existing base. Growth from new customers is valued separately, net of acquisition cost, so you'd compare LTV with customer acquisition cost, or CAC.\nSmall changes in churn move the value a lot, so I'd test that sensitivity.",
+    "keyPoints": [
+      "Margin per customer: $50 × 80% ≈ $480 a year",
+      "LTV = annual margin ÷ (discount rate + churn) ≈ $1,600",
+      "× customer count; value new customers net of CAC",
+      "Watch out: small churn changes move value a lot"
+    ],
+    "framework": [
+      "Name the method: customer lifetime value.",
+      "Build annual margin per customer, then use churn for retention.",
+      "Compute LTV and multiply by the customer count, valuing new customers net of CAC.",
+      "Close on how sensitive the value is to churn."
+    ],
+    "coachTip": "Get the LTV formula right with churn in the denominator, then stress sensitivity to churn. Separating the existing base from new customers net of CAC shows rigor.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bt-estimation-058",
+    "number": "BT-126",
+    "aliases": [],
+    "lesson": "bt-e-2",
+    "q": "How would you put a value on yourself as a future employee?",
+    "variants": [],
+    "a": "I'd treat my earning power as human capital and value it with a DCF.\nFirst, I'd project lifetime after-tax earnings, for example $100K starting pay growing 5% a year over 40 years.\nThen I'd discount at a rate that reflects career risk, like industry cyclicality and skill obsolescence. Stable careers look more like bonds, and volatile ones more like equity.\nI'd adjust for the probability of different career paths.\nAnd I'd compare that with the cost of improving it, like an MBA or certifications, to judge whether those investments add value.\nAt 5% growth and a 7% discount rate, 40 years of pay starting at $100K is worth roughly $2.6M in present value. The logic and assumptions are what matter.",
+    "keyPoints": [
+      "Human capital: DCF of lifetime after-tax earnings",
+      "Discount rate reflects career risk and cyclicality",
+      "Probability-weight career paths",
+      "Compare with the cost of upgrades like an MBA"
+    ],
+    "framework": [
+      "Frame your earning power as human capital valued with a DCF.",
+      "Project lifetime after-tax earnings.",
+      "Discount at a rate that reflects career risk and weight career paths.",
+      "Compare with the cost of upgrades like an MBA."
+    ],
+    "coachTip": "Tie the discount rate to career risk. Comparing stable careers to bonds and volatile ones to equity gives the answer a clear, memorable logic.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bt-estimation-059",
+    "number": "BT-196",
+    "aliases": [],
+    "lesson": "bt-e-1",
+    "q": "Give me a 90% confidence interval for the number of McDonald's restaurants in the US.",
+    "variants": [
+      "Instead of a single number, give me a range you're 90% sure contains the number of McDonald's in the US.",
+      "What's your 90% confidence interval for how many McDonald's locations there are in America?"
+    ],
+    "a": "I'll get a point estimate, then range the key assumption.\nThe US has about 330 million people. A McDonald's needs a big enough local market, maybe one per 25,000 people. That gives about 13,000.\nThe swing assumption is people per restaurant. I'm fairly confident it's between one per 15,000 and one per 50,000, which gives roughly 7,000 to 22,000.\nA 90% interval should be wide enough to be right 9 times in 10. Most people make theirs too narrow.\nMy interval: 7,000 to 22,000, with a best guess around 13,000.",
+    "keyPoints": [
+      "Start from a point estimate: 330M ÷ 25k ≈ 13,000",
+      "Range the swing assumption, not every input",
+      "90% interval: about 7,000 to 22,000",
+      "Watch out: most people make intervals too narrow"
+    ],
+    "framework": [
+      "Build a point estimate from population divided by people per restaurant.",
+      "Identify the swing assumption and give a low and high value for it.",
+      "Turn that into your interval and explain why it's deliberately wide.",
+      "State the interval with your best guess inside it."
+    ],
+    "coachTip": "Range the swing assumption, not every input. Then make the interval wide on purpose, since most people's 90% intervals are too narrow to be right 9 times in 10.",
+    "difficulty": "medium"
+  }
+]

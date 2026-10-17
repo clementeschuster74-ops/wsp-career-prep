@@ -11,6 +11,7 @@ import projectedTags from 'virtual:wsp-data/tags'
 import { syllabusFor, conceptItem } from './syllabus'
 import { normalize } from '@/lib/utils'
 import type { Question } from './questionMeta'
+import merged from './merged.json'
 
 const source = import.meta.glob<Question[]>('./questions/*.json', {
   eager: true,
@@ -34,10 +35,10 @@ const original = Object.fromEntries(
   }),
 )
 
-test('derived bank reassembles all 2104 effective questions and aliases in source order', () => {
+test('derived bank reassembles all 1852 effective questions and aliases in source order', () => {
   expect(Object.keys(QUESTIONS)).toEqual(Object.keys(original))
   expect(QUESTIONS).toEqual(original)
-  expect(Object.values(QUESTIONS).flat()).toHaveLength(2104)
+  expect(Object.values(QUESTIONS).flat()).toHaveLength(1852)
   for (const [section, questions] of Object.entries(original)) {
     // The eager metadata never carries the lazy answer side.
     expect(QUESTION_INFO[section]).toEqual(
@@ -230,7 +231,7 @@ test('concept and tag projections preserve every item, borrowed title, goal and 
 
 test('every question has a unique id and one known concept per scored key point', () => {
   const questions = Object.values(original).flat()
-  expect(questions).toHaveLength(2104)
+  expect(questions).toHaveLength(1852)
   expect(new Set(questions.map((x) => x.id)).size).toBe(questions.length)
   const known = new Set(Object.values(conceptSource).flatMap((x) => x.concepts.map((c) => c.id)))
   const tags: Record<string, string[]> = Object.assign(
@@ -243,4 +244,22 @@ test('every question has a unique id and one known concept per scored key point'
     expect(tags[x.number]?.length, x.number).toBe(scored.length)
     for (const c of tags[x.number]) expect(known.has(c), `${x.number} ${c}`).toBe(true)
   }
+})
+
+test('every merged question moves to a live question, by id and by number', () => {
+  const live = Object.values(QUESTIONS).flat()
+  const numbers = new Set(live.map((x) => x.number))
+  for (const [from, to] of Object.entries(merged.ids)) {
+    expect(questionById(from), from).toBeUndefined()
+    expect(questionById(to)?.id, from).toBe(to)
+  }
+  for (const [from, to] of Object.entries(merged.numbers)) {
+    expect(numbers.has(from), from).toBe(false)
+    // Old links resolve through the kept question's aliases.
+    expect(questionByNumber(from)?.number, from).toBe(to)
+  }
+  // An alias belongs to one question and is never a live number.
+  const aliases = live.flatMap((x) => x.aliases ?? [])
+  expect(new Set(aliases).size).toBe(aliases.length)
+  expect(aliases.filter((n) => numbers.has(n))).toEqual([])
 })

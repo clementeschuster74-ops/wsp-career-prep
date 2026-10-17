@@ -475,7 +475,8 @@
       "NOPAT = EBIT × (1 − t)",
       "Add D&A, subtract CapEx and increase in NWC",
       "UFCF = EBIT(1 − t) + D&A − CapEx − ΔNWC",
-      "Available to all capital providers, before lender payments"
+      "Available to all capital providers, before lender payments",
+      "Watch out: tax EBIT, not pre-tax income, which includes the interest tax shield"
     ],
     "framework": [
       "Start with EBIT and tax it to get NOPAT.",
@@ -483,7 +484,13 @@
       "Close with who it belongs to: all capital providers, before lender payments."
     ],
     "coachTip": "Start from EBIT, not net income. Saying it's before any payments to lenders explains why the formula skips interest.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": [
+      "How do you get from EBITDA to unlevered free cash flow?",
+      "Walk me from EBITDA to unlevered free cash flow.",
+      "How do you calculate unlevered free cash flow starting from EBITDA?"
+    ],
+    "aliases": ["ACC-91"]
   },
   {
     "id": "val-theory-026",
@@ -898,21 +905,6 @@
       "Smooths year-to-year swings into one number"
     ],
     "coachTip": "Give the formula precisely, including the minus 1 at the end. Saying it smooths year-to-year swings into one number explains why it's used.",
-    "difficulty": "easy"
-  },
-  {
-    "id": "val-theory-048",
-    "number": "VAL-5",
-    "lesson": "val-cft-3",
-    "q": "What is IRR?",
-    "a": "IRR, the internal rate of return, is the discount rate that makes the net present value of all of an investment's cash flows, both the initial outlay and every later inflow, equal to zero. It's the annualized return the investment earns, taking into account the size and timing of each cash flow. In private equity it's the main return measure, alongside the multiple of invested capital.",
-    "keyPoints": [
-      "Discount rate that sets NPV of all cash flows to zero",
-      "Includes initial outlay and every later inflow",
-      "Annualized return reflecting size and timing",
-      "Main PE return measure, alongside MOIC"
-    ],
-    "coachTip": "Define it as the discount rate that sets NPV to zero. Mentioning that it reflects the timing of every cash flow sets up the contrast with MOIC.",
     "difficulty": "easy"
   },
   {

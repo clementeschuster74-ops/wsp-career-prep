@@ -13,7 +13,7 @@ const rated = Object.assign({}, ...Object.values(files)) as Record<
 
 test('every question is rated for all 6 roles', () => {
   expect(ROLES).toHaveLength(6)
-  expect(all).toHaveLength(2104)
+  expect(all).toHaveLength(1852)
   for (const x of all)
     for (const r of ROLES)
       expect(['always', 'usually', 'sometimes', 'never']).toContain(rated[x.number]?.tiers[r])
@@ -30,14 +30,14 @@ test('Focused is always + usually; Comprehensive adds sometimes; never is off ei
   }
 })
 
-test('Your list for Investment Banking: 28 always-asked and 287 usually-asked', () => {
+test('Your list for Investment Banking: 63 always-asked and 146 usually-asked', () => {
   const list = yourList('Investment Banking', 'focused')
-  expect(list.flatMap((t) => t.always)).toHaveLength(28)
-  expect(list.flatMap((t) => t.usually)).toHaveLength(287)
+  expect(list.flatMap((t) => t.always)).toHaveLength(63)
+  expect(list.flatMap((t) => t.usually)).toHaveLength(146)
   expect(list.flatMap((t) => t.sometimes)).toHaveLength(0)
-  expect(yourListFlat('Investment Banking', 'focused')).toHaveLength(315)
-  // Comprehensive adds the 1,319 sometimes-asked ones
-  expect(yourListFlat('Investment Banking', 'comprehensive')).toHaveLength(315 + 1319)
+  expect(yourListFlat('Investment Banking', 'focused')).toHaveLength(209)
+  // Comprehensive adds the 124 sometimes-asked ones
+  expect(yourListFlat('Investment Banking', 'comprehensive')).toHaveLength(209 + 124)
 })
 
 test('old links with the earlier tier ids land on the new ones', () => {

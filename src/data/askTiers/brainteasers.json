@@ -1,267 +1,267 @@
 {
   "BT-1": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "usually",
       "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "usually"
     },
-    "why": "The framework behind every market sizing and Fermi estimate."
+    "why": "IB first rounds sometimes test market sizing; know the framework."
   },
   "BT-12": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "usually"
     },
-    "why": "A classic market sizing prompt across finance interviews."
+    "why": "Common market sizing question in S&T superdays."
   },
   "BT-13": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "usually"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
     },
-    "why": "A famous estimation puzzle, mostly in trading interviews."
+    "why": "Classic volume estimation question."
   },
   "BT-14": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "usually"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "The textbook Fermi question, still asked in trading rounds."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-28": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A typical market sizing variant; fair game but not standard."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-60": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Consumer market sizing that fits equity research cases."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-61": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Consumer market sizing is a common equity research prompt."
+    "why": "Dollar TAM drill, like sizing a pitch market."
   },
   "BT-152": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A classic Fermi estimate occasionally used on trading desks."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-62": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A standard product-volume market sizing variant."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-29": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A product market sizing question with clear inputs."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-88": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A well-known estimation brainteaser with little finance angle."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-114": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A dollar market sizing that suits sector-focused research."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-63": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A supply-side market sizing tied to real estate demand."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-30": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "usually"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A popular consumption-based market sizing question."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-92": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A niche market sizing variant that rarely appears."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-64": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A market sizing question with a banking flavor."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-115": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A niche durable goods market sizing variant."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-116": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A niche supply-side estimate that rarely appears."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-31": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A common market sizing anchored on population and replacement."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-117": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A usage-based estimate fit for some trading interviews."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-93": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A consumer staples market sizing suited to research roles."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-153": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "An energy estimate that commodity desks sometimes use."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-118": {
     "tiers": {
       "Investment Banking": "never",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A supply-side estimate that occasionally appears."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-154": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A payments estimate that fits fintech or trading interviews."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-155": {
     "tiers": {
@@ -270,165 +270,11 @@
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "An obscure Fermi estimate with little finance relevance."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-94": {
-    "tiers": {
-      "Investment Banking": "never",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A niche consumer market sizing variant."
-  },
-  "BT-32": {
-    "tiers": {
-      "Investment Banking": "never",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A simple population-based estimate occasionally asked."
-  },
-  "BT-95": {
-    "tiers": {
-      "Investment Banking": "never",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A niche sporting goods market sizing variant."
-  },
-  "BT-119": {
-    "tiers": {
-      "Investment Banking": "never",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A quirky spending estimate that rarely appears."
-  },
-  "BT-15": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A judgment valuation question occasionally used in banking."
-  },
-  "BT-16": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A fun valuation prompt that tests applying methods flexibly."
-  },
-  "BT-2": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A small business valuation prompt some banking interviewers use."
-  },
-  "BT-33": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A simple valuation prompt testing cash flow thinking."
-  },
-  "BT-34": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A small business valuation variant occasionally asked."
-  },
-  "BT-89": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Early-stage valuation comes up at growth-focused firms."
-  },
-  "BT-90": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "An infrastructure valuation prompt testing perpetuity logic."
-  },
-  "BT-35": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A familiar asset valuation prompt testing comps and income."
-  },
-  "BT-65": {
-    "tiers": {
-      "Investment Banking": "never",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A niche valuation prompt that rarely appears."
-  },
-  "BT-156": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "An intangible asset valuation occasionally asked."
-  },
-  "BT-157": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
@@ -437,29 +283,172 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Too niche to realistically come up in these interviews."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "BT-32": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "BT-95": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "BT-119": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "BT-15": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "BT-16": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "BT-2": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Classic IB 'value a small business' twist; DCF/comps logic applied."
+  },
+  "BT-33": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "BT-34": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "BT-89": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "BT-90": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "BT-35": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "BT-65": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "BT-156": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-66": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "An NPV framing question occasionally used as a teaser."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-36": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "An expected value framing some trading interviewers use."
+    "why": "Lottery ticket value: EV framing traders like."
   },
   "BT-120": {
     "tiers": {
@@ -470,53 +459,9 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Too niche to realistically come up in these interviews."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-158": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A resource asset valuation occasionally asked."
-  },
-  "BT-121": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A real asset valuation prompt occasionally asked."
-  },
-  "BT-96": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A small business valuation variant occasionally asked."
-  },
-  "BT-122": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A media asset valuation prompt occasionally asked."
-  },
-  "BT-97": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
@@ -525,7 +470,40 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Too niche to realistically come up in these interviews."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "BT-121": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "BT-96": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "BT-122": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-159": {
     "tiers": {
@@ -536,18 +514,18 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Too niche to realistically come up in these interviews."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-123": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A small business valuation that fits PE roll-up talk."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-124": {
     "tiers": {
@@ -558,7 +536,7 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Too niche to realistically come up in these interviews."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-98": {
     "tiers": {
@@ -569,62 +547,51 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Too niche to realistically come up in these interviews."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-3": {
     "tiers": {
       "Investment Banking": "sometimes",
       "Private Equity": "sometimes",
       "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A perpetuity question that tests discount rate intuition."
-  },
-  "BT-160": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Biotech pipeline valuation comes up in healthcare coverage."
+    "why": "Perpetuity pricing; common HF valuation-sense check."
   },
   "BT-125": {
     "tiers": {
       "Investment Banking": "never",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A royalty stream valuation occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-37": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A real estate valuation prompt occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-161": {
     "tiers": {
       "Investment Banking": "never",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A customer lifetime value prompt occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-126": {
     "tiers": {
@@ -635,183 +602,161 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Too unusual to realistically come up in these interviews."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-4": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "usually"
+      "Corporate FP&A": "never",
+      "Sales & Trading": "always"
     },
-    "why": "An expected value game some corporate finance interviews use."
+    "why": "Classic die fair-value EV question, opens most S&T math rounds."
   },
   "BT-67": {
     "tiers": {
       "Investment Banking": "never",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "usually"
     },
-    "why": "The standard follow-up to the dice expected value game."
+    "why": "Standard follow-up to die game: optimal stopping, EV 4.25."
   },
   "BT-38": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "usually"
-    },
-    "why": "Basic probability that occasionally appears outside trading."
-  },
-  "BT-68": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "usually"
+      "Sales & Trading": "always"
     },
-    "why": "A common complement probability question in trading rounds."
+    "why": "Basic dice probability, standard first-round S&T warm-up."
   },
   "BT-39": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "usually"
+      "Sales & Trading": "always"
     },
-    "why": "A classic expected value question for trading roles."
+    "why": "Geometric waiting time, staple EV question; covers 1/p variants."
   },
   "BT-17": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "usually"
     },
-    "why": "The famous birthday problem, popular in trading interviews."
+    "why": "Birthday problem, common S&T probability question."
   },
   "BT-40": {
     "tiers": {
       "Investment Banking": "never",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "always"
+    },
+    "why": "Card probability without replacement, standard S&T drill."
+  },
+  "BT-18": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "never",
       "Sales & Trading": "usually"
     },
-    "why": "A standard card probability question in trading interviews."
-  },
-  "BT-18": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "usually"
-    },
-    "why": "The Monty Hall problem is a trading interview favorite."
+    "why": "Monty Hall, widely asked conditional probability classic."
   },
   "BT-127": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "A conditional probability trap occasionally asked."
-  },
-  "BT-99": {
-    "tiers": {
-      "Investment Banking": "never",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "usually"
-    },
-    "why": "A basic expected value question in trading rounds."
+    "why": "Conditional probability trap, occasional S&T question."
   },
   "BT-162": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "The coupon collector problem appears at quant-leaning desks."
+    "why": "Coupon collector EV, harder follow-up at quant-leaning desks."
   },
   "BT-163": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "The St. Petersburg paradox appears at quant-leaning desks."
+    "why": "St. Petersburg paradox, EV vs. utility judgment."
   },
   "BT-100": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "usually"
     },
-    "why": "A quick expected value bet typical of trading interviews."
+    "why": "Take-the-bet EV question, direct trading intuition."
   },
   "BT-164": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "A harder expected value question for quant-leaning desks."
+    "why": "Expected flips to HH, Markov-chain follow-up."
   },
   "BT-101": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A simple card probability question occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-41": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "usually"
     },
-    "why": "A basic binomial probability question in trading rounds."
+    "why": "Binomial basics, frequent quick probability drill."
   },
   "BT-128": {
     "tiers": {
@@ -822,51 +767,51 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "usually"
     },
-    "why": "An expected value bet with a bet sizing follow-up."
+    "why": "Positive EV bet plus sizing; Kelly-style trader judgment."
   },
   "BT-165": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A classic conditional probability puzzle for trading."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-129": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "A variant of the dice expected value game."
+    "why": "Fair price of squared payoff, EV drill."
   },
   "BT-166": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "A harder dice expected value variant."
+    "why": "Expected max of two dice, EV drill."
   },
   "BT-130": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "A conditional probability puzzle that trips people up."
+    "why": "Three-card conditional probability, Bayes practice."
   },
   "BT-69": {
     "tiers": {
@@ -877,7 +822,7 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "usually"
     },
-    "why": "The Bayes false positive question is a trading staple."
+    "why": "Bayes false-positive, frequently asked at S&T."
   },
   "BT-167": {
     "tiers": {
@@ -886,31 +831,31 @@
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A hard geometric probability question for quant desks."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-19": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A well-known logic puzzle occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-20": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A classic weighing puzzle occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-168": {
     "tiers": {
@@ -919,20 +864,20 @@
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A hard weighing puzzle seen mostly at quant desks."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-21": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A popular lateral thinking puzzle occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-102": {
     "tiers": {
@@ -941,31 +886,31 @@
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A childhood logic puzzle that rarely appears in finance."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-70": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A classic jug puzzle occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-42": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A simple pigeonhole puzzle occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-169": {
     "tiers": {
@@ -974,53 +919,53 @@
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A number theory puzzle seen at quant-leaning desks."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-71": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A clock puzzle occasionally used in trading rounds."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-5": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "usually"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
     },
-    "why": "A quick clock angle question that shows up in trading rounds."
+    "why": "Clock angle, quick mental puzzle occasionally asked."
   },
   "BT-27": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A classic optimization puzzle occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-72": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A labeling logic puzzle occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-170": {
     "tiers": {
@@ -1029,20 +974,20 @@
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A game theory puzzle seen at quant-leaning desks."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-91": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A famous puzzle often asked at trading firms."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-171": {
     "tiers": {
@@ -1051,42 +996,42 @@
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A hard optimization puzzle seen at quant desks."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-6": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A famous quick trap question that tests careful thinking."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-43": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A quick exponential growth trap occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-103": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A simple combinatorics question occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-131": {
     "tiers": {
@@ -1095,9 +1040,9 @@
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A counting puzzle occasionally used in trading rounds."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-132": {
     "tiers": {
@@ -1106,9 +1051,9 @@
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A number theory puzzle seen at quant-leaning desks."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-104": {
     "tiers": {
@@ -1117,9 +1062,9 @@
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A spatial puzzle that rarely appears in finance."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-133": {
     "tiers": {
@@ -1128,9 +1073,9 @@
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A classic logic puzzle occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-134": {
     "tiers": {
@@ -1139,42 +1084,42 @@
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A clever weighing puzzle occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-7": {
     "tiers": {
       "Investment Banking": "sometimes",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Rarely asked outright, but useful framing for puzzle rounds."
+    "why": "Handling an unseen puzzle calmly if one comes up."
   },
   "BT-44": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "Recovering mid-problem is a fair follow-up in puzzle rounds."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-135": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "An odd estimation prompt occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-136": {
     "tiers": {
@@ -1183,64 +1128,64 @@
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A famous open-ended estimation prompt occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-137": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A quick Fermi estimate occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-138": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "A hypothesis testing question asked at quant-leaning desks."
+    "why": "Testing coin fairness, statistics judgment for traders."
   },
   "BT-45": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "Handling silence is a fair follow-up in puzzle rounds."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-73": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A doubling teaser that tests compounding intuition."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-172": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A quick estimation question occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-139": {
     "tiers": {
@@ -1248,21 +1193,21 @@
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "An operations case that fits FP&A, rarely used elsewhere."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-46": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "Pushback on an answer is common in trading interviews."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-173": {
     "tiers": {
@@ -1273,18 +1218,18 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "A risk of ruin judgment question some trading desks ask."
+    "why": "Risk-of-ruin judgment, relevant to position sizing."
   },
   "BT-140": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A basic probability question asked in trading rounds."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-74": {
     "tiers": {
@@ -1293,42 +1238,42 @@
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A binary search strategy question occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-47": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A classic quick math question occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-48": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A process question relevant to estimation rounds."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-49": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "Sanity checking estimates is a fair follow-up."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-141": {
     "tiers": {
@@ -1337,20 +1282,20 @@
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A combinatorics question asked at quant-leaning desks."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-75": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "usually"
     },
-    "why": "The complement trick is core to trading probability questions."
+    "why": "Complement trick for 'at least one', common probability drill."
   },
   "BT-105": {
     "tiers": {
@@ -1359,9 +1304,9 @@
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A quick logic question occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-142": {
     "tiers": {
@@ -1370,449 +1315,350 @@
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "An exponent comparison seen at quant-leaning desks."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-50": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A classic rate trap question occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-8": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "usually"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "always"
     },
-    "why": "Quick percentage math that any interviewer might throw out."
+    "why": "Quick percentage mental math, routine S&T speed check."
   },
   "BT-9": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "always"
     },
-    "why": "Quick mental math some corporate finance interviewers throw out."
-  },
-  "BT-22": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "usually"
-    },
-    "why": "A difference-of-squares shortcut common in mental math rounds."
+    "why": "Mental multiplication tested in nearly every S&T first round."
   },
   "BT-106": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "usually"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
     },
-    "why": "Mental multiplication typical of trading math drills."
+    "why": "Mental multiplication drill."
   },
   "BT-107": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "usually"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
     },
-    "why": "Mental multiplication typical of trading math drills."
+    "why": "Mental multiplication drill near round number."
   },
   "BT-76": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "usually"
     },
-    "why": "Squaring two-digit numbers is common in trading math drills."
+    "why": "Squaring mentally, frequent S&T speed drill."
   },
   "BT-10": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "always",
       "Corporate FP&A": "sometimes",
-      "Sales & Trading": "usually"
+      "Sales & Trading": "always"
     },
-    "why": "The classic percentage trap that tests return intuition."
+    "why": "Return-path math; covers +50/-50 drag and price-volume."
   },
   "BT-23": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "usually"
     },
-    "why": "A standard percentage reversal question."
+    "why": "Up/down asymmetry follow-up to the 20% question."
   },
   "BT-108": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "usually"
     },
-    "why": "Fraction conversions are routine in trading math drills."
+    "why": "Fraction-to-percent recall, frequent mental math check."
   },
   "BT-51": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "usually"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
     },
-    "why": "Growth rate math that comes up constantly in finance work."
+    "why": "Quick growth-rate math used in every model discussion."
   },
   "BT-143": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "usually"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Mental multiplication typical of trading math drills."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-77": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "usually"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A percentage reversal question occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-109": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "usually"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A percentage shortcut common in trading math drills."
-  },
-  "BT-144": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "usually"
-    },
-    "why": "Percent of a large number is typical mental math."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-52": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "usually"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Quick multiple math that ties mental math to valuation."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-53": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "sometimes",
       "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "usually"
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "sometimes"
     },
-    "why": "Percent versus percentage point confusion is a common check."
+    "why": "Percentage points vs percent; bps language for margin reviews."
   },
   "BT-145": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "usually"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
     },
-    "why": "A near-round multiplication shortcut in trading drills."
+    "why": "Mental multiplication drill, difference-of-squares style."
   },
   "BT-174": {
     "tiers": {
       "Investment Banking": "never",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A square root estimate occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-54": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A weighted average return question occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
-  "BT-146": {
+  "BT-55": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "usually"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Quick percentage math typical of trading drills."
-  },
-  "BT-55": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Share issuance math that ties into M&A questions."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-56": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "usually"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Quick P/E math tied to basic valuation."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-147": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "usually"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Quick margin math common in mental math rounds."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-148": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "usually"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
     },
-    "why": "Fraction conversions are routine in trading math drills."
+    "why": "Fraction-to-percent drill."
   },
   "BT-175": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A harder mental multiplication occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-176": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A hard fraction conversion seen at quant-leaning desks."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-78": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "usually"
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "sometimes"
     },
-    "why": "Combining growth and margin is a useful quick math check."
-  },
-  "BT-79": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "usually"
-    },
-    "why": "A price-volume trap that tests percentage intuition."
+    "why": "Operating leverage math, core to earnings questions."
   },
   "BT-80": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "usually"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
     },
-    "why": "A stacked discount question common in math drills."
+    "why": "Stacked discounts, percentage mental math drill."
   },
   "BT-177": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A cube calculation occasionally asked in math drills."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-11": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
     },
-    "why": "PE guides lean on the Rule of 72 for paper LBO returns."
-  },
-  "BT-81": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A Rule of 72 application occasionally asked."
+    "why": "Rule of 72 is a common quick-math check at funds, but you wouldn't be surprised to miss it in a first round; usually fits better."
   },
   "BT-24": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
     "why": "The standard IRR shortcut, core to paper LBOs."
   },
-  "BT-25": {
+  "BT-57": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A common IRR shortcut asked in PE interviews."
-  },
-  "BT-26": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "MOIC to IRR conversion, core to every paper LBO."
-  },
-  "BT-82": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "The classic MOIC to IRR shortcut from paper LBO prep."
-  },
-  "BT-57": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Basic compounding math occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-149": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A compounding estimate occasionally asked."
-  },
-  "BT-110": {
-    "tiers": {
-      "Investment Banking": "never",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "An inflation Rule of 72 variant occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-178": {
     "tiers": {
@@ -1821,108 +1667,75 @@
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "The math behind the rule is rarely asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-179": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Comparing multiple and IRR is a PE-flavored judgment question."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-180": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A decay Rule of 72 variant occasionally asked."
-  },
-  "BT-150": {
-    "tiers": {
-      "Investment Banking": "never",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A monthly compounding variant occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-83": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A basic present value calculation that tests discounting."
+    "why": "PV discounting is core to pricing distressed claims."
   },
   "BT-58": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A simple doubling question occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-59": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
     "why": "A quick CAGR calculation common in finance work."
-  },
-  "BT-181": {
-    "tiers": {
-      "Investment Banking": "never",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A CAGR estimate occasionally asked."
-  },
-  "BT-151": {
-    "tiers": {
-      "Investment Banking": "never",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A compounding estimate occasionally asked."
   },
   "BT-111": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A simple versus compound interest check occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-182": {
     "tiers": {
@@ -1930,54 +1743,32 @@
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "The definition of e is asked at quant-leaning desks."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-84": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Growing perpetuity math that ties to terminal value."
-  },
-  "BT-85": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A target return question that fits PE math."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-183": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "An effective rate question occasionally asked in trading."
-  },
-  "BT-86": {
-    "tiers": {
-      "Investment Banking": "never",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Arithmetic versus geometric returns is a fair investing check."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-184": {
     "tiers": {
@@ -1986,42 +1777,20 @@
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A catch-up growth question that rarely appears."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-112": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A compounding estimate occasionally asked."
-  },
-  "BT-87": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A sanity check on IRR claims that fits PE interviews."
-  },
-  "BT-113": {
-    "tiers": {
-      "Investment Banking": "never",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A present value estimate occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-185": {
     "tiers": {
@@ -2032,127 +1801,127 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Fee drag is a fair question for fund-side roles."
+    "why": "Fee drag compounding; buy-side relevant."
   },
   "BT-186": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "always"
     },
-    "why": "The core market-making game in nearly every trading interview."
+    "why": "Core S&T: two-sided market on dice sum, the desk's signature question."
   },
   "BT-187": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "A classic expected value trap occasionally asked at trading desks."
+    "why": "Boy-girl stopping rule, expectation reasoning."
   },
   "BT-188": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "usually"
     },
-    "why": "A common trading probability question testing the complement rule."
+    "why": "Popular trader interview question on compounding probabilities."
   },
   "BT-189": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "An optimal stopping game seen at quant-leaning trading desks."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-190": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "A sequence race puzzle asked at quant-leaning trading desks."
+    "why": "Pattern race HHT vs HTH, deeper probability follow-up."
   },
   "BT-191": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "usually"
+      "Sales & Trading": "sometimes"
     },
-    "why": "A quick probability warm-up common in trading rounds."
+    "why": "Quick parity probability drill worth practicing."
   },
   "BT-192": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A classic counting puzzle used in general brainteaser rounds."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-193": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A classic logic puzzle used in general brainteaser rounds."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-194": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A rates puzzle used in general brainteaser rounds."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-195": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A famous open-ended puzzle that tests structured thinking."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "BT-196": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "usually"
     },
-    "why": "Trading firms often ask for confidence intervals instead of point estimates."
+    "why": "Confidence-interval estimation, typical trading-desk question."
   }
 }

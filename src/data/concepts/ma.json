@@ -591,7 +591,6 @@
       "ma-merger-structures"
     ],
     "MA-52": ["ma-winners-curse", "ma-winners-curse", "ma-winners-curse", "ma-winners-curse"],
-    "MA-53": ["ma-strategic-value", "ma-strategic-value", "ma-strategic-value"],
     "MA-90": ["ma-bolt-on", "ma-bolt-on", "ma-bolt-on", "lbo-buy-and-build"],
     "MA-112": [
       "ma-merger-vs-acquisition",
@@ -655,7 +654,12 @@
       "ma-deal-protections",
       "ma-breakup-fees"
     ],
-    "MA-56": ["ma-deal-protections", "ma-deal-protections", "ma-deal-protections"],
+    "MA-56": [
+      "ma-deal-protections",
+      "ma-deal-protections",
+      "ma-deal-protections",
+      "ma-deal-protections"
+    ],
     "MA-57": ["ma-mac-clause", "ma-mac-clause", "ma-mac-clause", "ma-mac-clause"],
     "MA-58": ["ma-breakup-fees", "ma-breakup-fees", "ma-breakup-fees", "ma-breakup-fees"],
     "MA-147": ["ma-staple-financing", "ma-staple-financing", "ma-staple-financing"],
@@ -909,7 +913,6 @@
       "ma-cost-of-stock",
       "ma-weighted-cost-test"
     ],
-    "MA-71": ["ma-cost-of-cash", "ma-cost-of-cash", "ma-cost-of-debt-funding"],
     "MA-11": [
       "ma-exchange-ratio",
       "ma-exchange-ratio",
@@ -941,12 +944,6 @@
       "ma-pro-forma-eps",
       "ma-weighted-cost-test"
     ],
-    "MA-73": [
-      "ma-stock-deal-signaling",
-      "ma-stock-deal-signaling",
-      "ma-stock-deal-signaling",
-      "ma-stock-deal-signaling"
-    ],
     "MA-129": [
       "ma-debt-financing-risk",
       "ma-debt-financing-risk",
@@ -954,18 +951,6 @@
       "ma-debt-financing-risk"
     ],
     "MA-101": ["ma-cost-of-cash", "ma-cost-of-cash", "ma-cost-of-cash"],
-    "MA-130": [
-      "ma-fixed-vs-floating-ratio",
-      "ma-fixed-vs-floating-ratio",
-      "ma-fixed-vs-floating-ratio",
-      "ma-collars"
-    ],
-    "MA-102": [
-      "ma-exchange-ratio",
-      "ma-exchange-ratio",
-      "val-control-premium",
-      "ma-fixed-vs-floating-ratio"
-    ],
     "MA-163": ["ma-cost-of-stock", "val-capm", "ma-accretion-limits", "ma-accretion-limits"],
     "MA-74": [
       "ma-cash-vs-stock-tradeoffs",
@@ -979,7 +964,6 @@
       "ma-eliminate-target-equity",
       "ma-pro-forma-balance-sheet"
     ],
-    "MA-13": ["goodwill-creation", "goodwill-creation", "goodwill-creation", "goodwill-impairment"],
     "MA-75": [
       "ma-purchase-price-allocation",
       "ma-write-up-dtl",
@@ -994,12 +978,6 @@
       "goodwill-impairment",
       "goodwill-impairment"
     ],
-    "MA-164": [
-      "ma-negative-goodwill",
-      "ma-negative-goodwill",
-      "ma-negative-goodwill",
-      "ma-negative-goodwill"
-    ],
     "MA-131": [
       "ma-eliminate-target-equity",
       "ma-eliminate-target-equity",
@@ -1011,12 +989,6 @@
       "ma-eliminate-target-equity",
       "ma-eliminate-target-equity",
       "ma-eliminate-target-equity"
-    ],
-    "MA-103": [
-      "identifiable-intangibles",
-      "identifiable-intangibles",
-      "identifiable-intangibles",
-      "goodwill-creation"
     ],
     "MA-78": [
       "ma-pro-forma-income-statement",
@@ -1037,12 +1009,6 @@
       "goodwill-creation"
     ],
     "MA-165": ["consolidation-nci", "consolidation-nci", "consolidation-nci", "consolidation-nci"],
-    "MA-166": [
-      "investment-accounting",
-      "investment-accounting",
-      "investment-accounting",
-      "investment-accounting"
-    ],
     "MA-104": ["lbo-fee-treatment", "after-tax-impact", "statement-linkages"],
     "MA-14": [
       "ma-cost-synergies",
@@ -1073,15 +1039,8 @@
       "ma-fairness-opinion"
     ],
     "MA-134": ["ma-dis-synergies", "ma-dis-synergies", "ma-dis-synergies", "ma-dis-synergies"],
-    "MA-167": ["ma-max-price", "ma-max-price", "ma-max-price", "ma-winners-curse"],
     "MA-168": ["ma-synergy-split", "ma-synergy-split", "ma-synergy-split", "ma-synergy-split"],
     "MA-135": ["val-synergies-multiples", "val-synergies-multiples", "val-synergies-multiples"],
-    "MA-136": [
-      "val-football-field",
-      "val-football-field",
-      "val-premiums-paid",
-      "ma-contribution-analysis"
-    ],
     "MA-106": ["ma-strategic-value", "ma-strategic-value", "ma-strategic-value", "ma-max-price"],
     "MA-107": ["after-tax-impact", "after-tax-impact", "ma-synergy-phase-in"],
     "MA-169": [
@@ -1099,25 +1058,7 @@
       "ma-tax-basis-step-up"
     ],
     "MA-137": ["ma-write-up-dtl", "ma-dtl-unwind", "ma-dtl-unwind", "ma-dtl-unwind"],
-    "MA-15": [
-      "acquisition-tax-structure",
-      "acquisition-tax-structure",
-      "ma-tax-basis-step-up",
-      "ma-c-corp-double-tax"
-    ],
     "MA-170": ["ma-338h10", "ma-338h10", "ma-338h10", "ma-338h10"],
-    "MA-47": [
-      "ma-tax-basis-step-up",
-      "ma-stock-vs-asset-deal",
-      "ma-stock-vs-asset-deal",
-      "ma-stock-vs-asset-deal"
-    ],
-    "MA-83": [
-      "ma-c-corp-double-tax",
-      "ma-c-corp-double-tax",
-      "ma-c-corp-double-tax",
-      "ma-c-corp-double-tax"
-    ],
     "MA-108": [
       "ma-tax-basis-step-up",
       "ma-tax-basis-step-up",
@@ -1142,12 +1083,6 @@
     ],
     "MA-138": ["ma-valuing-nols", "ma-valuing-nols", "ma-valuing-nols"],
     "MA-16": ["ma-earnout", "ma-earnout", "ma-earnout", "ma-earnout"],
-    "MA-48": [
-      "ma-earnout-rationale",
-      "ma-earnout-rationale",
-      "ma-earnout-rationale",
-      "ma-earnout-rationale"
-    ],
     "MA-85": [
       "ma-earnout-disputes",
       "ma-earnout-disputes",
@@ -1161,7 +1096,6 @@
       "ma-modeling-earnouts",
       "ma-modeling-earnouts"
     ],
-    "MA-49": ["lbo-seller-note", "lbo-seller-note", "lbo-seller-note", "lbo-seller-note"],
     "MA-140": [
       "lbo-seller-note",
       "ma-seller-note-terms",
@@ -1177,7 +1111,7 @@
     "MA-50": [
       "working-capital-peg",
       "working-capital-peg",
-      "working-capital-peg",
+      "ma-nwc-peg-mechanics",
       "working-capital-peg"
     ],
     "MA-86": [
@@ -1191,12 +1125,6 @@
       "working-capital-peg",
       "ma-nwc-peg-mechanics",
       "ma-nwc-peg-mechanics"
-    ],
-    "MA-142": [
-      "working-capital-peg",
-      "working-capital-peg",
-      "working-capital-peg",
-      "working-capital-peg"
     ],
     "MA-111": ["ma-escrow-holdback", "ma-reps-indemnification", "ma-earnout", "ma-escrow-holdback"],
     "MA-175": [

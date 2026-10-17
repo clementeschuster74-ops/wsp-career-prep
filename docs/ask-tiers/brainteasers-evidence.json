@@ -1,0 +1,291 @@
+{
+  "sources": [
+    {
+      "id": "s1",
+      "title": "Tradermath: Quant interview questions article",
+      "url": "https://www.tradermath.org/articles/quant-interview-questions",
+      "roles": ["Sales & Trading", "Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "s2",
+      "title": "Tradermath: Interview brainteaser library (titles only, paywalled)",
+      "url": "https://www.tradermath.org/brainteasers",
+      "roles": ["Sales & Trading"],
+      "kind": "question bank"
+    },
+    {
+      "id": "s3",
+      "title": "Vault: 7 tricky interview questions PE firms and hedge funds ask",
+      "url": "https://legacy.vault.com/blogs/interviewing/7-tricky-interview-questions-private-equity-firms-and-hedge-funds-ask",
+      "roles": ["Private Equity", "Hedge Fund / Equity Research"],
+      "kind": "article"
+    },
+    {
+      "id": "s4",
+      "title": "eFinancialCareers: Crazy interview questions and how to answer them (2009)",
+      "url": "https://www.efinancialcareers.com/news/2009/11/crazy-interview-questions-and-how-to-answer-them",
+      "roles": ["Investment Banking", "Sales & Trading"],
+      "kind": "article"
+    },
+    {
+      "id": "s5",
+      "title": "eFinancialCareers: Hedge fund interview questions",
+      "url": "https://www.efinancialcareers.com/news/finance/hedge-fund-interview-questions",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "article"
+    },
+    {
+      "id": "s6",
+      "title": "Mergers & Inquisitions: Sales and Trading Interview Questions & Answers",
+      "url": "https://mergersandinquisitions.com/sales-and-trading-interview-questions/",
+      "roles": ["Sales & Trading"],
+      "kind": "guide"
+    },
+    {
+      "id": "s7",
+      "title": "techinterview.org: Mental math drills for trading interviews",
+      "url": "https://www.techinterview.org/post/3233474557/mental-math-trading-interviews/",
+      "roles": ["Sales & Trading"],
+      "kind": "guide"
+    },
+    {
+      "id": "s8",
+      "title": "techinterview.org: Fermi estimation for quant interviews",
+      "url": "https://www.techinterview.org/post/3233474595/fermi-estimation-quant-interviews/",
+      "roles": ["Sales & Trading"],
+      "kind": "guide"
+    },
+    {
+      "id": "s9",
+      "title": "Quantt: Quant trader interview questions",
+      "url": "https://www.quantt.co.uk/resources/quant-trader-interview-questions",
+      "roles": ["Sales & Trading"],
+      "kind": "guide"
+    },
+    {
+      "id": "s10",
+      "title": "Intervyo: Brainteasers interview advice",
+      "url": "https://www.intervyo.co.uk/advice/brainteasers",
+      "roles": ["Sales & Trading", "Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "s11",
+      "title": "PrepLounge forum: Brainteasers at Goldman Sachs",
+      "url": "https://www.preplounge.com/finance-forum/brainteasers-at-goldman-sachs-22453",
+      "roles": ["Investment Banking", "Sales & Trading"],
+      "kind": "forum"
+    },
+    {
+      "id": "s12",
+      "title": "PrepLounge: Finance interview basics, brainteaser",
+      "url": "https://www.preplounge.com/de/finance-interview-basics/brainteaser",
+      "roles": ["Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "s13",
+      "title": "Wall Street Oasis: Are brainteasers still popular? (search snippet; fetch 403)",
+      "url": "https://www.wallstreetoasis.com/forum/investment-banking/are-brainteasers-still-popular",
+      "roles": ["Investment Banking"],
+      "kind": "forum"
+    },
+    {
+      "id": "s14",
+      "title": "Wall Street Oasis: Sanford Bernstein equity research interview (search snippet)",
+      "url": "https://www.wallstreetoasis.com/forum/equity-research/sanford-bernstein-equity-research-interview",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "forum"
+    },
+    {
+      "id": "s15",
+      "title": "Glassdoor: Junior research analyst interview questions (search snippet)",
+      "url": "https://static.glassdoor.it/Interview/junior-research-analyst-interview-questions-SRCH_KO0,23_IP8.htm",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "candidate reports"
+    },
+    {
+      "id": "s16",
+      "title": "Glassdoor: Trader interview questions, dice and EV reports (search snippets; fetch 403)",
+      "url": "https://static.glassdoor.at/Interview/trader-interview-questions-SRCH_KO0,6_IP6.htm",
+      "roles": ["Sales & Trading"],
+      "kind": "candidate reports"
+    },
+    {
+      "id": "s17",
+      "title": "HR Online / Vault survey: Wall Street's toughest interview questions",
+      "url": "https://www.humanresourcesonline.net/wall-streets-toughest-interview-questions",
+      "roles": ["Investment Banking", "Sales & Trading"],
+      "kind": "article"
+    },
+    {
+      "id": "s18",
+      "title": "Peak Frameworks: Paper LBO questions",
+      "url": "https://www.peakframeworks.com/post/paper-lbo-questions",
+      "roles": ["Private Equity"],
+      "kind": "guide"
+    },
+    {
+      "id": "s19",
+      "title": "IB Interview Questions: Paper LBO mental math framework (search snippet; fetch 403)",
+      "url": "https://ibinterviewquestions.com/guides/valuation-investment-banking/paper-lbo-mental-math-framework-interviews",
+      "roles": ["Private Equity", "Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "s20",
+      "title": "Wall Street Prep: Paper LBO (search snippet)",
+      "url": "https://wallstreetprep.com/knowledge/paper-lbo",
+      "roles": ["Private Equity", "Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "s21",
+      "title": "Leland: Guide to mental math for your PE interview",
+      "url": "https://www.joinleland.com/library/a/a-guide-to-mental-math-for-your-private-equity-interview",
+      "roles": ["Private Equity"],
+      "kind": "guide"
+    },
+    {
+      "id": "s22",
+      "title": "Fortuitous Thought: My take on brainteaser interview questions in 2024",
+      "url": "https://fortuitousthought.substack.com/p/my-take-on-brainteaser-interview",
+      "roles": ["Investment Banking", "Sales & Trading"],
+      "kind": "blog"
+    },
+    {
+      "id": "s23",
+      "title": "IB Interview Questions: Valuation brain teasers and estimation questions (search snippet)",
+      "url": "https://ibinterviewquestions.com/guides/valuation-investment-banking/valuation-brain-teasers-estimation-questions",
+      "roles": ["Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "s24",
+      "title": "Firmex: 10 brain teaser questions from IB job interviews, parts I and II (questions not extractable)",
+      "url": "https://www.firmex.com/resources/blog/quiz-10-brain-teaser-questions-from-finance-job-interviews/",
+      "roles": ["Investment Banking"],
+      "kind": "article"
+    },
+    {
+      "id": "s25",
+      "title": "Try Exponent: Compare valuations, pizza shop (prompt listing)",
+      "url": "https://www.tryexponent.com/questions/6967/compare-valuations-pizza-shop",
+      "roles": ["Investment Banking"],
+      "kind": "question bank"
+    }
+  ],
+  "matches": {
+    "BT-1": ["s8", "s14", "s23"],
+    "BT-12": ["s8", "s23"],
+    "BT-13": ["s4", "s17", "s22"],
+    "BT-14": ["s1", "s4", "s8", "s22", "s23"],
+    "BT-88": ["s11"],
+    "BT-61": ["s15", "s14"],
+    "BT-2": ["s25"],
+    "BT-3": ["s17"],
+    "BT-4": ["s3", "s10", "s16", "s9", "s5"],
+    "BT-67": ["s3", "s10", "s16"],
+    "BT-38": ["s9", "s16"],
+    "BT-39": ["s1", "s9"],
+    "BT-17": ["s1"],
+    "BT-40": ["s3", "s5", "s22", "s10"],
+    "BT-18": ["s1", "s22"],
+    "BT-127": ["s16", "s4"],
+    "BT-163": ["s5"],
+    "BT-164": ["s5"],
+    "BT-128": ["s9"],
+    "BT-173": ["s9"],
+    "BT-19": ["s3", "s5"],
+    "BT-20": ["s4"],
+    "BT-21": ["s1", "s3"],
+    "BT-72": ["s1"],
+    "BT-71": ["s4"],
+    "BT-170": ["s4"],
+    "BT-5": ["s10", "s22"],
+    "BT-103": ["s5"],
+    "BT-74": ["s9"],
+    "BT-47": ["s10"],
+    "BT-135": ["s17"],
+    "BT-136": ["s22"],
+    "BT-9": ["s6", "s7", "s17", "s21"],
+    "BT-76": ["s6", "s5"],
+    "BT-174": ["s3", "s6"],
+    "BT-177": ["s5"],
+    "BT-8": ["s7", "s21"],
+    "BT-109": ["s7"],
+    "BT-108": ["s7"],
+    "BT-148": ["s7"],
+    "BT-51": ["s21"],
+    "BT-11": ["s18", "s19", "s20"],
+    "BT-24": ["s18", "s19", "s20"],
+    "BT-25": ["s19"],
+    "BT-82": ["s19"],
+    "BT-83": ["s17"]
+  },
+  "unmatched": [
+    {
+      "q": "Make a market on X (sum of two dice, pages in a book, chairs times screens); two-way pricing games",
+      "sources": ["s9", "s16", "s8"],
+      "note": "Most cited S&T format with no bank question; biggest gap."
+    },
+    {
+      "q": "Why are manhole covers round?",
+      "sources": ["s4", "s11"]
+    },
+    {
+      "q": "Families keep having children until a boy: boy to girl ratio",
+      "sources": ["s4"]
+    },
+    {
+      "q": "Most coins you can hold without making change for a dollar",
+      "sources": ["s3"]
+    },
+    {
+      "q": "Painted 10x10x10 cube: how many small cubes have paint",
+      "sources": ["s3"]
+    },
+    {
+      "q": "Falling star: 0.44 chance per hour, chance in half an hour",
+      "sources": ["s5"]
+    },
+    {
+      "q": "Three face-down cards n, n+1, n+2: flip-or-keep strategy EV",
+      "sources": ["s5"]
+    },
+    {
+      "q": "HHT vs HTH, which appears first",
+      "sources": ["s5"],
+      "note": "Near BT-164 but distinct."
+    },
+    {
+      "q": "Two eight-sided dice, probability the product is even",
+      "sources": ["s16"]
+    },
+    {
+      "q": "Escalator steps and walking speed timing",
+      "sources": ["s5"]
+    },
+    {
+      "q": "Fermi estimate with a confidence interval (wheels in a city)",
+      "sources": ["s5"]
+    },
+    {
+      "q": "Kelly position sizing from expected return and volatility",
+      "sources": ["s9"],
+      "note": "Partly covered by BT-128 and BT-173."
+    },
+    {
+      "q": "$1 a day for life vs $1,000 now",
+      "sources": ["s17"],
+      "note": "Close to BT-3; matched there."
+    },
+    {
+      "q": "Options mental math (put-call parity, ATM straddle approx)",
+      "sources": ["s9"],
+      "note": "Belongs in Markets topic, not brainteasers."
+    }
+  ],
+  "notes": "Several fetches blocked (WSO, Glassdoor, ibinterviewquestions 403; some M&I/WSP/eFC URLs 404); snippet-only sources marked in titles. Matches are by meaning; no passages copied."
+}

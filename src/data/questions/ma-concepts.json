@@ -79,7 +79,13 @@
       "Close with the exceptions: loose credit or a sponsor platform."
     ],
     "coachTip": "Give the answer, then the exceptions. Knowing when a sponsor can outbid a strategic is what separates a strong answer from the textbook one.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": [
+      "Who can usually pay more for a company, a strategic buyer or a financial buyer?",
+      "Who can usually pay more for a company, a strategic buyer or a financial sponsor?",
+      "Why can a strategic acquirer often pay more than a private equity firm for the same company?"
+    ],
+    "aliases": ["IND-20", "LBO-19", "VAL-57"]
   },
   {
     "id": "ma-concepts-005",
@@ -333,7 +339,11 @@
       "Close with other reasons: integration risk, leverage, dilution, the stock signal."
     ],
     "coachTip": "Frame the drop as value transferred from the acquirer's shareholders to the target's. That turns a list of worries into an explanation.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": [
+      "The acquirer's stock falls sharply when a deal is announced. What does that tell you?"
+    ],
+    "aliases": ["IND-76"]
   },
   {
     "id": "ma-concepts-018",
@@ -558,6 +568,7 @@
       "Target can solicit competing bids after signing, often 30–60 days",
       "Usually a reduced breakup fee in that window",
       "Seen after no full auction: quick PE deal or MBO",
+      "Lets the board show it tested the market",
       "Watch out: rarely produces a topping bid, first bidder can match"
     ],
     "framework": [
@@ -566,7 +577,9 @@
       "Close with how rarely it produces a topping bid, and why."
     ],
     "coachTip": "Contrast it with a no-shop. Adding that go-shops rarely produce a higher bid shows you know the gap between purpose and outcome.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": ["What is a go-shop provision?"],
+    "aliases": ["IND-195"]
   },
   {
     "id": "ma-concepts-030",

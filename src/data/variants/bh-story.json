@@ -1,0 +1,1516 @@
+[
+  {
+    "id": "bh-story-001",
+    "number": "BEH-1",
+    "aliases": [],
+    "lesson": "bh-s-1",
+    "q": "Walk me through your resume.",
+    "variants": [],
+    "a": "The interviewer wants a clear, logical story in about two minutes, not a line-by-line reading of the page. They're testing communication and whether your path makes sense.\nStructure it chronologically: where you started and what first pulled you toward finance, two or three key experiences and what each taught you, then the moment you decided on this path, ending with why you're sitting in this interview.\nEmphasize decisions and motivations, not just titles. Skip high school unless it's essential. Rehearse until it sounds natural, not memorized.\nEnding example: \"...which is why I'm focused on banking, and why this group in particular.\"",
+    "keyPoints": [
+      "About 2 minutes, chronological: start, 2–3 key experiences",
+      "Explain decisions and motivations, not just titles",
+      "End on why this role and this group",
+      "Watch out: don't read the resume line by line"
+    ],
+    "framework": [
+      "Start with where you began and what first pulled you toward finance.",
+      "Walk through two or three key experiences, giving the decision behind each and what it taught you.",
+      "Name the moment you committed to this path.",
+      "Close with why this role and this group."
+    ],
+    "coachTip": "Talk about why you made each move, not what each title was. The interviewer has your resume in front of them; the reasoning connecting the lines is the part they can't read.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-story-002",
+    "number": "BEH-2",
+    "aliases": ["BEH-44"],
+    "lesson": "bh-s-1",
+    "q": "Tell me about yourself.",
+    "variants": ["Give me the 30-second version of your background."],
+    "a": "Treat this as the same prompt as \"walk me through your resume\" but with a bit more room for personality. The interviewer is testing whether you can present yourself concisely and whether your story points toward this job.\nOpen with a one-line identity (\"I'm a senior studying economics with a focus on corporate finance\"), walk through the few experiences that shaped your interest, add one personal detail that makes you memorable, and close with why you're here.\nAvoid a life history, a list of adjectives, or anything that takes over two minutes. Let the interviewer pull you into details with follow-ups.",
+    "keyPoints": [
+      "Open with a one-line identity",
+      "The few experiences that shaped your interest",
+      "One personal detail that makes you memorable",
+      "Watch out: no life history or list of adjectives; under 2 minutes"
+    ],
+    "framework": [
+      "Open with a one-line identity: who you are and what you study or do.",
+      "Cover the few experiences that shaped your interest in this work.",
+      "Add one personal detail that makes you memorable.",
+      "Close with why you're here."
+    ],
+    "coachTip": "Stop at two minutes and let them pull you into details. Leaving threads for follow-ups turns a monologue into a conversation, which is what the interviewer wants.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-story-004",
+    "number": "BEH-23",
+    "aliases": [],
+    "lesson": "bh-s-1",
+    "q": "Why did you choose your major?",
+    "variants": [],
+    "a": "The interviewer is looking for a thoughtful decision-maker, not necessarily a finance major. Any major works if your reasoning is genuine and you can tie what you learned to the job.\nGive the honest reason you chose it, one or two skills it built (quantitative reasoning, writing, structured analysis), and a brief link to banking.\nIf your major is far from finance, don't apologize. Show how you supplemented it with coursework, self-study, or clubs. Avoid implying you picked it because it was easy, or that you'd choose differently now unless you can frame that as growth.",
+    "keyPoints": [
+      "The honest reason you chose it",
+      "1–2 skills it built: quant, writing, structured analysis",
+      "A brief link to banking",
+      "Watch out: don't apologize for a non-finance major"
+    ],
+    "framework": [
+      "Give the honest reason you chose it.",
+      "Name one or two skills it built, like quantitative reasoning, writing or structured analysis.",
+      "Close with a brief link to banking."
+    ],
+    "coachTip": "If your major isn't finance, never apologize for it. Name the skill it gave you, then show how you added the finance side through coursework, self-study or clubs.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-story-005",
+    "number": "BEH-73",
+    "aliases": [],
+    "lesson": "bh-s-1",
+    "q": "Why did you choose your school?",
+    "variants": [],
+    "a": "This is a low-stakes question, but a clumsy answer can make you seem aimless. The interviewer wants evidence that you make deliberate choices.\nGive one or two concrete reasons: a specific program, the chance to compete in a certain sport, financial considerations, location, or the school's culture. Honest practical reasons are fine if you say them confidently.\nIf possible, connect it to how you've used the school's resources since arriving, such as the investment club, alumni network, or a professor you worked with. Keep it under a minute and avoid criticizing other schools.",
+    "keyPoints": [
+      "1–2 concrete, deliberate reasons",
+      "How you've used the school's resources since",
+      "Keep it under a minute",
+      "Watch out: don't criticize other schools"
+    ],
+    "framework": [
+      "Give one or two concrete reasons you chose it.",
+      "Show how you've used the school's resources since arriving, like a club, alumni or a professor.",
+      "Wrap up in under a minute."
+    ],
+    "coachTip": "Practical reasons like cost or location are fine if you say them plainly. What makes the answer land is showing what you did with the school once you got there.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-story-006",
+    "number": "BEH-24",
+    "aliases": [],
+    "lesson": "bh-s-1",
+    "q": "How did you first get interested in finance?",
+    "variants": [],
+    "a": "The interviewer wants an origin story that is specific and believable. \"I've always loved numbers\" or \"I watched a movie about Wall Street\" are weak answers because they say nothing about the actual work.\nPick a real moment: a class, a family business, an internship, or a conversation with someone in the industry. Then show how you tested that interest by reading, taking courses, joining a club, or networking.\nThe arc should go from curiosity to action to conviction. Example: \"My family's business was sold when I was in high school, and I became fascinated by how the buyer and advisors decided what it was worth.\"",
+    "keyPoints": [
+      "A specific, real origin moment",
+      "Show how you tested it: courses, clubs, networking",
+      "Arc: curiosity to action to conviction",
+      "Watch out: \"I've always loved numbers\" says nothing"
+    ],
+    "framework": [
+      "Start with a specific, real moment that sparked your interest.",
+      "Show how you tested it: courses, a club, reading or networking.",
+      "Close with the conviction that came out of testing it."
+    ],
+    "coachTip": "Anchor the story in one real moment, not a trait like loving numbers. The arc from curiosity to action to conviction is what makes the interest believable.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-story-007",
+    "number": "BEH-45",
+    "aliases": [],
+    "lesson": "bh-s-1",
+    "q": "Walk me through why you chose your most recent internship.",
+    "variants": [],
+    "a": "The interviewer is checking whether your choices build on each other or look random. They also want to hear how you evaluate opportunities, which hints at how you'll evaluate their offer.\nExplain what you were looking for at the time, why that role offered it, and what you actually got out of it. Be honest if it was the best option available; frame it around what you learned rather than as a compromise.\nClose by connecting the experience to this role: \"That summer showed me I wanted more transaction exposure, which is what led me to recruit for banking.\"",
+    "keyPoints": [
+      "What you were looking for at the time",
+      "Why the role offered it and what you got out of it",
+      "Connect it to this role as the logical next step",
+      "Watch out: don't frame it as a compromise"
+    ],
+    "framework": [
+      "Say what you were looking for at the time.",
+      "Explain why that role offered it and what you actually got out of it.",
+      "Close by connecting it to this role as the logical next step."
+    ],
+    "coachTip": "Show your choices build on each other. Even if it was the best offer you had, frame it around what you learned, since how you judged that role hints at how you'll judge theirs.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-008",
+    "number": "BEH-25",
+    "aliases": [],
+    "lesson": "bh-s-1",
+    "q": "What did you actually do day to day in your last internship?",
+    "variants": [],
+    "a": "This checks whether your resume bullets are real and whether you understand the work you contributed to. Vague answers or inflated claims get exposed quickly by follow-up questions.\nDescribe a typical day or week concretely: the tasks you owned, the tools you used (Excel, PowerPoint, CapIQ, databases), who you reported to, and one project you drove from start to finish.\nBe precise about your role versus the team's. \"I built the comps and updated them weekly\" is stronger and more credible than \"I valued the company.\" Know every number and claim on your resume well enough to explain it.",
+    "keyPoints": [
+      "A concrete typical day or week",
+      "Tasks you owned, tools used, who you reported to",
+      "One project you drove start to finish",
+      "Watch out: don't inflate your role versus the team's"
+    ],
+    "framework": [
+      "Describe a typical day or week: tasks you owned, tools you used, who you reported to.",
+      "Walk through one project you drove from start to finish.",
+      "Close with what you learned from doing that work."
+    ],
+    "coachTip": "Separate your work from the team's. \"I built the comps and updated them weekly\" holds up under follow-ups; \"I valued the company\" invites questions you can't answer.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-story-009",
+    "number": "BEH-46",
+    "aliases": [],
+    "lesson": "bh-s-1",
+    "q": "A lot of your experience isn't in finance. How does it connect to this role?",
+    "variants": [],
+    "a": "The interviewer is really asking whether you can do the job and whether you truly want it. Don't get defensive; non-finance experience is an asset if you translate it.\nIdentify the transferable skills the job requires: attention to detail, working long hours under pressure, client service, analytical problem-solving, teamwork. Give a specific example of each from your experience.\nThen show you've closed the technical gap on your own through coursework, modeling training, a stock pitch, or networking. Example: \"Running operations for a campus event taught me to manage competing deadlines, and I've built the technical side through modeling courses.\"",
+    "keyPoints": [
+      "Name the transferable skills the job needs",
+      "A specific example for each skill",
+      "Show you closed the technical gap yourself",
+      "Watch out: don't get defensive"
+    ],
+    "framework": [
+      "Name the transferable skills the job needs.",
+      "Give a specific example of each from your experience.",
+      "Close with how you've closed the technical gap on your own."
+    ],
+    "coachTip": "Answer the real question: can you do the job and do you want it. Translating your experience into analyst skills, with no defensiveness, answers both.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-010",
+    "number": "BEH-130",
+    "aliases": [],
+    "lesson": "bh-s-1",
+    "q": "I see a gap on your resume. What were you doing during that time?",
+    "variants": [],
+    "a": "The interviewer wants to know whether the gap signals a problem and, more importantly, how you talk about it. Being evasive does more damage than the gap itself.\nGive a brief, honest explanation, whether it was a health or family issue, a job search, travel, a failed venture, or caregiving. You don't need to share private details. Then pivot to what you did with the time: skills you built, courses you took, or perspective you gained.\nKeep it to three or four sentences, avoid sounding apologetic, and end forward-looking: \"That time clarified what I wanted, and I've been focused on getting here since.\"",
+    "keyPoints": [
+      "Brief, honest explanation; no private details needed",
+      "Pivot to what you did with the time",
+      "Three or four sentences, ending forward-looking",
+      "Watch out: evasiveness hurts more than the gap"
+    ],
+    "framework": [
+      "Give a brief, honest explanation of the gap, without private details.",
+      "Pivot to what you did with the time: skills, courses or perspective.",
+      "End forward-looking, on what you've been focused on since."
+    ],
+    "coachTip": "Keep it to three or four sentences and don't apologize. Evasiveness does more damage than the gap itself, so say it plainly and move on.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-story-011",
+    "number": "BEH-68",
+    "aliases": [],
+    "lesson": "bh-s-1",
+    "q": "Why are you leaving your current job?",
+    "variants": [],
+    "a": "For lateral and career-switch candidates, the interviewer is screening for red flags such as performance issues, conflict, or someone who will leave again. Anything negative about your current employer hurts you, even if it's true.\nFrame the move around pulling toward something rather than running from something: more deal exposure, a specific sector, a platform better suited to your goals. Acknowledge what you've gained where you are.\nExample: \"I've learned a lot about financial analysis in my current role, but I want to be closer to transactions and client advice, and that's what this seat offers.\" Avoid complaining about pay, hours, or your manager.",
+    "keyPoints": [
+      "Moving toward something, not running from something",
+      "Acknowledge what you've gained where you are",
+      "Tie the move to what this seat offers",
+      "Watch out: never complain about pay, hours, or your manager"
+    ],
+    "framework": [
+      "Acknowledge what you've gained in your current role.",
+      "Say what you're moving toward: more deal exposure, a sector, a better-suited platform.",
+      "Close by tying that to what this seat offers."
+    ],
+    "coachTip": "Frame it as moving toward something, never running from something. Any complaint about pay, hours or your manager reads as a red flag, even if it's true.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-story-012",
+    "number": "BEH-131",
+    "aliases": [],
+    "lesson": "bh-s-1",
+    "q": "You've switched directions a couple of times. Why should I believe this one will stick?",
+    "variants": [],
+    "a": "This is a direct challenge to your commitment. The interviewer wants to see you stay calm and give a coherent explanation, not scramble.\nAcknowledge the changes without apologizing. Then show a common thread running through them (for example, analytical work with real business impact) and explain how each step taught you something that points here.\nMost importantly, give evidence that this decision is informed: people you've spoken to in the role, internships, technical preparation, a clear understanding of the lifestyle. Example: \"Each move got me closer to what I enjoy most, and this time I've tested it by talking to a dozen bankers first.\"",
+    "keyPoints": [
+      "Acknowledge the changes calmly, without apologizing",
+      "Show a common thread linking each step",
+      "Evidence it's informed: conversations, internships, prep",
+      "Watch out: don't scramble or get defensive"
+    ],
+    "framework": [
+      "Acknowledge the changes calmly, without apologizing.",
+      "Name the common thread running through each step.",
+      "Close with evidence this decision is informed: conversations, internships and technical prep."
+    ],
+    "coachTip": "The evidence is what convinces them. Saying you talked to a dozen bankers and prepared the technicals shows you tested this choice, which earlier ones may not have been.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-story-013",
+    "number": "BEH-74",
+    "aliases": [],
+    "lesson": "bh-s-1",
+    "q": "Pick one thing on your resume and tell me more about it.",
+    "variants": [],
+    "a": "An open-ended prompt like this tests your judgment about what's most impressive and relevant. Choose deliberately; don't just pick the first line.\nChoose an experience with a clear story and a result, ideally one showing skills relevant to banking such as analysis, ownership, or working under pressure. Use a quick STAR structure: context, your specific role, what you did, and the outcome.\nHave two or three of these ready. Pick something you can discuss in depth, because the interviewer will probe. Avoid choosing something you can only describe superficially.",
+    "keyPoints": [
+      "Choose deliberately: clear story, clear result",
+      "Quick STAR: context, your role, actions, outcome",
+      "Pick something you can discuss in depth",
+      "Watch out: don't pick something you know only superficially"
+    ],
+    "framework": [
+      "Pick deliberately and set the context in a sentence or two.",
+      "Explain your specific role and what you did.",
+      "Close with the outcome and what it showed about you."
+    ],
+    "coachTip": "Choose something you can discuss in depth, because they will probe. Your choice itself shows judgment about what's most relevant to banking.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-story-014",
+    "number": "BEH-95",
+    "aliases": [],
+    "lesson": "bh-s-1",
+    "q": "What's something that isn't on your resume that I should know about you?",
+    "variants": [],
+    "a": "The interviewer wants to see you as a person and gauge whether you'd be good company at 2am on a deal. It's also a chance to add a dimension your resume misses.\nShare something real and specific: a meaningful responsibility (supporting your family, working through school), an unusual skill or hobby, or a formative experience. Ideally it hints at a quality that matters for the job, like grit, curiosity, or discipline.\nKeep it genuine and brief. Avoid anything controversial, and don't use it to repeat a resume item in different words.",
+    "keyPoints": [
+      "Something real and specific about you",
+      "Ideally hints at grit, curiosity, or discipline",
+      "Keep it genuine and brief",
+      "Watch out: don't restate a resume item"
+    ],
+    "framework": [
+      "Name something real and specific that isn't on your resume.",
+      "Give a short detail or story that makes it concrete.",
+      "Let it hint at a quality like grit, curiosity or discipline."
+    ],
+    "coachTip": "Use it to add a new dimension, not to restate a resume item in different words. The interviewer is asking who you'd be at 2am on a deal.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-015",
+    "number": "BEH-47",
+    "aliases": [],
+    "lesson": "bh-s-1",
+    "q": "Walk me through a deal or project from your resume in detail.",
+    "variants": [],
+    "a": "This is a credibility test. Interviewers often pick the deal on your resume and dig until they find the limit of your understanding, so know it cold.\nCover the situation (company, type of transaction, rough size if you can share it), the rationale, your specific contributions, the key issues or debates, and the outcome. Be ready to explain the valuation method, key assumptions, and what you would have done differently.\nRespect confidentiality: use code names or general descriptions if the deal isn't public. Never overstate your role, because follow-ups will expose it.",
+    "keyPoints": [
+      "Situation, type of deal, rough size, rationale",
+      "Your specific contributions and key debates",
+      "Valuation method, key assumptions, outcome",
+      "Watch out: never overstate your role; respect confidentiality"
+    ],
+    "framework": [
+      "Set up the situation: the company, type of deal, rough size and rationale.",
+      "Explain your specific contributions and the key issues or debates.",
+      "Cover the valuation approach and key assumptions.",
+      "Close with the outcome and what you'd do differently."
+    ],
+    "coachTip": "Interviewers dig until they find the limit of your understanding, so be ready to defend the valuation method and key assumptions. Describe your role exactly as it was and use code names for anything not public.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-016",
+    "number": "BEH-96",
+    "aliases": [],
+    "lesson": "bh-s-1",
+    "q": "Tell me about the stock pitch or investment club experience on your resume.",
+    "variants": [],
+    "a": "If a stock pitch is on your resume, expect to defend it. The interviewer is testing your commercial thinking and whether you can hold a view under pushback.\nGive the thesis in one sentence, then two or three supporting points, your valuation and target, the key risks, and what would change your mind. Mention how the idea performed and what you learned, even if it lost money.\nIf the club role was leadership rather than analysis, describe what you ran and your results. Keep the pitch current enough that you're not caught off guard by major changes in the company.",
+    "keyPoints": [
+      "Thesis in one sentence, then 2–3 supporting points",
+      "Valuation, target, key risks, what would change your mind",
+      "How it performed and what you learned",
+      "Watch out: keep it current; know recent company news"
+    ],
+    "framework": [
+      "State the thesis in one sentence.",
+      "Give two or three supporting points, then your valuation and target.",
+      "Name the key risks and what would change your mind.",
+      "Close with how it performed and what you learned."
+    ],
+    "coachTip": "Expect pushback and hold your view under it. Saying what would change your mind, and admitting if the idea lost money, shows judgment more than a perfect track record does.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-017",
+    "number": "BEH-132",
+    "aliases": [],
+    "lesson": "bh-s-1",
+    "q": "Your GPA is lower than we usually see. What happened?",
+    "variants": [],
+    "a": "The interviewer is testing whether you take ownership and whether the problem is behind you. Excuses or defensiveness are worse than the number itself.\nBriefly own it and give honest context if there is any (working a job, a hard first year, a family situation), without dwelling. Then point to evidence that it isn't representative: an upward trend, strong grades in quantitative courses, test scores, or strong performance at internships.\nExample: \"My first year was rough while I adjusted and worked 20 hours a week. Since then I've been above a 3.7, including my finance and accounting courses.\" Keep it short and move on.",
+    "keyPoints": [
+      "Own it briefly, with honest context",
+      "Evidence it's not representative: upward trend, quant grades",
+      "Keep it short and move on",
+      "Watch out: excuses and defensiveness hurt more than the number"
+    ],
+    "framework": [
+      "Own the number briefly, with honest context if there is any.",
+      "Point to evidence it isn't representative: an upward trend or strong quantitative grades.",
+      "Move on."
+    ],
+    "coachTip": "Get to the evidence fast. A specific recent GPA or strong accounting and finance grades does more than any explanation of what went wrong.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-story-018",
+    "number": "BEH-48",
+    "aliases": [],
+    "lesson": "bh-s-1",
+    "q": "Why aren't you going back to the firm where you interned?",
+    "variants": [],
+    "a": "The interviewer wants to know whether you didn't get an offer or turned one down, and whether there's a red flag either way. Be honest; this is easy to verify.\nIf you didn't receive an offer, say so plainly, explain any context briefly (for example, a small class or reduced hiring), and focus on what you learned and why this firm is a better fit. If you declined, explain what you're looking for that this firm offers, without disparaging the other.\nAvoid blaming your former team. Example: \"It was a great summer, but I realized I want to focus on healthcare, which is where your group is strongest.\"",
+    "keyPoints": [
+      "Be honest about offer versus no offer",
+      "Brief context, then what you learned",
+      "Why this firm is a better fit",
+      "Watch out: don't blame your former team"
+    ],
+    "framework": [
+      "Say plainly whether you didn't get an offer or turned one down.",
+      "Give brief context and what you learned there.",
+      "Close with why this firm is a better fit."
+    ],
+    "coachTip": "Be honest; this is easy to verify. Speak well of your former team and make the answer about what draws you here, not what went wrong there.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-019",
+    "number": "BEH-97",
+    "aliases": [],
+    "lesson": "bh-s-1",
+    "q": "What's the common thread that connects the experiences on your resume?",
+    "variants": [],
+    "a": "The interviewer wants to see self-awareness and a story that hangs together. They're asking you to synthesize, which is exactly what bankers do with information.\nIdentify one or two genuine themes, such as seeking analytical challenges, working with businesses, or taking on responsibility early, and show how each experience reflects them. Then show how this role is the natural next step.\nBe honest if some experiences were exploratory; you can say they helped you rule things out. Avoid forcing a theme that obviously doesn't fit your history.",
+    "keyPoints": [
+      "1–2 genuine themes across your experiences",
+      "Show how each experience reflects them",
+      "This role as the natural next step",
+      "Watch out: don't force a theme that doesn't fit"
+    ],
+    "framework": [
+      "Name one or two genuine themes.",
+      "Show how each experience reflects them.",
+      "Close with this role as the natural next step."
+    ],
+    "coachTip": "It's fine to say an experience helped you rule something out. A forced theme that doesn't fit your history is less convincing than an honest one with an exploratory step.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-020",
+    "number": "BEH-133",
+    "aliases": [],
+    "lesson": "bh-s-1",
+    "q": "If you could redo one decision in your academic or career path, what would it be?",
+    "variants": [],
+    "a": "This probes self-awareness and whether you can reflect on a less-than-ideal choice without regret consuming the answer. Saying \"nothing\" sounds either arrogant or unreflective.\nPick a real but manageable decision, such as starting to network later than you should have, not taking a harder quantitative course, or staying too long in a role that wasn't a fit. Explain what you learned and how you've already corrected for it.\nAvoid choices that call your commitment to this job into question, like \"I wish I'd gone into tech.\" End by showing growth, not dwelling on the mistake.",
+    "keyPoints": [
+      "A real but manageable decision",
+      "What you learned and how you've corrected",
+      "End on growth, not regret",
+      "Watch out: don't pick one that questions your commitment"
+    ],
+    "framework": [
+      "Name a real but manageable decision you'd change.",
+      "Explain what you learned from it.",
+      "Close with how you've already corrected for it."
+    ],
+    "coachTip": "Pick something like networking too late, not a choice that questions your commitment. \"I wish I'd gone into tech\" ends the answer badly no matter what follows.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-story-021",
+    "number": "BEH-98",
+    "aliases": [],
+    "lesson": "bh-s-1",
+    "q": "You didn't come from a school where we recruit heavily. How did you get to this interview?",
+    "variants": [],
+    "a": "The interviewer is often genuinely impressed and wants to hear the hustle. This is an opportunity to show drive and resourcefulness, not a question you need to defend against.\nDescribe what you did concretely: cold emails and networking calls, self-taught technical preparation, internships you pursued on your own, alumni you tracked down. Mention specific numbers if they're impressive but true.\nFrame it positively and without bitterness about recruiting barriers. Example: \"There wasn't a pipeline, so I built one. I reached out to alumni in banking, which led to a boutique internship and eventually to meeting people here.\"",
+    "keyPoints": [
+      "Show the hustle concretely: cold emails, alumni, self-study",
+      "True numbers if they're impressive",
+      "Frame it positively, as building your own pipeline",
+      "Watch out: no bitterness about recruiting barriers"
+    ],
+    "framework": [
+      "Say there wasn't a pipeline, so you built your own.",
+      "Describe the concrete steps: cold emails, alumni, self-taught prep, internships you found.",
+      "Close with how that path led to this interview."
+    ],
+    "coachTip": "Treat this as a chance to show drive, not something to defend. Specific true numbers, like how many alumni you contacted, make the hustle real; skip any bitterness about recruiting.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-022",
+    "number": "BEH-26",
+    "aliases": [],
+    "lesson": "bh-s-1",
+    "q": "What have you done to learn finance on your own?",
+    "variants": [],
+    "a": "The interviewer wants proof of genuine interest and initiative, which matters especially if your major isn't finance. \"I read the news\" is too thin.\nList concrete actions: courses or training programs, building models from scratch, following specific deals or sectors, reading company filings, a personal portfolio or stock pitch, investment club work. Mention something you learned recently and found interesting.\nBe ready for a follow-up technical question about what you say you studied. Don't claim fluency in topics you can't discuss.",
+    "keyPoints": [
+      "Concrete actions: courses, models, filings, stock pitch",
+      "Something recent you learned and found interesting",
+      "Be ready for a technical follow-up",
+      "Watch out: \"I read the news\" is too thin"
+    ],
+    "framework": [
+      "List the concrete actions: courses, models built, filings read, a stock pitch.",
+      "Name something specific you learned recently and found interesting.",
+      "Close by tying the effort to the role."
+    ],
+    "coachTip": "Only mention topics you can discuss, because a technical follow-up on what you claim to have studied is likely. \"I read the news\" is too thin to count.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-story-023",
+    "number": "BEH-75",
+    "aliases": [],
+    "lesson": "bh-s-1",
+    "q": "How have your extracurriculars prepared you for this job?",
+    "variants": [],
+    "a": "The interviewer wants to see you translate outside activities into job-relevant skills. Banking values teamwork, reliability, time management, and performing under pressure, and extracurriculars are a good way to show them.\nPick one or two activities where you had meaningful involvement or leadership. For each, name the skill and give a specific example, such as balancing a varsity schedule with a full course load or managing a club budget.\nAvoid listing every activity. Depth and a clear link to the job beat breadth.",
+    "keyPoints": [
+      "1–2 activities with real involvement or leadership",
+      "Name the skill and give a specific example",
+      "Link to teamwork, reliability, time management, pressure",
+      "Watch out: depth beats listing every activity"
+    ],
+    "framework": [
+      "Pick one or two activities with real involvement or leadership.",
+      "For each, name the skill and give a specific example.",
+      "Close by linking those skills to the analyst job."
+    ],
+    "coachTip": "Go deep on one or two instead of listing everything. A concrete example, like managing a club budget or balancing varsity with a full course load, beats a list of titles.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-story-024",
+    "number": "BEH-3",
+    "aliases": [],
+    "lesson": "bh-s-2",
+    "q": "Why investment banking?",
+    "variants": [],
+    "a": "The interviewer wants reasons that reflect an understanding of the actual job, not prestige, money, or exit opportunities. Weak answers are generic; strong answers are specific and personal.\nGive two or three reasons, such as the learning curve and exposure to high-stakes transactions, the analytical and client-facing mix, and the chance to work with talented teams. Back each with something from your experience that shows you've tested it.\nShow you understand the lifestyle and still want it. Avoid leading with compensation or framing banking as a two-year stepping stone. Example: \"In my internship I loved seeing how analysis directly shaped a client's decision on a deal.\"",
+    "keyPoints": [
+      "2–3 reasons grounded in the actual work",
+      "Back each with something you've experienced",
+      "Show you understand the lifestyle and still want it",
+      "Watch out: don't lead with pay, prestige, or exits"
+    ],
+    "framework": [
+      "Give two or three reasons grounded in the actual work.",
+      "Back each with something from your own experience that shows you tested it.",
+      "Close by showing you understand the lifestyle and still want it."
+    ],
+    "coachTip": "Never lead with pay, prestige or exit opportunities. Reasons tied to the work, each backed by something you've seen firsthand, are what separate a strong answer from a generic one.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-story-025",
+    "number": "BEH-11",
+    "aliases": ["BEH-103"],
+    "lesson": "bh-s-2",
+    "q": "Why our firm?",
+    "variants": ["What do you think sets our firm apart from its competitors?"],
+    "a": "This tests whether you've done your homework and whether you'd accept an offer. Generic praise like \"great culture and reputation\" could apply to any bank.\nGive two or three firm-specific reasons: the firm's strength in a sector or product, its deal size or model (for example, lean deal teams with more analyst responsibility), and people you've spoken with and what they told you. Connect each reason to your own goals.\nName-dropping people you've talked to helps if it's genuine and you can say what you learned. Example: \"Speaking with two analysts here, I heard analysts get real client exposure early, which is what I'm looking for.\"",
+    "keyPoints": [
+      "2–3 firm-specific reasons: sector, deal model, people",
+      "Name people you spoke with and what you learned",
+      "Connect each reason to your goals",
+      "Watch out: \"great culture and reputation\" fits any bank"
+    ],
+    "framework": [
+      "Give two or three firm-specific reasons: sector strength, deal model or people.",
+      "Name people you spoke with and what you learned from them.",
+      "Connect each reason to your own goals."
+    ],
+    "coachTip": "Test each reason: could you say it about any other bank? \"Great culture and reputation\" fails that test. A specific sector strength or conversation passes.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-026",
+    "number": "BEH-49",
+    "aliases": [],
+    "lesson": "bh-s-2",
+    "q": "Why this group specifically?",
+    "variants": [],
+    "a": "Group-specific interviews test whether your interest is real or just a label you picked. Expect follow-ups on the sector.\nExplain what draws you to the industry or product (its dynamics, types of deals, the companies), any exposure you've had through coursework, internships, or following companies, and what you've learned about the group itself.\nShow basic sector knowledge: key players, what drives value, major themes, and why companies transact. Avoid claiming passion you can't back up with a single example or trend.",
+    "keyPoints": [
+      "What draws you to the sector or product",
+      "Your exposure: coursework, internships, following companies",
+      "Basic sector knowledge: players, value drivers, themes",
+      "Watch out: don't claim passion you can't back up"
+    ],
+    "framework": [
+      "Say what draws you to the sector or product.",
+      "Describe your exposure through coursework, internships or following companies.",
+      "Show basic sector knowledge: key players, value drivers and a current theme."
+    ],
+    "coachTip": "Expect sector follow-ups. Having one real trend or company you can discuss is what proves the interest isn't just a label you picked.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-027",
+    "number": "BEH-50",
+    "aliases": [],
+    "lesson": "bh-s-2",
+    "q": "Why banking and not consulting?",
+    "variants": [],
+    "a": "The interviewer is checking whether you understand the difference and whether banking is a first choice or a backup. Don't criticize consulting.\nHighlight what's specific to banking: transaction work with a clear endpoint, deeper financial and valuation skills, and advising on decisions where capital actually changes hands. Contrast this with consulting's focus on operations and strategy, framed as a difference in fit rather than quality.\nIf you've recruited for both, be honest but clear about why you've chosen banking. Example: \"I enjoyed the problem-solving in consulting, but I'm most drawn to the financial side, deciding what a business is worth and how to structure a deal.\"",
+    "keyPoints": [
+      "Banking: transactions with a clear endpoint",
+      "Deeper financial and valuation skills; capital changes hands",
+      "Frame it as fit, not quality",
+      "Watch out: don't criticize consulting"
+    ],
+    "framework": [
+      "Say what's specific to banking: transactions with a clear endpoint and deeper valuation skills.",
+      "Contrast it with consulting's focus on operations and strategy, as a matter of fit.",
+      "Close with an example of why the financial side draws you."
+    ],
+    "coachTip": "Frame the contrast as fit, not quality. Criticizing consulting makes banking sound like a backup choice rather than a first one.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-028",
+    "number": "BEH-99",
+    "aliases": [],
+    "lesson": "bh-s-2",
+    "q": "Why not go straight to the buy side?",
+    "variants": [],
+    "a": "The interviewer wants to see that you value the analyst role for what it is and aren't just treating it as a stepping stone. Being too open about exit plans can hurt you.\nExplain what banking offers first: training in modeling and valuation, exposure to many deals and industries, understanding how transactions are run, and learning from senior bankers. You can acknowledge an openness to the buy side long term, but center your answer on what you want to learn here.\nAvoid saying you couldn't get a buy-side role or that banking is just preparation for private equity.",
+    "keyPoints": [
+      "What banking teaches first: modeling, valuation, many deals",
+      "Learning how transactions run and from senior bankers",
+      "Openness to buy side long term is fine, not the focus",
+      "Watch out: don't call banking just PE prep"
+    ],
+    "framework": [
+      "Lead with what banking teaches: modeling, valuation and exposure to many deals.",
+      "Add learning how transactions run and learning from senior bankers.",
+      "Acknowledge openness to the buy side long term without making it the focus."
+    ],
+    "coachTip": "Center the answer on what you want to learn here. Calling banking preparation for private equity tells them you're already planning to leave.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-029",
+    "number": "BEH-100",
+    "aliases": [],
+    "lesson": "bh-s-2",
+    "q": "Why investment banking over sales and trading?",
+    "variants": [],
+    "a": "The interviewer is testing whether you understand both jobs and chose deliberately. Show respect for markets roles while making clear why banking fits you better.\nContrast the work: banking involves longer-horizon projects, deep company analysis, and building relationships over the course of a deal, while trading involves fast, market-driven decisions and immediate feedback. Tie your preference to your strengths and what you enjoy.\nExample: \"I've found I enjoy spending weeks going deep on one company and one decision more than reacting to intraday markets.\" Use real exposure, such as a conversation or rotation, as evidence.",
+    "keyPoints": [
+      "Banking: long-horizon projects and deep company analysis",
+      "Trading: fast, market-driven decisions and immediate feedback",
+      "Tie the preference to your strengths, with real exposure",
+      "Watch out: don't disrespect markets roles"
+    ],
+    "framework": [
+      "Contrast the work: long-horizon deal projects versus fast, market-driven decisions.",
+      "Tie your preference to your strengths and what you enjoy.",
+      "Close with real exposure, like a conversation or rotation, as evidence."
+    ],
+    "coachTip": "Show you understand both jobs and chose deliberately. Respect for trading roles, plus a personal reason you prefer going deep on one company, is what makes it credible.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-030",
+    "number": "BEH-51",
+    "aliases": [],
+    "lesson": "bh-s-2",
+    "q": "Why a boutique rather than a large bank?",
+    "variants": [],
+    "a": "The interviewer wants to know whether you understand the platform differences and aren't just applying here because it's where you got an interview.\nPoint to real boutique advantages: lean deal teams and more responsibility, closer interaction with senior bankers, an advisory-only focus without lending conflicts, and a particular sector specialty. Connect those to what you want from your analyst years.\nAvoid disparaging large banks, and don't make it sound like you settled. If relevant, show you understand the trade-offs, such as a smaller brand or fewer financing deals, and why they don't bother you.",
+    "keyPoints": [
+      "Lean teams, more responsibility, senior banker access",
+      "Advisory-only focus and sector specialty",
+      "Show you understand the trade-offs and accept them",
+      "Watch out: don't disparage big banks or sound like you settled"
+    ],
+    "framework": [
+      "Name the boutique advantages: lean teams, more responsibility, senior banker access.",
+      "Add the advisory-only focus and the firm's sector specialty.",
+      "Acknowledge the trade-offs and why they don't bother you."
+    ],
+    "coachTip": "Naming the trade-offs, like a smaller brand or fewer financing deals, shows you chose this platform rather than settled for it.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-031",
+    "number": "BEH-101",
+    "aliases": [],
+    "lesson": "bh-s-2",
+    "q": "Why a large bank rather than an elite boutique?",
+    "variants": [],
+    "a": "This tests whether you've thought about platform fit. Show you understand what a full-service bank offers without implying boutiques are inferior.\nPossible reasons: exposure to both advisory and financing (debt and equity capital markets, leveraged finance), a broad range of products and industries, structured training, a global platform, and large analyst classes to learn from.\nTie these to your goals, such as wanting to understand how deals are financed as well as advised. Be specific about this bank's strengths and not just \"big banks\" generally.",
+    "keyPoints": [
+      "Advisory plus financing: DCM, ECM, leveraged finance",
+      "Breadth of products, structured training, global platform",
+      "Be specific to this bank's strengths",
+      "Watch out: don't imply boutiques are inferior"
+    ],
+    "framework": [
+      "Lead with exposure to both advisory and financing: DCM, ECM and leveraged finance.",
+      "Add breadth of products, structured training and the global platform.",
+      "Close with this bank's specific strengths and how they fit your goals."
+    ],
+    "coachTip": "Be specific to this bank, not big banks in general. Wanting to see how deals are financed as well as advised is a reason that doesn't put boutiques down.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-032",
+    "number": "BEH-27",
+    "aliases": [],
+    "lesson": "bh-s-2",
+    "q": "What do you think an analyst actually does day to day?",
+    "variants": [],
+    "a": "The interviewer is checking that your expectations are realistic, because unrealistic expectations predict early burnout and turnover.\nDescribe the real mix: building and updating models, comps, and valuation analyses; creating and editing pitch books and presentations; research and data gathering; managing data rooms and diligence requests; coordinating with the team; and a lot of formatting and checking.\nAcknowledge that much of the work is detail-oriented and iterative, and that hours are unpredictable. Show enthusiasm anyway: \"A lot of it is turning comments quickly and accurately, and I know the learning comes from doing that well.\"",
+    "keyPoints": [
+      "Models, comps, valuation, pitch books",
+      "Research, data rooms, diligence, lots of checking",
+      "Detail-oriented, iterative work; unpredictable hours",
+      "Watch out: don't describe only the glamorous parts"
+    ],
+    "framework": [
+      "Describe the core work: models, comps, valuation and pitch books.",
+      "Add the less visible parts: research, data rooms, diligence and lots of checking.",
+      "Close by acknowledging the iterative work and unpredictable hours, and why you still want it."
+    ],
+    "coachTip": "Include the unglamorous parts, like formatting and turning comments. Realistic expectations are exactly what this question screens for.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-story-033",
+    "number": "BEH-52",
+    "aliases": [],
+    "lesson": "bh-s-2",
+    "q": "The hours in this job are brutal. What makes you think you can handle them?",
+    "variants": [],
+    "a": "The interviewer wants evidence of resilience, not bravado. Saying \"I love working hard\" without proof is weak.\nPoint to specific past experiences with sustained intensity: a demanding internship, a heavy course load while working, varsity athletics, or a startup. Describe how you managed energy, stayed organized, and kept quality high.\nShow you understand the reality from talking to analysts, and mention how you'll stay sustainable, such as sleep, exercise, and relationships. Avoid glamorizing all-nighters or suggesting you'll never need support.",
+    "keyPoints": [
+      "Specific past periods of sustained intensity",
+      "How you managed energy and kept quality high",
+      "How you'll stay sustainable: sleep, exercise, relationships",
+      "Watch out: don't glamorize all-nighters or rely on bravado"
+    ],
+    "framework": [
+      "Point to a specific past period of sustained intensity.",
+      "Explain how you managed energy and kept quality high.",
+      "Close with how you'll stay sustainable: sleep, exercise and relationships."
+    ],
+    "coachTip": "Give evidence, not bravado. One real stretch of intense work, and how you kept quality up, is more convincing than saying you love working hard.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-034",
+    "number": "BEH-12",
+    "aliases": [],
+    "lesson": "bh-s-2",
+    "q": "Where do you see yourself in five years?",
+    "variants": [],
+    "a": "The interviewer is checking your ambition, whether you plan to stay, and whether your goals fit what the firm can offer. There's no need to lay out a detailed plan.\nA good answer focuses on growth: becoming a strong analyst, taking on more responsibility, developing deep expertise in a sector, and possibly progressing to associate. Show you're committed to learning the business.\nAvoid naming a specific exit (\"I'll be at a mega-fund\") or anything that suggests you'll leave quickly. Honest ambiguity is fine: \"I want to be someone the team relies on, with real expertise in the sector, and I see that happening here.\"",
+    "keyPoints": [
+      "Focus on growth: strong analyst, more responsibility",
+      "Deep sector expertise, possibly associate",
+      "Committed to learning the business here",
+      "Watch out: don't name a specific exit"
+    ],
+    "framework": [
+      "Start with becoming a strong analyst the team relies on.",
+      "Add taking on more responsibility and building deep sector expertise.",
+      "Close by tying that growth to this firm."
+    ],
+    "coachTip": "Keep the focus on growth here and never name a specific exit. Honest ambiguity about the details is fine as long as the direction is clear.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-035",
+    "number": "BEH-69",
+    "aliases": [],
+    "lesson": "bh-s-2",
+    "q": "Who else are you interviewing with?",
+    "variants": [],
+    "a": "The interviewer wants to gauge your seriousness, your competitiveness as a candidate, and whether your story is consistent. It's fine to be interviewing elsewhere; everyone is.\nBe honest but general. Name the type of firms or a couple of peers if they're consistent with your story (for example, other sector-focused advisory firms), and make clear this firm is a top choice and why.\nAvoid listing a scattered mix of industries that makes your interest look unfocused, and never lie about offers. Example: \"I'm talking to a few other advisory firms, but your healthcare practice is where I most want to be.\"",
+    "keyPoints": [
+      "Be honest but general",
+      "Name firms consistent with your story",
+      "Make clear this firm is a top choice and why",
+      "Watch out: never lie about offers or list scattered industries"
+    ],
+    "framework": [
+      "Say honestly that you're interviewing elsewhere, in general terms.",
+      "Name the type of firms, consistent with your story.",
+      "Close with why this firm is a top choice."
+    ],
+    "coachTip": "Consistency matters more than names. A scattered mix of industries makes your interest look unfocused, so name firms that match the story you've told.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-story-036",
+    "number": "BEH-134",
+    "aliases": [],
+    "lesson": "bh-s-2",
+    "q": "If you got offers from us and a competitor, how would you decide?",
+    "variants": [],
+    "a": "This tests your decision criteria and your honesty. Saying \"I'd pick you, obviously\" sounds hollow; being too noncommittal suggests you're not that interested.\nLay out genuine criteria: the people and culture, the quality of deal experience, sector fit, and how analysts are developed. Then explain honestly how this firm measures up on those points.\nIf it's truly your first choice, say so and give specifics. Avoid mentioning compensation as a deciding factor, and never create leverage by exaggerating other offers.",
+    "keyPoints": [
+      "Genuine criteria: people, deal experience, sector, development",
+      "Explain honestly how this firm measures up",
+      "If it's your first choice, say so with specifics",
+      "Watch out: don't cite pay or exaggerate other offers"
+    ],
+    "framework": [
+      "Lay out your genuine criteria: people, deal experience, sector fit, analyst development.",
+      "Explain honestly how this firm measures up on each.",
+      "If it's your first choice, say so with specifics."
+    ],
+    "coachTip": "Lead with criteria, not a promise. \"I'd pick you\" sounds hollow, but showing how the firm scores on what you care about makes the commitment believable. Leave pay out of it.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-story-037",
+    "number": "BEH-53",
+    "aliases": [],
+    "lesson": "bh-s-2",
+    "q": "Tell me about a deal our firm worked on that interested you.",
+    "variants": [],
+    "a": "This is a homework check. The interviewer wants to see real preparation and commercial thinking, not just the name of a deal.\nPick one transaction and cover the parties, what happened (acquisition, IPO, financing), the strategic rationale, the firm's role, and your view, such as why it made sense or what the key risks were. Mention valuation context if you know it.\nChoose something you can discuss with confidence, and be ready for follow-up questions. Avoid overclaiming knowledge of details that weren't public.",
+    "keyPoints": [
+      "One deal: parties, what happened, strategic rationale",
+      "The firm's role and your own view or risks",
+      "Valuation context if you know it",
+      "Watch out: don't overclaim non-public details"
+    ],
+    "framework": [
+      "Name the deal: the parties and what happened.",
+      "Explain the strategic rationale and the firm's role.",
+      "Close with your own view, including valuation context or key risks."
+    ],
+    "coachTip": "Your own view is what separates this from a press release. Say why the deal made sense or what could go wrong, and don't claim details that weren't public.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-038",
+    "number": "BEH-28",
+    "aliases": [],
+    "lesson": "bh-s-2",
+    "q": "Who have you spoken with at our firm?",
+    "variants": [],
+    "a": "The interviewer is gauging how serious your interest is and whether you've done real networking. It's also a check on how you treat people, since they may ask those colleagues about you.\nName the people you've spoken with and, more importantly, what you learned from each conversation and how it shaped your interest. That turns a list into evidence.\nIf you haven't spoken with anyone, say so honestly and mention how you've learned about the firm otherwise. Never make up conversations or exaggerate a brief meeting.",
+    "keyPoints": [
+      "Name who you spoke with",
+      "What you learned from each and how it shaped you",
+      "If no one, say so and explain other research",
+      "Watch out: never invent or inflate conversations"
+    ],
+    "framework": [
+      "Name the people you've spoken with.",
+      "Say what you learned from each conversation.",
+      "Close with how those conversations shaped your interest."
+    ],
+    "coachTip": "What you learned matters more than the names. A list is just networking; a takeaway from each conversation turns it into evidence. Never inflate a brief meeting.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-story-039",
+    "number": "BEH-76",
+    "aliases": [],
+    "lesson": "bh-s-2",
+    "q": "Why do you want to work in this city or office?",
+    "variants": [],
+    "a": "The interviewer wants to know you'll stay and that the choice is intentional. Offices invest in analysts and don't want people who will transfer immediately.\nGive real reasons: personal or family ties, the office's sector strengths or client base, the size and culture of the office, or a long-term plan to live there.\nIf you're interviewing for several offices, be ready to explain why this one is your preference. Avoid answers that suggest you'd take any location, or that this office is a backup.",
+    "keyPoints": [
+      "Real reasons: family ties, sector strengths, long-term plans",
+      "Show the choice is intentional and you'll stay",
+      "Explain your preference if interviewing across offices",
+      "Watch out: don't sound like any location would do"
+    ],
+    "framework": [
+      "Give your real reasons: family ties, the office's sector strengths or long-term plans.",
+      "Show the choice is intentional and that you plan to stay.",
+      "If interviewing across offices, explain why this one is your preference."
+    ],
+    "coachTip": "Offices invest in analysts and worry about transfers. A personal tie or long-term plan to live there answers the concern behind the question.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-story-040",
+    "number": "BEH-4",
+    "aliases": [],
+    "lesson": "bh-s-2",
+    "q": "Why private equity?",
+    "variants": [],
+    "a": "In a PE interview, this is guaranteed. The interviewer wants to hear that you're drawn to investing and ownership, not just a PE brand or pay.\nStrong reasons include thinking like an owner rather than an advisor, evaluating whether a business is a good investment, working with portfolio company management to create value, and living with the results of your decisions. Tie this to specific experiences, such as deals where you enjoyed diligence or thinking about the investment case.\nShow you understand the differences from banking, including the pace, the depth on fewer companies, and the skill of saying no to most deals.",
+    "keyPoints": [
+      "Thinking like an owner, not an advisor",
+      "Judging investments and creating value with management",
+      "Tie to deals where you enjoyed diligence",
+      "Watch out: don't lean on brand or pay; know how PE differs"
+    ],
+    "framework": [
+      "Lead with wanting to think like an owner rather than an advisor.",
+      "Add judging investments and creating value with management.",
+      "Tie it to a deal where you enjoyed diligence or the investment case.",
+      "Close with how PE differs from banking."
+    ],
+    "coachTip": "Mention the skill of saying no to most deals. Knowing PE is mostly passing on investments shows you understand the job, not just the brand.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-story-041",
+    "number": "BEH-77",
+    "aliases": [],
+    "lesson": "bh-s-2",
+    "q": "Why sales and trading?",
+    "variants": [],
+    "a": "The interviewer wants evidence that you enjoy markets and the pace of the floor, not just that you picked a division. Passion must be backed by action.\nGive reasons such as fast decision-making, immediate feedback, following macro and market drivers, and client interaction. Back them up: you follow markets daily, manage a personal portfolio, or have a market view you can discuss.\nBe ready to name a product area you're drawn to and why, and to pitch a trade or talk about what's happening in markets. Avoid sounding like you'd be equally happy in banking.",
+    "keyPoints": [
+      "Fast decisions, immediate feedback, macro drivers, clients",
+      "Back it up: follow markets daily, have a market view",
+      "Name a product area you're drawn to",
+      "Watch out: don't sound equally happy in banking"
+    ],
+    "framework": [
+      "Give your reasons: fast decisions, immediate feedback, macro drivers and clients.",
+      "Back them with action: following markets daily, a personal portfolio or a market view.",
+      "Close by naming a product area you're drawn to and why."
+    ],
+    "coachTip": "Be ready to pitch a trade or discuss what's moving in markets right now. Having a current view is the proof that the interest is real.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-story-042",
+    "number": "BEH-102",
+    "aliases": [],
+    "lesson": "bh-s-2",
+    "q": "What do you think will be the hardest part of this job for you?",
+    "variants": [],
+    "a": "The interviewer is testing self-awareness and realistic expectations. \"Nothing\" is a bad answer; so is naming a core requirement you can't meet.\nPick something real but manageable: adjusting to unpredictable hours, the volume of small details, learning technical skills quickly, or juggling several deals at once. Then explain how you plan to handle it, based on past experience.\nExample: \"The unpredictability of the schedule will be an adjustment. In my internship I learned to front-load work and communicate early about capacity, and I'll keep doing that.\"",
+    "keyPoints": [
+      "Something real but manageable",
+      "Your plan to handle it, based on past experience",
+      "Examples: unpredictable hours, volume of details",
+      "Watch out: not \"nothing\" and not a core job requirement"
+    ],
+    "framework": [
+      "Name something real but manageable, like unpredictable hours or the volume of details.",
+      "Explain how you plan to handle it.",
+      "Back the plan with something you've already done."
+    ],
+    "coachTip": "\"Nothing\" fails, and so does naming a core requirement like attention to detail. Pick a real adjustment and show a habit you've already built for it.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-043",
+    "number": "BEH-135",
+    "aliases": [],
+    "lesson": "bh-s-2",
+    "q": "You interned in a different area. Why switch to this one now?",
+    "variants": [],
+    "a": "The interviewer is testing whether you're chasing whatever is available or making an informed move. Anything negative about your previous team is a red flag.\nExplain what you learned in your internship, what it revealed about your interests, and why this area fits better. Show the switch is based on real exposure, such as working alongside this team or conversations with people in it.\nFrame the previous experience as an asset: \"Working in equity research taught me to understand a company deeply. I realized I wanted to apply that to transactions where I'm advising on the decision itself.\"",
+    "keyPoints": [
+      "What the internship taught you and revealed",
+      "Why this area fits better, based on real exposure",
+      "Frame the prior experience as an asset",
+      "Watch out: nothing negative about the previous team"
+    ],
+    "framework": [
+      "Say what your internship taught you and what it revealed about your interests.",
+      "Explain why this area fits better, based on real exposure.",
+      "Close by framing the prior experience as an asset here."
+    ],
+    "coachTip": "Show the switch is informed, not opportunistic. Framing the earlier internship as a skill you'll bring here works far better than anything about why you left it.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-story-044",
+    "number": "BEH-136",
+    "aliases": [],
+    "lesson": "bh-s-2",
+    "q": "What would make you leave banking after two years?",
+    "variants": [],
+    "a": "This is a trap question if you answer too candidly about exit plans, and a credibility problem if you claim you'll never leave. The interviewer wants honesty and commitment.\nAcknowledge that you're focused on building skills and doing excellent work, and that you'll evaluate your path based on what you enjoy most. Name conditions that would keep you, like continued learning and good people, rather than reasons to leave.\nExample: \"I'm not going in with an exit plan. If I'm learning and working with good people, I'd want to keep growing here.\" Avoid naming specific funds or making the analyst role sound temporary.",
+    "keyPoints": [
+      "Focused on building skills and doing excellent work",
+      "Name what would keep you: learning, good people",
+      "Honest, but no exit plan",
+      "Watch out: don't name funds or claim you'll never leave"
+    ],
+    "framework": [
+      "Say you're focused on building skills and doing excellent work.",
+      "Name the conditions that would keep you: continued learning and good people.",
+      "Close by saying you're not going in with an exit plan."
+    ],
+    "coachTip": "Answer with reasons to stay, not reasons to leave. Naming specific funds is too candid, and claiming you'll never leave isn't credible.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-story-046",
+    "number": "BEH-5",
+    "aliases": ["BEH-54"],
+    "lesson": "bh-s-3",
+    "q": "What are your greatest strengths?",
+    "variants": ["What would your previous manager say about you?"],
+    "a": "The interviewer wants two or three strengths relevant to the job, each backed by evidence. Adjectives alone aren't convincing.\nPick strengths that matter for an analyst: attention to detail, work ethic, learning quickly, reliability under pressure, communication. For each, give a short, specific example with a result.\nExample: \"I'm very detail-oriented. In my internship I caught an error in a comps set that changed the valuation range before it went to the client.\" Avoid claiming too many strengths, or ones unrelated to the role, such as \"creativity\" with no link to the work.",
+    "keyPoints": [
+      "2–3 strengths relevant to an analyst",
+      "Each backed by a specific example with a result",
+      "Detail, work ethic, fast learning, reliability",
+      "Watch out: adjectives alone don't convince"
+    ],
+    "framework": [
+      "Name two or three strengths that matter for an analyst.",
+      "Back each with a short, specific example and its result.",
+      "Close by tying them to the job."
+    ],
+    "coachTip": "Every strength needs proof. \"I caught an error in a comps set that changed the valuation range\" beats any adjective.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-story-047",
+    "number": "BEH-21",
+    "aliases": ["BEH-137", "BEH-80", "BEH-138"],
+    "lesson": "bh-s-3",
+    "q": "What is your greatest weakness?",
+    "variants": [
+      "Okay, give me another weakness.",
+      "What's a skill you're actively working to improve right now?",
+      "What would your harshest critic say about you?"
+    ],
+    "a": "The interviewer is testing self-awareness and honesty. Fake weaknesses (\"I work too hard\") and fatal ones (\"I'm not detail-oriented\") both hurt you.\nChoose a real weakness that won't disqualify you, such as being hesitant to delegate, over-preparing, not asking for help early enough, or discomfort with public speaking. Give a brief example of how it showed up, then explain the concrete steps you're taking and the progress you've made.\nExample: \"I used to wait too long to ask questions because I wanted to figure things out myself. Now I set a time limit before I check in, and it's made me faster.\"",
+    "keyPoints": [
+      "A real weakness that won't disqualify you",
+      "Brief example of how it showed up",
+      "Concrete steps you're taking and progress made",
+      "Watch out: no fake (\"I work too hard\") or fatal weaknesses"
+    ],
+    "framework": [
+      "Name a real weakness that won't disqualify you.",
+      "Give a brief example of how it showed up.",
+      "Close with the concrete steps you're taking and the progress so far."
+    ],
+    "coachTip": "Spend most of the time on the fix. A specific habit, like setting a time limit before asking for help, shows self-awareness that \"I work too hard\" never does.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-story-048",
+    "number": "BEH-6",
+    "aliases": [],
+    "lesson": "bh-s-3",
+    "q": "What's your biggest accomplishment?",
+    "variants": [],
+    "a": "The interviewer is looking for what you value and how you achieve results. The best examples show effort, obstacles, and a measurable outcome.\nUse STAR: situation, your goal, what you specifically did, and the result, quantified if possible. Pick something where your personal contribution is clear, ideally showing traits relevant to banking such as persistence, ownership, or analytical work.\nIt doesn't need to be finance-related. Leading a turnaround of a struggling club or putting yourself through school can be more compelling than a routine internship project. Avoid team achievements where your role is fuzzy.",
+    "keyPoints": [
+      "STAR with a quantified result",
+      "Your personal contribution is clear",
+      "Shows persistence, ownership, or analysis; needn't be finance",
+      "Watch out: avoid team wins where your role is fuzzy"
+    ],
+    "framework": [
+      "Set the situation and your goal briefly.",
+      "Spend most of the time on what you specifically did.",
+      "Close with the result, quantified if possible."
+    ],
+    "coachTip": "Pick something where your contribution is unmistakable. It doesn't need to be finance; a club turnaround you led beats a team project where your role is fuzzy.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-story-049",
+    "number": "BEH-70",
+    "aliases": ["BEH-139"],
+    "lesson": "bh-s-3",
+    "q": "Tell me about a time you failed.",
+    "variants": ["Tell me about a goal you set and didn't achieve."],
+    "a": "The interviewer wants to see ownership, resilience, and learning. Choosing a non-failure or blaming others signals low self-awareness.\nPick a real failure with genuine stakes but no ethical issues. Use STAR, but spend most of your time on what you learned and what you do differently now, ideally with evidence that you applied the lesson later.\nOwn your part directly: \"I underestimated how long the analysis would take and didn't flag it early.\" Keep the setup brief and the reflection substantive. Avoid failures that suggest a core weakness for the job, like repeated carelessness.",
+    "keyPoints": [
+      "A real failure with genuine stakes, no ethics issue",
+      "Own your part directly",
+      "Most time on lessons and applying them later",
+      "Watch out: no disguised non-failure or blaming others"
+    ],
+    "framework": [
+      "Set up a real failure with genuine stakes, briefly.",
+      "Own your part directly.",
+      "Spend most of the time on what you learned.",
+      "Close with a later time you applied the lesson."
+    ],
+    "coachTip": "Say your mistake in one plain sentence, like \"I didn't flag it early.\" A disguised success or blaming others signals low self-awareness.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "bh-story-051",
+    "number": "BEH-78",
+    "aliases": [],
+    "lesson": "bh-s-3",
+    "q": "How would your friends describe you in three words?",
+    "variants": [],
+    "a": "The interviewer wants a glimpse of your personality and whether you'd fit on a team that spends long hours together. It's a light question, but have an answer ready.\nChoose three words that are authentic and, ideally, show a mix of work traits and likability, such as reliable, curious, and funny. Give a quick example for at least one.\nAvoid words that are all about work ethic and sound rehearsed, or anything that conflicts with the job, such as \"spontaneous\" with no counterbalance. Keep it short and natural.",
+    "keyPoints": [
+      "Three authentic words: work traits plus likability",
+      "A quick example for at least one",
+      "Keep it short and natural",
+      "Watch out: all work-ethic words sound rehearsed"
+    ],
+    "framework": [
+      "Give three authentic words that mix work traits and likability.",
+      "Back at least one with a quick example."
+    ],
+    "coachTip": "Include at least one word about what you're like to be around. Three work-ethic words sound rehearsed, and this question is about whether they'd want you on the team.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-story-052",
+    "number": "BEH-55",
+    "aliases": ["BEH-62"],
+    "lesson": "bh-s-3",
+    "q": "Tell me about a piece of critical feedback you received and what you did with it.",
+    "variants": ["Tell me about a time your work came back covered in corrections."],
+    "a": "The interviewer is testing coachability. Analysts receive constant corrections, and teams want people who take feedback without getting defensive and don't repeat mistakes.\nDescribe specific, real feedback, how you reacted in the moment (honestly), and the concrete changes you made. Show the result: better work, or later feedback that you'd improved.\nExample: \"My VP told me my slides were accurate but hard to follow. I started writing the takeaway at the top of each page before building it, and the next deck needed far fewer comments.\" Avoid feedback that was actually praise in disguise.",
+    "keyPoints": [
+      "Specific, real critical feedback",
+      "Your honest initial reaction",
+      "Concrete changes and the improved result",
+      "Watch out: not praise in disguise"
+    ],
+    "framework": [
+      "Give the specific feedback you received.",
+      "Say honestly how you reacted in the moment.",
+      "Explain the concrete change you made and the improved result."
+    ],
+    "coachTip": "The change you made is the answer. Showing a concrete new habit and later evidence it worked proves coachability; feedback that was really praise proves nothing.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-053",
+    "number": "BEH-13",
+    "aliases": ["BEH-107"],
+    "lesson": "bh-s-3",
+    "q": "Why should we hire you over the other candidates?",
+    "variants": ["What sets you apart from other people in your class?"],
+    "a": "This asks you to make your case directly. The interviewer wants a confident, concise summary, not arrogance or a list of clichés.\nPick two or three differentiators that are relevant to the job and backed by evidence: a specific skill, relevant experience, and a trait like work ethic or reliability. Tie them to what this team needs.\nExample: \"I've already worked on a live deal, so I'll be productive quickly. I'm technically prepared, and I've shown in demanding roles that I stay reliable under pressure.\" Don't disparage other candidates; you don't know them.",
+    "keyPoints": [
+      "2–3 differentiators backed by evidence",
+      "Tie them to what this team needs",
+      "Confident, concise summary",
+      "Watch out: don't disparage other candidates"
+    ],
+    "framework": [
+      "Name two or three differentiators: a skill, relevant experience and a trait.",
+      "Back each with evidence.",
+      "Close by tying them to what this team needs."
+    ],
+    "coachTip": "Make your case about yourself, not about other candidates you don't know. Concrete evidence, like having worked on a live deal, sounds confident without sounding arrogant.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-054",
+    "number": "BEH-56",
+    "aliases": [],
+    "lesson": "bh-s-3",
+    "q": "Give me an example of when you showed leadership.",
+    "variants": [],
+    "a": "Leadership isn't just a title. The interviewer wants to see you influence people, take responsibility, and move a group toward a result.\nUse STAR. Choose a situation where you had to motivate others, resolve a problem, or make a call, and describe your specific actions: setting direction, delegating, handling a conflict, or stepping up when no one else did. Quantify the outcome if possible.\nInformal leadership, such as organizing a struggling project team, can be as strong as being club president. Avoid stories where you did everything yourself; that reads as poor delegation.",
+    "keyPoints": [
+      "STAR: motivating others, solving a problem, making a call",
+      "Your specific actions: direction, delegation, conflict",
+      "Quantify the outcome; informal leadership counts",
+      "Watch out: doing everything yourself reads as poor delegation"
+    ],
+    "framework": [
+      "Set up the situation: what needed leading and why.",
+      "Describe your specific actions: setting direction, delegating, handling conflict.",
+      "Close with the outcome, quantified if possible."
+    ],
+    "coachTip": "Show you moved other people, not that you did all the work yourself. Informal leadership counts, and doing everything alone reads as poor delegation.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-055",
+    "number": "BEH-57",
+    "aliases": [],
+    "lesson": "bh-s-3",
+    "q": "Tell me about a time you worked under intense pressure.",
+    "variants": [],
+    "a": "This checks whether you can perform during a deal crunch. The interviewer wants to see composure, prioritization, and quality under pressure.\nUse STAR. Describe a situation with a real deadline and stakes, how you organized the work, how you communicated with others, and the result. Mention what you'd do the same or differently.\nConcrete details make it believable: \"Two days before the deadline, the client changed the scope, so I rebuilt the model overnight and walked the team through the changes the next morning.\" Avoid stories where the pressure resulted from your own procrastination.",
+    "keyPoints": [
+      "STAR with a real deadline and stakes",
+      "How you organized, prioritized, and communicated",
+      "Composure and quality under pressure, with concrete detail",
+      "Watch out: not pressure caused by your own procrastination"
+    ],
+    "framework": [
+      "Set up a real deadline and what was at stake.",
+      "Explain how you organized, prioritized and communicated.",
+      "Close with the result and what you'd do the same or differently."
+    ],
+    "coachTip": "Concrete details, like a scope change two days out, make it believable. Avoid a story where the pressure came from your own procrastination.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-056",
+    "number": "BEH-79",
+    "aliases": [],
+    "lesson": "bh-s-3",
+    "q": "What's something you're proud of outside of school or work?",
+    "variants": [],
+    "a": "The interviewer wants to know who you are beyond the resume and whether you have depth, commitment, and interests that make you memorable.\nPick something with real effort behind it: a physical challenge, a creative project, supporting your family, volunteering, learning a language. Briefly explain why it mattered and what it took.\nKeep it authentic; the interviewer can tell when enthusiasm is genuine. If it naturally shows a trait like discipline or persistence, great, but don't force a work lesson onto it.",
+    "keyPoints": [
+      "Something with real effort behind it",
+      "Why it mattered and what it took",
+      "Keep it authentic",
+      "Watch out: don't force a work lesson onto it"
+    ],
+    "framework": [
+      "Name something with real effort behind it.",
+      "Explain why it mattered to you and what it took."
+    ],
+    "coachTip": "Let your enthusiasm show and don't force a work lesson onto it. Interviewers can tell when you care, and that's what makes you memorable.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-story-059",
+    "number": "BEH-81",
+    "aliases": [],
+    "lesson": "bh-s-3",
+    "q": "Tell me about a time you took initiative.",
+    "variants": [],
+    "a": "Teams value analysts who see what needs doing and do it without being asked. The interviewer wants proactive behavior with good judgment.\nUse STAR. Describe a problem or opportunity you spotted, what you did without being told, how you kept the right people informed, and the result.\nExample: \"I noticed our team was pulling the same data manually every week, so I built a template that cut the process from three hours to thirty minutes, and my manager rolled it out to the group.\" Show initiative that respected the team's priorities rather than going rogue.",
+    "keyPoints": [
+      "STAR: a problem or opportunity you spotted",
+      "What you did unasked and who you kept informed",
+      "A measurable result",
+      "Watch out: initiative shouldn't mean going rogue"
+    ],
+    "framework": [
+      "Describe the problem or opportunity you spotted.",
+      "Explain what you did without being asked and who you kept informed.",
+      "Close with a measurable result."
+    ],
+    "coachTip": "Mention who you kept in the loop. Initiative with good judgment respects the team's priorities; a story about going around your manager reads as going rogue.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-story-060",
+    "number": "BEH-82",
+    "aliases": [],
+    "lesson": "bh-s-3",
+    "q": "Describe a time you had to learn something new quickly.",
+    "variants": [],
+    "a": "Analysts constantly face new sectors, models, and tools. The interviewer is testing how you learn under time pressure.\nUse STAR. Describe what you had to learn, how quickly, your method (finding resources, asking targeted questions, practicing), and how you applied it successfully.\nShow resourcefulness and humility: you figured out as much as you could on your own, then asked specific questions. Example: \"I had a week to learn a new valuation method for a project, so I worked through two examples and then asked my associate to check my approach before I built it.\"",
+    "keyPoints": [
+      "STAR: what you had to learn and how fast",
+      "Your method: resources, targeted questions, practice",
+      "How you applied it successfully",
+      "Watch out: show you tried first, then asked specific questions"
+    ],
+    "framework": [
+      "Say what you had to learn and how fast.",
+      "Explain your method: resources first, then targeted questions.",
+      "Close with how you applied it successfully."
+    ],
+    "coachTip": "Show you worked it out as far as you could before asking, then asked something specific. That order is exactly what associates want from a new analyst.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-story-061",
+    "number": "BEH-104",
+    "aliases": [],
+    "lesson": "bh-s-3",
+    "q": "Which experience on your resume went less well than it looks on paper?",
+    "variants": [],
+    "a": "An uncomfortable question that tests candor. The interviewer knows resumes are polished and wants to see if you can talk honestly about mixed results.\nPick something where the outcome was genuinely mixed, explain what didn't work, your role in it, and what you learned. Keep the tone reflective, not negative.\nAvoid choosing your most important experience and then undermining it, or blaming others. Example: \"The club I led grew membership, but we never got our investment fund off the ground because I didn't secure buy-in from the administration early enough.\"",
+    "keyPoints": [
+      "A genuinely mixed outcome",
+      "What didn't work and your role in it",
+      "What you learned, in a reflective tone",
+      "Watch out: don't undermine your key experience or blame others"
+    ],
+    "framework": [
+      "Pick an experience with a genuinely mixed outcome.",
+      "Explain what didn't work and your role in it.",
+      "Close with what you learned."
+    ],
+    "coachTip": "Keep the tone reflective and own your part. Don't undermine your most important experience, and don't pin the shortfall on others.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-063",
+    "number": "BEH-105",
+    "aliases": [],
+    "lesson": "bh-s-3",
+    "q": "How do you handle repetitive, detail-oriented work?",
+    "variants": [],
+    "a": "A large share of analyst work is updating, formatting, and checking. The interviewer wants to know you won't get sloppy or checked-out.\nBe honest that it's part of the job and explain how you keep quality high: checklists, reviewing with fresh eyes, understanding why each detail matters to the client, and looking for ways to make repetitive tasks more efficient.\nGive an example from past work. Avoid sounding like you'll tolerate it only until you get the \"real\" work, and don't claim you love it if you don't. Focus on your discipline.",
+    "keyPoints": [
+      "Acknowledge it's part of the job",
+      "Quality habits: checklists, fresh eyes, knowing why it matters",
+      "A past example; look for efficiencies",
+      "Watch out: don't treat it as a wait for the \"real\" work"
+    ],
+    "framework": [
+      "Acknowledge it's a real part of the job.",
+      "Explain your habits for keeping quality high: checklists, fresh eyes, knowing why it matters.",
+      "Close with an example, including any efficiency you found."
+    ],
+    "coachTip": "Focus on discipline rather than claiming you love it. Treating detail work as a wait for the real work is the red flag this question looks for.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-064",
+    "number": "BEH-106",
+    "aliases": [],
+    "lesson": "bh-s-3",
+    "q": "Tell me about a time you persuaded someone to change their mind.",
+    "variants": [],
+    "a": "The interviewer is testing influence and communication. Bankers constantly persuade clients, buyers, and their own teams.\nUse STAR. Describe the disagreement, how you understood the other person's view, the evidence or reasoning you used, and the result. Good answers show listening and data, not just forcefulness.\nExample: \"My group wanted to use a single valuation method. I showed how a second method changed the range meaningfully, and we presented both.\" Also acceptable: a story where you didn't win but maintained the relationship and learned something.",
+    "keyPoints": [
+      "STAR: the disagreement and their view",
+      "Evidence and reasoning, not forcefulness",
+      "The result, or what you learned if you didn't win",
+      "Watch out: listening matters as much as arguing"
+    ],
+    "framework": [
+      "Set up the disagreement and the other person's view.",
+      "Explain the evidence or reasoning you used.",
+      "Close with the result, or what you learned if you didn't win."
+    ],
+    "coachTip": "Show you understood their position before you argued. Persuading with data, not force, is how bankers move clients and their own teams.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-066",
+    "number": "BEH-108",
+    "aliases": [],
+    "lesson": "bh-s-3",
+    "q": "On a scale of 1 to 10, how would you rate your Excel and modeling skills?",
+    "variants": [],
+    "a": "This tests self-assessment and honesty, and a high number invites a hard technical follow-up. The interviewer is looking for calibration, not bravado.\nGive a realistic number (rarely above 7 or 8 for a student) and justify it with specifics: what you've built, which functions and shortcuts you know, and where your gaps are. Mention what you're doing to improve.\nExample: \"I'd say a 7. I can build a three-statement model and an LBO without a template, but I'm still building speed and haven't done complex merger models.\" Be ready to prove whatever you claim.",
+    "keyPoints": [
+      "A realistic number, rarely above 7 or 8 for a student",
+      "Justify it: what you've built, what you know",
+      "Name your gaps and how you're improving",
+      "Watch out: a high number invites a hard technical test"
+    ],
+    "framework": [
+      "Give a realistic number.",
+      "Justify it with what you've built and what you know.",
+      "Name your gaps and how you're improving."
+    ],
+    "coachTip": "Calibration is the test. A 7 backed by models you've built from scratch beats a 9 that invites a technical test you can't pass.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-068",
+    "number": "BEH-154",
+    "aliases": [],
+    "lesson": "bh-s-1",
+    "q": "What do you do for fun?",
+    "variants": [
+      "What are your hobbies?",
+      "What do you like to do outside of work or school?",
+      "How do you spend your free time?"
+    ],
+    "a": "This is a fit question, and often a real one: the interviewer is deciding whether they'd want to spend a late night with you. Pick one or two genuine interests and add a specific detail, since \"I like sports and travel\" says nothing.\nExample: \"I'm a distance runner. I ran my first marathon last fall and I'm training for a second one now, mostly on early morning runs before class. It's the one hour where I'm not looking at a screen. I also cook a lot, usually a big Sunday dinner for my roommates, which has become a bit of a tradition.\"\nBe ready for a follow-up, and only name something you can talk about with real enthusiasm.",
+    "keyPoints": [
+      "One or two genuine interests, not a list",
+      "A specific detail that makes it memorable",
+      "Be ready to talk about it in depth",
+      "Watch out: don't claim a hobby you can't discuss"
+    ],
+    "framework": [
+      "Name one or two genuine interests.",
+      "Add a specific detail that makes each one memorable."
+    ],
+    "coachTip": "The specific detail is what makes this land. \"I like sports and travel\" says nothing, while your first marathon or a Sunday dinner tradition gives them something to ask about.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-story-069",
+    "number": "BEH-155",
+    "aliases": [],
+    "lesson": "bh-s-2",
+    "q": "Why hedge funds?",
+    "variants": [
+      "Why the buy side?",
+      "Why do you want to be on the public markets side?",
+      "Why investing rather than banking?"
+    ],
+    "a": "The interviewer wants to hear that you love forming and defending investment views, and proof that you already do it.\nExample: \"What I enjoy most is building a view on a stock and finding out if I'm right. I've managed a small personal account for two years, and I write up every position. Last year I pitched a regional bank as a short in our investment club because deposit costs were rising faster than the market assumed, and tracking that thesis week by week taught me more than any class. I want a seat where that's the whole job: deep work on a focused set of names, a clear call, and accountability for the result.\"\nHave a stock pitch ready, because the next question is usually \"So what do you like right now?\"",
+    "keyPoints": [
+      "Love of forming and defending an investment view",
+      "Back it with action: a personal account, pitches, write-ups",
+      "Accountability for being right or wrong",
+      "Watch out: have a pitch ready, the follow-up is coming"
+    ],
+    "framework": [
+      "Lead with loving to form and defend an investment view.",
+      "Back it with what you already do: a personal account, pitches or write-ups.",
+      "Close with wanting accountability for being right or wrong."
+    ],
+    "coachTip": "Have a pitch ready before you finish. The next question is usually \"So what do you like right now?\" and a pause there undercuts everything you just said.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-story-070",
+    "number": "BEH-156",
+    "aliases": [],
+    "lesson": "bh-s-2",
+    "q": "Why FP&A?",
+    "variants": [
+      "Why corporate finance rather than banking?",
+      "Why do you want to work in finance inside a company?",
+      "What draws you to an FP&A role?"
+    ],
+    "a": "The interviewer wants to know you're choosing the inside of a business on purpose, not settling for it.\nExample: \"I like finance most when it changes a decision. In my internship I built the monthly variance report for a product line, and when it showed freight costs eating the margin, the operations team changed carriers within a month. I want to be close to the business over the long run: forecasting, explaining why the numbers moved, and helping managers decide where to spend. I'd rather understand one company deeply than see many for a few months each.\"\nShow you know the work is budgeting, forecasting and business partnering, and that you enjoy explaining numbers to non-finance people.",
+    "keyPoints": [
+      "Finance that drives real business decisions",
+      "A specific example of analysis that changed something",
+      "Depth in one company and long-term ownership",
+      "Watch out: don't frame it as an easier version of banking"
+    ],
+    "framework": [
+      "Lead with liking finance that changes a decision.",
+      "Give a specific example of analysis that changed something.",
+      "Close with wanting depth in one company over the long run."
+    ],
+    "coachTip": "Show you're choosing the inside of a business on purpose. A story where your numbers changed an operating decision proves it better than calling FP&A a better lifestyle than banking.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-story-071",
+    "number": "BEH-157",
+    "aliases": [],
+    "lesson": "bh-s-2",
+    "q": "Why restructuring?",
+    "variants": [
+      "Why restructuring rather than M&A?",
+      "What interests you about distressed situations?",
+      "Why do you want to work on companies in trouble?"
+    ],
+    "a": "The interviewer wants to hear that you're drawn to the specific problems of distress, and that you know what the work involves.\nExample: \"What draws me is that every case is a negotiation with real stakes. A company can't pay its debt, and lenders, bondholders and equity are fighting over who absorbs the loss. I followed a retailer's Chapter 11 closely last year, read the plan of reorganization, and found the recovery waterfall more interesting than any merger I'd studied. I like that it combines technical work, like liquidity forecasts and capital structure, with legal process and creditor dynamics, and that it doesn't depend on a strong M&A market.\"\nBe ready to discuss a recent restructuring and the difference between debtor-side and creditor-side work.",
+    "keyPoints": [
+      "Interest in negotiation among creditors and stakeholders",
+      "A real case you followed, in some detail",
+      "Technical breadth: liquidity, capital structure, legal process",
+      "Watch out: don't pitch it as just countercyclical job security"
+    ],
+    "framework": [
+      "Lead with the negotiation among creditors and stakeholders that draws you.",
+      "Describe a real case you followed, in some detail.",
+      "Close with the mix of technical work, legal process and creditor dynamics."
+    ],
+    "coachTip": "Show interest in distress itself, not countercyclical job security. Be ready to discuss a recent case and the difference between debtor-side and creditor-side work.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-072",
+    "number": "BEH-158",
+    "aliases": [],
+    "lesson": "bh-s-3",
+    "q": "Tell me about an obstacle you overcame.",
+    "variants": [
+      "Describe a challenge you faced and how you handled it.",
+      "What's the hardest thing you've had to work through?",
+      "Tell me about a time things didn't go your way and what you did."
+    ],
+    "a": "The interviewer is testing resilience and problem-solving. Pick a real obstacle, make your actions the focus, and end with a result.\nExample: \"Halfway through my sophomore year, my investment club lost its faculty sponsor and the funding that came with it. As treasurer, I wrote a proposal to the finance department, recruited a new advisor, and set up a paper-trading portfolio so we could keep running pitches while the funding was reviewed. It took two months, but we kept every member, and the department approved a larger budget the next year.\"\nUse a clear situation, action and result, and keep the setup short so most of the time goes to what you did.",
+    "keyPoints": [
+      "A real obstacle, briefly set up",
+      "Your specific actions are the focus",
+      "A concrete result, ideally quantified",
+      "Watch out: don't spend most of the answer on the problem"
+    ],
+    "framework": [
+      "Set up the obstacle in a sentence or two.",
+      "Spend most of the time on your specific actions.",
+      "Close with a concrete result, quantified if possible."
+    ],
+    "coachTip": "Keep the setup short. Spending most of the answer on the problem leaves no time for what you did, which is the part being scored.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "bh-story-073",
+    "number": "BEH-159",
+    "aliases": [],
+    "lesson": "bh-s-3",
+    "q": "Tell me about a risk you took.",
+    "variants": [
+      "What's the biggest risk you've taken?",
+      "Describe a time you made a bold decision.",
+      "Tell me about a time you bet on yourself."
+    ],
+    "a": "Markets interviewers ask this to see how you size risk, not whether you're fearless. Show you weighed the downside, committed, and judged the outcome honestly.\nExample: \"The summer before junior year I turned down a paid internship at a mid-size accounting firm to take an unpaid research role with a small investment manager, because I knew I wanted to invest. I talked to three people there first, saved enough to cover the summer, and set a goal of publishing two full write-ups. I published three, one became a position, and that work is why I'm interviewing for this seat.\"\nIf the risk didn't pay off, say so and explain what you'd do differently.",
+    "keyPoints": [
+      "Show how you weighed the downside before committing",
+      "A calculated risk, not a reckless one",
+      "An honest read of the outcome",
+      "Watch out: don't tell a story with no real downside"
+    ],
+    "framework": [
+      "Describe the risk and what was at stake.",
+      "Explain how you weighed the downside before committing.",
+      "Close with an honest read of the outcome."
+    ],
+    "coachTip": "Show how you sized the risk, not that you're fearless. A story with no real downside, or no preparation for it, misses what markets interviewers are testing.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-074",
+    "number": "BEH-160",
+    "aliases": [],
+    "lesson": "bh-s-2",
+    "q": "What do you read to keep up with markets?",
+    "variants": [
+      "Walk me through how you follow the markets day to day.",
+      "What publications or sources do you follow?",
+      "How do you stay on top of what's happening in markets?"
+    ],
+    "a": "This tests whether your interest in markets is real. Name specific sources, say how you use them, and be ready for a follow-up on anything you mention.\nExample: \"I read the Wall Street Journal and the FT every morning, and I listen to a couple of markets podcasts on my commute. For companies I own, I go to the source: earnings call transcripts and the 10-K. I run a small personal account, mostly five or six stocks I've written up, plus an index fund. My largest position is a payments company, and I own it because I think the market underrates how sticky its merchant base is.\"\nIf you own something, know the thesis and what would make you sell.",
+    "keyPoints": [
+      "Name specific sources and how you use them",
+      "Go to primary sources like filings and calls",
+      "Know the thesis for anything you own",
+      "Watch out: never name a source or stock you can't discuss"
+    ],
+    "framework": [
+      "Name specific daily sources and how you use them.",
+      "Add the primary sources you go to, like filings and earnings calls.",
+      "Close with a position you hold and your thesis for it."
+    ],
+    "coachTip": "Never mention a source or stock you can't discuss. Anything you name invites a follow-up, so know your thesis and what would make you sell.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "bh-story-075",
+    "number": "BEH-163",
+    "aliases": [],
+    "lesson": "bh-s-3",
+    "q": "Tell me about a trade that went wrong.",
+    "variants": [
+      "What's your worst investment, and what did you learn?",
+      "Tell me about a time you lost money on a position.",
+      "Walk me through a call you got wrong."
+    ],
+    "a": "The interviewer wants to see how you handle being wrong: whether you cut losses with discipline and learn something specific.\nExample: \"Last year I bought a consumer stock ahead of earnings because I expected margins to recover. Margins did improve, but guidance came in light and the stock fell 15% in a day. My mistake was that I had a view on the quarter but no view on guidance, and no exit plan. I sold half that week when the thesis weakened and the rest a month later. Now I write down what would prove me wrong before I buy, and I size positions smaller ahead of events.\"\nBe specific about why you were wrong, not just that the market moved against you.",
+    "keyPoints": [
+      "A specific position and why you held it",
+      "Own why you were wrong, not just the outcome",
+      "How you managed the loss",
+      "Watch out: a vague lesson or blaming the market"
+    ],
+    "framework": [
+      "Describe the position and why you held it.",
+      "Explain exactly why you were wrong.",
+      "Say how you managed the loss.",
+      "Close with the specific rule you follow now."
+    ],
+    "coachTip": "Be specific about the flaw in your thesis, not just that the market moved against you. A concrete new rule, like writing down what would prove you wrong, shows discipline.",
+    "difficulty": "medium"
+  }
+]

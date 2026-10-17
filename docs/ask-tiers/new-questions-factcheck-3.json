@@ -1,0 +1,68 @@
+[
+  {
+    "number": "IND-197",
+    "field": "a",
+    "problem": "Answer covered voting but never mentioned cramdown, which interviewers expect in a Chapter 11 walk-through (and which the keyPoint tag ind-cramdown assumes)",
+    "fix": "Replaced 'A class accepts with two-thirds by amount and a majority by number of those voting. Once' with 'A class accepts with two-thirds by amount and a majority by number of those voting. If a class rejects, the judge can still cram the plan down, as long as at least one impaired class accepted and the plan is fair and equitable to the dissenters. Once'"
+  },
+  {
+    "number": "IND-197",
+    "field": "keyPoints[2]",
+    "problem": "keyPoint updated to match the added cramdown point",
+    "fix": "Replaced 'majority number)' with 'majority number); cramdown if a class rejects'"
+  },
+  {
+    "number": "IND-200",
+    "field": "a",
+    "problem": "Liquidity was described as net cash flow plus availability; it is ending cash plus undrawn availability",
+    "fix": "Replaced 'Net cash flow plus revolver or DIP availability gives liquidity each week, compared with a minimum cash level.' with 'Opening cash plus net cash flow gives ending cash, and adding undrawn revolver or DIP availability gives liquidity each week, compared with a minimum cash level.'"
+  },
+  {
+    "number": "IND-202",
+    "field": "a",
+    "problem": "Muddled statement that 'suppliers paid for post-petition deliveries get priority'; it is the unpaid post-petition delivery claim that is an administrative claim, and pre-petition payables are frozen",
+    "fix": "Replaced 'In Chapter 11, the picture shifts again: critical vendor orders matter, and suppliers paid for post-petition deliveries get priority as administrative claims.' with 'In Chapter 11, the picture shifts again: pre-petition payables are frozen, critical vendor orders let the company pay key suppliers, and goods delivered after the filing are administrative claims, paid ahead of pre-petition unsecured debt.'"
+  },
+  {
+    "number": "IND-206",
+    "field": "a",
+    "problem": "Listed abandonment costs as a NAV-only deduction, but SEC PV-10 already nets future development and abandonment costs; the real gaps are taxes and corporate G&A",
+    "fix": "Replaced 'deducts taxes, G&A and abandonment costs, includes hedges' with 'deducts taxes and corporate G&A, includes hedges'"
+  },
+  {
+    "number": "IND-206",
+    "field": "keyPoints[3]",
+    "problem": "keyPoint updated to match the PV-10 abandonment fix",
+    "fix": "Replaced 'NAV deducts taxes, G&A, abandonment; adds hedges; subtracts net debt' with 'NAV deducts taxes and corporate G&A; adds hedges; subtracts net debt'"
+  },
+  {
+    "number": "BEH-155",
+    "field": "variants[0]",
+    "problem": "Variant 'Why equity research?' asks a different question (sell-side research is a different job from a hedge fund seat)",
+    "fix": "Replaced 'Why equity research?' with 'Why the buy side?'"
+  },
+  {
+    "number": "BEH-155",
+    "field": "a",
+    "problem": "'A handful of names' understates typical hedge fund analyst coverage",
+    "fix": "Replaced 'deep work on a handful of names' with 'deep work on a focused set of names'"
+  },
+  {
+    "number": "BEH-159",
+    "field": "a",
+    "problem": "A full-time return offer before junior year is unrealistic; reworded to a paid internship",
+    "fix": "Replaced 'Before junior year I turned down a return offer at a mid-size accounting firm' with 'The summer before junior year I turned down a paid internship at a mid-size accounting firm'"
+  },
+  {
+    "number": "BEH-160",
+    "field": "variants[0]",
+    "problem": "Variant asked a different question (personal holdings) rather than reading sources",
+    "fix": "Replaced 'Do you invest your own money? What do you own?' with 'Walk me through how you follow the markets day to day.'"
+  },
+  {
+    "number": "BEH-164",
+    "field": "a",
+    "problem": "'The desk decides what the client hears' reads as controlling the message, which undercuts the honesty point and is tone-deaf",
+    "fix": "Replaced 'and check with my senior how we're handling it, since the desk decides what the client hears.' with 'and tell my senior right away, since if it was our error the desk, and sometimes compliance, needs to be involved.'"
+  }
+]

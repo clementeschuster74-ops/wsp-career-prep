@@ -483,12 +483,6 @@
       "balance-sheet-equation",
       "statement-linkages"
     ],
-    "ACC-22": [
-      "net-income-vs-cash",
-      "growth-consumes-cash",
-      "capex-cash-timing",
-      "financing-bypasses-is"
-    ],
     "ACC-75": [
       "net-income-vs-cash",
       "indirect-method",
@@ -503,7 +497,6 @@
       "balance-sheet-only-transactions",
       "balance-sheet-only-transactions"
     ],
-    "ACC-140": ["net-income-vs-cash", "capex-cash-timing", "accrued-vs-prepaid", "indirect-method"],
     "ACC-3": ["accrual-vs-cash", "accrual-vs-cash", "matching-principle", "accrual-vs-cash"],
     "ACC-39": ["revenue-recognition", "revenue-recognition", "revenue-recognition"],
     "ACC-40": [
@@ -553,7 +546,6 @@
       "capitalize-vs-expense",
       "capitalize-vs-expense"
     ],
-    "ACC-118": ["accrual-vs-cash", "accrual-vs-cash", "ar-cash-impact", "accrual-vs-cash"],
     "ACC-193": ["revenue-recognition", "revenue-recognition", "revenue-recognition"],
     "ACC-119": ["conservatism", "conservatism", "conservatism", "conservatism"],
     "ACC-4": ["after-tax-impact", "depreciation-tax-shield", "balance-sheet-equation"],
@@ -632,34 +624,16 @@
     "ACC-44": ["inventory-accounting", "working-capital-cash-flow", "balance-sheet-equation"],
     "ACC-84": ["inventory-accounting", "working-capital-cash-flow", "balance-sheet-equation"],
     "ACC-85": ["fifo-lifo", "fifo-lifo", "fifo-lifo", "fifo-lifo"],
-    "ACC-197": [
-      "working-capital-definition",
-      "deferred-revenue",
-      "net-debt-items",
-      "deferred-revenue"
-    ],
     "ACC-198": [
       "bad-debt-allowance",
       "after-tax-impact",
       "indirect-method",
       "balance-sheet-equation"
     ],
-    "ACC-149": [
-      "working-capital-definition",
-      "working-capital-definition",
-      "net-debt-items",
-      "working-capital-definition"
-    ],
     "ACC-150": ["cash-flow-manipulation", "ap-cash-impact", "ap-cash-impact"],
     "ACC-120": ["ar-cash-impact", "deferred-revenue", "working-capital-cash-flow"],
     "ACC-199": ["fifo-lifo", "fifo-lifo", "non-recurring-items", "fifo-lifo"],
     "ACC-151": ["balance-sheet-only-transactions", "inventory-accounting", "ap-cash-impact"],
-    "ACC-200": [
-      "seasonal-working-capital",
-      "seasonal-working-capital",
-      "seasonal-working-capital",
-      "seasonal-working-capital"
-    ],
     "ACC-201": [
       "cash-flow-manipulation",
       "cash-flow-manipulation",
@@ -674,7 +648,6 @@
     "ACC-10": ["financing-bypasses-is", "cfs-sections", "retained-earnings-dividends"],
     "ACC-11": ["eps-calculation", "eps-calculation", "eps-calculation", "eps-calculation"],
     "ACC-86": ["financing-bypasses-is", "cfs-sections", "share-buybacks", "eps-accretion-dilution"],
-    "ACC-111": ["eps-accretion-dilution", "eps-accretion-dilution", "eps-accretion-dilution"],
     "ACC-46": [
       "stock-splits-dividends",
       "stock-splits-dividends",
@@ -736,13 +709,6 @@
       "stock-based-comp",
       "non-recurring-items"
     ],
-    "ACC-112": ["stock-based-comp", "stock-based-comp", "stock-based-comp"],
-    "ACC-159": [
-      "non-recurring-items",
-      "non-recurring-items",
-      "non-recurring-items",
-      "gain-on-sale"
-    ],
     "ACC-90": ["profit-margins", "profit-margins", "profit-margins", "profit-margins"],
     "ACC-205": [
       "lease-ebitda-effects",
@@ -765,13 +731,6 @@
       "non-recurring-items",
       "non-recurring-items"
     ],
-    "ACC-91": ["free-cash-flow", "free-cash-flow", "free-cash-flow"],
-    "ACC-50": [
-      "capital-structure-neutral",
-      "capital-structure-neutral",
-      "capital-structure-neutral",
-      "ev-vs-equity-pairing"
-    ],
     "ACC-14": [
       "working-capital-cash-flow",
       "growth-consumes-cash",
@@ -792,23 +751,11 @@
     ],
     "ACC-51": ["days-metrics", "days-metrics", "days-metrics", "days-metrics"],
     "ACC-52": ["days-metrics", "days-metrics", "days-metrics"],
-    "ACC-93": [
-      "working-capital-forecasting",
-      "working-capital-forecasting",
-      "working-capital-forecasting",
-      "working-capital-cash-flow"
-    ],
     "ACC-161": [
       "working-capital-forecasting",
       "deferred-revenue",
       "working-capital-forecasting",
       "deferred-revenue"
-    ],
-    "ACC-94": [
-      "growth-consumes-cash",
-      "growth-consumes-cash",
-      "maintenance-vs-growth-capex",
-      "growth-consumes-cash"
     ],
     "ACC-162": [
       "cash-conversion-cycle",
@@ -827,23 +774,11 @@
     ],
     "ACC-95": ["days-metrics", "days-metrics", "days-metrics", "earnings-quality-red-flags"],
     "ACC-209": ["cash-flow-manipulation", "cash-flow-manipulation", "cash-flow-manipulation"],
-    "ACC-210": [
-      "working-capital-peg",
-      "working-capital-peg",
-      "working-capital-peg",
-      "working-capital-peg"
-    ],
     "ACC-164": [
       "working-capital-cash-flow",
       "working-capital-cash-flow",
       "working-capital-cash-flow",
       "working-capital-cash-flow"
-    ],
-    "ACC-53": [
-      "negative-working-capital",
-      "negative-working-capital",
-      "negative-working-capital",
-      "negative-working-capital"
     ],
     "ACC-165": [
       "days-metrics",
@@ -863,7 +798,6 @@
     "ACC-128": ["roa", "bank-returns", "book-value-distortions", "roa"],
     "ACC-211": ["roic", "roic", "roic", "roic"],
     "ACC-212": ["book-value-distortions", "rd-expensing", "book-value-distortions", "roic-vs-wacc"],
-    "ACC-166": ["roic", "roic", "roic", "roe"],
     "ACC-98": ["roe", "dupont", "bank-returns", "roe"],
     "ACC-129": ["turnover-ratios", "turnover-ratios", "turnover-ratios", "turnover-ratios"],
     "ACC-213": ["roic-vs-wacc", "roic-vs-wacc", "roic-vs-wacc"],
@@ -902,23 +836,11 @@
     "ACC-170": ["leverage-ratios", "leverage-ratios", "book-value-distortions", "leverage-ratios"],
     "ACC-171": ["leverage-ratios", "leverage-ratios", "free-cash-flow", "leverage-ratios"],
     "ACC-216": ["liquidity-ratios", "liquidity-ratios", "liquidity-ratios"],
-    "ACC-217": [
-      "liquidity-vs-solvency",
-      "liquidity-vs-solvency",
-      "liquidity-vs-solvency",
-      "liquidity-vs-solvency"
-    ],
     "ACC-60": [
       "effective-vs-marginal-tax",
       "effective-vs-marginal-tax",
       "permanent-vs-temporary",
       "effective-vs-marginal-tax"
-    ],
-    "ACC-61": [
-      "effective-vs-marginal-tax",
-      "effective-vs-marginal-tax",
-      "effective-vs-marginal-tax",
-      "deferred-tax-assets"
     ],
     "ACC-29": [
       "deferred-tax-liabilities",
@@ -928,7 +850,6 @@
     ],
     "ACC-30": ["deferred-tax-assets", "nols", "deferred-tax-assets", "deferred-tax-assets"],
     "ACC-18": ["nols", "nols", "nols", "deferred-tax-assets"],
-    "ACC-113": ["acquisition-tax-structure", "nols", "nols", "acquisition-tax-structure"],
     "ACC-62": ["book-vs-tax", "book-vs-tax", "book-vs-tax", "book-vs-tax"],
     "ACC-172": [
       "deferred-tax-liabilities",
@@ -963,31 +884,15 @@
       "deferred-tax-assets",
       "deferred-tax-assets"
     ],
-    "ACC-114": [
-      "acquisition-tax-structure",
-      "acquisition-tax-structure",
-      "deferred-tax-liabilities",
-      "deferred-tax-liabilities"
-    ],
-    "ACC-219": [
-      "acquisition-tax-structure",
-      "acquisition-tax-structure",
-      "acquisition-tax-structure",
-      "acquisition-tax-structure"
-    ],
     "ACC-64": ["book-vs-tax", "book-vs-tax", "book-vs-tax", "book-vs-tax"],
-    "ACC-133": ["book-vs-tax", "book-vs-tax", "book-vs-tax", "book-vs-tax"],
     "ACC-174": ["nols", "nols", "nols"],
-    "ACC-175": ["free-cash-flow", "effective-vs-marginal-tax", "effective-vs-marginal-tax"],
     "ACC-220": [
       "deferred-tax-liabilities",
       "deferred-tax-liabilities",
       "deferred-tax-liabilities",
       "deferred-tax-assets"
     ],
-    "ACC-134": ["nols", "book-vs-tax", "book-vs-tax", "book-vs-tax"],
     "ACC-31": ["after-tax-impact", "asset-write-downs", "balance-sheet-equation"],
-    "ACC-105": ["after-tax-impact", "asset-write-downs", "balance-sheet-equation", "conservatism"],
     "ACC-106": ["goodwill-impairment", "acquisition-tax-structure", "goodwill-impairment"],
     "ACC-221": [
       "asset-write-downs",
@@ -1003,12 +908,6 @@
       "lease-accounting"
     ],
     "ACC-115": ["lease-ebitda-effects", "lease-ebitda-effects", "lease-ebitda-effects"],
-    "ACC-222": [
-      "ev-vs-equity-pairing",
-      "lease-ebitda-effects",
-      "lease-ebitda-effects",
-      "net-debt-items"
-    ],
     "ACC-65": ["net-debt-items", "net-debt-items", "net-debt-items", "net-debt-items"],
     "ACC-19": ["investment-accounting", "investment-accounting", "investment-accounting"],
     "ACC-107": [
@@ -1018,18 +917,6 @@
       "investment-accounting"
     ],
     "ACC-66": ["consolidation-nci", "consolidation-nci", "consolidation-nci", "consolidation-nci"],
-    "ACC-33": [
-      "consolidation-nci",
-      "ev-vs-equity-pairing",
-      "ev-vs-equity-pairing",
-      "ev-vs-equity-pairing"
-    ],
-    "ACC-108": [
-      "investment-accounting",
-      "investment-accounting",
-      "ev-vs-equity-pairing",
-      "ev-vs-equity-pairing"
-    ],
     "ACC-136": [
       "investment-accounting",
       "investment-accounting",
@@ -1050,7 +937,6 @@
       "investment-accounting",
       "indirect-method"
     ],
-    "ACC-178": ["consolidation-nci", "consolidation-nci", "consolidation-nci", "consolidation-nci"],
     "ACC-179": ["asset-write-downs", "non-recurring-items", "asset-write-downs"],
     "ACC-180": [
       "investment-accounting",
@@ -1060,17 +946,9 @@
     ],
     "ACC-67": ["pik-interest", "pik-interest", "pik-interest", "pik-interest"],
     "ACC-34": ["after-tax-impact", "pik-interest", "balance-sheet-equation"],
-    "ACC-137": ["pik-interest", "pik-interest", "pik-interest"],
-    "ACC-68": ["oid", "oid", "oid", "oid"],
     "ACC-181": ["oid", "oid", "oid", "oid"],
     "ACC-225": ["oid", "oid", "oid", "oid"],
     "ACC-69": [
-      "circular-references",
-      "circular-references",
-      "circular-references",
-      "circular-references"
-    ],
-    "ACC-182": [
       "circular-references",
       "circular-references",
       "circular-references",
@@ -1088,37 +966,13 @@
       "treasury-stock-method",
       "anti-dilution"
     ],
-    "ACC-109": ["if-converted", "if-converted", "if-converted", "anti-dilution"],
-    "ACC-71": ["anti-dilution", "anti-dilution", "anti-dilution", "anti-dilution"],
-    "ACC-110": [
-      "diluted-share-count",
-      "diluted-share-count",
-      "diluted-share-count",
-      "treasury-stock-method"
-    ],
-    "ACC-20": ["diluted-share-count", "diluted-share-count", "diluted-share-count"],
-    "ACC-226": [
-      "treasury-stock-method",
-      "diluted-share-count",
-      "circular-references",
-      "circular-references"
-    ],
     "ACC-183": [
       "diluted-share-count",
       "diluted-share-count",
       "diluted-share-count",
       "treasury-stock-method"
     ],
-    "ACC-227": ["if-converted", "if-converted", "if-converted", "treasury-stock-method"],
-    "ACC-184": [
-      "diluted-share-count",
-      "diluted-share-count",
-      "diluted-share-count",
-      "diluted-share-count"
-    ],
-    "ACC-185": ["pik-interest", "pik-interest", "pik-interest"],
     "ACC-138": ["pik-interest", "pik-interest", "pik-interest"],
-    "ACC-186": ["oid", "oid", "oid", "oid"],
     "ACC-187": [
       "treasury-stock-method",
       "diluted-share-count",

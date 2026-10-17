@@ -1,0 +1,530 @@
+{
+  "sources": [
+    {
+      "id": "s1",
+      "title": "IGotAnOffer: IB behavioral and fit interview questions (fetch blocked, snippet only)",
+      "url": "https://igotanoffer.com/blogs/finance/investment-banking-behavioral-fit-interview-questions",
+      "roles": ["Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "s2",
+      "title": "Leland: 20 most common IB behavioral questions",
+      "url": "https://site.joinleland.com/library/a/mastering-behavioral-questions-in-investment-banking-interviews-tips-and-tricks",
+      "roles": ["Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "s3",
+      "title": "PrepLounge: Behavioral questions in IB interviews",
+      "url": "https://www.preplounge.com/en/blog/finance/investment-banking/interview/behavioral-questions-ib",
+      "roles": ["Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "s4",
+      "title": "FinBound: IB behavioral questions guide",
+      "url": "https://www.finbound.org/blog/investment-banking-behavioral-questions-guide",
+      "roles": ["Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "s5",
+      "title": "WSP: The IB interview, fit matters most",
+      "url": "https://www.wallstreetprep.com/knowledge/the-investment-banking-interview-everything-matters-but-fit-matters-most/",
+      "roles": ["Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "s6",
+      "title": "Mergers & Inquisitions: IB fit questions",
+      "url": "https://mergersandinquisitions.com/investment-banking-fit-questions/",
+      "roles": ["Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "s7",
+      "title": "Mergers & Inquisitions: Sales and trading interview questions",
+      "url": "https://mergersandinquisitions.com/sales-and-trading-interview-questions/",
+      "roles": ["Sales & Trading"],
+      "kind": "guide"
+    },
+    {
+      "id": "s8",
+      "title": "TradingInterview: Behavioral interview questions",
+      "url": "https://www.tradinginterview.com/behavioral-interview-questions/",
+      "roles": ["Sales & Trading"],
+      "kind": "guide"
+    },
+    {
+      "id": "s9",
+      "title": "eFinancialCareers: Goldman Sachs interview questions (candidate reports)",
+      "url": "https://www.efinancialcareers.com/news/goldman-sachs-interview-questions",
+      "roles": ["Investment Banking", "Sales & Trading"],
+      "kind": "candidate reports"
+    },
+    {
+      "id": "s10",
+      "title": "Blind: IB interview fit questions",
+      "url": "https://www.teamblind.com/blog/investment-banking-interview-fit-questions",
+      "roles": ["Investment Banking"],
+      "kind": "practitioner"
+    },
+    {
+      "id": "s11",
+      "title": "HiBob: FP&A interview questions",
+      "url": "https://www.hibob.com/blog/fpa-interview-questions/",
+      "roles": ["Corporate FP&A"],
+      "kind": "guide"
+    },
+    {
+      "id": "s12",
+      "title": "CloudZero: FP&A interview questions",
+      "url": "https://www.cloudzero.com/blog/fpa-interview-questions/",
+      "roles": ["Corporate FP&A"],
+      "kind": "guide"
+    },
+    {
+      "id": "s13",
+      "title": "Mergers & Inquisitions: Private equity interviews",
+      "url": "https://mergersandinquisitions.com/private-equity-interviews/",
+      "roles": ["Private Equity"],
+      "kind": "guide"
+    },
+    {
+      "id": "s14",
+      "title": "Street of Walls: Hedge fund interview questions",
+      "url": "https://www.streetofwalls.com/finance-training-courses/hedge-fund-training/hedge-fund-interview-questions/",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "s15",
+      "title": "eFinancialCareers: Financial services interview questions you will always be asked",
+      "url": "https://www.efinancialcareers.com/news/finance/financial-services-interview-questions",
+      "roles": [
+        "Investment Banking",
+        "Private Equity",
+        "Restructuring",
+        "Hedge Fund / Equity Research",
+        "Corporate FP&A",
+        "Sales & Trading"
+      ],
+      "kind": "news"
+    },
+    {
+      "id": "s16",
+      "title": "FinBound: Equity research interview questions guide",
+      "url": "https://www.finbound.org/blog/equity-research-interview-questions-guide",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "s17",
+      "title": "IB Interview Questions: Why restructuring (fetch blocked, snippet only)",
+      "url": "https://ibinterviewquestions.com/guides/restructuring-investment-banking/why-restructuring-answering-the-most-important-question",
+      "roles": ["Restructuring"],
+      "kind": "guide"
+    },
+    {
+      "id": "s18",
+      "title": "IB Interview Questions: Hobbies and interests (snippet only)",
+      "url": "https://ibinterviewquestions.com/prep/behavioral/hobbies-and-interests",
+      "roles": ["Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "s19",
+      "title": "Vault: 9 interview questions hedge funds ask (snippet only)",
+      "url": "https://vault.com/blog/interviewing/9-interview-questions-hedge-funds-ask-and-how-to-answer-them",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "s20",
+      "title": "WSO: Private equity interview questions, 13 topics (fetch blocked, snippet only)",
+      "url": "https://www.wallstreetoasis.com/forum/private-equity/private-equity-interview-questions-13-topics-to-know",
+      "roles": ["Private Equity"],
+      "kind": "forum"
+    },
+    {
+      "id": "s21",
+      "title": "InterviewPrep: Sales trader interview questions",
+      "url": "https://interviewprep.org/sales-trader-interview-questions/",
+      "roles": ["Sales & Trading"],
+      "kind": "guide"
+    },
+    {
+      "id": "s22",
+      "title": "WSO forum: Upcoming interview with a top restructuring group (snippet only)",
+      "url": "https://www.wallstreetoasis.com/forum/investment-banking/restructuring-upcoming-interview-with-a-top-restructuring-group",
+      "roles": ["Restructuring"],
+      "kind": "forum"
+    },
+    {
+      "id": "s23",
+      "title": "Yardstick: FP&A analyst interview questions (snippet only)",
+      "url": "https://yardstick.team/interview-questions-by-role/fp-a-analyst",
+      "roles": ["Corporate FP&A"],
+      "kind": "guide"
+    },
+    {
+      "id": "s24",
+      "title": "AFP: Corporate finance interview questions (snippet only)",
+      "url": "https://www.financialprofessionals.org/training-resources/resources/articles/details/corporate-finance-interview-questions",
+      "roles": ["Corporate FP&A"],
+      "kind": "guide"
+    },
+    {
+      "id": "s25",
+      "title": "ValueWalk: IB interview questions, BIWS three-story method (snippet only)",
+      "url": "https://www.valuewalk.com/investment-banking-interview-questions/",
+      "roles": ["Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "s26",
+      "title": "Glassdoor: Summer research interview reports, why ER over IB (snippet only)",
+      "url": "https://static.glassdoor.com.mx/Interview/summer-research-interview-questions-SRCH_KO0,15_IP61.htm",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "candidate reports"
+    },
+    {
+      "id": "s27",
+      "title": "Mergers & Inquisitions: The weakness interview question (snippet only)",
+      "url": "https://mergersandinquisitions.com/weakness-interview-question/",
+      "roles": ["Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "s28",
+      "title": "UChicago career services: Restructuring guide Q&A (snippet only)",
+      "url": "https://bpb-us-w2.wpmucdn.com/voices.uchicago.edu/dist/8/3622/files/2025/09/Restructuring-Guide-_-Questions-and-Answers.pdf",
+      "roles": ["Restructuring"],
+      "kind": "guide"
+    },
+    {
+      "id": "s29",
+      "title": "BIWS interview checklist, Scribd copy (snippet only)",
+      "url": "https://www.scribd.com/document/611791990/Interview-Checklist",
+      "roles": ["Investment Banking"],
+      "kind": "guide"
+    }
+  ],
+  "matches": {
+    "BEH-1": {
+      "Investment Banking": ["s3", "s4", "s6", "s9"],
+      "Private Equity": ["s13", "s20"],
+      "Hedge Fund / Equity Research": ["s14", "s16"],
+      "Sales & Trading": ["s7"]
+    },
+    "BEH-2": {
+      "Investment Banking": ["s15"],
+      "Private Equity": ["s15", "s20"],
+      "Restructuring": ["s15"],
+      "Hedge Fund / Equity Research": ["s14", "s15"],
+      "Corporate FP&A": ["s15"],
+      "Sales & Trading": ["s15"]
+    },
+    "BEH-3": {
+      "Investment Banking": ["s3", "s4", "s6", "s9"]
+    },
+    "BEH-4": {
+      "Private Equity": ["s13", "s20"]
+    },
+    "BEH-77": {
+      "Sales & Trading": ["s7", "s8", "s9"]
+    },
+    "BEH-11": {
+      "Investment Banking": ["s3", "s4", "s6", "s9", "s10"],
+      "Private Equity": ["s13"],
+      "Restructuring": ["s22"],
+      "Hedge Fund / Equity Research": ["s14", "s19"],
+      "Sales & Trading": ["s8", "s9"]
+    },
+    "BEH-49": {
+      "Investment Banking": ["s4", "s6"],
+      "Hedge Fund / Equity Research": ["s14", "s16"],
+      "Sales & Trading": ["s7"]
+    },
+    "BEH-12": {
+      "Investment Banking": ["s4", "s9"],
+      "Hedge Fund / Equity Research": ["s14"],
+      "Sales & Trading": ["s9"]
+    },
+    "BEH-5": {
+      "Investment Banking": ["s3", "s4", "s6", "s9", "s15"],
+      "Private Equity": ["s13", "s20", "s15"],
+      "Restructuring": ["s15"],
+      "Hedge Fund / Equity Research": ["s14", "s15"],
+      "Corporate FP&A": ["s12", "s15"],
+      "Sales & Trading": ["s7", "s9", "s15"]
+    },
+    "BEH-21": {
+      "Investment Banking": ["s3", "s4", "s6", "s27", "s15"],
+      "Private Equity": ["s13", "s15"],
+      "Restructuring": ["s15"],
+      "Hedge Fund / Equity Research": ["s14", "s15"],
+      "Corporate FP&A": ["s15"],
+      "Sales & Trading": ["s7", "s15"]
+    },
+    "BEH-70": {
+      "Investment Banking": ["s3", "s6", "s9", "s25"],
+      "Sales & Trading": ["s7"],
+      "Corporate FP&A": ["s12", "s23"]
+    },
+    "BEH-56": {
+      "Investment Banking": ["s3", "s4", "s6", "s9", "s25"],
+      "Sales & Trading": ["s7"]
+    },
+    "BEH-57": {
+      "Investment Banking": ["s3", "s4", "s9"],
+      "Sales & Trading": ["s8", "s21"]
+    },
+    "BEH-8": {
+      "Investment Banking": ["s2", "s10"],
+      "Private Equity": ["s13"]
+    },
+    "BEH-18": {
+      "Investment Banking": ["s2", "s3", "s4", "s9"],
+      "Hedge Fund / Equity Research": ["s16"],
+      "Corporate FP&A": ["s23"]
+    },
+    "BEH-17": {
+      "Investment Banking": ["s9"],
+      "Hedge Fund / Equity Research": ["s16"]
+    },
+    "BEH-13": {
+      "Investment Banking": ["s4", "s6", "s9"],
+      "Hedge Fund / Equity Research": ["s14"],
+      "Corporate FP&A": ["s24"]
+    },
+    "BEH-6": {
+      "Investment Banking": ["s9", "s25"],
+      "Corporate FP&A": ["s11", "s12"],
+      "Sales & Trading": ["s7"]
+    },
+    "BEH-19": {
+      "Investment Banking": ["s3", "s9"],
+      "Hedge Fund / Equity Research": ["s14"],
+      "Sales & Trading": ["s9"]
+    },
+    "BEH-7": {
+      "Investment Banking": ["s2", "s4", "s9"],
+      "Hedge Fund / Equity Research": ["s14"],
+      "Corporate FP&A": ["s11"],
+      "Sales & Trading": ["s21"]
+    },
+    "BEH-29": {
+      "Investment Banking": ["s9"],
+      "Hedge Fund / Equity Research": ["s14"]
+    },
+    "BEH-55": {
+      "Investment Banking": ["s4", "s9", "s10"],
+      "Corporate FP&A": ["s11", "s24"]
+    },
+    "BEH-54": {
+      "Hedge Fund / Equity Research": ["s14"],
+      "Corporate FP&A": ["s24"]
+    },
+    "BEH-38": {
+      "Hedge Fund / Equity Research": ["s14"]
+    },
+    "BEH-68": {
+      "Investment Banking": ["s9", "s15"],
+      "Private Equity": ["s15"],
+      "Restructuring": ["s15"],
+      "Hedge Fund / Equity Research": ["s15"],
+      "Corporate FP&A": ["s15"],
+      "Sales & Trading": ["s15"]
+    },
+    "BEH-69": {
+      "Investment Banking": ["s6", "s10"],
+      "Hedge Fund / Equity Research": ["s14"]
+    },
+    "BEH-131": {
+      "Investment Banking": ["s10"]
+    },
+    "BEH-46": {
+      "Investment Banking": ["s6", "s10"]
+    },
+    "BEH-26": {
+      "Investment Banking": ["s10"]
+    },
+    "BEH-27": {
+      "Investment Banking": ["s10"],
+      "Restructuring": ["s28"],
+      "Corporate FP&A": ["s12"]
+    },
+    "BEH-52": {
+      "Investment Banking": ["s10"]
+    },
+    "BEH-23": {
+      "Investment Banking": ["s9"]
+    },
+    "BEH-95": {
+      "Investment Banking": ["s6", "s9"]
+    },
+    "BEH-102": {
+      "Investment Banking": ["s4"],
+      "Corporate FP&A": ["s11"]
+    },
+    "BEH-81": {
+      "Investment Banking": ["s2", "s9"],
+      "Corporate FP&A": ["s23"],
+      "Sales & Trading": ["s21"]
+    },
+    "BEH-37": {
+      "Investment Banking": ["s2"]
+    },
+    "BEH-9": {
+      "Investment Banking": ["s2"]
+    },
+    "BEH-20": {
+      "Investment Banking": ["s4", "s6", "s9"]
+    },
+    "BEH-65": {
+      "Investment Banking": ["s4"]
+    },
+    "BEH-60": {
+      "Corporate FP&A": ["s11", "s23"]
+    },
+    "BEH-63": {
+      "Investment Banking": ["s4", "s9"],
+      "Corporate FP&A": ["s12"]
+    },
+    "BEH-22": {
+      "Investment Banking": ["s4", "s9"],
+      "Sales & Trading": ["s21"]
+    },
+    "BEH-106": {
+      "Corporate FP&A": ["s11", "s23"],
+      "Sales & Trading": ["s21"]
+    },
+    "BEH-35": {
+      "Sales & Trading": ["s21"]
+    },
+    "BEH-87": {
+      "Investment Banking": ["s9"],
+      "Sales & Trading": ["s21"]
+    },
+    "BEH-146": {
+      "Investment Banking": ["s9"]
+    },
+    "BEH-10": {
+      "Investment Banking": ["s15"],
+      "Private Equity": ["s15"],
+      "Restructuring": ["s15"],
+      "Hedge Fund / Equity Research": ["s15"],
+      "Corporate FP&A": ["s15"],
+      "Sales & Trading": ["s15"]
+    },
+    "BEH-71": {
+      "Investment Banking": ["s10"],
+      "Hedge Fund / Equity Research": ["s16"]
+    },
+    "BEH-134": {
+      "Investment Banking": ["s10"]
+    },
+    "BEH-53": {
+      "Investment Banking": ["s29"]
+    },
+    "BEH-47": {
+      "Private Equity": ["s13", "s20"]
+    },
+    "BEH-75": {
+      "Investment Banking": ["s5"]
+    },
+    "BEH-24": {
+      "Corporate FP&A": ["s11"]
+    },
+    "BEH-25": {
+      "Investment Banking": ["s9"]
+    },
+    "BEH-96": {
+      "Hedge Fund / Equity Research": ["s14"]
+    }
+  },
+  "unmatched": [
+    {
+      "question": "Hobbies / what do you do for fun outside work",
+      "roles": ["Investment Banking", "Sales & Trading", "Corporate FP&A"],
+      "sources": ["s5", "s9", "s15", "s18"]
+    },
+    {
+      "question": "Why hedge funds / why equity research (and why not IB or buy side)",
+      "roles": ["Hedge Fund / Equity Research"],
+      "sources": ["s14", "s16", "s19", "s26"]
+    },
+    {
+      "question": "Why FP&A / why corporate finance as a career",
+      "roles": ["Corporate FP&A"],
+      "sources": ["s11", "s23"]
+    },
+    {
+      "question": "Why restructuring specifically",
+      "roles": ["Restructuring"],
+      "sources": ["s17", "s22", "s28"]
+    },
+    {
+      "question": "Tell me about an obstacle or challenge you overcame (adversity)",
+      "roles": ["Investment Banking", "Sales & Trading", "Corporate FP&A"],
+      "sources": ["s3", "s9", "s21", "s23"]
+    },
+    {
+      "question": "Are you risk-averse or do you like taking risk / a risk you took",
+      "roles": ["Hedge Fund / Equity Research", "Sales & Trading"],
+      "sources": ["s7", "s14"]
+    },
+    {
+      "question": "What do you invest in / do you own stocks / what books are you reading",
+      "roles": ["Hedge Fund / Equity Research"],
+      "sources": ["s14"]
+    },
+    {
+      "question": "Do you plan to go to business school",
+      "roles": ["Hedge Fund / Equity Research"],
+      "sources": ["s14"]
+    },
+    {
+      "question": "Time you worked with incomplete information or ambiguity",
+      "roles": ["Investment Banking"],
+      "sources": ["s2", "s4"]
+    },
+    {
+      "question": "Explain complex financials to a non-finance audience",
+      "roles": ["Corporate FP&A"],
+      "sources": ["s12"]
+    },
+    {
+      "question": "Describe your ideal work environment / team structure",
+      "roles": ["Investment Banking", "Corporate FP&A"],
+      "sources": ["s5", "s11"]
+    },
+    {
+      "question": "Tell me about your study abroad experience",
+      "roles": ["Investment Banking"],
+      "sources": ["s5"]
+    },
+    {
+      "question": "Would you accept an offer on the spot / how long to decide",
+      "roles": ["Investment Banking"],
+      "sources": ["s10"]
+    },
+    {
+      "question": "A trade that went wrong or a quick trading decision",
+      "roles": ["Sales & Trading"],
+      "sources": ["s21"]
+    },
+    {
+      "question": "How do you deliver bad news to a client",
+      "roles": ["Sales & Trading"],
+      "sources": ["s21"]
+    },
+    {
+      "question": "What would you focus on in your first 90 days / salary expectations",
+      "roles": ["Corporate FP&A"],
+      "sources": ["s12"]
+    }
+  ]
+}

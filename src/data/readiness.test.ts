@@ -82,7 +82,7 @@ test('at Comprehensive depth the top level also takes a quarter of the sometimes
 
 test('the whole card measures the always- and usually-asked questions on the list', () => {
   const card = reportCard(ib, 'focused', {})
-  expect(card.overall.total).toBe(315)
+  expect(card.overall.total).toBe(209)
   expect(card.topics.map((x) => x.topic)).toEqual(yourList(ib, 'focused').map((x) => x.topic))
   expect(card.topics.every((x) => x.graded)).toBe(true)
 })

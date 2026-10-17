@@ -1,0 +1,621 @@
+{
+  "sources": [
+    {
+      "id": "s1",
+      "title": "WSP: Essential reading for IB interviews",
+      "url": "https://www.wallstreetprep.com/knowledge/investment-banking-interview/",
+      "roles": ["Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "s2",
+      "title": "WSP: Accounting interview questions",
+      "url": "https://www.wallstreetprep.com/knowledge/accounting-interview-questions/",
+      "roles": ["Investment Banking", "Private Equity"],
+      "kind": "guide"
+    },
+    {
+      "id": "s3",
+      "title": "WSP: Finance interview questions and answers",
+      "url": "https://www.wallstreetprep.com/knowledge/finance-interview-questions-and-answers/",
+      "roles": ["Investment Banking", "Private Equity"],
+      "kind": "guide"
+    },
+    {
+      "id": "s4",
+      "title": "WSP: 25 private equity interview questions",
+      "url": "https://www.wallstreetprep.com/knowledge/25-private-equity-interview-questions-you-must-know/",
+      "roles": ["Private Equity"],
+      "kind": "guide"
+    },
+    {
+      "id": "s5",
+      "title": "WSP: Restructuring interview questions",
+      "url": "https://www.wallstreetprep.com/knowledge/restructuring-interview-guide-technical-questions/",
+      "roles": ["Restructuring"],
+      "kind": "guide"
+    },
+    {
+      "id": "s6",
+      "title": "Mergers & Inquisitions: IB interview questions and answers",
+      "url": "https://mergersandinquisitions.com/investment-banking-interview-questions-and-answers/",
+      "roles": ["Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "s7",
+      "title": "Mergers & Inquisitions: Private equity interviews guide",
+      "url": "https://mergersandinquisitions.com/private-equity-interviews/",
+      "roles": ["Private Equity"],
+      "kind": "guide"
+    },
+    {
+      "id": "s8",
+      "title": "CFI: Accounting interview questions",
+      "url": "https://corporatefinanceinstitute.com/resources/career/accounting-interview-questions/",
+      "roles": ["Investment Banking", "Private Equity"],
+      "kind": "guide"
+    },
+    {
+      "id": "s9",
+      "title": "CFI: Real IB interview questions form (bulge bracket)",
+      "url": "https://corporatefinanceinstitute.com/resources/career/real-investment-banking-interview-questions-form/",
+      "roles": ["Investment Banking"],
+      "kind": "interview reports"
+    },
+    {
+      "id": "s10",
+      "title": "M&A Community: PE technical interview questions",
+      "url": "https://mnacommunity.com/insights/private-equity-technical-interview-questions/",
+      "roles": ["Private Equity"],
+      "kind": "guide"
+    },
+    {
+      "id": "s11",
+      "title": "Street of Walls: Private equity interview",
+      "url": "https://www.streetofwalls.com/finance-training-courses/private-equity-training/private-equity-interview/",
+      "roles": ["Private Equity"],
+      "kind": "guide"
+    },
+    {
+      "id": "s12",
+      "title": "BIWS: Restructuring / Distressed M&A Q&A (UChicago-hosted PDF)",
+      "url": "https://bpb-us-w2.wpmucdn.com/voices.uchicago.edu/dist/8/3622/files/2025/09/Restructuring-Guide-_-Questions-and-Answers.pdf",
+      "roles": ["Restructuring"],
+      "kind": "guide"
+    },
+    {
+      "id": "s13",
+      "title": "Restructuring Interviews: Top 15 restructuring interview questions",
+      "url": "https://restructuringinterviews.com/pages/top-15-restructuring-interview-questions",
+      "roles": ["Restructuring"],
+      "kind": "guide"
+    },
+    {
+      "id": "s14",
+      "title": "Restructuring Interviews: Houlihan Lokey RX interview questions",
+      "url": "https://restructuringinterviews.com/blogs/restructuring/houlihan-lokey-restructuring-interview-questions",
+      "roles": ["Restructuring"],
+      "kind": "interview reports"
+    },
+    {
+      "id": "s15",
+      "title": "WSO forum: Restructuring technicals and their difficulty",
+      "url": "https://www.wallstreetoasis.com/forum/investment-banking/restructuring-technicals-and-their-difficulty",
+      "roles": ["Restructuring"],
+      "kind": "forum"
+    },
+    {
+      "id": "s16",
+      "title": "WSO forum: Restructuring interview questions from Superday",
+      "url": "https://www.wallstreetoasis.com/forum/investment-banking/restructuring-interview-questions-from-superday",
+      "roles": ["Restructuring"],
+      "kind": "interview reports"
+    },
+    {
+      "id": "s17",
+      "title": "WSO forum: What do I need to know for SA restructuring interviews",
+      "url": "https://www.wallstreetoasis.com/forum/investment-banking/what-do-i-need-to-know-for-sa-restructuring-interviews",
+      "roles": ["Restructuring"],
+      "kind": "forum"
+    },
+    {
+      "id": "s18",
+      "title": "WSO: Houlihan Lokey restructuring intern interview",
+      "url": "https://www.wallstreetoasis.com/company/houlihan-lokey/interview/houlihan-lokey-restructuring",
+      "roles": ["Restructuring"],
+      "kind": "interview reports"
+    },
+    {
+      "id": "s19",
+      "title": "WSO forum: Interview question - PIK interest accounting",
+      "url": "https://www.wallstreetoasis.com/forums/interview-question-pik-interest-accounting",
+      "roles": ["Investment Banking", "Restructuring"],
+      "kind": "forum"
+    },
+    {
+      "id": "s20",
+      "title": "WSO forum: Asset write down/up - DTA and DTL",
+      "url": "https://www.wallstreetoasis.com/forum/investment-banking/asset-write-downup-dta-and-dtl",
+      "roles": ["Investment Banking"],
+      "kind": "forum"
+    },
+    {
+      "id": "s21",
+      "title": "Glassdoor: Restructuring interview question reports",
+      "url": "https://www.glassdoor.com/Interview/financial-restructuring-interview-questions-SRCH_KO0,23_SDRD.htm",
+      "roles": ["Restructuring"],
+      "kind": "interview reports"
+    },
+    {
+      "id": "s22",
+      "title": "Glassdoor: IB analyst interview reports (SunTrust, BofA, Cowen)",
+      "url": "https://www.glassdoor.com/Interview/investment-banking-associate-interview-questions-SRCH_KO0,28.htm",
+      "roles": ["Investment Banking"],
+      "kind": "interview reports"
+    },
+    {
+      "id": "s23",
+      "title": "Glassdoor: PE analyst interview reports",
+      "url": "https://www.glassdoor.com/Interview/private-equity-analyst-interview-questions-SRCH_KO0,22.htm",
+      "roles": ["Private Equity"],
+      "kind": "interview reports"
+    },
+    {
+      "id": "s24",
+      "title": "WSO forum: Advanced PE technical interview questions",
+      "url": "https://www.wallstreetoasis.com/forum/private-equity/advanced-pe-technical-interview-questions",
+      "roles": ["Private Equity"],
+      "kind": "forum"
+    },
+    {
+      "id": "s25",
+      "title": "WSO forum: IB Superday technical question ($100M fine)",
+      "url": "https://wallstreetoasis.com/forums/investment-banking-superday-technical-question",
+      "roles": ["Investment Banking"],
+      "kind": "interview reports"
+    },
+    {
+      "id": "s26",
+      "title": "Vault: 19 hardest interview questions on Wall Street",
+      "url": "https://vault.com/blog/interviewing/19-hardest-interview-questions-on-wall-street",
+      "roles": ["Investment Banking"],
+      "kind": "interview reports"
+    },
+    {
+      "id": "s27",
+      "title": "IGotAnOffer: 6 common IB accounting questions (from 200+ Glassdoor reports at GS/JPM/MS)",
+      "url": "https://igotanoffer.com/blogs/finance/investment-banking-interview-accounting-questions",
+      "roles": ["Investment Banking"],
+      "kind": "interview reports"
+    },
+    {
+      "id": "s28",
+      "title": "IGotAnOffer: MS and JPM HireVue interview questions",
+      "url": "https://igotanoffer.com/en/advice/morgan-stanley-hirevue-interview",
+      "roles": ["Investment Banking"],
+      "kind": "interview reports"
+    },
+    {
+      "id": "s29",
+      "title": "Finance-able: 130+ IB interview questions",
+      "url": "https://finance-able.com/investment-banking-interview-questions/",
+      "roles": ["Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "s30",
+      "title": "Finbound: Accounting interview questions for IB",
+      "url": "https://www.finbound.org/blog/accounting-interview-questions-investment-banking-guide",
+      "roles": ["Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "s31",
+      "title": "PER People (PE headhunter): Nailing technical interview questions",
+      "url": "https://per-people.com/career-tips/222/nailing-technical-interview-questions",
+      "roles": ["Private Equity"],
+      "kind": "guide"
+    },
+    {
+      "id": "s32",
+      "title": "PE Path: Top 50 PE interview questions",
+      "url": "https://pepath.net/blog/pe-interview-questions.html",
+      "roles": ["Private Equity"],
+      "kind": "guide"
+    },
+    {
+      "id": "s33",
+      "title": "Growth Equity Interview Guide: Top 17 PE interview questions",
+      "url": "https://growthequityinterviewguide.com/private-equity-interview-questions",
+      "roles": ["Private Equity"],
+      "kind": "guide"
+    },
+    {
+      "id": "s34",
+      "title": "FinExecutive: Restructuring / Distressed M&A interview Q&A (Part 1)",
+      "url": "https://finexecutive.com/en/news/restructuring__distressed_ma_interview_questions__answers_part_1_2_4_2015",
+      "roles": ["Restructuring"],
+      "kind": "guide"
+    }
+  ],
+  "matches": {
+    "ACC-1": {
+      "Investment Banking": ["s1", "s8", "s9", "s27", "s29"],
+      "Private Equity": ["s8", "s10", "s31"],
+      "Restructuring": ["s21"]
+    },
+    "ACC-2": {
+      "Investment Banking": ["s6", "s30"],
+      "Private Equity": ["s11", "s24"],
+      "Restructuring": ["s18"]
+    },
+    "ACC-3": {
+      "Investment Banking": ["s29", "s30"]
+    },
+    "ACC-4": {
+      "Investment Banking": ["s2", "s22", "s26", "s27", "s29", "s30"],
+      "Private Equity": ["s2", "s7", "s10", "s11", "s31", "s32"],
+      "Restructuring": ["s21"]
+    },
+    "ACC-6": {
+      "Investment Banking": ["s3", "s6", "s8", "s29"],
+      "Private Equity": ["s3", "s8", "s11", "s24"]
+    },
+    "ACC-7": {
+      "Investment Banking": ["s3", "s8"],
+      "Private Equity": ["s3", "s4", "s8", "s10", "s31", "s32"]
+    },
+    "ACC-8": {
+      "Investment Banking": ["s2", "s3", "s8", "s29", "s30"],
+      "Private Equity": ["s2", "s3", "s8", "s10", "s31", "s32"]
+    },
+    "ACC-9": {
+      "Investment Banking": ["s3", "s27", "s30"],
+      "Private Equity": ["s3", "s32"],
+      "Restructuring": ["s21"]
+    },
+    "ACC-12": {
+      "Investment Banking": ["s29"],
+      "Private Equity": ["s31", "s33"]
+    },
+    "ACC-13": {
+      "Investment Banking": ["s2"],
+      "Private Equity": ["s2"]
+    },
+    "ACC-14": {
+      "Investment Banking": ["s6"]
+    },
+    "ACC-17": {
+      "Private Equity": ["s4", "s33"],
+      "Restructuring": ["s13"]
+    },
+    "ACC-18": {
+      "Private Equity": ["s32"]
+    },
+    "ACC-21": {
+      "Investment Banking": ["s1", "s2", "s3", "s6", "s27", "s28", "s29"],
+      "Private Equity": ["s2", "s3", "s10", "s23", "s32"],
+      "Restructuring": ["s21"]
+    },
+    "ACC-22": {
+      "Investment Banking": ["s29", "s30"]
+    },
+    "ACC-23": {
+      "Investment Banking": ["s8"],
+      "Private Equity": ["s8"]
+    },
+    "ACC-24": {
+      "Investment Banking": ["s29", "s30"],
+      "Private Equity": ["s32"]
+    },
+    "ACC-25": {
+      "Restructuring": ["s12", "s15"]
+    },
+    "ACC-28": {
+      "Investment Banking": ["s3"],
+      "Private Equity": ["s3", "s10", "s31"],
+      "Restructuring": ["s5", "s12", "s34"]
+    },
+    "ACC-29": {
+      "Investment Banking": ["s3", "s20", "s29"],
+      "Private Equity": ["s3", "s10", "s11", "s31"]
+    },
+    "ACC-30": {
+      "Investment Banking": ["s3", "s20", "s29"],
+      "Private Equity": ["s3", "s10", "s31"],
+      "Restructuring": ["s15", "s17"]
+    },
+    "ACC-31": {
+      "Restructuring": ["s13", "s15", "s34"],
+      "Investment Banking": ["s20"]
+    },
+    "ACC-32": {
+      "Restructuring": ["s13"]
+    },
+    "ACC-33": {
+      "Private Equity": ["s31"]
+    },
+    "ACC-34": {
+      "Private Equity": ["s4"],
+      "Restructuring": ["s13", "s14", "s15", "s17", "s18", "s19"],
+      "Investment Banking": ["s19", "s29"]
+    },
+    "ACC-36": {
+      "Investment Banking": ["s2", "s30"],
+      "Private Equity": ["s2"]
+    },
+    "ACC-37": {
+      "Investment Banking": ["s2", "s3", "s22", "s29"],
+      "Private Equity": ["s2", "s3", "s31"]
+    },
+    "ACC-38": {
+      "Investment Banking": ["s2"],
+      "Private Equity": ["s2"]
+    },
+    "ACC-39": {
+      "Investment Banking": ["s8", "s29"],
+      "Private Equity": ["s8"],
+      "Restructuring": ["s21"]
+    },
+    "ACC-40": {
+      "Investment Banking": ["s8", "s29"],
+      "Private Equity": ["s8"]
+    },
+    "ACC-41": {
+      "Investment Banking": ["s29"]
+    },
+    "ACC-43": {
+      "Restructuring": ["s21"]
+    },
+    "ACC-44": {
+      "Investment Banking": ["s8", "s29"],
+      "Private Equity": ["s8"],
+      "Restructuring": ["s18"]
+    },
+    "ACC-47": {
+      "Private Equity": ["s24"],
+      "Investment Banking": ["s30"]
+    },
+    "ACC-50": {
+      "Private Equity": ["s33"]
+    },
+    "ACC-53": {
+      "Investment Banking": ["s29"]
+    },
+    "ACC-58": {
+      "Private Equity": ["s4", "s33"],
+      "Restructuring": ["s13"]
+    },
+    "ACC-66": {
+      "Investment Banking": ["s28"]
+    },
+    "ACC-67": {
+      "Private Equity": ["s4"],
+      "Restructuring": ["s34"]
+    },
+    "ACC-72": {
+      "Investment Banking": ["s1", "s8", "s29"],
+      "Private Equity": ["s8"]
+    },
+    "ACC-73": {
+      "Investment Banking": ["s2", "s29"],
+      "Private Equity": ["s2"]
+    },
+    "ACC-74": {
+      "Restructuring": ["s18"]
+    },
+    "ACC-75": {
+      "Investment Banking": ["s29", "s30"]
+    },
+    "ACC-76": {
+      "Restructuring": ["s16"],
+      "Private Equity": ["s32"]
+    },
+    "ACC-77": {
+      "Investment Banking": ["s3", "s8", "s9", "s29"],
+      "Private Equity": ["s3", "s8"],
+      "Restructuring": ["s13"]
+    },
+    "ACC-78": {
+      "Private Equity": ["s11"]
+    },
+    "ACC-80": {
+      "Private Equity": ["s4"]
+    },
+    "ACC-81": {
+      "Private Equity": ["s31"]
+    },
+    "ACC-82": {
+      "Investment Banking": ["s6"],
+      "Private Equity": ["s11"]
+    },
+    "ACC-84": {
+      "Restructuring": ["s21"]
+    },
+    "ACC-85": {
+      "Investment Banking": ["s27"],
+      "Private Equity": ["s31"]
+    },
+    "ACC-91": {
+      "Private Equity": ["s4", "s11", "s23"],
+      "Restructuring": ["s15", "s16"],
+      "Investment Banking": ["s27", "s29"]
+    },
+    "ACC-92": {
+      "Investment Banking": ["s8", "s29"],
+      "Private Equity": ["s8"]
+    },
+    "ACC-94": {
+      "Investment Banking": ["s30"]
+    },
+    "ACC-102": {
+      "Private Equity": ["s4"]
+    },
+    "ACC-105": {
+      "Investment Banking": ["s8"],
+      "Private Equity": ["s8"]
+    },
+    "ACC-106": {
+      "Investment Banking": ["s8"],
+      "Private Equity": ["s8"]
+    },
+    "ACC-111": {
+      "Investment Banking": ["s9"]
+    },
+    "ACC-113": {
+      "Private Equity": ["s32"]
+    },
+    "ACC-114": {
+      "Private Equity": ["s32"]
+    },
+    "ACC-116": {
+      "Private Equity": ["s10", "s31"]
+    },
+    "ACC-117": {
+      "Investment Banking": ["s28"],
+      "Private Equity": ["s31"]
+    },
+    "ACC-118": {
+      "Investment Banking": ["s30"]
+    },
+    "ACC-120": {
+      "Investment Banking": ["s8", "s29"],
+      "Private Equity": ["s8"]
+    },
+    "ACC-131": {
+      "Investment Banking": ["s29"]
+    },
+    "ACC-138": {
+      "Restructuring": ["s17", "s19"],
+      "Investment Banking": ["s19"]
+    },
+    "ACC-140": {
+      "Investment Banking": ["s25"]
+    },
+    "ACC-141": {
+      "Investment Banking": ["s9"]
+    },
+    "ACC-144": {
+      "Investment Banking": ["s9"]
+    },
+    "ACC-149": {
+      "Investment Banking": ["s29"]
+    },
+    "ACC-172": {
+      "Private Equity": ["s11"],
+      "Investment Banking": ["s29"]
+    },
+    "ACC-185": {
+      "Restructuring": ["s17"]
+    },
+    "ACC-191": {
+      "Restructuring": ["s21"]
+    },
+    "ACC-193": {
+      "Private Equity": ["s11"]
+    },
+    "ACC-201": {
+      "Investment Banking": ["s6"]
+    },
+    "ACC-204": {
+      "Restructuring": ["s12", "s15"],
+      "Investment Banking": ["s27"],
+      "Private Equity": ["s32"]
+    },
+    "ACC-206": {
+      "Private Equity": ["s32"]
+    },
+    "ACC-215": {
+      "Restructuring": ["s13", "s16"]
+    },
+    "ACC-217": {
+      "Restructuring": ["s13", "s14", "s21"]
+    },
+    "ACC-219": {
+      "Restructuring": ["s12"]
+    }
+  },
+  "unmatched": [
+    {
+      "question": "Which company is worth more: $100 of assets or $200?",
+      "roles": ["Investment Banking"],
+      "sources": ["s1"]
+    },
+    {
+      "question": "Difference between COGS and operating expenses / SG&A",
+      "roles": ["Investment Banking", "Private Equity"],
+      "sources": ["s2", "s29", "s30"]
+    },
+    {
+      "question": "Debits and credits / journal entries",
+      "roles": ["Investment Banking"],
+      "sources": ["s29"]
+    },
+    {
+      "question": "How interest and dividends are treated differently on the statements",
+      "roles": ["Investment Banking"],
+      "sources": ["s30"]
+    },
+    {
+      "question": "Repaying $100 of debt at face value / a debt refinancing through the statements",
+      "roles": ["Investment Banking", "Private Equity"],
+      "sources": ["s29", "s24"]
+    },
+    {
+      "question": "Increase in a defined-benefit pension liability through the statements",
+      "roles": ["Private Equity"],
+      "sources": ["s24"]
+    },
+    {
+      "question": "A $100M fine paid over several years: statements at year-end and on payment",
+      "roles": ["Investment Banking"],
+      "sources": ["s25"]
+    },
+    {
+      "question": "Capital intensity and how outsourcing manufacturing changes it",
+      "roles": ["Investment Banking"],
+      "sources": ["s29"]
+    },
+    {
+      "question": "How to calculate amortization of acquired intangibles in a deal",
+      "roles": ["Private Equity"],
+      "sources": ["s11"]
+    },
+    {
+      "question": "What makes something an asset or liability, and does distress change it?",
+      "roles": ["Restructuring"],
+      "sources": ["s13"]
+    },
+    {
+      "question": "Building or reviewing a 13-week cash flow forecast",
+      "roles": ["Restructuring"],
+      "sources": ["s17"]
+    },
+    {
+      "question": "Debt amortization schedule / mandatory principal repayment mechanics",
+      "roles": ["Restructuring"],
+      "sources": ["s18", "s21"]
+    },
+    {
+      "question": "How to adjust the three statements for a distressed company in modeling",
+      "roles": ["Restructuring"],
+      "sources": ["s12", "s34"]
+    },
+    {
+      "question": "What happens to accounts payable days at a distressed company",
+      "roles": ["Restructuring"],
+      "sources": ["s12"]
+    },
+    {
+      "question": "Why book shareholders' equity is not liquidation value",
+      "roles": ["Restructuring"],
+      "sources": ["s12"]
+    },
+    {
+      "question": "Reconcile net income to EBITDA (walk up the income statement)",
+      "roles": ["Restructuring"],
+      "sources": ["s21"]
+    }
+  ]
+}

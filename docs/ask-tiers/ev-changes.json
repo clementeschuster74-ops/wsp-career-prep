@@ -1,0 +1,226 @@
+[
+  {
+    "number": "EV-35",
+    "role": "Private Equity",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Debt paydown is a core LBO return lever PE interviews test.",
+    "sources": ["s4"]
+  },
+  {
+    "number": "EV-1",
+    "role": "Corporate FP&A",
+    "from": "always",
+    "to": "usually",
+    "reason": "EV is a medium FP&A topic; common but not near-universal there.",
+    "sources": []
+  },
+  {
+    "number": "EV-3",
+    "role": "Investment Banking",
+    "from": "always",
+    "to": "usually",
+    "reason": "The standard follow-up to the EV definition, not the opener itself.",
+    "sources": ["s1"]
+  },
+  {
+    "number": "EV-39",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Leverage and coverage stats appear in IB and LevFin topic lists.",
+    "sources": ["s10", "s16"]
+  },
+  {
+    "number": "EV-123",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Reported as an actual IB interview question; matches EV-54 rating.",
+    "sources": ["s13"]
+  },
+  {
+    "number": "EV-30",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Non-operating assets are a standard step in the EV question sequence.",
+    "sources": ["s5", "s23"]
+  },
+  {
+    "number": "EV-49",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Convertibles appear in IB topic lists and IB question banks.",
+    "sources": ["s10", "s14"]
+  },
+  {
+    "number": "EV-70",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Loans versus high-yield bonds is core LevFin, part of IB recruiting.",
+    "sources": ["s10", "s16"]
+  },
+  {
+    "number": "EV-71",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Mezzanine is a common IB capital structure question.",
+    "sources": ["s14", "s21"]
+  },
+  {
+    "number": "EV-10",
+    "role": "Hedge Fund / Equity Research",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Duke lists capital structure under IB/Research; credit funds ask it.",
+    "sources": ["s10"]
+  },
+  {
+    "number": "EV-52",
+    "role": "Hedge Fund / Equity Research",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Net cash above market cap is a classic ER and value-screen question.",
+    "sources": ["s1", "s7"]
+  },
+  {
+    "number": "EV-8",
+    "role": "Hedge Fund / Equity Research",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Rated usually for every other role; ER builds WACC too.",
+    "sources": []
+  },
+  {
+    "number": "EV-44",
+    "role": "Sales & Trading",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "S&T lists ask who is more senior, bondholder or stockholder.",
+    "sources": ["s10"]
+  },
+  {
+    "number": "EV-110",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Credit hedge funds read covenant packages; never was too strict.",
+    "sources": ["s17"]
+  },
+  {
+    "number": "EV-111",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Credit funds trade term loans; realistic for credit HF interviews.",
+    "sources": ["s17"]
+  },
+  {
+    "number": "EV-113",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Lien position drives recoveries for distressed debt funds.",
+    "sources": ["s17"]
+  },
+  {
+    "number": "EV-141",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Direct lending and credit funds can ask about unitranche.",
+    "sources": []
+  },
+  {
+    "number": "EV-143",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Distressed funds care how lien classes share recoveries.",
+    "sources": ["s17"]
+  },
+  {
+    "number": "EV-50",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Public warrants affect share counts that HF analysts track.",
+    "sources": []
+  },
+  {
+    "number": "EV-91",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Accrued preferred dividends matter for distressed and preferred investors.",
+    "sources": []
+  },
+  {
+    "number": "EV-137",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "RX interviews include standard WACC follow-ups like relevering beta.",
+    "sources": ["s9"]
+  },
+  {
+    "number": "EV-62",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Matches EV-61; RX interviews cover standard EV scenarios.",
+    "sources": ["s9"]
+  },
+  {
+    "number": "EV-83",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Matches other EV financing scenarios rated sometimes for RX.",
+    "sources": ["s9"]
+  },
+  {
+    "number": "EV-140",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Natural follow-up to the waterfall question, which IB rates sometimes.",
+    "sources": []
+  },
+  {
+    "number": "EV-151",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Hybrid equity credit is a DCM and FIG banking topic.",
+    "sources": []
+  },
+  {
+    "number": "EV-91",
+    "role": "Restructuring",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "A preferred terms detail; no evidence it is common in RX.",
+    "sources": []
+  },
+  {
+    "number": "EV-148",
+    "role": "Restructuring",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "A venture-style preference waterfall; RX focuses on debt waterfalls.",
+    "sources": []
+  },
+  {
+    "number": "EV-115",
+    "role": "Restructuring",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "Distressed companies rarely buy back stock; a credit side topic.",
+    "sources": []
+  }
+]

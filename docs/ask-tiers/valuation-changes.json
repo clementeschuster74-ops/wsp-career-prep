@@ -1,0 +1,1754 @@
+[
+  {
+    "number": "VAL-1",
+    "role": "Corporate FP&A",
+    "from": "always",
+    "to": "usually",
+    "reason": "No FP&A source asks it; valuation is medium weight for FP&A.",
+    "sources": []
+  },
+  {
+    "number": "VAL-2",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Two IB sources name intrinsic versus relative as a core prep topic.",
+    "sources": ["v17", "v40"]
+  },
+  {
+    "number": "VAL-4",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Matches S&T rating for unlevered versus levered FCF.",
+    "sources": []
+  },
+  {
+    "number": "VAL-5",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Three IB guides ask what IRR means, usually via LBO questions.",
+    "sources": ["v6", "v13", "v17"]
+  },
+  {
+    "number": "VAL-5",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Basic IRR is realistic for investors; never was too strict.",
+    "sources": []
+  },
+  {
+    "number": "VAL-5",
+    "role": "Corporate FP&A",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "FP&A guides ask about IRR for investment decisions.",
+    "sources": ["v34", "v36"]
+  },
+  {
+    "number": "VAL-6",
+    "role": "Sales & Trading",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "S&T guides say desks rarely test DCFs; fair game, not a focus.",
+    "sources": []
+  },
+  {
+    "number": "VAL-9",
+    "role": "Sales & Trading",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No S&T source asks cost of equity; fair game only.",
+    "sources": []
+  },
+  {
+    "number": "VAL-12",
+    "role": "Private Equity",
+    "from": "always",
+    "to": "usually",
+    "reason": "No PE source lists terminal value methods; PE tests LBO returns more than DCF detail.",
+    "sources": []
+  },
+  {
+    "number": "VAL-12",
+    "role": "Restructuring",
+    "from": "always",
+    "to": "usually",
+    "reason": "Only one RX source touches it; RX technicals lean distressed, matching PE.",
+    "sources": ["v27"]
+  },
+  {
+    "number": "VAL-12",
+    "role": "Hedge Fund / Equity Research",
+    "from": "usually",
+    "to": "always",
+    "reason": "Terminal value calculation appears in four equity research sources; a DCF staple.",
+    "sources": ["v15", "v22", "v23", "v24"]
+  },
+  {
+    "number": "VAL-13",
+    "role": "Private Equity",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No PE source asks it; only take-privates need diluted share math.",
+    "sources": []
+  },
+  {
+    "number": "VAL-14",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Matches S&T rating for DCF pros and cons.",
+    "sources": []
+  },
+  {
+    "number": "VAL-15",
+    "role": "Investment Banking",
+    "from": "always",
+    "to": "usually",
+    "reason": "No IB source asks the comps walk-through directly; staple follow-up, not every interview.",
+    "sources": []
+  },
+  {
+    "number": "VAL-17",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-18",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-20",
+    "role": "Sales & Trading",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No S&T source compares the multiples; P/E meaning itself is the S&T staple.",
+    "sources": []
+  },
+  {
+    "number": "VAL-24",
+    "role": "Restructuring",
+    "from": "always",
+    "to": "usually",
+    "reason": "No restructuring source asks this directly; strong follow-up, not a staple.",
+    "sources": []
+  },
+  {
+    "number": "VAL-25",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Matches FP&A ratings for the unlevered FCF questions.",
+    "sources": []
+  },
+  {
+    "number": "VAL-26",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-26",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-26",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Matches S&T ratings for the CAGR and IRR basics.",
+    "sources": []
+  },
+  {
+    "number": "VAL-28",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Leverage and cost of capital is fair game for rates and credit desks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-30",
+    "role": "Private Equity",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No PE source asks relevering beta; PE tests LBO returns more than DCF detail.",
+    "sources": []
+  },
+  {
+    "number": "VAL-30",
+    "role": "Restructuring",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No RX source asks relevering beta; RX technicals lean distressed.",
+    "sources": []
+  },
+  {
+    "number": "VAL-30",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Matches FP&A rating for the unlevering formula questions.",
+    "sources": []
+  },
+  {
+    "number": "VAL-31",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Matches FP&A rating for the terminal value questions.",
+    "sources": []
+  },
+  {
+    "number": "VAL-31",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Perpetuity math is the quick mental math S&T likes.",
+    "sources": []
+  },
+  {
+    "number": "VAL-34",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Matches FP&A ratings for the other multiple-choice questions.",
+    "sources": []
+  },
+  {
+    "number": "VAL-36",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Sensitivity of assumptions is everyday FP&A work.",
+    "sources": []
+  },
+  {
+    "number": "VAL-39",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "IB interviews include LBO returns questions; fair game.",
+    "sources": ["v17"]
+  },
+  {
+    "number": "VAL-39",
+    "role": "Private Equity",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Three PE-relevant sources ask how IRR and MOIC differ.",
+    "sources": ["v4", "v21"]
+  },
+  {
+    "number": "VAL-39",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Standard valuation mechanics that RX interviews can test like IB.",
+    "sources": []
+  },
+  {
+    "number": "VAL-40",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-40",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-40",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Standard valuation mechanics that RX interviews can test like IB.",
+    "sources": []
+  },
+  {
+    "number": "VAL-47",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "WACC is FP&A territory via hurdle rates; matches VAL-201.",
+    "sources": []
+  },
+  {
+    "number": "VAL-48",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Three IB sources ask what to use for the risk-free rate.",
+    "sources": ["v1", "v17", "v37"]
+  },
+  {
+    "number": "VAL-49",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Two IB sources ask about the equity risk premium as a CAPM follow-up.",
+    "sources": ["v1", "v17"]
+  },
+  {
+    "number": "VAL-51",
+    "role": "Private Equity",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No PE source asks it; mostly relevant to public company deals.",
+    "sources": []
+  },
+  {
+    "number": "VAL-54",
+    "role": "Hedge Fund / Equity Research",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Three equity research sources ask trailing versus forward multiples.",
+    "sources": ["v22", "v23", "v24"]
+  },
+  {
+    "number": "VAL-54",
+    "role": "Corporate FP&A",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No FP&A source asks it; comps mechanics are peripheral to FP&A.",
+    "sources": []
+  },
+  {
+    "number": "VAL-57",
+    "role": "Restructuring",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "Buyer type matters less in restructuring; no RX source asks it.",
+    "sources": []
+  },
+  {
+    "number": "VAL-57",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "FP&A guides cover supporting M&A; buyer type is fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-59",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-60",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "P/B for bank stocks is fair game on equity desks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-61",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Matches S&T rating for DCF pros and cons.",
+    "sources": []
+  },
+  {
+    "number": "VAL-64",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Many FP&A roles sit in private companies; a fair question.",
+    "sources": []
+  },
+  {
+    "number": "VAL-66",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Two IB sources ask how to value a money-losing company.",
+    "sources": ["v3", "v17"]
+  },
+  {
+    "number": "VAL-66",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Matches FP&A rating for comps with negative EBITDA.",
+    "sources": []
+  },
+  {
+    "number": "VAL-72",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "IB interviews include LBO returns questions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-72",
+    "role": "Private Equity",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "WSP's PE list asks the IRR of tripling in five years.",
+    "sources": ["v4", "v21"]
+  },
+  {
+    "number": "VAL-72",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Standard valuation mechanics that RX interviews can test like IB.",
+    "sources": []
+  },
+  {
+    "number": "VAL-72",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-72",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Quick return math is S&T territory; matches VAL-74.",
+    "sources": []
+  },
+  {
+    "number": "VAL-73",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-73",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-73",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Matches FP&A ratings for the other CAGR and IRR concept questions.",
+    "sources": []
+  },
+  {
+    "number": "VAL-74",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Standard valuation mechanics that RX interviews can test like IB.",
+    "sources": []
+  },
+  {
+    "number": "VAL-79",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Matches HF rating for why you unlever and relever beta.",
+    "sources": []
+  },
+  {
+    "number": "VAL-80",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Matches HF rating for why you unlever and relever beta.",
+    "sources": []
+  },
+  {
+    "number": "VAL-82",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Matches FP&A rating for WACC with more debt.",
+    "sources": []
+  },
+  {
+    "number": "VAL-84",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-89",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-91",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-95",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-96",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-98",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-98",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Standard valuation mechanics that RX interviews can test like IB.",
+    "sources": []
+  },
+  {
+    "number": "VAL-99",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-100",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-101",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Matches S&T rating for a higher-than-peer multiple.",
+    "sources": []
+  },
+  {
+    "number": "VAL-103",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Matches FP&A ratings for the precedent walk-through and comps pros and cons.",
+    "sources": []
+  },
+  {
+    "number": "VAL-108",
+    "role": "Hedge Fund / Equity Research",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Three equity research sources ask EBIT versus EBITDA for valuation.",
+    "sources": ["v15", "v22", "v23"]
+  },
+  {
+    "number": "VAL-111",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Software buyouts are a large PE segment; SaaS multiples are fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-112",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-112",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Matches FP&A ratings for the unlevered FCF questions.",
+    "sources": []
+  },
+  {
+    "number": "VAL-113",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-113",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-114",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "IB interviews include LBO returns questions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-116",
+    "role": "Restructuring",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No RX source asks it; liquidation and distressed DCF dominate.",
+    "sources": []
+  },
+  {
+    "number": "VAL-117",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-117",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-119",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Standard valuation mechanics that RX interviews can test like IB.",
+    "sources": []
+  },
+  {
+    "number": "VAL-123",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-124",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-124",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Standard valuation mechanics that RX interviews can test like IB.",
+    "sources": []
+  },
+  {
+    "number": "VAL-125",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-125",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "FP&A uses CAGR constantly; its limits are fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-126",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "IB interviews include LBO returns questions; fair game.",
+    "sources": ["v17"]
+  },
+  {
+    "number": "VAL-127",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-127",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-127",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-127",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "FP&A uses CAGR constantly when reviewing models.",
+    "sources": []
+  },
+  {
+    "number": "VAL-131",
+    "role": "Corporate FP&A",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Three FP&A sources ask about NPV for capital budgeting decisions.",
+    "sources": ["v33", "v34", "v36"]
+  },
+  {
+    "number": "VAL-131",
+    "role": "Sales & Trading",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No S&T source asks NPV; fair game only.",
+    "sources": []
+  },
+  {
+    "number": "VAL-133",
+    "role": "Sales & Trading",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No S&T source asks it; beta intuition is fair game, not a focus.",
+    "sources": []
+  },
+  {
+    "number": "VAL-134",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Intuitive beta comparison fits equity sales and trading.",
+    "sources": []
+  },
+  {
+    "number": "VAL-135",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Matches FP&A rating for the two terminal value methods.",
+    "sources": []
+  },
+  {
+    "number": "VAL-136",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-138",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-139",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-139",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-140",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": ["v24"]
+  },
+  {
+    "number": "VAL-141",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-144",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-147",
+    "role": "Sales & Trading",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "S&T reports ask what a high P/E signals; the S&T multiples staple.",
+    "sources": ["v32"]
+  },
+  {
+    "number": "VAL-148",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Matches S&T rating for why same-industry multiples differ.",
+    "sources": []
+  },
+  {
+    "number": "VAL-150",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-151",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-152",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Standard valuation mechanics that RX interviews can test like IB.",
+    "sources": []
+  },
+  {
+    "number": "VAL-153",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Normalizing one-off items is everyday FP&A forecasting work.",
+    "sources": []
+  },
+  {
+    "number": "VAL-154",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-154",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-154",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-155",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-155",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-155",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-155",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Cash tax forecasting makes deferred taxes fair game in FP&A.",
+    "sources": []
+  },
+  {
+    "number": "VAL-156",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-156",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Cutting growth capex to preserve liquidity is core RX thinking.",
+    "sources": []
+  },
+  {
+    "number": "VAL-158",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "IB interviews include LBO returns questions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-159",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-160",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-160",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-160",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-160",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Compound versus average growth is classic trader mental math.",
+    "sources": []
+  },
+  {
+    "number": "VAL-162",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": ["v22"]
+  },
+  {
+    "number": "VAL-163",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-163",
+    "role": "Corporate FP&A",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No FP&A source asks divisional WACC; deeper corporate finance follow-up.",
+    "sources": []
+  },
+  {
+    "number": "VAL-164",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Two IB sources ask how beta is calculated; not realistic to hide.",
+    "sources": ["v3", "v17"]
+  },
+  {
+    "number": "VAL-165",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-166",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "One equity research source asks whether terminal value can be negative.",
+    "sources": ["v22"]
+  },
+  {
+    "number": "VAL-167",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-168",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-169",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-169",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-170",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-170",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-171",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-172",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-173",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-174",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-176",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-176",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-177",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-179",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Standard valuation mechanics that RX interviews can test like IB.",
+    "sources": []
+  },
+  {
+    "number": "VAL-181",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-181",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Standard valuation mechanics that RX interviews can test like IB.",
+    "sources": []
+  },
+  {
+    "number": "VAL-183",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-183",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-184",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-185",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Leverage effects on P/E fit equity sales and trading.",
+    "sources": []
+  },
+  {
+    "number": "VAL-186",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-187",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Standard valuation mechanics that RX interviews can test like IB.",
+    "sources": []
+  },
+  {
+    "number": "VAL-188",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Follows EV/Revenue use for distressed firms with negative EBITDA.",
+    "sources": []
+  },
+  {
+    "number": "VAL-189",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-191",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-192",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-193",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-194",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-194",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-194",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-195",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "IB interviews include LBO returns questions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-196",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Multiple IRRs is a classic capital budgeting pitfall question.",
+    "sources": []
+  },
+  {
+    "number": "VAL-198",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "MIRR is a capital budgeting concept FP&A interviews can test.",
+    "sources": []
+  },
+  {
+    "number": "VAL-199",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-200",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-201",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-202",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-202",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-203",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-204",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-205",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-205",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-206",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-206",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-206",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-207",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-208",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-208",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Matches FP&A rating for the long-term growth rate question.",
+    "sources": []
+  },
+  {
+    "number": "VAL-209",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-209",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-209",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Standard valuation mechanics that RX interviews can test like IB.",
+    "sources": []
+  },
+  {
+    "number": "VAL-209",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-210",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-211",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-211",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-212",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-212",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-213",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-213",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-213",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Lease treatment matters in retail and airline restructurings.",
+    "sources": []
+  },
+  {
+    "number": "VAL-213",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-214",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-214",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Standard valuation mechanics that RX interviews can test like IB.",
+    "sources": []
+  },
+  {
+    "number": "VAL-214",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-215",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-215",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-216",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-216",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-218",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-218",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-218",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Standard valuation mechanics that RX interviews can test like IB.",
+    "sources": []
+  },
+  {
+    "number": "VAL-218",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic for public-market investors and analysts; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-219",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-220",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-222",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-222",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-222",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "NOL value in deals is a restructuring-relevant topic.",
+    "sources": []
+  },
+  {
+    "number": "VAL-223",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-224",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-224",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-225",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic in PE diligence or valuation discussions; fair game.",
+    "sources": []
+  },
+  {
+    "number": "VAL-226",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Buybacks and P/E are a live equity markets topic.",
+    "sources": []
+  },
+  {
+    "number": "VAL-227",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Lease-heavy retail and restaurant buyouts make EBITDAR realistic for PE.",
+    "sources": []
+  },
+  {
+    "number": "VAL-227",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "EBITDAR is common in retail and airline restructurings.",
+    "sources": []
+  },
+  {
+    "number": "VAL-228",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Realistic technical follow-up at more technical banks.",
+    "sources": []
+  },
+  {
+    "number": "VAL-229",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Adjusted EBITDA add-backs like SBC are live PE diligence topics.",
+    "sources": []
+  }
+]

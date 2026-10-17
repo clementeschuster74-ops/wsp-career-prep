@@ -1125,7 +1125,6 @@
       "ev-seniority-risk-return",
       "ev-capital-stack"
     ],
-    "MKT-58": ["ev-mezzanine", "ev-mezzanine", "ev-mezzanine", "ev-mezzanine"],
     "MKT-225": [
       "mkt-structural-subordination",
       "mkt-structural-subordination",
@@ -1142,7 +1141,6 @@
     "MKT-307": ["ev-unitranche", "mkt-private-credit", "ev-unitranche", "ev-unitranche"],
     "MKT-190": ["mkt-recovery-rates", "ev-seniority-risk-return", "mkt-recovery-rates"],
     "MKT-226": ["ev-secured-vs-unsecured", "ev-secured-vs-unsecured", "ev-secured-vs-unsecured"],
-    "MKT-308": ["ev-absolute-priority", "ev-absolute-priority", "ev-absolute-priority"],
     "MKT-191": [
       "mkt-credit-ratings",
       "mkt-credit-ratings",
@@ -1197,7 +1195,6 @@
       "mkt-credit-spreads",
       "mkt-credit-spreads"
     ],
-    "MKT-228": ["mkt-fixed-vs-floating", "mkt-floater-duration", "mkt-price-yield-inverse"],
     "MKT-229": ["mkt-fixed-vs-floating", "mkt-fixed-vs-floating", "mkt-fixed-vs-floating"],
     "MKT-310": ["mkt-ytm", "mkt-ytm", "mkt-ytm"],
     "MKT-63": [
@@ -1226,7 +1223,6 @@
       "mkt-duration-price-change"
     ],
     "MKT-64": ["mkt-convexity", "mkt-convexity", "mkt-convexity", "mkt-convexity"],
-    "MKT-231": ["mkt-convexity", "mkt-convexity", "mkt-convexity", "mkt-convexity"],
     "MKT-120": ["mkt-duration-drivers", "mkt-duration-drivers", "mkt-duration-drivers"],
     "MKT-192": [
       "mkt-duration-drivers",
@@ -1249,11 +1245,9 @@
     "MKT-233": ["mkt-dv01", "mkt-dv01", "mkt-dv01", "mkt-dv01"],
     "MKT-234": ["mkt-floater-duration", "mkt-floater-duration", "mkt-floater-duration"],
     "MKT-314": ["mkt-macaulay-vs-modified", "mkt-macaulay-vs-modified", "mkt-macaulay-vs-modified"],
-    "MKT-193": ["mkt-duration-uses", "mkt-duration-uses", "mkt-duration-uses", "mkt-duration-uses"],
     "MKT-315": ["mkt-duration-limits", "mkt-duration-limits", "mkt-duration-limits"],
     "MKT-6": ["ev-revolver", "ev-revolver", "ev-revolver", "ev-revolver"],
     "MKT-65": ["ev-revolver", "ev-revolver", "ev-revolver"],
-    "MKT-43": ["fm-revolver", "fm-revolver", "fm-revolver"],
     "MKT-121": [
       "mkt-amortization-vs-prepayment",
       "mkt-amortization-vs-prepayment",
@@ -1341,7 +1335,6 @@
       "mkt-unrestricted-subs",
       "mkt-unrestricted-subs"
     ],
-    "MKT-195": ["ev-covenants", "mkt-financial-covenants", "ev-covenants", "ev-covenants"],
     "MKT-240": [
       "mkt-springing-covenant",
       "mkt-springing-covenant",
@@ -1361,7 +1354,6 @@
       "mkt-change-of-control-put"
     ],
     "MKT-9": ["mkt-bridge-loans", "mkt-bridge-loans", "mkt-bridge-economics", "mkt-bridge-loans"],
-    "MKT-129": ["mkt-bridge-loans", "mkt-bridge-loans", "mkt-bridge-loans", "mkt-bridge-loans"],
     "MKT-68": [
       "mkt-commitment-letters",
       "mkt-commitment-letters",
@@ -1409,18 +1401,6 @@
       "mkt-underwritten-vs-best-efforts"
     ],
     "MKT-70": ["mkt-bridge-loans", "mkt-bridge-loans", "mkt-bridge-loans", "mkt-bridge-loans"],
-    "MKT-131": [
-      "mkt-underwritten-vs-best-efforts",
-      "mkt-market-flex",
-      "mkt-underwritten-vs-best-efforts",
-      "mkt-underwritten-vs-best-efforts"
-    ],
-    "MKT-197": [
-      "mkt-commercial-paper",
-      "mkt-commercial-paper",
-      "mkt-commercial-paper",
-      "mkt-cp-backstop"
-    ],
     "MKT-10": ["mkt-pre-post-money", "mkt-pre-post-money", "mkt-pre-post-money"],
     "MKT-11": ["mkt-pre-post-money", "mkt-pre-post-money", "mkt-round-dilution"],
     "MKT-71": [
@@ -1458,12 +1438,6 @@
       "mkt-down-rounds"
     ],
     "MKT-198": ["mkt-growth-equity", "mkt-growth-equity", "mkt-growth-equity", "mkt-vc-preferred"],
-    "MKT-199": [
-      "mkt-primary-vs-secondary",
-      "mkt-primary-vs-secondary",
-      "mkt-primary-vs-secondary",
-      "mkt-primary-vs-secondary"
-    ],
     "MKT-329": [
       "mkt-fully-diluted-cap-table",
       "mkt-fully-diluted-cap-table",
@@ -1569,12 +1543,6 @@
       "mkt-common-vs-preferred-value",
       "mkt-common-vs-preferred-value"
     ],
-    "MKT-251": [
-      "ev-cumulative-preferred",
-      "ev-cumulative-preferred",
-      "ev-cumulative-preferred",
-      "ev-cumulative-preferred"
-    ],
     "MKT-334": [
       "mkt-pro-rata-rights",
       "mkt-pro-rata-rights",
@@ -1605,7 +1573,6 @@
     "MKT-46": ["mkt-ipo-pop", "mkt-ipo-pop", "mkt-ipo-pop"],
     "MKT-15": ["mkt-lockups", "mkt-lockups", "mkt-lockups", "mkt-lockups"],
     "MKT-142": ["mkt-greenshoe", "mkt-greenshoe", "mkt-greenshoe", "mkt-greenshoe"],
-    "MKT-335": ["mkt-greenshoe", "mkt-greenshoe", "mkt-greenshoe", "mkt-greenshoe"],
     "MKT-203": [
       "mkt-underwriting-syndicate",
       "mkt-underwriting-syndicate",
@@ -1638,7 +1605,6 @@
       "mkt-roadshow-bookbuild",
       "mkt-roadshow-bookbuild"
     ],
-    "MKT-206": ["mkt-ipo-pop", "mkt-ipo-pop", "mkt-ipo-pop", "mkt-ipo-pop"],
     "MKT-338": [
       "mkt-roadshow-bookbuild",
       "mkt-ipo-pricing",
@@ -1709,12 +1675,6 @@
       "mkt-shelf-registration"
     ],
     "MKT-146": ["mkt-block-trades", "mkt-block-trades", "mkt-block-trades", "mkt-block-trades"],
-    "MKT-256": [
-      "mkt-direct-listings",
-      "mkt-direct-listings",
-      "mkt-direct-listings",
-      "mkt-direct-listings"
-    ],
     "MKT-257": [
       "mkt-accelerated-bookbuild",
       "mkt-accelerated-bookbuild",
@@ -1818,19 +1778,12 @@
     ],
     "MKT-19": ["mkt-yield-curve", "mkt-yield-curve", "mkt-yield-curve", "mkt-yield-curve"],
     "MKT-20": ["mkt-curve-inversion", "mkt-curve-inversion", "mkt-curve-inversion"],
-    "MKT-154": ["mkt-yield-curve", "mkt-term-premium", "mkt-yield-curve", "mkt-term-premium"],
     "MKT-85": ["mkt-term-premium", "mkt-term-premium", "mkt-yield-curve", "mkt-yield-curve"],
     "MKT-50": [
       "mkt-inflation-measures",
       "mkt-inflation-measures",
       "mkt-inflation-measures",
       "mkt-inflation-measures"
-    ],
-    "MKT-155": [
-      "mkt-fighting-inflation",
-      "mkt-qe-qt",
-      "mkt-fighting-inflation",
-      "mkt-fighting-inflation"
     ],
     "MKT-261": ["mkt-curve-moves", "mkt-curve-moves", "mkt-curve-moves", "mkt-curve-moves"],
     "MKT-156": ["mkt-real-rates", "mkt-real-rates", "mkt-real-rates", "mkt-real-rates"],
@@ -1848,7 +1801,6 @@
       "mkt-curve-inversion",
       "mkt-curve-inversion"
     ],
-    "MKT-347": ["mkt-curve-moves", "mkt-curve-moves", "mkt-curve-moves", "mkt-curve-moves"],
     "MKT-263": [
       "mkt-inflation-and-assets",
       "mkt-price-yield-inverse",
@@ -2033,12 +1985,6 @@
       "mkt-interest-rate-swaps",
       "mkt-interest-rate-swaps"
     ],
-    "MKT-297": [
-      "mkt-interest-rate-swaps",
-      "mkt-interest-rate-swaps",
-      "mkt-interest-rate-swaps",
-      "mkt-interest-rate-swaps"
-    ],
     "MKT-110": ["mkt-cds", "mkt-cds", "mkt-cds", "mkt-cds"],
     "MKT-298": ["mkt-cds", "mkt-cds", "mkt-cds", "mkt-cds"],
     "MKT-299": [
@@ -2074,7 +2020,6 @@
       "mkt-cds-bond-basis",
       "mkt-cds-bond-basis"
     ],
-    "MKT-302": ["mkt-dv01", "mkt-dv01", "mkt-dv01", "mkt-dv01"],
     "MKT-303": ["mkt-futures-hedging", "mkt-futures-hedging", "mkt-futures-hedging"],
     "MKT-39": [
       "mkt-securitization",
@@ -2082,7 +2027,6 @@
       "mkt-securitization-waterfall",
       "mkt-securitization"
     ],
-    "MKT-112": ["mkt-securitization", "mkt-securitization", "mkt-securitization"],
     "MKT-181": ["mkt-spvs", "mkt-spvs", "mkt-spvs", "mkt-spvs"],
     "MKT-113": ["mkt-mbs", "mkt-mbs", "mkt-mbs", "mkt-mbs"],
     "MKT-182": [
@@ -2153,13 +2097,6 @@
       "mkt-position-sizing",
       "mkt-position-sizing"
     ],
-    "MKT-214": [
-      "mkt-business-model-analysis",
-      "mkt-business-model-analysis",
-      "operating-leverage",
-      "mkt-business-model-analysis"
-    ],
-    "MKT-266": ["mkt-price-target", "mkt-price-target", "mkt-price-target", "mkt-scenario-skew"],
     "MKT-187": ["mkt-variant-view", "mkt-variant-view", "mkt-variant-view"],
     "MKT-267": ["mkt-short-candidates", "mkt-short-risks", "mkt-short-candidates"],
     "MKT-215": ["mkt-management-quality", "mkt-management-quality", "mkt-management-quality"],
@@ -2246,7 +2183,6 @@
       "mkt-behavioral-finance",
       "mkt-behavioral-finance"
     ],
-    "MKT-94": ["val-beta", "val-capm", "val-capm"],
     "MKT-166": ["mkt-alpha", "val-capm", "mkt-alpha"],
     "MKT-275": ["mkt-mpt", "mkt-mpt", "mkt-mpt", "mkt-mpt"],
     "MKT-354": [
@@ -2288,7 +2224,6 @@
       "mkt-index-vs-alpha-short"
     ],
     "MKT-168": ["mkt-short-candidates", "mkt-short-candidates", "mkt-short-candidates"],
-    "MKT-280": ["mkt-short-risks", "mkt-short-risks", "mkt-short-risks", "mkt-short-risks"],
     "MKT-97": ["mkt-short-squeeze", "mkt-short-squeeze", "mkt-short-squeeze", "mkt-short-squeeze"],
     "MKT-218": [
       "mkt-short-sale-mechanics",
@@ -2296,7 +2231,6 @@
       "mkt-short-sale-mechanics",
       "mkt-short-sale-mechanics"
     ],
-    "MKT-98": ["mkt-event-driven", "mkt-event-driven", "mkt-event-driven", "mkt-event-driven"],
     "MKT-169": ["mkt-spin-offs", "mkt-spin-offs", "mkt-spin-offs", "mkt-spin-offs"],
     "MKT-358": [
       "mkt-post-reorg-equity",
@@ -2326,9 +2260,7 @@
       "mkt-margin-of-safety",
       "mkt-margin-of-safety"
     ],
-    "MKT-99": ["ind-moat", "ind-moat", "ind-moat", "ind-moat"],
     "MKT-170": ["mkt-value-traps", "mkt-value-traps", "mkt-value-traps"],
-    "MKT-188": ["mkt-value-traps", "mkt-value-traps", "mkt-value-traps", "mkt-value-traps"],
     "MKT-283": [
       "mkt-volatility-vs-risk",
       "mkt-volatility-vs-risk",
@@ -2361,7 +2293,6 @@
       "mkt-deep-value-vs-compounders",
       "mkt-deep-value-vs-compounders"
     ],
-    "MKT-172": ["mkt-sell-discipline", "mkt-sell-discipline", "mkt-sell-discipline"],
     "MKT-286": ["mkt-averaging-down", "mkt-averaging-down", "mkt-averaging-down"],
     "MKT-287": [
       "mkt-deep-value-vs-compounders",
@@ -2385,7 +2316,6 @@
       "mkt-forward-pricing",
       "mkt-futures-hedging"
     ],
-    "MKT-383": ["mkt-market-awareness", "mkt-implied-vol", "mkt-credit-spreads"],
     "MKT-384": [
       "mkt-credit-spreads",
       "mkt-interest-rate-swaps",
