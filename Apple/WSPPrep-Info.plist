@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
-<!-- Merged with the generated Info.plist. Only what has no INFOPLIST_KEY_ build setting lives here:
-     the URL scheme that opens app links (wallstreetprep://questions/ACC-1; rename the scheme here)
-     and the Home Screen quick actions, whose type is the in-app address each opens
-     (Platform/QuickActions.swift) and whose icon is the web's glyph from the asset catalog. -->
 <dict>
 	<key>CFBundleURLTypes</key>
 	<array>
@@ -20,36 +16,36 @@
 	<key>UIApplicationShortcutItems</key>
 	<array>
 		<dict>
-			<key>UIApplicationShortcutItemType</key>
-			<string>/coach</string>
-			<key>UIApplicationShortcutItemTitle</key>
-			<string>AI Coach</string>
 			<key>UIApplicationShortcutItemIconFile</key>
 			<string>web.coach-mark</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>AI Coach</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>/coach</string>
 		</dict>
 		<dict>
-			<key>UIApplicationShortcutItemType</key>
-			<string>/questions</string>
-			<key>UIApplicationShortcutItemTitle</key>
-			<string>Questions</string>
 			<key>UIApplicationShortcutItemIconFile</key>
 			<string>lucide.library-big</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Questions</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>/questions</string>
 		</dict>
 		<dict>
-			<key>UIApplicationShortcutItemType</key>
-			<string>/sessions</string>
-			<key>UIApplicationShortcutItemTitle</key>
-			<string>Study sessions</string>
 			<key>UIApplicationShortcutItemIconSymbolName</key>
 			<string>book</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Study sessions</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>/sessions</string>
 		</dict>
 		<dict>
-			<key>UIApplicationShortcutItemType</key>
-			<string>/mock-interviews/new</string>
-			<key>UIApplicationShortcutItemTitle</key>
-			<string>New mock interview</string>
 			<key>UIApplicationShortcutItemIconFile</key>
 			<string>lucide.users-round</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>New mock interview</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>/mock-interviews/new</string>
 		</dict>
 	</array>
 </dict>
