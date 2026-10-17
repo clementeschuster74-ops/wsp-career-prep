@@ -6,31 +6,66 @@ product intent, `DESIGN.md` the visual system, `docs/SYSTEM_DESIGN_PRINCIPLES.md
 guidance and `README.md` setup. When this document and the code disagree, the code wins; fix this
 document.
 
-Last verified against commit `5352885` on 2026-10-12. Tags in the operations sections: **V** =
-verified in code, **R** = researched but not verified (platform, provider or legal facts the code
-cannot prove), **C** = needs counsel.
+The product, content, AI and plan sections were checked against commit `b18b137` (branch
+`unified-merge`) on 2026-10-17; the packaging, hosting, operations and compliance sections were
+last verified against `5352885` on 2026-10-12. Tags in the operations sections: **V** = verified in
+code, **R** = researched but not verified (platform, provider or legal facts the code cannot
+prove), **C** = needs counsel.
 
 ## Product and navigation
 
 Wall Street Prep's interview prep app for finance roles: a question bank with AI-scored drills, an
-AI Coach (chat, study sessions, mock interviews), Progress with a placement test and study plan,
+AI Coach (chat, study sessions, mock interviews), Home with a placement test and an AI week plan,
 and the embedded Resume Builder and Networking. A prototype: progress lives in the browser, there
-are no accounts.
+are no accounts. The app is the merge of two versions (`docs/unified-version-plan.md`): Scott's
+(`smccarthy-wsp/wsp-interview-app`, frozen at `c1e105b`) won on features and content, ours on UX
+flow and the design system.
 
-- **Sidebar** (`src/data/nav.ts:29-67`): Progress, Questions, AI Coach, Resume Builder, Networking,
-  Books (an empty library in this release). Below them: New conversation, Search (also ⌘K / Ctrl+K,
-  `src/App.tsx:123`), Pinned and History (`src/components/sidebar/Sidebar.test.tsx:18`).
-- **Every view has a URL** (`src/lib/routes.ts:17-28`), so reload, Back and shared links work.
-  Progress (`/progress`) is the landing page; `/` and unknown paths show it.
-- **Questions** (`/questions`) tabs: Your list, All questions, My questions, Sets, Paper LBO
-  (`src/components/questions/QuestionBank.tsx:612-629`). A question page reveals the ideal answer
-  and key points, holds the student's Mastered, Weak and Star tags, and opens a drill beside it.
-- **AI Coach** (`/coach`) opens on a Chat | Study switch (`src/components/coach/CoachSwitch.tsx:5-8`).
+- **Sidebar** (`src/data/nav.ts`): Home, Questions, AI Coach, Resume Builder, Networking, Books (an
+  empty library in this release). Below them: New conversation, Search (also ⌘K / Ctrl+K,
+  `src/App.tsx`), Pinned and History (`src/components/sidebar/Sidebar.test.tsx`). History lists
+  drill sets (Target icon), study sessions (BookOpen), mock interviews and chats, newest first.
+- **Every view has a URL** (`src/lib/routes.ts`), so reload, Back and shared links work. Home
+  (`/home`) is the landing page; `/` and unknown paths show it, and `/progress`, `/report-card`
+  and `/focus-areas` links (with anything after them) redirect there.
+- **Home** (`/home`, `src/components/home/Home.tsx`): one screen, as the user decided on 2026-10-17
+  ("without sliding you can see everything"). The top row has Practice streak (the last seven days
+  as dated tiles, the flame, Best; derived from `src/data/activity.ts` practice days), This week
+  (the weekly goal, the interview date and the study plan line), Your level (the Intern to
+  Managing Director ladder, stages done, what is left to the goal) and Achievements (earned count,
+  the latest three, View all). Then Up next, four numbers (questions drilled, questions nailed,
+  study sessions completed, mock interviews passed, each opening what it counts) and Your path as a
+  strip of five stages. Below: Jump back in (Core or Depth sets and study sessions part-done, then
+  starred questions), Weak spots (each concept with Learn, or Test yourself once learned), Mock
+  interviews (history), Score trend (12 weeks, in bands) and By topic. The year heatmap is gone.
+  - **Up next** is the AI's pick (`POST /api/plan/next`, `server/nextStep.ts`) among the unfinished
+    items of the path stage the student is on, sent with the student model. The first unfinished
+    item is the fallback with no key, a failed or invalid reply, and while the AI is asked. The
+    pick is cached in the browser for a day (ten minutes if the AI wasn't available).
+  - **Your path** (`/home/path`, `src/data/path.ts`): five stages in a suggested order: Your Story,
+    Core Technicals, Depth, Behavioral Stories, Mock Interviews. They split the readiness rule
+    exactly (below), so every stage done is ready. Each has a checklist (`stageItems`); an item
+    opens the sealed drill (or mock setup) it counts. Only the current stage starts open; the others
+    fold to one line.
+  - **Achievements** (`/home/achievements`, `src/data/badges.ts`): milestones worked out from saved
+    progress, recorded the first time they pass (`progress.badges`) and never taken back. They never
+    feed readiness. `BadgeWatcher` loads the checks lazily and shows one toast, which opens the list.
+- **Questions** (`/questions`): browse by topic, with multi-select filters (Frequency, Difficulty,
+  Score, your tags; options within a filter add up) and the topics as one segmented row by short
+  name (`src/components/home/ChapterTabs.tsx`). All questions hides the questions never asked for
+  the role until "Show Them" (`outside=1`). Tabs: All questions, My questions, Sets, Paper LBO
+  (`src/components/questions/QuestionBank.tsx`). A question page reveals the ideal answer and key
+  points, holds the student's Mastered, Weak and Star tags, and opens a drill beside it.
+  - Sealed drills have their data: `?set=<kind>[:<topic>[:<lesson>]]&from=<path>` in
+    `src/lib/routes.ts` (core, depth, redo, lesson, extra, starred, story, stories), the sets in
+    `src/data/drillOrder.ts` (Core = always asked, Depth = often asked, Redo Shaky) and a frozen
+    order per browser tab in `sessionStorage` (`src/lib/run.ts`), so answering never reshuffles the
+    set. **[Placeholder: Drills tab and sealed drills (Drills tab, sealed-drill UI, Brain
+    Teasers tab, rounded rows, fixed question card and note panel): in progress.]**
+- **AI Coach** (`/coach`) opens on a Chat | Study switch (`src/components/coach/CoachSwitch.tsx`).
   Chat is the embedded Coach (`/ask`); Study starts a study session (`/sessions/<id>`) or a mock
   interview's setup (`/mock-interviews/new`).
-- **Progress**: Recommended next step, This week (weekly goal, interview date, the study plan),
-  Your level, By topic, Weak spots, Score trend, Mock interviews.
-- **Role**: six roles (`src/data/curriculum.ts:78-85`), Investment Banking by default
+- **Role**: six roles (`src/data/curriculum.ts`), Investment Banking by default
   (`src/lib/role.ts`). One setting for the whole app. There is no depth setting: the prep is always
   the role's always- and often-asked questions.
 
@@ -39,20 +74,45 @@ How the practice works:
 - **Drill**: one question, answered aloud or typed. A strong complete answer is scored at once; a
   partial one gets one coaching pointer and one scored retry; a fragment is asked again for the
   whole answer; a non-answer is re-asked in another wording, then taught and scored at most 4/10
-  (`src/data/drill.ts:60`). Each key point is covered (1), partly covered (0.5) or missed; the
-  verdict is `ready` at 85% of the credit, `almost` at 50%, else `needs-work`
-  (`src/data/drill.ts:105-111`). Scores are out of 10.
+  (`src/data/drill.ts`). Each key point is covered (1), partly covered (0.5) or missed; the
+  verdict is `ready` at 85% of the credit, `almost` at 50%, else `needs-work`. The AI also judges
+  delivery (how the answer was built against the question's framework); a delivery fail caps a
+  score at 9, so Nailed It needs both content and delivery. Rule-scored drills have no delivery
+  verdict.
+- **Bands.** A score is 0 to 10 underneath (`outOf10`) but students see bands, never numbers
+  (`bandOf`, `src/data/questionMeta.ts`): Shaky 0-6, Almost There 7-9, Nailed It 10, Not Drilled
+  before a first try. The one number shown is a mock interview's average (below).
 - **Study session**: a tutor teaches a session's concepts one at a time and marks each
-  understood or shaky with a quick check. Conversations are saved and can be resumed.
-- **Mock interview**: a coordinator sets it up (question mix, topics, length, difficulty, source; `src/data/mock.ts:24-34`); the
-  interviewer asks without coaching; results come at the end and every answer counts like a drill.
-  The per-role catalog is `src/data/mockCatalog.ts`.
-- **Level** (`src/data/readiness.ts:7-36`): coverage (share of the list's always- and
-  usually-asked questions practiced) and strength (average latest score). Intern, then Analyst
+  understood or shaky with a quick check. Conversations are saved and can be resumed. When the AI
+  can't be reached the tutor says so (`TUTOR_OFFLINE`, `src/data/sessions.ts`); there are no canned
+  stock replies.
+- **Mock interview**: a coordinator sets it up (question mix, topics, length, difficulty, source;
+  `src/data/mock.ts`); the interviewer asks without coaching; results come at the end and every
+  answer counts like a drill. The per-role catalog is `src/data/mockCatalog.ts`.
+  - **Formats**: standard interviews, plus Coffee chat (four fixed questions with a friendly
+    analyst) and Resume story (the resume walkthrough alone, always with a follow-up)
+    (`FORMATS` in `src/data/mock.ts`).
+  - **Pressure** (`src/components/mock/InterviewRunner.tsx`): an answer clock (90 s in a Coffee chat,
+    else 120 s) that turns amber past three quarters and red past the limit; an answer that runs well
+    past it (by the clock when spoken, by length when typed) counts as a delivery fail. At Advanced
+    difficulty, and at Adaptive once past the easy questions, the interviewer follows up; the
+    follow-up answer re-scores the question and only ever raises it.
+  - **Results**: each question shows a band. A mock's average shows as a number out of 10 on its
+    results page and in the break between Superday rounds; its cards (`MockHome`, "Last: Almost
+    There") and Home's history show bands.
+  - **Passing** (`src/data/behavioral.ts`): finished, at least 4 answers, at least 75% Almost There
+    or better, and none of the role's always-asked questions Shaky. Three kinds count toward
+    Ready: behavioral, technical and final round (the Superday for Investment Banking). A card
+    also shows its pass status.
+- **Level** (`src/data/readiness.ts`): coverage (share of the prep's always- and often-asked
+  technical questions practiced) and strength (average latest score). Intern, then Analyst
   (25%, 6+), Associate (60%, 7.5+). Managing Director needs every always-asked question practiced
-  with none under 5, 90% of the usually-asked ones, an average of 8.5+. Rarely-asked questions
+  with none Shaky, 90% of the often-asked ones, an average of 8.5+. Rarely-asked questions
   don't count. Levels name practice, never interview readiness.
-- **Weak spot** (`src/data/focus.ts:64-91`): a concept missed in two or more different questions,
+- **Ready** is Technical at Managing Director plus the Behavioral milestones (`behavioral.ts`: Your
+  Story's questions, the four stories, the role's signature piece, the three mocks passed). The five
+  path stages split exactly that rule.
+- **Weak spot** (`src/data/focus.ts`): a concept missed in two or more different questions,
   needed taught, or left shaky in a study session; two hits in a row clear it.
 
 ## Content and data model
@@ -63,26 +123,29 @@ Role ──rating per question──▶ Question ──tests──▶ Concept �
 ```
 
 Importance flows down from the question's rating (concepts and sessions derive theirs,
-`src/data/relevance.ts:70-99`); weakness flows up from drills (`src/data/focus.ts`). All of it is
+`src/data/relevance.ts`); weakness flows up from drills (`src/data/focus.ts`). All of it is
 in `src/data/`:
 
 | Path                         | Holds                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `questions/`, `variants/`    | 1,852 questions in 10 topics and 26 section files (`src/data/questionData.test.ts:40`). A `variants/` file is the reviewed version of its section and replaces it at build time (`scripts/question-data.mjs:32-46`). Locked: never edit.                                                                                                                                                                                                                      |
+| `questions/`, `variants/`    | 1,852 questions in 10 topics and 26 section files (`src/data/questionData.test.ts`). A `variants/` file is the reviewed version of its section and replaces it at build time (`scripts/question-data.mjs:32-46`). Locked: never edit.                                                                                                                                                                                                                         |
 | `askTiers/`                  | One file per topic, keyed by question number: `{ tiers: { <role>: always \| usually \| sometimes \| never }, why }`. Only `tiers` reaches the browser (`scripts/question-data.mjs:51-59`).                                                                                                                                                                                                                                                                    |
 | `concepts/`                  | Per topic: `concepts` (1,026 in all), `tags` (each question's scored key points mapped to concepts) and `syllabus` (each study session's concept list).                                                                                                                                                                                                                                                                                                       |
 | `chapters/`, `curriculum.ts` | The 107 study sessions in 26 sections; topics, roles and each topic's priority per role, from the Red Book.                                                                                                                                                                                                                                                                                                                                                   |
 | `placement/`                 | Per section, keyed by question number: `{ quick, seconds }`. `quick`: answerable aloud in about 2 minutes and scored on its key points (`src/data/placement.ts:11-13`); `seconds` (30 to 120) is unused. Only the `quick` numbers reach the browser (`scripts/question-data.mjs:60-66`). New questions are labelled by the same rule, which also excludes anything needing paper, Excel or a personal story, with a blind second pass on a random 10% sample. |
-| `progress.ts`                | Everything the student has done, in `localStorage['question-progress']` (`src/data/progress.ts:176`): stars, tags, drills, study sessions and conversations, mocks, `placement`, `plan`, notes, own questions, sets.                                                                                                                                                                                                                                          |
+| `progress.ts`                | Everything the student has done, in `localStorage['question-progress']` (version 2): stars, tags, drills, study sessions and conversations, mocks, `placement`, `plan`, notes, own questions, sets, `badges` and `games`. On read, the saved work of the 252 merged questions moves to the question kept.                                                                                                                                                     |
+| `merged.json`                | `{ ids, numbers }`, 252 each: the old ID and number of every merged question and the question it was merged into. Cumulative; a key is never a live ID.                                                                                                                                                                                                                                                                                                       |
 
-- **A question** (`src/data/questionMeta.ts:5-28`) has a permanent number (`ACC-12`), its study
+- **A question** (`src/data/questionMeta.ts`) has a permanent number (`ACC-12`), its study
   session(s), the question, an ideal answer written as speech, 3-4 key points (a last "Watch out:"
   point is a trap, not scored), an optional framework and coach tip, a difficulty, other wordings
   (`variants`) and the numbers of merged duplicates (`aliases`).
 - **Ratings** show as Always, Often and Rarely asked (stored as `always`, `usually`, `sometimes`;
-  `src/data/questionMeta.ts:40-45`). Your list, readiness and the plan are the always- and
+  `src/data/questionMeta.ts`). The prep, readiness, the path and the plan are the always- and
   often-asked questions; rarely-asked ones are extra practice under All questions (Frequency
-  filter), and never-asked ones are on no list (`src/data/relevance.ts`). Counts at this commit (Scott's 2026-10-14 retag):
+  filter), and never-asked ones are on no list and are hidden on All questions until "Show Them"
+  (`src/data/relevance.ts`). Counts at this commit (Scott's 2026-10-14 retag, agent-written and
+  not yet instructor-reviewed; `docs/TIER_REVIEW.md`):
 
   | Role                         | Always | Often | Rarely | Never |
   | ---------------------------- | -----: | ----: | -----: | ----: |
@@ -94,23 +157,23 @@ in `src/data/`:
   | Sales & Trading              |     33 |    94 |    126 | 1,599 |
 
 - **Other browser storage**: `role` (`src/lib/role.ts`; the retired `depth` key is removed on load), Coach chats in
-  IndexedDB `wspCoach.v1` (`src/data/coachChats.ts:8`). Progress export, import and reset are the
-  only data controls (`src/components/report/ProgressMenu.tsx`).
+  IndexedDB `wspCoach.v1` (`src/data/coachChats.ts:8`). Export, import and reset of the saved progress are
+  the only data controls (Home's data menu, `src/components/report/ProgressMenu.tsx`).
 - **Demo progress** (`src/data/demo.ts`): the sidebar's flask menu loads a made-up student for
   reviewers; it is hidden when built with `VITE_HIDE_DEMO=true`.
 
 ## Placement test and plan
 
 A test shows what the student gets right for their role; DeepSeek turns that and their interview
-date into a week-by-week plan, shown in Progress's existing panels.
+date into a week-by-week plan that schedules the path to ready, shown in Home's This week card.
 
-**Entry.** Once an interview date is set (Progress, This week, Edit goals) and there is no test for
-the current role, the Recommended next step offers "Take the placement test" (an unfinished mock or
-study session still comes first; `src/data/nextStep.ts:95-143`). Changing the date or the weekly
-goal rebuilds the plan from the same results. A plan applies only to its role and date and only
-until that date (`src/data/plan.ts:269-276`).
+**Entry.** Once an interview date is set (Home, This week, Edit goals) and there is no test for the
+current role, the plan line under the date offers "Plan it: take the placement test"
+(`src/components/report/StudyPlan.tsx`); after the test, "Plan the days to your interview". Changing
+the role, bank, date or weekly goal rebuilds the plan from the same results. A plan applies only to
+its role and date and only until that date (`planApplies`, `src/data/plan.ts`).
 
-**The test** (`src/data/placement.ts`, at `/progress/test`):
+**The test** (`src/data/placement.ts`, at `/home/test`):
 
 - 50 questions (`TEST_SIZE`) from the role's list (always- and often-asked), only `quick` placement items. Each topic
   gets a share in proportion to its list (always-asked counted double), at least 2; about two
@@ -124,36 +187,53 @@ until that date (`src/data/plan.ts:269-276`).
   `recordDrill`, so level, practice and Weak spots see it; the test itself is the `placement`
   field of the progress object.
 
-**The plan** (`src/data/plan.ts`, `src/data/planSchema.ts`, `server/plan.ts`):
+**The plan** (`src/data/plan.ts`, `src/data/planSchema.ts`, `server/plan.ts`) schedules the path:
 
 - The browser builds the request: test results by topic, today and the interview date, the bank,
-  the weekly goal (10, 20, 30 or 50, `src/data/planSchema.ts:5`), the list's questions not
-  already at 8+, and the study sessions that teach the student's weak concepts.
+  the weekly goal (10, 20, 30 or 50, `WEEKLY_GOALS` in `src/data/planSchema.ts`), the path's
+  questions still to do, each tagged with its `stage` (Your Story and Behavioral Stories until
+  Nailed It, Core and Depth until 8+), the mock interviews not yet passed, the study sessions
+  that teach the student's weak concepts, and the student model.
 - `POST /api/plan` asks DeepSeek expert (temperature 0, thinking off, one JSON object, inputs sent
-  as untrusted data) with a 75 s budget (`server/deepseek.ts:95`); the browser gives up at 80 s.
-- The reply is `{ summary, weeks: [{ focus, sessions, questions }] }` and is rejected unless
-  (`src/data/planSchema.ts:109-143`): one week per 7 days left (1 to 12); every ID in it was
-  offered and appears at most once; each week fits the weekly goal; no usually-asked question comes
-  in a week before an always-asked or missed one. The server also checks every offered ID is real
-  (`server/plan.ts:37-43`); the browser checks again before saving.
-- Fallback (no key, the standalone HTML, an error, a timeout or a rejected reply): a rule-based plan
-  of the same shape (`src/data/plan.ts:74-123`), labelled "planned by rules (the AI planner wasn't
-  available)": weak-concept sessions first, then the test's wrong and partly right questions,
-  untested always-asked ones (weakest topic first), always-asked ones under 8, then usually-asked;
-  with more than one week, the last ends with a mock interview. The app, not the AI, says when the
-  weekly goal can't fit the always-asked and missed questions and which goal would.
-- Saved as `plan` on the progress object, with its role and date.
+  as untrusted data, a reply that breaks a rule retried once) with a 75 s budget
+  (`server/deepseek.ts`); the browser gives up at 80 s.
+- The reply is `{ summary, weeks: [{ focus, sessions, questions, mocks }] }` and is rejected unless
+  (`checkPlan`, `src/data/planSchema.ts`): one week per 7 days left (1 to 12); every ID and mock
+  kind in it was offered and appears at most once; each week fits 2 sessions and the weekly goal's
+  questions; and the path's order holds:
+  - every Your Story question is in week 1 or 2;
+  - no often-asked (Depth) question comes in a week before the last week with a Core or missed
+    question;
+  - the behavioral mock is no earlier than the last week with a Your Story or Behavioral Stories
+    question, the technical mock no earlier than the last week with a Core question, and the final
+    round only in the last week.
 
-**Where it shows.** Recommended next step: the plan's next unfinished item; with a key,
-`POST /api/plan/next` lets the expert model pick one of the app's candidate steps and say why
-(`server/nextStep.ts`). This week: "View plan" opens this week's items, the weeks ahead, Update plan
-and Retake the test (`src/components/report/StudyPlan.tsx`).
+  The server also checks every offered ID is real (`offersOnlyReal`, `server/plan.ts`); the browser
+  checks again before saving.
+
+- Fallback (no key, the standalone HTML, an error, a timeout or a rejected reply): a rule-based plan
+  of the same shape (`rulePlan`, `src/data/plan.ts`), labelled "planned by rules (the AI planner
+  wasn't available)", in the path's order: Your Story questions (weeks 1 and 2 only), the test's
+  wrong then partly right questions, untested Core questions (weakest topic first), Core ones under
+  8, Behavioral Stories, and last Depth. Each week starts with up to two study sessions for weak
+  concepts, and each mock follows the questions it comes after (the final round in the last week).
+  The app, not the AI, says when the weekly goal can't fit the Your Story, Core, Behavioral
+  Stories and missed questions, and which goal would.
+- Saved as `plan` on the progress object, with its role and date. A plan that lists a question no
+  longer on the path (its rating changed, or it was merged) shows "Plan out of date" with a Rebuild
+  button (`planStale`).
+
+**Where it shows.** Home's This week card: the plan's current week and "View plan", which opens
+this week's items, the weeks ahead, Update plan and Retake the test
+(`src/components/report/StudyPlan.tsx`, `/home?plan`). Up next on Home picks from the path's items
+(above), not from the plan; the plan feeds the student model's `studyPlan` line, which every AI
+turn carries.
 
 ## AI and voice
 
 | Provider          | Used for                                                                                                                                  | Where                                                                 |
 | ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| DeepSeek          | All text AI: drills (`deepseek-v4-flash`, or `DRILL_MODEL`), study sessions, mocks, plan, next step and the QA agents (`deepseek-v4-pro`) | `server/deepseek.ts:13`, `server/drill.ts:84`, `qa/agents.ts:8`       |
+| DeepSeek          | All text AI: drills (`deepseek-v4-flash`, or `DRILL_MODEL`), study sessions, mocks, plan, next step and the QA agents (`deepseek-v4-pro`) | `server/deepseek.ts`, `server/drill.ts`, `qa/agents.ts`               |
 | DeepSeek (Coach)  | The embedded Coach's chat, including a flash call that decides whether a turn needs web search                                            | `runtime/coach/scripts/deepseek-coach.mjs`, `coach/README.md`         |
 | DeepSeek (Resume) | Resume AI, contact details masked                                                                                                         | `runtime/resume/ai_service.py`, `runtime/resume/ai_privacy.py`        |
 | OpenAI GPT-Live   | Live voice (`gpt-live-1`)                                                                                                                 | `resume-builder/live_voice.py`                                        |
@@ -162,12 +242,28 @@ and Retake the test (`src/components/report/StudyPlan.tsx`).
 | Brave Search      | Coach web search                                                                                                                          | `runtime/coach/scripts/coach-web-search.mjs`                          |
 
 - **One checked JSON reply.** Every Interview API turn asks for one JSON object, checks it, retries
-  once with a reminder, then throws so the caller falls back (`server/deepseek.ts:4-8`). Drill,
-  study, mock and next-step turns have 28 s (`server/deepseek.ts:177`); the plan has 75 s. The app,
-  not the AI, controls the flow (for example, at most one retry in a drill).
-- **Fallbacks.** Without a key: drills score by matching key terms, study sessions and mocks use
-  scripted replies and rule-based scoring, the plan is built by rules, and speech uses the
-  browser's voice. The app never uses Anthropic API keys.
+  once with a reminder, then throws so the caller falls back (`server/deepseek.ts`). Drill,
+  study, mock and next-step turns have 28 s; the plan has 75 s. The app, not the AI, controls the
+  flow (for example, at most one retry in a drill).
+- **The student model** (`src/data/learner.ts` `learnerModel`, `src/data/learnerSchema.ts`,
+  `server/learner.ts`, `src/lib/withLearner.ts`): one compact picture of the student, sent with
+  every AI turn: the study tutor and drill coach, the mock interviewer, Up next (`/api/plan/next`)
+  and the week plan; the AI Coach's context (`src/lib/coachContext.ts`, up to 3,000 characters)
+  builds on it too. It holds the role, interview date and weekly goal, questions drilled by band,
+  the path's stages, topics, weak concepts, study sessions, mocks, streak, the plan's current week,
+  the placement test and recent activity. It is built from saved progress when the request leaves
+  (and left out if it can't load), never stored, and is bands and counts, never scores. The server
+  accepts it only as plain JSON of at most 8,000 characters nested at most 5 deep
+  (`checkLearner`); the builder keeps it under 6,000. It goes into each prompt as untrusted data
+  that tailors the reply: it never changes scoring, and the AI is told never to mention it.
+  Progress stays in the browser; there is no server-side store and there are no accounts. It is the
+  first step toward one AI that knows each student, tailors which questions come up more often and
+  recommends courses.
+- **Fallbacks.** Without a key: drills and mock interviews score by matching key terms (mocks with
+  scripted interviewer lines), the plan is built by rules, Up next is the first unfinished item,
+  speech uses the browser's voice, and the study tutor says it can't reach the AI instead of
+  replying. The app never uses Anthropic API keys. Locally, `npm run dev` reads
+  `DEEPSEEK_API_KEY` from a git-ignored `.env` (see `.env.example`).
 - **Keys stay on the server.** Only live-voice audio goes from the browser straight to OpenAI, over
   a session the gateway opens.
 - **Resume's model name differs on purpose.** Resume sends page images to DeepSeek's `/responses`
@@ -260,7 +356,7 @@ plus `/api/drill/status` and `/api/voice/status` (`server/http.ts:14-25`). In de
 ## Local workspace and ports
 
 `Start WSP Workspace.command` (or `npm run start:workspace`) starts whatever is missing without
-replacing running processes, then opens `/progress` (`resume-builder/launch.py:159-193`). It needs
+replacing running processes, then opens `/home` (`resume-builder/launch.py:159-193`). It needs
 `uv`, `node` 22 and `npm` on PATH; the first launch installs the Resume engine's dependencies into
 the ignored `.workspace-runtime/`.
 
@@ -517,6 +613,10 @@ cap, and where, is R:
 | Google Fonts                                                                       | Visitor IP and user agent on page load                                                                                                                                                                                                | `index.html:10-13`                                                                                                                                               | none                                                                                                                                                        | C                                                                                                                                                                                                                                      |
 | Report a problem: `/coach-api/question-reports` to `WSP_QUESTION_REPORTS_UPSTREAM` | Question number, reason, note (up to 500 characters), a random pseudonym                                                                                                                                                              | `resume-builder/server.py:663-665`; `src/components/questions/ReportProblem.tsx:19-21`, `src/components/questions/ReportProblem.tsx:66`                          | `localStorage['wsp-report-pseudonym']`                                                                                                                      | The gateway forwards only allowlisted headers (`resume-builder/server.py:575`); the Coach sets `x-forwarded-for` to its socket peer, the gateway's loopback address (`runtime/coach/scripts/serve-dist.mjs:288`). Upstream retention C |
 
+The student model (`src/data/learner.ts`) goes to DeepSeek with every Interview API turn: bands,
+counts, dates and recent activity, no name, scores or contact details. The Coach's chat request
+carries a larger context built on it, with the student's name and bank.
+
 Server logs: one JSON line per API request (id, route, status, ms, provider), never bodies,
 queries or documents (`resume-builder/server.py:414-422`). Render's log retention: R.
 
@@ -595,7 +695,7 @@ resume-builder -p 'test_*.py'`. Interview API: `node scripts/check-api.mjs`. Sma
 | U2   | First-interaction AI notice in drills, mock interviews and study sessions                                   |
 | U3   | Microphone explanation before the prompt, naming Google, OpenAI and Gemini                                  |
 | U4   | Notice in Report a problem; correct the "Private to you" note copy                                          |
-| U5   | Erase all local data, storage-full notice and history caps (only Progress reset exists)                     |
+| U5   | Erase all local data, storage-full notice and history caps (only the progress reset exists)                 |
 | U6   | Crash, offline, not-found and `<noscript>` states                                                           |
 | U7   | Skip link and accessibility statement                                                                       |
 | U8   | `VITE_HIDE_DEMO=true` in the image build, so the demo menu is hidden                                        |
