@@ -5,7 +5,6 @@ import { LiveVoiceView } from '@/components/shared/LiveVoice'
 import { shown, useLiveComposer } from '@/lib/liveVoice'
 import { CoachMark } from '@/components/shared/CoachMark'
 import { RolePicker } from '@/components/shared/RolePicker'
-import { Skeleton } from '@/components/shared/Skeleton'
 import { matchingLessons } from '@/data/sessions'
 import { openCoach, TOO_LARGE, tooLarge } from '@/lib/coachBridge'
 import {
@@ -187,15 +186,7 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
               </ActionList>
             ) : (
               <div>
-                <Suspense
-                  fallback={
-                    <Skeleton
-                      label="Loading sessions"
-                      bars={['ml-3.5 h-4 w-28', 'mt-2 h-12', 'mt-1 h-12', 'mt-1 h-12']}
-                      className="mb-2.5"
-                    />
-                  }
-                >
+                <Suspense fallback={null}>
                   {/* While dictating, the list waits for the words to settle. */}
                   <JumpBackIn
                     key={type}
