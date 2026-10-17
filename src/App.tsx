@@ -13,7 +13,6 @@ import { RolePicker } from '@/components/shared/RolePicker'
 import { ResumeBuilder } from '@/components/resume/ResumeBuilder'
 import { ListSearch } from '@/components/shared/ListSearch'
 import { SearchDialog } from '@/components/search/SearchDialog'
-import { Skeleton } from '@/components/shared/Skeleton'
 import { SessionView } from '@/components/session/SessionView'
 import { Sidebar } from '@/components/sidebar/Sidebar'
 import { CURRICULA, type Chapter } from '@/data/curriculum'
@@ -52,6 +51,9 @@ const prefetch = () =>
     void import('@/data/demo')
     void import('@/components/questions/QuestionBank')
     void import('@/components/mock/MockInterviews')
+    void import('@/components/mock/MockHome')
+    void import('@/components/coach/SessionLists')
+    void import('@/components/report/ReportCard')
   })
 if (typeof window !== 'undefined')
   window.addEventListener('load', () => (window.requestIdleCallback ?? setTimeout)(prefetch))
@@ -202,17 +204,7 @@ export default function App() {
             hidden={page !== 'mock-interviews'}
             inert={page !== 'mock-interviews'}
           >
-            <Suspense
-              fallback={
-                !mockHome && (
-                  <Skeleton
-                    label="Loading questions"
-                    className="mx-auto max-w-[820px] pt-3"
-                    bars={['h-8 w-60', 'mt-8 h-6 w-3/4', 'mt-3 h-6 w-1/2']}
-                  />
-                )
-              }
-            >
+            <Suspense fallback={null}>
               <MockInterviews active={page === 'mock-interviews'} />
             </Suspense>
           </div>
@@ -244,48 +236,16 @@ export default function App() {
             onOpenLesson={openLesson}
           />
         ) : page === 'question-bank' || page === 'paper-lbo' ? (
-          <Suspense
-            fallback={
-              <Skeleton
-                label="Loading questions"
-                className="mx-auto max-w-[1120px] pt-[47px]"
-                bars={[
-                  'h-9 w-64',
-                  'mt-8 h-8 w-56',
-                  'mt-5 h-10',
-                  'mt-5 h-16',
-                  'mt-2 h-16',
-                  'mt-2 h-16',
-                  'mt-2 h-16',
-                ]}
-              />
-            }
-          >
+          <Suspense fallback={null}>
             <QuestionBank onOpenLesson={openLesson} />
           </Suspense>
         ) : page === 'report-card' ? (
-          <Suspense
-            fallback={
-              <Skeleton
-                label="Loading progress"
-                className="mx-auto max-w-[1024px] pt-10"
-                bars={['h-8 w-44', 'mt-8 h-60', 'mt-8 h-44']}
-              />
-            }
-          >
+          <Suspense fallback={null}>
             <ReportCard />
           </Suspense>
         ) : page === 'mock-interviews' ? (
           mockHome && (
-            <Suspense
-              fallback={
-                <Skeleton
-                  label="Loading interviews"
-                  className="mx-auto max-w-[1024px] pt-3"
-                  bars={['h-8 w-60', 'mt-4 h-10 w-48', 'mt-6 h-28', 'mt-3 h-28', 'mt-3 h-28']}
-                />
-              }
-            >
+            <Suspense fallback={null}>
               <MockHome />
             </Suspense>
           )
@@ -308,20 +268,7 @@ export default function App() {
                 library below. */}
             {!query.trim() && !statusFilter && (
               <div>
-                <Suspense
-                  fallback={
-                    <Skeleton
-                      label="Loading sessions"
-                      bars={[
-                        'mt-10 h-4 w-48',
-                        'mt-2.5 h-14',
-                        'mt-1 h-14',
-                        'mt-7 h-4 w-56',
-                        'mt-2.5 h-24',
-                      ]}
-                    />
-                  }
-                >
+                <Suspense fallback={null}>
                   <SessionsOverview onOpenLesson={openLesson} />
                 </Suspense>
               </div>
