@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 
 import { CHAPTERS, type Chapter } from './curriculum'
 import { outOf10, type Delivery, type PointResult, type Verdict } from './drill'
-import type { PlanReply } from './planSchema'
+import { PLAN_MOCKS, type PlanReply } from './planSchema'
 import {
   DIFFICULTIES,
   bandOf,
@@ -378,10 +378,20 @@ const studyPlan = (raw: unknown): raw is StudyPlan => {
     x.weeks.length > 0 &&
     list(x.weeks, (v) => {
       const w = record(v)
-      return string(w.focus) && strings(w.sessions) && strings(w.questions)
+      return (
+        string(w.focus) &&
+        strings(w.sessions) &&
+        strings(w.questions) &&
+        // Plans saved before mocks were scheduled have none.
+        optional(w.mocks, (m) => list(m, (k) => (PLAN_MOCKS as readonly unknown[]).includes(k)))
+      )
     })
   )
 }
+const withMocks = (p: StudyPlan): StudyPlan => ({
+  ...p,
+  weeks: p.weeks.map((w) => ({ ...w, mocks: w.mocks ?? [] })),
+})
 
 // Questions merged into another (data/merged.json): their saved work moves to the question kept.
 // It runs on every read, so a store, a backup or another tab still on the old ids all catch up,
@@ -486,7 +496,7 @@ function readRaw(saved: Record<string, unknown>): Progress {
     conversations: entries(saved.conversations, conversation),
     mocks: entries(saved.mocks, mock),
     ...(placement(saved.placement) ? { placement: saved.placement } : {}),
-    ...(studyPlan(saved.plan) ? { plan: saved.plan } : {}),
+    ...(studyPlan(saved.plan) ? { plan: withMocks(saved.plan) } : {}),
     notes: readNotes(saved.notes),
     mine: readMine(saved.mine),
     sets: readSets(saved.sets),
