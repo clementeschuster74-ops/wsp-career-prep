@@ -129,9 +129,11 @@ test('the place a drill came from is named for Back', () => {
   expect(placeLabel('/home')).toBe('Home')
   expect(placeLabel('/progress')).toBe('Home')
   expect(placeLabel('/questions?list=drills')).toBe('Drills')
-  expect(placeLabel('/questions')).toBe('Your list')
-  expect(placeLabel('/questions?list=yours&topic=ma')).toBe('Your list')
+  expect(placeLabel('/questions')).toBe('Drills')
+  expect(placeLabel('/questions?list=yours&topic=ma')).toBe('All questions')
   expect(placeLabel('/questions?topic=ma')).toBe('All questions')
+  expect(placeLabel('/questions?list=teasers')).toBe('Brain Teasers')
+  expect(placeLabel('/sessions/acc-fs-1')).toBe('Study session')
   expect(placeLabel(null)).toBe('Questions')
 })
 

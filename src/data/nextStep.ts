@@ -40,7 +40,7 @@ export function topicAction(t: TopicGrade, coach = false): Action | null {
       [...questions].sort((a, b) =>
         a.number.localeCompare(b.number, undefined, { numeric: true }),
       )[0]
-    const view = { ...ALL, yours: true, topic: t.topic, ...patch }
+    const view: QuestionView = { ...ALL, tiers: ['always', 'usually'], topic: t.topic, ...patch }
     return {
       label,
       reason,

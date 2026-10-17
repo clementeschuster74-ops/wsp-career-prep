@@ -44,10 +44,10 @@ export function ByTopic({ topics, className }: { topics: TopicGrade[]; className
 // being cut off.
 const TOPIC_COLUMNS = 'grid grid-cols-[minmax(9rem,1fr)_132px_92px_minmax(104px,0.5fr)_10rem] gap-4'
 
-// A topic on the list, opening it on Your list. The level, with how many of its always- and
-// usually-asked questions you've practiced and how many of its concepts you understand, your
-// average on them, then one thing to do: whichever of practicing more or scoring higher is holding
-// the topic back, opening Your list on just those questions.
+// A topic on the list, opening its always- and often-asked questions in All questions. The level,
+// with how many of them you've practiced and how many of its concepts you understand, your average
+// on them, then one thing to do: whichever of practicing more or scoring higher is holding the
+// topic back, opening just those questions.
 function TopicRow({ grade: t }: { grade: TopicGrade }) {
   const progress = useProgress()
   const action = topicAction(t)
@@ -75,7 +75,9 @@ function TopicRow({ grade: t }: { grade: TopicGrade }) {
       >
         <button
           type="button"
-          onClick={() => navigate(questionsUrl({ ...ALL, yours: true, topic: t.topic }))}
+          onClick={() =>
+            navigate(questionsUrl({ ...ALL, tiers: ['always', 'usually'], topic: t.topic }))
+          }
           className="min-w-0 text-left text-[14px] font-medium break-words text-ink-strong after:absolute after:inset-0"
         >
           {t.topic}
