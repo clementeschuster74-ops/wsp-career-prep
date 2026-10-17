@@ -14,10 +14,11 @@ const string = { type: 'string' }
 const boolean = { type: 'boolean' }
 const choice = (values: readonly string[]): ReplySchema => ({ type: 'string', enum: values })
 const array = (items: ReplySchema): ReplySchema => ({ type: 'array', items })
-const object = (properties: Record<string, ReplySchema>): ReplySchema => ({
+// Every property is required unless named in `optional`.
+const object = (properties: Record<string, ReplySchema>, optional: string[] = []): ReplySchema => ({
   type: 'object',
   properties,
-  required: Object.keys(properties),
+  required: Object.keys(properties).filter((key) => !optional.includes(key)),
   additionalProperties: false,
 })
 const results = (count: number) => ({
@@ -27,23 +28,28 @@ const results = (count: number) => ({
   items: choice(['hit', 'partial', 'missed']),
 })
 export const drillAttemptReply = (fragmentable: boolean, count: number) =>
-  object({
-    quality: choice([
-      'strong',
-      'partial',
-      'wrong',
-      'non_answer',
-      ...(fragmentable ? ['fragment'] : []),
-    ]),
-    results: results(count),
-    notes: { type: 'array', minItems: count, maxItems: count, items: string },
-    fell_into_trap: boolean,
-    takeaway: string,
-    missed: array(string),
-    delivery: choice(['pass', 'fail']),
-    delivery_note: string,
-    reply: string,
-  })
+  object(
+    {
+      quality: choice([
+        'strong',
+        'partial',
+        'wrong',
+        'non_answer',
+        ...(fragmentable ? ['fragment'] : []),
+      ]),
+      results: results(count),
+      notes: { type: 'array', minItems: count, maxItems: count, items: string },
+      fell_into_trap: boolean,
+      takeaway: string,
+      missed: array(string),
+      delivery: choice(['pass', 'fail']),
+      delivery_note: string,
+      reply: string,
+      // Asked for, but a reply without them still scores on content (no delivery cap) rather than
+      // falling back to the rules.
+    },
+    ['delivery', 'delivery_note'],
+  )
 export const drillExplainReply = object({ explanation: string })
 export const drillChatReply = object({ reply: string, off_topic: boolean, wants_retry: boolean })
 // For the model, each mark also says whether the tutor had to correct or explain the concept; the
