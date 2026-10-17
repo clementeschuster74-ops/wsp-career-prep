@@ -45,7 +45,7 @@ import {
   type DrillRecord,
   type MyQuestion,
 } from '@/data/progress'
-import { TAGS, bandLabel, bandOf, type ScoreBand } from '@/data/questionMeta'
+import { SCORE_BANDS, TAGS, bandLabel, bandOf, type ScoreBand } from '@/data/questionMeta'
 import { outOf10 } from '@/data/drill'
 import { DIFFICULTIES, numberOf, type Question } from '@/data/questions'
 import { BEHAVIORAL } from '@/data/mock'
@@ -269,7 +269,7 @@ export function QuestionDetail({
   const markButton = 'flex size-11 items-center justify-center rounded-full transition-colors'
   return (
     <div className="question-detail mx-auto" data-coach={drilling || undefined}>
-      <div className="question-main mx-auto flex min-h-screen w-full min-w-0 flex-col">
+      <div className="question-main mx-auto flex w-full min-w-0 flex-col">
         <div className="flex min-h-14 items-center gap-1 py-1.5">
           <button
             type="button"
@@ -307,22 +307,24 @@ export function QuestionDetail({
           )}
         </div>
 
-        {/* The card reads top to bottom: where it sits, the question, the answer once revealed,
-              the student's actions, then the way through the list. Revealing closes up the space around
-              the question, so the card fits on screen. */}
+        {/* One fixed frame, the same size and place for every question and in every state: where it
+              sits and how the last drill went at the top; the student's actions and the way
+              through the list pinned at the bottom; between them the question, then once revealed
+              the answer, scrolling in place. Nothing here changes the card's size or position. */}
         <article
           aria-labelledby={titleId}
           className="question-card min-w-0 rounded-2xl border border-card-border bg-surface"
         >
-          <div className="flex min-h-11 flex-wrap items-center gap-x-4 text-[13px] text-muted">
-            <nav aria-label="Breadcrumb" className="max-w-full min-w-0">
+          {/* One line whatever the question: the section gives way first, then the topic */}
+          <div className="flex min-h-11 shrink-0 items-center gap-x-4 text-[13px] text-muted">
+            <nav aria-label="Breadcrumb" className="min-w-0">
               <ol className="flex min-w-0 items-center gap-2">
-                <li className="shrink-0">
+                <li className="min-w-0 truncate">
                   {bank ? (
                     <button
                       type="button"
                       onClick={bank.onTopic}
-                      className="flex min-h-11 items-center underline-offset-2 hover:text-ink-strong hover:underline"
+                      className="min-h-11 max-w-full truncate underline-offset-2 hover:text-ink-strong hover:underline"
                     >
                       {chapterOf(x)}
                     </button>
@@ -332,10 +334,10 @@ export function QuestionDetail({
                 </li>
                 {section && (
                   <>
-                    <li aria-hidden="true" className="text-icon-faint">
+                    <li aria-hidden="true" className="text-icon-faint max-[480px]:hidden">
                       /
                     </li>
-                    <li className="min-w-0 truncate" title={section}>
+                    <li className="min-w-0 truncate max-[480px]:hidden" title={section}>
                       {section}
                     </li>
                   </>
@@ -352,108 +354,112 @@ export function QuestionDetail({
               <DifficultyIcon level={x.difficulty} />
               {difficulty}
             </span>
+            {/* How the last drill went: a chip in the row, so it never adds a line */}
+            {band !== 'none' && <LastDrill band={band} record={lastDrill} />}
             <Shortcuts />
           </div>
 
-          <div className="question-stage" data-revealed={revealed || undefined}>
-            <h1
-              ref={titleRef}
-              id={titleId}
-              tabIndex={-1}
-              className="question-title mx-auto max-w-[620px] text-center font-semibold text-ink-strong"
-            >
-              {x.q}
-            </h1>
-            {band !== 'none' && <LastDrill band={band} record={lastDrill} />}
-          </div>
+          {/* What varies scrolls here, fading at its edges; the rest of the card never moves */}
+          <div className="question-body">
+            <div className="question-stage" data-revealed={revealed || undefined}>
+              <h1
+                ref={titleRef}
+                id={titleId}
+                tabIndex={-1}
+                className="question-title mx-auto max-w-[620px] text-center font-semibold text-ink-strong"
+              >
+                {x.q}
+              </h1>
+            </div>
 
-          <div
-            ref={answerRef}
-            id={answerId}
-            className="answer-reveal"
-            data-open={revealed}
-            aria-hidden={!revealed}
-            inert={!revealed}
-          >
-            <div className="answer-reveal-body">
-              <div className="border-t border-card-border py-6">
-                {x.keyPoints && x.keyPoints.length > 0 && <KeyPoints points={x.keyPoints} />}
-                {x.framework && x.framework.length > 0 && <Framework steps={x.framework} />}
-                {x.coachTip && <CoachTip tip={x.coachTip} />}
-                {note && (
-                  <section aria-label="Your note" className="mt-5 max-w-[66ch]">
-                    <h2 className="question-card-label">Your note</h2>
-                    <p className="mt-2 text-[15px] leading-relaxed whitespace-pre-line text-ink">
-                      {note}
-                    </p>
-                  </section>
-                )}
-                <div className="mt-5 flex flex-wrap gap-2">
-                  <ToggleChip
-                    icon={FileText}
-                    label={coaching ? 'How to answer' : 'Full answer'}
-                    open={full}
-                    onToggle={() => setFullFor(full ? null : x.id)}
-                    controls={fullId}
-                  />
-                  {x.variants && x.variants.length > 0 && (
-                    <ToggleChip
-                      icon={MessagesSquare}
-                      label={`${x.variants.length + 1} wordings`}
-                      open={ways}
-                      onToggle={() => setWaysFor(ways ? null : x.id)}
-                      controls={wordingsId}
-                    />
+            <div
+              ref={answerRef}
+              id={answerId}
+              className="answer-reveal"
+              data-open={revealed}
+              aria-hidden={!revealed}
+              inert={!revealed}
+            >
+              <div className="answer-reveal-body">
+                <div className="border-t border-card-border py-6">
+                  {x.keyPoints && x.keyPoints.length > 0 && <KeyPoints points={x.keyPoints} />}
+                  {x.framework && x.framework.length > 0 && <Framework steps={x.framework} />}
+                  {x.coachTip && <CoachTip tip={x.coachTip} />}
+                  {note && (
+                    <section aria-label="Your note" className="mt-5 max-w-[66ch]">
+                      <h2 className="question-card-label">Your note</h2>
+                      <p className="mt-2 text-[15px] leading-relaxed whitespace-pre-line text-ink">
+                        {note}
+                      </p>
+                    </section>
                   )}
-                  {attempts.length > 0 && (
+                  <div className="mt-5 flex flex-wrap gap-2">
                     <ToggleChip
-                      icon={History}
-                      label={`${attempts.length} past ${attempts.length === 1 ? 'attempt' : 'attempts'}`}
-                      open={past}
-                      onToggle={() => setPastFor(past ? null : x.id)}
-                      controls={pastId}
+                      icon={FileText}
+                      label={coaching ? 'How to answer' : 'Full answer'}
+                      open={full}
+                      onToggle={() => setFullFor(full ? null : x.id)}
+                      controls={fullId}
                     />
-                  )}
-                </div>
-                {attempts.length > 0 && (
-                  <div
-                    id={pastId}
-                    className="answer-reveal"
-                    data-open={past}
-                    aria-hidden={!past}
-                    inert={!past}
-                  >
-                    <PastAttempts attempts={attempts} question={x.q} />
+                    {x.variants && x.variants.length > 0 && (
+                      <ToggleChip
+                        icon={MessagesSquare}
+                        label={`${x.variants.length + 1} wordings`}
+                        open={ways}
+                        onToggle={() => setWaysFor(ways ? null : x.id)}
+                        controls={wordingsId}
+                      />
+                    )}
+                    {attempts.length > 0 && (
+                      <ToggleChip
+                        icon={History}
+                        label={`${attempts.length} past ${attempts.length === 1 ? 'attempt' : 'attempts'}`}
+                        open={past}
+                        onToggle={() => setPastFor(past ? null : x.id)}
+                        controls={pastId}
+                      />
+                    )}
                   </div>
-                )}
-                <div
-                  id={fullId}
-                  className="answer-reveal"
-                  data-open={full}
-                  aria-hidden={!full}
-                  inert={!full}
-                >
-                  <section
-                    aria-label={coaching ? 'How to answer' : 'Ideal answer'}
-                    className="answer-reveal-body"
+                  {attempts.length > 0 && (
+                    <div
+                      id={pastId}
+                      className="answer-reveal"
+                      data-open={past}
+                      aria-hidden={!past}
+                      inert={!past}
+                    >
+                      <PastAttempts attempts={attempts} question={x.q} />
+                    </div>
+                  )}
+                  <div
+                    id={fullId}
+                    className="answer-reveal"
+                    data-open={full}
+                    aria-hidden={!full}
+                    inert={!full}
                   >
-                    <h2 className="question-card-label pt-5">
-                      {coaching ? 'How to answer' : 'Ideal answer'}
-                    </h2>
-                    <AnswerText
-                      text={x.a}
-                      className="mt-2.5 max-w-[66ch] text-[16px] leading-[1.65] text-ink"
+                    <section
+                      aria-label={coaching ? 'How to answer' : 'Ideal answer'}
+                      className="answer-reveal-body"
+                    >
+                      <h2 className="question-card-label pt-5">
+                        {coaching ? 'How to answer' : 'Ideal answer'}
+                      </h2>
+                      <AnswerText
+                        text={x.a}
+                        className="mt-2.5 max-w-[66ch] text-[16px] leading-[1.65] text-ink"
+                      />
+                    </section>
+                  </div>
+                  {x.variants && x.variants.length > 0 && (
+                    <Wordings
+                      id={wordingsId}
+                      variants={x.variants}
+                      open={ways}
+                      className="max-w-[66ch] [&_section>p]:pt-5 [&_section>p]:text-[13px] [&_section>p]:font-semibold"
                     />
-                  </section>
+                  )}
                 </div>
-                {x.variants && x.variants.length > 0 && (
-                  <Wordings
-                    id={wordingsId}
-                    variants={x.variants}
-                    open={ways}
-                    className="max-w-[66ch] [&_section>p]:pt-5 [&_section>p]:text-[13px] [&_section>p]:font-semibold"
-                  />
-                )}
               </div>
             </div>
           </div>
@@ -469,10 +475,11 @@ export function QuestionDetail({
               aria-controls={answerId}
               onClick={() => setRevealed(!revealed)}
               className={cn(
-                'flex h-11 items-center gap-2 rounded-full text-[14.5px] transition-colors',
+                // The same size either way, so nothing beside it moves
+                'flex h-11 min-w-40 items-center justify-center gap-2 rounded-full px-4 text-[14.5px] transition-colors max-sm:h-12 max-sm:w-full',
                 revealed
-                  ? 'bg-row pr-4 pl-3 font-medium text-ink hover:bg-tab'
-                  : 'bg-brand pr-5 pl-4 font-semibold text-page hover:brightness-95 max-sm:h-12 max-sm:w-full max-sm:justify-center',
+                  ? 'bg-row font-medium text-ink hover:bg-tab'
+                  : 'bg-brand font-semibold text-page hover:brightness-95',
               )}
             >
               {revealed ? (
@@ -1269,28 +1276,37 @@ function BrowsingLine({
   )
 }
 
-// Above the card's actions once it's been drilled, in line with them: how the latest drill went and, when the AI scored it,
-// what it missed (in general terms, never the answer), which is what to work on this time.
+// In the card's top row once it's been drilled: how the latest drill went, as its band and a dot
+// ("Almost There last time"), and on hover or focus the one thing to work on: what the AI scored
+// it missed (in general terms, never the answer).
 function LastDrill({ band, record }: { band: ScoreBand; record?: DrillRecord }) {
+  const id = useId()
   const last = record?.attempts?.at(-1)
   const takeaway = last?.takeaway?.trim()
   const when = new Date(last?.at ?? record?.at ?? 0).toLocaleDateString('en-US', {
     month: 'short',
     day: 'numeric',
   })
-  const [lead, rest] =
+  const tip =
     band === 'shaky'
-      ? ['Shaky last time.', takeaway || 'Drill it again to firm it up.']
+      ? takeaway || 'Drill it again to firm it up.'
       : band === 'almost'
-        ? ['Almost There last time.', takeaway || 'One more clean run nails it.']
-        : [`You nailed this on ${when}.`, 'Drill it again anytime to keep it fresh.']
+        ? takeaway || 'One more clean run nails it.'
+        : `You nailed this on ${when}. Drill it again anytime to keep it fresh.`
   return (
-    <p className="mb-4 flex max-w-[560px] items-baseline gap-2 text-left text-[14px] leading-snug text-card-body">
-      <ScoreDot band={band} />
-      <span>
-        <span className="font-medium text-ink-strong">{lead}</span> {rest}
+    <Tooltip id={id} label={tip} side="bottom-end" wrap>
+      <span
+        tabIndex={0}
+        aria-describedby={id}
+        className="flex min-h-11 min-w-0 items-center gap-1.5 rounded-md whitespace-nowrap"
+      >
+        <ScoreDot band={band} />
+        <span>
+          {SCORE_BANDS.find((b) => b.id === band)?.label}
+          <span className="max-[480px]:sr-only"> last time</span>
+        </span>
       </span>
-    </p>
+    </Tooltip>
   )
 }
 
