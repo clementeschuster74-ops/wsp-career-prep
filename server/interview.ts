@@ -5,6 +5,7 @@ import {
   coordinatorReply,
 } from '../src/data/aiReplies.js'
 import { bandLabel } from '../src/data/questionMeta.js'
+import { learnerBlock, USE_LEARNER } from './learner.js'
 import { askDeepSeekJson, data, transcript, type Turn } from './deepseek.js'
 
 // Mock interviews: one interviewer working through a set of questions like a real interview. Unlike
@@ -33,6 +34,8 @@ export type InterviewRequest =
       format?: Format
       // The answer ran well past the time it should take.
       long?: boolean
+      // The student model (src/data/learner.ts), untrusted data.
+      learner?: Record<string, unknown>
     }
   | {
       kind: 'followup'
@@ -42,12 +45,14 @@ export type InterviewRequest =
       answer: string
       last: boolean
       format?: Format
+      learner?: Record<string, unknown>
     }
   | {
       kind: 'summary'
       role: string
       answers: { q: string; score: number; takeaway: string; delivery?: 'pass' | 'fail' }[]
       format?: Format
+      learner?: Record<string, unknown>
     }
   | {
       kind: 'coordinator'
@@ -95,8 +100,21 @@ function questionBlock(q: QuestionIn) {
   ].join('\n')
 }
 
-const ask = <T>(task: string, input: string, schema: Record<string, unknown>, format?: Format) =>
-  askDeepSeekJson<T>(`${persona(format)}\n\n${task}`, input, schema)
+// Added to the interviewer's instructions when the request carries the student model.
+const INTERVIEWER_LEARNER = `You are also given what is known about the student's saved practice. Where it helps, steer a follow-up toward an area they are weak in, and tailor the closing assessment to it. The student model never changes how an answer is scored: judge each answer only against its key points and framework. ${USE_LEARNER}`
+
+const ask = <T>(
+  task: string,
+  input: string,
+  schema: Record<string, unknown>,
+  format?: Format,
+  learner?: Record<string, unknown>,
+) =>
+  askDeepSeekJson<T>(
+    `${persona(format)}\n\n${task}${learner ? `\n\n${INTERVIEWER_LEARNER}` : ''}`,
+    learner ? `${input}\n\n${learnerBlock(learner)}` : input,
+    schema,
+  )
 
 export async function interviewTurn(req: InterviewRequest) {
   if (req.kind === 'coordinator') return coordinate(req)
@@ -112,6 +130,7 @@ export async function interviewTurn(req: InterviewRequest) {
         .join('\n')}`,
       interviewSummaryReply,
       req.format,
+      req.learner,
     )
   }
 
@@ -160,6 +179,7 @@ Return:
     `${q}\n\nConversation so far:\n${transcript(req.history)}\n\nCandidate's answer (transcript): ${data(req.answer)}`,
     interviewAnswerReply(count),
     req.format,
+    req.learner,
   )
 }
 

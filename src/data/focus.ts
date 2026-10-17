@@ -49,8 +49,21 @@ export const conceptsOf = (x: Question) => TAGS[x.number] ?? []
 
 const ALL = CHAPTERS.flatMap((c) => TOPIC_QUESTIONS[c])
 // Every question that tests a concept, in the topic's usual order.
-export const questionsFor = (conceptId: string) =>
-  ALL.filter((x) => conceptsOf(x).includes(conceptId))
+// Indexed on first use: the student model asks for every concept, and a scan of every question
+// per concept took ~100 ms.
+let byConcept: Map<string, Question[]> | undefined
+export const questionsFor = (conceptId: string) => {
+  if (!byConcept) {
+    byConcept = new Map()
+    for (const x of ALL)
+      for (const id of new Set(conceptsOf(x))) {
+        const list = byConcept.get(id)
+        if (list) list.push(x)
+        else byConcept.set(id, [x])
+      }
+  }
+  return byConcept.get(conceptId) ?? []
+}
 
 // How a concept went in one attempt: needing to be taught counts as missing everything.
 const resultFor = (x: Question, a: Attempt, conceptId: string): PointResult | null => {

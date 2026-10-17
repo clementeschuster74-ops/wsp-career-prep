@@ -1,8 +1,10 @@
 import { afterEach, expect, test } from 'vitest'
+import { loadDemoProgress } from '@/data/demo'
 import { recordDrill, resetProgress, toggleStar, toggleTag } from '@/data/progress'
 import { coachContext, MAX_CONTEXT } from './coachContext'
 import { setGoals } from './goals'
 import { setLearner } from './learner'
+import { currentRole } from './role'
 
 afterEach(() => {
   resetProgress()
@@ -53,4 +55,11 @@ test('weak marks, scores, stars and goals come through, within the size cap', ()
   expect(c.lowestScores.map((x) => x.number)).not.toContain('EV-1')
   expect(c.lowestScores).toHaveLength(1)
   expect(c.starred).toEqual(['EV-1'])
+})
+
+test('a student with a lot done still gets complete JSON within the cap', () => {
+  loadDemoProgress(currentRole())
+  const text = coachContext()
+  expect(text.length).toBeLessThanOrEqual(MAX_CONTEXT)
+  expect(JSON.parse(text)).toMatchObject({ level: expect.any(String), path: expect.any(Object) })
 })

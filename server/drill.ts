@@ -1,4 +1,5 @@
 import { drillAttemptReply, drillExplainReply, drillChatReply } from '../src/data/aiReplies.js'
+import { learnerBlock, USE_LEARNER } from './learner.js'
 import { askDeepSeekJson, data, DEEPSEEK_MODELS, transcript, type Turn } from './deepseek.js'
 
 // The drill's "brain": one interviewer who asks a single question, judges each answer against its
@@ -32,14 +33,16 @@ export type DrillRequest =
       nudged?: boolean
       history: Turn[]
       answer: string
+      learner?: Record<string, unknown>
     }
-  | { kind: 'explain'; question: QuestionIn; history: Turn[] }
+  | { kind: 'explain'; question: QuestionIn; history: Turn[]; learner?: Record<string, unknown> }
   | {
       kind: 'chat'
       question: QuestionIn
       points: { point: string; result: Result }[]
       history: Turn[]
       text: string
+      learner?: Record<string, unknown>
     }
 
 const COACH = `You are a senior investment banking interviewer running a quick one-question drill with a candidate, the way a good mentor would before a real interview. You're sharp, warm, and direct: you listen closely, react to what the candidate actually said, and never lecture. Candidates usually speak, so their answers arrive as speech-to-text transcripts. Scores show to the candidate as Shaky, Almost There, or Nailed It, never as numbers.
@@ -85,6 +88,9 @@ function questionBlock(q: QuestionIn) {
     .join('\n')
 }
 
+// Added to the coach's instructions when the request carries the student model.
+const COACH_LEARNER = `You are also given what is known about the student's saved practice. When it helps, connect your coaching to a weak spot that keeps coming up for them. The student model never changes how an answer is scored: judge every answer only against this question's key points and framework. ${USE_LEARNER}`
+
 // Flash: quick structured judging the candidate is waiting on. DRILL_MODEL tries another model
 // (compare with `npm run qa` first).
 const ask = <T>(
@@ -92,10 +98,11 @@ const ask = <T>(
   input: string,
   schema: Record<string, unknown>,
   rule?: { ok: (value: T) => boolean; reminder: string },
+  learner?: Record<string, unknown>,
 ) =>
   askDeepSeekJson<T>(
-    `${COACH}\n\n${task}`,
-    input,
+    `${COACH}\n\n${task}${learner ? `\n\n${COACH_LEARNER}` : ''}`,
+    learner ? `${input}\n\n${learnerBlock(learner)}` : input,
     schema,
     process.env.DRILL_MODEL || DEEPSEEK_MODELS.flash,
     rule,
@@ -167,6 +174,7 @@ Return:
         reminder:
           'quality "strong" needs every key point scored "hit" and delivery "pass", and a retry about as long as the first answer is a whole answer, not a "fragment": score it ("partial" if it still misses something) and write the reply for that quality (on a retry, the closing debrief; never another ask for the whole answer).',
       },
+      req.learner,
     )
   }
 
@@ -175,6 +183,8 @@ Return:
       `The candidate is stuck on this question even after you asked twice. Teach it briefly, out loud: under 80 words, built on the key points, in plain conversational language, so they could now answer it themselves. Don't end with a question; the app asks them to say it back.`,
       `${q}\n\nConversation so far:\n${transcript(req.history)}`,
       drillExplainReply,
+      undefined,
+      req.learner,
     )
   }
 
@@ -183,5 +193,7 @@ Return:
 Set off_topic if their message is about something beyond answering this question (a broader topic, another question, or unrelated). Then reply briefly and steer back to this question. Set wants_retry if they're asking to try the question again.`,
     `${q}\n\nHow they did: ${req.points.map((p) => `${p.point} (${p.result})`).join('; ')}\n\nConversation so far:\n${transcript(req.history)}\n\nStudent: ${data(req.text)}`,
     drillChatReply,
+    undefined,
+    req.learner,
   )
 }

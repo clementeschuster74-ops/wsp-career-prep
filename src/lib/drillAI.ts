@@ -1,4 +1,5 @@
 import { aiPost, withAnswer } from './aiTransport'
+import { withLearner } from './withLearner'
 import { drillAttemptReply, drillChatReply, drillExplainReply, validReply } from '@/data/aiReplies'
 import type { PointResult } from '@/data/drill'
 import { noteOf } from '@/data/progress'
@@ -36,8 +37,9 @@ const payload = (x: Question) => {
   }
 }
 
-const post = <T>(body: unknown, valid: (value: unknown) => boolean, signal?: AbortSignal) =>
-  aiPost<T>('/api/drill', body, 25_000, valid, signal)
+// Every drill call carries the student model, so the coaching can be tailored to them.
+const post = async <T>(body: object, valid: (value: unknown) => boolean, signal?: AbortSignal) =>
+  aiPost<T>('/api/drill', await withLearner(body), 25_000, valid, signal)
 const count = (x: Question) => (x.keyPoints ?? []).filter((p) => !/^Watch out:/i.test(p)).length
 
 export const aiAttempt = (

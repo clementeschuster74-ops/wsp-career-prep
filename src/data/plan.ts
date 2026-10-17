@@ -1,4 +1,5 @@
 import { ownerFetch } from '@/lib/ownerFetch'
+import { withLearner } from '@/lib/withLearner'
 import { useSyncExternalStore } from 'react'
 import { dayKey, startOfDay } from './activity'
 import { MOCKS, mockKindOf, mockProgress, MOCK_NAME, setQuestions } from './behavioral'
@@ -231,7 +232,7 @@ export async function buildPlan(req: PlanRequest) {
       const res = await ownerFetch('/api/plan', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(req),
+        body: JSON.stringify(await withLearner(req)),
         signal: abort.signal,
       })
       reply = res.ok ? checkPlan(await res.json(), req) : null

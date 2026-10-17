@@ -1,6 +1,6 @@
 import { focusAreas } from '@/data/focus'
 import { bandLabel, bandOf } from '@/data/questionMeta'
-import { learnerSummary } from '@/data/nextStep'
+import { learnerModel } from '@/data/learner'
 import { planApplies, planWeek, weekItems } from '@/data/plan'
 import { currentProgress, lastScore } from '@/data/progress'
 import { chapterOf, questionsByIds, type QuestionInfo as Question } from '@/data/questionIndex'
@@ -13,8 +13,8 @@ import { currentRole } from '@/lib/role'
 
 // What the AI Coach knows about the student, sent with each Coach chat request (coach/embedded.js
 // reads it through lib/coachBridge) so "quiz a weak area" or "build a prep plan" starts from their
-// real data: Progress's facts (learnerSummary: goals, level, topics in the role's priority order,
-// recent practice), plus their name and bank, the study plan's current week, and the questions
+// real data: the student model (data/learner.ts: goals, level, the path, topics in the role's
+// priority order, recent practice), plus their name and bank, the study plan's current week, and the questions
 // behind their weak spots, each with its number and wording so the Coach can ask it. Only what is
 // saved; empty lists mean nothing yet. JSON, at most MAX_CONTEXT characters.
 export const MAX_CONTEXT = 3000
@@ -34,9 +34,6 @@ export function coachContext(now = Date.now()): string {
   const score = (id: string) => lastScore(drills[id])
   const card = reportCard(role, drills)
   const { concepts } = focusAreas(drills, {}, sessions)
-  // Weak concepts by the session that teaches them, as Progress passes them (lib/weakLessons).
-  const weakLessons: Record<string, string[]> = {}
-  for (const c of concepts) (weakLessons[c.concept.lessons[0] ?? ''] ??= []).push(c.concept.title)
   const tagged = (tag: string) =>
     Object.keys(progress.tags).filter((id) => progress.tags[id] === tag)
   const weak = tagged('weak')
@@ -45,7 +42,8 @@ export function coachContext(now = Date.now()): string {
   const summary = {
     name: currentLearner().name || null,
     bank: goals.bank || null,
-    ...learnerSummary(card, progress, role, goals, weakLessons, now),
+    ...learnerModel(role, progress, goals, now),
+    // The model's own plan line and weak concepts, replaced by these fuller ones.
     studyPlan: plan && {
       week: `${week + 1} of ${plan.weeks.length}`,
       focus: plan.weeks[week].focus,
@@ -71,7 +69,9 @@ export function coachContext(now = Date.now()): string {
     starred: questionsByIds(Object.keys(progress.starred)).map((x) => x.number),
     mastered: questionsByIds(tagged('mastered')).map((x) => x.number),
   }
-  // Lists shrink together until it fits, so every fact keeps at least its first entries.
+  // To fit: lists shrink together down to 3 entries, then the least useful facts go, then lists
+  // shrink to their first entries, so the Coach always gets complete JSON.
+  const facts = summary as Record<string, unknown>
   const lists = [
     'recent',
     'notPracticedYet',
@@ -80,10 +80,28 @@ export function coachContext(now = Date.now()): string {
     'weakConcepts',
     'starred',
     'mastered',
-  ] as const
-  for (let max = 8; ; max--) {
-    for (const key of lists) (summary[key] as unknown[]) = summary[key].slice(0, max)
-    const text = JSON.stringify(summary)
-    if (text.length <= MAX_CONTEXT || max === 1) return text.slice(0, MAX_CONTEXT)
+    'placementTopics',
+  ]
+  const shrink = (max: number) => () => {
+    for (const key of lists) if (Array.isArray(facts[key])) facts[key] = facts[key].slice(0, max)
   }
+  const drop = [
+    'placementTopics',
+    'conceptsUnderstood',
+    'last7Days',
+    'study',
+    'mastered',
+    'starred',
+  ]
+  const steps = [
+    ...[8, 7, 6, 5, 4, 3].map(shrink),
+    ...drop.map((key) => () => delete facts[key]),
+    shrink(2),
+    shrink(1),
+  ]
+  for (const step of steps) {
+    if (JSON.stringify(facts).length <= MAX_CONTEXT) break
+    step()
+  }
+  return JSON.stringify(facts).slice(0, MAX_CONTEXT)
 }
