@@ -29,6 +29,8 @@ import {
 //                               /mock-interviews opens the start screen in Mock interview)
 //   /home (old /progress, /report-card and /focus-areas links land there too)
 //   /home/test                  the placement test; /home?plan opens the study plan
+//   /home/achievements          every achievement
+//   /home/path                  Your path: the five stages with their checklists
 // "/" and anything unknown show Home, the landing page.
 export const PAGE_PATH: Record<Page, string> = {
   'question-bank': '/questions',
@@ -46,6 +48,8 @@ export const PAGE_PATH: Record<Page, string> = {
 
 // Inside Home: the placement test, and the study plan's dialog.
 export const TEST_PATH = `${PAGE_PATH['report-card']}/test`
+export const ACHIEVEMENTS_PATH = `${PAGE_PATH['report-card']}/achievements`
+export const PATH_PATH = `${PAGE_PATH['report-card']}/path`
 export const PLAN_PATH = `${PAGE_PATH['report-card']}?plan`
 
 // Home's old addresses (it was Progress, and before that the Report Card and Focus Areas), each

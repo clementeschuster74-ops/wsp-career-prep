@@ -15,6 +15,7 @@ import { ListSearch } from '@/components/shared/ListSearch'
 import { SearchDialog } from '@/components/search/SearchDialog'
 import { SessionView } from '@/components/session/SessionView'
 import { Sidebar } from '@/components/sidebar/Sidebar'
+import { BadgeWatcher } from '@/components/home/BadgeWatcher'
 import { CURRICULA, type Chapter } from '@/data/curriculum'
 import { isAIPage, PAGES } from '@/data/nav'
 import { findLesson, type SessionRef } from '@/data/sessions'
@@ -176,6 +177,7 @@ export default function App() {
         onSearch={() => setSearching(true)}
         onNewConversation={newConversation}
       />
+      <BadgeWatcher />
       {searching && (
         <SearchDialog
           onClose={() => setSearching(false)}
