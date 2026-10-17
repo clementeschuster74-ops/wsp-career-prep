@@ -40,7 +40,7 @@ const history = list(1000, object({ from: choices('coach', 'student'), text: str
 const result = choices('hit', 'partial', 'missed')
 const question = object(
   { q: string(), a: string(32_000), keyPoints: list(100, string(4000)) },
-  { note: string(16_000) },
+  { note: string(16_000), framework: list(20, string(4000)) },
 )
 const concept = object({ id: string(200), title: string(1000), goal: string(4000) })
 const common = { question, history }

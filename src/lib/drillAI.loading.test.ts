@@ -20,15 +20,16 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-test('metadata attempts send the unchanged full question and rubric', async () => {
+test('metadata attempts send the unchanged full question, rubric and answer framework', async () => {
   const fetch = vi.fn(async (_url: RequestInfo | URL, _init?: RequestInit) => ({ ok: false }))
   vi.stubGlobal('fetch', fetch)
   const { aiAttempt } = await import('./drillAI')
   await aiAttempt(info, turn)
+  expect(full.framework?.length).toBeGreaterThan(0)
   const body = JSON.parse(String(fetch.mock.calls[0][1]?.body))
   expect(body).toEqual({
     kind: 'attempt',
-    question: { q: full.q, a: full.a, keyPoints: full.keyPoints },
+    question: { q: full.q, a: full.a, keyPoints: full.keyPoints, framework: full.framework },
     ...turn,
   })
 })
