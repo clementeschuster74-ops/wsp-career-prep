@@ -812,13 +812,13 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
   expect(readiness.getByText('Intern', { selector: 'p' })).toBeInTheDocument()
   // Measured on the always- and often-asked questions, the same list the Question Bank opens on
   // (ACC-5 and ACC-6 are always asked for Investment Banking)
-  expect(readiness.getByText('2 of 209 always- and often-asked questions')).toBeInTheDocument()
-  // The goal is the top level, with what's left to reach it: all 63 always-asked and 132 (90%) of
+  expect(readiness.getByText('2 of 187 always- and often-asked questions')).toBeInTheDocument()
+  // The goal is the top level, with what's left to reach it: all 58 always-asked and 117 (90%) of
   // the often-asked questions
   expect(readiness.getByText('Goal: Managing Director.')).toBeInTheDocument()
   expect(
     readiness.getByText(
-      /^Left: practice 193 more questions · redo 1 always-asked question still Shaky · bring your average close to Nailed It \(now Shaky\)\.$/,
+      /^Left: practice 173 more questions · redo 1 always-asked question still Shaky · bring your average close to Nailed It \(now Shaky\)\.$/,
     ),
   ).toBeInTheDocument()
   // Practice over time comes first, then one next step (unfinished work first, else the first
