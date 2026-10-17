@@ -5,7 +5,7 @@ import { ROLES, type Role } from '@/data/curriculum'
 // app: Questions, the plan and Progress follow both. Investment Banking, Focused by default.
 export type Depth = 'focused' | 'comprehensive'
 export const DEPTHS: { id: Depth; label: string; detail: string }[] = [
-  { id: 'focused', label: 'Focused', detail: 'Always- and usually-asked questions for your role.' },
+  { id: 'focused', label: 'Focused', detail: 'Always- and often-asked questions for your role.' },
   {
     id: 'comprehensive',
     label: 'Comprehensive',
