@@ -251,9 +251,9 @@ function UpNext({
         type="button"
         onClick={() => navigate(step.action.to)}
         aria-label={`Continue: ${step.title}. ${step.detail}`}
-        className="group flex w-full items-center gap-4 rounded-xl border border-brand/40 bg-brand-soft px-5 py-4 text-left transition-[border-color,box-shadow] hover:border-brand hover:shadow-sm"
+        className="group flex w-full flex-col items-start gap-3 rounded-xl border border-brand/40 bg-brand-soft px-5 py-4 text-left transition-[border-color,box-shadow] hover:border-brand hover:shadow-sm sm:flex-row sm:items-center sm:gap-4"
       >
-        <span className="min-w-0 flex-1">
+        <span className="min-w-0 self-stretch sm:flex-1 sm:self-auto">
           <span className="block text-[16.5px] leading-snug">
             <span className="font-semibold text-brand">Up next: </span>
             <span className="font-semibold text-ink-strong">{step.title}</span>
@@ -332,13 +332,17 @@ function PathStage({
           <div className="min-w-0 flex-1">
             <h3 className="text-[16px] leading-snug font-semibold text-ink-strong">{stage.name}</h3>
             <p className="mt-0.5 text-[12px] text-card-body">{stage.about}</p>
+            {/* Where it stands goes under the name on phones, in the corner on wider screens */}
+            {!here && (
+              <p className="mt-0.5 text-[12px] text-muted tabular-nums sm:hidden">{stage.status}</p>
+            )}
           </div>
           {here ? (
             <span className="shrink-0 self-start rounded-full bg-brand-soft px-2.5 py-0.5 text-[11.5px] font-medium text-brand">
               You’re here
             </span>
           ) : (
-            <span className="shrink-0 self-start text-[12px] text-muted tabular-nums">
+            <span className="hidden shrink-0 self-start text-[12px] text-muted tabular-nums sm:block">
               {stage.status}
             </span>
           )}
@@ -379,10 +383,11 @@ function ItemRow({ item }: { item: Item }) {
           strokeWidth={2}
         />
       )}
-      <span className="min-w-0 flex-1 truncate text-[14px] font-medium text-ink-strong">
+      {/* A long title wraps to a second line rather than being cut off */}
+      <span className="line-clamp-2 min-w-0 flex-1 text-[14px] leading-snug font-medium text-ink-strong">
         {item.title}
       </span>
-      <span className="min-w-0 shrink truncate text-[12.5px] text-card-body tabular-nums">
+      <span className="shrink-0 text-[12.5px] whitespace-nowrap text-card-body tabular-nums">
         {item.detail}
       </span>
       <MoveRight
