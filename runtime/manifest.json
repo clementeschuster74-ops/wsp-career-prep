@@ -35,7 +35,7 @@
     {
       "path": "resume/ai_service.py",
       "sourceSha256": "7fd3aa3d3d0b37b362a13cd6a00f797feb4225d1300e7d67d8c8c4d59a32e5a5",
-      "packagedSha256": "e1a3a2aa5507bd5eef8566779f0ab74cba82e0581caf435d90d0ea350ad3964e"
+      "packagedSha256": "27c6810edce3e080b941ca75a096bbc7864e1612077e49f3ec09929030c357fc"
     },
     {
       "path": "resume/bb_job_feeds.py",

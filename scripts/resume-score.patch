@@ -109,7 +109,22 @@ index b55a6c9..fe12d9b 100644
 +    if findings:
 +        envelope["resume_findings"] = findings
      context = {**assessment_context(resume), "updatedAt": resume["updatedAt"], "model": model, "status": "Request succeeded",
-@@ -2021,3 +2054,6 @@ def validate_candidate(text: str, evidence: list[dict[str, str]], original: str,
+@@ -2014,2 +2047,10 @@ def validate_candidate(text: str, evidence: list[dict[str, str]], original: str,
+                 *(() if rationale else ((RECOGNITION_TERMS, "recognition"),)))
++    def verb_in_source(claim: str) -> bool:
++        # Another form of the same verb, used as a verb (opening a sentence, or after
++        # to/will/can...: "trusted to close"), supports the claim; nouns and titles ("lead
++        # analyst", "automation", "promoted to lead analyst") and help ("helped to close") do not.
++        forms = CLAIM_VERB_FORMS.get(claim, set()) - {"automation", "consolidation"}
++        return bool(forms) and re.search(
++            r"(?:^|[.;!?]\s+|(?<!help )(?<!helps )(?<!helped )(?<!helping )\b(?:to|will|would|can|could|must|may|should)\s+)(?:"
++            + "|".join(sorted(forms)) + r")\b(?!\s+(?:analyst|associate|role|position|title)s?\b)", lower_corpus, re.M) is not None
+     for family, label in families:
+@@ -2018,12 +2059,17 @@ def validate_candidate(text: str, evidence: list[dict[str, str]], original: str,
+         unsupported = {claim for term, claim in claims.items()
+-                       if claim in family and term not in evidence_terms and claim not in evidence_terms}
++                       if claim in family and term not in evidence_terms and claim not in evidence_terms and not verb_in_source(claim)}
+         if unsupported:
              terms = ", ".join(sorted(unsupported))
 -            raise AIError("AI_UNSUPPORTED_CLAIM", f"AI proposal introduced an unsupported {label} claim: {terms}. Add supporting facts or ask to keep the original claim.", 422)
 +            # Name the source's own form of that verb ("trusted to close"), which the rewrite may keep as written.
@@ -117,6 +132,17 @@ index b55a6c9..fe12d9b 100644
 +            keep = f" Keep the source's own wording ({', '.join(kept)}) instead of changing its form." if kept else ""
 +            raise AIError("AI_UNSUPPORTED_CLAIM", f"AI proposal introduced an unsupported {label} claim: {terms}.{keep} Add supporting facts or ask to keep the original claim.", 422)
      if not rationale:
+-        activities = {_intake_fact_token(verb) for verb in ACTIVITY_VERBS}
+-        supported = {_intake_fact_token(term) for term in evidence_terms}
++        def stem(term: str) -> str:  # "manages" and "managed" share "manag", as "train" and "trained" share "train".
++            return _intake_fact_token(term).removesuffix("e")
++        activities = {stem(verb) for verb in ACTIVITY_VERBS}
++        supported = {stem(term) for term in evidence_terms}
+         if supported & _EXISTING_BULLET_ACTIONS:
+             supported |= _EXISTING_BULLET_ACTIONS  # Built/developed/created name the same saved work.
+-        new = sorted({term for term in candidate_terms if _intake_fact_token(term) in activities - supported})
++        new = sorted({term for term in candidate_terms if stem(term) in activities - supported})
+         if new:
 diff --git a/coach_edits.py b/coach_edits.py
 index 9dcf02d..eb7b9e0 100644
 --- a/coach_edits.py

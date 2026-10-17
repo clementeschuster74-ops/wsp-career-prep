@@ -42,6 +42,25 @@ try:  # A managing director is a title, not an ownership claim: the invented pra
 except ai.AIError as error:
     assert "recognition" in str(error), str(error)
 
+# Another form of a verb the student used as a verb is the same claim (close -> closed); nouns, titles and new verbs are not.
+SERVER = ("I worked as a server and cashier where I took orders, handled cash, and made sure customers were happy. I was "
+          "trusted to close the restaurant on weekends and train new employees, which showed my leadership and responsibility.")
+for faithful, cited in [("Closed the restaurant on weekends and trained new employees", SERVER),
+                        ("Trained new hires on the sales process", "Trained new hires on the sales process"),
+                        ("Training new hires on the sales process", "Trained new hires on the sales process"),
+                        ("Managed weekly inventory counts", "Manages weekly inventory counts")]:
+    ai.validate_candidate(faithful, [{"id": "b", "text": cited}], cited, cited_ids=["b"])
+for invented, cited in [("Led the valuation workstream", "Lead analyst on the valuation workstream"),
+                        ("Led the valuation workstream", "Promoted to lead analyst on the valuation workstream"),
+                        ("Closed a client sale", "Helped to close a client sale"),
+                        ("Automated the weekly report", "Built automation for the weekly report"),
+                        ("Closed the restaurant on weekends and ensured customers were happy", SERVER)]:
+    try:
+        ai.validate_candidate(invented, [{"id": "b", "text": cited}], cited, cited_ids=["b"])
+        raise AssertionError(f"Accepted an invented claim: {invented}")
+    except ai.AIError as error:
+        assert error.code == "AI_UNSUPPORTED_CLAIM", error.code
+
 # Tailor (AI-06): valid items apply, invalid ones are dropped and reported, job match is supplied.
 resume = canonical_resume()
 visible = visible_node_ids(resume)
