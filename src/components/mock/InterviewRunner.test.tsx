@@ -70,7 +70,7 @@ test('a mock interview asks question after question with no scores, then assesse
   expect(screen.getByRole('heading', { name: 'Mock interview results' }).tagName).toBe('H2')
   const rows = within(screen.getByRole('region', { name: 'Each question' })).getAllByRole('button')
   expect(rows).toHaveLength(8)
-  expect(rows[0]).toHaveTextContent('10.0/10')
+  expect(rows[0]).toHaveTextContent('Nailed It')
   await user.click(rows[0])
   expect(window.location.pathname).toMatch(/^\/questions\/[A-Z]+-\d+$/)
   expect(kinds.filter((k) => k === 'answer')).toHaveLength(8)

@@ -329,7 +329,7 @@ test('question bank filters by difficulty and score', async () => {
   await pick(user, 'Difficulty', 'Medium')
   expect(shownCount()).toBe(all)
   await pick(user, 'Difficulty', 'Hard')
-  await pick(user, 'Score', 'Not drilled')
+  await pick(user, 'Score', 'Not Drilled')
   expect(shownCount()).toBeLessThanOrEqual(hard)
   // Clear all resets every facet
   await openFilters(user)
@@ -579,7 +579,7 @@ test('the URL records where you are, so links and reloads land in the same place
   expect(await filterOption(user, 'Difficulty', 'Hard')).toHaveAttribute('aria-checked', 'true')
 
   // Filters write to the URL
-  await pick(user, 'Score', 'Not drilled')
+  await pick(user, 'Score', 'Not Drilled')
   expect(window.location.search).toBe('?topic=valuation&difficulty=hard&score=none')
 
   // Opening a question adds a history entry; its back arrow is a real Back
@@ -665,8 +665,8 @@ test('drilling a question in the side panel: answer, coaching and one retry, a r
   const result = within(drill.getByRole('region', { name: 'Drill result' }))
   // Written like a chat reply: the score out of 10 (and the first try's), what was missed, a
   // stronger version, and what to do next
-  expect(result.getByText(/Score: 7\/10/)).toBeInTheDocument()
-  expect(result.getByText('First try: 3/10')).toBeInTheDocument()
+  expect(result.getByText(/^Almost There/)).toBeInTheDocument()
+  expect(result.getByText('First try: Shaky')).toBeInTheDocument()
   expect(result.getByText('What you missed')).toBeInTheDocument()
   expect(result.getByText('A stronger version would sound like:')).toBeInTheDocument()
   expect(result.getByRole('button', { name: /Try again/ })).toBeInTheDocument()
@@ -711,10 +711,10 @@ test('filters can change from the question page without leaving the question', a
   const browsing = within(panel.getByRole('group', { name: 'Browsing' }))
   await user.click(
     within(panel.getByRole('group', { name: 'Score' })).getByRole('button', {
-      name: 'Not drilled',
+      name: 'Not Drilled',
     }),
   )
-  expect(browsing.getByRole('button', { name: 'Remove Not drilled' })).toBeInTheDocument()
+  expect(browsing.getByRole('button', { name: 'Remove Not Drilled' })).toBeInTheDocument()
   expect(window.location.search).toBe('?topic=accounting&difficulty=hard&score=none')
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title!)
 
@@ -957,7 +957,7 @@ test('Mastered and Weak are your own tags, apart from the score', async () => {
       .getAllByRole('button', { name: /^ACC-\d+/ })
       .map((b) => b.textContent?.match(/^ACC-\d+/)?.[0])
   // The score shows on its row, read-only
-  expect(row('ACC-6').getByText(/^Last score \d+\/10$/)).toBeInTheDocument()
+  expect(row('ACC-6').getByText(/^(Shaky|Almost There|Nailed It)$/)).toBeInTheDocument()
   const tags = within(screen.getByRole('group', { name: 'Your tags' }))
   // Each says what it shows; Starred lives here only, not in the Filters menu too
   expect(tags.getByRole('button', { name: 'Mastered' })).toHaveAccessibleDescription(
@@ -1011,7 +1011,7 @@ test('Your list rows keep their tag and show their last score', async () => {
   const list = within(await main().findByRole('list', { name: 'Your list' }))
   const row = (n: string) =>
     within(list.getByRole('button', { name: new RegExp(`^${n}\\D`) }).closest('li')!)
-  expect(row('ACC-6').getByText(/^Last score \d+\/10$/)).toBeInTheDocument()
+  expect(row('ACC-6').getByText(/^(Shaky|Almost There|Nailed It)$/)).toBeInTheDocument()
   const weak = row('ACC-1').getByRole('button', { name: 'Mark as weak' })
   await user.click(weak)
   expect(weak).toHaveAttribute('aria-pressed', 'true')
@@ -1027,8 +1027,8 @@ test('the Score filter finds questions by how their latest drill went', async ()
   window.history.replaceState(null, '', '/questions?topic=accounting')
   render(<App />)
   await screen.findByRole('button', { name: /^ACC-1\D/ })
-  await pick(user, 'Score', '<5')
-  expect(window.location.search).toBe('?topic=accounting&score=0-4')
+  await pick(user, 'Score', 'Shaky')
+  expect(window.location.search).toBe('?topic=accounting&score=shaky')
   expect(
     main()
       .getAllByRole('button', { name: /^ACC-\d+/ })
