@@ -1,4 +1,4 @@
-import type { Role } from './curriculum'
+import { BEHAVIORAL_CHAPTER, type Role } from './curriculum'
 import { isWatchOut, outOf10, type PointResult } from './drill'
 import {
   replaceProgress,
@@ -16,7 +16,7 @@ import { midSentence } from '@/lib/utils'
 // show. Built from the role's list, so it fits whichever role is picked. It replaces the browser's
 // progress (Reset clears it). Deterministic: the same role always gets the same history.
 //
-// The first four topics on the list, each by its always- and usually-asked
+// The first four technical topics on the list, each by its always- and usually-asked
 // questions, in order:
 //   1. every one strong: Managing Director
 //   2. two thirds of them, scoring 7–9: Associate, more to practice
@@ -48,7 +48,8 @@ function drill(x: Question, scores: number[], daysAgo: number): DrillRecord {
 }
 
 export function loadDemoProgress(role: Role) {
-  const list = yourList(role)
+  // Technical topics only, as the Report Card lists them
+  const list = yourList(role).filter((t) => t.topic !== BEHAVIORAL_CHAPTER)
   const [t1, t2, t3, t4] = list.map((t) => [...t.always, ...t.usually])
   const drills: Record<string, DrillRecord> = {}
   const add = (qs: Question[], scores: number[], daysAgo: number) =>

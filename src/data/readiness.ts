@@ -1,5 +1,6 @@
-import type { Role } from './curriculum'
-import { lastScore, type DrillRecord } from './progress'
+import { MOCKS, milestones, mockProgress } from './behavioral'
+import { technicalChaptersFor, type Role } from './curriculum'
+import { lastScore, type DrillRecord, type Progress } from './progress'
 import { bandOf } from './questionMeta'
 import type { QuestionInfo as Question } from './questionIndex'
 import { yourList, type ListTopic } from './relevance'
@@ -18,6 +19,9 @@ import { yourList, type ListTopic } from './relevance'
 // its own questions. Rarely-asked questions are extra practice and don't count. Students see bands
 // (questionMeta's bandOf), never these numbers. Topics come in
 // the list's order, the same as the Question Bank's topic tabs.
+//
+// This measures Technical only. Behavioral questions count toward the role's Behavioral
+// milestones instead (data/behavioral), and `readiness` puts the two together.
 
 // Career-ladder labels are tongue-in-cheek; drills still measure practice, not interview outcomes.
 export const LEVELS = ['Intern', 'Analyst', 'Associate', 'Managing Director'] as const
@@ -139,9 +143,11 @@ export function topicGrade(t: ListTopic, drills: Record<string, DrillRecord>): T
   }
 }
 
-// Every topic on the role's list, in the list's order, and all of them together.
+// Every technical topic on the role's list, in the list's order, and all of them together.
+// Behavioral is left out: it's measured by milestones, not by this.
 export function reportCard(role: Role, drills: Record<string, DrillRecord>) {
-  const list = yourList(role)
+  const technical = technicalChaptersFor(role)
+  const list = yourList(role).filter((t) => technical.includes(t.topic))
   const overall = measure(
     list.flatMap((t) => t.always),
     list.flatMap((t) => t.usually),
@@ -149,3 +155,28 @@ export function reportCard(role: Role, drills: Record<string, DrillRecord>) {
   )
   return { overall, topics: list.map((t) => topicGrade(t, drills)) }
 }
+
+// A role's readiness (decided in docs/unified-version-plan.md, N3): Technical, the level students
+// see (Managing Director is ready), plus the Behavioral milestones and the three mocks to pass.
+// Ready means Technical at the top and every milestone done.
+export function readiness(role: Role, progress: Progress) {
+  const card = reportCard(role, progress.drills)
+  const list = milestones(role, progress)
+  const behavioral = {
+    milestones: list,
+    done: list.filter((m) => m.done).length,
+    total: list.length,
+  }
+  return {
+    role,
+    card,
+    technical: card.overall,
+    behavioral,
+    mocks: Object.fromEntries(MOCKS.map((k) => [k, mockProgress(role, progress, k)])) as Record<
+      (typeof MOCKS)[number],
+      ReturnType<typeof mockProgress>
+    >,
+    ready: card.overall.done && behavioral.done === behavioral.total,
+  }
+}
+export type Readiness = ReturnType<typeof readiness>
