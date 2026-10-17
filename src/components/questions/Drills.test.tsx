@@ -171,10 +171,10 @@ test('Redo Shaky keeps its questions as they were when it started; Finish sums u
   const [a, b] = setQuestions(IB, 'Accounting', 'always')
   shaky(a.number)
   shaky(b.number)
-  open(redoUrl('Accounting', a.number, '/progress') + '&drill=1')
+  open(redoUrl('Accounting', a.number, '/home') + '&drill=1')
   bank()
   expect(await screen.findByText('Redo Shaky Accounting · 1 of 2')).toBeInTheDocument()
-  expect(screen.getByRole('button', { name: 'Back to Progress' })).toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Back to Home' })).toBeInTheDocument()
   // Drilling the first again (it is no longer Shaky) does not take it out of the run
   recordDrill(questionByNumber(a.number)!.id, {
     verdict: 'ready',
@@ -189,8 +189,8 @@ test('Redo Shaky keeps its questions as they were when it started; Finish sums u
   expect(summary.getByText('Drilled').nextSibling).toHaveTextContent('1 of 2')
   expect(summary.getByText('Nailed It').nextSibling).toHaveTextContent('1')
   expect(sessionStorage.length).toBe(1)
-  await user.click(summary.getByRole('button', { name: 'Back to Progress' }))
-  expect(here()).toBe('/progress')
+  await user.click(summary.getByRole('button', { name: 'Back to Home' }))
+  expect(here()).toBe('/home')
   // The run is done with
   await waitFor(() => expect(sessionStorage.length).toBe(0))
 })

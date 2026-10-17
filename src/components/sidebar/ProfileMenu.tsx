@@ -5,7 +5,7 @@ import {
   GraduationCap,
   Moon,
   Sun,
-  Target,
+  Briefcase,
   X,
   type LucideIcon,
 } from 'lucide-react'
@@ -88,7 +88,7 @@ export function ProfileMenu() {
             <p className="min-w-0 truncate text-[16px] font-semibold text-ink-strong">{name}</p>
           </div>
           <ul className="mt-3.5 space-y-2 text-[14px] text-card-body">
-            <Detail icon={Target}>Preparing for {role}</Detail>
+            <Detail icon={Briefcase}>Preparing for {role}</Detail>
             {goals.interviewDate && (
               <Detail icon={CalendarClock}>{interviewLine(goals.interviewDate, goals.bank)}</Detail>
             )}
