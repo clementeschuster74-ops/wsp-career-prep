@@ -8,7 +8,7 @@ const TABS: { id: CoachTab; label: string }[] = [
 ]
 
 // The AI Coach's small Chat | Study switch: two equal tabs on a bordered Surface track, with the
-// shared sliding indicator as the Bankers' Green Soft pill under the selected one.
+// shared sliding indicator as the brand-soft pill under the selected one.
 export function CoachSwitch({
   value,
   onChange,
