@@ -17,6 +17,8 @@ const empty = (): Progress => ({
   mine: {},
   sets: {},
   log: [],
+  badges: {},
+  games: {},
 })
 
 beforeEach(() => {
@@ -582,4 +584,59 @@ test('work on a merged question moves to the question kept, once, from storage a
   // A backup made before the merge restores onto the kept questions too.
   p.restoreBackup(backup(stored))
   expect(p.currentProgress().drills).toEqual(moved.drills)
+})
+
+test('badges and daily games are read back, kept in backups, and garbage is dropped', async () => {
+  const good = { at: 5, solved: true, mistakes: 0 }
+  localStorage.setItem(
+    KEY,
+    JSON.stringify({
+      ...empty(),
+      badges: { 'first-drill': { at: 1 }, 'Bad Id!': { at: 2 }, 'nailed-10': { at: 'soon' }, x: 3 },
+      games: {
+        'group-it:2026-10-07': good,
+        'group-it:2026-13-45': good,
+        'group-it:today': good,
+        'order-up:2026-10-07': { at: 1, solved: 'yes', mistakes: 0 },
+        'order-up:2026-10-08': { at: 1, solved: false, mistakes: -1 },
+        'order-up:2026-10-09': { at: 1, solved: false, mistakes: 1.5 },
+      },
+    }),
+  )
+  const p = await import('./progress')
+  expect(p.currentProgress().badges).toEqual({ 'first-drill': { at: 1 } })
+  expect(p.currentProgress().games).toEqual({ 'group-it:2026-10-07': good })
+  // They survive a backup and restore, and a save
+  const text = p.backupText()
+  p.resetProgress()
+  expect(p.currentProgress().games).toEqual({})
+  p.restoreBackup(text)
+  expect(p.currentProgress().badges).toEqual({ 'first-drill': { at: 1 } })
+  expect(p.currentProgress().games).toEqual({ 'group-it:2026-10-07': good })
+  p.awardBadges(['first-drill', 'streak-3', 'not a slug'])
+  expect(Object.keys(JSON.parse(localStorage.getItem(KEY)!).badges).sort()).toEqual([
+    'first-drill',
+    'streak-3',
+  ])
+})
+
+test('two tabs earning the same badge or finishing the same day keep the first one', async () => {
+  const lock = locks()
+  const a = await import('./progress')
+  vi.resetModules()
+  const b = await import('./progress')
+  const now = vi.spyOn(Date, 'now')
+  now.mockReturnValue(1000)
+  a.awardBadges(['first-game'])
+  a.recordGame('group-it', '2026-10-07', { solved: true, mistakes: 1 })
+  now.mockReturnValue(2000)
+  b.awardBadges(['first-game', 'perfect-puzzle'])
+  b.recordGame('group-it', '2026-10-07', { solved: false, mistakes: 4 })
+  b.recordGame('order-up', '2026-10-07', { solved: true, mistakes: 0 })
+  await lock.settle()
+  const saved = JSON.parse(localStorage.getItem(KEY)!)
+  expect(saved.games['group-it:2026-10-07']).toEqual({ at: 1000, solved: true, mistakes: 1 })
+  expect(Object.keys(saved.games).sort()).toEqual(['group-it:2026-10-07', 'order-up:2026-10-07'])
+  expect(saved.badges).toEqual({ 'first-game': { at: 1000 }, 'perfect-puzzle': { at: 2000 } })
+  lock.remove()
 })

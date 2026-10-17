@@ -62,7 +62,13 @@ export type Progress = {
   sets: Record<string, StudySet>
   // The actions not dated anywhere above, oldest first, the last KEEP_LOG of them.
   log: Activity[]
+  // Achievements earned, by id (data/badges), with when. Kept once earned; never part of readiness.
+  badges: Record<string, { at: number }>
+  // Daily brain teasers finished, keyed "<game>:<YYYY-MM-DD>" (data/games); the first result for a
+  // day stays.
+  games: Record<string, GameResult>
 }
+export type GameResult = { at: number; solved: boolean; mistakes: number }
 
 // One logged action on a question (or a set, for set-delete): stars, tags, notes, answers read,
 // set changes and deleted own questions. Drills, study, mocks, the test, the plan, own questions
@@ -178,6 +184,8 @@ const EMPTY: Progress = {
   mine: {},
   sets: {},
   log: [],
+  badges: {},
+  games: {},
 }
 
 const KEY = 'question-progress'
@@ -383,6 +391,23 @@ const studyPlan = (raw: unknown): raw is StudyPlan => {
   )
 }
 
+const badge = (raw: unknown): raw is { at: number } => number(record(raw).at)
+const gameResult = (raw: unknown): raw is GameResult => {
+  const x = record(raw)
+  return (
+    number(x.at) &&
+    typeof x.solved === 'boolean' &&
+    number(x.mistakes) &&
+    Number.isInteger(x.mistakes) &&
+    x.mistakes >= 0
+  )
+}
+// Badge ids are slugs and game keys "<game>:<YYYY-MM-DD>"; other keys are dropped on read.
+const badgeId = (key: string) => /^[a-z0-9-]{1,80}$/.test(key)
+const gameKey = (key: string) => /^[a-z][a-z-]{0,30}:[\d-]{10}$/.test(key) && day(key.slice(-10))
+const keyed = <T>(x: unknown, valid: (key: string) => boolean, ok: (x: unknown) => x is T) =>
+  Object.fromEntries(Object.entries(entries(x, ok)).filter(([key]) => valid(key)))
+
 // Questions merged into another (data/merged.json): their saved work moves to the question kept.
 // It runs on every read, so a store, a backup or another tab still on the old ids all catch up,
 // and once moved nothing is left to move.
@@ -491,6 +516,8 @@ function readRaw(saved: Record<string, unknown>): Progress {
     mine: readMine(saved.mine),
     sets: readSets(saved.sets),
     log: readLog(saved.log),
+    badges: keyed(saved.badges, badgeId, badge),
+    games: keyed(saved.games, gameKey, gameResult),
   }
 }
 
@@ -548,6 +575,8 @@ const recordFields = [
   'notes',
   'mine',
   'sets',
+  'badges',
+  'games',
 ] as const
 const localDeletions = new Map<string, { revision?: number }>()
 const deletedSince = (sync: Sync, path: string, seen: number, observed: typeof localDeletions) =>
@@ -593,6 +622,8 @@ function share(next: Progress): Progress {
     'mine',
     'sets',
     'log',
+    'badges',
+    'games',
   ] as const)
     keep(key)
   return same ? progress : out
@@ -690,6 +721,8 @@ function update(next: Progress, reset = false, deletedMine?: string) {
             continue
           }
           if (blocked(path) || (field !== 'mine' && blocked(`mine:${id}`))) continue
+          // A badge or a day's game result is set once: another tab's earlier one stays.
+          if ((field === 'badges' || field === 'games') && values[id] !== undefined) continue
           accepted.add(path)
           let value = wanted[id]
           if (field === 'drills' && drill(value) && drill(values[id])) {
@@ -905,6 +938,25 @@ export const drillHistory = (id: string) => progress.drills[id]
 export const savePlacement = (next: (current: Placement | undefined) => Placement) =>
   update({ ...progress, placement: next(progress.placement) })
 export const savePlan = (plan: StudyPlan) => update({ ...progress, plan })
+
+// Adds newly earned badges (data/badges), each stamped now; earned ones keep their first time.
+export function awardBadges(ids: string[]) {
+  const at = Date.now()
+  const fresh = ids.filter((id) => badgeId(id) && !progress.badges[id])
+  if (!fresh.length) return
+  update({
+    ...progress,
+    badges: { ...progress.badges, ...Object.fromEntries(fresh.map((id) => [id, { at }])) },
+  })
+}
+
+// A daily game finished (data/games), keyed "<game>:<YYYY-MM-DD>". The day's first result stays.
+export function recordGame(game: string, dayKey: string, result: Omit<GameResult, 'at'>) {
+  const key = `${game}:${dayKey}`
+  const saved = keyed({ [key]: { ...result, at: Date.now() } }, gameKey, gameResult)[key]
+  if (!saved || progress.games[key]) return
+  update({ ...progress, games: { ...progress.games, [key]: saved } })
+}
 
 // Clears everything (tests, the reviewers' demo menu, and Reset on Progress).
 export const resetProgress = () => update(EMPTY, true)

@@ -46,6 +46,39 @@ export function activityByDay(p: Progress) {
 
 export const total = (d?: Day) => (d ? d.answered + d.concepts : 0)
 
+// Days with any practice, for streaks: answers, study checks, a finished mock interview or a
+// finished daily game (data/games), as YYYY-MM-DD keys.
+export function practiceDays(p: Progress) {
+  const days = new Set(activityByDay(p).keys())
+  for (const m of Object.values(p.mocks)) if (m.done) days.add(dayKey(m.updatedAt))
+  for (const g of Object.values(p.games)) days.add(dayKey(g.at))
+  return days
+}
+
+// Consecutive days with practice: the current run (ending today, or yesterday while today has
+// none yet, so a streak isn't shown as broken in the morning) and the longest ever. Days are
+// counted on the calendar, so a daylight-saving change can't skip or repeat one.
+export function streaks(days: ReadonlySet<string>, now = Date.now()) {
+  const today = new Date(now)
+  const back = (n: number) =>
+    dayKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() - n).getTime())
+  let current = 0
+  for (let n = days.has(back(0)) ? 0 : 1; days.has(back(n)); n++) current++
+  // Days after today don't count (saved data can't be ahead of now)
+  const sorted = [...days].filter((k) => k <= back(0)).sort()
+  let longest = 0
+  let run = 0
+  let prev = ''
+  for (const key of sorted) {
+    const [y, m, d] = key.split('-').map(Number)
+    const before = dayKey(new Date(y, m - 1, d - 1).getTime())
+    run = prev === before ? run + 1 : 1
+    longest = Math.max(longest, run)
+    prev = key
+  }
+  return { current, longest: Math.max(longest, current) }
+}
+
 const rangeStart = (days: number | null, now: number) =>
   days === null ? -Infinity : startOfDay(now) - (days - 1) * DAY
 const count = (list: Event[], kind: keyof Day) => list.filter((e) => e.kind === kind).length
@@ -70,20 +103,11 @@ export function practiceByTopic(p: Progress, days: number | null, now = Date.now
 export function practiceStats(p: Progress, days: number | null, now = Date.now()) {
   const all = events(p)
   const inRange = all.filter((e) => e.at >= rangeStart(days, now))
-  const byDay = activityByDay(p)
-  // Consecutive days with practice, ending today, or yesterday if today has none yet.
-  let streak = 0
-  let day = startOfDay(now)
-  if (!byDay.has(dayKey(day))) day -= DAY
-  while (byDay.has(dayKey(day))) {
-    streak++
-    day -= DAY
-  }
   return {
     answered: count(inRange, 'answered'),
     concepts: count(inRange, 'concepts'),
     activeDays: new Set(inRange.map((e) => dayKey(e.at))).size,
-    streak,
+    streak: streaks(practiceDays(p), now).current,
     // Whole days since the last practice of any kind, or null if there's none.
     sinceLast: all.length
       ? Math.round((startOfDay(now) - startOfDay(Math.max(...all.map((e) => e.at)))) / DAY)
