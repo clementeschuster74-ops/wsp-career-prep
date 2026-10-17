@@ -18,6 +18,9 @@ import {
 //   /questions                  Question Bank list (filters in the query, below)
 //   /questions/ACC-12           one question (same query: the list it's stepping through)
 //   /questions?list=sets        the student's study sets; list=set&set=<id> one set, in its order
+//   /questions/ACC-12?set=core:accounting&from=/progress   a sealed drill: the question in a named
+//                               set (see DrillSet), opened from `from`, so it is stepped through
+//                               alone and Back and Finish return there
 //   /questions?list=mine        the student's own questions (MY-1…), opened as /questions/MY-1?list=mine
 //   /sessions?topic=valuation   Study Sessions, on a topic tab
 //   /sessions/acc-fs-1          one study session
@@ -103,21 +106,60 @@ export type QuestionView = {
   page: number
   // The Sets tab: '' for the list of sets, else the set shown (or stepped through, in its order).
   set?: string | null
+  // A sealed drill: a named set (Core, Depth, Redo Shaky, Starred...) the question page is limited
+  // to, in its frozen order (see lib/run). Apart from `set`, which is the student's own study sets.
+  drillSet?: DrillSet | null
+  // Where the drill was opened (a path): Back and Finish return there. Setting it seals the drill.
+  from?: string | null
+  // All questions: also show the questions never asked for the role (hidden otherwise).
+  outside?: boolean
 }
 
-// One value per filter (an older link with several keeps the first), unless `max` allows more:
-// tags, since Mastered and Weak can be on together.
-const pick = <T extends string>(raw: string | null, allowed: readonly { id: T }[], max = 1) =>
-  allowed
-    .map((a) => a.id)
-    .filter((id) => raw?.split(',').includes(id))
-    .slice(0, max)
+// The named sets a drill can walk, in the URL as `set=<kind>[:<topic slug>[:<lesson id>]]`:
+//   core:accounting    a category's always-asked questions    depth:ma   its often-asked ones
+//   redo:valuation     its Shaky questions in the prep        starred    every starred question
+//   lesson:lbo:lbo-1   one topic's (study session's) prep questions     extra:lbo:lbo-1  its rarely asked
+//   story, stories     Home's Your Story and Behavioral Stories
+export type DrillSet =
+  | { kind: 'core' | 'depth' | 'redo'; topic: Chapter }
+  | { kind: 'lesson' | 'extra'; topic: Chapter; lesson: string }
+  | { kind: 'starred' | 'story' | 'stories' }
+
+const SET_KINDS = ['core', 'depth', 'redo', 'lesson', 'extra', 'starred', 'story', 'stories']
+
+export function drillSetParam(s: DrillSet) {
+  return 'topic' in s
+    ? [s.kind, topicSlug(s.topic), 'lesson' in s && s.lesson].filter(Boolean).join(':')
+    : s.kind
+}
+
+export function parseDrillSet(raw: string | null): DrillSet | null {
+  const [kind, slug, lesson] = (raw ?? '').split(':')
+  if (!SET_KINDS.includes(kind)) return null
+  if (kind === 'starred' || kind === 'story' || kind === 'stories') return slug ? null : { kind }
+  const topic = topicFromSlug(slug)
+  if (!topic || topic === 'all') return null
+  if (kind === 'lesson' || kind === 'extra') return lesson ? { kind, topic, lesson } : null
+  return lesson ? null : { kind: kind as 'core' | 'depth' | 'redo', topic }
+}
+
+// A path inside the app, nothing a link could use to leave it.
+const appPath = (raw: string | null) => (raw && /^\/(?![/\\])/.test(raw) ? raw : null)
+
+// The options of a filter that are named, in their usual order. Options within a filter add up.
+const pick = <T extends string>(raw: string | null, allowed: readonly { id: T }[]) =>
+  allowed.map((a) => a.id).filter((id) => raw?.split(',').includes(id))
 
 export function readQuestionView(params: URLSearchParams): QuestionView {
+  const list = params.get('list')
+  // Without list=set, `set` names a drill's set; it carries its category, which a bare link needs.
+  const drillSet = list === 'set' ? null : parseDrillSet(params.get('set'))
   return {
-    yours: params.get('list') === 'yours',
-    mine: params.get('list') === 'mine',
-    topic: topicFromSlug(params.get('topic')),
+    yours: list === 'yours',
+    mine: list === 'mine',
+    topic:
+      topicFromSlug(params.get('topic')) ??
+      (drillSet && 'topic' in drillSet ? drillSet.topic : null),
     // Older links name the tiers must-know and essential.
     tiers: pick(
       params.get('tier')?.replace('must-know', 'always').replace('essential', 'usually') ?? null,
@@ -133,17 +175,15 @@ export function readQuestionView(params: URLSearchParams): QuestionView {
         .replace('8-10', 'almost') ?? null,
       SCORE_BANDS,
     ),
-    tags: pick(params.get('tag'), TAGS, Infinity),
+    tags: pick(params.get('tag'), TAGS),
     starred: params.get('starred') === '1',
     concept: params.get('concept'),
     sort: SORTS.find((s) => s.id === params.get('sort'))?.id ?? 'number',
     page: Math.max(1, Number(params.get('page')) || 1),
-    set:
-      params.get('list') === 'sets'
-        ? ''
-        : params.get('list') === 'set'
-          ? (params.get('set') ?? '')
-          : null,
+    set: list === 'sets' ? '' : list === 'set' ? (params.get('set') ?? '') : null,
+    drillSet,
+    from: appPath(params.get('from')),
+    outside: params.get('outside') === '1',
   }
 }
 
@@ -167,7 +207,9 @@ export function questionsUrl(view: QuestionView, number?: string, drill = false)
     view.starred ||
     (!!view.sort && view.sort !== 'number')
   if (view.yours && (number || filtered)) params.set('list', 'yours')
-  if (view.topic) params.set('topic', topicSlug(view.topic))
+  // A drill's set already names its category.
+  const setTopic = view.drillSet && 'topic' in view.drillSet ? view.drillSet.topic : null
+  if (view.topic && view.topic !== setTopic) params.set('topic', topicSlug(view.topic))
   if (view.tiers.length) params.set('tier', view.tiers.join(','))
   if (view.q) params.set('q', view.q)
   if (view.difficulties.length) params.set('difficulty', view.difficulties.join(','))
@@ -176,8 +218,22 @@ export function questionsUrl(view: QuestionView, number?: string, drill = false)
   if (view.starred) params.set('starred', '1')
   if (view.concept) params.set('concept', view.concept)
   if (view.sort && view.sort !== 'number') params.set('sort', view.sort)
+  if (view.outside) params.set('outside', '1')
+  if (view.drillSet) params.set('set', drillSetParam(view.drillSet))
+  if (view.from) params.set('from', view.from)
   if (number && drill) params.set('drill', '1')
   if (!number && view.page > 1) params.set('page', String(view.page))
   const query = params.toString()
   return `${PAGE_PATH['question-bank']}${number ? `/${number}` : ''}${query ? `?${query}` : ''}`
+}
+
+// What a drill's `from` path is called, for "Back to …".
+export function placeLabel(path: string | null | undefined) {
+  if (!path) return 'Questions'
+  const [pathname, query = ''] = path.split('?')
+  const page = pageOf(pathname)
+  if (page === 'report-card') return 'Progress'
+  if (page !== 'question-bank') return 'Questions'
+  const list = new URLSearchParams(query).get('list')
+  return list === 'drills' ? 'Drills' : list === 'yours' || !query ? 'Your list' : 'All questions'
 }
