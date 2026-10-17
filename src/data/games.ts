@@ -117,8 +117,10 @@ export function orderUpFor(role: Role, day: number, questions: readonly Question
     })
 }
 
-// Frameworks say "Lead with…", "Close with…", "Add…", which would give the order away.
+// Frameworks say "Lead with…", "Close with…", "Add…" and "Income statement first:", which would
+// give the order away.
 const CUES = [
+  /\s+(first|next|last|then|finally)(?=\s*:)/i,
   /^(close|finish|end|wrap up)( it)? (with|by|on)\s*:?\s*/i,
   /^(start|lead|open|begin)( it)? (with|by|on)\s*:?\s*/i,
   /^answer first\s*:?\s*/i,
