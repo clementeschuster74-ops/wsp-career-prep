@@ -55,7 +55,8 @@ export const questionsFor = (conceptId: string) =>
 // How a concept went in one attempt: needing to be taught counts as missing everything.
 const resultFor = (x: Question, a: Attempt, conceptId: string): PointResult | null => {
   const i = conceptsOf(x).indexOf(conceptId)
-  if (i < 0) return null
+  // An attempt moved from a merged question scored that question's key points.
+  if (i < 0 || a.from) return null
   return a.helped ? 'missed' : (a.points[i] ?? null)
 }
 
@@ -181,7 +182,7 @@ export function conceptsUnderstood(
 
 // The concepts an attempt fell short on (all of them when it had to be taught).
 const missedIn = (x: Question, a: Attempt) =>
-  conceptsOf(x).filter((_, i) => a.helped || a.points[i] !== 'hit')
+  a.from ? [] : conceptsOf(x).filter((_, i) => a.helped || a.points[i] !== 'hit')
 
 // Why a question needs practice, in words (the coach's one-line takeaway when the AI scored it),
 // and the one place to learn what it missed.

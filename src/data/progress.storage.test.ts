@@ -41,7 +41,7 @@ test('legacy learner data survives version migration and unknown metadata', asyn
     notes: { a: 'remember' },
   })
   p.toggleStar('b')
-  expect(JSON.parse(localStorage.getItem(KEY)!).v).toBe(1)
+  expect(JSON.parse(localStorage.getItem(KEY)!).v).toBe(2)
   expect(p.currentProgress().starred).toEqual({ a: true, b: true })
   expect(JSON.parse(p.backupText()).progress).not.toHaveProperty('_sync')
 })
@@ -461,4 +461,66 @@ test('rejected stale question and set updates do not recreate activity after del
   expect(durable.sets).toEqual({})
   expect(durable.log.map((e: { type: string }) => e.type)).toEqual(['mine-delete', 'set-delete'])
   lock.remove()
+})
+
+test('work on a merged question moves to the question kept, once, from storage and backups', async () => {
+  // acc-advanced-002 was merged into acc-advanced-001; acc-advanced-006 into ma-accretion-065.
+  const a = (at: number, verdict = 'almost') => ({ at, verdict, points: ['hit', 'missed'] })
+  const stored = {
+    ...empty(),
+    drills: {
+      'acc-advanced-001': { at: 5, verdict: 'ready', asked: ['kept'], attempts: [a(5, 'ready')] },
+      'acc-advanced-002': { at: 9, verdict: 'almost', asked: ['merged'], attempts: [a(2), a(9)] },
+      'acc-advanced-006': { at: 3, verdict: 'needs-work', attempts: [a(3, 'needs-work')] },
+    },
+    starred: { 'acc-advanced-002': true },
+    tags: {
+      'acc-advanced-001': 'mastered',
+      'acc-advanced-002': 'weak',
+      'acc-advanced-006': 'weak',
+    },
+    focus: { 'acc-advanced-002': 7 },
+    notes: { 'acc-advanced-001': 'mine', 'acc-advanced-002': 'theirs' },
+    sets: { s: { id: 's', name: 'S', items: ['acc-advanced-002', 'acc-advanced-001'], at: 1 } },
+    log: [{ at: 1, type: 'star', id: 'acc-advanced-002' }],
+  }
+  localStorage.setItem(KEY, JSON.stringify({ ...stored, v: 1 }))
+  const p = await import('./progress')
+  const moved = p.currentProgress()
+  expect(Object.keys(moved.drills).sort()).toEqual(['acc-advanced-001', 'ma-accretion-065'])
+  expect(moved.drills['acc-advanced-001']).toEqual({
+    at: 9,
+    verdict: 'almost',
+    asked: ['kept', 'merged'],
+    attempts: [
+      { ...a(2), from: 'acc-advanced-002' },
+      a(5, 'ready'),
+      { ...a(9), from: 'acc-advanced-002' },
+    ],
+  })
+  expect(moved.drills['ma-accretion-065'].attempts).toEqual([
+    { ...a(3, 'needs-work'), from: 'acc-advanced-006' },
+  ])
+  expect(moved.starred).toEqual({ 'acc-advanced-001': true })
+  // The kept question's own tag wins.
+  expect(moved.tags).toEqual({ 'acc-advanced-001': 'mastered', 'ma-accretion-065': 'weak' })
+  expect(moved.focus).toEqual({ 'acc-advanced-001': 7 })
+  expect(moved.notes).toEqual({ 'acc-advanced-001': 'mine\n\ntheirs' })
+  expect(moved.sets.s.items).toEqual(['acc-advanced-001'])
+  expect(moved.log[0].id).toBe('acc-advanced-001')
+
+  // Saved on the next write; a tab still on the old ids writes them back, and they move again
+  // without doubling attempts.
+  p.toggleStar('x')
+  const saved = JSON.parse(localStorage.getItem(KEY)!)
+  expect(saved.drills).not.toHaveProperty('acc-advanced-002')
+  saved.drills['acc-advanced-002'] = stored.drills['acc-advanced-002']
+  localStorage.setItem(KEY, JSON.stringify(saved))
+  vi.resetModules()
+  const reloaded = (await import('./progress')).currentProgress()
+  expect(reloaded.drills).toEqual(moved.drills)
+
+  // A backup made before the merge restores onto the kept questions too.
+  p.restoreBackup(backup(stored))
+  expect(p.currentProgress().drills).toEqual(moved.drills)
 })
