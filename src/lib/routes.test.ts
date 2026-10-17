@@ -133,3 +133,37 @@ test('the place a drill came from is named for Back', () => {
   expect(placeLabel('/questions?topic=ma')).toBe('All questions')
   expect(placeLabel(null)).toBe('Questions')
 })
+
+test('an old list=yours link is All questions on the always- and often-asked, keeping its filters', () => {
+  const view = read('list=yours&topic=valuation&score=none')
+  expect(view.yours).toBe(false)
+  expect(view.tiers).toEqual(['always', 'usually'])
+  expect(view.topic).toBe('Valuation')
+  expect(questionsUrl(view, 'VAL-3')).toBe(
+    '/questions/VAL-3?topic=valuation&tier=always%2Cusually&score=none',
+  )
+  // An explicit frequency is kept as it is; callers that ask for the role's list by name get the same
+  expect(read('list=yours&tier=always').tiers).toEqual(['always'])
+  expect(questionsUrl({ ...blank, yours: true, topic: 'M&A' })).toBe(
+    '/questions?topic=ma&tier=always%2Cusually',
+  )
+})
+
+test('Drills and Brain Teasers are tabs with their own addresses', () => {
+  const drills = read('list=drills&topic=lbo')
+  expect(drills.drills).toBe(true)
+  expect(drills.topic).toBe('LBO / Sponsors')
+  expect(questionsUrl(drills)).toBe('/questions?list=drills&topic=lbo')
+  expect(questionsUrl({ ...blank, drills: true })).toBe('/questions?list=drills')
+  expect(read('').drills).toBe(false)
+
+  const teasers = read('list=teasers&game=order-up&day=2026-10-09&week=2026-10-05')
+  expect(teasers.teasers).toEqual({ game: 'order-up', day: '2026-10-09', week: '2026-10-05' })
+  expect(questionsUrl(teasers)).toBe(
+    '/questions?list=teasers&game=order-up&day=2026-10-09&week=2026-10-05',
+  )
+  expect(questionsUrl({ ...blank, teasers: {} })).toBe('/questions?list=teasers')
+  // A game that does not exist is ignored
+  expect(read('list=teasers&game=nope').teasers?.game).toBeUndefined()
+  expect(read('topic=ma').teasers).toBeNull()
+})
