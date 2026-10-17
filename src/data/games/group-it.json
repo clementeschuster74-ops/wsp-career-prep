@@ -1,0 +1,132 @@
+[
+  {
+    "groups": [
+      {
+        "label": "Added to get from equity value to enterprise value",
+        "words": ["Debt", "Preferred Stock", "Noncontrolling Interest", "Finance Leases"],
+        "why": "Other claims on the business besides common equity, added in the bridge."
+      },
+      {
+        "label": "Non-cash expenses",
+        "words": ["Depreciation", "Amortization", "Stock-Based Comp", "Impairment"],
+        "why": "Reduce net income without using cash, so they're added back on the cash flow statement."
+      },
+      {
+        "label": "Raise cash from operations",
+        "words": [
+          "Lower Inventory",
+          "Higher Payables",
+          "Higher Deferred Revenue",
+          "Lower Receivables"
+        ],
+        "why": "Working capital changes that free up cash."
+      },
+      {
+        "label": "LBO return drivers",
+        "words": ["Debt Paydown", "EBITDA Growth", "Multiple Expansion", "Dividend Recap"],
+        "why": "Ways a sponsor grows (or pulls out) equity value over the hold."
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "label": "Valuation methods",
+        "words": ["DCF", "Trading Comps", "Precedent Transactions", "LBO Analysis"],
+        "why": "The four standard ways bankers value a company."
+      },
+      {
+        "label": "Deal protections for a buyer",
+        "words": ["Breakup Fee", "No-Shop", "Matching Rights", "Voting Agreement"],
+        "why": "Terms that make it harder for the seller to walk away to another bidder."
+      },
+      {
+        "label": "Layers of an LBO capital structure",
+        "words": ["Revolver", "Term Loan B", "Senior Notes", "Mezzanine"],
+        "why": "Debt from most senior to most junior in a typical buyout."
+      },
+      {
+        "label": "Drive accretion or dilution",
+        "words": ["Purchase Price", "Synergies", "Cost of Debt", "Buyer's P/E"],
+        "why": "What decides whether the deal raises or lowers the buyer's EPS."
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "label": "Cash flow from investing",
+        "words": ["Capex", "Acquisitions", "Purchase of Securities", "Sale of PP&E"],
+        "why": "Buying and selling long-term assets and investments."
+      },
+      {
+        "label": "Cash flow from financing",
+        "words": ["Dividends Paid", "Share Buybacks", "Debt Issuance", "Debt Repayment"],
+        "why": "Cash to and from the company's lenders and shareholders."
+      },
+      {
+        "label": "Assets on the balance sheet",
+        "words": ["Goodwill", "Inventory", "Prepaid Expenses", "Accounts Receivable"],
+        "why": "Things the company owns or is owed."
+      },
+      {
+        "label": "Liabilities on the balance sheet",
+        "words": [
+          "Accounts Payable",
+          "Deferred Revenue",
+          "Accrued Expenses",
+          "Deferred Tax Liability"
+        ],
+        "why": "What the company owes, in cash, goods or services."
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "label": "Paired with equity value in a multiple",
+        "words": ["Net Income", "EPS", "Levered FCF", "Book Value"],
+        "why": "Metrics after interest, which belong to equity holders only."
+      },
+      {
+        "label": "Paired with enterprise value in a multiple",
+        "words": ["EBITDA", "Revenue", "EBIT", "Unlevered FCF"],
+        "why": "Metrics before interest, available to every capital provider."
+      },
+      {
+        "label": "Inputs to the cost of equity (CAPM)",
+        "words": ["Risk-Free Rate", "Beta", "Equity Risk Premium", "Size Premium"],
+        "why": "What goes into the return equity investors require."
+      },
+      {
+        "label": "Raise a DCF value",
+        "words": ["Lower WACC", "Higher Terminal Growth", "Wider Margins", "Lower Capex"],
+        "why": "Each one increases future cash flows or their present value."
+      }
+    ]
+  },
+  {
+    "groups": [
+      {
+        "label": "Ways to pay for an acquisition",
+        "words": ["Cash on Hand", "New Debt", "Stock", "Seller Note"],
+        "why": "Sources of funds for the purchase price."
+      },
+      {
+        "label": "Sources of cost synergies",
+        "words": ["Headcount", "Facilities", "Procurement", "IT Systems"],
+        "why": "Overlapping costs the combined company can cut."
+      },
+      {
+        "label": "Ways to raise equity",
+        "words": ["IPO", "Follow-On", "ATM Program", "Rights Offering"],
+        "why": "Equity capital markets offerings."
+      },
+      {
+        "label": "Restructuring terms",
+        "words": ["Chapter 11", "DIP Financing", "Cramdown", "Fulcrum Security"],
+        "why": "Words you'll hear in a bankruptcy or debt restructuring."
+      }
+    ]
+  }
+]

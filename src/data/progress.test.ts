@@ -1,9 +1,11 @@
 import { renderHook } from '@testing-library/react'
 import {
+  awardBadges,
   backupText,
   deleteMine,
   deleteSet,
   readBackup,
+  recordGame,
   recordReveal,
   resetProgress,
   restoreBackup,
@@ -150,4 +152,17 @@ test('scores show as bands: Shaky to 6, Almost There to 9, Nailed It at 10', asy
   const { readQuestionView } = await import('@/lib/routes')
   expect(readQuestionView(new URLSearchParams('score=5-7')).scores).toEqual(['shaky'])
   expect(readQuestionView(new URLSearchParams('score=8-10')).scores).toEqual(['almost'])
+})
+
+test('a day’s first game result stays, and the result and badges clear with a reset', () => {
+  recordGame('group-it', '2026-10-07', { solved: false, mistakes: 4 })
+  recordGame('group-it', '2026-10-07', { solved: true, mistakes: 0 })
+  recordGame('group-it', 'someday', { solved: true, mistakes: 0 })
+  expect(Object.keys(current().games)).toEqual(['group-it:2026-10-07'])
+  expect(current().games['group-it:2026-10-07']).toMatchObject({ solved: false, mistakes: 4 })
+  awardBadges(['first-game'])
+  awardBadges(['first-game'])
+  expect(Object.keys(current().badges)).toEqual(['first-game'])
+  resetProgress()
+  expect([current().games, current().badges]).toEqual([{}, {}])
 })
