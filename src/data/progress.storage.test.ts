@@ -373,11 +373,20 @@ test('saved plans require a week and readable calendar dates for plan readers', 
     createdAt: 1,
     by: 'rules',
     summary: 'Practice',
-    weeks: [{ focus: 'Accounting', sessions: [], questions: [] }],
+    weeks: [{ focus: 'Accounting', sessions: [], questions: [], mocks: ['final'] }],
   }
   p.restoreBackup(backup({ ...empty(), plan: valid }))
   expect(p.currentProgress().plan).toEqual(valid)
-  for (const invalid of [{ weeks: [] }, { start: 'not a date' }, { interviewDate: 'bad' }]) {
+  // A plan saved before mocks were scheduled still loads, with none.
+  const old = { ...valid, weeks: [{ focus: 'Accounting', sessions: [], questions: ['ACC-1'] }] }
+  p.restoreBackup(backup({ ...empty(), plan: old }))
+  expect(p.currentProgress().plan?.weeks).toEqual([{ ...old.weeks[0], mocks: [] }])
+  for (const invalid of [
+    { weeks: [] },
+    { start: 'not a date' },
+    { interviewDate: 'bad' },
+    { weeks: [{ ...valid.weeks[0], mocks: ['bogus'] }] },
+  ]) {
     p.restoreBackup(backup({ ...empty(), plan: { ...valid, ...invalid } }))
     expect(p.currentProgress().plan).toBeUndefined()
   }
