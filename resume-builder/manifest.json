@@ -9,8 +9,8 @@
     },
     {
       "path": "app.js",
-      "bytes": 486060,
-      "sha256": "0ff1112369826996883a58414083fba2e039387f4d267c71d3573fa102ef2849"
+      "bytes": 487411,
+      "sha256": "44985f5b3853ddc27d36a8ec0adceac78edd718856624b851ce642bc404ad524"
     },
     {
       "path": "assets/brand/wsp-coach.png",
@@ -734,8 +734,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 79351,
-      "sha256": "11972b079df94d1232f8fe4f2bf0094c4203931ddc32f9875bf7b28f982004f4"
+      "bytes": 79345,
+      "sha256": "e42fcde24e5d51aada6009d4752b238782baafc2eac3a26eef3dc9e97b8a13e2"
     },
     {
       "path": "inline-format.mjs",
@@ -794,8 +794,8 @@
     },
     {
       "path": "wsp-ats-score.mjs",
-      "bytes": 7453,
-      "sha256": "7f1b65abc5646f03c5beaa9d4f9702ca0a94862fa294b49b9a45692d68837835"
+      "bytes": 11606,
+      "sha256": "1d327aa5e691fb6e95f8bdea738af814f25155f82b61af3d9ebedcab95d32b60"
     },
     {
       "path": "wsp-navigation.mjs",

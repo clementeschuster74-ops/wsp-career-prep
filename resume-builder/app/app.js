@@ -1,5 +1,5 @@
 import { installWorkspaceNavigation } from "./wsp-navigation.mjs";
-import { atsMarkup, jobMatchCounts, jobMatchMarkup, qualityMarkup, resumeScore } from "./wsp-ats-score.mjs";
+import { atsMarkup, fixPrompt, jobMatchCounts, jobMatchMarkup, qualityMarkup, scoreFindings } from "./wsp-ats-score.mjs";
 import { presentationConsistencyFindings } from "./presentation-consistency.mjs";
 import { bindPageEditor } from "./page-editor.mjs";
 import { CoachStorage } from "./coach-storage.mjs";
@@ -54,7 +54,7 @@ let marginRefine = false;
 let saveTimer;
 let storageError;
 let analysisStateToken;
-// The AI quality review behind the Resume score (/api/quality-review): it runs after a pause in editing.
+// The AI quality review beside the ATS score (/api/quality-review): it runs after a pause in editing.
 let qualityReview = null;
 let qualityStateToken;
 let qualityError = "";
@@ -2393,7 +2393,7 @@ function coachSession(resumeId = store.current().id) {
 }
 
 function serializeCoachArchive(archive) {
-  return JSON.stringify({ version: 2, activeId: archive.activeId, chats: archive.chats.map(({ status, retryApplyAutomatically, ...chat }) => chat) });
+  return JSON.stringify({ version: 2, activeId: archive.activeId, chats: archive.chats.map(({ status, retryApplyAutomatically, retryFindings, ...chat }) => chat) });
 }
 
 function showCoachStorageError() {
@@ -3219,11 +3219,12 @@ function syncBuildControls() {
   if (els.intakeMic) els.intakeMic.disabled = pending || !voiceSupported();
 }
 
-async function sendCoachMessage({ retry = false, mode = "auto", prompt = "", voice = null, signal, applyAutomatically = false } = {}) {
+async function sendCoachMessage({ retry = false, mode = "auto", prompt = "", voice = null, signal, applyAutomatically = false, findings = null } = {}) {
   const session = coachSession();
   if (retry) {
     mode = session.retryMode || "auto";
     applyAutomatically = session.retryApplyAutomatically === true;
+    findings = session.retryFindings;
   }
   if (applyAutomatically && (coachPermission === "read-only" || store.current().documentRef)) return;
   const composerAtStart = els.coachInput?.value || "";
@@ -3264,6 +3265,9 @@ async function sendCoachMessage({ retry = false, mode = "auto", prompt = "", voi
   session.retryContent = "";
   session.retryJob = null;
   session.retryApplyAutomatically = applyAutomatically;
+  // The Coach reads what the score panel flags (ATS misses, quality findings) with every request, as data.
+  findings ??= currentFindings();
+  session.retryFindings = findings;
   const controller = new AbortController();
   const cancel = () => controller.abort();
   signal?.addEventListener("abort", cancel, { once: true });
@@ -3282,6 +3286,7 @@ async function sendCoachMessage({ retry = false, mode = "auto", prompt = "", voi
       permission,
       ...(selectedLine ? { selectedLine } : {}),
       ...(selectionId !== RESUME_ROOT_ID ? { selectedNodeId: selectionId } : {}),
+      ...(findings.length && mode !== "grade" ? { findings: findings.map(({ id, ...finding }) => finding) } : {}),
       messages: requestMessages.slice(-COACH_MESSAGE_LIMIT).map(message => ({
         role: message.role, content: message.content, grade: message.grade, context: message.context,
         ...(message.role === "user" && message.focus ? { focus: message.focus } : {}),
@@ -3548,7 +3553,7 @@ function updateInput(target, mutation) {
   } catch (error) { fieldError(target, error); return false; }
 }
 
-function issueAction(issue) {
+function issueAction(issue, { askAi = true } = {}) {
   if (["add-section", "add-entry"].includes(issue.action) && ["personal", "education", "experience", "skills"].includes(issue.sectionType)) {
     return `<button type="button" class="secondary compact" data-check-add="${issue.action}" data-node-id="${escapeHtml(issue.nodeId || "")}" data-section-type="${issue.sectionType}">${issue.action === "add-section" ? "Add section" : "Add details"}</button>`;
   }
@@ -3556,7 +3561,7 @@ function issueAction(issue) {
     return `<button type="button" class="secondary compact" data-add-issue-bullet="${escapeHtml(issue.nodeId)}">Add bullet</button>`;
   }
   const found = findNode(store.current(), issue.nodeId);
-  const ai = bootstrap.ai.configured && found?.node.type === "bullet" && issue.field === "text"
+  const ai = askAi && bootstrap.ai.configured && found?.node.type === "bullet" && issue.field === "text"
     ? `<button type="button" class="secondary compact" data-issue-ai="${escapeHtml(issue.nodeId)}">Ask AI</button>`
     : "";
   return `<button type="button" class="secondary compact" data-issue-node="${escapeHtml(issue.nodeId)}" data-issue-field="${escapeHtml(issue.field)}">${found?.node.type === "bullet" && issue.field === "text" ? "Edit bullet" : "Edit field"}</button>${ai}`;
@@ -3586,15 +3591,33 @@ function jobMatchScore() {
   return Number.isFinite(jobMatch?.score) ? jobMatch.score : null;
 }
 
-// With AI on, the Resume score is the quality review scaled by the PDF read-back; with AI off, the
-// read-back and rule checks alone (the quick check).
+// The number shown is the ATS score (the PDF read-back plus the rule checks), with AI on or off. The AI
+// quality grade is shown beside it and never changes it.
+const ATS_CAPTION = "ATS score: how a resume parser reads your file";
 function displayedScore() {
-  if (!bootstrap?.ai?.configured) return analysis?.ats?.score ?? null;
-  return qualityReview?.resumeId === store.current().id ? resumeScore(qualityReview, analysis?.ats) : null;
+  return analysis?.ats?.score ?? null;
 }
 
 function scoreUpdating() {
-  return analysisStateToken !== store.stateToken() || Boolean(bootstrap?.ai?.configured && !qualityError && qualityStateToken !== store.stateToken());
+  return analysisStateToken !== store.stateToken();
+}
+
+// What the score panel flags right now, for the Coach: ATS misses, quality findings and spelling, each only while current.
+function currentFindings() {
+  const stateToken = store.stateToken();
+  return scoreFindings(analysisStateToken === stateToken ? analysis?.ats : null,
+    bootstrap?.ai?.configured && qualityStateToken === stateToken && qualityReview?.resumeId === store.current().id ? qualityReview : null);
+}
+
+// "Fix with AI" for these findings: the chat request goes through the Coach's propose, check and apply flow, so
+// the student applies the proposal (or "Fix resume with AI" applies it under their permission and Undo).
+function fixWithAi(findings, { applyAutomatically = false } = {}) {
+  if (coachController || activeDictation || store.current().documentRef || !coachEditsAllowed()) return;
+  const only = findings.length === 1 ? findings[0].nodeId : "";
+  selectPreviewNode(only && findNode(store.current(), only) ? only : RESUME_ROOT_ID);
+  selectTab("ai");
+  openCoachConversation();
+  void sendCoachMessage({ mode: "chat", applyAutomatically, prompt: fixPrompt(findings), findings });
 }
 
 function renderScoreShortcut({ failed = false } = {}) {
@@ -3604,8 +3627,8 @@ function renderScoreShortcut({ failed = false } = {}) {
   const updating = score !== null && scoreUpdating();
   const match = jobMatchScore();
   const scope = updating ? "Updating…" : match === null ? reason?.scope || "" : `Skill match ${match}`;
-  const spoken = `Resume score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : `${score} of 100`}${match === null ? "" : `, skill match ${match} of 100`}${updating ? ", updating" : ""}`;
-  button.lastElementChild.innerHTML = `Resume score${scope ? `<small class="score-scope">${scope}</small>` : ""}`;
+  const spoken = `ATS score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : `${score} of 100`}${match === null ? "" : `, skill match ${match} of 100`}${updating ? ", updating" : ""}`;
+  button.lastElementChild.innerHTML = `ATS score${scope ? `<small class="score-scope">${scope}</small>` : ""}`;
   button.setAttribute("aria-label", `${spoken.replace(/\.$/, "")}. Open resume checks`);
   button.querySelector(".score-gauge").innerHTML = `${scoreRingSvg(score)}<span>${score ?? "—"}</span>`;
   // Phones hide the preview shortcut; the Review tab carries the number instead.
@@ -3726,7 +3749,7 @@ function renderScoreHeader() {
   const match = jobMatchScore();
   const jobText = resume.target.jobText?.trim();
   const rings = {
-    resume: [score, `Resume score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : `${score} of 100`}`],
+    resume: [score, `ATS score ${reason ? `not scored. ${reason.caption}` : score === null ? "unavailable" : `${score} of 100`}`],
     job: [match, jobText ? `Skill match ${match === null ? "unavailable" : `${match} of 100`}` : "Skill match: add a job description"],
   };
   for (const [view, [value, name]] of Object.entries(rings)) {
@@ -3749,10 +3772,11 @@ function renderScoreHeader() {
     : analysisError ? `Couldn’t check your resume. ${analysisError}`
     : !current ? analysis ? "Updating after your edit…" : "Checking your resume…"
     : $("#review-source").value === "ai" ? !gradeCurrent ? "No current AI assessment" : aiScore === null ? "AI review needs your input · no complete AI score" : `AI assessment ${aiScore} of 100`
-    : !bootstrap.ai.configured ? score === null ? "Score unavailable. Check again." : "Quick check of format and wording rules. AI review is off."
-    : qualityError ? `Couldn’t review quality. ${qualityError}`
-    : qualityStateToken !== store.stateToken() ? score === null ? "Reviewing quality…" : "Updating after your edit…"
-    : score === null ? "Score unavailable. Check again." : "Quality, spelling and how cleanly an ATS reads your PDF";
+    : score === null ? "Score unavailable. Check again."
+    : !bootstrap.ai.configured ? `${ATS_CAPTION}. AI review is off.`
+    : qualityError ? `${ATS_CAPTION}. Couldn’t review quality. ${qualityError}`
+    : qualityStateToken !== store.stateToken() ? `${ATS_CAPTION}. Reviewing quality…`
+    : `${ATS_CAPTION} · AI quality grade ${qualityReview.quality}`;
   const fieldPicker = $("#resume-field");
   fieldPicker.closest("label").hidden = !bootstrap.ai.configured || documentMode;
   fieldPicker.value = resume.target.field || "finance";
@@ -3809,8 +3833,11 @@ function renderAnalysis() {
       : `<div class="review-empty"><h4>Review the finished page</h4><p>${bootstrap.ai.configured ? "Use Assess resume with AI above to check the current writing, evidence and layout. A score appears only after every required check is complete." : `${AI_OFF} Format &amp; structure checks still work.`}</p></div>`;
     return;
   }
-  const quality = bootstrap.ai.configured && qualityStateToken === store.stateToken() ? qualityMarkup(qualityReview, { escapeHtml, fieldAction: issueAction, fieldName: RESUME_FIELDS.get(qualityReview.field) }) : "";
-  els.issueList.innerHTML = current ? `${scorable(store.current()) ? quality + atsMarkup(analysis.ats, { escapeHtml, fieldAction: issueAction }) : ""}<h4 class="ats-content-title">Content checks</h4>${checklistMarkup(analysis.checks)}`
+  const fixable = new Set(bootstrap.ai.configured ? currentFindings().map(finding => finding.id) : []);
+  const fixAction = id => fixable.has(id) ? `<button type="button" class="secondary compact" data-finding-fix="${id}">Fix with AI</button>` : "";
+  const fieldAction = issue => issueAction(issue, { askAi: false });  // Fix with AI is the one AI action on a flagged item
+  const quality = bootstrap.ai.configured && qualityStateToken === store.stateToken() ? qualityMarkup(qualityReview, { escapeHtml, fieldAction, fixAction, fieldName: RESUME_FIELDS.get(qualityReview.field) }) : "";
+  els.issueList.innerHTML = current ? `${scorable(store.current()) ? atsMarkup(analysis.ats, { escapeHtml, fieldAction, fixAction }) + quality : ""}<h4 class="ats-content-title">Content checks</h4>${checklistMarkup(analysis.checks)}`
     : '<div class="review-empty" role="status"><h4>Checking your resume…</h4><p>The updated checklist will appear here.</p></div>';
 }
 
@@ -7567,13 +7594,7 @@ function bindStaticEvents() {
     target?.click(); target?.focus(); target?.scrollIntoView({block: "nearest", inline: "nearest"});
   });
   $("#review-assess").addEventListener("click", assessCurrentResume);
-  $("#review-with-ai").addEventListener("click", () => {
-    if (coachController || activeDictation || store.current().documentRef || !coachEditsAllowed()) return;
-    selectPreviewNode(RESUME_ROOT_ID);
-    selectTab("ai");
-    openCoachConversation();
-    void sendCoachMessage({ mode: "chat", applyAutomatically: true, prompt: "Fix this resume now. Improve the writing, formatting and page fit using only my existing facts. Keep all content and transaction ownership intact. Apply supported improvements and flag anything that needs my input." });
-  });
+  $("#review-with-ai").addEventListener("click", () => fixWithAi(currentFindings(), { applyAutomatically: true }));
   els.fixAllConsistency.addEventListener("click", () => applyConsistencyFindings(analysis?.consistency?.findings || []));
   els.consistencyList.addEventListener("click", (event) => {
     if (event.target.closest("[data-consistency-retry]")) {
@@ -7636,6 +7657,8 @@ function bindStaticEvents() {
     }
     const ai = event.target.closest("[data-issue-ai]");
     if (ai) openBulletCoach(ai.dataset.issueAi);
+    const fix = event.target.closest("[data-finding-fix]");
+    if (fix) fixWithAi(currentFindings().filter(finding => finding.id === fix.dataset.findingFix));
   });
   els.jobResults.addEventListener("click", (event) => {
     const target = event.target.closest("[data-issue-node]");

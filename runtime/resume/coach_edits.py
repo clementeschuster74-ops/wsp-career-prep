@@ -592,7 +592,16 @@ def add_entry(resume: dict, raw: dict, request: str, selected_id: str | None, us
             "rationale": ai._intake_rationale(raw["rationale"])}
 
 
-def remove_item(resume: dict, raw: dict, request: str, selected_id: str | None, used: set[str]) -> dict:
+def removal_findings(envelope: dict) -> set[str]:
+    """Items a flagged finding says to remove, when the latest request asks to fix what the resume checks flagged
+    (Fix with AI): the student named them by asking, as selecting one does."""
+    if "flagged in my resume checks" not in envelope["recent_messages"][-1]["content"].lower():
+        return set()
+    return {item["nodeId"] for item in envelope.get("resume_findings", ())
+            if item.get("nodeId") and re.search(r"\b(?:remove|delete|cut|drop)\b", item["problem"], re.I)}
+
+
+def remove_item(resume: dict, raw: dict, request: str, selected_id: str | None, used: set[str], named: set[str] = frozenset()) -> dict:
     if set(raw) != {"kind", "target_id", "rationale"} or raw.get("kind") != "remove_item":
         raise ValueError("Choose one item to remove.")
     node, parent = find_node(resume, raw["target_id"])
@@ -600,7 +609,7 @@ def remove_item(resume: dict, raw: dict, request: str, selected_id: str | None, 
     if (parent is None or node["type"] not in {"bullet", "experience", "transaction", "education", "detail", "labeled"}
             or node["id"] not in ai.visible_node_ids(resume)
             or not re.search(r"\b(?:remove|delete)\b", request, re.I)
-            or selected_id != node["id"] and (not label or ai._normal(label) not in ai._normal(request))):
+            or selected_id != node["id"] and node["id"] not in named and (not label or ai._normal(label) not in ai._normal(request))):
         raise ValueError("Select or name the exact item to remove.")
     return {"id": ai._intake_change_id(used), "kind": "remove-item", "targetId": node["id"],
             "itemTitle": label[:160] or node["type"],
@@ -1040,7 +1049,7 @@ def generate(resume: dict, envelope: dict, visual: dict, limit: int, *, attempts
                     elif raw.get("kind") == "delete_section":
                         change = delete_section(resume, raw, used)
                     elif raw.get("kind") == "remove_item":
-                        change = remove_item(resume, raw, notes, selected_id, used)
+                        change = remove_item(resume, raw, notes, selected_id, used, removal_findings(envelope))
                     elif raw.get("kind") == "add_section":
                         change = add_section(resume, raw, notes, used)
                     elif raw.get("kind") in {"add_skill_row", "add_education", "add_role"}:
