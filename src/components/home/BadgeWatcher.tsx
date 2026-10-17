@@ -1,9 +1,11 @@
 import { Award, X } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import type { Badge } from '@/data/badges'
 import { awardBadges, useProgress } from '@/data/progress'
 import { useRole } from '@/lib/role'
 import { navigate } from '@/lib/router'
 import { ACHIEVEMENTS_PATH } from '@/lib/routes'
+import { BadgeEmblem } from './BadgeEmblem'
 
 // Watches progress for newly earned achievements (data/badges), records them, and says so once in
 // a small toast at the top right (under the phone's top bar), clear of every composer and Next
@@ -12,7 +14,8 @@ import { ACHIEVEMENTS_PATH } from '@/lib/routes'
 export function BadgeWatcher() {
   const progress = useProgress()
   const role = useRole()
-  const [toast, setToast] = useState<string | null>(null)
+  // The toast's text, and the badge when it's just one (its emblem shows)
+  const [toast, setToast] = useState<{ text: string; badge?: Badge } | null>(null)
   useEffect(() => {
     let live = true
     void import('@/data/badges').then(({ newlyEarned, badgesFor }) => {
@@ -20,13 +23,11 @@ export function BadgeWatcher() {
       const fresh = newlyEarned(progress, role)
       if (!fresh.length) return
       awardBadges(fresh)
-      const names = badgesFor(role, progress)
-        .filter((b) => fresh.includes(b.id))
-        .map((b) => b.name)
+      const won = badgesFor(role, progress).filter((b) => fresh.includes(b.id))
       setToast(
-        names.length === 1
-          ? `Achievement earned: ${names[0]}`
-          : `${names.length} achievements earned`,
+        won.length === 1
+          ? { text: `Achievement earned: ${won[0].name}`, badge: won[0] }
+          : { text: `${won.length} achievements earned` },
       )
     })
     return () => {
@@ -44,7 +45,11 @@ export function BadgeWatcher() {
     <div aria-live="polite">
       {toast && (
         <div className="enter-fade fixed top-4 right-5 z-50 flex max-w-[calc(100vw-40px)] items-center gap-2.5 rounded-xl bg-ink-strong py-2 pr-2 pl-3.5 text-[13px] text-on-ink shadow-lg max-[900px]:top-[calc(68px+env(safe-area-inset-top))]">
-          <Award aria-hidden="true" className="size-4 shrink-0" strokeWidth={2} />
+          {toast.badge ? (
+            <BadgeEmblem id={toast.badge.id} kind={toast.badge.kind} earned size={24} />
+          ) : (
+            <Award aria-hidden="true" className="size-4 shrink-0" strokeWidth={2} />
+          )}
           <button
             type="button"
             onClick={() => {
@@ -53,7 +58,7 @@ export function BadgeWatcher() {
             }}
             className="min-h-8 min-w-0 truncate text-left font-medium hover:underline"
           >
-            {toast}
+            {toast.text}
           </button>
           <button
             type="button"

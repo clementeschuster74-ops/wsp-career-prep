@@ -1,17 +1,20 @@
-import { Check, ChevronLeft } from 'lucide-react'
-import { useEffect, useMemo, useRef } from 'react'
+import { ChevronLeft, Info } from 'lucide-react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Bar, Panel } from '@/components/report/Dashboard'
 import { quietButton } from '@/components/shared/buttons'
 import { badgeStatus, type BadgeKind } from '@/data/badges'
 import { useProgress } from '@/data/progress'
+import { exit } from '@/lib/motion'
 import { useRole } from '@/lib/role'
 import { navigate } from '@/lib/router'
 import { ACHIEVEMENTS_PATH, PAGE_PATH } from '@/lib/routes'
 import { cn } from '@/lib/utils'
+import { BadgeEmblem } from './BadgeEmblem'
 
 // Achievements (data/badges): milestones from what the app already saves, never part of readiness.
-// On Home, a card with how many are earned, the latest three and the one you're nearest, with View all; the whole list at
-// /home/achievements, by kind, each earned one with its date and the rest with where they stand.
+// On Home, a card with how many are earned, the latest three as emblems and the one you're nearest,
+// with View all; the whole list at /home/achievements, by kind, as framed tiles: each earned one with
+// its date, the rest greyed with where they stand, and an (i) that says how it's earned.
 
 const useBadges = () => {
   const progress = useProgress()
@@ -49,11 +52,11 @@ export function AchievementsCard({ className }: { className?: string }) {
         {` of ${badges.length} earned`}
       </p>
       {latest.length > 0 && (
-        <ul className="mt-2 space-y-1.5">
+        <ul aria-label="Latest earned" className="mt-3 grid grid-cols-3 gap-2">
           {latest.map((b) => (
-            <li key={b.id} className="flex items-center gap-2 text-[13px] text-ink">
-              <Earned />
-              <span className="min-w-0 flex-1 truncate">{b.name}</span>
+            <li key={b.id} className="flex min-w-0 flex-col items-center gap-1.5 text-center">
+              <BadgeEmblem id={b.id} kind={b.kind} earned size={44} />
+              <span className="text-[11.5px] leading-tight break-words text-ink">{b.name}</span>
             </li>
           ))}
         </ul>
@@ -123,30 +126,10 @@ export function AllAchievements() {
             <h2 id={`kind-${kind}`} className="text-[14px] font-semibold text-ink-strong">
               {title}
             </h2>
-            <ul className="mt-2 rounded-xl border border-card-border bg-surface px-3 py-1.5">
+            <ul className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
               {list.map((b) => (
-                <li key={b.id} className="flex items-center gap-3 rounded-lg px-2 py-2.5">
-                  {b.earned ? <Earned /> : <Pending />}
-                  <span className="min-w-0 flex-1">
-                    <span
-                      className={cn(
-                        'block text-[14px] font-medium',
-                        b.earned ? 'text-ink-strong' : 'text-card-body',
-                      )}
-                    >
-                      {b.name}
-                    </span>
-                    <span className="block text-[12.5px] text-muted">{b.detail}</span>
-                  </span>
-                  <span className="shrink-0 text-[12px] text-muted tabular-nums">
-                    {b.earned
-                      ? b.at
-                        ? date(b.at)
-                        : 'Earned'
-                      : b.need
-                        ? `${Math.min(b.have ?? 0, b.need)} of ${b.need}`
-                        : ''}
-                  </span>
+                <li key={b.id} className="flex">
+                  <Tile b={b} />
                 </li>
               ))}
             </ul>
@@ -157,19 +140,83 @@ export function AllAchievements() {
   )
 }
 
-const Earned = () => (
-  <span
-    role="img"
-    aria-label="Earned"
-    className="flex size-5 shrink-0 items-center justify-center rounded-full bg-progress text-on-ink"
-  >
-    <Check aria-hidden="true" className="size-3" strokeWidth={3} />
-  </span>
-)
-const Pending = () => (
-  <span
-    role="img"
-    aria-label="Not yet"
-    className="size-5 shrink-0 rounded-full border-2 border-icon-faint"
-  />
-)
+// A badge as a framed tile: the emblem, its name, and when it was earned or where it stands (Not
+// yet for one without a count), with an (i) in the corner that says how it's earned.
+function Tile({ b }: { b: ReturnType<typeof badgeStatus>[number] }) {
+  const status = b.earned
+    ? b.at
+      ? `Earned ${date(b.at)}`
+      : 'Earned'
+    : b.need
+      ? `${Math.min(b.have ?? 0, b.need)} of ${b.need}`
+      : 'Not yet'
+  return (
+    <div className="relative flex w-full flex-col items-center rounded-xl border border-card-border bg-surface px-3 pt-6 pb-4 text-center">
+      <BadgeInfo name={b.name} detail={b.detail} />
+      <BadgeEmblem id={b.id} kind={b.kind} earned={b.earned} />
+      <span
+        className={cn(
+          'mt-3 text-[13.5px] leading-snug font-semibold break-words',
+          b.earned ? 'text-ink-strong' : 'text-muted',
+        )}
+      >
+        {b.name}
+      </span>
+      <span className="mt-1 text-[12px] leading-snug text-muted tabular-nums">{status}</span>
+    </div>
+  )
+}
+
+// How a badge is earned, in a small popover from the tile's corner: opens on click or tap, closes on
+// a second press, Escape, a press outside or tabbing away (as Home's HowItWorks).
+function BadgeInfo({ name, detail }: { name: string; detail: string }) {
+  const [open, setOpen] = useState(false)
+  const id = useId()
+  const rootRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLParagraphElement>(null)
+  const close = () => exit(panelRef.current, () => setOpen(false))
+  useEffect(() => {
+    if (!open) return
+    const onPointerDown = (e: PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) close()
+    }
+    const onKeyDown = (e: KeyboardEvent) => e.key === 'Escape' && close()
+    document.addEventListener('pointerdown', onPointerDown)
+    document.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown)
+      document.removeEventListener('keydown', onKeyDown)
+    }
+  }, [open])
+  return (
+    <div
+      ref={rootRef}
+      // As wide as the tile, so the popover stays inside it in either column
+      className="pointer-events-none absolute inset-x-1.5 top-1.5 flex justify-end"
+      onBlur={(e) => {
+        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) close()
+      }}
+    >
+      <button
+        type="button"
+        aria-label={`How to earn ${name}`}
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => (open ? close() : setOpen(true))}
+        className="touch-target pointer-events-auto flex size-8 items-center justify-center rounded-md text-icon-muted transition-colors hover:bg-row hover:text-ink-strong"
+      >
+        <Info className="size-4" strokeWidth={2} />
+      </button>
+      {open && (
+        <p
+          ref={panelRef}
+          id={id}
+          role="status"
+          className="wsp-popover pointer-events-auto absolute inset-x-0 top-full z-30 mt-1 rounded-lg border border-card-border bg-surface p-3 text-left text-[12.5px] leading-snug text-card-body shadow-lg"
+        >
+          {detail}
+        </p>
+      )}
+    </div>
+  )
+}
