@@ -58,9 +58,9 @@ test('interviews draw from the role’s list: everything on it, and always-asked
   const ib = 'Investment Banking'
   const listed = sourceQuestions('all', ib, empty)
   expect(listed.length).toBeGreaterThan(100)
-  expect(listed.every((x) => tierOf(ib, 'focused', x) !== 'other')).toBe(true)
+  expect(listed.every((x) => tierOf(ib, x) !== 'other')).toBe(true)
   const notTried = sourceQuestions('not-tried', ib, empty)
-  expect(notTried.length).toBe(listed.filter((x) => tierOf(ib, 'focused', x) === 'always').length)
+  expect(notTried.length).toBe(listed.filter((x) => tierOf(ib, x) === 'always').length)
 
   // A topic with a short list for the role tops up from the rest of the bank
   const short = { ...DEFAULT_SETUP, mix: 'technical' as const, topics: ['Brainteasers' as const] }

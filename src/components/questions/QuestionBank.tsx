@@ -12,7 +12,7 @@ import {
 import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ChapterTabs } from '@/components/home/ChapterTabs'
 import { RolePicker } from '@/components/shared/RolePicker'
-import { useDepth, useRole } from '@/lib/role'
+import { useRole } from '@/lib/role'
 import {
   DifficultyIcon,
   ScoreDot,
@@ -68,7 +68,6 @@ export function QuestionBank({
   // Everything the list shows lives in the URL (see lib/routes), so reload, Back, and shared links
   // land in the same place. /questions/ACC-12 opens that question over the same filters.
   const role = useRole()
-  const depth = useDepth()
   const { path, params } = useLocation()
   const view = readQuestionView(params)
   // The student's own questions (MY-1…): in My questions, and in their topic's list if they gave one.
@@ -96,13 +95,12 @@ export function QuestionBank({
   // Your list opens on the role's first topic; topic=all shows every topic.
   const fullList = useMemo(
     () =>
-      yourList(role, depth).map((t) => ({
+      yourList(role).map((t) => ({
         topic: t.topic,
         always: t.always.map((x) => questionById(x.id)),
         usually: t.usually.map((x) => questionById(x.id)),
-        sometimes: t.sometimes.map((x) => questionById(x.id)),
       })),
-    [role, depth],
+    [role],
   )
   const listTopic: Chapter | null = !yours
     ? null
@@ -154,25 +152,25 @@ export function QuestionBank({
     listScroll.current = null
   })
 
-  // Each topic's questions for the role: always, usually, (sometimes,) the rest, then their own.
+  // Each topic's questions for the role: always, usually, sometimes, the rest, then their own.
   const topicQuestions = useMemo(() => {
     const topics = new Map(
       chaptersFor(role).map((c) => [
         c,
         [
-          ...topicQuestionsFor(role, depth, c).map((x) => questionById(x.id)),
+          ...topicQuestionsFor(role, c).map((x) => questionById(x.id)),
           ...own.filter((x) => progress.mine[x.id]?.topic === c),
         ],
       ]),
     )
     return (c: Chapter) => topics.get(c) ?? []
-  }, [role, depth, own, progress.mine])
+  }, [role, own, progress.mine])
 
   const q = normalize(query.trim())
   // Whether a question passes a set of filters (the current ones, or them with a change).
   type Filters = Pick<QuestionView, 'tiers' | 'difficulties' | 'scores' | 'tags' | 'starred'>
   const passes = (x: Question, f: Filters) =>
-    (!f.tiers.length || f.tiers.some((t) => t === tierOf(role, depth, x))) &&
+    (!f.tiers.length || f.tiers.some((t) => t === tierOf(role, x))) &&
     (!f.difficulties.length || f.difficulties.includes(x.difficulty)) &&
     (!f.scores.length || f.scores.includes(scoreBandOf(progress.drills[x.id]))) &&
     (!f.tags.length || f.tags.some((t) => progress.tags[x.id] === t)) &&
@@ -182,7 +180,7 @@ export function QuestionBank({
   const current: Filters = { tiers, difficulties, scores, tags, starred: starredOnly }
   const matches = (x: Question) => passes(x, current)
   const byRole = chaptersFor(role)
-  const order = (xs: Question[]) => orderQuestions(xs, sort, role, depth, progress.drills, topicOf)
+  const order = (xs: Question[]) => orderQuestions(xs, sort, role, progress.drills, topicOf)
 
   const chapters = [chapter]
   // A search looks in every topic (people often search because they don't know where something
@@ -202,7 +200,7 @@ export function QuestionBank({
           .filter((g) => g.questions.length > 0)
   const shown = groups.reduce((n, g) => n + g.questions.length, 0)
 
-  // Your list: its topics (or the one picked), each always, usually, then sometimes, filtered.
+  // Your list: its topics (or the one picked), each always, then usually, filtered.
   const inScope = fullList.filter((t) => !listTopic || t.topic === listTopic)
   const scopeQuestions = (keep: (x: Question) => boolean) =>
     inScope
@@ -210,7 +208,6 @@ export function QuestionBank({
         topic: t.topic,
         always: t.always.filter(keep),
         usually: t.usually.filter(keep),
-        sometimes: t.sometimes.filter(keep),
       }))
       .filter((t) => listQuestions(t).length > 0)
   const shownList = yours && !open ? scopeQuestions(matches) : []
@@ -301,10 +298,12 @@ export function QuestionBank({
     label: 'Frequency',
     icon: <Flame className="size-4" strokeWidth={1.75} />,
     selected: tiers,
-    // Sometimes asked only counts at Comprehensive depth
-    options: LIST_TIERS.filter((t) => depth === 'comprehensive' || t.id !== 'sometimes').map(
-      (t) => ({ id: t.id, label: t.label, icon: <TierIcon tier={t.id} /> }),
-    ),
+    // Your list has no rarely asked rows, so the option is only offered on All questions.
+    options: LIST_TIERS.filter((t) => !yours || t.id !== 'sometimes').map((t) => ({
+      id: t.id,
+      label: t.label,
+      icon: <TierIcon tier={t.id} />,
+    })),
   }
   const facets: (Facet & { icon: ReactNode })[] = [
     tierFacet,
@@ -860,7 +859,7 @@ export function QuestionBank({
                       <QuestionRow
                         key={x.id}
                         question={x}
-                        tier={tierOf(role, depth, x)}
+                        tier={tierOf(role, x)}
                         starred={!!progress.starred[x.id]}
                         tag={progress.tags[x.id]}
                         drill={progress.drills[x.id]}

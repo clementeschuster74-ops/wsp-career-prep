@@ -14,7 +14,7 @@ import { ROLES, type Role } from '@/data/curriculum'
 import { useDismiss } from '@/lib/dismiss'
 import { interviewLine, useGoals } from '@/lib/goals'
 import { exit } from '@/lib/motion'
-import { DEPTHS, setDepth, setRole, useDepth, useRole } from '@/lib/role'
+import { setRole, useRole } from '@/lib/role'
 import { initials, STUDENT_JOINED, STUDENT_SCHOOL, useStudentName } from '@/lib/student'
 import { useTheme } from '@/lib/theme'
 import { cn } from '@/lib/utils'
@@ -22,11 +22,9 @@ import { cn } from '@/lib/utils'
 // The student at the foot of the sidebar: their initials, name and role. It opens a card above it,
 // as wide as the sidebar (on phones, the whole screen, with its own Close), with what they're preparing for (the role, and the interview once it's set
 // on Progress), when they joined and their school, the role
-// to switch to (the app's one role setting, as on Progress), how deep to go (Focused or
-// Comprehensive, see data/relevance), and the theme.
+// to switch to (the app's one role setting, as on Progress), and the theme.
 export function ProfileMenu() {
   const role = useRole()
-  const depth = useDepth()
   const goals = useGoals()
   const name = useStudentName()
   const [open, setOpen] = useState(false)
@@ -90,9 +88,7 @@ export function ProfileMenu() {
             <p className="min-w-0 truncate text-[16px] font-semibold text-ink-strong">{name}</p>
           </div>
           <ul className="mt-3.5 space-y-2 text-[14px] text-card-body">
-            <Detail icon={Target}>
-              Preparing for {role} · {DEPTHS.find((d) => d.id === depth)!.label}
-            </Detail>
+            <Detail icon={Target}>Preparing for {role}</Detail>
             {goals.interviewDate && (
               <Detail icon={CalendarClock}>{interviewLine(goals.interviewDate, goals.bank)}</Detail>
             )}
@@ -120,33 +116,6 @@ export function ProfileMenu() {
                     onChange={() => setRole(r as Role)}
                   />
                   {r}
-                </label>
-              ))}
-            </div>
-          </div>
-          <div
-            role="radiogroup"
-            aria-labelledby={`${panelId}-depth`}
-            className="profile-card-section"
-          >
-            <p id={`${panelId}-depth`} className="text-[14px] font-semibold text-ink-strong">
-              Depth
-            </p>
-            <div className="mt-2">
-              {DEPTHS.map((d) => (
-                <label key={d.id} className="profile-option">
-                  <input
-                    type="radio"
-                    name={`${panelId}-depth`}
-                    checked={d.id === depth}
-                    onChange={() => setDepth(d.id)}
-                  />
-                  <span className="py-1.5">
-                    <span className="block">{d.label}</span>
-                    <span className="block text-[13px] leading-snug font-normal text-muted">
-                      {d.detail}
-                    </span>
-                  </span>
                 </label>
               ))}
             </div>

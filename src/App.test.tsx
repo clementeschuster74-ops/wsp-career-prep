@@ -10,8 +10,10 @@ import {
 } from '@/data/progress'
 import { syllabusFor } from '@/data/syllabus'
 import { questionByNumber } from '@/data/questions'
+import { chaptersFor, type Chapter } from '@/data/curriculum'
+import { TOPIC_QUESTIONS } from '@/data/questionIndex'
+import { askTierOf } from '@/data/relevance'
 import { findLesson } from '@/data/sessions'
-import { setDepth } from '@/lib/role'
 
 const main = () => within(screen.getByRole('main'))
 
@@ -248,13 +250,10 @@ test('the profile shows the role, switches it, and holds the theme switch', asyn
   expect(card.getByRole('radio', { name: 'Investment Banking' })).toHaveFocus()
   await user.click(card.getByRole('radio', { name: 'Private Equity' }))
   expect(profile).toHaveAccessibleName('John Doe, Private Equity: profile and settings')
-  expect(card.getByText('Preparing for Private Equity · Focused')).toBeInTheDocument()
+  expect(card.getByText('Preparing for Private Equity')).toBeInTheDocument()
   await user.click(card.getByRole('radio', { name: 'Investment Banking' }))
-  // Depth is kept with the role: Comprehensive adds the sometimes-asked questions
-  await user.click(card.getByRole('radio', { name: /^Comprehensive/ }))
-  expect(card.getByText('Preparing for Investment Banking · Comprehensive')).toBeInTheDocument()
-  expect(localStorage.getItem('depth')).toBe('comprehensive')
-  await user.click(card.getByRole('radio', { name: /^Focused/ }))
+  // The prep is always the role's always- and often-asked questions: no depth to choose
+  expect(card.queryByRole('radio', { name: /^(Focused|Comprehensive)/ })).not.toBeInTheDocument()
   const toggle = card.getByRole('switch', { name: 'Dark theme' })
   expect(toggle).toHaveAttribute('aria-checked', 'false')
   await user.click(toggle)
@@ -1098,14 +1097,8 @@ test('All questions filters by how often a question is asked for the role', asyn
   expect(shownCount()).toBe(15)
   expect(shownCount()).toBeLessThan(all)
   expect(main().getByRole('button', { name: 'Remove Always asked' })).toBeInTheDocument()
-  // Rarely asked is an option only at Comprehensive depth
-  await openFilters(user)
-  await user.hover(main().getByRole('menuitem', { name: /^Frequency/ }))
-  expect(
-    within(main().getByRole('menu', { name: 'Frequency' })).queryByRole('menuitemradio', {
-      name: 'Rarely asked',
-    }),
-  ).not.toBeInTheDocument()
+  // All questions also offers Rarely asked
+  expect(await filterOption(user, 'Frequency', 'Rarely asked')).toBeInTheDocument()
 })
 
 test('the Question Bank opens on your list for the role, with everything under All questions', async () => {
@@ -1175,17 +1168,33 @@ test('the Question Bank opens on your list for the role, with everything under A
   expect(main().getByRole('menuitem', { name: /^Frequency/ })).toBeInTheDocument()
 })
 
-test('Comprehensive depth adds the sometimes-asked questions to your list', async () => {
+test('rarely-asked questions are practice on All questions, never part of your list', async () => {
   const user = userEvent.setup()
-  setDepth('comprehensive')
+  const ib = 'Investment Banking'
+  const rarely = (topic: Chapter) =>
+    TOPIC_QUESTIONS[topic].filter((x) => askTierOf(ib, x) === 'sometimes').length
+  // 124 rarely-asked for Investment Banking, across its topics
+  expect(chaptersFor(ib).reduce((n, c) => n + rarely(c), 0)).toBe(124)
   window.history.replaceState(null, '', '/questions?list=yours&topic=all')
   render(<App />)
   await screen.findByRole('list', { name: 'Your list' })
-  // 63 always-, 146 often- and 124 rarely-asked for Investment Banking
-  expect(shownCount()).toBe(333)
+  // Your list is the 63 always- and 146 often-asked, and has no Rarely asked option
+  expect(shownCount()).toBe(209)
+  await openFilters(user)
+  await user.hover(main().getByRole('menuitem', { name: /^Frequency/ }))
+  expect(
+    within(main().getByRole('menu', { name: 'Frequency' })).queryByRole('menuitemradio', {
+      name: 'Rarely asked',
+    }),
+  ).not.toBeInTheDocument()
+  await user.click(screen.getByRole('tab', { name: 'All questions' }))
   await pick(user, 'Frequency', 'Rarely asked')
-  expect(shownCount()).toBe(124)
-  expect(window.location.search).toBe('?list=yours&topic=all&tier=sometimes')
+  expect(rarely('Accounting')).toBeGreaterThan(0)
+  expect(shownCount()).toBe(rarely('Accounting'))
+  const row = main()
+    .getAllByRole('button', { name: /^ACC-\d+/ })[0]
+    .closest('li')!
+  expect(within(row).getByText('Rarely asked')).toBeInTheDocument()
 })
 
 test('topic tabs are one Tab stop, moved through with the arrow keys', async () => {

@@ -51,7 +51,7 @@ Six-item sidebar (`src/data/nav.ts`), with New conversation, Search, Pinned and 
   study plan built from a placement test), where they stand (their level for the role, a weekly
   score trend, mock interview results), and what to work on (weak spots, each topic's next step).
 - **Questions**: browse questions by topic in "Your list" (the role's always- and often-asked
-  questions; Comprehensive depth adds rarely-asked), "All questions", My questions and Sets;
+  questions; rarely-asked ones are extra practice under "All questions"), "All questions", My questions and Sets;
   filters, Weak / Starred / Mastered, drill any question.
 - **AI Coach**: one AI workspace with a Chat | Study switch: Chat (open coaching) and Study, whose
   picker starts a Study session (tutored concept sessions) or a Mock interview (realistic, no
@@ -59,8 +59,7 @@ Six-item sidebar (`src/data/nav.ts`), with New conversation, Search, Pinned and 
 - **Resume Builder**, **Networking**: embedded modules for the rest of recruiting.
 - **Books**: an empty library in this release.
 
-Also: practice tools such as Paper LBO. One role and depth (Focused or Comprehensive) setting
-applies everywhere. Every view has a URL so reload, Back and shared links work. Voice first, typing
+Also: practice tools such as Paper LBO. One role setting applies everywhere. Every view has a URL so reload, Back and shared links work. Voice first, typing
 always available.
 
 ## Capabilities and Constraints

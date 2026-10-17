@@ -20,11 +20,10 @@ import { ProgressMenu } from './ProgressMenu'
 import { Practice } from './Practice'
 import { ScoreTrend } from './ScoreTrend'
 import { GOAL_AVERAGE, LEVELS, reportCard, type Measure, type TopicGrade } from '@/data/readiness'
-import { useDepth, useRole } from '@/lib/role'
+import { useRole } from '@/lib/role'
 import { Tooltip } from '@/components/questions/MetaIcons'
 import { RolePicker } from '@/components/shared/RolePicker'
 import { navigate, useLocation } from '@/lib/router'
-import { TIER_LABEL } from '@/data/questionMeta'
 import { exit } from '@/lib/motion'
 import { useGoals } from '@/lib/goals'
 import { useStudentName } from '@/lib/student'
@@ -43,9 +42,8 @@ export function ReportCard() {
 function Dashboard() {
   const progress = useProgress()
   const role = useRole()
-  const depth = useDepth()
   const goals = useGoals()
-  const card = reportCard(role, depth, progress.drills)
+  const card = reportCard(role, progress.drills)
   const weak = useWeakLessons(progress)
   const returning = (['drills', 'sessions', 'conversations', 'mocks'] as const).some(
     (k) => Object.keys(progress[k]).length > 0,
@@ -229,13 +227,12 @@ const TOPIC_COLUMNS = 'grid grid-cols-[minmax(9rem,1fr)_132px_56px_minmax(104px,
 // A topic on the list, opening it on Your list. The level, with how many of its always- and
 // usually-asked questions you've practiced and how many of its concepts you understand, your
 // average on them, then one thing to do: whichever of practicing more or scoring higher is holding
-// the topic back, opening Your list on just those questions. A topic with only sometimes-asked
-// questions for the role (Comprehensive depth) isn't graded; its action is practicing those.
+// the topic back, opening Your list on just those questions.
 function TopicRow({ grade: t }: { grade: TopicGrade }) {
   const progress = useProgress()
   const action = topicAction(t, progress.drills)
-  const avg = t.graded ? t.strength : null
-  const started = t.practiced + t.extraPracticed > 0
+  const avg = t.strength
+  const started = t.practiced > 0
   const concepts = useMemo(
     () =>
       conceptsUnderstood(
@@ -265,17 +262,9 @@ function TopicRow({ grade: t }: { grade: TopicGrade }) {
         </button>
         {/* The milestone reached, with how many of the topic's questions are practiced under it */}
         <span className="min-w-0 text-[13px] font-medium text-ink-strong">
-          {!t.graded ? (
-            <span className="font-normal text-muted">Not graded</span>
-          ) : t.practiced ? (
-            t.level
-          ) : (
-            <span className="font-normal text-muted">Not tested</span>
-          )}
+          {t.practiced ? t.level : <span className="font-normal text-muted">Not tested</span>}
           <span className="mt-0.5 block text-[11.5px] font-normal text-muted tabular-nums">
-            {t.graded
-              ? `${t.practiced} of ${t.total} practiced`
-              : `${t.extraPracticed} of ${t.extra} ${TIER_LABEL.sometimes.label.toLowerCase()}`}
+            {t.practiced} of {t.total} practiced
           </span>
           {/* Above the row's link, so the note shows on hover as well as on focus */}
           {concepts.total > 0 && (
@@ -414,19 +403,14 @@ function HowItWorks({ role }: { role: Role }) {
             <li>Associate: 60% covered, averaging 7.5+</li>
             <li>
               Managing Director: every always-asked question practiced with none under 5, 90% of the
-              often-asked ones, averaging {GOAL_AVERAGE}+ (at Comprehensive depth, also a quarter of
-              the rarely-asked ones)
+              often-asked ones, averaging {GOAL_AVERAGE}+
             </li>
           </ul>
           <p>
             Managing Director is the goal; the others are milestones on the way. Each topic’s next
-            step gets you closer to it: practice its questions, then raise your average, then (at
-            Comprehensive depth) practice some of its rarely-asked ones.
+            step gets you closer to it: practice its questions, then raise your average.
           </p>
-          <p>
-            Each topic gets its level the same way, from its own questions. A topic with only
-            rarely-asked questions for your role isn’t graded.
-          </p>
+          <p>Each topic gets its level the same way, from its own questions.</p>
         </div>
       )}
     </div>
@@ -511,7 +495,6 @@ function goalText(m: Measure) {
     g.alwaysLow > 0 && `redo ${n(g.alwaysLow, 'always-asked question')} scored under 5`,
     (m.strength ?? 0) < g.strength &&
       `raise your average to ${g.strength}${m.strength !== null ? ` (now ${m.strength.toFixed(1)})` : ''}`,
-    g.extraMore > 0 && `practice ${n(g.extraMore, 'rarely-asked question')}`,
   ].filter(Boolean) as string[]
   return `Left: ${parts.join(' · ')}.`
 }
