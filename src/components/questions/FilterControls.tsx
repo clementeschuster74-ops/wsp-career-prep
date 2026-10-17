@@ -20,13 +20,15 @@ export type Facet = { key: string; label: string; options: FacetOption[]; select
 
 // Filters look like settings, not tabs: each set is one segmented control, its buttons joined
 // inside a single thin border with dividers between them (topics are the separate pills). A button
-// that is narrowing the list takes a light green tint.
+// that is narrowing the list takes a light brand tint.
 const group =
   'filter-options flex h-[30px] shrink-0 divide-x divide-control-border overflow-hidden rounded-md border border-control-border'
 const button = (on: boolean) =>
   cn(
     'flex items-center gap-1.5 px-2.5 text-[11.5px] whitespace-nowrap transition-colors focus-visible:relative focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset focus-visible:outline-none',
-    on ? 'bg-report font-medium text-ink-strong' : 'text-ink hover:bg-row hover:text-ink-strong',
+    on
+      ? 'bg-brand-soft font-medium text-ink-strong'
+      : 'text-ink hover:bg-row hover:text-ink-strong',
   )
 
 export function StarredToggle({ on, onChange }: { on: boolean; onChange: () => void }) {

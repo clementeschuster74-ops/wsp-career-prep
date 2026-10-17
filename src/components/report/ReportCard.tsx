@@ -433,7 +433,7 @@ function Ladder({
           <span className="block h-1.5 overflow-hidden rounded-full bg-ink/10">
             {/* Filled one rung after another */}
             <span
-              className="meter-fill block h-full rounded-full bg-meter"
+              className="meter-fill block h-full rounded-full bg-progress"
               style={
                 {
                   '--i': i,
