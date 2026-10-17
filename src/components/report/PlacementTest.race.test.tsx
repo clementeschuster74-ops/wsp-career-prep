@@ -5,7 +5,7 @@ import { PlacementTest } from './PlacementTest'
 
 test('reset wins over placement scoring that finishes later', async () => {
   resetProgress()
-  window.history.replaceState(null, '', '/progress/test')
+  window.history.replaceState(null, '', '/home/test')
   savePlacement(() => ({
     role: 'Investment Banking',
     items: ['acc-statements-001'],

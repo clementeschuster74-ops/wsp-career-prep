@@ -206,7 +206,7 @@ test('opens on Progress; main nav switches between Question Bank, AI Coach and P
   render(<App />)
   const nav = within(screen.getByRole('navigation', { name: 'Main' }))
   expect(await screen.findByRole('heading', { level: 1, name: /^Welcome/ })).toBeInTheDocument()
-  expect(nav.getByRole('button', { name: 'Progress' })).toHaveAttribute('aria-current', 'page')
+  expect(nav.getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
 
   await user.click(nav.getByRole('button', { name: 'Questions' }))
   expect(await screen.findByRole('heading', { level: 1, name: 'Questions' })).toBeInTheDocument()
@@ -214,7 +214,7 @@ test('opens on Progress; main nav switches between Question Bank, AI Coach and P
   await user.click(nav.getByRole('button', { name: 'AI Coach' }))
   expect(await screen.findByRole('heading', { level: 1, name: 'AI Coach' })).toBeInTheDocument()
 
-  await user.click(nav.getByRole('button', { name: 'Progress' }))
+  await user.click(nav.getByRole('button', { name: 'Home' }))
   expect(await screen.findByRole('heading', { level: 1, name: /^Welcome/ })).toBeInTheDocument()
 
   await user.click(nav.getByRole('button', { name: 'AI Coach' }))
@@ -881,7 +881,7 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
   expect(shownCount()).toBe(36)
   await user.click(
     within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', {
-      name: 'Progress',
+      name: 'Home',
     }),
   )
   expect(

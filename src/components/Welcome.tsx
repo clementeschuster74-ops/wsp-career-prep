@@ -10,7 +10,7 @@ import { cleanName, graphemes, NAME_MAX, setLearner, useLearner } from '@/lib/le
 import { play } from '@/lib/motion'
 import { roleChosen, setRole, useRole } from '@/lib/role'
 import { currentUrl } from '@/lib/router'
-import { PAGE_PATH } from '@/lib/routes'
+import { movedHome, PAGE_PATH } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 
 // A landing moment before the app, once per tab, when it opens on Progress (a deep link, a
@@ -25,8 +25,10 @@ function welcomeDue() {
   } catch {
     // Storage can be blocked; then it shows on each landing.
   }
+  // On a landing: the root or Home, at its address or an old one (/progress)
   const url = currentUrl()
-  return ['/', PAGE_PATH['report-card']].includes(url.pathname) && !url.search
+  const path = movedHome(url.pathname) ?? url.pathname
+  return ['/', PAGE_PATH['report-card']].includes(path) && !url.search
 }
 
 // New means nothing saved yet: no name or skip, and no progress, goals or role from earlier use.

@@ -23,7 +23,7 @@ import { goTo } from '@/lib/coachMode'
 import { openCoach } from '@/lib/coachBridge'
 import { play } from '@/lib/motion'
 import { navigate, useLocation } from '@/lib/router'
-import { PAGE_PATH, pageOf, subpath, topicFromSlug, topicSlug } from '@/lib/routes'
+import { movedHome, PAGE_PATH, pageOf, subpath, topicFromSlug, topicSlug } from '@/lib/routes'
 
 // The Question Bank carries ~2,000 questions, so it loads only when opened.
 const QuestionBank = lazy(() =>
@@ -80,6 +80,11 @@ export default function App() {
   useEffect(() => {
     if (page === 'practice-tools') navigate('/questions', { replace: true })
   }, [page])
+  // Home's old addresses (/progress, /report-card) move to /home, keeping the rest of the link
+  const oldHome = movedHome(`${path}${params.size ? `?${params}` : ''}`)
+  useEffect(() => {
+    if (oldHome) navigate(oldHome, { replace: true })
+  }, [oldHome])
   const [resumeVisited, setResumeVisited] = useState(resumeActive)
   if (resumeActive && !resumeVisited) setResumeVisited(true)
   const [mockVisited, setMockVisited] = useState(page === 'mock-interviews')

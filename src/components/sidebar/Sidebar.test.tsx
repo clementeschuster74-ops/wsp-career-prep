@@ -77,7 +77,7 @@ test('phone navigation starts collapsed and returns focus after choosing a desti
   expect(screen.queryByRole('navigation', { name: 'Main' })).not.toBeInTheDocument()
   // The logo closes the menu too, and goes to Progress
   await user.click(toggle)
-  await user.click(screen.getByRole('button', { name: 'Wall Street Prep, go to Progress' }))
+  await user.click(screen.getByRole('button', { name: 'Wall Street Prep, go to Home' }))
   expect(navigate).toHaveBeenLastCalledWith('report-card')
   expect(toggle).toHaveAttribute('aria-expanded', 'false')
   vi.unstubAllGlobals()
