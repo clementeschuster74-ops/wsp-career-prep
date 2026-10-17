@@ -1,5 +1,5 @@
-// Fake conversations for the prototype. No backend or AI: openers are canned and the coach
-// "replies" from a short list.
+// Study sessions' conversations: how each opens, and finding sessions. The tutor's replies come
+// from the AI (server/session.ts).
 import { CHAPTERS, CURRICULA, type Chapter, type Lesson, type Section } from './curriculum'
 import { matchLessons } from './matching'
 import { normalize } from '@/lib/utils'
@@ -136,10 +136,7 @@ export function openSession(ref: SessionRef): {
   }
 }
 
-const REPLIES = [
-  'Good start. Can you walk me through a quick example to show how that works in practice?',
-  "That's part of it. What would change if the company had a lot more debt?",
-  'Nice. Now flip it around: when would that reasoning break down?',
-  'Exactly. How would you explain that to a colleague in two sentences?',
-]
-export const coachReply = (turn: number) => REPLIES[turn % REPLIES.length]
+// The tutor's reply when the AI can't be reached: said plainly, never a stock reply that ignores
+// what the student wrote.
+export const TUTOR_OFFLINE =
+  "I can't reach the AI tutor right now, so I can't respond to that yet. Send it again in a moment."

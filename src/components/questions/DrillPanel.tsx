@@ -26,7 +26,7 @@ import {
   useProgress,
 } from '@/data/progress'
 import type { Question } from '@/data/questions'
-import { coachReply, findLesson } from '@/data/sessions'
+import { TUTOR_OFFLINE, findLesson } from '@/data/sessions'
 import { syllabusFor } from '@/data/syllabus'
 import { aiSession } from '@/lib/sessionAI'
 import { aiAttempt, aiChat, aiExplain } from '@/lib/drillAI'
@@ -270,7 +270,7 @@ export function DrillPanel({
         convo?.messageStart,
       )
       if (!allowed()) return null
-      const say = reply?.reply || coachReply(studyTurns.current++)
+      const say = reply?.reply || TUTOR_OFFLINE
       add({ from: 'coach', text: say })
       if (reply) setStage({ kind: 'study', current: reply.current })
       return { say }
@@ -288,7 +288,6 @@ export function DrillPanel({
   const studyStatus = Object.fromEntries(
     Object.entries((lesson && progress.sessions[lesson.id]) || {}).map(([id, v]) => [id, v.status]),
   )
-  const studyTurns = useRef(0)
   const studyTurn = async (
     text: string,
     current: string | null,
@@ -354,7 +353,6 @@ export function DrillPanel({
     setStudyConvo(next)
     if (messageStart !== studyConvo?.messageStart) {
       setStudyCovered([])
-      studyTurns.current = 0
     }
     return next
   }
