@@ -386,3 +386,65 @@ test('canonical request variants retain their accepted shapes, including optiona
       expect(check(value)).toBeNull()
   }
 })
+
+test('every AI request may carry the student model; a bad one gets 400 and no provider call', async () => {
+  vi.stubEnv('DEEPSEEK_API_KEY', 'synthetic')
+  const fetch = vi
+    .fn()
+    .mockImplementation(() => Response.json({ choices: [{ message: { content: '{}' } }] }))
+  vi.stubGlobal('fetch', fetch)
+  const learner = { role: 'Investment Banking', questions: { drilled: 2 }, recent: [] }
+  const question = chat.question
+  const sessionBody = {
+    lesson: { title: 'T', intro: 'I' },
+    syllabus: [],
+    status: {},
+    current: null,
+    focus: null,
+    history: [],
+    text: '',
+  }
+  const answer = {
+    kind: 'answer',
+    role: 'IB',
+    question,
+    followUps: false,
+    last: false,
+    history: [],
+    answer: 'x',
+  }
+  const cases = [
+    [drill, { ...chat }],
+    [drill, { kind: 'explain', question, history: [] }],
+    [
+      drill,
+      {
+        kind: 'attempt',
+        question,
+        attempt: 1,
+        final: false,
+        helped: false,
+        history: [],
+        answer: 'x',
+      },
+    ],
+    [session, sessionBody],
+    [interview, answer],
+    [interview, { kind: 'followup', role: 'IB', question, history: [], answer: 'x', last: false }],
+    [interview, { kind: 'summary', role: 'IB', answers: [] }],
+  ] as const
+  for (const [post, body] of cases) {
+    const before = fetch.mock.calls.length
+    expect((await post(request({ ...body, learner }))).status).not.toBe(400)
+    expect(fetch.mock.calls.length).toBeGreaterThan(before)
+    const calls = fetch.mock.calls.length
+    for (const bad of [
+      [],
+      'x',
+      { notes: 'x'.repeat(9000) },
+      { a: { b: { c: { d: { e: { f: 1 } } } } } },
+    ])
+      expect((await post(request({ ...body, learner: bad }))).status).toBe(400)
+    expect(fetch.mock.calls.length).toBe(calls)
+  }
+})

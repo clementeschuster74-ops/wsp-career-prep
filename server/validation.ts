@@ -1,5 +1,6 @@
 import type { DrillRequest } from './drill.js'
 import type { InterviewRequest } from './interview.js'
+import { checkLearner } from './learner.js'
 import type { SessionRequest } from './session.js'
 
 type Check = (value: unknown) => boolean
@@ -36,6 +37,8 @@ const object =
       Object.entries(record).every(([key, value]) => Object.hasOwn(shape, key) && shape[key](value))
     )
   }
+// The student model every AI turn may carry (server/learner.ts).
+const learner: Check = (v) => checkLearner(v) !== null
 const history = list(1000, object({ from: choices('coach', 'student'), text: string() }))
 const result = choices('hit', 'partial', 'missed')
 const question = object(
@@ -54,15 +57,18 @@ const drill = {
       helped: boolean,
       answer: string(),
     },
-    { nudged: boolean },
+    { nudged: boolean, learner },
   ),
-  explain: object({ kind: choices('explain'), ...common }),
-  chat: object({
-    kind: choices('chat'),
-    ...common,
-    text: string(),
-    points: list(100, object({ point: string(4000), result })),
-  }),
+  explain: object({ kind: choices('explain'), ...common }, { learner }),
+  chat: object(
+    {
+      kind: choices('chat'),
+      ...common,
+      text: string(),
+      points: list(100, object({ point: string(4000), result })),
+    },
+    { learner },
+  ),
 }
 const recordOf =
   (max: number, check: Check): Check =>
@@ -101,6 +107,7 @@ const session = object(
     ),
     files: list(3, object({ name: string(120), content: string(12_288) })),
     onCurrent: number(1000),
+    learner,
   },
 )
 const format = choices('coffee-chat', 'resume-story')
@@ -108,9 +115,9 @@ const interviewCommon = { ...common, role: string(1000), answer: string(), last:
 const interview = {
   answer: object(
     { kind: choices('answer'), ...interviewCommon, followUps: boolean },
-    { format, long: boolean },
+    { format, long: boolean, learner },
   ),
-  followup: object({ kind: choices('followup'), ...interviewCommon }, { format }),
+  followup: object({ kind: choices('followup'), ...interviewCommon }, { format, learner }),
   summary: object(
     {
       kind: choices('summary'),
@@ -123,7 +130,7 @@ const interview = {
         ),
       ),
     },
-    { format },
+    { format, learner },
   ),
   coordinator: object({
     kind: choices('coordinator'),
