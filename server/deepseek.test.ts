@@ -94,6 +94,8 @@ const SCORED = {
   fell_into_trap: false,
   takeaway: 'You skipped the discount rate.',
   missed: ['Discount at WACC.'],
+  delivery: 'pass',
+  delivery_note: 'You led with the answer.',
   reply: 'Good start. Give me the whole answer again, start to finish.',
 }
 
@@ -105,6 +107,37 @@ test('drill scoring runs on the flash model and returns the parsed verdict', asy
   const body = JSON.parse(fetch.mock.calls[0][1].body)
   expect(body.model).toBe('deepseek-v4-flash')
   expect(body.messages[1].content).toContain('Key points to score, in order:\n0. FCF\n1. WACC')
+})
+
+test("the drill prompt judges delivery against the question's framework, or says there is none", async () => {
+  vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+  const fetch = vi.fn().mockImplementation(() => reply({ ...SCORED, delivery: 'fail' }))
+  vi.stubGlobal('fetch', fetch)
+  const framework = ['Lead with net income', 'Walk the cash flow statement']
+  await expect(
+    drillTurn({ ...DRILL, question: { ...DRILL.question, framework } }),
+  ).resolves.toMatchObject({ delivery: 'fail' })
+  const withFramework = JSON.parse(fetch.mock.calls[0][1].body).messages
+  expect(withFramework[1].content).toContain(
+    'Answer framework (the order to say it in):\n1. Lead with net income\n2. Walk the cash flow statement',
+  )
+  expect(withFramework[0].content).toContain('How to judge delivery')
+  await drillTurn(DRILL)
+  expect(JSON.parse(fetch.mock.calls[1][1].body).messages[1].content).toContain(
+    'Answer framework: none',
+  )
+})
+
+test('a strong first try needs a delivery pass, so a badly built full answer is coached', async () => {
+  vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+  const built = { ...SCORED, quality: 'strong', results: ['hit', 'hit'] }
+  const fetch = vi
+    .fn()
+    .mockImplementationOnce(() => reply({ ...built, delivery: 'fail' }))
+    .mockImplementationOnce(() => reply({ ...built, quality: 'partial', delivery: 'fail' }))
+  vi.stubGlobal('fetch', fetch)
+  await expect(drillTurn(DRILL)).resolves.toMatchObject({ quality: 'partial', delivery: 'fail' })
+  expect(fetch).toHaveBeenCalledTimes(2)
 })
 
 test('a verdict that contradicts its scores is retried once with the rule; the second reply stands', async () => {
@@ -252,6 +285,26 @@ test('study files reach the tutor fenced as the student’s material, capped, wi
   expect(input).not.toContain('not a file')
   expect(input).not.toContain('fourth.txt')
   expect(input.match(/<file name=/g)).toHaveLength(3)
+})
+
+test('the tutor gives the full answer or says where the student is on request, and calls drills drills', async () => {
+  vi.stubEnv('DEEPSEEK_API_KEY', 'test-key')
+  const fetch = vi.fn().mockImplementation(() => reply({ reply: 'Ok.', current: 'a', updates: [] }))
+  vi.stubGlobal('fetch', fetch)
+  await sessionTurn({
+    lesson: { title: 'Terminal Value', intro: 'Two methods.' },
+    syllabus: [{ id: 'a', title: 'Gordon growth', goal: 'Explain it.' }],
+    status: {},
+    current: 'a',
+    focus: null,
+    history: [],
+    text: 'Just tell me.',
+  })
+  const system: string = JSON.parse(fetch.mock.calls[0][1].body).messages[0].content
+  expect(system).toContain('If the student asks for the answer outright')
+  expect(system).toContain('If the student asks where they are')
+  expect(system).toContain('answering a question for a score is called a drill')
+  expect(system).not.toMatch(/practic/i)
 })
 
 test('a tutor repeating an earlier question is asked again; short check-ins may repeat', async () => {

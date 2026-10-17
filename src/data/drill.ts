@@ -10,11 +10,16 @@ export type PointResult = 'hit' | 'partial' | 'missed'
 export type Verdict = 'ready' | 'almost' | 'needs-work'
 
 // A drill's score out of 10, from its key points: full credit for a hit, half for a partial.
-// Needing to be taught caps it at 4, since the answer wasn't theirs.
-export function outOf10(points: PointResult[], helped = false) {
+// Needing to be taught caps it at 4, since the answer wasn't theirs. Delivery (how the answer was
+// built, judged against its framework) only matters at the top: every point with a delivery fail
+// is 9, Almost There, so Nailed It takes both. Drills from before delivery was judged, and rule-
+// scored ones, have none and keep their score.
+export type Delivery = 'pass' | 'fail'
+export function outOf10(points: PointResult[], helped = false, delivery?: Delivery) {
   const credit = points.reduce((n, p) => n + (p === 'hit' ? 1 : p === 'partial' ? 0.5 : 0), 0)
   const score = points.length ? Math.round((credit / points.length) * 10) : 10
-  return helped ? Math.min(score, 4) : score
+  if (helped) return Math.min(score, 4)
+  return delivery === 'fail' ? Math.min(score, 9) : score
 }
 
 const WATCH_OUT = /^Watch out:\s*/i
@@ -65,6 +70,8 @@ export type DrillScore = {
   missed?: string[]
   // What the answer missed, in a sentence, for Focus Areas (from the AI).
   takeaway?: string
+  // How the answer was built against its framework, with the AI's one line on it.
+  delivery?: { result: Delivery; note: string }
 }
 
 export function scoreAnswer(question: Pick<Question, 'keyPoints'>, answer: string): DrillScore {
@@ -84,6 +91,8 @@ export function scoreFromAI(
     fell_into_trap: boolean
     takeaway?: string
     missed?: string[]
+    delivery?: Delivery
+    delivery_note?: string
   },
 ): DrillScore | null {
   const all = question.keyPoints ?? []
@@ -94,10 +103,12 @@ export function scoreFromAI(
     points,
     watchOut: all.find(isWatchOut),
     trapped: ai.fell_into_trap,
-    verdict: verdictOf(points),
+    // Full marks on content but built badly isn't ready yet
+    verdict: ai.delivery === 'fail' && verdictOf(points) === 'ready' ? 'almost' : verdictOf(points),
     by: 'ai',
     ...(ai.takeaway ? { takeaway: ai.takeaway } : {}),
     ...(ai.missed?.length ? { missed: ai.missed } : {}),
+    ...(ai.delivery ? { delivery: { result: ai.delivery, note: ai.delivery_note ?? '' } } : {}),
   }
 }
 

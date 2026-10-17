@@ -40,6 +40,8 @@ export const drillAttemptReply = (fragmentable: boolean, count: number) =>
     fell_into_trap: boolean,
     takeaway: string,
     missed: array(string),
+    delivery: choice(['pass', 'fail']),
+    delivery_note: string,
     reply: string,
   })
 export const drillExplainReply = object({ explanation: string })

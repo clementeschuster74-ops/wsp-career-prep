@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
 import { CHAPTERS, type Chapter } from './curriculum'
-import { outOf10, type PointResult, type Verdict } from './drill'
+import { outOf10, type Delivery, type PointResult, type Verdict } from './drill'
 import type { PlanReply } from './planSchema'
 import {
   DIFFICULTIES,
@@ -28,6 +28,8 @@ export type Attempt = {
   wording?: string
   // What it missed, in a sentence, when the AI scored it.
   takeaway?: string
+  // How the answer was built (against its framework), when the AI judged it.
+  delivery?: Delivery
   // The merged question it was drilled on (data/merged.json): its key points were that
   // question's, so it counts for the score but not for concepts.
   from?: string
@@ -259,6 +261,7 @@ const attempt = (raw: unknown): raw is Attempt => {
     optional(x.helped, (v) => typeof v === 'boolean') &&
     optional(x.wording, string) &&
     optional(x.takeaway, string) &&
+    optional(x.delivery, (v) => v === 'pass' || v === 'fail') &&
     optional(x.from, string)
   )
 }
@@ -866,7 +869,13 @@ export function recordSessionConcept(lessonId: string, concept: string, status: 
 
 export function recordDrill(
   id: string,
-  result: { verdict: Verdict; points?: PointResult[]; helped?: boolean; takeaway?: string },
+  result: {
+    verdict: Verdict
+    points?: PointResult[]
+    helped?: boolean
+    takeaway?: string
+    delivery?: Delivery
+  },
   wording?: string,
 ) {
   const was = progress.drills[id]
@@ -879,6 +888,7 @@ export function recordDrill(
     points: result.points ?? [],
     ...(result.helped ? { helped: true } : {}),
     ...(result.takeaway ? { takeaway: result.takeaway } : {}),
+    ...(result.delivery ? { delivery: result.delivery } : {}),
     ...(wording ? { wording } : {}),
   }
   const attempts = [...(was?.attempts ?? []), attempt].slice(-KEEP_ATTEMPTS)
@@ -1127,7 +1137,7 @@ export const useProgress = () => useSyncExternalStore(subscribe, currentProgress
 // The latest drill's score out of 10, when there is one.
 export function lastScore(record?: DrillRecord) {
   const last = record?.attempts?.at(-1)
-  return last?.points.length ? outOf10(last.points, last.helped) : undefined
+  return last?.points.length ? outOf10(last.points, last.helped, last.delivery) : undefined
 }
 
 // Which score band a question falls in, for the Question Bank's Score filter.
