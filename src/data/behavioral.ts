@@ -134,7 +134,7 @@ export const MILESTONE_QUESTIONS = [
 // the role's always-asked questions Shaky.
 export const MOCKS = ['behavioral', 'technical', 'final'] as const
 export type MockKind = (typeof MOCKS)[number]
-const MOCK_NAME: Record<MockKind, string> = {
+export const MOCK_NAME: Record<MockKind, string> = {
   behavioral: 'A behavioral & fit mock',
   technical: 'A technical mock',
   final: 'A final-round mock',
