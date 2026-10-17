@@ -281,9 +281,11 @@ const openFilters = async (user: User) => {
 const filterOption = async (user: User, facet: string, option: string) => {
   await openFilters(user)
   await user.hover(main().getByRole('menuitem', { name: new RegExp(`^${facet}`) }))
-  return within(main().getByRole('menu', { name: facet })).getByRole('menuitemradio', {
-    name: option,
-  })
+  // Filters take several options; Sort takes one
+  return within(main().getByRole('menu', { name: facet })).getByRole(
+    facet === 'Sort' ? 'menuitemradio' : 'menuitemcheckbox',
+    { name: option },
+  )
 }
 const pick = async (user: User, facet: string, option: string) =>
   user.click(await filterOption(user, facet, option))
@@ -320,9 +322,16 @@ test('question bank filters by difficulty and score', async () => {
   const hard = shownCount()
   expect(hard).toBeGreaterThan(0)
   expect(hard).toBeLessThan(all)
-  // One at a time: another switches to it, and the one that's on turns the set off
+  // Options in a filter add up: Medium too shows Hard or Medium; turning one off leaves the other
   await pick(user, 'Difficulty', 'Medium')
   expect(await filterOption(user, 'Difficulty', 'Medium')).toHaveAttribute('aria-checked', 'true')
+  expect(await filterOption(user, 'Difficulty', 'Hard')).toHaveAttribute('aria-checked', 'true')
+  expect(new URLSearchParams(window.location.search).get('difficulty')?.split(',').sort()).toEqual([
+    'hard',
+    'medium',
+  ])
+  expect(shownCount()).toBeGreaterThan(hard)
+  await pick(user, 'Difficulty', 'Hard')
   expect(await filterOption(user, 'Difficulty', 'Hard')).toHaveAttribute('aria-checked', 'false')
   expect(window.location.search).toContain('difficulty=medium')
   await pick(user, 'Difficulty', 'Medium')
@@ -1101,6 +1110,139 @@ test('All questions filters by how often a question is asked for the role', asyn
   expect(await filterOption(user, 'Frequency', 'Rarely asked')).toBeInTheDocument()
 })
 
+test('Frequency, Difficulty and Score each take several options, and the filters narrow together', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/questions?topic=valuation')
+  render(<App />)
+  await screen.findByRole('button', { name: /^VAL-1\D/ }, { timeout: 5000 })
+  await pick(user, 'Frequency', 'Always asked')
+  const always = shownCount()
+  // Often asked joins Always asked rather than replacing it
+  await pick(user, 'Frequency', 'Often asked')
+  expect(shownCount()).toBeGreaterThan(always)
+  expect(main().getByRole('button', { name: 'Remove Always asked' })).toBeInTheDocument()
+  expect(main().getByRole('button', { name: 'Remove Often asked' })).toBeInTheDocument()
+  expect(new URLSearchParams(window.location.search).get('tier')).toBe('always,usually')
+  // What's on shows under the facet's name in the menu
+  await openFilters(user)
+  expect(main().getByRole('menuitem', { name: /^Frequency/ })).toHaveTextContent(
+    'Always asked, Often asked',
+  )
+  // Score takes two as well, and the facets narrow together: both of them, and the frequency
+  const both = shownCount()
+  await pick(user, 'Score', 'Not Drilled')
+  await pick(user, 'Score', 'Shaky')
+  expect(new URLSearchParams(window.location.search).get('score')).toBe('none,shaky')
+  expect(shownCount()).toBe(both)
+  await pick(user, 'Difficulty', 'Easy')
+  expect(shownCount()).toBeLessThan(both)
+  await pick(user, 'Difficulty', 'Medium')
+  expect(new URLSearchParams(window.location.search).get('difficulty')).toBe('easy,medium')
+  expect(shownCount()).toBe(both)
+})
+
+test('topic counts follow the filters and the search; a topic with none fades but still opens', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/questions?topic=accounting&difficulty=hard')
+  render(<App />)
+  await screen.findByRole('tab', { name: /^Accounting\d+$/ }, { timeout: 5000 })
+  const topics = within(main().getByRole('tablist', { name: 'Topic' }))
+  const count = (name: RegExp) =>
+    Number(topics.getByRole('tab', { name }).textContent!.match(/\d+$/))
+  const ib = 'Investment Banking'
+  const hardIn = (topic: Chapter) =>
+    TOPIC_QUESTIONS[topic].filter((x) => x.difficulty === 'hard' && askTierOf(ib, x) !== 'never')
+      .length
+  // The count is what picking the topic would show: this filter on, never-asked ones hidden
+  expect(count(/^Accounting\d+$/)).toBe(hardIn('Accounting'))
+  expect(count(/^Valuation\d+$/)).toBe(hardIn('Valuation'))
+  expect(count(/^Accounting\d+$/)).toBe(shownCount())
+
+  // Nothing is drilled, so Nailed It leaves every topic at 0: faded, yet each still opens
+  await pick(user, 'Score', 'Nailed It')
+  const valuation = topics.getByRole('tab', { name: /^Valuation0$/ })
+  expect(valuation).not.toHaveAttribute('aria-disabled')
+  expect(valuation).toHaveClass('opacity-60')
+  expect(topics.getByRole('tab', { name: /^Accounting0$/ })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+  await user.click(valuation)
+  expect(window.location.search).toContain('topic=valuation')
+  expect(topics.getByRole('tab', { name: /^Valuation0$/ })).toHaveAttribute('aria-selected', 'true')
+  expect(topics.getByRole('tab', { name: /^Valuation0$/ })).not.toHaveClass('opacity-60')
+
+  // A search narrows every topic's count too
+  await user.click(main().getByRole('button', { name: 'Remove Score Nailed It' }))
+  await user.type(main().getByRole('searchbox', { name: 'Search all questions' }), 'WACC')
+  await waitFor(() =>
+    expect(topics.getByRole('tab', { name: /^Valuation\d+$/ })).toBeInTheDocument(),
+  )
+  expect(count(/^Valuation\d+$/)).toBeLessThan(hardIn('Valuation'))
+  expect(count(/^Valuation\d+$/)).toBeGreaterThan(0)
+})
+
+test('All questions hides what is never asked for the role, one click from showing it', async () => {
+  const user = userEvent.setup()
+  const ib = 'Investment Banking'
+  const never = (topic: Chapter) =>
+    TOPIC_QUESTIONS[topic].filter((x) => askTierOf(ib, x) === 'never').length
+  window.history.replaceState(null, '', '/questions?topic=accounting')
+  render(<App />)
+  await screen.findByRole('button', { name: /^ACC-1\D/ }, { timeout: 5000 })
+  const asked = TOPIC_QUESTIONS.Accounting.length - never('Accounting')
+  expect(shownCount()).toBe(asked)
+  expect(
+    main().getByText(`${never('Accounting')} questions outside your role are hidden.`),
+  ).toBeInTheDocument()
+  expect(main().queryByText(/^Not asked for/)).not.toBeInTheDocument()
+
+  await user.click(main().getByRole('button', { name: 'Show Them' }))
+  expect(window.location.search).toBe('?topic=accounting&outside=1')
+  expect(shownCount()).toBe(TOPIC_QUESTIONS.Accounting.length)
+  expect(main().getByText(/Showing questions outside your role too/)).toBeInTheDocument()
+  // Each row on the page is tagged exactly when its question is never asked for the role
+  const rows = main().getAllByRole('button', { name: /^ACC-\d+/ })
+  for (const button of rows) {
+    const number = button.textContent!.match(/^ACC-\d+/)![0]
+    const tagged = within(button.closest('li')!).queryByText(`Not asked for ${ib}`)
+    expect(!!tagged, number).toBe(askTierOf(ib, questionByNumber(number)!) === 'never')
+  }
+  expect(main().getAllByText(`Not asked for ${ib}`).length).toBeGreaterThan(0)
+  await user.click(main().getByRole('button', { name: 'Hide Them' }))
+  expect(window.location.search).toBe('?topic=accounting')
+  expect(shownCount()).toBe(asked)
+})
+
+test('a search says how many matches are outside the role, and Show Them tags them', async () => {
+  const user = userEvent.setup()
+  // MKT-42 is never asked in Investment Banking interviews
+  window.history.replaceState(null, '', '/questions?topic=markets&q=MKT-42')
+  render(<App />)
+  expect(
+    await main().findByText('1 more match outside your role.', {}, { timeout: 5000 }),
+  ).toBeInTheDocument()
+  expect(main().queryByRole('button', { name: /^MKT-42\D/ })).not.toBeInTheDocument()
+  // Hidden from the topic chips' counts as well
+  expect(main().getByRole('tab', { name: /^Corporate Finance \/ Markets0$/ })).toBeInTheDocument()
+
+  await user.click(main().getByRole('button', { name: 'Show Them' }))
+  expect(window.location.search).toContain('outside=1')
+  const row = main()
+    .getByRole('button', { name: /^MKT-42\D/ })
+    .closest('li')!
+  expect(within(row).getByText('Not asked for Investment Banking')).toBeInTheDocument()
+  expect(main().getByRole('tab', { name: /^Corporate Finance \/ Markets1$/ })).toBeInTheDocument()
+})
+
+test('your list is the prep only: nothing outside the role to show', async () => {
+  window.history.replaceState(null, '', '/questions?list=yours&topic=all')
+  render(<App />)
+  await screen.findByRole('list', { name: 'Your list' }, { timeout: 5000 })
+  expect(main().queryByRole('button', { name: 'Show Them' })).not.toBeInTheDocument()
+  expect(main().queryByText(/outside your role/)).not.toBeInTheDocument()
+})
+
 test('the Question Bank opens on your list for the role, with everything under All questions', async () => {
   const user = userEvent.setup()
   window.history.replaceState(null, '', '/questions')
@@ -1183,7 +1325,7 @@ test('rarely-asked questions are practice on All questions, never part of your l
   await openFilters(user)
   await user.hover(main().getByRole('menuitem', { name: /^Frequency/ }))
   expect(
-    within(main().getByRole('menu', { name: 'Frequency' })).queryByRole('menuitemradio', {
+    within(main().getByRole('menu', { name: 'Frequency' })).queryByRole('menuitemcheckbox', {
       name: 'Rarely asked',
     }),
   ).not.toBeInTheDocument()
