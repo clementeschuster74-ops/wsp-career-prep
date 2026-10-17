@@ -9,8 +9,8 @@
     },
     {
       "path": "app.js",
-      "bytes": 491791,
-      "sha256": "9bb3b06a69b76ce2ab46ffb8ff709971f603ea84493164d907e0d7565be46685"
+      "bytes": 492208,
+      "sha256": "3ccae8a4ff0180e47c75c930952093d89d4fb304a8bd34ac1f99834902a472bf"
     },
     {
       "path": "assets/brand/wsp-coach.png",
@@ -804,8 +804,8 @@
     },
     {
       "path": "wsp-voice.mjs",
-      "bytes": 18686,
-      "sha256": "e027a8f753af16dd397e0a17adbb0a0739add7dde887904bad90e69ca723878f"
+      "bytes": 19122,
+      "sha256": "25898ccb6a64f2dc6252f18f876d7e214ee0ebb72c8e6f83e59a7aa6a87ec738"
     }
   ]
 }

@@ -124,32 +124,6 @@ export async function endpoint<T>(
     })
   }
   response.headers.set('X-Request-Id', id)
-  if (response.body && response.headers.get('Content-Type') === 'audio/mpeg') {
-    const reader = response.body.getReader()
-    const status = response.status
-    const body = new ReadableStream({
-      async pull(controller) {
-        try {
-          const part = await reader.read()
-          if (part.done) {
-            finish(status)
-            controller.close()
-          } else controller.enqueue(part.value)
-        } catch (error) {
-          finish(502)
-          controller.error(error)
-        }
-      },
-      async cancel(reason) {
-        try {
-          await reader.cancel(reason)
-        } finally {
-          finish(499)
-        }
-      },
-    })
-    return new Response(body, { status, headers: response.headers })
-  }
   finish(response.status)
   return response
 }

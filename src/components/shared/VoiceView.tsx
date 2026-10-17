@@ -25,6 +25,7 @@ export function VoiceView({
   muted,
   error,
   retry = 'Turn the mic on to try again.',
+  speaker = 'Interviewer',
 }: {
   autoFocus?: boolean
   fit?: boolean
@@ -40,6 +41,8 @@ export function VoiceView({
   error?: string | null
   // What to do about `error`, shown as the status line.
   retry?: string
+  // Who the orb is: the Interviewer (drills, mock interviews) or the Coach.
+  speaker?: string
 }) {
   const orbState: OrbState =
     phase === 'speaking' ? 'speaking' : phase === 'listening' ? 'listening' : 'thinking'
@@ -50,7 +53,7 @@ export function VoiceView({
     : error
       ? retry
       : {
-          speaking: 'Interviewer speaking',
+          speaking: `${speaker} speaking`,
           listening: 'Listening…',
           thinking: 'Thinking…',
           missed: `Didn’t catch that. ${retry}`,
@@ -67,7 +70,7 @@ export function VoiceView({
         <button
           type="button"
           autoFocus={autoFocus}
-          aria-label={canEnd ? 'I’m done answering' : 'Interviewer'}
+          aria-label={canEnd ? 'I’m done answering' : speaker}
           onClick={canEnd ? () => onDone!() : undefined}
           className={cn('rounded-full', !canEnd && 'cursor-default')}
         >

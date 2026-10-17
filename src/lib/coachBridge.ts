@@ -1,5 +1,6 @@
 import orbCss from '@/components/questions/Orb.css?inline'
-import { LiveVoice, voiceUnavailable } from './liveVoice'
+import { endNote, LiveVoice, voiceUnavailable } from './liveVoice'
+import { OpenAIRecognition, playLine } from './openaiVoice'
 import { paceOrb } from './orb'
 import { navigate } from './router'
 import { startWaveform } from './waveform'
@@ -59,19 +60,29 @@ export async function addCoachFiles(
 // summary (./coachContext, loaded on demand: it needs the question data) for each chat request; the
 // app's waveform for its recorder; GPT-Live for its voice button, so the tab keeps one voice
 // session (shared with the AI Coach start) and the audio plays in this page; and the voice orb's
-// look and pace, for the small orb in its pill while voice is on.
+// look and pace, for the small orb in its pill while voice is on; and the app's dictation (OpenAI
+// transcription, in the browser recognizer's shape) and spoken lines (OpenAI's voice) for the
+// Coach's own mic button and read-aloud.
 declare global {
   interface Window {
     wspCoachContext?: () => Promise<string>
     wspWaveform?: typeof startWaveform
-    wspLiveVoice?: { LiveVoice: typeof LiveVoice; voiceUnavailable: typeof voiceUnavailable }
+    wspLiveVoice?: {
+      LiveVoice: typeof LiveVoice
+      voiceUnavailable: typeof voiceUnavailable
+      endNote: typeof endNote
+    }
     wspOrb?: { css: string; pace: typeof paceOrb }
+    wspRecognition?: typeof OpenAIRecognition
+    wspSpeak?: typeof playLine
   }
 }
 window.wspCoachContext = () => import('./coachContext').then((m) => m.coachContext())
 window.wspWaveform = startWaveform
-window.wspLiveVoice = { LiveVoice, voiceUnavailable }
+window.wspLiveVoice = { LiveVoice, voiceUnavailable, endNote }
 window.wspOrb = { css: orbCss, pace: paceOrb }
+window.wspRecognition = OpenAIRecognition
+window.wspSpeak = playLine
 
 let pending: CoachRequest | null = null
 const announce = () => window.dispatchEvent(new Event('wsp-coach-request'))

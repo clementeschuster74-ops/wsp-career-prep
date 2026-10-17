@@ -1,7 +1,9 @@
 import { act, renderHook } from '@testing-library/react'
 import {
   appendDelta,
+  endNote,
   IDLE_SECONDS,
+  LEFT_PAGE,
   LiveVoice,
   MAX_SESSION_SECONDS,
   orbState,
@@ -31,6 +33,17 @@ test('voice status maps onto the Orb', () => {
   expect(orbState('listening')).toBe('listening')
   expect(orbState('thinking')).toBe('thinking')
   expect(orbState('connecting')).toBe('thinking')
+})
+
+test('an ending the student did not choose is explained; their own End is not', () => {
+  const ended = (endReason: Parameters<typeof endNote>[0]['endReason']) =>
+    endNote({ status: 'ended', endReason })
+  expect(ended('idle')).toMatch(/5 minutes of quiet/)
+  expect(ended('limit')).toMatch(/75-minute limit/)
+  expect(ended('hidden')).toBe(LEFT_PAGE)
+  expect(ended(null)).toMatch(/session ended/)
+  expect(ended('user')).toBeNull()
+  expect(endNote({ status: 'listening', endReason: null })).toBeNull()
 })
 
 describe('session limits', () => {

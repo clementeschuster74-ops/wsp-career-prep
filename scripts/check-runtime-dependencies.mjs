@@ -80,9 +80,6 @@ try {
       const content = JSON.stringify(fill(JSON.parse(system.slice(system.lastIndexOf('\\n') + 1))));
       return Response.json({ choices: [{ message: { content } }] });
     }
-    if (url.hostname === 'api.elevenlabs.io') return new Response(new ReadableStream({start(controller){
-      controller.enqueue(new TextEncoder().encode('ID3')); controller.enqueue(new TextEncoder().encode('synthetic audio')); controller.close();
-    }}), {headers:{'Content-Type':'audio/mpeg'}});
     throw new Error('Unexpected outbound request in dependency check');
   };`
   const probe = createServer().listen(0, '127.0.0.1')
@@ -103,8 +100,6 @@ try {
         ...env,
         PORT: String(port),
         DEEPSEEK_API_KEY: 'synthetic-only',
-        ELEVENLABS_API_KEY: 'synthetic-only',
-        ELEVENLABS_VOICE_ID: 'synthetic',
       },
       stdio: ['ignore', 'pipe', 'pipe'],
     },
@@ -122,7 +117,7 @@ try {
     await new Promise((resolve) => setTimeout(resolve, 50))
   }
   assert.match(output, /Interview API:/)
-  for (const route of ['/healthz', '/api/drill/status', '/api/voice/status'])
+  for (const route of ['/healthz', '/api/drill/status'])
     assert.equal((await fetch(origin + route)).status, 200, route)
   const question = {
     q: 'Synthetic question?',
@@ -153,21 +148,13 @@ try {
     assert.equal(response.status, 200, route + ': ' + errors)
     assert.match(await response.text(), /Synthetic dependency check\./)
   }
-  const voice = await fetch(origin + '/api/voice', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Origin: origin },
-    body: JSON.stringify({ text: 'Synthetic voice.' }),
-  })
-  assert.equal(voice.status, 200)
-  assert.equal(voice.headers.get('content-type'), 'audio/mpeg')
-  assert.equal(await voice.text(), 'ID3synthetic audio')
   assert.equal(
     (await fetch(origin + '/healthz', { headers: { Origin: 'https://foreign.example' } })).status,
     403,
   )
   assert.equal((await fetch(origin + '/missing')).status, 404)
   console.log(
-    'Production-only API health, DeepSeek-backed Study/drill/mock, streamed voice and origin guard passed with synthetic providers.',
+    'Production-only API health, DeepSeek-backed Study/drill/mock and origin guard passed with synthetic providers.',
   )
   console.log(
     JSON.stringify({

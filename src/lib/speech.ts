@@ -1,8 +1,9 @@
-import { ownerFetch } from './ownerFetch'
 import { useEffect, useRef, useState } from 'react'
+import { dictationSupported, OpenAIRecognition, playLine } from './openaiVoice'
 
-// Live speech-to-text with the browser's built-in recognizer (Chrome, Edge, Safari; not Firefox).
-// Nothing to install and no server; audio goes to the browser vendor's recognizer.
+// Speech-to-text for every mic button: OpenAI's transcription through the workspace gateway
+// (./openaiVoice), or the browser's own recognizer where the server has no OpenAI voice. Words
+// arrive a phrase at a time, after each pause.
 
 type Recognition = {
   continuous: boolean
@@ -17,57 +18,70 @@ type Recognition = {
 }
 type ResultList = ArrayLike<{ transcript: string }> & { isFinal: boolean }
 
-const Recognizer = (() => {
-  const w = window as unknown as Record<string, (new () => Recognition) | undefined>
-  return w.SpeechRecognition ?? w.webkitSpeechRecognition
-})()
-
-export const speechSupported = !!Recognizer
+export const speechSupported = typeof window !== 'undefined' && dictationSupported()
 
 const ERRORS: Record<string, string> = {
   'not-allowed': 'Microphone access is blocked. Allow it in your browser, or switch to typing.',
-  'service-not-allowed':
-    'Speech recognition isn’t available here. Switch to typing to answer instead.',
+  'service-not-allowed': 'Dictation isn’t available here. Switch to typing to answer instead.',
   'no-speech': 'Didn’t catch anything. Try again, a little closer to the mic.',
-  network: 'Speech recognition needs a connection. Switch to typing, or try again.',
+  network: 'Dictation needs a connection. Switch to typing, or try again.',
+  'audio-capture': 'No microphone found. Connect one, or switch to typing.',
+  transcription: 'Couldn’t turn that recording into words. Try again, or switch to typing.',
 }
+// The longest a stop waits for the last words (a recognizer that never ends).
+const FINISH_MS = 35_000
 
 export function useSpeech() {
   const [listening, setListening] = useState(false)
+  // Stopped, with the last words still on their way (listening stays true until they land).
+  const [transcribing, setTranscribing] = useState(false)
   const [transcript, setTranscript] = useState('')
   const [error, setError] = useState<string | null>(null)
   const rec = useRef<Recognition | null>(null)
-  // Whether we still want to be listening. Browsers end a session on their own (a few seconds of
-  // silence, or about a minute of talk); while this is set, a new one picks up where it left off.
+  // Whether we still want to be listening. A recognizer ends a session on its own (silence, a time
+  // cap); while this is set, a new one picks up where it left off.
   const wanted = useRef(false)
   // Text from earlier sessions of this same answer.
   const kept = useRef('')
   const latest = useRef('')
+  // A stop waiting for the last words: called with the whole answer once they're in.
+  const finishing = useRef<((text: string) => void) | null>(null)
 
   const detach = (r: Recognition | null) => {
     if (!r) return
     r.onresult = r.onerror = r.onend = null
     r.abort()
   }
-  useEffect(
-    () => () => {
-      wanted.current = false
-      detach(rec.current)
-    },
-    [],
-  )
+  // Drops the recognizer and any words still on their way.
+  const drop = () => {
+    wanted.current = false
+    finishing.current = null
+    const r = rec.current
+    rec.current = null
+    detach(r)
+    setTranscribing(false)
+  }
+  useEffect(() => drop, [])
 
   const show = (text: string) => {
     latest.current = text
     setTranscript(text)
   }
+  const finish = () => {
+    rec.current = null
+    setListening(false)
+    setTranscribing(false)
+    const done = finishing.current
+    finishing.current = null
+    done?.(latest.current)
+  }
 
   const session = () => {
-    const r = new Recognizer!()
+    const r = new (OpenAIRecognition as unknown as new () => Recognition)()
     r.continuous = true
     r.interimResults = true
     r.lang = 'en-US'
-    // Events from a session that's been replaced or stopped are ignored, so a late result can't
+    // Events from a session that's been replaced or dropped are ignored, so a late result can't
     // overwrite a newer answer.
     r.onresult = (e) => {
       if (rec.current !== r) return
@@ -89,16 +103,15 @@ export function useSpeech() {
         rec.current = session()
         return
       }
-      rec.current = null
-      setListening(false)
+      finish()
     }
     r.start()
     return r
   }
 
   const start = (from = '') => {
-    if (!Recognizer) return
-    detach(rec.current)
+    if (!speechSupported) return
+    drop()
     setError(null)
     wanted.current = true
     kept.current = from ? `${from.trim()} ` : ''
@@ -107,53 +120,52 @@ export function useSpeech() {
     setListening(true)
   }
 
-  // Ends listening now; whatever was heard so far stays in `transcript`.
-  const stop = () => {
-    wanted.current = false
-    const r = rec.current
-    rec.current = null
-    detach(r)
+  // Ends listening: the mic closes now, and the words still being transcribed land in `transcript`
+  // (listening stays true until they have). Resolves with the whole answer; a start, abort or
+  // setTranscript meanwhile drops the late words and it never resolves.
+  const stop = () =>
+    new Promise<string>((resolve) => {
+      wanted.current = false
+      const r = rec.current
+      if (!r) {
+        setListening(false)
+        return resolve(latest.current)
+      }
+      if (finishing.current) return (finishing.current = resolve)
+      finishing.current = resolve
+      setTranscribing(true)
+      r.stop()
+      setTimeout(() => {
+        if (rec.current !== r) return
+        detach(r)
+        finish()
+      }, FINISH_MS)
+    })
+
+  // Ends listening now, without the words still on their way.
+  const abort = () => {
+    drop()
     setListening(false)
   }
 
-  const set = (text: string) => show(text)
-  return { listening, transcript, setTranscript: set, error, start, stop }
+  // The answer's text, set by the screen (cleared after a send): words still on their way go.
+  const set = (text: string) => {
+    if (finishing.current) abort()
+    show(text)
+  }
+  return { listening, transcribing, transcript, setTranscript: set, error, start, stop, abort }
 }
 
-// Reading text aloud for the drill's "interviewer": the ElevenLabs voice when it's set up on the
-// server (server/voice.ts), otherwise the browser's built-in voice.
+// Reading text aloud: OpenAI's voice when the server has it (gpt-4o-mini-tts, through the
+// workspace gateway's /api/voice; ./openaiVoice playLine), otherwise the browser's built-in voice.
 export const voiceSupported = typeof window !== 'undefined' && 'speechSynthesis' in window
-
-// Successful availability is shared; transient failures are retried on the next spoken line.
-let elevenReady: Promise<boolean> | null = null
-const elevenLabs = () => {
-  if (elevenReady) return elevenReady
-  const abort = new AbortController()
-  const timer = setTimeout(() => abort.abort(), 5000)
-  elevenReady = fetch('/api/voice/status', { signal: abort.signal })
-    .then((r) => (r.ok ? r.json() : null))
-    .then((j) => j?.voice === true)
-    .catch(() => false)
-    .then((ready) => {
-      if (!ready) elevenReady = null
-      return ready
-    })
-    .finally(() => clearTimeout(timer))
-  return elevenReady
-}
 
 export function useVoice() {
   const [speaking, setSpeaking] = useState(false)
   // The line being spoken, so a newer line (or hush) can cut it off cleanly.
-  const current = useRef<{ abort: AbortController; audio?: HTMLAudioElement; url?: string } | null>(
-    null,
-  )
+  const current = useRef<ReturnType<typeof playLine> | null>(null)
   const stopCurrent = () => {
-    const job = current.current
-    if (!job) return
-    job.abort.abort()
-    job.audio?.pause()
-    if (job.url) URL.revokeObjectURL(job.url)
+    current.current?.stop()
     current.current = null
   }
   useEffect(
@@ -201,54 +213,18 @@ export function useVoice() {
   const say = (text: string, onEnd?: () => void) => {
     stopCurrent()
     window.speechSynthesis?.cancel()
-    const job = { abort: new AbortController() } as NonNullable<typeof current.current>
+    const job = playLine(text)
     current.current = job
     setSpeaking(true)
-    void (async () => {
-      if (await elevenLabs()) {
-        if (current.current !== job) return
-        const timeout = new AbortController()
-        const timer = setTimeout(() => timeout.abort(), 25_000)
-        try {
-          const res = await ownerFetch('/api/voice', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ text }),
-            signal: AbortSignal.any([job.abort.signal, timeout.signal]),
-          })
-          if (!res.ok) throw new Error(`voice ${res.status}`)
-          const url = URL.createObjectURL(await res.blob())
-          if (current.current !== job) return URL.revokeObjectURL(url)
-          const audio = new Audio(url)
-          Object.assign(job, { audio, url })
-          const finish = () => {
-            if (current.current !== job) return
-            stopCurrent()
-            setSpeaking(false)
-            onEnd?.()
-          }
-          audio.onended = finish
-          audio.onerror = finish
-          try {
-            await audio.play()
-          } catch {
-            // The browser blocked playback (no recent click). The line is on screen; carry on
-            // so the mic still opens rather than waiting for audio that won't come.
-            finish()
-          }
-          return
-        } catch {
-          if (job.abort.signal.aborted) return
-          elevenReady = null
-          // Anything else (network, server): fall back to the browser voice.
-        } finally {
-          clearTimeout(timer)
-        }
-      }
+    void job.done.then((how) => {
       if (current.current !== job) return
       current.current = null
-      browserSay(text, onEnd)
-    })()
+      // Failed: the browser's voice says it, so a mock never goes silent.
+      if (how === 'failed') return browserSay(text, onEnd)
+      setSpeaking(false)
+      // Held back by the browser: the line is on screen; carry on so the mic still opens.
+      onEnd?.()
+    })
   }
   const hush = () => {
     stopCurrent()

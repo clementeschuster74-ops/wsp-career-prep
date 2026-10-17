@@ -2,7 +2,6 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { POST as drill } from '../api/drill/index.ts'
 import { POST as session } from '../api/session.ts'
 import { POST as interview } from '../api/interview.ts'
-import { POST as voice } from '../api/voice/index.ts'
 import { POST as plan } from '../api/plan.ts'
 import { POST as planNext } from '../api/plan/next.ts'
 import { askDeepSeek, matches } from './deepseek.ts'
@@ -39,15 +38,12 @@ afterEach(() => {
 
 test('rejects malformed nested bodies without provider requests', async () => {
   vi.stubEnv('DEEPSEEK_API_KEY', 'synthetic')
-  vi.stubEnv('ELEVENLABS_API_KEY', 'synthetic')
-  vi.stubEnv('ELEVENLABS_VOICE_ID', 'synthetic')
   const fetch = vi.fn()
   vi.stubGlobal('fetch', fetch)
   for (const [post, body] of [
     [drill, { ...chat, history: [{ from: 'system', text: 'x' }] }],
     [session, { lesson: null }],
     [interview, { kind: 'summary', role: 'IB', answers: [{ q: 'x', score: 99, takeaway: '' }] }],
-    [voice, { text: {} }],
   ] as const) {
     const response = await post(request(body))
     expect(response.status).toBe(400)
@@ -59,11 +55,9 @@ test('rejects malformed nested bodies without provider requests', async () => {
 
 test('every endpoint answers malformed or incomplete bodies with 400, never the provider', async () => {
   vi.stubEnv('DEEPSEEK_API_KEY', 'synthetic')
-  vi.stubEnv('ELEVENLABS_API_KEY', 'synthetic')
-  vi.stubEnv('ELEVENLABS_VOICE_ID', 'synthetic')
   const fetch = vi.fn()
   vi.stubGlobal('fetch', fetch)
-  for (const post of [drill, session, interview, plan, planNext, voice]) {
+  for (const post of [drill, session, interview, plan, planNext]) {
     for (const body of [
       null,
       [],
@@ -283,36 +277,8 @@ test('deadline aborts the underlying transport without retrying', async () => {
   expect(fetch).toHaveBeenCalledTimes(1)
 })
 
-test('streamed voice retains admission until completion or consumer cancellation', async () => {
-  vi.stubEnv('ELEVENLABS_API_KEY', 'synthetic')
-  vi.stubEnv('ELEVENLABS_VOICE_ID', 'synthetic')
-  vi.stubEnv('AI_MAX_INFLIGHT', '1')
-  const cancelled = vi.fn()
-  const fetch = vi.fn().mockImplementation(() =>
-    Promise.resolve(
-      new Response(
-        new ReadableStream({
-          start(controller) {
-            controller.enqueue(new TextEncoder().encode('ID3'))
-          },
-          cancel: cancelled,
-        }),
-      ),
-    ),
-  )
-  vi.stubGlobal('fetch', fetch)
-  const first = await voice(request({ text: 'Hello' }))
-  expect(first.status).toBe(200)
-  expect((await voice(request({ text: 'Hello' }))).status).toBe(503)
-  await first.body!.cancel()
-  expect(cancelled).toHaveBeenCalledTimes(1)
-  const next = await voice(request({ text: 'Hello' }))
-  expect(next.status).toBe(200)
-  await next.body!.cancel()
-})
-
 test('canonical request variants retain their accepted shapes, including optional mock counts', async () => {
-  const { checkDrill, checkInterview, checkSession, checkVoice } = await import('./validation.ts')
+  const { checkDrill, checkInterview, checkSession } = await import('./validation.ts')
   const question = { q: 'Q', a: 'A', keyPoints: ['Point'], note: 'Own note' }
   expect(
     checkDrill({
@@ -380,8 +346,7 @@ test('canonical request variants retain their accepted shapes, including optiona
       files: [{ name: 'n', content: '' }],
     }),
   ).not.toBeNull()
-  expect(checkVoice({ text: 'x'.repeat(3000) })).not.toBeNull() // speak keeps the pre-existing 2,000-character truncation.
-  for (const check of [checkDrill, checkInterview, checkSession, checkVoice]) {
+  for (const check of [checkDrill, checkInterview, checkSession]) {
     for (const value of [null, [], 1, 'text', { kind: '__proto__' }])
       expect(check(value)).toBeNull()
   }

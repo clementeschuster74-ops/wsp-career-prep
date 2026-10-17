@@ -231,7 +231,7 @@ export function MockCoordinator({
   const dockRef = useRef<HTMLDivElement>(null)
   const pause = useEffectEvent(() => {
     if (speech.listening) setText(speech.transcript)
-    speech.stop()
+    void speech.stop() // its last words still land in the field (useConversationVoice)
   })
   useLayoutEffect(() => {
     activeRef.current = active

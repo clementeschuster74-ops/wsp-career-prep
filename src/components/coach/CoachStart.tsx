@@ -95,7 +95,7 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
   }
   const ask = (message: string) => openCoach({ kind: 'ask', text: message })
   const send = () => {
-    speech.stop()
+    speech.abort()
     if (talking) {
       live.send(text)
       return setDraft('')
@@ -219,11 +219,14 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
             placeholder={attached && mode !== 'mock' ? 'Ask about this question' : m.placeholder}
             value={speech.listening ? speech.transcript : draft}
             onChange={(value) => {
+              // Cancel puts the draft back: words still on their way must not overwrite it.
+              if (speech.listening) speech.abort()
               setDraft(value)
               setNotice('')
             }}
             onSend={send}
             dictating={speech.listening}
+            transcribing={speech.transcribing}
             voiceActive={talking}
             voiceMicOff={live.voiceMicOff}
             // Mock's voice is the setup's (browser speech in and out): the composer's default.
@@ -231,16 +234,14 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
             onMuteVoice={live.onMuteVoice}
             onEndVoice={live.onEndVoice}
             onVoice={() => {
-              speech.stop()
+              speech.abort()
               if (mode === 'ask') talk()
               else if (mode === 'study') study(true)
               else openMockSetup(undefined, text || undefined, true)
             }}
             onDictate={() => {
-              if (speech.listening) {
-                speech.stop()
-                setDraft(speech.transcript)
-              } else speech.start(draft)
+              if (speech.listening) void speech.stop().then(setDraft)
+              else speech.start(draft)
             }}
             error={(!speech.listening && live.status) || notice || speech.error}
             // Study's sessions are all one "See all" away above the list; Mock's library isn't.

@@ -37,15 +37,13 @@ npm run dev
 
 `.env` (read by the server only, never sent to the browser):
 
-| Variable              | What it's for                                                                        |
-| --------------------- | ------------------------------------------------------------------------------------ |
-| `DEEPSEEK_API_KEY`    | DeepSeek, for all the app's AI: drills, study sessions, mocks, plan and next step    |
-| `DRILL_MODEL`         | Optional. The DeepSeek model drills use (default `deepseek-v4-flash`)                |
-| `ELEVENLABS_API_KEY`  | The spoken voice. Without it (and the voice ID) the browser's built-in voice is used |
-| `ELEVENLABS_VOICE_ID` | The ElevenLabs voice                                                                 |
-| `ELEVENLABS_MODEL`    | Optional (default `eleven_v4_turbo`)                                                 |
-| `PORT`                | Optional. The dev server's port                                                      |
-| `VITE_HIDE_DEMO`      | Set to `true` to hide the reviewers' demo progress menu (flask icon in the sidebar)  |
+| Variable           | What it's for                                                                                                                        |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `DEEPSEEK_API_KEY` | DeepSeek, for all the app's AI: drills, study sessions, mocks, plan and next step                                                    |
+| `DRILL_MODEL`      | Optional. The DeepSeek model drills use (default `deepseek-v4-flash`)                                                                |
+| `OPENAI_API_KEY`   | Voice, read by the workspace gateway only: GPT-Live, spoken lines, dictation. Without it the browser's voice and recognizer are used |
+| `PORT`             | Optional. The dev server's port                                                                                                      |
+| `VITE_HIDE_DEMO`   | Set to `true` to hide the reviewers' demo progress menu (flask icon in the sidebar)                                                  |
 
 Without a DeepSeek key the app still runs: drills and mock interviews fall back to rule-based
 scoring (mocks with scripted interviewer lines), the week plan is built by rules, and the study
@@ -97,7 +95,7 @@ tutor says it can't be reached instead of replying.
     student has done, kept in `localStorage`), `demo.ts` (the reviewers' demo progress)
   - `curriculum.ts`: topics, roles, and each topic's priority by role (from the Red Book)
 - `src/lib/`: routing and URLs, the role setting, and the browser side of the AI calls
-- `server/`: the AI: prompts and DeepSeek / ElevenLabs calls. `api/` wraps them as HTTP handlers,
+- `server/`: the AI: prompts and DeepSeek calls. `api/` wraps them as HTTP handlers,
   bundled by `npm run build:api` into `dist-api/` for the workspace and Docker; in dev,
   `vite.config.ts` serves them.
 - `qa/`: the AI QA agents (`npm run qa`)

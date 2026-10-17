@@ -294,15 +294,18 @@ function Ask({
     return () => clearInterval(timer)
   }, [])
   const answer = (speech.listening ? speech.transcript : text).trim()
-  const done = (value: string | null) => {
-    speech.stop()
+  // Submitted while dictating: the last words are transcribed first, then it goes.
+  const done = async (value: string | null) => {
+    if (speech.transcribing) return
+    if (value !== null && speech.listening) value = (await speech.stop()).trim() || value
+    else speech.abort()
     onAnswer(x, value)
   }
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        if (answer) done(answer)
+        if (answer) void done(answer)
       }}
       className="enter-fade mt-6 rounded-xl border border-card-border bg-surface px-6 py-5 max-[700px]:px-4"
     >
@@ -340,7 +343,7 @@ function Ask({
             onKeyDown={(e) => {
               if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && answer) {
                 e.preventDefault()
-                done(answer)
+                void done(answer)
               }
             }}
             readOnly={speech.listening}
@@ -355,17 +358,17 @@ function Ask({
               type="button"
               aria-pressed={speech.listening}
               onClick={() => {
-                if (speech.listening) {
-                  speech.stop()
-                  setText(speech.transcript)
-                } else speech.start(text)
+                if (speech.listening) void speech.stop().then(setText)
+                else speech.start(text)
               }}
               className={cn(
                 'absolute bottom-2.5 left-2.5 flex h-8 items-center gap-1.5 rounded-full border border-card-border-hover px-3 text-[12.5px] font-medium transition-colors',
                 speech.listening ? 'bg-brand-soft text-brand' : 'bg-surface text-ink hover:bg-row',
               )}
             >
-              {speech.listening ? (
+              {speech.transcribing ? (
+                'Transcribing…'
+              ) : speech.listening ? (
                 <>
                   <span className="size-2 rounded-full bg-brand" aria-hidden="true" />
                   Listening · Stop
@@ -388,12 +391,12 @@ function Ask({
       <div className="mt-4 grid grid-cols-[auto_auto] items-center justify-between gap-2 max-[700px]:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <button
           type="button"
-          onClick={() => done(null)}
+          onClick={() => void done(null)}
           className={cn(secondaryButton, 'min-h-10 text-[13px]')}
         >
           I don’t know
         </button>
-        <button type="submit" disabled={!answer} className={primary}>
+        <button type="submit" disabled={!answer || speech.transcribing} className={primary}>
           Submit answer
           <ArrowRight className="size-4" strokeWidth={2} />
         </button>

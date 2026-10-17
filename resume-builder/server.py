@@ -95,7 +95,7 @@ def credentials(environment):
 PAID_ROUTES = {
     '/api/drill': (1, 'deepseek'), '/api/session': (4, 'deepseek'),
     '/api/interview': (4, 'deepseek'), '/api/plan': (4, 'deepseek'),
-    '/api/plan/next': (4, 'deepseek'), '/api/voice': (2, 'elevenlabs'),
+    '/api/plan/next': (4, 'deepseek'), '/api/voice': (2, 'openai'),
     '/coach-api/coach': (8, 'deepseek/brave'),
     '/coach-api/coach/title': (1, 'deepseek'),
     '/coach-api/coach/note-cleanup': (2, 'deepseek'),
@@ -108,7 +108,7 @@ PAID_ROUTES = {
     '/api/docs/coach': (12, 'resume-ai'), '/api/chat-title': (1, 'resume-ai'),
     '/api/quality-review': (4, 'resume-ai'), '/api/tailor': (12, 'resume-ai'),
     '/api/proposals': (8, 'resume-ai'), '/api/intake-proposals': (8, 'resume-ai'),
-    '/api/ai/connection': (1, 'resume-ai'), '/api/voice/transcribe': (4, 'gemini'),
+    '/api/ai/connection': (1, 'resume-ai'), '/api/voice/transcribe': (4, 'openai'),
 }
 
 
@@ -135,7 +135,7 @@ def body_limit(path):
     if path == '/api/job-watch':
         return 4096
     if path == '/api/voice/transcribe':
-        return 6 * 1024 * 1024  # Existing 120-second WAV plus base64/JSON envelope.
+        return 6 * 1024 * 1024  # A two-minute recording (live_voice.MAX_AUDIO) in base64 and JSON.
     if path.startswith('/coach-api/'):
         return 8192 if path.endswith('/generate') else 128 * 1024
     if re.fullmatch(r'/api/(?:drill(?:/status)?|session|interview|plan(?:/next)?|voice(?:/status)?)', path):
@@ -563,6 +563,36 @@ class Handler(BaseHTTPRequestHandler):
         except live_voice.VoiceError as error:
             self.respond(error.status, json.dumps({'error': {'code': error.code, 'message': error.message}, 'requestId': self.request_id}).encode())
 
+    # OpenAI's spoken lines and dictation for every screen, in this process like GPT-Live (the key
+    # never leaves it): /api/voice/status, POST /api/voice {text} -> MP3, POST /api/voice/transcribe
+    # {audio: base64} -> {text}. Admission and body limits are the paid routes'.
+    def audio(self, path):
+        if path == '/api/voice/status':
+            if self.command not in {'GET', 'HEAD'}:
+                return self.error(405, 'Method not allowed.')
+            return self.respond(200, json.dumps({'voice': live_voice.configured()}).encode())
+        if self.command != 'POST' or self.headers.get('Content-Type', '').split(';')[0] != 'application/json':
+            return self.error(400, 'Voice request is invalid.')
+        try:
+            data = json.loads(self.request_body.read() if hasattr(self.request_body, 'read') else self.request_body)
+            if not isinstance(data, dict):
+                raise ValueError
+            operation = live_voice.VoiceOperation(live_voice.AUDIO_SECONDS, self.disconnected,
+                                                  self.server.controls.ai_slots.release)
+            self.ai_admitted = False  # The worker owns the admission until it exits, as in live().
+            try:
+                if path == '/api/voice':
+                    mp3 = operation.run(lambda: live_voice.speak(data.get('text'), operation=operation, request_id=self.request_id))
+                    return self.respond(200, mp3, 'audio/mpeg')
+                result = operation.run(lambda: live_voice.transcribe(data.get('audio'), operation=operation, request_id=self.request_id))
+            except (OSError, RuntimeError):
+                raise live_voice.VoiceError(503, 'VOICE_NETWORK', 'Could not reach OpenAI. Check the connection and try again.') from None
+            self.respond(200, json.dumps(result).encode())
+        except (ValueError, UnicodeError):
+            self.error(400, 'Voice request is invalid.')
+        except live_voice.VoiceError as error:
+            self.respond(error.status, json.dumps({'error': {'code': error.code, 'message': error.message}, 'requestId': self.request_id}).encode())
+
     def proxy(self, port=None, path=None):
         body = self.request_body
         port = port or self.server.backend_port
@@ -657,13 +687,15 @@ class Handler(BaseHTTPRequestHandler):
                     return self.admission_error(status, retry)
         if path in {'/coach-api/live/session', '/coach-api/live/delegate'}:
             return self.live(path.rsplit('/', 1)[1])
+        if path in {'/api/voice', '/api/voice/status', '/api/voice/transcribe'}:
+            return self.audio(path)
         if path == '/version' and self.command in {'GET', 'HEAD'}:
             return self.proxy(self.server.interview_port)
         if path.startswith('/coach-api/'):
             if not re.fullmatch(r'/coach-api/(?:coach(?:/[a-z-]+)?|books(?:/[A-Za-z0-9:._/-]+)?|study-playlists/(?:status|generate)|question-reports)', path):
                 return self.error(404, 'Unknown Coach endpoint.')
             return self.proxy(self.server.coach_port, self.path.replace('/coach-api/', '/api/', 1))
-        if re.fullmatch(r'/api/(?:drill(?:/status)?|session|interview|plan(?:/next)?|voice(?:/status)?)', path):
+        if re.fullmatch(r'/api/(?:drill(?:/status)?|session|interview|plan(?:/next)?)', path):
             return self.proxy(self.server.interview_port)
         if path.startswith(('/api/', '/fonts/')):
             return self.proxy()

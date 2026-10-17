@@ -403,7 +403,7 @@ export function DrillPanel({
   const ask = (text: string) => {
     if (!voiceLive.current) return
     const turn = ++playback.current
-    speech.stop()
+    speech.abort()
     setPhase('speaking')
     voice.say(text, () => {
       if (turn !== playback.current || !voiceLive.current) return
@@ -414,16 +414,17 @@ export function DrillPanel({
   // The student's turn ends (a pause, a tap on the orb, or a typed message sent from the composer)
   // and goes straight to the interviewer, as in a real conversation; the chat shows it afterward.
   const endTurn = async (typed = '') => {
-    if (!voiceLive.current || busy || (mutedRef.current && !typed)) return
-    speech.stop()
-    const said = [speech.transcript.trim(), typed].filter(Boolean).join(' ')
-    if (!said) return setPhase('missed')
-    if (typed) setDraft('')
+    if (!voiceLive.current || busy || phase === 'thinking' || (mutedRef.current && !typed)) return
     // A typed answer can arrive while the interviewer is still talking: cut the line off, so its
     // end doesn't open the mic while the interviewer is thinking.
     playback.current++
     voice.hush()
     setPhase('thinking')
+    // The last words are transcribed first.
+    const said = [(await speech.stop()).trim(), typed].filter(Boolean).join(' ')
+    if (!voiceLive.current) return
+    if (!said) return setPhase('missed')
+    if (typed) setDraft('')
     const next = await respond(said)
     if (!next || !voiceLive.current) return
     speech.setTranscript('')
@@ -439,7 +440,7 @@ export function DrillPanel({
   const toggleMute = () => {
     mutedRef.current = !micOff
     setVoiceMuted(mutedRef.current)
-    if (mutedRef.current) speech.stop()
+    if (mutedRef.current) void speech.stop()
     else if (!busy && !voice.speaking) {
       setPhase('listening')
       speech.start(speech.transcript)
@@ -451,9 +452,9 @@ export function DrillPanel({
     setVoiceMuted(false)
     saveDrillMode('voice')
     if (dictating) setDraft(speech.transcript)
+    speech.abort()
     speech.setTranscript('')
     setDictating(false)
-    speech.stop()
     setView('voice')
     ask(lastLine ?? x.q)
   }
@@ -474,7 +475,7 @@ export function DrillPanel({
     saveDrillMode('chat')
     if (speech.transcript.trim())
       setDraft([draft.trim(), speech.transcript.trim()].filter(Boolean).join(' '))
-    speech.stop()
+    speech.abort()
     voice.hush()
     setView('chat')
     setFocusOrb(false)
@@ -494,7 +495,7 @@ export function DrillPanel({
     if (voiceLive.current && speech.transcript.trim())
       setDraft([draft.trim(), speech.transcript.trim()].filter(Boolean).join(' '))
     voiceLive.current = false
-    speech.stop()
+    speech.abort()
     voice.hush()
   })
   useEffect(() => {
@@ -528,18 +529,20 @@ export function DrillPanel({
   // Dictation writes into the message box as the student talks.
   const shown = dictating ? speech.transcript : draft
   const toggleDictate = () => {
-    if (dictating) {
-      speech.stop()
-      setDraft(speech.transcript)
-      setDictating(false)
-    } else {
+    if (dictating)
+      // The last words are transcribed, then land in the box (the recorder shows it meanwhile).
+      void speech.stop().then((text) => {
+        setDraft(text)
+        setDictating(false)
+      })
+    else {
       setDictating(true)
       speech.start(draft)
     }
   }
   const send = () => {
     if (dictating) {
-      speech.stop()
+      speech.abort()
       setDictating(false)
     }
     const text = shown.trim()
@@ -582,7 +585,7 @@ export function DrillPanel({
           <button
             type="button"
             onClick={() => {
-              speech.stop()
+              speech.abort()
               voice.hush()
               onOpenInCoach()
             }}
@@ -692,6 +695,7 @@ export function DrillPanel({
           onSend={view === 'voice' ? () => endTurn(draft.trim()) : send}
           busy={busy}
           dictating={dictating}
+          transcribing={speech.transcribing}
           error={view === 'chat' ? speech.error : null}
           onDictate={toggleDictate}
           onVoice={enterVoice}

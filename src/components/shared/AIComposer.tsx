@@ -128,6 +128,7 @@ export function AIComposer({
   busy = false,
   disabled = false,
   dictating = false,
+  transcribing = false,
   onDictate,
   onVoice,
   voiceReady = speechSupported && voiceSupported,
@@ -141,6 +142,7 @@ export function AIComposer({
   attachment,
   sendEmpty = false,
   popover,
+  voiceOrb,
 }: {
   value: string
   onChange: (value: string) => void
@@ -151,6 +153,8 @@ export function AIComposer({
   busy?: boolean
   disabled?: boolean
   dictating?: boolean
+  // Dictation stopped, its last words being turned into text (they land in the field after).
+  transcribing?: boolean
   onDictate: () => void
   onVoice?: () => void
   // Whether this browser can run the voice behind `onVoice` (GPT-Live needs only WebRTC).
@@ -167,6 +171,8 @@ export function AIComposer({
   attachment?: ReactNode
   sendEmpty?: boolean
   popover?: ReactNode
+  // While voice is on, a small orb before Mute (study: GPT-Live's state where no voice view shows it).
+  voiceOrb?: ReactNode
 }) {
   const [notice, setNotice] = useState('')
   const statusId = useId()
@@ -187,13 +193,30 @@ export function AIComposer({
       el?.focus()
       el?.setSelectionRange(el.value.length, el.value.length)
     })
-  const status = error || notice || (recording ? 'Listening' : '')
+  // A mic or voice error goes once the student types instead (it comes back if it happens again);
+  // while voice is on, the line is the call's own (connecting, the time notice) and stays.
+  const [typedPast, setTypedPast] = useState<string | null>(null)
+  if (typedPast && typedPast !== error) setTypedPast(null)
+  const shownError = error && error !== typedPast ? error : null
+  const status =
+    shownError || notice || (recording ? (transcribing ? 'Transcribing…' : 'Listening') : '')
   // The recorder speaks for itself; only screen readers hear "Listening".
-  const quietStatus = recording && !error && !notice
+  const quietStatus = recording && !transcribing && !shownError && !notice
   const ready = !disabled && !busy && (sendEmpty || !!value.trim())
   const send = () => {
     if (ready) onSend()
   }
+  // Send pressed while recording: it goes once the last words are in the field.
+  const sendAfter = useRef(false)
+  const sendNow = useEffectEvent(() => {
+    if (value.trim()) send()
+    else toField()
+  })
+  useEffect(() => {
+    if (!sendAfter.current || dictating) return
+    sendAfter.current = false
+    sendNow()
+  }, [dictating])
   // Voice on with the words arriving in the field (study, setup): a pause sends them, as in
   // conversation. Drills and mock interviews hear the answer themselves and keep the field for typing.
   const sendOnPause = useEffectEvent(send)
@@ -252,7 +275,10 @@ export function AIComposer({
           rows={1}
           value={value}
           disabled={disabled}
-          onChange={(event) => onChange(event.target.value)}
+          onChange={(event) => {
+            if (error && !voiceActive) setTypedPast(error)
+            onChange(event.target.value)
+          }}
           placeholder={voiceActive && dictating ? 'Listening… pause to send' : placeholder}
           onKeyDown={(event) => {
             if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -289,9 +315,8 @@ export function AIComposer({
                 aria-label="Send"
                 disabled={disabled || busy}
                 onClick={() => {
-                  if (value.trim()) return send()
-                  onDictate()
-                  toField()
+                  if (!transcribing) onDictate()
+                  sendAfter.current = true
                 }}
               >
                 <ArrowUp size={20} aria-hidden="true" />
@@ -299,6 +324,7 @@ export function AIComposer({
             </>
           ) : voiceActive ? (
             <>
+              {voiceOrb}
               <button
                 key="mic"
                 type="button"
@@ -543,7 +569,7 @@ export function useConversationVoice(
   const speakReply = (text: string) => {
     if (!live.current) return
     const turn = ++playback.current
-    speech.stop()
+    void speech.stop()
     setWaiting(true)
     voice.say(text, () => {
       if (turn !== playback.current || !live.current) return
@@ -552,10 +578,10 @@ export function useConversationVoice(
     })
   }
   const readReply = useEffectEvent(speakReply)
-  // Closes the mic, keeping what it heard in the draft.
+  // Closes the mic, keeping what it heard in the draft (its last words land there too: remember).
   const stopListening = () => {
     if (speech.listening) setDraft(speech.transcript)
-    speech.stop()
+    void speech.stop()
   }
   const end = () => {
     live.current = false
@@ -587,6 +613,7 @@ export function useConversationVoice(
   const micOff = enabled && (muted || (!waiting && !speech.listening))
   return {
     speech,
+    transcribing: speech.transcribing,
     voiceActive: enabled,
     voiceMicOff: micOff,
     // On, reading the latest reply aloud; or, with a message just sent, waiting for its reply.
@@ -607,7 +634,8 @@ export function useConversationVoice(
       }
     },
     onChange: (value: string) => {
-      if (live.current && speech.listening) speech.stop()
+      // Typing takes over: words still on their way would overwrite it.
+      if (live.current && speech.listening) speech.abort()
       setDraft(value)
     },
     onDictate: () => {
@@ -620,7 +648,7 @@ export function useConversationVoice(
     beforeSend: () => {
       playback.current++
       if (live.current) setWaiting(true)
-      speech.stop()
+      speech.abort()
       voice.hush()
       speech.setTranscript('')
     },
