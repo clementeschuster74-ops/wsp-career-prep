@@ -1,8 +1,10 @@
 import { expect, test } from 'vitest'
-import type { DrillRecord } from './progress'
-import { GOAL_AVERAGE, LEVELS, reportCard, topicGrade } from './readiness'
+import { MOCKS, milestones } from './behavioral'
+import { BEHAVIORAL_CHAPTER, ROLES } from './curriculum'
+import type { DrillRecord, MockInterview, Progress } from './progress'
+import { GOAL_AVERAGE, LEVELS, readiness, reportCard, topicGrade } from './readiness'
 import { askTierOf, yourList } from './relevance'
-import { TOPIC_QUESTIONS } from './questionIndex'
+import { questionByNumber, TOPIC_QUESTIONS } from './questionIndex'
 
 // A drill whose latest attempt scored `hits` out of 10 key points.
 const scored = (hits: number): DrillRecord => ({
@@ -77,8 +79,97 @@ test('rarely-asked questions are extra practice: they never change a grade', () 
   expect(topicGrade(t, { ...strong, ...all(rarely, 3) })).toEqual(topicGrade(t, strong))
 })
 
-test('the whole card measures the always- and usually-asked questions on the list', () => {
+test('the whole card measures the technical always- and usually-asked questions on the list', () => {
   const card = reportCard(ib, {})
-  expect(card.overall.total).toBe(209)
-  expect(card.topics.map((x) => x.topic)).toEqual(yourList(ib).map((x) => x.topic))
+  // 209 on the list, 22 of them behavioral
+  expect(card.overall.total).toBe(187)
+  expect(card.topics.map((x) => x.topic)).toEqual(
+    yourList(ib)
+      .map((x) => x.topic)
+      .filter((x) => x !== BEHAVIORAL_CHAPTER),
+  )
+})
+
+const blank = { drills: {}, mocks: {} } as unknown as Progress
+const behavioral = TOPIC_QUESTIONS[BEHAVIORAL_CHAPTER]
+
+test('Behavioral questions never move the Technical level', () => {
+  const drills = all(behavioral, 10)
+  for (const role of ROLES) {
+    expect(reportCard(role, {}).topics.map((x) => x.topic)).not.toContain(BEHAVIORAL_CHAPTER)
+    expect(reportCard(role, drills)).toEqual(reportCard(role, {}))
+  }
+  expect(readiness(ib, { ...blank, drills }).technical).toEqual(readiness(ib, blank).technical)
+})
+
+// Progress with every technical question on the role's list nailed, every milestone question
+// nailed, and (optionally) the three mocks passed.
+const passedMock = (mix: string, extra = {}) =>
+  ({
+    id: mix,
+    role: ib,
+    setup: {
+      mix,
+      topics: [],
+      source: 'all',
+      difficulty: 'adaptive',
+      length: 'interview',
+      ...extra,
+    },
+    startedAt: 1,
+    updatedAt: 1,
+    done: true,
+    target: 'standard',
+    rounds: [
+      {
+        turns: [],
+        answers: Array.from({ length: 4 }, () => ({
+          number: 'ACC-1',
+          asked: '',
+          score: 10,
+          takeaway: '',
+        })),
+      },
+    ],
+  }) as unknown as MockInterview
+const mocks = {
+  a: passedMock('behavioral'),
+  b: passedMock('technical'),
+  c: passedMock('full', { difficulty: 'advanced' }),
+}
+const technicalDone = all(
+  yourList(ib)
+    .filter((x) => x.topic !== BEHAVIORAL_CHAPTER)
+    .flatMap((x) => [...x.always, ...x.usually]),
+  10,
+)
+const behavioralDone = Object.fromEntries(
+  milestones(ib, blank).flatMap((m) =>
+    m.number ? [[questionByNumber(m.number)!.id, scored(10)]] : [],
+  ),
+)
+
+test('readiness is Technical plus the Behavioral milestones, ready only with both', () => {
+  const r = readiness(ib, blank)
+  expect(r.ready).toBe(false)
+  expect(r.technical.done).toBe(false)
+  expect(r.technical.goalProgress).toBe(0)
+  expect(r.behavioral).toMatchObject({ done: 0, total: milestones(ib, blank).length })
+  expect(Object.keys(r.mocks)).toEqual([...MOCKS])
+  expect(Object.values(r.mocks).some((m) => m.passed)).toBe(false)
+
+  // Technical alone, or Behavioral alone, is not ready
+  const technicalOnly = readiness(ib, { ...blank, drills: technicalDone })
+  expect(technicalOnly.technical.level).toBe('Managing Director')
+  expect(technicalOnly.ready).toBe(false)
+  const behavioralOnly = readiness(ib, { ...blank, drills: behavioralDone, mocks })
+  expect(behavioralOnly.behavioral.done).toBe(behavioralOnly.behavioral.total)
+  expect(behavioralOnly.ready).toBe(false)
+
+  // Behavioral missing just one mock is still not ready
+  const drills = { ...technicalDone, ...behavioralDone }
+  expect(readiness(ib, { ...blank, drills, mocks: { a: mocks.a, b: mocks.b } }).ready).toBe(false)
+  const ready = readiness(ib, { ...blank, drills, mocks })
+  expect(ready.mocks.final.passed).toBe(true)
+  expect(ready.ready).toBe(true)
 })
