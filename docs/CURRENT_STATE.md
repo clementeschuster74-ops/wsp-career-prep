@@ -53,15 +53,21 @@ flow and the design system.
 - **Questions** (`/questions`): browse by topic, with multi-select filters (Frequency, Difficulty,
   Score, your tags; options within a filter add up) and the topics as one segmented row by short
   name (`src/components/home/ChapterTabs.tsx`). All questions hides the questions never asked for
-  the role until "Show Them" (`outside=1`). Tabs: All questions, My questions, Sets, Paper LBO
+  the role until "Show Them" (`outside=1`). Tabs: Drills, All questions, My questions, Sets, Paper LBO, Brain Teasers
   (`src/components/questions/QuestionBank.tsx`). A question page reveals the ideal answer and key
   points, holds the student's Mastered, Weak and Star tags, and opens a drill beside it.
   - Sealed drills have their data: `?set=<kind>[:<topic>[:<lesson>]]&from=<path>` in
     `src/lib/routes.ts` (core, depth, redo, lesson, extra, starred, story, stories), the sets in
     `src/data/drillOrder.ts` (Core = always asked, Depth = often asked, Redo Shaky) and a frozen
     order per browser tab in `sessionStorage` (`src/lib/run.ts`), so answering never reshuffles the
-    set. **[Placeholder: Drills tab and sealed drills (Drills tab, sealed-drill UI, Brain
-    Teasers tab, rounded rows, fixed question card and note panel): in progress.]**
+    set. The Drills tab (`/questions?list=drills`, the landing; `src/components/questions/Drills.tsx`)
+    opens each set where it picks up; a sealed drill's page keeps to its set, labels Back from
+    `placeLabel` and ends with a Finish summary (`runSummary`). Old `list=yours` links open All
+    questions on the always- and often-asked tiers.
+  - Brain Teasers (`/questions?list=teasers`, lazy; `src/components/games/`): Group It and Order
+    Up, a week of days and an archive, results in `progress.games`.
+  - The question page's card keeps one fixed frame (`--question-card-h`); the last result is a chip
+    and the note is a docked panel that autosaves (`src/components/questions/QuestionDetail.tsx`).
 - **AI Coach** (`/coach`) opens on a Chat | Study switch (`src/components/coach/CoachSwitch.tsx`).
   Chat is the embedded Coach (`/ask`); Study starts a study session (`/sessions/<id>`) or a mock
   interview's setup (`/mock-interviews/new`).
