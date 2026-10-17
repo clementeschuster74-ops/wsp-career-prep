@@ -84,10 +84,10 @@ so reload, Back and shared links work. Voice first, typing always available.
   tailors which questions come up and recommends courses; that later work needs a place to keep it
   (an open decision) and is not built.
 - AI (DeepSeek for all text AI: scoring, tutoring, mocks, the study plan, the Coach and Resume AI;
-  OpenAI GPT-Live for live voice; ElevenLabs for spoken replies in drills and mock setup; Gemini for
-  Resume dictation and job search; Brave for Coach web search) uses keys held on the server only;
-  live-voice audio streams from the browser straight to OpenAI. Whether to keep ElevenLabs and
-  Gemini is an open decision (`docs/adr/0001-gemini-and-elevenlabs.md`). Without keys the app falls
+  OpenAI for all voice: GPT-Live conversations, every spoken line and all dictation; Gemini for job
+  search; Brave for Coach web search) uses keys held on the server only; live-voice audio streams
+  from the browser straight to OpenAI. ElevenLabs and Gemini dictation were removed
+  (`docs/adr/0001-gemini-and-elevenlabs.md`). Without keys the app falls
   back to rule-based scoring and scripted interviewer lines; the study tutor says it can't be
   reached rather than giving a stock reply.
 - Locked content: question prompts, answers, IDs, classifications, difficulty, order and

@@ -84,6 +84,17 @@ const DROPPED_MS = 5000
 const START_MS = 15_000
 const AUDIO_BLOCKED = 'Your browser is holding back the coach’s sound. Tap anywhere to turn it on.'
 export const LEFT_PAGE = 'Voice ended because you left the page.'
+// Why voice ended, when the student didn't end it: said once it has, so it never just vanishes.
+export function endNote({ status, endReason }: Pick<LiveVoiceSnapshot, 'status' | 'endReason'>) {
+  if (status !== 'ended') return null
+  if (endReason === 'hidden') return LEFT_PAGE
+  if (endReason === 'idle') return 'Voice ended after 5 minutes of quiet. Start it again any time.'
+  if (endReason === 'limit')
+    return 'Voice ended at its 75-minute limit. Start it again to keep going.'
+  // Closed by the provider, not by us.
+  if (endReason === null) return 'The voice session ended. Start it again to keep talking.'
+  return null
+}
 
 class VoiceFailure extends Error {
   readonly code: LiveVoiceErrorCode
@@ -675,11 +686,13 @@ export function useLiveComposer(mode: LiveVoiceMode, delegate?: (said: string) =
     onMuteVoice: () => voice.setMuted(!muted),
     onEndVoice: () => voice.end(),
     send: (text: string) => voice.sendText(text),
+    // The blocked-sound notice, for a screen with no voice view to show it (a study session).
+    blocked: error?.code === 'audio' ? error.message : null,
     status:
       // The blocked-sound notice is shown by the voice view, beside the orb.
       (error?.code === 'audio' ? undefined : error?.message) ??
       notice ??
-      (status === 'ended' && snapshot.endReason === 'hidden' ? LEFT_PAGE : null) ??
+      endNote(snapshot) ??
       (status === 'connecting'
         ? 'Connecting voice…'
         : status === 'closing'

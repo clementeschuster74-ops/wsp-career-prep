@@ -125,7 +125,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
   const pauseMode = useEffectEvent(() => {
     live.onEndVoice()
     if (speech.listening) setDraft(speech.transcript)
-    speech.stop()
+    void speech.stop() // its last words still land in the draft (rememberDictation)
   })
   useLayoutEffect(() => {
     activeRef.current = active
@@ -196,7 +196,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
     const text = (said ?? (dictating ? speech.transcript : draft)).trim()
     if (!activeRef.current || !text || busyRef.current || !m.current) return
     busyRef.current = true
-    speech.stop()
+    speech.abort()
     setDraft('')
     speech.setTranscript('')
     const x = questionByNumber(m.current.number)!
@@ -324,7 +324,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
     if (!activeRef.current || busyRef.current) return
     busyRef.current = true
     setBusy(true)
-    speech.stop()
+    speech.abort()
     try {
       await finish(structuredClone(m))
     } finally {
@@ -371,7 +371,13 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
       ) : (
         <>
           {view === 'voice' ? (
-            <LiveVoiceView fit voice={live.voice} snapshot={live.snapshot} line={lastCoach} />
+            <LiveVoiceView
+              fit
+              speaker="Interviewer"
+              voice={live.voice}
+              snapshot={live.snapshot}
+              line={lastCoach}
+            />
           ) : (
             <section
               ref={transcriptRef}
@@ -419,7 +425,11 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
               label="Your answer"
               placeholder="Answer the interviewer"
               value={dictating ? speech.transcript : draft}
-              onChange={setDraft}
+              onChange={(value) => {
+                // Cancel puts the draft back: words still on their way must not overwrite it.
+                if (speech.listening) speech.abort()
+                setDraft(value)
+              }}
               onSend={() => {
                 if (!live.voiceActive) return void send()
                 live.send(draft.trim())
@@ -428,6 +438,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
               busy={busy}
               disabled={!active}
               dictating={dictating}
+              transcribing={speech.transcribing}
               error={live.status || (view === 'chat' ? speech.error : null)}
               voiceActive={live.voiceActive}
               voiceMicOff={live.voiceMicOff}
@@ -435,17 +446,12 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
               onMuteVoice={live.onMuteVoice}
               onEndVoice={live.onEndVoice}
               onVoice={() => {
-                if (dictating) {
-                  speech.stop()
-                  setDraft(speech.transcript)
-                }
+                if (dictating) void speech.stop().then(setDraft)
                 live.start(lastCoach)
               }}
               onDictate={() => {
-                if (dictating) {
-                  speech.stop()
-                  setDraft(speech.transcript)
-                } else speech.start(draft)
+                if (dictating) void speech.stop().then(setDraft)
+                else speech.start(draft)
               }}
               actions={[]}
               mode={<ModeLabel mode="mock" />}

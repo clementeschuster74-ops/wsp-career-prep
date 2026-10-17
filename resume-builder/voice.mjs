@@ -5,7 +5,7 @@
 // stays, so app.js still drives the orb, mute, End and the chat; dictation stays upstream's.
 // scripts/build-resume.mjs bundles this, without React, into app/wsp-voice.mjs.
 import { VoiceSession as Upstream, voiceSupported } from './app/voice.mjs'
-import { LiveVoice } from '../src/lib/liveVoice.ts'
+import { endNote, LiveVoice } from '../src/lib/liveVoice.ts'
 import { paceOrb } from '../src/lib/orb.ts'
 import orbStyles from '../src/components/questions/Orb.css?inline'
 
@@ -37,16 +37,22 @@ export class VoiceSession extends Upstream {
         )
         .then((reply) => reply.replace(/[*_#`>|]+/g, '')) // Said as written, without its markdown.
     })
+    // Each error is said once, after the phase it came with (a session that failed, or the
+    // blocked-sound notice, which comes mid-session without one), as is why voice ended when the
+    // student didn't end it (quiet, the time limit).
+    let said = null
     voice.subscribe(() => {
-      const { status, error } = voice.getSnapshot(),
-        phase = PHASES[status]
-      if (!phase || phase === this.phase) return
-      if (phase === 'idle') {
-        clearInterval(this.meter)
-        this.controller.abort()
+      const snapshot = voice.getSnapshot(),
+        phase = PHASES[snapshot.status],
+        message = snapshot.error?.message ?? endNote(snapshot)
+      if (phase && phase !== this.phase) {
+        if (phase === 'idle') {
+          clearInterval(this.meter)
+          this.controller.abort()
+        }
+        this.state(phase)
       }
-      this.state(phase)
-      if (error) this.onError(error.message)
+      if (message !== said && (said = message)) this.onError(said)
     })
     // The orb swells to the student's voice only, as in the AI Coach.
     this.meter = setInterval(

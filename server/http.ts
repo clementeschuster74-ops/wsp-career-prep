@@ -8,8 +8,6 @@ import { POST as session } from '../api/session.js'
 import { POST as interview } from '../api/interview.js'
 import { POST as plan } from '../api/plan.js'
 import { POST as planNext } from '../api/plan/next.js'
-import { POST as voice } from '../api/voice/index.js'
-import { GET as voiceStatus } from '../api/voice/status.js'
 
 export const routes = new Map<string, [string, (request: Request) => Response | Promise<Response>]>(
   [
@@ -19,8 +17,6 @@ export const routes = new Map<string, [string, (request: Request) => Response | 
     ['/api/interview', ['POST', interview]],
     ['/api/plan', ['POST', plan]],
     ['/api/plan/next', ['POST', planNext]],
-    ['/api/voice', ['POST', voice]],
-    ['/api/voice/status', ['GET', voiceStatus]],
   ],
 )
 const buildSHA = process.env.WSP_BUILD_SHA || process.env.RENDER_GIT_COMMIT || ''

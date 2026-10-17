@@ -61,6 +61,7 @@ let qualityStateToken;
 let qualityError = "";
 let qualityController = null;
 let qualityTimer;
+let qualityPendingToken;
 const rejectedDrafts = new Map();
 let analysisTimer;
 let fitFrame;
@@ -3087,6 +3088,7 @@ function coachOrbVisual({ phase, muted, loading, error, supported }) {
   if (phase === "connecting") return { state: "connecting", label: "Connecting…" };
   if (phase === "listening") return { state: "listening", label: "Listening" };
   if (phase === "speaking") return { state: "speaking", label: "Coach is speaking" };
+  if (phase === "thinking") return { state: "thinking", label: "Coach is thinking" };
   if (phase === "transcribing") return { state: "thinking", label: "Transcribing…" };
   if (loading) return { state: "thinking", label: "Coach is thinking" };
   if (error) return { state: "error", label: "Voice needs attention" };
@@ -3153,7 +3155,7 @@ function syncCoachVoiceFeedback() {
     : /credits|billing/i.test(status.textContent) ? "Voice billing needs attention" : "Voice couldn’t connect";
   const retry = $("#coach-voice-retry");
   retry.hidden = limit;
-  retry.disabled = Boolean(coachController || activeDictation) || !voiceSupported() || (lastCoachVoiceMode !== "live" && !bootstrap.voice?.configured);
+  retry.disabled = Boolean(coachController || activeDictation) || !voiceSupported() || (lastCoachVoiceMode !== "live" && !voiceSupported());
 }
 
 function dismissCoachVoiceFeedback() {
@@ -4016,12 +4018,12 @@ async function runJobMatch(resume, stateToken, signal) {
 async function runAnalysis({ announce = false } = {}) {
   if (store.current()?.documentRef || docsWorkspace?.active() || fixAllRun) return;
   clearTimeout(analysisTimer);
-  scheduleQualityReview();
   // Startup shows the library first: check the resume that is opened, not the one behind it.
   if (els.resumeLibraryDialog.open) {
     els.resumeLibraryDialog.addEventListener("close", scheduleAnalysis, { once: true });
     return;
   }
+  scheduleQualityReview();
   analysisController?.abort();
   const controller = new AbortController();
   analysisController = controller;
@@ -4069,10 +4071,16 @@ async function runAnalysis({ announce = false } = {}) {
   }
 }
 
+// One review per resume state: a result, or a review already waiting or on its way, is kept.
 function scheduleQualityReview() {
+  const stateToken = store.stateToken();
+  if (stateToken === qualityStateToken || stateToken === qualityPendingToken) return;
   clearTimeout(qualityTimer);
   qualityController?.abort();
-  if (bootstrap?.ai?.configured && !store.current().documentRef) qualityTimer = setTimeout(runQualityReview, 2500);
+  qualityPendingToken = null;
+  if (!bootstrap?.ai?.configured || store.current().documentRef) return;
+  qualityPendingToken = stateToken;
+  qualityTimer = setTimeout(runQualityReview, 2500);
 }
 
 async function runQualityReview() {
@@ -4086,7 +4094,7 @@ async function runQualityReview() {
     if (error.name === "AbortError" || !stateIsCurrent(stateToken)) return;
     qualityError = error.message;
   } finally {
-    if (qualityController === controller) qualityController = null;
+    if (qualityController === controller) [qualityController, qualityPendingToken] = [null, null];
   }
   renderAnalysis();
 }
@@ -6301,7 +6309,7 @@ function bindVoice() {
 function startVoice(target, button, status, startLabel, stopLabel, mode = "dictation") {
   if (activeDictation || coachController) return;
   if (target === els.coachInput) lastCoachVoiceMode = mode;
-  if (mode !== "live" && !bootstrap.voice?.configured) {
+  if (mode !== "live" && !voiceSupported()) {
     status.hidden = false;
     setStatus(status, "Voice is off on this workspace. You can keep typing with Coach.", "error");
     syncCoachControls();

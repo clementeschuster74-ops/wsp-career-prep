@@ -29,13 +29,17 @@ var i = {
 	busy: "Voice is busy right now. Try again in a few minutes.",
 	network: "Couldn't reach voice. Check your connection and try again.",
 	provider: "Voice couldn't start. Try again, or keep typing."
-}, o = 120, s = .02, c = s / 2, l = 1200, u = 3e3, d = .05, f = 3e4, p = 5e3, m = 15e3, h = "Your browser is holding back the coach’s sound. Tap anywhere to turn it on.", g = class extends Error {
+}, o = 120, s = .02, c = s / 2, l = 1200, u = 3e3, d = .05, f = 3e4, p = 5e3, m = 15e3, h = "Your browser is holding back the coach’s sound. Tap anywhere to turn it on.", g = "Voice ended because you left the page.";
+function _({ status: e, endReason: t }) {
+	return e === "ended" ? t === "hidden" ? g : t === "idle" ? "Voice ended after 5 minutes of quiet. Start it again any time." : t === "limit" ? "Voice ended at its 75-minute limit. Start it again to keep going." : t === null ? "The voice session ended. Start it again to keep talking." : null : null;
+}
+var v = class extends Error {
 	code;
 	constructor(e, t) {
 		super(t), this.code = e;
 	}
-}, _ = null;
-function v(e, t, n) {
+}, y = null;
+function b(e, t, n) {
 	let r = e.at(-1);
 	return r?.role === t ? [...e.slice(0, -1), {
 		role: t,
@@ -45,14 +49,14 @@ function v(e, t, n) {
 		text: n
 	}];
 }
-function y(e, t) {
+function x(e, t) {
 	if (!e) return 0;
 	e.getFloatTimeDomainData(t);
 	let n = 0;
 	for (let e of t) n += e * e;
 	return Math.min(1, Math.sqrt(n / t.length) * 4);
 }
-var b = class {
+var S = class {
 	snap = {
 		status: "idle",
 		muted: !1,
@@ -120,7 +124,7 @@ var b = class {
 	}
 	async start(e = "") {
 		if (this.live || this.snap.status === "connecting" || this.snap.status === "closing") return;
-		_ && _ !== this && _.end("replaced"), _ = this, this.opening = e.trim(), this.heardTurn = this.heardChars = 0;
+		y && y !== this && y.end("replaced"), y = this, this.opening = e.trim(), this.heardTurn = this.heardChars = 0;
 		let t = ++this.starts;
 		this.set({
 			status: "connecting",
@@ -138,7 +142,7 @@ var b = class {
 				noiseSuppression: !0,
 				autoGainControl: !0
 			} }).catch(() => {
-				throw new g("microphone", "Microphone access is needed for voice. Allow it in the browser and try again.");
+				throw new v("microphone", "Microphone access is needed for voice. Allow it in the browser and try again.");
 			});
 			if (t !== this.starts || this.getSnapshot().status !== "connecting") return e.getTracks().forEach((e) => e.stop());
 			this.mic = e, e.getAudioTracks().forEach((e) => e.enabled = !this.snap.muted), this.context = new AudioContext(), this.context.resume().catch(() => void 0), this.input = this.analyse(this.mic);
@@ -149,7 +153,7 @@ var b = class {
 				this.audio.srcObject = t, this.playAudio(), this.output = this.analyse(t);
 			}), n.addEventListener("connectionstatechange", () => {
 				if (this.peer !== n) return;
-				let e = () => this.fail(new g("network", "The voice connection dropped. Try again."));
+				let e = () => this.fail(new v("network", "The voice connection dropped. Try again."));
 				clearTimeout(this.droppedTimer), n.connectionState === "failed" ? e() : n.connectionState === "disconnected" && (this.droppedTimer = window.setTimeout(e, p));
 			});
 			for (let e of this.mic.getAudioTracks()) n.addTrack(e, this.mic);
@@ -159,12 +163,12 @@ var b = class {
 					this.onEvent(JSON.parse(e));
 				} catch {}
 			}), r.addEventListener("close", () => {
-				this.channel === r && this.snap.status !== "ended" && (this.snap.status === "closing" ? this.finish() : this.fail(new g("network", "The voice connection dropped. Try again.")));
+				this.channel === r && this.snap.status !== "ended" && (this.snap.status === "closing" ? this.finish() : this.fail(new v("network", "The voice connection dropped. Try again.")));
 			}), await n.setLocalDescription(await n.createOffer());
 			let o = new AbortController();
 			this.requests.add(o);
 			try {
-				await x(n, o.signal);
+				await C(n, o.signal);
 			} finally {
 				this.requests.delete(o);
 			}
@@ -173,24 +177,24 @@ var b = class {
 				sdp: n.localDescription?.sdp,
 				mode: this.options.mode ?? "chat"
 			}).catch(() => {
-				throw new g("network", a.network);
+				throw new v("network", a.network);
 			});
 			if (!s.ok) {
 				let e = s.status === 404 ? "not-configured" : typeof c?.error?.code == "string" && Object.hasOwn(i, c.error.code) ? i[c.error.code] : "provider";
-				throw new g(e, a[e]);
+				throw new v(e, a[e]);
 			}
 			if (this.peer !== n) return;
 			let l = c?.transport?.sdp;
-			if (typeof l != "string" || !l.trim() || l.length > 6e4) throw new g("provider", a.provider);
+			if (typeof l != "string" || !l.trim() || l.length > 6e4) throw new v("provider", a.provider);
 			await n.setRemoteDescription({
 				type: "answer",
 				sdp: l
 			}), this.startTimer = window.setTimeout(() => {
-				this.peer === n && this.snap.status === "connecting" && this.fail(new g("network", a.network));
+				this.peer === n && this.snap.status === "connecting" && this.fail(new v("network", a.network));
 			}, m);
 		} catch (e) {
 			if (t !== this.starts) return;
-			this.fail(e instanceof g ? e : new g("provider", a.provider));
+			this.fail(e instanceof v ? e : new v("provider", a.provider));
 		}
 	}
 	setMuted(e) {
@@ -237,7 +241,7 @@ var b = class {
 			case "session.input_transcript.delta":
 			case "session.output_transcript.delta":
 				if (typeof e.delta != "string" || e.delta.length > 16e3) return;
-				this.lastActivity = Date.now(), this.set({ transcript: v(this.snap.transcript, e.type.includes("input") ? "user" : "assistant", e.delta) });
+				this.lastActivity = Date.now(), this.set({ transcript: b(this.snap.transcript, e.type.includes("input") ? "user" : "assistant", e.delta) });
 				break;
 			case "session.delegation.created":
 				if (typeof e.delegation?.id != "string" || !e.delegation.id || e.delegation.id.length > 200) return;
@@ -332,7 +336,7 @@ var b = class {
 	}
 	tick() {
 		let e = Date.now();
-		this.inputLevel = y(this.input, this.buffer), this.outputLevel = y(this.output, this.buffer);
+		this.inputLevel = x(this.input, this.buffer), this.outputLevel = x(this.output, this.buffer);
 		let t = this.snap.status === "speaking";
 		this.outputLevel > (t ? c : s) && (this.speakingUntil = e + l, this.awaitingUntil = 0);
 		let n = e < this.speakingUntil;
@@ -361,56 +365,58 @@ var b = class {
 		for (let e of this.requests) e.abort();
 		this.requests.clear(), this.queue = Promise.resolve(), clearInterval(this.ticker), this.ticker = 0, clearTimeout(this.closeTimer), clearTimeout(this.droppedTimer), clearTimeout(this.startTimer), this.awaitingUntil = 0, this.mic?.getTracks().forEach((e) => e.stop());
 		let e = this.channel, t = this.peer;
-		this.channel = null, this.peer = null, e?.close(), t?.close(), this.context?.close().catch(() => void 0), this.audio && (this.audio.srcObject = null), this.peer = this.channel = this.mic = this.audio = this.context = this.input = this.output = null, this.pending = 0, this.inputLevel = this.outputLevel = 0, _ === this && (_ = null);
+		this.channel = null, this.peer = null, e?.close(), t?.close(), this.context?.close().catch(() => void 0), this.audio && (this.audio.srcObject = null), this.peer = this.channel = this.mic = this.audio = this.context = this.input = this.output = null, this.pending = 0, this.inputLevel = this.outputLevel = 0, y === this && (y = null);
 	}
 };
-function x(e, t) {
+function C(e, t) {
 	return new Promise((n, r) => {
 		let i = () => {
 			clearTimeout(s), e.removeEventListener("icegatheringstatechange", o), t.removeEventListener("abort", a);
 		}, a = () => {
-			i(), r(new g("network", "Voice could not connect. Try again."));
+			i(), r(new v("network", "Voice could not connect. Try again."));
 		}, o = () => {
 			e.iceGatheringState === "complete" && (i(), n());
 		}, s = setTimeout(a, 1e4);
 		e.addEventListener("icegatheringstatechange", o), t.addEventListener("abort", a, { once: !0 }), t.aborted ? a() : o();
 	});
 }
-typeof window < "u" && (window.addEventListener("pagehide", () => _?.end("hidden", !0)), document.addEventListener("visibilitychange", () => {
-	document.visibilityState === "hidden" && _?.end("hidden");
+typeof window < "u" && (window.addEventListener("pagehide", () => y?.end("hidden", !0)), document.addEventListener("visibilitychange", () => {
+	document.visibilityState === "hidden" && y?.end("hidden");
 }));
 //#endregion
 //#region src/lib/orb.ts
-var S = {
+var w = {
 	speaking: [2.9, 3],
 	listening: [1, 1],
 	thinking: [2, 1]
 };
-function C(e, t) {
-	let [n, r] = S[t];
+function T(e, t) {
+	let [n, r] = w[t];
 	for (let t of e.getAnimations?.({ subtree: !0 }) ?? []) t.updatePlaybackRate(t.effect.target === e ? n : r);
 }
 //#endregion
 //#region src/components/questions/Orb.css?inline
-var w = ".orb{background:radial-gradient(circle at 50% 18%, var(--orb-1,#06709e) 0%, var(--orb-2,#0a89c4) 38%, var(--orb-3,#5cc0ee) 70%, var(--orb-4,#e3f1f8) 100%);border-radius:9999px;width:100%;height:100%;position:relative;overflow:hidden;box-shadow:inset 0 -18px 40px #ffffff59}.orb-cloud{filter:blur(6px);background:radial-gradient(closest-side,#ffffffe6,#fff0);border-radius:9999px;position:absolute}.orb-cloud-a{width:75%;height:45%;animation:9s ease-in-out infinite orb-drift-a;top:50%;left:-10%}.orb-cloud-b{width:60%;height:55%;animation:11s ease-in-out infinite orb-drift-b;top:35%;right:-12%}.orb-cloud-c{width:55%;height:30%;animation:13s ease-in-out infinite reverse orb-drift-a;bottom:-8%;left:25%}@property --orb-t{syntax:\"<number>\";inherits:false;initial-value:0}@property --orb-base{syntax:\"<number>\";inherits:false;initial-value:.98}@property --orb-swell{syntax:\"<number>\";inherits:false;initial-value:.03}.orb{scale:calc(var(--orb-base) + var(--orb-t) * var(--orb-swell));transition:--orb-base .3s ease-out,--orb-swell .3s ease-out,opacity .3s ease-out;animation:3.2s ease-in-out infinite orb-breathe}.orb-speaking{--orb-base:1;--orb-swell:.05}.orb-thinking{opacity:.85}@keyframes orb-drift-a{0%,to{transform:translate(0)rotate(0)}50%{transform:translate(14%,-12%)rotate(12deg)}}@keyframes orb-drift-b{0%,to{transform:translate(0)rotate(0)}50%{transform:translate(-16%,10%)rotate(-10deg)}}@keyframes orb-breathe{50%{--orb-t:1}}.orb-level{transform:scale(calc(1 + var(--orb-level,0) * .07));border-radius:9999px}@media (prefers-reduced-motion:reduce){.orb,.orb-cloud{animation:none!important}.orb-level{outline:0 solid color-mix(in srgb, currentColor 35%, transparent);outline-offset:3px;transform:none}.orb-level[data-state=speaking]{outline-width:2px}.orb-level[data-state=thinking]{outline-width:2px;outline-style:dotted}}", T = {
+var E = ".orb{background:radial-gradient(circle at 50% 18%, var(--orb-1,#06709e) 0%, var(--orb-2,#0a89c4) 38%, var(--orb-3,#5cc0ee) 70%, var(--orb-4,#e3f1f8) 100%);border-radius:9999px;width:100%;height:100%;position:relative;overflow:hidden;box-shadow:inset 0 -18px 40px #ffffff59}.orb-cloud{filter:blur(6px);background:radial-gradient(closest-side,#ffffffe6,#fff0);border-radius:9999px;position:absolute}.orb-cloud-a{width:75%;height:45%;animation:9s ease-in-out infinite orb-drift-a;top:50%;left:-10%}.orb-cloud-b{width:60%;height:55%;animation:11s ease-in-out infinite orb-drift-b;top:35%;right:-12%}.orb-cloud-c{width:55%;height:30%;animation:13s ease-in-out infinite reverse orb-drift-a;bottom:-8%;left:25%}@property --orb-t{syntax:\"<number>\";inherits:false;initial-value:0}@property --orb-base{syntax:\"<number>\";inherits:false;initial-value:.98}@property --orb-swell{syntax:\"<number>\";inherits:false;initial-value:.03}.orb{scale:calc(var(--orb-base) + var(--orb-t) * var(--orb-swell));transition:--orb-base .3s ease-out,--orb-swell .3s ease-out,opacity .3s ease-out;animation:3.2s ease-in-out infinite orb-breathe}.orb-speaking{--orb-base:1;--orb-swell:.05}.orb-thinking{opacity:.85}@keyframes orb-drift-a{0%,to{transform:translate(0)rotate(0)}50%{transform:translate(14%,-12%)rotate(12deg)}}@keyframes orb-drift-b{0%,to{transform:translate(0)rotate(0)}50%{transform:translate(-16%,10%)rotate(-10deg)}}@keyframes orb-breathe{50%{--orb-t:1}}.orb-level{transform:scale(calc(1 + var(--orb-level,0) * .07));border-radius:9999px}@media (prefers-reduced-motion:reduce){.orb,.orb-cloud{animation:none!important}.orb-level{outline:0 solid color-mix(in srgb, currentColor 35%, transparent);outline-offset:3px;transform:none}.orb-level[data-state=speaking]{outline-width:2px}.orb-level[data-state=thinking]{outline-width:2px;outline-style:dotted}}", D = {
 	connecting: "connecting",
 	listening: "listening",
 	speaking: "speaking",
 	thinking: "thinking",
 	ended: "idle",
 	error: "idle"
-}, E = class extends e {
+}, O = class extends e {
 	start(e, t) {
 		if (e !== "live") return super.start(e, t);
 		if (this.voice || this.controller.signal.aborted) return;
 		this.mode = e;
-		let n = this.voice = new b({ mode: "resume" }), { signal: r } = this.controller;
+		let n = this.voice = new S({ mode: "resume" }), { signal: r } = this.controller;
 		n.setDelegate((e) => (this.onTranscript("user", e), this.onToolCall("edit_resume", {
 			signal: r,
 			userText: e
-		}).then(({ reply: e }) => e || "", (e) => e.message).then((e) => e.replace(/[*_#`>|]+/g, "")))), n.subscribe(() => {
-			let { status: e, error: t } = n.getSnapshot(), r = T[e];
-			r && r !== this.phase && (r === "idle" && (clearInterval(this.meter), this.controller.abort()), this.state(r), t && this.onError(t.message));
+		}).then(({ reply: e }) => e || "", (e) => e.message).then((e) => e.replace(/[*_#`>|]+/g, ""))));
+		let i = null;
+		n.subscribe(() => {
+			let e = n.getSnapshot(), t = D[e.status], r = e.error?.message ?? _(e);
+			t && t !== this.phase && (t === "idle" && (clearInterval(this.meter), this.controller.abort()), this.state(t)), r !== i && (i = r) && this.onError(i);
 		}), this.meter = setInterval(() => this.onLevel(this.phase === "listening" ? n.level() : 0, 0), 100), n.start();
 	}
 	mute() {
@@ -426,15 +432,15 @@ var w = ".orb{background:radial-gradient(circle at 50% 18%, var(--orb-1,#06709e)
 		this.voice ? this.voice.end("user", !0) : super.cancel();
 	}
 };
-function D(e) {
-	document.head.append(Object.assign(document.createElement("style"), { textContent: w }));
+function k(e) {
+	document.head.append(Object.assign(document.createElement("style"), { textContent: E }));
 	let t = document.createElement("div");
 	t.innerHTML = "<span class=\"orb-cloud orb-cloud-a\"></span><span class=\"orb-cloud orb-cloud-b\"></span><span class=\"orb-cloud orb-cloud-c\"></span>", e.replaceChildren(t);
 	let n;
 	return {
 		update(e) {
 			let r = e === "speaking" ? "speaking" : ["listening", "disabled"].includes(e) ? "listening" : "thinking";
-			r !== n && (t.className = `orb orb-${n = r}`, C(t, r));
+			r !== n && (t.className = `orb orb-${n = r}`, T(t, r));
 		},
 		destroy() {
 			t.remove();
@@ -442,4 +448,4 @@ function D(e) {
 	};
 }
 //#endregion
-export { E as VoiceSession, D as mountVoiceOrb, t as voiceSupported };
+export { O as VoiceSession, k as mountVoiceOrb, t as voiceSupported };

@@ -28,6 +28,7 @@ import { useComposerDraft } from '@/lib/composerDraft'
 import { useSpeech } from '@/lib/speech'
 import { AIComposer, Typing, attachQuestion, useComposerFiles } from '../shared/AIComposer'
 import { useLiveComposer } from '@/lib/liveVoice'
+import { LiveVoiceOrb } from '../shared/LiveVoice'
 import { Breadcrumb } from '../shared/Breadcrumb'
 import { ModeLabel } from '../coach/ModePicker'
 import { SessionRail, SessionSheetButton } from './SessionRail'
@@ -387,7 +388,7 @@ export function SessionView({
     const text = shown.trim()
     const { files } = staged
     if (tooLarge(text, files)) return setNotice(TOO_LARGE)
-    speech.stop()
+    speech.abort()
     speech.setTranscript('')
     setDraft('')
     const sent = attached
@@ -501,27 +502,28 @@ export function SessionView({
               }
               value={shown}
               onChange={(value) => {
-                if (speech.listening) speech.stop()
+                // Cancel puts the draft back: words still on their way must not overwrite it.
+                if (speech.listening) speech.abort()
                 setDraft(value)
                 setNotice('')
               }}
               onSend={send}
               busy={typing}
               dictating={speech.listening}
+              transcribing={speech.transcribing}
               onDictate={() => {
-                if (speech.listening) {
-                  speech.stop()
-                  setDraft(speech.transcript)
-                } else speech.start(draft)
+                if (speech.listening) void speech.stop().then(setDraft)
+                else speech.start(draft)
               }}
-              error={notice || live.status || speech.error}
+              error={notice || live.status || live.blocked || speech.error}
               voiceActive={live.voiceActive}
+              voiceOrb={<LiveVoiceOrb voice={live.voice} snapshot={live.snapshot} />}
               voiceMicOff={live.voiceMicOff}
               voiceReady={live.voiceReady}
               onMuteVoice={live.onMuteVoice}
               onEndVoice={live.onEndVoice}
               onVoice={() => {
-                speech.stop()
+                speech.abort()
                 live.start(lastCoach())
               }}
               // Only a tutor can take an attached question or files.

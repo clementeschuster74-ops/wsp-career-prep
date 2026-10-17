@@ -170,5 +170,3 @@ function variant<T>(value: unknown, shapes: Record<string, Check>): T | null {
 export const checkDrill = (value: unknown) => variant<DrillRequest>(value, drill)
 export const checkSession = (value: unknown) => (session(value) ? (value as SessionRequest) : null)
 export const checkInterview = (value: unknown) => variant<InterviewRequest>(value, interview)
-export const checkVoice = (value: unknown) =>
-  object({ text: string(1024 * 1024) })(value) ? (value as { text: string }) : null

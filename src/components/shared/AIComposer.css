@@ -48,6 +48,13 @@
   align-items: center;
   gap: 8px;
 }
+/* Voice's orb in a 44px slot before Mute (DESIGN.md "Voice state"), as in the embedded Chat. */
+.wsp-composer-orb {
+  display: flex;
+  flex: 0 0 44px;
+  align-items: center;
+  justify-content: center;
+}
 .wsp-composer-controls button,
 .wsp-composer-plus {
   display: inline-flex;

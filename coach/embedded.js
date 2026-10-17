@@ -30,6 +30,33 @@
   // the recognizer, whose late `end` brings the last phrase.
   let recognizer = null
   let heardAt = 0
+  // The app's dictation and voice, as on every other screen: OpenAI transcription in the browser
+  // recognizer's shape (src/lib/dictation.ts, which falls back to the browser's own), and OpenAI's
+  // voice for the Coach's read-aloud (src/lib/speech.ts playLine), the browser's voice if it fails.
+  if (parent !== window && parent.wspRecognition) {
+    window.SpeechRecognition = window.webkitSpeechRecognition = parent.wspRecognition
+  }
+  const synth = window.speechSynthesis
+  if (synth && parent !== window && parent.wspSpeak) {
+    const speakNative = synth.speak.bind(synth)
+    const cancelNative = synth.cancel.bind(synth)
+    let line = null
+    synth.speak = (utterance) => {
+      line?.stop()
+      const job = (line = parent.wspSpeak(utterance.text))
+      job.done.then((how) => {
+        if (line !== job) return
+        line = null
+        if (how === 'failed') speakNative(utterance)
+        else if (how !== 'stopped') utterance.onend?.(new Event('end'))
+      })
+    }
+    synth.cancel = () => {
+      line?.stop()
+      line = null
+      cancelNative()
+    }
+  }
   for (const name of ['SpeechRecognition', 'webkitSpeechRecognition']) {
     const Native = window[name]
     if (typeof Native === 'function')
@@ -116,14 +143,15 @@
   const frames = () =>
     new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
   // Stops the recorder through the Coach's own Stop, resolving once the recognizer's last phrase
-  // has landed in the field. The last phrase comes with `end`, usually within a second; the cap only
-  // guards a recognizer that never ends. (Words arriving after it would stay in the field.)
+  // has landed in the field. The last phrase comes with `end`, once it's transcribed (a second or
+  // two); the cap only guards a recognizer that never ends. (Words arriving after it would stay in
+  // the field.)
   function stopRecorder() {
     flushing = true
     const said = recognizer
       ? new Promise((resolve) => {
           recognizer.addEventListener('end', resolve, { once: true })
-          setTimeout(resolve, 5000)
+          setTimeout(resolve, 30000)
         })
       : Promise.resolve()
     recorder.querySelector('.speech-dictation-stop')?.click()
@@ -256,12 +284,14 @@
     paceVoiceOrb()
   }
   function showVoice() {
-    const { status, muted, error, notice } = voice.getSnapshot()
+    const snapshot = voice.getSnapshot()
+    const { status, muted, error, notice } = snapshot
     const on = VOICE_ON.includes(status)
     muteButton.setAttribute('aria-pressed', String(on && muted))
     say(
       error?.message ??
         notice ??
+        parent.wspLiveVoice.endNote?.(snapshot) ??
         (status === 'connecting'
           ? 'Connecting voice…'
           : status === 'closing'

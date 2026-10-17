@@ -35,8 +35,8 @@ instructions. The parent folder's `PRODUCT.md`/`DESIGN.md` describe another prod
 - Workspace: `Start WSP Workspace.command` (needs `uv`, node 22, npm).
 - Gateway tests: `python3 -m unittest discover -s resume-builder -p 'test_*.py'`.
 - Browser checks (`*/check-*.mjs`): set `WSP_WORKSPACE_ORIGIN` to a running workspace.
-- Keys in `.env`: `DEEPSEEK_API_KEY` (all app AI), `OPENAI_API_KEY` (GPT-Live voice only),
-  `ELEVENLABS_*` (spoken audio). Never Anthropic keys.
+- Keys in `.env`: `DEEPSEEK_API_KEY` (all app AI), `OPENAI_API_KEY` (voice: GPT-Live, spoken
+  lines, dictation; gateway only). Never Anthropic keys.
 - Re-run `npm run build:coach` when questions change.
 
 ## How to work
