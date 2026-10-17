@@ -1547,6 +1547,17 @@ select {
     --exit-y: 0;
     animation-duration: var(--motion-reveal);
   }
+  /* The note's sheet rises from the bottom edge on phones, where it is a bottom sheet. */
+  @media (max-width: 899px) {
+    .workspace-modal.note-modal[open] > * {
+      --enter-x: 0;
+      --enter-y: 100%;
+    }
+    .workspace-modal.note-modal[data-closing] > * {
+      --exit-x: 0;
+      --exit-y: 100%;
+    }
+  }
   .app-shell :is([role='menu'], .wsp-popover)[data-closing] {
     animation: wsp-exit var(--motion-feedback) ease-out forwards;
   }
@@ -2500,7 +2511,7 @@ select {
 /* Phones: the card ends above the fixed Back / Next bar. */
 @media (max-width: 639px) {
   .question-main {
-    --question-card-h: max(420px, calc(100dvh - 215px));
+    --question-card-h: max(420px, calc(100dvh - 232px));
   }
 }
 .question-card {
@@ -2774,13 +2785,27 @@ select {
   }
 }
 
-/* The question card's private note: grows with what's written (from three lines), a quiet field
-   with the app's focus ring. */
+/* The note's panel: from 900px a side sheet docked to the right edge, full height; below that a
+   bottom sheet, up to 55% of the screen, riding the part the keyboard leaves visible (--vv-*, set in
+   main.tsx) so the field and its status stay in view while typing. */
+@media (max-width: 899px) {
+  .workspace-modal.note-modal {
+    inset: var(--vv-top, 0px) 0 auto;
+    height: var(--vv-height, 100dvh);
+    align-items: flex-end;
+  }
+  .note-panel {
+    width: 100%;
+    height: auto;
+    max-height: min(55dvh, calc(var(--vv-height, 100dvh) - 16px));
+    border-left: 0;
+    border-top: 1px solid var(--color-card-border);
+    border-radius: 16px 16px 0 0;
+  }
+}
+/* The question card's private note: a quiet field filling its panel, with the app's focus ring. */
 .question-note {
-  field-sizing: content;
-  min-height: calc(3lh + 26px);
-  max-height: 50vh;
-  resize: vertical;
+  resize: none;
 }
 .question-note:focus-visible {
   outline: 2px solid var(--color-focus);

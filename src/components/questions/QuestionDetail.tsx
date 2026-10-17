@@ -218,6 +218,7 @@ export function QuestionDetail({
   const tag = progress.tags[x.id]
   const [contentsOpen, setContentsOpen] = useState(false)
   const [finishing, setFinishing] = useState(false)
+  const [noting, setNoting] = useState(false)
   const wordingsId = useId()
   const prev = index > 0 ? list[index - 1] : undefined
   const next = index < list.length - 1 ? list[index + 1] : undefined
@@ -356,7 +357,13 @@ export function QuestionDetail({
             </span>
             {/* How the last drill went: a chip in the row, so it never adds a line */}
             {band !== 'none' && <LastDrill band={band} record={lastDrill} />}
-            <Shortcuts />
+            {/* Right-aligned, in a slot of its own so the row doesn't shift when a note exists */}
+            <div className="ml-auto flex shrink-0 items-center">
+              <div className="flex w-11 justify-end sm:w-[4.75rem]">
+                {note && <NoteChip note={note} onOpen={() => setNoting(true)} />}
+              </div>
+              <Shortcuts />
+            </div>
           </div>
 
           {/* What varies scrolls here, fading at its edges; the rest of the card never moves */}
@@ -548,6 +555,7 @@ export function QuestionDetail({
                 question={x}
                 note={note}
                 own={progress.mine[x.id]}
+                onNote={() => setNoting(true)}
                 onDeleted={() => (sealed ? sealed.onBack : bank?.onBack)?.()}
               />
             </div>
@@ -638,6 +646,8 @@ export function QuestionDetail({
             ))}
           </div>
         )}
+
+        {noting && <NotePanel question={x} note={note} onClose={() => setNoting(false)} />}
 
         {finishing && sealed && (
           <FinishDialog sealed={sealed} onClose={() => setFinishing(false)} />
@@ -886,14 +896,16 @@ function MoreMenu({
   question,
   note,
   own,
+  onNote,
   onDeleted,
 }: {
   question: Question
   note: string
   own?: MyQuestion
+  onNote: () => void
   onDeleted: () => void
 }) {
-  const [open, setOpen] = useState<'report' | 'note' | 'set' | 'edit' | 'delete' | null>(null)
+  const [open, setOpen] = useState<'report' | 'set' | 'edit' | 'delete' | null>(null)
   const close = () => setOpen(null)
   return (
     <>
@@ -903,8 +915,8 @@ function MoreMenu({
         actions={[
           {
             icon: NotebookPen,
-            label: note ? 'Edit your note' : 'Leave a note',
-            onSelect: () => setOpen('note'),
+            label: note ? 'Edit note' : 'Add note',
+            onSelect: onNote,
           },
           { icon: ListPlus, label: 'Add to set…', onSelect: () => setOpen('set') },
           ...(own
@@ -916,7 +928,6 @@ function MoreMenu({
         ]}
       />
       {open === 'report' && <ReportDialog question={question} onClose={close} />}
-      {open === 'note' && <NoteDialog question={question} note={note} onClose={close} />}
       {open === 'set' && <AddToSetDialog question={question} onClose={close} />}
       {open === 'edit' && own && <MyQuestionDialog question={own} onClose={close} />}
       {open === 'delete' && own && (
@@ -936,9 +947,36 @@ function MoreMenu({
   )
 }
 
-// "Leave a note" (or edit it): a private note on the question, over the page like Report a
-// problem. Saved on Save; Delete note clears one already saved.
-function NoteDialog({
+// In the card's top row once there is a note: opens it; hovering or focusing shows its first line.
+function NoteChip({ note, onOpen }: { note: string; onOpen: () => void }) {
+  const id = useId()
+  const first = note.trim().split('\n')[0]
+  return (
+    <Tooltip
+      id={id}
+      label={first.length > 90 ? `${first.slice(0, 90)}…` : first}
+      side="bottom-end"
+      wrap
+    >
+      <button
+        type="button"
+        aria-label="Edit note"
+        aria-describedby={id}
+        onClick={onOpen}
+        className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-md px-1 text-[13px] transition-colors hover:text-ink-strong"
+      >
+        <NotebookPen aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
+        <span className="max-sm:sr-only">Note</span>
+      </button>
+    </Tooltip>
+  )
+}
+
+// The question's private note, in a panel docked to the right edge (a bottom sheet on phones), so
+// the card stays where it is. It saves as you type (after a short pause, and when it closes), so
+// there's no Save: a quiet "Saved" says so. Delete note clears it. The AI Coach reads it.
+const NOTE_PAUSE = 400
+function NotePanel({
   question,
   note,
   onClose,
@@ -948,57 +986,109 @@ function NoteDialog({
   onClose: () => void
 }) {
   const [draft, setDraft] = useState(note)
+  const [saved, setSaved] = useState(false)
+  const pending = useRef<{ text: string; timer: number } | null>(null)
+  const field = useRef<HTMLTextAreaElement>(null)
   const fieldId = useId()
   const hintId = useId()
   const id = numberOf(question)
   const save = (text: string) => {
+    if (pending.current) window.clearTimeout(pending.current.timer)
+    pending.current = null
     setNote(question.id, text)
-    onClose()
   }
+  const change = (text: string) => {
+    setDraft(text)
+    setSaved(false)
+    if (pending.current) window.clearTimeout(pending.current.timer)
+    pending.current = {
+      text,
+      timer: window.setTimeout(() => {
+        save(text)
+        setSaved(true)
+      }, NOTE_PAUSE),
+    }
+  }
+  // Closing keeps what was typed since the last pause.
+  useEffect(
+    () => () => {
+      if (pending.current) {
+        window.clearTimeout(pending.current.timer)
+        setNote(question.id, pending.current.text)
+      }
+    },
+    [question.id],
+  )
   return (
-    <DialogCard title={`Your note on ${id}`} onSubmit={() => save(draft)} onClose={onClose}>
-      <label htmlFor={fieldId} className="sr-only">
-        Note
-      </label>
-      <textarea
-        id={fieldId}
-        value={draft}
-        maxLength={LIMITS.note}
-        rows={5}
-        autoFocus
-        aria-describedby={hintId}
-        placeholder="What to remember, a mistake you made, how you'd say it…"
-        onChange={(e) => setDraft(e.target.value)}
-        className="question-note mt-3 block w-full rounded-lg border border-control-border bg-surface px-3 py-2.5 text-[14px] leading-normal text-ink placeholder:text-placeholder"
-      />
-      <p id={hintId} className="mt-1.5 text-[12px] text-muted">
-        Private to you and saved on this device. The Coach sees it when you practice this question.
-      </p>
-      <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
-        {note && (
+    <Modal label={`Note on ${id}`} drawer className="note-modal" onClose={onClose}>
+      <div className="note-panel flex h-full w-[380px] max-w-full flex-col border-l border-card-border bg-surface shadow-lg">
+        <div className="flex items-start gap-3 border-b border-card-border px-5 pt-3 pb-3">
+          <div className="min-w-0 flex-1 pt-1">
+            <p className="text-[15px] font-semibold text-ink-strong">
+              Note <span className="font-medium text-muted">{id}</span>
+            </p>
+            <p className="truncate text-[13px] text-card-body" title={question.q}>
+              {question.q}
+            </p>
+          </div>
           <button
             type="button"
-            onClick={() => save('')}
-            className={cn(quietButton, 'mr-auto min-h-11 px-4 text-[14px] font-medium text-weak')}
+            aria-label="Close note"
+            data-close
+            className="-mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-icon-muted hover:bg-row hover:text-ink-strong"
           >
-            Delete note
+            <X className="size-4" strokeWidth={2} />
           </button>
-        )}
-        <button
-          type="button"
-          data-close
-          className={cn(quietButton, 'min-h-11 px-4 text-[14px] font-medium text-ink')}
-        >
-          Cancel
-        </button>
-        <button
-          type="submit"
-          className={cn(brandButton, 'min-h-11 px-5 text-[14px] font-semibold')}
-        >
-          Save
-        </button>
+        </div>
+        <div className="flex min-h-0 flex-1 flex-col px-5 pt-4 pb-4">
+          <label htmlFor={fieldId} className="sr-only">
+            Note
+          </label>
+          <textarea
+            ref={field}
+            id={fieldId}
+            value={draft}
+            maxLength={LIMITS.note}
+            // (Modal puts focus here, once it has noted where to return it)
+            aria-describedby={hintId}
+            placeholder="What to remember, a mistake you made, how you'd say it…"
+            onChange={(e) => change(e.target.value)}
+            className="question-note block min-h-32 w-full flex-1 rounded-lg border border-control-border bg-surface px-3 py-2.5 text-[14px] leading-normal text-ink placeholder:text-placeholder"
+          />
+          <p id={hintId} className="mt-2 text-[12px] text-muted">
+            Private, saved on this device. The AI Coach sees it when you practice this question.
+          </p>
+          {/* A fixed row, so nothing moves as it saves or when Delete appears */}
+          <div className="mt-1 flex min-h-11 items-center gap-3 text-[12.5px] text-muted">
+            <span role="status" className={cn('min-w-12', !saved && 'invisible')}>
+              {saved ? 'Saved' : ''}
+            </span>
+            {draft.length >= LIMITS.note - 200 && (
+              <span className="tabular-nums">
+                {draft.length} / {LIMITS.note}
+              </span>
+            )}
+            {draft && (
+              <button
+                type="button"
+                onClick={() => {
+                  setDraft('')
+                  save('')
+                  setSaved(true)
+                  field.current?.focus()
+                }}
+                className={cn(
+                  quietButton,
+                  'ml-auto min-h-11 px-3 text-[13.5px] font-medium text-weak',
+                )}
+              >
+                Delete note
+              </button>
+            )}
+          </div>
+        </div>
       </div>
-    </DialogCard>
+    </Modal>
   )
 }
 
