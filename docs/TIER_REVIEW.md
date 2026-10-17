@@ -60,6 +60,16 @@ are a first pass, checked by a validator and for cross-topic duplicates but not 
 Instructors review **must-know** first: about 45 per role. Each item below is a call the tagger
 made that's worth a second opinion.
 
+### The 2026-10-14 retag from Scott's version (imported 2026-10-16)
+
+- [ ] **Every rating was redone by agents** to per-role targets (Investment Banking: 63 always, 146
+      often, 124 rarely asked), and 252 near-duplicate questions were merged into others. Neither
+      has had an instructor's review. Method, shares and borderline calls:
+      [ask-tiers/retag-notes.md](ask-tiers/retag-notes.md), [ask-tiers/shares.md](ask-tiers/shares.md).
+- [ ] Open from that retag: possible doubles in one role's prep (RX: EV-44 and IND-38; IB / PE:
+      VAL-150 and LBO-11), two half-finished merges (ACC-93, ACC-217; PIK in three places).
+- [ ] The notes below predate the retag; check each against the new ratings before acting on it.
+
 ### Accounting and LBO (the pilots)
 
 - [ ] Every Accounting and LBO tag is a first pass by one tagger; the pilots were meant to test the

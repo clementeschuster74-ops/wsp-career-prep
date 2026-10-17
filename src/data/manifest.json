@@ -14,7 +14,7 @@
     },
     {
       "path": "questions/bh-judgment.json",
-      "sha256": "37ef0ddc7cbe54aa1405fdfe1cc801ce9d7548e61fc0bac445c9330675b4cab0"
+      "sha256": "53096762ef2ee90eceb5b5270a4ee9b06944b1577cd8c921a3eb44dd0032a6ff"
     },
     {
       "path": "questions/bh-story.json",
@@ -22,7 +22,7 @@
     },
     {
       "path": "questions/bt-estimation.json",
-      "sha256": "2fc27b293cdd0705293f824bc5f2f6c00b795534caa8e65332d119465cfa36b1"
+      "sha256": "4b772c1dcda9eb729cd8cdd177e06c1fd1efea3ebaf9ffd4b8421f48d2a6f869"
     },
     {
       "path": "questions/bt-logic.json",
@@ -34,15 +34,15 @@
     },
     {
       "path": "questions/cm-debt.json",
-      "sha256": "2d6cd537462e895e034d084fe203e91a0cc4e1f0c697929e7769125569c1d0b1"
+      "sha256": "f4d1235dd792159b52d1fea1c3718ea911bd29db591826d31539094f950808e4"
     },
     {
       "path": "questions/cm-equity.json",
-      "sha256": "fcdb76b2c5a606af95f1b6c5c8728b1bb7ac3a5159f44e1a794b0ff92e2e6731"
+      "sha256": "2808862b72ef68e71e305412663a4ae1e12feee1d30d463294922d13afa54330"
     },
     {
       "path": "questions/cm-hedge-funds.json",
-      "sha256": "3696815adaddd86ac08bbe90164049d072e8f2e90de14f886913e2a5e846f74c"
+      "sha256": "28ac7b038a5a96795d398e643c781478e716d9274ffee8e2d2746cd293e4b215"
     },
     {
       "path": "questions/cm-macro.json",
@@ -54,67 +54,159 @@
     },
     {
       "path": "questions/ev-bridge.json",
-      "sha256": "77ba02f984c16a1e4e4762a2afb67aec32654bf697f6bc7107662242a5cb56d6"
+      "sha256": "ff838f1dda043c9a2973c90e08683dfb0492dd575192b3b054243583d615cb6c"
     },
     {
       "path": "questions/ev-capital-structure.json",
-      "sha256": "116cca350c5806f11e6cc0124d6df41f72f2901aaa96fb4195550f0656ddb550"
+      "sha256": "03872f55b82a8c6894ad5602a43d21fa035c4178cf1799d504af3ebbd023c9d5"
     },
     {
       "path": "questions/fm-excel.json",
-      "sha256": "53d1422050da23a4c61ef86f5f9269f00ad9968dc6cc6630d69fdc8903130353"
+      "sha256": "71a0f740f6d0dfb18926fbf57e2aa5f99b4a9fd3864700058c66325d6881a387"
     },
     {
       "path": "questions/fm-three-statement.json",
-      "sha256": "6a3458f561912079f029c09f17a33b431112e5b59247e135264d8bbcde4f15de"
+      "sha256": "0f42411dd94df50f758159e234b469b163a43672b8d73c51418d329b8de6829c"
     },
     {
       "path": "questions/ind-coverage.json",
-      "sha256": "bd70f5fb8ad283dcd5bc04bc709e6aaac6c0eb284a44b61bc6c4cf9e438ab27a"
+      "sha256": "83a88608a8f2ca73f17804ca9ced627862b09b41fdc76ca733e59d60d71a30ae"
     },
     {
       "path": "questions/ind-judgment.json",
-      "sha256": "1be682c2a5d2af83f24d67d1dc05381d96e1bd6b9493c6f4803811abd23dd300"
+      "sha256": "83bf680aeb4b257723ecfb229914fcb06341f5a8c23c4d339ae03ee35dc6051a"
     },
     {
       "path": "questions/lbo-investing.json",
-      "sha256": "4ef86fad2c55955196d9148aa743d0ce0843894596224d1f7cd4024c9f002f81"
+      "sha256": "5dd630f6e1431e159c2f420e81e493e5a5cbd24dac9bf3bf8df32c40185700f1"
     },
     {
       "path": "questions/lbo-modeling.json",
-      "sha256": "50717158665449bd144ac39a73aa4414cba3ec985558cb8e93d1055825781c62"
+      "sha256": "e3428d9b7bae3373a7b2549542373251ad54fb19dc388ca8cc1b8575f8d6841d"
     },
     {
       "path": "questions/ma-accretion.json",
-      "sha256": "33f0c48e5b5cc08e1cc44f5712043388a3f291b96335a9fcea647afe24afe3c3"
+      "sha256": "45558711a4f860e15cf4ad5d7cfe257e15b87c2f4fbf83f91c2a0e325ba44e32"
     },
     {
       "path": "questions/ma-concepts.json",
-      "sha256": "5c394105c4c886205f2fcadda0e37883fd2d7cdd689b340636ec2d687320f987"
+      "sha256": "058ccfde13ff6a4fafa8f698a4c0f287f06eff17dd0a45b24a01fa0ecab532b0"
     },
     {
       "path": "questions/val-intrinsic.json",
-      "sha256": "b70da2775e277aed36ee629a4f82e950af023010e85f776281ae2b20135051be"
+      "sha256": "14a9367cb42e85fc2e4305fcda8a3491e63f49cbe5258be552ec681c1d38ddc6"
     },
     {
       "path": "questions/val-relative.json",
-      "sha256": "a0f0566b312a77dbe6533efacc584dcdf9b5ea754d512f202f2f9e42556cfcc2"
+      "sha256": "325f6ef37106230302dd06177bbb8ee90b591e9278a9856a53d5560bdef32518"
     },
     {
       "path": "questions/val-theory.json",
-      "sha256": "1e0b90fb48c7843d6fc369428f9227e0528bf6390570a97fa2bc53bdd1216cd7"
+      "sha256": "df8ea50b66fac3b15803d1d2ed65a7c2ed70670e89cfa5ecccc1b20c92d2918e"
     },
     {
       "path": "variants/acc-advanced.json",
-      "sha256": "007c110ef1d0cba25ec8f0efe1e43bd2ab18d07aef84a42007970ac0fc101d47"
+      "sha256": "d0824a2bff0297b0d3b20632be509ec1c1301e8a23e8de07fd96fa3f117cd0ad"
     },
     {
       "path": "variants/acc-analysis.json",
-      "sha256": "eedd62bccb528a0466355050db7eeb230685299ee4a560d8aa5482f16b5569b9"
+      "sha256": "efefb9ae50d5c67d1a78c4e84b8542b15f0fa0561baa1f5e30da83479d092a91"
     },
     {
       "path": "variants/acc-statements.json",
-      "sha256": "45e994d4b925319e66becd281e913a0664340fc9a2350b62129bfb4c6a4a52ed"
+      "sha256": "fe0dd6f43479ce2a836f10c037a3fe293f916a6a944e0b81f5f29fd0e063f055"
+    },
+    {
+      "path": "variants/bh-judgment.json",
+      "sha256": "fb6ffad8574875a635edb5f5a8cabdae83a35aed6dab25d71827c44b08d79893"
+    },
+    {
+      "path": "variants/bh-story.json",
+      "sha256": "fe0f9e4caed0897cecece558f91b4e90e1322db604a45b05e5fc94e461243cb1"
+    },
+    {
+      "path": "variants/bt-estimation.json",
+      "sha256": "0a811356f7702d21f8ef826dc9e305fbfec7717f96404b50a0185d79a69971d1"
+    },
+    {
+      "path": "variants/bt-logic.json",
+      "sha256": "6d25d9e8c2ef40ec12a43ba3045d631d9562aae44ce1e25b6ae5962e8499e2a5"
+    },
+    {
+      "path": "variants/bt-math.json",
+      "sha256": "5b218f5fb158f9f164579dedab42136df0dd161d0555556fffc043f9daf72126"
+    },
+    {
+      "path": "variants/cm-debt.json",
+      "sha256": "da98ec4126755b360aa62216b6d7003ade1f0a4d23c8a693bab14a434048911c"
+    },
+    {
+      "path": "variants/cm-equity.json",
+      "sha256": "98446f9a9f488f3b83ac19079679e8f3a1e2b8d25cc22e6fc4f5e8c9afaf7d0f"
+    },
+    {
+      "path": "variants/cm-hedge-funds.json",
+      "sha256": "868b7f89fc172f2d27bf22cad02983879fa70bfb9bc08360a5d398d87c0e9d9c"
+    },
+    {
+      "path": "variants/cm-macro.json",
+      "sha256": "ad127c771957c38c6150d59028dc6232e98f24c645464c788ee5277e0958fb2e"
+    },
+    {
+      "path": "variants/cm-trading.json",
+      "sha256": "96a14a4021f0e2214ceacba324693b2d2f67d363f7e99c25fa1b0e3f2ed47232"
+    },
+    {
+      "path": "variants/ev-bridge.json",
+      "sha256": "7df1df110862bab8fd45d13f6121bcd21f1a8087af314dcaffc583394907cb3d"
+    },
+    {
+      "path": "variants/ev-capital-structure.json",
+      "sha256": "a036ec0dccfab92676d8850a5ff5d416d7e3098ebac8ac17edaad16c18e71743"
+    },
+    {
+      "path": "variants/fm-excel.json",
+      "sha256": "e86a3a9327a44f72e62a758edcb32cdff6a1c3c9417d5139fa1463aeabcc574f"
+    },
+    {
+      "path": "variants/fm-three-statement.json",
+      "sha256": "b66fb98d8ec8059b657442457a685cb49d233298a622ce3f0d6f423ce7d20a96"
+    },
+    {
+      "path": "variants/ind-coverage.json",
+      "sha256": "c9fa0d2dbf3e3a183b82853a81de21febc9749874c79e6a769a9f42d80a89058"
+    },
+    {
+      "path": "variants/ind-judgment.json",
+      "sha256": "0a58f85e0e9af05965b71bd8abee868a7f88485e04d3304a676dbe9e69d837cb"
+    },
+    {
+      "path": "variants/lbo-investing.json",
+      "sha256": "fbcb77e2a5525896b40d2a0ddb8f7c42dd5f09dbfe84dd5dc7c2a0a9cc5ff5a9"
+    },
+    {
+      "path": "variants/lbo-modeling.json",
+      "sha256": "042f8df9d3be91a142dee98577217aabedece9176b82aa5205742e719f844f39"
+    },
+    {
+      "path": "variants/ma-accretion.json",
+      "sha256": "f2f856dc16eacc78eea2add89a6bc657e6977c0e122fd7689f2b937ece3ecfcf"
+    },
+    {
+      "path": "variants/ma-concepts.json",
+      "sha256": "70e5a0bd5a2d7c57af2123484ad04a4decb5d33a847ab6fc8918e7cfbe6eaec8"
+    },
+    {
+      "path": "variants/val-intrinsic.json",
+      "sha256": "f29d6c856f5184a698ea51e216bfa9d550e852d8e1ce083c9287026307907c8c"
+    },
+    {
+      "path": "variants/val-relative.json",
+      "sha256": "59571f7438260d587184a992792c067830179afbe72f07c1c97c0c2f6378d6ae"
+    },
+    {
+      "path": "variants/val-theory.json",
+      "sha256": "f53b81b13ccd9a187c3cfdcb62816fcf96100e84509be243a07a1b5c5097c4a2"
     }
   ]
 }
