@@ -154,6 +154,22 @@ What this means for the merge:
 | M1.4 | Labels (N7: Often / Rarely asked); update count assertions and the two tests that name merged numbers (ACC-111, VAL-2).                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `questionMeta.ts`, tests                                                     | `npm test -- --run src/data src/App.test.tsx`                                                                                                  |
 | M1.5 | Reviewed content commit: `question-hashes.mjs --write`, `build:coach` (1,852 rows, 253 aliases), `node scripts/package-runtime.mjs`, `build:single`.                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `manifest.json`, `coach/`, `runtime/`                                        | CI hash and runtime-manifest steps pass                                                                                                        |
 
+**M1 as built (branch `m1-content`, 2026-10-17)**, where it differs from the steps above:
+
+- Placement: the 6 kept questions whose merged twin was a quick item (ACC-31, EV-21, BT-39,
+  IND-21, ACC-34, MKT-160) keep their own `quick: false` label; their own classification wins.
+- No `stale` tag: 7 of the 8 questions whose key points changed only appended points, so old
+  attempts still line up. On MA-50 an old attempt's third point now credits
+  `ma-nwc-peg-mechanics`, a sibling of the concept it tested. Accepted.
+- No raw v1 copy: old code reads the v2 store, so a rollback keeps working. The migration drops
+  only a merged question's tag when the kept one has its own, attempts beyond the newest six, and
+  joins notes. Students can still export a backup from Progress.
+- Six concepts are now tested by no question (`beh-weigh-stakes`, `ind-cyclical-pe`,
+  `lbo-returns-attribution`, `ma-negative-goodwill`, `ma-earnout-rationale`, `mkt-duration-uses`);
+  study sessions still teach them. Logged for the content review.
+- A placement test in progress across the deploy that held both a merged question and its kept
+  one shows 49 items. Accepted.
+
 ### M2: Prep model and readiness
 
 | Step | What                                                                                                                                                                                    | Upstream                     | Check                                                                     |

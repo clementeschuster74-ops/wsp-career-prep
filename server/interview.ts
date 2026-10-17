@@ -133,7 +133,7 @@ The setup:
 - topics: technical topics to focus on (empty means the role's usual mix). Setting topics only makes sense with mix "technical" or "full".
 - difficulty: "standard" (a typical first round), "advanced" (tougher questions, with follow-ups) or "adaptive" (adjusts to how they're doing).
 - length: "quick" (about 8 questions, ~15 minutes), "interview" (about 15 questions, ~30-45 minutes) or "superday" (4 back-to-back rounds of 12, a new interviewer each).
-- source: "all" (their role's list: the always-asked and usually-asked questions for the role), or one of their own lists: "needs-work" (questions they scored under 6, and their weak spots), "starred", or "not-tried" (always-asked questions on their role's list they haven't drilled). Never pick a list with 0 questions.
+- source: "all" (their role's list: the always-asked and often-asked questions for the role), or one of their own lists: "needs-work" (questions they scored under 6, and their weak spots), "starred", or "not-tried" (always-asked questions on their role's list they haven't drilled). Never pick a list with 0 questions.
 - all_of_list: true only when they want every question on that list instead of a usual length.
 
 Rules:

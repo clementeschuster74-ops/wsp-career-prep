@@ -34,7 +34,7 @@ improvement.
 
 ## Positioning
 
-It runs on Wall Street Prep's own curriculum: 2,104 canonical questions with ideal answers written
+It runs on Wall Street Prep's own curriculum: 1,852 canonical questions with ideal answers written
 as speech, a per-role rating of how often each question is asked (always, usually, sometimes,
 never), concept maps drawn from the WSP Red Book, and every scored key point tagged with the concept
 it tests. That concept tagging lets the app tell "you blanked on this question" from "you don't
@@ -50,8 +50,8 @@ Six-item sidebar (`src/data/nav.ts`), with New conversation, Search, Pinned and 
   the student's weekly goal and their interview date, both set by them, saved in the browser, and a
   study plan built from a placement test), where they stand (their level for the role, a weekly
   score trend, mock interview results), and what to work on (weak spots, each topic's next step).
-- **Questions**: browse questions by topic in "Your list" (the role's always- and usually-asked
-  questions; Comprehensive depth adds sometimes-asked), "All questions", My questions and Sets;
+- **Questions**: browse questions by topic in "Your list" (the role's always- and often-asked
+  questions; Comprehensive depth adds rarely-asked), "All questions", My questions and Sets;
   filters, Weak / Starred / Mastered, drill any question.
 - **AI Coach**: one AI workspace with a Chat | Study switch: Chat (open coaching) and Study, whose
   picker starts a Study session (tutored concept sessions) or a Mock interview (realistic, no
@@ -95,7 +95,8 @@ the machine.
 
 ## Evidence on Hand
 
-- 2,104 canonical questions: `src/data/questions/`.
+- 1,852 canonical questions: `src/data/questions/` and `src/data/variants/` (252 near-duplicates
+  merged into others in 2026-10; `src/data/merged.json` moves their saved work).
 - Per-role ratings, concept maps, study sessions: `src/data/askTiers/`, `concepts/`, `chapters/`,
   `curriculum.ts`.
 - Demo progress for reviewers (a made-up student): `src/data/demo.ts`.

@@ -240,7 +240,7 @@ export function topicAction(
   if (g.more > 0)
     return drill(
       'Practice',
-      `${g.more} always- or usually-asked ${questions(g.more)} left to practice.`,
+      `${g.more} always- or often-asked ${questions(g.more)} left to practice.`,
       t.untested,
       { scores: ['none'] },
     )
@@ -278,7 +278,7 @@ export function topicAction(
   if (g.extraMore > 0)
     return drill(
       'Practice',
-      `${g.extraMore} sometimes-asked ${questions(g.extraMore)} left to practice.`,
+      `${g.extraMore} rarely-asked ${questions(g.extraMore)} left to practice.`,
       t.extraUntested,
       { tiers: ['sometimes'], scores: ['none'] },
     )
@@ -356,8 +356,8 @@ export function learnerSummary(
       topic: t.topic,
       level: t.graded ? (t.practiced ? t.level : 'not tested') : 'not graded',
       practiced: t.graded
-        ? `${t.practiced} of ${t.total} always- or usually-asked`
-        : `${t.extraPracticed} of ${t.extra} sometimes-asked`,
+        ? `${t.practiced} of ${t.total} always- or often-asked`
+        : `${t.extraPracticed} of ${t.extra} rarely-asked`,
       average: t.graded && t.strength !== null ? +t.strength.toFixed(1) : null,
     })),
     weakSpots: Object.values(weak).flat().slice(0, 10),

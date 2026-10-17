@@ -78,7 +78,7 @@ sessions and mock interviews to scripted replies and rule-based scoring.
   - `search/`: search across that history (⌘K)
   - `shared/`: pieces several pages use (role picker, list search box)
 - `src/data/`
-  - `questions/`, `variants/`: the 2,104 questions and their alternate wordings
+  - `questions/`, `variants/`: the 1,852 questions and their alternate wordings
   - `askTiers/`: how often each question is asked for each role (always / usually / sometimes /
     never), the source of "your list"
   - `placement/`: which questions the placement test may use

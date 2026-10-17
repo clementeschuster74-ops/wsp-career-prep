@@ -383,19 +383,22 @@ const studyPlan = (raw: unknown): raw is StudyPlan => {
 // Questions merged into another (data/merged.json): their saved work moves to the question kept.
 // It runs on every read, so a store, a backup or another tab still on the old ids all catch up,
 // and once moved nothing is left to move.
-const MERGED_IDS: Record<string, string> = merged.ids
-const MERGED_NUMBERS: Record<string, string> = merged.numbers
-const unique = (ids: string[], map: Record<string, string>) => [
-  ...new Set(ids.map((id) => map[id] ?? id)),
+// Own keys only: saved data may hold any string, such as "constructor".
+const keptId = (id: string) => (Object.hasOwn(merged.ids, id) ? merged.ids[id as never] : undefined)
+const keptNumber = (n: string) =>
+  Object.hasOwn(merged.numbers, n) ? merged.numbers[n as never] : undefined
+const unique = (ids: string[], kept: (id: string) => string | undefined) => [
+  ...new Set(ids.map((id) => kept(id) ?? id)),
 ]
 function moveMerged(p: Progress): Progress {
-  const moved = (o: object) => Object.keys(o).some((id) => MERGED_IDS[id])
+  const planned = new Set<string>()
+  const moved = (o: object) => Object.keys(o).some(keptId)
   if (
     ![p.drills, p.starred, p.tags, p.focus, p.notes].some(moved) &&
-    !p.log.some((e) => MERGED_IDS[e.id]) &&
-    !Object.values(p.sets).some((s) => s.items.some((id) => MERGED_IDS[id])) &&
-    !p.placement?.items.some((id) => MERGED_IDS[id]) &&
-    !p.plan?.weeks.some((w) => w.questions.some((n) => MERGED_NUMBERS[n]))
+    !p.log.some((e) => keptId(e.id)) &&
+    !Object.values(p.sets).some((s) => s.items.some(keptId)) &&
+    !p.placement?.items.some(keptId) &&
+    !p.plan?.weeks.some((w) => w.questions.some(keptNumber))
   )
     return p
   const drills = { ...p.drills },
@@ -404,7 +407,7 @@ function moveMerged(p: Progress): Progress {
     focus = { ...p.focus },
     notes = { ...p.notes }
   for (const [id, d] of Object.entries(p.drills)) {
-    const to = MERGED_IDS[id]
+    const to = keptId(id)
     if (!to) continue
     delete drills[id]
     const kept = drills[to]
@@ -416,10 +419,13 @@ function moveMerged(p: Progress): Progress {
       .filter((a, i, all) => i === 0 || all[i - 1].at !== a.at)
       .slice(-KEEP_ATTEMPTS)
     const latest = kept && kept.at >= d.at ? kept : d
-    const asked = [...new Set([...(kept?.asked ?? []), ...(d.asked ?? [])])]
+    // The newer record's wordings go last: the next drill avoids the last one asked.
+    const older = latest === d ? kept : d
+    const newer = latest.asked ?? []
+    const asked = [...(older?.asked ?? []).filter((w) => !newer.includes(w)), ...newer]
     drills[to] = { verdict: latest.verdict, at: latest.at, asked, attempts }
   }
-  for (const [id, to] of Object.entries(MERGED_IDS)) {
+  for (const [id, to] of Object.entries(merged.ids)) {
     if (p.starred[id]) starred[to] = true
     if (p.tags[id]) tags[to] ??= p.tags[id]
     if (p.focus[id]) focus[to] = Math.max(focus[to] ?? 0, p.focus[id])
@@ -438,22 +444,22 @@ function moveMerged(p: Progress): Progress {
     focus,
     notes,
     sets: Object.fromEntries(
-      Object.entries(p.sets).map(([id, set]) => [
-        id,
-        { ...set, items: unique(set.items, MERGED_IDS) },
-      ]),
+      Object.entries(p.sets).map(([id, set]) => [id, { ...set, items: unique(set.items, keptId) }]),
     ),
-    log: p.log.map((e) => (MERGED_IDS[e.id] ? { ...e, id: MERGED_IDS[e.id] } : e)),
+    log: p.log.map((e) => ({ ...e, id: keptId(e.id) ?? e.id })),
     ...(p.placement
-      ? { placement: { ...p.placement, items: unique(p.placement.items, MERGED_IDS) } }
+      ? { placement: { ...p.placement, items: unique(p.placement.items, keptId) } }
       : {}),
     ...(p.plan
       ? {
           plan: {
             ...p.plan,
+            // A question once, in the first week that had it or a question merged into it.
             weeks: p.plan.weeks.map((w) => ({
               ...w,
-              questions: unique(w.questions, MERGED_NUMBERS),
+              questions: unique(w.questions, keptNumber).filter(
+                (n) => !planned.has(n) && planned.add(n),
+              ),
             })),
           },
         }

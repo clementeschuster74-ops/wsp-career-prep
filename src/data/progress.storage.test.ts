@@ -471,9 +471,21 @@ test('work on a merged question moves to the question kept, once, from storage a
     drills: {
       'acc-advanced-001': { at: 5, verdict: 'ready', asked: ['kept'], attempts: [a(5, 'ready')] },
       'acc-advanced-002': { at: 9, verdict: 'almost', asked: ['merged'], attempts: [a(2), a(9)] },
-      'acc-advanced-006': { at: 3, verdict: 'needs-work', attempts: [a(3, 'needs-work')] },
+      'acc-advanced-006': {
+        at: 3,
+        verdict: 'needs-work',
+        asked: ['X1'],
+        attempts: [a(3, 'needs-work')],
+      },
+      'ma-accretion-065': {
+        at: 8,
+        verdict: 'ready',
+        asked: ['K1', 'K2'],
+        attempts: [a(8, 'ready')],
+      },
     },
-    starred: { 'acc-advanced-002': true },
+    // Saved data may hold any key; one named like an Object built-in stays put.
+    starred: { 'acc-advanced-002': true, constructor: true },
     tags: {
       'acc-advanced-001': 'mastered',
       'acc-advanced-002': 'weak',
@@ -483,6 +495,19 @@ test('work on a merged question moves to the question kept, once, from storage a
     notes: { 'acc-advanced-001': 'mine', 'acc-advanced-002': 'theirs' },
     sets: { s: { id: 's', name: 'S', items: ['acc-advanced-002', 'acc-advanced-001'], at: 1 } },
     log: [{ at: 1, type: 'star', id: 'acc-advanced-002' }],
+    plan: {
+      role: 'Investment Banking',
+      interviewDate: '2026-12-01',
+      weeklyGoal: 10,
+      start: '2026-10-12',
+      createdAt: 1,
+      by: 'rules',
+      summary: 'Plan',
+      weeks: [
+        { focus: 'Accounting', sessions: [], questions: ['ACC-105'] },
+        { focus: 'Accounting', sessions: [], questions: ['ACC-31', 'ACC-1'] },
+      ],
+    },
   }
   localStorage.setItem(KEY, JSON.stringify({ ...stored, v: 1 }))
   const p = await import('./progress')
@@ -498,16 +523,22 @@ test('work on a merged question moves to the question kept, once, from storage a
       { ...a(9), from: 'acc-advanced-002' },
     ],
   })
-  expect(moved.drills['ma-accretion-065'].attempts).toEqual([
-    { ...a(3, 'needs-work'), from: 'acc-advanced-006' },
-  ])
-  expect(moved.starred).toEqual({ 'acc-advanced-001': true })
+  // The kept question's own drill is newer, so its wordings stay last (the next drill avoids K2).
+  expect(moved.drills['ma-accretion-065']).toEqual({
+    at: 8,
+    verdict: 'ready',
+    asked: ['X1', 'K1', 'K2'],
+    attempts: [{ ...a(3, 'needs-work'), from: 'acc-advanced-006' }, a(8, 'ready')],
+  })
+  expect(moved.starred).toEqual({ 'acc-advanced-001': true, constructor: true })
   // The kept question's own tag wins.
   expect(moved.tags).toEqual({ 'acc-advanced-001': 'mastered', 'ma-accretion-065': 'weak' })
   expect(moved.focus).toEqual({ 'acc-advanced-001': 7 })
   expect(moved.notes).toEqual({ 'acc-advanced-001': 'mine\n\ntheirs' })
   expect(moved.sets.s.items).toEqual(['acc-advanced-001'])
   expect(moved.log[0].id).toBe('acc-advanced-001')
+  // ACC-105 was merged into ACC-31: the plan lists it once, in the first week that had it.
+  expect(moved.plan?.weeks.map((w) => w.questions)).toEqual([['ACC-31'], ['ACC-1']])
 
   // Saved on the next write; a tab still on the old ids writes them back, and they move again
   // without doubling attempts.
