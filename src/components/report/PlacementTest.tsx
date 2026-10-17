@@ -566,7 +566,7 @@ function Results({ test }: { test: Placement }) {
           onClick={() => navigate(PAGE_PATH['report-card'])}
           className={secondaryButton}
         >
-          Back to Progress
+          Back to Home
         </button>
       </div>
     </>

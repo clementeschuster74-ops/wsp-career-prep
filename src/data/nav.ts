@@ -2,7 +2,7 @@ import {
   FileText,
   BookOpen,
   UsersRound,
-  ChartColumnIncreasing,
+  House,
   LibraryBig,
   MessageCircleQuestion,
   type LucideIcon,
@@ -29,9 +29,9 @@ export const isAIPage = (page: Page) => AI_PAGES.includes(page)
 export const PAGES: { id: Page; label: string; icon: LucideIcon; blurb: string }[] = [
   {
     id: 'report-card',
-    label: 'Progress',
-    icon: ChartColumnIncreasing,
-    blurb: 'What to do next, how much you practice, and how ready you are for your role.',
+    label: 'Home',
+    icon: House,
+    blurb: 'Your path to ready: what to do next, your level and your practice streak.',
   },
   {
     id: 'question-bank',

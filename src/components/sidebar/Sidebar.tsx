@@ -596,7 +596,7 @@ export function Sidebar({
         <button
           type="button"
           className="sidebar-logo flex items-center rounded-md"
-          aria-label="Wall Street Prep, go to Progress"
+          aria-label="Wall Street Prep, go to Home"
           aria-hidden={rail}
           inert={rail}
           onClick={() => openFromSidebar(() => onNavigate('report-card'))}

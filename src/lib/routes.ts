@@ -18,7 +18,7 @@ import {
 //   /questions                  Question Bank list (filters in the query, below)
 //   /questions/ACC-12           one question (same query: the list it's stepping through)
 //   /questions?list=sets        the student's study sets; list=set&set=<id> one set, in its order
-//   /questions/ACC-12?set=core:accounting&from=/progress   a sealed drill: the question in a named
+//   /questions/ACC-12?set=core:accounting&from=/home   a sealed drill: the question in a named
 //                               set (see DrillSet), opened from `from`, so it is stepped through
 //                               alone and Back and Finish return there
 //   /questions?list=mine        the student's own questions (MY-1…), opened as /questions/MY-1?list=mine
@@ -27,14 +27,14 @@ import {
 //   /coach                      the AI Coach start screen; /ask is Ask's chat (the embedded Coach)
 //   /mock-interviews/new, /mock-interviews/<id>   a mock's setup, run or results (a bare
 //                               /mock-interviews opens the start screen in Mock interview)
-//   /progress (old /report-card and /focus-areas links land there too)
-//   /progress/test              the placement test; /progress?plan opens the study plan
-// "/" and anything unknown show Progress, the landing page.
+//   /home (old /progress, /report-card and /focus-areas links land there too)
+//   /home/test                  the placement test; /home?plan opens the study plan
+// "/" and anything unknown show Home, the landing page.
 export const PAGE_PATH: Record<Page, string> = {
   'question-bank': '/questions',
   coaching: '/sessions',
   'mock-interviews': '/mock-interviews',
-  'report-card': '/progress',
+  'report-card': '/home',
   'resume-builder': '/resume-builder',
   coach: '/coach',
   ask: ASK_PATH,
@@ -44,12 +44,18 @@ export const PAGE_PATH: Record<Page, string> = {
   networking: '/networking',
 }
 
-// Inside Progress: the placement test, and the study plan's dialog.
+// Inside Home: the placement test, and the study plan's dialog.
 export const TEST_PATH = `${PAGE_PATH['report-card']}/test`
 export const PLAN_PATH = `${PAGE_PATH['report-card']}?plan`
 
+// Home's old addresses (it was Progress, and before that the Report Card and Focus Areas), each
+// with what came after it: /progress/test is /home/test.
+const OLD_HOME = /^\/(?:progress|report-card|focus-areas)(?=\/|$)/
+export const movedHome = (url: string) =>
+  OLD_HOME.test(url) ? url.replace(OLD_HOME, PAGE_PATH['report-card']) : null
+
 export function pageOf(path: string): Page {
-  if (path === '/focus-areas' || path === '/report-card') return 'report-card'
+  if (OLD_HOME.test(path)) return 'report-card'
   const hit = (Object.entries(PAGE_PATH) as [Page, string][]).find(
     ([, p]) => path === p || path.startsWith(`${p}/`),
   )
@@ -232,7 +238,7 @@ export function placeLabel(path: string | null | undefined) {
   if (!path) return 'Questions'
   const [pathname, query = ''] = path.split('?')
   const page = pageOf(pathname)
-  if (page === 'report-card') return 'Progress'
+  if (page === 'report-card') return 'Home'
   if (page !== 'question-bank') return 'Questions'
   const list = new URLSearchParams(query).get('list')
   return list === 'drills' ? 'Drills' : list === 'yours' || !query ? 'Your list' : 'All questions'

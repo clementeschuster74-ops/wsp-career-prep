@@ -10,7 +10,7 @@ it('groups the AI Coach start screen, Ask, Study and mocks under one sidebar ite
   render(<App />)
   const nav = within(screen.getByRole('navigation', { name: 'Main' }))
   expect(nav.getAllByRole('button').map((button) => button.textContent)).toEqual([
-    'Progress',
+    'Home',
     'Questions',
     'AI Coach',
     'Resume Builder',
