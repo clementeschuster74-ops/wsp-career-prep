@@ -309,6 +309,7 @@ export function QuestionBank({
   // list being stepped through without leaving it.
   const tierFacet: Facet & { icon: ReactNode } = {
     key: 'tiers',
+    multi: true,
     label: 'Frequency',
     icon: <Flame className="size-4" strokeWidth={1.75} />,
     selected: tiers,
@@ -323,6 +324,7 @@ export function QuestionBank({
     tierFacet,
     {
       key: 'difficulties',
+      multi: true,
       label: 'Difficulty',
       icon: <ChartNoAxesColumnIncreasing className="size-4" strokeWidth={1.75} />,
       selected: difficulties,
@@ -334,6 +336,7 @@ export function QuestionBank({
     },
     {
       key: 'scores',
+      multi: true,
       label: 'Score',
       icon: <Gauge className="size-4" strokeWidth={1.75} />,
       selected: scores,
@@ -347,6 +350,7 @@ export function QuestionBank({
   // The tags are the list's toolbar; the question page's Filters panel offers them as a facet.
   const tagFacet: Facet = {
     key: 'tags',
+    multi: true,
     label: 'Your tags',
     selected: tags,
     options: TAGS.map((t) => ({

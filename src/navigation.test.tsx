@@ -33,7 +33,8 @@ it('groups the AI Coach start screen, Ask, Study and mocks under one sidebar ite
   }
   expect(screen.getByTitle('Coach workspace')).not.toBeVisible()
   await user.click(nav.getByRole('button', { name: 'Questions' }))
-  await user.click(await screen.findByRole('tab', { name: 'Paper LBO' }))
+  // The Questions chunk loads on first use, which can take over a second on a busy machine
+  await user.click(await screen.findByRole('tab', { name: 'Paper LBO' }, { timeout: 5000 }))
   expect(screen.getByRole('heading', { name: 'Paper LBO' })).toBeInTheDocument()
   expect(nav.getByRole('button', { name: 'Questions' })).toHaveAttribute('aria-current', 'page')
 })

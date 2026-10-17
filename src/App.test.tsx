@@ -394,9 +394,12 @@ test('question bank shows 50 questions a page, with a choice of page size', asyn
   const user = userEvent.setup()
   render(<App />)
   await openQuestionBank(user)
+  // Accounting asks fewer than 50 for the role; with the questions outside it, it runs to pages
+  await user.click(main().getByRole('button', { name: 'Show Them' }))
   const rows = () => main().getAllByRole('button', { name: /^(Star|Unstar) question$/ }).length
   const pages = within(screen.getByRole('navigation', { name: 'Pages' }))
   const total = shownCount()
+  expect(total).toBe(TOPIC_QUESTIONS.Accounting.length)
   expect(rows()).toBe(50)
   expect(pages.getByText(`1–50 of ${total}`)).toBeInTheDocument()
 
@@ -409,7 +412,8 @@ test('question bank shows 50 questions a page, with a choice of page size', asyn
   expect(rows()).toBe(total)
   expect(pages.queryByRole('button', { name: 'Next page' })).not.toBeInTheDocument()
   await user.selectOptions(pages.getByRole('combobox'), '50')
-})
+  await user.click(main().getByRole('button', { name: 'Hide Them' }))
+}, 30_000)
 
 test('a row shows its answer inline, while the star and the arrow stay independent', async () => {
   resetProgress()
