@@ -97,9 +97,29 @@
     --orb-t: 1;
   }
 }
+/* The React orb's wrapper: Orb.tsx writes --orb-level (0-1, already smoothed) every frame, so the
+   swell has no transition of its own to lag behind it. */
+.orb-level {
+  border-radius: 9999px;
+  transform: scale(calc(1 + var(--orb-level, 0) * 0.07));
+}
 @media (prefers-reduced-motion: reduce) {
   .orb,
   .orb-cloud {
     animation: none !important;
+  }
+  /* Nothing moves, so the state is told by a still ring instead: solid while the interviewer
+     speaks, dotted while thinking, none while listening. */
+  .orb-level {
+    transform: none;
+    outline: 0 solid color-mix(in srgb, currentColor 35%, transparent);
+    outline-offset: 3px;
+  }
+  .orb-level[data-state='speaking'] {
+    outline-width: 2px;
+  }
+  .orb-level[data-state='thinking'] {
+    outline-width: 2px;
+    outline-style: dotted;
   }
 }
