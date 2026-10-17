@@ -1,7 +1,7 @@
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
-import { chaptersFor } from '@/data/curriculum'
+import { CHAPTER_SHORT, chaptersFor } from '@/data/curriculum'
 import {
   DRILLS_URL,
   drillSetUrl,
@@ -44,7 +44,9 @@ test("Drills is where Questions opens: a row per category in the role's order, o
   const rows = within(screen.getByRole('list', { name: 'Categories' })).getAllByRole('heading', {
     level: 2,
   })
-  expect(rows.map((h) => h.textContent)).toEqual(chaptersFor(IB))
+  // By short name, the full one on hover
+  expect(rows.map((h) => h.textContent)).toEqual(chaptersFor(IB).map((c) => CHAPTER_SHORT[c]))
+  expect(rows[1]).toHaveAttribute('title', chaptersFor(IB)[1])
 
   const core = setQuestions(IB, 'Accounting', 'always')
   const depth = setQuestions(IB, 'Accounting', 'usually')
