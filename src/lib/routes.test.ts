@@ -1,0 +1,135 @@
+import { expect, test } from 'vitest'
+import { CHAPTERS } from '@/data/curriculum'
+import {
+  parseDrillSet,
+  drillSetParam,
+  placeLabel,
+  questionsUrl,
+  readQuestionView,
+  setsUrl,
+  type DrillSet,
+  type QuestionView,
+} from './routes'
+
+const read = (query: string) => readQuestionView(new URLSearchParams(query))
+const blank: QuestionView = {
+  yours: false,
+  topic: null,
+  tiers: [],
+  q: '',
+  difficulties: [],
+  scores: [],
+  tags: [],
+  starred: false,
+  concept: null,
+  page: 1,
+}
+
+test('every drill set round-trips through its address', () => {
+  const sets: DrillSet[] = [
+    ...CHAPTERS.flatMap((topic) => [
+      { kind: 'core' as const, topic },
+      { kind: 'depth' as const, topic },
+      { kind: 'redo' as const, topic },
+    ]),
+    { kind: 'lesson', topic: 'LBO / Sponsors', lesson: 'lbo-1' },
+    { kind: 'extra', topic: 'M&A', lesson: 'ma-3' },
+    { kind: 'starred' },
+    { kind: 'story' },
+    { kind: 'stories' },
+  ]
+  for (const drillSet of sets) {
+    expect(parseDrillSet(drillSetParam(drillSet))).toEqual(drillSet)
+    const url = questionsUrl({ ...blank, drillSet, from: '/progress' }, 'ACC-12', true)
+    const view = read(url.split('?')[1])
+    expect(view.drillSet).toEqual(drillSet)
+    expect(view.from).toBe('/progress')
+    expect(questionsUrl(view, 'ACC-12', true)).toBe(url)
+  }
+  expect(drillSetParam({ kind: 'core', topic: 'Accounting' })).toBe('core:accounting')
+  expect(drillSetParam({ kind: 'redo', topic: 'Valuation' })).toBe('redo:valuation')
+  expect(drillSetParam({ kind: 'extra', topic: 'LBO / Sponsors', lesson: 'lbo-1' })).toBe(
+    'extra:lbo:lbo-1',
+  )
+})
+
+test('a drill set carries its category, so a link does not repeat it', () => {
+  const url = questionsUrl(
+    { ...blank, topic: 'Accounting', drillSet: { kind: 'depth', topic: 'Accounting' } },
+    'ACC-1',
+  )
+  expect(url).toBe('/questions/ACC-1?set=depth%3Aaccounting')
+  expect(read('set=depth:accounting').topic).toBe('Accounting')
+  // An explicit topic still wins
+  expect(read('set=depth:accounting&topic=valuation').topic).toBe('Valuation')
+})
+
+test('names that are not sets are ignored', () => {
+  for (const raw of [
+    '',
+    'nope',
+    'core',
+    'core:nowhere',
+    'core:all',
+    'core:accounting:x',
+    'lesson:ma',
+    'story:ma',
+  ])
+    expect(parseDrillSet(raw), raw).toBeNull()
+  expect(read('set=nope').drillSet).toBeNull()
+})
+
+test('study sets keep their address: list=set&set=<id> is a study set, not a drill set', () => {
+  const view = read('list=set&set=core:accounting')
+  expect(view.set).toBe('core:accounting')
+  expect(view.drillSet).toBeNull()
+  expect(setsUrl('abc', 'ACC-1')).toBe('/questions/ACC-1?list=set&set=abc')
+  expect(questionsUrl(read('list=set&set=abc'), 'ACC-1')).toBe('/questions/ACC-1?list=set&set=abc')
+  expect(read('list=sets').set).toBe('')
+  expect(read('set=core:accounting').set).toBeNull()
+})
+
+test('from is a path inside the app, never another address', () => {
+  expect(read('from=/progress').from).toBe('/progress')
+  expect(read('from=/questions%3Flist%3Ddrills').from).toBe('/questions?list=drills')
+  for (const raw of [
+    'https://evil.test',
+    '//evil.test',
+    '/\\evil.test',
+    'progress',
+    'javascript:alert(1)',
+  ])
+    expect(read(`from=${encodeURIComponent(raw)}`).from, raw).toBeNull()
+  expect(read('').from).toBeNull()
+})
+
+test('outside=1 shows the questions never asked for the role, and only then is it written', () => {
+  expect(read('topic=ma&outside=1').outside).toBe(true)
+  expect(read('topic=ma&outside=0').outside).toBe(false)
+  expect(questionsUrl({ ...blank, topic: 'M&A', outside: true })).toBe(
+    '/questions?topic=ma&outside=1',
+  )
+  expect(questionsUrl({ ...blank, topic: 'M&A', outside: false })).toBe('/questions?topic=ma')
+})
+
+test('options within a filter add up: frequency, difficulty and score each take several', () => {
+  const view = read('tier=always,sometimes&difficulty=hard,easy&score=none,shaky&tag=weak')
+  expect(view.tiers).toEqual(['always', 'sometimes'])
+  expect(view.difficulties).toEqual(['easy', 'hard'])
+  expect(view.scores).toEqual(['none', 'shaky'])
+  expect(questionsUrl(view)).toBe(
+    '/questions?tier=always%2Csometimes&difficulty=easy%2Chard&score=none%2Cshaky&tag=weak',
+  )
+  // Older links still land on the new names, now all of them
+  expect(read('tier=must-know,essential').tiers).toEqual(['always', 'usually'])
+  expect(read('score=0-4,8-10').scores).toEqual(['shaky', 'almost'])
+})
+
+test('the place a drill came from is named for Back', () => {
+  expect(placeLabel('/progress')).toBe('Progress')
+  expect(placeLabel('/questions?list=drills')).toBe('Drills')
+  expect(placeLabel('/questions')).toBe('Your list')
+  expect(placeLabel('/questions?list=yours&topic=ma')).toBe('Your list')
+  expect(placeLabel('/questions?topic=ma')).toBe('All questions')
+  expect(placeLabel(null)).toBe('Questions')
+})

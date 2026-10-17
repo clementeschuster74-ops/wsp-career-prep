@@ -34,7 +34,7 @@ import { ListSearch } from '@/components/shared/ListSearch'
 import { chaptersFor, type Chapter } from '@/data/curriculum'
 import { CONCEPTS, conceptsOf } from '@/data/focus'
 import { isOwn, ownQuestions, scoreBandOf, useProgress } from '@/data/progress'
-import { LIST_TIERS, SCORE_BANDS, SORTS, TAGS, type SortId, type Tag } from '@/data/questionMeta'
+import { LIST_TIERS, SCORE_BANDS, SORTS, TAGS, type SortId } from '@/data/questionMeta'
 import {
   listQuestions,
   tierOf,
@@ -179,6 +179,11 @@ export function QuestionBank({
     matchesSearch(x, q)
   const current: Filters = { tiers, difficulties, scores, tags, starred: starredOnly }
   const matches = (x: Question) => passes(x, current)
+  // All questions hides what's never asked for the role (the student's own questions stay), behind
+  // "Show Them"; shown ones are tagged. Your list is the prep, so it has none of them.
+  const showOutside = !!view.outside
+  const notAsked = `Not asked for ${role}`
+  const visible = (x: Question) => showOutside || isOwn(x) || tierOf(role, x) !== 'other'
   const byRole = chaptersFor(role)
   const order = (xs: Question[]) => orderQuestions(xs, sort, role, progress.drills, topicOf)
 
@@ -195,21 +200,30 @@ export function QuestionBank({
       : listChapters
           .map((c) => ({
             chapter: c,
-            questions: order(topicQuestions(c).filter(matches)),
+            questions: order(topicQuestions(c).filter((x) => matches(x) && visible(x))),
           }))
           .filter((g) => g.questions.length > 0)
   const shown = groups.reduce((n, g) => n + g.questions.length, 0)
+  // What these filters and this search would show if the questions outside the role weren't hidden.
+  const hidden =
+    yours || open || showOutside
+      ? 0
+      : listChapters.reduce(
+          (n, c) => n + topicQuestions(c).filter((x) => matches(x) && !visible(x)).length,
+          0,
+        )
 
   // Your list: its topics (or the one picked), each always, then usually, filtered.
-  const inScope = fullList.filter((t) => !listTopic || t.topic === listTopic)
-  const scopeQuestions = (keep: (x: Question) => boolean) =>
-    inScope
+  const narrowList = (list: ListTopic[], keep: (x: Question) => boolean) =>
+    list
       .map((t) => ({
         topic: t.topic,
         always: t.always.filter(keep),
         usually: t.usually.filter(keep),
       }))
       .filter((t) => listQuestions(t).length > 0)
+  const inScope = fullList.filter((t) => !listTopic || t.topic === listTopic)
+  const scopeQuestions = (keep: (x: Question) => boolean) => narrowList(inScope, keep)
   const shownList = yours && !open ? scopeQuestions(matches) : []
   // Your list as one list in the chosen sort.
   const sorted = (list: ListTopic[]) => order(list.flatMap(listQuestions))
@@ -295,6 +309,7 @@ export function QuestionBank({
   // list being stepped through without leaving it.
   const tierFacet: Facet & { icon: ReactNode } = {
     key: 'tiers',
+    multi: true,
     label: 'Frequency',
     icon: <Flame className="size-4" strokeWidth={1.75} />,
     selected: tiers,
@@ -309,6 +324,7 @@ export function QuestionBank({
     tierFacet,
     {
       key: 'difficulties',
+      multi: true,
       label: 'Difficulty',
       icon: <ChartNoAxesColumnIncreasing className="size-4" strokeWidth={1.75} />,
       selected: difficulties,
@@ -320,6 +336,7 @@ export function QuestionBank({
     },
     {
       key: 'scores',
+      multi: true,
       label: 'Score',
       icon: <Gauge className="size-4" strokeWidth={1.75} />,
       selected: scores,
@@ -333,6 +350,7 @@ export function QuestionBank({
   // The tags are the list's toolbar; the question page's Filters panel offers them as a facet.
   const tagFacet: Facet = {
     key: 'tags',
+    multi: true,
     label: 'Your tags',
     selected: tags,
     options: TAGS.map((t) => ({
@@ -343,18 +361,11 @@ export function QuestionBank({
   }
   const on =
     tiers.length + difficulties.length + scores.length + tags.length + (starredOnly ? 1 : 0)
-  // Tags add up (Mastered and Weak can both be on); every other facet holds one option.
+  // Options within a filter add up (Hard or Medium; Mastered and Weak), and filters narrow together.
   const toggleIn = (set: (patch: Partial<QuestionView>) => void, key: string, id: string) =>
-    set(
-      key === 'tags'
-        ? { tags: toggleTags(tags, id as Tag) }
-        : ({
-            [key]: toggledIn(
-              facets.find((f) => f.key === key)!,
-              id,
-            ),
-          } as Partial<QuestionView>),
-    )
+    set({
+      [key]: toggled([...facets, tagFacet].find((f) => f.key === key)!.selected, id),
+    } as Partial<QuestionView>)
   const clearButtons = (set: (patch: Partial<QuestionView>) => void) =>
     set({ tiers: [], difficulties: [], scores: [], tags: [], starred: false })
   const filterButtons = (set: (patch: Partial<QuestionView>) => void) => (
@@ -435,7 +446,7 @@ export function QuestionBank({
     controls: allFilters(set),
   })
 
-  const listFor = (t: Chapter) => topicQuestions(t).filter(matches)
+  const listFor = (t: Chapter) => topicQuestions(t).filter((x) => matches(x) && visible(x))
 
   if (open) {
     // From your list, Previous and Next walk your list as filtered (unless the question has left
@@ -446,7 +457,7 @@ export function QuestionBank({
     const set = view.set ? progress.sets[view.set] : undefined
     const inSet = set ? questionsByIds(set.items) : []
     const fromSet = inSet.some((x) => x.id === open.id)
-    const keep = (x: Question) => x.id === open.id || matches(x)
+    const keep = (x: Question) => x.id === open.id || (matches(x) && visible(x))
     const mine = sorted(scopeQuestions(keep))
     const fromYours = yours && mine.some((x) => x.id === open.id)
     const fromMine = !fromSet && mineView
@@ -721,18 +732,25 @@ export function QuestionBank({
             order={fullList.map((t) => t.topic)}
             all={{
               label: 'All topics',
-              count: listSize(fullList),
+              count: listSize(narrowList(fullList, matches)),
               onSelect: () => update({ topic: 'all' }),
             }}
-            count={(c) => listSize(fullList.filter((t) => t.topic === c))}
+            count={(c) =>
+              listSize(
+                narrowList(
+                  fullList.filter((t) => t.topic === c),
+                  matches,
+                ),
+              )
+            }
           />
         ) : (
-          // Every topic, with how many questions it has
+          // Every topic, with how many of its questions the filters and search leave
           <ChapterTabs
             value={chapter}
             onChange={setChapter}
             order={byRole}
-            count={(c) => topicQuestions(c).length}
+            count={(c) => topicQuestions(c).filter((x) => matches(x) && visible(x)).length}
           />
         )}
       </div>
@@ -759,7 +777,7 @@ export function QuestionBank({
                     type="button"
                     aria-pressed={on}
                     aria-describedby={`${hintId}-${id}`}
-                    onClick={() => update({ tags: toggleTags(tags, id) })}
+                    onClick={() => update({ tags: toggled(tags, id) })}
                     className={stateButton(on, cn(color, tint, filled && '[&>svg]:fill-current'))}
                   >
                     <Icon aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
@@ -860,6 +878,11 @@ export function QuestionBank({
                         key={x.id}
                         question={x}
                         tier={tierOf(role, x)}
+                        notAsked={
+                          showOutside && !isOwn(x) && tierOf(role, x) === 'other'
+                            ? notAsked
+                            : undefined
+                        }
                         starred={!!progress.starred[x.id]}
                         tag={progress.tags[x.id]}
                         drill={progress.drills[x.id]}
@@ -873,6 +896,28 @@ export function QuestionBank({
                 </section>
               ))}
         </>
+      )}
+
+      {/* Questions never asked for the role: hidden, one click from showing, tagged when shown */}
+      {!yours && (hidden > 0 || showOutside) && (
+        <p className="mt-6 text-[12.5px] text-card-body">
+          {showOutside ? (
+            <>Showing questions outside your role too, tagged “{notAsked}”. </>
+          ) : (
+            <>
+              {q
+                ? `${hidden} more ${hidden === 1 ? 'match' : 'matches'} outside your role.`
+                : `${hidden} ${hidden === 1 ? 'question' : 'questions'} outside your role ${hidden === 1 ? 'is' : 'are'} hidden.`}{' '}
+            </>
+          )}
+          <button
+            type="button"
+            onClick={() => update({ outside: !showOutside })}
+            className={linkButton}
+          >
+            {showOutside ? 'Hide Them' : 'Show Them'}
+          </button>
+        </p>
       )}
 
       {total > 0 && (
@@ -1010,9 +1055,6 @@ function Pager({
   )
 }
 
-// The new selection after pressing an option: it alone, or nothing if it was already on.
-const toggledIn = (facet: Facet, id: string) => (facet.selected.includes(id) ? [] : [id])
-
 const listSize = (list: ListTopic[]) => list.reduce((n, t) => n + listQuestions(t).length, 0)
 
 const MINE = 'My questions'
@@ -1031,6 +1073,6 @@ const EMPTY_VIEW: QuestionView = {
   page: 1,
 }
 
-// The tags with one added or taken away.
-const toggleTags = <T extends string>(tags: T[], id: T) =>
-  tags.includes(id) ? tags.filter((x) => x !== id) : [...tags, id]
+// A filter's options with one added or taken away.
+const toggled = <T extends string>(options: T[], id: T) =>
+  options.includes(id) ? options.filter((x) => x !== id) : [...options, id]

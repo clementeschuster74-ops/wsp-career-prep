@@ -33,7 +33,8 @@ it('groups the AI Coach start screen, Ask, Study and mocks under one sidebar ite
   }
   expect(screen.getByTitle('Coach workspace')).not.toBeVisible()
   await user.click(nav.getByRole('button', { name: 'Questions' }))
-  await user.click(await screen.findByRole('tab', { name: 'Paper LBO' }))
+  // The Questions chunk loads on first use, which can take over a second on a busy machine
+  await user.click(await screen.findByRole('tab', { name: 'Paper LBO' }, { timeout: 5000 }))
   expect(screen.getByRole('heading', { name: 'Paper LBO' })).toBeInTheDocument()
   expect(nav.getByRole('button', { name: 'Questions' })).toHaveAttribute('aria-current', 'page')
 })
@@ -45,4 +46,21 @@ it('keeps the Books tab without loading a book module or its data', () => {
   expect(screen.getByText('No books loaded')).toBeInTheDocument()
   expect(screen.queryByTitle('Coach workspace')).not.toBeInTheDocument()
   expect(screen.queryByTitle('Books workspace')).not.toBeInTheDocument()
+})
+
+it('keeps Show Them on through opening a question outside the role and coming back', async () => {
+  const user = userEvent.setup()
+  // MKT-42 is never asked in Investment Banking interviews
+  window.history.replaceState(null, '', '/questions?topic=markets&q=MKT-42&outside=1')
+  render(<App />)
+  await user.click(
+    await screen.findByRole('button', { name: 'Open question MKT-42' }, { timeout: 5000 }),
+  )
+  expect(window.location.pathname).toBe('/questions/MKT-42')
+  expect(new URLSearchParams(window.location.search).get('outside')).toBe('1')
+  await user.click(screen.getByRole('button', { name: 'Back to Questions' }))
+  await screen.findByRole('button', { name: 'Hide Them' })
+  expect(window.location.pathname).toBe('/questions')
+  expect(window.location.search).toContain('outside=1')
+  expect(screen.getByText('Not asked for Investment Banking')).toBeInTheDocument()
 })
