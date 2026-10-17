@@ -89,6 +89,8 @@ describe('study plan', () => {
     mine: {},
     sets: {},
     log: [],
+    badges: {},
+    games: {},
     sessions: {},
     conversations: {},
     mocks: {},
