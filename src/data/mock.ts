@@ -32,7 +32,37 @@ export type MockSetup = {
   // length, or all of a list (`whole`).
   count?: number
   whole?: boolean
+  // A format that isn't a standard interview, with its own fixed questions (see FORMATS).
+  format?: Format
+  // The suggested interview it was started from, if any (for its card's last result).
+  from?: string
 }
+
+// Formats beyond a standard interview. Each asks a fixed short script, in order. A Coffee chat is a
+// casual networking call with a friendly analyst: your story, why the firm, something beyond the
+// resume, then your questions for them. A Resume story is the resume walkthrough on its own, timed,
+// always with a follow-up.
+export type Format = 'coffee-chat' | 'resume-story'
+export const FORMATS: Record<
+  Format,
+  { label: string; script: string[]; opening: string; seconds: number }
+> = {
+  'coffee-chat': {
+    label: 'Coffee chat',
+    script: ['BEH-2', 'BEH-11', 'BEH-95', 'BEH-10'],
+    opening: 'Hey, thanks for making the time. I’m an analyst on the team, happy to chat.',
+    seconds: 90,
+  },
+  'resume-story': {
+    label: 'Resume story',
+    script: ['BEH-1'],
+    opening: 'Hi, thanks for coming in. Let’s start with the classic.',
+    seconds: 120,
+  },
+}
+// How long an answer should take, in seconds: the format's, or two minutes.
+export const answerSeconds = (s: Pick<MockSetup, 'format'>) =>
+  s.format ? FORMATS[s.format].seconds : 120
 
 // How many rounds, and questions per round, an interview runs.
 export const shapeOf = (s: Pick<MockSetup, 'length' | 'count'>) =>
@@ -228,6 +258,7 @@ export function pickNext(opts: {
 // The setup in a plain sentence, e.g. "A full interview for Investment Banking", "A technical
 // interview on LBO / Sponsors for Private Equity, on what needs work".
 export function setupTitle(s: MockSetup, role: Role) {
+  if (s.format) return `A ${FORMATS[s.format].label.toLowerCase()} for ${role}`
   const kind =
     s.length === 'superday'
       ? s.mix === 'full'
@@ -249,19 +280,22 @@ export function setupTitle(s: MockSetup, role: Role) {
 }
 
 export const setupLine = (s: MockSetup) =>
-  [
-    s.topics.length ? `${MIXES[s.mix].label}: ${s.topics.join(', ')}` : MIXES[s.mix].label,
-    s.source !== 'all' && SOURCES[s.source].label,
-    DIFFICULTIES[s.difficulty].label,
-    lengthLabel(s).label,
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  s.format
+    ? FORMATS[s.format].label
+    : [
+        s.topics.length ? `${MIXES[s.mix].label}: ${s.topics.join(', ')}` : MIXES[s.mix].label,
+        s.source !== 'all' && SOURCES[s.source].label,
+        DIFFICULTIES[s.difficulty].label,
+        lengthLabel(s).label,
+      ]
+        .filter(Boolean)
+        .join(' · ')
 
 // The whole setup in one sentence, for the coordinator to confirm: "a technical-heavy Investment
 // Banking interview on LBO / Sponsors, about 15 questions from your starred questions, adaptive
 // difficulty".
 export function setupSentence(s: MockSetup, role: Role) {
+  if (s.format) return `a ${FORMATS[s.format].label.toLowerCase()} for ${role}`
   const kind = { full: 'full', technical: 'technical-heavy', behavioral: 'behavioral-heavy' }[s.mix]
   const what = s.length === 'superday' && !s.count ? 'Superday' : 'interview'
   const on = s.mix !== 'behavioral' && s.topics.length ? ` on ${s.topics.join(', ')}` : ''
@@ -290,6 +324,8 @@ export const INTERVIEWERS = [
 ]
 
 export function roundOpening(m: Pick<MockInterview, 'setup'>, round: number) {
+  const format = (m.setup as MockSetup).format
+  if (format) return FORMATS[format].opening
   const { rounds } = shapeOf(m.setup as MockSetup)
   return rounds > 1
     ? `Hi, thanks for coming in. I'm ${INTERVIEWERS[round]} on the team, and this is round ${round + 1} of ${rounds}. Let's get into it.`
@@ -303,6 +339,11 @@ export function nextQuestion(m: MockInterview, role: Role, lists: Lists) {
   const round = m.rounds.length - 1
   const slot = m.rounds[round]?.answers.length ?? 0
   if (slot >= perRound) return undefined
+  // A format asks its script, in order
+  if (setup.format) {
+    const x = questionByNumber(FORMATS[setup.format].script[slot] ?? '')
+    return x && { question: x, asked: x.q }
+  }
   const { pool, own, toppedUp } = interviewPool(setup, role, lists)
   const used = new Set(
     m.rounds.flatMap((r) => r.answers.map((a) => questionByNumber(a.number)?.id ?? '')),
@@ -337,7 +378,13 @@ export function startMock(setup: MockSetup, role: Role, lists: Lists): MockInter
   const first = nextQuestion(m, role, lists)
   const opening = roundOpening(m, 0)
   m.rounds[0].turns.push({ from: 'coach', text: first ? `${opening} ${first.asked}` : opening })
-  if (first) m.current = { number: first.question.number, asked: first.asked, followUp: false }
+  if (first)
+    m.current = {
+      number: first.question.number,
+      asked: first.asked,
+      followUp: false,
+      at: startedAt,
+    }
   return m
 }
 

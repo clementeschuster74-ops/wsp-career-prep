@@ -3,6 +3,7 @@ import { bandLabel } from '@/data/questionMeta'
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { outOf10, scoreAnswer, verdictOf } from '@/data/drill'
 import {
+  answerSeconds,
   average,
   INTERVIEWERS,
   nextQuestion,
@@ -78,6 +79,17 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
   const answered = m.rounds[round].answers.length
   const between = !m.current && answered >= perRound && round < rounds - 1
 
+  // The answer clock counts from when the question was asked, or from when the student came back
+  // to the screen, whichever is later: time spent elsewhere isn't time spent answering.
+  const limit = answerSeconds(setup)
+  const [since, setSince] = useState(() => Date.now())
+  const [seen, setSeen] = useState(active)
+  if (seen !== active) {
+    setSeen(active)
+    if (active) setSince(Date.now())
+  }
+  const askedAt = Math.max(m.current?.at ?? since, since)
+
   const [draft, setDraft] = useComposerDraft(`mock:${m.id}`)
   const [busy, setBusy] = useState(false)
   const speech = useSpeech()
@@ -147,7 +159,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
     const r = next.rounds.length - 1
     const q = nextQuestion(next, role, lists)
     if (q && next.rounds[r].answers.length < perRound) {
-      next.current = { number: q.question.number, asked: q.asked, followUp: false }
+      next.current = { number: q.question.number, asked: q.asked, followUp: false, at: Date.now() }
       next.rounds[r].turns.push({
         from: 'coach',
         text: closing ? `${closing} ${q.asked}` : q.asked,
@@ -167,7 +179,13 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
     const summary = answers.length
       ? await aiInterviewSummary(
           role,
-          answers.map((a) => ({ q: a.asked, score: a.score, takeaway: a.takeaway })),
+          answers.map((a) => ({
+            q: a.asked,
+            score: a.score,
+            takeaway: a.takeaway,
+            delivery: a.delivery,
+          })),
+          setup.format,
         )
       : null
     if (valid()) save({ ...mockById(next.id)!, done: true, summary: summary ?? undefined })
@@ -197,11 +215,18 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
       if (m.current.followUp) {
         // The follow-up answer counts too: the question is scored on both answers together, and
         // only ever goes up.
-        const ai = await aiInterviewFollowUp(role, x, { last, history, answer: text }, valid)
+        const ai = await aiInterviewFollowUp(
+          role,
+          x,
+          { last, history, answer: text, format: setup.format },
+          valid,
+        )
         if (!valid()) return
         const prior = r.answers.at(-1)!
-        if (ai && ai.results.length === must.length && outOf10(ai.results) > prior.score) {
-          prior.score = outOf10(ai.results)
+        // The first answer's delivery still caps the question
+        const rescored = ai && outOf10(ai.results, false, prior.delivery)
+        if (ai && ai.results.length === must.length && rescored! > prior.score) {
+          prior.score = rescored!
           prior.takeaway = ai.takeaway
           recordDrill(
             x.id,
@@ -209,6 +234,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
               verdict: verdictOf(ai.results.map((result) => ({ result }))),
               points: ai.results,
               takeaway: ai.takeaway || undefined,
+              delivery: prior.delivery,
             },
             m.current.asked,
           )
@@ -219,16 +245,32 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
           ai?.reply || (last ? 'Great, that’s everything I had.' : 'Okay.'),
         )
       }
+      // The interviewer presses with follow-ups at Advanced, and at Adaptive once past the easy
+      // questions; the resume walkthrough always gets one.
       const followUps =
         setup.difficulty === 'advanced' ||
-        (setup.difficulty === 'adaptive' && next.target === 'hard')
-      const ai = await aiInterviewAnswer(role, x, { followUps, last, history, answer: text }, valid)
+        (setup.difficulty === 'adaptive' && next.target !== 'easy') ||
+        setup.format === 'resume-story'
+      // Ran long: well past the time an answer should take (by the clock when spoken, by length
+      // when typed, at about 150 words a minute).
+      const seconds = (Date.now() - askedAt) / 1000
+      const words = text.split(/\s+/).length
+      const long = view === 'voice' ? seconds > limit * 1.5 : words > (limit / 60) * 150 * 1.4
+      const ai = await aiInterviewAnswer(
+        role,
+        x,
+        { followUps, last, history, answer: text, format: setup.format, ...(long ? { long } : {}) },
+        valid,
+      )
       if (!valid()) return
       const points =
         ai && ai.results.length === must.length
           ? ai.results
           : scoreAnswer(x, text).points.map((p) => p.result)
-      const score = outOf10(points)
+      // Nailed It takes a well-built answer here too, as in drills; a reply without a delivery
+      // verdict still scores on content
+      const delivery = long ? 'fail' : ai?.delivery
+      const score = outOf10(points, false, delivery)
       // Saved like a drill, so scores, coverage and weak spots update
       recordDrill(
         x.id,
@@ -236,6 +278,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
           verdict: verdictOf(points.map((result) => ({ result }))),
           points,
           takeaway: ai?.takeaway || undefined,
+          delivery,
         },
         m.current.asked,
       )
@@ -244,9 +287,10 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
         asked: m.current.asked,
         score,
         takeaway: ai?.takeaway ?? '',
+        ...(delivery ? { delivery } : {}),
       })
       if (ai?.follow_up) {
-        next.current = { ...m.current, followUp: true }
+        next.current = { ...m.current, followUp: true, at: Date.now() }
         r.turns.push({ from: 'coach', text: ai.follow_up })
         return save(next)
       }
@@ -270,7 +314,8 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
     const q = nextQuestion(next, role, lists)
     const opening = roundOpening(next, next.rounds.length - 1)
     next.rounds.at(-1)!.turns.push({ from: 'coach', text: q ? `${opening} ${q.asked}` : opening })
-    if (q) next.current = { number: q.question.number, asked: q.asked, followUp: false }
+    if (q)
+      next.current = { number: q.question.number, asked: q.asked, followUp: false, at: Date.now() }
     save(next)
   }
 
@@ -294,6 +339,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
     <div className="mock-stage mx-auto flex min-h-0 max-w-[820px] flex-col pt-3">
       <Breadcrumb mode="mock" current={setupLine(setup)}>
         <div className="ml-auto flex shrink-0 items-center gap-1">
+          {m.current && !busy && active && <AnswerClock since={askedAt} limit={limit} />}
           <span className="mr-2 text-[12.5px] text-muted tabular-nums">
             {rounds > 1 && `Round ${round + 1} of ${rounds} · `}
             {Math.min(done + (m.current && !m.current.followUp ? 1 : 0), total)} of {total}
@@ -406,6 +452,35 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
         </>
       )}
     </div>
+  )
+}
+
+// How long this answer has taken against how long it should: grey, amber past three quarters, red
+// past the limit, where the interviewer cuts in.
+function AnswerClock({ since, limit }: { since: number; limit: number }) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(t)
+  }, [])
+  const elapsed = Math.max(0, Math.round((now - since) / 1000))
+  const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+  return (
+    <span
+      role="timer"
+      aria-label="Time on this answer"
+      title={`Aim for about ${limit % 60 ? `${limit} seconds` : `${limit / 60} minutes`}`}
+      className={cn(
+        'mr-3 text-[12.5px] font-medium tabular-nums',
+        elapsed > limit
+          ? 'text-level-hard'
+          : elapsed > limit * 0.75
+            ? 'text-level-medium'
+            : 'text-muted',
+      )}
+    >
+      {clock(elapsed)} / {clock(limit)}
+    </span>
   )
 }
 
@@ -527,9 +602,9 @@ function Results({ m, onNew }: { m: MockInterview; onNew: () => void }) {
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14px] text-ink">{a.asked}</span>
-                    {a.takeaway && (
+                    {(a.takeaway || a.delivery === 'fail') && (
                       <span className="mt-0.5 block text-[12.5px] text-card-body">
-                        {a.takeaway}
+                        {a.takeaway || 'Poorly built: lead with the answer and keep it tight.'}
                       </span>
                     )}
                   </span>

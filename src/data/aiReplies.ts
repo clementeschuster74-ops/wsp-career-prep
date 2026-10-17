@@ -74,12 +74,17 @@ export const interviewSummaryReply = object({
 export const interviewFollowUpReply = (count: number) =>
   object({ results: results(count), takeaway: string, reply: string })
 export const interviewAnswerReply = (count: number) =>
-  object({
-    results: results(count),
-    takeaway: string,
-    follow_up: string,
-    reply: string,
-  })
+  object(
+    {
+      results: results(count),
+      takeaway: string,
+      // Asked for, but a reply without it still scores on content, as in a drill.
+      delivery: choice(['pass', 'fail']),
+      follow_up: string,
+      reply: string,
+    },
+    ['delivery'],
+  )
 export const coordinatorReply = (roles: string[], topics: string[]) => {
   const unchanged = (values: string[]) => choice([...values, 'unchanged'])
   return object({

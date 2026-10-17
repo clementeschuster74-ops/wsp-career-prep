@@ -12,7 +12,14 @@ import type { Question, QuestionInfo } from '@/data/questionMeta'
 // when AI isn't available, so the interview falls back to rule-based scoring and plain lines.
 
 type Turn = { from: 'coach' | 'student'; text: string }
-const payload = (x: Question) => ({ q: x.q, a: x.a, keyPoints: x.keyPoints ?? [] })
+// The question and its answer framework, to judge delivery against.
+const payload = (x: Question) => ({
+  q: x.q,
+  a: x.a,
+  keyPoints: x.keyPoints ?? [],
+  ...(x.framework?.length ? { framework: x.framework } : {}),
+})
+export type Format = 'coffee-chat' | 'resume-story'
 
 const post = <T>(body: unknown, valid: (value: unknown) => boolean, signal?: AbortSignal) =>
   aiPost<T>('/api/interview', body, 30_000, valid, signal)
@@ -22,7 +29,15 @@ const count = (x: Question) => (x.keyPoints ?? []).filter((p) => !/^Watch out:/i
 export const aiInterviewAnswer = (
   role: string,
   x: Question | QuestionInfo,
-  turn: { followUps: boolean; last: boolean; history: Turn[]; answer: string },
+  turn: {
+    followUps: boolean
+    last: boolean
+    history: Turn[]
+    answer: string
+    format?: Format
+    // The answer ran well past the time it should take: the interviewer cuts in.
+    long?: boolean
+  },
   allowed?: () => boolean,
 ) =>
   withAnswer(
@@ -32,6 +47,7 @@ export const aiInterviewAnswer = (
       post<{
         results: ('hit' | 'partial' | 'missed')[]
         takeaway: string
+        delivery?: 'pass' | 'fail'
         follow_up: string
         reply: string
       }>(
@@ -45,7 +61,7 @@ export const aiInterviewAnswer = (
 export const aiInterviewFollowUp = (
   role: string,
   x: Question | QuestionInfo,
-  turn: { last: boolean; history: Turn[]; answer: string },
+  turn: { last: boolean; history: Turn[]; answer: string; format?: Format },
   allowed?: () => boolean,
 ) =>
   withAnswer(
@@ -67,13 +83,15 @@ export const aiInterviewFollowUp = (
 
 export const aiInterviewSummary = (
   role: string,
-  answers: { q: string; score: number; takeaway: string }[],
+  answers: { q: string; score: number; takeaway: string; delivery?: 'pass' | 'fail' }[],
+  format?: Format,
 ) =>
   post<{ overall: string; strengths: string[]; improve: string[] }>(
     {
       kind: 'summary',
       role,
       answers,
+      ...(format ? { format } : {}),
     },
     (value) => validReply(interviewSummaryReply, value),
   )

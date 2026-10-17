@@ -1,8 +1,8 @@
 import type { Chapter, Role } from './curriculum'
 import type { MockSetup } from './mock'
 
-// The mock interviews suggested for each role: real recruiting experiences (a first round, a
-// technical screen, a deal walkthrough), not knowledge domains. The role is the career being
+// The mock interviews suggested for each role: real recruiting experiences (a coffee chat, a first
+// round, a technical screen, a deal walkthrough), not knowledge domains. The role is the career being
 // prepared for and is shown once at the top of the page, so titles don't repeat it. Each draws its
 // questions from the Question Bank's topics underneath. The first few are the headline set; the
 // rest sit under "More interviews".
@@ -16,6 +16,23 @@ export type CatalogInterview = {
   setup: Partial<MockSetup>
   // Under "More interviews".
   more?: true
+}
+
+// Every role starts with the two light formats: a networking call, and the resume walkthrough.
+const coffeeChat: CatalogInterview = {
+  id: 'coffee-chat',
+  title: 'Coffee chat',
+  time: '10 min',
+  detail:
+    'A casual networking call with an analyst: your story, why the firm, and the questions you ask them.',
+  setup: { mix: 'behavioral', format: 'coffee-chat', count: 4, difficulty: 'standard' },
+}
+const resumeStory: CatalogInterview = {
+  id: 'resume-story',
+  title: 'Resume story',
+  time: '5 min',
+  detail: 'The “walk me through your resume” answer on its own, timed, with a follow-up.',
+  setup: { mix: 'behavioral', format: 'resume-story', count: 1, difficulty: 'standard' },
 }
 
 const ACC: Chapter = 'Accounting'
@@ -68,6 +85,8 @@ const topic = (
 
 const CATALOG: Record<Role, CatalogInterview[]> = {
   'Investment Banking': [
+    coffeeChat,
+    resumeStory,
     firstRound(
       'A realistic first-round mix of fit, accounting, valuation and core technical questions.',
     ),
@@ -156,6 +175,8 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     ),
   ],
   'Private Equity': [
+    coffeeChat,
+    resumeStory,
     firstRound('LBO fundamentals, deal experience, investment judgment and fit.', [LBO, IND, BEH]),
     topic(
       'lbo-technical',
@@ -198,6 +219,8 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     },
   ],
   Restructuring: [
+    coffeeChat,
+    resumeStory,
     firstRound('A realistic first-round mix of fit, accounting, capital structure and valuation.'),
     topic(
       'rx-technical',
@@ -236,6 +259,8 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     behavioral('Why restructuring, your story, teamwork and judgment under pressure.'),
   ],
   'Hedge Fund / Equity Research': [
+    coffeeChat,
+    resumeStory,
     topic(
       'stock-pitch',
       'Stock pitch',
@@ -273,6 +298,8 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     behavioral('Why investing, how you think about stocks, your story and fit.'),
   ],
   'Corporate FP&A': [
+    coffeeChat,
+    resumeStory,
     firstRound('A realistic first-round mix of fit, accounting, modeling and corporate finance.'),
     topic(
       'accounting',
@@ -301,6 +328,8 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     behavioral('Why FP&A, working with the business, your story and fit.'),
   ],
   'Sales & Trading': [
+    coffeeChat,
+    resumeStory,
     firstRound('A realistic first-round mix of fit, markets and quick math.', [CF, BT, BEH]),
     topic(
       'markets',

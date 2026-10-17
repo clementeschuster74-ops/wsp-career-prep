@@ -7,6 +7,7 @@ import {
   BEHAVIORAL,
   DEFAULT_SETUP,
   DIFFICULTIES,
+  FORMATS,
   LENGTHS,
   MAX_COUNT,
   shapeOf,
@@ -92,6 +93,18 @@ const SOURCE_LABEL: Record<Source, string> = {
   'not-tried': 'Not tried yet',
 }
 
+// A Coffee chat or Resume story is a fixed script, and a suggested interview's card remembers its
+// result: change any setting and it's a standard interview of your own.
+const edited = (s: MockSetup, was: MockSetup) => {
+  const shape = (x: MockSetup) =>
+    JSON.stringify([x.mix, x.topics, x.difficulty, x.length, x.source, x.count, x.whole])
+  if (shape(s) === shape(was)) return s
+  const own = { ...s }
+  delete own.format
+  delete own.from
+  return own
+}
+
 const technicalTopics = (role: Role) => chaptersFor(role).filter((c) => c !== BEHAVIORAL)
 
 // The next thing to ask: the first setting not decided yet, then the confirmation.
@@ -121,11 +134,15 @@ function confirmation(setup: MockSetup, role: Role, available: number | null) {
 // A suggested interview's opening line: what it is in its own words, and how long and how hard.
 function pickedLine(x: Suggestion, role: Role, available: number | null) {
   const n = x.setup.count ?? shapeOf(x.setup).perRound
-  const size = x.setup.whole ? `all ${n}` : `about ${n}`
+  const size = x.setup.whole ? `all ${n}` : x.setup.format ? `${n}` : `about ${n}`
+  // A format runs a fixed script at a set pace, so it has no difficulty to name
+  const pace = x.setup.format
+    ? `, about ${FORMATS[x.setup.format].seconds} seconds an answer`
+    : ` at ${DIFFICULTIES[x.setup.difficulty].label.toLowerCase()} difficulty`
   return [
     `Here’s your interview: ${x.title}. ${x.detail}`,
     x.note,
-    `It’s ${size} ${n === 1 ? 'question' : 'questions'} (${x.time}) at ${DIFFICULTIES[x.setup.difficulty].label.toLowerCase()} difficulty.${topUp(x.setup, role, available)}`,
+    `It’s ${size} ${n === 1 ? 'question' : 'questions'} (${x.time})${pace}.${topUp(x.setup, role, available)}`,
     FEEDBACK,
   ]
     .filter(Boolean)
@@ -269,7 +286,7 @@ export function MockCoordinator({
     line: string,
     opts: { role?: Role; targeting?: boolean; answer: SetupTurn },
   ) => {
-    const s = { ...setup, ...patch }
+    const s = edited({ ...setup, ...patch }, setup)
     const r = opts.role ?? role
     const t = opts.targeting ?? targeting
     const f = new Set(filled)
@@ -456,6 +473,10 @@ export function MockCoordinator({
     if (s.source !== 'all' && ai.all_of_list) {
       s.count = Math.min(count(s.source, r), MAX_COUNT)
       s.whole = true
+    }
+    if (edited(s, setup) !== s) {
+      delete s.format
+      delete s.from
     }
     if (open === 'role' && !f.has('role')) f.add('role')
     setRole(r)
