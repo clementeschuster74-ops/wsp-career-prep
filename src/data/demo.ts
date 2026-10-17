@@ -178,5 +178,7 @@ export function loadDemoProgress(role: Role) {
     mine: {},
     sets: {},
     log: [],
+    badges: {},
+    games: {},
   })
 }
