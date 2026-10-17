@@ -1,23 +1,35 @@
 import { useId, useRef, useState } from 'react'
 import { DialogCard } from '@/components/shared/Modal'
-import { numberOf, type Question } from '@/data/questions'
+import { numberOf } from '@/data/questionCatalog'
+import type { Question } from '@/data/questionMeta'
 import { cn } from '@/lib/utils'
 import { brandButton, primaryButton, quietButton } from '@/components/shared/buttons'
-// The question catalog the Coach's report service checks reports against (the Coach is built from
-// the same questions, so it's the version its server expects).
+// The question catalog a question report names, as the Coach's own Flag does (the Coach is built
+// from the same questions).
 import { catalogVersion } from '../../../runtime/coach/src/data/questionBankCatalog.lock.json'
 
-// "Report a problem" on a question goes to the Coach runtime's question-reports endpoint, through the
-// workspace gateway, in the same shape the Coach's own Flag sends. Its reasons are the Coach's.
-const REASONS = [
-  ['incorrect', 'Incorrect answer'],
-  ['unclear', 'Unclear explanation'],
-  ['typo', 'Typo or formatting'],
-  ['other', 'Something else'],
-] as const
-type Reason = (typeof REASONS)[number][0]
-const MAX_NOTE = 500
-const ENDPOINT = '/coach-api/question-reports'
+// "Report a problem" goes to the workspace gateway, which keeps every report for the owner
+// (resume-builder/reports.py). On a question card it's about that question; from the profile menu
+// it's about anything else in the app, sent with the page it came from. Both use the shape the
+// Coach's own Flag sends, and the gateway checks the reasons.
+const REASONS = {
+  question: [
+    ['incorrect', 'Incorrect answer'],
+    ['unclear', 'Unclear wording or explanation'],
+    ['typo', 'Typo or broken formatting'],
+    ['classification', 'Wrong topic or difficulty'],
+    ['other', 'Something else'],
+  ],
+  app: [
+    ['bug', 'Something’s broken'],
+    ['confusing', 'Something’s confusing'],
+    ['suggestion', 'A suggestion'],
+    ['other', 'Something else'],
+  ],
+} as const
+type Reason = (typeof REASONS)[keyof typeof REASONS][number][0]
+const MAX_NOTE = 1000
+const ENDPOINT = '/api/reports'
 const PSEUDONYM_KEY = 'wsp-report-pseudonym'
 
 // A random ID for this browser, so the service can tell repeat reports apart without knowing who
@@ -39,7 +51,7 @@ type ReportResult = 'sent' | 'unavailable' | 'rate-limited' | 'rejected' | 'netw
 // Sends one report and says how it went. Only the service's own "accepted" (or "already have it")
 // counts as sent; anything else is a failure, never a quiet success.
 async function sendReport(
-  question: Question,
+  question: Question | undefined,
   reason: Reason,
   details: string,
   id: string,
@@ -57,9 +69,13 @@ async function sendReport(
         protocolVersion: 1,
         report: {
           clientSubmissionId: id,
-          targetType: 'question',
-          targetId: question.number,
-          reportCatalogVersion: catalogVersion,
+          ...(question
+            ? {
+                targetType: 'question',
+                targetId: question.number,
+                reportCatalogVersion: catalogVersion,
+              }
+            : { targetType: 'app', targetId: location.pathname }),
           reason,
           details,
           clientCreatedAt: new Date().toISOString(),
@@ -93,8 +109,9 @@ const FAILED: Record<Exclude<ReportResult, 'sent'>, string> = {
   network: 'Check your connection and try again.',
 }
 
-// A small form: what's wrong, an optional note, Send. It says plainly whether the report went.
-export function ReportDialog({ question, onClose }: { question: Question; onClose: () => void }) {
+// A small form: what's wrong, a note (optional for a question, needed otherwise), Send. It says
+// plainly whether the report went.
+export function ReportDialog({ question, onClose }: { question?: Question; onClose: () => void }) {
   const [reason, setReason] = useState<Reason | null>(null)
   const [note, setNote] = useState('')
   const [state, setState] = useState<'idle' | 'sending' | ReportResult>('idle')
@@ -102,18 +119,24 @@ export function ReportDialog({ question, onClose }: { question: Question; onClos
   const submission = useRef<{ key: string; id: string } | null>(null)
   const noteId = useId()
   const hintId = useId()
-  const id = numberOf(question)
+  const id = question && numberOf(question)
 
   return (
-    <DialogCard title={`Report a problem with ${id}`} width={440} onClose={onClose}>
+    <DialogCard
+      title={id ? `Report a problem with ${id}` : 'Report a problem'}
+      width={440}
+      onClose={onClose}
+    >
       {state === 'sent' ? (
         <>
           <p role="status" className="mt-2 text-[14px] leading-relaxed text-ink">
-            Report sent. Thanks for flagging {id}.
+            Report sent. {id ? `Thanks for flagging ${id}.` : 'Thanks for letting us know.'}
           </p>
           <div className="mt-5 flex justify-end">
+            {/* Send is gone, so focus moves here rather than falling out of the dialog */}
             <button
               type="button"
+              autoFocus
               data-close
               className={cn(primaryButton, 'min-h-11 px-5 text-[14px]')}
             >
@@ -137,7 +160,7 @@ export function ReportDialog({ question, onClose }: { question: Question; onClos
           <fieldset>
             <legend className="text-[13px] font-semibold text-ink-strong">What’s wrong?</legend>
             <div className="mt-1.5">
-              {REASONS.map(([value, label]) => (
+              {REASONS[question ? 'question' : 'app'].map(([value, label]) => (
                 <label
                   key={value}
                   className="-mx-2 flex min-h-11 cursor-pointer items-center gap-3 rounded-lg px-2 text-[14px] text-ink hover:bg-row"
@@ -157,11 +180,18 @@ export function ReportDialog({ question, onClose }: { question: Question; onClos
             </div>
           </fieldset>
           <label htmlFor={noteId} className="mt-4 block text-[13px] font-semibold text-ink-strong">
-            Note <span className="font-normal text-muted">(optional)</span>
+            {question ? (
+              <>
+                Note <span className="font-normal text-muted">(optional)</span>
+              </>
+            ) : (
+              'What happened?'
+            )}
           </label>
           <textarea
             id={noteId}
             value={note}
+            required={!question}
             maxLength={MAX_NOTE}
             rows={3}
             aria-describedby={hintId}

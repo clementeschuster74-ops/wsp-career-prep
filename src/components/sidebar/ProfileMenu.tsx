@@ -2,6 +2,7 @@ import {
   CalendarClock,
   CalendarDays,
   ChevronUp,
+  Flag,
   GraduationCap,
   Moon,
   Sun,
@@ -10,6 +11,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
+import { ReportDialog } from '@/components/questions/ReportProblem'
 import { ROLES, type Role } from '@/data/curriculum'
 import { useDismiss } from '@/lib/dismiss'
 import { interviewLine, useGoals } from '@/lib/goals'
@@ -22,12 +24,14 @@ import { cn } from '@/lib/utils'
 // The student at the foot of the sidebar: their initials, name and role. It opens a card above it,
 // as wide as the sidebar (on phones, the whole screen, with its own Close), with what they're preparing for (the role, and the interview once it's set
 // on Progress), when they joined and their school, the role
-// to switch to (the app's one role setting, as on Progress), and the theme.
+// to switch to (the app's one role setting, as on Progress), the theme, and Report a problem (about
+// anything in the app; a question's own is on its card), whose dialog opens over the card.
 export function ProfileMenu() {
   const role = useRole()
   const goals = useGoals()
   const name = useStudentName()
   const [open, setOpen] = useState(false)
+  const [reporting, setReporting] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const buttonRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
@@ -126,8 +130,19 @@ export function ProfileMenu() {
             </span>
             <ThemeSwitch />
           </div>
+          <div className="profile-card-section">
+            <button type="button" className="profile-action" onClick={() => setReporting(true)}>
+              <Flag
+                aria-hidden="true"
+                className="size-4 shrink-0 text-icon-muted"
+                strokeWidth={1.75}
+              />
+              Report a problem
+            </button>
+          </div>
         </div>
       )}
+      {reporting && <ReportDialog onClose={() => setReporting(false)} />}
     </div>
   )
 }
