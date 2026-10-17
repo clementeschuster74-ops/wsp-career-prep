@@ -12,6 +12,22 @@ and content; our version wins on UX flow and the design system.**
 There is no shared Git history, so nothing is `git merge`d: every feature is rebuilt in our UI.
 Scott's superseded commits need no port; only the final behaviour at `c1e105b` matters.
 
+## Status (2026-10-17)
+
+Built on `unified-merge` and checked step by step; nothing is on `career-workspace-release` or live yet.
+
+- **Done:** M1 content (1,852 questions; the 252 merged ones remapped through
+  `src/data/merged.json`), M2 ratings and readiness, M3 AI practice feedback, MP palette, MV voice
+  fixes, M4 data (the Core / Depth / Redo Shaky sets, sealed-drill addresses, hidden never-asked
+  questions with "Show Them", multi-select filters), M5 Home, M6 mock interviews, M7 badges and
+  games, M8 History, and the student model (a step beyond this plan, in "Later" below).
+- **In progress elsewhere:** the Drills tab and sealed-drill UI, the Brain Teasers tab, rounded
+  rows, the fixed question card and the note panel.
+- **Left:** M9 final check (this docs pass, then the final rebuild, `npm run check` and the
+  integrated pass); live AI QA (`npm run qa` before and after, live DeepSeek calls, needs your OK);
+  a real-microphone and iPhone voice check (MV); closing the live site (M0.3, a production change,
+  needs your OK); and the merge into `career-workspace-release` (needs your yes).
+
 ## Where the work happens (nothing existing is touched)
 
 - **Branch `unified-merge`**, cut from `career-workspace-release` at `9381912`, is the new merged
@@ -83,7 +99,7 @@ Scott's superseded commits need no port; only the final behaviour at `c1e105b` m
 
 ## Decisions
 
-Decided by you on 2026-10-16 (D), or adopted by default from the recommendation (R; say if not).
+Decided by you on 2026-10-16 or 2026-10-17 (D), or adopted by default from the recommendation (R; say if not).
 
 | #   | Decision                        | Outcome                                                                                                                                                                                                                                                                                                                                                                                                  |
 | --- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -101,6 +117,10 @@ Decided by you on 2026-10-16 (D), or adopted by default from the recommendation 
 | N12 | Who picks the next step (D)     | **The AI keeps picking it** (`/api/plan/next`, DeepSeek), now from the current stage's unfinished path items; Scott's rule (first unfinished item) is the fallback with no key or a failed reply.                                                                                                                                                                                                        |
 | N14 | The AI study plan (D)           | **Kept; it is crucial.** The path says what readiness takes; the AI week plan schedules it toward the interview date. The plan stays the seed of the later student model (Later, below).                                                                                                                                                                                                                 |
 | N13 | Voice (D)                       | **Fix the glitches and polish it; the orb takes the new palette** (MV).                                                                                                                                                                                                                                                                                                                                  |
+| N15 | Home layout (D, 2026-10-17)     | **A one-screen dashboard, not path-first** ("a screen that without sliding you can see everything"): streak, this week, your level and achievements across the top, then Up next, four numbers and the path as a strip; weak spots, mocks, trend and topics below. Stages and checklists move to Your path (`/home/path`). Supersedes N2's order.                                                        |
+| N16 | Design rules (D, 2026-10-17)    | Prep Cyan is the brand, green only for progress marks; no skeleton loaders; a question card keeps one fixed frame in every state; one icon per concept; repeat patterns; dense layouts; rounded rows; bands, not numbers (a mock's average excepted). Written as rules in `DESIGN.md`.                                                                                                                   |
+| N17 | Student model (R)               | One compact picture of the student (bands, counts, dates, never scores), built in the browser and sent with every AI turn, the Coach's context included. It tailors replies only. No server store or accounts. The first step of "Later" below.                                                                                                                                                          |
+| N18 | Study tutor offline (R)         | No canned stock replies: when the AI can't be reached the tutor says so.                                                                                                                                                                                                                                                                                                                                 |
 
 ## Workstreams
 
@@ -260,17 +280,20 @@ the fit-to-room rows and flyouts (F02). Check: `Sidebar.test`; sidebar never scr
 
 The goal after this merge: one AI with a constant representation of each student (attempts, concept
 evidence, bands, mocks, plan, resume and target firms) that tailors which questions come up more
-often and recommends courses. This merge must not block it:
+often and recommends courses. This merge must not block it. **First step built (N17):** the student
+model (`src/data/learner.ts`, `server/learner.ts`) is built in the browser from saved progress and
+sent with every AI turn. It tailors replies and never changes scoring or question order. Still to
+do: use it to weight which questions come up and to recommend courses. Guardrails for that work:
 
 - keep every signal it needs in the validated progress store (attempts with `delivery`, concept
   evidence, mock answers, the plan), keyed by stable question ids through `merged.json`;
-- keep one owner for "what to practise next" (`/api/plan/next` and the plan), so the student model
-  later replaces its inputs, not its callers;
+- keep one owner for "what to practise next" (`/api/plan/next` and the plan), which now already
+  reads the student model, so later work changes its inputs, not its callers;
 - question order inside sealed drills stays a pure function (`drillOrder.ts`), so a later weighting
   can be passed in.
 
 Where the student model lives (browser only today, or a server store with sign-in) is the first
-decision of that work; per-person sign-in (M0.3 b) is its prerequisite.
+decision of the rest of that work; per-person sign-in (M0.3 b) is its prerequisite.
 
 ## Order
 
