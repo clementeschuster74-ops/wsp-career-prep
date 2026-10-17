@@ -133,13 +133,13 @@ test('clicking a card opens its coaching session, and back returns to the page',
   expect(screen.queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument()
   expect(screen.getByText(/why do you think they prefer it over net income/)).toBeInTheDocument()
 
-  // Send is off until there's text; Enter sends and the coach answers
+  // Send is off until there's text; Enter sends, and with no AI here the tutor says so
   const input = screen.getByRole('textbox', { name: 'Your response' })
   expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
   await user.type(input, 'It shows operating performance{Enter}')
   expect(screen.getByText('It shows operating performance')).toBeInTheDocument()
   expect(
-    await screen.findByText(/walk me through a quick example/, {}, { timeout: 2000 }),
+    await screen.findByText(/can't reach the AI tutor/, {}, { timeout: 2000 }),
   ).toBeInTheDocument()
 
   // Back goes to the AI Coach start screen, on Sessions with Study picked

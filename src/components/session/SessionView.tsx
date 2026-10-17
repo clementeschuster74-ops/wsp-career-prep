@@ -15,7 +15,7 @@ import {
 import { currentUrl, historyState, navigate } from '@/lib/router'
 import { conceptItem, syllabusFor } from '@/data/syllabus'
 import {
-  coachReply,
+  TUTOR_OFFLINE,
   findLesson,
   message,
   openSession,
@@ -178,7 +178,6 @@ export function SessionView({
   const [picking, setPicking] = useState(false)
   const [attached, setAttached] = useState<Attached | null>(null)
   const [notice, setNotice] = useState('')
-  const turn = useRef(0)
   const endRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const speech = useSpeech()
@@ -394,8 +393,7 @@ export function SessionView({
     setTyping(true)
     try {
       const reply =
-        (await tutor(history, text, sent, files, context, fresh).catch(() => null)) ??
-        coachReply(turn.current++)
+        (await tutor(history, text, sent, files, context, fresh).catch(() => null)) ?? TUTOR_OFFLINE
       if (lifetime.current?.signal.aborted || !valid()) return ''
       setMessages((m) => [...m, message('coach', reply)])
       return reply
