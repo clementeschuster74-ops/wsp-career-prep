@@ -128,6 +128,8 @@ export type MockAnswer = {
   asked: string
   score: number
   takeaway: string
+  // How the answer was built, when the interviewer judged it.
+  delivery?: Delivery
 }
 // A turn in the setup conversation: the student, the coordinator (a line, then its question in
 // bold, then a note), or a question they answered from its options.
@@ -139,14 +141,24 @@ export type SetupTurn =
 export type MockInterview = {
   id: string
   role: string
-  setup: { mix: string; topics: string[]; source: string; difficulty: string; length: string }
+  setup: {
+    mix: string
+    topics: string[]
+    source: string
+    difficulty: string
+    length: string
+    // A Coffee chat or Resume story (see mock.ts FORMATS), and the suggested interview it began as.
+    format?: string
+    from?: string
+  }
   // How it was set up: the coordinator's conversation, shown above the interview.
   setupTurns?: SetupTurn[]
   startedAt: number
   updatedAt: number
   done: boolean
   // The question being asked now (and whether its follow-up is out), and the difficulty aimed for.
-  current?: { number: string; asked: string; followUp: boolean }
+  // `at`: when it was asked, for the answer clock.
+  current?: { number: string; asked: string; followUp: boolean; at?: number }
   target: string
   rounds: { turns: { from: 'coach' | 'student'; text: string }[]; answers: MockAnswer[] }[]
   summary?: { overall: string; strengths: string[]; improve: string[] }
@@ -322,10 +334,17 @@ const mock = (raw: unknown): raw is MockInterview => {
     // Stored mock setup strings include legacy values such as difficulty 'mixed'.
     ['mix', 'source', 'difficulty', 'length'].every((k) => string(setup[k])) &&
     strings(setup.topics) &&
+    optional(setup.format, (v) => v === 'coffee-chat' || v === 'resume-story') &&
+    optional(setup.from, string) &&
     optional(x.setupTurns, (v) => list(v, setupTurn)) &&
     optional(x.current, (v) => {
       const c = record(v)
-      return string(c.number) && string(c.asked) && typeof c.followUp === 'boolean'
+      return (
+        string(c.number) &&
+        string(c.asked) &&
+        typeof c.followUp === 'boolean' &&
+        optional(c.at, number)
+      )
     }) &&
     list(x.rounds, (v) => {
       const r = record(v)
@@ -339,7 +358,8 @@ const mock = (raw: unknown): raw is MockInterview => {
             number(a.score) &&
             a.score >= 0 &&
             a.score <= 10 &&
-            string(a.takeaway)
+            string(a.takeaway) &&
+            optional(a.delivery, (d) => d === 'pass' || d === 'fail')
           )
         })
       )
@@ -1093,15 +1113,21 @@ const MIX_NAME: Record<string, string> = {
   technical: 'Technical',
   behavioral: 'Behavioral & fit',
 }
+const FORMAT_NAME: Record<string, string> = {
+  'coffee-chat': 'Coffee chat',
+  'resume-story': 'Resume story',
+}
 const LENGTH_NAME: Record<string, string> = {
   quick: 'Quick round',
   interview: 'Standard length',
   superday: 'Superday',
 }
 export const mockTitle = (m: MockInterview) =>
-  m.setup.length === 'superday'
-    ? `Superday · ${MIX_NAME[m.setup.mix]}`
-    : `${m.setup.topics.length ? m.setup.topics.join(', ') : MIX_NAME[m.setup.mix]} · ${LENGTH_NAME[m.setup.length]}`
+  m.setup.format
+    ? FORMAT_NAME[m.setup.format]
+    : m.setup.length === 'superday'
+      ? `Superday · ${MIX_NAME[m.setup.mix]}`
+      : `${m.setup.topics.length ? m.setup.topics.join(', ') : MIX_NAME[m.setup.mix]} · ${LENGTH_NAME[m.setup.length]}`
 
 // A new conversation's id and start time.
 export const newConversation = () => ({

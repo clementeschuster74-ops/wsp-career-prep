@@ -57,7 +57,7 @@ function forYou(
       id: 'needs-work',
       title: 'Strengthen your weak areas',
       time: timeOf({ ...DEFAULT_SETUP, count: k }),
-      detail: 'Built around the topics where you’ve struggled most recently.',
+      detail: 'Built around your Shaky questions and the topics you’ve done worst on.',
       note: `You have ${plural(weak, 'Shaky question or one that tests a weak spot', 'Shaky questions or ones that test your weak spots')}. ${weak > k ? `I’ll pick ${k} of them.` : 'I’ll ask all of them.'}`,
       setup: { ...DEFAULT_SETUP, source: 'needs-work', count: k },
       group: 'for-you',
@@ -70,7 +70,7 @@ function forYou(
       id: 'tune-up',
       title: `${topics.map((t) => CHAPTER_SHORT[t]).join(' & ')} tune-up`,
       time: timeOf(setup),
-      detail: 'Recommended based on your recent drill performance.',
+      detail: `Your recent answers in ${topics.length > 1 ? 'these topics' : 'this topic'} are Shaky.`,
       setup,
       group: 'for-you',
     })
@@ -126,5 +126,9 @@ export function suggestionsFor(
     setup: { ...DEFAULT_SETUP, ...c.setup },
     group: c.more ? ('more' as const) : ('popular' as const),
   }))
-  return [...forYou(role, count, drills), ...catalog]
+  // Each remembers the card it came from, for the card's last result
+  return [...forYou(role, count, drills), ...catalog].map((x) => ({
+    ...x,
+    setup: { ...x.setup, from: x.id },
+  }))
 }

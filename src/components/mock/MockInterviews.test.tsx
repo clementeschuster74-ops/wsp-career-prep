@@ -1,14 +1,15 @@
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import {
   mockTitle,
   recordDrill,
+  saveMock,
   resetProgress,
   toggleStar,
   type MockInterview,
 } from '@/data/progress'
 import { questionByNumber } from '@/data/questions'
-import { setupLine, type MockSetup } from '@/data/mock'
+import { DEFAULT_SETUP, setupLine, startMock, type MockSetup } from '@/data/mock'
 import { openMockSetup } from '@/lib/coachMode'
 import { setRole, useRole } from '@/lib/role'
 import { MockHome } from './MockHome'
@@ -74,6 +75,91 @@ test('switching the role changes the catalog', () => {
   expect(screen.getByRole('button', { name: /^LBO technical/ })).toBeInTheDocument()
   expect(screen.getByRole('button', { name: /^Deal walkthrough/ })).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: /^Technical screen/ })).not.toBeInTheDocument()
+})
+
+test('Coffee chat and Resume story are cards for every role, with their own timing', () => {
+  for (const role of ['Investment Banking', 'Private Equity', 'Sales & Trading'] as const) {
+    setRole(role)
+    const { unmount } = render(<MockHome />)
+    expect(screen.getByRole('button', { name: /^Coffee chat/ })).toHaveTextContent(
+      '10 min · 4 questions',
+    )
+    expect(screen.getByRole('button', { name: /^Resume story/ })).toHaveTextContent(
+      '5 min · 1 question',
+    )
+    // Neither counts toward Ready, so no pass status
+    expect(screen.getByRole('button', { name: /^Coffee chat/ })).not.toHaveTextContent(/Pass/)
+    unmount()
+  }
+})
+
+test('each card shows its last result, and the three kinds that count show where their pass stands', () => {
+  const ib = 'Investment Banking'
+  const finish = (from: string, setup: Partial<MockSetup>, score: number, n: number) => {
+    const m = startMock({ ...DEFAULT_SETUP, ...setup, from }, ib, { drills: {}, starred: {} })
+    m.done = true
+    m.current = undefined
+    m.rounds[0].answers = Array.from({ length: n }, () => ({
+      number: 'ACC-5',
+      asked: 'q',
+      score,
+      takeaway: '',
+    }))
+    saveMock(m)
+  }
+  render(<MockHome />)
+  const text = (name: RegExp) => screen.getByRole('button', { name }).textContent
+  expect(text(/^Coffee chat/)).toContain('Not tried')
+  expect(text(/^Behavioral & fit/)).toContain('Not tried · Pass: Not yet')
+  cleanup()
+
+  finish('coffee-chat', { mix: 'behavioral', format: 'coffee-chat', count: 4 }, 10, 4)
+  finish('behavioral', { mix: 'behavioral', count: 8 }, 8, 8)
+  finish('first-round', { mix: 'full', count: 11 }, 3, 3)
+  render(<MockHome />)
+  // A format shows its band only; a behavioral mock passes when 75% are Almost There or better
+  expect(text(/^Coffee chat/)).toContain('Last: Nailed It')
+  expect(text(/^Coffee chat/)).not.toContain('Pass')
+  expect(text(/^Behavioral & fit/)).toContain('Last: Almost There · Passed')
+  // A Coffee chat never counted as the behavioral mock
+  expect(text(/^First round/)).toContain('Last: Shaky')
+  expect(text(/^Technical screen/)).toContain('Not tried · Pass: Not yet')
+})
+
+test('a Coffee chat opens at its confirmation, runs a fixed script, and any change makes it a standard interview', async () => {
+  const user = userEvent.setup()
+  const { rerender } = render(<MockHome />)
+  await user.click(screen.getByRole('button', { name: /^Coffee chat/ }))
+  rerender(<Page />)
+  expect(
+    thread().getByText(
+      /^Here’s your interview: Coffee chat\. .* It’s 4 questions \(10 min\), about 90 seconds an answer\./,
+    ),
+  ).toBeInTheDocument()
+  await user.click(card().getByRole('button', { name: 'Start interview' }))
+  const started = Object.values(JSON.parse(localStorage.getItem('question-progress') ?? '{}').mocks)
+  expect(started).toHaveLength(1)
+  const [chat] = started as MockInterview[]
+  expect(chat.setup).toMatchObject({ format: 'coffee-chat', from: 'coffee-chat', count: 4 })
+  expect(mockTitle(chat)).toBe('Coffee chat')
+  expect(chat.current).toMatchObject({ number: 'BEH-2' })
+})
+
+test('adjusting a Resume story drops the format and the card it came from', async () => {
+  const user = userEvent.setup()
+  const { rerender } = render(<MockHome />)
+  await user.click(screen.getByRole('button', { name: /^Resume story/ }))
+  rerender(<Page />)
+  await user.click(card().getByRole('button', { name: /^Adjust setup/ }))
+  await user.click(card().getByRole('button', { name: /^Difficulty/ }))
+  await user.click(card().getByRole('button', { name: /^Advanced/ }))
+  await user.click(card().getByRole('button', { name: 'Start interview' }))
+  const [m] = Object.values(
+    JSON.parse(localStorage.getItem('question-progress') ?? '{}').mocks,
+  ) as MockInterview[]
+  expect(m.setup.format).toBeUndefined()
+  expect(m.setup.from).toBeUndefined()
+  expect(m.setup.difficulty).toBe('advanced')
 })
 
 test('weak areas: low scores bring a weak-areas interview and a tune-up on the weakest topics', () => {

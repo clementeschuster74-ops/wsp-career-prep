@@ -583,3 +583,45 @@ test('work on a merged question moves to the question kept, once, from storage a
   p.restoreBackup(backup(stored))
   expect(p.currentProgress().drills).toEqual(moved.drills)
 })
+
+test('a mock with a format, its source card, an answer clock start and delivery loads; a bad format or delivery does not', async () => {
+  const mock = (patch: object = {}, answer: object = {}) => ({
+    id: 'm',
+    role: 'Investment Banking',
+    setup: {
+      mix: 'behavioral',
+      topics: [],
+      source: 'all',
+      difficulty: 'standard',
+      length: 'interview',
+      format: 'coffee-chat',
+      from: 'coffee-chat',
+    },
+    startedAt: 1,
+    updatedAt: 1,
+    done: false,
+    target: 'easy',
+    current: { number: 'BEH-2', asked: 'Q', followUp: false, at: 5 },
+    rounds: [
+      {
+        turns: [],
+        answers: [
+          { number: 'BEH-2', asked: 'Q', score: 9, takeaway: '', delivery: 'fail', ...answer },
+        ],
+      },
+    ],
+    ...patch,
+  })
+  const loaded = async (m: object) => {
+    vi.resetModules()
+    const p = await import('./progress')
+    p.restoreBackup(backup({ ...empty(), mocks: { m } }))
+    return p.currentProgress().mocks
+  }
+  expect(await loaded(mock())).toHaveProperty('m.setup.format', 'coffee-chat')
+  expect(await loaded(mock())).toHaveProperty('m.rounds.0.answers.0.delivery', 'fail')
+  expect(await loaded(mock({}, { delivery: 'meh' }))).toEqual({})
+  const bad = mock()
+  bad.setup.format = 'speed-dating'
+  expect(await loaded(bad)).toEqual({})
+})

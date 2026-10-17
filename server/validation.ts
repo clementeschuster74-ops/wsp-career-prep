@@ -103,15 +103,28 @@ const session = object(
     onCurrent: number(1000),
   },
 )
+const format = choices('coffee-chat', 'resume-story')
 const interviewCommon = { ...common, role: string(1000), answer: string(), last: boolean }
 const interview = {
-  answer: object({ kind: choices('answer'), ...interviewCommon, followUps: boolean }),
-  followup: object({ kind: choices('followup'), ...interviewCommon }),
-  summary: object({
-    kind: choices('summary'),
-    role: string(1000),
-    answers: list(2104, object({ q: string(), score: number(10), takeaway: string() })),
-  }),
+  answer: object(
+    { kind: choices('answer'), ...interviewCommon, followUps: boolean },
+    { format, long: boolean },
+  ),
+  followup: object({ kind: choices('followup'), ...interviewCommon }, { format }),
+  summary: object(
+    {
+      kind: choices('summary'),
+      role: string(1000),
+      answers: list(
+        2104,
+        object(
+          { q: string(), score: number(10), takeaway: string() },
+          { delivery: choices('pass', 'fail') },
+        ),
+      ),
+    },
+    { format },
+  ),
   coordinator: object({
     kind: choices('coordinator'),
     message: string(),
@@ -127,6 +140,8 @@ const interview = {
         source: choices('all', 'needs-work', 'starred', 'not-tried'),
         count: number(2104),
         whole: boolean,
+        format,
+        from: string(200),
       },
     ),
     roles: list(100, string(1000)),
