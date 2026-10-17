@@ -36,8 +36,8 @@ test('"I don\'t know": asked again, then a short explanation to say back, then a
     'Depreciation lowers net income but is not a cash outflow; the cash went out earlier as capex in investing; its only cash effect is the tax shield.{Enter}',
   )
   const result = within(await drill.findByRole('region', { name: 'Drill result' }))
-  expect(result.getByText(/Score: [0-4]\/10/)).toBeInTheDocument()
-  expect(result.getByText(/needed help on this one, it’s capped at 4/)).toBeInTheDocument()
+  expect(result.getByText(/^Shaky/)).toBeInTheDocument()
+  expect(result.getByText(/needed help on this one, it counts as Shaky/)).toBeInTheDocument()
   // Saved as Needs work, so Focus Areas can bring it back
   const saved = JSON.parse(localStorage.getItem('question-progress') ?? '{}')
   expect(saved.drills[question.id].verdict).toBe('needs-work')

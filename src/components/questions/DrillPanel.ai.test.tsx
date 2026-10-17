@@ -58,8 +58,8 @@ test('with AI set up, the drill coaches one retry in its own words, then scores 
     ),
   ).toBeInTheDocument()
   const result = within(await screen.findByRole('region', { name: 'Drill result' }))
-  expect(result.getByText(/Score: 10\/10/)).toBeInTheDocument()
-  expect(result.getByText('First try: 5/10')).toBeInTheDocument()
+  expect(result.getByText(/^Nailed It/)).toBeInTheDocument()
+  expect(result.getByText('First try: Shaky')).toBeInTheDocument()
   // The debrief is part of the result, and a full score needs no stronger version
   expect(result.getByText(/Much better\. You added where the cash went/)).toBeInTheDocument()
   expect(result.queryByText('A stronger version would sound like:')).not.toBeInTheDocument()
@@ -121,7 +121,7 @@ test('a retry that only gives a piece is asked once more for the whole answer, w
 
   await user.type(box, 'Non-cash, the cash went out as capex, and it saves taxes.{Enter}')
   const result = within(await screen.findByRole('region', { name: 'Drill result' }))
-  expect(result.getByText(/Score: 10\/10/)).toBeInTheDocument()
+  expect(result.getByText(/^Nailed It/)).toBeInTheDocument()
   expect(seen.map((b) => [b.attempt, !!b.nudged])).toEqual([
     [1, false],
     [2, false],
