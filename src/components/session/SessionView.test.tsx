@@ -504,7 +504,7 @@ test("a study session offers a drill on its topic's questions, returning to the 
   const n = drillQuestions(currentRole(), 'Accounting', 'acc-fs-3').length
   expect(n).toBeGreaterThan(1)
   render(<SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} onOpenLesson={() => {}} />)
-  await user.click(screen.getByRole('button', { name: `Drill ${n} Questions` }))
+  await user.click(await screen.findByRole('button', { name: `Drill ${n} Questions` }))
   expect(window.location.pathname).toBe(`/questions/${first.number}`)
   const params = new URLSearchParams(window.location.search)
   expect(params.get('set')).toBe('lesson:accounting:acc-fs-3')
