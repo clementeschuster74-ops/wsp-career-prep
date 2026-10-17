@@ -83,10 +83,10 @@ const CATALOG: Record<Role, CatalogInterview[]> = {
     {
       id: 'superday',
       title: 'Superday',
-      time: '30–45 min',
+      time: '~60 min',
       detail:
-        'Broader and more demanding, with deeper follow-ups, judgment questions and less predictable topics.',
-      setup: { mix: 'full', topics: [], difficulty: 'advanced', length: 'interview' },
+        'Four back-to-back rounds, each with a more senior interviewer: deeper follow-ups, judgment questions and less predictable topics.',
+      setup: { mix: 'full', topics: [], difficulty: 'advanced', length: 'superday' },
     },
     behavioral(
       'Your story, why banking, why this firm, leadership, failure, teamwork and other fit questions.',
