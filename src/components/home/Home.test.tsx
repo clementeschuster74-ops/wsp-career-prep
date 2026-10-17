@@ -130,3 +130,17 @@ test('the interview line asks the role, bank and date, and the plan is tailored 
   expect(JSON.parse(localStorage.getItem('goals')!)).toMatchObject({ bank: 'Goldman Sachs' })
   expect(screen.getByRole('combobox', { name: 'Role' })).toHaveValue(ROLES[1])
 })
+
+// Chrome 155 returns a promise from scrollTo; an effect that returns it breaks React on unmount,
+// and every click after that does nothing until a reload.
+test('Home unmounts cleanly where scrollTo returns a promise', () => {
+  setRole(IB)
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async () => ({ ok: false })),
+  )
+  window.history.replaceState(null, '', '/home')
+  const scroll = vi.spyOn(window, 'scrollTo').mockReturnValue(Promise.resolve() as never)
+  expect(() => render(<Home />).unmount()).not.toThrow()
+  scroll.mockRestore()
+})
