@@ -248,17 +248,17 @@ export function topicAction(
   if (g.needsStrength) {
     if (t.low.length)
       return drill(
-        `Redo ${t.low.length} under 5`,
-        `${t.low.length} ${questions(t.low.length)} scored under 5. Redo them to raise your average.`,
+        `Redo ${t.low.length} Shaky`,
+        `${t.low.length} ${questions(t.low.length)} still Shaky. Redo them to raise your average.`,
         t.low,
-        { scores: ['0-4'] },
+        { scores: ['shaky'] },
       )
     if (t.mid.length)
       return drill(
-        `Redo ${t.mid.length} scored 5–7`,
-        `${t.mid.length} ${questions(t.mid.length)} scored 5–7. Redo them to raise your average.`,
+        `Redo ${t.mid.length} Almost There`,
+        `${t.mid.length} ${questions(t.mid.length)} Almost There. Redo them to nail them.`,
         t.mid,
-        { scores: ['5-7'] },
+        { scores: ['almost'] },
       )
     // Everything's 8+ but the average is short: the lowest-scoring one first.
     const lowest = [...t.practicedQuestions].sort(

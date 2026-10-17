@@ -69,15 +69,25 @@ export const DIFFICULTIES: { id: Difficulty; label: string }[] = [
   { id: 'hard', label: 'Hard' },
 ]
 
-// Score bands for filtering by how a question's latest drill went (out of 10). "Not drilled" is any
-// question without a score yet: never drilled, or drilled before scores were kept.
+// How a question's latest drill went, as students see it: a band, never a number (the 0–10 score
+// stays internal). "Not Drilled" is any question without a score yet: never drilled, or drilled
+// before scores were kept.
 export const SCORE_BANDS = [
-  { id: 'none', label: 'Not drilled', min: -1, max: -1 },
-  { id: '0-4', label: '<5', min: 0, max: 4 },
-  { id: '5-7', label: '5–7', min: 5, max: 7 },
-  { id: '8-10', label: '8–10', min: 8, max: 10 },
+  { id: 'none', label: 'Not Drilled', min: -1, max: -1 },
+  { id: 'shaky', label: 'Shaky', min: 0, max: 6 },
+  { id: 'almost', label: 'Almost There', min: 7, max: 9 },
+  { id: 'nailed', label: 'Nailed It', min: 10, max: 10 },
 ] as const
 export type ScoreBand = (typeof SCORE_BANDS)[number]['id']
+
+// The band a 0–10 score falls in, or 'none' without one. Goes by each band's lower bound, so an
+// average between whole numbers (6.5) lands in the band below the next one (Shaky).
+export const bandOf = (score?: number | null): ScoreBand =>
+  score === undefined || score === null
+    ? 'none'
+    : ([...SCORE_BANDS].reverse().find((b) => b.id !== 'none' && score >= b.min)?.id ?? 'shaky')
+export const bandLabel = (score?: number | null) =>
+  SCORE_BANDS.find((b) => b.id === bandOf(score))!.label
 
 // The student's own tags for a question, set by hand, one at a time (Mastered or Weak; Starred is
 // its own bookmark). They never change its score, which only drills set and Progress reports.

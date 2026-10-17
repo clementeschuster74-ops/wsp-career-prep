@@ -192,9 +192,9 @@ export function ScoreDot({ band }: { band: ScoreBand }) {
         'size-2 shrink-0 rounded-full',
         band === 'none'
           ? 'border border-icon-muted'
-          : band === '0-4'
+          : band === 'shaky'
             ? 'bg-level-hard'
-            : band === '5-7'
+            : band === 'almost'
               ? 'bg-level-medium'
               : 'bg-level-easy',
       )}

@@ -125,7 +125,14 @@ export function readQuestionView(params: URLSearchParams): QuestionView {
     ),
     q: params.get('q') ?? '',
     difficulties: pick(params.get('difficulty'), DIFFICULTIES),
-    scores: pick(params.get('score'), SCORE_BANDS),
+    // Older links name number ranges; each goes to the band holding most of it.
+    scores: pick(
+      params
+        .get('score')
+        ?.replace(/0-4|5-7/g, 'shaky')
+        .replace('8-10', 'almost') ?? null,
+      SCORE_BANDS,
+    ),
     tags: pick(params.get('tag'), TAGS, Infinity),
     starred: params.get('starred') === '1',
     concept: params.get('concept'),
