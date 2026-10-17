@@ -36,8 +36,9 @@ test('the goal is Managing Director: every always-asked question and 90% of the 
   expect(g.goalProgress).toBe(0)
 })
 
-test('with them practiced, the next step is raising the average, worst first', () => {
-  const drills = Object.fromEntries(core.map((x, i) => [x.id, scored(i < 2 ? 3 : 6)]))
+test('with them practiced, the next step is raising the average, Shaky first', () => {
+  // 3 is Shaky, 8 Almost There
+  const drills = Object.fromEntries(core.map((x, i) => [x.id, scored(i < 2 ? 3 : 8)]))
   const g = topicGrade(t, drills)
   expect(g.toGoal.more).toBe(0)
   expect(g.toGoal.needsStrength).toBe(true)
@@ -45,7 +46,7 @@ test('with them practiced, the next step is raising the average, worst first', (
   expect(g.mid).toHaveLength(core.length - 2)
 })
 
-test('an always-asked question under 5 holds back the top level, even with a high average', () => {
+test('a Shaky always-asked question holds back the top level, even with a high average', () => {
   const drills = { ...all(core, 10), [t.always[0].id]: scored(4) }
   const g = topicGrade(t, drills)
   expect(g.strength).toBeGreaterThanOrEqual(GOAL_AVERAGE)

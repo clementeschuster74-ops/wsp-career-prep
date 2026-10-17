@@ -1,4 +1,5 @@
 import { ownerFetch } from '@/lib/ownerFetch'
+import { bandLabel } from './questionMeta'
 import { useEffect, useState } from 'react'
 import { dayKey, practiceStats, practiceThisWeek } from './activity'
 import type { Role } from './curriculum'
@@ -11,7 +12,6 @@ import {
   mocksByDate,
   ownQuestion,
   setsByDate,
-  type DrillRecord,
   type Progress,
 } from './progress'
 import {
@@ -144,7 +144,7 @@ export function nextSteps(
     })
 
   for (const t of card.topics) {
-    const action = topicAction(t, progress.drills, true)
+    const action = topicAction(t, true)
     if (action)
       steps.push({
         id: `topic:${t.topic}`,
@@ -208,11 +208,7 @@ const questionOf = (id: string) => questionById(id) ?? ownQuestion(id)
 
 // A topic's next step. By topic opens the Question Bank filtered to those questions; the next step
 // (coach) opens the first of them with the Coach drilling it.
-export function topicAction(
-  t: TopicGrade,
-  drills: Record<string, DrillRecord>,
-  coach = false,
-): Action | null {
+export function topicAction(t: TopicGrade, coach = false): Action | null {
   const g = t.toGoal
   if (t.done) return null
   const drill = (
@@ -234,9 +230,9 @@ export function topicAction(
     }
   }
   const questions = (n: number) => (n === 1 ? 'question' : 'questions')
-  // Steps 1 and 2 need no Frequency filter: the topic on Your list is its always- and usually-asked
+  // Steps 1 and 2 need no Frequency filter: the topic on Your list is its always- and often-asked
   // questions.
-  // 1. Practice the always- and usually-asked questions not done yet.
+  // 1. Practice the always- and often-asked questions not done yet.
   if (g.more > 0)
     return drill(
       'Practice',
@@ -244,7 +240,8 @@ export function topicAction(
       t.untested,
       { scores: ['none'] },
     )
-  // 2. Raise the average, worst first.
+  // 2. Raise the average, Shaky first. With nothing Shaky or Almost There left, every practiced
+  // question is Nailed It, so the average is already at the goal.
   if (g.needsStrength) {
     if (t.low.length)
       return drill(
@@ -260,19 +257,6 @@ export function topicAction(
         t.mid,
         { scores: ['almost'] },
       )
-    // Everything's 8+ but the average is short: the lowest-scoring one first.
-    const lowest = [...t.practicedQuestions].sort(
-      (a, b) => (lastScore(drills[a.id]) ?? 0) - (lastScore(drills[b.id]) ?? 0),
-    )
-    return {
-      label: `Raise to ${g.strength}+`,
-      reason: `Your average is under ${g.strength}. Start with your lowest score.`,
-      to: questionsUrl(
-        { ...ALL, yours: true, topic: t.topic },
-        coach ? lowest[0]?.number : undefined,
-        true,
-      ),
-    }
   }
   return null
 }
@@ -308,7 +292,7 @@ export function learnerSummary(
     ...Object.entries(progress.drills).flatMap(([id, r]) =>
       (r.attempts ?? []).map((a) => ({
         at: a.at,
-        did: `answered ${number(id)} (${chapterOf({ id }) ?? 'own question'})${a.points.length ? `, scored ${lastScore({ ...r, attempts: [a] })}/10` : ''}`,
+        did: `answered ${number(id)} (${chapterOf({ id }) ?? 'own question'})${a.points.length ? `, went ${bandLabel(lastScore({ ...r, attempts: [a] }))}` : ''}`,
       })),
     ),
     ...Object.entries(progress.sessions).flatMap(([lessonId, concepts]) =>
@@ -343,12 +327,12 @@ export function learnerSummary(
     daysSinceLastPractice: week.sinceLast,
     level: card.overall.level,
     listPracticed: `${card.overall.practiced} of ${card.overall.total}`,
-    averageScore: card.overall.strength === null ? null : +card.overall.strength.toFixed(1),
+    average: card.overall.strength === null ? null : bandLabel(card.overall.strength),
     topics: card.topics.map((t) => ({
       topic: t.topic,
       level: t.practiced ? t.level : 'not tested',
       practiced: `${t.practiced} of ${t.total} always- or often-asked`,
-      average: t.strength !== null ? +t.strength.toFixed(1) : null,
+      average: t.strength !== null ? bandLabel(t.strength) : null,
     })),
     weakSpots: Object.values(weak).flat().slice(0, 10),
     placementTest:

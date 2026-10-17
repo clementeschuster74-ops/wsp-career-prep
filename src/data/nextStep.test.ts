@@ -61,7 +61,7 @@ test('the learner summary is made of saved facts, newest first', () => {
   const p = current()
   const s = learnerSummary(reportCard(ROLE, p.drills), p, ROLE, NO_DATE)
   expect(s.recent.map((e) => e.did)).toEqual([
-    expect.stringMatching(/^answered \S+ \(Accounting\), scored \d+\/10$/),
+    expect.stringMatching(/^answered \S+ \(Accounting\), went Shaky$/),
     expect.stringMatching(/^starred \S+$/),
   ])
   expect(s).toMatchObject({ role: ROLE, interviewDate: null, placementTest: 'not taken' })

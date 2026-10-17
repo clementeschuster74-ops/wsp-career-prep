@@ -35,8 +35,9 @@ export type QuestionInfo = Omit<Question, 'a' | 'framework' | 'coachTip'>
 export const loadedQuestions: { byId?: (id: string) => Question | undefined } = {}
 
 // How often a question comes up in interviews for the role, as screens show it (see
-// data/relevance): always and usually asked make up the role's list, and in Comprehensive depth
-// sometimes asked joins them. `word` is the label inside a sentence ("28 always-asked questions").
+// data/relevance): always and often asked (stored as `usually`) make up the role's list; rarely
+// asked (`sometimes`) is extra practice. `word` is the label inside a sentence ("63 always-asked
+// questions").
 export type ListTier = 'always' | 'usually' | 'sometimes'
 export const LIST_TIERS: { id: ListTier; label: string; word: string }[] = [
   { id: 'always', label: 'Always asked', word: 'always-asked' },

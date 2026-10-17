@@ -12,7 +12,7 @@ afterEach(() => {
 
 const read = () =>
   JSON.parse(coachContext()) as Record<string, unknown> & {
-    markedWeak: { number: string; question: string; lastScore?: number }[]
+    markedWeak: { number: string; question: string; lastDrill?: string }[]
     lowestScores: { number: string }[]
     notPracticedYet: { number: string }[]
   }
@@ -46,7 +46,7 @@ test('weak marks, scores, stars and goals come through, within the size cap', ()
   expect(c.markedWeak).toEqual([
     expect.objectContaining({
       number: 'EV-1',
-      lastScore: 5,
+      lastDrill: 'Shaky',
       question: expect.stringContaining('enterprise value'),
     }),
   ])
