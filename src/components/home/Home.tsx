@@ -46,7 +46,8 @@ import {
 } from '@/data/drillOrder'
 import { conceptDrillSet, focusAreas, type WeakConcept } from '@/data/focus'
 import { sourceQuestions } from '@/data/mock'
-import { ALL, learnerSummary, useRecommendedStep, type Step } from '@/data/nextStep'
+import { learnerModel } from '@/data/learner'
+import { ALL, useRecommendedStep, type Step } from '@/data/nextStep'
 import {
   currentStage,
   STAGE_IDS,
@@ -73,7 +74,6 @@ import { navigate, useLocation } from '@/lib/router'
 import { PAGE_PATH, PATH_PATH, questionsUrl, subpath } from '@/lib/routes'
 import { useStudentName } from '@/lib/student'
 import { cn } from '@/lib/utils'
-import { useWeakLessons } from '@/lib/weakLessons'
 import { AchievementsCard, AllAchievements } from './Achievements'
 
 // Home, the landing page (docs/unified-version-plan.md, M5): a dashboard that fits on one screen
@@ -130,7 +130,6 @@ function useTitleFocus() {
 function Overview() {
   const { progress, role, r, path, here, items } = usePath()
   const goals = useGoals()
-  const weak = useWeakLessons(progress)
   const nextItem = here ? items[here.id].find((x) => !x.done) : undefined
   const returning = (['drills', 'sessions', 'conversations', 'mocks'] as const).some(
     (k) => Object.keys(progress[k]).length > 0,
@@ -178,16 +177,7 @@ function Overview() {
         <WhereYouStand r={r} path={path} />
         <AchievementsCard />
       </div>
-      {here && (
-        <UpNext
-          stage={here}
-          items={items[here.id]}
-          card={r.card}
-          progress={progress}
-          role={role}
-          weak={weak}
-        />
-      )}
+      {here && <UpNext stage={here} items={items[here.id]} progress={progress} role={role} />}
       <Stats role={role} progress={progress} className="mt-4" />
       <PathStrip path={path} here={here} className="mt-4" />
 
@@ -206,8 +196,7 @@ function Overview() {
 // Your path: the five stages to ready, each with its checklist. The stage you're on starts open;
 // the others fold to a line (a done one says so), opened on demand.
 function YourPath() {
-  const { progress, role, r, path, here, items } = usePath()
-  const weak = useWeakLessons(progress)
+  const { progress, role, path, here, items } = usePath()
   const title = useTitleFocus()
   const done = path.filter((s) => s.done).length
   return (
@@ -230,16 +219,7 @@ function YourPath() {
       <p className="mt-1 text-[14px] text-card-body tabular-nums">
         Five stages to ready for {role} · {done} of {path.length} done
       </p>
-      {here && (
-        <UpNext
-          stage={here}
-          items={items[here.id]}
-          card={r.card}
-          progress={progress}
-          role={role}
-          weak={weak}
-        />
-      )}
+      {here && <UpNext stage={here} items={items[here.id]} progress={progress} role={role} />}
       <ol aria-label="Your path to ready" className="mt-6">
         {path.map((s, i) => (
           <PathStage
@@ -389,17 +369,13 @@ const itemName = (stage: StageId, x: Item) =>
 function UpNext({
   stage,
   items,
-  card,
   progress,
   role,
-  weak,
 }: {
   stage: Stage
   items: Item[]
-  card: Readiness['card']
   progress: Progress
   role: Role
-  weak: Record<string, string[]>
 }) {
   const goals = useGoals()
   const steps: Step[] = items
@@ -410,10 +386,7 @@ function UpNext({
       detail: x.task,
       action: { label: 'Continue', to: x.to },
     }))
-  const learner = useMemo(
-    () => learnerSummary(card, progress, role, goals, weak),
-    [card, progress, role, goals, weak],
-  )
+  const learner = useMemo(() => learnerModel(role, progress, goals), [role, progress, goals])
   const step = useRecommendedStep(steps, learner)
   if (!step) return null
   return (
