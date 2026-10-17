@@ -111,3 +111,15 @@ test("a topic's concepts count as understood from a study session or from clean 
     new Set(tested).size - 1,
   )
 })
+
+test("an attempt moved from a merged question counts for its score, not for the kept one's concepts", () => {
+  const miss = (number: string) => drill(number, 'depreciation-tax-shield')
+  const moved = (d: ReturnType<typeof drill>) => ({
+    ...d,
+    attempt: { ...d.attempt, from: 'acc-statements-999' },
+  })
+  // Two misses would make the concept weak; one of them moved from a merged question doesn't.
+  const both = focusAreas(history(miss('ACC-5'), moved(miss('ACC-6'))), {})
+  expect(both.concepts).toEqual([])
+  expect(both.questions.map((p) => p.question.number)).toEqual(['ACC-6', 'ACC-5'])
+})

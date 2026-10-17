@@ -12,6 +12,7 @@ import {
   type Tag,
 } from './questionMeta'
 import type { SessionStatus } from './syllabus'
+import merged from './merged.json'
 
 // The student's own Question Bank data: stars and tags, questions they added to Focus Areas
 // themselves, and every drill's result (what Focus Areas is built from). Kept in localStorage for
@@ -27,6 +28,9 @@ export type Attempt = {
   wording?: string
   // What it missed, in a sentence, when the AI scored it.
   takeaway?: string
+  // The merged question it was drilled on (data/merged.json): its key points were that
+  // question's, so it counts for the score but not for concepts.
+  from?: string
 }
 // Per question: the latest verdict, the wordings drilled so far (so drills rotate), and the last
 // few attempts, oldest first.
@@ -92,6 +96,7 @@ export type StudySet = { id: string; name: string; items: string[]; at: number; 
 
 // What a note, a question and a set may hold.
 export const LIMITS = { note: 2000, prompt: 500, answer: 8000, keyPoints: 5, point: 200, name: 60 }
+const KEEP_ATTEMPTS = 6
 
 // A placement test: the role it's for, its questions (ids) in the order asked, when it started
 // and finished, and how many answers the local rules scored (AI wasn't available). The answers
@@ -253,7 +258,8 @@ const attempt = (raw: unknown): raw is Attempt => {
     list(x.points, point) &&
     optional(x.helped, (v) => typeof v === 'boolean') &&
     optional(x.wording, string) &&
-    optional(x.takeaway, string)
+    optional(x.takeaway, string) &&
+    optional(x.from, string)
   )
 }
 const drill = (raw: unknown): raw is DrillRecord => {
@@ -374,8 +380,92 @@ const studyPlan = (raw: unknown): raw is StudyPlan => {
   )
 }
 
+// Questions merged into another (data/merged.json): their saved work moves to the question kept.
+// It runs on every read, so a store, a backup or another tab still on the old ids all catch up,
+// and once moved nothing is left to move.
+const MERGED_IDS: Record<string, string> = merged.ids
+const MERGED_NUMBERS: Record<string, string> = merged.numbers
+const unique = (ids: string[], map: Record<string, string>) => [
+  ...new Set(ids.map((id) => map[id] ?? id)),
+]
+function moveMerged(p: Progress): Progress {
+  const moved = (o: object) => Object.keys(o).some((id) => MERGED_IDS[id])
+  if (
+    ![p.drills, p.starred, p.tags, p.focus, p.notes].some(moved) &&
+    !p.log.some((e) => MERGED_IDS[e.id]) &&
+    !Object.values(p.sets).some((s) => s.items.some((id) => MERGED_IDS[id])) &&
+    !p.placement?.items.some((id) => MERGED_IDS[id]) &&
+    !p.plan?.weeks.some((w) => w.questions.some((n) => MERGED_NUMBERS[n]))
+  )
+    return p
+  const drills = { ...p.drills },
+    starred = { ...p.starred },
+    tags = { ...p.tags },
+    focus = { ...p.focus },
+    notes = { ...p.notes }
+  for (const [id, d] of Object.entries(p.drills)) {
+    const to = MERGED_IDS[id]
+    if (!to) continue
+    delete drills[id]
+    const kept = drills[to]
+    const attempts = [
+      ...(kept?.attempts ?? []),
+      ...(d.attempts ?? []).map((a) => ({ ...a, from: a.from ?? id })),
+    ]
+      .sort((a, b) => a.at - b.at)
+      .filter((a, i, all) => i === 0 || all[i - 1].at !== a.at)
+      .slice(-KEEP_ATTEMPTS)
+    const latest = kept && kept.at >= d.at ? kept : d
+    const asked = [...new Set([...(kept?.asked ?? []), ...(d.asked ?? [])])]
+    drills[to] = { verdict: latest.verdict, at: latest.at, asked, attempts }
+  }
+  for (const [id, to] of Object.entries(MERGED_IDS)) {
+    if (p.starred[id]) starred[to] = true
+    if (p.tags[id]) tags[to] ??= p.tags[id]
+    if (p.focus[id]) focus[to] = Math.max(focus[to] ?? 0, p.focus[id])
+    const note = p.notes[id]
+    if (note) {
+      const joined = notes[to] ? `${notes[to]}\n\n${note}` : note
+      notes[to] = joined.length > LIMITS.note ? `${joined.slice(0, LIMITS.note - 1)}…` : joined
+    }
+    for (const field of [starred, tags, focus, notes]) delete field[id]
+  }
+  return {
+    ...p,
+    drills,
+    starred,
+    tags,
+    focus,
+    notes,
+    sets: Object.fromEntries(
+      Object.entries(p.sets).map(([id, set]) => [
+        id,
+        { ...set, items: unique(set.items, MERGED_IDS) },
+      ]),
+    ),
+    log: p.log.map((e) => (MERGED_IDS[e.id] ? { ...e, id: MERGED_IDS[e.id] } : e)),
+    ...(p.placement
+      ? { placement: { ...p.placement, items: unique(p.placement.items, MERGED_IDS) } }
+      : {}),
+    ...(p.plan
+      ? {
+          plan: {
+            ...p.plan,
+            weeks: p.plan.weeks.map((w) => ({
+              ...w,
+              questions: unique(w.questions, MERGED_NUMBERS),
+            })),
+          },
+        }
+      : {}),
+  }
+}
+
 // A versioned store still exposes the same learner-state shape to callers and backups.
 function read(saved: Record<string, unknown>): Progress {
+  return moveMerged(readRaw(saved))
+}
+function readRaw(saved: Record<string, unknown>): Progress {
   return {
     starred: entries(saved.starred, (x): x is true => x === true),
     tags: entries(saved.tags, (x): x is Tag => x === 'mastered' || x === 'weak'),
@@ -526,7 +616,7 @@ function transact(change: Change, optimistic = true): Promise<void> {
       if (!memoryOnly)
         localStorage.setItem(
           KEY,
-          JSON.stringify({ ...committed.progress, v: 1, _sync: committed.sync }),
+          JSON.stringify({ ...committed.progress, v: 2, _sync: committed.sync }),
         )
     } catch {
       memoryOnly = true
@@ -767,8 +857,6 @@ export function recordSessionConcept(lessonId: string, concept: string, status: 
     },
   })
 }
-
-const KEEP_ATTEMPTS = 6
 
 export function recordDrill(
   id: string,
