@@ -4,6 +4,7 @@ import {
   interviewAnswerReply,
   coordinatorReply,
 } from '../src/data/aiReplies.js'
+import { bandLabel } from '../src/data/questionMeta.js'
 import { askDeepSeekJson, data, transcript, type Turn } from './deepseek.js'
 
 // Mock interviews: one interviewer working through a set of questions like a real interview. Unlike
@@ -75,9 +76,12 @@ export async function interviewTurn(req: InterviewRequest) {
 
   if (req.kind === 'summary') {
     return ask<{ overall: string; strengths: string[]; improve: string[] }>(
-      `The interview is over. Step out of interviewer mode and give the candidate an honest, specific assessment, the way a mentor would after a mock. overall: 2 or 3 sentences on how it went. strengths: up to 3 short things they did well, concrete. improve: up to 3 short, specific things to work on, most important first. Base it only on the results below; don't invent.`,
-      `Role: ${req.role}\n\nEach question with its score out of 10 and what it missed:\n${req.answers
-        .map((a, i) => `${i + 1}. ${a.q} (${a.score}/10)${a.takeaway ? `: ${a.takeaway}` : ''}`)
+      `The interview is over. Step out of interviewer mode and give the candidate an honest, specific assessment, the way a mentor would after a mock. overall: 2 or 3 sentences on how it went. strengths: up to 3 short things they did well, concrete. improve: up to 3 short, specific things to work on, most important first. Base it only on the results below; don't invent. Results show as Shaky, Almost There, or Nailed It; never mention numbers or scores out of 10.`,
+      `Role: ${req.role}\n\nEach question with how it went and what it missed:\n${req.answers
+        .map(
+          (a, i) =>
+            `${i + 1}. ${a.q} (${bandLabel(a.score)})${a.takeaway ? `: ${a.takeaway}` : ''}`,
+        )
         .join('\n')}`,
       interviewSummaryReply,
     )
@@ -132,8 +136,8 @@ The setup:
 - mix: "full" (behavioral and technical, like a real interview), "technical" (technical-heavy) or "behavioral" (behavioral-heavy).
 - topics: technical topics to focus on (empty means the role's usual mix). Setting topics only makes sense with mix "technical" or "full".
 - difficulty: "standard" (a typical first round), "advanced" (tougher questions, with follow-ups) or "adaptive" (adjusts to how they're doing).
-- length: "quick" (about 8 questions, ~15 minutes), "interview" (about 15 questions, ~30-45 minutes) or "superday" (4 back-to-back rounds of 12, a new interviewer each).
-- source: "all" (their role's list: the always-asked and often-asked questions for the role), or one of their own lists: "needs-work" (questions they scored under 6, and their weak spots), "starred", or "not-tried" (always-asked questions on their role's list they haven't drilled). Never pick a list with 0 questions.
+- length: "quick" (about 8 questions, ~15 minutes), "interview" (about 15 questions, ~30-45 minutes) or "superday" (4 back-to-back rounds of 6, a new interviewer each, about an hour).
+- source: "all" (their role's list: the always-asked and often-asked questions for the role), or one of their own lists: "needs-work" (questions they're Shaky on, and their weak spots), "starred", or "not-tried" (always-asked questions on their role's list they haven't drilled). Never pick a list with 0 questions.
 - all_of_list: true only when they want every question on that list instead of a usual length.
 
 Rules:

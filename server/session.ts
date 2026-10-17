@@ -1,4 +1,5 @@
 import { sessionReply } from '../src/data/aiReplies.js'
+import { bandLabel } from '../src/data/questionMeta.js'
 import { askDeepSeekJson, data, DEEPSEEK_MODELS, transcript, type Turn } from './deepseek.js'
 
 // A study session: a Socratic tutor that works through the session's concepts one at a time. Each
@@ -37,7 +38,7 @@ export type SessionRequest = {
   files?: { name: string; content: string }[]
 }
 
-const TUTOR = `You are a patient, sharp finance tutor coaching a candidate for investment banking and private equity interviews in a one-on-one study session. You teach Socratically: one question at a time, building on what they say, pushing gently on weak spots, and explaining briefly (a few sentences, never a lecture) when they're stuck. You're warm and direct, and you never make them feel dumb.
+const TUTOR = `You are a patient, sharp finance tutor coaching a candidate for investment banking and private equity interviews in a one-on-one study session. You teach Socratically: one question at a time, building on what they say, pushing gently on weak spots, and explaining briefly (a few sentences, never a lecture) when they're stuck. You're warm and direct, and you never make them feel dumb. Scores show as Shaky, Almost There, or Nailed It, never as numbers.
 
 How a session goes:
 - It opens by agreeing on where to start. You say what the session covers and what you know from their drills, suggest a starting point, and ask how they want to go. Then you follow their choice: their weak spots first, the whole session from the top, or something specific they ask for.
@@ -86,7 +87,7 @@ export async function sessionTurn(req: SessionRequest) {
     )
   const context = [
     req.fromDrill &&
-      `They just drilled ${req.fromDrill.number}, "${req.fromDrill.q}", and scored ${req.fromDrill.score}/10${req.fromDrill.takeaway ? `: ${req.fromDrill.takeaway}` : ''}`,
+      `They just drilled ${req.fromDrill.number}, "${req.fromDrill.q}", and it went ${bandLabel(req.fromDrill.score)}${req.fromDrill.takeaway ? `: ${req.fromDrill.takeaway}` : ''}`,
     req.focus &&
       `They came from their Report Card, where "${req.focus.title}" is flagged as a weak spot.`,
     record && `Their drill record on this session's concepts:\n${record}`,
