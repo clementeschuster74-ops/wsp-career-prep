@@ -43,7 +43,7 @@ test('keyboard entry, nested navigation and disabled-item skipping preserve focu
   expect(screen.queryByRole('menu')).not.toBeInTheDocument()
 })
 
-test('filters take several options, shown as checkboxes with what is on under the name; Sort takes one', async () => {
+test('a facet takes one option at a time unless it is multi; multi ones are checkboxes with what is on under the name; Sort takes one', async () => {
   const user = userEvent.setup()
   const onToggle = vi.fn()
   const onSort = vi.fn()
@@ -53,6 +53,7 @@ test('filters take several options, shown as checkboxes with what is on under th
         {
           key: 'difficulties',
           label: 'Difficulty',
+          multi: true,
           icon: null,
           selected: ['easy', 'hard'],
           options: [
@@ -60,6 +61,13 @@ test('filters take several options, shown as checkboxes with what is on under th
             { id: 'medium', label: 'Medium' },
             { id: 'hard', label: 'Hard' },
           ],
+        },
+        {
+          key: 'status',
+          label: 'Status',
+          icon: null,
+          selected: [],
+          options: [{ id: 'done', label: 'Done' }],
         },
       ]}
       sort={{
@@ -88,6 +96,14 @@ test('filters take several options, shown as checkboxes with what is on under th
   expect(menu.queryByRole('menuitemradio')).not.toBeInTheDocument()
   await user.click(menu.getByRole('menuitemcheckbox', { name: 'Medium' }))
   expect(onToggle).toHaveBeenCalledWith('difficulties', 'medium')
+
+  // Without multi, a facet is one option at a time
+  await user.hover(screen.getByRole('menuitem', { name: /^Status/ }))
+  expect(
+    within(screen.getByRole('menu', { name: 'Status' })).getByRole('menuitemradio', {
+      name: 'Done',
+    }),
+  ).toBeInTheDocument()
 
   await user.hover(screen.getByRole('menuitem', { name: /^Sort/ }))
   const sort = within(screen.getByRole('menu', { name: 'Sort' }))
