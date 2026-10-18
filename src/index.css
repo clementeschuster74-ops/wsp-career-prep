@@ -65,6 +65,11 @@
   --color-mark-weak: #ff3b30;
   --color-mark-star: #c48600;
   --color-mark-star-fill: #ffbe0b;
+  /* The study card's marks until they are set: a graphite silver whose lightest step, the band of
+     light across it, is still 3:1 on the white card (graphics). */
+  --color-mark-silver-hi: #88929b;
+  --color-mark-silver-mid: #6e7983;
+  --color-mark-silver-lo: #59636c;
   /* How often a question is asked: a coral flame for always, a cyan loop for usually. */
   --color-tier-always: #da5233;
   --color-tier-usually: #0a89c4;
@@ -126,6 +131,9 @@
   --color-mark-weak: #ff5c57;
   --color-mark-star: #ffc21a;
   --color-mark-star-fill: #ffd23f;
+  --color-mark-silver-hi: #f3f6f8;
+  --color-mark-silver-mid: #d3dae0;
+  --color-mark-silver-lo: #aeb8c1;
   --color-tier-always: #ff7f61;
   --color-tier-usually: #5cc0ee;
 }
@@ -1407,7 +1415,9 @@ select {
   fill: var(--color-mark-star-fill);
 }
 .mark-icon {
-  transition: scale var(--motion-feedback) var(--motion-ease-out);
+  transition:
+    scale var(--motion-feedback) var(--motion-ease-out),
+    filter var(--motion-feedback) var(--motion-ease-out);
 }
 .question-card button:is(:hover, [aria-expanded='true']) > .mark-icon,
 .question-row-actions button:hover > .mark-icon {
@@ -1415,6 +1425,39 @@ select {
 }
 [aria-pressed='true'] > .mark-icon {
   scale: 1.18;
+}
+
+/* The card's marks until they are set are silver: the gradient SilverDefs draws (the muted icon
+   color if it is missing). Pointed at or focused, one darkens a step on white and glows in dark,
+   and a glint, the strokes seen through a band, crosses it once (not with reduced motion). */
+.mark-silver-hi {
+  stop-color: var(--color-mark-silver-hi);
+}
+.mark-silver-mid {
+  stop-color: var(--color-mark-silver-mid);
+}
+.mark-silver-lo {
+  stop-color: var(--color-mark-silver-lo);
+}
+.question-card .mark-silver {
+  stroke: url(#mark-silver) var(--color-icon-muted);
+}
+.question-card button:is(:hover, :focus-visible) > .mark-silver {
+  filter: brightness(0.88);
+}
+.dark .question-card button:is(:hover, :focus-visible) > .mark-silver {
+  filter: brightness(1.04) drop-shadow(0 0 2px rgb(243 246 248 / 0.3));
+}
+/* Light crosses at a constant speed, so the glint is linear (the one motion here that is). */
+@keyframes mark-sweep {
+  to {
+    transform: translateX(30px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .question-card button:is(:hover, :focus-visible) .mark-band {
+    animation: mark-sweep var(--motion-morph) linear;
+  }
 }
 
 /* Data marks grow in from zero when first shown, then ease to new values. */
@@ -2517,13 +2560,16 @@ select {
     0 10px 28px rgb(0 0 0 / 0.22);
 }
 /* The middle: the question centered while it fits (and from the top once it doesn't), then the
-   answer under it. It scrolls, ending in a soft fade rather than a cut line. */
+   answer under it. It scrolls, ending in a soft fade rather than a cut line. Its 6px side padding is
+   pulled back out by a negative margin, so the content keeps the card's column but a focus ring
+   (2px at a 3px offset) on a row at the column's edge is not clipped. */
 .question-body {
   display: flex;
   flex: 1 1 0;
   flex-direction: column;
   min-height: 0;
-  padding-block: 16px 32px;
+  margin-inline: -6px;
+  padding: 16px 6px 32px;
   overflow-y: auto;
   overscroll-behavior: contain;
   mask-image: linear-gradient(

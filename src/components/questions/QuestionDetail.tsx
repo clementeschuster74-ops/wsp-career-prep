@@ -1,6 +1,7 @@
 import {
   ArrowLeft,
   ArrowRight,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Eye,
@@ -51,16 +52,23 @@ import { openCoach } from '@/lib/coachBridge'
 import { useDismiss } from '@/lib/dismiss'
 import { loadDrillMode, type DrillMode } from '@/lib/drillMode'
 import { runSummary, type Run } from '@/lib/run'
-import { exit, play } from '@/lib/motion'
-import { cn, normalize, rovingTabs } from '@/lib/utils'
-import { segmentTab, segmentTrack, useSegmentFade } from '@/components/shared/segmented'
+import { exit, play, reducedMotion } from '@/lib/motion'
+import { cn, normalize } from '@/lib/utils'
 import { ActionMenu } from '@/components/shared/ActionMenu'
 import { DialogCard, Modal } from '@/components/shared/Modal'
 import { brandButton, quietButton } from '@/components/shared/buttons'
 import { AnswerText } from './AnswerText'
 import { CoachMark } from '@/components/shared/CoachMark'
 import { DrillPanel } from './DrillPanel'
-import { DifficultyIcon, ScoreDot, StarIcon, TAG_UI, Tooltip, Wordings } from './MetaIcons'
+import {
+  DifficultyIcon,
+  ScoreDot,
+  SilverDefs,
+  StarIcon,
+  TAG_UI,
+  Tooltip,
+  Wordings,
+} from './MetaIcons'
 import { KeyPointList } from './KeyPoints'
 import { ReportDialog } from './ReportProblem'
 import { MyQuestionDialog } from './MyQuestionDialog'
@@ -110,14 +118,17 @@ export type Sealed = {
   onFinish: () => void
 }
 
-// A revealed answer's views; the last one picked is kept on this device (QuestionDetail).
-type AnswerView = 'points' | 'framework' | 'full' | 'wordings' | 'past' | 'note'
-const VIEW_KEY = 'answerView'
-const savedView = (): AnswerView => {
+// The parts of a revealed answer that open in place. Which are open is kept on this device and
+// carries from question to question; one not chosen yet falls back to its default (isOpen).
+type Part = 'full' | 'framework' | 'past'
+type OpenParts = Partial<Record<Part, boolean>>
+const OPEN_KEY = 'answerOpen'
+const savedOpen = (): OpenParts => {
   try {
-    return (localStorage.getItem(VIEW_KEY) as AnswerView | null) ?? 'points'
+    const saved: unknown = JSON.parse(localStorage.getItem(OPEN_KEY) ?? '{}')
+    return saved && typeof saved === 'object' ? (saved as OpenParts) : {}
   } catch {
-    return 'points'
+    return {}
   }
 }
 
@@ -166,36 +177,22 @@ export function QuestionDetail({
   const lastDrill = progress.drills[x.id]
   const band = scoreBandOf(lastDrill)
   const attempts = [...(lastDrill?.attempts ?? [])].filter((a) => a.points.length).reverse()
-  // The student's private note, written from the … menu; shown with the answer.
+  // The student's private note, written from the … menu; the Note chip in the top row opens it.
   const note = progress.notes[x.id] ?? ''
-  // Revealed, the answer shows one view at a time, picked on a segmented row: the key points, the
-  // framework, the full answer, the other wordings, past attempts, your note (whichever this
-  // question has). The pick carries to the next question, and is remembered on this device.
-  const views = (
-    [
-      x.keyPoints?.length && { id: 'points', label: 'Key points' },
-      x.framework?.length && { id: 'framework', label: 'Framework' },
-      { id: 'full', label: coaching ? 'How to answer' : 'Full answer' },
-      x.variants?.length && { id: 'wordings', label: 'Other wordings' },
-      attempts.length && {
-        id: 'past',
-        label: `${attempts.length} past ${attempts.length === 1 ? 'attempt' : 'attempts'}`,
-      },
-      note && { id: 'note', label: 'Your note' },
-    ] as const
-  ).filter((v) => !!v) as { id: AnswerView; label: string }[]
-  const [picked, setPicked] = useState<AnswerView>(savedView)
-  const view = views.some((v) => v.id === picked) ? picked : views[0].id
-  const pickView = (v: AnswerView) => {
-    setPicked(v)
+  // Revealed, the answer is one column: the key points and tip, then the full answer, the
+  // framework and past attempts, each open or closed on its own. With no key points the full
+  // answer starts open, so a reveal never shows nothing.
+  const [opened, setOpened] = useState(savedOpen)
+  const isOpen = (part: Part) => opened[part] ?? (part === 'full' && !x.keyPoints?.length)
+  const togglePart = (part: Part) => {
+    const next = { ...opened, [part]: !isOpen(part) }
+    setOpened(next)
     try {
-      localStorage.setItem(VIEW_KEY, v)
+      localStorage.setItem(OPEN_KEY, JSON.stringify(next))
     } catch {
-      // Storage can be blocked; the pick then lasts while the page is open.
+      // Storage can be blocked; the choice then lasts while the page is open.
     }
   }
-  const viewsId = useId()
-  const { track: viewTrack, fade: viewFade } = useSegmentFade(view)
   const own = !!progress.mine[x.id]
   const answerRef = useRef<HTMLDivElement>(null)
   const answerToggleRef = useRef<HTMLButtonElement>(null)
@@ -413,6 +410,9 @@ export function QuestionDetail({
               >
                 {x.q}
               </h1>
+              {x.variants && x.variants.length > 0 && (
+                <OtherWordings key={x.id} variants={x.variants} />
+              )}
             </div>
 
             <div
@@ -423,65 +423,42 @@ export function QuestionDetail({
               aria-hidden={!revealed}
               inert={!revealed}
             >
-              <div className="answer-reveal-body">
-                <div className="border-t border-card-border pt-4 pb-6">
-                  <div
-                    ref={viewTrack}
-                    role="tablist"
-                    aria-label="Show"
-                    {...rovingTabs}
-                    className={segmentTrack}
-                    style={viewFade}
-                  >
-                    {views.map((v) => (
-                      <button
-                        key={v.id}
-                        type="button"
-                        role="tab"
-                        id={`${viewsId}-${v.id}`}
-                        aria-selected={v.id === view}
-                        aria-controls={`${viewsId}-panel`}
-                        tabIndex={v.id === view ? 0 : -1}
-                        onClick={() => pickView(v.id)}
-                        className={segmentTab(v.id === view)}
-                      >
-                        {v.label}
-                      </button>
-                    ))}
-                  </div>
-                  <div
-                    id={`${viewsId}-panel`}
-                    role="tabpanel"
-                    aria-labelledby={`${viewsId}-${view}`}
-                    className="mt-5"
-                  >
-                    {view === 'points' && <KeyPoints points={x.keyPoints!} />}
-                    {view === 'framework' && <Framework steps={x.framework!} />}
-                    {/* The coaching tip goes with the first view, the answer at a glance */}
-                    {view === views[0].id && x.coachTip && <CoachTip tip={x.coachTip} />}
-                    {view === 'full' && (
+              {/* (6px of room each side, taken back by the margin, for the rows' focus rings: this
+                  wrapper clips what overflows it) */}
+              <div className="answer-reveal-body -mx-1.5 px-1.5">
+                <div className="border-t border-card-border pt-5 pb-6">
+                  {x.keyPoints && x.keyPoints.length > 0 && <KeyPoints points={x.keyPoints} />}
+                  {x.coachTip && <CoachTip tip={x.coachTip} />}
+                  <div className="mt-5 max-w-[66ch] divide-y divide-card-border border-y border-card-border first:mt-0 first:border-t-0">
+                    <Disclosure
+                      label={coaching ? 'How to answer' : 'Full answer'}
+                      open={isOpen('full')}
+                      onToggle={() => togglePart('full')}
+                    >
                       <section aria-label={coaching ? 'How to answer' : 'Ideal answer'}>
                         <AnswerText
                           text={x.a}
                           className="max-w-[66ch] text-[16px] leading-[1.65] text-ink"
                         />
                       </section>
+                    </Disclosure>
+                    {x.framework && x.framework.length > 0 && (
+                      <Disclosure
+                        label="How to structure it"
+                        open={isOpen('framework')}
+                        onToggle={() => togglePart('framework')}
+                      >
+                        <Framework steps={x.framework} />
+                      </Disclosure>
                     )}
-                    {view === 'wordings' && (
-                      <Wordings
-                        id={`${viewsId}-wordings`}
-                        variants={x.variants!}
-                        open
-                        className="max-w-[66ch] [&_section>p]:pt-0 [&_section>p]:text-[13px] [&_section>p]:font-semibold"
-                      />
-                    )}
-                    {view === 'past' && <PastAttempts attempts={attempts} question={x.q} />}
-                    {view === 'note' && (
-                      <section aria-label="Your note" className="max-w-[66ch]">
-                        <p className="text-[15px] leading-relaxed whitespace-pre-line text-ink">
-                          {note}
-                        </p>
-                      </section>
+                    {attempts.length > 0 && (
+                      <Disclosure
+                        label={`Your past attempts (${attempts.length})`}
+                        open={isOpen('past')}
+                        onToggle={() => togglePart('past')}
+                      >
+                        <PastAttempts attempts={attempts} question={x.q} />
+                      </Disclosure>
                     )}
                   </div>
                 </div>
@@ -515,6 +492,8 @@ export function QuestionDetail({
               {revealed ? 'Hide answer' : 'Reveal answer'}
             </button>
             <div className="-mr-2.5 ml-auto flex items-center">
+              {/* Unmarked, the three marks are silver (MetaIcons: SilverDefs holds the gradient). */}
+              <SilverDefs />
               {/* Crown, star, triangle: the student's original platform's order. */}
               {TAGS.map(({ id, label }) => {
                 const on = tag === id
@@ -528,12 +507,9 @@ export function QuestionDetail({
                         aria-pressed={on}
                         aria-label={`Mark as ${name}`}
                         onClick={() => toggleTag(x.id, id)}
-                        className={cn(
-                          markButton,
-                          on ? mark : 'text-icon-muted hover:text-ink-strong',
-                        )}
+                        className={cn(markButton, on && mark)}
                       >
-                        <Icon className="mark-icon size-[30px]" />
+                        <Icon silver={!on} className="mark-icon size-[30px]" />
                       </button>
                     </Tooltip>
                     {id === 'mastered' && (
@@ -543,12 +519,9 @@ export function QuestionDetail({
                           aria-pressed={starred}
                           aria-label={starred ? 'Unstar question' : 'Star question'}
                           onClick={() => toggleStar(x.id)}
-                          className={cn(
-                            markButton,
-                            starred ? 'text-mark-star' : 'text-icon-muted hover:text-ink-strong',
-                          )}
+                          className={cn(markButton, starred && 'text-mark-star')}
                         >
-                          <StarIcon className="mark-icon size-[30px]" />
+                          <StarIcon silver={!starred} className="mark-icon size-[30px]" />
                         </button>
                       </Tooltip>
                     )}
@@ -1428,7 +1401,7 @@ function PastAttempts({
 }) {
   return (
     <section aria-label="Past attempts" className="max-w-[66ch]">
-      <ol className="-mt-2.5 divide-y divide-card-border">
+      <ol className="divide-y divide-card-border">
         {attempts.map((a) => (
           <li key={a.at} className="flex gap-3 py-2.5 text-[14px] leading-snug">
             <span className="w-14 shrink-0 text-muted tabular-nums">
@@ -1470,10 +1443,110 @@ function Framework({ steps }: { steps: string[] }) {
   )
 }
 
+// A chevron that turns over while what it opens is open.
+function Chevron({ open, className }: { open: boolean; className: string }) {
+  return (
+    <ChevronDown
+      aria-hidden="true"
+      strokeWidth={2}
+      className={cn(
+        'shrink-0 transition-transform duration-200 motion-reduce:transition-none',
+        open && 'rotate-180',
+        className,
+      )}
+    />
+  )
+}
+
+// The other ways the question is asked belong to the question, not the answer: a quiet toggle
+// under its title that opens them in place, before or after revealing. Keyed by the question, so
+// each one starts closed.
+function OtherWordings({ variants }: { variants: string[] }) {
+  const [open, setOpen] = useState(false)
+  const id = useId()
+  return (
+    <div className="mt-1 text-center">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen(!open)}
+        className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-[13px] text-muted underline-offset-4 transition-colors hover:text-brand hover:underline"
+      >
+        Other wordings
+        <Chevron open={open} className="size-3.5" />
+      </button>
+      <Wordings id={id} variants={variants} open={open} className="max-w-[66ch] text-left" />
+    </div>
+  )
+}
+
+// A part of the answer that opens in place under its own hairline row: the label and a chevron.
+// Each opens and closes on its own, so two can be read side by side. Opening one scrolls it into
+// view once it has grown (at once under reduced motion): the card's body is a fixed frame, so a
+// part opened near its bottom edge would otherwise open out of sight.
+function Disclosure({
+  label,
+  open,
+  onToggle,
+  children,
+}: {
+  label: string
+  open: boolean
+  onToggle: () => void
+  children: ReactNode
+}) {
+  const panelId = useId()
+  const itemRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const toggle = () => {
+    onToggle()
+    const panel = panelRef.current
+    if (open || !panel) return
+    const show = () => itemRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+    if (reducedMotion()) {
+      requestAnimationFrame(show)
+      return
+    }
+    const grown = (e: TransitionEvent) => {
+      if (e.target !== panel || e.propertyName !== 'grid-template-rows') return
+      panel.removeEventListener('transitionend', grown)
+      show()
+    }
+    panel.addEventListener('transitionend', grown)
+  }
+  return (
+    <div ref={itemRef} className="scroll-mb-8">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={toggle}
+        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg text-left text-[14px] font-semibold text-ink-strong transition-colors hover:text-brand"
+      >
+        {label}
+        <Chevron open={open} className="size-4 text-icon-muted" />
+      </button>
+      <div
+        ref={panelRef}
+        id={panelId}
+        className="answer-reveal"
+        data-open={open}
+        aria-hidden={!open}
+        inert={!open}
+      >
+        <div className="answer-reveal-body">
+          <div className="pt-1 pb-4">{children}</div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 // One line from the coach on how to land it.
 function CoachTip({ tip }: { tip: string }) {
   return (
-    <section aria-label="Coaching tip" className="mt-5 max-w-[66ch]">
+    <section aria-label="Coaching tip" className="mt-5 max-w-[66ch] first:mt-0">
       <h2 className="question-card-label mb-2">Coaching tip</h2>
       <p className="text-[14.5px] leading-relaxed text-ink">{tip}</p>
     </section>
