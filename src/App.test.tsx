@@ -634,27 +634,32 @@ test('the URL records where you are, so links and reloads land in the same place
   expect(window.location.pathname).toBe('/coach')
 })
 
-test('revealing shows the key points; the full answer and other wordings are views to switch to; the next question starts hidden', async () => {
+test('revealing shows the key points; the full answer opens in place and other wordings sit under the question; the next question starts hidden', async () => {
   const user = userEvent.setup()
   window.history.replaceState(null, '', '/questions/ACC-1')
   render(<App />)
+  const wordings = screen.getByRole('button', { name: 'Other wordings' })
+  expect(wordings).toHaveAttribute('aria-expanded', 'false')
   const reveal = await screen.findByRole('button', { name: 'Reveal answer' })
   await user.click(reveal)
   expect(screen.getByRole('button', { name: 'Hide answer' })).toHaveAttribute(
     'aria-expanded',
     'true',
   )
-  // The key points first; one view at a time, switched on the Show row
+  // The key points first, in one column: no tabs, the full answer a row below them
   const points = screen.getByRole('region', { name: 'Key points to remember' })
   expect(within(points).getAllByRole('listitem').length).toBeGreaterThanOrEqual(3)
+  expect(screen.queryByRole('tablist', { name: 'Show' })).toBeNull()
   expect(screen.queryByRole('region', { name: 'Ideal answer' })).toBeNull()
-  const show = within(screen.getByRole('tablist', { name: 'Show' }))
-  await user.click(show.getByRole('tab', { name: 'Full answer' }))
+  await user.click(screen.getByRole('button', { name: 'Full answer' }))
   expect(screen.getByRole('region', { name: 'Ideal answer' })).toBeInTheDocument()
-  expect(screen.queryByRole('region', { name: 'Key points to remember' })).toBeNull()
-  await user.click(show.getByRole('tab', { name: 'Other wordings' }))
+  expect(points).toBeVisible()
+  // Other wordings belong to the question: under its title, open or closed with the answer showing
+  expect(screen.queryByRole('region', { name: 'Also asked as' })).toBeNull()
+  await user.click(wordings)
+  expect(wordings).toHaveAttribute('aria-expanded', 'true')
   expect(screen.getByRole('region', { name: 'Also asked as' })).toBeInTheDocument()
-  expect(screen.queryByRole('region', { name: 'Ideal answer' })).toBeNull()
+  expect(screen.getByRole('region', { name: 'Ideal answer' })).toBeInTheDocument()
   // Next is the main action now; the next question opens with its answer hidden
   await user.click(screen.getByRole('button', { name: /^Next question:/ }))
   expect(screen.getByRole('button', { name: 'Reveal answer' })).toHaveAttribute(
