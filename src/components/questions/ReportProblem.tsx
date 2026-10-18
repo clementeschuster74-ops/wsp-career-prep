@@ -2,49 +2,21 @@ import { useId, useRef, useState } from 'react'
 import { DialogCard } from '@/components/shared/Modal'
 import { numberOf } from '@/data/questionCatalog'
 import type { Question } from '@/data/questionMeta'
+import { visitorId } from '@/lib/analytics'
+import { REASONS } from './reportReasons'
 import { cn } from '@/lib/utils'
 import { brandButton, primaryButton, quietButton } from '@/components/shared/buttons'
 // The question catalog a question report names, as the Coach's own Flag does (the Coach is built
 // from the same questions).
 import { catalogVersion } from '../../../runtime/coach/src/data/questionBankCatalog.lock.json'
 
-// "Report a problem" goes to the workspace gateway, which keeps every report for the owner
-// (resume-builder/reports.py). On a question card it's about that question; from the profile menu
-// it's about anything else in the app, sent with the page it came from. Both use the shape the
-// Coach's own Flag sends, and the gateway checks the reasons.
-const REASONS = {
-  question: [
-    ['incorrect', 'Incorrect answer'],
-    ['unclear', 'Unclear wording or explanation'],
-    ['typo', 'Typo or broken formatting'],
-    ['classification', 'Wrong topic or difficulty'],
-    ['other', 'Something else'],
-  ],
-  app: [
-    ['bug', 'Something’s broken'],
-    ['confusing', 'Something’s confusing'],
-    ['suggestion', 'A suggestion'],
-    ['other', 'Something else'],
-  ],
-} as const
+// "Report a problem" (on a question card, about that question) and "Send feedback" (from the profile
+// menu, about anything else, sent with the page it came from) go to the workspace gateway, which keeps
+// every report for the owner (resume-builder/reports.py, store.py). Both use the shape the
+// Coach's own Flag sends, and the gateway checks the reasons (reportReasons.ts).
 type Reason = (typeof REASONS)[keyof typeof REASONS][number][0]
 const MAX_NOTE = 1000
 const ENDPOINT = '/api/reports'
-const PSEUDONYM_KEY = 'wsp-report-pseudonym'
-
-// A random ID for this browser, so the service can tell repeat reports apart without knowing who
-// sent them. A fresh one each time where storage is blocked.
-function pseudonym() {
-  try {
-    const saved = localStorage.getItem(PSEUDONYM_KEY)
-    if (saved) return saved
-    const id = crypto.randomUUID()
-    localStorage.setItem(PSEUDONYM_KEY, id)
-    return id
-  } catch {
-    return crypto.randomUUID()
-  }
-}
 
 type ReportResult = 'sent' | 'unavailable' | 'rate-limited' | 'rejected' | 'network'
 
@@ -79,7 +51,7 @@ async function sendReport(
           reason,
           details,
           clientCreatedAt: new Date().toISOString(),
-          deliveryPseudonym: pseudonym(),
+          deliveryPseudonym: visitorId(),
         },
         client: { application: 'wsp-interview-prep', version: '1.0.0' },
       }),
@@ -123,14 +95,16 @@ export function ReportDialog({ question, onClose }: { question?: Question; onClo
 
   return (
     <DialogCard
-      title={id ? `Report a problem with ${id}` : 'Report a problem'}
+      title={id ? `Report a problem with ${id}` : 'Send feedback'}
       width={440}
       onClose={onClose}
     >
       {state === 'sent' ? (
         <>
           <p role="status" className="mt-2 text-[14px] leading-relaxed text-ink">
-            Report sent. {id ? `Thanks for flagging ${id}.` : 'Thanks for letting us know.'}
+            {id
+              ? `Report sent. Thanks for flagging ${id}.`
+              : 'Feedback sent. Thanks for letting us know.'}
           </p>
           <div className="mt-5 flex justify-end">
             {/* Send is gone, so focus moves here rather than falling out of the dialog */}
@@ -185,7 +159,7 @@ export function ReportDialog({ question, onClose }: { question?: Question; onClo
                 Note <span className="font-normal text-muted">(optional)</span>
               </>
             ) : (
-              'What happened?'
+              'Your feedback'
             )}
           </label>
           <textarea

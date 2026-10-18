@@ -22,6 +22,8 @@ export type Page =
   | 'practice-tools'
   | 'paper-lbo'
   | 'networking'
+  // The owner's usage and feedback (components/owner); not in the sidebar.
+  | 'command-center'
 
 const AI_PAGES: Page[] = ['coach', 'ask', 'coaching', 'mock-interviews']
 export const isAIPage = (page: Page) => AI_PAGES.includes(page)

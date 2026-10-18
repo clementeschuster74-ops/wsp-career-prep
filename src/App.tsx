@@ -23,6 +23,7 @@ import { goToPage, rememberPlace } from '@/lib/lastPlace'
 import { goTo } from '@/lib/coachMode'
 import { openCoach } from '@/lib/coachBridge'
 import { play } from '@/lib/motion'
+import { startView } from '@/lib/analytics'
 import { navigate, useLocation } from '@/lib/router'
 import { movedHome, PAGE_PATH, pageOf, subpath, topicFromSlug, topicSlug } from '@/lib/routes'
 
@@ -37,6 +38,9 @@ const MockInterviews = lazy(() =>
 // Mock interview's catalog, and the study library's overview, read the same data.
 const MockHome = lazy(() =>
   import('@/components/mock/MockHome').then((m) => ({ default: m.MockHome })),
+)
+const CommandCenter = lazy(() =>
+  import('@/components/owner/CommandCenter').then((m) => ({ default: m.CommandCenter })),
 )
 const SessionsOverview = lazy(() =>
   import('@/components/coach/SessionLists').then((m) => ({ default: m.SessionsOverview })),
@@ -156,6 +160,12 @@ export default function App() {
   // Remember where the student is in each section, for coming back to it from the sidebar.
   const search = params.toString()
   useEffect(() => rememberPlace(path, search), [path, search])
+  // Active time on each page and question, for the owner's usage counts (lib/analytics).
+  useEffect(
+    () =>
+      startView(page, page === 'question-bank' ? subpath(path, page)?.toUpperCase() : undefined),
+    [page, path],
+  )
   // A new page (or study session) fades the workspace in once; a filter, search, tab or step
   // within a page (Questions' Paper LBO tab too) keeps it as it is.
   const main = useRef<HTMLElement>(null)
@@ -247,6 +257,10 @@ export default function App() {
         ) : page === 'report-card' ? (
           <Suspense fallback={null}>
             <Home />
+          </Suspense>
+        ) : page === 'command-center' ? (
+          <Suspense fallback={null}>
+            <CommandCenter />
           </Suspense>
         ) : page === 'mock-interviews' ? (
           mockHome && (

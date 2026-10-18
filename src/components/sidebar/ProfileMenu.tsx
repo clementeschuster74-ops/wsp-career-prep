@@ -1,9 +1,10 @@
 import {
   CalendarClock,
   CalendarDays,
+  ChartColumn,
   ChevronUp,
-  Flag,
   GraduationCap,
+  MessageSquareText,
   Moon,
   Sun,
   Briefcase,
@@ -14,6 +15,8 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { ReportDialog } from '@/components/questions/ReportProblem'
 import { ROLES, type Role } from '@/data/curriculum'
 import { useDismiss } from '@/lib/dismiss'
+import { navigate } from '@/lib/router'
+import { PAGE_PATH } from '@/lib/routes'
 import { interviewLine, useGoals } from '@/lib/goals'
 import { exit } from '@/lib/motion'
 import { setRole, useRole } from '@/lib/role'
@@ -24,8 +27,10 @@ import { cn } from '@/lib/utils'
 // The student at the foot of the sidebar: their initials, name and role. It opens a card above it,
 // as wide as the sidebar (on phones, the whole screen, with its own Close), with what they're preparing for (the role, and the interview once it's set
 // on Progress), when they joined and their school, the role
-// to switch to (the app's one role setting, as on Progress), the theme, and Report a problem (about
-// anything in the app; a question's own is on its card), whose dialog opens over the card.
+// to switch to (the app's one role setting, as on Progress), the theme, and Send feedback (about
+// anything in the app; a question's Report a problem is on its card), whose dialog opens over the card,
+// with what usage is recorded; for the owner (their key in this browser, or their own computer), the
+// command center.
 export function ProfileMenu() {
   const role = useRole()
   const goals = useGoals()
@@ -131,20 +136,52 @@ export function ProfileMenu() {
             <ThemeSwitch />
           </div>
           <div className="profile-card-section">
+            {owner() && (
+              <button
+                type="button"
+                className="profile-action"
+                onClick={() => {
+                  close(false)
+                  navigate(PAGE_PATH['command-center'])
+                }}
+              >
+                <ChartColumn
+                  aria-hidden="true"
+                  className="size-4 shrink-0 text-icon-muted"
+                  strokeWidth={1.75}
+                />
+                Command center
+              </button>
+            )}
             <button type="button" className="profile-action" onClick={() => setReporting(true)}>
-              <Flag
+              <MessageSquareText
                 aria-hidden="true"
                 className="size-4 shrink-0 text-icon-muted"
                 strokeWidth={1.75}
               />
-              Report a problem
+              Send feedback
             </button>
+            <p className="mt-1 text-[12.5px] leading-snug text-muted">
+              Usage is recorded anonymously to improve Wall Street Prep: pages, time and results,
+              never your name, notes or answers.
+            </p>
           </div>
         </div>
       )}
       {reporting && <ReportDialog onClose={() => setReporting(false)} />}
     </div>
   )
+}
+
+const owner = () => {
+  try {
+    return (
+      !!localStorage.getItem('wsp-owner-key') ||
+      ['127.0.0.1', 'localhost'].includes(location.hostname)
+    )
+  } catch {
+    return false
+  }
 }
 
 // One line about the student, with a muted icon.
