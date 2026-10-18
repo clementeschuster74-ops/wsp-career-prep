@@ -652,7 +652,7 @@ test('revealing shows the key points; the full answer and other wordings are vie
   await user.click(show.getByRole('tab', { name: 'Full answer' }))
   expect(screen.getByRole('region', { name: 'Ideal answer' })).toBeInTheDocument()
   expect(screen.queryByRole('region', { name: 'Key points to remember' })).toBeNull()
-  await user.click(show.getByRole('tab', { name: /^\d+ wordings$/ }))
+  await user.click(show.getByRole('tab', { name: 'Other wordings' }))
   expect(screen.getByRole('region', { name: 'Also asked as' })).toBeInTheDocument()
   expect(screen.queryByRole('region', { name: 'Ideal answer' })).toBeNull()
   // Next is the main action now; the next question opens with its answer hidden

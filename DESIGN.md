@@ -434,7 +434,8 @@ note panel: a side sheet from 900px, a bottom sheet below, saving as you type. T
 - **The answer**, once revealed, after a hairline: "Key points to remember" (small Prep Cyan
   dots; a "Watch out" point gets an amber triangle), so the revealed card fits on one laptop
   screen, then two chips that open in place, as in a Question Row: "Full answer" (the ideal
-  answer, 16px at a 66ch measure) and "N wordings" ("Also asked as"). Labels are 13px semibold
+  answer, 16px at a 66ch measure) and "Other wordings" ("Also asked as"; a count would only repeat
+  what the list shows). Labels are 13px semibold
   Muted, sentence case.
 - **Actions**, in order: the Prep Cyan "Reveal answer" (primary; full width on phones), then
   muted icons in one color: the crown, star and triangle, the Coach glyph ("Ask Coach" opens the
