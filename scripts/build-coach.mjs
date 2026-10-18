@@ -53,8 +53,8 @@ assert.equal(
 // there, with any files (Add files) attached as that composer attaches them; Attach opens the
 // composer's question chooser; a bank question opens its thread; a thread request (the app
 // sidebar's Chats) selects that saved chat, and an unknown id is ignored; a pin request pins or
-// unpins one through the Coach's own action. A new chat that already holds an unsent draft keeps
-// both and sends neither.
+// unpins one through the Coach's own action. Ask's text takes the place of any unsent words the new
+// chat held (a starter is never added to them) and is sent.
 const hostRequests = `  const { ready, openQuestionThread } = coach;
   const [hostRequest, setHostRequest] = useState<{
     readonly kind: "ask" | "attach" | "question" | "thread" | "pin";
@@ -102,11 +102,6 @@ const hostRequests = `  const { ready, openQuestionThread } = coach;
       void coach.newGeneralThread().then((threadId) => {
         if (threadId === null) return setHostRequest(null);
         const text = request.text ?? "";
-        const draft = coach.drafts[threadId] ?? "";
-        if (draft.trim() && text) {
-          coach.setDraft(threadId, draft + "\\n\\n" + text);
-          return setHostRequest(null);
-        }
         if (text) coach.setDraft(threadId, text);
         setHostRequest({ ...request, threadId });
       });

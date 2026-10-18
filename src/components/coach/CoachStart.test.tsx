@@ -49,7 +49,7 @@ test('Chat is the general Coach: its starters, the attach action and send go to 
   expect(window.location.pathname).toBe('/ask')
   expect(takeCoachRequest()).toEqual({
     kind: 'ask',
-    text: 'Build a Investment Banking interview preparation plan.',
+    text: 'Build my Investment Banking interview prep plan.',
   })
   // Ask's chat: AI Coach / Chat, and back to the start screen on Chat
   expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent('AI Coach/Chat')
