@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { cn } from '@/lib/utils'
 
-// The app's segmented control (topics, a revealed answer's views): tabs on a soft track, the
+// The app's segmented control (topics, the command center's range): tabs on a soft track, the
 // selected one raised on it. Wire the track with role="tablist" and rovingTabs.
 export const segmentTrack =
   'flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-xl border border-card-border bg-row p-1'
