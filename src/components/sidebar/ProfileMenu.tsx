@@ -13,6 +13,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { ReportDialog } from '@/components/questions/ReportProblem'
+import { OWNER_FLAG } from '@/lib/analytics'
 import { ROLES, type Role } from '@/data/curriculum'
 import { useDismiss } from '@/lib/dismiss'
 import { navigate } from '@/lib/router'
@@ -29,8 +30,8 @@ import { cn } from '@/lib/utils'
 // on Progress), when they joined and their school, the role
 // to switch to (the app's one role setting, as on Progress), the theme, and Send feedback (about
 // anything in the app; a question's Report a problem is on its card), whose dialog opens over the card,
-// with what usage is recorded; for the owner (their key in this browser, or their own computer), the
-// command center.
+// with what usage is recorded; for the owner (a browser that signed in to it, or their own computer),
+// the command center.
 export function ProfileMenu() {
   const role = useRole()
   const goals = useGoals()
@@ -162,8 +163,8 @@ export function ProfileMenu() {
               Send feedback
             </button>
             <p className="mt-1 text-[12.5px] leading-snug text-muted">
-              Usage is recorded anonymously to improve Wall Street Prep: pages, time and results,
-              never your name, notes or answers.
+              Wall Street Prep sees your name, role and practice (pages, time and results) to follow
+              your progress, never your notes or answers.
             </p>
           </div>
         </div>
@@ -176,8 +177,7 @@ export function ProfileMenu() {
 const owner = () => {
   try {
     return (
-      !!localStorage.getItem('wsp-owner-key') ||
-      ['127.0.0.1', 'localhost'].includes(location.hostname)
+      !!localStorage.getItem(OWNER_FLAG) || ['127.0.0.1', 'localhost'].includes(location.hostname)
     )
   } catch {
     return false

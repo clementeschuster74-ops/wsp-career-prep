@@ -38,7 +38,7 @@ test('active time on a question goes out in one batch, idle time and own questio
 })
 
 test("the owner's own browser sends nothing", async () => {
-  localStorage.setItem('wsp-owner-key', 'synthetic-owner')
+  localStorage.setItem('wsp-owner', '1') // Set on signing in to the command center.
   const fetch = vi.fn()
   vi.stubGlobal('fetch', fetch)
   const { startView, track } = await tracker()
@@ -46,4 +46,53 @@ test("the owner's own browser sends nothing", async () => {
   track({ name: 'ai', detail: 'study' })
   vi.advanceTimersByTime(30_000)
   expect(fetch).not.toHaveBeenCalled()
+})
+
+test("the student's name and role ride along, and the owner's change comes back once", async () => {
+  localStorage.setItem('learner', JSON.stringify({ name: 'Ada Lovelace', declined: false }))
+  localStorage.setItem('role', 'Private Equity')
+  const change = { name: 'Ada L.', role: 'Sales & Trading', at: '2026-10-17T12:00:00.000Z' }
+  const fetch = vi.fn(async () =>
+    Response.json({ status: 'accepted', account: change }, { status: 202 }),
+  )
+  vi.stubGlobal('fetch', fetch)
+  const { track, flush } = await tracker()
+  const { currentLearner } = await import('./learner')
+  const { currentRole } = await import('./role')
+  track({ name: 'ai', detail: 'study' })
+  flush()
+  const first = JSON.parse(
+    (fetch.mock.calls[0] as unknown as [string, RequestInit])[1].body as string,
+  )
+  expect([first.name, first.role, first.account]).toEqual([
+    'Ada Lovelace',
+    'Private Equity',
+    undefined,
+  ])
+  await vi.waitFor(() => expect(currentLearner().name).toBe('Ada L.'))
+  expect(currentRole()).toBe('Sales & Trading')
+  // The next batch says it has this change, so the server stops sending it.
+  track({ name: 'ai', detail: 'study' })
+  flush()
+  const next = JSON.parse(
+    (fetch.mock.calls[1] as unknown as [string, RequestInit])[1].body as string,
+  )
+  expect([next.name, next.account]).toEqual(['Ada L.', change.at])
+})
+
+test('a refusal rests sending for 10 minutes', async () => {
+  const fetch = vi.fn(async () => new Response(null, { status: 503 }))
+  vi.stubGlobal('fetch', fetch)
+  const { track, flush } = await tracker()
+  track({ name: 'ai', detail: 'study' })
+  flush()
+  await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(1))
+  await Promise.resolve()
+  track({ name: 'ai', detail: 'study' })
+  flush()
+  expect(fetch).toHaveBeenCalledTimes(1)
+  vi.advanceTimersByTime(600_001)
+  track({ name: 'ai', detail: 'study' })
+  flush()
+  expect(fetch).toHaveBeenCalledTimes(2)
 })

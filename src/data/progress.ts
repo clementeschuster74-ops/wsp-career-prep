@@ -903,6 +903,8 @@ export function toggleStar(id: string) {
 export function toggleTag(id: string, tag: Tag) {
   const { [id]: was, ...rest } = progress.tags
   const cleared = was === tag
+  // Switching Weak to Mastered (or back) clears the one it had.
+  if (was && !cleared) trackQuestion('mark', id, { detail: was, value: 0 })
   trackQuestion('mark', id, { detail: tag, value: cleared ? 0 : 1 })
   update({
     ...progress,

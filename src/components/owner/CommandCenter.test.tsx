@@ -64,6 +64,7 @@ const summary = {
       averageScore: 6.3,
       role: 'Private Equity',
       device: 'phone',
+      name: 'Ada Lovelace',
     },
   ],
   reports: [
@@ -75,11 +76,14 @@ const summary = {
       reason: 'suggestion',
       details: 'A timer would help',
       pseudonym: 'c0ffee00-0000-4000-8000-000000000002',
+      name: 'Ada Lovelace',
     },
   ],
 }
 const student = {
   visitor: 'c0ffee00-0000-4000-8000-000000000002',
+  name: 'Ada Lovelace',
+  changedAt: null,
   firstSeen: `${today}T10:00:00.000Z`,
   lastSeen: now,
   role: 'Private Equity',
@@ -116,6 +120,7 @@ const student = {
   ],
   concepts: [],
   mocks: [{ at: now, average: 72 }],
+  changes: [],
   events: [
     {
       at: now,
@@ -137,7 +142,6 @@ afterEach(() => {
 })
 
 test('usage and results for everyone, narrowed by role', async () => {
-  localStorage.setItem('wsp-owner-key', 'synthetic-owner')
   const fetch = vi.fn(async () => Response.json(summary))
   vi.stubGlobal('fetch', fetch)
   const user = userEvent.setup()
@@ -145,7 +149,7 @@ test('usage and results for everyone, narrowed by role', async () => {
   expect(await screen.findByText('1h 30m')).toBeInTheDocument() // Active time
   expect(fetch.mock.calls[0]).toEqual([
     '/api/owner/summary?days=30',
-    expect.objectContaining({ headers: { 'X-WSP-Owner': 'synthetic-owner' } }),
+    expect.objectContaining({ credentials: 'same-origin' }),
   ])
   expect(screen.getByText('6.5/10')).toBeInTheDocument() // Average drill score
   const questions = screen.getByRole('heading', { name: 'Questions' }).closest('section')!
@@ -167,17 +171,21 @@ test('usage and results for everyone, narrowed by role', async () => {
     '/api/owner/summary?days=7&role=Private+Equity',
     expect.anything(),
   )
+  // Choosing the range already shown loads nothing again.
+  const calls = fetch.mock.calls.length
+  await user.click(screen.getByRole('tab', { name: '7 days' }))
+  expect(fetch).toHaveBeenCalledTimes(calls)
 })
 
-test('one student: time and scores per question, weak topics, and the key points they miss', async () => {
+test('one student by name: time and scores per question, weak topics, and the key points they miss', async () => {
   const fetch = vi.fn(async (url: string) =>
     Response.json(url.startsWith('/api/owner/visitor') ? student : summary),
   )
   vi.stubGlobal('fetch', fetch)
   const user = userEvent.setup()
   render(<CommandCenter />)
-  await user.click((await screen.findAllByRole('button', { name: 'Student c0ffee' }))[0])
-  expect(await screen.findByRole('heading', { name: 'Student c0ffee' })).toBeInTheDocument()
+  await user.click((await screen.findAllByRole('button', { name: 'Ada Lovelace' }))[0])
+  expect(await screen.findByRole('heading', { name: 'Ada Lovelace' })).toBeInTheDocument()
   expect(window.location.search).toBe('?student=c0ffee00-0000-4000-8000-000000000002')
   expect(screen.getByText(/Private Equity · on a phone/)).toBeInTheDocument()
   // ACC-3's third key point is the gap
@@ -198,19 +206,51 @@ test('one student: time and scores per question, weak topics, and the key points
   expect(await screen.findByRole('heading', { name: 'Command center' })).toBeInTheDocument()
 })
 
-test('asks for the owner key when hosted, and says plainly when no database is connected', async () => {
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async () => new Response(null, { status: 403 })),
+test('the owner changes a student’s name and role', async () => {
+  window.history.replaceState(null, '', '/command-center?student=' + student.visitor)
+  const fetch = vi.fn(async (url: string, init?: RequestInit) =>
+    init?.method === 'POST'
+      ? Response.json({ status: 'saved' })
+      : Response.json(url.startsWith('/api/owner/visitor') ? student : summary),
   )
+  vi.stubGlobal('fetch', fetch)
   const user = userEvent.setup()
   render(<CommandCenter />)
-  await user.type(await screen.findByLabelText('Owner key'), 'synthetic-owner')
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async () => new Response(null, { status: 503 })),
+  await user.click(await screen.findByRole('button', { name: 'Edit name and role' }))
+  await user.clear(screen.getByLabelText('Name'))
+  await user.type(screen.getByLabelText('Name'), '  Ada   L. ')
+  await user.selectOptions(screen.getByLabelText('Role'), 'Sales & Trading')
+  await user.click(screen.getByRole('button', { name: 'Save' }))
+  expect(await screen.findByRole('status')).toHaveTextContent(/takes the change the next time/)
+  const post = fetch.mock.calls.find(([, init]) => init?.method === 'POST')!
+  expect(post[0]).toBe('/api/owner/student')
+  expect(JSON.parse(post[1]!.body as string)).toEqual({
+    visitor: student.visitor,
+    name: 'Ada L.',
+    role: 'Sales & Trading',
+  })
+})
+
+test('asks for the password when hosted, says why it failed, and plainly when no database is connected', async () => {
+  const fetch = vi.fn(async (url: string, init?: RequestInit) =>
+    url === '/api/owner/sign-in'
+      ? new Response(null, {
+          status: JSON.parse(init!.body as string).password === 'right password' ? 200 : 401,
+        })
+      : new Response(null, { status: localStorage.getItem('wsp-owner') ? 503 : 403 }),
   )
-  await user.click(screen.getByRole('button', { name: 'Show usage' }))
-  expect(localStorage.getItem('wsp-owner-key')).toBe('synthetic-owner')
+  vi.stubGlobal('fetch', fetch)
+  const user = userEvent.setup()
+  render(<CommandCenter />)
+  expect(await screen.findByRole('heading', { name: 'Sign in' })).toBeInTheDocument()
+  expect(screen.queryByText('Command center')).not.toBeInTheDocument()
+  await user.type(screen.getByLabelText('Password'), 'wrong')
+  await user.click(screen.getByRole('button', { name: 'Sign in' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('That password isn’t right.')
+  expect(screen.getByLabelText('Password')).toHaveAttribute('aria-invalid', 'true')
+  await user.clear(screen.getByLabelText('Password'))
+  await user.type(screen.getByLabelText('Password'), 'right password')
+  await user.click(screen.getByRole('button', { name: 'Sign in' }))
   expect(await screen.findByText(/No database is connected/)).toBeInTheDocument()
+  expect(localStorage.getItem('wsp-owner')).toBe('1') // This browser no longer counts as a student.
 })

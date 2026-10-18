@@ -1,6 +1,8 @@
 import { ArrowLeft } from 'lucide-react'
-import { useEffect, useState } from 'react'
-import { quietButton } from '@/components/shared/buttons'
+import { useEffect, useId, useState } from 'react'
+import { brandButton, quietButton, secondaryButton } from '@/components/shared/buttons'
+import { ROLES } from '@/data/curriculum'
+import { cleanName, graphemes, NAME_MAX } from '@/lib/learner'
 import { cn } from '@/lib/utils'
 import {
   ago,
@@ -9,6 +11,7 @@ import {
   describe,
   duration,
   ownerGet,
+  ownerPost,
   REASON_LABEL,
   score,
   studentName,
@@ -32,14 +35,18 @@ import {
   Table,
 } from './ui'
 
-// One student, by their random browser ID: how much and when they practice, which topics and
-// questions they do well or badly on, the key points their drills keep missing, their study
-// concepts, mock interviews, reports and recent activity.
+// One student, by their name (or random browser ID): how much and when they practice, which topics
+// and questions they do well or badly on, the key points their drills keep missing, their study
+// concepts, mock interviews, reports and recent activity. The owner can change their name and role;
+// their app takes it the next time it sends usage.
 export function StudentPage({ visitor, onBack }: { visitor: string; onBack: () => void }) {
   const [student, setStudent] = useState<Student | null>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [sort, setSort] = useState<'time' | 'score'>('time')
   const [allEvents, setAllEvents] = useState(false)
+  const [editing, setEditing] = useState(false)
+  const [saved, setSaved] = useState(false)
+  const [load, setLoad] = useState(0)
   const catalog = useCatalog()
 
   useEffect(() => {
@@ -54,7 +61,7 @@ export function StudentPage({ visitor, onBack }: { visitor: string; onBack: () =
     return () => {
       live = false
     }
-  }, [visitor])
+  }, [visitor, load])
 
   const back = (
     <button
@@ -96,17 +103,66 @@ export function StudentPage({ visitor, onBack }: { visitor: string; onBack: () =
   return (
     <div className="mx-auto w-full pt-6 pb-16">
       {back}
-      <h1 className="mt-4 text-ink-strong">{studentName(student.visitor)}</h1>
-      <p className="mt-1 text-[13.5px] text-muted">
-        {[
-          student.role,
-          student.device && `on a ${student.device}`,
-          student.firstSeen && `first seen ${day(student.firstSeen)}`,
-          student.lastSeen && `last seen ${ago(student.lastSeen)}`,
-        ]
-          .filter(Boolean)
-          .join(' · ')}
-      </p>
+      <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="break-words text-ink-strong">
+            {studentName(student.visitor, student.name)}
+          </h1>
+          <p className="mt-1 text-[13.5px] text-muted">
+            {[
+              student.role,
+              student.device && `on a ${student.device}`,
+              student.firstSeen && `first seen ${day(student.firstSeen)}`,
+              student.lastSeen && `last seen ${ago(student.lastSeen)}`,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </p>
+        </div>
+        {!editing && (
+          <button
+            type="button"
+            onClick={() => {
+              setEditing(true)
+              setSaved(false)
+            }}
+            className={cn(secondaryButton, 'min-h-11 px-4 text-[13.5px]')}
+          >
+            Edit name and role
+          </button>
+        )}
+      </div>
+      {editing && (
+        <AccountForm
+          student={student}
+          onClose={(done) => {
+            setEditing(false)
+            if (done) {
+              setSaved(true)
+              setLoad((n) => n + 1)
+            }
+          }}
+        />
+      )}
+      {saved && (
+        <p role="status" className="mt-3 text-[13px] text-muted">
+          Saved. Their app takes the change the next time it’s open.
+        </p>
+      )}
+      {!saved && student.changes[0] && (
+        <p className="mt-3 text-[13px] text-muted">
+          You changed{' '}
+          {[
+            student.changes[0].name !== student.changes[0].nameBefore &&
+              `the name from ${student.changes[0].nameBefore ?? 'none'}`,
+            student.changes[0].role !== student.changes[0].roleBefore &&
+              `the role from ${student.changes[0].roleBefore ?? 'none'}`,
+          ]
+            .filter(Boolean)
+            .join(' and ') || 'nothing'}{' '}
+          {ago(student.changes[0].at)}.
+        </p>
+      )}
 
       <Stats>
         <Stat label="Active time" value={duration(t.activeSeconds)} />
@@ -329,6 +385,101 @@ export function StudentPage({ visitor, onBack }: { visitor: string; onBack: () =
         )}
       </Section>
     </div>
+  )
+}
+
+const SAVE_ERROR: Record<number, string> = {
+  400: 'Check the name and role.',
+  403: 'Your sign-in has ended. Reload the page and sign in again.',
+  404: 'The server hasn’t seen this student yet.',
+}
+
+function AccountForm({
+  student,
+  onClose,
+}: {
+  student: Student
+  onClose: (saved: boolean) => void
+}) {
+  const [name, setName] = useState(student.name ?? '')
+  const [role, setRole] = useState(student.role ?? '')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const id = useId()
+  const field =
+    'mt-1.5 block min-h-11 w-full rounded-lg border border-control-border bg-surface px-3 text-[14px] text-ink'
+  return (
+    <form
+      className="mt-4 max-w-xl rounded-xl border border-card-border bg-surface p-4"
+      onSubmit={async (e) => {
+        e.preventDefault()
+        setBusy(true)
+        const status = await ownerPost('/api/owner/student', {
+          visitor: student.visitor,
+          name: cleanName(name) || null,
+          role: role || null,
+        })
+        setBusy(false)
+        if (status === 200) onClose(true)
+        else setError(SAVE_ERROR[status] ?? 'Couldn’t save. Check the connection and try again.')
+      }}
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <label htmlFor={`${id}-name`} className="text-[13px] font-semibold text-ink-strong">
+            Name
+          </label>
+          <input
+            id={`${id}-name`}
+            type="text"
+            autoFocus
+            autoComplete="off"
+            value={name}
+            onChange={(e) => setName(graphemes(e.target.value).slice(0, NAME_MAX).join(''))}
+            className={field}
+          />
+        </div>
+        <div>
+          <label htmlFor={`${id}-role`} className="text-[13px] font-semibold text-ink-strong">
+            Role
+          </label>
+          <select
+            id={`${id}-role`}
+            value={role}
+            onChange={(e) => setRole(e.target.value)}
+            className={field}
+          >
+            {!student.role && <option value="">Not set</option>}
+            {ROLES.map((r) => (
+              <option key={r} value={r}>
+                {r}
+              </option>
+            ))}
+          </select>
+        </div>
+      </div>
+      {error && (
+        <p role="alert" className="mt-3 text-[13px] text-weak">
+          {error}
+        </p>
+      )}
+      <div className="mt-4 flex flex-wrap gap-2">
+        <button
+          type="submit"
+          disabled={busy}
+          className={cn(brandButton, 'min-h-11 px-5 text-[14px] font-semibold')}
+        >
+          {busy ? 'Saving…' : 'Save'}
+        </button>
+        <button
+          type="button"
+          onClick={() => onClose(false)}
+          className={cn(quietButton, 'min-h-11 px-4 text-[14px] text-ink')}
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
   )
 }
 

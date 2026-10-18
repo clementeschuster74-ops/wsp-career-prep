@@ -4,7 +4,7 @@ import { CHAPTER_SHORT, type Chapter } from '@/data/curriculum'
 import type { QuestionInfo } from '@/data/questionMeta'
 
 // What the command center reads (resume-builder/store.py summary() and visitor()) and the labels it
-// shows. Students are a random browser ID, never a name.
+// shows. Each student is a random browser ID, with the name they gave on the welcome screen if any.
 
 export type Band = 'Shaky' | 'Almost There' | 'Nailed It'
 export const BANDS: { band: Band; color: string }[] = [
@@ -20,6 +20,7 @@ export type Report = {
   reason: string
   details: string
   pseudonym: string | null
+  name: string | null
 }
 export type QuestionStats = {
   target: string
@@ -65,6 +66,7 @@ export type Summary = {
     averageScore: number | null
     role: string | null
     device: string | null
+    name: string | null
   }[]
   reports: Report[]
 }
@@ -96,6 +98,9 @@ export type StudentQuestion = {
 }
 export type Student = {
   visitor: string
+  name: string | null
+  // When the owner last changed their name or role (set_account).
+  changedAt: string | null
   firstSeen: string | null
   lastSeen: string | null
   role: string | null
@@ -117,6 +122,14 @@ export type Student = {
   mocks: { at: string; average: number | null }[]
   events: Event[]
   reports: Report[]
+  // The owner's changes to their name and role, newest first.
+  changes: {
+    at: string
+    nameBefore: string | null
+    roleBefore: string | null
+    name: string | null
+    role: string | null
+  }[]
 }
 
 export const PAGE_LABEL: Record<string, string> = {
@@ -163,19 +176,14 @@ export function ago(iso: string) {
       : day(iso)
 }
 export const score = (n: number | null) => (n === null ? '—' : `${n.toFixed(1)}/10`)
-export const studentName = (id: string | null) =>
-  id ? `Student ${id.slice(0, 6)}` : 'Unknown student'
+// The name they gave, else the start of their browser ID.
+export const studentName = (id: string | null, name?: string | null) =>
+  name || (id ? `Student ${id.slice(0, 6)}` : 'Unknown student')
 
+// Reads and writes ride the owner's session cookie (resume-builder/server.py signed_in()).
 export async function ownerGet<T>(path: string): Promise<{ status: number; data?: T }> {
-  let key: string | null = null
-  try {
-    key = localStorage.getItem('wsp-owner-key')
-  } catch {
-    /* Blocked storage: the page asks for the key. */
-  }
   try {
     const response = await fetch(path, {
-      headers: key ? { 'X-WSP-Owner': key } : {},
       credentials: 'same-origin',
       cache: 'no-store',
       redirect: 'error',
@@ -185,6 +193,20 @@ export async function ownerGet<T>(path: string): Promise<{ status: number; data?
       : { status: response.status }
   } catch {
     return { status: 0 }
+  }
+}
+export async function ownerPost(path: string, body: unknown) {
+  try {
+    const response = await fetch(path, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+      credentials: 'same-origin',
+      redirect: 'error',
+    })
+    return response.status
+  } catch {
+    return 0
   }
 }
 

@@ -1,6 +1,7 @@
-import { ChartColumn, RotateCw } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { ChartColumn, LogOut, RotateCw } from 'lucide-react'
+import { useEffect, useId, useState } from 'react'
 import { brandButton, quietButton } from '@/components/shared/buttons'
+import { OWNER_FLAG } from '@/lib/analytics'
 import { navigate, useLocation } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
 import { cn } from '@/lib/utils'
@@ -9,6 +10,7 @@ import {
   byTopic,
   duration,
   ownerGet,
+  ownerPost,
   PAGE_LABEL,
   REASON_LABEL,
   score,
@@ -35,8 +37,9 @@ import {
 } from './ui'
 
 // The owner's command center (resume-builder/store.py): how students use the app and how they do,
-// overall and (?student=) one at a time, and what they report. Hosted, it reads with the owner key
-// this browser holds (the same one ownerFetch sends); on the owner's own computer it's open.
+// overall and (?student=) one at a time, and what they report. Nothing in the app links here for a
+// student; hosted, it asks for the owner's password (WSP_OWNER_PASSWORD) and reads with the session
+// that opens. On the owner's own computer without a password set, it's open.
 
 const RANGES = [7, 30, 90] as const
 type QuestionSort = 'time' | 'score' | 'weak'
@@ -48,7 +51,7 @@ export function CommandCenter() {
   const [role, setRole] = useState('')
   const [sort, setSort] = useState<QuestionSort>('time')
   const [summary, setSummary] = useState<Summary | null>(null)
-  const [status, setStatus] = useState<'loading' | 'ready' | 'key' | 'nodb' | 'error'>('loading')
+  const [status, setStatus] = useState<'loading' | 'ready' | 'signin' | 'nodb' | 'error'>('loading')
   const [load, setLoad] = useState(0)
   const catalog = useCatalog()
 
@@ -58,7 +61,7 @@ export function CommandCenter() {
     void ownerGet<Summary>(`/api/owner/summary?${query}`).then(({ status, data }) => {
       if (!live) return
       if (data) setSummary(data)
-      setStatus(data ? 'ready' : status === 403 ? 'key' : status === 503 ? 'nodb' : 'error')
+      setStatus(data ? 'ready' : status === 403 ? 'signin' : status === 503 ? 'nodb' : 'error')
     })
     return () => {
       live = false
@@ -73,7 +76,13 @@ export function CommandCenter() {
     navigate(`${PAGE_PATH['command-center']}?student=${encodeURIComponent(id)}`)
     window.scrollTo(0, 0)
   }
-  if (visitor && status !== 'key')
+  const signOut = async () => {
+    await ownerPost('/api/owner/sign-out', {})
+    setSummary(null)
+    reload(() => setLoad((n) => n + 1))
+  }
+  if (status === 'signin') return <SignIn onSignedIn={() => reload(() => setLoad((n) => n + 1))} />
+  if (visitor)
     return <StudentPage visitor={visitor} onBack={() => navigate(PAGE_PATH['command-center'])} />
 
   const t = summary?.totals
@@ -109,7 +118,7 @@ export function CommandCenter() {
             <Choice
               label="Range"
               value={days}
-              onChange={(d) => reload(() => setDays(d))}
+              onChange={(d) => d !== days && reload(() => setDays(d))}
               options={RANGES.map((r) => ({ value: r, label: `${r} days` }))}
             />
             <label className="sr-only" htmlFor="command-role">
@@ -143,13 +152,25 @@ export function CommandCenter() {
             >
               <RotateCw aria-hidden="true" className="size-4" strokeWidth={2} />
             </button>
+            {signedIn() && (
+              <button
+                type="button"
+                onClick={() => void signOut()}
+                aria-label="Sign out"
+                title="Sign out"
+                className={cn(
+                  quietButton,
+                  'flex size-11 items-center justify-center text-icon-muted',
+                )}
+              >
+                <LogOut aria-hidden="true" className="size-4" strokeWidth={2} />
+              </button>
+            )}
           </div>
         )}
       </div>
 
-      {status === 'key' ? (
-        <OwnerKey onSaved={() => reload(() => setLoad((n) => n + 1))} />
-      ) : status === 'nodb' ? (
+      {status === 'nodb' ? (
         <Notice>
           No database is connected, so there is no usage or feedback to show yet. It appears here
           once the server has a <code className="font-mono text-[13px]">DATABASE_URL</code>.
@@ -366,7 +387,7 @@ export function CommandCenter() {
                       onClick={() => openStudent(s.visitor)}
                       className="min-h-11 text-left font-medium text-brand hover:underline"
                     >
-                      {studentName(s.visitor)}
+                      {studentName(s.visitor, s.name)}
                     </button>,
                     s.role ?? '—',
                     ago(s.lastSeen),
@@ -436,7 +457,7 @@ function Reports({ reports, onStudent }: { reports: Report[]; onStudent: (id: st
                 onClick={() => onStudent(r.pseudonym!)}
                 className="ml-auto min-h-11 text-[12.5px] text-brand hover:underline"
               >
-                {studentName(r.pseudonym)}
+                {studentName(r.pseudonym, r.name)}
               </button>
             )}
           </div>
@@ -451,47 +472,89 @@ function Reports({ reports, onStudent }: { reports: Report[]; onStudent: (id: st
   )
 }
 
-// Hosted, the owner pastes the key once; it stays in this browser (as ownerFetch reads it), and a
-// browser holding it never counts as a student.
-function OwnerKey({ onSaved }: { onSaved: () => void }) {
-  const [key, setKey] = useState('')
+// This browser signed in here once: it never counts as a student, and the profile card links here.
+const signedIn = () => {
+  try {
+    return !!localStorage.getItem(OWNER_FLAG)
+  } catch {
+    return false
+  }
+}
+
+const SIGN_IN_ERROR: Record<number, string> = {
+  401: 'That password isn’t right.',
+  429: 'Too many tries. Wait 10 minutes, then try again.',
+  503: 'Sign-in isn’t set up on this server yet.',
+}
+
+// The owner's password opens a 12-hour session (an HttpOnly cookie, so no script on the page can
+// read it).
+function SignIn({ onSignedIn }: { onSignedIn: () => void }) {
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const errorId = useId()
   return (
-    <form
-      className="mt-10 max-w-md"
-      onSubmit={(e) => {
-        e.preventDefault()
-        try {
-          localStorage.setItem('wsp-owner-key', key.trim())
-        } catch {
-          /* Blocked storage: the next load asks again. */
-        }
-        onSaved()
-      }}
-    >
-      <p className="text-[14.5px] leading-relaxed text-ink">
-        This page is for the owner of this Wall Street Prep workspace. Enter the owner key to see
-        usage and feedback.
-      </p>
-      <label htmlFor="owner-key" className="mt-5 block text-[13px] font-semibold text-ink-strong">
-        Owner key
-      </label>
-      <div className="mt-1.5 flex gap-2">
-        <input
-          id="owner-key"
-          type="password"
-          required
-          autoComplete="off"
-          value={key}
-          onChange={(e) => setKey(e.target.value)}
-          className="min-h-11 min-w-0 flex-1 rounded-lg border border-control-border bg-surface px-3 text-[14px] text-ink"
-        />
-        <button
-          type="submit"
-          className={cn(brandButton, 'min-h-11 px-5 text-[14px] font-semibold')}
+    // The page column is the app's full width; the form keeps a short line of its own.
+    <div className="mx-auto w-full pt-16 pb-16">
+      <div className="mx-auto max-w-sm">
+        <h1 className="text-ink-strong">Sign in</h1>
+        <form
+          className="mt-6"
+          onSubmit={async (e) => {
+            e.preventDefault()
+            setBusy(true)
+            const status = await ownerPost('/api/owner/sign-in', { password })
+            setBusy(false)
+            if (status !== 200) {
+              setError(
+                SIGN_IN_ERROR[status] ?? 'Couldn’t sign in. Check the connection and try again.',
+              )
+              return
+            }
+            try {
+              localStorage.setItem(OWNER_FLAG, '1')
+            } catch {
+              /* Blocked storage: this browser may count as a student. */
+            }
+            onSignedIn()
+          }}
         >
-          Show usage
-        </button>
+          <label
+            htmlFor="owner-password"
+            className="block text-[13px] font-semibold text-ink-strong"
+          >
+            Password
+          </label>
+          <input
+            id="owner-password"
+            type="password"
+            required
+            autoFocus
+            autoComplete="current-password"
+            value={password}
+            onChange={(e) => {
+              setPassword(e.target.value)
+              setError('')
+            }}
+            aria-invalid={!!error}
+            aria-describedby={error ? errorId : undefined}
+            className="mt-1.5 block min-h-11 w-full rounded-lg border border-control-border bg-surface px-3 text-[14px] text-ink"
+          />
+          {error && (
+            <p id={errorId} role="alert" className="mt-2 text-[13px] text-weak">
+              {error}
+            </p>
+          )}
+          <button
+            type="submit"
+            disabled={busy}
+            className={cn(brandButton, 'mt-4 min-h-11 w-full px-5 text-[14px] font-semibold')}
+          >
+            {busy ? 'Signing in…' : 'Sign in'}
+          </button>
+        </form>
       </div>
-    </form>
+    </div>
   )
 }

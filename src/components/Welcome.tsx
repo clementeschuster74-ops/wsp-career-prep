@@ -306,7 +306,8 @@ function NameForm({
         className="mt-8 block h-12 w-80 max-w-full rounded-lg border border-control-border bg-surface px-4 text-[18px] text-ink-strong"
       />
       <p id="learner-name-hint" className="mt-3 text-[13px] text-muted">
-        Saved on this device only. You can change it here on the welcome screen next time.
+        Shared with Wall Street Prep with your practice, to follow your progress. You can change it
+        here on the welcome screen next time.
       </p>
       <Actions back={back}>
         <button type="submit" disabled={!cleanName(draft)} className={cn(primaryButton, big)}>
