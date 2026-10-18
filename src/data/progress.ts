@@ -920,6 +920,7 @@ export function recordReveal(id: string) {
 }
 
 export function recordSessionConcept(lessonId: string, concept: string, status: SessionStatus) {
+  track({ name: 'concept', target: lessonId, detail: status, label: concept })
   const was = progress.sessions[lessonId] ?? {}
   update({
     ...progress,
@@ -942,10 +943,14 @@ export function recordDrill(
   wording?: string,
 ) {
   const was = progress.drills[id]
-  if (result.points?.length)
+  if (result.points?.length) {
+    const score = outOf10(result.points, result.helped, result.delivery)
     trackQuestion('drill', id, {
-      detail: bandLabel(outOf10(result.points, result.helped, result.delivery)),
+      detail: bandLabel(score),
+      value: score,
+      points: result.points.map((p) => p[0]).join(''),
     })
+  }
   const before = was?.asked ?? []
   const asked = wording ? [...before.filter((w) => w !== wording), wording] : before
   const at = Date.now()

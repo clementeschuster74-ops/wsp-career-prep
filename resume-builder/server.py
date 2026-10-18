@@ -25,7 +25,7 @@ from threading import BoundedSemaphore, Condition, Event, Lock, Thread
 
 import live_voice
 from reports import parse as parse_report
-from store import Store, Unavailable, parse_events
+from store import ROLES, Store, Unavailable, parse_events
 
 ROOT = Path(__file__).resolve().parent
 PROJECT = ROOT.parent
@@ -699,8 +699,8 @@ class Handler(BaseHTTPRequestHandler):
                 if path == '/api/reports':
                     data = {'reports': store.reports()}
                 elif path == '/api/owner/summary':
-                    days = query.get('days', ['30'])[0]
-                    data = store.summary(int(days) if days in {'7', '30', '90'} else 30)
+                    days, role = query.get('days', ['30'])[0], query.get('role', [None])[0]
+                    data = store.summary(int(days) if days in {'7', '30', '90'} else 30, role if role in ROLES else None)
                 else:
                     visitor = query.get('id', [''])[0]
                     if not re.fullmatch(r'[A-Za-z0-9-]{8,64}', visitor):
@@ -746,11 +746,11 @@ class Handler(BaseHTTPRequestHandler):
         if not store:
             return self.respond(503, b'{"status":"unavailable"}')
         try:
-            rows = parse_events(json.loads(self.request_body))
+            rows, browser = parse_events(json.loads(self.request_body))
         except (ValueError, UnicodeError):
             return self.respond(400, b'{"status":"rejected"}')
         try:
-            store.add_events(rows)
+            store.add_events(rows, browser)
         except Unavailable:
             return self.respond(503, b'{"status":"unavailable"}')
         self.respond(202, b'{"status":"accepted"}')

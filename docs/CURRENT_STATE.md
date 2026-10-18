@@ -584,12 +584,20 @@ Locally (no public origin) every call is admitted and the key does nothing
 
 ### Owner data: reports, usage and the command center (`DATABASE_URL`)
 
-The gateway keeps two tables (`resume-builder/store.py`): **reports** (Report a problem on a
-question, Send feedback from the profile card, the Coach's own Flag) and **events** (usage). Usage
-is a random browser ID (the same one reports carry), never a name, note, answer, chat text or URL
-query: active seconds on each page and question (counted while the tab shows and the student did
-something in the last two minutes), answers revealed, marks, drill bands, AI turns by mode, study
-sessions and mock interviews started and finished (`src/lib/analytics.ts`). Browsers with Global
+The gateway keeps three tables (`resume-builder/store.py`): **reports** (Report a problem on a
+question, Send feedback from the profile card, the Coach's own Flag), **events** (usage) and
+**visitors** (each browser's first and last visit, role and phone/tablet/desktop). Usage is a random
+browser ID (the same one reports carry), never a name, note, answer, chat text or URL query: active
+seconds on each page and question (counted while the tab shows and the student did something in the
+last two minutes, with the UTC hour and weekday), answers revealed, marks, each drill's score out of
+10, band and which key points it hit, partly made or missed (in the question's order), study
+concepts understood or shaky, answered AI turns by mode, study sessions and mock interviews started
+and finished, with a finished mock's average (`src/lib/analytics.ts`, hooked into
+`src/data/progress.ts` and `src/lib/aiTransport.ts`). The command center shows everyone (topics
+weakest first, questions by time, lowest score or most marked weak, when students practice,
+filterable by role) and each student on their own page (`/command-center?student=<id>`: topics they
+do well or badly on, the key points their drills keep missing, time and score trend per question,
+study concepts, mocks, reports and recent activity). Browsers with Global
 Privacy Control, the standalone file and the owner's own browser (one holding the owner key) send
 nothing. The profile card tells students what is recorded.
 
