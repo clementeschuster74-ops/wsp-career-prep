@@ -176,7 +176,7 @@ export function QuestionDetail({
       x.keyPoints?.length && { id: 'points', label: 'Key points' },
       x.framework?.length && { id: 'framework', label: 'Framework' },
       { id: 'full', label: coaching ? 'How to answer' : 'Full answer' },
-      x.variants?.length && { id: 'wordings', label: `${x.variants.length + 1} wordings` },
+      x.variants?.length && { id: 'wordings', label: 'Other wordings' },
       attempts.length && {
         id: 'past',
         label: `${attempts.length} past ${attempts.length === 1 ? 'attempt' : 'attempts'}`,
