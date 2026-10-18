@@ -454,8 +454,10 @@ profile card on every page, is the same dialog for anything else and asks for th
 line under it says what usage is recorded. The owner's browser also gets Command center there: one
 1120px page (not in the sidebar) with a 7/30/90-day segmented range, a hairline grid of stats, day
 columns and bars in Meter Cyan's chart step (a readout above each chart follows the pointer or the
-arrow keys), drill bands in the score-dot colors with a legend, and plain tables that drop their
-secondary columns on phones. The Coach opens docked beside the card from 1024px and full screen below; closing it returns
+arrow keys), a weekday-by-hour heatmap in the same hue light to dark, drill bands in the score-dot
+colors with a legend, and plain tables that drop their secondary columns on phones. A student opens
+their own page there (All students goes back): the same parts, with Needs work and Doing well topic
+cards and the key points their drills miss, each named from the question. The Coach opens docked beside the card from 1024px and full screen below; closing it returns
 focus to the Coach button.
 
 ### AI Composer (signature)

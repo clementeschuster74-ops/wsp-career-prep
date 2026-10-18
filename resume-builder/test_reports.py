@@ -19,8 +19,8 @@ def report(**fields):
     return json.dumps({'protocolVersion': 1, 'report': body}).encode()
 
 
-def batch(*events, visitor='c0ffee00-0000-4000-8000-000000000002'):
-    return json.dumps({'visitor': visitor, 'session': 'session-0001',
+def batch(*events, visitor='c0ffee00-0000-4000-8000-000000000002', **browser):
+    return json.dumps({'visitor': visitor, 'session': 'session-0001', **browser,
                        'events': [{'id': str(uuid.uuid4()), 'page': 'question-bank', **e} for e in events]}).encode()
 
 
@@ -95,16 +95,20 @@ class SqliteStoreTests(unittest.TestCase):
         first, second = 'c0ffee00-0000-4000-8000-000000000002', 'feed0000-0000-4000-8000-000000000003'
         self.assertEqual(call(server, '/api/events', batch(
             {'name': 'view', 'target': 'ACC-3', 'value': 90}, {'name': 'reveal', 'target': 'ACC-3'},
-            {'name': 'drill', 'target': 'ACC-3', 'detail': 'Nailed It'}, {'name': 'mark', 'target': 'ACC-3', 'detail': 'weak', 'value': 1},
+            {'name': 'drill', 'target': 'ACC-3', 'detail': 'Nailed It', 'value': 10, 'points': 'hhhh'},
+            {'name': 'mark', 'target': 'ACC-3', 'detail': 'weak', 'value': 1},
             {'name': 'view', 'page': 'report-card', 'value': 30}, {'name': 'ai', 'page': 'ask', 'detail': 'ask'},
-            visitor=first))[0], 202)
+            visitor=first, role='Private Equity', device='phone'))[0], 202)
         self.assertEqual(call(server, '/api/events', batch(
-            {'name': 'view', 'target': 'ACC-3', 'value': 45}, {'name': 'drill', 'target': 'ACC-3', 'detail': 'Shaky'},
-            {'name': 'mock', 'page': 'mock-interviews', 'detail': 'finish', 'value': 72}, visitor=second))[0], 202)
+            {'name': 'view', 'target': 'ACC-3', 'value': 45}, {'name': 'drill', 'target': 'ACC-3', 'detail': 'Shaky', 'value': 4, 'points': 'hmpm'},
+            {'name': 'mock', 'page': 'mock-interviews', 'detail': 'finish', 'value': 72}, visitor=second,
+            role='Investment Banking', device='desktop'))[0], 202)
         call(server, '/api/reports', report())
         summary = get(server, '/api/owner/summary?days=7', OWNER)[1]
         self.assertEqual(summary['totals'], {'students': 2, 'newStudents': 2, 'returning': 0, 'activeSeconds': 165,
-                                             'questions': 1, 'drills': 2, 'aiMessages': 1, 'mocks': 1})
+                                             'questions': 1, 'drills': 2, 'aiMessages': 1, 'mocks': 1, 'averageScore': 7.0})
+        self.assertEqual(sorted((r['role'], r['students']) for r in summary['roles']), [('Investment Banking', 1), ('Private Equity', 1)])
+        self.assertEqual(sum(h['seconds'] for h in summary['hours']), 165)
         self.assertEqual([s['students'] for s in summary['journey']], [2, 1, 2, 1, 1])
         self.assertEqual(len(summary['daily']), 7)
         self.assertEqual(summary['daily'][-1], {'day': summary['daily'][-1]['day'], 'students': 2, 'seconds': 165})
@@ -114,11 +118,41 @@ class SqliteStoreTests(unittest.TestCase):
                          ('ACC-3', 135, 2, 1, 1))
         self.assertEqual(question['bands'], {'Shaky': 1, 'Almost There': 0, 'Nailed It': 1})
         self.assertEqual(summary['bands'], {'Shaky': 1, 'Almost There': 0, 'Nailed It': 1})
-        self.assertEqual({s['visitor']: s['seconds'] for s in summary['students']}, {first: 120, second: 45})
+        self.assertEqual({s['visitor']: (s['seconds'], s['averageScore'], s['role']) for s in summary['students']},
+                         {first: (120, 10.0, 'Private Equity'), second: (45, 4.0, 'Investment Banking')})
+        # A role narrows every count to its students.
+        narrowed = get(server, '/api/owner/summary?days=7&role=Private%20Equity', OWNER)[1]
+        self.assertEqual((narrowed['totals']['students'], narrowed['totals']['activeSeconds'], len(narrowed['students'])), (1, 120, 1))
         self.assertEqual(len(summary['reports']), 1)
         timeline = get(server, f'/api/owner/visitor?id={first}', OWNER)[1]
         self.assertEqual(sorted(e['name'] for e in timeline['events']), ['ai', 'drill', 'mark', 'reveal', 'view', 'view'])
         self.assertEqual([r['target'] for r in timeline['reports']], ['ACC-3'])
+
+    def test_one_students_profile_says_where_they_are_strong_and_what_they_miss(self):
+        server = self.serve()
+        call(server, '/api/events', batch(
+            {'name': 'view', 'target': 'VAL-7', 'value': 240}, {'name': 'reveal', 'target': 'VAL-7'},
+            {'name': 'drill', 'target': 'VAL-7', 'detail': 'Shaky', 'value': 3, 'points': 'hmmp'},
+            {'name': 'drill', 'target': 'VAL-7', 'detail': 'Almost There', 'value': 8, 'points': 'hhmh'},
+            {'name': 'view', 'target': 'ACC-3', 'value': 60}, {'name': 'drill', 'target': 'ACC-3', 'detail': 'Nailed It', 'value': 10, 'points': 'hhh'},
+            {'name': 'mark', 'target': 'VAL-7', 'detail': 'weak', 'value': 1}, {'name': 'mark', 'target': 'ACC-3', 'detail': 'starred', 'value': 1},
+            {'name': 'mark', 'target': 'ACC-3', 'detail': 'starred', 'value': 0},
+            {'name': 'concept', 'page': 'coaching', 'target': 'acc-fs-1', 'detail': 'shaky', 'label': 'accrual-basics'},
+            {'name': 'concept', 'page': 'coaching', 'target': 'acc-fs-1', 'detail': 'understood', 'label': 'accrual-basics'},
+            {'name': 'mock', 'page': 'mock-interviews', 'detail': 'finish', 'value': 64},
+            role='Restructuring', device='tablet'))
+        profile = get(server, '/api/owner/visitor?id=c0ffee00-0000-4000-8000-000000000002', OWNER)[1]
+        self.assertEqual((profile['role'], profile['device']), ('Restructuring', 'tablet'))
+        self.assertEqual(profile['totals'], {'activeSeconds': 300, 'days': 1, 'questions': 2, 'drills': 3, 'averageScore': 7.0,
+                                             'mocks': 1, 'mockAverage': 64.0, 'sessionsStarted': 0, 'sessionsFinished': 0})
+        val = next(q for q in profile['questions'] if q['target'] == 'VAL-7')
+        self.assertEqual((val['seconds'], val['drills'], val['firstScore'], val['latestScore'], val['latestBand'], val['marks']),
+                         (240, 2, 3, 8, 'Almost There', ['weak']))
+        self.assertEqual((val['missed'], val['partial']), ([0, 1, 2, 0], [0, 0, 0, 1]))  # The third key point is the gap.
+        self.assertEqual(next(q for q in profile['questions'] if q['target'] == 'ACC-3')['marks'], [])
+        self.assertEqual(profile['concepts'], [{'lesson': 'acc-fs-1', 'concept': 'accrual-basics', 'status': 'understood',
+                                                'at': profile['concepts'][0]['at']}])
+        self.assertEqual(profile['daily'][-1]['seconds'], 300)
 
     def test_only_the_owner_reads_when_hosted(self):
         server = self.serve()

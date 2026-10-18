@@ -1,15 +1,20 @@
 // Usage for the owner's command center (resume-builder/store.py): active time on each page and
-// question, and a few actions (reveal, mark, drill band, AI turn, study session, mock interview),
-// sent in small batches with this browser's random ID. Never a name, note, answer, chat text or URL
+// question, and what the student did there (reveal, mark, a drill's score and which key points it
+// hit, a study concept understood or shaky, an AI turn, a study session or mock interview), sent in
+// small batches with this browser's random ID, its role and whether it's a phone, tablet or desktop. Never a name, note, answer, chat text or URL
 // query. Off in tests, in the standalone file, with Global Privacy Control, and in the owner's own
 // browser (one holding the owner key), so the owner's checks never count as a student's.
 
 export type UsageEvent = {
-  name: 'view' | 'reveal' | 'mark' | 'drill' | 'ai' | 'session' | 'mock'
+  name: 'view' | 'reveal' | 'mark' | 'drill' | 'concept' | 'ai' | 'session' | 'mock'
   page?: string
   target?: string
   value?: number
   detail?: string
+  // A drill's key points in order: h(it), p(artial), m(issed).
+  points?: string
+  // A study concept's id.
+  label?: string
 }
 
 // Reports already carry this ID; the same one ties a report to that browser's usage.
@@ -46,6 +51,13 @@ function isOff() {
 }
 
 let session = ''
+const role = () => {
+  try {
+    return localStorage.getItem('role') ?? 'Investment Banking' // lib/role's default.
+  } catch {
+    return undefined
+  }
+}
 const queue: (UsageEvent & { id: string; page: string; at: number })[] = []
 let timer = 0
 let page = 'report-card'
@@ -85,6 +97,8 @@ export function flush() {
     body: JSON.stringify({
       visitor: visitorId(),
       session: (session ||= crypto.randomUUID()),
+      role: role(),
+      device: innerWidth < 600 ? 'phone' : innerWidth < 1024 ? 'tablet' : 'desktop',
       events: events.map(({ at, ...event }) => ({ ...event, age: now - at })),
     }),
   })
