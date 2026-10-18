@@ -3,8 +3,10 @@ import { useSyncExternalStore } from 'react'
 import { CHAPTERS, type Chapter } from './curriculum'
 import { outOf10, type Delivery, type PointResult, type Verdict } from './drill'
 import { PLAN_MOCKS, type PlanReply } from './planSchema'
+import { track, trackQuestion } from '@/lib/analytics'
 import {
   DIFFICULTIES,
+  bandLabel,
   bandOf,
   type Difficulty,
   type Question,
@@ -889,6 +891,7 @@ const logged = (type: Activity['type'], id: string, set?: string) => ({
 
 export function toggleStar(id: string) {
   const { [id]: was, ...rest } = progress.starred
+  trackQuestion('mark', id, { detail: 'starred', value: was ? 0 : 1 })
   update({
     ...progress,
     starred: was ? rest : { ...rest, [id]: true },
@@ -900,6 +903,7 @@ export function toggleStar(id: string) {
 export function toggleTag(id: string, tag: Tag) {
   const { [id]: was, ...rest } = progress.tags
   const cleared = was === tag
+  trackQuestion('mark', id, { detail: tag, value: cleared ? 0 : 1 })
   update({
     ...progress,
     tags: cleared ? rest : { ...rest, [id]: tag },
@@ -911,6 +915,7 @@ export function toggleTag(id: string, tag: Tag) {
 export function recordReveal(id: string) {
   const last = progress.log.at(-1)
   if (last?.type === 'reveal' && last.id === id && Date.now() - last.at < 60_000) return
+  trackQuestion('reveal', id)
   update({ ...progress, ...logged('reveal', id) })
 }
 
@@ -937,6 +942,10 @@ export function recordDrill(
   wording?: string,
 ) {
   const was = progress.drills[id]
+  if (result.points?.length)
+    trackQuestion('drill', id, {
+      detail: bandLabel(outOf10(result.points, result.helped, result.delivery)),
+    })
   const before = was?.asked ?? []
   const asked = wording ? [...before.filter((w) => w !== wording), wording] : before
   const at = Date.now()
@@ -1124,6 +1133,9 @@ export function saveConversation(c: Omit<Conversation, 'updatedAt'>) {
   const content = (x: Omit<Conversation, 'updatedAt'>) =>
     JSON.stringify([x.messages, x.current, x.covered])
   if (was && content(was) === content(c)) return
+  if (!was) track({ name: 'session', target: c.lessonId, detail: 'start' })
+  if (c.current === 'done' && was?.current !== 'done')
+    track({ name: 'session', target: c.lessonId, detail: 'finish' })
   const saved = { ...c, updatedAt: Date.now() }
   update({ ...progress, conversations: { ...progress.conversations, [c.id]: saved } })
 }
@@ -1148,6 +1160,13 @@ export const conversationById = (id: string): Conversation | undefined => progre
 
 // Saves a mock interview as it goes, stamped with when.
 export function saveMock(m: Omit<MockInterview, 'updatedAt'>) {
+  const was = progress.mocks[m.id]
+  if (!was) track({ name: 'mock', detail: 'start' })
+  if (m.done && !was?.done) {
+    const scores = m.rounds.flatMap((r) => r.answers.map((a) => a.score))
+    const average = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 0
+    track({ name: 'mock', detail: 'finish', value: Math.round(average * 10) })
+  }
   update({ ...progress, mocks: { ...progress.mocks, [m.id]: { ...m, updatedAt: Date.now() } } })
 }
 export const mockById = (id: string): MockInterview | undefined => progress.mocks[id]

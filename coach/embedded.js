@@ -418,6 +418,7 @@
   const originalFetch = window.fetch.bind(window)
   window.fetch = async (input, options) => {
     const url = new URL(input instanceof Request ? input.url : input, location.href)
+    let chatTurn = false
     if (
       url.origin === location.origin &&
       /^\/api\/(?:coach(?:\/|$)|books(?:\/|$)|study-playlists(?:\/|$)|question-reports$)/.test(
@@ -429,6 +430,7 @@
       if (url.pathname === '/api/coach' && typeof options?.body === 'string') {
         try {
           const body = JSON.parse(options.body)
+          chatTurn = body?.protocolVersion === 2
           const context =
             body?.protocolVersion === 2 && parent !== window
               ? await parent.wspCoachContext?.()
@@ -463,7 +465,16 @@
         /* Ordinary access still works when local storage is blocked. */
       }
     }
-    return originalFetch(input, options)
+    const response = await originalFetch(input, options)
+    // An answered Ask turn counts once for the owner's usage (src/lib/analytics.ts), never its text;
+    // a failed try or a retry doesn't.
+    if (chatTurn && response.ok)
+      try {
+        parent.wspTrackAI?.()
+      } catch {
+        /* Standalone, or a parent that isn't the app. */
+      }
+    return response
   }
   function closeHistory() {
     // A responsive reset belongs to the host's sidebar action, not the chat rail.

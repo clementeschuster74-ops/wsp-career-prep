@@ -448,8 +448,13 @@ note panel: a side sheet from 900px, a bottom sheet below, saving as you type. T
 
 Report a problem is a small dialog (what's wrong, a note, Send) that posts to the gateway, which
 keeps it for the owner, and says plainly whether it was sent; it never shows success it didn't get.
-On a question it opens from the "…" menu and the note is optional; for anything else it opens from
-Report a problem at the foot of the profile card, on every page, and asks what happened. The Coach opens docked beside the card from 1024px and full screen below; closing it returns
+On a question it opens from the "…" menu and the note is optional. Send feedback, at the foot of the
+profile card on every page, is the same dialog for anything else and asks for the feedback; one muted
+line under it says what usage is recorded. The owner's browser also gets Command center there: one
+1120px page (not in the sidebar) with a 7/30/90-day segmented range, a hairline grid of stats, day
+columns and bars in Meter Cyan's chart step (a readout above each chart follows the pointer or the
+arrow keys), drill bands in the score-dot colors with a legend, and plain tables that drop their
+secondary columns on phones. The Coach opens docked beside the card from 1024px and full screen below; closing it returns
 focus to the Coach button.
 
 ### AI Composer (signature)

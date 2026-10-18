@@ -46,6 +46,7 @@ export const PAGE_PATH: Record<Page, string> = {
   'practice-tools': '/practice-tools',
   'paper-lbo': '/paper-lbo',
   networking: '/networking',
+  'command-center': '/command-center',
 }
 
 // Inside Home: the placement test, and the study plan's dialog.

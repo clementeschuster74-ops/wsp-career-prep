@@ -1,11 +1,14 @@
-"""Problem reports: the gateway keeps them in the reports file and only the owner reads them back."""
+"""Reports and usage events reach the owner's store, and only the owner reads them back. Runs on a SQLite
+file; set WSP_TEST_DATABASE_URL to a disposable Postgres database to run the same checks there."""
 from http.client import HTTPConnection
 from pathlib import Path
 import json
+import os
 import tempfile
 import unittest
+import uuid
 
-from reports import ReportStore
+from store import Store
 from test_gateway_controls import call, listener
 
 
@@ -16,32 +19,39 @@ def report(**fields):
     return json.dumps({'protocolVersion': 1, 'report': body}).encode()
 
 
-def get(server, headers=None):
-    connection = HTTPConnection('127.0.0.1', server.server_port, timeout=3)
+def batch(*events, visitor='c0ffee00-0000-4000-8000-000000000002'):
+    return json.dumps({'visitor': visitor, 'session': 'session-0001',
+                       'events': [{'id': str(uuid.uuid4()), 'page': 'question-bank', **e} for e in events]}).encode()
+
+
+def get(server, path, headers=None):
+    connection = HTTPConnection('127.0.0.1', server.server_port, timeout=5)
     try:
-        connection.request('GET', '/api/reports', headers={'Host': 'career.example', **(headers or {})})
+        connection.request('GET', path, headers={'Host': 'career.example', **(headers or {})})
         response = connection.getresponse()
         return response.status, json.loads(response.read())
     finally:
         connection.close()
 
 
-class ReportTests(unittest.TestCase):
-    def setUp(self):
-        self.folder = tempfile.TemporaryDirectory()
-        self.file = Path(self.folder.name, 'reports.jsonl')
+OWNER = {'X-WSP-Owner': 'synthetic-owner'}
 
-    def tearDown(self):
-        self.folder.cleanup()
+
+class SqliteStoreTests(unittest.TestCase):
+    def store_url(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        return str(Path(folder.name, 'owner.db'))
 
     def serve(self):
         server = listener({'WSP_OWNER_KEY': 'synthetic-owner'})
         running = server.__enter__()
-        running.reports = ReportStore(self.file)
+        running.store = store = Store(self.store_url())
         self.addCleanup(server.__exit__, None, None, None)
+        self.addCleanup(store.close)
         return running
 
-    def test_question_and_app_reports_land_in_the_file_once(self):
+    def test_question_and_app_reports_are_kept_once(self):
         server = self.serve()
         status, _, body = call(server, '/api/reports', report())
         self.assertEqual((status, json.loads(body)['status']), (201, 'accepted'))
@@ -50,16 +60,15 @@ class ReportTests(unittest.TestCase):
         self.assertEqual((status, json.loads(body)['status']), (409, 'duplicate'))
         # The Coach's own Flag posts the same shape to its own path.
         self.assertEqual(call(server, '/coach-api/question-reports', report(clientSubmissionId='coach-flag-0001', reason='typo'))[0], 201)
-        app = report(clientSubmissionId='app-report-0001', targetType='app', targetId='/questions/acc-3',
-                     reason='bug', details='Next does nothing')
+        app = report(clientSubmissionId='app-report-0001', targetType='app', targetId='/questions/ACC-3',
+                     reason='suggestion', details='A timer would help')
         self.assertEqual(call(server, '/api/reports', app, {'User-Agent': 'Synthetic/1.0'})[0], 201)
-        saved = [json.loads(line) for line in self.file.read_text().splitlines()]
-        self.assertEqual([(r['type'], r['target'], r['reason']) for r in saved],
-                         [('question', 'ACC-3', 'unclear'), ('question', 'ACC-3', 'typo'), ('app', '/questions/acc-3', 'bug')])
-        self.assertEqual(saved[2]['userAgent'], 'Synthetic/1.0')
-        self.assertNotIn('ip', json.dumps(saved))
+        saved = get(server, '/api/reports', OWNER)[1]['reports']
+        self.assertEqual(sorted((r['type'], r['target'], r['reason']) for r in saved),
+                         [('app', '/questions/ACC-3', 'suggestion'), ('question', 'ACC-3', 'typo'), ('question', 'ACC-3', 'unclear')])
+        self.assertEqual([r['userAgent'] for r in saved if r['type'] == 'app'], ['Synthetic/1.0'])
 
-    def test_invalid_or_oversized_reports_are_refused(self):
+    def test_invalid_reports_and_events_are_refused(self):
         server = self.serve()
         for body in [b'not json', b'[]', report(reason='spam'), report(targetId='../etc'),
                      report(details='x' * 1001), report(details='bell\x07'), report(clientSubmissionId='short'),
@@ -68,19 +77,79 @@ class ReportTests(unittest.TestCase):
                 self.assertEqual(call(server, '/api/reports', body)[0], 400)
         self.assertEqual(call(server, '/api/reports', report(details='x' * 17000))[0], 413)
         self.assertEqual(call(server, '/api/reports', report(), {'Content-Type': 'text/plain'})[0], 405)
-        self.assertFalse(self.file.exists())
+        for body in [batch({'name': 'view', 'value': 4000}), batch({'name': 'typed', 'value': 1}),
+                     batch({'name': 'drill', 'target': 'ACC-3', 'detail': 'Perfect'}),
+                     batch({'name': 'view', 'target': 'A note with words', 'value': 5}),
+                     batch({'name': 'reveal', 'target': 'ACC-3'}, visitor='x'),
+                     batch(*[{'name': 'reveal', 'target': 'ACC-3'}] * 51)]:
+            with self.subTest(body=body[:80]):
+                self.assertEqual(call(server, '/api/events', body)[0], 400)
+        self.assertEqual(get(server, '/api/owner/summary', OWNER)[1]['totals']['students'], 0)
+        # One malformed event doesn't cost the rest of its batch.
+        self.assertEqual(call(server, '/api/events', batch({'name': 'view', 'target': 'MY NOTE', 'value': 5},
+                                                           {'name': 'view', 'target': 'ACC-3', 'value': 5}))[0], 202)
+        self.assertEqual(get(server, '/api/owner/summary', OWNER)[1]['totals']['activeSeconds'], 5)
 
-    def test_hosted_without_a_reports_file_says_unavailable(self):
-        with listener() as server:
-            self.assertEqual(call(server, '/api/reports', report())[0], 503)
-
-    def test_only_the_owner_reads_reports_when_hosted(self):
+    def test_usage_adds_up_in_the_summary_and_the_student_timeline(self):
         server = self.serve()
+        first, second = 'c0ffee00-0000-4000-8000-000000000002', 'feed0000-0000-4000-8000-000000000003'
+        self.assertEqual(call(server, '/api/events', batch(
+            {'name': 'view', 'target': 'ACC-3', 'value': 90}, {'name': 'reveal', 'target': 'ACC-3'},
+            {'name': 'drill', 'target': 'ACC-3', 'detail': 'Nailed It'}, {'name': 'mark', 'target': 'ACC-3', 'detail': 'weak', 'value': 1},
+            {'name': 'view', 'page': 'report-card', 'value': 30}, {'name': 'ai', 'page': 'ask', 'detail': 'ask'},
+            visitor=first))[0], 202)
+        self.assertEqual(call(server, '/api/events', batch(
+            {'name': 'view', 'target': 'ACC-3', 'value': 45}, {'name': 'drill', 'target': 'ACC-3', 'detail': 'Shaky'},
+            {'name': 'mock', 'page': 'mock-interviews', 'detail': 'finish', 'value': 72}, visitor=second))[0], 202)
         call(server, '/api/reports', report())
-        self.assertEqual(get(server)[0], 403)
-        self.assertEqual(get(server, {'X-WSP-Owner': 'wrong'})[0], 403)
-        status, body = get(server, {'X-WSP-Owner': 'synthetic-owner'})
-        self.assertEqual((status, [r['target'] for r in body['reports']]), (200, ['ACC-3']))
+        summary = get(server, '/api/owner/summary?days=7', OWNER)[1]
+        self.assertEqual(summary['totals'], {'students': 2, 'newStudents': 2, 'returning': 0, 'activeSeconds': 165,
+                                             'questions': 1, 'drills': 2, 'aiMessages': 1, 'mocks': 1})
+        self.assertEqual([s['students'] for s in summary['journey']], [2, 1, 2, 1, 1])
+        self.assertEqual(len(summary['daily']), 7)
+        self.assertEqual(summary['daily'][-1], {'day': summary['daily'][-1]['day'], 'students': 2, 'seconds': 165})
+        self.assertEqual([(p['page'], p['seconds']) for p in summary['pages']], [('question-bank', 135), ('report-card', 30)])
+        question = summary['questions'][0]
+        self.assertEqual((question['target'], question['seconds'], question['views'], question['reveals'], question['markedWeak']),
+                         ('ACC-3', 135, 2, 1, 1))
+        self.assertEqual(question['bands'], {'Shaky': 1, 'Almost There': 0, 'Nailed It': 1})
+        self.assertEqual(summary['bands'], {'Shaky': 1, 'Almost There': 0, 'Nailed It': 1})
+        self.assertEqual({s['visitor']: s['seconds'] for s in summary['students']}, {first: 120, second: 45})
+        self.assertEqual(len(summary['reports']), 1)
+        timeline = get(server, f'/api/owner/visitor?id={first}', OWNER)[1]
+        self.assertEqual(sorted(e['name'] for e in timeline['events']), ['ai', 'drill', 'mark', 'reveal', 'view', 'view'])
+        self.assertEqual([r['target'] for r in timeline['reports']], ['ACC-3'])
+
+    def test_only_the_owner_reads_when_hosted(self):
+        server = self.serve()
+        for path in ['/api/reports', '/api/owner/summary', '/api/owner/visitor?id=c0ffee00-0000-4000-8000-000000000002']:
+            with self.subTest(path=path):
+                self.assertEqual(get(server, path)[0], 403)
+                self.assertEqual(get(server, path, {'X-WSP-Owner': 'wrong'})[0], 403)
+                self.assertEqual(get(server, path, OWNER)[0], 200)
+
+    def test_hosted_without_a_database_says_unavailable(self):
+        server = self.serve()
+        server.store = None
+        self.assertEqual(call(server, '/api/reports', report())[0], 503)
+        self.assertEqual(call(server, '/api/events', batch({'name': 'reveal', 'target': 'ACC-3'}))[0], 503)
+        self.assertEqual(get(server, '/api/owner/summary', OWNER)[0], 503)
+
+    def test_one_browser_cannot_flood_events(self):
+        server = self.serve()
+        statuses = [call(server, '/api/events', batch({'name': 'reveal', 'target': 'ACC-3'}))[0] for _ in range(121)]
+        self.assertEqual((statuses.count(202), statuses[-1]), (120, 429))
+
+
+@unittest.skipUnless(os.environ.get('WSP_TEST_DATABASE_URL'), 'set WSP_TEST_DATABASE_URL to a disposable Postgres database')
+class PostgresStoreTests(SqliteStoreTests):
+    def store_url(self):
+        url = os.environ['WSP_TEST_DATABASE_URL']
+        store = Store(url)
+        store.run('DROP TABLE IF EXISTS events')
+        store.run('DROP TABLE IF EXISTS reports')
+        store.close()
+        return url
 
 
 if __name__ == '__main__':

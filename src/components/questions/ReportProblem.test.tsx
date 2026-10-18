@@ -49,19 +49,19 @@ test('a server without reporting set up gets an honest failure, not a success', 
   expect(screen.queryByText(/Report sent/)).not.toBeInTheDocument()
 })
 
-test('a report about the app needs a description and names the page it came from', async () => {
+test('feedback about the app needs a description and names the page it came from', async () => {
   const fetch = respond(201, { status: 'accepted', acceptedAt: '2026-10-17T12:00:00.000Z' })
   vi.stubGlobal('fetch', fetch)
   window.history.replaceState(null, '', '/progress')
   const user = userEvent.setup()
   render(<ReportDialog onClose={() => {}} />)
-  expect(screen.getByRole('heading', { name: 'Report a problem' })).toBeInTheDocument()
+  expect(screen.getByRole('heading', { name: 'Send feedback' })).toBeInTheDocument()
   await user.click(screen.getByRole('radio', { name: 'Something’s broken' }))
   await user.click(screen.getByRole('button', { name: 'Send' }))
   expect(fetch).not.toHaveBeenCalled()
-  await user.type(screen.getByRole('textbox', { name: 'What happened?' }), 'The streak reset')
+  await user.type(screen.getByRole('textbox', { name: 'Your feedback' }), 'The streak reset')
   await user.click(screen.getByRole('button', { name: 'Send' }))
-  expect(await screen.findByRole('status')).toHaveTextContent('Report sent.')
+  expect(await screen.findByRole('status')).toHaveTextContent('Feedback sent.')
   expect(screen.getByRole('button', { name: 'Done' })).toHaveFocus()
   const body = JSON.parse(
     (fetch.mock.calls[0] as unknown as [string, RequestInit])[1].body as string,

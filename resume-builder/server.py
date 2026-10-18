@@ -24,7 +24,8 @@ import time
 from threading import BoundedSemaphore, Condition, Event, Lock, Thread
 
 import live_voice
-from reports import ReportStore, parse as parse_report
+from reports import parse as parse_report
+from store import Store, Unavailable, parse_events
 
 ROOT = Path(__file__).resolve().parent
 PROJECT = ROOT.parent
@@ -130,8 +131,20 @@ def paid_route(path, body):
     return PAID_ROUTES.get(path)
 
 
-# The app's reports and the Coach's own Flag; the gateway keeps them itself (reports.py).
+# The app's reports and the Coach's own Flag, usage events, and the owner's reads: the gateway answers
+# them itself from the owner's store (store.py).
 REPORT_PATHS = {'/api/reports', '/coach-api/question-reports'}
+OWNER_PATHS = REPORT_PATHS | {'/api/events', '/api/owner/summary', '/api/owner/visitor'}
+
+
+def owner_store(environment):
+    """Postgres where DATABASE_URL points; on this computer a SQLite file; hosted without one, none, so
+    reports say they weren't sent rather than land in files a restart erases."""
+    if environment.get('DATABASE_URL'):
+        return Store(environment['DATABASE_URL'])
+    if environment.get('WSP_PUBLIC_ORIGIN') or environment.get('RENDER_EXTERNAL_URL'):
+        return None
+    return Store(str(PROJECT / '.private' / 'workspace.db'))
 
 
 def body_limit(path):
@@ -143,6 +156,8 @@ def body_limit(path):
         return 6 * 1024 * 1024  # A two-minute recording (live_voice.MAX_AUDIO) in base64 and JSON.
     if path in REPORT_PATHS:
         return 16 * 1024
+    if path == '/api/events':
+        return 32 * 1024
     if path.startswith('/coach-api/'):
         return 8192 if path.endswith('/generate') else 128 * 1024
     if re.fullmatch(r'/api/(?:drill(?:/status)?|session|interview|plan(?:/next)?|voice(?:/status)?)', path):
@@ -240,7 +255,8 @@ class WorkspaceHTTPServer(ThreadingHTTPServer):
         self.ready_timeout = setting(environment, 'WSP_READY_TIMEOUT', 15, minimum=0, maximum=90)
         self.drain_timeout = setting(environment, 'WSP_DRAIN_TIMEOUT', 10, minimum=0, maximum=20)
         self.readiness = {}
-        self.reports = None  # A ReportStore once main() picks the reports file.
+        self.store = owner_store(environment)
+        self.event_windows = {}  # Hosted: IP -> (10-minute window start, batches), so one browser can't flood the store.
         self.draining = Event()
         self.active = Condition()
         self.active_sockets = set()
@@ -420,7 +436,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.slot_admitted:
                 self.server.slots.release()
             if path.startswith(('/api/', '/coach-api/', '/_internal/')):
-                known = path in PAID_ROUTES or path in REPORT_PATHS or path in {'/api/import', '/api/job-watch', '/_internal/ai-admission'}
+                known = path in PAID_ROUTES or path in OWNER_PATHS or path in {'/api/import', '/api/job-watch', '/_internal/ai-admission'}
                 route = path if known else '/coach-api/other' if path.startswith('/coach-api/') else '/api/other'
                 print(json.dumps({'id': self.request_id, 'route': route, 'status': self.response_status,
                                   'ms': round((time.monotonic() - started) * 1000, 1), 'provider': self.provider,
@@ -664,34 +680,80 @@ class Handler(BaseHTTPRequestHandler):
     def admit(self, weight):
         forwarded = self.headers.get('X-Forwarded-For', '') if len(self.headers.get_all('X-Forwarded-For', [])) <= 1 else ''
         ip = trusted_ip(self.client_address[0], forwarded, self.server.controls.trusted_proxies)
-        return self.server.controls.admit(ip, weight, hosted=bool(self.server.public_origin), owner=self.owner())
+        return self.server.controls.admit(ip, weight, hosted=bool(self.server.public_origin), owner=self.owner_key())
 
-    def owner(self):
+    def owner_key(self):
         return self.headers.get('X-WSP-Owner', '') if len(self.headers.get_all('X-WSP-Owner', [])) == 1 else ''
 
-    def report(self, path):
-        store = self.server.reports
-        if self.command == 'GET' and path == '/api/reports':
-            # The owner's inbox: open on this computer; hosted, only with the owner key.
+    def owner_data(self, path):
+        store = self.server.store
+        if self.command == 'GET' and path in {'/api/reports', '/api/owner/summary', '/api/owner/visitor'}:
+            # The owner's reads: open on this computer; hosted, only with the owner key.
             key = self.server.controls.owner
-            if self.server.public_origin and not (key and hmac.compare_digest(sha256(self.owner().encode()).digest(), sha256(key.encode()).digest())):
-                return self.error(403, 'Only the owner may read reports.')
-            return self.respond(200, json.dumps({'reports': store.recent() if store else []}, ensure_ascii=False).encode())
-        if self.command != 'POST' or self.headers.get('Content-Type', '').split(';')[0] != 'application/json':
+            if self.server.public_origin and not (key and hmac.compare_digest(sha256(self.owner_key().encode()).digest(), sha256(key.encode()).digest())):
+                return self.error(403, 'Only the owner may read this.')
+            if not store:
+                return self.error(503, 'No database is set up (DATABASE_URL).')
+            query = parse_qs(urlsplit(self.path).query)
+            try:
+                if path == '/api/reports':
+                    data = {'reports': store.reports()}
+                elif path == '/api/owner/summary':
+                    days = query.get('days', ['30'])[0]
+                    data = store.summary(int(days) if days in {'7', '30', '90'} else 30)
+                else:
+                    visitor = query.get('id', [''])[0]
+                    if not re.fullmatch(r'[A-Za-z0-9-]{8,64}', visitor):
+                        return self.error(400, 'Unknown visitor.')
+                    data = store.visitor(visitor)
+            except Unavailable:
+                return self.error(503, 'The database is unavailable. Try again shortly.')
+            return self.respond(200, json.dumps(data, ensure_ascii=False).encode())
+        if self.command != 'POST' or path not in REPORT_PATHS | {'/api/events'} or self.headers.get('Content-Type', '').split(';')[0] != 'application/json':
             return self.error(405, 'Method not allowed.')
+        if path == '/api/events':
+            return self.events(store)
         status, retry = self.admit(0)  # A report costs no AI budget but shares the per-IP limit.
         if status != 200:
             return self.admission_error(status, retry)
-        if not store:  # Hosted without WSP_REPORTS_FILE: say so rather than keep reports a restart erases.
-            return self.respond(503, b'{"status":"retryable","code":"provider_failure"}')
+        retryable = b'{"status":"retryable","code":"provider_failure"}'
+        if not store:
+            return self.respond(503, retryable)
         try:
             report = parse_report(self.request_body, self.headers.get('User-Agent', ''))
         except (ValueError, UnicodeError):
             return self.respond(400, b'{"status":"rejected","code":"validation"}')
-        outcome, received = store.add(report)
-        if outcome == 'full':
-            return self.respond(503, b'{"status":"retryable","code":"provider_failure"}')
+        try:
+            outcome, received = store.add_report(report)
+        except Unavailable:
+            return self.respond(503, retryable)
         self.respond(201 if outcome == 'accepted' else 409, json.dumps({'status': outcome, 'acceptedAt': received}).encode())
+
+    def events(self, store):
+        # Usage is best effort: the browser never retries, so a refusal only says why.
+        if self.server.public_origin:
+            forwarded = self.headers.get('X-Forwarded-For', '') if len(self.headers.get_all('X-Forwarded-For', [])) <= 1 else ''
+            ip, moment = trusted_ip(self.client_address[0], forwarded, self.server.controls.trusted_proxies), time.monotonic()
+            with self.server.controls.lock:
+                windows = self.server.event_windows
+                if len(windows) > 10000:
+                    windows.clear()
+                start, batches = windows.get(ip, (moment, 0))
+                start, batches = (moment, 0) if moment - start > 600 else (start, batches)
+                windows[ip] = (start, batches + 1)
+            if batches >= 120:
+                return self.respond(429, b'{"status":"rate_limited"}')
+        if not store:
+            return self.respond(503, b'{"status":"unavailable"}')
+        try:
+            rows = parse_events(json.loads(self.request_body))
+        except (ValueError, UnicodeError):
+            return self.respond(400, b'{"status":"rejected"}')
+        try:
+            store.add_events(rows)
+        except Unavailable:
+            return self.respond(503, b'{"status":"unavailable"}')
+        self.respond(202, b'{"status":"accepted"}')
 
     def route(self, path):
         if path == '/_internal/ai-admission':
@@ -726,8 +788,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.live(path.rsplit('/', 1)[1])
         if path in {'/api/voice', '/api/voice/status', '/api/voice/transcribe'}:
             return self.audio(path)
-        if path in REPORT_PATHS:
-            return self.report(path)
+        if path in OWNER_PATHS:
+            return self.owner_data(path)
         if path == '/version' and self.command in {'GET', 'HEAD'}:
             return self.proxy(self.server.interview_port)
         if path.startswith('/coach-api/'):
@@ -799,9 +861,6 @@ if __name__ == '__main__':
     server.backend_port = args.backend_port
     server.coach_port = args.coach_port
     server.interview_port = args.interview_port
-    # Reports need a file that outlives a restart: hosted, only where WSP_REPORTS_FILE points (a disk).
-    reports_file = os.environ.get('WSP_REPORTS_FILE') or (None if origin else str(PROJECT / '.private' / 'reports.jsonl'))
-    server.reports = reports_file and ReportStore(Path(reports_file))
     print(f'WSP workspace: {origin or f"http://{args.host}:{args.port}"}/', flush=True)
     def stop(signum, _frame):
         raise SystemExit(128 + signum)
