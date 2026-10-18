@@ -1,9 +1,15 @@
+import { ROLES, type Role } from '@/data/curriculum'
+import { cleanName, currentLearner, graphemes, NAME_MAX, setLearner } from '@/lib/learner'
+import { currentRole, setRole } from '@/lib/role'
+
 // Usage for the owner's command center (resume-builder/store.py): active time on each page and
 // question, and what the student did there (reveal, mark, a drill's score and which key points it
 // hit, a study concept understood or shaky, an AI turn, a study session or mock interview), sent in
-// small batches with this browser's random ID, its role and whether it's a phone, tablet or desktop. Never a name, note, answer, chat text or URL
-// query. Off in tests, in the standalone file, with Global Privacy Control, and in the owner's own
-// browser (one holding the owner key), so the owner's checks never count as a student's.
+// small batches with this browser's random ID, the name the student gave, their role and whether
+// it's a phone, tablet or desktop. Never a note, answer, chat text or URL query. Off in tests, in the
+// standalone file, with Global Privacy Control, and in the owner's own browser (signed in to the
+// command center, or holding the owner key), so the owner's checks never count as a student's.
+// The reply can carry the owner's change to the student's name or role, which this browser takes.
 
 export type UsageEvent = {
   name: 'view' | 'reveal' | 'mark' | 'drill' | 'concept' | 'ai' | 'session' | 'mock'
@@ -19,51 +25,66 @@ export type UsageEvent = {
 
 // Reports already carry this ID; the same one ties a report to that browser's usage.
 const VISITOR_KEY = 'wsp-report-pseudonym'
+let visitor = '' // Blocked storage keeps one ID for the whole visit.
 export function visitorId() {
   try {
-    const saved = localStorage.getItem(VISITOR_KEY)
-    if (saved) return saved
-    const id = crypto.randomUUID()
-    localStorage.setItem(VISITOR_KEY, id)
-    return id
+    visitor ||= localStorage.getItem(VISITOR_KEY) ?? ''
+    if (!visitor) localStorage.setItem(VISITOR_KEY, (visitor = crypto.randomUUID()))
   } catch {
-    return crypto.randomUUID()
+    visitor ||= crypto.randomUUID()
+  }
+  return visitor
+}
+
+// Set on signing in to the command center (and cleared on signing out): this is the owner's browser.
+export const OWNER_FLAG = 'wsp-owner'
+const stored = (key: string) => {
+  try {
+    return localStorage.getItem(key)
+  } catch {
+    return null // Blocked storage: still a student's browser.
   }
 }
 
-// Decided on first use, so loading this module (progress.ts does, server-side too) touches nothing.
+// Decided on first use, so loading this module (progress.ts does, server-side too) touches nothing;
+// signing in as the owner stops it at once.
 let off: boolean | undefined
+let pausedUntil = 0
 function isOff() {
-  if (off === undefined) {
-    off =
-      typeof window === 'undefined' ||
-      import.meta.env.MODE === 'test' ||
-      import.meta.env.MODE === 'standalone' ||
-      location.protocol === 'file:' ||
-      (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true
-    try {
-      off ||= !!localStorage.getItem('wsp-owner-key')
-    } catch {
-      /* Blocked storage: still a student's browser. */
-    }
+  off ??=
+    typeof window === 'undefined' ||
+    import.meta.env.MODE === 'test' ||
+    import.meta.env.MODE === 'standalone' ||
+    location.protocol === 'file:' ||
+    (navigator as Navigator & { globalPrivacyControl?: boolean }).globalPrivacyControl === true
+  return off || !!stored(OWNER_FLAG) || !!stored('wsp-owner-key')
+}
+
+// The owner's change this browser took last (its time), so the server sends only a newer one.
+const ACCOUNT_KEY = 'wsp-account-change'
+let taken = '' // Blocked storage remembers it for the visit.
+const lastTaken = () => stored(ACCOUNT_KEY) ?? taken
+type AccountChange = { name: string | null; role: string | null; at: string }
+function takeChange(change: AccountChange | undefined) {
+  if (!change || typeof change.at !== 'string' || change.at <= lastTaken()) return
+  const name = typeof change.name === 'string' ? cleanName(change.name) : ''
+  if (name) setLearner({ name: graphemes(name).slice(0, NAME_MAX).join(''), declined: false })
+  if (ROLES.includes(change.role as Role)) setRole(change.role as Role)
+  taken = change.at
+  try {
+    localStorage.setItem(ACCOUNT_KEY, change.at)
+  } catch {
+    /* Blocked storage. */
   }
-  return off
 }
 
 let session = ''
-const role = () => {
-  try {
-    return localStorage.getItem('role') ?? 'Investment Banking' // lib/role's default.
-  } catch {
-    return undefined
-  }
-}
 const queue: (UsageEvent & { id: string; page: string; at: number })[] = []
 let timer = 0
 let page = 'report-card'
 
 export function track(event: UsageEvent) {
-  if (isOff()) return
+  if (isOff() || Date.now() < pausedUntil) return
   queue.push({ id: crypto.randomUUID(), at: Date.now(), ...event, page: event.page ?? page })
   if (queue.length >= 50) flush()
   else if (!timer) timer = window.setTimeout(flush, 15_000)
@@ -97,14 +118,18 @@ export function flush() {
     body: JSON.stringify({
       visitor: visitorId(),
       session: (session ||= crypto.randomUUID()),
-      role: role(),
+      name: currentLearner().name || undefined,
+      role: currentRole(),
       device: innerWidth < 600 ? 'phone' : innerWidth < 1024 ? 'tablet' : 'desktop',
+      account: lastTaken() || undefined,
       events: events.map(({ at, ...event }) => ({ ...event, age: now - at })),
     }),
   })
-    // No database here (503) or no gateway (404): stop for this visit rather than keep sending.
-    .then((response) => {
-      if (response.status === 503 || response.status === 404) off = true
+    .then(async (response) => {
+      // No gateway (404), no database (503) or too much (429): rest 10 minutes rather than keep sending.
+      if ([404, 429, 503].includes(response.status)) pausedUntil = Date.now() + 600_000
+      if (response.status === 202)
+        takeChange(((await response.json()) as { account?: AccountChange }).account)
     })
     .catch(() => {})
   if (queue.length) flush()
@@ -116,6 +141,14 @@ const IDLE = 120_000
 let view: { page: string; target?: string; seconds: number } | null = null
 let lastInput = Date.now()
 let watching = false
+const INPUTS = ['pointerdown', 'keydown', 'scroll', 'wheel', 'touchstart']
+const watched = new WeakSet<Window>()
+function watchInput(target: Window) {
+  if (watched.has(target)) return
+  watched.add(target)
+  for (const type of INPUTS)
+    target.addEventListener(type, () => (lastInput = Date.now()), { passive: true, capture: true })
+}
 
 function endView() {
   if (view?.seconds)
@@ -137,8 +170,20 @@ export function startView(next: string, question?: string) {
   if (watching) return
   watching = true
   window.wspTrackAI = () => track({ name: 'ai', detail: 'ask' })
-  for (const type of ['pointerdown', 'keydown', 'scroll', 'wheel', 'touchstart'])
-    window.addEventListener(type, () => (lastInput = Date.now()), { passive: true, capture: true })
+  watchInput(window)
+  // Typing in an embedded tool (the AI Coach, the Resume Builder) happens in its own frame: once
+  // focus moves into one from this site, its input counts too.
+  window.addEventListener('blur', () =>
+    setTimeout(() => {
+      const frame = document.activeElement
+      try {
+        if (frame instanceof HTMLIFrameElement && frame.contentWindow?.document)
+          watchInput(frame.contentWindow)
+      } catch {
+        /* Another site's frame: not ours to watch. */
+      }
+    }),
+  )
   window.setInterval(() => {
     if (!view || document.visibilityState !== 'visible' || Date.now() - lastInput > IDLE) return
     view.seconds += TICK

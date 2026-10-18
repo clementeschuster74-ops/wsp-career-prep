@@ -5,6 +5,7 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlsplit, unquote
 from hashlib import sha256
 from email.utils import formatdate, parsedate_to_datetime
+from http.cookies import CookieError, SimpleCookie
 import argparse
 import base64
 import binascii
@@ -25,7 +26,7 @@ from threading import BoundedSemaphore, Condition, Event, Lock, Thread
 
 import live_voice
 from reports import parse as parse_report
-from store import ROLES, Store, Unavailable, parse_events
+from store import ROLES, Store, Unavailable, clean_name, parse_events
 
 ROOT = Path(__file__).resolve().parent
 PROJECT = ROOT.parent
@@ -131,10 +132,22 @@ def paid_route(path, body):
     return PAID_ROUTES.get(path)
 
 
-# The app's reports and the Coach's own Flag, usage events, and the owner's reads: the gateway answers
-# them itself from the owner's store (store.py).
+# The app's reports and the Coach's own Flag, usage events, and the owner's command center: the gateway
+# answers them itself from the owner's store (store.py).
 REPORT_PATHS = {'/api/reports', '/coach-api/question-reports'}
-OWNER_PATHS = REPORT_PATHS | {'/api/events', '/api/owner/summary', '/api/owner/visitor'}
+OWNER_READS = {'/api/reports', '/api/owner/summary', '/api/owner/visitor'}
+SIGN_IN_PATHS = {'/api/owner/sign-in', '/api/owner/sign-out'}
+OWNER_PATHS = REPORT_PATHS | OWNER_READS | SIGN_IN_PATHS | {'/api/events', '/api/owner/student'}
+
+# The owner's sign-in: WSP_OWNER_PASSWORD (15 characters or more, as OWASP asks without a second factor)
+# opens a 12-hour session cookie the browser's scripts can't read, signed with a key made from the
+# password, so changing it signs everyone out.
+SESSION_SECONDS = 12 * 3600
+
+
+def owner_session(password, expires):
+    key = sha256(b'wsp-owner-session:' + password.encode()).digest()
+    return f'{expires}.{hmac.new(key, str(expires).encode(), sha256).hexdigest()}'
 
 
 def owner_store(environment):
@@ -158,6 +171,8 @@ def body_limit(path):
         return 16 * 1024
     if path == '/api/events':
         return 32 * 1024
+    if path in SIGN_IN_PATHS or path == '/api/owner/student':
+        return 2048
     if path.startswith('/coach-api/'):
         return 8192 if path.endswith('/generate') else 128 * 1024
     if re.fullmatch(r'/api/(?:drill(?:/status)?|session|interview|plan(?:/next)?|voice(?:/status)?)', path):
@@ -256,7 +271,11 @@ class WorkspaceHTTPServer(ThreadingHTTPServer):
         self.drain_timeout = setting(environment, 'WSP_DRAIN_TIMEOUT', 10, minimum=0, maximum=20)
         self.readiness = {}
         self.store = owner_store(environment)
-        self.event_windows = {}  # Hosted: IP -> (10-minute window start, batches), so one browser can't flood the store.
+        self.owner_password = environment.get('WSP_OWNER_PASSWORD', '')
+        if 0 < len(self.owner_password) < 15:
+            print('WSP_OWNER_PASSWORD is shorter than 15 characters, so the command center sign-in is off.', flush=True)
+            self.owner_password = ''
+        self.windows = {}  # kind -> {key: (10-minute window start, count)}, for limited().
         self.draining = Event()
         self.active = Condition()
         self.active_sockets = set()
@@ -489,7 +508,7 @@ class Handler(BaseHTTPRequestHandler):
         except (TypeError, ValueError):
             return False
 
-    def respond(self, status, body, content_type='application/json', *, embedded=False, coach=False, authenticate=False, source=None, cache='private, no-cache'):
+    def respond(self, status, body, content_type='application/json', *, embedded=False, coach=False, authenticate=False, source=None, cache='private, no-cache', cookie=None):
         # A file revalidates, so an unchanged one (the ~9 MB Coach page) is not sent again.
         tag = modified = None
         if source:
@@ -515,6 +534,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header('Referrer-Policy', 'same-origin')
         if authenticate:
             self.send_header('WWW-Authenticate', 'Basic realm="WSP Career Prep", charset="UTF-8"')
+        if cookie is not None:
+            self.send_header('Set-Cookie', cookie)
         if embedded:
             self.send_header('Content-Security-Policy', RESUME_CSP)
         elif coach and content_type == 'text/html':
@@ -677,23 +698,82 @@ class Handler(BaseHTTPRequestHandler):
                 watcher.join(timeout=.3)
             upstream.close()
 
-    def admit(self, weight):
+    def client_ip(self):
         forwarded = self.headers.get('X-Forwarded-For', '') if len(self.headers.get_all('X-Forwarded-For', [])) <= 1 else ''
-        ip = trusted_ip(self.client_address[0], forwarded, self.server.controls.trusted_proxies)
-        return self.server.controls.admit(ip, weight, hosted=bool(self.server.public_origin), owner=self.owner_key())
+        return trusted_ip(self.client_address[0], forwarded, self.server.controls.trusted_proxies)
+
+    def admit(self, weight):
+        return self.server.controls.admit(self.client_ip(), weight, hosted=bool(self.server.public_origin), owner=self.owner_key())
 
     def owner_key(self):
         return self.headers.get('X-WSP-Owner', '') if len(self.headers.get_all('X-WSP-Owner', [])) == 1 else ''
 
+    def signed_in(self):
+        """The owner's session cookie is valid. Without a password set: open on this computer, closed hosted."""
+        password = self.server.owner_password
+        if not password:
+            return not self.server.public_origin
+        cookie = SimpleCookie()
+        try:
+            cookie.load(self.headers.get('Cookie', ''))
+        except CookieError:
+            return False
+        value = cookie['wsp_owner'].value if 'wsp_owner' in cookie else ''
+        expires = value.partition('.')[0]
+        return (re.fullmatch(r'[0-9]{1,12}', expires) is not None and int(expires) > time.time()
+                and hmac.compare_digest(value.encode(), owner_session(password, int(expires)).encode()))
+
+    def session_cookie(self, value, seconds):
+        secure = '; Secure' if (self.server.public_origin or '').startswith('https://') else ''
+        return f'wsp_owner={value}; Path=/api; Max-Age={seconds}; HttpOnly; SameSite=Strict{secure}'
+
+    def sign_in(self, path):
+        if path == '/api/owner/sign-out':
+            return self.respond(200, b'{"status":"signed_out"}', cookie=self.session_cookie('', 0))
+        password = self.server.owner_password
+        if not password:
+            return self.error(503, 'Sign-in is not set up on this server (WSP_OWNER_PASSWORD).')
+        # Five tries per address and 100 in all every 10 minutes, so guessing goes nowhere.
+        if self.limited('sign-in', self.client_ip(), 5, 100):
+            return self.error(429, 'Too many tries. Wait 10 minutes, then try again.')
+        try:
+            supplied = json.loads(self.request_body).get('password')
+            match = hmac.compare_digest(sha256(supplied.encode()).digest(), sha256(password.encode()).digest())
+        except (ValueError, UnicodeError, AttributeError, TypeError):
+            match = False
+        if not match:
+            return self.error(401, 'That password is not right.')
+        expires = int(time.time()) + SESSION_SECONDS
+        self.respond(200, b'{"status":"signed_in"}', cookie=self.session_cookie(owner_session(password, expires), SESSION_SECONDS))
+
+    def set_account(self, store):
+        """The owner changes a student's name or role; their app takes it with the reply to its next batch."""
+        try:
+            data = json.loads(self.request_body)
+            visitor, name, role = data['visitor'], clean_name(data.get('name')), data.get('role')
+            if not (isinstance(visitor, str) and re.fullmatch(r'[A-Za-z0-9-]{8,64}', visitor)) or (role is not None and role not in ROLES):
+                raise ValueError
+        except (ValueError, UnicodeError, KeyError, TypeError):
+            return self.error(400, 'Give a student, and a name or a role from the list.')
+        try:
+            found = store.set_account(visitor, name, role)
+        except Unavailable:
+            return self.error(503, 'The database is unavailable. Try again shortly.')
+        return self.respond(200, b'{"status":"saved"}') if found else self.error(404, 'Unknown student.')
+
     def owner_data(self, path):
         store = self.server.store
-        if self.command == 'GET' and path in {'/api/reports', '/api/owner/summary', '/api/owner/visitor'}:
-            # The owner's reads: open on this computer; hosted, only with the owner key.
-            key = self.server.controls.owner
-            if self.server.public_origin and not (key and hmac.compare_digest(sha256(self.owner_key().encode()).digest(), sha256(key.encode()).digest())):
+        json_post = self.command == 'POST' and self.headers.get('Content-Type', '').split(';')[0] == 'application/json'
+        if path in SIGN_IN_PATHS and json_post:
+            return self.sign_in(path)
+        if (self.command == 'GET' and path in OWNER_READS) or (path == '/api/owner/student' and json_post):
+            # The command center: open on this computer without a password; otherwise only signed in.
+            if not self.signed_in():
                 return self.error(403, 'Only the owner may read this.')
             if not store:
                 return self.error(503, 'No database is set up (DATABASE_URL).')
+            if self.command == 'POST':
+                return self.set_account(store)
             query = parse_qs(urlsplit(self.path).query)
             try:
                 if path == '/api/reports':
@@ -709,51 +789,60 @@ class Handler(BaseHTTPRequestHandler):
             except Unavailable:
                 return self.error(503, 'The database is unavailable. Try again shortly.')
             return self.respond(200, json.dumps(data, ensure_ascii=False).encode())
-        if self.command != 'POST' or path not in REPORT_PATHS | {'/api/events'} or self.headers.get('Content-Type', '').split(';')[0] != 'application/json':
+        if not json_post or path not in REPORT_PATHS | {'/api/events'}:
             return self.error(405, 'Method not allowed.')
         if path == '/api/events':
             return self.events(store)
-        status, retry = self.admit(0)  # A report costs no AI budget but shares the per-IP limit.
-        if status != 200:
-            return self.admission_error(status, retry)
         retryable = b'{"status":"retryable","code":"provider_failure"}'
         if not store:
             return self.respond(503, retryable)
         try:
             report = parse_report(self.request_body, self.headers.get('User-Agent', ''))
-        except (ValueError, UnicodeError):
+        except (ValueError, UnicodeError, TypeError):
             return self.respond(400, b'{"status":"rejected","code":"validation"}')
+        if self.limited('reports', report['pseudonym'] or 'anonymous', 20, 300):
+            return self.respond(429, b'{"status":"rate_limited"}')
         try:
             outcome, received = store.add_report(report)
         except Unavailable:
             return self.respond(503, retryable)
         self.respond(201 if outcome == 'accepted' else 409, json.dumps({'status': outcome, 'acceptedAt': received}).encode())
 
+    def limited(self, kind, key, each, overall):
+        """Counts one more for this key (a browser, or for sign-in an address) and for everyone; True past
+        either share of the last 10 minutes. Usage and reports go by browser, not IP: on Render every
+        student arrives from the proxy's address. Each kind keeps its own counts, and a full table
+        sheds only expired ones, so a flood of made-up browsers never resets anyone's count."""
+        moment, over = time.monotonic(), False
+        with self.server.controls.lock:
+            windows = self.server.windows.setdefault(kind, {})
+            if key not in windows and len(windows) >= 20000:
+                windows = self.server.windows[kind] = {k: v for k, v in windows.items() if moment - v[0] <= 600}
+                if len(windows) >= 20000:
+                    return True
+            for slot, cap in ((key, each), (None, overall)):
+                start, count = windows.get(slot, (moment, 0))
+                if moment - start > 600:
+                    start, count = moment, 0
+                windows[slot] = (start, count + 1)
+                over = over or count >= cap
+        return over
+
     def events(self, store):
-        # Usage is best effort: the browser never retries, so a refusal only says why.
-        if self.server.public_origin:
-            forwarded = self.headers.get('X-Forwarded-For', '') if len(self.headers.get_all('X-Forwarded-For', [])) <= 1 else ''
-            ip, moment = trusted_ip(self.client_address[0], forwarded, self.server.controls.trusted_proxies), time.monotonic()
-            with self.server.controls.lock:
-                windows = self.server.event_windows
-                if len(windows) > 10000:
-                    windows.clear()
-                start, batches = windows.get(ip, (moment, 0))
-                start, batches = (moment, 0) if moment - start > 600 else (start, batches)
-                windows[ip] = (start, batches + 1)
-            if batches >= 120:
-                return self.respond(429, b'{"status":"rate_limited"}')
+        # Usage is best effort: the browser backs off on a refusal rather than retry.
         if not store:
             return self.respond(503, b'{"status":"unavailable"}')
         try:
             rows, browser = parse_events(json.loads(self.request_body))
-        except (ValueError, UnicodeError):
+        except (ValueError, UnicodeError, TypeError):
             return self.respond(400, b'{"status":"rejected"}')
+        if self.limited('events', browser['visitor'], 60, 6000):
+            return self.respond(429, b'{"status":"rate_limited"}')
         try:
-            store.add_events(rows, browser)
+            change = store.add_events(rows, browser)
         except Unavailable:
             return self.respond(503, b'{"status":"unavailable"}')
-        self.respond(202, b'{"status":"accepted"}')
+        self.respond(202, json.dumps({'status': 'accepted', **({'account': change} if change else {})}, ensure_ascii=False).encode())
 
     def route(self, path):
         if path == '/_internal/ai-admission':

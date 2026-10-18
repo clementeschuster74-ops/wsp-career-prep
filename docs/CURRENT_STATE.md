@@ -543,6 +543,7 @@ Read once at process start unless noted. Secret = never log, never commit, never
 | `BRAVE_SEARCH_API_KEY`                                        | `runtime/coach/scripts/serve-dist.mjs:91`                                                                                                                                                                                                                                                      | none (search off)                                                                        | Coach Web Search                                                                                                                                                                                                                                                 | yes                                 |
 | `WSP_QUESTION_REPORTS_UPSTREAM`                               | `runtime/coach/scripts/serve-dist.mjs:118`, only for the Coach run on its own: the workspace gateway keeps reports itself                                                                                                                                                                      | unset: reports get 503 (`runtime/coach/scripts/serve-dist.mjs:271-275`)                  | HTTPS `.../functions/v1/question-reports` URL                                                                                                                                                                                                                    | treat as private                    |
 | `DATABASE_URL`                                                | `resume-builder/server.py:140` (`owner_store`)                                                                                                                                                                                                                                                 | locally a SQLite file, `.private/workspace.db`; hosted, unset: reports and usage get 503 | a Postgres URL (Render: the database's Internal Database URL)                                                                                                                                                                                                    | secret: holds the database password |
+| `WSP_OWNER_PASSWORD`                                          | `resume-builder/server.py` (`signed_in`, `sign_in`)                                                                                                                                                                                                                                            | empty: the command center is open locally, closed hosted                                 | 15+ characters; the command center sign-in                                                                                                                                                                                                                       | secret                              |
 | `RENDER_GIT_COMMIT`                                           | `scripts/build-api.mjs:3`; `server/http.ts:26`                                                                                                                                                                                                                                                 | none                                                                                     | `/version` SHA                                                                                                                                                                                                                                                   | no                                  |
 | `RENDER`                                                      | `runtime/resume/deployment.py:17`; `runtime/resume/job_web_search.py:140`                                                                                                                                                                                                                      | unset                                                                                    | Resume engine treats the process as hosted                                                                                                                                                                                                                       | no                                  |
 | `RESUME_APP_PORT`, `RESUME_BIND_HOST`, `RESUME_PUBLIC_ORIGIN` | `runtime/resume/deployment.py:7`; `runtime/resume/deployment.py:29`; `runtime/resume/deployment.py:14`                                                                                                                                                                                         | set by the supervisor (`scripts/start-workspace.py:117`)                                 | Resume engine listener                                                                                                                                                                                                                                           | no                                  |
@@ -584,10 +585,13 @@ Locally (no public origin) every call is admitted and the key does nothing
 
 ### Owner data: reports, usage and the command center (`DATABASE_URL`)
 
-The gateway keeps three tables (`resume-builder/store.py`): **reports** (Report a problem on a
-question, Send feedback from the profile card, the Coach's own Flag), **events** (usage) and
-**visitors** (each browser's first and last visit, role and phone/tablet/desktop). Usage is a random
-browser ID (the same one reports carry), never a name, note, answer, chat text or URL query: active
+The gateway keeps four tables (`resume-builder/store.py`): **reports** (Report a problem on a
+question, Send feedback from the profile card, the Coach's own Flag), **events** (usage),
+**visitors** (each browser's first and last visit, the name the student gave on the welcome screen,
+role and phone/tablet/desktop) and **account_changes** (every name or role change the owner makes,
+with what it was before; only added to). Usage is keyed by a random browser ID (the same one reports
+carry), and the name sits only on the visitor row, never in an event; no note, answer, chat text or
+URL query is sent: active
 seconds on each page and question (counted while the tab shows and the student did something in the
 last two minutes, with the UTC hour and weekday), answers revealed, marks, each drill's score out of
 10, band and which key points it hit, partly made or missed (in the question's order), study
@@ -597,26 +601,40 @@ and finished, with a finished mock's average (`src/lib/analytics.ts`, hooked int
 weakest first, questions by time, lowest score or most marked weak, when students practice,
 filterable by role) and each student on their own page (`/command-center?student=<id>`: topics they
 do well or badly on, the key points their drills keep missing, time and score trend per question,
-study concepts, mocks, reports and recent activity). Browsers with Global
-Privacy Control, the standalone file and the owner's own browser (one holding the owner key) send
-nothing. The profile card tells students what is recorded.
+study concepts, mocks, reports and recent activity), where the owner can also change the student's
+name and role: their app takes the change with the reply to its next usage batch
+(`POST /api/owner/student`; until it does, the owner's values stand). Browsers with Global Privacy
+Control, the standalone file and the owner's own browser (one that signed in to the command center,
+or holds the owner key) send nothing. The welcome screen's name field and the profile card tell
+students their name, role and practice are shared with Wall Street Prep.
 
 - **Locally** both live in `.private/workspace.db` (SQLite, git-ignored). The command center is
-  open at `http://127.0.0.1:<port>/command-center`, linked from the profile card.
+  open at `http://127.0.0.1:<port>/command-center`, linked from the profile card, unless
+  `WSP_OWNER_PASSWORD` is set, which asks for it here too.
+- **Sign-in** (`WSP_OWNER_PASSWORD`, 15 characters or more; shorter counts as unset): nothing in the
+  app links to `/command-center` for a student. The page asks for the password, compared in
+  constant time; a match sets a 12-hour `wsp_owner` cookie (HttpOnly, SameSite=Strict, Secure when
+  hosted, Path=/api) signed with a key made from the password, so changing the password signs
+  everyone out. Five tries per address and 100 in all every 10 minutes, then 429. Sign out (the
+  icon beside Refresh) clears the cookie. Hosted without the password, sign-in answers 503 and every
+  read 403. The gateway never forwards cookies to its services, and `scripts/start-workspace.py`
+  hides `WSP_OWNER_PASSWORD` and `DATABASE_URL` from them.
 - **Hosted** the gateway uses Postgres where `DATABASE_URL` points; without it reports and usage get
   503 and the dialogs say they weren't sent, rather than keep data a restart erases (a Render free
   instance loses its files at every deploy, restart and spin-down). The browser stops sending usage
   after the first 503.
 - **To switch it on** (not done; the owner decides): create a Render Postgres database (a paid plan;
   the free one expires) in the service's region, set the web service's `DATABASE_URL` to its
-  Internal Database URL, and deploy. Tables are created on first use. The owner then opens
-  `/command-center`, enters the owner key once (it stays in that browser, as `ownerFetch` reads it),
-  and the profile card links there from then on.
-- **Reads** need the owner key when hosted (`X-WSP-Owner`, else 403): `GET /api/owner/summary?days=7|30|90`,
-  `GET /api/owner/visitor?id=<browser id>`, `GET /api/reports` (the latest 500, newest first).
-- **Writes**: `POST /api/reports` (16 KB) and `POST /api/events` (32 KB, at most 50 events, at most
-  120 batches per IP every 10 minutes when hosted). A report retried with the same ID is kept once;
-  so is an event. Malformed events are dropped, the rest of their batch kept.
+  Internal Database URL, set `WSP_OWNER_PASSWORD`, and deploy. Tables are created on first use. The
+  owner then opens `/command-center` and signs in; the profile card links there from then on.
+- **Reads and the owner's edits** need the sign-in (else 403): `GET /api/owner/summary?days=7|30|90&role=`,
+  `GET /api/owner/visitor?id=<browser id>`, `GET /api/reports` (the latest 500, newest first),
+  `POST /api/owner/student` (`{visitor, name, role}`).
+- **Writes**: `POST /api/reports` (16 KB; 20 per browser and 300 in all every 10 minutes) and
+  `POST /api/events` (32 KB, at most 50 events; 60 batches per browser and 6,000 in all every 10
+  minutes, by browser ID because on Render every student arrives from the proxy's address). A report
+  retried with the same ID is kept once; so is an event. Malformed events are dropped, the rest of
+  their batch kept. A refusal (404, 429, 503) rests the browser's sending for 10 minutes.
 - **Size**: events grow about 150 bytes each; nothing deletes them yet. Check the database's disk use
   in the Render dashboard and add a retention rule before it matters.
 
@@ -695,7 +713,8 @@ Problem reports and usage stay with the gateway, with no outside service besides
 database: Report a problem, Send feedback and the Coach's own Flag keep the question number or page
 path, reason, note (up to 1,000 characters), a random browser pseudonym and the user agent; usage
 events keep that pseudonym, the page, a question number or study session id, seconds and a few
-labels. No IP address is stored. See Owner data (`DATABASE_URL`).
+labels; the visitor row keeps the name the student gave, their role and device class. No IP address
+is stored. See Owner data (`DATABASE_URL`).
 
 Server logs: one JSON line per API request (id, route, status, ms, provider), never bodies,
 queries or documents (`resume-builder/server.py:414-422`). Render's log retention: R.

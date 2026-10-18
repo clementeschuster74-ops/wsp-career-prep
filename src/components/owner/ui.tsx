@@ -199,7 +199,7 @@ export function Columns({
 }
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
-// Active time by weekday and hour (UTC): one hue, light to dark, with a Less–More key.
+// Active time by weekday and hour (UTC): one hue, light to dark; the readout above names each hour.
 export function Heatmap({
   cells,
 }: {
@@ -271,16 +271,6 @@ export function Heatmap({
           <span>12:00</span>
           <span>23:00</span>
         </div>
-      </div>
-      <div
-        aria-hidden="true"
-        className="mt-2 flex items-center justify-end gap-1 text-[11.5px] text-muted"
-      >
-        Less
-        {[0.15, 0.35, 0.6, 0.8, 1].map((o) => (
-          <span key={o} className="size-3 rounded-[2px] bg-chart" style={{ opacity: o }} />
-        ))}
-        More
       </div>
     </figure>
   )

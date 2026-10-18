@@ -462,13 +462,18 @@ Report a problem is a small dialog (what's wrong, a note, Send) that posts to th
 keeps it for the owner, and says plainly whether it was sent; it never shows success it didn't get.
 On a question it opens from the "…" menu and the note is optional. Send feedback, at the foot of the
 profile card on every page, is the same dialog for anything else and asks for the feedback; one muted
-line under it says what usage is recorded. The owner's browser also gets Command center there: one
-1120px page (not in the sidebar) with a 7/30/90-day segmented range, a hairline grid of stats, day
-columns and bars in Meter Cyan's chart step (a readout above each chart follows the pointer or the
-arrow keys), a weekday-by-hour heatmap in the same hue light to dark, drill bands in the score-dot
-colors with a legend, and plain tables that drop their secondary columns on phones. A student opens
-their own page there (All students goes back): the same parts, with Needs work and Doing well topic
-cards and the key points their drills miss, each named from the question. The Coach opens docked beside the card from 1024px and full screen below; closing it returns
+line under it says what is shared. The owner's browser also gets Command center there (a student's
+never does; `/command-center` first asks for the owner's password, one field and a full-width Sign
+in in a 384px column, with the reason a try failed under the field): one 1120px page (not in the
+sidebar) with a 7/30/90-day segmented range, a role select, Refresh and Sign out icons, a hairline
+grid of stats, day columns and bars in Meter Cyan's chart step (a readout above each chart follows
+the pointer or the arrow keys, so the heatmap needs no Less–More key), a weekday-by-hour heatmap in
+the same hue light to dark, drill bands in the score-dot colors with a legend, and plain tables that
+drop their secondary columns on phones. Students go by the name they gave, else "Student" and the
+start of their browser ID. A student opens their own page there (All students goes back): the same
+parts, with Needs work and Doing well topic cards and the key points their drills miss, each named
+from the question, and Edit name and role (outlined), which opens an inline card with the two fields,
+Save and Cancel; the last change shows in one muted line. The Coach opens docked beside the card from 1024px and full screen below; closing it returns
 focus to the Coach button.
 
 ### AI Composer (signature)
@@ -607,7 +612,10 @@ composer, which is pinned at the bottom in a 760px column, where it stays during
 with one muted line under it ("AI Coach can make mistakes. Double-check important answers.").
 Each action is a 48px row with no border and 12px corners (Row Tint on hover): a plain muted
 18px icon with no box around it, the title, and a meta line (muted for work in progress, Prep
-Cyan for a suggestion). Chat shows the Coach's three starters; Sessions shows Jump back in (up to
+Cyan for a suggestion). Chat shows the Coach's three starters (Build a prep plan, Quiz a weak area,
+Run a mock interview, worded the same in the Coach's own empty chat): one click sends the first two
+as the student's message, replacing anything unsent in the field, and opens the mock setup for the
+third; none ever fills the field. Sessions shows Jump back in (up to
 three, study and mock together) and two suggestions for the type, with a See all link.
 
 ### Study library

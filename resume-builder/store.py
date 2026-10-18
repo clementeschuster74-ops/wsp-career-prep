@@ -2,11 +2,13 @@
 or a SQLite file on this computer. Both take the same SQL, written to the subset they share, with
 :name parameters (sqlite3 and pg8000.native both read them).
 
-Usage events carry a random browser ID (the same one reports carry), never a name, note or answer:
+Usage events carry a random browser ID (the same one reports carry), never a note, answer or chat:
 which page, which question, active seconds, and what the student did there (revealed, marked, a
 drill's score and which key points it hit or missed, a study concept understood or shaky, an AI
-turn, a study session or mock interview). Each browser's role and device class ride along. The
-command center reads it all back through summary() (everyone) and visitor() (one student).
+turn, a study session or mock interview). Each browser's name (what the student asked to be called),
+role and device class ride along. The command center reads it all back through summary() (everyone)
+and visitor() (one student), and set_account() changes a student's name or role: their app takes the
+change with the reply to its next batch.
 """
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
@@ -16,6 +18,7 @@ from urllib.parse import unquote, urlsplit
 import re
 import sqlite3
 import ssl
+import time
 
 SCHEMA = [
     'CREATE TABLE IF NOT EXISTS reports (id TEXT PRIMARY KEY, received_at TEXT NOT NULL, type TEXT NOT NULL, '
@@ -26,11 +29,14 @@ SCHEMA = [
     'CREATE INDEX IF NOT EXISTS events_day ON events (day)',
     'CREATE INDEX IF NOT EXISTS events_visitor ON events (visitor, at)',
     'CREATE TABLE IF NOT EXISTS visitors (visitor TEXT PRIMARY KEY, first_at TEXT NOT NULL, last_at TEXT NOT NULL, '
-    'role TEXT, device TEXT)',
+    'role TEXT, device TEXT, name TEXT, changed_at TEXT)',
+    # Every change the owner makes to a student's name or role, with what it was before. Only added to.
+    'CREATE TABLE IF NOT EXISTS account_changes (at TEXT NOT NULL, visitor TEXT NOT NULL, name_before TEXT, '
+    'role_before TEXT, name TEXT, role TEXT)',
 ]
 
 BANDS = ('Shaky', 'Almost There', 'Nailed It')
-QUESTION = r'[A-Z]{2,3}-\d{1,4}'
+QUESTION = r'[A-Z]{2,3}-[0-9]{1,4}'
 # Each event name and what it may carry: a pattern, a set of allowed words, or (value) a maximum.
 EVENTS = {
     'view': {'target': QUESTION, 'value': 3600},  # Active seconds on a page or question.
@@ -50,6 +56,7 @@ DEVICES = {'phone', 'tablet', 'desktop'}
 ID = re.compile(r'[A-Za-z0-9-]{8,64}')
 PAGE = re.compile(r'[a-z-]{1,40}')
 MAX_EVENTS = 50
+STAMP = re.compile(r'[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}[.][0-9]{3}Z')
 
 
 class Unavailable(Exception):
@@ -71,9 +78,22 @@ def allowed(rule, field, value):
         return False
     if field == 'value':
         return type(value) is int and 0 <= value <= rule['value']
-    if isinstance(rule[field], str):
-        return isinstance(value, str) and re.fullmatch(rule[field], value) is not None
-    return value in rule[field]
+    if not isinstance(value, str):
+        return False
+    return re.fullmatch(rule[field], value) is not None if isinstance(rule[field], str) else value in rule[field]
+
+
+def clean_name(value):
+    """What the student asked to be called, on one line, or None. The welcome screen allows 24 characters
+    as people see them, which can be several code points each (an emoji, an accent)."""
+    if not isinstance(value, str):
+        return None
+    value = ' '.join(re.sub(r'[\x00-\x1f\x7f-\x9f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]', ' ', value).split())
+    try:
+        value.encode()
+    except UnicodeEncodeError:  # A lone surrogate, which neither database stores.
+        return None
+    return value[:100] or None
 
 
 def parse_events(data):
@@ -86,7 +106,7 @@ def parse_events(data):
         raise ValueError('not an event batch')
     received, rows = now(), []
     for event in events:
-        rule = EVENTS.get(event.get('name')) if isinstance(event, dict) else None
+        rule = EVENTS.get(event.get('name')) if isinstance(event, dict) and isinstance(event.get('name'), str) else None
         if (rule is None or not isinstance(event.get('id'), str) or not ID.fullmatch(event['id'])
                 or not isinstance(event.get('page'), str) or not PAGE.fullmatch(event['page'])
                 or not all(allowed(rule, field, event.get(field)) for field in FIELDS)
@@ -99,8 +119,11 @@ def parse_events(data):
     if not rows:
         raise ValueError('no valid events')
     browser = {'visitor': data['visitor'], 'at': iso(received),
-               'role': data.get('role') if data.get('role') in ROLES else None,
-               'device': data.get('device') if data.get('device') in DEVICES else None}
+               'role': data['role'] if isinstance(data.get('role'), str) and data['role'] in ROLES else None,
+               'device': data['device'] if isinstance(data.get('device'), str) and data['device'] in DEVICES else None,
+               'name': clean_name(data.get('name')),
+               # The owner's last change this browser has taken (set_account), so a newer one goes back.
+               'applied': data['account'] if isinstance(data.get('account'), str) and STAMP.fullmatch(data['account']) else ''}
     return rows, browser
 
 
@@ -130,15 +153,25 @@ def mean(values):
 class Store:
     def __init__(self, url):
         self.url, self.lock, self.db = url, Lock(), None
+        self.down_until = 0.0  # After a failed connect, requests fail at once for 30 seconds.
 
     def run(self, sql, **params):
-        with self.lock:
+        # Never queue behind a slow database for long: the caller holds one of the gateway's slots.
+        if not self.lock.acquire(timeout=2):
+            raise Unavailable('busy')
+        try:
             for attempt in (1, 2):  # A dropped connection gets one fresh try; every write is idempotent.
+                if time.monotonic() < self.down_until:
+                    raise Unavailable('unreachable')
                 try:
                     if self.db is None:
-                        self.db = connect(self.url)
-                        for statement in SCHEMA:
-                            self.db[0](statement, {})
+                        try:
+                            self.db = connect(self.url)
+                            for statement in SCHEMA:
+                                self.db[0](statement, {})
+                        except Exception:
+                            self.down_until = time.monotonic() + 30
+                            raise
                     return self.db[0](sql, params)
                 except Exception as error:
                     if self.db is not None:
@@ -147,9 +180,11 @@ class Store:
                         except Exception:
                             pass
                     self.db = None
-                    if attempt == 2:
+                    if attempt == 2 or time.monotonic() < self.down_until:
                         print(f'Owner data store unavailable: {type(error).__name__}', flush=True)
                         raise Unavailable from error
+        finally:
+            self.lock.release()
 
     def close(self):
         with self.lock:
@@ -160,27 +195,50 @@ class Store:
     def add_report(self, report):
         """('accepted' or 'duplicate', when it was received)."""
         received = iso(now())
-        self.run('INSERT INTO reports (id, received_at, type, target, reason, details, visitor, catalog, user_agent) '
-                 'VALUES (:id, :received, :type, :target, :reason, :details, :pseudonym, :catalog, :userAgent) '
-                 'ON CONFLICT (id) DO NOTHING', received=received, **report)
-        kept = self.run('SELECT received_at FROM reports WHERE id = :id', id=report['id'])[0][0]
-        return ('accepted' if kept == received else 'duplicate'), kept
+        if self.run('INSERT INTO reports (id, received_at, type, target, reason, details, visitor, catalog, user_agent) '
+                    'VALUES (:id, :received, :type, :target, :reason, :details, :pseudonym, :catalog, :userAgent) '
+                    'ON CONFLICT (id) DO NOTHING RETURNING id', received=received, **report):
+            return 'accepted', received
+        return 'duplicate', self.run('SELECT received_at FROM reports WHERE id = :id', id=report['id'])[0][0]
 
     def reports(self, limit=500, visitor=None):
-        rows = self.run('SELECT received_at, id, type, target, reason, details, visitor, catalog, user_agent FROM reports '
-                        + ('WHERE visitor = :visitor ' if visitor else '') + 'ORDER BY received_at DESC LIMIT :limit',
+        rows = self.run('SELECT r.received_at, r.id, r.type, r.target, r.reason, r.details, r.visitor, r.catalog, r.user_agent, v.name '
+                        'FROM reports r LEFT JOIN visitors v ON v.visitor = r.visitor '
+                        + ('WHERE r.visitor = :visitor ' if visitor else '') + 'ORDER BY r.received_at DESC LIMIT :limit',
                         limit=limit, **({'visitor': visitor} if visitor else {}))
-        keys = ('receivedAt', 'id', 'type', 'target', 'reason', 'details', 'pseudonym', 'catalog', 'userAgent')
+        keys = ('receivedAt', 'id', 'type', 'target', 'reason', 'details', 'pseudonym', 'catalog', 'userAgent', 'name')
         return [dict(zip(keys, row)) for row in rows]
 
     def add_events(self, rows, browser):
+        """Stores the batch; returns the owner's change to this student's name and role that their app
+        hasn't taken yet, or None."""
         for row in rows:
             self.run('INSERT INTO events (id, at, day, hour, weekday, visitor, session, name, page, target, value, detail, points, label) '
                      'VALUES (:id, :at, :day, :hour, :weekday, :visitor, :session, :name, :page, :target, :value, :detail, :points, :label) '
                      'ON CONFLICT (id) DO NOTHING', **row)
-        self.run('INSERT INTO visitors (visitor, first_at, last_at, role, device) VALUES (:visitor, :at, :at, :role, :device) '
-                 'ON CONFLICT (visitor) DO UPDATE SET last_at = excluded.last_at, '
-                 'role = COALESCE(excluded.role, visitors.role), device = COALESCE(excluded.device, visitors.device)', **browser)
+        # Until the student's app has taken the owner's change, the owner's name and role stand.
+        kept = 'visitors.changed_at > :applied'
+        self.run('INSERT INTO visitors (visitor, first_at, last_at, role, device, name) VALUES (:visitor, :at, :at, :role, :device, :name) '
+                 'ON CONFLICT (visitor) DO UPDATE SET last_at = excluded.last_at, device = COALESCE(excluded.device, visitors.device), '
+                 f'role = CASE WHEN {kept} THEN visitors.role ELSE COALESCE(excluded.role, visitors.role) END, '
+                 f'name = CASE WHEN {kept} THEN visitors.name ELSE COALESCE(excluded.name, visitors.name) END', **browser)
+        change = self.run('SELECT name, role, changed_at FROM visitors WHERE visitor = :visitor AND changed_at > :applied',
+                          visitor=browser['visitor'], applied=browser['applied'])
+        return dict(zip(('name', 'role', 'at'), change[0])) if change else None
+
+    def set_account(self, visitor, name, role):
+        """The owner's change to a student's name and role, for their app to take on its next batch. False
+        for a browser this store hasn't seen."""
+        before = self.run('SELECT name, role FROM visitors WHERE visitor = :visitor', visitor=visitor)
+        if not before:
+            return False
+        at = iso(now())
+        self.run('INSERT INTO account_changes (at, visitor, name_before, role_before, name, role) '
+                 'VALUES (:at, :visitor, :name_before, :role_before, :name, :role)',
+                 at=at, visitor=visitor, name_before=before[0][0], role_before=before[0][1], name=name, role=role)
+        self.run('UPDATE visitors SET name = :name, role = :role, changed_at = :at WHERE visitor = :visitor',
+                 visitor=visitor, name=name, role=role, at=at)
+        return True
 
     def summary(self, days, role=None):
         today = now().date()
@@ -199,8 +257,7 @@ class Store:
             'FROM events WHERE day >= :since {scope}')[0]
         returning = run('SELECT COUNT(*) FROM (SELECT visitor FROM events WHERE day >= :since {scope} GROUP BY visitor '
                         'HAVING COUNT(DISTINCT day) > 1) t')[0][0]
-        new = run('SELECT COUNT(*) FROM (SELECT visitor FROM events WHERE 1 = 1 {scope} GROUP BY visitor '
-                  'HAVING MIN(day) >= :since) t')[0][0]
+        new = run('SELECT COUNT(*) FROM visitors WHERE first_at >= :since {scope}')[0][0]
         daily = {day: (n(students), n(seconds)) for day, students, seconds in run(
             "SELECT day, COUNT(DISTINCT visitor), SUM(CASE WHEN name = 'view' THEN value ELSE 0 END) "
             'FROM events WHERE day >= :since {scope} GROUP BY day')}
@@ -236,28 +293,30 @@ class Store:
                 "SUM(CASE WHEN detail = 'Nailed It' THEN 1 ELSE 0 END), "
                 "SUM(CASE WHEN name = 'mark' AND detail = 'weak' AND value = 1 THEN 1 ELSE 0 END) "
                 "FROM events WHERE day >= :since {scope} AND name IN ('view', 'reveal', 'drill', 'mark') AND target IS NOT NULL "
-                'GROUP BY target ORDER BY seconds DESC LIMIT 1000')],
+                'GROUP BY target ORDER BY seconds DESC LIMIT 2000')],
             'bands': {band: n(bands.get(band)) for band in BANDS},
             'students': [{'visitor': v, 'firstSeen': first, 'lastSeen': last, 'days': n(d), 'seconds': n(s), 'questions': n(q),
-                          'drills': n(dr), 'averageScore': round(float(a), 1) if a is not None else None, 'role': r, 'device': dv}
-                         for v, first, last, d, s, q, dr, a, r, dv in run(
-                "SELECT e.visitor, MIN(e.at), MAX(e.at), COUNT(DISTINCT CASE WHEN e.day >= :since THEN e.day END), "
-                "SUM(CASE WHEN e.name = 'view' AND e.day >= :since THEN e.value ELSE 0 END), "
-                "COUNT(DISTINCT CASE WHEN e.name = 'view' AND e.day >= :since THEN e.target END), "
-                "SUM(CASE WHEN e.name = 'drill' AND e.day >= :since THEN 1 ELSE 0 END), "
-                "AVG(CASE WHEN e.name = 'drill' AND e.day >= :since THEN e.value END), v.role, v.device "
-                'FROM events e LEFT JOIN visitors v ON v.visitor = e.visitor WHERE 1 = 1'
+                          'drills': n(dr), 'averageScore': round(float(a), 1) if a is not None else None, 'role': r, 'device': dv,
+                          'name': nm}
+                         for v, first, last, d, s, q, dr, a, r, dv, nm in run(
+                "SELECT e.visitor, MIN(COALESCE(v.first_at, e.at)), MAX(e.at), COUNT(DISTINCT e.day), "
+                "SUM(CASE WHEN e.name = 'view' THEN e.value ELSE 0 END), "
+                "COUNT(DISTINCT CASE WHEN e.name = 'view' THEN e.target END), "
+                "SUM(CASE WHEN e.name = 'drill' THEN 1 ELSE 0 END), "
+                "AVG(CASE WHEN e.name = 'drill' THEN e.value END), v.role, v.device, v.name "
+                'FROM events e LEFT JOIN visitors v ON v.visitor = e.visitor WHERE e.day >= :since'
                 + (' AND v.role = :role' if role else '') +
-                ' GROUP BY e.visitor, v.role, v.device HAVING MAX(e.day) >= :since ORDER BY MAX(e.at) DESC LIMIT 200')],
+                ' GROUP BY e.visitor, v.role, v.device, v.name ORDER BY MAX(e.at) DESC LIMIT 200')],
             'reports': self.reports(limit=50),
         }
 
     def visitor(self, visitor):
         """One student: when and how much they practice, and per question and topic what they did and
         how it went (scores, bands, key points missed), their study concepts, mocks and reports."""
-        browser = self.run('SELECT first_at, last_at, role, device FROM visitors WHERE visitor = :visitor', visitor=visitor)
+        browser = self.run('SELECT first_at, last_at, role, device, name, changed_at FROM visitors WHERE visitor = :visitor', visitor=visitor)
+        # The newest 20,000, oldest first.
         rows = self.run('SELECT at, day, name, page, target, value, detail, points, label FROM events WHERE visitor = :visitor '
-                        'ORDER BY at LIMIT 20000', visitor=visitor)
+                        'ORDER BY at DESC LIMIT 20000', visitor=visitor)[::-1]
         questions = defaultdict(lambda: {'seconds': 0, 'views': 0, 'reveals': 0, 'scores': [], 'bands': [], 'points': [], 'marks': {}})
         concepts, mocks, days, sessions = {}, [], defaultdict(int), {'start': 0, 'finish': 0}
         for at, day, name, page, target, value, detail, points, label in rows:
@@ -305,6 +364,7 @@ class Store:
             'firstSeen': browser[0][0] if browser else (rows[0][0] if rows else None),
             'lastSeen': browser[0][1] if browser else (rows[-1][0] if rows else None),
             'role': browser[0][2] if browser else None, 'device': browser[0][3] if browser else None,
+            'name': browser[0][4] if browser else None, 'changedAt': browser[0][5] if browser else None,
             'totals': {'activeSeconds': sum(days.values()), 'days': len(days),
                        'questions': sum(1 for q in questions.values() if q['views']),
                        'drills': len(drills), 'averageScore': mean(drills),
@@ -318,4 +378,7 @@ class Store:
             'events': [dict(zip(('at', 'day', 'name', 'page', 'target', 'value', 'detail', 'points', 'label'), row))
                        for row in rows[::-1][:300]],
             'reports': self.reports(limit=50, visitor=visitor),
+            'changes': [dict(zip(('at', 'nameBefore', 'roleBefore', 'name', 'role'), row)) for row in self.run(
+                'SELECT at, name_before, role_before, name, role FROM account_changes WHERE visitor = :visitor '
+                'ORDER BY at DESC LIMIT 20', visitor=visitor)],
         }

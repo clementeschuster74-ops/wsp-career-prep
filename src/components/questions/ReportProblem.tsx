@@ -47,7 +47,7 @@ async function sendReport(
                 targetId: question.number,
                 reportCatalogVersion: catalogVersion,
               }
-            : { targetType: 'app', targetId: location.pathname }),
+            : { targetType: 'app', targetId: location.pathname.slice(0, 200) }),
           reason,
           details,
           clientCreatedAt: new Date().toISOString(),

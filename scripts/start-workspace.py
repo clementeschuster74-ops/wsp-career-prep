@@ -97,7 +97,7 @@ def main():
         origin, port = configuration(os.environ)
         environment = dict(os.environ, WSP_PUBLIC_ORIGIN=origin, PYTHONUNBUFFERED='1',
                            WSP_INTERNAL_AI_TOKEN=secrets.token_urlsafe(32))
-        private_environment = {key: value for key, value in environment.items() if key not in {'WORKSPACE_USERNAME', 'WORKSPACE_PASSWORD', 'OPENAI_API_KEY', 'WSP_OWNER_KEY',
+        private_environment = {key: value for key, value in environment.items() if key not in {'WORKSPACE_USERNAME', 'WORKSPACE_PASSWORD', 'OPENAI_API_KEY', 'WSP_OWNER_KEY', 'WSP_OWNER_PASSWORD', 'DATABASE_URL',
                                                                                          'WSP_INTERNAL_AI_TOKEN', 'WSP_INTERNAL_GATEWAY_ORIGIN'}}
         def stop(signum, _frame):
             raise SystemExit(128 + signum)

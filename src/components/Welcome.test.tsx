@@ -37,7 +37,7 @@ test('first open: landing, name, role, interview date, then Home', async () => {
 
   const field = screen.getByRole('textbox', { name: 'What should we call you?' })
   expect(field).toHaveFocus()
-  expect(field).toHaveAccessibleDescription(/^Saved on this device only\. You can change it/)
+  expect(field).toHaveAccessibleDescription(/^Shared with Wall Street Prep with your practice/)
   expect(screen.getByText('1 of 3')).toBeInTheDocument()
   const go = screen.getByRole('button', { name: 'Continue' })
   await user.type(field, '   ')
