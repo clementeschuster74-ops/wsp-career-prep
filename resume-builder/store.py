@@ -14,7 +14,7 @@ their app takes the change with the reply to its next batch.
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from statistics import StatisticsError, correlation, fmean
+from statistics import fmean
 from threading import Lock
 from urllib.parse import unquote, urlsplit
 import re
@@ -156,6 +156,15 @@ def moment(stamp):
     return datetime.fromisoformat(stamp.replace('Z', '+00:00'))
 
 
+def pearson(pairs):
+    """Pearson's r for (x, y) pairs, or None when either side never varies. statistics.correlation is
+    Python 3.10+, and the local launcher runs the gateway on the system Python 3.9."""
+    xs, ys = zip(*pairs)
+    mx, my = fmean(xs), fmean(ys)
+    sx, sy = sum((x - mx) ** 2 for x in xs), sum((y - my) ** 2 for y in ys)
+    return sum((x - mx) * (y - my) for x, y in pairs) / (sx * sy) ** 0.5 if sx and sy else None
+
+
 def learning(drills):
     """Per question, from each student's drills on it ({question: {student: [(score, band, points)]}},
     oldest first, for questions each first drilled in the range): the first try's score and share of key
@@ -177,12 +186,8 @@ def learning(drills):
         points = [tries[0][2] for tries in students.values() if tries[0][2]]
         pairs = [(first[v][target], fmean(s for t, s in first[v].items() if t != target))
                  for v in students if target in first[v] and len(first[v]) > 1]
-        r = None
-        if sum(map(len, students.values())) >= 30 and len(pairs) >= 15:
-            try:
-                r = round(correlation(*zip(*pairs)), 2)
-            except StatisticsError:  # Every score the same: nothing to tell apart.
-                pass
+        r = pearson(pairs) if sum(map(len, students.values())) >= 30 and len(pairs) >= 15 else None
+        r = round(r, 2) if r is not None else None  # None too when every score is the same.
         metrics[target] = {
             'students': len(students),
             'firstScore': {'value': mean(scores), 'n': len(scores)},
