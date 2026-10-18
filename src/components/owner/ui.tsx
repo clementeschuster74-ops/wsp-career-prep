@@ -389,8 +389,10 @@ export function Table({
   narrow: number[]
 }) {
   const hide = (i: number) => !narrow.includes(i) && 'max-sm:hidden'
+  // A table wider than the page column scrolls inside its card, never the page; focusing a link
+  // in it brings that cell into view.
   return (
-    <div className="rounded-xl border border-card-border bg-surface">
+    <div className="overflow-x-auto rounded-xl border border-card-border bg-surface">
       <table className="w-full text-left text-[13.5px]">
         <thead>
           <tr className="border-b border-card-border text-[12px] text-muted">
