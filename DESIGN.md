@@ -340,7 +340,8 @@ Refined and restrained.
   order: crown, star, triangle. On, a mark takes its icon color (`--color-mark-mastered` green,
   `--color-mark-star` gold, `--color-mark-weak` red: brighter than the text tokens `--color-weak`
   and `--color-star`, never neon, 3:1 or more as graphics), the crown and star fill in, and the
-  triangle stays an outline.
+  triangle stays an outline. Not set, on the study card, they are silver (see its Actions); the
+  list rows keep their plain ink.
 - **Tags** sit beside the search: Mastered, Weak and Starred, each its own toggle
   that adds up with the others; each one's meaning shows on hover and focus. They are the student's
   own marks, never derived from the score.
@@ -430,18 +431,28 @@ note panel: a side sheet from 900px, a bottom sheet below, saving as you type. T
 - **Top row**: a muted breadcrumb, Topic / Section / **ID** (the section truncates first), then
   the difficulty. No score: it isn't what the student needs while studying the card.
 - **The question** as the hero: 24 to 32px semibold, centered, balanced, with generous space
-  around it that closes up, easing with the answer, when the answer opens.
-- **The answer**, once revealed, after a hairline: "Key points to remember" (small Prep Cyan
-  dots; a "Watch out" point gets an amber triangle), so the revealed card fits on one laptop
-  screen, then two chips that open in place, as in a Question Row: "Full answer" (the ideal
-  answer, 16px at a 66ch measure) and "Other wordings" ("Also asked as"; a count would only repeat
-  what the list shows). Labels are 13px semibold
-  Muted, sentence case.
+  around it that closes up, easing with the answer, when the answer opens. Under it, a quiet
+  "Other wordings" toggle (muted 13px, a small chevron, Prep Cyan on hover) opens the other ways
+  it is asked ("Also asked as") in place, before or after revealing; it starts closed for every
+  question. The wordings belong to the question, so they are not part of the answer.
+- **The answer**, once revealed, after a hairline, is one reading column in study order, with no
+  tabs: "Key points to remember" (small Prep Cyan dots; a "Watch out" point gets an amber
+  triangle) and the coaching tip, so the revealed card fits on one laptop screen. Below them,
+  hairline rows open in place, each on its own so two can be read side by side: "Full answer"
+  (the ideal answer, 16px at a 66ch measure; "How to answer" on a behavioral question), "How to
+  structure it" (the numbered framework) and, once there are attempts, "Your past attempts (3)".
+  A row is a 44px button, a 14px semibold label and a chevron that turns; what it opens scrolls
+  into view once it has grown. Which rows are open is kept on this device and carries to the next
+  question; with no key points the full answer starts open. The note is not a view of the answer:
+  it has its Note chip above.
 - **Actions**, in order: the Prep Cyan "Reveal answer" (primary; full width on phones), then
-  muted icons in one color: the crown, star and triangle, the Coach glyph ("Ask Coach" opens the
-  Coach) and a "…" menu holding "Report a problem". All are
-  plain 26px icons in 44px round hit areas, no boxes; a mark that is on grows to 1.18
-  (`--motion-feedback`). On phones the icons sit centered under Reveal. Revealed, the button
+  the crown, star and triangle, silver until set: a diagonal gradient with a lighter band
+  (`--color-mark-silver-*`; graphite in light mode, its lightest step still 3:1 on the card, and
+  bright in dark mode), and on hover or focus a glint crosses it once (a linear 320ms sweep,
+  `--motion-morph`; with reduced motion only a darker step, or a soft glow in dark mode). Then the
+  muted Coach glyph ("Ask Coach" opens the Coach) and a "…" menu holding "Report a problem". All
+  are plain 30px icons in 44px round hit areas, no boxes; a mark that is on takes its own color and
+  grows to 1.18 (`--motion-feedback`). On phones the icons sit centered under Reveal. Revealed, the button
   becomes a quiet Row Tint "Hide answer" and Next turns Prep Cyan.
 - **Back / N of M / Next** after a hairline, with a small "Shortcuts" popover (← → Space Esc) at
   the right. On phones they become a bar fixed to the bottom with 48px buttons; Shortcuts goes.

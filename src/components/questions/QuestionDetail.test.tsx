@@ -84,7 +84,7 @@ const renderList = (onGo = vi.fn(), onTopic = vi.fn()) => {
   )
 }
 
-test('arrows on the answer views move along them, not to another question', async () => {
+test('Space and Enter on an answer row open it, not hide the answer; arrows step through the list', async () => {
   const user = userEvent.setup()
   const onGo = vi.fn()
   const [a, b] = [questionByNumber('ACC-78')!, questionByNumber('ACC-79')!]
@@ -98,10 +98,13 @@ test('arrows on the answer views move along them, not to another question', asyn
     />,
   )
   await user.click(screen.getByRole('button', { name: 'Reveal answer' }))
-  const tabs = screen.getAllByRole('tab')
-  tabs[0].focus()
-  await user.keyboard('{ArrowRight}')
-  expect(tabs[1]).toHaveFocus()
+  const row = screen.getByRole('button', { name: 'Full answer' })
+  row.focus()
+  await user.keyboard(' ')
+  expect(row).toHaveAttribute('aria-expanded', 'true')
+  await user.keyboard('{Enter}')
+  expect(row).toHaveAttribute('aria-expanded', 'false')
+  expect(screen.getByRole('button', { name: 'Hide answer' })).toBeInTheDocument()
   expect(onGo).not.toHaveBeenCalled()
   await user.click(screen.getByRole('heading', { level: 1 }))
   await user.keyboard('{Meta>}{ArrowRight}{/Meta}')
@@ -295,12 +298,11 @@ describe('the note', () => {
     )
     expect(await saved()).toBe('Use EBITDA margin!')
     expect(screen.getByRole('button', { name: 'More actions' })).toHaveFocus()
-    // It shows with the answer, and the menu offers to edit it
+    // The note is the chip's, not a view of the answer; the menu offers to edit it
     await u.click(screen.getByRole('button', { name: 'Reveal answer' }))
-    await u.click(screen.getByRole('tab', { name: 'Your note' }))
-    expect(screen.getByRole('region', { name: 'Your note' })).toHaveTextContent(
-      'Use EBITDA margin!',
-    )
+    expect(screen.queryByRole('tab', { name: 'Your note' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('region', { name: 'Your note' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Edit note' })).toBeInTheDocument()
     await u.click(screen.getByRole('button', { name: 'More actions' }))
     expect(screen.getByRole('menuitem', { name: 'Edit note' })).toBeInTheDocument()
   })
@@ -333,22 +335,158 @@ describe('the note', () => {
   })
 })
 
-test('the answer shows its coaching tip, its framework a tab away; a behavioral one is how to answer', async () => {
+test('the answer is key points and the coaching tip, then the full answer and how to structure it, each open on its own', async () => {
   const user = userEvent.setup()
   renderWith(undefined, 'ACC-4')
   await user.click(screen.getByRole('button', { name: 'Reveal answer' }))
+  expect(screen.getByRole('region', { name: 'Key points to remember' })).toBeVisible()
   expect(screen.getByRole('region', { name: 'Coaching tip' })).toHaveTextContent(/tax shield/)
-  await user.click(screen.getByRole('tab', { name: 'Framework' }))
+  // Closed to start: a row each, with no tabs
+  expect(screen.queryByRole('tab')).not.toBeInTheDocument()
+  const full = screen.getByRole('button', { name: 'Full answer' })
+  const how = screen.getByRole('button', { name: 'How to structure it' })
+  expect(full).toHaveAttribute('aria-expanded', 'false')
+  expect(how).toHaveAttribute('aria-expanded', 'false')
+  expect(screen.queryByRole('region', { name: 'Answer framework' })).not.toBeInTheDocument()
+  // Both can be open at once, beside the key points
+  await user.click(how)
+  await user.click(full)
   const framework = screen.getByRole('region', { name: 'Answer framework' })
   expect(within(framework).getAllByRole('listitem')).toHaveLength(3)
   expect(within(framework).getAllByRole('listitem')[0]).toHaveTextContent(/^1Income statement/)
-  expect(screen.getByRole('tab', { name: /^Full answer/ })).toBeInTheDocument()
+  expect(screen.getByRole('region', { name: 'Ideal answer' })).toBeInTheDocument()
+  expect(screen.getByRole('region', { name: 'Key points to remember' })).toBeVisible()
+  expect(document.getElementById(full.getAttribute('aria-controls')!)).toContainElement(
+    screen.getByRole('region', { name: 'Ideal answer' }),
+  )
+  // Each closes without the other
+  await user.click(how)
+  expect(screen.queryByRole('region', { name: 'Answer framework' })).not.toBeInTheDocument()
+  expect(screen.getByRole('region', { name: 'Ideal answer' })).toBeInTheDocument()
+})
+
+test('the three marks are silver until set; a set mark takes its own color, the Coach stays as it was', async () => {
+  const user = userEvent.setup()
+  const { resetProgress } = await import('@/data/progress')
+  resetProgress()
+  renderWith()
+  const icon = (name: string) => screen.getByRole('button', { name }).querySelector('svg')!
+  const marks = ['Mark as mastered', 'Star question', 'Mark as weak']
+  for (const name of marks) expect(icon(name)).toHaveClass('mark-silver')
+  expect(document.getElementById('mark-silver')).toBeInTheDocument()
+  expect(icon('Ask Coach about this question')).not.toHaveClass('mark-silver')
+  await user.click(screen.getByRole('button', { name: 'Mark as mastered' }))
+  expect(icon('Mark as mastered')).not.toHaveClass('mark-silver')
+  expect(screen.getByRole('button', { name: 'Mark as mastered' })).toHaveClass('text-mark-mastered')
+  await user.click(screen.getByRole('button', { name: 'Star question' }))
+  expect(icon('Unstar question')).not.toHaveClass('mark-silver')
+  expect(icon('Mark as weak')).toHaveClass('mark-silver')
+  resetProgress()
+})
+
+test('which parts are open is kept on this device and carries to the next question', async () => {
+  const user = userEvent.setup()
+  const list = [questionByNumber('ACC-4')!, questionByNumber('ACC-5')!]
+  const view = (index: number) => (
+    <QuestionDetail
+      list={list}
+      index={index}
+      chapterOf={chapterOf}
+      onGo={() => {}}
+      onOpenLesson={() => {}}
+    />
+  )
+  const { rerender, unmount } = render(view(0))
+  await user.click(screen.getByRole('button', { name: 'Reveal answer' }))
+  await user.click(screen.getByRole('button', { name: 'Full answer' }))
+  expect(JSON.parse(localStorage.getItem('answerOpen')!)).toEqual({ full: true })
+  // The next question, revealed, has its full answer open already
+  rerender(view(1))
+  await user.click(screen.getByRole('button', { name: 'Reveal answer' }))
+  expect(screen.getByRole('button', { name: 'Full answer' })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  )
+  // And so does the page after a reload, where nothing else is open
+  unmount()
+  render(view(0))
+  await user.click(screen.getByRole('button', { name: 'Reveal answer' }))
+  expect(screen.getByRole('button', { name: 'Full answer' })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  )
+  expect(screen.getByRole('button', { name: 'How to structure it' })).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  )
+})
+
+test('with no key points the full answer starts open, so a reveal is never empty', async () => {
+  const user = userEvent.setup()
+  const bare = { ...questionByNumber('ACC-5')!, keyPoints: undefined }
+  render(
+    <QuestionDetail
+      list={[bare]}
+      index={0}
+      chapterOf={chapterOf}
+      onGo={() => {}}
+      onOpenLesson={() => {}}
+    />,
+  )
+  await user.click(screen.getByRole('button', { name: 'Reveal answer' }))
+  expect(screen.queryByRole('region', { name: 'Key points to remember' })).not.toBeInTheDocument()
+  expect(screen.getByRole('button', { name: 'Full answer' })).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  )
+  expect(screen.getByRole('region', { name: 'Ideal answer' })).toBeVisible()
+})
+
+test('other wordings sit under the question, closed for each question, before and after revealing', async () => {
+  const user = userEvent.setup()
+  const [a, b] = [questionByNumber('ACC-1')!, questionByNumber('ACC-5')!]
+  expect(a.variants?.length).toBeGreaterThan(0)
+  const view = (index: number) => (
+    <QuestionDetail
+      list={[a, { ...b, variants: undefined }]}
+      index={index}
+      chapterOf={chapterOf}
+      onGo={() => {}}
+      onOpenLesson={() => {}}
+    />
+  )
+  const { rerender } = render(view(0))
+  // Right under the title, in the body, whether or not the answer shows
+  const toggle = screen.getByRole('button', { name: 'Other wordings' })
+  const title = screen.getByRole('heading', { level: 1 })
+  expect(title.parentElement).toContainElement(toggle)
+  expect(
+    toggle.compareDocumentPosition(screen.getByRole('button', { name: 'Reveal answer' })),
+  ).toBe(Node.DOCUMENT_POSITION_FOLLOWING)
+  expect(toggle).toHaveAttribute('aria-expanded', 'false')
+  expect(screen.queryByRole('region', { name: 'Also asked as' })).not.toBeInTheDocument()
+  await user.click(toggle)
+  expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  const list = within(screen.getByRole('region', { name: 'Also asked as' }))
+  expect(list.getAllByRole('listitem')).toHaveLength(a.variants!.length)
+  // It is not one of the answer's parts, and revealing leaves it open
+  await user.click(screen.getByRole('button', { name: 'Reveal answer' }))
+  expect(screen.getByRole('button', { name: 'Other wordings' })).toBe(toggle)
+  expect(toggle).toHaveAttribute('aria-expanded', 'true')
+  // The next question starts it closed, and with no wordings has no toggle
+  rerender(view(1))
+  expect(screen.queryByRole('button', { name: 'Other wordings' })).not.toBeInTheDocument()
+  rerender(view(0))
+  expect(screen.getByRole('button', { name: 'Other wordings' })).toHaveAttribute(
+    'aria-expanded',
+    'false',
+  )
 })
 
 test('a behavioral answer is coaching on how to answer, not an answer to give', () => {
   renderWith(undefined, 'BEH-2')
-  expect(screen.getByRole('tab', { name: /^How to answer/, hidden: true })).toBeInTheDocument()
-  expect(screen.queryByRole('tab', { name: /^Full answer/, hidden: true })).toBeNull()
+  expect(screen.getByRole('button', { name: /^How to answer/, hidden: true })).toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /^Full answer/, hidden: true })).toBeNull()
 })
 
 test('a drilled question says how the last drill went, with every past attempt one tap away', async () => {
@@ -370,7 +508,7 @@ test('a drilled question says how the last drill went, with every past attempt o
     .closest('[aria-describedby]')!
   expect(chip).toHaveAccessibleDescription('One more clean run nails it.')
   await user.click(screen.getByRole('button', { name: 'Reveal answer' }))
-  await user.click(screen.getByRole('tab', { name: /^2 past attempts/ }))
+  await user.click(screen.getByRole('button', { name: 'Your past attempts (2)' }))
   const past = within(screen.getByRole('region', { name: 'Past attempts' }))
   const rows = past.getAllByRole('listitem')
   expect(rows).toHaveLength(2)
