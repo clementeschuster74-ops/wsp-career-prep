@@ -591,8 +591,12 @@
     const plan = document.querySelector('.coach-starters > button:first-child')
     if (plan) {
       if (plan.textContent !== 'Build a prep plan') plan.textContent = 'Build a prep plan'
-      plan.value = `Build a ${interviewRole} interview preparation plan.`
+      plan.value = `Build my ${interviewRole} interview prep plan.`
     }
+    // The same words as the AI Coach start screen's list.
+    const mock = document.querySelector('.coach-starters > button:nth-of-type(3)')
+    if (mock && mock.textContent !== 'Run a mock interview')
+      mock.textContent = 'Run a mock interview'
     const intro = document.querySelector('.coach-general-intro-full')
     const copy = `Work through ${interviewRole} questions, strengthen an answer, or plan your prep.`
     if (intro && intro.textContent !== copy) intro.textContent = copy
@@ -696,7 +700,8 @@
     stopActivity(true)
   })
   // The verified source renders plan, quiz, then mock in this fixed starter group.
-  // Capture before React handles it so both entry points share the primary Mock flow.
+  // Capture before React handles it so both entry points share the primary Mock flow, and plan and
+  // quiz go out at once as the student's message (the host Ask path), never into the field.
   document.addEventListener(
     'click',
     (event) => {
@@ -704,10 +709,14 @@
       if (event.target.closest('.coach-control-rail > button[aria-controls="coach-chat-list"]'))
         historyPreference = true
       if (event.target.closest('.coach-history-close')) historyPreference = false
-      if (!event.target.closest('.coach-view .coach-starters > button:nth-of-type(3)')) return
+      const starter = event.target.closest('.coach-view .coach-starters > button')
+      if (!starter) return
       event.preventDefault()
       event.stopImmediatePropagation()
-      parent.postMessage({ type: 'wsp-coach-start-mock' }, location.origin)
+      if (starter.matches(':nth-of-type(3)'))
+        return parent.postMessage({ type: 'wsp-coach-start-mock' }, location.origin)
+      window.__wspCoachRequest = { kind: 'ask', text: starter.value }
+      document.dispatchEvent(new Event('wsp-coach-request'))
     },
     true,
   )

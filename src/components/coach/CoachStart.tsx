@@ -175,7 +175,7 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
                 <ActionRow
                   icon={ClipboardList}
                   title="Build a prep plan"
-                  onClick={() => ask(`Build a ${role} interview preparation plan.`)}
+                  onClick={() => ask(`Build my ${role} interview prep plan.`)}
                 />
                 <ActionRow
                   icon={Target}
