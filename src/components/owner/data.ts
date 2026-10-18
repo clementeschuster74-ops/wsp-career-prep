@@ -22,6 +22,19 @@ export type Report = {
   pseudonym: string | null
   name: string | null
 }
+// A rate or average and how many it's from; no value until there's enough to show.
+export type Measure = { value: number | null; n: number }
+// From each student's first drill on a question in the range (store.py learning()).
+export type Learning = {
+  students: number
+  firstScore: Measure
+  // Share of key points hit on first tries: the question's difficulty.
+  pointsHit: Measure
+  // n is how many students reached Nailed It.
+  toNailedIt: Measure
+  // From 30 drills by 15 students who drilled other questions too; null below that.
+  discrimination: Measure
+}
 export type QuestionStats = {
   target: string
   seconds: number
@@ -32,6 +45,7 @@ export type QuestionStats = {
   averageScore: number | null
   bands: Record<Band, number>
   markedWeak: number
+  learning: Learning | null
 }
 export type Summary = {
   days: number
@@ -67,6 +81,8 @@ export type Summary = {
     role: string | null
     device: string | null
     name: string | null
+    // Plain reasons they may be slipping; empty when they aren't.
+    atRisk: string[]
   }[]
   reports: Report[]
 }
@@ -95,6 +111,8 @@ export type StudentQuestion = {
   missed: number[]
   partial: number[]
   marks: string[]
+  // SM-2: when the last drill was, the days until the next review, and when that is.
+  review: { at: string; interval: number; easiness: number; dueAt: string } | null
 }
 export type Student = {
   visitor: string
@@ -103,6 +121,7 @@ export type Student = {
   changedAt: string | null
   firstSeen: string | null
   lastSeen: string | null
+  atRisk: string[]
   role: string | null
   device: string | null
   totals: {
@@ -159,7 +178,7 @@ export const REASON_LABEL: Record<string, string> = Object.fromEntries(
 export function duration(seconds: number) {
   const h = Math.floor(seconds / 3600)
   const m = Math.floor((seconds % 3600) / 60)
-  return h ? `${h}h ${m}m` : m ? `${m}m` : `${seconds}s`
+  return h ? `${h}h\u00a0${m}m` : m ? `${m}m` : `${seconds}s`
 }
 export const day = (iso: string) =>
   new Date(iso.length === 10 ? `${iso}T00:00:00Z` : iso).toLocaleDateString('en-US', {
@@ -170,12 +189,14 @@ export const day = (iso: string) =>
 export function ago(iso: string) {
   const minutes = Math.round((Date.now() - Date.parse(iso)) / 60_000)
   return minutes < 60
-    ? `${Math.max(1, minutes)}m ago`
+    ? `${Math.max(1, minutes)}m\u00a0ago`
     : minutes < 1440
-      ? `${Math.round(minutes / 60)}h ago`
+      ? `${Math.round(minutes / 60)}h\u00a0ago`
       : day(iso)
 }
 export const score = (n: number | null) => (n === null ? '—' : `${n.toFixed(1)}/10`)
+// Whole days since a moment; negative before it.
+export const daysSince = (iso: string) => Math.floor((Date.now() - Date.parse(iso)) / 86_400_000)
 // The name they gave, else the start of their browser ID.
 export const studentName = (id: string | null, name?: string | null) =>
   name || (id ? `Student ${id.slice(0, 6)}` : 'Unknown student')

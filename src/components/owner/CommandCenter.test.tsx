@@ -4,6 +4,7 @@ import { CommandCenter } from './CommandCenter'
 
 const now = new Date().toISOString()
 const today = now.slice(0, 10)
+const daysFromNow = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString()
 const bands = (shaky: number, almost: number, nailed: number) => ({
   Shaky: shaky,
   'Almost There': almost,
@@ -49,6 +50,31 @@ const summary = {
       averageScore: 5,
       bands: bands(1, 0, 1),
       markedWeak: 1,
+      learning: {
+        students: 2,
+        firstScore: { value: 4, n: 2 },
+        pointsHit: { value: 0.5, n: 2 },
+        toNailedIt: { value: 1.5, n: 1 },
+        discrimination: { value: null, n: 2 },
+      },
+    },
+    {
+      target: 'VAL-7',
+      seconds: 300,
+      views: 2,
+      students: 18,
+      reveals: 0,
+      drills: 36,
+      averageScore: 7,
+      bands: bands(4, 20, 12),
+      markedWeak: 0,
+      learning: {
+        students: 18,
+        firstScore: { value: 6.8, n: 18 },
+        pointsHit: { value: 0.72, n: 18 },
+        toNailedIt: { value: 2.4, n: 9 },
+        discrimination: { value: -0.12, n: 16 },
+      },
     },
   ],
   bands: bands(1, 2, 1),
@@ -65,6 +91,21 @@ const summary = {
       role: 'Private Equity',
       device: 'phone',
       name: 'Ada Lovelace',
+      atRisk: [],
+    },
+    {
+      visitor: 'feed0000-0000-4000-8000-000000000003',
+      firstSeen: daysFromNow(-20),
+      lastSeen: daysFromNow(-9),
+      days: 2,
+      seconds: 600,
+      questions: 1,
+      drills: 2,
+      averageScore: 5,
+      role: 'Investment Banking',
+      device: 'desktop',
+      name: 'Grace Hopper',
+      atRisk: ['Last seen 9 days ago', 'Active on 1 of the last 14 days'],
     },
   ],
   reports: [
@@ -86,6 +127,7 @@ const student = {
   changedAt: null,
   firstSeen: `${today}T10:00:00.000Z`,
   lastSeen: now,
+  atRisk: ['Scores falling: 4.0/10 over the last 5 drills, from 8.0/10 over the 5 before'],
   role: 'Private Equity',
   device: 'phone',
   totals: {
@@ -116,6 +158,24 @@ const student = {
       missed: [0, 0, 2, 0],
       partial: [0, 1, 0, 0],
       marks: ['weak'],
+      review: { at: daysFromNow(-9.5), interval: 6, easiness: 2.6, dueAt: daysFromNow(-3.5) },
+    },
+    {
+      target: 'VAL-7',
+      seconds: 60,
+      views: 1,
+      reveals: 0,
+      drills: 1,
+      averageScore: 10,
+      firstScore: 10,
+      latestScore: 10,
+      bestScore: 10,
+      latestBand: 'Nailed It',
+      bands: bands(0, 0, 1),
+      missed: [],
+      partial: [],
+      marks: [],
+      review: { at: now, interval: 1, easiness: 2.6, dueAt: daysFromNow(1) },
     },
   ],
   concepts: [],
@@ -160,6 +220,20 @@ test('usage and results for everyone, narrowed by role', async () => {
   // The question's own wording, and its topic, from the app's data
   expect(await within(questions).findByText(/What is accrual accounting/)).toBeInTheDocument()
   expect(screen.getByText('A timer would help')).toBeInTheDocument()
+  // Each question's learning metrics, each with its n; discrimination only once there's enough.
+  const acc = within(questions).getByRole('link', { name: 'ACC-3' }).closest('tr')!
+  expect(acc).toHaveTextContent(/4\.0\/10n = 2.*50%n = 2.*1\.5n = 1 of 2.*—/)
+  const val = within(questions).getByRole('link', { name: 'VAL-7' }).closest('tr')!
+  expect(val).toHaveTextContent(/−0\.12n = 16/)
+  expect(screen.getByText('· n = 4')).toBeInTheDocument() // Beside the average drill score
+
+  // Students at risk, with plain reasons.
+  const students = screen.getByRole('heading', { name: 'Students' }).closest('section')!
+  await user.click(within(students).getByRole('tab', { name: 'At risk (1)' }))
+  expect(within(students).queryByRole('button', { name: 'Ada Lovelace' })).not.toBeInTheDocument()
+  expect(
+    within(students).getByText('At risk: Last seen 9 days ago · Active on 1 of the last 14 days'),
+  ).toBeInTheDocument()
 
   await user.selectOptions(screen.getByLabelText('Role'), 'Private Equity')
   expect(fetch).toHaveBeenLastCalledWith(
@@ -200,6 +274,14 @@ test('one student by name: time and scores per question, weak topics, and the ke
   const needs = screen.getByRole('heading', { name: 'Needs work' }).closest('section')!
   expect(within(needs).getByText('Accounting')).toBeInTheDocument()
   expect(screen.getByText('4 → 9')).toBeInTheDocument()
+  expect(screen.getByText(/^Scores falling: 4\.0\/10 over the last 5 drills/)).toBeInTheDocument()
+  // ACC-3 came due (SM-2) three and a half days ago; VAL-7 isn't due until tomorrow.
+  const due = screen.getByRole('heading', { name: 'Due for review' }).closest('section')!
+  expect(within(due).getByText('1 of 2 drilled questions')).toBeInTheDocument()
+  expect(within(due).getByRole('link', { name: 'ACC-3' }).closest('tr')).toHaveTextContent(
+    /6 days3 days overdue$/,
+  )
+  expect(within(due).queryByRole('link', { name: 'VAL-7' })).not.toBeInTheDocument()
   expect(screen.getByText('Drilled ACC-3: Almost There (9/10)')).toBeInTheDocument()
 
   await user.click(screen.getByRole('button', { name: 'All students' }))

@@ -6,13 +6,15 @@ Usage events carry a random browser ID (the same one reports carry), never a not
 which page, which question, active seconds, and what the student did there (revealed, marked, a
 drill's score and which key points it hit or missed, a study concept understood or shaky, an AI
 turn, a study session or mock interview). Each browser's name (what the student asked to be called),
-role and device class ride along. The command center reads it all back through summary() (everyone)
-and visitor() (one student), and set_account() changes a student's name or role: their app takes the
-change with the reply to its next batch.
+role and device class ride along. The command center reads it all back through summary() (everyone,
+with each question's learning metrics and each student's at-risk reasons) and visitor() (one student,
+with when each question comes due for review), and set_account() changes a student's name or role:
+their app takes the change with the reply to its next batch.
 """
 from collections import defaultdict
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from statistics import StatisticsError, correlation, fmean
 from threading import Lock
 from urllib.parse import unquote, urlsplit
 import re
@@ -150,6 +152,85 @@ def mean(values):
     return round(sum(values) / len(values), 1) if values else None
 
 
+def moment(stamp):
+    return datetime.fromisoformat(stamp.replace('Z', '+00:00'))
+
+
+def learning(drills):
+    """Per question, from each student's drills on it ({question: {student: [(score, band, points)]}},
+    oldest first, for questions each first drilled in the range): the first try's score and share of key
+    points hit (difficulty), the tries it took to reach Nailed It, and discrimination, each with its n.
+
+    Discrimination is the first-try score's correlation with the same student's average first try on
+    their other questions (a corrected item-rest correlation; point-biserial when scores are 0 or 1).
+    Below 30 drills from 15 such students it's too noisy to show, so it's None."""
+    first = defaultdict(dict)
+    for target, students in drills.items():
+        for visitor, tries in students.items():
+            if tries[0][0] is not None:
+                first[visitor][target] = tries[0][0]
+    metrics = {}
+    for target, students in drills.items():
+        scores = [first[v][target] for v in students if target in first[v]]
+        nailed = [next(i for i, t in enumerate(tries, 1) if t[1] == 'Nailed It')
+                  for tries in students.values() if any(t[1] == 'Nailed It' for t in tries)]
+        points = [tries[0][2] for tries in students.values() if tries[0][2]]
+        pairs = [(first[v][target], fmean(s for t, s in first[v].items() if t != target))
+                 for v in students if target in first[v] and len(first[v]) > 1]
+        r = None
+        if sum(map(len, students.values())) >= 30 and len(pairs) >= 15:
+            try:
+                r = round(correlation(*zip(*pairs)), 2)
+            except StatisticsError:  # Every score the same: nothing to tell apart.
+                pass
+        metrics[target] = {
+            'students': len(students),
+            'firstScore': {'value': mean(scores), 'n': len(scores)},
+            'pointsHit': {'value': round(sum(p.count('h') for p in points) / sum(map(len, points)), 2) if points else None,
+                          'n': len(points)},
+            'toNailedIt': {'value': mean(nailed), 'n': len(nailed)},
+            'discrimination': {'value': r, 'n': len(pairs)},
+        }
+    return metrics
+
+
+# SM-2 grades for the bands; Shaky is 2, or 3 from half marks (5/10) up.
+GRADES = {'Almost There': 4, 'Nailed It': 5}
+
+
+def review(drills):
+    """When a question comes due for review, by SM-2 (https://super-memory.com/english/ol/sm2.htm), from
+    its drills [(at, day, score, band)], oldest first. One review a day, graded by that day's last drill.
+    A pass (3 or more) sets the next interval to 1 day, then 6, then the last one times the easiness,
+    which starts at 2.5 and moves with each grade (never below 1.3); a fail starts over at 1 day."""
+    reps, interval, easiness = 0, 0, 2.5
+    for at, score, band in {day: (at, score, band) for at, day, score, band in drills}.values():
+        grade = GRADES.get(band) or (3 if (score or 0) >= 5 else 2)
+        if grade >= 3:
+            interval = 1 if reps == 0 else 6 if reps == 1 else round(interval * easiness)
+            reps += 1
+        else:
+            reps, interval = 0, 1
+        easiness = max(1.3, easiness + 0.1 - (5 - grade) * (0.08 + (5 - grade) * 0.02))
+    return {'at': at, 'interval': interval, 'easiness': round(easiness, 2), 'dueAt': iso(moment(at) + timedelta(days=interval))}
+
+
+def risk(first_seen, last_seen, days, recent_days, scores):
+    """Plain reasons a student who came back another day may be slipping, or none: away a week or more;
+    active on only 1 or 2 of the last 14 days, once they've had 14; their last 5 scored drills averaging
+    1.5 or more below the 5 before (scores newest first)."""
+    if days < 2:
+        return []
+    today = now()
+    away, known = (today - moment(last_seen)).days, (today - moment(first_seen)).days
+    reasons = [f'Last seen {away} days ago'] if away >= 7 else []
+    if known >= 14 and 0 < recent_days <= 2:
+        reasons.append(f'Active on {recent_days} of the last 14 days')
+    if len(scores) >= 10 and (sum(scores[5:10]) - sum(scores[:5])) / 5 >= 1.5:
+        reasons.append(f'Scores falling: {mean(scores[:5])}/10 over the last 5 drills, from {mean(scores[5:10])}/10 over the 5 before')
+    return reasons
+
+
 class Store:
     def __init__(self, url):
         self.url, self.lock, self.db = url, Lock(), None
@@ -245,7 +326,7 @@ class Store:
         since = (today - timedelta(days=days - 1)).isoformat()
         # A role narrows every count to the students preparing for it.
         scope = ' AND visitor IN (SELECT visitor FROM visitors WHERE role = :role)' if role else ''
-        run = lambda sql: self.run(sql.replace(' {scope}', scope), since=since, **({'role': role} if role else {}))
+        run = lambda sql, **more: self.run(sql.replace(' {scope}', scope), since=since, **({'role': role} if role else {}), **more)
         totals = run(
             "SELECT COUNT(DISTINCT visitor), SUM(CASE WHEN name = 'view' THEN value ELSE 0 END), "
             "COUNT(DISTINCT CASE WHEN name = 'view' THEN target END), SUM(CASE WHEN name = 'drill' THEN 1 ELSE 0 END), "
@@ -262,6 +343,23 @@ class Store:
             "SELECT day, COUNT(DISTINCT visitor), SUM(CASE WHEN name = 'view' THEN value ELSE 0 END) "
             'FROM events WHERE day >= :since {scope} GROUP BY day')}
         bands = dict(run("SELECT detail, COUNT(*) FROM events WHERE name = 'drill' AND day >= :since {scope} GROUP BY detail"))
+        # Each student's drills, oldest first, on each question they first drilled in the range.
+        drills = defaultdict(lambda: defaultdict(list))
+        for visitor, target, value, detail, points in run(
+                'SELECT e.visitor, e.target, e.value, e.detail, e.points FROM events e JOIN (SELECT visitor, target FROM events '
+                "WHERE name = 'drill' AND target IS NOT NULL {scope} GROUP BY visitor, target HAVING MIN(day) >= :since) f "
+                "ON f.visitor = e.visitor AND f.target = e.target WHERE e.name = 'drill' ORDER BY e.at"):
+            drills[target][visitor].append((value, detail, points or ''))
+        metrics = learning(drills)
+        # For the at-risk reasons: each student's days active, ever and in the last 14, and last 10 scores.
+        everyone = 'visitor IN (SELECT visitor FROM events WHERE day >= :since {scope})'
+        activity = {v: (n(d), n(r)) for v, d, r in run(
+            'SELECT visitor, COUNT(DISTINCT day), COUNT(DISTINCT CASE WHEN day >= :recent THEN day END) FROM events '
+            f'WHERE {everyone} GROUP BY visitor', recent=(today - timedelta(days=13)).isoformat())}
+        latest = defaultdict(list)
+        for v, value in run('SELECT visitor, value FROM (SELECT visitor, value, ROW_NUMBER() OVER (PARTITION BY visitor ORDER BY at DESC) AS k '
+                            f"FROM events WHERE name = 'drill' AND value IS NOT NULL AND {everyone}) t WHERE k <= 10 ORDER BY visitor, k"):
+            latest[v].append(value)
         return {
             'days': days, 'since': since, 'role': role, 'generatedAt': iso(now()),
             'roles': [{'role': r, 'students': n(c)} for r, c in self.run(
@@ -284,7 +382,8 @@ class Store:
             # Every question practiced in the range; the command center groups them by topic.
             'questions': [{'target': t, 'seconds': n(s), 'views': n(v), 'students': n(st), 'reveals': n(r), 'drills': n(d),
                            'averageScore': round(float(a), 1) if a is not None else None,
-                           'bands': {'Shaky': n(b0), 'Almost There': n(b1), 'Nailed It': n(b2)}, 'markedWeak': n(w)}
+                           'bands': {'Shaky': n(b0), 'Almost There': n(b1), 'Nailed It': n(b2)}, 'markedWeak': n(w),
+                           'learning': metrics.get(t)}
                           for t, s, v, st, r, d, a, b0, b1, b2, w in run(
                 "SELECT target, SUM(CASE WHEN name = 'view' THEN value ELSE 0 END) AS seconds, "
                 "SUM(CASE WHEN name = 'view' THEN 1 ELSE 0 END), COUNT(DISTINCT visitor), SUM(CASE WHEN name = 'reveal' THEN 1 ELSE 0 END), "
@@ -297,7 +396,7 @@ class Store:
             'bands': {band: n(bands.get(band)) for band in BANDS},
             'students': [{'visitor': v, 'firstSeen': first, 'lastSeen': last, 'days': n(d), 'seconds': n(s), 'questions': n(q),
                           'drills': n(dr), 'averageScore': round(float(a), 1) if a is not None else None, 'role': r, 'device': dv,
-                          'name': nm}
+                          'name': nm, 'atRisk': risk(first, last, *activity.get(v, (0, 0)), latest[v])}
                          for v, first, last, d, s, q, dr, a, r, dv, nm in run(
                 "SELECT e.visitor, MIN(COALESCE(v.first_at, e.at)), MAX(e.at), COUNT(DISTINCT e.day), "
                 "SUM(CASE WHEN e.name = 'view' THEN e.value ELSE 0 END), "
@@ -312,12 +411,14 @@ class Store:
 
     def visitor(self, visitor):
         """One student: when and how much they practice, and per question and topic what they did and
-        how it went (scores, bands, key points missed), their study concepts, mocks and reports."""
+        how it went (scores, bands, key points missed, when it's due for review), their study concepts,
+        mocks and reports, and why they may be slipping (atRisk)."""
         browser = self.run('SELECT first_at, last_at, role, device, name, changed_at FROM visitors WHERE visitor = :visitor', visitor=visitor)
         # The newest 20,000, oldest first.
         rows = self.run('SELECT at, day, name, page, target, value, detail, points, label FROM events WHERE visitor = :visitor '
                         'ORDER BY at DESC LIMIT 20000', visitor=visitor)[::-1]
-        questions = defaultdict(lambda: {'seconds': 0, 'views': 0, 'reveals': 0, 'scores': [], 'bands': [], 'points': [], 'marks': {}})
+        questions = defaultdict(lambda: {'seconds': 0, 'views': 0, 'reveals': 0, 'scores': [], 'bands': [], 'points': [], 'drills': [],
+                                         'marks': {}})
         concepts, mocks, days, sessions = {}, [], defaultdict(int), {'start': 0, 'finish': 0}
         for at, day, name, page, target, value, detail, points, label in rows:
             q = questions[target] if target and name in ('view', 'reveal', 'drill', 'mark') else None
@@ -334,7 +435,7 @@ class Store:
                 q['scores'].append(value)
                 q['bands'].append(detail)
                 q['points'].append(points or '')
-                q['last'] = {'at': at, 'page': page}
+                q['drills'].append((at, day, value, detail))
             elif name == 'mark':
                 q['marks'][detail] = bool(value)
             elif name == 'concept':
@@ -355,14 +456,20 @@ class Store:
                     'firstScore': scores[0] if scores else None, 'latestScore': scores[-1] if scores else None,
                     'bestScore': max(scores) if scores else None, 'latestBand': q['bands'][-1] if q['bands'] else None,
                     'bands': {band: q['bands'].count(band) for band in BANDS}, 'missed': missed, 'partial': partial,
-                    'marks': sorted(tag for tag, on in q['marks'].items() if on)}
+                    'marks': sorted(tag for tag, on in q['marks'].items() if on),
+                    'review': review(q['drills']) if q['drills'] else None}
 
         drills = [s for q in questions.values() for s in q['scores'] if s is not None]
         start = (now().date() - timedelta(days=29))
+        first_seen = browser[0][0] if browser else (rows[0][0] if rows else None)
+        last_seen = browser[0][1] if browser else (rows[-1][0] if rows else None)
+        active = {row[1] for row in rows}
+        recent = (now().date() - timedelta(days=13)).isoformat()
         return {
             'visitor': visitor,
-            'firstSeen': browser[0][0] if browser else (rows[0][0] if rows else None),
-            'lastSeen': browser[0][1] if browser else (rows[-1][0] if rows else None),
+            'firstSeen': first_seen, 'lastSeen': last_seen,
+            'atRisk': risk(first_seen, last_seen, len(active), sum(d >= recent for d in active),
+                           [row[5] for row in rows[::-1] if row[2] == 'drill' and row[5] is not None][:10]) if rows else [],
             'role': browser[0][2] if browser else None, 'device': browser[0][3] if browser else None,
             'name': browser[0][4] if browser else None, 'changedAt': browser[0][5] if browser else None,
             'totals': {'activeSeconds': sum(days.values()), 'days': len(days),

@@ -1,5 +1,5 @@
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
-import { segmentTab, segmentTrack } from '@/components/shared/segmented'
+import { segmentTab, segmentTrack, useSegmentFade } from '@/components/shared/segmented'
 import type { QuestionInfo } from '@/data/questionMeta'
 import { navigate } from '@/lib/router'
 import { PAGE_PATH } from '@/lib/routes'
@@ -10,10 +10,14 @@ import { BANDS, day, duration, type Band } from './data'
 // Cyan) with a readout above each that follows the pointer or the arrow keys, drill bands in the
 // score-dot colors with a legend, and plain tables that drop secondary columns on phones.
 
-export function Stat({ label, value }: { label: string; value: string }) {
+// A rate or average passes its n, shown after the label.
+export function Stat({ label, value, n }: { label: string; value: string; n?: number }) {
   return (
     <div className="flex min-w-0 flex-col-reverse justify-end gap-1 bg-surface px-4 py-3.5">
-      <dt className="text-[12.5px] leading-snug text-muted">{label}</dt>
+      <dt className="text-[12.5px] leading-snug text-muted">
+        {label}
+        {!!n && <span className="whitespace-nowrap"> · n = {n.toLocaleString()}</span>}
+      </dt>
       <dd className="text-[22px] leading-tight font-semibold tracking-[-0.02em] text-ink-strong tabular-nums">
         {value}
       </dd>
@@ -96,8 +100,17 @@ export function Choice<T extends string | number>({
   value: T
   onChange: (value: T) => void
 }) {
+  // Wider than a phone, it scrolls sideways and fades at the edge, never cutting a tab off.
+  const { track, fade } = useSegmentFade(value)
   return (
-    <div role="tablist" aria-label={label} className={segmentTrack} {...rovingTabs}>
+    <div
+      ref={track}
+      role="tablist"
+      aria-label={label}
+      className={segmentTrack}
+      style={fade}
+      {...rovingTabs}
+    >
       {options.map((o) => (
         <button
           key={o.value}
@@ -412,6 +425,20 @@ export function Table({
         </tbody>
       </table>
     </div>
+  )
+}
+
+// A table cell's rate or average with its n under it; a dash until there's a value.
+export function Measured({ value, n, of }: { value: string | null; n: number; of?: number }) {
+  if (value === null) return <span className="text-muted">—</span>
+  return (
+    <>
+      {value}
+      <span className="block text-[12px] whitespace-nowrap text-muted">
+        n = {n.toLocaleString()}
+        {of !== undefined && ` of ${of.toLocaleString()}`}
+      </span>
+    </>
   )
 }
 
