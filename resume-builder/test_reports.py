@@ -1,8 +1,10 @@
 """Reports and usage events reach the owner's store, and only the owner, signed in, reads them back or
 changes a student's name and role. Runs on a SQLite
 file; set WSP_TEST_DATABASE_URL to a disposable Postgres database to run the same checks there."""
+from datetime import datetime, timedelta, timezone
 from http.client import HTTPConnection
 from pathlib import Path
+from unittest import mock
 import json
 import os
 import tempfile
@@ -38,6 +40,16 @@ def get(server, path, headers=None):
 
 
 PASSWORD = 'synthetic-owner-password'
+
+
+def days_ago(days):
+    """While open, the store dates what it receives this many days back."""
+    return mock.patch('store.now', return_value=datetime.now(timezone.utc) - timedelta(days=days))
+
+
+def drill(target, score, points='', band=None):
+    band = band or ('Nailed It' if score == 10 else 'Almost There' if score >= 7 else 'Shaky')
+    return {'name': 'drill', 'target': target, 'detail': band, 'value': score, **({'points': points} if points else {})}
 
 
 def sign_in(server, password=PASSWORD):
@@ -162,6 +174,82 @@ class SqliteStoreTests(unittest.TestCase):
         self.assertEqual(profile['concepts'], [{'lesson': 'acc-fs-1', 'concept': 'accrual-basics', 'status': 'understood',
                                                 'at': profile['concepts'][0]['at']}])
         self.assertEqual(profile['daily'][-1]['seconds'], 300)
+
+    def test_each_question_has_a_first_try_score_tries_to_nailed_it_and_key_points_hit(self):
+        server = self.serve()
+        a, b, c = (f'{x}0000000-0000-4000-8000-00000000000{i}' for i, x in enumerate('abc', 1))
+        with days_ago(10):  # First drilled before the 7-day range, so not a first try there.
+            call(server, '/api/events', batch(drill('ACC-3', 2), visitor=a))
+        call(server, '/api/events', batch(drill('VAL-7', 4, 'hmm'), drill('VAL-7', 8, 'hhm'), drill('VAL-7', 10, 'hhh'),
+                                          drill('ACC-3', 10), visitor=a))
+        call(server, '/api/events', batch(drill('VAL-7', 10, 'hhh'), visitor=b))
+        call(server, '/api/events', batch(drill('VAL-7', 2, 'mmm'), drill('VAL-7', 5, 'hmm'), visitor=c))
+        questions = {q['target']: q for q in get(server, '/api/owner/summary?days=7', self.owner)[1]['questions']}
+        self.assertEqual(questions['VAL-7']['learning'], {
+            'students': 3,
+            'firstScore': {'value': 5.3, 'n': 3},  # 4, 10 and 2
+            'pointsHit': {'value': 0.44, 'n': 3},  # 4 of 9 key points on first tries
+            'toNailedIt': {'value': 2.0, 'n': 2},  # 3 tries and 1; the third student hasn't yet
+            'discrimination': {'value': None, 'n': 0},
+        })
+        self.assertIsNone(questions['ACC-3']['learning'])
+        # Over 30 days it was: 2/10 first, Nailed It on the second try.
+        month = next(q for q in get(server, '/api/owner/summary?days=30', self.owner)[1]['questions'] if q['target'] == 'ACC-3')
+        self.assertEqual((month['learning']['firstScore'], month['learning']['toNailedIt']), ({'value': 2.0, 'n': 1}, {'value': 2.0, 'n': 1}))
+
+    def test_discrimination_shows_from_30_drills_by_15_students(self):
+        server = self.serve()
+        learning = lambda: next(q for q in get(server, '/api/owner/summary', self.owner)[1]['questions'] if q['target'] == 'VAL-7')['learning']
+        students = [f'feed{i:04d}-0000-4000-8000-000000000000' for i in range(15)]
+        # Whoever does better on ACC-3 does worse on VAL-7: a perfect negative correlation.
+        for i, visitor in enumerate(students):
+            call(server, '/api/events', batch(drill('VAL-7', i % 11), drill('ACC-3', 10 - i % 11), visitor=visitor))
+        self.assertEqual(learning()['discrimination'], {'value': None, 'n': 15})  # 15 drills
+        for visitor in students[:14]:
+            call(server, '/api/events', batch(drill('VAL-7', 9), visitor=visitor))
+        self.assertEqual(learning()['discrimination'], {'value': None, 'n': 15})  # 29 drills
+        call(server, '/api/events', batch(drill('VAL-7', 9), visitor=students[14]))
+        self.assertEqual(learning()['discrimination'], {'value': -1.0, 'n': 15})
+
+    def test_questions_come_due_for_review_by_sm2(self):
+        server = self.serve()
+        for ago, events in [(20, [drill('EV-2', 10)]), (19, [drill('EV-2', 10)]), (13, [drill('EV-2', 10)]),
+                            (10, [drill('VAL-7', 10)]), (9, [drill('VAL-7', 10)]),
+                            (3, [drill('LBO-1', 5)]), (2, [drill('EV-2', 2)]),
+                            (0, [drill('ACC-3', 3), drill('ACC-3', 8)])]:
+            with days_ago(ago):
+                call(server, '/api/events', batch(*events))
+        profile = get(server, '/api/owner/visitor?id=c0ffee00-0000-4000-8000-000000000002', self.owner)[1]
+        reviews = {q['target']: q['review'] for q in profile['questions']}
+        now = datetime.now(timezone.utc)
+        due = lambda r: datetime.fromisoformat(r['dueAt'].replace('Z', '+00:00')) - now
+        # Nailed It twice: 1 day, then 6, easier each time; due 3 days ago.
+        self.assertEqual((reviews['VAL-7']['interval'], reviews['VAL-7']['easiness'], round(due(reviews['VAL-7']).days)), (6, 2.7, -4))
+        # Nailed It three times (1, 6, then 6 x 2.7 = 16 days), then Shaky at 2/10 starts over at 1 day.
+        self.assertEqual((reviews['EV-2']['interval'], reviews['EV-2']['easiness']), (1, 2.48))
+        self.assertLess(due(reviews['EV-2']), timedelta(0))
+        self.assertEqual((reviews['LBO-1']['interval'], reviews['LBO-1']['easiness']), (1, 2.36))  # Shaky at half marks is a 3.
+        # Two drills today count once, as the day's last (Almost There): due tomorrow.
+        self.assertEqual((reviews['ACC-3']['interval'], reviews['ACC-3']['easiness']), (1, 2.5))
+        self.assertGreater(due(reviews['ACC-3']), timedelta(hours=23))
+
+    def test_students_who_may_be_slipping_are_at_risk_with_plain_reasons(self):
+        server = self.serve()
+        slipping, new, steady = (f'{x}0000000-0000-4000-8000-000000000001' for x in 'abc')
+        with days_ago(20):
+            call(server, '/api/events', batch(*[drill('VAL-7', 8)] * 5, visitor=slipping))
+        with days_ago(9):
+            call(server, '/api/events', batch(*[drill('ACC-3', 4)] * 5, visitor=slipping))
+        call(server, '/api/events', batch(*[drill('ACC-3', 2)] * 10, visitor=new))
+        for ago in (20, 6, 4, 2, 0):
+            with days_ago(ago):
+                call(server, '/api/events', batch(drill('ACC-3', 7), visitor=steady))
+        reasons = ['Last seen 9 days ago', 'Active on 1 of the last 14 days',
+                   'Scores falling: 4.0/10 over the last 5 drills, from 8.0/10 over the 5 before']
+        students = {s['visitor']: s['atRisk'] for s in get(server, '/api/owner/summary', self.owner)[1]['students']}
+        self.assertEqual(students, {slipping: reasons, new: [], steady: []})
+        self.assertEqual(get(server, f'/api/owner/visitor?id={slipping}', self.owner)[1]['atRisk'], reasons)
+        self.assertEqual(get(server, f'/api/owner/visitor?id={new}', self.owner)[1]['atRisk'], [])
 
     def test_the_command_center_needs_the_owner_password(self):
         server = self.serve()

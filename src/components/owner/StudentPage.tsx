@@ -8,6 +8,7 @@ import {
   ago,
   byTopic,
   day,
+  daysSince,
   describe,
   duration,
   ownerGet,
@@ -96,6 +97,12 @@ export function StudentPage({ visitor, onBack }: { visitor: string; onBack: () =
     .sort((a, b) =>
       sort === 'time' ? b.seconds - a.seconds : (a.averageScore ?? 11) - (b.averageScore ?? 11),
     )
+  // Due for review (SM-2), most overdue first, and the next to come due.
+  const scheduled = drilled
+    .filter((q) => q.review)
+    .sort((a, b) => a.review!.dueAt.localeCompare(b.review!.dueAt))
+  const due = scheduled.filter((q) => daysSince(q.review!.dueAt) >= 0)
+  const next = scheduled[due.length]
   const shaky = student.concepts.filter((c) => c.status === 'shaky')
   const understood = student.concepts.filter((c) => c.status === 'understood')
   const events = allEvents ? student.events : student.events.slice(0, 40)
@@ -118,6 +125,12 @@ export function StudentPage({ visitor, onBack }: { visitor: string; onBack: () =
               .filter(Boolean)
               .join(' · ')}
           </p>
+          {student.atRisk.length > 0 && (
+            <p className="mt-1.5 text-[13.5px] text-ink">
+              <span className="font-semibold text-ink-strong">At risk:</span>{' '}
+              {student.atRisk.join(' · ')}
+            </p>
+          )}
         </div>
         {!editing && (
           <button
@@ -168,10 +181,11 @@ export function StudentPage({ visitor, onBack }: { visitor: string; onBack: () =
         <Stat label="Active time" value={duration(t.activeSeconds)} />
         <Stat label="Days active" value={t.days.toLocaleString()} />
         <Stat label="Questions practiced" value={t.questions.toLocaleString()} />
-        <Stat label="Average drill score" value={score(t.averageScore)} />
+        <Stat label="Average drill score" value={score(t.averageScore)} n={t.drills} />
         <Stat
           label="Mock interview average"
           value={t.mockAverage === null ? '—' : score(t.mockAverage / 10)}
+          n={t.mocks}
         />
       </Stats>
 
@@ -206,6 +220,43 @@ export function StudentPage({ visitor, onBack }: { visitor: string; onBack: () =
           )}
         </Card>
       </div>
+
+      {drilled.length > 0 && (
+        <Section
+          title="Due for review"
+          aside={
+            <span className="text-[13px] text-muted">
+              {due.length} of {drilled.length} drilled{' '}
+              {drilled.length === 1 ? 'question' : 'questions'}
+            </span>
+          }
+        >
+          {due.length ? (
+            <Table
+              head={['Question', 'Topic', 'Last result', 'Last drilled', 'Interval', 'Due']}
+              narrow={[0, 2, 5]}
+              rows={due.map((q) => {
+                const late = daysSince(q.review!.dueAt)
+                return {
+                  key: q.target,
+                  cells: [
+                    <QuestionCell key="q" number={q.target} info={catalog?.byNumber(q.target)} />,
+                    catalog?.topicOf(q.target) ?? '',
+                    <BandLabel key="band" band={q.latestBand} />,
+                    day(q.review!.at),
+                    `${q.review!.interval} ${q.review!.interval === 1 ? 'day' : 'days'}`,
+                    late ? `${late} ${late === 1 ? 'day' : 'days'} overdue` : 'Today',
+                  ],
+                }
+              })}
+            />
+          ) : (
+            <Empty>
+              Nothing due yet{next ? `; ${next.target} comes due ${day(next.review!.dueAt)}` : ''}.
+            </Empty>
+          )}
+        </Section>
+      )}
 
       <Section title="Strengths and weaknesses">
         {topics.length ? (

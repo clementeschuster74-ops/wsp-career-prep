@@ -16,6 +16,8 @@ import {
   score,
   studentName,
   useCatalog,
+  type Measure,
+  type QuestionStats,
   type Report,
   type Summary,
 } from './data'
@@ -28,6 +30,7 @@ import {
   Columns,
   Empty,
   Heatmap,
+  Measured,
   Notice,
   QuestionCell,
   Section,
@@ -43,6 +46,8 @@ import {
 
 const RANGES = [7, 30, 90] as const
 type QuestionSort = 'time' | 'score' | 'weak'
+const shown = (m: Measure | undefined, format: (v: number) => string) =>
+  !m || m.value === null ? null : format(m.value)
 
 export function CommandCenter() {
   const { params } = useLocation()
@@ -50,6 +55,7 @@ export function CommandCenter() {
   const [days, setDays] = useState<(typeof RANGES)[number]>(30)
   const [role, setRole] = useState('')
   const [sort, setSort] = useState<QuestionSort>('time')
+  const [atRisk, setAtRisk] = useState(false)
   const [summary, setSummary] = useState<Summary | null>(null)
   const [status, setStatus] = useState<'loading' | 'ready' | 'signin' | 'nodb' | 'error'>('loading')
   const [load, setLoad] = useState(0)
@@ -89,17 +95,20 @@ export function CommandCenter() {
   const studentDays = summary?.daily.reduce((sum, d) => sum + d.students, 0) ?? 0
   const reportsInRange = summary?.reports.filter((r) => r.receivedAt.slice(0, 10) >= summary.since)
   const topics = summary && catalog ? byTopic(summary.questions, catalog.topicOf) : []
+  const firstTry = (q: QuestionStats) => q.learning?.firstScore.value ?? null
   const questions = [...(summary?.questions ?? [])]
-    .filter((q) => sort !== 'score' || q.drills)
+    .filter((q) => sort !== 'score' || firstTry(q) !== null)
     .filter((q) => sort !== 'weak' || q.markedWeak)
     .sort((a, b) =>
       sort === 'time'
         ? b.seconds - a.seconds
         : sort === 'score'
-          ? (a.averageScore ?? 11) - (b.averageScore ?? 11) || b.drills - a.drills
+          ? firstTry(a)! - firstTry(b)! || b.drills - a.drills
           : b.markedWeak - a.markedWeak,
     )
     .slice(0, 25)
+  const risky = summary?.students.filter((s) => s.atRisk.length) ?? []
+  const students = atRisk ? risky : (summary?.students ?? [])
 
   return (
     <div className="mx-auto w-full pt-8 pb-16">
@@ -209,10 +218,11 @@ export function CommandCenter() {
             <Stat
               label="Per student, per day"
               value={studentDays ? duration(Math.round(t.activeSeconds / studentDays)) : '—'}
+              n={studentDays}
             />
             <Stat label="Questions practiced" value={t.questions.toLocaleString()} />
             <Stat label="Drills scored" value={t.drills.toLocaleString()} />
-            <Stat label="Average drill score" value={score(t.averageScore)} />
+            <Stat label="Average drill score" value={score(t.averageScore)} n={t.drills} />
             <Stat label="AI turns" value={t.aiMessages.toLocaleString()} />
             <Stat label="Mock interviews finished" value={t.mocks.toLocaleString()} />
           </Stats>
@@ -266,7 +276,7 @@ export function CommandCenter() {
                     key: j.step,
                     label: j.step,
                     value: j.students,
-                    text: `${j.students.toLocaleString()} · ${Math.round((j.students / t.students) * 100)}%`,
+                    text: `${j.students.toLocaleString()} of ${t.students.toLocaleString()} · ${Math.round((j.students / t.students) * 100)}%`,
                   }))}
                 />
               ) : (
@@ -318,45 +328,80 @@ export function CommandCenter() {
                 onChange={setSort}
                 options={[
                   { value: 'time', label: 'Most time' },
-                  { value: 'score', label: 'Lowest score' },
+                  { value: 'score', label: 'Lowest first try' },
                   { value: 'weak', label: 'Most marked weak' },
                 ]}
               />
             }
           >
             {questions.length ? (
-              <Table
-                head={[
-                  'Question',
-                  'Topic',
-                  'Active time',
-                  'Students',
-                  'Per view',
-                  'Drills',
-                  'Average score',
-                  'Results',
-                  'Marked weak',
-                ]}
-                narrow={[0, 2, 6]}
-                rows={questions.map((q) => ({
-                  key: q.target,
-                  cells: [
-                    <QuestionCell key="q" number={q.target} info={catalog?.byNumber(q.target)} />,
-                    catalog?.topicOf(q.target) ?? '',
-                    duration(q.seconds),
-                    q.students.toLocaleString(),
-                    q.views ? duration(Math.round(q.seconds / q.views)) : '—',
-                    q.drills.toLocaleString(),
-                    score(q.averageScore),
-                    <BandBar key="bands" bands={q.bands} compact />,
-                    q.markedWeak.toLocaleString(),
-                  ],
-                }))}
-              />
+              <>
+                <Table
+                  head={[
+                    'Question',
+                    'Topic',
+                    'Active time',
+                    'Students',
+                    'Drills',
+                    'First try',
+                    'Key points hit',
+                    'Tries to Nailed It',
+                    'Discrimination',
+                    'Results',
+                    'Marked weak',
+                  ]}
+                  narrow={[0, 2, 5]}
+                  rows={questions.map((q) => {
+                    const l = q.learning
+                    return {
+                      key: q.target,
+                      cells: [
+                        <QuestionCell
+                          key="q"
+                          number={q.target}
+                          info={catalog?.byNumber(q.target)}
+                        />,
+                        catalog?.topicOf(q.target) ?? '',
+                        duration(q.seconds),
+                        q.students.toLocaleString(),
+                        q.drills.toLocaleString(),
+                        <Measured
+                          key="first"
+                          value={shown(l?.firstScore, score)}
+                          n={l?.firstScore.n ?? 0}
+                        />,
+                        <Measured
+                          key="points"
+                          value={shown(l?.pointsHit, (v) => `${Math.round(v * 100)}%`)}
+                          n={l?.pointsHit.n ?? 0}
+                        />,
+                        <Measured
+                          key="nailed"
+                          value={shown(l?.toNailedIt, (v) => v.toFixed(1))}
+                          n={l?.toNailedIt.n ?? 0}
+                          of={l?.students}
+                        />,
+                        <Measured
+                          key="discrimination"
+                          value={shown(l?.discrimination, (v) => v.toFixed(2).replace('-', '−'))}
+                          n={l?.discrimination.n ?? 0}
+                        />,
+                        <BandBar key="bands" bands={q.bands} compact />,
+                        q.markedWeak.toLocaleString(),
+                      ],
+                    }
+                  })}
+                />
+                <p className="mt-2 text-[12.5px] text-muted">
+                  First try, key points hit and tries count each student’s first drill on a question
+                  in this range. Discrimination, from −1 to 1, is how closely a first try tracks the
+                  same student’s first tries elsewhere; it shows from 30 drills by 15 students.
+                </p>
+              </>
             ) : (
               <Empty>
                 {sort === 'score'
-                  ? 'No drills scored yet.'
+                  ? 'No first tries in this range yet.'
                   : sort === 'weak'
                     ? 'No question marked weak yet.'
                     : 'No questions opened yet.'}
@@ -364,8 +409,21 @@ export function CommandCenter() {
             )}
           </Section>
 
-          <Section title="Students">
-            {summary.students.length ? (
+          <Section
+            title="Students"
+            aside={
+              <Choice
+                label="Show students"
+                value={atRisk ? 'risk' : 'all'}
+                onChange={(v) => setAtRisk(v === 'risk')}
+                options={[
+                  { value: 'all', label: 'All' },
+                  { value: 'risk', label: `At risk (${risky.length})` },
+                ]}
+              />
+            }
+          >
+            {students.length ? (
               <Table
                 head={[
                   'Student',
@@ -378,17 +436,23 @@ export function CommandCenter() {
                   'Average score',
                 ]}
                 narrow={[0, 2, 7]}
-                rows={summary.students.map((s) => ({
+                rows={students.map((s) => ({
                   key: s.visitor,
                   cells: [
-                    <button
-                      key="student"
-                      type="button"
-                      onClick={() => openStudent(s.visitor)}
-                      className="min-h-11 text-left font-medium text-brand hover:underline"
-                    >
-                      {studentName(s.visitor, s.name)}
-                    </button>,
+                    <div key="student" className="max-w-[46ch] min-w-0">
+                      <button
+                        type="button"
+                        onClick={() => openStudent(s.visitor)}
+                        className="min-h-11 text-left font-medium text-brand hover:underline"
+                      >
+                        {studentName(s.visitor, s.name)}
+                      </button>
+                      {s.atRisk.length > 0 && (
+                        <p className="-mt-2 pb-1 text-[12.5px] leading-snug text-ink">
+                          At risk: {s.atRisk.join(' · ')}
+                        </p>
+                      )}
+                    </div>,
                     s.role ?? '—',
                     ago(s.lastSeen),
                     s.days.toLocaleString(),
@@ -400,7 +464,7 @@ export function CommandCenter() {
                 }))}
               />
             ) : (
-              <Empty>No students yet.</Empty>
+              <Empty>{atRisk ? 'No student looks at risk.' : 'No students yet.'}</Empty>
             )}
           </Section>
 
