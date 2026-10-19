@@ -35,7 +35,6 @@ struct QuestionBankTests {
         let name: String
         let url: String
         let role: String
-        let depth: String
         let progress: Progress.Raw
         let tab: String?
         let topics: [Topic]
@@ -67,7 +66,7 @@ struct QuestionBankTests {
         for c in golden.cases {
             let p = Progress.read(c.progress, topics: Set(catalog.chapters.map(\.name)))
             let view = try #require(Routes.target(of: DeepLinks.Location(c.url), in: catalog).questionView, "\(c.name)")
-            let lists = QuestionBank.lists(view, c.role, c.depth, p, in: catalog)
+            let lists = QuestionBank.lists(view, c.role, p, in: catalog)
             let scope = lists.scope
 
             #expect(scope.tab.label == c.tab, "\(c.name): tab")
@@ -147,7 +146,7 @@ struct QuestionBankTests {
                     if key == "type" {
                         got = Routes.questionsUrl(typed.view)
                     } else {
-                        let next = QuestionBank.scope(typed.view, c.role, c.depth, in: catalog)
+                        let next = QuestionBank.scope(typed.view, c.role, in: catalog)
                         got = Routes.questionsUrl(QuestionBank.search(typed.view, next, "", searchedFrom: typed.searchedFrom).view)
                     }
                 case "empty:Search all questions":
@@ -185,8 +184,8 @@ struct QuestionBankTests {
         let catalog = try await ContentStore.shared.content()
         let role = Curriculum.ROLES[0]
         let searching = QuestionView(yours: false, q: "cash")
-        let lbo = QuestionBank.tabView(.lbo, searching, QuestionBank.scope(searching, role, "focused", in: catalog))
-        let scope = QuestionBank.scope(lbo, role, "focused", in: catalog)
+        let lbo = QuestionBank.tabView(.lbo, searching, QuestionBank.scope(searching, role, in: catalog))
+        let scope = QuestionBank.scope(lbo, role, in: catalog)
         #expect(scope.tab == .lbo)
         #expect(!QuestionBank.tabActs(.lbo, selected: scope.tab, lbo))
         for tab in QuestionBank.ViewTab.allCases where tab != .lbo {
@@ -197,8 +196,7 @@ struct QuestionBankTests {
 
     /// The menu's pieces as QuestionBank.tsx builds them.
     @Test func filterRules() {
-        #expect(QuestionBank.tierOptions("focused").map(\.id) == [.always, .usually])
-        #expect(QuestionBank.tierOptions("comprehensive").map(\.id) == [.always, .usually, .sometimes])
+        #expect(QuestionMeta.LIST_TIERS.map(\.id) == [.always, .usually, .sometimes])
         var view = QuestionView(yours: false, topic: "Accounting")
         QuestionBank.toggling("tiers", "always", in: &view)
         #expect(view.tiers == [.always])
@@ -209,10 +207,10 @@ struct QuestionBankTests {
         #expect(QuestionBank.toggleTag(.weak, in: [.mastered]) == [.mastered, .weak])
         #expect(QuestionBank.toggleTag(.mastered, in: [.mastered, .weak]) == [.weak])
         view.difficulties = [.hard]
-        view.scores = [.low]
+        view.scores = [.shaky]
         view.sort = .scoreAsc
         QuestionBank.removing("hard", in: &view)
-        QuestionBank.removing("score-0-4", in: &view)
+        QuestionBank.removing("score-shaky", in: &view)
         QuestionBank.removing("sort", in: &view)
         #expect(view.difficulties.isEmpty && view.scores.isEmpty && view.sort == .number)
     }

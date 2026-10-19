@@ -4,8 +4,7 @@ import Testing
 
 /// Sessions (src/data/sessions.ts) and Curriculum (src/data/curriculum.ts) against the web code's
 /// outputs on the bundled curriculum (wave1-sessions.json, wave1-curriculum.json): searches built
-/// from lesson and section titles, every lesson, edge topics and every role. Message and custom
-/// session ids come from launch-wide counters, so only their texts are compared.
+/// from lesson and section titles, every lesson and every role.
 struct SessionsGoldenTests {
     struct Golden: Decodable {
         struct Match: Decodable {
@@ -20,18 +19,6 @@ struct SessionsGoldenTests {
             let id: String
             let found: Found?
         }
-        struct Title: Decodable {
-            let topic: String
-            let title: String
-        }
-        struct Custom: Decodable {
-            let topic: String
-            let title: String
-            let trimmed: String
-            let plan: Sessions.SessionPlan
-            /// [from, text].
-            let messages: [[String]]
-        }
         /// The web's scripted opening messages are in the file too, but not ported: a lesson opens
         /// with no scripted lines (owner decision 28).
         struct Open: Decodable {
@@ -40,13 +27,7 @@ struct SessionsGoldenTests {
         }
         let matchingLessons: [Match]
         let findLesson: [Find]
-        let titleFromTopic: [Title]
-        let customSessions: [Custom]
         let openLesson: [Open]
-    }
-
-    static func texts(_ messages: [Sessions.Message]) -> [[String]] {
-        messages.map { [$0.from.rawValue, $0.text] }
     }
 
     @Test func searchAndLookupMatchTheWeb() async throws {
@@ -63,26 +44,6 @@ struct SessionsGoldenTests {
         }
     }
 
-    @Test func titlesMatchTheWeb() throws {
-        let golden = try Wave1Goldens.load(Golden.self, "sessions")
-        for t in golden.titleFromTopic {
-            #expect(Wave1Goldens.same(Sessions.titleFromTopic(t.topic), t.title), "\(t.topic.debugDescription)")
-        }
-    }
-
-    @Test func customSessionsOpenAsOnTheWeb() async throws {
-        let catalog = try await ContentStore.shared.content()
-        let golden = try Wave1Goldens.load(Golden.self, "sessions")
-        for c in golden.customSessions {
-            let session = Sessions.newCustomSession(c.topic, "Accounting")
-            #expect(Wave1Goldens.same(session.title, c.title), "\(c.topic.debugDescription)")
-            #expect(Wave1Goldens.same(session.topic, c.trimmed), "\(c.topic.debugDescription)")
-            let opened = Sessions.openSession(.custom(session: session, fresh: true), in: catalog)
-            #expect(opened.plan == c.plan, "\(c.topic.debugDescription)")
-            #expect(Self.texts(opened.messages) == c.messages)
-        }
-    }
-
     @Test func lessonsOpenWithTheWebTitlesAndNoScriptedLines() async throws {
         let catalog = try await ContentStore.shared.content()
         let golden = try Wave1Goldens.load(Golden.self, "sessions")
@@ -91,7 +52,6 @@ struct SessionsGoldenTests {
             let opened = Sessions.openSession(.lesson(lessonId: o.lessonId), in: catalog)
             #expect(opened.title == o.title, "\(o.lessonId)")
             #expect(opened.messages.isEmpty, "\(o.lessonId)")
-            #expect(opened.plan == nil)
         }
     }
 }

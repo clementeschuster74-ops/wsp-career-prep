@@ -45,7 +45,6 @@ struct ReportCardViewTests {
         struct Scenario: Decodable {
             let label: String
             let role: String
-            let depth: String
             let name: String
             let backup: String
             let greeting: String
@@ -98,7 +97,7 @@ struct ReportCardViewTests {
         for s in golden.scenarios {
             let at = s.label
             let progress = try Progress.readBackup(s.backup, in: catalog).progress
-            let card = Readiness.reportCard(s.role, s.depth, progress.drills, in: catalog)
+            let card = Readiness.reportCard(s.role, progress.drills, in: catalog)
             let weak = WeakLessons.useWeakLessons(progress, in: catalog)
             let returning = ReportCardRules.returning(progress)
             let first = ReportCardRules.firstName(Student.studentName(s.name))
@@ -157,7 +156,7 @@ struct ReportCardViewTests {
         let catalog = try await ContentStore.shared.content()
         let ai = try Self.golden().ai
         let progress = Progress.State()
-        let card = Readiness.reportCard("Investment Banking", "focused", progress.drills, in: catalog)
+        let card = Readiness.reportCard("Investment Banking", progress.drills, in: catalog)
         let weak = WeakLessons.useWeakLessons(progress, in: catalog)
         let steps = NextStep.nextSteps(card, progress, "Investment Banking", GoalsStore.DEFAULT, weak, in: catalog)
 

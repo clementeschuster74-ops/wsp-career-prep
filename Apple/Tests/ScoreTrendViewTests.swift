@@ -110,9 +110,9 @@ struct ScoreTrendViewTests {
         #expect(scenarios.contains { $0.emptyText != nil })
         #expect(scenarios.contains { $0.emptyText == nil })
         let labels = scenarios.flatMap { $0.columns.map(\.label) }
-        #expect(labels.contains { $0.hasPrefix("This week: average") })
+        #expect(labels.contains { $0.hasPrefix("This week:") && $0.contains("on average across") })
         #expect(labels.contains { $0 == "This week: no scored drills" })
-        #expect(labels.contains { $0.hasPrefix("Week of") && $0.contains("average") })
+        #expect(labels.contains { $0.hasPrefix("Week of") && $0.contains("on average across") })
         #expect(labels.contains { $0.hasPrefix("Week of") && $0.hasSuffix("no scored drills") })
         let keys = scenarios.flatMap(\.keys)
         #expect(keys.contains { $0.key == "ArrowLeft" && $0.from == 0 && $0.selected == 0 })

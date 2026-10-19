@@ -2,9 +2,10 @@ import Foundation
 import Testing
 @testable import WSPPrep
 
-/// src/data/readiness.test.ts, plus the web's own outputs for every role at both depths over four
-/// drill histories built from the bundled bank (Apple/scripts/goldens/readiness.json, written by
-/// readiness.goldens.ts), and the Report Card's goal line (ReportCard.tsx `goalText`).
+/// src/data/readiness.test.ts, plus the web's own outputs for every role over four drill histories
+/// built from the bundled bank (Apple/scripts/goldens/readiness.json, written by
+/// readiness.goldens.ts), and Home's goal line (`goalText`). The fixture's `readinessCases` and
+/// `mockSets` belong to `readiness()`, which is not ported yet.
 struct ReadinessTests {
     static let ib = "Investment Banking"
 
@@ -19,8 +20,8 @@ struct ReadinessTests {
         )
     }
 
-    static func accounting(_ depth: String, in catalog: Catalog) throws -> Relevance.ListTopic {
-        try #require(Relevance.yourList(ib, depth, in: catalog).first { $0.topic == "Accounting" })
+    static func accounting(in catalog: Catalog) throws -> Relevance.ListTopic {
+        try #require(Relevance.yourList(ib, in: catalog).first { $0.topic == "Accounting" })
     }
 
     static func all(_ xs: [Question], _ hits: Int) -> Readiness.Drills {
@@ -40,7 +41,7 @@ struct ReadinessTests {
 
     @Test func theGoalIsEveryAlwaysAskedQuestionAnd90PercentOfTheUsuallyAsked() async throws {
         let catalog = try await ContentStore.shared.content()
-        let t = try Self.accounting("focused", in: catalog)
+        let t = try Self.accounting(in: catalog)
         let g = Readiness.topicGrade(t, [:])
         #expect(g.done == false)
         #expect(g.total == t.always.count + t.usually.count)
@@ -50,9 +51,10 @@ struct ReadinessTests {
 
     @Test func withThemPracticedTheNextStepIsRaisingTheAverage() async throws {
         let catalog = try await ContentStore.shared.content()
-        let t = try Self.accounting("focused", in: catalog)
+        let t = try Self.accounting(in: catalog)
         let core = t.always + t.usually
-        let drills = Dictionary(uniqueKeysWithValues: core.enumerated().map { i, x in (x.id, Self.scored(i < 2 ? 3 : 6)) })
+        // 3 hits is Shaky, 8 Almost There.
+        let drills = Dictionary(uniqueKeysWithValues: core.enumerated().map { i, x in (x.id, Self.scored(i < 2 ? 3 : 8)) })
         let g = Readiness.topicGrade(t, drills)
         #expect(g.toGoal.more == 0)
         #expect(g.toGoal.needsStrength == true)
@@ -60,9 +62,9 @@ struct ReadinessTests {
         #expect(g.mid.count == core.count - 2)
     }
 
-    @Test func anAlwaysAskedQuestionUnder5HoldsBackTheTopLevel() async throws {
+    @Test func aShakyAlwaysAskedQuestionHoldsBackTheTopLevel() async throws {
         let catalog = try await ContentStore.shared.content()
-        let t = try Self.accounting("focused", in: catalog)
+        let t = try Self.accounting(in: catalog)
         var drills = Self.all(t.always + t.usually, 10)
         drills[t.always[0].id] = Self.scored(4)
         let g = Readiness.topicGrade(t, drills)
@@ -72,9 +74,9 @@ struct ReadinessTests {
         #expect(g.done == false)
     }
 
-    @Test func ninetyPercentOfTheUsuallyAskedIsEnoughAtFocusedDepth() async throws {
+    @Test func ninetyPercentOfTheOftenAskedIsEnough() async throws {
         let catalog = try await ContentStore.shared.content()
-        let t = try Self.accounting("focused", in: catalog)
+        let t = try Self.accounting(in: catalog)
         let needed = Self.usuallyNeeded(t)
         let drills = Self.all(t.always, 10).merging(Self.all(Array(t.usually.prefix(needed)), 9)) { _, b in b }
         let g = Readiness.topicGrade(t, drills)
@@ -88,26 +90,32 @@ struct ReadinessTests {
         #expect(Readiness.topicGrade(t, short).level == .associate)
     }
 
-    @Test func atComprehensiveDepthTheTopLevelAlsoTakesAQuarterOfTheSometimesAsked() async throws {
+    @Test func rarelyAskedQuestionsAreExtraPracticeAndNeverChangeAGrade() async throws {
         let catalog = try await ContentStore.shared.content()
-        let t = try Self.accounting("focused", in: catalog)
-        let wide = try Self.accounting("comprehensive", in: catalog)
-        #expect(wide.sometimes.count > 0)
+        let t = try Self.accounting(in: catalog)
+        let rarely = (catalog.topicQuestions["Accounting"] ?? []).filter { Relevance.askTierOf(Self.ib, $0, in: catalog) == .sometimes }
+        #expect(!rarely.isEmpty)
         let strong = Self.all(t.always + t.usually, 10)
-        let g = Readiness.topicGrade(wide, strong)
-        #expect(g.toGoal.extraMore == Int((Double(wide.sometimes.count) / 4).rounded(.up)))
-        #expect(g.done == false)
-        let done = Readiness.topicGrade(wide, strong.merging(Self.all(wide.sometimes, 10)) { _, b in b })
-        #expect(done.level == .managingDirector)
-        #expect(done.done == true)
+        #expect(Readiness.topicGrade(t, strong).done)
+        #expect(Readiness.topicGrade(t, strong.merging(Self.all(rarely, 3)) { _, b in b }) == Readiness.topicGrade(t, strong))
     }
 
-    @Test func theWholeCardMeasuresTheAlwaysAndUsuallyAskedQuestionsOnTheList() async throws {
+    @Test func theWholeCardMeasuresTheTechnicalAlwaysAndOftenAskedQuestionsOnTheList() async throws {
         let catalog = try await ContentStore.shared.content()
-        let card = Readiness.reportCard(Self.ib, "focused", [:], in: catalog)
-        #expect(card.overall.total == 315)
-        #expect(card.topics.map(\.topic) == Relevance.yourList(Self.ib, "focused", in: catalog).map(\.topic))
-        #expect(card.topics.allSatisfy { $0.graded })
+        let card = Readiness.reportCard(Self.ib, [:], in: catalog)
+        // 209 on the list, 22 of them behavioral.
+        #expect(card.overall.total == 187)
+        #expect(card.topics.map(\.topic) == Relevance.yourList(Self.ib, in: catalog).map(\.topic).filter { $0 != Curriculum.BEHAVIORAL_CHAPTER })
+    }
+
+    @Test func behavioralQuestionsNeverMoveTheTechnicalLevel() async throws {
+        let catalog = try await ContentStore.shared.content()
+        let behavioral = catalog.topicQuestions[Curriculum.BEHAVIORAL_CHAPTER] ?? []
+        let drills = Self.all(behavioral, 10)
+        for role in catalog.roles {
+            #expect(!Readiness.reportCard(role, [:], in: catalog).topics.map(\.topic).contains(Curriculum.BEHAVIORAL_CHAPTER))
+            #expect(Readiness.reportCard(role, drills, in: catalog) == Readiness.reportCard(role, [:], in: catalog))
+        }
     }
 
     // MARK: Goldens
@@ -116,36 +124,27 @@ struct ReadinessTests {
         struct Topic: Decodable {
             let measure: Readiness.Measure
             let topic: String
-            let graded: Bool
-            let extra: Int
-            let extraPracticed: Int
             let untested: [String]
             let practicedQuestions: [String]
             let low: [String]
             let mid: [String]
-            let extraUntested: [String]
 
             enum CodingKeys: String, CodingKey {
-                case topic, graded, extra, extraPracticed, untested, practicedQuestions, low, mid, extraUntested
+                case topic, untested, practicedQuestions, low, mid
             }
 
             init(from decoder: any Decoder) throws {
                 measure = try Readiness.Measure(from: decoder)
                 let c = try decoder.container(keyedBy: CodingKeys.self)
                 topic = try c.decode(String.self, forKey: .topic)
-                graded = try c.decode(Bool.self, forKey: .graded)
-                extra = try c.decode(Int.self, forKey: .extra)
-                extraPracticed = try c.decode(Int.self, forKey: .extraPracticed)
                 untested = try c.decode([String].self, forKey: .untested)
                 practicedQuestions = try c.decode([String].self, forKey: .practicedQuestions)
                 low = try c.decode([String].self, forKey: .low)
                 mid = try c.decode([String].self, forKey: .mid)
-                extraUntested = try c.decode([String].self, forKey: .extraUntested)
             }
         }
         struct Case: Decodable {
             let role: String
-            let depth: String
             let pattern: String
             let overall: Readiness.Measure
             let topics: [Topic]
@@ -176,49 +175,45 @@ struct ReadinessTests {
             && close(a.coverage, b.coverage) && close(a.strength, b.strength)
     }
 
-    @Test func everyRoleAndDepthMatchesTheWeb() async throws {
+    @Test func everyRoleMatchesTheWeb() async throws {
         let catalog = try await ContentStore.shared.content()
         let golden = try Self.golden()
-        #expect(golden.cases.count == catalog.roles.count * 2 * 4)
+        #expect(golden.cases.count == catalog.roles.count * 4)
         for c in golden.cases {
             let drills = try #require(golden.patterns[c.pattern])
-            let card = Readiness.reportCard(c.role, c.depth, drills, in: catalog)
-            let label = "\(c.role) \(c.depth) \(c.pattern)"
+            let card = Readiness.reportCard(c.role, drills, in: catalog)
+            let label = "\(c.role) \(c.pattern)"
             #expect(Self.same(card.overall, c.overall), "\(label) overall")
             #expect(card.topics.map(\.topic) == c.topics.map(\.topic), "\(label) topics")
             for (g, w) in zip(card.topics, c.topics) {
                 let at = "\(label) \(w.topic)"
                 #expect(Self.same(g.measure, w.measure), "\(at) measure")
-                #expect(g.graded == w.graded && g.extra == w.extra && g.extraPracticed == w.extraPracticed, "\(at) counts")
                 #expect(g.untested.map(\.number) == w.untested, "\(at) untested")
                 #expect(g.practicedQuestions.map(\.number) == w.practicedQuestions, "\(at) practiced")
                 #expect(g.low.map(\.number) == w.low, "\(at) low")
                 #expect(g.mid.map(\.number) == w.mid, "\(at) mid")
-                #expect(g.extraUntested.map(\.number) == w.extraUntested, "\(at) extraUntested")
             }
         }
     }
 
-    // MARK: Goal line (ReportCard.tsx goalText)
+    // MARK: Goal line (Home.tsx goalText)
 
-    static func measure(done: Bool = false, strength: Double?, more: Int, alwaysLow: Int, extraMore: Int) -> Readiness.Measure {
+    static func measure(done: Bool = false, strength: Double?, more: Int, alwaysLow: Int) -> Readiness.Measure {
         Readiness.Measure(
             level: done ? .managingDirector : .intern, levelIndex: done ? 3 : 0, progress: 0, done: done,
-            toGoal: Readiness.ToGoal(more: more, strength: 8.5, needsStrength: true, alwaysLow: alwaysLow, extraMore: extraMore),
+            toGoal: Readiness.ToGoal(more: more, strength: 8.5, needsStrength: true, alwaysLow: alwaysLow),
             goalProgress: 0, practiced: 0, total: 0, coverage: 0, strength: strength
         )
     }
 
-    @Test func goalLineSaysWhatIsLeftInOrder() {
-        #expect(Readiness.goalText(Self.measure(done: true, strength: 9, more: 0, alwaysLow: 0, extraMore: 0))
+    @Test func goalLineSaysWhatIsLeftInOrderInBands() {
+        #expect(Readiness.goalText(Self.measure(done: true, strength: 9, more: 0, alwaysLow: 0))
             == "You’ve reached it. Keep it fresh with a mock interview.")
-        #expect(Readiness.goalText(Self.measure(strength: 5.2, more: 12, alwaysLow: 0, extraMore: 0))
-            == "Left: practice 12 more questions · raise your average to 8.5 (now 5.2).")
-        #expect(Readiness.goalText(Self.measure(strength: nil, more: 1, alwaysLow: 1, extraMore: 1))
-            == "Left: practice 1 more question · redo 1 always-asked question scored under 5 · raise your average to 8.5 · practice 1 sometimes-asked question.")
-        #expect(Readiness.goalText(Self.measure(strength: 9, more: 0, alwaysLow: 2, extraMore: 3))
-            == "Left: redo 2 always-asked questions scored under 5 · practice 3 sometimes-asked questions.")
-        #expect(Readiness.goalText(Self.measure(strength: 6, more: 0, alwaysLow: 0, extraMore: 0))
-            == "Left: raise your average to 8.5 (now 6.0).")
+        #expect(Readiness.goalText(Self.measure(strength: 5.2, more: 12, alwaysLow: 0))
+            == "Left: practice 12 more questions · bring your average close to Nailed It (now Shaky).")
+        #expect(Readiness.goalText(Self.measure(strength: nil, more: 1, alwaysLow: 1))
+            == "Left: practice 1 more question · redo 1 always-asked question still Shaky · bring your average close to Nailed It.")
+        #expect(Readiness.goalText(Self.measure(strength: 9, more: 0, alwaysLow: 2))
+            == "Left: redo 2 always-asked questions still Shaky.")
     }
 }
