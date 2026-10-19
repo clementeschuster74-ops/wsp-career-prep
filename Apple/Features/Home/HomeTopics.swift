@@ -21,16 +21,9 @@ struct ByTopic: View {
                 grades: topics,
                 progress: progress,
                 table: !inList && width >= 702,
-                rowWidth: max(0, width - 42),
-                actionColumn: Self.actionColumn(card: width)
+                rowWidth: max(0, width - 42)
             )
         }
-    }
-
-    /// The stacked By topic row's steady action column: 10rem, 8.5rem when the card is 381 pt or
-    /// narrower, none at 335 or narrower (index.css's container rules).
-    static func actionColumn(card: CGFloat) -> CGFloat? {
-        card <= 335 ? nil : card <= 381 ? 136 : 160
     }
 }
 
@@ -45,7 +38,6 @@ struct TopicTable: View {
     let table: Bool
     /// The rows' width, for the table's fractional columns.
     let rowWidth: CGFloat
-    let actionColumn: CGFloat?
 
     /// The table's columns: minmax(9rem, 1fr) 132px 92px minmax(104px, 0.5fr) 10rem, gap 16.
     private var columns: TopicColumns {
@@ -70,7 +62,7 @@ struct TopicTable: View {
             .accessibilityHidden(true)
         }
         PanelRows(grades, id: \.topic) { grade in
-            TopicRow(grade: grade, progress: progress, columns: table ? columns : nil, actionColumn: actionColumn)
+            TopicRow(grade: grade, progress: progress, columns: table ? columns : nil)
         }
         // The last row's padding sits on the card's own in a card.
         .padding(.bottom, inList ? 0 : -8)
@@ -91,9 +83,6 @@ private struct TopicRow: View {
     let progress: Progress.State
     /// The table's column widths; nil stacks the row (phones).
     let columns: TopicColumns?
-    /// The stacked row's second column, `minmax(max-content, 10rem)`: every bar the same length.
-    /// nil on the narrowest cards (≤335), where the bar and the pill take lines of their own.
-    let actionColumn: CGFloat?
 
     @Environment(Router.self) private var router
     @Environment(\.content) private var content
@@ -124,26 +113,7 @@ private struct TopicRow: View {
                 }
                 .padding(.vertical, 12)
             } else {
-                VStack(alignment: .leading, spacing: 8) {
-                    name
-                    if actionColumn == nil {
-                        // Empty cells drop out; the bar and the pill each take the full width.
-                        if avg == nil {
-                            levelCell(concepts)
-                        } else {
-                            pairRow(levelCell(concepts), average(avg, label: true))
-                        }
-                        if started { goal }
-                        next(action).frame(maxWidth: .infinity, alignment: .trailing)
-                    } else if avg == nil && !started {
-                        pairRow(levelCell(concepts), next(action))
-                    } else {
-                        pairRow(levelCell(concepts), average(avg, label: true).opacity(avg == nil ? 0 : 1).accessibilityHidden(avg == nil))
-                        pairRow(SwiftUI.Group { if started { goal } }, next(action))
-                    }
-                }
-                // In the list, the system's row insets.
-                .padding(.vertical, inList ? 0 : 14)
+                compactRow(action, concepts, avg: avg, started: started)
             }
         }
         // The name is the row's link, stretched over it; the actions sit above it.
@@ -155,21 +125,27 @@ private struct TopicRow: View {
         .accessibilityElement(children: .contain)
     }
 
-    /// Two cells side by side, the second at the end, the first wrapping in what's left (the web's
-    /// grid); one over the other at accessibility text sizes.
-    @ViewBuilder
-    private func pairRow(_ a: some View, _ b: some View) -> some View {
-        if typeSize.isAccessibilitySize {
-            VStack(alignment: .leading, spacing: 8) {
-                a
-                b
-            }
-        } else {
+    /// The phone row: the topic with its next step as a trailing link, where it stands under it,
+    /// then the concepts note; about 12 pt above and below, the hairline between rows.
+    private func compactRow(_ action: NextStep.Action?, _ concepts: Focus.Understood, avg: String?, started: Bool) -> some View {
+        let level = HomeRules.levelText(t)
+        let stands = [level.text, HomeRules.countText(t), avg.map { "Avg \($0)" }, started ? HomeRules.toGoal(t) : nil]
+            .compactMap { $0 }.joined(separator: " · ")
+        return VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: 12) {
-                a.frame(maxWidth: .infinity, alignment: .leading)
-                b.frame(minWidth: actionColumn ?? 0, alignment: .trailing)
+                name
+                next(action)
+            }
+            Text(verbatim: stands)
+                .font(.inter(.regular, size: 12, relativeTo: .caption))
+                .monospacedDigit()
+                .foregroundStyle(.muted)
+                .fixedSize(horizontal: false, vertical: true)
+            if let text = HomeRules.conceptsText(concepts) {
+                ConceptsNote(text: text).padding(.vertical, -10)
             }
         }
+        .padding(.vertical, 12)
     }
 
     private func openTopic() {
@@ -256,8 +232,13 @@ private struct TopicRow: View {
                         .font(.system(size: arrowSize, weight: .medium))
                         .accessibilityHidden(true)
                 }
+                .font(columns == nil ? .inter(.medium, size: 13, relativeTo: .footnote) : nil)
+                .foregroundStyle(columns == nil ? Color.brand : Color.ink)
+                .frame(minHeight: columns == nil ? 44 : nil)
+                .contentShape(.rect)
+                .padding(.vertical, columns == nil ? -10 : 0)
             }
-            .pillButton(.secondary)
+            .modifier(TopicActionStyle(table: columns != nil))
             .accessibilityLabel("\(action.label): \(t.topic)")
         } else {
             HStack(spacing: 4) {
@@ -312,5 +293,14 @@ private struct ConceptsNote: View {
                 .padding(12)
                 .presentationCompactAdaptation(.popover)
         }
+    }
+}
+
+/// The next step's button: the web's pill in the table, a borderless brand link on the phone row.
+private struct TopicActionStyle: ViewModifier {
+    let table: Bool
+
+    @ViewBuilder func body(content: Content) -> some View {
+        if table { content.pillButton(.secondary) } else { content.buttonStyle(.plain) }
     }
 }

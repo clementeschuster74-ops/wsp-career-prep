@@ -112,10 +112,9 @@ private struct ScoreTrendCard: View {
         Panel(title: "Score trend") {
             Text("How your drills went, by week")
                 .font(.inter(.regular, size: 12, relativeTo: .caption))
-                .foregroundStyle(.cardBody)
-                .multilineTextAlignment(.trailing)
+                .foregroundStyle(.muted)
                 .fixedSize(horizontal: false, vertical: true)
-        } content: {
+                .padding(.bottom, 12)
             if ScoreTrendRules.hasScores(weeks) {
                 ScoreTrendChart(weeks: weeks)
             } else {

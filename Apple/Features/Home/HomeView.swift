@@ -162,13 +162,14 @@ struct HomeView: View {
                         }
                         .gridSpan(4)
                     } else {
+                        // The web's order: Up next, This week, the counts, Your level.
                         upNext.gridSpan(2)
-                        week.gridSpan(1)
-                        level.gridSpan(1)
+                        week.gridSpan(2)
                     }
                     ForEach(HomeRules.statList(counts), id: \.label) { stat in
                         StatTile(value: stat.value, label: stat.label, to: stat.to).gridSpan(1)
                     }
+                    if !wide { level.gridSpan(2) }
                     PathStrip(path: data.path, here: data.here).gridSpan(4)
                     AchievementsCard(badges: badges).gridSpan(2)
                     if !jump.isEmpty { HomeJumpBackIn(items: jump).gridSpan(2) }
