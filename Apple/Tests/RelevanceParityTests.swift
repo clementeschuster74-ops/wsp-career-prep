@@ -41,7 +41,7 @@ struct RelevanceParityTests {
     @Test func everyQuestionIsRatedForAllSixRoles() async throws {
         let catalog = try await ContentStore.shared.content()
         #expect(catalog.roles.count == 6)
-        #expect(catalog.all.count == 2104)
+        #expect(catalog.all.count == 1852) // src/data/questionData.test.ts
         // Decoding as AskTier already limits a rating to always, usually, sometimes or never.
         let unrated = catalog.all.flatMap { x in catalog.roles.filter { catalog.tiers[x.number]?[$0] == nil }.map { "\(x.number) \($0)" } }
         #expect(unrated.isEmpty)

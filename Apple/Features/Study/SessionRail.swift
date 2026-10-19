@@ -421,11 +421,11 @@ private struct ConceptMark: View {
         case .understood:
             Image(systemName: "checkmark.circle.fill")
                 .symbolRenderingMode(.palette)
-                .foregroundStyle(.surface, .meter)
+                .foregroundStyle(.surface, .progress)
         case .shaky:
             Image(systemName: "circle.righthalf.filled").foregroundStyle(.shaky)
         case .current:
-            Image(systemName: "smallcircle.filled.circle").foregroundStyle(.meter)
+            Image(systemName: "smallcircle.filled.circle").foregroundStyle(.brand)
         case .notStarted:
             Image(systemName: "circle").foregroundStyle(.iconFaint)
         }

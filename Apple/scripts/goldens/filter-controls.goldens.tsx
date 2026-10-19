@@ -18,36 +18,33 @@ const out = (name: string, data: unknown) =>
 
 type Spec = {
   name: string
-  facets: { key: string; label: string; selected: string[]; options: FacetOption[] }[]
+  facets: { key: string; label: string; selected: string[]; options: FacetOption[]; multi?: boolean }[]
   starred?: boolean
   sort?: { options: FacetOption[]; value: string }
   chips: { key: string; label: string; removable: boolean }[]
 }
 
-// The Question Bank's facets as QuestionBank.tsx builds them (Sometimes asked only at Comprehensive).
-const bank = (
-  depth: 'focused' | 'comprehensive',
-  tiers: string[],
-  difficulties: string[],
-  scores: string[],
-) => [
+// The Question Bank's facets as QuestionBank.tsx builds them: all three Frequency options (Rarely
+// asked too), each facet taking several options at once (`multi`).
+const bank = (tiers: string[], difficulties: string[], scores: string[]) => [
   {
     key: 'tiers',
     label: 'Frequency',
+    multi: true,
     selected: tiers,
-    options: LIST_TIERS.filter((t) => depth === 'comprehensive' || t.id !== 'sometimes').map(
-      (t) => ({ id: t.id, label: t.label }),
-    ),
+    options: LIST_TIERS.map((t) => ({ id: t.id, label: t.label })),
   },
   {
     key: 'difficulties',
     label: 'Difficulty',
+    multi: true,
     selected: difficulties,
     options: DIFFICULTIES.map((d) => ({ id: d.id, label: d.label })),
   },
   {
     key: 'scores',
     label: 'Score',
+    multi: true,
     selected: scores,
     options: SCORE_BANDS.map((b) => ({ id: b.id, label: b.label })),
   },
@@ -56,31 +53,45 @@ const sorts = (value: string) => ({ options: SORTS.map((s) => ({ ...s })), value
 const sortLabel = (id: string) => SORTS.find((s) => s.id === id)!.label
 
 const specs: Spec[] = [
-  { name: 'bank, nothing on', facets: bank('focused', [], [], []), sort: sorts('number'), chips: [] },
+  { name: 'bank, nothing on', facets: bank([], [], []), sort: sorts('number'), chips: [] },
   {
     name: 'bank, one on',
-    facets: bank('focused', [], ['easy'], []),
+    facets: bank([], ['easy'], []),
     sort: sorts('number'),
     chips: [{ key: 'difficulty', label: 'Easy', removable: true }],
   },
   {
-    name: 'bank, comprehensive, four on',
-    facets: bank('comprehensive', ['usually'], ['hard'], ['5-7']),
+    name: 'bank, four on',
+    facets: bank(['usually'], ['hard'], ['almost']),
     sort: sorts('score-desc'),
     chips: [
-      { key: 'tier', label: 'Usually asked', removable: true },
+      { key: 'tier', label: 'Often asked', removable: true },
       { key: 'difficulty', label: 'Hard', removable: true },
-      { key: 'score', label: 'Score 5–7', removable: true },
+      { key: 'score', label: 'Score Almost There', removable: true },
       { key: 'sort', label: sortLabel('score-desc'), removable: true },
+    ],
+  },
+  // Options within a facet add up, so a facet's value lists them all
+  {
+    name: 'bank, several in a facet',
+    facets: bank(['always', 'usually'], ['hard', 'medium'], ['shaky', 'almost']),
+    sort: sorts('number'),
+    chips: [
+      { key: 'tier-always', label: 'Always asked', removable: true },
+      { key: 'tier-usually', label: 'Often asked', removable: true },
+      { key: 'hard', label: 'Hard', removable: true },
+      { key: 'medium', label: 'Medium', removable: true },
+      { key: 'score-shaky', label: 'Score Shaky', removable: true },
+      { key: 'score-almost', label: 'Score Almost There', removable: true },
     ],
   },
   {
     name: 'bank, sort only',
-    facets: bank('comprehensive', [], [], ['none']),
+    facets: bank([], [], ['none']),
     sort: sorts('asked-asc'),
     chips: [
       { key: 'concept', label: 'Testing: Working capital', removable: true },
-      { key: 'score', label: 'Not drilled', removable: true },
+      { key: 'score', label: 'Not Drilled', removable: true },
       { key: 'sort', label: sortLabel('asked-asc'), removable: true },
     ],
   },
@@ -104,12 +115,12 @@ const specs: Spec[] = [
   },
   {
     name: 'starred off',
-    facets: bank('focused', [], [], []),
+    facets: bank([], [], []),
     starred: false,
     sort: sorts('number'),
     chips: [{ key: 'fixed', label: 'Always asked', removable: false }],
   },
-  { name: 'starred on', facets: bank('focused', ['always'], [], []), starred: true, chips: [] },
+  { name: 'starred on', facets: bank(['always'], [], []), starred: true, chips: [] },
   // FilterControls.test.tsx's own menu.
   {
     name: 'web test',
@@ -158,15 +169,16 @@ const spot = (s: Spec, trigger: HTMLElement) => {
   if (!el || el === document.body) return 'none'
   if (el === trigger) return 'button'
   if (el.dataset.facet) return `facet:${el.dataset.facet}`
-  if (el.getAttribute('role') === 'menuitemcheckbox') return 'starred'
-  if (el.getAttribute('role') === 'menuitem') return 'clear'
-  if (el.getAttribute('role') === 'menuitemradio') {
+  // An option in a facet's menu (a radio, or a checkbox in a multi facet) or the root's Starred
+  const key = el.closest('[data-level]')?.getAttribute('data-level')
+  if (key && key !== 'root' && el.hasAttribute('data-item')) {
     const level = el.closest('[data-level]')!
-    const key = level.getAttribute('data-level')!
     const i = [...level.querySelectorAll('[data-item]')].indexOf(el)
     const options = key === 'sort' ? s.sort!.options : s.facets.find((f) => f.key === key)!.options
     return `option:${key}:${options[i].id}`
   }
+  if (el.getAttribute('role') === 'menuitemcheckbox') return 'starred'
+  if (el.getAttribute('role') === 'menuitem') return 'clear'
   return 'other'
 }
 

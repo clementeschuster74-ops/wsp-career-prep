@@ -9,13 +9,13 @@ import { syllabusFor } from '@/data/syllabus'
 import { coachContext, MAX_CONTEXT } from '@/lib/coachContext'
 import { setGoals, type Goals } from '@/lib/goals'
 import { setLearner } from '@/lib/learner'
-import { setDepth, setRole, type Depth } from '@/lib/role'
+import { setRole } from '@/lib/role'
 
 // Real outputs of src/lib/coachContext.ts for the native parity test
 // (Apple/Tests/CoachContextTests.swift): the exact text the Coach is sent, for a new student in
-// every role and depth, the web test's student, a student with an own question, a current study
+// every role, the web test's student, a student with an own question, a current study
 // plan and Mastered marks, and one with so much saved that the lists shrink to fit 3,000
-// characters. Each case carries the progress, goals, name, role, depth and time it was built from,
+// characters. Each case carries the progress, goals, name, role and time it was built from,
 // so the Swift test reads the same input. Keyed records are written in id order, the order the
 // native port reads them in. Never edit the JSON by hand:
 //   npx vitest run --config Apple/scripts/goldens/coach-context.vitest.config.ts
@@ -36,6 +36,8 @@ const empty = (): Progress => ({
   mine: {},
   sets: {},
   log: [],
+  badges: {},
+  games: {},
 })
 const bank = CHAPTERS.flatMap((c) => TOPIC_QUESTIONS[c])
 const byNumber = (n: string) => bank.find((x) => x.number === n)!
@@ -51,7 +53,6 @@ const drill = (at: number, points: PointResult[], helped = false) => ({
 type Case = {
   name: string
   role: string
-  depth: Depth
   goals: Goals
   learner: string
   now: number
@@ -59,15 +60,14 @@ type Case = {
   text: string
 }
 const cases: Case[] = []
-function run(name: string, role: string, depth: Depth, goals: Goals, learner: string, p: Progress) {
+function run(name: string, role: string, goals: Goals, learner: string, p: Progress) {
   vi.setSystemTime(NOW)
   replaceProgress(p)
   setRole(role as never)
-  setDepth(depth)
   setGoals(goals)
   setLearner({ name: learner, declined: false })
   const text = coachContext(NOW)
-  cases.push({ name, role, depth, goals, learner, now: NOW, progress: currentProgress(), text })
+  cases.push({ name, role, goals, learner, now: NOW, progress: currentProgress(), text })
 }
 const noGoals: Goals = { interviewDate: null, bank: '', weeklyGoal: 20 }
 
@@ -78,9 +78,7 @@ afterAll(() => {
 
 test('coachContext goldens', () => {
   vi.useFakeTimers()
-  for (const role of ROLES)
-    for (const depth of ['focused', 'comprehensive'] as const)
-      run(`new ${role} ${depth}`, role, depth, noGoals, '', empty())
+  for (const role of ROLES) run(`new ${role}`, role, noGoals, '', empty())
 
   // The web test's student (coachContext.test.ts), with distinct times.
   const alex = empty()
@@ -90,7 +88,7 @@ test('coachContext goldens', () => {
     ['ev-bridge-001', drill(NOW - 2 * DAY, ['missed', 'hit'])],
     ['acc-statements-001', drill(NOW - DAY, ['missed', 'missed', 'hit'])],
   ])
-  run('alex', 'Investment Banking', 'focused', { interviewDate: '2099-01-15', bank: 'Evercore', weeklyGoal: 30 }, 'Alex', alex)
+  run('alex', 'Investment Banking', { interviewDate: '2099-01-15', bank: 'Evercore', weeklyGoal: 30 }, 'Alex', alex)
 
   // An own question marked Weak, Mastered marks, and a study plan in its second week with one
   // session and one question done since it was made.
@@ -123,9 +121,9 @@ test('coachContext goldens', () => {
   plan.plan = {
     summary: 'A plan.',
     weeks: [
-      { focus: 'Accounting', sessions: [], questions: [planned[0]] },
-      { focus: 'Valuation, then a mock interview', sessions: [lesson.id, 'not-a-session'], questions: planned.slice(1) },
-      { focus: 'Keep your scores fresh', sessions: [], questions: [] },
+      { focus: 'Accounting', sessions: [], questions: [planned[0]], mocks: [] },
+      { focus: 'Valuation, then a mock interview', sessions: [lesson.id, 'not-a-session'], questions: planned.slice(1), mocks: ['technical'] },
+      { focus: 'Keep your scores fresh', sessions: [], questions: [], mocks: ['final'] },
     ],
     role,
     interviewDate: '2026-11-02',
@@ -134,10 +132,10 @@ test('coachContext goldens', () => {
     createdAt: NOW - 10 * DAY,
     by: 'rules',
   }
-  run('plan', role, 'comprehensive', { interviewDate: '2026-11-02', bank: 'Lazard', weeklyGoal: 20 }, 'Sam Lee', plan)
+  run('plan', role, { interviewDate: '2026-11-02', bank: 'Lazard', weeklyGoal: 20 }, 'Sam Lee', plan)
 
   // The same plan for another interview date: it no longer applies.
-  run('stale plan', role, 'comprehensive', { interviewDate: '2026-11-09', bank: '', weeklyGoal: 50 }, '', plan)
+  run('stale plan', role, { interviewDate: '2026-11-09', bank: '', weeklyGoal: 50 }, '', plan)
 
   // Much saved: drills (low, middle and high scores, some helped) on five days, stars, marks; the
   // lists shrink. Every time is within an hour of noon UTC, so local days match in most time zones.
@@ -156,7 +154,7 @@ test('coachContext goldens', () => {
     ...bank.slice(200, 215).map((x) => [x.id, 'mastered'] as [string, 'mastered']),
   ])
   heavy.starred = sorted(bank.slice(300, 320).map((x) => [x.id, true as const]))
-  run('heavy', 'Investment Banking', 'focused', { interviewDate: '2026-12-01', bank: 'Goldman Sachs', weeklyGoal: 10 }, 'Alexandra', heavy)
+  run('heavy', 'Investment Banking', { interviewDate: '2026-12-01', bank: 'Goldman Sachs', weeklyGoal: 10 }, 'Alexandra', heavy)
 
   out('coach-context.json', { MAX_CONTEXT, cases })
 })

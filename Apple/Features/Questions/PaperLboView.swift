@@ -999,7 +999,7 @@ private struct LboGrade: View {
         .padding(.vertical, 10)
         .background(.page, in: UnevenRoundedRectangle(bottomTrailingRadius: 8, topTrailingRadius: 8))
         .overlay(alignment: .leading) {
-            Rectangle().fill(ok ? Color.brand : Color.weak).frame(width: 2)
+            Rectangle().fill(ok ? Color.progress : Color.weak).frame(width: 2)
         }
         .accessibilityElement(children: .combine)
     }

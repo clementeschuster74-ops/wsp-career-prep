@@ -6,7 +6,7 @@ import { ROLES, type Chapter } from '@/data/curriculum'
 import { conceptsOf } from '@/data/focus'
 import { resetProgress, saveMine, toggleStar, toggleTag } from '@/data/progress'
 import { questionByNumber } from '@/data/questions'
-import { setDepth, setRole } from '@/lib/role'
+import { setRole } from '@/lib/role'
 import { QuestionBank } from '@/components/questions/QuestionBank'
 
 // Real outputs of src/components/questions/QuestionBank.tsx's list views (Apple/docs/questions-spec.md
@@ -32,7 +32,6 @@ const here = () => window.location.pathname + window.location.search
 
 type Setup = {
   role?: string
-  depth?: 'focused' | 'comprehensive'
   starred?: string[]
   tags?: [string, 'mastered' | 'weak'][]
   mine?: { q: string; topic?: Chapter; difficulty: 'easy' | 'medium' | 'hard' }[]
@@ -50,29 +49,34 @@ const mine: Setup['mine'] = [
   { q: 'Walk me through NOLs', topic: 'Accounting', difficulty: 'medium' },
 ]
 const cases: Case[] = [
-  { name: 'your list, bare', url: '/questions' },
-  { name: 'your list, every topic', url: '/questions?list=yours&topic=all' },
+  // A bare /questions is the Drills tab; an old list=yours link is All questions on the two
+  // frequencies Your list was (always and often asked).
+  { name: 'drills, bare', url: '/questions' },
+  { name: 'drills, a category', url: '/questions?list=drills&topic=valuation' },
+  { name: 'drills, another role', url: '/questions', setup: { role: ROLES[1] } },
+  { name: 'old your list link', url: '/questions?list=yours&topic=valuation' },
+  { name: 'old your list link, bare', url: '/questions?list=yours' },
   {
-    name: 'your list, topic, tier, sort',
-    url: '/questions?list=yours&topic=valuation&tier=always&sort=difficulty-desc',
+    name: 'always and often asked, sort',
+    url: '/questions?topic=valuation&tier=always,usually&sort=difficulty-desc',
   },
-  { name: 'your list, search', url: '/questions?list=yours&topic=all&q=goodwill' },
-  { name: 'your list, empty search with a filter', url: '/questions?list=yours&topic=valuation&q=zz&difficulty=hard' },
-  { name: 'your list, empty search', url: '/questions?list=yours&topic=all&q=zzqx' },
-  { name: 'your list, nothing starred', url: '/questions?list=yours&starred=1' },
-  { name: 'your list, starred', url: '/questions?list=yours&topic=all&starred=1', setup: marks },
-  { name: 'your list, focused sometimes', url: '/questions?list=yours&topic=all&tier=sometimes' },
-  { name: 'your list, comprehensive', url: '/questions?list=yours&topic=accounting', setup: { depth: 'comprehensive' } },
-  { name: 'your list, another role', url: '/questions', setup: { role: ROLES[1] } },
-  { name: 'your list, a low-priority role', url: '/questions?list=yours&topic=all&sort=asked-asc', setup: { role: ROLES[5] } },
+  { name: 'always and often asked, search', url: '/questions?tier=always,usually&q=goodwill' },
+  { name: 'always and often asked, empty search with a filter', url: '/questions?topic=valuation&tier=always,usually&q=zz&difficulty=hard' },
+  { name: 'always and often asked, nothing starred', url: '/questions?tier=always,usually&starred=1' },
+  { name: 'always and often asked, starred', url: '/questions?tier=always,usually&starred=1', setup: marks },
+  { name: 'rarely asked', url: '/questions?topic=accounting&tier=sometimes' },
+  { name: 'a low-priority role, least asked first', url: '/questions?topic=accounting&sort=asked-asc', setup: { role: ROLES[5] } },
   { name: 'all questions', url: '/questions?topic=accounting' },
+  { name: 'all questions, show what is never asked', url: '/questions?topic=accounting&outside=1' },
   { name: 'all questions, number desc', url: '/questions?topic=lbo&sort=number-desc' },
   { name: 'all questions, search', url: '/questions?topic=valuation&q=enterprise+value' },
   { name: 'all questions, search elsewhere', url: '/questions?topic=brainteasers&q=wacc' },
   { name: 'all questions, empty search', url: '/questions?topic=accounting&q=zzqx' },
   { name: 'all questions, nothing tagged', url: '/questions?topic=accounting&tag=mastered,weak' },
   { name: 'all questions, tags', url: '/questions?topic=accounting&tag=weak,mastered', setup: marks },
-  { name: 'all questions, empty filters', url: '/questions?topic=lbo&score=0-4&difficulty=easy&tier=usually' },
+  // Scores are bands now: shaky, almost, nailed (an old 0-4 or 5-7 link reads as shaky)
+  { name: 'all questions, empty filters', url: '/questions?topic=lbo&score=shaky&difficulty=easy&tier=usually' },
+  { name: 'all questions, an old score link', url: '/questions?topic=lbo&score=0-4' },
   { name: 'all questions, concept', url: `/questions?topic=accounting&concept=${accConcept}` },
   { name: 'all questions, own questions', url: '/questions?topic=valuation', setup: { mine } },
   { name: 'all questions, own in search', url: '/questions?topic=accounting&q=bank', setup: { mine } },
@@ -89,7 +93,6 @@ test('question bank goldens', async () => {
     localStorage.clear()
     localStorage.setItem('question-page-size', '500')
     setRole((c.setup?.role ?? ROLES[0]) as (typeof ROLES)[number])
-    setDepth(c.setup?.depth ?? 'focused')
     for (const n of c.setup?.starred ?? []) toggleStar(id(n))
     for (const [n, tag] of c.setup?.tags ?? []) toggleTag(id(n), tag)
     for (const m of c.setup?.mine ?? []) await saveMine({ ...m, a: 'An answer.', keyPoints: [] })
@@ -175,7 +178,6 @@ test('question bank goldens', async () => {
       name: c.name,
       url: c.url,
       role: c.setup?.role ?? ROLES[0],
-      depth: c.setup?.depth ?? 'focused',
       progress,
       tab: tabs.filter((t) => t.getAttribute('aria-selected') === 'true').map(tabLabel)[0] ?? null,
       topics,

@@ -12,28 +12,20 @@ import { conceptTiers, sessionCoverage, topicQuestionsFor, yourList } from '@/da
 const out = (name: string, data: unknown) =>
   writeFileSync(fileURLToPath(new URL(name, import.meta.url)), JSON.stringify(data) + '\n')
 const numbers = (xs: { number: string }[]) => xs.map((x) => x.number)
-const DEPTHS = ['focused', 'comprehensive'] as const
 
 test('relevance goldens', () => {
   out('relevance.json', {
-    lists: ROLES.flatMap((role) =>
-      DEPTHS.map((depth) => {
-        const list = yourList(role, depth)
-        return {
-          role,
-          depth,
-          yourList: list.map((t) => ({
-            topic: t.topic,
-            always: numbers(t.always),
-            usually: numbers(t.usually),
-            sometimes: numbers(t.sometimes),
-          })),
-          topicQuestionsFor: Object.fromEntries(
-            CHAPTERS.map((c) => [c, numbers(topicQuestionsFor(role, depth, c))]),
-          ),
-        }
-      }),
-    ),
+    lists: ROLES.map((role) => ({
+      role,
+      yourList: yourList(role).map((t) => ({
+        topic: t.topic,
+        always: numbers(t.always),
+        usually: numbers(t.usually),
+      })),
+      topicQuestionsFor: Object.fromEntries(
+        CHAPTERS.map((c) => [c, numbers(topicQuestionsFor(role, c))]),
+      ),
+    })),
     conceptTiers: Object.fromEntries(
       ROLES.map((role) => [role, Object.fromEntries(conceptTiers(role))]),
     ),

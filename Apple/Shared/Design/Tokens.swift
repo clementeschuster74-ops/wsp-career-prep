@@ -1,52 +1,54 @@
 import SwiftUI
 
 /// The `--color-*` tokens of src/index.css: `@theme` for light, `.dark` for dark (a token the dark
-/// block doesn't redefine keeps its light value). TokenTests checks every value against the CSS;
-/// the light Muted, Muted Faint and Placeholder are a step darker for 4.5:1 (web-fixes.md).
+/// block doesn't redefine keeps its light value). TokenTests checks every value against the CSS.
+/// Cool blue-grey neutrals, the Prep Cyan brand, and green only for progress (`progress`).
 enum Token: String, CaseIterable, Sendable {
-    case page, surface, sidebar, tab, row, card, student, crumb, status, ink, muted, placeholder, brand, focus, meter, chart, shaky, weak, star
+    case page, surface, sidebar, tab, row, card, status, ink, muted, placeholder, brand, focus, meter, chart, progress, shaky, weak, star
     case onInk = "on-ink", sidebarBorder = "sidebar-border", inkStrong = "ink-strong"
     case iconMuted = "icon-muted", iconFaint = "icon-faint", fieldBorder = "field-border", controlBorder = "control-border"
     case cardBorder = "card-border", cardBorderHover = "card-border-hover", cardBody = "card-body"
-    case brandSoft = "brand-soft", studentInk = "student-ink"
+    case brandSoft = "brand-soft", progressSoft = "progress-soft"
     case markMastered = "mark-mastered", markWeak = "mark-weak", markStar = "mark-star", markStarFill = "mark-star-fill"
+    case markSilverHi = "mark-silver-hi", markSilverMid = "mark-silver-mid", markSilverLo = "mark-silver-lo"
     case tierAlways = "tier-always", tierUsually = "tier-usually"
-    case mutedFaint = "muted-faint", report
+    case mutedFaint = "muted-faint"
     case levelEasy = "level-easy", levelMedium = "level-medium", levelHard = "level-hard"
-    case searchIcon = "search-icon", searchPlaceholder = "search-placeholder"
+    case searchBorder = "search-border", searchIcon = "search-icon", searchPlaceholder = "search-placeholder"
 
     var hex: (light: UInt32, dark: UInt32) {
         switch self {
-        case .page: (0xfafbfa, 0x101614)
-        case .surface: (0xffffff, 0x1b2420)
+        case .page: (0xf6f8f9, 0x0f1216)
+        case .surface: (0xffffff, 0x1b2025)
         case .onInk: (0xffffff, 0x0f1318)
-        case .sidebar: (0xf1f4f2, 0x141c18)
-        case .sidebarBorder: (0xdfe5e1, 0x2b3730)
-        case .inkStrong: (0x0f1318, 0xf4f7f5)
-        case .ink: (0x1f242b, 0xe8efe9)
-        case .muted: (0x5f6d64, 0xc4d0c7)
-        case .mutedFaint: (0x606c63, 0xb9c8be)
-        case .placeholder: (0x5f6c63, 0xb9c8be)
-        case .iconMuted: (0x66756c, 0xb9c8be)
-        case .iconFaint: (0x7c8780, 0xa8bbae)
-        case .fieldBorder: (0xd9e0dc, 0x344239)
-        case .controlBorder: (0x7f8d84, 0x617669)
-        case .tab: (0xe7ece9, 0x28362e)
-        case .crumb: (0x536a83, 0xb5c4d9)
-        case .student: (0xdfede4, 0x263e30)
-        case .studentInk: (0x244e38, 0xe2f2e8)
-        case .meter: (0x287d56, 0x8cd6ab)
-        case .chart: (0x287d56, 0x33a370)
-        case .row: (0xedf2ef, 0x1d2a22)
-        case .card: (0xffffff, 0x18221c)
-        case .cardBorder: (0xdfe6e1, 0x2b3730)
-        case .cardBorderHover: (0xbdcdc2, 0x405348)
-        case .cardBody: (0x5e6a63, 0xc4d0c7)
-        case .status: (0x454b52, 0xd8e0dc)
-        case .report: (0xe8f0eb, 0x1b2d23)
-        case .brand: (0x236747, 0xa0e6bc)
-        case .brandSoft: (0xdfede4, 0x263e30)
-        case .focus: (0x287d56, 0x92ddb1)
+        case .sidebar: (0xffffff, 0x15191e)
+        case .sidebarBorder: (0xe8ebee, 0x262b31)
+        case .inkStrong: (0x0f1318, 0xf2f4f6)
+        case .ink: (0x1f242b, 0xe6e9ed)
+        case .muted: (0x58626b, 0xc2c9d0)
+        case .mutedFaint: (0x5c666f, 0xbcc4cb)
+        case .placeholder: (0x5f6972, 0xbcc4cb)
+        case .iconMuted: (0x68737c, 0xbcc4cb)
+        case .iconFaint: (0x7a8690, 0xa6afb7)
+        case .fieldBorder: (0xdadfe4, 0x2e343b)
+        case .controlBorder: (0x76828c, 0x6b7783)
+        case .tab: (0xe6eaee, 0x2a3037)
+        case .meter: (0x0a89c4, 0x5cc0ee)
+        case .chart: (0x0a89c4, 0x4aaee3)
+        case .progress: (0x1f744c, 0x8cd6ab)
+        case .progressSoft: (0xe3f1ea, 0x1d3a2c)
+        case .searchBorder: (0xe1e5e8, 0x2e343b)
+        case .searchIcon: (0x6c7680, 0xbcc4cb)
+        case .searchPlaceholder: (0x5f6972, 0xbcc4cb)
+        case .row: (0xeef1f4, 0x222830)
+        case .card: (0xffffff, 0x181c21)
+        case .cardBorder: (0xdfe3e7, 0x262b31)
+        case .cardBorderHover: (0xc4cace, 0x3a414a)
+        case .cardBody: (0x58626b, 0xc2c9d0)
+        case .status: (0x454b52, 0xd3d9de)
+        case .brand: (0x06709e, 0x86d3f7)
+        case .brandSoft: (0xe3f1f8, 0x12354a)
+        case .focus: (0x06709e, 0x86d3f7)
         case .shaky: (0x8a5a12, 0xe0a42c)
         case .weak: (0xb42318, 0xf0756d)
         case .star: (0x94600a, 0xf5c451)
@@ -54,13 +56,14 @@ enum Token: String, CaseIterable, Sendable {
         case .markWeak: (0xff3b30, 0xff5c57)
         case .markStar: (0xc48600, 0xffc21a)
         case .markStarFill: (0xffbe0b, 0xffd23f)
-        case .tierAlways: (0xe0605a, 0xf0857f)
-        case .tierUsually: (0x4362d4, 0x8ea2f0)
+        case .markSilverHi: (0x88929b, 0xf3f6f8)
+        case .markSilverMid: (0x6e7983, 0xd3dae0)
+        case .markSilverLo: (0x59636c, 0xaeb8c1)
+        case .tierAlways: (0xda5233, 0xff7f61)
+        case .tierUsually: (0x0a89c4, 0x5cc0ee)
         case .levelEasy: (0x3fb27f, 0x3fb27f)
         case .levelMedium: (0xe0a42c, 0xe0a42c)
         case .levelHard: (0xe0605a, 0xe0605a)
-        case .searchIcon: (0x747474, 0xb9c8be)
-        case .searchPlaceholder: (0x69756d, 0xb9c8be)
         }
     }
 
@@ -69,12 +72,16 @@ enum Token: String, CaseIterable, Sendable {
 
     fileprivate static let colors = Dictionary(uniqueKeysWithValues: allCases.map { ($0, $0.makeColor()) })
 
-    private func makeColor() -> Color {
-        let (light, dark) = hex
+    private func makeColor() -> Color { Color(light: hex.light, dark: hex.dark) }
+}
+
+extension Color {
+    /// A color that follows light and dark mode, from two sRGB hex values.
+    init(light: UInt32, dark: UInt32) {
         #if canImport(UIKit)
-        return Color(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(rgb: dark) : UIColor(rgb: light) })
+        self.init(uiColor: UIColor { $0.userInterfaceStyle == .dark ? UIColor(rgb: dark) : UIColor(rgb: light) })
         #else
-        return Color(nsColor: NSColor(name: nil) {
+        self.init(nsColor: NSColor(name: nil) {
             $0.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? NSColor(rgb: dark) : NSColor(rgb: light)
         })
         #endif
@@ -115,18 +122,16 @@ extension ShapeStyle where Self == Color {
     static var fieldBorder: Color { Color(.fieldBorder) }
     static var controlBorder: Color { Color(.controlBorder) }
     static var tab: Color { Color(.tab) }
-    static var crumb: Color { Color(.crumb) }
-    static var student: Color { Color(.student) }
-    static var studentInk: Color { Color(.studentInk) }
     static var meter: Color { Color(.meter) }
     static var chart: Color { Color(.chart) }
+    static var progress: Color { Color(.progress) }
+    static var progressSoft: Color { Color(.progressSoft) }
     static var row: Color { Color(.row) }
     static var card: Color { Color(.card) }
     static var cardBorder: Color { Color(.cardBorder) }
     static var cardBorderHover: Color { Color(.cardBorderHover) }
     static var cardBody: Color { Color(.cardBody) }
     static var status: Color { Color(.status) }
-    static var report: Color { Color(.report) }
     static var brand: Color { Color(.brand) }
     static var brandSoft: Color { Color(.brandSoft) }
     static var focus: Color { Color(.focus) }
@@ -137,11 +142,15 @@ extension ShapeStyle where Self == Color {
     static var markWeak: Color { Color(.markWeak) }
     static var markStar: Color { Color(.markStar) }
     static var markStarFill: Color { Color(.markStarFill) }
+    static var markSilverHi: Color { Color(.markSilverHi) }
+    static var markSilverMid: Color { Color(.markSilverMid) }
+    static var markSilverLo: Color { Color(.markSilverLo) }
     static var tierAlways: Color { Color(.tierAlways) }
     static var tierUsually: Color { Color(.tierUsually) }
     static var levelEasy: Color { Color(.levelEasy) }
     static var levelMedium: Color { Color(.levelMedium) }
     static var levelHard: Color { Color(.levelHard) }
+    static var searchBorder: Color { Color(.searchBorder) }
     static var searchIcon: Color { Color(.searchIcon) }
     static var searchPlaceholder: Color { Color(.searchPlaceholder) }
     /// The web's dialog backdrop (Modal.tsx `backdrop:bg-black/25`), the same in light and dark.

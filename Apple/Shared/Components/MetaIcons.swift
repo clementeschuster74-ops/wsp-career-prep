@@ -165,7 +165,7 @@ struct TagUI: Sendable {
     static func of(_ tag: QuestionMeta.Tag) -> TagUI {
         switch tag {
         case .mastered:
-            TagUI(icon: .crown, color: .brand, mark: .markMastered, tint: .brandSoft, tintOpacity: 1, filled: true,
+            TagUI(icon: .crown, color: .progress, mark: .markMastered, tint: .progressSoft, tintOpacity: 1, filled: true,
                   hint: "Questions you marked mastered")
         case .weak:
             TagUI(icon: .weak, color: .weak, mark: .markWeak, tint: .weak, tintOpacity: 0.1, filled: false,

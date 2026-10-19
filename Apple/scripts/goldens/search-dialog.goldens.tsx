@@ -39,7 +39,7 @@ const kindOf = (svg: Element | null) => {
   const c = svg?.getAttribute('class') ?? ''
   return c.includes('book-open')
     ? 'study'
-    : c.includes('messages-square')
+    : c.includes('users-round')
       ? 'mock'
       : c.includes('message-square-text')
         ? 'chat'

@@ -1,16 +1,17 @@
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { afterAll, expect, test, vi } from 'vitest'
+import { afterAll, test, vi } from 'vitest'
 import { CHAPTERS, CURRICULA, ROLES } from '@/data/curriculum'
 import type { PointResult } from '@/data/drill'
-import { learnerSummary, nextSteps, requestBody, topicAction } from '@/data/nextStep'
+import { learnerModel } from '@/data/learner'
+import { requestBody, topicAction, type Step } from '@/data/nextStep'
+import { currentStage, stageItems, stages } from '@/data/path'
 import { selectTest } from '@/data/placement'
 import { currentProgress, replaceProgress, resetProgress, type Progress } from '@/data/progress'
-import { TOPIC_QUESTIONS } from '@/data/questions'
-import { reportCard } from '@/data/readiness'
+import { TOPIC_QUESTIONS, questionByNumber } from '@/data/questions'
+import { readiness } from '@/data/readiness'
 import { syllabusFor } from '@/data/syllabus'
 import type { Goals } from '@/lib/goals'
-import type { Depth } from '@/lib/role'
 
 // Real outputs of src/data/nextStep.ts for the native parity test (Apple/Tests/NextStepTests.swift):
 // every step the rules offer (P-21 to P-23), each topic's next step with and without the Coach
@@ -40,6 +41,8 @@ const empty = (): Progress => ({
   mine: {},
   sets: {},
   log: [],
+  badges: {},
+  games: {},
 })
 const bank = CHAPTERS.flatMap((c) => TOPIC_QUESTIONS[c])
 const lessons = CHAPTERS.flatMap((c) => CURRICULA[c].flatMap((s) => s.lessons))
@@ -89,32 +92,43 @@ const conversation = (id: string, lessonId: string, updatedAt: number) => ({
   current: null,
   covered: [],
 })
-type Weak = { lesson: string; concepts: string[] }[]
-const record = (weak: Weak) => Object.fromEntries(weak.map((w) => [w.lesson, w.concepts]))
-
 const cases: unknown[] = []
-function run(name: string, role: string, depth: Depth, goals: Goals, p: Progress, weak: Weak = []) {
+function run(name: string, role: string, goals: Goals, p: Progress) {
   vi.setSystemTime(NOW)
   replaceProgress(p)
   const progress = currentProgress()
-  const card = reportCard(role as never, depth, progress.drills)
-  const steps = nextSteps(card, progress, role as never, goals, record(weak))
-  const learner = learnerSummary(card, progress, role as never, goals, record(weak), NOW)
+  const r = readiness(role as never, progress)
+  const path = stages(r, progress.drills)
+  const here = currentStage(path)
+  // The candidates Home's Up next offers (components/home/Home.tsx UpNext): the unfinished items of
+  // the stage the student is on, the first being the rules' pick.
+  const steps: Step[] = here
+    ? stageItems(here.id, r, progress.drills)
+        .filter((x) => !x.done)
+        .map((x) => ({
+          id: `path:${x.id}`,
+          title: x.title,
+          detail: x.task,
+          action: { label: 'Continue', to: x.to },
+        }))
+    : []
+  const learner = learnerModel(role as never, progress, goals, NOW)
   cases.push({
     name,
     role,
-    depth,
     goals,
     now: NOW,
-    weak,
     progress,
+    stage: here?.id ?? null,
+    stages: path,
+    items: Object.fromEntries(path.map((s) => [s.id, stageItems(s.id, r, progress.drills)])),
     steps,
     learner,
     body: requestBody(steps, learner),
-    topics: card.topics.map((t) => ({
+    topics: r.card.topics.map((t) => ({
       topic: t.topic,
-      action: topicAction(t, progress.drills),
-      coach: topicAction(t, progress.drills, true),
+      action: topicAction(t),
+      coach: topicAction(t, true),
     })),
   })
   return { progress, steps }
@@ -129,13 +143,11 @@ afterAll(() => {
 
 test('nextStep goldens', () => {
   vi.useFakeTimers()
-  for (const role of ROLES)
-    for (const depth of ['focused', 'comprehensive'] as const) run(`new ${role} ${depth}`, role, depth, noGoals, empty())
+  for (const role of ROLES) run(`new ${role}`, role, noGoals, empty())
 
-  // A date ahead and no test yet: the placement test, for 30 days, 1 day, and today.
-  for (const k of [30, 1, 0]) run(`date in ${k}`, IB, 'focused', { ...noGoals, interviewDate: addDays(k) }, empty())
-  // A date already passed: no placement suggestion.
-  run('date passed', IB, 'focused', { ...noGoals, interviewDate: addDays(-2) }, empty())
+  // A date ahead (the learner model's days to the interview), and one already passed.
+  for (const k of [30, 1, 0]) run(`date in ${k}`, IB, { ...noGoals, interviewDate: addDays(k) }, empty())
+  run('date passed', IB, { ...noGoals, interviewDate: addDays(-2) }, empty())
 
   // The web test's student: a question marked Weak, a set holding it, an empty set, a weak spot.
   const ID = 'acc-statements-001'
@@ -147,7 +159,7 @@ test('nextStep goldens', () => {
     ['set-b', { id: 'set-b', name: 'Empty', items: [], at: tick() }],
   ])
   web.log = [{ at: tick(), type: 'weak', id: ID }]
-  run('web test', IB, 'focused', noGoals, web, [{ lesson, concepts: ['Accruals'] }])
+  run('web test', IB, noGoals, web)
 
   // Unfinished work: a study session continued after the mock interview, a placement test half done,
   // a study plan on a question; marks, sets, an own question, study marks and logged actions.
@@ -204,9 +216,9 @@ test('nextStep goldens', () => {
   busy.plan = {
     summary: 'A plan.',
     weeks: [
-      { focus: 'Accounting', sessions: [], questions: [planned[0]] },
-      { focus: 'Valuation', sessions: [s0.id], questions: planned.slice(1) },
-      { focus: 'Review', sessions: [], questions: [] },
+      { focus: 'Accounting', sessions: [], questions: [planned[0]], mocks: [] },
+      { focus: 'Valuation', sessions: [s0.id], questions: planned.slice(1), mocks: ['technical'] },
+      { focus: 'Review', sessions: [], questions: [], mocks: ['final'] },
     ],
     role,
     interviewDate: date,
@@ -230,25 +242,23 @@ test('nextStep goldens', () => {
     { lesson: 'not-a-session', concepts: ['Four'] },
     { lesson: taught[20].id, concepts: ['Five', 'Six'] },
   ]
-  const { steps } = run('busy', role, 'focused', { interviewDate: date, bank: 'Lazard', weeklyGoal: 30 }, busy, weak)
-  expect(steps.map((s) => s.id).slice(0, 3)).toEqual([`study:${s0.id}`, 'mock:mock-a', 'placement'])
+  run('busy', role, { interviewDate: date, bank: 'Lazard', weeklyGoal: 30 }, busy)
 
   // The mock interview newer than the session; the test not started; the plan's next item a session.
   const later = structuredClone(busy)
   later.mocks['mock-a'].updatedAt = tick()
   later.placement = { role, items, startedAt: tick(), byRules: 0 }
   later.plan!.weeks = [
-    { focus: 'Study', sessions: [s1.id], questions: [] },
-    { focus: 'Valuation', sessions: [s0.id], questions: planned },
+    { focus: 'Study', sessions: [s1.id], questions: [], mocks: [] },
+    { focus: 'Valuation', sessions: [s0.id], questions: planned, mocks: [] },
   ]
-  const second = run('mock first', role, 'focused', { interviewDate: date, bank: '', weeklyGoal: 20 }, later, weak)
-  expect(second.steps.map((s) => s.id).slice(0, 4)).toEqual(['mock:mock-a', `study:${s0.id}`, 'placement', `plan:${s1.id}`])
+  run('mock first', role, { interviewDate: date, bank: '', weeklyGoal: 20 }, later)
 
   // A test finished, or for another role; a date tomorrow ("day").
   const finished = structuredClone(later)
   finished.placement = { role, items, startedAt, finishedAt: tick(), byRules: 2 }
-  run('test finished', role, 'focused', { interviewDate: addDays(1), bank: '', weeklyGoal: 20 }, finished)
-  run('test other role', ROLES[0], 'comprehensive', { interviewDate: addDays(1), bank: '', weeklyGoal: 20 }, finished)
+  run('test finished', role, { interviewDate: addDays(1), bank: '', weeklyGoal: 20 }, finished)
+  run('test other role', ROLES[0], { interviewDate: addDays(1), bank: '', weeklyGoal: 20 }, finished)
 
   // Every topic's next step, at Comprehensive depth: by topic, nothing, some always- or usually-asked
   // ones, some under 5, only 5–7, all 8 (the average short), all 10 with the sometimes-asked ones
@@ -259,12 +269,11 @@ test('nextStep goldens', () => {
   step = 997
   n = 0
   for (const role of ROLES) {
-    const card = reportCard(role as never, 'comprehensive', {})
+    const card = readiness(role as never, empty()).card
     const ladder = empty()
     const entries: [string, ReturnType<typeof drill>][] = []
     card.topics.forEach((t, i) => {
       const core = t.untested
-      const extra = t.extraUntested
       const set = (xs: typeof core, score: (j: number) => number) =>
         xs.forEach((x, j) => entries.push([x.id, drill(score(j))]))
       switch (i % 7) {
@@ -273,12 +282,23 @@ test('nextStep goldens', () => {
         case 3: set(core, (j) => (j % 2 ? 6 : 10)); break
         case 4: set(core, () => 8); break
         case 5: set(core, () => 10); break
-        case 6: set(core, () => 10); set(extra, () => 10); break
+        case 6: set(core, () => 10); break
       }
     })
     ladder.drills = sorted(entries)
-    run(`ladder ${role}`, role, 'comprehensive', noGoals, ladder)
-    run(`ladder focused ${role}`, role, 'focused', noGoals, ladder)
+    run(`ladder ${role}`, role, noGoals, ladder)
+    // The same, with the Behavioral milestones' questions nailed: Your Story done, then the stories
+    // too, so Up next is on a later stage (Core, Depth, Behavioral Stories, Mock Interviews).
+    const milestones = readiness(role as never, empty()).behavioral.milestones
+    const nailed = (groups: string[]) =>
+      milestones
+        .filter((m) => m.number && groups.includes(m.group))
+        .map((m) => [questionByNumber(m.number!)!.id, drill(10)] as [string, ReturnType<typeof drill>])
+    for (const [label, groups] of [['story', ['story']], ['all behavioral', ['story', 'stories', 'piece']]] as const)
+      run(`ladder ${label} ${role}`, role, noGoals, {
+        ...ladder,
+        drills: sorted([...entries.filter(([id]) => !nailed(groups).some(([n]) => n === id)), ...nailed(groups)]),
+      })
   }
 
   // The FNV hash of the cache key, over code points (an astral one keeps its high surrogate).

@@ -7,14 +7,14 @@ import type { PointResult, Verdict } from '@/data/drill'
 import { conceptsOf } from '@/data/focus'
 import { selectTest } from '@/data/placement'
 import type { PlanRequest } from '@/data/planSchema'
-import type { Attempt, DrillRecord, Placement, StudyPlan } from '@/data/progress'
+import type { Attempt, DrillRecord, MockInterview, Placement, StudyPlan } from '@/data/progress'
 import { questionById } from '@/data/questions'
 import { yourListFlat } from '@/data/relevance'
 import {
   buildPlan,
   formatDay,
-  nextPlanItem,
   planRequest,
+  planStale,
   planWeek,
   rulePlan,
   weekItems,
@@ -72,7 +72,7 @@ const scenario = (seed: number) => {
     drills[id] = { verdict, at, attempts: [...(was?.attempts ?? []), attempt].slice(-6) }
   }
   // Practice before the test, on the role's list.
-  const list = yourListFlat(role, 'focused')
+  const list = yourListFlat(role)
   const missRate = r() * 0.7
   for (let n = 0; n < Math.floor(r() * 40); n++) drill(pick(list).id, tick(), missRate)
   const items = selectTest(role, drills)
@@ -92,12 +92,38 @@ const scenario = (seed: number) => {
     sessions[lesson] ??= {}
     sessions[lesson][pick(concepts)] = { status: r() < 0.5 ? 'understood' : 'shaky', at: tick() }
   }
+  // Some seeds have finished mocks (planRequest asks for the kinds not yet passed): a behavioral
+  // one passed, or a technical one that fell short.
+  const mocks: Record<string, MockInterview> = {}
+  if (seed % 3 === 0 || seed % 5 === 0) {
+    const technical = seed % 5 === 0
+    mocks.m1 = {
+      id: 'm1',
+      role,
+      setup: { mix: technical ? 'technical' : 'behavioral', topics: [], source: 'all', difficulty: 'adaptive', length: 'interview' },
+      startedAt: T0,
+      updatedAt: tick(),
+      done: true,
+      target: 'medium',
+      rounds: [
+        {
+          turns: [],
+          answers: Array.from({ length: 5 }, (_, i) => ({
+            number: 'ACC-1',
+            asked: 'Q',
+            score: technical ? 4 : 8 + (i % 2),
+            takeaway: '',
+          })),
+        },
+      ],
+    }
+  }
   const goals = {
     interviewDate: addDays(AHEAD[seed % AHEAD.length]),
     bank: pick(['', 'Goldman Sachs', 'Lazard']),
     weeklyGoal: pick([10, 20, 30, 50]),
   }
-  return { r, pick, tick, role, drills, sessions, placement, goals, drill }
+  return { r, pick, tick, role, drills, sessions, placement, mocks, goals, drill }
 }
 
 // buildPlan with fetch answering `reply` (or failing), what it returns minus createdAt.
@@ -123,6 +149,7 @@ test('plan goldens', async () => {
       drills: s.drills,
       sessions: s.sessions,
       placement: s.placement,
+      mocks: s.mocks,
     } as Parameters<typeof planRequest>[2]
     const request = planRequest(s.role, s.goals, progress, TODAY)
     const rules = rulePlan(request)
@@ -163,7 +190,7 @@ test('plan goldens', async () => {
     for (const w of plan.weeks) {
       for (const n of w.questions) {
         const x = request.questions.find((q) => q.number === n)
-        const id = x && yourListFlat(s.role, 'focused').find((q) => q.number === n)?.id
+        const id = x && yourListFlat(s.role).find((q) => q.number === n)?.id
         if (id && r() < 0.4) {
           const at = createdAt + 1 + Math.floor(r() * 1000)
           const was = later.drills[id]
@@ -193,7 +220,7 @@ test('plan goldens', async () => {
     // own time zone.
     const next = [-3, 0, 6, 7, 13, 20, 40, 90].map((days) => {
       const now = new Date(2026, 9, 15 + days, 12).getTime()
-      return { days, week: planWeek(plan, now), next: nextPlanItem(plan, laterProgress, now) }
+      return { days, week: planWeek(plan, now) }
     })
     scenarios.push({
       role: s.role,
@@ -207,6 +234,8 @@ test('plan goldens', async () => {
       createdAt,
       changed,
       weekItems: plan.weeks.map((_, i) => weekItems(plan, i, laterProgress)),
+      // Whether the plan lists a question no longer on the role's path.
+      stale: planStale(plan, s.role),
       next,
     })
   }
@@ -214,7 +243,7 @@ test('plan goldens', async () => {
   // Requests made up to reach each branch: one week with too many to fit (more than 50 a week),
   // exactly one left out (singular), many sessions (more than 2 a week), nothing to do.
   const base = scenarios.find((x) => x.role === 'Investment Banking')!.request
-  const always = base.questions.filter((q) => q.tier === 'always' && !q.test)
+  const always = base.questions.filter((q) => q.stage === 'core' && !q.test)
   const session = (i: number) => ({
     id: lessons[i],
     title: `Session ${i}`,
@@ -238,11 +267,11 @@ test('plan goldens', async () => {
     ],
     [
       'nothing to do',
-      { ...base, interviewDate: addDays(15), questions: [], sessions: [], topics: [] },
+      { ...base, interviewDate: addDays(15), questions: [], sessions: [], topics: [], mocks: [] },
     ],
     [
       'one session',
-      { ...base, interviewDate: addDays(15), questions: [], sessions: [session(3)], topics: [] },
+      { ...base, interviewDate: addDays(15), questions: [], sessions: [session(3)], topics: [], mocks: [] },
     ],
     [
       'missed and tested',

@@ -13,9 +13,12 @@ import {
 } from '@/data/curriculum'
 import * as Drill from '@/data/drill'
 import {
+  PLAN_MOCKS,
+  PLAN_STAGES,
   WEEKLY_GOALS,
   checkPlan,
   checkRequest,
+  weekQuestions,
   weeksUntil,
   type PlanRequest,
 } from '@/data/planSchema'
@@ -174,25 +177,12 @@ test('sessions and curriculum goldens', async () => {
       const f = Sessions.findLesson(id)
       return { id, found: f && { chapter: f.chapter, section: f.section.id } }
     }),
-    titleFromTopic: topics.map((topic) => ({ topic, title: Sessions.titleFromTopic(topic) })),
-    customSessions: topics.map((topic) => {
-      const s = Sessions.newCustomSession(topic, 'Accounting')
-      const opened = Sessions.openSession({ kind: 'custom', session: s, fresh: true })
-      return {
-        topic,
-        title: s.title,
-        trimmed: s.topic,
-        plan: opened.plan,
-        messages: opened.messages.map((m) => [m.from, m.text]),
-      }
-    }),
     openLesson: [...every(lessons, 4).map((l) => l.lesson.id), 'acc-fsa-1', 'nope'].map(
       (lessonId) => {
         const o = Sessions.openSession({ kind: 'lesson', lessonId })
         return { lessonId, title: o.title, messages: o.messages.map((m) => [m.from, m.text]) }
       },
     ),
-    coachReply: Array.from({ length: 9 }, (_, i) => Sessions.coachReply(i)),
   })
   await out('wave1-curriculum.json', {
     chapters: CHAPTERS.map((c) => ({
@@ -267,11 +257,13 @@ test('plan schema goldens', async () => {
     questions: sample.map((x, i) => ({
       number: x.number,
       topic: CHAPTERS[i % CHAPTERS.length],
-      tier: i % 3 === 0 ? 'usually' : 'always',
+      // Mostly core and depth, a few Your Story (story) and Behavioral Stories (stories)
+      stage: i % 11 === 0 ? 'story' : i % 13 === 0 ? 'stories' : i % 3 === 0 ? 'depth' : 'core',
       difficulty: x.difficulty,
       test: i % 5 === 0 ? 'wrong' : null,
       score: i % 4 === 0 ? i % 11 : null,
     })),
+    mocks: [...PLAN_MOCKS],
     sessions: every(lessons, 10).map((l) => ({
       id: l.lesson.id,
       title: l.lesson.title,
@@ -336,21 +328,35 @@ test('plan schema goldens', async () => {
     ['no questions', r((x) => (x.questions = []))],
   ]
   const ids = (n: number, from = 0) => base.questions.slice(from, from + n).map((q) => q.number)
-  const first = base.questions.filter((q) => q.tier === 'always' || q.test).map((q) => q.number)
-  const later = base.questions.filter((q) => !(q.tier === 'always' || q.test)).map((q) => q.number)
-  const week = (questions: string[], sessions: string[] = [], focus = 'Core topics') => ({
-    focus,
-    sessions,
-    questions,
-  })
+  // Your Story first (weeks 1 and 2 only), then core and missed questions, then the rest.
+  const story = base.questions.filter((q) => q.stage === 'story').map((q) => q.number)
+  const first = base.questions
+    .filter((q) => q.stage !== 'story' && (q.stage === 'core' || q.test))
+    .map((q) => q.number)
+  const later = base.questions
+    .filter((q) => q.stage !== 'story' && !(q.stage === 'core' || q.test))
+    .map((q) => q.number)
+  const week = (
+    questions: string[],
+    sessions: string[] = [],
+    focus = 'Core topics',
+    mocks: string[] = [],
+  ) => ({ focus, sessions, questions, mocks })
   const n = weeksUntil(base.today, base.interviewDate)
   const weeks = (fill: (i: number) => ReturnType<typeof week>) =>
     Array.from({ length: n }, (_, i) => fill(i))
-  const ordered = [...first, ...later]
+  const ordered = [...story, ...first, ...later]
+  const cap = weekQuestions(base.weeklyGoal)
   const good = {
     summary: 'A plan.',
     weeks: weeks((i) =>
-      week(ordered.slice(i * 5, i * 5 + 5), i === 0 ? [base.sessions[0].id] : []),
+      week(
+        ordered.slice(i * 5, i * 5 + 5),
+        i === 0 ? [base.sessions[0].id] : [],
+        'Core topics',
+        // The final round in the last week; the other two after the questions they follow
+        i === n - 1 ? ['behavioral', 'technical', 'final'] : [],
+      ),
     ),
   }
   const plans: [string, unknown][] = [
@@ -381,20 +387,61 @@ test('plan schema goldens', async () => {
     ['duplicate', { ...good, weeks: [week([ordered[0], ordered[0]]), ...good.weeks.slice(1)] }],
     ['duplicate across weeks', { ...good, weeks: weeks(() => week([ordered[0]])) }],
     [
-      '11 in a week',
-      { ...good, weeks: [week(ordered.slice(0, 11)), ...weeks(() => week([])).slice(1)] },
+      'goal plus one in a week',
+      { ...good, weeks: [week(ordered.slice(0, cap + 1)), ...weeks(() => week([])).slice(1)] },
     ],
     [
-      '10 in a week',
-      { ...good, weeks: [week(ordered.slice(0, 10)), ...weeks(() => week([])).slice(1)] },
+      'goal less 2 in a week',
+      { ...good, weeks: [week(ordered.slice(0, cap)), ...weeks(() => week([])).slice(1)] },
     ],
     [
-      'usually first',
+      'three sessions in a week',
+      {
+        ...good,
+        weeks: [
+          week([], base.sessions.slice(0, 3).map((x) => x.id)),
+          ...weeks(() => week([])).slice(1),
+        ],
+      },
+    ],
+    [
+      'depth first',
       { ...good, weeks: weeks((i) => week(i === 0 ? [later[0]] : i === 1 ? [first[0]] : [])) },
     ],
     [
       'same week mixed',
       { ...good, weeks: weeks((i) => week(i === 0 ? [later[0], first[0]] : [])) },
+    ],
+    [
+      'story in week 2',
+      { ...good, weeks: weeks((i) => week(i === 0 ? [first[0]] : i === 1 ? [story[1]] : [])) },
+    ],
+    [
+      'story in week 3',
+      { ...good, weeks: weeks((i) => week(i === 0 ? [first[0]] : i === 2 ? [story[1]] : [])) },
+    ],
+    ['mocks missing', { ...good, weeks: good.weeks.map(({ mocks: _, ...w }) => w) }],
+    ['unknown mock', { ...good, weeks: weeks((i) => week([], [], 'x', i === 0 ? ['oral'] : [])) }],
+    [
+      'duplicate mock',
+      { ...good, weeks: weeks((i) => week([], [], 'x', i < 2 ? ['technical'] : [])) },
+    ],
+    [
+      'final before the last week',
+      { ...good, weeks: weeks((i) => week([], [], 'x', i === 0 ? ['final'] : [])) },
+    ],
+    [
+      'technical mock before the last core question',
+      {
+        ...good,
+        weeks: weeks((i) =>
+          week(i === 0 ? [first[0]] : i === 1 ? [first.find((x) => x !== first[0])!] : [], [], 'x', i === 0 ? ['technical'] : []),
+        ),
+      },
+    ],
+    [
+      'mock only',
+      { ...good, weeks: weeks((i) => week([], [], 'x', i === n - 1 ? ['final'] : [])) },
     ],
     ['nothing to do', { ...good, weeks: weeks(() => week([])) }],
     ['sessions only', { ...good, weeks: weeks((i) => week([], i ? [] : [base.sessions[1].id])) }],
@@ -421,6 +468,8 @@ test('plan schema goldens', async () => {
   ]
   await out('wave1-planschema.json', {
     WEEKLY_GOALS,
+    PLAN_STAGES,
+    PLAN_MOCKS,
     weeksUntil: datePairs.map(([a, b]) => [a, b, weeksUntil(a, b)]),
     request: base,
     // Each request as the fields it changes in `request`.

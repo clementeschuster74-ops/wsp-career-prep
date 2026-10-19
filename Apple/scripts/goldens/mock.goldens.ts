@@ -5,6 +5,8 @@ import { CHAPTERS, ROLES } from '@/data/curriculum'
 import type { PointResult, Verdict } from '@/data/drill'
 import { conceptsOf } from '@/data/focus'
 import {
+  FORMATS,
+  answerSeconds,
   average,
   interviewPool,
   lengthLabel,
@@ -15,11 +17,11 @@ import {
   roundOpening,
   setupLine,
   setupSentence,
-  setupTitle,
   shapeOf,
   sourceQuestions,
   startTarget,
   type Difficulty,
+  type Format,
   type Length,
   type Mix,
   type MockSetup,
@@ -108,13 +110,28 @@ test('mock goldens', () => {
               words.push({
                 setup,
                 role,
-                title: setupTitle(setup, role),
                 line: setupLine(setup),
                 sentence: setupSentence(setup, role),
                 length: lengthLabel(setup),
                 shape: shapeOf(setup),
               })
             }
+  // The formats (a Coffee chat, a Resume story) name themselves and have their own script, opening
+  // and answer clock.
+  const formats: Format[] = ['coffee-chat', 'resume-story']
+  for (const format of formats)
+    for (const role of ROLES) {
+      const setup = { mix: 'behavioral', topics: [], source: 'all', difficulty: 'standard', length: 'quick', format } as MockSetup
+      words.push({
+        setup,
+        role,
+        line: setupLine(setup),
+        sentence: setupSentence(setup, role),
+        length: lengthLabel(setup),
+        shape: shapeOf(setup),
+        seconds: answerSeconds(setup),
+      })
+    }
 
   // Every source's questions, for every role and list, on every topic and on some.
   const sources: unknown[] = []
@@ -234,6 +251,36 @@ test('mock goldens', () => {
       next: next ? index.get(next.question.id)! : null,
     })
   }
+
+  // A format asks its script in order (no pool, no random), after however many it has asked.
+  for (const format of formats)
+    for (let asked = 0; asked <= FORMATS[format].script.length; asked++) {
+      const role = ROLES[asked % ROLES.length]
+      const setup: MockSetup = { mix: 'behavioral', topics: [], source: 'all', difficulty: 'standard', length: 'quick', format }
+      const m: MockInterview = {
+        id: `golden-${format}-${asked}`,
+        role,
+        setup,
+        startedAt: 1_700_000_000_000,
+        updatedAt: 1_700_000_000_000,
+        done: false,
+        target: 'medium',
+        rounds: [
+          {
+            turns: [{ from: 'coach', text: roundOpening({ setup }, 0) }],
+            answers: FORMATS[format].script.slice(0, asked).map((number) => ({ number, asked: 'Q', score: 8, takeaway: '' })),
+          },
+        ],
+      }
+      const next = nextQuestion(m, role, LISTS[0])
+      interviews.push({
+        mock: m,
+        list: 0,
+        seed: 0,
+        opening: [roundOpening(m, 0)],
+        next: next ? index.get(next.question.id)! : null,
+      })
+    }
 
   const targets = DIFFICULTIES.flatMap((d) =>
     TARGETS.flatMap((current) =>
