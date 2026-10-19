@@ -1048,7 +1048,7 @@ struct DrillPanel: View {
             // for would have been (the not-connected state reads its own heading).
             .onChange(of: model.studyFailed || model.studyUnavailable) { _, shown in
                 guard shown else { return }
-                if model.studyFailed { FailedReplyRow.announce(failure: CoachAPI.Failure.other.message) }
+                if model.studyFailed { FailedReplyRow.announce(failure: Sessions.TUTOR_OFFLINE) }
                 withAnimation(Motion.resolved(Motion.navigation, reduceMotion: reduceMotion)) {
                     proxy.scrollTo(End.id, anchor: .bottom)
                 }
@@ -1078,7 +1078,7 @@ struct DrillPanel: View {
                 row(message)
             }
             if model.studyFailed {
-                FailedReplyRow(failure: CoachAPI.Failure.other.message) { _ = model.retryStudy() }
+                FailedReplyRow(failure: Sessions.TUTOR_OFFLINE) { _ = model.retryStudy() }
             }
             if model.studyUnavailable {
                 CoachNotConnected(held: nil) { _ = model.becomeStudy() }
