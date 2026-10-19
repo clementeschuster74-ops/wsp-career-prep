@@ -49,9 +49,9 @@ struct MockTests {
         let catalog = try await ContentStore.shared.content()
         let listed = Mock.sourceQuestions(.all, Self.ib, Self.empty, in: catalog)
         #expect(listed.count > 100)
-        #expect(listed.allSatisfy { Relevance.tierOf(Self.ib, "focused", $0, in: catalog) != .other })
+        #expect(listed.allSatisfy { Relevance.tierOf(Self.ib, $0, in: catalog) != .other })
         let notTried = Mock.sourceQuestions(.notTried, Self.ib, Self.empty, in: catalog)
-        #expect(notTried.count == listed.filter { Relevance.tierOf(Self.ib, "focused", $0, in: catalog) == .always }.count)
+        #expect(notTried.count == listed.filter { Relevance.tierOf(Self.ib, $0, in: catalog) == .always }.count)
 
         // A topic with a short list for the role tops up from the rest of the bank
         var short = Mock.DEFAULT_SETUP

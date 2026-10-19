@@ -3,8 +3,7 @@ import Testing
 @testable import WSPPrep
 
 /// src/data/sessions.ts has no web test, so these pin the web code's own outputs on the bundled
-/// curriculum (run through vitest when this was written). Message and custom-session ids come from
-/// launch-wide counters, so only their shape and uniqueness are checked.
+/// curriculum (run through vitest when this was written).
 struct SessionsTests {
     @Test func matchingLessonsMatchesTheWeb() async throws {
         let catalog = try await ContentStore.shared.content()
@@ -34,63 +33,20 @@ struct SessionsTests {
         #expect(Sessions.findLesson("nope", in: catalog) == nil)
     }
 
-    @Test func titleFromTopicMatchesTheWeb() {
-        let cases: [(String, String)] = [
-            ("  why is EBITDA used???  ", "Why is EBITDA used"),
-            ("what is a DCF.", "What is a DCF"),
-            ("é", "É"),
-            ("hello?!.", "Hello"),
-            ("?", ""),
-            (String(repeating: "a", count: 80), "A" + String(repeating: "a", count: 66) + "…"),
-            (String(repeating: "word ", count: 20), "Word word word word word word word word word word word word word wo…"),
-            ("ß test", "SS test"),
-            ("\u{10428}x", "\u{10428}x"),
-            (String(repeating: "x", count: 66) + "   yyyyyy", "X" + String(repeating: "x", count: 65) + "…"),
-        ]
-        for (topic, title) in cases {
-            #expect(Sessions.titleFromTopic(topic) == title, "\(topic)")
-        }
-    }
-
-    @Test func customSessionAndPlanMatchTheWeb() async throws {
-        let catalog = try await ContentStore.shared.content()
-        let a = Sessions.newCustomSession("  how do deferred taxes work with depreciation?  ", "Accounting")
-        let b = Sessions.newCustomSession("DCF", "Valuation")
-        #expect(a.id.hasPrefix("custom-") && b.id.hasPrefix("custom-") && a.id != b.id)
-        #expect(a.title == "How do deferred taxes work with depreciation")
-        #expect(a.topic == "how do deferred taxes work with depreciation?")
-        #expect(a.chapter == "Accounting")
-
-        let plan = Sessions.planFor(a, in: catalog)
-        #expect(plan.title == a.title)
-        #expect(plan.steps == [
-            "Pin down the core idea behind your question",
-            "Work through a concrete example together",
-            "Apply it to a real-world scenario and check your understanding",
-        ])
-        #expect(plan.related == [
-            .init(lessonId: "acc-adv-1", title: "Taxes: DTLs, DTAs & NOLs", section: "Advanced Accounting"),
-            .init(lessonId: "ma-ad-5", title: "Taxes in M&A", section: "Accretion/Dilution Modeling"),
-        ])
-
-        let opening = Sessions.openSession(.custom(session: a, fresh: true), in: catalog)
-        #expect(opening.title == a.title)
-        #expect(opening.plan == plan)
-        #expect(opening.messages.map(\.from) == [.coach])
-        #expect(opening.messages.map(\.text) == [
-            "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you.",
-        ])
-    }
-
     @Test func aLessonOpensWithNoScriptedLines() async throws {
         let catalog = try await ContentStore.shared.content()
         let generic = Sessions.openSession(.lesson(lessonId: "acc-fs-1"), in: catalog)
-        #expect(generic == Sessions.Opening(title: "The Three Financial Statements", messages: [], plan: nil))
+        #expect(generic == Sessions.Opening(title: "The Three Financial Statements", messages: []))
         // The web seeds a student line here; natively the tutor writes the opening (owner decision 28)
         let seeded = Sessions.openSession(.lesson(lessonId: "acc-fsa-1"), in: catalog)
-        #expect(seeded == Sessions.Opening(title: "Margins, EBITDA & Non-Recurring Items", messages: [], plan: nil))
+        #expect(seeded == Sessions.Opening(title: "Margins, EBITDA & Non-Recurring Items", messages: []))
 
         let missing = Sessions.openSession(.lesson(lessonId: "nope"), in: catalog)
-        #expect(missing == Sessions.Opening(title: "", messages: [], plan: nil))
+        #expect(missing == Sessions.Opening(title: "", messages: []))
+    }
+
+    /// The tutor's reply when the AI can't be reached: said plainly, never a stock reply.
+    @Test func tutorOfflineIsTheWebs() {
+        #expect(Sessions.TUTOR_OFFLINE == "I can't reach the AI tutor right now, so I can't respond to that yet. Send it again in a moment.")
     }
 }

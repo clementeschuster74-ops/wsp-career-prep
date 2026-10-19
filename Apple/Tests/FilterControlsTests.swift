@@ -40,8 +40,31 @@ struct FilterControlsTests {
 
     @Test func goldensCoverNoneOneAndManyChips() throws {
         let cases = try Self.golden().cases
-        #expect(cases.count == 8)
+        #expect(cases.count == 9)
         #expect(cases.contains { $0.chips.isEmpty } && cases.contains { $0.chips.count == 1 } && cases.contains { $0.chips.count > 1 })
+    }
+
+    /// The Frequency and Score options are the bank's tiers and bands, in the web's words. (The
+    /// golden's `multi` facets, several values picked at once, are the Questions rebuild's.)
+    @Test func facetOptionsAreTheBanksTiersAndBands() throws {
+        struct Facets: Decodable {
+            struct Option: Decodable, Equatable {
+                let id: String
+                let label: String
+            }
+            struct Facet: Decodable {
+                let key: String
+                let options: [Option]
+            }
+            struct Case: Decodable { let facets: [Facet]? }
+            let cases: [Case]
+        }
+        let facets = try MetaOrderGoldens.load(Facets.self, "filter-controls").cases.flatMap { $0.facets ?? [] }
+        let tiers = QuestionMeta.LIST_TIERS.map { Facets.Option(id: $0.id.rawValue, label: $0.label) }
+        let scores = QuestionMeta.SCORE_BANDS.map { Facets.Option(id: $0.id.rawValue, label: $0.label) }
+        #expect(facets.contains { $0.key == "tiers" } && facets.contains { $0.key == "scores" })
+        for f in facets where f.key == "tiers" { #expect(f.options == tiers) }
+        for f in facets where f.key == "scores" { #expect(f.options == scores) }
     }
 
     @Test func buttonChipsAndClearLink() throws {

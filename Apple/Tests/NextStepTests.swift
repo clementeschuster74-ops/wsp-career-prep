@@ -5,7 +5,7 @@ import Testing
 /// NextStep (src/data/nextStep.ts) against the web code's outputs (next-step.json, written by
 /// Apple/scripts/goldens/next-step.goldens.ts) and src/data/nextStep.test.ts: every rule step, each
 /// topic's next step, the learner summary and the request body for the same progress, weak spots,
-/// goals, role, depth and time the web was given; the cache key's hash; and the AI pick's checks and
+/// goals, role and time the web was given; the cache key's hash; and the AI pick's checks and
 /// cache against a scripted gateway. The goldens are dated at noon UTC, so local days match in most
 /// time zones.
 struct NextStepTests {
@@ -27,7 +27,6 @@ struct NextStepTests {
         struct Case: Decodable {
             let name: String
             let role: String
-            let depth: String
             let goals: Goals
             let now: Double
             let weak: [Weak]
@@ -58,7 +57,7 @@ struct NextStepTests {
         for c in golden.cases {
             let goals = GoalsStore.Goals(interviewDate: c.goals.interviewDate, bank: c.goals.bank, weeklyGoal: c.goals.weeklyGoal)
             let weak = c.weak.map { WeakLessons.Entry(lesson: $0.lesson, concepts: $0.concepts) }
-            let card = Readiness.reportCard(c.role, c.depth, c.progress.drills, in: catalog)
+            let card = Readiness.reportCard(c.role, c.progress.drills, in: catalog)
             let steps = NextStep.nextSteps(card, c.progress, c.role, goals, weak, now: c.now, in: catalog)
             #expect(steps == c.steps.map { var s = $0; s.detail = Self.fixed(s.detail); return s }, "\(c.name)")
             let learner = NextStep.learnerSummary(card, c.progress, c.role, goals, weak, now: c.now, in: catalog)
@@ -97,7 +96,7 @@ struct NextStepTests {
         let catalog = try await ContentStore.shared.content()
         let golden = try Self.golden()
         let byName = Dictionary(uniqueKeysWithValues: golden.cases.map { ($0.name, $0) })
-        let fresh = try #require(byName["new Investment Banking focused"])
+        let fresh = try #require(byName["new Investment Banking"])
         let first = try #require(fresh.steps.first)
         #expect(first.id.hasPrefix("topic:"))
         #expect(first.action.label == "Start drill")
@@ -121,7 +120,7 @@ struct NextStepTests {
         for (name, span) in ["date in 0": "today's interview", "date in 1": "the day to your interview", "date in 30": "the 30 days to your interview"] {
             let c = try #require(golden.cases.first { $0.name == name })
             let goals = GoalsStore.Goals(interviewDate: c.goals.interviewDate, bank: c.goals.bank, weeklyGoal: c.goals.weeklyGoal)
-            let card = Readiness.reportCard(c.role, c.depth, c.progress.drills, in: catalog)
+            let card = Readiness.reportCard(c.role, c.progress.drills, in: catalog)
             let weak = c.weak.map { WeakLessons.Entry(lesson: $0.lesson, concepts: $0.concepts) }
             let steps = NextStep.nextSteps(card, c.progress, c.role, goals, weak, now: c.now, in: catalog)
             let detail = try #require(steps.first { $0.id == "placement" }?.detail)
@@ -141,7 +140,7 @@ struct NextStepTests {
             attempts: [Progress.Attempt(at: 2_000, verdict: .almost, points: [.hit, .missed], helped: nil, wording: nil, takeaway: nil)]
         )
         let role = "Investment Banking"
-        let card = Readiness.reportCard(role, "focused", progress.drills, in: catalog)
+        let card = Readiness.reportCard(role, progress.drills, in: catalog)
         let s = NextStep.learnerSummary(card, progress, role, GoalsStore.DEFAULT, now: 3_000, in: catalog)
         #expect(s.recent.map(\.did) == ["answered \(number) (Accounting), scored 5/10", "starred \(number)"])
         #expect(s.role == role)
@@ -188,7 +187,7 @@ struct NextStepTests {
 
     private static func steps() async throws -> [NextStep.Step] {
         let catalog = try await ContentStore.shared.content()
-        let card = Readiness.reportCard("Investment Banking", "focused", [:], in: catalog)
+        let card = Readiness.reportCard("Investment Banking", [:], in: catalog)
         return NextStep.nextSteps(card, Progress.State(), "Investment Banking", GoalsStore.DEFAULT, in: catalog)
     }
 

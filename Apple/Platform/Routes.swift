@@ -131,7 +131,13 @@ enum Routes {
         )
         view.q = params.get("q") ?? ""
         view.difficulties = pick(params.get("difficulty"), QuestionMeta.DIFFICULTIES.map(\.id))
-        view.scores = pick(params.get("score"), QuestionMeta.SCORE_BANDS.map(\.id))
+        // Older links name number ranges; each goes to the band holding most of it.
+        view.scores = pick(
+            params.get("score").map {
+                replacingFirst($0.replacingOccurrences(of: "0-4", with: "shaky").replacingOccurrences(of: "5-7", with: "shaky"), "8-10", with: "almost")
+            },
+            QuestionMeta.SCORE_BANDS.map(\.id)
+        )
         view.tags = pick(params.get("tag"), QuestionMeta.TAGS.map(\.id), max: .max)
         view.starred = params.get("starred") == "1"
         view.concept = params.get("concept")

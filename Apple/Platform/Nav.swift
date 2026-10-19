@@ -40,7 +40,7 @@ extension Page {
 
     var blurb: String {
         switch self {
-        case .progress: "What to do next, how much you practice, and how ready you are for your role."
+        case .progress: "Your path to ready: what to do next, your level and your practice streak."
         case .questions: "Browse and study technical interview questions and answers by topic."
         case .coach: "Work through a topic with a coach who asks questions, pushes on weak spots, and explains when you're stuck."
         case .resume: "Create, refine, and export your recruiting resume."

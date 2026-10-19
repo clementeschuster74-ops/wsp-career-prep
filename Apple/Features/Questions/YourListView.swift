@@ -4,8 +4,7 @@ import SwiftUI
 //
 // YourListView: the Question Bank's default view, the questions that matter most for the role, as
 // one list in the order and filters the caller already applied (the bank's sort, by topic then
-// number by default). Each row says how often it's asked (its tier for the role at the current
-// depth). A study set and My questions show their questions the same way, labeled with their name.
+// number by default). Each row says how often it's asked (its tier for the role). A study set and My questions show their questions the same way, labeled with their name.
 // One continuous list, no pages (Q-29): the caller passes every question, not a page.
 //
 // iPhone presentation (web at 375 px): nothing moved. The web's phone list is already one column of
