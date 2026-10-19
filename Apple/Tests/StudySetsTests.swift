@@ -32,7 +32,9 @@ struct StudySetsTests {
     }
 
     static func model(_ transport: @escaping APIClient.Transport, gateway: URL? = gateway) -> AISetModel {
-        AISetModel(transport: transport, baseURL: { gateway }, ownerKey: { _ in nil })
+        AISetModel(
+            transport: transport, baseURL: { gateway }, ownerKey: { _ in nil },
+            catalogVersion: { "sha256:" + String(repeating: "a", count: 64) })
     }
 
     static func id(_ number: String, _ catalog: Catalog) throws -> String {

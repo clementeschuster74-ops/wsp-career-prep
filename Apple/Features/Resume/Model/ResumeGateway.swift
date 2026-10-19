@@ -26,6 +26,7 @@ struct ResumeGateway: Sendable {
 
     var base: @Sendable () -> URL? = { GatewaySettings.baseURL }
     var ownerKey: @Sendable (URL) -> String? = { OwnerKey.read(for: $0) }
+    var login: @Sendable (URL) -> String? = { GatewayLogin.authorization(for: $0) }
     var transport: Transport = APIClient.live
 
     /// The web's text for a reply it can't read, and for a gateway it can't reach.
@@ -85,8 +86,8 @@ struct ResumeGateway: Sendable {
         if body != nil { request.setValue("application/json", forHTTPHeaderField: "Content-Type") }
         let seconds = Double(timeout.components.seconds) + Double(timeout.components.attoseconds) / 1e18
         request.timeoutInterval = max(seconds, 1)
-        let lookup = ownerKey
-        let (owned, refuses) = APIClient.withOwnerKey(request, gateway: gateway) { lookup(gateway) }
+        let lookup = ownerKey, signIn = login
+        let (owned, refuses) = APIClient.withOwnerKey(request, gateway: gateway, login: signIn) { lookup(gateway) }
         let transport = self.transport
 
         let reply: (Data, HTTPURLResponse)? = await withTaskGroup(of: (Data, HTTPURLResponse)?.self) { group in
