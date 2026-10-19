@@ -61,10 +61,10 @@ import SwiftUI
 //   editor moving between Resume Builder and Networking swaps that page in place, without leaving
 //   Explore. Explore reopens on the page left open there after another tab; tapping its tab while
 //   it shows returns to its list.
-// - The Progress "…" menu is the Progress bar's item. The Demo flask is deferred (owner sign-off on
+// - The Home "…" menu is Home's bar item. The Demo flask is deferred (owner sign-off on
 //   demo data).
-// - Progress is Home (clemente's mockup, owner question H1), with the large title "Home": no
-//   wordmark in its bar, since Apple's guidelines say not to title a screen with the app's name.
+// - Home (HomeView, clemente's mockup, owner question H1) has its title "Home" hidden: no wordmark
+//   in its bar, since Apple's guidelines say not to title a screen with the app's name.
 // - Focus screens (the question page, the Chat, a study session, mock setup, and a mock interview
 //   or the placement test while it runs) hide the tab bar, as the web at 375 px shows no menu bar
 //   there; their own bottom bar is the only one. A mock's Results and the placement results keep
@@ -129,6 +129,8 @@ struct AppShell: View {
             }
         }
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        // The achievements earned while the app shows: one toast for any batch (BadgeWatcher.swift).
+        .badgeToasts(active: welcome == false)
         .onChange(of: router.page, initial: true) { _, page in visited.insert(page) }
         .onChange(of: isRegularWidth) { _, regular in
             if regular { sidebarShown = true }
@@ -141,7 +143,7 @@ struct AppShell: View {
             // Let RootView's restoration settle the first place.
             await Task.yield()
             guard welcome == nil else { return }
-            // A link that opened the window skips the welcome, unless it is a plain / or /progress.
+            // A link that opened the window skips the welcome, unless it is a plain / or /home.
             let linked = router.pendingLink.map { !ShellRules.isLanding($0) } ?? false
             let due = ShellRules.welcomeDue(
                 seen: WelcomeGate.shown, linked: linked, page: router.page, paths: router.paths,
@@ -188,7 +190,7 @@ struct AppShell: View {
     /// Each destination's root screen (App.tsx:232-298).
     @ViewBuilder private func root(_ page: Page) -> some View {
         switch page {
-        case .progress: ReportCardView(onOpenLesson: { openLesson($0) })
+        case .progress: HomeView()
         case .questions: QuestionBankView()
         case .coach:
             let key = startKey
@@ -310,8 +312,8 @@ enum ShellRules {
         return next
     }
 
-    /// Welcome.tsx `welcomeDue`, natively: once per launch, only when the window opens on Progress's
-    /// own page (the web's `/progress` with no query: nothing pushed on Progress, no plan) and no
+    /// Welcome.tsx `welcomeDue`, natively: once per launch, only when the window opens on Home's
+    /// own page (the web's `/home` with no query: nothing pushed on Progress, no plan) and no
     /// link (a deep link, a link with a query or a restored place mid-task goes straight in). Like
     /// the web, which reads only the current address, the other destinations' stacks don't count.
     static func welcomeDue(
@@ -320,9 +322,9 @@ enum ShellRules {
         !seen && !linked && page == .progress && paths[.progress, default: []].isEmpty && !plan
     }
 
-    /// A link the welcome still shows over (Welcome.tsx: `/` or `/progress` with no query).
+    /// A link the welcome still shows over (Welcome.tsx: `/` or `/home`, or an old `/progress`, with no query).
     static func isLanding(_ link: DeepLinks.Location) -> Bool {
-        (link.path == "/" || link.path == Routes.WebPage.reportCard.path) && link.params.isEmpty
+        (link.path == "/" || (Routes.movedHome(link.path) ?? link.path) == Routes.WebPage.reportCard.path) && link.params.isEmpty
     }
 
     /// The screens the shell hides the iPhone tab bar on: the question page, the Chat, a study
@@ -333,7 +335,7 @@ enum ShellRules {
         switch route {
         case .question, .chat, .mockSetup: true
         case .studySession(let lesson, _, _, _, _): Sessions.findLesson(lesson, in: catalog) != nil
-        case .studySet, .placementTest, .studyLibrary, .mockHome, .mock: false
+        case .studySet, .placementTest, .yourPath, .achievements, .studyLibrary, .mockHome, .mock: false
         }
     }
 
@@ -425,6 +427,10 @@ private struct RouteDestination: View {
             StudySetScreen(id: id)
         case .placementTest(let new):
             PlacementTestView(new: new)
+        case .yourPath(let stage):
+            YourPathView(stage: stage)
+        case .achievements:
+            AchievementsView()
         case .chat:
             // The web's Ask breadcrumb is the Chat's navigation bar (SH-44, `.ask-crumb`).
             ChatView()
