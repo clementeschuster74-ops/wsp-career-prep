@@ -783,6 +783,8 @@ private struct MockSetupScreen: View {
             busy: model.busy,
             disabled: !active,
             dictating: dictating,
+            transcribing: audio.transcribing,
+            onCancelDictate: { audio.speech.abort() },
             level: { audio.speech.level() },
             onDictate: { audio.onDictate() },
             onVoice: { audio.onVoice() },
@@ -812,6 +814,14 @@ private struct MockSetupScreen: View {
     }
 
     private func send() {
+        // Dictating: wait for the last words, then send them.
+        if dictating {
+            Task {
+                await audio.finishListening()
+                send()
+            }
+            return
+        }
         let message = shown.trimmingCharacters(in: .whitespacesAndNewlines)
         guard active, !message.isEmpty, !model.busy else { return }
         audio.beforeSend()

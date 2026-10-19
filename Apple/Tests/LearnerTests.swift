@@ -13,20 +13,6 @@ struct LearnerTests {
         try! JSONDecoder().decode(AIReplies.JSONValue.self, from: Data(model.text.utf8))
     }
 
-    /// Whether the model is the golden's, leaving out `conceptsUnderstood`, which follows Focus's
-    /// "understood by the latest evidence" rule (focus.ts), a port another owner is landing.
-    static func same(_ model: OrderedJSON, _ golden: AIReplies.JSONValue) -> Bool {
-        guard case .object(var mine) = value(model), case .object(var web) = golden else { return false }
-        mine["conceptsUnderstood"] = nil
-        web["conceptsUnderstood"] = nil
-        return mine == web
-    }
-
-    /// A text with its `conceptsUnderstood` value blanked, for the same reason.
-    static func withoutConcepts(_ text: String) -> String {
-        text.replacing(#/"conceptsUnderstood":"[^"]*"/#, with: "\"conceptsUnderstood\":\"\"")
-    }
-
     /// The day the AI goldens fix the clock at: 2026-10-15 12:00 UTC.
     static let NOW: Double = 1_792_065_600_000
 
@@ -57,7 +43,7 @@ struct LearnerTests {
         let model = Learner.learnerModel(
             role: "Investment Banking", progress: Self.noted(), goals: GoalsStore.DEFAULT, now: Self.NOW, in: catalog
         )
-        #expect(Self.same(model, try Self.goldenLearner("drill-ai")))
+        #expect(Self.value(model) == (try Self.goldenLearner("drill-ai")))
         // Bands and counts, never scores; nothing that names the student.
         #expect(model.text.contains("\"recent\":[{\"daysAgo\":0,\"did\":\"wrote a note on ACC-21\"}]"))
         #expect(model["name"] == nil)
@@ -69,7 +55,7 @@ struct LearnerTests {
         let model = Learner.learnerModel(
             role: "Investment Banking", progress: Progress.State(), goals: GoalsStore.DEFAULT, now: Self.NOW, in: catalog
         )
-        #expect(Self.same(model, try Self.goldenLearner("session-ai")))
+        #expect(Self.value(model) == (try Self.goldenLearner("session-ai")))
     }
 
     @Test func theKeysComeInTheWebsOrder() async throws {
