@@ -100,7 +100,8 @@ struct InterviewAITests {
             history: turn, answer: "Synthetic answer"))
         #expect(Set(answer.keys) == ["kind", "role", "question", "followUps", "last", "history", "answer"])
         #expect(answer["kind"] as? String == "answer")
-        #expect(keys(answer["question"]) == ["q", "a", "keyPoints"])
+        // ACC-1 has an answer framework, which goes with it to judge delivery against.
+        #expect(keys(answer["question"]) == ["q", "a", "keyPoints", "framework"])
         #expect((answer["history"] as? [[String: Any]])?.first?["from"] as? String == "coach")
 
         let followUp = try object(InterviewAI.FollowUpRequest(
@@ -121,5 +122,32 @@ struct InterviewAITests {
         #expect(setup["kind"] as? String == "coordinator")
         #expect(setup["answering"] is NSNull)
         #expect(keys(setup["lists"]) == ["needs-work", "starred", "not-tried"])
+    }
+
+    /// checkInterview's optional keys: `format` and `long` on an answer, `format` on a follow-up and
+    /// a summary, `delivery` on a summary's answers, and the student model on an answer and a
+    /// summary (not a follow-up or the coordinator). They go out only when given.
+    @Test func optionalKeysGoOutOnlyWhenGiven() async throws {
+        let x = try await Self.acc1()
+        let learner: OrderedJSON = .obj(["role": .string("Investment Banking")])
+        let answer = try object(InterviewAI.AnswerRequest(
+            role: "Investment Banking", question: InterviewAI.payload(x), followUps: true, last: true,
+            history: [], answer: "a", format: .coffeeChat, long: true, learner: learner))
+        #expect(Set(answer.keys) == ["kind", "role", "question", "followUps", "last", "history", "answer", "format", "long", "learner"])
+        #expect(answer["format"] as? String == "coffee-chat")
+        #expect(answer["long"] as? Bool == true)
+        #expect(keys(answer["learner"]) == ["role"])
+
+        let followUp = try object(InterviewAI.FollowUpRequest(
+            role: "Investment Banking", question: InterviewAI.payload(x), last: true, history: [], answer: "x", format: .resumeStory))
+        #expect(Set(followUp.keys) == ["kind", "role", "question", "last", "history", "answer", "format"])
+        #expect(followUp["format"] as? String == "resume-story")
+
+        let summary = try object(InterviewAI.SummaryRequest(
+            role: "Investment Banking", answers: [.init(q: x.q, score: 7, takeaway: "", delivery: .fail)],
+            format: .coffeeChat, learner: learner))
+        #expect(Set(summary.keys) == ["kind", "role", "answers", "format", "learner"])
+        #expect(keys((summary["answers"] as? [Any])?.first) == ["q", "score", "takeaway", "delivery"])
+        #expect(((summary["answers"] as? [[String: Any]])?.first?["delivery"] as? String) == "fail")
     }
 }

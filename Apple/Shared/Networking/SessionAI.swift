@@ -60,8 +60,9 @@ enum SessionAI {
     }
 
     /// The web's `aiSession` body. `current`, `focus` and `fromDrill` always go out (null when
-    /// nil), as the web sends them; `onCurrent`, `inline`, `attached` and `files` are left out when
-    /// nil, as `JSON.stringify` drops `undefined`.
+    /// nil), as the web sends them; `onCurrent`, `inline`, `attached`, `files` and `learner` (the
+    /// student model, `Learner.learnerModel`, which every AI turn carries) are left out when nil, as
+    /// `JSON.stringify` drops `undefined`.
     struct Request: Encodable, Sendable {
         var lesson: Lesson
         var syllabus: [Syllabus.SyllabusItem]
@@ -77,6 +78,7 @@ enum SessionAI {
         var text: String
         var attached: Attached?
         var files: [File]?
+        var learner: OrderedJSON?
 
         init(
             lesson: Lesson,
@@ -91,7 +93,8 @@ enum SessionAI {
             history: [Turn],
             text: String,
             attached: Attached? = nil,
-            files: [File]? = nil
+            files: [File]? = nil,
+            learner: OrderedJSON? = nil
         ) {
             self.lesson = lesson
             self.syllabus = syllabus
@@ -106,6 +109,7 @@ enum SessionAI {
             self.text = text
             self.attached = attached
             self.files = files
+            self.learner = learner
         }
 
         /// The concept ids a reply may name: the syllabus, then the focus concept.
@@ -125,7 +129,7 @@ enum SessionAI {
 
         private enum CodingKeys: String, CodingKey {
             case lesson, syllabus, status, current, onCurrent, focus, record, fromDrill, inline
-            case history, text, attached, files
+            case history, text, attached, files, learner
         }
 
         func encode(to encoder: any Encoder) throws {
@@ -144,6 +148,7 @@ enum SessionAI {
             try c.encode(text, forKey: .text)
             try c.encodeIfPresent(attached, forKey: .attached)
             try c.encodeIfPresent(files, forKey: .files)
+            try c.encodeIfPresent(learner, forKey: .learner)
         }
     }
 

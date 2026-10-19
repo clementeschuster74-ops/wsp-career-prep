@@ -116,6 +116,9 @@ struct DrillAITests {
 
         let progress = ProgressStore(fileURL: nil)
         progress.setNote(golden.noted, golden.note)
+        // Every body carries the student model, dated like the web's: a new student with one note.
+        let learner = Learner.learnerModel(
+            role: "Investment Banking", progress: LearnerTests.noted(), goals: GoalsStore.DEFAULT, now: LearnerTests.NOW, in: catalog)
         let exchange = Exchange()
         let client = Self.client(exchange)
 
@@ -133,7 +136,7 @@ struct DrillAITests {
                     ("extra", Self.attemptReply("partial", n + 1)),
                 ] {
                     try await exchange.reply(with: reply)
-                    let result = await DrillAI.aiAttempt(x, turn, progress: progress, client: client)
+                    let result = await DrillAI.aiAttempt(x, turn, progress: progress, learner: learner, client: client)
                     #expect((result != nil) == g.accepted[key], "\(c.id) \(key) \(g.turn)")
                     #expect(await exchange.bodies.last == g.body, "\(c.id) attempt body \(g.turn)")
                 }
@@ -146,21 +149,21 @@ struct DrillAITests {
             ]
             #expect(c.chat.server)
             try await exchange.reply(with: .object(chatReply))
-            let chat = await DrillAI.aiChat(x, points, c.chat.history, c.chat.text, progress: progress, client: client)
+            let chat = await DrillAI.aiChat(x, points, c.chat.history, c.chat.text, progress: progress, learner: learner, client: client)
             #expect((chat != nil) == c.chat.accepted["valid"])
             #expect(chat == DrillAI.ChatReply(reply: "Synthetic reply", off_topic: false, wants_retry: true))
             #expect(await exchange.bodies.last == c.chat.body, "\(c.id) chat body")
             try await exchange.reply(with: .object(chatReply.merging(["note": .string("")]) { $1 }))
-            let chatExtra = await DrillAI.aiChat(x, points, c.chat.history, c.chat.text, progress: progress, client: client)
+            let chatExtra = await DrillAI.aiChat(x, points, c.chat.history, c.chat.text, progress: progress, learner: learner, client: client)
             #expect((chatExtra != nil) == c.chat.accepted["extra"])
 
             #expect(c.explain.server)
             try await exchange.reply(with: .object(["explanation": .string("Synthetic explanation")]))
-            let explain = await DrillAI.aiExplain(x, c.explain.history, progress: progress, client: client)
+            let explain = await DrillAI.aiExplain(x, c.explain.history, progress: progress, learner: learner, client: client)
             #expect((explain != nil) == c.explain.accepted["valid"])
             #expect(await exchange.bodies.last == c.explain.body, "\(c.id) explain body")
             try await exchange.reply(with: .object(["explanation": .number(7)]))
-            let wrongType = await DrillAI.aiExplain(x, c.explain.history, progress: progress, client: client)
+            let wrongType = await DrillAI.aiExplain(x, c.explain.history, progress: progress, learner: learner, client: client)
             #expect((wrongType != nil) == c.explain.accepted["wrongType"])
         }
     }
@@ -172,12 +175,16 @@ struct DrillAITests {
         let turn = DrillAI.AttemptTurn(attempt: .first, final: false, helped: false, history: [], answer: "Synthetic answer")
         _ = await DrillAI.aiAttempt(full, turn, progress: ProgressStore(fileURL: nil), client: Self.client(exchange))
         let one = try JSONDecoder().decode(AIReplies.JSONValue.self, from: Data("1".utf8))
+        var question: [String: AIReplies.JSONValue] = [
+            "q": .string(full.q), "a": .string(full.a),
+            "keyPoints": .array((full.keyPoints ?? []).map { .string($0) }),
+        ]
+        // The answer framework goes with it, to judge delivery against.
+        let framework = try #require(full.framework)
+        question["framework"] = .array(framework.map { .string($0) })
         let expected: AIReplies.JSONValue = .object([
             "kind": .string("attempt"),
-            "question": .object([
-                "q": .string(full.q), "a": .string(full.a),
-                "keyPoints": .array((full.keyPoints ?? []).map { .string($0) }),
-            ]),
+            "question": .object(question),
             "attempt": one,
             "final": .bool(false), "helped": .bool(false), "history": .array([]),
             "answer": .string("Synthetic answer"),
@@ -206,6 +213,31 @@ struct DrillAITests {
 
         #expect(await DrillAI.aiAttempt(full, turn, progress: progress, client: client) != nil)
         #expect(await exchange.bodies.count == 1)
+    }
+
+    /// aiReplies.ts: a reply may carry the delivery verdict and its note, both optional; anything else
+    /// outside the schema still rejects the reply.
+    @Test @MainActor func deliveryIsOptionalAndChecked() async throws {
+        let full = try #require(try await ContentStore.shared.content().question(id: "acc-statements-001"))
+        let turn = DrillAI.AttemptTurn(attempt: .first, final: false, helped: false, history: [], answer: "Synthetic answer")
+        let n = DrillAI.count(full)
+        func reply(_ extra: [String: AIReplies.JSONValue]) -> AIReplies.JSONValue {
+            guard case .object(let base) = Self.attemptReply("strong", n) else { return .null }
+            return .object(base.merging(extra) { $1 })
+        }
+        func call(_ value: AIReplies.JSONValue) async throws -> DrillAI.AIAttempt? {
+            let exchange = Exchange()
+            try await exchange.reply(with: value)
+            return await DrillAI.aiAttempt(full, turn, progress: ProgressStore(fileURL: nil), client: Self.client(exchange))
+        }
+        #expect(try await call(reply([:]))?.delivery == nil)
+        let fail = try await call(reply(["delivery": .string("fail"), "delivery_note": .string("Lead with the answer.")]))
+        #expect(fail?.delivery == .fail && fail?.delivery_note == "Lead with the answer.")
+        #expect(try await call(reply(["delivery": .string("pass")]))?.delivery == .pass)
+        #expect(try await call(reply(["delivery_note": .string("Fine.")]))?.delivery_note == "Fine.")
+        #expect(try await call(reply(["delivery": .string("maybe")])) == nil)
+        #expect(try await call(reply(["delivery": .number(1)])) == nil)
+        #expect(try await call(reply(["delivery_extra": .string("x")])) == nil)
     }
 
     @Test func fragmentOnlyOnAnUnaidedSecondAttempt() {

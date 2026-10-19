@@ -148,15 +148,16 @@ enum StudyPlanRules {
     }
 
     /// The count at a week's end: done so far up to the current week, what's planned after it (a
-    /// zero count left out, as the web's `filter(Boolean)` does).
+    /// zero count left out, as the web's `filter(Boolean)` does), mocks last.
     static func status(_ week: PlanSchema.PlanWeek, items: [Plan.PlanItem], index: Int, current: Int) -> String {
         if index <= current {
             return "\(items.filter(\.done).count) of \(items.count) done"
         }
-        let s = week.sessions.count, q = week.questions.count
+        let s = week.sessions.count, q = week.questions.count, m = week.mocks.count
         return [
             s > 0 ? "\(s) \(s == 1 ? "session" : "sessions")" : nil,
             q > 0 ? "\(q) \(q == 1 ? "question" : "questions")" : nil,
+            m > 0 ? "\(m) \(m == 1 ? "mock" : "mocks")" : nil,
         ]
         .compactMap { $0 }
         .joined(separator: " · ")
@@ -168,7 +169,7 @@ enum StudyPlanRules {
         if item.kind == .question, let x = catalog.question(number: item.id) {
             return (x.number, x.q)
         }
-        return (nil, "Study: \(Sessions.findLesson(item.id, in: catalog)?.lesson.title ?? item.id)")
+        return (nil, Plan.itemTitle(item, in: catalog))
     }
 
     /// "Show 14 more" / "Show fewer", or nil when the week has six items or fewer.
@@ -187,6 +188,8 @@ enum StudyPlanRules {
             var list = QuestionView()
             list.yours = false
             return .question(number: item.id.uppercased(), list: list, drill: true)
+        case .mock:
+            return .mockHome
         }
     }
 

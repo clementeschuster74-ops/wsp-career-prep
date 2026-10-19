@@ -1,8 +1,9 @@
 import Foundation
 
-/// The study plan's contract (src/data/planSchema.ts): the request the app sends `/api/plan` and
-/// the check every plan must pass, whether DeepSeek or the rules (Plan.swift) made it.
-/// Pure functions only. JSON values are read as `Progress.Raw`, the way the web reads `unknown`.
+/// The study plan's contract (src/data/planSchema.ts): the request the app sends `/api/plan` (with
+/// the student model beside it, see `Plan.Builder`) and the check every plan must pass, whether
+/// DeepSeek or the rules (Plan.swift) made it. Pure functions only. JSON values are read as
+/// `Progress.Raw`, the way the web reads `unknown`.
 enum PlanSchema {
     static let WEEKLY_GOALS = [10, 20, 30, 50]
     private static let MAX_WEEKS = 12
@@ -10,6 +11,13 @@ enum PlanSchema {
     enum TestResult: String, Codable, CaseIterable, Hashable, Sendable {
         case right, partly, wrong
     }
+
+    /// The path's stages a plan schedules (data/path.ts). The fifth, mock interviews, is `mocks`.
+    enum PlanStage: String, Codable, CaseIterable, Hashable, Sendable {
+        case story, core, depth, stories
+    }
+
+    static let PLAN_STAGES = PlanStage.allCases
 
     struct PlanRequest: Codable, Hashable, Sendable {
         /// How a topic went on the placement test.
@@ -21,21 +29,18 @@ enum PlanSchema {
             var stopped: Bool
         }
 
-        enum Tier: String, Codable, CaseIterable, Hashable, Sendable {
-            case always, usually
-        }
-
-        /// A list question not already at 8+.
+        /// A path question still to do, in the stage it belongs to (a story or stories question
+        /// until Nailed It, a core or depth one until 8+).
         struct Question: Codable, Hashable, Sendable {
             var number: String
             var topic: String
-            var tier: Tier
+            var stage: PlanStage
             var difficulty: Difficulty
             var test: TestResult?
             var score: Int?
 
             private enum CodingKeys: String, CodingKey {
-                case number, topic, tier, difficulty, test, score
+                case number, topic, stage, difficulty, test, score
             }
 
             /// `test` and `score` are sent as null when absent: the server wants every key.
@@ -43,7 +48,7 @@ enum PlanSchema {
                 var c = encoder.container(keyedBy: CodingKeys.self)
                 try c.encode(number, forKey: .number)
                 try c.encode(topic, forKey: .topic)
-                try c.encode(tier, forKey: .tier)
+                try c.encode(stage, forKey: .stage)
                 try c.encode(difficulty, forKey: .difficulty)
                 try c.encode(test, forKey: .test)
                 try c.encode(score, forKey: .score)
@@ -68,11 +73,18 @@ enum PlanSchema {
         /// In the role's order (most important first).
         var topics: [Topic]
         var questions: [Question]
+        /// The mock interviews not yet passed (`PLAN_MOCKS` kinds).
+        var mocks: [String]
         var sessions: [Session]
     }
 
-    /// The mock interviews a week can hold (planSchema.ts PLAN_MOCKS).
+    /// The mock interview kinds, as `Behavioral.MOCKS` (a test keeps them equal).
     static let PLAN_MOCKS = ["behavioral", "technical", "final"]
+
+    /// The most sessions in a week, and what each week keeps of the goal for questions (mocks count
+    /// for neither).
+    static let WEEK_SESSIONS = 2
+    static func weekQuestions(_ weeklyGoal: Int) -> Int { weeklyGoal - WEEK_SESSIONS }
 
     struct PlanWeek: Codable, Hashable, Sendable {
         var focus: String
@@ -119,23 +131,27 @@ enum PlanSchema {
         return (0...730).contains(to - from) ? req : nil
     }
 
-    /// A plan for this request, if it keeps every rule: one week per 7 days left; IDs only from the
-    /// request's questions and sessions, none twice; each week within the weekly goal; no
-    /// usually-asked question in a week before an always-asked or missed one; something to do.
+    /// A plan for this request, if it keeps every rule: one week per 7 days left; IDs and mocks only
+    /// from the request, none twice; each week within its 2 sessions and the goal's questions;
+    /// something to do. The path's order: every Your Story question in week 1 or 2; no often-asked
+    /// (depth) question in a week before a core or missed one; the behavioral mock no earlier than
+    /// the last week with a story, the technical mock none earlier than the last with a core
+    /// question, and the final round only in the last week.
     static func checkPlan(_ raw: Progress.Raw, _ req: PlanRequest) -> PlanReply? {
         let isString: Check = { $0.stringValue != nil }
         let weekShape = exact([
             "focus": text(80),
-            "sessions": listOf(req.weeklyGoal, isString),
-            "questions": listOf(req.weeklyGoal, isString),
+            "sessions": listOf(WEEK_SESSIONS, isString),
+            "questions": listOf(weekQuestions(req.weeklyGoal), isString),
+            "mocks": listOf(PLAN_MOCKS.count, mockKind),
         ])
         guard exact(["summary": text(400), "weeks": listOf(MAX_WEEKS, weekShape)])(raw),
               let summary = raw["summary"]?.stringValue,
               let weeks = raw["weeks"]?.list({ w -> PlanWeek? in
                   guard let focus = w["focus"]?.stringValue, let sessions = w["sessions"]?.strings,
-                        let questions = w["questions"]?.strings
+                        let questions = w["questions"]?.strings, let mocks = w["mocks"]?.strings
                   else { return nil }
-                  return PlanWeek(focus: focus, sessions: sessions, questions: questions)
+                  return PlanWeek(focus: focus, sessions: sessions, questions: questions, mocks: mocks)
               })
         else { return nil }
         return keepsRules(PlanReply(summary: summary, weeks: weeks), req)
@@ -148,25 +164,40 @@ enum PlanSchema {
 
     private static func keepsRules(_ plan: PlanReply, _ req: PlanRequest) -> PlanReply? {
         guard plan.weeks.count == weeksUntil(req.today, req.interviewDate) else { return nil }
-        let questions = Set(req.questions.map(\.number))
+        let last = plan.weeks.count - 1
+        let asked = Dictionary(req.questions.map { ($0.number, $0) }, uniquingKeysWith: { _, last in last })
         let sessions = Set(req.sessions.map(\.id))
+        let mocks = Set(req.mocks)
         var seen = Set<String>()
+        // The last week holding a question that `is` true for, or -1.
+        func lastWeek(_ match: (PlanRequest.Question) -> Bool) -> Int {
+            plan.weeks.indices.reduce(-1) { at, i in
+                plan.weeks[i].questions.contains { asked[$0].map(match) ?? false } ? i : at
+            }
+        }
         for w in plan.weeks {
-            guard w.sessions.count + w.questions.count <= req.weeklyGoal else { return nil }
-            for (ids, allowed) in [(w.sessions, sessions), (w.questions, questions)] {
+            for (ids, allowed) in [(w.sessions, sessions), (w.questions, Set(asked.keys)), (w.mocks, mocks)] {
                 for id in ids {
                     guard allowed.contains(id), seen.insert(id).inserted else { return nil }
                 }
             }
         }
-        let first = Set(req.questions.filter { $0.tier == .always || $0.test != nil }.map(\.number))
-        // The weeks holding a question that is (or isn't) one to do first.
-        func weeksWith(_ want: Bool) -> [Int] {
-            plan.weeks.indices.filter { i in plan.weeks[i].questions.contains { first.contains($0) == want } }
+        func missed(_ q: PlanRequest.Question) -> Bool { q.test == .wrong || q.test == .partly }
+        let lastFirst = lastWeek { $0.stage == .core || missed($0) }
+        let lastBehavioral = lastWeek { $0.stage == .story || $0.stage == .stories }
+        let lastCore = lastWeek { $0.stage == .core }
+        for (i, w) in plan.weeks.enumerated() {
+            for n in w.questions {
+                guard let q = asked[n] else { return nil }
+                if q.stage == .story && i > 1 { return nil }
+                if q.stage == .depth && !missed(q) && i < lastFirst { return nil }
+            }
+            for k in w.mocks
+            where (k == "behavioral" && i < lastBehavioral) || (k == "technical" && i < lastCore) || (k == "final" && i < last) {
+                return nil
+            }
         }
-        let lastFirst = weeksWith(true).max() ?? -1
-        let firstLater = weeksWith(false).min() ?? Int.max
-        return !seen.isEmpty && firstLater >= lastFirst ? plan : nil
+        return seen.isEmpty ? nil : plan
     }
 
     // MARK: Shapes
@@ -181,6 +212,8 @@ enum PlanSchema {
             return n > 0 && n <= max && Utils.trim(s).unicodeScalars.count == s.unicodeScalars.count
         }
     }
+
+    private static func mockKind(_ v: Progress.Raw) -> Bool { v.stringValue.map { PLAN_MOCKS.contains($0) } ?? false }
 
     /// A whole number from 0 to 100.
     private static func count(_ v: Progress.Raw) -> Bool {
@@ -215,7 +248,7 @@ enum PlanSchema {
         let question = exact([
             "number": { $0.stringValue.map(isQuestionNumber) ?? false },
             "topic": text(60),
-            "tier": { $0.stringValue.flatMap(PlanRequest.Tier.init(rawValue:)) != nil },
+            "stage": { $0.stringValue.flatMap(PlanStage.init(rawValue:)) != nil },
             "difficulty": { $0.stringValue.flatMap(Difficulty.init(rawValue:)) != nil },
             "test": { $0 == .null || $0.stringValue.flatMap(TestResult.init(rawValue:)) != nil },
             "score": { $0 == .null || (count($0) && ($0.numberValue ?? 0) <= 10) },
@@ -237,6 +270,7 @@ enum PlanSchema {
             "weeklyGoal": { v in v.numberValue.map { n in WEEKLY_GOALS.contains { Double($0) == n } } ?? false },
             "topics": listOf(12, topic),
             "questions": listOf(600, question),
+            "mocks": listOf(PLAN_MOCKS.count, mockKind),
             "sessions": listOf(120, session),
         ])(raw)
     }

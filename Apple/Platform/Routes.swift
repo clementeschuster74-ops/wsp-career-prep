@@ -191,7 +191,7 @@ enum Routes {
 
     /// `URLSearchParams.toString()`: application/x-www-form-urlencoded, where only ASCII letters,
     /// digits and `*-._` stay as written, a space is "+", and every other UTF-8 byte is `%XX`.
-    private static func encode(_ params: [(String, String)]) -> String {
+    static func encode(_ params: [(String, String)]) -> String {
         params.map { "\(formEncoded($0.0))=\(formEncoded($0.1))" }.joined(separator: "&")
     }
 

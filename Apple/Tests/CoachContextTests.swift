@@ -51,12 +51,12 @@ struct CoachContextTests {
         let catalog = try await ContentStore.shared.content()
         let golden = try MetaOrderGoldens.load(Golden.self, "coach-context")
         #expect(golden.MAX_CONTEXT == CoachContext.MAX_CONTEXT)
-        #expect(golden.cases.count == Curriculum.ROLES.count * 2 + 4)
-        // With and without a plan that applies, and lists cut down to one entry each to fit.
+        #expect(golden.cases.count == Curriculum.ROLES.count + 4)
+        // With and without a plan that applies, and lists cut to two entries and facts dropped to fit.
         let parsed = try golden.cases.map { try Self.read($0.text) }
         #expect(parsed.contains { $0["studyPlan"] == .null })
         #expect(parsed.contains { $0["studyPlan"] != .null })
-        #expect(parsed.contains { $0["notPracticedYet"]?.arrayValue?.count == 1 })
+        #expect(parsed.contains { $0["notPracticedYet"]?.arrayValue?.count == 2 && $0["conceptsUnderstood"] == nil })
         for c in golden.cases {
             let text = Self.context(c, in: catalog)
             #expect(text.utf16.count <= CoachContext.MAX_CONTEXT, "\(c.name)")
@@ -92,7 +92,7 @@ struct CoachContextTests {
         let weak = try #require(c["markedWeak"]?.arrayValue)
         #expect(weak.count == 1)
         #expect(weak.first?["number"] == .string("EV-1"))
-        #expect(weak.first?["lastScore"] == .number(5))
+        #expect(weak.first?["lastDrill"] == .string("Shaky"))
         #expect(weak.first?["question"]?.stringValue?.contains("enterprise value") == true)
         let lowest = try #require(c["lowestScores"]?.arrayValue)
         #expect(!lowest.contains { $0["number"] == .string("EV-1") })

@@ -4,8 +4,9 @@ import Testing
 
 /// src/data/readiness.test.ts, plus the web's own outputs for every role over four drill histories
 /// built from the bundled bank (Apple/scripts/goldens/readiness.json, written by
-/// readiness.goldens.ts), and Home's goal line (`goalText`). The fixture's `readinessCases` and
-/// `mockSets` belong to `readiness()`, which is not ported yet.
+/// readiness.goldens.ts), `readiness()` (the Technical level, the Behavioral milestones and the three
+/// mocks to pass) over the same drill histories with mock sets that pass, fall short or are
+/// unfinished, and Home's goal line (`goalText`).
 struct ReadinessTests {
     static let ib = "Investment Banking"
 
@@ -149,8 +150,25 @@ struct ReadinessTests {
             let overall: Readiness.Measure
             let topics: [Topic]
         }
+        struct ReadinessCase: Decodable {
+            struct Behavioral: Decodable {
+                let done: Int
+                let total: Int
+                let milestones: [WSPPrep.Behavioral.Milestone]
+            }
+            let role: String
+            let pattern: String
+            let mocks: String
+            let technical: Readiness.Measure
+            let behavioral: Behavioral
+            let mockProgress: [String: WSPPrep.Behavioral.MockProgress]
+            let ready: Bool
+        }
         let patterns: [String: Readiness.Drills]
+        /// Role → mock set name → mocks by id.
+        let mockSets: [String: [String: [String: Progress.MockInterview]]]
         let cases: [Case]
+        let readinessCases: [ReadinessCase]
     }
 
     static func golden() throws -> Golden {
@@ -194,6 +212,49 @@ struct ReadinessTests {
                 #expect(g.mid.map(\.number) == w.mid, "\(at) mid")
             }
         }
+    }
+
+    @Test func readinessMatchesTheWeb() async throws {
+        let catalog = try await ContentStore.shared.content()
+        let golden = try Self.golden()
+        #expect(golden.readinessCases.count == catalog.roles.count * 4 * 5)
+        for c in golden.readinessCases {
+            var progress = Progress.State()
+            progress.drills = try #require(golden.patterns[c.pattern])
+            progress.mocks = try #require(golden.mockSets[c.role]?[c.mocks])
+            let r = Readiness.readiness(c.role, progress, in: catalog)
+            let label = "\(c.role) \(c.pattern) \(c.mocks)"
+            #expect(r.role == c.role, "\(label)")
+            #expect(Self.same(r.technical, c.technical), "\(label) technical")
+            #expect(r.behavioral.done == c.behavioral.done, "\(label) done")
+            #expect(r.behavioral.total == c.behavioral.total, "\(label) total")
+            #expect(r.behavioral.milestones == c.behavioral.milestones, "\(label) milestones")
+            for kind in Behavioral.MOCKS {
+                #expect(r.mocks[kind] == c.mockProgress[kind.rawValue], "\(label) \(kind)")
+            }
+            #expect(r.ready == c.ready, "\(label) ready")
+        }
+        // Every way a mock goes is covered, and some role is ready.
+        let details = golden.readinessCases.flatMap { $0.mockProgress.values.map(\.detail) }
+        for detail in ["Passed", "Not yet"] { #expect(details.contains(detail), "\(detail)") }
+        #expect(details.contains { $0.hasPrefix("Too short") })
+        #expect(details.contains { $0.hasPrefix("Best ") && $0.hasSuffix("shaky") })
+        #expect(golden.readinessCases.contains { $0.ready })
+    }
+
+    /// Your Story is the role's always-asked behavioral questions and its "Why [role]?", "Tell me
+    /// about yourself" first; the stories and the signature piece stay out of it.
+    @Test func yourStoryHoldsTheAlwaysAskedBehavioralQuestions() async throws {
+        let catalog = try await ContentStore.shared.content()
+        for role in catalog.roles {
+            let story = Behavioral.storyQuestions(role, in: catalog)
+            #expect(story.first == "BEH-2", "\(role)")
+            #expect(Set(story).isDisjoint(with: Behavioral.setQuestions(role, .stories, in: catalog)), "\(role)")
+            #expect(story.allSatisfy { catalog.question(number: $0) != nil }, "\(role)")
+            #expect(Behavioral.setQuestions(role, .stories, in: catalog).count == 5, "\(role)")
+        }
+        #expect(Behavioral.storyQuestions(Self.ib, in: catalog) == ["BEH-2", "BEH-1", "BEH-3", "BEH-10", "BEH-11"])
+        #expect(Behavioral.MILESTONE_QUESTIONS.allSatisfy { catalog.question(number: $0) != nil })
     }
 
     // MARK: Goal line (Home.tsx goalText)

@@ -17,17 +17,23 @@ enum DrillAI {
     /// The web's 25-second deadline for every drill call (X-53).
     static let deadline: Duration = .seconds(25)
 
-    /// The question as the server scores it, with the student's own note so the Coach can build on
-    /// it. `note` is left out of the JSON when there is none.
+    /// The question as the server scores it, with its answer framework (to judge delivery against)
+    /// and the student's own note so the Coach can build on it. `framework` and `note` are left out
+    /// of the JSON when there is none.
     struct QuestionIn: Codable, Hashable, Sendable {
         var q: String
         var a: String
         var keyPoints: [String]
+        var framework: [String]?
         var note: String?
     }
 
     static func payload(_ x: Question, note: String?) -> QuestionIn {
-        QuestionIn(q: x.q, a: x.a, keyPoints: x.keyPoints ?? [], note: note?.isEmpty == false ? note : nil)
+        QuestionIn(
+            q: x.q, a: x.a, keyPoints: x.keyPoints ?? [],
+            framework: x.framework?.isEmpty == false ? x.framework : nil,
+            note: note?.isEmpty == false ? note : nil
+        )
     }
 
     /// How many key points are scored: every one but a "Watch out:" trap.
@@ -68,6 +74,9 @@ enum DrillAI {
         var fell_into_trap: Bool
         var takeaway: String
         var missed: [String]
+        /// How the answer was built against the question's framework, when the AI judged it.
+        var delivery: Drill.Delivery?
+        var delivery_note: String?
         var reply: String
     }
 
@@ -123,8 +132,9 @@ enum DrillAI {
         var nudged: Bool?
         var history: [Turn]
         var answer: String
+        var learner: OrderedJSON?
 
-        init(question: QuestionIn, turn: AttemptTurn) {
+        init(question: QuestionIn, turn: AttemptTurn, learner: OrderedJSON?) {
             self.question = question
             attempt = turn.attempt
             self.`final` = turn.`final`
@@ -132,6 +142,7 @@ enum DrillAI {
             nudged = turn.nudged
             history = turn.history
             answer = turn.answer
+            self.learner = learner
         }
     }
 
@@ -141,25 +152,30 @@ enum DrillAI {
         var points: [Scored]
         var history: [Turn]
         var text: String
+        var learner: OrderedJSON?
     }
 
     struct ExplainRequest: Encodable, Sendable {
         let kind = "explain"
         var question: QuestionIn
         var history: [Turn]
+        var learner: OrderedJSON?
     }
 
     // MARK: Calls
 
-    /// Scores an answer against the question's key points and returns the Coach's reply.
+    /// Scores an answer against the question's key points and returns the Coach's reply. Every call
+    /// carries the student model (`Learner.learnerModel`, the web's `withLearner`), so the coaching
+    /// can be tailored to them; without one the call goes out without it.
     @MainActor static func aiAttempt(
         _ x: Question,
         _ turn: AttemptTurn,
         progress: ProgressStore = .shared,
+        learner: OrderedJSON? = nil,
         client: APIClient = .shared
     ) async -> AIAttempt? {
         await post(
-            AttemptRequest(question: payload(x, note: progress.noteOf(x.id)), turn: turn),
+            AttemptRequest(question: payload(x, note: progress.noteOf(x.id)), turn: turn, learner: learner),
             AIReplies.drillAttemptReply(turn.fragmentable, count(x)),
             client)
     }
@@ -171,12 +187,13 @@ enum DrillAI {
         _ history: [Turn],
         _ message: String,
         progress: ProgressStore = .shared,
+        learner: OrderedJSON? = nil,
         client: APIClient = .shared
     ) async -> ChatReply? {
         await post(
             ChatRequest(
                 question: payload(x, note: progress.noteOf(x.id)), points: points.map { Scored($0) },
-                history: history, text: message),
+                history: history, text: message, learner: learner),
             AIReplies.drillChatReply,
             client)
     }
@@ -186,10 +203,11 @@ enum DrillAI {
         _ x: Question,
         _ history: [Turn],
         progress: ProgressStore = .shared,
+        learner: OrderedJSON? = nil,
         client: APIClient = .shared
     ) async -> ExplainReply? {
         await post(
-            ExplainRequest(question: payload(x, note: progress.noteOf(x.id)), history: history),
+            ExplainRequest(question: payload(x, note: progress.noteOf(x.id)), history: history, learner: learner),
             AIReplies.drillExplainReply,
             client)
     }

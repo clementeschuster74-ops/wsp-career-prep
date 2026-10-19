@@ -41,7 +41,7 @@ enum Readiness {
         Need(coverage: 0.6, strength: 7.5),
     ]
     /// The top level's share of the often-asked questions practiced.
-    private static let TOP_USUALLY = 0.9
+    static let TOP_USUALLY = 0.9
 
     /// What's left to the goal, Managing Director, in the order to do it.
     struct ToGoal: Codable, Hashable, Sendable {
@@ -77,6 +77,9 @@ enum Readiness {
     struct TopicGrade: Hashable, Sendable {
         var measure: Measure
         var topic: String
+        /// The topic's always- and often-asked questions (the list topic it grades).
+        var always: [Question]
+        var usually: [Question]
         /// Always- and often-asked questions not practiced yet, and practiced ones by latest
         /// band: Shaky, and Almost There.
         var untested: [Question]
@@ -192,6 +195,8 @@ enum Readiness {
         return TopicGrade(
             measure: measure(t.always, t.usually, drills),
             topic: t.topic,
+            always: t.always,
+            usually: t.usually,
             untested: core.filter { score($0, drills) == nil },
             practicedQuestions: practicedIn(core, drills),
             low: core.filter { isLow($0, drills) },
@@ -206,6 +211,39 @@ enum Readiness {
         let list = Relevance.yourList(role, in: catalog).filter { technical.contains($0.topic) }
         let overall = measure(list.flatMap(\.always), list.flatMap(\.usually), drills)
         return ReportCard(overall: overall, topics: list.map { topicGrade($0, drills) })
+    }
+
+    /// A role's readiness (src/data/readiness.ts `readiness`, decided in docs/unified-version-plan.md
+    /// N3): Technical, the level students see (Managing Director is ready), plus the Behavioral
+    /// milestones and the three mocks to pass. Ready means Technical at the top and every milestone
+    /// done.
+    struct Report: Hashable, Sendable {
+        struct BehavioralStatus: Hashable, Sendable {
+            var milestones: [Behavioral.Milestone]
+            var done: Int
+            var total: Int
+        }
+
+        var role: String
+        var card: ReportCard
+        var technical: Measure
+        var behavioral: BehavioralStatus
+        var mocks: [Behavioral.MockKind: Behavioral.MockProgress]
+        var ready: Bool
+    }
+
+    static func readiness(_ role: String, _ progress: Progress.State, in catalog: Catalog) -> Report {
+        let card = reportCard(role, progress.drills, in: catalog)
+        let list = Behavioral.milestones(role, progress, in: catalog)
+        let behavioral = Report.BehavioralStatus(milestones: list, done: list.filter(\.done).count, total: list.count)
+        return Report(
+            role: role,
+            card: card,
+            technical: card.overall,
+            behavioral: behavioral,
+            mocks: Dictionary(uniqueKeysWithValues: Behavioral.MOCKS.map { ($0, Behavioral.mockProgress(role, progress, $0, in: catalog)) }),
+            ready: card.overall.done && behavioral.done == behavioral.total
+        )
     }
 
     /// What's left to reach the goal, in the order to do it (src/components/home/Home.tsx

@@ -134,8 +134,11 @@ struct ReportCardView: View {
         let weak = WeakLessons.useWeakLessons(progress, in: content)
         let returning = ReportCardRules.returning(progress)
         let first = ReportCardRules.firstName(Student.studentName(learnerStore.learner.name))
-        let steps = NextStep.nextSteps(card, progress, role, goalsStore.goals, weak, in: content)
-        let learner = NextStep.learnerSummary(card, progress, role, goalsStore.goals, weak, in: content)
+        let path = ReadyPath.stages(Readiness.readiness(role, progress, in: content), progress.drills)
+        let here = ReadyPath.currentStage(path)
+        let items = here.map { ReadyPath.stageItems($0.id, Readiness.readiness(role, progress, in: content), progress.drills, in: content) } ?? []
+        let steps = NextStep.candidates(here, items, in: content)
+        let learner = Learner.learnerModel(role: role, progress: progress, goals: goalsStore.goals, in: content)
         let nextStep = NextStepPanel(steps: steps, body: NextStep.requestBody(steps, learner), wide: isRegularWidth)
 
         #if os(iOS)
@@ -883,7 +886,7 @@ private struct TopicRow: View {
     private var t: Readiness.TopicGrade { grade }
 
     var body: some View {
-        let action = NextStep.topicAction(t, progress.drills)
+        let action = NextStep.topicAction(t)
         let concepts = ReportCardRules.concepts(t.topic, progress, in: content)
         let avg = ReportCardRules.average(t)
         let started = ReportCardRules.started(t)
