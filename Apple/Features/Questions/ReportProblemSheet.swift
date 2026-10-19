@@ -108,6 +108,8 @@ enum ReportProblem {
         case .question(let number, _, _)?: path = "/questions/\(number)"
         case .studySet?: path = "/questions/sets"
         case .placementTest?: path = "/home/test"
+        case .yourPath?: path = "/home/path"
+        case .achievements?: path = "/home/achievements"
         case .chat?: path = "/coach/chat"
         case .studyLibrary?: path = "/coach/study"
         case .studySession(let lesson, _, _, _, _)?: path = "/coach/study/\(lesson)"
