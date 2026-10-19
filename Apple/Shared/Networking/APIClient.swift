@@ -20,15 +20,18 @@ actor APIClient {
 
     private let base: @Sendable () -> URL?
     private let ownerKey: @Sendable (URL) -> String?
+    private let login: @Sendable (URL) -> String?
     private let transport: Transport
 
     init(
         base: @escaping @Sendable () -> URL? = { GatewaySettings.baseURL },
         ownerKey: @escaping @Sendable (URL) -> String? = { OwnerKey.read(for: $0) },
-        transport: @escaping Transport = APIClient.live
+        transport: @escaping Transport = APIClient.live,
+        login: @escaping @Sendable (URL) -> String? = { GatewayLogin.authorization(for: $0) }
     ) {
         self.base = base
         self.ownerKey = ownerKey
+        self.login = login
         self.transport = transport
     }
 
@@ -66,7 +69,22 @@ actor APIClient {
 
     // MARK: Transport
 
-    private func exchange(_ path: String, method: String, body: Data?, timeout: Duration) async -> Data? {
+    /// A gateway reply: its status and body.
+    struct Response: Sendable {
+        let status: Int
+        let data: Data
+    }
+
+    /// Sends one request and returns whatever the gateway answered (any status), or nil when there is
+    /// no gateway, the deadline passes, the connection fails or the calling task is cancelled. The
+    /// Basic sign-in and owner key go along as `withOwnerKey` decides.
+    func send(
+        _ path: String,
+        method: String,
+        body: Data?,
+        headers: [String: String] = [:],
+        timeout: Duration
+    ) async -> Response? {
         guard !Task.isCancelled,
               let gateway = base(),
               let url = URL(string: path, relativeTo: gateway)?.absoluteURL
@@ -75,20 +93,20 @@ actor APIClient {
         request.httpMethod = method
         request.httpBody = body
         if body != nil { request.setValue("application/json", forHTTPHeaderField: "Content-Type") }
+        for (name, value) in headers { request.setValue(value, forHTTPHeaderField: name) }
         // URLSession's own idle timeout must not cut a slow reply (the 80 s plan) short.
         let seconds = Double(timeout.components.seconds) + Double(timeout.components.attoseconds) / 1e18
         request.timeoutInterval = max(seconds, 1)
-        let lookup = ownerKey
-        let (owned, refuses) = Self.withOwnerKey(request, gateway: gateway) { lookup(gateway) }
+        let lookup = ownerKey, signIn = login
+        let (owned, refuses) = Self.withOwnerKey(request, gateway: gateway, login: signIn) { lookup(gateway) }
         let transport = self.transport
 
-        let data = await withTaskGroup(of: Data?.self) { group in
+        let reply = await withTaskGroup(of: Response?.self) { group in
             group.addTask {
                 guard let reply = try? await transport(owned, refuses),
-                      let http = reply.1 as? HTTPURLResponse,
-                      (200..<300).contains(http.statusCode)
+                      let http = reply.1 as? HTTPURLResponse
                 else { return nil }
-                return reply.0
+                return Response(status: http.statusCode, data: reply.0)
             }
             group.addTask {
                 try? await Task.sleep(for: timeout)
@@ -98,15 +116,28 @@ actor APIClient {
             group.cancelAll()
             return first
         }
-        return Task.isCancelled ? nil : data
+        return Task.isCancelled ? nil : reply
+    }
+
+    /// The body of a 2xx reply, else nil.
+    private func exchange(_ path: String, method: String, body: Data?, timeout: Duration) async -> Data? {
+        guard let reply = await send(path, method: method, body: body, timeout: timeout),
+              (200..<300).contains(reply.status)
+        else { return nil }
+        return reply.data
     }
 
     private static let session = URLSession(configuration: .ephemeral)
 
-    static let live: Transport = { request, refusesRedirects in
-        let delegate: (any URLSessionTaskDelegate)? = refusesRedirects ? RefuseRedirects.shared : nil
-        return try await APIClient.session.data(for: request, delegate: delegate)
+    /// The transport over `session`; tests pass one whose `protocolClasses` are stubs.
+    static func transport(on session: URLSession) -> Transport {
+        { request, refusesRedirects in
+            let delegate: (any URLSessionTaskDelegate)? = refusesRedirects ? RefuseRedirects.shared : nil
+            return try await session.data(for: request, delegate: delegate)
+        }
     }
+
+    static let live: Transport = transport(on: session)
 
     // MARK: Owner key (ownerFetch.ts)
 
@@ -122,22 +153,30 @@ actor APIClient {
         "/coach-api/live/session", "/coach-api/live/delegate",
     ]
 
-    /// `ownerFetch`: only a POST to one of the gateway's own paid paths carries the owner key, as
-    /// `X-WSP-Owner`, and then refuses redirects so the key never reaches another origin. The key is
-    /// read only then; no key, or an unreadable or invalid one, leaves the request as it was, so
-    /// ordinary access stays available. Other headers are kept.
+    /// The gateway's optional Basic sign-in (`GatewayLogin`) goes on every request to the gateway's
+    /// own origin, never to another host, and such a request refuses redirects so the credential
+    /// can't follow one. Then `ownerFetch`: only a POST to one of the gateway's own paid paths
+    /// carries the owner key, as `X-WSP-Owner`, and then refuses redirects so the key never reaches
+    /// another origin. Each is read only then; none, or an unreadable or invalid one, leaves the
+    /// request as it was, so ordinary access stays available. Other headers are kept.
     static func withOwnerKey(
         _ request: URLRequest,
         gateway: URL,
+        login: (URL) -> String? = { GatewayLogin.authorization(for: $0) },
         key: () -> String?
     ) -> (request: URLRequest, refusesRedirects: Bool) {
+        var owned = request
+        var refuses = false
+        if let url = request.url, GatewaySettings.sameOrigin(url, gateway), let basic = login(gateway) {
+            owned.setValue(basic, forHTTPHeaderField: "Authorization")
+            refuses = true
+        }
         guard let url = request.url,
               GatewaySettings.sameOrigin(url, gateway),
               (request.httpMethod ?? "GET").uppercased() == "POST",
               PAID.contains(url.path(percentEncoded: true)),
               let key = key(), OwnerKey.isValid(key)
-        else { return (request, false) }
-        var owned = request
+        else { return (owned, refuses) }
         owned.setValue(key, forHTTPHeaderField: "X-WSP-Owner")
         return (owned, true)
     }
@@ -160,13 +199,22 @@ private final class RefuseRedirects: NSObject, URLSessionTaskDelegate, Sendable 
 }
 
 /// Where the gateway is: an https origin (or http on this device's own loopback) saved in
-/// UserDefaults `gatewayURL` from Profile › Gateway. No address means every call returns nil at once.
+/// UserDefaults `gatewayURL` from Profile › Gateway, else the live Wall Street Prep gateway the
+/// website itself uses, so a fresh install reaches AI with no setup.
 enum GatewaySettings {
     static let key = "gatewayURL"
 
-    static var baseURL: URL? {
-        StoreFiles.defaults.string(forKey: key).flatMap(origin)
+    /// The live gateway, the website's own origin.
+    static let DEFAULT_ADDRESS = "https://resume-builder-mbce.onrender.com"
+    static let defaultOrigin: URL = origin(DEFAULT_ADDRESS)!
+
+    /// The origin saved in Profile › Gateway, nil when the student never changed it (or reset it).
+    static func savedOrigin(in defaults: UserDefaults = StoreFiles.defaults) -> URL? {
+        defaults.string(forKey: key).flatMap(origin)
     }
+
+    /// The gateway every call goes to: the saved one, else the default.
+    static var baseURL: URL? { savedOrigin() ?? defaultOrigin }
 
     /// Hosts plain http may reach: this device itself, where nothing crosses a network.
     static let LOOPBACK: Set<String> = ["localhost", "127.0.0.1", "::1", "[::1]"]
@@ -200,30 +248,23 @@ enum GatewaySettings {
         return x == y
     }
 
-    static func save(_ origin: URL?) {
-        if let origin {
-            StoreFiles.defaults.set(origin.absoluteString, forKey: key)
+    /// Saves `origin` as the gateway; nil, or the default itself, resets to the default.
+    static func save(_ origin: URL?, in defaults: UserDefaults = StoreFiles.defaults) {
+        if let origin, origin != defaultOrigin {
+            defaults.set(origin.absoluteString, forKey: key)
         } else {
-            StoreFiles.defaults.removeObject(forKey: key)
+            defaults.removeObject(forKey: key)
         }
     }
 }
 
-/// The optional owner key (`WSP_OWNER_KEY` on the gateway), kept in the Keychain on this device
-/// only and bound to the gateway it was saved for, as the web's per-origin `localStorage` is. One
-/// key at most: saving replaces any other.
-enum OwnerKey {
-    private static let service = "Wall Street Prep gateway owner key"
+/// One Keychain generic-password item per service, holding one text value bound to the gateway
+/// origin it was saved for, on this device only (a write replaces any other: one value at most).
+struct GatewayKeychain: Sendable {
+    let service: String
 
-    /// A value an HTTP header can carry as is: printable ASCII with no edge spaces.
-    static func isValid(_ key: String) -> Bool {
-        !key.isEmpty
-            && key == key.trimmingCharacters(in: .whitespaces)
-            && key.unicodeScalars.allSatisfy { (0x20...0x7E).contains($0.value) }
-    }
-
-    /// The key saved for `origin`, or nil when there is none or the Keychain can't be read.
-    static func read(for origin: URL) -> String? {
+    /// The value saved for `origin`, or nil when there is none or the Keychain can't be read.
+    func read(for origin: URL) -> String? {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -238,18 +279,17 @@ enum OwnerKey {
         return String(data: data, encoding: .utf8)
     }
 
-    /// Saves `key` for `origin`, replacing any key saved before: the saved item is updated in
-    /// place, and only added when there's none, so a refused write never loses the old key. False
+    /// Saves `value` for `origin`, replacing any value saved before: the saved item is updated in
+    /// place, and only added when there's none, so a refused write never loses the old value. False
     /// when the Keychain refuses.
-    static func save(_ key: String, for origin: URL) -> Bool {
-        guard isValid(key) else { return false }
+    func save(_ value: String, for origin: URL) -> Bool {
         let match: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
         ]
         var fields: [String: Any] = [
             kSecAttrAccount as String: origin.absoluteString,
-            kSecValueData as String: Data(key.utf8),
+            kSecValueData as String: Data(value.utf8),
         ]
         #if os(iOS)
         // The Mac's login keychain never syncs; this only matters on iPhone and iPad.
@@ -260,9 +300,9 @@ enum OwnerKey {
         return SecItemAdd(match.merging(fields) { $1 } as CFDictionary, nil) == errSecSuccess
     }
 
-    /// Deletes the saved key. True when none is left.
+    /// Deletes the saved value. True when none is left.
     @discardableResult
-    static func remove() -> Bool {
+    func remove() -> Bool {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: service,
@@ -270,4 +310,64 @@ enum OwnerKey {
         let status = SecItemDelete(query as CFDictionary)
         return status == errSecSuccess || status == errSecItemNotFound
     }
+}
+
+/// The optional owner key (`WSP_OWNER_KEY` on the gateway), kept in the Keychain on this device
+/// only and bound to the gateway it was saved for, as the web's per-origin `localStorage` is. One
+/// key at most: saving replaces any other.
+enum OwnerKey {
+    private static let keychain = GatewayKeychain(service: "Wall Street Prep gateway owner key")
+
+    /// A value an HTTP header can carry as is: printable ASCII with no edge spaces.
+    static func isValid(_ key: String) -> Bool {
+        !key.isEmpty
+            && key == key.trimmingCharacters(in: .whitespaces)
+            && key.unicodeScalars.allSatisfy { (0x20...0x7E).contains($0.value) }
+    }
+
+    static func read(for origin: URL) -> String? { keychain.read(for: origin) }
+
+    static func save(_ key: String, for origin: URL) -> Bool {
+        isValid(key) && keychain.save(key, for: origin)
+    }
+
+    @discardableResult
+    static func remove() -> Bool { keychain.remove() }
+}
+
+/// The optional HTTP Basic sign-in for a gateway that is closed to the public (`WORKSPACE_USERNAME`
+/// and `WORKSPACE_PASSWORD` on the gateway). Kept in the Keychain beside the owner key, bound to
+/// the gateway it was saved for, sent as `Authorization: Basic …` to that gateway only, and never
+/// shown or logged.
+enum GatewayLogin {
+    private static let keychain = GatewayKeychain(service: "Wall Street Prep gateway sign-in")
+
+    /// A username can't hold ":" (Basic splits there) and neither field can hold control characters.
+    static func isValid(username: String, password: String) -> Bool {
+        func clean(_ text: String) -> Bool { !text.unicodeScalars.contains { $0.properties.generalCategory == .control } }
+        return !username.isEmpty && !password.isEmpty && !username.contains(":") && clean(username) && clean(password)
+    }
+
+    /// The `Authorization` header value for these, as RFC 7617 writes it (UTF-8).
+    static func authorization(username: String, password: String) -> String {
+        "Basic " + Data("\(username):\(password)".utf8).base64EncodedString()
+    }
+
+    /// The sign-in saved for `origin`.
+    static func read(for origin: URL) -> (username: String, password: String)? {
+        guard let text = keychain.read(for: origin), let colon = text.firstIndex(of: ":") else { return nil }
+        return (String(text[..<colon]), String(text[text.index(after: colon)...]))
+    }
+
+    /// The header for the sign-in saved for `origin`, nil when there is none.
+    static func authorization(for origin: URL) -> String? {
+        read(for: origin).map { authorization(username: $0.username, password: $0.password) }
+    }
+
+    static func save(username: String, password: String, for origin: URL) -> Bool {
+        isValid(username: username, password: password) && keychain.save("\(username):\(password)", for: origin)
+    }
+
+    @discardableResult
+    static func remove() -> Bool { keychain.remove() }
 }

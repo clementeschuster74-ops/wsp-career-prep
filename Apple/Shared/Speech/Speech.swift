@@ -1,16 +1,25 @@
 import AVFoundation
 import Foundation
 import Observation
+import os
 import Speech
 import Synchronization
 
-// Speech in and out (src/lib/speech.ts). `SpeechRecognizer` is the web's `useSpeech`: live
-// speech-to-text with the system recognizer (on-device when the device supports it).
-// `SpeechVoice` is `useVoice`: the drill's "interviewer" reading a line aloud, with the ElevenLabs
-// voice when the gateway has it set up (server/voice.ts), otherwise the system voice.
+// Speech in and out (src/lib/speech.ts). `SpeechRecognizer` is the web's `useSpeech`: speech-to-text
+// through the gateway's OpenAI transcription (Dictation.swift) when the gateway has it set up, else,
+// and after one failed transcription in this app session, with the system recognizer (on-device when
+// the device supports it). `SpeechVoice` is `useVoice`: the drill's "interviewer" reading a line
+// aloud, with OpenAI's voice through the gateway when it has one (live_voice.py), otherwise the
+// system voice.
 
-/// Live speech-to-text (X-29). A screen owns one (`@State private var speech = SpeechRecognizer()`)
+/// Speech-to-text (X-29). A screen owns one (`@State private var speech = SpeechRecognizer()`)
 /// and reads `listening`, `transcript` and `error`, and `level()` for the waveform.
+///
+/// Through the gateway, words arrive a phrase at a time, after each pause. `stop()` closes the mic
+/// at once, but the last words are still on their way: `listening` stays true and `transcribing` is
+/// true (a screen shows "Transcribing…") until they land in `transcript`, at most `Dictation.FINISH`
+/// later. `finish()` is `stop()` that returns the whole answer; `abort()` ends everything now and
+/// drops the words still on their way, as does setting `transcript` meanwhile.
 @MainActor @Observable final class SpeechRecognizer {
     /// Whether this device has an English recognizer at all (the web's `speechSupported`).
     nonisolated static let speechSupported = SFSpeechRecognizer(locale: Locale(identifier: "en-US")) != nil
@@ -19,10 +28,16 @@ import Synchronization
     /// here, since there's no browser.
     private nonisolated static let ERRORS: [String: String] = [
         "not-allowed": "Microphone access is blocked. Allow it in Settings, or switch to typing.",
-        "service-not-allowed": "Speech recognition isn’t available here. Switch to typing to answer instead.",
+        "service-not-allowed": "Dictation isn’t available here. Switch to typing to answer instead.",
         "no-speech": "Didn’t catch anything. Try again, a little closer to the mic.",
-        "network": "Speech recognition needs a connection. Switch to typing, or try again.",
+        "network": "Dictation needs a connection. Switch to typing, or try again.",
+        "audio-capture": "No microphone found. Connect one, or switch to typing.",
+        "transcription": "Couldn’t turn that recording into words. Try again, or switch to typing.",
     ]
+
+    /// Once the gateway can't transcribe here (a transcription failed), the rest of this app session
+    /// uses the on-device recognizer (the web's `failed`).
+    nonisolated(unsafe) static var gatewayFailed = false
 
     nonisolated static func message(for key: String) -> String {
         ERRORS[key] ?? "Something went wrong with the mic."
@@ -52,9 +67,18 @@ import Synchronization
     }
 
     private(set) var listening = false
+    /// Stopped, with the last words still being turned into text (`listening` stays true until they land).
+    private(set) var transcribing = false
+    private var said = ""
     /// What was heard, including the `from` text a start continues. Setting it is the web's
-    /// `setTranscript`.
-    var transcript = ""
+    /// `setTranscript`: words still on their way are dropped.
+    var transcript: String {
+        get { said }
+        set {
+            if transcribing { abort() }
+            said = newValue
+        }
+    }
     private(set) var error: String?
 
     // Whether we still want to be listening. A recognition task ends on its own (silence, or about
@@ -72,11 +96,22 @@ import Synchronization
     private nonisolated let meter = MicMeter()
     private let claim = AudioClaim()
 
+    @ObservationIgnored private var remote: Remote?
+    // Callers waiting in `finish()` for the last words.
+    @ObservationIgnored private var waiters: [CheckedContinuation<String, Never>] = []
+    @ObservationIgnored private var cap: Task<Void, Never>?
+
     private struct Live {
         let recognizer: SFSpeechRecognizer
         let engine: AVAudioEngine
         let request: SFSpeechAudioBufferRecognitionRequest
         let task: SFSpeechRecognitionTask
+        let observers: [any NSObjectProtocol]
+    }
+
+    /// A recording through the gateway.
+    private struct Remote {
+        let dictation: GatewayDictation
         let observers: [any NSObjectProtocol]
     }
 
@@ -94,27 +129,163 @@ import Synchronization
     func start(from: String = "") {
         guard Self.speechSupported else { return }
         detach()
+        cap?.cancel()
+        transcribing = false
+        resumeWaiters()
         error = nil
         wanted = true
         kept = from.isEmpty ? "" : "\(Self.trim(from)) "
-        transcript = from
+        said = from
         listening = true
         session += 1
         let ticket = session
         Task { [weak self] in
-            let problem = await Native.permissionProblem()
+            // The gateway's transcription needs only the microphone; the on-device recognizer, speech
+            // recognition too.
+            let viaGateway = await Self.viaGateway()
+            let problem = await Native.permissionProblem(speech: !viaGateway)
             guard let self, self.session == ticket, self.wanted else { return }
-            if let problem { self.fail(problem) } else { self.begin() }
+            if let problem {
+                self.fail(problem)
+            } else if viaGateway {
+                self.beginGateway()
+            } else {
+                self.begin()
+            }
         }
     }
 
-    /// Ends listening now; whatever was heard so far stays in `transcript`.
+    /// Whether this start goes through the gateway: it has OpenAI's voice and no transcription has
+    /// failed in this app session. `/api/voice/status` is asked once and remembered (SpeechVoice).
+    static func viaGateway(ready: () async -> Bool = { await SpeechVoice.Gateway.shared.ready() }) async -> Bool {
+        guard !gatewayFailed else { return false }
+        return await ready()
+    }
+
+    /// Ends listening. On-device, whatever was heard so far stays in `transcript`. Through the
+    /// gateway the mic closes now, and the words still on their way land in `transcript` before
+    /// `listening` turns false (see `finish()`).
     func stop() {
+        wanted = false
+        if let remote {
+            guard !transcribing else { return }
+            transcribing = true
+            remote.dictation.stop()
+            let ticket = session
+            cap = Task { [weak self] in
+                try? await Task.sleep(for: Dictation.FINISH)
+                guard !Task.isCancelled, let self, self.session == ticket else { return }
+                self.remote?.dictation.abort()
+                self.complete()
+            }
+            return
+        }
+        session += 1
+        detach()
+        cap?.cancel()
+        transcribing = false
+        listening = false
+        claim.release()
+        resumeWaiters()
+    }
+
+    /// `stop()` that waits for the last words and returns the whole answer.
+    @discardableResult
+    func finish() async -> String {
+        stop()
+        guard transcribing else { return said }
+        return await withCheckedContinuation { waiters.append($0) }
+    }
+
+    /// Ends listening now and drops the words still on their way.
+    func abort() {
         wanted = false
         session += 1
         detach()
+        cap?.cancel()
+        transcribing = false
         listening = false
         claim.release()
+        resumeWaiters()
+    }
+
+    private func resumeWaiters() {
+        let waiting = waiters
+        waiters = []
+        for waiter in waiting { waiter.resume(returning: said) }
+    }
+
+    // MARK: Through the gateway
+
+    private func beginGateway() {
+        guard Native.activateRecording() else { return fail("audio-capture") }
+        claim.take()
+        session += 1
+        let id = session
+        let dictation = GatewayDictation(
+            meter: meter,
+            onText: { [weak self] text in self?.gatewayText(text, in: id) },
+            onFailure: { [weak self] in self?.gatewayFailed(in: id) },
+            onEnd: { [weak self] in self?.gatewayEnded(in: id) })
+        do {
+            try dictation.start()
+        } catch {
+            return fail("audio-capture")
+        }
+        guard let engine = dictation.engine else { return fail("audio-capture") }
+        remote = Remote(dictation: dictation, observers: observe(engine, id))
+    }
+
+    private func gatewayText(_ text: String, in id: Int) {
+        guard id == session, remote != nil else { return }
+        said = kept + Self.trim(text)
+    }
+
+    /// A transcription failed: this app session dictates on-device from now on, and this one says so.
+    private func gatewayFailed(in id: Int) {
+        guard id == session, remote != nil else { return }
+        Self.gatewayFailed = true
+        wanted = false
+        error = Self.message(for: "transcription")
+        complete()
+    }
+
+    /// The recording ended and its last words landed (stopped, the two-minute cap, or the audio
+    /// changed). While we still want to listen, a new recording picks up where this one left off.
+    private func gatewayEnded(in id: Int) {
+        guard id == session, let remote else { return }
+        if wanted {
+            detachRemote()
+            kept = said.isEmpty ? "" : "\(Self.trim(said)) "
+            return beginGateway()
+        }
+        // Nothing said at all, as the on-device recognizer reports it.
+        if remote.dictation.queue.words.isEmpty { error = Self.message(for: "no-speech") }
+        complete()
+    }
+
+    /// Listening is over. The words landed before this, and `listening` turns false a beat later, so
+    /// a screen that copies `transcript` while it is listening sees the last words first.
+    private func complete() {
+        cap?.cancel()
+        let ticket = session
+        detachRemote()
+        Task { [weak self] in
+            try? await Task.sleep(for: .milliseconds(100))
+            guard let self, self.session == ticket else { return }
+            self.transcribing = false
+            self.listening = false
+            self.claim.release()
+            self.resumeWaiters()
+        }
+    }
+
+    private func detachRemote() {
+        meter.listen(false)
+        guard let remote else { return }
+        self.remote = nil
+        for observer in remote.observers { NotificationCenter.default.removeObserver(observer) }
+        remote.dictation.abort()
     }
 
     private func begin() {
@@ -122,17 +293,7 @@ import Synchronization
         guard let recognizer = SFSpeechRecognizer(locale: Locale(identifier: "en-US")), recognizer.isAvailable else {
             return fail("network")
         }
-        #if os(iOS)
-        do {
-            let audio = AVAudioSession.sharedInstance()
-            // Hands-free Bluetooth carries a headset's mic; A2DP lets spoken lines play in full
-            // quality on a headset that has it.
-            try audio.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothHFP, .allowBluetoothA2DP])
-            try audio.setActive(true)
-        } catch {
-            return fail("audio-capture")
-        }
-        #endif
+        guard Native.activateRecording() else { return fail("audio-capture") }
         claim.take()
         let request = SFSpeechAudioBufferRecognitionRequest()
         request.shouldReportPartialResults = true
@@ -186,14 +347,20 @@ import Synchronization
     }
 
     private func audioLost(in id: Int, interrupted: Bool) {
-        guard id == session, live != nil else { return }
+        guard id == session else { return }
         if interrupted { wanted = false }
+        if let remote {
+            // What was recorded is still transcribed; the end follows the last words.
+            if !transcribing { remote.dictation.stop() }
+            return
+        }
+        guard live != nil else { return }
         ended()
     }
 
     private func heard(_ heard: Heard, in id: Int) {
         guard id == session, live != nil else { return }
-        if let text = heard.text { transcript = kept + Self.trim(text) }
+        if let text = heard.text { self.said = kept + Self.trim(text) }
         if let key = heard.error {
             // Silence ends a session; that's handled by restarting, not an error.
             if key == "aborted" || (key == "no-speech" && wanted) { return ended() }
@@ -212,7 +379,7 @@ import Synchronization
     private func ended() {
         detach()
         if wanted {
-            kept = transcript.isEmpty ? "" : "\(Self.trim(transcript)) "
+            kept = said.isEmpty ? "" : "\(Self.trim(said)) "
             begin()
             return
         }
@@ -222,6 +389,7 @@ import Synchronization
 
     private func detach() {
         meter.listen(false)
+        detachRemote()
         guard let live else { return }
         self.live = nil
         for observer in live.observers { NotificationCenter.default.removeObserver(observer) }
@@ -241,8 +409,30 @@ import Synchronization
     /// The system voice is always there natively (the web's `voiceSupported`).
     nonisolated static let voiceSupported = true
 
-    /// Whether the ElevenLabs voice is ready, and the calls that use it. Successful availability is
-    /// shared; transient failures are retried on the next spoken line.
+    /// The gateway's `VOICE_*` error codes (live_voice.py), for diagnostics only: any failure falls
+    /// back to the system voice, whatever its code.
+    enum Failure: String, Sendable, CaseIterable {
+        case notConfigured = "VOICE_NOT_CONFIGURED", access = "VOICE_ACCESS", quota = "VOICE_QUOTA"
+        case busy = "VOICE_BUSY", network = "VOICE_NETWORK", provider = "VOICE_PROVIDER", request = "VOICE_REQUEST"
+
+        private struct Body: Decodable { struct Detail: Decodable { let code: String }; let error: Detail }
+
+        /// The code in an error reply `{error:{code,message},requestId}`.
+        static func code(in body: Data) -> Failure? {
+            (try? JSONDecoder().decode(Body.self, from: body)).flatMap { Failure(rawValue: $0.error.code) }
+        }
+    }
+
+    /// What the gateway accepts to speak: whitespace collapsed to single spaces, at most 2,000
+    /// characters (live_voice.py `MAX_SPEECH_TEXT`).
+    nonisolated static func spokenText(_ text: String) -> String {
+        String(String.UnicodeScalarView(text.split(whereSeparator: \.isWhitespace).joined(separator: " ").unicodeScalars.prefix(2_000)))
+    }
+
+    private nonisolated static let log = Logger(subsystem: "WSPPrep", category: "voice")
+
+    /// Whether the gateway's voice is ready, and the calls that use it. Successful availability is
+    /// shared for the app session; a failure is asked again on the next spoken line.
     @MainActor final class Gateway {
         static let shared = Gateway(
             status: {
@@ -250,7 +440,14 @@ import Synchronization
                 return reply?.voice == true
             },
             audio: { text in
-                await APIClient.shared.postData("/api/voice", ["text": text], timeout: .seconds(25))
+                guard let reply = await APIClient.shared.send(
+                    "/api/voice", method: "POST", body: try? JSONEncoder().encode(["text": text]), timeout: .seconds(25))
+                else { return nil }
+                guard (200..<300).contains(reply.status) else {
+                    SpeechVoice.log.info("voice failed: \(Failure.code(in: reply.data)?.rawValue ?? "\(reply.status)", privacy: .public)")
+                    return nil
+                }
+                return reply.data
             })
 
         private let status: @Sendable () async -> Bool
@@ -271,7 +468,7 @@ import Synchronization
             self.audioDeadline = audioDeadline
         }
 
-        /// The web's `elevenLabs()`: a hanging lookup counts as not ready after its deadline.
+        /// A hanging lookup counts as not ready after its deadline.
         func ready() async -> Bool {
             if let check { return await check.value }
             let status = self.status, limit = statusDeadline
@@ -285,10 +482,11 @@ import Synchronization
             return ok
         }
 
-        /// MP3 audio for `text`, or nil on any failure or after its deadline.
+        /// MP3 audio for `text` (cleaned up by `spokenText`), or nil on any failure or after its deadline.
         func speech(_ text: String) async -> Data? {
-            let audio = self.audio
-            return await Native.deadline(audioDeadline) { () async -> Data? in await audio(text) }
+            let audio = self.audio, spoken = SpeechVoice.spokenText(text)
+            guard !spoken.isEmpty else { return nil }
+            return await Native.deadline(audioDeadline) { () async -> Data? in await audio(spoken) }
         }
 
         func invalidate() { check = nil }
@@ -375,7 +573,7 @@ import Synchronization
                 let audio = await gateway.speech(text)
                 if Task.isCancelled { return }
                 if let audio {
-                    if let self, self.current === job { self.play(audio, job) }
+                    if let self, self.current === job { self.play(audio, job, fallback: text) }
                     return
                 }
                 // Anything else (network, server, deadline): fall back to the system voice.
@@ -407,11 +605,15 @@ import Synchronization
         if let job = current, let player = job.player, !player.isPlaying { finishAudio(job) }
     }
 
-    private func play(_ audio: Data, _ job: Job) {
+    private func play(_ audio: Data, _ job: Job, fallback text: String) {
         Native.preparePlayback()
         claim.take()
-        // Audio that won't decode or play: the line is on screen; carry on so the mic still opens.
-        guard let player = try? AVAudioPlayer(data: audio) else { return finishAudio(job) }
+        // Audio that won't decode: the system voice reads the line instead.
+        guard let player = try? AVAudioPlayer(data: audio) else {
+            guard current === job else { return }
+            current = nil
+            return systemSay(text, job.onEnd)
+        }
         // Weak, since the job keeps these events alive: a strong capture would leak every line.
         let events = PlayerEvents { [weak self, weak job] in
             if let job { self?.finishAudio(job) }
@@ -505,13 +707,32 @@ private struct Heard: Sendable {
 private enum Native {
     /// nil when both the speech-recognition and microphone permissions are granted, else the web's
     /// error name.
-    @concurrent static func permissionProblem() async -> String? {
+    @concurrent static func permissionProblem(speech needsSpeech: Bool = true) async -> String? {
+        guard needsSpeech else {
+            return await AVAudioApplication.requestRecordPermission() ? nil : "not-allowed"
+        }
         let speech = await withCheckedContinuation { (done: CheckedContinuation<SFSpeechRecognizerAuthorizationStatus, Never>) in
             SFSpeechRecognizer.requestAuthorization { done.resume(returning: $0) }
         }
         guard speech == .authorized else { return SpeechRecognizer.permissionKey(speech: speech, microphone: false) }
         let microphone = await AVAudioApplication.requestRecordPermission()
         return SpeechRecognizer.permissionKey(speech: speech, microphone: microphone)
+    }
+
+    /// Readies the audio session for recording (iOS; the Mac has none). False when it refuses.
+    static func activateRecording() -> Bool {
+        #if os(iOS)
+        do {
+            let audio = AVAudioSession.sharedInstance()
+            // Hands-free Bluetooth carries a headset's mic; A2DP lets spoken lines play in full
+            // quality on a headset that has it.
+            try audio.setCategory(.playAndRecord, mode: .default, options: [.defaultToSpeaker, .allowBluetoothHFP, .allowBluetoothA2DP])
+            try audio.setActive(true)
+        } catch {
+            return false
+        }
+        #endif
+        return true
     }
 
     /// Feeds the microphone into the request, and its loudness into `meter`. The tap runs on the

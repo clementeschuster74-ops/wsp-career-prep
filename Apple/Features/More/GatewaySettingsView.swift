@@ -32,10 +32,11 @@ extension GatewaySettings {
     }
 }
 
-/// Profile › Gateway: where the app reaches AI (the workspace gateway's address) and the optional owner
-/// key it sends to that gateway's paid paths. The web reads both from the page's own origin and a
-/// key set by hand in `localStorage`; natively they're set here. With no address, drills, study
-/// sessions, mocks and the plan use their offline paths (X-52).
+/// Profile › Gateway: where the app reaches AI and voice (the workspace gateway's address, the
+/// Wall Street Prep gateway the website uses unless it's changed here), the optional sign-in
+/// (username and password) a closed gateway asks for, and the optional owner key it sends to that
+/// gateway's paid paths. The web reads all of it from the page's own origin and a key set by hand in
+/// `localStorage`; natively they're set here.
 ///
 /// Pushed in the iPhone profile sheet and the iPad's profile popover, and a tab of the Mac Settings
 /// window; it has no route of its own.
@@ -48,7 +49,7 @@ struct GatewaySettingsView: View {
     @FocusState private var focus: Field?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    private enum Field { case address, key }
+    private enum Field { case address, username, password, key }
 
     init(paintsPage: Bool = true) {
         self.paintsPage = paintsPage
@@ -71,35 +72,73 @@ struct GatewaySettingsView: View {
                     .focused($focus, equals: .address)
                     .onSubmit(save)
                     .frame(minHeight: 44)
+                if model.isCustom {
+                    Button("Use the Wall Street Prep gateway", action: model.useDefault)
+                        .textStyle(.body)
+                        .foregroundStyle(.brand)
+                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                        .buttonStyle(.borderless)
+                }
             } header: {
                 heading("Gateway address")
             } footer: {
-                footnote(model.addressProblem, otherwise: "The Wall Street Prep workspace this app sends AI requests to. Leave it empty to use the app without AI: drills score by matching key terms, mocks use scripted replies, and study sessions show that the Coach is not connected.")
+                footnote(model.addressProblem, otherwise: "The Wall Street Prep workspace this app sends AI and voice requests to. It starts on the one the website uses; change it only to use a workspace of your own. If it can't be reached, drills score by matching key terms, mocks use scripted replies, and study sessions show that the Coach is not connected.")
             }
             .listRowBackground(Color(Token.surface))
 
-            if model.hasAddress {
-                SwiftUI.Section {
-                    SecureField("Owner key", text: $model.key, prompt: Text("Optional").foregroundStyle(Color(Token.placeholder)))
-                        .labelsHidden()
-                        .textStyle(.body)
-                        .foregroundStyle(.ink)
-                        .autocorrectionDisabled()
-                        #if os(iOS)
-                        .textInputAutocapitalization(.never)
-                        #endif
-                        .submitLabel(.done)
-                        .focused($focus, equals: .key)
-                        .onSubmit(save)
-                        .frame(minHeight: 44)
-                } header: {
-                    heading("Owner key")
-                } footer: {
-                    footnote(model.keyProblem, otherwise: "Kept in this device's Keychain and sent only to this gateway's AI requests, never after a redirect. Without it, the gateway's normal limits apply.")
-                }
-                .listRowBackground(Color(Token.surface))
-                .transition(Motion.transition(reduceMotion: reduceMotion))
+            SwiftUI.Section {
+                TextField("Username", text: $model.username, prompt: Text("Username").foregroundStyle(Color(Token.placeholder)))
+                    .labelsHidden()
+                    .textStyle(.body)
+                    .foregroundStyle(.ink)
+                    .autocorrectionDisabled()
+                    #if os(iOS)
+                    .textContentType(.username)
+                    .textInputAutocapitalization(.never)
+                    #endif
+                    .submitLabel(.next)
+                    .focused($focus, equals: .username)
+                    .onSubmit { focus = .password }
+                    .frame(minHeight: 44)
+                SecureField("Password", text: $model.password, prompt: Text("Password").foregroundStyle(Color(Token.placeholder)))
+                    .labelsHidden()
+                    .textStyle(.body)
+                    .foregroundStyle(.ink)
+                    .autocorrectionDisabled()
+                    #if os(iOS)
+                    .textContentType(.password)
+                    .textInputAutocapitalization(.never)
+                    #endif
+                    .submitLabel(.done)
+                    .focused($focus, equals: .password)
+                    .onSubmit(save)
+                    .frame(minHeight: 44)
+            } header: {
+                heading("Sign-in")
+            } footer: {
+                footnote(model.loginProblem, otherwise: "Only for a gateway that asks for one. Kept in this device's Keychain and sent only to this gateway, never after a redirect. Clear both fields to remove it.")
             }
+            .listRowBackground(Color(Token.surface))
+
+            SwiftUI.Section {
+                SecureField("Owner key", text: $model.key, prompt: Text("Optional").foregroundStyle(Color(Token.placeholder)))
+                    .labelsHidden()
+                    .textStyle(.body)
+                    .foregroundStyle(.ink)
+                    .autocorrectionDisabled()
+                    #if os(iOS)
+                    .textInputAutocapitalization(.never)
+                    #endif
+                    .submitLabel(.done)
+                    .focused($focus, equals: .key)
+                    .onSubmit(save)
+                    .frame(minHeight: 44)
+            } header: {
+                heading("Owner key")
+            } footer: {
+                footnote(model.keyProblem, otherwise: "Kept in this device's Keychain and sent only to this gateway's AI requests, never after a redirect. Without it, the gateway's normal limits apply.")
+            }
+            .listRowBackground(Color(Token.surface))
 
             #if os(macOS)
             // The Settings window has no navigation bar for the toolbar's Save.
@@ -113,30 +152,28 @@ struct GatewaySettingsView: View {
             .listRowBackground(Color(Token.page))
             #endif
 
-            if model.savedOrigin != nil {
-                SwiftUI.Section {
-                    status
-                    Button {
-                        model.recheck()
-                    } label: {
-                        SwiftUI.Label {
-                            Text("Check connection")
-                                .textStyle(.body)
-                                .foregroundStyle(.ink)
-                        } icon: {
-                            Image(icon: "lucide.refresh-cw")
-                                .foregroundStyle(.iconMuted)
-                        }
-                        .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-                        .contentShape(.rect)
+            SwiftUI.Section {
+                status
+                Button {
+                    model.recheck()
+                } label: {
+                    SwiftUI.Label {
+                        Text("Check connection")
+                            .textStyle(.body)
+                            .foregroundStyle(.ink)
+                    } icon: {
+                        Image(icon: "lucide.refresh-cw")
+                            .foregroundStyle(.iconMuted)
                     }
-                    .buttonStyle(.borderless)
-                    .disabled(model.status == .checking)
-                } header: {
-                    heading("Connection")
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(.rect)
                 }
-                .listRowBackground(Color(Token.surface))
+                .buttonStyle(.borderless)
+                .disabled(model.status == .checking)
+            } header: {
+                heading("Connection")
             }
+            .listRowBackground(Color(Token.surface))
         }
         .formStyle(.grouped)
         .scrollContentBackground(.hidden)
@@ -151,7 +188,6 @@ struct GatewaySettingsView: View {
             }
         }
         #endif
-        .motion(Motion.disclosure, value: model.hasAddress)
         .motion(Motion.reveal, value: model.status)
         .sensoryFeedback(.success, trigger: model.saves)
         .onChange(of: model.status) { _, status in
@@ -166,6 +202,9 @@ struct GatewaySettingsView: View {
         model.save()
         if let problem = model.addressProblem {
             focus = .address
+            AccessibilityNotification.Announcement(problem).post()
+        } else if let problem = model.loginProblem {
+            focus = .username
             AccessibilityNotification.Announcement(problem).post()
         } else if let problem = model.keyProblem {
             focus = .key
@@ -201,11 +240,13 @@ struct GatewaySettingsView: View {
     }
 
     /// A finished check's icon, line and tint; nil before one finishes.
-    private static func result(_ status: GatewaySettingsModel.Status) -> (symbol: String, text: String, tint: Color)? {
+    static func result(_ status: GatewaySettingsModel.Status) -> (symbol: String, text: String, tint: Color)? {
         switch status {
         case .unchecked, .checking: nil
-        case .reached(ai: true): ("checkmark.circle", "Connected. AI is on.", Color.brand)
-        case .reached(ai: false): ("exclamationmark.circle", "Connected, but AI isn't set up on this gateway.", Color.shaky)
+        case .reached(ai: true, voice: true): ("checkmark.circle", "Connected. AI and voice are on.", Color.brand)
+        case .reached(ai: true, voice: false): ("exclamationmark.circle", "Connected. AI is on, but voice isn't set up on this gateway, so this device's own voice is used.", Color.shaky)
+        case .reached(ai: false, _): ("exclamationmark.circle", "Connected, but AI isn't set up on this gateway.", Color.shaky)
+        case .signInRequired: ("lock", "This gateway needs a sign-in. Enter its username and password above, then save.", Color.weak)
         case .unreachable: ("wifi.exclamationmark", "Couldn't reach the gateway. The app works without AI until it's back.", Color.weak)
         }
     }
@@ -236,17 +277,22 @@ struct GatewaySettingsView: View {
     }
 }
 
-/// The address and key being edited, what's saved, and the last connection check.
+/// The address, sign-in and key being edited, what's saved, and the last connection check.
 @MainActor @Observable final class GatewaySettingsModel {
     enum Status: Equatable {
-        case unchecked, checking, reached(ai: Bool), unreachable
+        case unchecked, checking, reached(ai: Bool, voice: Bool), signInRequired, unreachable
     }
 
     var address: String
+    var username: String
+    var password: String
     var key: String
-    private(set) var savedOrigin: URL?
+    /// The gateway in use: the saved address, else the default.
+    private(set) var origin: URL
+    private var savedLogin: (username: String, password: String)
     private var savedKey: String
     private(set) var addressProblem: String?
+    private(set) var loginProblem: String?
     private(set) var keyProblem: String?
     private(set) var status = Status.unchecked
     /// Counts successful saves, for the success haptic.
@@ -254,61 +300,89 @@ struct GatewaySettingsView: View {
     /// Bumped to ask for a new connection check; the view runs it with `.task(id:)`.
     private(set) var checkRequest = 0
 
-    init() {
-        let origin = GatewaySettings.baseURL
-        let key = origin.flatMap { OwnerKey.read(for: $0) } ?? ""
-        savedOrigin = origin
+    private let defaults: UserDefaults
+    private let client: APIClient
+
+    init(defaults: UserDefaults = StoreFiles.defaults, client: APIClient = .shared) {
+        self.defaults = defaults
+        self.client = client
+        let origin = GatewaySettings.savedOrigin(in: defaults) ?? GatewaySettings.defaultOrigin
+        let login = GatewayLogin.read(for: origin) ?? ("", "")
+        let key = OwnerKey.read(for: origin) ?? ""
+        self.origin = origin
+        savedLogin = login
         savedKey = key
-        address = origin?.absoluteString ?? ""
+        address = origin.absoluteString
+        username = login.username
+        password = login.password
         self.key = key
     }
 
     private var trimmedAddress: String { address.trimmingCharacters(in: .whitespacesAndNewlines) }
     private var trimmedKey: String { key.trimmingCharacters(in: .whitespacesAndNewlines) }
+    private var trimmedUsername: String { username.trimmingCharacters(in: .whitespacesAndNewlines) }
 
-    var hasAddress: Bool { !trimmedAddress.isEmpty }
+    /// The gateway in use isn't the default one.
+    var isCustom: Bool { origin != GatewaySettings.defaultOrigin }
 
     var changed: Bool {
-        trimmedAddress != (savedOrigin?.absoluteString ?? "") || (hasAddress && trimmedKey != savedKey)
+        trimmedAddress != origin.absoluteString || trimmedKey != savedKey
+            || trimmedUsername != savedLogin.username || password != savedLogin.password
     }
 
-    /// Saves the address and key. An empty address turns AI off and deletes the key; an empty key
-    /// deletes it. A key left as it was doesn't follow the address to a different gateway, so it's
-    /// never sent somewhere it wasn't entered for. Nothing is saved while either is invalid.
+    /// Goes back to the Wall Street Prep gateway at once; its own key and sign-in come with it.
+    func useDefault() {
+        address = GatewaySettings.defaultOrigin.absoluteString
+        save()
+    }
+
+    /// Saves the address, sign-in and key. An empty address means the default gateway. A sign-in or
+    /// key left as it was doesn't follow the address to a different gateway, so it's never sent
+    /// somewhere it wasn't entered for. An empty key, or both sign-in fields empty, deletes it.
+    /// Nothing is saved while any of it is invalid.
     func save() {
         addressProblem = nil
+        loginProblem = nil
         keyProblem = nil
         guard changed else { return }
-        guard hasAddress else {
-            GatewaySettings.save(nil)
-            OwnerKey.remove()
-            savedOrigin = nil
-            savedKey = ""
-            key = ""
-            address = ""
-            status = .unchecked
-            checkRequest += 1
-            saves += 1
-            return
-        }
-        guard let origin = GatewaySettings.origin(trimmedAddress) else {
+        let target: URL
+        if trimmedAddress.isEmpty {
+            target = GatewaySettings.defaultOrigin
+        } else if let parsed = GatewaySettings.origin(trimmedAddress) {
+            target = parsed
+        } else {
             addressProblem = "Enter a full address that starts with https://, with no path. http:// works only for localhost, 127.0.0.1 or ::1."
             return
         }
-        let key = origin == savedOrigin || trimmedKey != savedKey ? trimmedKey : ""
+        let same = target == origin
+        let key = same || trimmedKey != savedKey ? trimmedKey : ""
+        let login = same || (trimmedUsername, password) != (savedLogin.username, savedLogin.password)
+            ? (trimmedUsername, password) : ("", "")
         if !key.isEmpty, !OwnerKey.isValid(key) {
             keyProblem = "An owner key can only use letters, numbers and standard symbols."
             return
         }
-        if key.isEmpty ? !OwnerKey.remove() : !OwnerKey.save(key, for: origin) {
+        let hasLogin = !(login.0.isEmpty && login.1.isEmpty)
+        if hasLogin, !GatewayLogin.isValid(username: login.0, password: login.1) {
+            loginProblem = "Enter both a username and a password. A username can't contain a colon."
+            return
+        }
+        if hasLogin ? !GatewayLogin.save(username: login.0, password: login.1, for: target) : !GatewayLogin.remove() {
+            loginProblem = "Couldn't save the sign-in in the Keychain. Try again."
+            return
+        }
+        if key.isEmpty ? !OwnerKey.remove() : !OwnerKey.save(key, for: target) {
             // The saved key and address stay as they were.
             keyProblem = "Couldn't save the owner key in the Keychain. Try again."
             return
         }
-        GatewaySettings.save(origin)
-        savedOrigin = origin
+        GatewaySettings.save(target, in: defaults)
+        origin = target
+        savedLogin = login
         savedKey = key
-        address = origin.absoluteString
+        address = target.absoluteString
+        username = login.0
+        password = login.1
         self.key = key
         saves += 1
         checkRequest += 1
@@ -316,21 +390,31 @@ struct GatewaySettingsView: View {
 
     func recheck() { checkRequest += 1 }
 
-    /// Asks the saved gateway whether it's reachable and has AI set up. Run by the view's
-    /// `.task(id: checkRequest)`, so a newer check, a save or leaving the screen cancels it and a
-    /// cancelled check changes nothing.
+    /// Asks the saved gateway whether it's reachable, whether it needs a sign-in, and whether it has
+    /// AI and voice set up. Run by the view's `.task(id: checkRequest)`, so a newer check, a save or
+    /// leaving the screen cancels it and a cancelled check changes nothing.
     func check() async {
-        guard savedOrigin != nil else { return }
         status = .checking
-        let reply: GatewayAIStatus? = await APIClient.shared.get("/api/drill/status", timeout: .seconds(5))
+        async let ai = client.send("/api/drill/status", method: "GET", body: nil, timeout: .seconds(5))
+        async let voice = client.send("/api/voice/status", method: "GET", body: nil, timeout: .seconds(5))
+        let (drill, speech) = await (ai, voice)
         guard !Task.isCancelled else { return }
-        status = reply.map { Status.reached(ai: $0.ai) } ?? .unreachable
+        status = Self.status(ai: drill, voice: speech)
     }
-}
 
-/// `/api/drill/status`: whether the gateway has an AI key set up.
-private struct GatewayAIStatus: Decodable, Sendable {
-    var ai: Bool
+    /// The check's result from the two status replies. A 401 (`AUTH_REQUIRED`) on either is the
+    /// gateway asking for a sign-in.
+    nonisolated static func status(ai: APIClient.Response?, voice: APIClient.Response?) -> Status {
+        if ai?.status == 401 || voice?.status == 401 { return .signInRequired }
+        guard let ai, (200..<300).contains(ai.status),
+              let reply = try? JSONDecoder().decode(AIStatus.self, from: ai.data)
+        else { return .unreachable }
+        let speaks = voice.flatMap { (200..<300).contains($0.status) ? try? JSONDecoder().decode(VoiceStatus.self, from: $0.data) : nil }
+        return .reached(ai: reply.ai, voice: speaks?.voice ?? false)
+    }
+
+    private struct AIStatus: Decodable, Sendable { var ai: Bool }
+    private struct VoiceStatus: Decodable, Sendable { var voice: Bool }
 }
 
 #Preview("Gateway") {

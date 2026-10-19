@@ -142,6 +142,8 @@ struct AIComposer: View {
     let busy: Bool
     let disabled: Bool
     let dictating: Bool
+    let transcribing: Bool
+    let onCancelDictate: (() -> Void)?
     let level: @MainActor () -> Double?
     let onDictate: () -> Void
     let onVoice: (() -> Void)?
@@ -165,6 +167,10 @@ struct AIComposer: View {
     ///   - field: the host's focus for the field, to focus it itself (after removing a file or an
     ///     attachment); without it the composer keeps its own.
     ///   - level: the mic's level for the recorder's waveform: pass `{ speech.level() }`.
+    ///   - transcribing: dictation has stopped and its last words are still on their way (pass
+    ///     `speech.transcribing`): the recorder says so and waits, since Stop and Send would miss them.
+    ///   - onCancelDictate: the recorder's Cancel, which drops the words still on their way (pass
+    ///     `{ speech.abort() }`); without it Cancel presses `onDictate`.
     ///   - voiceReady: whether this device can run the voice behind `onVoice`.
     ///   - voiceMicOff: the mic is off: muted, or closed on the student's turn (typing, nothing
     ///     heard, a mic error). The toggle then shows muted, and pressing it opens the mic.
@@ -189,6 +195,8 @@ struct AIComposer: View {
         busy: Bool = false,
         disabled: Bool = false,
         dictating: Bool = false,
+        transcribing: Bool = false,
+        onCancelDictate: (() -> Void)? = nil,
         level: @escaping @MainActor () -> Double? = { nil },
         onDictate: @escaping () -> Void,
         onVoice: (() -> Void)? = nil,
@@ -216,6 +224,8 @@ struct AIComposer: View {
         self.busy = busy
         self.disabled = disabled
         self.dictating = dictating
+        self.transcribing = transcribing
+        self.onCancelDictate = onCancelDictate
         self.level = level
         self.onDictate = onDictate
         self.onVoice = onVoice
@@ -362,8 +372,12 @@ struct AIComposer: View {
             if recording {
                 HStack(spacing: 8) {
                     cancelButton
-                    WaveformView(heard: value, level: level)
-                        .transition(.opacity)
+                    if transcribing {
+                        transcribingStatus
+                    } else {
+                        WaveformView(heard: value, level: level)
+                            .transition(.opacity)
+                    }
                     stopButton
                     recorderSendButton
                 }
@@ -582,7 +596,7 @@ struct AIComposer: View {
     /// The recorder's Cancel, in the + slot: the words go, the draft comes back exactly (X-27).
     private var cancelButton: some View {
         Button {
-            onDictate()
+            (onCancelDictate ?? onDictate)()
             onChange(before)
             backToField = true
         } label: {
@@ -603,11 +617,25 @@ struct AIComposer: View {
             Image(icon: "lucide.square.fill").font(.system(size: 14))
         }
         .roundControl(border: .controlBorder)
+        .disabled(transcribing)
         .focused($controlFocus, equals: .stop)
         .accessibilityFocused($spoken, equals: .stop)
         .accessibilityLabel("Stop dictation")
         .help("Stop dictation")
         .composerHover()
+    }
+
+    /// Where the waveform was, once the mic has closed and the last words are being turned into text.
+    private var transcribingStatus: some View {
+        HStack(spacing: 8) {
+            ProgressView()
+                .controlSize(.small)
+            Text("Transcribing…")
+                .textStyle(.body)
+                .foregroundStyle(.muted)
+        }
+        .frame(maxWidth: .infinity, minHeight: 44)
+        .accessibilityElement(children: .combine)
     }
 
     private var recorderSendButton: some View {
@@ -622,7 +650,7 @@ struct AIComposer: View {
             Image(icon: "lucide.arrow-up")
         }
         .roundControl(fill: .brand, border: .brand, foreground: .onInk)
-        .disabled(disabled || busy)
+        .disabled(disabled || busy || transcribing)
         .accessibilityLabel("Send")
         .composerHover()
     }
@@ -820,7 +848,13 @@ struct Typing: View {
     var error: String? { get }
     func start(from: String)
     func stop()
+    /// Ends listening and drops the words still on their way.
+    func abort()
     func level() -> Double?
+}
+
+extension ConversationSpeech {
+    func abort() { stop() }
 }
 
 /// What the voice loop needs from speech out (`SpeechVoice`).
@@ -888,7 +922,8 @@ extension SpeechVoice: ConversationSpeaker {}
 
     /// Typing: it takes over from the mic while voice is on.
     func onChange(_ value: String) {
-        if live && speech.listening { speech.stop() }
+        // Typing takes over: the words still on their way would overwrite it.
+        if live && speech.listening { speech.abort() }
         draft.wrappedValue = value
     }
 
