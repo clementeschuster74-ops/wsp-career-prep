@@ -923,7 +923,7 @@ private struct PlacementResults: View {
 
     @ViewBuilder private var bottomButtons: some View {
         Button("Retake the test", action: onRetake).pillButton(.secondary)
-        Button("Back to Progress", action: onBack).pillButton(.secondary)
+        Button("Back to Home", action: onBack).pillButton(.secondary)
     }
 }
 

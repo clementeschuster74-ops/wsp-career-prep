@@ -6,8 +6,8 @@ import SwiftUI
 // shows the app with the welcome over it. Three states, one centred column at every size, so
 // nothing moved for iPhone:
 // - the shell;
-// - while the content loads, the web's Skeleton for a lazy page ("Loading questions", App.tsx:
-//   208-212): quiet Row Tint bars where the page's title and first lines go, named for VoiceOver;
+// - while the content loads, the bare page, as the web's lazy pages show nothing meanwhile
+//   (App.tsx `Suspense fallback={null}`);
 // - if the bundled content can't be read, a short message with Try again. The web has no such
 //   state (its content ships inside the page, and a page file that fails to load reloads it,
 //   main.tsx), so this is the smallest message in the web's type, colors and pill button.
@@ -44,8 +44,6 @@ struct RootView: View {
                     .restoresNavigation()
             } else if failed {
                 LoadFailed { Task { await load() } }
-            } else {
-                LoadingQuestions()
             }
         }
         .background(.page)
@@ -123,36 +121,6 @@ private struct AppStores: ViewModifier {
             // `@AppStorage` reads the same settings as the stores (a fresh-store launch's own).
             .defaultAppStorage(StoreFiles.defaults)
             .preferredColorScheme(AppearanceStore.shared.colorScheme)
-    }
-}
-
-/// The web's Skeleton (Skeleton.tsx) as the question bank's stand-in: `mx-auto max-w-[820px] pt-3`
-/// with the bars `h-8 w-60`, `mt-8 h-6 w-3/4` and `mt-3 h-6 w-1/2`, Row Tint, 8 pt corners.
-private struct LoadingQuestions: View {
-    @Environment(\.isRegularWidth) private var regular
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            bar(height: 32).frame(width: 240)
-            GeometryReader { geo in
-                VStack(alignment: .leading, spacing: 12) {
-                    bar(height: 24).frame(width: geo.size.width * 0.75)
-                    bar(height: 24).frame(width: geo.size.width * 0.5)
-                }
-            }
-            .frame(height: 60)
-            .padding(.top, 32)
-        }
-        .frame(maxWidth: 820, alignment: .leading)
-        .padding(.top, regular ? 36 : 20)
-        .padding(.horizontal, regular ? 28 : 12)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .accessibilityElement()
-        .accessibilityLabel("Loading questions")
-    }
-
-    private func bar(height: CGFloat) -> some View {
-        RoundedRectangle(cornerRadius: 8).fill(.row).frame(height: height)
     }
 }
 

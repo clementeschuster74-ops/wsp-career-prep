@@ -339,7 +339,7 @@ private struct WelcomeSetup: View {
                 Button { saveDate(nil) } label: { PillText(title: "Not sure yet", kind: .small) }
                     .pillButton(.quiet)
             case .done:
-                Button(action: onEnter) { PillText(title: "Go to Progress", kind: .big, arrow: true) }
+                Button(action: onEnter) { PillText(title: "Go to Home", kind: .big, arrow: true) }
                     .pillButton(.primary)
                     .keyboardShortcut(.defaultAction)
                     .focused($focus, equals: .main)
@@ -649,7 +649,7 @@ private struct RoleList: View {
     #endif
 }
 
-/// The interview date, the same one Progress counts down to, from today on; optional (W-11). The
+/// The interview date, the same one Home counts down to, from today on; optional (W-11). The
 /// system's calendar, shown inline, writes only the student's own pick, so Continue waits for it as
 /// the web's empty input does. On iOS it is the multiple-date calendar keeping one day, the one
 /// system calendar with nothing chosen until a tap (tapping the chosen day clears it). The Mac has
@@ -661,7 +661,7 @@ private struct DateField: View {
     var focus: FocusState<WelcomeFocus?>.Binding
     @Environment(\.calendar) private var calendar
 
-    private let explainer = "Progress counts down to it, and the placement test plans your weeks around it."
+    private let explainer = "Home counts down to it, and the placement test plans your weeks around it."
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
