@@ -158,6 +158,8 @@ enum Route: Codable, Hashable, Sendable {
     }
     /// The Question Bank's list state; filter changes replace it, they don't push.
     var questionView = QuestionView()
+    /// Counts the links opened (`openLink`), so a screen a link pops can tell that from Back.
+    var links = 0
     /// History search (the web's ⌘K dialog) is showing.
     var searching = false
     /// The study plan's dialog is open on Home (the web's /home?plan). Links set it

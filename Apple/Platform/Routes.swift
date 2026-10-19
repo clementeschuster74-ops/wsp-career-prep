@@ -396,6 +396,7 @@ extension Router {
     @discardableResult
     func openLink(_ location: DeepLinks.Location, in catalog: Catalog) -> Routes.Target {
         let target = Routes.target(of: location, in: catalog)
+        links &+= 1
         page = target.page
         forgetMove(on: target.page, keeping: target.path)
         paths[target.page] = target.path

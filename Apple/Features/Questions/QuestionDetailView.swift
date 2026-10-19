@@ -101,6 +101,7 @@ struct QuestionDetailView: View {
     @State private var took = false
     @State private var left = false
     @State private var listOnEntry: QuestionView?
+    @State private var linksOnEntry = 0
     /// A sealed drill's run, frozen when the drill starts (`makeWalk`).
     @State private var runs = RunCache()
     /// A sealed drill's Finish summary is showing.
@@ -657,6 +658,7 @@ struct QuestionDetailView: View {
         took = true
         fromList = router.takeState([String: Bool].self, for: route)?["fromList"] == true
         listOnEntry = router.questionView
+        linksOnEntry = router.links
         if focus == nil { focus = .page }
         titleFocused = true
     }
@@ -669,9 +671,10 @@ struct QuestionDetailView: View {
     }
 
     /// Popped by the system's back button: the list shows the walk's own view unless the student
-    /// came from the list (then it is as they left it).
+    /// came from the list (then it is as they left it). A link that replaced the stack chose its own
+    /// list (a bare /questions is Drills), so it stands.
     private func departed() {
-        guard !left, !fromList, router.questionView == listOnEntry else { return }
+        guard !left, !fromList, router.links == linksOnEntry, router.questionView == listOnEntry else { return }
         let shown = (router.paths[.questions] ?? []).contains { if case .question = $0 { true } else { false } }
         guard !shown, let walk = makeWalk(current), walk.sealed == nil else { return }
         router.questionView = walk.backView
