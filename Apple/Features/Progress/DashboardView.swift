@@ -54,7 +54,7 @@ struct Panel<Action: View, Content: View>: View {
 
     var body: some View {
         if bento {
-            VStack(alignment: .leading, spacing: 8) {
+            VStack(alignment: .leading, spacing: 12) {
                 heading
                 VStack(alignment: .leading, spacing: 0) { content }
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -104,12 +104,13 @@ struct Panel<Action: View, Content: View>: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
-            action
+            // In a tile the 44 pt target overlaps the 12 pt gap rather than adding to it.
+            if bento { action.padding(.vertical, -14) } else { action }
         }
         .textCase(nil)
         // In the Home list a header without a control is 28 pt; one with a control (See all,
         // Edit goals) is its 44 pt target, since a list hit-tests a header only inside its bounds.
-        .frame(minHeight: inList ? (Action.self == EmptyView.self ? 28 : 44) : 32)
+        .frame(minHeight: bento ? nil : inList ? (Action.self == EmptyView.self ? 28 : 44) : 32)
     }
 }
 

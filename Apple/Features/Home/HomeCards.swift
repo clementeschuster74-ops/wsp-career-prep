@@ -202,7 +202,6 @@ struct UpNextCard: View {
                 .background(Color.brand, in: .capsule)
             }
             .multilineTextAlignment(.leading)
-            .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .contentShape(.rect)
         }
@@ -322,6 +321,8 @@ struct StreakBarItem: View {
     let next: ReadyPath.Item?
 
     @State private var open = false
+    /// The sheet's content height, so the sheet is as tall as what it holds.
+    @State private var fitted: CGFloat = 320
 
     var body: some View {
         let days = Activity.practiceDays(progress)
@@ -349,6 +350,7 @@ struct StreakBarItem: View {
                 ScrollView {
                     StreakDetail(progress: progress, next: next, onOpen: { open = false })
                         .padding(16)
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fitted = $0 }
                 }
                 .navigationTitle("Practice streak")
                 #if os(iOS)
@@ -361,7 +363,10 @@ struct StreakBarItem: View {
                 }
             }
             .frame(minWidth: 320, idealWidth: 360, minHeight: 280)
-            .presentationDetents([.medium])
+            // Bar and drag indicator are about 60 pt; a larger text size grows it, and it scrolls
+            // from the large detent rather than clipping.
+            .presentationDetents([.height(fitted + 60), .large])
+            .presentationDragIndicator(.visible)
             .presentationCompactAdaptation(.sheet)
         }
     }
@@ -465,27 +470,33 @@ struct Ladder: View {
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
-        // At accessibility sizes four columns are too narrow for "Managing Director": the levels
-        // stack, each a full-width bar over its whole name (Dynamic Type, not a tap).
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 12))
-            : AnyLayout(HStackLayout(alignment: .top, spacing: 6))
-        layout {
-            ForEach(Array(Readiness.LEVELS.enumerated()), id: \.element) { i, level in
-                VStack(alignment: .leading, spacing: 6) {
-                    Bar(value: Double(HomeRules.ladderFill(i, index: index, progress: progress)) / 100, tint: .progress)
-                    Text(verbatim: level.rawValue)
-                        .font(.inter(i == index ? .medium : .regular, size: 11.5, relativeTo: .caption))
-                        .foregroundStyle(i == index ? Color.inkStrong : Color.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .accessibilityElement(children: .combine)
-                .accessibilityAddTraits(i == index ? .isSelected : [])
+        // Four columns where every name fits whole (two lines for "Managing Director"); otherwise,
+        // and at accessibility sizes, the levels stack, each a full-width bar over its name. A name
+        // never breaks inside a word.
+        ViewThatFits(in: .horizontal) {
+            if !typeSize.isAccessibilitySize {
+                HStack(alignment: .top, spacing: 6) { rungs(stacked: false) }
             }
+            VStack(alignment: .leading, spacing: 12) { rungs(stacked: true) }
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Levels")
+    }
+
+    private func rungs(stacked: Bool) -> some View {
+        ForEach(Array(Readiness.LEVELS.enumerated()), id: \.element) { i, level in
+            VStack(alignment: .leading, spacing: 6) {
+                Bar(value: Double(HomeRules.ladderFill(i, index: index, progress: progress)) / 100, tint: .progress)
+                Text(verbatim: stacked ? level.rawValue : level.rawValue.replacingOccurrences(of: " ", with: "\n"))
+                    .font(.inter(i == index ? .medium : .regular, size: 11.5, relativeTo: .caption))
+                    .foregroundStyle(i == index ? Color.inkStrong : Color.muted)
+                    .fixedSize(horizontal: true, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(level.rawValue)
+            .accessibilityAddTraits(i == index ? .isSelected : [])
+        }
     }
 }
 
@@ -617,13 +628,16 @@ struct PathStrip: View {
     @State private var width: CGFloat = 0
 
     var body: some View {
+        // Where the card is narrow, "n of 5 stages done" goes under the title and the action is
+        // just "Open"; otherwise it is one line in the action.
+        let narrow = width < 420
         Panel(title: "Your path", action: {
             Button {
                 router.open(.yourPath())
             } label: {
                 HStack(spacing: 4) {
-                    Text(HomeRules.pathAction(path))
-                        .multilineTextAlignment(.trailing)
+                    Text(narrow ? "Open" : HomeRules.pathAction(path))
+                        .lineLimit(1)
                     Image(icon: "lucide.arrow-right")
                         .font(.system(size: 13, weight: .medium))
                         .accessibilityHidden(true)
@@ -634,10 +648,19 @@ struct PathStrip: View {
                 .contentShape(.rect)
             }
             .buttonStyle(.plain)
+            .accessibilityLabel(HomeRules.pathAction(path))
         }, content: {
-            strip
-                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-                .listRowInsets(inList ? .homeCard : nil)
+            VStack(alignment: .leading, spacing: 12) {
+                if narrow {
+                    Text("\(path.filter(\.done).count) of \(path.count) stages done")
+                        .font(.inter(.regular, size: 12, relativeTo: .caption))
+                        .monospacedDigit()
+                        .foregroundStyle(.muted)
+                }
+                strip
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+            .listRowInsets(inList ? .homeCard : nil)
         })
     }
 
@@ -714,7 +737,6 @@ struct PathStrip: View {
                 .foregroundStyle(.muted)
             Bar(value: stage.fill, height: 4)
                 .padding(.top, 4)
-                .frame(maxWidth: 160)
         }
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
