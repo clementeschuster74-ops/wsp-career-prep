@@ -53,7 +53,7 @@ struct MockHomeView: View {
 
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
-                InterviewCatalog(all: all, query: query, columnWidth: max(0, width - 2 * gutter))
+                InterviewCatalog(all: all, statuses: statuses(all, role: role), query: query, columnWidth: max(0, width - 2 * gutter))
                     .padding(.top, 16)
             }
             .frame(maxWidth: 1120, alignment: .leading)
@@ -69,6 +69,33 @@ struct MockHomeView: View {
         .coachBreadcrumb(.mock, current: "All interviews")
     }
 
+    /// Each card's status line, by card id.
+    private func statuses(_ all: [MockSuggestions.Suggestion], role: String) -> [String: String] {
+        Dictionary(uniqueKeysWithValues: all.map {
+            ($0.id, Self.status($0, role: role, state: progress.state, in: catalog))
+        })
+    }
+
+    /// How a card last went (the band of its latest finished interview's average, or Not tried),
+    /// and, for the three kinds that count toward Ready, where that kind's pass stands
+    /// (MockHome.tsx:62-79).
+    static func status(_ item: MockSuggestions.Suggestion, role: String, state: Progress.State, in catalog: Catalog) -> String {
+        let last = Progress.mocksByDate(state)
+            .filter { $0.done && $0.setup.from == item.id }
+            .compactMap { m in Mock.average(m.rounds.flatMap(\.answers).map(\.score)) }
+            .first
+        let s = item.setup
+        let kind = Behavioral.mockKindOfSetup(
+            mix: s.mix.rawValue, topics: s.topics, difficulty: s.difficulty.rawValue,
+            length: s.length.rawValue, format: s.format != nil)
+        let pass = kind.map { Behavioral.mockProgress(role, state, $0, in: catalog) }
+        return [
+            last.map { "Last: \(QuestionMeta.bandLabel($0))" } ?? "Not tried",
+            pass.map { $0.passed ? "Passed" : "Pass: \($0.detail)" },
+        ]
+        .compactMap { $0 }.joined(separator: " · ")
+    }
+
     #if os(iOS)
     private static let searchPlacement = SearchFieldPlacement.navigationBarDrawer(displayMode: .always)
     #else
@@ -79,6 +106,8 @@ struct MockHomeView: View {
 /// The cards that match the search.
 private struct InterviewCatalog: View {
     let all: [MockSuggestions.Suggestion]
+    /// Each card's "Last: … · Pass: …" line, by id.
+    let statuses: [String: String]
     /// The search field's text, as typed.
     let query: String
     /// The content column's width, for the web's two columns.
@@ -121,16 +150,16 @@ private struct InterviewCatalog: View {
                     Grid(alignment: .topLeading, horizontalSpacing: 12, verticalSpacing: 12) {
                         ForEach(Array(stride(from: 0, to: shown.count, by: 2)), id: \.self) { i in
                             GridRow {
-                                SuggestionRow(item: shown[i])
+                                SuggestionRow(item: shown[i], status: statuses[shown[i].id] ?? "")
                                 if i + 1 < shown.count {
-                                    SuggestionRow(item: shown[i + 1])
+                                    SuggestionRow(item: shown[i + 1], status: statuses[shown[i + 1].id] ?? "")
                                 }
                             }
                         }
                     }
                 } else {
                     VStack(spacing: 12) {
-                        ForEach(shown, id: \.id) { SuggestionRow(item: $0) }
+                        ForEach(shown, id: \.id) { SuggestionRow(item: $0, status: statuses[$0.id] ?? "") }
                     }
                 }
             }
@@ -155,12 +184,18 @@ private struct InterviewCatalog: View {
 /// One interview (M-05): title, detail and "time · difficulty", opening its setup prefilled.
 private struct SuggestionRow: View {
     let item: MockSuggestions.Suggestion
+    let status: String
 
     @Environment(Router.self) private var router
     @ScaledMetric(relativeTo: .body) private var arrow: CGFloat = 17
 
+    /// "5 min · 1 question" for a format, else "time · difficulty" (MockHome.tsx:90-95).
     private var meta: String {
-        "\(item.time) · \(Mock.DIFFICULTIES[item.setup.difficulty]?.label ?? "")"
+        if let format = item.setup.format {
+            let n = Mock.FORMATS[format]!.script.count
+            return "\(item.time) · \(n) \(n == 1 ? "question" : "questions")"
+        }
+        return "\(item.time) · \(Mock.DIFFICULTIES[item.setup.difficulty]?.label ?? "")"
     }
 
     var body: some View {
@@ -183,6 +218,11 @@ private struct SuggestionRow: View {
                         .lineSpacing(12 * (1.5 - 1.21))
                         .foregroundStyle(.muted)
                         .padding(.top, 12)
+                    Text(verbatim: status)
+                        .font(.custom(TextStyle.Weight.regular.postScriptName, size: 12, relativeTo: .caption))
+                        .lineSpacing(12 * (1.5 - 1.21))
+                        .foregroundStyle(.muted)
+                        .padding(.top, 2)
                 }
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -206,7 +246,7 @@ private struct SuggestionRow: View {
         #if os(iOS)
         .hoverEffect(.highlight)
         #endif
-        .accessibilityLabel(Text(verbatim: "\(item.title). \(item.detail). \(meta)"))
+        .accessibilityLabel(Text(verbatim: "\(item.title). \(item.detail). \(meta). \(status)"))
     }
 }
 
