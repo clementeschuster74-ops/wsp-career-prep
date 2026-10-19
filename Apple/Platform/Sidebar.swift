@@ -86,6 +86,7 @@ struct Sidebar: View {
     @Environment(CoachBridge.self) private var bridge
     @Environment(ProgressStore.self) private var progress
     @Environment(ChatStore.self) private var chatStore
+    @Environment(RoleStore.self) private var roleStore
     @Environment(\.content) private var content
 
     /// The flyout open beside its control, one at a time.
@@ -178,11 +179,11 @@ struct Sidebar: View {
         ) {
             ChatPanelView(
                 panel: p,
-                groups: Self.groups(p, chats: Self.chatRows(chatStore.chats), study: studyRows, mocks: mockRows),
+                groups: Self.groups(p, chats: Self.chatRows(chatStore.chats), study: studyRows, mocks: mockRows, drills: drillRows),
                 isActive: { isActive($0) }
             ) { row in
                 panel = nil
-                Self.open(row, router: router, bridge: bridge, openLesson: onOpenLesson)
+                Self.open(row, router: router, bridge: bridge, openLesson: onOpenLesson, catalog: content)
             }
         }
     }
@@ -194,7 +195,7 @@ struct Sidebar: View {
             ChatListRow(
                 row: row,
                 active: isActive(row),
-                open: { Self.open(row, router: router, bridge: bridge, openLesson: onOpenLesson) },
+                open: { Self.open(row, router: router, bridge: bridge, openLesson: onOpenLesson, catalog: content) },
                 pin: pin,
                 focus: $focus
             )
@@ -208,6 +209,12 @@ struct Sidebar: View {
     }
 
     // MARK: State
+
+    /// The Core and Depth sets the student has drilled in, each reopening where it picks up
+    /// (Sidebar.tsx:323-336).
+    private var drillRows: [Row] {
+        Self.drillRows(roleStore.role, progress.state.drills, in: content)
+    }
 
     private var studyRows: [Row] {
         HistorySearch.studyHistory(progress.state, in: content).map {
@@ -223,7 +230,7 @@ struct Sidebar: View {
 
     private var currentLists: (pinned: [Row], recents: [Row]) {
         Self.lists(
-            chats: Self.chatRows(chatStore.chats), study: studyRows, mocks: mockRows,
+            chats: Self.chatRows(chatStore.chats), study: studyRows, mocks: mockRows, drills: drillRows,
             phone: false, kept: kept?.page == router.page ? kept?.id : nil
         )
     }
@@ -261,7 +268,7 @@ extension Sidebar {
     /// "chat <id>" for chats, and the kind and id for the others.
     struct Row: Identifiable, Hashable, Sendable {
         enum Kind: String, Hashable, Sendable {
-            case chat, study, mock
+            case chat, study, mock, drill
         }
 
         let kind: Kind
@@ -272,6 +279,8 @@ extension Sidebar {
         let at: Double
         /// A chat's pin.
         var pinned = false
+        /// A drilled set's address: where it picks up.
+        var to: String? = nil
 
         var id: String { "\(kind.rawValue) \(itemId)" }
     }
@@ -320,29 +329,37 @@ extension Sidebar {
         chats.map { Row(kind: .chat, itemId: $0.id, title: $0.title, at: $0.at, pinned: $0.pinned) }
     }
 
-    /// Pinned, then History: everything unpinned (chats, study sessions, mocks), newest first. The
-    /// sidebar lists every pinned chat and History eight at most; the phone's lists (the iPhone
-    /// Search tab) keep three of each. A chat just pinned or unpinned (`kept`) stays listed even
-    /// past them.
+    /// The drill sets the student has worked in, newest first (`drillHistory`), as sidebar rows.
+    nonisolated static func drillRows(_ role: String, _ drills: [String: Progress.DrillRecord], in catalog: Catalog) -> [Row] {
+        DrillOrder.drillHistory(role, drills, in: catalog).map {
+            Row(kind: .drill, itemId: $0.id, title: $0.title, at: $0.at, to: $0.to)
+        }
+    }
+
+    /// Pinned, then History: everything unpinned (chats, drills, study sessions, mocks), newest
+    /// first. The sidebar lists every pinned chat and History eight at most; the phone's lists (the
+    /// iPhone Search tab) keep three of each. A chat just pinned or unpinned (`kept`) stays listed
+    /// even past them.
     nonisolated static func lists(
-        chats: [Row], study: [Row], mocks: [Row], phone: Bool, kept: String?
+        chats: [Row], study: [Row], mocks: [Row], drills: [Row] = [], phone: Bool, kept: String?
     ) -> (pinned: [Row], recents: [Row]) {
         func short(_ rows: [Row], _ n: Int) -> [Row] {
             rows.enumerated().filter { $0.offset < n || $0.element.id == kept }.map(\.element)
         }
         let pinned = short(chats.filter(\.pinned), phone ? 3 : .max)
-        let recent = (chats.filter { !$0.pinned } + study + mocks).stableSorted { $0.at > $1.at }
+        let recent = (chats.filter { !$0.pinned } + drills + study + mocks).stableSorted { $0.at > $1.at }
         return (pinned, short(recent, phone ? 3 : 8))
     }
 
-    /// The flyout's groups: Pinned holds the pinned chats; History the study sessions, mock
-    /// interviews and unpinned chats, each newest first.
-    nonisolated static func groups(_ panel: Panel, chats: [Row], study: [Row], mocks: [Row]) -> [HistoryGroup] {
+    /// The flyout's groups: Pinned holds the pinned chats; History the drills, study sessions, mock
+    /// interviews and unpinned chats, each newest first (Sidebar.tsx:474-479).
+    nonisolated static func groups(_ panel: Panel, chats: [Row], study: [Row], mocks: [Row], drills: [Row] = []) -> [HistoryGroup] {
         switch panel {
         case .pinned:
             [HistoryGroup(label: "Chats", symbol: "lucide.message-square-text", rows: chats.filter(\.pinned))]
         case .history:
             [
+                HistoryGroup(label: "Drills", symbol: "lucide.target", rows: drills),
                 HistoryGroup(label: "Study sessions", symbol: "lucide.book-open", rows: study),
                 HistoryGroup(label: "Mock interviews", symbol: "lucide.messages-square", rows: mocks),
                 HistoryGroup(label: "Chats", symbol: "lucide.message-square-text", rows: chats.filter { !$0.pinned }),
@@ -361,12 +378,15 @@ extension Sidebar {
     }
 
     /// Opens a row: a chat in the Chat, a study session (fresh, through the shell's `openLesson`), a
-    /// mock.
-    static func open(_ row: Row, router: Router, bridge: CoachBridge, openLesson: (String) -> Void) {
+    /// mock, a drilled set where it picks up.
+    static func open(_ row: Row, router: Router, bridge: CoachBridge, openLesson: (String) -> Void, catalog: Catalog? = nil) {
         switch row.kind {
         case .chat: bridge.openCoach(.thread(id: row.itemId))
         case .study: openLesson(row.itemId)
         case .mock: router.open(.mock(id: row.itemId))
+        case .drill:
+            // A drilled set reopens where it picks up: a sealed drill, as a link opens it.
+            if let catalog { router.openLink(DeepLinks.Location(row.to ?? DrillOrder.DRILLS_URL), in: catalog) }
         }
     }
 }
@@ -625,6 +645,7 @@ struct ChatHistorySections: View {
     @Environment(CoachBridge.self) private var bridge
     @Environment(ProgressStore.self) private var progress
     @Environment(ChatStore.self) private var chatStore
+    @Environment(RoleStore.self) private var roleStore
     @Environment(\.content) private var content
 
     @State private var kept: String?
@@ -661,6 +682,7 @@ struct ChatHistorySections: View {
         }
         return Sidebar.lists(
             chats: Sidebar.chatRows(chatStore.chats), study: study, mocks: mocks,
+            drills: Sidebar.drillRows(roleStore.role, progress.state.drills, in: content),
             phone: true, kept: kept
         )
     }
@@ -672,7 +694,7 @@ struct ChatHistorySections: View {
             ChatListRow(
                 row: row,
                 active: active,
-                open: { Sidebar.open(row, router: router, bridge: bridge, openLesson: onOpenLesson) },
+                open: { Sidebar.open(row, router: router, bridge: bridge, openLesson: onOpenLesson, catalog: content) },
                 pin: pin,
                 focus: $focus
             )

@@ -5,10 +5,15 @@ import Foundation
 /// SH-36, P-01, Q-04). The app itself navigates with `Route` (Navigation.swift); addresses are for
 /// links coming in (`Router.openLink`) and for the logic ports that build the web's URLs.
 ///
-///   /questions                  Question Bank list (filters in the query, below)
+///   /questions                  the Drills tab (also list=drills; a category opens with topic=)
+///   /questions?topic=valuation  All questions (filters in the query, below)
 ///   /questions/ACC-12           one question (same query: the list it's stepping through)
 ///   /questions?list=sets        the student's study sets; list=set&set=<id> one set, in its order
+///   /questions/ACC-12?set=core:accounting&from=/home   a sealed drill: the question in a named
+///                               set (`DrillSet`), opened from `from`, stepped through alone, so
+///                               Back and Finish return there
 ///   /questions?list=mine        the student's own questions (MY-1…), opened as /questions/MY-1?list=mine
+///   /questions?list=teasers     Brain Teasers (&game=group-it|order-up&day=2026-10-16, &week=<monday>)
 ///   /sessions?topic=valuation   Study Sessions, on a topic tab
 ///   /sessions/acc-fs-1          one study session
 ///   /coach                      the AI Coach start screen; /ask is Ask's chat
@@ -103,13 +108,12 @@ enum Routes {
 
     // MARK: The Question Bank's list
 
-    /// One value per filter (an older link with several keeps the first, in the filter's own
-    /// order), unless `max` allows more: tags, since Mastered and Weak can be on together.
-    private static func pick<T: RawRepresentable>(_ raw: String?, _ allowed: [T], max: Int = 1) -> [T]
+    /// The options of a filter that are named, in their usual order. Options within a filter add up.
+    private static func pick<T: RawRepresentable>(_ raw: String?, _ allowed: [T]) -> [T]
     where T.RawValue == String {
         guard let raw else { return [] }
         let named = Set(raw.split(separator: ",", omittingEmptySubsequences: false).map(String.init))
-        return Array(allowed.filter { named.contains($0.rawValue) }.prefix(max))
+        return allowed.filter { named.contains($0.rawValue) }
     }
 
     /// `String.prototype.replace` with a string: the first occurrence only.
@@ -118,17 +122,37 @@ enum Routes {
         return text.replacingCharacters(in: range, with: new)
     }
 
+    /// Always and Often asked: what the old list=yours link reads as.
+    private static let YOURS: [QuestionMeta.ListTier] = [.always, .usually]
+    /// The two daily games, by the id the address names.
+    static let GAME_IDS = ["group-it", "order-up"]
+
+    /// A path inside the app, nothing a link could use to leave it (`appPath`). Tabs and line
+    /// breaks are out too: a URL parser drops them, so "/\t/evil.test" would become "//evil.test".
+    static func appPath(_ raw: String?) -> String? {
+        guard let raw, raw.hasPrefix("/"), !raw.hasPrefix("//"), !raw.hasPrefix("/\\") else { return nil }
+        // Unicode scalars, not Characters: "\r\n" is one Character, equal to neither "\r" nor "\n".
+        guard !raw.unicodeScalars.contains(where: { $0 == "\t" || $0 == "\n" || $0 == "\r" }) else { return nil }
+        return raw
+    }
+
     static func readQuestionView(_ params: DeepLinks.Location) -> QuestionView {
         let list = params.get("list")
         var view = QuestionView()
-        view.yours = list == "yours"
-        view.mine = list == "mine"
-        view.topic = topicFromSlug(params.get("topic"))
-        // Older links name the tiers must-know and essential.
-        view.tiers = pick(
+        // Without list=set, `set` names a drill's set; it carries its category, which a bare link needs.
+        let drillSet = list == "set" ? nil : DrillSet.parse(params.get("set"))
+        // Older links name the tiers must-know and essential, and list=yours is those two.
+        let tiers = pick(
             params.get("tier").map { replacingFirst(replacingFirst($0, "must-know", with: "always"), "essential", with: "usually") },
             QuestionMeta.LIST_TIERS.map(\.id)
         )
+        view.drills = list == "drills" ? true : nil
+        view.teasers = list == "teasers"
+            ? TeasersView(game: GAME_IDS.first { $0 == params.get("game") }, day: params.get("day"), week: params.get("week"))
+            : nil
+        view.mine = list == "mine"
+        view.topic = topicFromSlug(params.get("topic")) ?? drillSet?.topic
+        view.tiers = list == "yours" && tiers.isEmpty ? YOURS : tiers
         view.q = params.get("q") ?? ""
         view.difficulties = pick(params.get("difficulty"), QuestionMeta.DIFFICULTIES.map(\.id))
         // Older links name number ranges; each goes to the band holding most of it.
@@ -138,7 +162,7 @@ enum Routes {
             },
             QuestionMeta.SCORE_BANDS.map(\.id)
         )
-        view.tags = pick(params.get("tag"), QuestionMeta.TAGS.map(\.id), max: .max)
+        view.tags = pick(params.get("tag"), QuestionMeta.TAGS.map(\.id))
         view.starred = params.get("starred") == "1"
         view.concept = params.get("concept")
         view.sort = QuestionMeta.SORTS.first { $0.id.rawValue == params.get("sort") }?.id ?? .number
@@ -147,6 +171,9 @@ enum Routes {
         } else if list == "set" {
             view.set = params.get("set") ?? ""
         }
+        view.drillSet = drillSet
+        view.from = appPath(params.get("from"))
+        view.outside = params.get("outside") == "1" ? true : nil
         return view
     }
 
@@ -158,21 +185,31 @@ enum Routes {
     }
 
     /// Only what's set goes in the URL, so an unfiltered list is just /questions?topic=accounting.
-    /// `drill` opens the question with its drill already started (from the Report Card).
+    /// `drill` opens the question with its drill already started (from Home).
     static func questionsUrl(_ view: QuestionView, number: String? = nil, drill: Bool = false) -> String {
         let number = present(number)
         if view.paperLbo == true { return WebPage.paperLbo.path }
         if let set = view.set { return setsUrl(set, number: number) }
         let base = "\(WebPage.questionBank.path)\(number.map { "/\($0)" } ?? "")"
         if view.mine { return "\(base)?list=mine" }
-        let topic = view.topic.flatMap { $0.isEmpty ? nil : $0 }
-        // Your list unfiltered is just /questions; filtered, or a question opened from it, says so.
-        let filtered = topic != nil || !view.tiers.isEmpty || !view.difficulties.isEmpty
-            || !view.scores.isEmpty || !view.tags.isEmpty || view.starred || view.sort != .number
+        // The tabs without a question: a bare /questions is Drills, so Drills says so only with a category.
+        if view.teasers != nil || view.drills == true {
+            var own: [(String, String)] = [("list", view.teasers != nil ? "teasers" : "drills")]
+            if view.drills == true, let slug = view.topic.flatMap(topicSlug), slug != "all" { own.append(("topic", slug)) }
+            if let t = view.teasers {
+                for (key, value) in [("game", t.game), ("day", t.day), ("week", t.week)] {
+                    if let value, !value.isEmpty { own.append((key, value)) }
+                }
+            }
+            return "\(WebPage.questionBank.path)?\(encode(own))"
+        }
         var params: [(String, String)] = []
-        if view.yours && (number != nil || filtered) { params.append(("list", "yours")) }
-        if let slug = topic.flatMap(topicSlug) { params.append(("topic", slug)) }
-        if !view.tiers.isEmpty { params.append(("tier", view.tiers.map(\.rawValue).joined(separator: ","))) }
+        // A drill's set already names its category.
+        if let topic = view.topic, !topic.isEmpty, topic != view.drillSet?.topic, let slug = topicSlug(topic) {
+            params.append(("topic", slug))
+        }
+        let tiers = view.yours && view.tiers.isEmpty ? YOURS : view.tiers
+        if !tiers.isEmpty { params.append(("tier", tiers.map(\.rawValue).joined(separator: ","))) }
         if !view.q.isEmpty { params.append(("q", view.q)) }
         if !view.difficulties.isEmpty { params.append(("difficulty", view.difficulties.map(\.rawValue).joined(separator: ","))) }
         if !view.scores.isEmpty { params.append(("score", view.scores.map(\.rawValue).joined(separator: ","))) }
@@ -180,6 +217,9 @@ enum Routes {
         if view.starred { params.append(("starred", "1")) }
         if let concept = view.concept, !concept.isEmpty { params.append(("concept", concept)) }
         if view.sort != .number { params.append(("sort", view.sort.rawValue)) }
+        if view.outside == true { params.append(("outside", "1")) }
+        if let drillSet = view.drillSet { params.append(("set", drillSet.param)) }
+        if let from = view.from, !from.isEmpty { params.append(("from", from)) }
         if number != nil && drill { params.append(("drill", "1")) }
         return params.isEmpty ? base : "\(base)?\(encode(params))"
     }
@@ -248,22 +288,23 @@ enum Routes {
         case .questionBank, .practiceTools:
             // The old Practice tools page redirects to a bare /questions.
             let at = pageOf(path) == .practiceTools ? DeepLinks.Location(WebPage.questionBank.path) : location
-            var view = readQuestionView(at)
+            let view = readQuestionView(at)
             // One set is its own screen over the Sets tab; a question in it opens over that screen,
             // so Back goes to the set, as it does after Practice in order.
             let set = view.set.flatMap { $0.isEmpty ? nil : $0 }
             let setPath: [Route] = set.map { [Route.studySet(id: $0)] } ?? []
             // Numbers are upper case, so this is the web's case-insensitive lookup.
             if let number = subpath(at.path, .questionBank)?.uppercased() {
+                // A sealed drill leaves the list behind it as it is: Back and Finish go to `from`.
+                let sealed = view.drillSet != nil && view.from != nil
                 return Target(page: .questions,
                               path: setPath + [.question(number: number, list: view, drill: at.get("drill") == "1")],
-                              questionView: set == nil ? view : StudySets.setView(""))
+                              questionView: set != nil ? StudySets.setView("") : sealed ? nil : view)
             }
             if set != nil {
                 return Target(page: .questions, path: setPath, questionView: StudySets.setView(""))
             }
-            // A bare /questions opens on your list.
-            view.yours = view.yours || at.params.isEmpty
+            // A bare /questions is Drills; list=teasers and the rest name their tab.
             return Target(page: .questions, questionView: view)
 
         case .paperLbo:
