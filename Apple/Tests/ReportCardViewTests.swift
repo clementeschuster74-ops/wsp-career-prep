@@ -9,6 +9,13 @@ import Testing
 /// depths, and a student at the goal (Apple/scripts/goldens/report-card.json, written by
 /// report-card.goldens.tsx).
 struct ReportCardViewTests {
+    /// The steps Home's Up next offers (the unfinished items of the current path stage).
+    static func upNext(_ role: String, _ progress: Progress.State, in catalog: Catalog) -> [NextStep.Step] {
+        let r = Readiness.readiness(role, progress, in: catalog)
+        let here = ReadyPath.currentStage(ReadyPath.stages(r, progress.drills))
+        return NextStep.candidates(here, here.map { ReadyPath.stageItems($0.id, r, progress.drills, in: catalog) } ?? [], in: catalog)
+    }
+
     struct Golden: Decodable {
         struct Rung: Decodable {
             let label: String
@@ -135,14 +142,14 @@ struct ReportCardViewTests {
                 #expect(ReportCardRules.conceptsText(ReportCardRules.concepts(t.topic, progress, in: catalog)) == w.concepts, "\(row)")
                 #expect(ReportCardRules.average(t) == w.avg, "\(row)")
                 #expect((ReportCardRules.started(t) ? ReportCardRules.toGoal(t) : nil) == w.goal, "\(row)")
-                let action = NextStep.topicAction(t, progress.drills)
+                let action = NextStep.topicAction(t)
                 #expect(action?.label == w.action?.label, "\(row)")
                 #expect(action.map { "\($0.label): \(t.topic)" } == w.action?.name, "\(row)")
                 #expect((action == nil ? "Done" : nil) == w.done, "\(row)")
             }
 
             // Without the AI, the rules' first step, with no reason.
-            let steps = NextStep.nextSteps(card, progress, s.role, GoalsStore.DEFAULT, weak, in: catalog)
+            let steps = Self.upNext(s.role, progress, in: catalog)
             let chosen = try #require(ReportCardRules.recommended(steps, pickId: nil, reason: nil))
             #expect(chosen.reason == nil)
             #expect([chosen.step.title, chosen.step.detail] == s.next.texts, "\(at)")
@@ -158,7 +165,7 @@ struct ReportCardViewTests {
         let progress = Progress.State()
         let card = Readiness.reportCard("Investment Banking", progress.drills, in: catalog)
         let weak = WeakLessons.useWeakLessons(progress, in: catalog)
-        let steps = NextStep.nextSteps(card, progress, "Investment Banking", GoalsStore.DEFAULT, weak, in: catalog)
+        let steps = Self.upNext("Investment Banking", progress, in: catalog)
 
         let rule = try #require(ReportCardRules.recommended(steps, pickId: nil, reason: nil))
         #expect(rule.step.title == ai.ruleTitle)

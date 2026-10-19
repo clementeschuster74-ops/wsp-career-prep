@@ -138,10 +138,20 @@ extension ConversationSpeech {
 
         static func live(_ progress: ProgressStore) -> AI {
             AI(
-                attempt: { x, turn in await DrillAI.aiAttempt(x, turn, progress: progress) },
-                chat: { x, points, history, text in await DrillAI.aiChat(x, points, history, text, progress: progress) },
-                explain: { x, history in await DrillAI.aiExplain(x, history, progress: progress) },
-                study: { body in await SessionAI.aiSession(body) },
+                attempt: { x, turn in
+                    await DrillAI.aiAttempt(x, turn, progress: progress, learner: await Learner.current(progress: progress))
+                },
+                chat: { x, points, history, text in
+                    await DrillAI.aiChat(x, points, history, text, progress: progress, learner: await Learner.current(progress: progress))
+                },
+                explain: { x, history in
+                    await DrillAI.aiExplain(x, history, progress: progress, learner: await Learner.current(progress: progress))
+                },
+                study: { body in
+                    var tailored = body
+                    tailored.learner = await Learner.current(progress: progress)
+                    return await SessionAI.aiSession(tailored)
+                },
                 reach: { await SessionModel.answers(CoachAPI.status()) })
         }
     }
@@ -280,14 +290,9 @@ extension ConversationSpeech {
 
     var results: Int { messages.count(where: { $0.from == .result }) }
 
-    /// How the latest result's answer was built. The result's own reply carries it once
-    /// `DrillScore.delivery` is parsed; the saved attempt's verdict (no note) stands in meanwhile, for
-    /// the newest result only.
+    /// How a result's answer was built: the AI's delivery verdict and note on that reply.
     func delivery(for id: Int) -> (result: Drill.Delivery, note: String)? {
-        guard id == messages.last(where: { $0.from == .result })?.id,
-              let saved = progress.drillHistory(base.id)?.attempts?.last?.delivery
-        else { return nil }
-        return (saved, "")
+        messages.first(where: { $0.id == id })?.score?.delivery.map { ($0.result, $0.note) }
     }
 
     /// The latest result's haptic: success for Nailed It, a warning for Shaky.
@@ -379,7 +384,7 @@ extension ConversationSpeech {
         let fromAI = ai.flatMap {
             Drill.scoreFromAI(
                 x, results: $0.results, notes: $0.notes, fellIntoTrap: $0.fell_into_trap,
-                takeaway: $0.takeaway, missed: $0.missed)
+                takeaway: $0.takeaway, missed: $0.missed, delivery: $0.delivery, deliveryNote: $0.delivery_note)
         }
         var score = fromAI ?? Drill.scoreAnswer(x, text)
         let quality: DrillAI.AttemptQuality
@@ -433,13 +438,13 @@ extension ConversationSpeech {
             return Next(say: coaching)
         }
 
-        if let first = s.first { score.first = Drill.outOf10(first.points.map(\.result)) }
+        if let first = s.first { score.first = Drill.outOf10(first.points.map(\.result), false, first.delivery?.result) }
         if s.helped { score = Drill.markHelped(score) }
         progress.recordDrill(
             x.id,
             Progress.DrillResult(
                 verdict: score.verdict, points: score.points.map(\.result), helped: score.helped,
-                takeaway: score.takeaway),
+                takeaway: score.takeaway, delivery: score.delivery?.result),
             wording: asked)
         let close = said ?? (s.helped ? "Good, that’s the answer in your own words." : "Here’s how you did.")
         add(.result, close, score: score)
@@ -505,7 +510,7 @@ extension ConversationSpeech {
                 fromDrill: last.map {
                     SessionAI.FromDrill(
                         number: base.number, q: x.q,
-                        score: Double(Drill.outOf10($0.points.map(\.result), $0.helped ?? false)),
+                        score: Double(Drill.outOf10($0.points.map(\.result), $0.helped ?? false, $0.delivery?.result)),
                         takeaway: $0.takeaway ?? "")
                 },
                 inline: true,
@@ -1135,7 +1140,6 @@ struct DrillPanel: View {
             if let score = m.score {
                 DrillResultCard(
                     score: score, debrief: m.text, ideal: model.x.a, framework: model.x.framework ?? [],
-                    // Fed by the AI reply's delivery verdict (`DrillScore.delivery`) once that is parsed; until then the saved attempt's verdict, without its note.
                     delivery: model.delivery(for: m.id),
                     onRetry: { model.retry() },
                     onStudy: model.lesson == nil ? nil : { _ = model.becomeStudy() },
@@ -1352,7 +1356,7 @@ struct DrillResultCard: View {
             if score.helped == true {
                 Text(Self.HELPED).foregroundStyle(.cardBody)
             }
-            if let delivery { deliveryBlock(delivery) }
+            if let delivery, !delivery.note.isEmpty { deliveryBlock(delivery) }
             if !missed.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("What you missed").font(.inter(.semibold, size: 14.5, relativeTo: .body))

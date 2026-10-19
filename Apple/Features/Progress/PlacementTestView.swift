@@ -1055,7 +1055,7 @@ private struct AnswerRow: View {
             } else {
                 ai = await DrillAI.aiAttempt(
                     x, DrillAI.AttemptTurn(attempt: .first, final: false, helped: false, history: [], answer: answer),
-                    progress: progress)
+                    progress: progress, learner: await Learner.current(progress: progress))
             }
             if let ai, ai.quality == .nonAnswer {
                 self.save(x, Self.blank(x), byRules: false, valid: valid, progress: progress)
@@ -1064,7 +1064,7 @@ private struct AnswerRow: View {
             let fromAI = ai.flatMap {
                 Drill.scoreFromAI(
                     x, results: $0.results, notes: $0.notes, fellIntoTrap: $0.fell_into_trap,
-                    takeaway: $0.takeaway, missed: $0.missed)
+                    takeaway: $0.takeaway, missed: $0.missed, delivery: $0.delivery, deliveryNote: $0.delivery_note)
             }
             self.save(x, fromAI ?? Drill.scoreAnswer(x, answer), byRules: fromAI == nil, valid: valid, progress: progress)
         }
@@ -1077,7 +1077,7 @@ private struct AnswerRow: View {
         guard valid() else { return }
         progress.recordDrill(
             x.id,
-            Progress.DrillResult(verdict: score.verdict, points: score.points.map(\.result), takeaway: score.takeaway),
+            Progress.DrillResult(verdict: score.verdict, points: score.points.map(\.result), takeaway: score.takeaway, delivery: score.delivery?.result),
             wording: x.q
         )
         if byRules, progress.state.placement != nil {

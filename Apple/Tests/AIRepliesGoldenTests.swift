@@ -54,10 +54,10 @@ struct AIRepliesGoldenTests {
                 "type": .string("array"), "minItems": .number(Double(minItems)),
                 "maxItems": .number(Double(maxItems)), "items": shape(items),
             ])
-        case .record(let properties):
+        case .record(let properties, let optional):
             return .object([
                 "type": .string("object"), "properties": .object(properties.mapValues(shape)),
-                "required": .array(properties.keys.sorted().map(JSON.string)),
+                "required": .array(properties.keys.filter { !optional.contains($0) }.sorted().map(JSON.string)),
             ])
         }
     }

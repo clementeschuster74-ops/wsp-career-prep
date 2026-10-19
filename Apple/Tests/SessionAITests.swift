@@ -34,11 +34,12 @@ struct SessionAITests {
         var attached: SessionAI.Attached?
         var files: [SessionAI.File]?
 
-        var native: SessionAI.Request {
+        /// The request as a view builds it, with the student model every turn carries.
+        func native(learner: OrderedJSON?) -> SessionAI.Request {
             SessionAI.Request(
                 lesson: lesson, syllabus: syllabus.map(\.native), status: status, current: current,
                 onCurrent: onCurrent, focus: focus?.native, record: record, fromDrill: fromDrill,
-                inline: inline, history: history, text: text, attached: attached, files: files)
+                inline: inline, history: history, text: text, attached: attached, files: files, learner: learner)
         }
     }
 
@@ -100,11 +101,15 @@ struct SessionAITests {
 
     @Test func bodiesAndReplyChecksMatchTheWeb() async throws {
         let g = try Self.goldens()
+        // Every body carries the model of a new Investment Banking student, dated like the web's.
+        let catalog = try await ContentStore.shared.content()
+        let learner = Learner.learnerModel(
+            role: "Investment Banking", progress: Progress.State(), goals: GoalsStore.DEFAULT, now: LearnerTests.NOW, in: catalog)
         for c in g.cases {
             let replies = try #require(g.replies[c.lessonId])
             let exchange = Exchange()
             let client = Self.client(exchange)
-            let request = c.request.native
+            let request = c.request.native(learner: learner)
             for (name, expected) in c.accepted {
                 let value = try #require(replies[name])
                 try await exchange.reply(with: value)
@@ -118,6 +123,19 @@ struct SessionAITests {
             #expect(sent.count == c.accepted.count)
             #expect(sent.allSatisfy { $0 == Self.withoutNullAttached(c.body) }, "\(c.lessonId) \(c.name)")
         }
+    }
+
+    @Test func noLearnerLeavesTheKeyOut() async throws {
+        let exchange = Exchange()
+        let request = SessionAI.Request(
+            lesson: .init(title: "", intro: ""), syllabus: [], status: [:], current: nil,
+            focus: nil, record: [], fromDrill: nil, history: [], text: "")
+        _ = await SessionAI.aiSession(request, client: Self.client(exchange))
+        guard case .object(let fields)? = await exchange.bodies.first else {
+            Issue.record("nothing sent")
+            return
+        }
+        #expect(fields["learner"] == nil)
     }
 
     @Test func idsAreTheSyllabusThenTheFocus() {

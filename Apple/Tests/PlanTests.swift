@@ -7,8 +7,8 @@ import Testing
 /// over a build in flight), then the web code's own outputs (Apple/scripts/goldens/plan.json,
 /// written by plan.goldens.ts): planRequest over seeded progress for every role, the rules plan,
 /// the saved plan when the AI is unavailable, when its plan passes every check and when it fails
-/// one, each week's items and the next item, made-up requests for every summary branch, and
-/// formatDay.
+/// one, each week's items, whether it is stale and which week it is, made-up requests for every
+/// summary branch, and formatDay.
 @MainActor
 struct PlanTests {
     /// nonisolated: read from the transport's @Sendable `base` closure, off the main actor.
@@ -235,7 +235,6 @@ struct PlanTests {
         struct Next: Decodable {
             let days: Int
             let week: Int
-            let next: Plan.NextItem?
         }
 
         struct Scenario: Decodable {
@@ -251,6 +250,8 @@ struct PlanTests {
             /// Drills and session marks added after the plan was made.
             let changed: Progress.Raw
             let weekItems: [[Plan.PlanItem]]
+            /// Whether the plan lists a question no longer on the role's path.
+            let stale: Bool
             let next: [Next]
         }
 
@@ -363,7 +364,7 @@ struct PlanTests {
         }
     }
 
-    @Test func weekItemsAndTheNextItemMatchTheWeb() async throws {
+    @Test func weekItemsStaleAndTheWeekMatchTheWeb() async throws {
         let catalog = try await ContentStore.shared.content()
         let golden = try MetaOrderGoldens.load(Golden.self, "plan")
         var done = 0
@@ -387,13 +388,66 @@ struct PlanTests {
                 done += items.filter(\.done).count
                 open += items.filter { !$0.done }.count
             }
+            #expect(Plan.planStale(plan, s.role, in: catalog) == s.stale, "scenario \(i)")
             for n in s.next {
-                let now = Self.noon(n.days)
-                #expect(Plan.planWeek(plan, now: now) == n.week, "scenario \(i) day \(n.days)")
-                #expect(Plan.nextPlanItem(plan, later, now: now, in: catalog) == n.next, "scenario \(i) day \(n.days)")
+                #expect(Plan.planWeek(plan, now: Self.noon(n.days)) == n.week, "scenario \(i) day \(n.days)")
             }
         }
-        // Items both done and not done among the goldens.
+        // Items both done and not done among the goldens, and mocks among them.
         #expect(done > 0 && open > 0)
+        #expect(golden.scenarios.contains { $0.weekItems.joined().contains { $0.kind == .mock } })
+    }
+
+    /// A plan that lists a question off the role's path is stale; one drilled to Nailed It is not.
+    @Test func aPlanIsStaleOnlyWhenItListsAQuestionOffThePath() async throws {
+        let catalog = try await ContentStore.shared.content()
+        let onPath = try #require(Plan.pathQuestions(Self.role, in: catalog).first).x.number
+        func plan(_ numbers: [String]) -> Progress.StudyPlan {
+            var p = Self.plan(start: "2026-10-15", weeks: 1)
+            p.weeks = [PlanSchema.PlanWeek(focus: "x", sessions: [], questions: numbers)]
+            return p
+        }
+        #expect(!Plan.planStale(plan([onPath]), Self.role, in: catalog))
+        #expect(!Plan.planStale(plan([]), Self.role, in: catalog))
+        #expect(Plan.planStale(plan([onPath, "NOPE-1"]), Self.role, in: catalog))
+        // A question is on the path once, in the first stage that names it.
+        let path = Plan.pathQuestions(Self.role, in: catalog)
+        #expect(Set(path.map(\.x.id)).count == path.count)
+        #expect(path.prefix(5).allSatisfy { $0.stage == .story })
+    }
+
+    @Test func itemsAreNamedAndOpenedByKind() async throws {
+        let catalog = try await ContentStore.shared.content()
+        let x = try #require(catalog.question(number: "ACC-1"))
+        let lesson = try #require(Sessions.findLesson(x.lesson, in: catalog)).lesson
+        #expect(Plan.itemTitle(.init(kind: .question, id: "ACC-1", done: false), in: catalog) == x.q)
+        #expect(Plan.itemTitle(.init(kind: .session, id: lesson.id, done: false), in: catalog) == "Study: \(lesson.title)")
+        #expect(Plan.itemTitle(.init(kind: .mock, id: "technical", done: false), in: catalog) == "A technical mock")
+        #expect(Plan.itemTitle(.init(kind: .question, id: "NOPE-1", done: false), in: catalog) == "NOPE-1")
+        #expect(Plan.itemPath(.init(kind: .question, id: "ACC-1", done: false)) == "/questions/ACC-1?drill=1")
+        #expect(Plan.itemPath(.init(kind: .session, id: lesson.id, done: false)) == "/sessions/\(lesson.id)")
+        #expect(Plan.itemPath(.init(kind: .mock, id: "final", done: false)) == "/mock-interviews")
+    }
+
+    /// A finished mock of its kind since the plan was made ticks its item.
+    @Test func aMockItemIsDoneOnceItsKindIsFinishedSinceThePlan() async throws {
+        let catalog = try await ContentStore.shared.content()
+        var plan = Self.plan(start: "2026-10-15", weeks: 1)
+        plan.createdAt = 1000
+        plan.weeks = [PlanSchema.PlanWeek(focus: "x", sessions: [], questions: [], mocks: ["technical", "final"])]
+        func mock(_ id: String, mix: String, topics: [String] = [], done: Bool, at: Double) -> Progress.MockInterview {
+            Progress.MockInterview(
+                id: id, role: Self.role,
+                setup: .init(mix: mix, topics: topics, source: "all", difficulty: "adaptive", length: "interview"),
+                startedAt: 0, updatedAt: at, done: done, target: "medium", rounds: []
+            )
+        }
+        var progress = Progress.State()
+        progress.mocks["old"] = mock("old", mix: "technical", done: true, at: 500)
+        progress.mocks["unfinished"] = mock("unfinished", mix: "technical", done: false, at: 2000)
+        #expect(Plan.weekItems(plan, 0, progress, in: catalog).map(\.done) == [false, false])
+        progress.mocks["new"] = mock("new", mix: "technical", done: true, at: 2000)
+        #expect(Plan.weekItems(plan, 0, progress, in: catalog).map(\.done) == [true, false])
+        #expect(Plan.weekItems(plan, 0, progress, in: catalog).map(\.id) == ["technical", "final"])
     }
 }

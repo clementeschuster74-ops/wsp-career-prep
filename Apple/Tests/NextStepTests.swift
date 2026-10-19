@@ -3,11 +3,11 @@ import Testing
 @testable import WSPPrep
 
 /// NextStep (src/data/nextStep.ts) against the web code's outputs (next-step.json, written by
-/// Apple/scripts/goldens/next-step.goldens.ts) and src/data/nextStep.test.ts: every rule step, each
-/// topic's next step, the learner summary and the request body for the same progress, weak spots,
-/// goals, role and time the web was given; the cache key's hash; and the AI pick's checks and
-/// cache against a scripted gateway. The goldens are dated at noon UTC, so local days match in most
-/// time zones.
+/// Apple/scripts/goldens/next-step.goldens.ts): for the same progress, goals, role and time the web
+/// was given, Up next's candidates, the student model, the request body with its cache-key hash, and
+/// each topic's next step; then the AI pick's checks and cache against a scripted gateway. The path
+/// it reads is pinned in PathTests from the same file. The goldens are dated at noon UTC, so local
+/// days match in most time zones.
 struct NextStepTests {
     struct Golden: Decodable {
         struct Goals: Decodable {
@@ -15,24 +15,38 @@ struct NextStepTests {
             let bank: String
             let weeklyGoal: Int
         }
-        struct Weak: Decodable {
-            let lesson: String
-            let concepts: [String]
-        }
         struct Topic: Decodable {
             let topic: String
             let action: NextStep.Action?
             let coach: NextStep.Action?
+        }
+        struct Stage: Decodable, Equatable {
+            let id: String
+            let name: String
+            let about: String
+            let done: Bool
+            let fill: Double
+            let status: String
+        }
+        struct Item: Decodable, Equatable {
+            let id: String
+            let title: String
+            let detail: String
+            let task: String
+            let to: String
+            let done: Bool
         }
         struct Case: Decodable {
             let name: String
             let role: String
             let goals: Goals
             let now: Double
-            let weak: [Weak]
             let progress: Progress.State
+            let stage: String?
+            let stages: [Stage]
+            let items: [String: [Item]]
             let steps: [NextStep.Step]
-            let learner: NextStep.Summary
+            let learner: AIReplies.JSONValue
             let body: String
             let topics: [Topic]
         }
@@ -46,110 +60,70 @@ struct NextStepTests {
 
     private static func golden() throws -> Golden { try MetaOrderGoldens.load(Golden.self, "next-step") }
 
-    /// The web's text with the native fix to the interview-day placement step (web-fixes.md).
-    private static func fixed(_ web: String) -> String {
-        web.replacingOccurrences(of: "the 0 days to your interview", with: "today's interview")
+    static func goals(_ g: Golden.Goals) -> GoalsStore.Goals {
+        GoalsStore.Goals(interviewDate: g.interviewDate, bank: g.bank, weeklyGoal: g.weeklyGoal)
     }
 
-    @Test func stepsSummaryAndBodyMatchTheWeb() async throws {
+    @Test func candidatesLearnerAndBodyMatchTheWeb() async throws {
         let catalog = try await ContentStore.shared.content()
         let golden = try Self.golden()
         for c in golden.cases {
-            let goals = GoalsStore.Goals(interviewDate: c.goals.interviewDate, bank: c.goals.bank, weeklyGoal: c.goals.weeklyGoal)
-            let weak = c.weak.map { WeakLessons.Entry(lesson: $0.lesson, concepts: $0.concepts) }
-            let card = Readiness.reportCard(c.role, c.progress.drills, in: catalog)
-            let steps = NextStep.nextSteps(card, c.progress, c.role, goals, weak, now: c.now, in: catalog)
-            #expect(steps == c.steps.map { var s = $0; s.detail = Self.fixed(s.detail); return s }, "\(c.name)")
-            let learner = NextStep.learnerSummary(card, c.progress, c.role, goals, weak, now: c.now, in: catalog)
-            #expect(learner == c.learner, "\(c.name)")
-            // The same JSON as the web's body (key order aside).
-            let body = NextStep.requestBody(steps, learner)
-            #expect(Progress.parse(Data(body.utf8)) == Progress.parse(Data(Self.fixed(c.body).utf8)), "\(c.name)")
-            #expect(card.topics.map(\.topic) == c.topics.map(\.topic), "\(c.name)")
-            for (t, w) in zip(card.topics, c.topics) {
-                #expect(NextStep.topicAction(t, c.progress.drills) == w.action, "\(c.name) \(t.topic)")
-                #expect(NextStep.topicAction(t, c.progress.drills, coach: true) == w.coach, "\(c.name) \(t.topic)")
+            let r = Readiness.readiness(c.role, c.progress, in: catalog)
+            let stages = ReadyPath.stages(r, c.progress.drills)
+            let here = ReadyPath.currentStage(stages)
+            // Up next's candidates: the unfinished items of the current stage, a Core or Depth row
+            // named by its set (the generator offers the bare topic).
+            let items = here.map { ReadyPath.stageItems($0.id, r, c.progress.drills, in: catalog) } ?? []
+            let steps = NextStep.candidates(here, items, in: catalog)
+            #expect(steps.map(\.id) == c.steps.map(\.id), "\(c.name)")
+            #expect(steps.map(\.detail) == c.steps.map(\.detail), "\(c.name)")
+            #expect(steps.map(\.action.to) == c.steps.map(\.action.to), "\(c.name)")
+            if let here, here.id != .core, here.id != .depth {
+                #expect(steps == c.steps, "\(c.name)")
             }
-            // nextStep.test.ts: every step routable, ids unique, the closing mock interview present.
-            #expect(Set(steps.map(\.id)).count == steps.count, "\(c.name)")
-            #expect(steps.allSatisfy { $0.action.to.hasPrefix("/") }, "\(c.name)")
-            #expect(steps.contains { $0.id == "mock:new" }, "\(c.name)")
+
+            let model = Learner.learnerModel(role: c.role, progress: c.progress, goals: Self.goals(c.goals), now: c.now, in: catalog)
+            // `conceptsUnderstood` follows Focus (focus.ts: understood by the latest evidence), which
+            // another port owns; everything else is compared whole.
+            #expect(LearnerTests.same(model, c.learner), "\(c.name)")
+            #expect(Learner.check(model) != nil, "\(c.name)")
+            // The text is the web's, key order and all: the cache key hashes it.
+            #expect(
+                LearnerTests.withoutConcepts(NextStep.requestBody(c.steps, model)) == LearnerTests.withoutConcepts(c.body),
+                "\(c.name)"
+            )
+
+            #expect(r.card.topics.map(\.topic) == c.topics.map(\.topic), "\(c.name)")
+            for (t, w) in zip(r.card.topics, c.topics) {
+                #expect(NextStep.topicAction(t) == w.action, "\(c.name) \(t.topic)")
+                #expect(NextStep.topicAction(t, coach: true) == w.coach, "\(c.name) \(t.topic)")
+            }
         }
-        // Every rule and every topic step is covered.
-        let ids = golden.cases.flatMap { $0.steps.map(\.id) }
-        for prefix in ["mock:mock-", "study:", "placement", "plan:", "topic:", "mock:new", "weak:", "tagged:weak", "set:"] {
-            #expect(ids.contains { $0.hasPrefix(prefix) }, "\(prefix)")
-        }
+        // Every stage is Up next's stage in some case, and the closing state (all done) has none.
+        #expect(Set(golden.cases.compactMap(\.stage)) == ["story", "core"])
         let labels = golden.cases.flatMap { $0.topics.map { $0.action?.label ?? "Done" } }
-        for label in ["Practice", "Redo 1 under 5", "Raise to 8.5+", "Done"] {
-            #expect(labels.contains(label), "\(label)")
-        }
-        #expect(labels.contains { $0.hasSuffix("scored 5–7") })
-        #expect(golden.cases.flatMap(\.topics).contains { $0.action?.reason?.contains("sometimes-asked") == true })
+        for label in ["Practice", "Done"] { #expect(labels.contains(label), "\(label)") }
+        #expect(labels.contains { $0.hasPrefix("Redo ") && $0.hasSuffix("Shaky") })
+        #expect(labels.contains { $0.hasPrefix("Redo ") && $0.hasSuffix("Almost There") })
     }
 
-    /// nextStep.test.ts: a new student's first step is a topic's drill and the last is a mock
-    /// interview; with an interview date ahead and no test yet, the placement test comes first; the
-    /// web test's student gets the weak spot's session, the question marked Weak and the set holding
-    /// it after the mock interview, and the same first step.
-    @Test func theRulesOrder() async throws {
+    /// Home.tsx `UpNext`: a Core or Depth row is named by its set; the average row and every other
+    /// stage's rows keep their title. No stage (every stage done) offers none.
+    @Test func coreAndDepthRowsAreNamedBySet() async throws {
         let catalog = try await ContentStore.shared.content()
-        let golden = try Self.golden()
-        let byName = Dictionary(uniqueKeysWithValues: golden.cases.map { ($0.name, $0) })
-        let fresh = try #require(byName["new Investment Banking"])
-        let first = try #require(fresh.steps.first)
-        #expect(first.id.hasPrefix("topic:"))
-        #expect(first.action.label == "Start drill")
-        #expect(fresh.steps.last?.id == "mock:new")
-        #expect(byName["date in 30"]?.steps.first?.id == "placement")
-        #expect(byName["date passed"]?.steps.contains { $0.id == "placement" } == false)
-
-        let web = try #require(byName["web test"])
-        let ids = web.steps.map(\.id)
-        let mock = try #require(ids.firstIndex(of: "mock:new"))
-        let lesson = try #require(catalog.question(id: "acc-statements-001")).lesson
-        #expect(Array(ids[(mock + 1)...]) == ["weak:\(lesson)", "tagged:weak", "set:set-a"])
-        #expect(web.steps.first == first)
-    }
-
-    /// nextStep.test.ts: the learner summary is made of saved facts, newest first.
-    /// The placement step names the days left: today's interview, the day, or the N days.
-    @Test func thePlacementStepNamesTheDaysLeft() async throws {
-        let catalog = try await ContentStore.shared.content()
-        let golden = try Self.golden()
-        for (name, span) in ["date in 0": "today's interview", "date in 1": "the day to your interview", "date in 30": "the 30 days to your interview"] {
-            let c = try #require(golden.cases.first { $0.name == name })
-            let goals = GoalsStore.Goals(interviewDate: c.goals.interviewDate, bank: c.goals.bank, weeklyGoal: c.goals.weeklyGoal)
-            let card = Readiness.reportCard(c.role, c.progress.drills, in: catalog)
-            let weak = c.weak.map { WeakLessons.Entry(lesson: $0.lesson, concepts: $0.concepts) }
-            let steps = NextStep.nextSteps(card, c.progress, c.role, goals, weak, now: c.now, in: catalog)
-            let detail = try #require(steps.first { $0.id == "placement" }?.detail)
-            #expect(detail.hasSuffix("Your plan for \(span) is built from it."), "\(name)")
-        }
-    }
-
-    @Test func theLearnerSummaryIsSavedFactsNewestFirst() async throws {
-        let catalog = try await ContentStore.shared.content()
-        let id = "acc-statements-001"
-        let number = try #require(catalog.question(id: id)).number
-        var progress = Progress.State()
-        progress.starred[id] = true
-        progress.log = [Progress.Activity(at: 1_000, type: .star, id: id, set: nil)]
-        progress.drills[id] = Progress.DrillRecord(
-            verdict: .almost, at: 2_000, asked: nil,
-            attempts: [Progress.Attempt(at: 2_000, verdict: .almost, points: [.hit, .missed], helped: nil, wording: nil, takeaway: nil)]
-        )
-        let role = "Investment Banking"
-        let card = Readiness.reportCard(role, progress.drills, in: catalog)
-        let s = NextStep.learnerSummary(card, progress, role, GoalsStore.DEFAULT, now: 3_000, in: catalog)
-        #expect(s.recent.map(\.did) == ["answered \(number) (Accounting), scored 5/10", "starred \(number)"])
-        #expect(s.role == role)
-        #expect(s.interviewDate == nil)
-        #expect(s.placementTest == "not taken")
-        // Written with the web's nulls, not left out.
-        let raw = Progress.raw(s)
-        #expect(raw["interviewDate"] == .null)
-        #expect(raw["daysToInterview"] == .null)
+        let c = try #require(try Self.golden().cases.first { $0.stage == "core" })
+        let r = Readiness.readiness(c.role, c.progress, in: catalog)
+        let stage = try #require(ReadyPath.currentStage(ReadyPath.stages(r, c.progress.drills)))
+        let items = ReadyPath.stageItems(stage.id, r, c.progress.drills, in: catalog)
+        let steps = NextStep.candidates(stage, items, in: catalog)
+        #expect(!steps.isEmpty)
+        #expect(steps.allSatisfy { $0.title.hasPrefix("Core ") })
+        #expect(steps.first?.id == "path:core:\(items.first { !$0.done }!.title)")
+        #expect(NextStep.candidates(nil, items, in: catalog).isEmpty)
+        let depth = ReadyPath.stageItems(.depth, r, c.progress.drills, in: catalog)
+        let named = NextStep.candidates(ReadyPath.Stage(id: .depth, name: "Depth", about: "", done: false, fill: 0, status: ""), depth, in: catalog)
+        #expect(!named.isEmpty)
+        #expect(named.allSatisfy { $0.id == "path:depth:average" ? $0.title == "Your average" : $0.title.hasPrefix("Depth ") })
     }
 
     @Test func theCacheKeyHashMatchesTheWeb() throws {
@@ -180,15 +154,15 @@ struct NextStepTests {
         })
     }
 
-    private struct Learner: Encodable {
-        let role: String
-        var more: Int?
+    /// A stand-in student model: only the request body's text matters to the cache.
+    private static func learner(_ more: Int? = nil) -> OrderedJSON {
+        .obj(["role": .string("Investment Banking"), "more": .optional(more)])
     }
 
+    /// The steps Up next offers a new Investment Banking student: the unfinished items of Your Story.
     private static func steps() async throws -> [NextStep.Step] {
-        let catalog = try await ContentStore.shared.content()
-        let card = Readiness.reportCard("Investment Banking", [:], in: catalog)
-        return NextStep.nextSteps(card, Progress.State(), "Investment Banking", GoalsStore.DEFAULT, in: catalog)
+        let c = try #require(try golden().cases.first { $0.name == "new Investment Banking" })
+        return c.steps
     }
 
     private static func suite() -> String { "NextStepTests-\(UUID().uuidString)" }
@@ -202,7 +176,7 @@ struct NextStepTests {
         let suite = Self.suite()
         defer { UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite) }
         let offered = try await Self.steps()
-        let body = NextStep.requestBody(offered, Learner(role: "Investment Banking"))
+        let body = NextStep.requestBody(offered, Self.learner())
         let server = Server([(Self.reply(offered[1].id, "Why."), 200), (Self.reply("made-up", "Why."), 200)])
         let client = Self.client(server)
         let pick = NextStep.Pick(id: offered[1].id, reason: "Why.")
@@ -211,12 +185,12 @@ struct NextStepTests {
         #expect(await server.calls == 1)
 
         // A changed request asks again; an id that wasn't offered is no pick.
-        let other = NextStep.requestBody(offered, Learner(role: "Investment Banking", more: 1))
+        let other = NextStep.requestBody(offered, Self.learner(1))
         #expect(await NextStep.askNextStep(other, client: client, suite: suite) == nil)
         #expect(await server.calls == 2)
 
         // No key (503): no pick, and it isn't asked again right away.
-        let third = NextStep.requestBody(offered, Learner(role: "Investment Banking", more: 2))
+        let third = NextStep.requestBody(offered, Self.learner(2))
         let down = Server([("{}", 503)])
         #expect(await NextStep.askNextStep(third, client: Self.client(down), suite: suite) == nil)
         #expect(await NextStep.askNextStep(third, client: Self.client(down), suite: suite) == nil)
@@ -224,13 +198,13 @@ struct NextStepTests {
 
         // A blank reason, or one that isn't text, is no pick; a long one is cut to 300.
         let blank = Server([(Self.reply(offered[0].id, "   "), 200)])
-        let fourth = NextStep.requestBody(offered, Learner(role: "Investment Banking", more: 3))
+        let fourth = NextStep.requestBody(offered, Self.learner(3))
         #expect(await NextStep.askNextStep(fourth, client: Self.client(blank), suite: suite) == nil)
         let number = Server([("{\"id\":\"\(offered[0].id)\",\"reason\":42}", 200)])
-        let fifth = NextStep.requestBody(offered, Learner(role: "Investment Banking", more: 4))
+        let fifth = NextStep.requestBody(offered, Self.learner(4))
         #expect(await NextStep.askNextStep(fifth, client: Self.client(number), suite: suite) == nil)
         let long = Server([(Self.reply(offered[0].id, "  " + String(repeating: "x", count: 400)), 200)])
-        let sixth = NextStep.requestBody(offered, Learner(role: "Investment Banking", more: 5))
+        let sixth = NextStep.requestBody(offered, Self.learner(5))
         #expect(await NextStep.askNextStep(sixth, client: Self.client(long), suite: suite)?.reason == String(repeating: "x", count: 300))
     }
 
@@ -241,7 +215,7 @@ struct NextStepTests {
         defer { UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite) }
         let defaults = try #require(UserDefaults(suiteName: suite))
         let offered = try await Self.steps()
-        let body = NextStep.requestBody(offered, Learner(role: "Investment Banking"))
+        let body = NextStep.requestBody(offered, Self.learner())
         let key = NextStep.hash(body)
         let server = Server([("{}", 503)])
         let picks = [
@@ -317,7 +291,7 @@ struct NextStepTests {
         let suite = Self.suite()
         defer { UserDefaults(suiteName: suite)?.removePersistentDomain(forName: suite) }
         let offered = try await Self.steps()
-        let body = NextStep.requestBody(offered, Learner(role: "Investment Banking"))
+        let body = NextStep.requestBody(offered, Self.learner())
         let gate = Gate()
         let reply = Self.reply(offered[0].id, "Why.")
         let client = APIClient(base: { Self.gateway }, ownerKey: { _ in nil }, transport: { request, _ in
