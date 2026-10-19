@@ -661,7 +661,7 @@ private struct MockSetupScreen: View {
             }
             .scrollDismissesKeyboard(.interactively)
             .onScrollGeometryChange(for: CGFloat.self) { geometry in
-                geometry.containerSize.height - geometry.contentInsets.top - geometry.contentInsets.bottom
+                geometry.visibleHeight
             } action: { _, height in
                 viewport = max(0, height)
             }
