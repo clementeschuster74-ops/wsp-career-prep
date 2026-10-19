@@ -150,4 +150,20 @@ struct MetaIconsTests {
         #expect(MetaIcons.markScale(pressed: true, lit: true, reduceMotion: false) == 1.12)
         #expect(MetaIcons.markScale(pressed: true, lit: true, reduceMotion: true) == 1)
     }
+
+    /// The study card's marks: Mastered is Progress Green (done), the others keep their own colors;
+    /// an unset mark is silver (three tokens), which the row's icons never use.
+    @Test func masteredIsProgressGreenAndUnsetMarksAreSilver() {
+        let mastered = TagUI.of(.mastered)
+        #expect(mastered.color == .progress && mastered.tint == .progressSoft && mastered.filled)
+        #expect(TagUI.of(.weak).color == .weak)
+        #expect([Token.markSilverHi, .markSilverMid, .markSilverLo].map(\.rawValue) == ["mark-silver-hi", "mark-silver-mid", "mark-silver-lo"])
+    }
+
+    /// QuestionMeta.tsx's "Not asked for {role}" sits after the tier and before "Yours".
+    @Test func notAskedLineGoesAfterTheTier() throws {
+        let own = try Self.golden().own
+        let items = MetaIcons.items(own, tier: .always, hideWays: false, notAsked: "Not asked for Private Equity")
+        #expect(items.map(MetaIcons.text) == ["Always asked", "Not asked for Private Equity", "Yours", "Medium", "2 wordings"])
+    }
 }

@@ -38,7 +38,7 @@ import SwiftUI
 // - One `.sensoryFeedback(.selection)` per mark the student changes, from the button, the swipe or
 //   the menu alike (a tap counter, so a change made elsewhere, or a second trigger, never buzzes).
 // - A mark's symbol fills in with `.symbolEffect(.replace)`, and a pressed mark is a little larger
-//   (the web's `.mark-icon`, 1 to 1.18). "Last score" counts with `.numericText()`.
+//   (the web's `.mark-icon`, 1 to 1.18). The last result is its band, never a number.
 // - Motion through Shared/Design/Motion.swift: the answer opens with the disclosure spring, a mark
 //   changes with the snappy control spring; with Reduce Motion both only fade.
 // - The row is the `navigationTransition(.zoom)` source of its page on iPhone (`\.questionZoom`).
@@ -53,13 +53,20 @@ struct QuestionRow: View {
     let list: QuestionView
     /// How often it's asked for the role, shown left of the difficulty.
     let tier: Relevance.Tier?
+    /// "Not asked for Private Equity", set when the question is never asked for the role and shown
+    /// only on request.
+    let notAsked: String?
     let quickOpen: Bool
     let onQuickToggle: (Bool) -> Void
 
-    init(question: Question, list: QuestionView, tier: Relevance.Tier?, quickOpen: Bool, onQuickToggle: @escaping (Bool) -> Void) {
+    init(
+        question: Question, list: QuestionView, tier: Relevance.Tier?, notAsked: String? = nil, quickOpen: Bool,
+        onQuickToggle: @escaping (Bool) -> Void
+    ) {
         self.question = question
         self.list = list
         self.tier = tier
+        self.notAsked = notAsked
         self.quickOpen = quickOpen
         self.onQuickToggle = onQuickToggle
     }
@@ -228,7 +235,7 @@ struct QuestionRow: View {
 
     private var metaLine: some View {
         RowMeta(
-            question: x, tier: tier, score: stacked ? nil : lastScore, band: Progress.scoreBandOf(drill),
+            question: x, tier: tier, notAsked: notAsked, score: stacked ? nil : lastScore, band: Progress.scoreBandOf(drill),
             hasNote: note != nil, waysOpen: waysOpen
         ) { waysOpen.toggle() }
     }
@@ -412,6 +419,7 @@ private struct RowWording: View {
 private struct RowMeta: View {
     let question: Question
     let tier: Relevance.Tier?
+    let notAsked: String?
     let score: Int?
     let band: QuestionMeta.ScoreBand
     let hasNote: Bool
@@ -420,7 +428,7 @@ private struct RowMeta: View {
 
     var body: some View {
         Flow(spacing: 12, rowSpacing: 6) {
-            QuestionMetaLine(question: question, tier: tier, hideWays: true)
+            QuestionMetaLine(question: question, tier: tier, notAsked: notAsked, hideWays: true)
             if let label = MetaIcons.wordingsLabel(question) {
                 ToggleChip(icon: "lucide.messages-square", label: label, open: waysOpen, onToggle: onWays)
             }
@@ -563,7 +571,7 @@ private struct QuickOpenPeek: View {
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 }
                 RowWording(text: question.q).padding(.top, 4)
-                RowMeta(question: question, tier: tier, score: score, band: band, hasNote: note != nil, waysOpen: false) {}
+                RowMeta(question: question, tier: tier, notAsked: nil, score: score, band: band, hasNote: note != nil, waysOpen: false) {}
                     .padding(.top, 4)
             }
             .padding(.horizontal, 12)

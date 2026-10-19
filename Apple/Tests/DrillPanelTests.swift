@@ -576,7 +576,7 @@ import Testing
         #expect(
             DrillResultCard.options(ten: 7, study: true, next: true).map(\.label)
                 == ["Try again", "Study the concepts", "Next question"])
-        #expect(DrillResultCard.options(ten: 7, study: true, next: true)[0].detail == "Redo it and aim for a 10.")
+        #expect(DrillResultCard.options(ten: 7, study: true, next: true)[0].detail == "Redo it and aim to nail it.")
         #expect(DrillResultCard.options(ten: 7, study: false, next: true).map(\.label) == ["Try again", "Next question"])
     }
 
@@ -590,5 +590,117 @@ import Testing
         #expect(DrillResultCard.missed(ai) == ["No capex."])
         ai.helped = true
         #expect(DrillResultCard.ten(ai) == 4)
+    }
+
+    @Test func theResultIsABandWithTheWebsCopyForHelpAndDelivery() async throws {
+        let (_, x) = try await Self.acc5()
+        let all = try #require(
+            Drill.scoreFromAI(x, results: [.hit, .hit, .hit], notes: [], fellIntoTrap: false))
+        #expect(DrillResultCard.band(all) == .nailed)
+        // A delivery fail caps a full mark at Almost There; a pass leaves it.
+        #expect(DrillResultCard.band(all, delivery: .fail) == .almost)
+        #expect(DrillResultCard.band(all, delivery: .pass) == .nailed)
+        var helped = all
+        helped.helped = true
+        #expect(DrillResultCard.band(helped, delivery: .pass) == .shaky)
+        #expect(DrillResultCard.HELPED == "Since you needed help on this one, it counts as Shaky for now. Drill it again later to raise it.")
+        #expect(DrillResultCard.deliveryTitle(.pass) == "Well built")
+        #expect(DrillResultCard.deliveryTitle(.fail) == "How you built it")
+        #expect(DrillResultCard.options(ten: 10, study: false, next: false)[0].detail == "Redo it to lock it in.")
+        #expect(DrillResultCard.options(ten: 9, study: false, next: false)[0].detail == "Redo it and aim to nail it.")
+    }
+
+    @Test func theSavedDeliveryStandsInForTheNewestResultOnly() async throws {
+        let (catalog, x) = try await Self.acc5()
+        var h = Harness(catalog: catalog)
+        defer { h.clean() }
+        h.ai.attempt = { _, _ in Self.scored }
+        let m = h.model(x, .chat)
+        await say(m, "Depreciation lowers net income but is not a cash outflow and capex is in investing")
+        let result = try #require(m.messages.last { $0.from == .result })
+        // Nothing saved a delivery verdict: the card scores on content alone.
+        #expect(m.delivery(for: result.id) == nil)
+        #expect(m.resultFeedback == .success)
+        #expect(m.delivery(for: result.id + 1) == nil)
+    }
+
+    // MARK: Dictation without lost words
+
+    /// Gateway dictation: after Stop, the last words are still on their way and land with `finish()`.
+    @MainActor final class LateSpeech: DictatingSpeech {
+        var listening = false
+        var transcript = ""
+        var error: String?
+        private(set) var transcribing = false
+        var aborted = 0
+        var late = " and the cash went out earlier as capex"
+
+        func start(from: String) {
+            listening = true
+            transcript = from
+        }
+
+        func stop() { transcribing = true }
+
+        func finish() async -> String {
+            stop()
+            await Task.yield()
+            transcript += late
+            transcribing = false
+            listening = false
+            return transcript
+        }
+
+        func abort() {
+            aborted += 1
+            transcribing = false
+            listening = false
+        }
+
+        func level() -> Double? { nil }
+    }
+
+    @Test func stoppingDictationWaitsForTheLastWordsAndSendingKeepsThem() async throws {
+        let (catalog, x) = try await Self.acc5()
+        let h = Harness(catalog: catalog)
+        defer { h.clean() }
+        let late = LateSpeech()
+        let m = DrillPanelModel(
+            question: x, startMode: .chat, catalog: catalog, progress: h.progress, drafts: h.drafts,
+            speech: late, voice: h.voice, ai: h.ai, defaults: h.defaults, voiceAvailable: true)
+        m.toggleDictate()
+        #expect(m.dictating)
+        late.transcript = "Depreciation lowers net income"
+        // Stop: the words in flight land in the box before dictation ends.
+        m.toggleDictate()
+        await until { !m.dictating }
+        #expect(m.draft == "Depreciation lowers net income and the cash went out earlier as capex")
+        #expect(late.aborted == 0)
+
+        // Sending mid-dictation sends the whole answer, last words included.
+        m.toggleDictate()
+        late.transcript = "Depreciation is non-cash"
+        await m.send()?.value
+        #expect(m.messages.contains { $0.from == .student && $0.text == "Depreciation is non-cash and the cash went out earlier as capex" })
+    }
+
+    @Test func cancellingDictationDropsTheWordsEvenOnesOnTheirWay() async throws {
+        let (catalog, x) = try await Self.acc5()
+        let h = Harness(catalog: catalog)
+        defer { h.clean() }
+        let late = LateSpeech()
+        let m = DrillPanelModel(
+            question: x, startMode: .chat, catalog: catalog, progress: h.progress, drafts: h.drafts,
+            speech: late, voice: h.voice, ai: h.ai, defaults: h.defaults, voiceAvailable: true)
+        m.setDraft("Before")
+        m.toggleDictate()
+        late.transcript = "Before and more"
+        m.toggleDictate()
+        m.cancelDictate()
+        for _ in 0..<50 { await Task.yield() }
+        #expect(!m.dictating)
+        #expect(late.aborted == 1)
+        // The stopped dictation's late words never reach the box.
+        #expect(m.draft == "Before")
     }
 }
