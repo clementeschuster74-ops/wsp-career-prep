@@ -27,9 +27,9 @@ import SwiftUI
 // tutor's opening (S-32, `CoachMode.openStudy`). The first save puts the conversation's id in the
 // route, so restoring the window reopens it (S-46).
 //
-// Voice is the web's GPT-Live, deferred this round: the voice button shows the web's own
-// unavailable state ("Voice isn't available right now. You can keep typing."), as CoachStartView's
-// does, and a start screen's voice request is read once and dropped (S-33, S-41). Dictation works
+// Voice is the web's GPT-Live (LiveVoice.swift): the orb sits in the composer's slot and a spoken turn
+// is the typed turn (`SessionModel.voiceTurn`), the tutor's reply what voice says; a start screen's
+// voice request is still read once and dropped (S-33, S-41). Dictation works
 // (S-34). The web's custom "Build your own session" is gone, and so is its canned tutor reply.
 //
 // What moved and why, on every width: the web's breadcrumb row (back box, "AI Coach / Study /",
