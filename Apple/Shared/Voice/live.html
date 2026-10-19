@@ -1,0 +1,141 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; media-src mediastream: blob:">
+<title>Voice</title>
+<!--
+  The WebRTC half of GPT-Live voice (src/lib/liveVoice.ts), and nothing else: the microphone, the
+  peer connection, the "oai-events" data channel and the coach's audio. The app does the rest. It
+  sends the offer to the gateway itself (so no Origin header goes out) and hands back the answer;
+  every data-channel message goes to the app, and the app sends its events back through send().
+  Page -> app: window.webkit.messageHandlers.voice.postMessage({t: ...}), see LiveBridgeMessage.
+  App -> page: window.wspVoice.
+-->
+<script>
+(() => {
+  'use strict'
+  const post = (message) => window.webkit.messageHandlers.voice.postMessage(message)
+  const buffer = new Float32Array(512)
+  let run = 0, peer = null, channel = null, mic = null, context = null, audio = null
+  let input = null, output = null, meter = 0
+
+  const rms = (analyser) => {
+    if (!analyser) return 0
+    analyser.getFloatTimeDomainData(buffer)
+    let sum = 0
+    for (const sample of buffer) sum += sample * sample
+    return Math.min(1, Math.sqrt(sum / buffer.length) * 4)
+  }
+  const analyse = (stream) => {
+    const analyser = context.createAnalyser()
+    analyser.fftSize = 512
+    context.createMediaStreamSource(stream).connect(analyser)
+    return analyser
+  }
+  const play = () => {
+    const element = audio
+    if (!element) return
+    context?.resume().catch(() => {})
+    element.play().then(
+      () => post({ t: 'audio', blocked: false }),
+      () => {
+        if (audio !== element) return
+        post({ t: 'audio', blocked: true })
+        setTimeout(play, 1000)
+      },
+    )
+  }
+  // The offer carries every candidate once gathering is done; the gateway takes no trickle.
+  const gathered = (connection) =>
+    new Promise((resolve, reject) => {
+      const check = () => {
+        if (connection.iceGatheringState !== 'complete') return
+        clearTimeout(timeout)
+        resolve()
+      }
+      const timeout = setTimeout(() => reject('network'), 10000)
+      connection.addEventListener('icegatheringstatechange', check)
+      check()
+    })
+
+  function release() {
+    run++
+    clearInterval(meter)
+    meter = 0
+    if (channel) channel.onclose = channel.onmessage = null
+    mic?.getTracks().forEach((track) => track.stop())
+    channel?.close()
+    peer?.close()
+    context?.close().catch(() => {})
+    if (audio) audio.srcObject = null
+    peer = channel = mic = context = audio = input = output = null
+  }
+
+  async function start() {
+    release()
+    const mine = run
+    try {
+      const stream = await navigator.mediaDevices
+        .getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } })
+        .catch(() => { throw 'microphone' })
+      // Ended while the microphone prompt was up: never start a session nobody is in.
+      if (mine !== run) return stream.getTracks().forEach((track) => track.stop())
+      mic = stream
+      context = new AudioContext()
+      context.resume().catch(() => {})
+      input = analyse(mic)
+      const connection = (peer = new RTCPeerConnection())
+      audio = new Audio()
+      audio.autoplay = true
+      connection.addEventListener('track', ({ track }) => {
+        if (peer !== connection || !audio) return
+        const remote = new MediaStream([track])
+        audio.srcObject = remote
+        play()
+        output = analyse(remote)
+      })
+      connection.addEventListener('connectionstatechange', () => {
+        if (peer === connection) post({ t: 'connection', state: connection.connectionState })
+      })
+      mic.getAudioTracks().forEach((track) => connection.addTrack(track, mic))
+      // The event channel must exist before the offer.
+      const events = (channel = connection.createDataChannel('oai-events'))
+      events.onmessage = ({ data }) => {
+        if (channel === events && typeof data === 'string' && data.length <= 65536) post({ t: 'event', data })
+      }
+      events.onclose = () => {
+        if (channel === events) post({ t: 'channelClosed' })
+      }
+      await connection.setLocalDescription(await connection.createOffer())
+      await gathered(connection)
+      if (mine !== run) return
+      post({ t: 'offer', sdp: connection.localDescription.sdp })
+      meter = setInterval(() => post({ t: 'levels', input: rms(input), output: rms(output) }), 100)
+    } catch (code) {
+      if (mine !== run) return
+      release()
+      post({ t: 'failure', code: code === 'microphone' ? 'microphone' : code === 'network' ? 'network' : 'provider' })
+    }
+  }
+
+  window.wspVoice = {
+    start,
+    async answer(sdp) {
+      const connection = peer
+      try {
+        await connection.setRemoteDescription({ type: 'answer', sdp })
+      } catch {
+        if (peer === connection) post({ t: 'failure', code: 'provider' })
+      }
+    },
+    send(json) {
+      if (channel?.readyState === 'open') channel.send(json)
+    },
+    mute(muted) {
+      mic?.getAudioTracks().forEach((track) => (track.enabled = !muted))
+    },
+    resume: play,
+    close: release,
+  }
+  post({ t: 'ready' })
+})()
+</script>
