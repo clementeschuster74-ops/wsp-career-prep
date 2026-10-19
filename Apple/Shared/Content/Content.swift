@@ -94,6 +94,8 @@ final class Catalog: Sendable {
     let topicQuestions: [String: [Question]]
     /// Every question, topic by topic.
     let all: [Question]
+    /// The daily games' day 1 and Group It puzzles (src/data/games.ts); nil in a fixture without them.
+    let games: GamesContent?
     private let byID: [String: Question]
     private let byNumber: [String: Question]
     private let topicOfSection: [String: String]
@@ -107,6 +109,7 @@ final class Catalog: Sendable {
         let concepts: [String: ConceptFile]
         let tags: [String: [String]]
         let placement: [String]
+        let games: GamesContent?
     }
 
     convenience init(contentsOf url: URL) throws {
@@ -122,6 +125,7 @@ final class Catalog: Sendable {
         concepts = file.concepts
         tags = file.tags
         placement = Set(file.placement)
+        games = file.games
         sectionQuestions = file.questions
         topicOfSection = Dictionary(uniqueKeysWithValues: file.chapters.flatMap { c in c.sections.map { ($0.id, c.name) } })
         let digits = { (x: Question) in Int(x.number.filter(\.isNumber)) ?? 0 }
