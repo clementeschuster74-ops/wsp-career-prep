@@ -42,9 +42,9 @@ enum MockSuggestions {
         }
     }
 
-    /// The fewest answers a finished mock needs to pass: `PASS.min` in behavioral.ts, which lives
-    /// in `Behavioral` once that lands (a mock under it never counts), so a suggestion asks at least this many.
-    static let PASS_MIN = 4
+    /// The fewest answers a finished mock needs to pass (`PASS.min`; a mock under it never counts),
+    /// so a suggestion asks at least this many.
+    static let PASS_MIN = Behavioral.PASS.min
 
     private static func plural(_ n: Int, _ one: String, _ many: String) -> String {
         "\(n) \(n == 1 ? one : many)"

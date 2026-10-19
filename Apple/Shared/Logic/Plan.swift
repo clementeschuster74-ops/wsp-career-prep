@@ -13,10 +13,11 @@ import Observation
 /// (`building`, `generation`, `pending`, `usePlanBuilding`) is `Plan.Builder`, a main-actor store
 /// with `static let shared`, which `RootView` injects like the other stores.
 enum Plan {
-    /// plan.ts `PlanItem`: one row of a week, a study session (lesson id) or a question (number).
+    /// plan.ts `PlanItem`: one row of a week, a study session (lesson id), a question (number) or a
+    /// mock interview (its kind).
     struct PlanItem: Codable, Hashable, Sendable {
         enum Kind: String, Codable, Hashable, Sendable {
-            case session, question
+            case session, question, mock
         }
 
         var kind: Kind
@@ -24,20 +25,34 @@ enum Plan {
         var done: Bool
     }
 
-    /// `nextPlanItem`'s result: the item and the week (0-based) it's in.
-    struct NextItem: Codable, Hashable, Sendable {
-        var kind: PlanItem.Kind
-        var id: String
-        var done: Bool
-        var week: Int
-    }
-
     private static let DAY: Double = 86_400_000
 
     // MARK: The request
 
-    /// What the planner gets: the test by topic, the role's list questions not already at 8+, and
-    /// the study sessions for the student's weak concepts, most-missed first.
+    /// The questions on the role's path, each in the stage it belongs to: Your Story and Behavioral
+    /// Stories (their sets, which hold the signature piece), then the technical list's always-asked
+    /// (core) and often-asked (depth) questions. A question is on the path once, in the first stage
+    /// that names it: a signature piece can also be a technical question.
+    static func pathQuestions(_ role: String, in catalog: Catalog) -> [(x: Question, stage: PlanSchema.PlanStage)] {
+        let technical = Curriculum.technicalChaptersFor(role, in: catalog)
+        let list = Relevance.yourList(role, in: catalog).filter { technical.contains($0.topic) }
+        let staged: [([Question], PlanSchema.PlanStage)] = [
+            (Behavioral.setQuestions(role, .story, in: catalog).compactMap { catalog.question(number: $0) }, .story),
+            (Behavioral.setQuestions(role, .stories, in: catalog).compactMap { catalog.question(number: $0) }, .stories),
+            (list.flatMap(\.always), .core),
+            (list.flatMap(\.usually), .depth),
+        ]
+        var seen = Set<String>()
+        var path: [(x: Question, stage: PlanSchema.PlanStage)] = []
+        for (xs, stage) in staged {
+            for x in xs where seen.insert(x.id).inserted { path.append((x, stage)) }
+        }
+        return path
+    }
+
+    /// What the planner gets: the test by topic, the path questions still to do (a story or stories
+    /// question until Nailed It, a core or depth one until 8+), the mock interviews not yet passed,
+    /// and the study sessions for the student's weak concepts, most-missed first.
     static func planRequest(
         _ role: String,
         interviewDate: String,
@@ -70,18 +85,11 @@ enum Plan {
             sessions[lesson]?.weak.append(weak.concept.title)
         }
 
-        // The always- and usually-asked questions only: a plan's weeks are short.
-        let questions = Relevance.yourListFlat(role, in: catalog).compactMap { x -> PlanSchema.PlanRequest.Question? in
+        func todo(_ x: Question, _ stage: PlanSchema.PlanStage) -> Bool {
             let score = Progress.lastScore(progress.drills[x.id])
-            guard (score ?? 0) < 8 else { return nil }
-            return PlanSchema.PlanRequest.Question(
-                number: x.number,
-                topic: catalog.topic(of: x) ?? "",
-                tier: Relevance.tierOf(role, x, in: catalog) == .always ? .always : .usually,
-                difficulty: x.difficulty,
-                test: results[x.id],
-                score: score
-            )
+            return stage == .story || stage == .stories
+                ? QuestionMeta.bandOf(score.map(Double.init)) != .nailed
+                : (score ?? 0) < 8
         }
 
         return PlanSchema.PlanRequest(
@@ -95,7 +103,17 @@ enum Plan {
                     topic: $0.topic, right: $0.right, partly: $0.partly, wrong: $0.wrong, stopped: $0.stopped
                 )
             },
-            questions: questions,
+            questions: pathQuestions(role, in: catalog).filter { todo($0.x, $0.stage) }.map { x, stage in
+                PlanSchema.PlanRequest.Question(
+                    number: x.number,
+                    topic: catalog.topic(of: x) ?? "",
+                    stage: stage,
+                    difficulty: x.difficulty,
+                    test: results[x.id],
+                    score: Progress.lastScore(progress.drills[x.id])
+                )
+            },
+            mocks: Behavioral.MOCKS.filter { !Behavioral.mockProgress(role, progress, $0, in: catalog).passed }.map(\.rawValue),
             sessions: order.compactMap { sessions[$0] }
         )
     }
@@ -153,36 +171,56 @@ enum Plan {
 
     // MARK: The rule-based plan
 
-    /// The rule-based plan: up to two study sessions at the start of each week while they last,
-    /// then questions: the test's wrong and partly right ones, the untested always-asked ones
-    /// (weakest topic on the test first), practiced always-asked ones under 8, then untested
-    /// usually-asked ones.
+    /// The rule-based plan, in the path's order: Your Story first (weeks 1 and 2), then the test's
+    /// wrong and partly right questions, the untested always-asked ones (weakest topic on the test
+    /// first), practiced always-asked ones under 8, the Behavioral Stories, and last the often-asked
+    /// ones. Each week starts with up to two study sessions. A mock comes the week after the
+    /// questions it follows (the final round in the last week).
     static func rulePlan(_ req: PlanSchema.PlanRequest, in catalog: Catalog) -> PlanSchema.PlanReply {
         let n = PlanSchema.weeksUntil(req.today, req.interviewDate)
+        let cap = PlanSchema.weekQuestions(req.weeklyGoal)
         func rightShare(_ topic: String) -> Double {
             guard let t = req.topics.first(where: { $0.topic == topic }) else { return 0.5 }
             let asked = t.right + t.partly + t.wrong
             return asked > 0 ? Double(t.right) / Double(asked) : 0.5
         }
+        // The queue is indices into the request's questions: one entry each, as the web's Set of
+        // objects holds one.
         let q = req.questions
-        func byTopic(_ list: [PlanSchema.PlanRequest.Question]) -> [PlanSchema.PlanRequest.Question] {
-            list.stableSorted { rightShare($0.topic) < rightShare($1.topic) }
-        }
-        var queue = q.filter { $0.test == .wrong }
-            + q.filter { $0.test == .partly }
-            + byTopic(q.filter { $0.tier == .always && $0.test == nil && $0.score == nil })
-            + byTopic(q.filter { $0.tier == .always && $0.test == nil && $0.score != nil })
-            + byTopic(q.filter { $0.tier == .usually && $0.test == nil })
+        let all = Array(q.indices)
+        func byTopic(_ list: [Int]) -> [Int] { list.stableSorted { rightShare(q[$0].topic) < rightShare(q[$1].topic) } }
+        func stage(_ s: PlanSchema.PlanStage) -> [Int] { all.filter { q[$0].stage == s } }
+        func missed(_ r: PlanSchema.TestResult) -> [Int] { all.filter { q[$0].stage != .story && q[$0].test == r } }
+        let queue: [Int] = Array(stage(.story).prefix(min(n, 2) * cap))
+            + missed(.wrong) + missed(.partly)
+            + byTopic(stage(.core).filter { q[$0].score == nil })
+            + byTopic(stage(.core).filter { q[$0].score != nil })
+            + stage(.stories)
+            + byTopic(stage(.depth))
+        var seenIndex = Set<Int>()
+        var todo = queue.filter { seenIndex.insert($0).inserted }
         var sessions = req.sessions
-        let perWeek = max(2, Int((Double(sessions.count) / Double(n)).rounded(.up)))
-        let weeks = (0..<n).map { i -> PlanSchema.PlanWeek in
-            let s = Array(sessions.prefix(max(0, min(perWeek, req.weeklyGoal))))
+        let perWeek = min(PlanSchema.WEEK_SESSIONS, Int((Double(sessions.count) / Double(n)).rounded(.up)))
+        let weeks = (0..<n).map { _ -> (s: [PlanSchema.PlanRequest.Session], qs: [Int]) in
+            let s = Array(sessions.prefix(perWeek))
             sessions.removeFirst(s.count)
-            let qs = Array(queue.prefix(max(0, req.weeklyGoal - s.count)))
-            queue.removeFirst(qs.count)
+            let qs = Array(todo.prefix(cap))
+            todo.removeFirst(qs.count)
+            return (s, qs)
+        }
+        func lastWith(_ match: (PlanSchema.PlanRequest.Question) -> Bool) -> Int {
+            weeks.indices.reduce(-1) { at, i in weeks[i].qs.contains { match(q[$0]) } ? i : at }
+        }
+        let mockWeek: [String: Int] = [
+            "behavioral": min(lastWith { $0.stage == .story || $0.stage == .stories } + 1, n - 1),
+            "technical": min(lastWith { $0.stage == .core } + 1, n - 1),
+            "final": n - 1,
+        ]
+        let result = weeks.enumerated().map { i, week -> PlanSchema.PlanWeek in
+            let mocks = req.mocks.filter { mockWeek[$0] == i }
             // Topics counted in first-seen order, then the two most common (a stable sort).
             var counts: [(topic: String, count: Int)] = []
-            for t in s.map(\.topic) + qs.map(\.topic) {
+            for t in week.s.map(\.topic) + week.qs.map({ q[$0].topic }) {
                 if let at = counts.firstIndex(where: { $0.topic == t }) {
                     counts[at].count += 1
                 } else {
@@ -192,40 +230,45 @@ enum Plan {
             let topics = counts.stableSorted { $0.count > $1.count }
                 .prefix(2)
                 .map { Curriculum.short($0.topic, in: catalog) }
-            let focus = i == n - 1 && n > 1 ? topics + ["then a mock interview"] : topics
+            let focus = mocks.isEmpty ? topics : topics + ["then a mock interview"]
             let line = focus.isEmpty ? "Keep your scores fresh" : focus.joined(separator: ", ")
             return PlanSchema.PlanWeek(
                 focus: Utils.trim(Progress.slice(line, 80)),
-                sessions: s.map(\.id),
-                questions: qs.map(\.number)
+                sessions: week.s.map(\.id),
+                questions: week.qs.map { q[$0].number },
+                mocks: mocks
             )
         }
-        let planned = weeks.reduce(0) { $0 + $1.questions.count }
+        let planned = result.reduce(0) { $0 + $1.questions.count }
         let count = req.sessions.count
         let studied = count > 0
             ? "\(count) study \(count == 1 ? "session" : "sessions") for your weak spots and "
             : ""
         let missedFirst = q.contains { $0.test != nil && $0.test != .right } ? ", the ones you missed first" : ""
+        let mocked = req.mocks.isEmpty
+            ? ""
+            : " plus \(req.mocks.count) mock \(req.mocks.count == 1 ? "interview" : "interviews")"
         return PlanSchema.PlanReply(
-            summary: "\(n) \(n == 1 ? "week" : "weeks") to \(formatDay(req.interviewDate)) at \(req.weeklyGoal) a week: \(studied)\(planned) questions\(missedFirst).",
-            weeks: weeks
+            summary: "\(n) \(n == 1 ? "week" : "weeks") to \(formatDay(req.interviewDate)) at \(req.weeklyGoal) a week: \(studied)\(planned) questions\(missedFirst)\(mocked).",
+            weeks: result
         )
     }
 
     /// Whether the plan fits everything that matters, worked out here rather than taken from the
-    /// AI: the always-asked and missed questions it leaves out, and the weekly goal that would fit
-    /// them. Not exported on the web; internal here so the parity test can pin it.
+    /// AI: the questions before Depth (Your Story, Core Technicals, Behavioral Stories) and the
+    /// missed ones it leaves out, and the weekly goal that would fit them. Not exported on the web;
+    /// internal here so the parity test can pin it.
     static func coverage(_ req: PlanSchema.PlanRequest, _ plan: PlanSchema.PlanReply) -> String {
         let planned = Set(plan.weeks.flatMap(\.questions))
-        let needed = req.questions.filter { $0.tier == .always || $0.test != nil }
+        let needed = req.questions.filter { $0.stage != .depth || $0.test != nil }
         let left = needed.filter { !planned.contains($0.number) }.count
         guard left > 0 else { return "" }
         let n = plan.weeks.count
-        let questions = left == 1 ? "question doesn’t" : "questions don’t"
-        if let enough = PlanSchema.WEEKLY_GOALS.first(where: { n * $0 >= needed.count + req.sessions.count }) {
-            return " \(left) always-asked or missed \(questions) fit; \(enough) a week would fit them."
+        let what = "\(left) essential \(left == 1 ? "question doesn’t" : "questions don’t") fit"
+        if let enough = PlanSchema.WEEKLY_GOALS.first(where: { n * PlanSchema.weekQuestions($0) >= needed.count }) {
+            return " \(what); \(enough) a week would fit them."
         }
-        return " \(left) always-asked or missed \(questions) fit, more than 50 a week can cover."
+        return " \(what), more than 50 a week can cover."
     }
 
     // MARK: Reading a plan
@@ -241,7 +284,8 @@ enum Plan {
     }
 
     /// A week's items, done once practiced since the plan was made: a question drilled, a session
-    /// with a concept understood in its quick checks.
+    /// with a concept understood in its quick checks, a mock interview of its kind finished (id: the
+    /// kind).
     static func weekItems(_ plan: Progress.StudyPlan, _ week: Int, _ progress: Progress.State, in catalog: Catalog) -> [PlanItem] {
         guard plan.weeks.indices.contains(week) else { return [] }
         let w = plan.weeks[week]
@@ -260,7 +304,40 @@ enum Plan {
                 done: progress.drills[catalog.question(number: n)?.id ?? ""]?.attempts?.contains { since($0.at) } ?? false
             )
         }
-        return sessions + questions
+        let mocks = w.mocks.map { k in
+            PlanItem(
+                kind: .mock,
+                id: k,
+                done: progress.mocks.values.contains { $0.done && Behavioral.mockKindOf($0)?.rawValue == k && since($0.updatedAt) }
+            )
+        }
+        return sessions + questions + mocks
+    }
+
+    /// A plan item's name: the question, "Study: lesson", or the mock ("A technical mock").
+    static func itemTitle(_ item: PlanItem, in catalog: Catalog) -> String {
+        switch item.kind {
+        case .mock: Behavioral.MockKind(rawValue: item.id).flatMap { Behavioral.MOCK_NAME[$0] } ?? item.id
+        case .question: catalog.question(number: item.id)?.q ?? item.id
+        case .session: "Study: \(Sessions.findLesson(item.id, in: catalog)?.lesson.title ?? item.id)"
+        }
+    }
+
+    /// Where a plan item opens: the question's drill, the session, or Mock interviews.
+    static func itemPath(_ item: PlanItem) -> String {
+        switch item.kind {
+        case .mock: Routes.WebPage.mockInterviews.path
+        case .session: "\(Routes.WebPage.coaching.path)/\(item.id)"
+        case .question: "\(Routes.WebPage.questionBank.path)/\(item.id)?drill=1"
+        }
+    }
+
+    /// Whether the plan lists a question that's no longer on the role's path (its rating changed, or
+    /// the question was merged). Worked out from who's on the path, not from scores: a question
+    /// drilled to Nailed It is progress, not a reason to rebuild.
+    static func planStale(_ plan: Progress.StudyPlan, _ role: String, in catalog: Catalog) -> Bool {
+        let path = Set(pathQuestions(role, in: catalog).map(\.x.number))
+        return plan.weeks.contains { $0.questions.contains { !path.contains($0) } }
     }
 
     /// Whether the plan still applies: same role and interview date, and the date hasn't passed.
@@ -274,24 +351,32 @@ enum Plan {
         return plan.role == role && plan.interviewDate == interviewDate && interviewDate >= Activity.dayKey(now)
     }
 
-    /// The next thing to do on the plan: the first item not done, this week or after.
-    static func nextPlanItem(
-        _ plan: Progress.StudyPlan,
-        _ progress: Progress.State,
-        now: Double = Progress.now(),
-        in catalog: Catalog
-    ) -> NextItem? {
-        var w = planWeek(plan, now: now)
-        while w >= 0 && w < plan.weeks.count {
-            if let item = weekItems(plan, w, progress, in: catalog).first(where: { !$0.done }) {
-                return NextItem(kind: item.kind, id: item.id, done: item.done, week: w)
-            }
-            w += 1
-        }
-        return nil
-    }
-
     // MARK: Building and saving
+
+    /// `/api/plan`'s body: the request's fields, then the student model. Sent with exactly the
+    /// server's keys: its check rejects any other.
+    private struct Body: Encodable, Sendable {
+        let request: PlanSchema.PlanRequest
+        let learner: OrderedJSON
+
+        private enum CodingKeys: String, CodingKey {
+            case role, today, interviewDate, bank, weeklyGoal, topics, questions, mocks, sessions, learner
+        }
+
+        func encode(to encoder: any Encoder) throws {
+            var c = encoder.container(keyedBy: CodingKeys.self)
+            try c.encode(request.role, forKey: .role)
+            try c.encode(request.today, forKey: .today)
+            try c.encode(request.interviewDate, forKey: .interviewDate)
+            try c.encode(request.bank, forKey: .bank)
+            try c.encode(request.weeklyGoal, forKey: .weeklyGoal)
+            try c.encode(request.topics, forKey: .topics)
+            try c.encode(request.questions, forKey: .questions)
+            try c.encode(request.mocks, forKey: .mocks)
+            try c.encode(request.sessions, forKey: .sessions)
+            try c.encode(learner, forKey: .learner)
+        }
+    }
 
     /// Builds plans and saves them (the web's `buildPlan`, `saveGoals`, `replan` and
     /// `usePlanBuilding`). DeepSeek's plan is used only if it passes the same checks the server ran
@@ -325,9 +410,14 @@ enum Plan {
             let request = generation
             pending?.cancel()
             let client = self.client
+            // The student model goes with the request (the web's `withLearner`), read as it leaves.
+            let body = Body(
+                request: req,
+                learner: Learner.learnerModel(role: req.role, progress: progress.state, goals: goals.goals, in: catalog)
+            )
             let task = Task { () -> Progress.StudyPlan in
                 // No gateway, no key, offline, too slow (80 s) or cancelled: nil, and the rules plan.
-                let raw: Progress.Raw? = await client.post("/api/plan", req, timeout: .seconds(80))
+                let raw: Progress.Raw? = await client.post("/api/plan", body, timeout: .seconds(80))
                 let reply = raw.flatMap { PlanSchema.checkPlan($0, req) }
                 let real = reply.map { r in
                     r.weeks.allSatisfy { w in

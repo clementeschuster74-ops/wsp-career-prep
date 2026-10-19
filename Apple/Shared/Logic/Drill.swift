@@ -117,6 +117,14 @@ enum Drill {
         var missed: [String]?
         /// What the answer missed, in a sentence, for Focus Areas (from the AI).
         var takeaway: String?
+        /// How the answer was built against the question's framework, when the AI judged it.
+        var delivery: DeliveryNote?
+    }
+
+    /// The AI's verdict on delivery and its one-line note (`DrillScore.delivery`).
+    struct DeliveryNote: Codable, Hashable, Sendable {
+        var result: Delivery
+        var note: String
     }
 
     static func scoreAnswer(_ question: Question, _ answer: String) -> DrillScore {
@@ -130,14 +138,17 @@ enum Drill {
 
     /// The same score shape from the AI's per-point results, or nil when it returned a different
     /// number of results than the question has must-say points. A note it left out stays off its
-    /// point; an empty takeaway or missed list is dropped.
+    /// point; an empty takeaway or missed list is dropped. Full marks on content but built badly
+    /// (`delivery` fail) isn't ready yet: it reads as almost.
     static func scoreFromAI(
         _ question: Question,
         results: [PointResult],
         notes: [String],
         fellIntoTrap: Bool,
         takeaway: String? = nil,
-        missed: [String]? = nil
+        missed: [String]? = nil,
+        delivery: Delivery? = nil,
+        deliveryNote: String? = nil
     ) -> DrillScore? {
         let all = question.keyPoints ?? []
         let must = all.filter { !isWatchOut($0) }
@@ -145,11 +156,13 @@ enum Drill {
         let points = must.indices.map { i in
             DrillScore.Point(point: must[i], result: results[i], note: i < notes.count ? notes[i] : nil)
         }
+        let verdict = verdictOf(results)
         return DrillScore(
             points: points, watchOut: all.first(where: isWatchOut), trapped: fellIntoTrap,
-            verdict: verdictOf(results), by: .ai,
+            verdict: delivery == .fail && verdict == .ready ? .almost : verdict, by: .ai,
             missed: missed?.isEmpty == false ? missed : nil,
-            takeaway: takeaway?.isEmpty == false ? takeaway : nil
+            takeaway: takeaway?.isEmpty == false ? takeaway : nil,
+            delivery: delivery.map { DeliveryNote(result: $0, note: deliveryNote ?? "") }
         )
     }
 

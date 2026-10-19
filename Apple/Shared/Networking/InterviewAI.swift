@@ -21,11 +21,16 @@ enum InterviewAI {
         var q: String
         var a: String
         var keyPoints: [String]
+        /// The answer framework, to judge delivery against; left out when the question has none.
+        var framework: [String]?
     }
 
     static func payload(_ x: Question) -> QuestionIn {
-        QuestionIn(q: x.q, a: x.a, keyPoints: x.keyPoints ?? [])
+        QuestionIn(q: x.q, a: x.a, keyPoints: x.keyPoints ?? [], framework: x.framework?.isEmpty == false ? x.framework : nil)
     }
+
+    /// A Coffee chat or Resume story (`Mock.FORMATS`), which the interviewer plays differently.
+    typealias Format = Progress.MockInterview.Setup.Format
 
     /// How many key points are scored: every one but a "Watch out:" trap.
     static func count(_ x: Question) -> Int {
@@ -37,6 +42,8 @@ enum InterviewAI {
     struct AnswerReply: Codable, Hashable, Sendable {
         var results: [Drill.PointResult]
         var takeaway: String
+        /// How the answer was built against the question's framework, when the interviewer judged it.
+        var delivery: Drill.Delivery?
         var follow_up: String
         var reply: String
     }
@@ -77,6 +84,10 @@ enum InterviewAI {
         var last: Bool
         var history: [Turn]
         var answer: String
+        var format: Format?
+        /// The answer ran well past the time it should take: the interviewer cuts in.
+        var long: Bool?
+        var learner: OrderedJSON?
     }
 
     struct FollowUpRequest: Encodable, Sendable {
@@ -86,6 +97,7 @@ enum InterviewAI {
         var last: Bool
         var history: [Turn]
         var answer: String
+        var format: Format?
     }
 
     /// One scored answer, as the summary reads it: the question, its score out of 10, what it missed.
@@ -93,12 +105,15 @@ enum InterviewAI {
         var q: String
         var score: Double
         var takeaway: String
+        var delivery: Drill.Delivery?
     }
 
     struct SummaryRequest: Encodable, Sendable {
         let kind = "summary"
         var role: String
         var answers: [SummaryAnswer]
+        var format: Format?
+        var learner: OrderedJSON?
     }
 
     /// How many questions the student's own lists hold.
@@ -155,12 +170,15 @@ enum InterviewAI {
         followUps: Bool,
         last: Bool,
         history: [Turn],
-        answer: String
+        answer: String,
+        format: Format? = nil,
+        long: Bool? = nil,
+        learner: OrderedJSON? = nil
     ) async -> AnswerReply? {
         await post(
             AnswerRequest(
                 role: role, question: payload(x), followUps: followUps, last: last,
-                history: history, answer: answer),
+                history: history, answer: answer, format: format, long: long, learner: learner),
             AIReplies.interviewAnswerReply(count(x)))
     }
 
@@ -170,15 +188,18 @@ enum InterviewAI {
         _ x: Question,
         last: Bool,
         history: [Turn],
-        answer: String
+        answer: String,
+        format: Format? = nil
     ) async -> FollowUpReply? {
         await post(
-            FollowUpRequest(role: role, question: payload(x), last: last, history: history, answer: answer),
+            FollowUpRequest(role: role, question: payload(x), last: last, history: history, answer: answer, format: format),
             AIReplies.interviewFollowUpReply(count(x)))
     }
 
-    static func aiInterviewSummary(_ role: String, _ answers: [SummaryAnswer]) async -> SummaryReply? {
-        await post(SummaryRequest(role: role, answers: answers), AIReplies.interviewSummaryReply)
+    static func aiInterviewSummary(
+        _ role: String, _ answers: [SummaryAnswer], format: Format? = nil, learner: OrderedJSON? = nil
+    ) async -> SummaryReply? {
+        await post(SummaryRequest(role: role, answers: answers, format: format, learner: learner), AIReplies.interviewSummaryReply)
     }
 
     static func aiCoordinator<Setup>(_ req: CoordinatorRequest<Setup>) async -> CoordinatorReply? {
