@@ -146,6 +146,34 @@ struct InterviewStage: Equatable, Sendable {
         return "Average across \(n) \(n == 1 ? "question" : "questions")\(rounds)"
     }
 
+    /// The results' verdict line for the three kinds that count toward Ready (InterviewRunner.tsx:
+    /// 523-533); nil for any other mock.
+    static func verdictLine(_ m: Progress.MockInterview, in catalog: Catalog) -> String? {
+        guard let kind = Behavioral.mockKindOf(m) else { return nil }
+        let r = Behavioral.mockResult(m.role, m, in: catalog)
+        if r.passed { return "Passed: this counts as \(Behavioral.MOCK_NAME[kind]!.lowercased()) passed." }
+        if r.answers < Behavioral.PASS.min { return "Not passed: too short. A pass needs at least \(Behavioral.PASS.min) answers." }
+        if r.shakyAlways > 0 {
+            return "Not passed: \(r.shakyAlways) always-asked \(r.shakyAlways == 1 ? "question" : "questions") came back Shaky."
+        }
+        let need = Int((Behavioral.PASS.share * Double(r.answers)).rounded(.up))
+        return "Not passed: \(r.good) of \(r.answers) answers at Almost There or better; a pass needs \(need)."
+    }
+
+    /// Where the written assessment would be, when it isn't there (InterviewRunner.tsx:555-559).
+    static func missingSummaryLine(answers: Int) -> String {
+        answers == 0
+            ? "No questions were answered."
+            : "The written assessment isn’t here: the AI couldn’t be reached when the interview ended."
+    }
+
+    /// A results row's second line: the takeaway, or for a poorly built answer without one the
+    /// fallback (InterviewRunner.tsx:586-588).
+    static func rowNote(_ a: Progress.MockAnswer) -> String? {
+        if !a.takeaway.isEmpty { return a.takeaway }
+        return a.delivery == .fail ? "Poorly built: lead with the answer and keep it tight." : nil
+    }
+
     /// Where a results row goes: the question's page (the web's `/questions/<number>`).
     static func questionRoute(_ number: String) -> Route {
         .question(number: number, list: QuestionView())
@@ -297,7 +325,7 @@ struct InterviewStage: Equatable, Sendable {
         next.rounds[round].answers.append(
             .init(number: x.number, asked: current.asked, score: score, takeaway: reply?.takeaway ?? "", delivery: delivery))
         if let followUp = Self.nonEmpty(reply?.follow_up) {
-            next.current = .init(number: current.number, asked: current.asked, followUp: true)
+            next.current = .init(number: current.number, asked: current.asked, followUp: true, at: AnswerClock.nowMs)
             next.rounds[round].turns.append(.init(from: .coach, text: followUp))
             save(next)
             return
@@ -316,7 +344,7 @@ struct InterviewStage: Equatable, Sendable {
         let r = next.rounds.count - 1
         let q = Mock.nextQuestion(next, role, lists, in: catalog)
         if let q, next.rounds[r].answers.count < stage.perRound {
-            next.current = .init(number: q.question.number, asked: q.asked, followUp: false)
+            next.current = .init(number: q.question.number, asked: q.asked, followUp: false, at: AnswerClock.nowMs)
             next.rounds[r].turns.append(.init(from: .coach, text: "\(closing) \(q.asked)"))
             save(next)
             return
@@ -366,7 +394,7 @@ struct InterviewStage: Equatable, Sendable {
         let q = Mock.nextQuestion(next, m.role, lists, in: catalog)
         let opening = Mock.roundOpening(next, next.rounds.count - 1)
         next.rounds[next.rounds.count - 1].turns.append(.init(from: .coach, text: q.map { "\(opening) \($0.asked)" } ?? opening))
-        if let q { next.current = .init(number: q.question.number, asked: q.asked, followUp: false) }
+        if let q { next.current = .init(number: q.question.number, asked: q.asked, followUp: false, at: AnswerClock.nowMs) }
         save(next)
     }
 
@@ -410,6 +438,8 @@ private struct RunningInterview: View {
     @State private var size: CGSize = .zero
     /// The transcript column's width, for the student's bubbles.
     @State private var column: CGFloat = 0
+    /// When the student last came back to the screen: the answer clock never counts earlier.
+    @State private var since = AnswerClock.nowMs
     @FocusState private var field: Bool
 
     private static let bottom = "interview-end"
@@ -444,10 +474,10 @@ private struct RunningInterview: View {
         // nothing is sent or started.
         .onChange(of: active, initial: true) { _, on in
             model.active = on
-            if !on { pause() }
+            if on { since = AnswerClock.nowMs } else { pause() }
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase != .active { pause() }
+            if phase != .active { pause() } else { since = AnswerClock.nowMs }
         }
         .onChange(of: speech.transcript) {
             if speech.listening { drafts[draftKey] = speech.transcript }
@@ -575,6 +605,26 @@ private struct RunningInterview: View {
     // MARK: Composer (M-42)
 
     private var dock: some View {
+        VStack(spacing: 8) {
+            // The answer clock (InterviewRunner.tsx:343): shown while a question is out to answer.
+            // Its line keeps its place while the reply is on its way, so the dock doesn't bounce.
+            if let m = model.mock, let current = m.current {
+                let shown = !model.busy && active
+                AnswerClockView(
+                    since: AnswerClock.askedAt(current: current.at, since: since),
+                    limit: Mock.answerSeconds(Mock.Setup(m.setup))
+                )
+                .opacity(shown ? 1 : 0)
+                .accessibilityHidden(!shown)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .padding(.horizontal, 4)
+                .padding(.top, 8)
+            }
+            composer
+        }
+    }
+
+    private var composer: some View {
         AIComposer(
             value: shown,
             onChange: { drafts[draftKey] = $0 },
@@ -788,6 +838,7 @@ private struct InterviewResults: View {
     let onNew: () -> Void
 
     @Environment(Router.self) private var router
+    @Environment(\.content) private var catalog
     @Environment(\.isRegularWidth) private var regular
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var width: CGFloat = 0
@@ -852,6 +903,13 @@ private struct InterviewResults: View {
                 HStack(alignment: .firstTextBaseline, spacing: 24) { average }
                 VStack(alignment: .leading, spacing: 8) { average }
             }
+            if let verdict = InterviewStage.verdictLine(m, in: catalog) {
+                Text(verbatim: verdict)
+                    .font(inter(.medium, 14, .subheadline))
+                    .foregroundStyle(.inkStrong)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 8)
+            }
             if let summary = m.summary {
                 Text(verbatim: summary.overall)
                     .font(inter(.regular, 14.5, .subheadline))
@@ -873,8 +931,8 @@ private struct InterviewResults: View {
                     }
                 }
                 .padding(.top, 20)
-            } else if answers.isEmpty {
-                Text("No questions were answered.")
+            } else {
+                Text(verbatim: InterviewStage.missingSummaryLine(answers: answers.count))
                     .font(inter(.regular, 13, .footnote))
                     .foregroundStyle(.cardBody)
                     .padding(.top, 12)
@@ -942,10 +1000,10 @@ private struct ResultRow: View {
     let stacked: Bool
 
     var body: some View {
-        let score = Text(verbatim: Mock.outOf(answer.score))
+        // A band, never a number (InterviewRunner.tsx:581).
+        let score = Text(verbatim: QuestionMeta.bandLabel(answer.score))
             .font(inter(.semibold, 14, .subheadline))
             .foregroundStyle(.inkStrong)
-            .monospacedDigit()
         Group {
             if stacked {
                 VStack(alignment: .leading, spacing: 4) {
@@ -956,7 +1014,7 @@ private struct ResultRow: View {
             } else {
                 HStack(alignment: .top, spacing: 16) {
                     score
-                        .frame(width: 56, alignment: .leading)
+                        .frame(width: 96, alignment: .leading)
                         .padding(.top, 1)
                     asked
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -980,8 +1038,8 @@ private struct ResultRow: View {
                 .font(inter(.regular, 14, .subheadline))
                 .foregroundStyle(.ink)
                 .fixedSize(horizontal: false, vertical: true)
-            if !answer.takeaway.isEmpty {
-                Text(verbatim: answer.takeaway)
+            if let note = InterviewStage.rowNote(answer) {
+                Text(verbatim: note)
                     .font(inter(.regular, 12.5, .caption))
                     .foregroundStyle(.cardBody)
                     .fixedSize(horizontal: false, vertical: true)
