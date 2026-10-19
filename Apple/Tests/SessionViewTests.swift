@@ -431,6 +431,24 @@ import Testing
         #expect(texts(m).contains("First answer"))
     }
 
+    /// The drill a session came from goes out as its score with the delivery cap, as the web's
+    /// `outOf10(points, helped, delivery)`: every point hit but a failed delivery is 9, not 10.
+    @Test func theDrillASessionCameFromCarriesItsScoreWithTheDeliveryCap() async throws {
+        let (catalog, syllabus, progress) = try await setup()
+        let question = try #require(catalog.all.first)
+        progress.recordDrill(question.id, .init(verdict: .almost, points: [.hit, .hit], takeaway: "Lead with the answer.", delivery: .fail))
+        let tutor = standard(syllabus)
+        let m = SessionModel(
+            session: .lesson(lessonId: lessonId), from: question.number, catalog: catalog, progress: progress,
+            reach: { true }, tutor: { request in await tutor.call(request) })
+        m.start()
+        await m.settle()
+        let drill = try #require(tutor.calls.first?.fromDrill)
+        #expect(drill.number == question.number)
+        #expect(drill.score == 9)
+        #expect(drill.takeaway == "Lead with the answer.")
+    }
+
     /// No gateway, or a gateway that doesn't answer: the Coach's readiness check fails either way.
     @Test func whenTheCoachDoesNotAnswerNothingIsSentOrSavedAndNoStatusOrHistoryAppears() async throws {
         let (catalog, syllabus, progress) = try await setup()

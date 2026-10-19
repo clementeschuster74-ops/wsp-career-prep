@@ -13,8 +13,10 @@ import SwiftUI
 // (`CoachNotConnected`, with any message held from the start screen; Reconnect checks again) in
 // place of the conversation, and nothing is sent or saved: no progress, no conversation, so no
 // "In progress" status, Search or Recent entry. Connected, a tutor call that fails (the opening or
-// a reply) shows the Chat's failed-reply row (`FailedReplyRow`) with Retry response, which sends the
-// same turn again; the student's line stays saved as it was.
+// a reply) shows the Chat's failed-reply row (`FailedReplyRow`) saying what the web's tutor says when
+// the AI can't be reached (`Sessions.TUTOR_OFFLINE`: plainly, never a stock reply) with Retry
+// response, which sends the same turn again; the student's line stays saved as it was. While the
+// check runs there is only screen-reader text, "Loading the Coach" (the web has no skeleton).
 //
 // Each time the student studies is a conversation, saved as it goes (ProgressStore, S-23): opening
 // the session resumes the latest unfinished one, `conversation` picks one (or "new"), and coming
@@ -546,7 +548,7 @@ struct SessionView: View {
             fromDrill = SessionAI.FromDrill(
                 number: fromQuestion.number,
                 q: fromQuestion.q,
-                score: Double(Drill.outOf10(last.points, last.helped ?? false)),
+                score: Double(Drill.outOf10(last.points, last.helped ?? false, last.delivery)),
                 takeaway: last.takeaway ?? ""
             )
         }
@@ -647,7 +649,7 @@ private struct SessionScreen: View {
         Group {
             switch model.connection {
             case .checking:
-                CoachLoading()
+                Color.clear.accessibilityElement().accessibilityLabel("Loading the Coach")
             case .unavailable:
                 notConnected
             case .connected:
@@ -744,7 +746,7 @@ private struct SessionScreen: View {
             }
             // A failed reply is read out too, as the reply it stands in for would have been.
             .onChange(of: model.failed) { _, failed in
-                if failed { FailedReplyRow.announce(failure: CoachAPI.Failure.other.message) }
+                if failed { FailedReplyRow.announce(failure: Sessions.TUTOR_OFFLINE) }
             }
         }
         .frame(maxWidth: .infinity)
@@ -776,7 +778,7 @@ private struct SessionScreen: View {
 
     /// A tutor call that failed: the Chat's failed-reply row and its Retry response.
     private var failure: some View {
-        FailedReplyRow(failure: CoachAPI.Failure.other.message) { model.retry() }
+        FailedReplyRow(failure: Sessions.TUTOR_OFFLINE) { model.retry() }
     }
 
     /// The student's bubble: at most 68% of the column (38rem); 88% on phones.
@@ -806,7 +808,11 @@ private struct SessionScreen: View {
             },
             onSend: send,
             label: "Your response",
-            placeholder: model.attached != nil ? "Ask about this question" : "Answer in your own words",
+            // The hint sits in the field: a tutor will give the full answer when asked, which students
+            // wouldn't otherwise guess (633e2d3a). Only a tutor can; without one, the plain line.
+            placeholder: model.attached != nil
+                ? "Ask about this question"
+                : model.tutored ? "Answer, or ask for the full answer" : "Answer in your own words",
             field: $field,
             busy: model.typing,
             dictating: speech.listening,
