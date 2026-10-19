@@ -5,7 +5,7 @@ import SwiftUI
 // SessionPicker: the Sessions place's type picker, in the composer where a chat app keeps its model
 // picker: the web's pill (brand icon, name, muted chevron in the shared `outlineButton`, Control
 // Border; 36 pt on the Mac, 44 on iPhone and iPad) opening a menu of Study and Mock interview with a
-// Bankers' Green check on the current type. The web's hover fill is the system's pointer highlight. Unlike the web, the
+// brand check on the current type. The web's hover fill is the system's pointer highlight. Unlike the web, the
 // menu has no Chat (clemente, 2026-10-15: the picker is only for Study and Mock; the switch above is
 // the way to the Chat), so C-53 is not ported.
 // ModeLabel: inside a conversation the mode is fixed; the composer shows it as a quiet label.

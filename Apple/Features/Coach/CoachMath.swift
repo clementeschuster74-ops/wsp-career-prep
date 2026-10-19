@@ -1,15 +1,21 @@
 import Foundation
 
-// The Coach's math (the bundle renders `$…$` and `$$…$$` with remark-math and KaTeX). SwiftUI has
-// no TeX typesetter, so a formula is shown as Unicode text: commands become their symbols
+// The Coach's math, as the web sets it (scripts/build-coach.mjs: remark-math with
+// `singleDollarTextMath: false`, and `\(…\)` rewritten to `$$…$$`). Only `$$…$$` (inline or on its
+// own line) and `\(…\)` are math; a single `$` is always plain text, so "$100 and $200" is money.
+// SwiftUI has no TeX typesetter, so a formula is shown as Unicode text: commands become their symbols
 // (\times ×, \le ≤, Greek letters), \frac{a}{b} becomes a/b, \text{…} its words, simple powers and
-// indices super- and subscripts, and escaped spaces and signs plain ones. Inline `$…$` is read as
-// math only when it holds TeX (a backslash, ^, _ or a brace), so "$5 and $10" stays money (the web
-// would set it as math). Apple/docs/web-fixes.md has the row.
+// indices super- and subscripts, and escaped spaces and signs plain ones.
 enum CoachMath {
+    /// `\(…\)` as `$$…$$`, the way the web's rich text normalizes it before parsing.
+    private nonisolated static func normalized(_ line: String) -> String {
+        line.replacing(#/\\\((.+?)\\\)/#) { "$$\($0.1)$$" }
+    }
+
     /// The display formulas on a line of their own: `$$a$$`, or several in a row (`$$a$$ $$b$$`),
     /// each as TeX; nil for any other line.
     nonisolated static func display(_ line: String) -> [String]? {
+        let line = normalized(line)
         guard line.count > 4, line.hasPrefix("$$"), line.hasSuffix("$$") else { return nil }
         let parts = line.dropFirst(2).dropLast(2).components(separatedBy: "$$")
         // Between formulas there is only space; anything else means the line isn't all math.
@@ -18,15 +24,12 @@ enum CoachMath {
         return parts.enumerated().filter { $0.offset.isMultiple(of: 2) }.map(\.element)
     }
 
-    /// A line with each inline `$…$` that holds TeX turned into text.
+    /// A line with each inline `$$…$$` or `\(…\)` turned into text; a single `$` is left alone.
     nonisolated static func inline(_ line: String) -> String {
         // An escaped \$ is a dollar sign, never a delimiter.
         let escaped = "\u{E000}"
-        return line.replacing("\\$", with: escaped)
-            .replacing(#/\$([^$\n]+?)\$/#) { match in
-                let tex = String(match.1)
-                return tex.contains(where: { "\\^_{".contains($0) }) ? text(tex) : String(match.0)
-            }
+        return normalized(line.replacing("\\$", with: escaped))
+            .replacing(#/\$\$([^\n]+?)\$\$/#) { text(String($0.1)) }
             .replacing(escaped, with: "$")
     }
 
