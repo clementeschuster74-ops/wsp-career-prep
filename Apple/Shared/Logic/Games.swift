@@ -259,9 +259,9 @@ struct Games: Sendable {
 
     /// A day's card, in one word, with the score band that colors its dot.
     static func resultTag(_ game: GameID, _ r: GameResult) -> (text: String, band: QuestionMeta.ScoreBand) {
-        if r.solved && r.mistakes == 0 { return ("Perfect", .high) }
-        if game == .orderUp { return ("Finished", .middle) }
-        return r.solved ? ("Solved", .middle) : ("Missed", .low)
+        if r.solved && r.mistakes == 0 { return ("Perfect", .nailed) }
+        if game == .orderUp { return ("Finished", .almost) }
+        return r.solved ? ("Solved", .almost) : ("Missed", .shaky)
     }
 }
 

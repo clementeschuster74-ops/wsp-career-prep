@@ -123,7 +123,7 @@ struct GamesParityTests {
     }
 
     @Test func resultsReadAsOnTheWeb() throws {
-        let band = ["nailed": QuestionMeta.ScoreBand.high, "almost": .middle, "shaky": .low]
+        let band = ["nailed": QuestionMeta.ScoreBand.nailed, "almost": .almost, "shaky": .shaky]
         for r in try Self.golden().results {
             let game = try #require(GameID(rawValue: r.game))
             let result = GameResult(solved: r.solved, mistakes: r.mistakes)
