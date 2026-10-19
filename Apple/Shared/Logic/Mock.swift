@@ -46,10 +46,14 @@ enum Mock {
         /// interview's own length, or all of a list (`whole`).
         var count: Int?
         var whole: Bool?
+        /// A format that isn't a standard interview, with its own fixed questions (see `FORMATS`).
+        var format: Format?
+        /// The suggested interview it was started from, if any (for its card's last result).
+        var from: String?
 
         init(
             mix: Mix, topics: [String], source: Source, difficulty: Difficulty, length: Length,
-            count: Int? = nil, whole: Bool? = nil
+            count: Int? = nil, whole: Bool? = nil, format: Format? = nil, from: String? = nil
         ) {
             self.mix = mix
             self.topics = topics
@@ -58,6 +62,8 @@ enum Mock {
             self.length = length
             self.count = count
             self.whole = whole
+            self.format = format
+            self.from = from
         }
 
         /// A stored setup (the web's `m.setup as MockSetup`). Stored strings include legacy values
@@ -72,7 +78,7 @@ enum Mock {
                 difficulty: Difficulty(rawValue: stored.difficulty) ?? .standard,
                 length: Length(rawValue: stored.length) ?? Mock.DEFAULT_SETUP.length,
                 count: stored.count.flatMap { $0.isFinite ? Int(exactly: $0.rounded(.towardZero)) : nil },
-                whole: stored.whole
+                whole: stored.whole, format: stored.format, from: stored.from
             )
         }
 
@@ -80,9 +86,38 @@ enum Mock {
         var stored: Progress.MockInterview.Setup {
             .init(
                 mix: mix.rawValue, topics: topics, source: source.rawValue, difficulty: difficulty.rawValue,
-                length: length.rawValue, count: count.map(Double.init), whole: whole
+                length: length.rawValue, count: count.map(Double.init), whole: whole, format: format, from: from
             )
         }
+    }
+
+    /// mock.ts `Format`: a Coffee chat or a Resume story. Each asks a fixed short script, in order. A
+    /// Coffee chat is a casual networking call with a friendly analyst: your story, why the firm,
+    /// something beyond the resume, then your questions for them. A Resume story is the resume
+    /// walkthrough on its own, timed, always with a follow-up.
+    typealias Format = Progress.MockInterview.Setup.Format
+
+    struct FormatInfo: Hashable, Sendable {
+        var label: String
+        var script: [String]
+        var opening: String
+        var seconds: Int
+    }
+
+    static let FORMATS: [Format: FormatInfo] = [
+        .coffeeChat: FormatInfo(
+            label: "Coffee chat", script: ["BEH-2", "BEH-11", "BEH-95", "BEH-10"],
+            opening: "Hey, thanks for making the time. I’m an analyst on the team, happy to chat.", seconds: 90
+        ),
+        .resumeStory: FormatInfo(
+            label: "Resume story", script: ["BEH-1"],
+            opening: "Hi, thanks for coming in. Let’s start with the classic.", seconds: 120
+        ),
+    ]
+
+    /// How long an answer should take, in seconds: the format's, or two minutes.
+    static func answerSeconds(_ s: Setup) -> Int {
+        s.format.map { FORMATS[$0]!.seconds } ?? 120
     }
 
     struct Shape: Hashable, Sendable {
@@ -129,7 +164,7 @@ enum Mock {
     static let LENGTHS: [Length: LengthInfo] = [
         .quick: LengthInfo(label: "Quick round", detail: "About 8 questions, ~15 min", rounds: 1, perRound: 8),
         .interview: LengthInfo(label: "Standard length", detail: "About 15 questions, ~30–45 min", rounds: 1, perRound: 15),
-        .superday: LengthInfo(label: "Superday", detail: "4 rounds of 12, a new interviewer each round", rounds: 4, perRound: 12),
+        .superday: LengthInfo(label: "Superday", detail: "4 rounds of 6, about an hour, a new interviewer each round", rounds: 4, perRound: 6),
     ]
 
     static let MIXES: [Mix: Choice] = [
@@ -156,8 +191,8 @@ enum Mock {
             label: "Your list", detail: "The always- and often-asked questions for your role", empty: ""
         ),
         .needsWork: SourceInfo(
-            label: "What needs work", detail: "Questions you scored under 6, and your weak spots",
-            empty: "Drill some questions first. What you score under 6 shows up here."
+            label: "What needs work", detail: "Questions you’re Shaky on, and your weak spots",
+            empty: "Drill some questions first. What comes out Shaky shows up here."
         ),
         .starred: SourceInfo(
             label: "Starred", detail: "Questions you’ve starred",
@@ -217,7 +252,7 @@ enum Mock {
         case .needsWork:
             let weak = Set(Focus.focusAreas(lists.drills, [:], in: catalog).concepts.map(\.concept.id))
             return all.filter { x in
-                if let score = Progress.lastScore(lists.drills[x.id]), score < 6 { return true }
+                if QuestionMeta.bandOf(Progress.lastScore(lists.drills[x.id]).map(Double.init)) == .shaky { return true }
                 return Focus.conceptsOf(x, in: catalog).contains { weak.contains($0) }
             }
         }
@@ -314,30 +349,9 @@ enum Mock {
         return last
     }
 
-    /// The setup in a plain sentence, e.g. "A full interview for Investment Banking", "A technical
-    /// interview on LBO / Sponsors for Private Equity, on what needs work".
-    static func setupTitle(_ s: Setup, _ role: String) -> String {
-        let interview: String =
-            switch s.mix {
-            case .full: "A full interview"
-            case .technical: "A technical interview"
-            case .behavioral: "A behavioral & fit interview"
-            }
-        let superday = s.mix == .full ? "A Superday" : "A \(s.mix == .technical ? "technical" : "behavioral") Superday"
-        let kind = s.length == .superday ? superday : interview
-        let on = s.mix != .behavioral && !s.topics.isEmpty ? " on \(s.topics.joined(separator: ", "))" : ""
-        let from: String =
-            switch s.source {
-            case .all: ""
-            case .needsWork: ", on what needs work"
-            case .starred: ", on your starred questions"
-            case .notTried: ", on questions you haven’t tried"
-            }
-        return "\(kind)\(on) for \(role)\(from)"
-    }
-
     /// A short line naming a setup, e.g. "Full interview · Adaptive · Standard length".
     static func setupLine(_ s: Setup) -> String {
+        if let format = s.format { return FORMATS[format]!.label }
         let mix = MIXES[s.mix]!.label
         return [
             s.topics.isEmpty ? mix : "\(mix): \(s.topics.joined(separator: ", "))",
@@ -354,6 +368,7 @@ enum Mock {
     /// Investment Banking interview on LBO / Sponsors, about 15 questions from your starred
     /// questions, adaptive difficulty".
     static func setupSentence(_ s: Setup, _ role: String) -> String {
+        if let format = s.format { return "a \(FORMATS[format]!.label.lowercased()) for \(role)" }
         let kind: String =
             switch s.mix {
             case .full: "full"
@@ -389,6 +404,7 @@ enum Mock {
     ]
 
     static func roundOpening(_ m: Progress.MockInterview, _ round: Int) -> String {
+        if let format = m.setup.format { return FORMATS[format]!.opening }
         let rounds = shapeOf(Setup(m.setup)).rounds
         return rounds > 1
             ? "Hi, thanks for coming in. I'm \(INTERVIEWERS[round]) on the team, and this is round \(round + 1) of \(rounds). Let's get into it."
@@ -410,6 +426,12 @@ enum Mock {
         let perRound = shapeOf(setup).perRound
         let slot = m.rounds.last?.answers.count ?? 0
         if slot >= perRound { return nil }
+        // A format asks its script, in order.
+        if let format = setup.format {
+            let script = FORMATS[format]!.script
+            guard slot < script.count, let x = catalog.question(number: script[slot]) else { return nil }
+            return Next(question: x, asked: x.q)
+        }
         let p = interviewPool(setup, role, lists, in: catalog)
         var used = Set(m.rounds.flatMap { $0.answers.map { catalog.question(number: $0.number)?.id ?? "" } })
         if let current = m.current { used.insert(catalog.question(number: current.number)?.id ?? "") }
@@ -434,7 +456,7 @@ enum Mock {
         let first = nextQuestion(m, role, lists, in: catalog)
         let opening = roundOpening(m, 0)
         m.rounds[0].turns.append(.init(from: .coach, text: first.map { "\(opening) \($0.asked)" } ?? opening))
-        if let first { m.current = .init(number: first.question.number, asked: first.asked, followUp: false) }
+        if let first { m.current = .init(number: first.question.number, asked: first.asked, followUp: false, at: startedAt) }
         return m
     }
 

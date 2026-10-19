@@ -20,6 +20,7 @@ enum MockCatalog {
         var length: Mock.Length?
         var count: Int?
         var whole: Bool?
+        var format: Mock.Format?
     }
 
     /// mockCatalog.ts `CatalogInterview`.
@@ -52,6 +53,18 @@ enum MockCatalog {
 
     // Questions run about 2.5 minutes each, so a card's time sets how many it asks (`count`).
 
+    // Every role starts with the two light formats: a networking call, and the resume walkthrough.
+    private static let coffeeChat = CatalogInterview(
+        id: "coffee-chat", title: "Coffee chat", time: "10 min",
+        detail: "A casual networking call with an analyst: your story, why the firm, and the questions you ask them.",
+        setup: Preset(mix: .behavioral, difficulty: .standard, count: 4, format: .coffeeChat), more: false
+    )
+    private static let resumeStory = CatalogInterview(
+        id: "resume-story", title: "Resume story", time: "5 min",
+        detail: "The “walk me through your resume” answer on its own, timed, with a follow-up.",
+        setup: Preset(mix: .behavioral, difficulty: .standard, count: 1, format: .resumeStory), more: false
+    )
+
     private static func firstRound(_ detail: String, _ topics: [String] = []) -> CatalogInterview {
         CatalogInterview(
             id: "first-round", title: "First round", time: "25–30 min", detail: detail,
@@ -79,6 +92,7 @@ enum MockCatalog {
 
     private static let CATALOG: [String: [CatalogInterview]] = [
         "Investment Banking": [
+            coffeeChat, resumeStory,
             firstRound(
                 "A realistic first-round mix of fit, accounting, valuation and core technical questions."
             ),
@@ -88,9 +102,9 @@ enum MockCatalog {
                 [ACC, EV, VAL, MA, LBO], 8, difficulty: .standard
             ),
             CatalogInterview(
-                id: "superday", title: "Superday", time: "30–45 min",
-                detail: "Broader and more demanding, with deeper follow-ups, judgment questions and less predictable topics.",
-                setup: Preset(mix: .full, topics: [], difficulty: .advanced, length: .interview),
+                id: "superday", title: "Superday", time: "~60 min",
+                detail: "Four back-to-back rounds, each with a more senior interviewer: deeper follow-ups, judgment questions and less predictable topics.",
+                setup: Preset(mix: .full, topics: [], difficulty: .advanced, length: .superday),
                 more: false
             ),
             behavioral(
@@ -133,6 +147,7 @@ enum MockCatalog {
             ),
         ],
         "Private Equity": [
+            coffeeChat, resumeStory,
             firstRound("LBO fundamentals, deal experience, investment judgment and fit.", [LBO, IND, BEH]),
             topic(
                 "lbo-technical", "LBO technical", "20 min",
@@ -158,6 +173,7 @@ enum MockCatalog {
             ),
         ],
         "Restructuring": [
+            coffeeChat, resumeStory,
             firstRound("A realistic first-round mix of fit, accounting, capital structure and valuation."),
             topic(
                 "rx-technical", "Restructuring technical", "20 min",
@@ -182,6 +198,7 @@ enum MockCatalog {
             behavioral("Why restructuring, your story, teamwork and judgment under pressure."),
         ],
         "Hedge Fund / Equity Research": [
+            coffeeChat, resumeStory,
             topic(
                 "stock-pitch", "Stock pitch", "20 min",
                 "Pitch an idea and defend it: the thesis, valuation, catalysts and what could go wrong.",
@@ -206,6 +223,7 @@ enum MockCatalog {
             behavioral("Why investing, how you think about stocks, your story and fit."),
         ],
         "Corporate FP&A": [
+            coffeeChat, resumeStory,
             firstRound("A realistic first-round mix of fit, accounting, modeling and corporate finance."),
             topic(
                 "accounting", "Accounting & statements", "15–20 min",
@@ -225,6 +243,7 @@ enum MockCatalog {
             behavioral("Why FP&A, working with the business, your story and fit."),
         ],
         "Sales & Trading": [
+            coffeeChat, resumeStory,
             firstRound("A realistic first-round mix of fit, markets and quick math.", [CF, BT, BEH]),
             topic(
                 "markets", "Markets", "20 min",

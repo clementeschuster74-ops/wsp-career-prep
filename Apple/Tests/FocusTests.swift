@@ -114,6 +114,35 @@ struct FocusTests {
         #expect(Focus.conceptsUnderstood("acc-fs-1", missed.drills, [:], in: catalog).understood == Set(tested).count - 1)
     }
 
+    @Test func understoodFollowsTheLatestEvidenceAndMovedAttemptsGiveNoConceptCredit() async throws {
+        let catalog = try await ContentStore.shared.content()
+        let syllabus = Syllabus.syllabusFor("acc-fs-1", in: catalog).map(\.id)
+        let acc1 = try #require(catalog.question(number: "ACC-1"))
+        let tested = try #require(Focus.conceptsOf(acc1, in: catalog).first { syllabus.contains($0) })
+        let studied = { (status: Syllabus.SessionStatus, at: Double) in
+            ["acc-fs-1": [tested: Progress.SessionMark(status: status, at: at)]]
+        }
+        // A session's "understood" counts, and a later miss undoes it
+        let covered = Set(Focus.conceptsOf(acc1, in: catalog).filter { syllabus.contains($0) })
+        let none = History(catalog)
+        #expect(Focus.conceptsUnderstood("acc-fs-1", none.drills, studied(.understood, 1), in: catalog).understood == 1)
+        let later = History(catalog)
+        try later.drill("ACC-1", tested)
+        #expect(Focus.conceptsUnderstood("acc-fs-1", later.drills, studied(.understood, 0.5), in: catalog).understood == covered.count - 1)
+        // A later "understood" mark outranks the earlier miss; a later shaky mark undoes a hit
+        #expect(Focus.conceptsUnderstood("acc-fs-1", later.drills, studied(.understood, 99), in: catalog).understood == covered.count)
+        let hit = History(catalog)
+        try hit.drill("ACC-1")
+        #expect(Focus.conceptsUnderstood("acc-fs-1", hit.drills, studied(.shaky, 99), in: catalog).understood
+            == covered.count - 1)
+        // A drill moved from a merged question neither counts for the concept nor lists it as missed
+        let moved = History(catalog)
+        try moved.drill("ACC-1", tested)
+        for id in moved.drills.keys { moved.drills[id]!.attempts![0].from = "acc-merged-001" }
+        #expect(Focus.conceptsUnderstood("acc-fs-1", moved.drills, [:], in: catalog).understood == 0)
+        #expect(Focus.conceptRecords([tested], moved.drills, in: catalog).first?.standing == .notDrilled)
+    }
+
     // MARK: Goldens
 
     struct Golden: Decodable {

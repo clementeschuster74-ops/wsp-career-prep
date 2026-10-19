@@ -132,6 +132,8 @@ enum Focus {
     /// How a concept went in one attempt: needing to be taught counts as missing everything.
     private static func resultFor(_ x: Question, _ a: Progress.Attempt, _ conceptId: String, in catalog: Catalog) -> Drill.PointResult? {
         guard let i = conceptsOf(x, in: catalog).firstIndex(of: conceptId) else { return nil }
+        // An attempt moved from a merged question scored that question's key points (focus.ts:68-74).
+        if a.from != nil { return nil }
         if a.helped == true { return .missed }
         return a.points.indices.contains(i) ? a.points[i] : nil
     }
@@ -142,6 +144,8 @@ enum Focus {
         let shaky: Bool
         let learned: Bool
         let drilledIn: Int
+        /// Yes or no, by the latest evidence (focus.ts:81-115).
+        let understood: Bool
     }
 
     /// A concept is weak when it fell short in two or more different questions (one miss is just
@@ -150,6 +154,9 @@ enum Focus {
     /// Study sessions add to that: a concept left shaky in a session's quick check (since it was last
     /// cleared) is weak too, and one understood in a session after the misses is "learned": ready
     /// to be tested, which only a drill can confirm.
+    /// Understood is yes or no, by the latest evidence: understood once its point was hit in a drill
+    /// or it was understood in a study session, and no longer once it's missed, needed teaching or
+    /// left shaky after that. A single question is enough: points are graded per concept.
     private static func conceptState(
         _ conceptId: String,
         _ drills: [String: Progress.DrillRecord],
@@ -178,7 +185,16 @@ enum Focus {
         let lastMiss = open.last?.at ?? 0
         let learned = study.map { $0.status == .understood && $0.at > lastMiss } ?? false
         let drilledIn = Set(evidence.map(\.question.id)).count
-        return ConceptState(missedIn: missedIn, weak: weak, shaky: shaky, learned: learned, drilledIn: drilledIn)
+        let last = evidence.last
+        let understood: Bool
+        if let study, last.map({ study.at > $0.at }) ?? true {
+            understood = study.status == .understood
+        } else {
+            understood = last?.result == .hit
+        }
+        return ConceptState(
+            missedIn: missedIn, weak: weak, shaky: shaky, learned: learned, drilledIn: drilledIn, understood: understood
+        )
     }
 
     /// What the student's drills say about each of a study session's concepts, for its opening: not
@@ -212,9 +228,7 @@ enum Focus {
     }
 
     /// How many of a topic's concepts (its study sessions' syllabi) the student understands, for
-    /// Progress's topic rows. A concept counts once a study session's quick check marked it
-    /// understood (and nothing has been missed since), or once drills have covered it with no misses
-    /// open. Either kind of practice moves it. Several sessions (a whole topic) count a concept
+    /// Progress's topic rows (see `conceptState`). Either kind of practice moves it. Several sessions (a whole topic) count a concept
     /// taught in more than one once.
     static func conceptsUnderstood(
         _ lessonIds: [String],
@@ -225,10 +239,7 @@ enum Focus {
         let study = latestStudy(sessions)
         var seen = Set<String>()
         let ids = lessonIds.flatMap { Syllabus.syllabusFor($0, in: catalog).map(\.id) }.filter { seen.insert($0).inserted }
-        let understood = ids.filter { id in
-            let s = conceptState(id, drills, study[id], in: catalog)
-            return s.learned || (s.drilledIn > 0 && s.missedIn.isEmpty && !s.shaky)
-        }.count
+        let understood = ids.filter { conceptState($0, drills, study[$0], in: catalog).understood }.count
         return Understood(understood: understood, total: ids.count)
     }
 
@@ -246,7 +257,7 @@ enum Focus {
 
     /// The concepts an attempt fell short on (all of them when it had to be taught).
     private static func missedIn(_ x: Question, _ a: Progress.Attempt, in catalog: Catalog) -> [String] {
-        conceptsOf(x, in: catalog).enumerated()
+        a.from != nil ? [] : conceptsOf(x, in: catalog).enumerated()
             .filter { i, _ in a.helped == true || !a.points.indices.contains(i) || a.points[i] != .hit }
             .map(\.element)
     }
