@@ -546,6 +546,8 @@ private struct RunningInterview: View {
                     )
                     .padding(.bottom, 24)
                 }
+                // A Superday's break ends voice, as the web's does; the next round starts it again.
+                .onAppear { live.stop() }
             } else {
                 transcript(m, stage)
             }

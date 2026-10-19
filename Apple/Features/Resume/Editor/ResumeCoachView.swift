@@ -19,6 +19,7 @@ import SwiftUI
 // composer, Coach's permission as the web's menu (Ask before changes, Full control, Read only);
 // under a reply, its proposed changes (`ResumeCoachProposalCard`). Beside the permission, the
 // web's New chat and History (`ResumeCoachHistorySheet`), each resume's chats saved on the device.
+// Voice is the Resume Builder's GPT-Live (voice.mjs, LiveVoice.swift): a spoken turn is the typed one.
 
 struct ResumeCoachView: View {
     /// The section, item or bullet last opened or typed in on the Resume tab.
@@ -27,6 +28,7 @@ struct ResumeCoachView: View {
 
     @State private var library = ResumeLibrary.shared
     @State private var speech = SpeechRecognizer()
+    @State private var live = LiveVoice()
     @State private var showingHistory = false
     @FocusState private var focused: Bool
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -115,8 +117,17 @@ struct ResumeCoachView: View {
                             speech.start(from: coach.draft)
                         }
                     },
+                    onVoice: {
+                        live.start(mode: .resume) { [coach, nodeID] said in try await coach.voiceTurn(said, nodeID: nodeID) }
+                    },
+                    voiceReady: live.voiceReady,
                     actions: [],
-                    error: speech.error
+                    error: live.statusLine ?? live.blocked ?? speech.error,
+                    voiceActive: live.voiceActive,
+                    voiceMicOff: live.voiceMicOff,
+                    onMuteVoice: { live.setMuted(!live.muted) },
+                    onEndVoice: { live.stop() },
+                    voiceOrb: AnyView(LiveVoiceOrb(voice: live))
                 )
             }
             .padding(.horizontal, 16)
@@ -131,8 +142,10 @@ struct ResumeCoachView: View {
             // The web's role="status".
             if let status { AccessibilityNotification.Announcement(status.text).post() }
         }
+        .task { await live.refreshAvailability() }
         .onDisappear {
             speech.stop()
+            live.stop(now: true)
             coach.save()
         }
         .sheet(isPresented: $showingHistory) { ResumeCoachHistorySheet(coach: coach) }
@@ -258,6 +271,12 @@ struct ResumeCoachView: View {
 
     /// Sends `prompt` (a starter), or the field when nil.
     private func send(_ prompt: String?) {
+        // Voice on: typing goes to the voice, as a turn it answers aloud.
+        if prompt == nil, live.voiceActive {
+            live.sendText(coach.draft)
+            coach.draft = ""
+            return
+        }
         // Dictating: wait for the last words, then send.
         if speech.listening {
             Task {
