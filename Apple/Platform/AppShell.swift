@@ -19,12 +19,12 @@ import SwiftUI
 // `router.page` (or Search); choosing a row goes through `Router.goToPage`. Search is a sidebar row
 // in place of the web's palette: the detail column shows Search (Features/Search) with the system
 // search field in the toolbar, focused as it opens; ⌘K, Home's "See all" and the sidebar row open
-// it, and any navigation closes it (`Router.navigations`). On iPad every destination opened so far
-// stays alive while hidden, so a mock, the Resume/Networking editor and the Chat keep their state
-// and an unfinished setup keeps its draft (SH-33, M-09); a hidden one is inert (no hits, no
-// shortcuts, hidden from VoiceOver). On the Mac only the destination showing is built
-// (`mountedPages`), so its title and toolbar are the window's ("Search" while Search shows); that
-// state is kept outside it. Every kept page's frame takes the detail column's size whatever the
+// it, and any navigation closes it (`Router.navigations`). Only the destination showing is built
+// (`mountedPages`): the iPad split view, like the Mac window, gathers every mounted stack's title
+// and toolbar into its one bar (Home's greeting and streak showed over Questions), so its title and
+// toolbar are the bar's ("Search" while Search shows). What a hidden one keeps lives outside its
+// views: each stack's path (Router), drafts, the Resume/Networking editor, mocks and the Chat
+// (SH-33, M-09). Every kept page's frame takes the detail column's size whatever the
 // page asks for, so a hidden page wider than the window can't widen the one showing. The sidebar's
 // shown or hidden state is the window's (`SceneStorage`), starts shown, and shows again when the
 // window comes back to regular width (SH-18); the system's sidebar button, the iPad edge swipe and
@@ -163,9 +163,9 @@ struct AppShell: View {
 
     // MARK: iPad and Mac
 
-    /// The destinations whose stacks are built. iPad: every one opened so far, kept alive while
-    /// hidden (SH-33). Mac: only the one showing, since every mounted stack's navigation title and
-    /// toolbar reach the window (the first one's title won, "Progress" everywhere). What survives
+    /// The destinations whose stacks are built: only the one showing on iPad and the Mac, since every
+    /// mounted stack's navigation title and toolbar reach the bar (the first one's title won,
+    /// "Progress" everywhere on the Mac; Home's greeting over Questions on iPad). What survives
     /// there is kept outside the views: each stack's path as it shows (Router, `goToPage`), drafts
     /// (DraftStore), the Resume and Networking editor (ResumeEditor), mocks (MockRetention).
     private var mountedPages: [Page] {

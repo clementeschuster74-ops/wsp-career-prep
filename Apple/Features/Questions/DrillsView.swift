@@ -187,8 +187,10 @@ struct DrillsView<Header: View>: View {
     private var role: String { roleStore.role }
     /// The web's `--workspace-gutter`: 12 pt on phones, clamp(28, 3.5vw, 64) wider.
     private var gutter: CGFloat { isRegularWidth ? min(max(28, width * 0.035), 64) : 12 }
-    /// The web's `@46rem` container: one line per category from 736 pt, stacked below it.
-    private var wide: Bool { width - 2 * gutter >= 736 && !typeSize.isAccessibilitySize }
+    /// The web's `@46rem` container: one line per category once it fits, stacked below it. The web
+    /// switches at 736 px; here the 44 pt pills (92 pt wide) and the 192 and 136 pt columns leave
+    /// each set's words about 110 pt only from 840 pt, so "Core" never breaks inside the word.
+    private var wide: Bool { width - 2 * gutter >= 840 && !typeSize.isAccessibilitySize }
 
     var body: some View {
         let here = DrillsPage.here(view)

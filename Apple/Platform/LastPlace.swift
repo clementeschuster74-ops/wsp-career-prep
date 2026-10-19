@@ -51,13 +51,13 @@ extension Router {
         page = next
     }
 
-    /// The Mac builds only the destination showing (AppShell's `mountedPages`), so one it comes back
-    /// to is rebuilt from its stack; iPad keeps every visited one alive while hidden.
+    /// iPad and the Mac build only the destination showing (AppShell's `mountedPages`), so one they
+    /// come back to is rebuilt from its stack; iPhone's tabs keep every visited one alive while hidden.
     static var rebuildsHiddenPages: Bool {
         #if os(macOS)
         true
         #else
-        false
+        UIDevice.current.userInterfaceIdiom == .pad
         #endif
     }
 }
