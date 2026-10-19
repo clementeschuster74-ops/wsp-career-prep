@@ -14,14 +14,19 @@ enum Page: String, Codable, Hashable, CaseIterable, Sendable {
 }
 
 /// What the Question Bank list is showing (src/lib/routes.ts `QuestionView`). Topics, tiers,
-/// difficulties and the rest use the web's ids, so links and the URL mapping stay the same.
+/// difficulties and the rest use the web's ids, so links and the URL mapping stay the same. A view
+/// with nothing set is the Drills tab, as a bare /questions is on the web; every field after
+/// `paperLbo` is optional so a place saved before it decodes (nil is off).
 struct QuestionView: Codable, Hashable, Sendable {
-    /// The role's list ("Your list"); otherwise All questions.
-    var yours = true
+    /// Legacy: the web has no Your list now (list=yours reads as All questions on Always and Often
+    /// asked), so nothing reads this and nothing sets it. Kept so older callers still compile.
+    var yours = false
     /// My questions: the student's own, with no topic or filters.
     var mine = false
-    /// A topic's name (`Chapter.name`) or "all"; nil when the link doesn't say.
+    /// A topic's name (`Chapter.name`) or "all"; nil when the link doesn't say. On Drills it is the
+    /// category opened.
     var topic: String?
+    /// How often it's asked for the role; any when empty. Options within a filter add up.
     var tiers: [QuestionMeta.ListTier] = []
     var q = ""
     var difficulties: [Difficulty] = []
@@ -33,9 +38,43 @@ struct QuestionView: Codable, Hashable, Sendable {
     var sort: QuestionMeta.SortId = .number
     /// The Sets tab: "" for the list of sets, else the set shown; nil off the Sets tab.
     var set: String?
-    /// The Paper LBO tab (the web's /paper-lbo page, the bank's fifth tab in place): true on it.
-    /// Optional so a window's saved list from before it decodes (nil is off the tab).
+    /// The Paper LBO tab (the web's /paper-lbo page, the bank's tab in place): true on it.
     var paperLbo: Bool?
+    /// The Drills tab (list=drills); a bare view is Drills too.
+    var drills: Bool?
+    /// The Brain Teasers tab (list=teasers) and where it is.
+    var teasers: TeasersView?
+    /// All questions also shows the questions never asked for the role (outside=1).
+    var outside: Bool?
+    /// A sealed drill: the named set (Core, Depth, Redo Shaky, Starred…) the question page is
+    /// limited to, in its frozen order (`Run`). Apart from `set`, the student's own study sets.
+    var drillSet: DrillSet?
+    /// Where the drill was opened (an app path): Back and Finish return there. Setting it seals
+    /// the drill.
+    var from: String?
+}
+
+/// Where Brain Teasers is: a week of games, or one game on one day (the web's `TeasersView`).
+struct TeasersView: Codable, Hashable, Sendable {
+    var game: String?
+    var day: String?
+    var week: String?
+}
+
+/// A drill set travels in a saved place as its address value (`core:accounting`).
+extension DrillSet: Codable {
+    init(from decoder: any Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        guard let set = DrillSet.parse(raw) else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "not a drill set: \(raw)"))
+        }
+        self = set
+    }
+
+    func encode(to encoder: any Encoder) throws {
+        var container = encoder.singleValueContainer()
+        try container.encode(param)
+    }
 }
 
 /// Every screen pushed inside a destination. A destination's root screen is not a route.

@@ -69,15 +69,64 @@ struct SidebarTests {
             Row(kind: .study, itemId: "acc-fs-1", title: "Done", at: 1_000),
         ]
         let groups = Sidebar.groups(.history, chats: chats, study: study, mocks: [])
-        #expect(groups.map(\.label) == ["Study sessions", "Mock interviews", "Chats"])
-        #expect(groups[0].rows.map(\.title) == ["Started", "Done"])
-        #expect(groups[2].rows.map(\.title) == ["DCF basics"])
+        #expect(groups.map(\.label) == ["Drills", "Study sessions", "Mock interviews", "Chats"])
+        #expect(groups[1].rows.map(\.title) == ["Started", "Done"])
+        #expect(groups[3].rows.map(\.title) == ["DCF basics"])
         // An empty group isn't shown.
         #expect(groups.filter { !$0.rows.isEmpty }.map(\.label) == ["Study sessions", "Chats"])
 
         let mock = Row(kind: .mock, itemId: "m1", title: "Technical · Quick round", at: 4_000)
         let withMock = Sidebar.groups(.history, chats: chats, study: study, mocks: [mock])
-        #expect(withMock[1].rows.map(\.title) == ["Technical · Quick round"])
+        #expect(withMock[2].rows.map(\.title) == ["Technical · Quick round"])
+    }
+
+    /// Sidebar.tsx:331, 474-479: the sets the student has drilled in head History (Target icon),
+    /// newest first, and each reopens where the set picks up. They list with the rest by time.
+    @Test func historyHasADrillsGroupOfDrilledSets() async throws {
+        let catalog = try await ContentStore.shared.content()
+        let role = Curriculum.ROLES[0]
+        let acc = DrillOrder.setQuestions(role, "Accounting", .always, in: catalog)
+        let ev = DrillOrder.setQuestions(role, "EV / Equity Value / Capital Structure", .usually, in: catalog)
+        let drills: [String: Progress.DrillRecord] = [
+            acc[0].id: .init(verdict: .almost, at: 5_000),
+            ev[0].id: .init(verdict: .ready, at: 9_000),
+        ]
+        let rows = Sidebar.drillRows(role, drills, in: catalog)
+        // Newest first, named as the sets are, each opening the sealed drill at its start.
+        #expect(rows.map(\.title) == ["Depth EV & Cap Structure", "Core Accounting"])
+        #expect(rows.map(\.kind) == [.drill, .drill])
+        #expect(rows[1].to == DrillLink(set: .core(topic: "Accounting"), number: acc[0].number, from: DrillOrder.DRILLS_URL).url)
+
+        let groups = Sidebar.groups(.history, chats: [], study: [], mocks: [], drills: rows)
+        #expect(groups.map(\.label) == ["Drills", "Study sessions", "Mock interviews", "Chats"])
+        #expect(groups[0].rows == rows)
+        #expect(groups[0].symbol == "lucide.target")
+        // The pinned flyout has none.
+        #expect(Sidebar.groups(.pinned, chats: [], study: [], mocks: [], drills: rows).allSatisfy { $0.rows.isEmpty })
+
+        // With the rest, newest first.
+        let study = [Row(kind: .study, itemId: "acc-fs-4", title: "Started lesson", at: 7_000)]
+        let lists = Sidebar.lists(chats: [], study: study, mocks: [], drills: rows, phone: false, kept: nil)
+        #expect(lists.recents.map(\.title) == ["Depth EV & Cap Structure", "Started lesson", "Core Accounting"])
+        // The phone keeps three.
+        let many = (0..<5).map { Row(kind: .drill, itemId: "d\($0)", title: "Set \($0)", at: Double(100 - $0)) }
+        #expect(Sidebar.lists(chats: [], study: [], mocks: [], drills: many, phone: true, kept: nil).recents.count == 3)
+    }
+
+    /// A drilled set's row opens the sealed drill where the set picks up, as a link opens it.
+    @MainActor @Test func aDrillRowOpensItsSealedDrill() async throws {
+        let catalog = try await ContentStore.shared.content()
+        let router = Router()
+        let chats = ChatStore(fileURL: nil)
+        let link = DrillLink(set: .depth(topic: "Valuation"), number: "VAL-2", from: DrillOrder.DRILLS_URL)
+        let row = Row(kind: .drill, itemId: "drill depth:Valuation", title: "Depth Valuation", at: 1, to: link.url)
+        Sidebar.open(row, router: router, bridge: CoachBridge(router: router, chats: chats), openLesson: { _ in }, catalog: catalog)
+        #expect(router.page == .questions)
+        guard case .question(let number, let list, true)? = router.paths[.questions]?.last else {
+            Issue.record("no sealed drill")
+            return
+        }
+        #expect(number == "VAL-2" && list.drillSet == .depth(topic: "Valuation") && list.from == DrillOrder.DRILLS_URL)
     }
 
     @Test func pinnedFlyoutListsThePinnedChatsOrSaysThereAreNone() {

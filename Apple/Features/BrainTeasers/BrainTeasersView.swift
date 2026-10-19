@@ -5,10 +5,12 @@ import SwiftUI
 /// opens its game. It brings its own "Brain Teasers" heading and scrolls itself, so the Questions
 /// tab shows it as its whole content.
 ///
-/// It holds only where it is (the week on show, or a game and its day). What it plays comes in:
-/// the role, now, the results so far (`"<game>:<YYYY-MM-DD>"`), and the callbacks, which report a
-/// finished game (`onResult`, for the caller to save), a question to drill (`onDrill`, by its
-/// number) and the Drill questions button (`onDrillQuestions`).
+/// Where it is (the week on show, or a game and its day) is `view`, kept by the caller in the
+/// address (`list=teasers&game=…&day=…&week=…`) and changed through `onView`; a day not open yet, or
+/// an unknown game or week, falls back to today and this week (BrainTeasers.tsx:20-60). What it
+/// plays comes in: the role, now, the results so far (`"<game>:<YYYY-MM-DD>"`), and the callbacks,
+/// which report a finished game (`onResult`, for the caller to save), a question to drill (`onDrill`,
+/// by its number) and the Drill questions button (`onDrillQuestions`).
 ///
 /// iPhone (the web at 375 px): a day per row, its status at the right. iPad, the Mac and
 /// accessibility text sizes: the cards stack their lines and wrap in a grid. Opening or leaving a
@@ -19,26 +21,38 @@ struct BrainTeasersView: View {
     let role: String
     let now: Date
     let results: GameResults
+    let view: TeasersView
+    let onView: (TeasersView) -> Void
     let onResult: GameResultHandler
     let onDrill: (String) -> Void
     let onDrillQuestions: () -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// The week on show, as its Monday; nil is this week.
-    @State private var week: String?
-    @State private var playing: Playing?
-
     private struct Playing: Hashable {
         let game: GameID
         let day: String
+    }
+
+    /// The game on show and its day: an unknown game is the week; a day that isn't a real, open
+    /// one is today.
+    private var playing: Playing? {
+        guard let game = GameID.allCases.first(where: { $0.rawValue == view.game }) else { return nil }
+        let day = view.day.flatMap { games.isValid($0) && games.isOpen($0, now: now) ? $0 : nil } ?? games.today(now)
+        return Playing(game: game, day: day)
+    }
+
+    /// The week on show, as its Monday; an unknown one is this week.
+    private var week: String {
+        let weeks = games.pastWeeks(now)
+        return view.week.flatMap { weeks.contains($0) ? $0 : nil } ?? weeks[0]
     }
 
     var body: some View {
         ScrollView {
             Group {
                 if let playing {
-                    let day = games.isOpen(playing.day, now: now) ? playing.day : games.today(now)
+                    let day = playing.day
                     switch playing.game {
                     case .groupIt:
                         GroupItView(games: games, day: day, result: results[Games.resultKey(.groupIt, day)],
@@ -51,8 +65,8 @@ struct BrainTeasersView: View {
                             .id(day)
                     }
                 } else {
-                    WeekView(games: games, now: now, results: results, week: $week) { game, day in
-                        playing = Playing(game: game, day: day)
+                    WeekView(games: games, now: now, results: results, week: week, onWeek: { onView(TeasersView(week: $0)) }) { game, day in
+                        onView(TeasersView(game: game.rawValue, day: day, week: week))
                     }
                 }
             }
@@ -66,11 +80,9 @@ struct BrainTeasersView: View {
 
     /// Back to the week the day belongs to.
     private func back() {
-        if let playing {
-            let monday = games.weekOf(playing.day)[0]
-            week = monday == games.pastWeeks(now)[0] ? nil : monday
-        }
-        playing = nil
+        guard let playing else { return }
+        let monday = games.weekOf(playing.day)[0]
+        onView(TeasersView(week: monday == games.pastWeeks(now)[0] ? nil : monday))
     }
 }
 
@@ -80,7 +92,8 @@ private struct WeekView: View {
     let games: Games
     let now: Date
     let results: GameResults
-    @Binding var week: String?
+    let week: String
+    let onWeek: (String?) -> Void
     let onPlay: (GameID, String) -> Void
 
     @Environment(\.isRegularWidth) private var isRegularWidth
@@ -88,7 +101,7 @@ private struct WeekView: View {
 
     var body: some View {
         let weeks = games.pastWeeks(now)
-        let monday = week.flatMap { weeks.contains($0) ? $0 : nil } ?? weeks[0]
+        let monday = week
         let at = weeks.firstIndex(of: monday) ?? 0
         let days = games.weekOf(monday)
         VStack(alignment: .leading, spacing: 0) {
@@ -112,7 +125,7 @@ private struct WeekView: View {
 
     private func step(_ i: Int, _ weeks: [String]) {
         guard weeks.indices.contains(i) else { return }
-        week = i == 0 ? nil : weeks[i]
+        onWeek(i == 0 ? nil : weeks[i])
     }
 
     private func weekBar(at: Int, weeks: [String], days: [String]) -> some View {
@@ -210,5 +223,17 @@ private struct DayCard: View {
         .outlineButton(.box, fill: open ? nil : .clear, border: isToday ? .brand : .cardBorder)
         .disabled(!open)
         .accessibilityLabel("\(game.name), \(day) \(date)\(isToday ? ", today" : ""), \(result.map { Games.resultLine(game, $0) } ?? (open ? "not played yet" : "not open yet"))")
+    }
+}
+
+extension Games {
+    /// A `YYYY-MM-DD` that is a real day (BrainTeasers.tsx tests `/^\d{4}-\d{2}-\d{2}$/` and then
+    /// `isOpen`, which is false for a date that doesn't exist); an address can name anything.
+    func isValid(_ key: String) -> Bool {
+        let parts = key.split(separator: "-", omittingEmptySubsequences: false)
+        guard parts.count == 3, parts.map(\.count) == [4, 2, 2], key.utf8.allSatisfy({ $0 == 45 || ($0 >= 48 && $0 <= 57) }),
+              let y = Int(parts[0]), let m = Int(parts[1]), let d = Int(parts[2]),
+              let date = calendar.date(from: DateComponents(year: y, month: m, day: d)) else { return false }
+        return dayKey(date) == key
     }
 }
