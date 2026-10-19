@@ -148,11 +148,9 @@ across windows.
     History; New conversation is the AI Coach tab's toolbar button; More holds the profile and
     settings (the web's profile card content). Native sheets, swipe actions, context menus and
     pull to refresh where they fit, full-width screens.
-  - Regular width (iPad, Mac): the web at Laptop L. The web's sidebar drawn by
-    `Platform/Sidebar.swift` beside the workspace (an `HStack`, not `NavigationSplitView`, so it
-    keeps the web's look, width and 56 pt icon rail when collapsed, SH-08), with its Chats group,
-    flyouts as popovers and profile footer; the web's breadcrumb on AI Coach pages; search is the
-    web's palette (⌘K). The Mac also keeps its Settings scene (⌘,). iPad keeps every visited
+  - Regular width (iPad, Mac): `NavigationSplitView` with `Platform/Sidebar.swift` in its sidebar
+    column (Home, Questions, AI Coach; Explore; Chats), the system's sidebar button, edge swipe
+    and ⌃⌘S to hide it (owner, 2026-10-15 and 2026-10-18); search is ⌘K. The Mac also keeps its Settings scene (⌘,). iPad keeps every visited
     destination's stack alive while hidden; the Mac builds only the destination showing (its
     toolbar and title are the window's), so what the web keeps mounted lives outside the views,
     one per window: the mock models (`MockRetention`), the Resume/Networking editor
