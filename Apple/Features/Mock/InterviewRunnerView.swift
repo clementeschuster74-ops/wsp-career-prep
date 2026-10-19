@@ -217,6 +217,9 @@ struct InterviewStage: Equatable, Sendable {
     private(set) var busy = false
     /// The screen is showing (the web's `activeRef`): nothing is sent or started while it isn't.
     @ObservationIgnored var active = true
+    /// When the student last came back to the screen (milliseconds): the answer clock never counts
+    /// earlier. The running screen keeps it current.
+    @ObservationIgnored var since = AnswerClock.nowMs
     /// Set at once, before `busy` shows (the web's `busyRef`), so a second send can't slip in.
     /// MockRetention keeps a working model rather than replacing it.
     @ObservationIgnored private(set) var working = false
@@ -247,15 +250,15 @@ struct InterviewStage: Equatable, Sendable {
     /// Answers the question on the table. nil when nothing goes (not showing, no words, busy, no
     /// question out); otherwise the caller clears the field, and the task ends once the reply is in.
     @discardableResult
-    func send(_ said: String) -> Task<Void, Never>? {
+    func send(_ said: String, spokenSeconds: Double? = nil) -> Task<Void, Never>? {
         let text = Utils.trim(said)
         guard active, !text.isEmpty, !working, let m = mock, let current = m.current,
               let x = catalog.question(number: current.number) else { return nil }
         working = true
-        return Task { await self.answer(text, m, current, x) }
+        return Task { await self.answer(text, m, current, x, spokenSeconds: spokenSeconds) }
     }
 
-    private func answer(_ text: String, _ m: Progress.MockInterview, _ current: Progress.MockInterview.Current, _ x: Question) async {
+    private func answer(_ text: String, _ m: Progress.MockInterview, _ current: Progress.MockInterview.Current, _ x: Question, spokenSeconds: Double? = nil) async {
         let validMock = progress.progressWriteGuard(m.id)
         let validQuestion = progress.progressWriteGuard(x.id)
         let valid: @MainActor () -> Bool = { validMock() && validQuestion() }
@@ -305,9 +308,10 @@ struct InterviewStage: Equatable, Sendable {
         let followUps = difficulty == .advanced
             || (difficulty == .adaptive && next.target != Mock.Target.easy.rawValue)
             || format == .resumeStory
-        // Ran long: well past the time an answer should take, by length when typed (about 150 words
-        // a minute); the voice clock is the web's GPT-Live view, deferred here.
-        let long = Self.ranLong(text, seconds: Mock.answerSeconds(stage.setup))
+        // Ran long: well past the time an answer should take, by the clock when spoken (live voice),
+        // by length when typed (about 150 words a minute) (InterviewRunner.tsx:255-259).
+        let limit = Mock.answerSeconds(stage.setup)
+        let long = spokenSeconds.map { Self.ranLong(spokenFor: $0, seconds: limit) } ?? Self.ranLong(text, seconds: limit)
         let reply = await ai.answer(role, x, followUps, last, history, text, format, long, await Learner.current(progress: progress))
         guard valid() else { return }
         let points = reply.flatMap { $0.results.count == must ? $0.results : nil }
@@ -416,6 +420,27 @@ struct InterviewStage: Equatable, Sendable {
         Double(text.split(whereSeparator: \.isWhitespace).count) > Double(limit) / 60 * 150 * 1.4
     }
 
+    /// A spoken answer past 1.5 × the limit, by the clock (InterviewRunner.tsx:259).
+    static func ranLong(spokenFor elapsed: Double, seconds limit: Int) -> Bool {
+        elapsed > Double(limit) * 1.5
+    }
+
+    /// One spoken (or typed-while-talking) answer for live voice (InterviewRunner.tsx:101-108): the
+    /// same turn as a typed one, timed by the clock since `askedAt` (milliseconds), then what the
+    /// interviewer said after it, for voice to speak. Throws when nothing was sent.
+    func voiceTurn(_ said: String) async throws -> String {
+        try await LiveVoice.wait(seconds: 120) { !working }
+        let askedAt = AnswerClock.askedAt(current: mock?.current?.at, since: since)
+        let seconds = (AnswerClock.nowMs - askedAt) / 1000
+        guard let work = send(said, spokenSeconds: seconds) else { throw CancellationError() }
+        await work.value
+        let turns = mock?.rounds.last?.turns ?? []
+        let answer = turns.lastIndex { $0.from == .student } ?? -1
+        let reply = turns[(answer + 1)...].map(\.text).joined(separator: " ")
+        guard !reply.isEmpty else { throw CancellationError() }
+        return reply
+    }
+
     /// JavaScript's `text || fallback`: an empty reply counts as none.
     private static func nonEmpty(_ s: String?) -> String? {
         guard let s, !s.isEmpty else { return nil }
@@ -435,6 +460,8 @@ private struct RunningInterview: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.scenePhase) private var scenePhase
     @State private var speech = SpeechRecognizer()
+    /// GPT-Live; its answers are this interview's typed answers (`InterviewRunnerModel.voiceTurn`).
+    @State private var live = LiveVoice()
     @State private var size: CGSize = .zero
     /// The transcript column's width, for the student's bubbles.
     @State private var column: CGFloat = 0
@@ -474,10 +501,13 @@ private struct RunningInterview: View {
         // nothing is sent or started.
         .onChange(of: active, initial: true) { _, on in
             model.active = on
-            if on { since = AnswerClock.nowMs } else { pause() }
+            if on { rearm() } else {
+                live.stop(now: true)
+                pause()
+            }
         }
         .onChange(of: scenePhase) { _, phase in
-            if phase != .active { pause() } else { since = AnswerClock.nowMs }
+            if phase != .active { pause() } else { rearm() }
         }
         .onChange(of: speech.transcript) {
             if speech.listening { drafts[draftKey] = speech.transcript }
@@ -487,15 +517,27 @@ private struct RunningInterview: View {
             // Starting from setup removes the option that had focus: it goes on to the answer box.
             if regular, active { field = true }
         }
+        .task { await live.refreshAvailability() }
         .onDisappear {
             model.active = false
+            live.stop(now: true)
             pause()
         }
     }
 
+    private func rearm() {
+        since = AnswerClock.nowMs
+        model.since = since
+    }
+
     @ViewBuilder private func stage(_ m: Progress.MockInterview, _ stage: InterviewStage) -> some View {
         VStack(spacing: 0) {
-            if stage.between {
+            if !stage.between && live.voiceActive {
+                // Voice: the interviewer's orb and the line they said, in place of the transcript;
+                // the dock and its answer clock stay.
+                LiveVoiceStage(voice: live, speaker: "Interviewer", line: lastCoach(m, stage))
+                    .safeAreaBar(edge: .bottom, spacing: 0) { dock }
+            } else if stage.between {
                 ScrollView {
                     RoundBreak(
                         m: m, round: stage.round, rounds: stage.rounds, busy: model.busy,
@@ -515,6 +557,11 @@ private struct RunningInterview: View {
         .coachBreadcrumb(.mock, current: regular ? Mock.setupLine(stage.setup) : stage.shortTitle, subtitle: stage.counter) {
             endButton
         }
+    }
+
+    /// What the interviewer last said this round (voice's opening line and caption).
+    private func lastCoach(_ m: Progress.MockInterview, _ stage: InterviewStage) -> String? {
+        m.rounds[stage.round].turns.last { $0.from == .coach }?.text
     }
 
     /// End, with no confirm (M-47): just "End" on phones, leaving room for the interview's name.
@@ -646,13 +693,18 @@ private struct RunningInterview: View {
                     speech.start(from: draft)
                 }
             },
-            // The web's GPT-Live voice is deferred: the button shows its unavailable state.
             onVoice: {
                 if dictating { Task { drafts[draftKey] = await speech.finish() } }
+                let opening = model.mock.flatMap { m in lastCoach(m, InterviewStage(m)) } ?? ""
+                live.start(mode: .mock, opening: opening) { [model] said in try await model.voiceTurn(said) }
             },
-            voiceReady: false,
+            voiceReady: live.voiceReady,
             actions: [],
-            error: speech.error,
+            error: live.statusLine ?? live.blocked ?? speech.error,
+            voiceActive: live.voiceActive,
+            voiceMicOff: live.voiceMicOff,
+            onMuteVoice: { live.setMuted(!live.muted) },
+            onEndVoice: { live.stop() },
             mode: AnyView(ModeLabel(mode: .mock))
         )
         .padding(.top, 12)
@@ -662,6 +714,12 @@ private struct RunningInterview: View {
     }
 
     private func send() {
+        // Voice on: typing goes to the voice, as an answer it takes and answers aloud.
+        if live.voiceActive {
+            live.sendText(shown)
+            drafts[draftKey] = ""
+            return
+        }
         // Dictating: wait for the last words, then send them.
         if dictating {
             Task {

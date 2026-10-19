@@ -454,6 +454,20 @@ struct SessionView: View {
         return true
     }
 
+    /// One spoken (or typed-while-talking) turn for live voice (liveVoice.ts `delegate`): the same
+    /// typed path as the composer, answered with the tutor's reply text. Throws when nothing was
+    /// sent (not connected, too large) or the tutor couldn't answer, so voice says it couldn't
+    /// reach the coach rather than inventing a line.
+    func voiceTurn(_ said: String) async throws -> String {
+        try await LiveVoice.wait(seconds: 120) { !typing }
+        let before = messages.count
+        guard send(said), messages.count > before else { throw CancellationError() }
+        try await LiveVoice.wait(seconds: 120) { !typing }
+        guard !left, !failed, let last = messages.last, last.from == .coach, messages.count > before + 1
+        else { throw CancellationError() }
+        return last.text
+    }
+
     /// One turn: saved, answered by the tutor, and saved again.
     private func respond(_ text: String, _ sent: CoachMode.Attached?, _ files: [CoachBridge.CoachFile]) {
         guard !busy, !left else { return }
@@ -602,6 +616,8 @@ private struct SessionScreen: View {
     @Environment(\.isRegularWidth) private var regular
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var speech = SpeechRecognizer()
+    /// GPT-Live; its turns are this session's own typed turns (`SessionModel.voiceTurn`).
+    @State private var live = LiveVoice()
     @State private var importing = false
     @State private var width: CGFloat = 0
     /// "In this session" shown or hidden by the student; until then, shown at regular width (the
@@ -689,7 +705,11 @@ private struct SessionScreen: View {
         .onChange(of: model.connected) { _, connected in
             if regular, connected { field = true }
         }
-        .onDisappear { speech.stop() }
+        .task { await live.refreshAvailability() }
+        .onDisappear {
+            speech.stop()
+            live.stop(now: true)
+        }
     }
 
     // MARK: Not connected (owner decision 28)
@@ -827,13 +847,20 @@ private struct SessionScreen: View {
                     speech.start(from: draft)
                 }
             },
-            // The web's GPT-Live voice is deferred: the button shows its unavailable state.
-            onVoice: { speech.stop() },
-            voiceReady: false,
+            onVoice: {
+                speech.stop()
+                live.start(mode: .study) { [model] said in try await model.voiceTurn(said) }
+            },
+            voiceReady: live.voiceReady && model.tutored,
             actions: model.takesAttachments
                 ? [ComposerAction.addFiles { importing = true }, ComposerAction.attachQuestion { model.picking = true }]
                 : [],
-            error: model.notice.isEmpty ? speech.error : model.notice,
+            error: live.statusLine ?? live.blocked ?? (model.notice.isEmpty ? speech.error : model.notice),
+            voiceActive: live.voiceActive,
+            voiceMicOff: live.voiceMicOff,
+            onMuteVoice: { live.setMuted(!live.muted) },
+            onEndVoice: { live.stop() },
+            voiceOrb: AnyView(LiveVoiceOrb(voice: live)),
             mode: AnyView(ModeLabel(mode: .study)),
             attachment: attachment
         )
@@ -863,6 +890,12 @@ private struct SessionScreen: View {
     }
 
     private func send() {
+        // Voice on: typing goes to the voice, as a turn it answers aloud.
+        if live.voiceActive {
+            live.sendText(shown)
+            drafts[draftKey] = ""
+            return
+        }
         // Dictating: wait for the last words, then send them.
         if speech.listening {
             Task {

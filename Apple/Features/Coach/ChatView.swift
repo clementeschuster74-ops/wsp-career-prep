@@ -1036,20 +1036,14 @@ struct ChatView: View {
 
 // MARK: - Pieces
 
-/// "Loading Coach" (C-34): the heading, its line and the composer as quiet bars where they'll be.
-/// The Chat and a study session show it while they check that the Coach answers.
+/// Loading the Coach (C-34): nothing visible, no skeleton (the web's 89455a97); screen readers hear
+/// the state. The Chat and a study session show it while they check that the Coach answers.
 struct CoachLoading: View {
     var body: some View {
-        VStack(spacing: 16) {
-            RoundedRectangle(cornerRadius: 8).fill(.row).frame(height: 32).padding(.horizontal, 48)
-            RoundedRectangle(cornerRadius: 8).fill(.row).frame(height: 20).padding(.horizontal, 32)
-            RoundedRectangle(cornerRadius: 22).fill(.row).frame(height: 76).padding(.top, 20)
-        }
-        .frame(maxWidth: 820)
-        .padding(.horizontal, 20)
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .accessibilityElement()
-        .accessibilityLabel("Loading Coach")
+        Color.clear
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .accessibilityElement()
+            .accessibilityLabel("Loading the Coach")
     }
 }
 
