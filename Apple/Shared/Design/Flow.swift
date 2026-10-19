@@ -49,3 +49,10 @@ struct Flow: Layout {
         return (frames, CGSize(width: max(widest, 0), height: max(y - rowGap, 0)))
     }
 }
+
+extension ScrollGeometry {
+    /// The height a scroll view shows between its bars and the keyboard: the bounds (`visibleRect`
+    /// spans them) less the content insets. `containerSize` already leaves the safe area out on
+    /// iOS 27, so subtracting the insets from it counted them twice.
+    var visibleHeight: CGFloat { max(0, visibleRect.height - contentInsets.top - contentInsets.bottom) }
+}

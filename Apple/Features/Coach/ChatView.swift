@@ -76,7 +76,7 @@ import AppKit
     }
 
     /// The Coach's conversation starters (embedded.js:547-550, the bundle's `coach.starter.*`).
-    nonisolated static let STARTERS = ["Build a prep plan", "Quiz a weak area", "Run a mock drill"]
+    nonisolated static let STARTERS = ["Build a prep plan", "Quiz a weak area", "Run a mock interview"]
     /// The Coach composer's own limit on one message with its files (the bundle's `bC`).
     nonisolated static let MAX_REQUEST = 8000
 
@@ -284,7 +284,7 @@ import AppKit
     }
 
     /// What a starter sends: the plan names the role being prepared for, the quiz sends its words,
-    /// and "Run a mock drill" sends nothing (it opens Mock setup, C-40).
+    /// and "Run a mock interview" sends nothing (it opens Mock setup, C-40).
     nonisolated static func starterMessage(_ starter: String, role: String) -> String? {
         switch starter {
         case STARTERS[0]: CoachStartView.prepPlan(role)

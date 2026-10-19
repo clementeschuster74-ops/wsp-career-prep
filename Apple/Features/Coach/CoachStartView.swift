@@ -17,8 +17,9 @@ import SwiftUI
 // Header (clemente, 2026-10-16, after ChatGPT's iOS app: the Coach took too much room): on every
 // width the system bar holds the Chat | Study switch as its centre item (on iPhone after a leading
 // Chats button, CoachChatsSheet.swift), with no visible title
-// ("AI Coach" stays the navigation title for VoiceOver, the back menu and the Mac window), New
-// conversation as its trailing item, then the profile's initials on iPhone; the role ("Preparing
+// ("AI Coach" stays the navigation title for VoiceOver, the back menu and the Mac window) and New
+// conversation as its trailing item; on iPhone the profile's initials live in the Chats sheet, as
+// ChatGPT keeps the profile in its sidebar, so the switch can be wide (clemente, 2026-10-18); the role ("Preparing
 // for") is set in Profile and settings, not on this page (clemente, 2026-10-15). At accessibility
 // sizes the switch drops back into the page as its first row. The greeting, the starters directly
 // above the composer (within thumb reach), and the composer with the disclaimer under it keep the
@@ -26,11 +27,10 @@ import SwiftUI
 // as every composer does, and the screen scrolls under it when the greeting and rows don't fit
 // (the web's short-screen rule). Nothing is hidden or reordered.
 // iPad and Mac: the 760 pt column stays, with the starters just above the composer as on the web.
-// Layout: the page is at least the screen's height, and Spacers above and below the greeting share
-// what's left, so it sits centred and the starters stay just above the composer (the web's
-// `margin-top: auto`); nothing is measured, so a switch moves nothing below the greeting.
+// Layout: the page is at least the screen's height; the greeting centres in what the actions leave,
+// so the starters sit directly above the composer (the web's `margin-top: auto`).
 // Native touches: New conversation as its own glass bar item; the web's Chat | Study switch
-// (CoachSwitch.tsx, C-02) is the system's segmented control in the bar, tinted Bankers' Green,
+// (CoachSwitch.tsx, C-02) is the system's segmented control in the bar, tinted Prep Cyan,
 // with a selection haptic; the composer in the system's safe-area bar, with the scroll
 // edge effect in place of a painted fade.
 
@@ -64,6 +64,8 @@ struct CoachStartView: View {
     @State private var width: CGFloat = 0
     /// Where the bar put its centre item's centre, in the window (see `centredSwitch`).
     @State private var itemMid: CGFloat = 0
+    /// The actions' height, so the greeting centres in the room above them.
+    @State private var actionsHeight: CGFloat = 0
     @FocusState private var field: Bool
     /// focusComposer is used once per mount, not on every return to the screen.
     @State private var focusUsed = false
@@ -120,9 +122,7 @@ struct CoachStartView: View {
                 .padding(.horizontal, gutter)
                 .frame(maxWidth: .infinity, alignment: .top)
             }
-            .onScrollGeometryChange(for: CGFloat.self) { geometry in
-                geometry.containerSize.height - geometry.contentInsets.top - geometry.contentInsets.bottom
-            } action: { old, height in
+            .onScrollGeometryChange(for: CGFloat.self) { $0.visibleHeight } action: { old, height in
                 viewport = max(0, height)
                 // The keyboard or a growing draft shrinks the room through the bar's inset, which no
                 // scroll anchor follows: the starters come back into view from their first row, so they
@@ -155,11 +155,6 @@ struct CoachStartView: View {
             // have the system sidebar.
             if !regular {
                 ToolbarItem(placement: .topBarLeading) { CoachChatsButton(onOpenLesson: onOpenLesson) }
-            }
-            // The tab root's profile initials on iPhone, a fixed space after New conversation.
-            if !regular {
-                ToolbarSpacer(.fixed, placement: .primaryAction)
-                ProfileBarItem()
             }
             #endif
         }
@@ -217,11 +212,12 @@ struct CoachStartView: View {
     /// The bar lays its centre item out after the leading Chats button, not on the screen's centre
     /// (the Mac measured it 55 pt left on the 17e), so the item takes the whole free width and the
     /// switch moves to the window's centre inside it, staying inside the item so all of it takes
-    /// taps. 128 pt still clears Chats and New chat on an SE. The segmented control draws its own
-    /// track, so the item's glass is hidden, or it would stay behind where the bar put it.
+    /// taps. It is as wide as the room on both sides of the centre allows, up to ChatGPT's switch
+    /// width (clemente, 2026-10-18: "make it wider, more like ChatGPT"). The segmented control draws
+    /// its own track, so the item's glass is hidden, or it would stay behind where the bar put it.
     private var centredSwitch: some View {
         modeSwitch
-            .frame(width: 128)
+            .frame(width: switchWidth)
             .offset(x: regular || width == 0 || itemMid == 0 ? 0 : width / 2 - itemMid)
             .frame(maxWidth: .infinity)
             // The item's own frame, outside the offset: the offset moves what's inside it, so a
@@ -229,16 +225,28 @@ struct CoachStartView: View {
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).midX } action: { itemMid = $0 }
     }
 
+    /// The widest switch centred on the window that stays clear of the bar's one button on each
+    /// side (16 pt margin, a 44 pt button, 16 pt gap). The bar sizes its centre item to this, so
+    /// it can't be read back from the item.
+    private var switchWidth: CGFloat {
+        guard !regular, width > 0 else { return Self.switchMax }
+        return min(Self.switchMax, max(128, width - 2 * 76))
+    }
+
+    nonisolated static let switchMax: CGFloat = 240
+
     // MARK: Greeting and actions (C-05, C-06)
 
     /// The greeting centred in the room above the actions, which sit just above the composer, as in
     /// ChatGPT's app (clemente, 2026-10-16).
     private var intro: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Spacer(minLength: 0)
             CoachGreeting(mode: mode, role: roles.role, askHeading: askHeading)
-            Spacer(minLength: 0)
+                // Centred in what the actions leave; at large sizes it just stacks and scrolls.
+                .frame(maxWidth: .infinity, minHeight: max(0, viewport - Self.introTop - actionsHeight))
             actions
+                .padding(.bottom, 8)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { actionsHeight = $0 }
         }
         .frame(maxWidth: 760, alignment: .top)
         .padding(.top, Self.introTop)
@@ -263,7 +271,7 @@ struct CoachStartView: View {
                     ActionRow(icon: "target", title: "Quiz a weak area") {
                         bridge.openCoach(.ask(text: "Quiz a weak area"))
                     }
-                    ActionRow(icon: "lucide.users-round", title: "Run a mock drill", action: mockDrill)
+                    ActionRow(icon: "lucide.users-round", title: "Run a mock interview", action: mockDrill)
                 }
             } else {
                 // While dictating, the list waits for the words to settle.
@@ -478,7 +486,7 @@ struct CoachStartView: View {
 
     /// The Build a prep plan starter's message.
     nonisolated static func prepPlan(_ role: String) -> String {
-        "Build a \(role) interview preparation plan."
+        "Build my \(role) interview prep plan."
     }
 
     /// With a question attached (Chat or Study) the field asks about it (C-54).

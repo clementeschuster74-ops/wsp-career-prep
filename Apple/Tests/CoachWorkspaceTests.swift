@@ -201,9 +201,9 @@ struct CoachWorkspaceTests {
     }
 
     @Test func startersSendTheRolesPlanOrTheirWordsAndTheMockDrillSendsNothing() {
-        #expect(ChatModel.starterMessage("Build a prep plan", role: "Private Equity") == "Build a Private Equity interview preparation plan.")
+        #expect(ChatModel.starterMessage("Build a prep plan", role: "Private Equity") == "Build my Private Equity interview prep plan.")
         #expect(ChatModel.starterMessage("Quiz a weak area", role: "Private Equity") == "Quiz a weak area")
-        #expect(ChatModel.starterMessage("Run a mock drill", role: "Private Equity") == nil)
+        #expect(ChatModel.starterMessage("Run a mock interview", role: "Private Equity") == nil)
     }
 
     @Test func gatewayPlaceFollowsTheLayout() {

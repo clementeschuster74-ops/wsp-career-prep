@@ -940,7 +940,7 @@ struct DrillPanel: View {
             .scrollDismissesKeyboard(.interactively)
             // The room the orb's stage fills: the visible height, less the composer's inset.
             .onScrollGeometryChange(for: CGFloat.self) { geometry in
-                max(0, geometry.containerSize.height - geometry.contentInsets.top - geometry.contentInsets.bottom)
+                geometry.visibleHeight
             } action: { _, height in
                 viewport = height
             }

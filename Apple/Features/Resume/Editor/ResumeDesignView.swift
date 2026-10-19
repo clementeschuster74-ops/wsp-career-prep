@@ -30,6 +30,7 @@ struct ResumeDesignView: View {
     @State private var choosingTemplate = false
     /// The web's open groups: all but "More typography".
     @State private var open: Set<String> = Set(Self.groups.dropLast().map(\.name))
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.resumeReport) private var report
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -104,6 +105,33 @@ struct ResumeDesignView: View {
         "corporate-slate": ("#22384E", "Slate"), "orange": ("#FF501A", "Orange"),
     ]
 
+    /// A group's first row opens and closes it with a plus and a minus, the same marks the Resume
+    /// tab's section rows use, in place of the system chevron (clemente, 2026-10-18). The whole row
+    /// is the button; VoiceOver hears the name with Expanded or Collapsed.
+    private func groupHeader(_ name: String) -> some View {
+        let expanded = open.contains(name)
+        return Button {
+            withAnimation(reduceMotion ? nil : Motion.reveal) {
+                if expanded { open.remove(name) } else { open.insert(name) }
+            }
+        } label: {
+            HStack {
+                Text(name)
+                    .font(.inter(.semibold, size: 16, relativeTo: .headline))
+                    .foregroundStyle(.inkStrong)
+                Spacer(minLength: 12)
+                Image(icon: expanded ? "lucide.minus" : "lucide.plus")
+                    .font(.system(size: 17, weight: .medium))
+                    .foregroundStyle(.iconMuted)
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: 44)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityValue(expanded ? "Expanded" : "Collapsed")
+    }
+
     var body: some View {
         if let engine = library.engine, let resume = library.current {
             let fields = engine.designFields
@@ -111,19 +139,13 @@ struct ResumeDesignView: View {
             Form {
                 ForEach(Self.groups, id: \.name) { group in
                     Section {
-                        DisclosureGroup(isExpanded: Binding(
-                            get: { open.contains(group.name) },
-                            set: { if $0 { open.insert(group.name) } else { open.remove(group.name) } }
-                        )) {
+                        groupHeader(group.name)
+                        if open.contains(group.name) {
                             ForEach(group.keys, id: \.self) { key in
                                 if fields[key]?.fields != nil {
                                     row(key, format: format, fields: fields, engine: engine)
                                 }
                             }
-                        } label: {
-                            Text(group.name)
-                                .font(.inter(.semibold, size: 16, relativeTo: .headline))
-                                .foregroundStyle(.inkStrong)
                         }
                     }
                     .listRowBackground(Color.card)
@@ -168,7 +190,8 @@ struct ResumeDesignView: View {
                 if typeSize.isAccessibilitySize {
                     Label("Templates", systemImage: "square.grid.2x2").labelStyle(.iconOnly)
                 } else {
-                    Label("Templates", systemImage: "square.grid.2x2")
+                    // Never broken mid-word; the template's name beside it wraps instead.
+                    Label("Templates", systemImage: "square.grid.2x2").fixedSize()
                 }
             }
             .outlineButton()
@@ -619,3 +642,4 @@ struct ResumeRenderedPage: View {
         while recent.count > kept { images[recent.removeFirst()] = nil }
     }
 }
+

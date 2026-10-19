@@ -86,6 +86,8 @@ struct CoachChatsSheet: View {
                 ToolbarItem(placement: .cancellationAction) {
                     Button(role: .close) { dismiss() }
                 }
+                // The Coach bar leaves its profile here, as ChatGPT's sidebar holds the account.
+                ProfileBarItem()
             }
         }
     }

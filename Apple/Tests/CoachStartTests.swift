@@ -15,7 +15,7 @@ struct CoachStartTests {
 
     @Test func chatStartersAndSendGoToTheCoach() async throws {
         let catalog = try await ContentStore.shared.content()
-        #expect(CoachStartView.prepPlan("Investment Banking") == "Build a Investment Banking interview preparation plan.")
+        #expect(CoachStartView.prepPlan("Investment Banking") == "Build my Investment Banking interview prep plan.")
         #expect(CoachMode.ask.placeholder == "Ask Coach")
         #expect("\(CoachMode.ask.name) message" == "Chat message")
         #expect(
