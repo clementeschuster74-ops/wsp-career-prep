@@ -13,6 +13,7 @@ import {
 import { Confirm } from '@/components/report/ProgressMenu'
 import { LIMITS, deleteSet, saveSet, setsByDate, toggleInSet, useProgress } from '@/data/progress'
 import { numberOf, questionByNumber, questionsByIds, type Question } from '@/data/questions'
+import { ownerFetch } from '@/lib/ownerFetch'
 import { useRole } from '@/lib/role'
 import { navigate } from '@/lib/router'
 import { setsUrl } from '@/lib/routes'
@@ -359,7 +360,7 @@ async function generateSet(
 ): Promise<{ name: string; items: string[] }> {
   let res: Response
   try {
-    res = await fetch('/coach-api/study-playlists/generate', {
+    res = await ownerFetch('/coach-api/study-playlists/generate', {
       method: 'POST',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
       body: JSON.stringify({

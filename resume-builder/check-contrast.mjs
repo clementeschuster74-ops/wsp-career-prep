@@ -123,8 +123,8 @@ try {
       })
       assert.ok(message.text.includes('Please help improve'))
       // Row Tint and Ink from src/index.css (embedded.css mirrors them; check-design-tokens.mjs).
-      assert.equal(message.background, theme === 'dark' ? 'rgb(40, 54, 46)' : 'rgb(237, 242, 239)')
-      assert.equal(message.ink, theme === 'dark' ? 'rgb(232, 239, 233)' : 'rgb(31, 36, 43)')
+      assert.equal(message.background, theme === 'dark' ? 'rgb(42, 48, 55)' : 'rgb(238, 241, 244)')
+      assert.equal(message.ink, theme === 'dark' ? 'rgb(230, 233, 237)' : 'rgb(31, 36, 43)')
       assert.equal(await app.locator('#coach-input').inputValue(), 'Unsent draft remains here.')
       await app.screenshot({ path: `/tmp/wsp-contrast-${theme}.png` })
     }

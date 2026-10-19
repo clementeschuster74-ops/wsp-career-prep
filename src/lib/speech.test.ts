@@ -64,3 +64,15 @@ test('a paid speech timeout falls back and invalidates the cached availability',
   expect(fetcher.mock.calls.filter(([url]) => url.endsWith('/status'))).toHaveLength(2)
   voice.unmount()
 })
+
+test('voice off is asked once, so no spoken line waits on asking again', async () => {
+  const fetcher = vi.fn(async () => ({ ok: true, json: async () => ({ voice: false }) }))
+  vi.stubGlobal('fetch', fetcher)
+  vi.resetModules() // a tab that hasn't asked yet
+  const fresh = (await import('./speech')).useVoice
+  const voice = renderHook(() => fresh())
+  await act(async () => voice.result.current.say('First'))
+  await act(async () => voice.result.current.say('Second'))
+  expect(fetcher).toHaveBeenCalledTimes(1)
+  voice.unmount()
+})

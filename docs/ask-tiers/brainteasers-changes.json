@@ -1,0 +1,626 @@
+[
+  {
+    "number": "BT-4",
+    "role": "Sales & Trading",
+    "from": "always",
+    "to": "usually",
+    "reason": "Staple at trading firms, but bank S&T and sales rounds often skip puzzles.",
+    "sources": ["s3", "s10", "s16", "s9", "s6"]
+  },
+  {
+    "number": "BT-38",
+    "role": "Sales & Trading",
+    "from": "always",
+    "to": "usually",
+    "reason": "Basic dice probability is common but not in nearly every S&T interview.",
+    "sources": ["s9", "s16", "s6"]
+  },
+  {
+    "number": "BT-36",
+    "role": "Sales & Trading",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No source asks lottery valuation; the dice EV games cover this skill.",
+    "sources": []
+  },
+  {
+    "number": "BT-173",
+    "role": "Sales & Trading",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "Only one source touches bet sizing; BT-128 already covers that follow-up.",
+    "sources": ["s9"]
+  },
+  {
+    "number": "BT-7",
+    "role": "Sales & Trading",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "A coaching meta question; interviewers rarely ask it outright.",
+    "sources": []
+  },
+  {
+    "number": "BT-1",
+    "role": "Sales & Trading",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Fermi estimates are usual for trading, so the framework matches them.",
+    "sources": ["s8", "s1"]
+  },
+  {
+    "number": "BT-5",
+    "role": "Sales & Trading",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Clock angle at 3:15 cited by two independent sources.",
+    "sources": ["s10", "s22"]
+  },
+  {
+    "number": "BT-28",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Fermi estimates are standard in trading, so this variant is realistic.",
+    "sources": ["s8", "s1"]
+  },
+  {
+    "number": "BT-60",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Fermi estimates are standard in trading, so this variant is realistic.",
+    "sources": ["s8", "s1"]
+  },
+  {
+    "number": "BT-61",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Fermi estimates are standard in trading, so this variant is realistic.",
+    "sources": ["s8", "s1"]
+  },
+  {
+    "number": "BT-114",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Fermi estimates are standard in trading, so this variant is realistic.",
+    "sources": ["s8", "s1"]
+  },
+  {
+    "number": "BT-92",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Fermi estimates are standard in trading, so this variant is realistic.",
+    "sources": ["s8", "s1"]
+  },
+  {
+    "number": "BT-115",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Fermi estimates are standard in trading, so this variant is realistic.",
+    "sources": ["s8", "s1"]
+  },
+  {
+    "number": "BT-116",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Fermi estimates are standard in trading, so this variant is realistic.",
+    "sources": ["s8", "s1"]
+  },
+  {
+    "number": "BT-93",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Fermi estimates are standard in trading, so this variant is realistic.",
+    "sources": ["s8", "s1"]
+  },
+  {
+    "number": "BT-118",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Fermi estimates are standard in trading, so this variant is realistic.",
+    "sources": ["s8", "s1"]
+  },
+  {
+    "number": "BT-94",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Fermi estimates are standard in trading, so this variant is realistic.",
+    "sources": ["s8", "s1"]
+  },
+  {
+    "number": "BT-95",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Fermi estimates are standard in trading, so this variant is realistic.",
+    "sources": ["s8", "s1"]
+  },
+  {
+    "number": "BT-119",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Fermi estimates are standard in trading, so this variant is realistic.",
+    "sources": ["s8", "s1"]
+  },
+  {
+    "number": "BT-55",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Plain division drill of the kind timed trading math tests use.",
+    "sources": ["s7"]
+  },
+  {
+    "number": "BT-59",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Growth rate mental math is realistic in trading math rounds.",
+    "sources": ["s6", "s7"]
+  },
+  {
+    "number": "BT-181",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Growth rate mental math is realistic in trading math rounds.",
+    "sources": ["s6"]
+  },
+  {
+    "number": "BT-24",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Doubling-time compounding is generic math, not LBO-only.",
+    "sources": ["s19"]
+  },
+  {
+    "number": "BT-25",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Tripling-time compounding is generic math, not LBO-only.",
+    "sources": ["s19"]
+  },
+  {
+    "number": "BT-85",
+    "role": "Sales & Trading",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Required annual return is generic compounding math.",
+    "sources": []
+  },
+  {
+    "number": "BT-61",
+    "role": "Hedge Fund / Equity Research",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "ER candidates report consumer market sizing, including diapers, often.",
+    "sources": ["s15", "s14"]
+  },
+  {
+    "number": "BT-9",
+    "role": "Hedge Fund / Equity Research",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Hedge funds use quick math to test candidates, per three sources.",
+    "sources": ["s3", "s5", "s17"]
+  },
+  {
+    "number": "BT-4",
+    "role": "Hedge Fund / Equity Research",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Dice and coin EV games reported at Citadel, Point72 and in Vault.",
+    "sources": ["s3", "s5"]
+  },
+  {
+    "number": "BT-163",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Point72 reports a doubling coin-flip game like this one.",
+    "sources": ["s5"]
+  },
+  {
+    "number": "BT-164",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Coin pattern waiting times reported in hedge fund interviews.",
+    "sources": ["s5"]
+  },
+  {
+    "number": "BT-127",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Conditional probability with known outcomes is reported in candidate interviews.",
+    "sources": ["s16"]
+  },
+  {
+    "number": "BT-129",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "A die game variant, consistent with BT-4 at hedge funds.",
+    "sources": ["s3"]
+  },
+  {
+    "number": "BT-166",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "A die game variant, consistent with BT-4 at hedge funds.",
+    "sources": ["s3"]
+  },
+  {
+    "number": "BT-130",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Conditional probability puzzles appear at quant-leaning funds.",
+    "sources": ["s5"]
+  },
+  {
+    "number": "BT-165",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Conditional probability puzzles appear at quant-leaning funds.",
+    "sources": ["s5"]
+  },
+  {
+    "number": "BT-162",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Expected waiting time questions appear at quant-leaning funds.",
+    "sources": ["s5"]
+  },
+  {
+    "number": "BT-138",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Testing a coin for fairness fits quant-leaning fund interviews.",
+    "sources": []
+  },
+  {
+    "number": "BT-174",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Square root estimates appear in the Vault PE and HF list.",
+    "sources": ["s3"]
+  },
+  {
+    "number": "BT-175",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Mental multiplication, consistent with BT-9 for hedge funds.",
+    "sources": ["s5"]
+  },
+  {
+    "number": "BT-176",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Fraction conversion, consistent with BT-108 for hedge funds.",
+    "sources": []
+  },
+  {
+    "number": "BT-177",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Hedge fund reports include cube and root mental math.",
+    "sources": ["s5"]
+  },
+  {
+    "number": "BT-149",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Compounding intuition is fair for investing roles.",
+    "sources": []
+  },
+  {
+    "number": "BT-110",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Compounding intuition is fair for investing roles.",
+    "sources": []
+  },
+  {
+    "number": "BT-112",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Compounding intuition is fair for investing roles.",
+    "sources": []
+  },
+  {
+    "number": "BT-180",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Compounding intuition is fair for investing roles.",
+    "sources": []
+  },
+  {
+    "number": "BT-150",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Compounding intuition is fair for investing roles.",
+    "sources": []
+  },
+  {
+    "number": "BT-183",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Effective rate math is fair for investing roles.",
+    "sources": []
+  },
+  {
+    "number": "BT-25",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "MOIC to IRR math matches BT-24, already sometimes for HF.",
+    "sources": ["s19"]
+  },
+  {
+    "number": "BT-26",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "MOIC to IRR math matches BT-24, already sometimes for HF.",
+    "sources": ["s19"]
+  },
+  {
+    "number": "BT-85",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Required return math is fair for investing roles.",
+    "sources": []
+  },
+  {
+    "number": "BT-179",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Comparing multiple and IRR is a fair investor judgment check.",
+    "sources": []
+  },
+  {
+    "number": "BT-88",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Goldman coaches cite NYC windows as a markets brainteaser.",
+    "sources": ["s11"]
+  },
+  {
+    "number": "BT-135",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Fermi estimate like BT-137, already sometimes for hedge funds.",
+    "sources": ["s17"]
+  },
+  {
+    "number": "BT-172",
+    "role": "Hedge Fund / Equity Research",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Fermi estimate like BT-137, already sometimes for hedge funds.",
+    "sources": []
+  },
+  {
+    "number": "BT-26",
+    "role": "Private Equity",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Same MOIC to IRR conversion as BT-24 and BT-25, core to paper LBOs.",
+    "sources": ["s18", "s19", "s20"]
+  },
+  {
+    "number": "BT-82",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "usually",
+    "reason": "Doubling in 3 years is the exact worked IRR example in PE guides.",
+    "sources": ["s19", "s18"]
+  },
+  {
+    "number": "BT-11",
+    "role": "Private Equity",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "PE guides tell candidates to use the Rule of 72 for paper LBO returns.",
+    "sources": ["s18", "s19", "s20"]
+  },
+  {
+    "number": "BT-4",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Vault's PE and HF list includes the dice reroll game.",
+    "sources": ["s3"]
+  },
+  {
+    "number": "BT-67",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Vault's PE and HF list includes the dice reroll game.",
+    "sources": ["s3"]
+  },
+  {
+    "number": "BT-40",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Vault's PE and HF list includes drawing two sevens.",
+    "sources": ["s3"]
+  },
+  {
+    "number": "BT-21",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Vault's PE and HF list includes the light switch puzzle.",
+    "sources": ["s3"]
+  },
+  {
+    "number": "BT-19",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Vault's PE and HF list includes the rope burning puzzle.",
+    "sources": ["s3"]
+  },
+  {
+    "number": "BT-174",
+    "role": "Private Equity",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Vault's PE and HF list includes a square root estimate.",
+    "sources": ["s3"]
+  },
+  {
+    "number": "BT-2",
+    "role": "Investment Banking",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No source shows small business valuation in a good share of IB interviews.",
+    "sources": ["s25"]
+  },
+  {
+    "number": "BT-82",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Same IRR shortcut as BT-24, which IB already rates higher.",
+    "sources": ["s19"]
+  },
+  {
+    "number": "BT-82",
+    "role": "Restructuring",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Same IRR shortcut as BT-24, which RX rates sometimes.",
+    "sources": ["s19"]
+  },
+  {
+    "number": "BT-61",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Dollar consumer market sizing is realistic in banking; coaches cite one.",
+    "sources": ["s11", "s12"]
+  },
+  {
+    "number": "BT-114",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Dollar consumer market sizing is realistic in banking; coaches cite one.",
+    "sources": ["s11", "s12"]
+  },
+  {
+    "number": "BT-93",
+    "role": "Investment Banking",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Dollar consumer market sizing is realistic in banking; coaches cite one.",
+    "sources": ["s11", "s12"]
+  },
+  {
+    "number": "BT-4",
+    "role": "Corporate FP&A",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No source shows dice games in a good share of FP&A interviews.",
+    "sources": []
+  },
+  {
+    "number": "BT-38",
+    "role": "Corporate FP&A",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No source shows dice probability in a good share of FP&A interviews.",
+    "sources": []
+  },
+  {
+    "number": "BT-9",
+    "role": "Corporate FP&A",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "FP&A rounds favor case and Excel work over drilled mental math.",
+    "sources": []
+  },
+  {
+    "number": "BT-61",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Dollar market sizing mirrors FP&A revenue planning work.",
+    "sources": []
+  },
+  {
+    "number": "BT-114",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Dollar market sizing mirrors FP&A revenue planning work.",
+    "sources": []
+  },
+  {
+    "number": "BT-93",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Dollar market sizing mirrors FP&A revenue planning work.",
+    "sources": []
+  },
+  {
+    "number": "BT-115",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Dollar market sizing mirrors FP&A revenue planning work.",
+    "sources": []
+  },
+  {
+    "number": "BT-161",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "Customer lifetime value is core FP&A work at subscription companies.",
+    "sources": []
+  },
+  {
+    "number": "BT-139",
+    "role": "Corporate FP&A",
+    "from": "never",
+    "to": "sometimes",
+    "reason": "An operations diagnosis case fits FP&A business partnering.",
+    "sources": []
+  }
+]

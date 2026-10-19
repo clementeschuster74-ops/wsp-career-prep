@@ -2,7 +2,6 @@ import { afterEach, expect, test, vi } from 'vitest'
 import { POST as drill } from '../api/drill/index.ts'
 import { POST as session } from '../api/session.ts'
 import { POST as interview } from '../api/interview.ts'
-import { POST as voice } from '../api/voice/index.ts'
 import { POST as plan } from '../api/plan.ts'
 import { POST as planNext } from '../api/plan/next.ts'
 import { askDeepSeek, matches } from './deepseek.ts'
@@ -39,15 +38,12 @@ afterEach(() => {
 
 test('rejects malformed nested bodies without provider requests', async () => {
   vi.stubEnv('DEEPSEEK_API_KEY', 'synthetic')
-  vi.stubEnv('ELEVENLABS_API_KEY', 'synthetic')
-  vi.stubEnv('ELEVENLABS_VOICE_ID', 'synthetic')
   const fetch = vi.fn()
   vi.stubGlobal('fetch', fetch)
   for (const [post, body] of [
     [drill, { ...chat, history: [{ from: 'system', text: 'x' }] }],
     [session, { lesson: null }],
     [interview, { kind: 'summary', role: 'IB', answers: [{ q: 'x', score: 99, takeaway: '' }] }],
-    [voice, { text: {} }],
   ] as const) {
     const response = await post(request(body))
     expect(response.status).toBe(400)
@@ -59,11 +55,9 @@ test('rejects malformed nested bodies without provider requests', async () => {
 
 test('every endpoint answers malformed or incomplete bodies with 400, never the provider', async () => {
   vi.stubEnv('DEEPSEEK_API_KEY', 'synthetic')
-  vi.stubEnv('ELEVENLABS_API_KEY', 'synthetic')
-  vi.stubEnv('ELEVENLABS_VOICE_ID', 'synthetic')
   const fetch = vi.fn()
   vi.stubGlobal('fetch', fetch)
-  for (const post of [drill, session, interview, plan, planNext, voice]) {
+  for (const post of [drill, session, interview, plan, planNext]) {
     for (const body of [
       null,
       [],
@@ -78,6 +72,85 @@ test('every endpoint answers malformed or incomplete bodies with 400, never the 
       expect((await post(request(body))).status).toBe(400)
   }
   expect(fetch).not.toHaveBeenCalled()
+})
+
+test('a drill question may carry its answer framework; other unknown or oversized fields still get 400', async () => {
+  vi.stubEnv('DEEPSEEK_API_KEY', 'synthetic')
+  const fetch = vi.fn().mockImplementation(() =>
+    Response.json({
+      choices: [{ message: { content: JSON.stringify({ explanation: 'Taught.' }) } }],
+      usage: { prompt_tokens: 10, completion_tokens: 4 },
+    }),
+  )
+  vi.stubGlobal('fetch', fetch)
+  const explain = (question: object) => ({
+    kind: 'explain',
+    question: { ...chat.question, ...question },
+    history: [],
+  })
+  expect((await drill(request(explain({ framework: ['Lead', 'Walk the cash'] })))).status).toBe(200)
+  expect(fetch).toHaveBeenCalledTimes(1)
+  for (const bad of [
+    { extra: 1 },
+    { framework: 'Lead' },
+    { framework: [1] },
+    { framework: Array(21).fill('step') },
+  ])
+    expect((await drill(request(explain(bad)))).status).toBe(400)
+  expect(fetch).toHaveBeenCalledTimes(1)
+})
+
+test('an interview request may carry a format, long, a delivery and the setup’s format; other unknown fields still get 400', async () => {
+  vi.stubEnv('DEEPSEEK_API_KEY', 'synthetic')
+  const fetch = vi.fn().mockImplementation(() =>
+    Response.json({
+      choices: [
+        { message: { content: JSON.stringify({ overall: 'Fine.', strengths: [], improve: [] }) } },
+      ],
+      usage: { prompt_tokens: 10, completion_tokens: 4 },
+    }),
+  )
+  vi.stubGlobal('fetch', fetch)
+  const answer = {
+    kind: 'answer',
+    role: 'IB',
+    question: { q: 'Q', a: 'A', keyPoints: ['P'], framework: ['Lead'] },
+    followUps: false,
+    last: false,
+    history: [],
+    answer: 'x',
+  }
+  const summary = {
+    kind: 'summary',
+    role: 'IB',
+    answers: [{ q: 'x', score: 9, takeaway: '', delivery: 'fail' }],
+  }
+  const coordinator = (setup: object) => ({
+    kind: 'coordinator',
+    message: 'm',
+    answering: null,
+    role: 'IB',
+    setup,
+    roles: ['IB'],
+    topics: [],
+    lists: { 'needs-work': 0, starred: 0, 'not-tried': 0 },
+    history: [],
+  })
+  const ok = [
+    { ...answer, format: 'coffee-chat', long: true },
+    { ...answer, format: 'resume-story' },
+    { ...summary, format: 'coffee-chat' },
+    coordinator({ mix: 'behavioral', format: 'resume-story', from: 'resume-story', count: 1 }),
+  ]
+  for (const body of ok) expect((await interview(request(body))).status).not.toBe(400)
+  for (const bad of [
+    { ...answer, format: 'speed-dating' },
+    { ...answer, long: 'yes' },
+    { ...answer, extra: 1 },
+    { ...summary, answers: [{ q: 'x', score: 9, takeaway: '', delivery: 'meh' }] },
+    coordinator({ format: 'speed-dating' }),
+  ])
+    expect((await interview(request(bad))).status).toBe(400)
 })
 
 test('kill switch and concurrency stop calls, release after completion, and redact logs', async () => {
@@ -204,36 +277,8 @@ test('deadline aborts the underlying transport without retrying', async () => {
   expect(fetch).toHaveBeenCalledTimes(1)
 })
 
-test('streamed voice retains admission until completion or consumer cancellation', async () => {
-  vi.stubEnv('ELEVENLABS_API_KEY', 'synthetic')
-  vi.stubEnv('ELEVENLABS_VOICE_ID', 'synthetic')
-  vi.stubEnv('AI_MAX_INFLIGHT', '1')
-  const cancelled = vi.fn()
-  const fetch = vi.fn().mockImplementation(() =>
-    Promise.resolve(
-      new Response(
-        new ReadableStream({
-          start(controller) {
-            controller.enqueue(new TextEncoder().encode('ID3'))
-          },
-          cancel: cancelled,
-        }),
-      ),
-    ),
-  )
-  vi.stubGlobal('fetch', fetch)
-  const first = await voice(request({ text: 'Hello' }))
-  expect(first.status).toBe(200)
-  expect((await voice(request({ text: 'Hello' }))).status).toBe(503)
-  await first.body!.cancel()
-  expect(cancelled).toHaveBeenCalledTimes(1)
-  const next = await voice(request({ text: 'Hello' }))
-  expect(next.status).toBe(200)
-  await next.body!.cancel()
-})
-
 test('canonical request variants retain their accepted shapes, including optional mock counts', async () => {
-  const { checkDrill, checkInterview, checkSession, checkVoice } = await import('./validation.ts')
+  const { checkDrill, checkInterview, checkSession } = await import('./validation.ts')
   const question = { q: 'Q', a: 'A', keyPoints: ['Point'], note: 'Own note' }
   expect(
     checkDrill({
@@ -301,9 +346,69 @@ test('canonical request variants retain their accepted shapes, including optiona
       files: [{ name: 'n', content: '' }],
     }),
   ).not.toBeNull()
-  expect(checkVoice({ text: 'x'.repeat(3000) })).not.toBeNull() // speak keeps the pre-existing 2,000-character truncation.
-  for (const check of [checkDrill, checkInterview, checkSession, checkVoice]) {
+  for (const check of [checkDrill, checkInterview, checkSession]) {
     for (const value of [null, [], 1, 'text', { kind: '__proto__' }])
       expect(check(value)).toBeNull()
+  }
+})
+
+test('every AI request may carry the student model; a bad one gets 400 and no provider call', async () => {
+  vi.stubEnv('DEEPSEEK_API_KEY', 'synthetic')
+  const fetch = vi
+    .fn()
+    .mockImplementation(() => Response.json({ choices: [{ message: { content: '{}' } }] }))
+  vi.stubGlobal('fetch', fetch)
+  const learner = { role: 'Investment Banking', questions: { drilled: 2 }, recent: [] }
+  const question = chat.question
+  const sessionBody = {
+    lesson: { title: 'T', intro: 'I' },
+    syllabus: [],
+    status: {},
+    current: null,
+    focus: null,
+    history: [],
+    text: '',
+  }
+  const answer = {
+    kind: 'answer',
+    role: 'IB',
+    question,
+    followUps: false,
+    last: false,
+    history: [],
+    answer: 'x',
+  }
+  const cases = [
+    [drill, { ...chat }],
+    [drill, { kind: 'explain', question, history: [] }],
+    [
+      drill,
+      {
+        kind: 'attempt',
+        question,
+        attempt: 1,
+        final: false,
+        helped: false,
+        history: [],
+        answer: 'x',
+      },
+    ],
+    [session, sessionBody],
+    [interview, answer],
+    [interview, { kind: 'summary', role: 'IB', answers: [] }],
+  ] as const
+  for (const [post, body] of cases) {
+    const before = fetch.mock.calls.length
+    expect((await post(request({ ...body, learner }))).status).not.toBe(400)
+    expect(fetch.mock.calls.length).toBeGreaterThan(before)
+    const calls = fetch.mock.calls.length
+    for (const bad of [
+      [],
+      'x',
+      { notes: 'x'.repeat(9000) },
+      { a: { b: { c: { d: { e: { f: 1 } } } } } },
+    ])
+      expect((await post(request({ ...body, learner: bad }))).status).toBe(400)
+    expect(fetch.mock.calls.length).toBe(calls)
   }
 })

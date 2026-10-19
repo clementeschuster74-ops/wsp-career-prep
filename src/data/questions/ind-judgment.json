@@ -84,27 +84,6 @@
     "difficulty": "medium"
   },
   {
-    "id": "ind-judgment-005",
-    "number": "IND-76",
-    "lesson": "ind-dj-1",
-    "q": "The acquirer's stock falls sharply when a deal is announced. What does that tell you?",
-    "a": "It usually means investors think the buyer is overpaying or doubt the synergies, and the drop roughly reflects the value they expect to transfer to the target's shareholders. It can also reflect concerns about higher leverage, dilution from issuing stock, integration risk, or a strategic shift investors don't like. A small drop can be normal, since acquirers often trade down on announcement, but a large one is a sign the market disagrees with management's case.",
-    "keyPoints": [
-      "Market thinks buyer overpaid or doubts synergies",
-      "Drop ≈ value expected to transfer to target holders",
-      "Could also reflect leverage, dilution, integration, strategy concerns",
-      "Small drop is normal; large drop means market disagrees"
-    ],
-    "framework": [
-      "Lead with the most likely reading: investors think the buyer overpaid or doubt the synergies.",
-      "Explain that the drop roughly equals the value expected to move to the target's holders.",
-      "List the other possible causes: leverage, dilution, integration risk, strategy.",
-      "Close by separating a normal small dip from a large drop."
-    ],
-    "coachTip": "Frame the price drop as the market's estimate of value transferred to the seller. That turns a stock move into a valuation statement, which is what interviewers want to hear.",
-    "difficulty": "medium"
-  },
-  {
     "id": "ind-judgment-006",
     "number": "IND-15",
     "lesson": "ind-dj-1",
@@ -124,27 +103,6 @@
     ],
     "coachTip": "Group the risks by when they hit: price at signing, regulators and financing before close, integration after. A sorted list sounds like judgment; an unsorted one sounds memorized.",
     "difficulty": "easy"
-  },
-  {
-    "id": "ind-judgment-007",
-    "number": "IND-77",
-    "lesson": "ind-dj-1",
-    "q": "As a seller, would you rather be paid in cash or stock?",
-    "a": "Cash gives certainty: the seller locks in value and bears no risk on how the combined company performs. Stock lets the seller share in synergies and future upside, and it can defer taxes in some structures, but the seller then takes on the buyer's risk, including integration risk. Generally, a seller who believes the buyer's shares are fairly valued or cheap and the combination is strong may prefer stock; otherwise cash is safer.",
-    "keyPoints": [
-      "Cash: certainty, no exposure to combined company",
-      "Stock: shares synergies and upside, possible tax deferral",
-      "Stock means taking the buyer's risk, incl. integration",
-      "Prefer stock only if buyer shares look fair or cheap"
-    ],
-    "framework": [
-      "Give the case for cash: certainty and no exposure to the combined company.",
-      "Give the case for stock: a share of synergies and upside, plus possible tax deferral.",
-      "Name the cost of stock: the seller takes on the buyer's risk.",
-      "Close with when you'd take stock: buyer shares look fair or cheap and the combination is strong."
-    ],
-    "coachTip": "Don't stop at \"it depends.\" Finish with the condition that decides it: take stock only if you believe the buyer's shares are fairly valued and the deal works.",
-    "difficulty": "medium"
   },
   {
     "id": "ind-judgment-008",
@@ -336,27 +294,6 @@
     "difficulty": "easy"
   },
   {
-    "id": "ind-judgment-018",
-    "number": "IND-187",
-    "lesson": "ind-dj-1",
-    "q": "How would you estimate the value of synergies in a deal?",
-    "a": "Estimate the annual run-rate synergies, typically starting with cost savings from specific sources like headcount, facilities, and procurement. Phase them in over the realistic time it takes to achieve them, subtract one-time integration costs, and apply taxes. Then discount the resulting cash flows or capitalize the run-rate after-tax synergies at a multiple. Revenue synergies should be haircut heavily. The result is what the buyer could theoretically afford to pay above standalone value.",
-    "keyPoints": [
-      "Estimate run-rate synergies from specific sources",
-      "Phase in realistically; subtract one-time integration costs; tax-effect",
-      "Discount cash flows or capitalize run-rate at a multiple",
-      "Watch out: haircut revenue synergies heavily"
-    ],
-    "framework": [
-      "Start with run-rate synergies from specific cost sources.",
-      "Phase them in, subtract one-time integration costs and tax-effect them.",
-      "Value them by discounting or capitalizing the run-rate at a multiple.",
-      "Close with the haircut on revenue synergies and what the result means for price."
-    ],
-    "coachTip": "Don't stop at the run-rate number. Phasing, integration costs and taxes are what turn a press-release figure into something a buyer can actually pay for.",
-    "difficulty": "hard"
-  },
-  {
     "id": "ind-judgment-019",
     "number": "IND-151",
     "lesson": "ind-dj-1",
@@ -396,7 +333,9 @@
       "Close with capital intensity and cyclicality, since they decide free cash flow."
     ],
     "coachTip": "Ending on free cash flow ties the business model back to value. Interviewers want to see each step feeding into how much cash the business generates over time.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": ["How do you analyze a company's business model?"],
+    "aliases": ["MKT-214"]
   },
   {
     "id": "ind-judgment-021",
@@ -416,7 +355,9 @@
       "Close with what a moat does: keeps returns above the cost of capital for a long time."
     ],
     "coachTip": "Name a real company for at least two moat types. Examples make the categories stick and show you can spot a moat in a business you'd actually analyze.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": ["What is an economic moat? Give some examples."],
+    "aliases": ["MKT-99"]
   },
   {
     "id": "ind-judgment-022",
@@ -603,7 +544,9 @@
       "Close with what you'd check: contract length, relationship history, how essential the product is."
     ],
     "coachTip": "Mention bargaining power, not just the risk of losing the customer. A large customer can squeeze margins even if it never leaves.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": ["How would you think about customer concentration when evaluating a target?"],
+    "aliases": ["LBO-115"]
   },
   {
     "id": "ind-judgment-031",
@@ -811,27 +754,6 @@
       "Close with when a private equity firm is the natural buyer."
     ],
     "coachTip": "Pair value creation with ability to pay. The buyer with the best synergies doesn't matter if it can't finance the price.",
-    "difficulty": "easy"
-  },
-  {
-    "id": "ind-judgment-041",
-    "number": "IND-20",
-    "lesson": "ind-dj-3",
-    "q": "Who can usually pay more for a company, a strategic buyer or a financial buyer?",
-    "a": "A strategic buyer can usually pay more because it can capture synergies, such as cost savings and revenue gains, that a financial buyer can't. Strategic buyers also often have a lower cost of capital and a longer holding horizon. A financial sponsor's price is constrained by the returns it needs to hit given leverage and exit assumptions. That said, sponsors can win when they own a similar platform company, when debt is cheap, or when strategic buyers are constrained.",
-    "keyPoints": [
-      "Strategic usually pays more: captures synergies",
-      "Often lower cost of capital, longer horizon",
-      "Sponsor price capped by required returns, leverage, exit",
-      "Sponsors win with a platform company, cheap debt, or constrained strategics"
-    ],
-    "framework": [
-      "Answer: usually the strategic buyer.",
-      "Give the reasons: synergies, often a lower cost of capital, a longer horizon.",
-      "Explain what caps the sponsor: required returns given leverage and exit.",
-      "Close with when sponsors win."
-    ],
-    "coachTip": "Don't stop at \"strategics have synergies.\" Naming when a sponsor can win, like owning a platform company or cheap debt, shows you know the rule's limits.",
     "difficulty": "easy"
   },
   {
@@ -1494,21 +1416,6 @@
       "Close with what the size tells you about each side's view of closing risk."
     ],
     "coachTip": "Explain what the fee size signals. A large reverse termination fee tells you the seller was worried about regulatory or financing risk.",
-    "difficulty": "hard"
-  },
-  {
-    "id": "ind-judgment-074",
-    "number": "IND-195",
-    "lesson": "ind-dj-4",
-    "q": "What is a go-shop provision?",
-    "a": "A go-shop allows a target that has signed a merger agreement to actively solicit competing offers for a limited period after signing, usually around 30 to 45 days. It's common when the target signed without running a full auction, such as in many private equity take-privates, and it helps the board satisfy its duty to get the best price. If a better bidder emerges during the go-shop, the target usually pays a reduced breakup fee to the original buyer.",
-    "keyPoints": [
-      "Target solicits competing offers after signing",
-      "Limited window, usually ~30–45 days",
-      "Common in take-privates without a full auction; board duty to get best price",
-      "Reduced breakup fee if a better bidder emerges"
-    ],
-    "coachTip": "Explain why it exists: when a target signs without a full auction, the go-shop helps the board show it sought the best price. That reason is what separates understanding from a definition.",
     "difficulty": "hard"
   },
   {

@@ -1,7 +1,9 @@
 import { ArrowRight, ChevronRight, Minus, Plus, X } from 'lucide-react'
+import { bandLabel } from '@/data/questionMeta'
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, useState } from 'react'
 import { outOf10, scoreAnswer, verdictOf } from '@/data/drill'
 import {
+  answerSeconds,
   average,
   INTERVIEWERS,
   nextQuestion,
@@ -23,6 +25,7 @@ import {
   type MockInterview,
 } from '@/data/progress'
 import { questionByNumber } from '@/data/questionIndex'
+import { MOCK_NAME, PASS, mockKindOf, mockResult } from '@/data/behavioral'
 import type { Role } from '@/data/curriculum'
 import { aiInterviewAnswer, aiInterviewFollowUp, aiInterviewSummary } from '@/lib/interviewAI'
 import { useSpeech } from '@/lib/speech'
@@ -77,6 +80,17 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
   const answered = m.rounds[round].answers.length
   const between = !m.current && answered >= perRound && round < rounds - 1
 
+  // The answer clock counts from when the question was asked, or from when the student came back
+  // to the screen, whichever is later: time spent elsewhere isn't time spent answering.
+  const limit = answerSeconds(setup)
+  const [since, setSince] = useState(() => Date.now())
+  const [seen, setSeen] = useState(active)
+  if (seen !== active) {
+    setSeen(active)
+    if (active) setSince(Date.now())
+  }
+  const askedAt = Math.max(m.current?.at ?? since, since)
+
   const [draft, setDraft] = useComposerDraft(`mock:${m.id}`)
   const [busy, setBusy] = useState(false)
   const speech = useSpeech()
@@ -111,7 +125,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
   const pauseMode = useEffectEvent(() => {
     live.onEndVoice()
     if (speech.listening) setDraft(speech.transcript)
-    speech.stop()
+    void speech.stop() // its last words still land in the draft (rememberDictation)
   })
   useLayoutEffect(() => {
     activeRef.current = active
@@ -146,7 +160,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
     const r = next.rounds.length - 1
     const q = nextQuestion(next, role, lists)
     if (q && next.rounds[r].answers.length < perRound) {
-      next.current = { number: q.question.number, asked: q.asked, followUp: false }
+      next.current = { number: q.question.number, asked: q.asked, followUp: false, at: Date.now() }
       next.rounds[r].turns.push({
         from: 'coach',
         text: closing ? `${closing} ${q.asked}` : q.asked,
@@ -166,7 +180,13 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
     const summary = answers.length
       ? await aiInterviewSummary(
           role,
-          answers.map((a) => ({ q: a.asked, score: a.score, takeaway: a.takeaway })),
+          answers.map((a) => ({
+            q: a.asked,
+            score: a.score,
+            takeaway: a.takeaway,
+            delivery: a.delivery,
+          })),
+          setup.format,
         )
       : null
     if (valid()) save({ ...mockById(next.id)!, done: true, summary: summary ?? undefined })
@@ -176,7 +196,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
     const text = (said ?? (dictating ? speech.transcript : draft)).trim()
     if (!activeRef.current || !text || busyRef.current || !m.current) return
     busyRef.current = true
-    speech.stop()
+    speech.abort()
     setDraft('')
     speech.setTranscript('')
     const x = questionByNumber(m.current.number)!
@@ -196,11 +216,18 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
       if (m.current.followUp) {
         // The follow-up answer counts too: the question is scored on both answers together, and
         // only ever goes up.
-        const ai = await aiInterviewFollowUp(role, x, { last, history, answer: text }, valid)
+        const ai = await aiInterviewFollowUp(
+          role,
+          x,
+          { last, history, answer: text, format: setup.format },
+          valid,
+        )
         if (!valid()) return
         const prior = r.answers.at(-1)!
-        if (ai && ai.results.length === must.length && outOf10(ai.results) > prior.score) {
-          prior.score = outOf10(ai.results)
+        // The first answer's delivery still caps the question
+        const rescored = ai && outOf10(ai.results, false, prior.delivery)
+        if (ai && ai.results.length === must.length && rescored! > prior.score) {
+          prior.score = rescored!
           prior.takeaway = ai.takeaway
           recordDrill(
             x.id,
@@ -208,6 +235,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
               verdict: verdictOf(ai.results.map((result) => ({ result }))),
               points: ai.results,
               takeaway: ai.takeaway || undefined,
+              delivery: prior.delivery,
             },
             m.current.asked,
           )
@@ -218,16 +246,32 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
           ai?.reply || (last ? 'Great, that’s everything I had.' : 'Okay.'),
         )
       }
+      // The interviewer presses with follow-ups at Advanced, and at Adaptive once past the easy
+      // questions; the resume walkthrough always gets one.
       const followUps =
         setup.difficulty === 'advanced' ||
-        (setup.difficulty === 'adaptive' && next.target === 'hard')
-      const ai = await aiInterviewAnswer(role, x, { followUps, last, history, answer: text }, valid)
+        (setup.difficulty === 'adaptive' && next.target !== 'easy') ||
+        setup.format === 'resume-story'
+      // Ran long: well past the time an answer should take (by the clock when spoken, by length
+      // when typed, at about 150 words a minute).
+      const seconds = (Date.now() - askedAt) / 1000
+      const words = text.split(/\s+/).length
+      const long = view === 'voice' ? seconds > limit * 1.5 : words > (limit / 60) * 150 * 1.4
+      const ai = await aiInterviewAnswer(
+        role,
+        x,
+        { followUps, last, history, answer: text, format: setup.format, ...(long ? { long } : {}) },
+        valid,
+      )
       if (!valid()) return
       const points =
         ai && ai.results.length === must.length
           ? ai.results
           : scoreAnswer(x, text).points.map((p) => p.result)
-      const score = outOf10(points)
+      // Nailed It takes a well-built answer here too, as in drills; a reply without a delivery
+      // verdict still scores on content
+      const delivery = long ? 'fail' : ai?.delivery
+      const score = outOf10(points, false, delivery)
       // Saved like a drill, so scores, coverage and weak spots update
       recordDrill(
         x.id,
@@ -235,6 +279,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
           verdict: verdictOf(points.map((result) => ({ result }))),
           points,
           takeaway: ai?.takeaway || undefined,
+          delivery,
         },
         m.current.asked,
       )
@@ -243,9 +288,10 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
         asked: m.current.asked,
         score,
         takeaway: ai?.takeaway ?? '',
+        ...(delivery ? { delivery } : {}),
       })
       if (ai?.follow_up) {
-        next.current = { ...m.current, followUp: true }
+        next.current = { ...m.current, followUp: true, at: Date.now() }
         r.turns.push({ from: 'coach', text: ai.follow_up })
         return save(next)
       }
@@ -269,7 +315,8 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
     const q = nextQuestion(next, role, lists)
     const opening = roundOpening(next, next.rounds.length - 1)
     next.rounds.at(-1)!.turns.push({ from: 'coach', text: q ? `${opening} ${q.asked}` : opening })
-    if (q) next.current = { number: q.question.number, asked: q.asked, followUp: false }
+    if (q)
+      next.current = { number: q.question.number, asked: q.asked, followUp: false, at: Date.now() }
     save(next)
   }
 
@@ -277,7 +324,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
     if (!activeRef.current || busyRef.current) return
     busyRef.current = true
     setBusy(true)
-    speech.stop()
+    speech.abort()
     try {
       await finish(structuredClone(m))
     } finally {
@@ -293,6 +340,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
     <div className="mock-stage mx-auto flex min-h-0 max-w-[820px] flex-col pt-3">
       <Breadcrumb mode="mock" current={setupLine(setup)}>
         <div className="ml-auto flex shrink-0 items-center gap-1">
+          {m.current && !busy && active && <AnswerClock since={askedAt} limit={limit} />}
           <span className="mr-2 text-[12.5px] text-muted tabular-nums">
             {rounds > 1 && `Round ${round + 1} of ${rounds} · `}
             {Math.min(done + (m.current && !m.current.followUp ? 1 : 0), total)} of {total}
@@ -302,7 +350,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
             onClick={end}
             disabled={busy}
             aria-label="End interview"
-            className="flex h-10 items-center gap-1.5 rounded-lg px-3 text-[13px] text-muted hover:bg-row hover:text-ink-strong"
+            className="touch-target flex h-10 items-center gap-1.5 rounded-lg px-3 text-[13px] text-muted hover:bg-row hover:text-ink-strong"
           >
             <X className="size-4" strokeWidth={1.75} aria-hidden="true" />
             {/* Just "End" on small phones, leaving room for the interview's name */}
@@ -323,11 +371,18 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
       ) : (
         <>
           {view === 'voice' ? (
-            <LiveVoiceView fit voice={live.voice} snapshot={live.snapshot} line={lastCoach} />
+            <LiveVoiceView
+              fit
+              speaker="Interviewer"
+              voice={live.voice}
+              snapshot={live.snapshot}
+              line={lastCoach}
+            />
           ) : (
             <section
               ref={transcriptRef}
               aria-label="Interview"
+              aria-live="polite"
               className="mock-transcript min-h-0 flex-1 space-y-5 overflow-y-auto pt-6 pb-6"
             >
               {round === 0 && m.setupTurns && (
@@ -370,7 +425,11 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
               label="Your answer"
               placeholder="Answer the interviewer"
               value={dictating ? speech.transcript : draft}
-              onChange={setDraft}
+              onChange={(value) => {
+                // Cancel puts the draft back: words still on their way must not overwrite it.
+                if (speech.listening) speech.abort()
+                setDraft(value)
+              }}
               onSend={() => {
                 if (!live.voiceActive) return void send()
                 live.send(draft.trim())
@@ -379,6 +438,7 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
               busy={busy}
               disabled={!active}
               dictating={dictating}
+              transcribing={speech.transcribing}
               error={live.status || (view === 'chat' ? speech.error : null)}
               voiceActive={live.voiceActive}
               voiceMicOff={live.voiceMicOff}
@@ -386,17 +446,12 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
               onMuteVoice={live.onMuteVoice}
               onEndVoice={live.onEndVoice}
               onVoice={() => {
-                if (dictating) {
-                  speech.stop()
-                  setDraft(speech.transcript)
-                }
+                if (dictating) void speech.stop().then(setDraft)
                 live.start(lastCoach)
               }}
               onDictate={() => {
-                if (dictating) {
-                  speech.stop()
-                  setDraft(speech.transcript)
-                } else speech.start(draft)
+                if (dictating) void speech.stop().then(setDraft)
+                else speech.start(draft)
               }}
               actions={[]}
               mode={<ModeLabel mode="mock" />}
@@ -405,6 +460,35 @@ function Running({ m, active }: { m: MockInterview; active: boolean }) {
         </>
       )}
     </div>
+  )
+}
+
+// How long this answer has taken against how long it should: grey, amber past three quarters, red
+// past the limit, where the interviewer cuts in.
+function AnswerClock({ since, limit }: { since: number; limit: number }) {
+  const [now, setNow] = useState(() => Date.now())
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000)
+    return () => clearInterval(t)
+  }, [])
+  const elapsed = Math.max(0, Math.round((now - since) / 1000))
+  const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+  return (
+    <span
+      role="timer"
+      aria-label="Time on this answer"
+      title={`Aim for about ${limit % 60 ? `${limit} seconds` : `${limit / 60} minutes`}`}
+      className={cn(
+        'mr-3 text-[12.5px] font-medium tabular-nums',
+        elapsed > limit
+          ? 'text-level-hard'
+          : elapsed > limit * 0.75
+            ? 'text-level-medium'
+            : 'text-muted',
+      )}
+    >
+      {clock(elapsed)} / {clock(limit)}
+    </span>
   )
 }
 
@@ -468,6 +552,18 @@ function Results({ m, onNew }: { m: MockInterview; onNew: () => void }) {
   const answers = m.rounds.flatMap((r) => r.answers)
   const avg = average(answers.map((a) => a.score))
   const setup = m.setup as MockSetup
+  // The three kinds that count toward Ready say whether this one passed, and if not, why.
+  const kind = mockKindOf(m)
+  const result = kind && mockResult(m.role as Role, m)
+  const verdict =
+    result &&
+    (result.passed
+      ? `Passed: this counts as ${MOCK_NAME[kind].toLowerCase()} passed.`
+      : result.answers < PASS.min
+        ? `Not passed: too short. A pass needs at least ${PASS.min} answers.`
+        : result.shakyAlways
+          ? `Not passed: ${result.shakyAlways} always-asked ${result.shakyAlways === 1 ? 'question' : 'questions'} came back Shaky.`
+          : `Not passed: ${result.good} of ${result.answers} answers at Almost There or better; a pass needs ${Math.ceil(PASS.share * result.answers)}.`)
   return (
     <div className="mx-auto max-w-[820px] pt-3 pb-16">
       <Breadcrumb mode="mock" current="Results" />
@@ -493,6 +589,7 @@ function Results({ m, onNew }: { m: MockInterview; onNew: () => void }) {
                 .join(' · ')}`}
           </p>
         </div>
+        {verdict && <p className="mt-2 text-[14px] font-medium text-ink-strong">{verdict}</p>}
         {m.summary ? (
           <>
             <p className="mt-4 text-[14.5px] leading-[1.6] text-ink-strong">{m.summary.overall}</p>
@@ -502,9 +599,11 @@ function Results({ m, onNew }: { m: MockInterview; onNew: () => void }) {
             </div>
           </>
         ) : (
-          answers.length === 0 && (
-            <p className="mt-3 text-[13px] text-card-body">No questions were answered.</p>
-          )
+          <p className="mt-3 text-[13px] text-card-body">
+            {answers.length === 0
+              ? 'No questions were answered.'
+              : 'The written assessment isn’t here: the AI couldn’t be reached when the interview ended.'}
+          </p>
         )}
       </section>
 
@@ -521,14 +620,14 @@ function Results({ m, onNew }: { m: MockInterview; onNew: () => void }) {
                   onClick={() => navigate(`${PAGE_PATH['question-bank']}/${a.number}`)}
                   className="-mx-2 flex w-[calc(100%+16px)] items-start gap-4 rounded-lg px-2 py-3 text-left hover:bg-row"
                 >
-                  <span className="w-14 shrink-0 pt-px text-[14px] font-semibold text-ink-strong tabular-nums">
-                    {outOf(a.score)}
+                  <span className="w-24 shrink-0 pt-px text-[14px] font-semibold text-ink-strong">
+                    {bandLabel(a.score)}
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-[14px] text-ink">{a.asked}</span>
-                    {a.takeaway && (
+                    {(a.takeaway || a.delivery === 'fail') && (
                       <span className="mt-0.5 block text-[12.5px] text-card-body">
-                        {a.takeaway}
+                        {a.takeaway || 'Poorly built: lead with the answer and keep it tight.'}
                       </span>
                     )}
                   </span>

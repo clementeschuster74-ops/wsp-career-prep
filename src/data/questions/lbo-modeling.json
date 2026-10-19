@@ -163,27 +163,6 @@
     "difficulty": "medium"
   },
   {
-    "id": "lbo-modeling-009",
-    "number": "LBO-10",
-    "lesson": "lbo-m-1",
-    "q": "What is a cash sweep?",
-    "a": "A cash sweep uses excess free cash flow, beyond what's needed for operations, mandatory amortization, and a minimum cash balance, to repay debt early. Many loan agreements require a sweep of a percentage of excess cash flow, often 50-75%, stepping down as leverage falls. In a model, the sweep is usually applied to the most senior prepayable debt first. It accelerates deleveraging, reduces interest expense, and boosts equity value.",
-    "keyPoints": [
-      "Excess FCF used to repay debt early",
-      "After operations, mandatory amortization, and minimum cash",
-      "Often 50–75% of excess cash flow, stepping down with leverage",
-      "Applied to most senior prepayable debt first; boosts equity value"
-    ],
-    "framework": [
-      "Define it: excess free cash flow used to repay debt early.",
-      "Say what comes first: operations, mandatory amortization and minimum cash.",
-      "Give the terms: often 50 to 75% of excess cash flow, stepping down with leverage.",
-      "Close with where it goes and why it matters: senior prepayable debt first, boosting equity value."
-    ],
-    "coachTip": "Say what \"excess\" means: cash left after operations, mandatory amortization and minimum cash. Precision on that order shows you could build it in a model.",
-    "difficulty": "easy"
-  },
-  {
     "id": "lbo-modeling-010",
     "number": "LBO-66",
     "lesson": "lbo-m-1",
@@ -205,21 +184,6 @@
     "difficulty": "medium"
   },
   {
-    "id": "lbo-modeling-011",
-    "number": "LBO-41",
-    "lesson": "lbo-m-1",
-    "q": "What's the difference between mandatory amortization and optional repayment?",
-    "a": "Mandatory amortization is the principal the company is contractually required to repay each period, such as 1% per year on a Term Loan B or a larger percentage on a Term Loan A. Optional repayment, or prepayment, is additional principal repaid with excess cash, either voluntarily or through a required cash sweep. Mandatory payments come first in the model, and optional repayments use whatever cash is left after minimum cash requirements.",
-    "keyPoints": [
-      "Mandatory: contractual principal, e.g. 1% per year on a TLB",
-      "TLA amortizes at a larger percentage",
-      "Optional: extra paydown from excess cash, voluntary or sweep",
-      "Mandatory comes first; optional uses cash above the minimum"
-    ],
-    "coachTip": "Give a concrete example, like 1% a year on a Term Loan B, and say mandatory comes first in the model. The ordering is what makes the distinction matter.",
-    "difficulty": "easy"
-  },
-  {
     "id": "lbo-modeling-012",
     "number": "LBO-67",
     "lesson": "lbo-m-1",
@@ -237,62 +201,6 @@
       "Give the two fixes: iterative calculation with a circuit breaker, or beginning balances."
     ],
     "coachTip": "Trace the loop out loud in one sentence. Then mention the circuit breaker, which shows you've actually dealt with a broken circular model in Excel.",
-    "difficulty": "medium"
-  },
-  {
-    "id": "lbo-modeling-013",
-    "number": "LBO-132",
-    "lesson": "lbo-m-1",
-    "q": "What's the trade-off between calculating interest on beginning versus average debt balances?",
-    "a": "Average balances are more accurate because debt is repaid throughout the year, so interest on the beginning balance overstates interest when debt is being paid down. But average balances create a circular reference, since interest depends on repayments that depend on cash flow after interest. Beginning balances avoid the circularity and keep the model more stable, at the cost of slightly understating returns. The difference is usually small, so many quick models use beginning balances.",
-    "keyPoints": [
-      "Average balance is more accurate as debt is repaid during the year",
-      "Average creates a circular reference",
-      "Beginning balance avoids circularity and keeps the model stable",
-      "Beginning overstates interest and slightly understates returns; difference small"
-    ],
-    "framework": [
-      "Explain the accuracy argument for average balances: debt is repaid during the year.",
-      "Explain the cost: average balances create a circular reference.",
-      "Close with beginning balances: stable, slightly understates returns, and the difference is usually small."
-    ],
-    "coachTip": "Say which way the error goes: beginning balances overstate interest and slightly understate returns. Knowing the direction of the error is what separates a strong answer.",
-    "difficulty": "medium"
-  },
-  {
-    "id": "lbo-modeling-014",
-    "number": "LBO-68",
-    "lesson": "lbo-m-1",
-    "q": "How does the revolver work in an LBO model?",
-    "a": "The revolver acts as a liquidity backstop. If cash generated in a period isn't enough to cover mandatory debt payments while maintaining the minimum cash balance, the model draws on the revolver for the shortfall, up to its committed capacity. When excess cash is available, the revolver is typically repaid first, since it's the most senior and flexible facility. The model also charges interest on drawn balances and a commitment fee on the undrawn portion.",
-    "keyPoints": [
-      "Liquidity backstop for cash shortfalls",
-      "Drawn to cover mandatory payments while keeping minimum cash, up to capacity",
-      "Repaid first when excess cash is available",
-      "Interest on drawn balance plus commitment fee on undrawn"
-    ],
-    "framework": [
-      "Define its role: a liquidity backstop.",
-      "Explain draws: it covers shortfalls in mandatory payments while keeping minimum cash, up to capacity.",
-      "Explain repayment: it's repaid first when excess cash is available.",
-      "Close with the costs: interest on drawn amounts, a commitment fee on undrawn."
-    ],
-    "coachTip": "Describe it as an automatic balancing tool: it draws when cash falls short and is repaid first when cash is available. That framing shows how it actually behaves in the model.",
-    "difficulty": "medium"
-  },
-  {
-    "id": "lbo-modeling-015",
-    "number": "LBO-69",
-    "lesson": "lbo-m-1",
-    "q": "Why do LBO models include a minimum cash balance?",
-    "a": "A company needs a certain amount of cash on hand to run the business, pay suppliers and payroll, and handle timing mismatches. The minimum cash balance ensures the model doesn't sweep every dollar to debt repayment and leave the company with no operating cash. It's typically set as a fixed amount or a percentage of revenue. Raising the minimum cash reduces cash available for debt paydown, which slightly lowers returns.",
-    "keyPoints": [
-      "Company needs operating cash for suppliers, payroll, timing gaps",
-      "Stops the model from sweeping every dollar to debt",
-      "Set as a fixed amount or % of revenue",
-      "Higher minimum cash means less paydown, slightly lower returns"
-    ],
-    "coachTip": "Give the practical reason first: the business needs cash for payroll and suppliers. Then note the model cost: a higher minimum means less paydown and slightly lower returns.",
     "difficulty": "medium"
   },
   {
@@ -356,48 +264,6 @@
     ],
     "coachTip": "Cover the assumed-debt case. Saying it isn't a use but still counts toward the effective price shows you understand that enterprise value includes it either way.",
     "difficulty": "easy"
-  },
-  {
-    "id": "lbo-modeling-019",
-    "number": "LBO-70",
-    "lesson": "lbo-m-1",
-    "q": "What does it mean when a deal is structured on a cash-free, debt-free basis?",
-    "a": "It means the buyer pays an agreed enterprise value, and the seller keeps any cash but is responsible for repaying all debt at closing. The equity purchase price is then enterprise value minus debt plus cash, usually adjusted for a normalized working capital target. In the model, the uses show enterprise value, and the target's existing cash isn't a source. It simplifies negotiations because the parties agree on EV and let the balance sheet adjustments follow.",
-    "keyPoints": [
-      "Buyer pays an agreed enterprise value",
-      "Seller keeps cash and repays all debt at close",
-      "Equity price = EV − debt + cash, adjusted to a NWC target",
-      "In the model, target's cash isn't a source"
-    ],
-    "framework": [
-      "Define it: the buyer pays an agreed enterprise value.",
-      "Explain the mechanics: the seller keeps cash and repays all debt at close.",
-      "Give the equity price: EV minus debt plus cash, adjusted to a working capital target.",
-      "Close with the model effect: the target's cash isn't a source."
-    ],
-    "coachTip": "Give the equity bridge, EV minus debt plus cash, and mention the working capital target. That adjustment is the detail people who have seen a purchase agreement include.",
-    "difficulty": "medium"
-  },
-  {
-    "id": "lbo-modeling-020",
-    "number": "LBO-71",
-    "lesson": "lbo-m-1",
-    "q": "How does PIK interest flow through the three statements in an LBO model?",
-    "a": "PIK interest is recorded as interest expense on the income statement, reducing pre-tax income and, if deductible, taxes. Because it isn't paid in cash, it's added back as a non-cash item on the cash flow statement. On the balance sheet, the PIK debt balance increases by the accrued interest. So PIK debt preserves cash for other repayment but grows the amount owed at exit, reducing exit equity value.",
-    "keyPoints": [
-      "IS: recorded as interest expense, lowers pre-tax income and taxes",
-      "CFS: added back as non-cash",
-      "BS: PIK debt balance grows by the accrued interest",
-      "Preserves cash but increases debt at exit, lowering exit equity"
-    ],
-    "framework": [
-      "Income statement: recorded as interest expense, lowering pre-tax income and taxes if deductible.",
-      "Cash flow statement: added back as non-cash.",
-      "Balance sheet: the PIK debt balance grows by the accrued interest.",
-      "Close with the trade-off: cash preserved now, more debt at exit."
-    ],
-    "coachTip": "Finish with the exit effect. PIK saves cash today, but the debt balance grows and comes straight out of the equity value at exit.",
-    "difficulty": "medium"
   },
   {
     "id": "lbo-modeling-021",
@@ -500,27 +366,6 @@
       "Equity: eliminate old equity, add sponsor and rollover equity, deduct expensed fees, then confirm it balances."
     ],
     "coachTip": "Go section by section and end by checking that it balances. Covering both goodwill steps and the expensed fees hitting equity is what shows you've built one.",
-    "difficulty": "hard"
-  },
-  {
-    "id": "lbo-modeling-026",
-    "number": "LBO-162",
-    "lesson": "lbo-m-1",
-    "q": "Why does writing up assets in an LBO create a deferred tax liability?",
-    "a": "In a typical stock purchase, assets are written up to fair value for book purposes but their tax basis stays the same. The higher book basis means higher book depreciation and amortization than for taxes, so book taxes are lower than cash taxes going forward. A deferred tax liability equal to the write-up times the tax rate captures that difference and unwinds over the assets' lives. In an asset deal or certain elections, the tax basis steps up too, so there's no DTL and the buyer gets real tax savings.",
-    "keyPoints": [
-      "Stock deal: book basis written up, tax basis unchanged",
-      "Book D&A exceeds tax D&A, so book taxes < cash taxes",
-      "DTL = write-up × tax rate, unwinds over asset lives",
-      "Asset deal or step-up election: no DTL, real tax savings"
-    ],
-    "framework": [
-      "Set up the stock deal: book basis is written up, tax basis stays the same.",
-      "Explain the mismatch: higher book D&A means book taxes are lower than cash taxes.",
-      "Give the DTL: write-up times the tax rate, unwinding over the assets' lives.",
-      "Close with the exception: an asset deal or step-up election creates no DTL."
-    ],
-    "coachTip": "Lead with the mismatch between book and tax basis. Once you say the tax basis doesn't change, the DTL follows, and the asset-deal contrast proves you understand why.",
     "difficulty": "hard"
   },
   {
@@ -911,7 +756,9 @@
       "Close with how sponsors use it: comparing deals against a target, often 20 to 25%."
     ],
     "coachTip": "Translate the textbook definition into plain terms: the annualized return on the equity invested. Then give the typical LBO target so it's grounded.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": ["What is IRR?"],
+    "aliases": ["VAL-5"]
   },
   {
     "id": "lbo-modeling-046",
@@ -1101,7 +948,9 @@
       "Close with the purpose: find what the deal depends on, with the investment committee focused on downside ranges."
     ],
     "coachTip": "Name the pairs, not just the variables. Entry versus exit multiple is the table everyone expects first, and ending on downside ranges shows you know how the tables get used.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": ["What sensitivities would you show in an LBO model?"],
+    "aliases": ["FM-34"]
   },
   {
     "id": "lbo-modeling-056",

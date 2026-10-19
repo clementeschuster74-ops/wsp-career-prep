@@ -272,26 +272,6 @@
     "difficulty": "easy"
   },
   {
-    "id": "cm-equity-014",
-    "number": "MKT-199",
-    "lesson": "cm-e-1",
-    "q": "What's the difference between primary and secondary shares in a private funding round?",
-    "a": "Primary shares are newly issued by the company, so the cash goes to the company's balance sheet and existing holders are diluted. Secondary shares are existing shares bought from current holders like founders, employees or early investors, so the cash goes to the sellers and the company's share count doesn't change. Later-stage and growth rounds often mix both, giving the company growth capital while providing liquidity to early holders.",
-    "keyPoints": [
-      "Primary: new shares, cash to the company, dilutes holders",
-      "Secondary: existing shares bought from holders, cash to sellers",
-      "Secondary doesn't change the share count",
-      "Later rounds often mix both: growth capital plus liquidity"
-    ],
-    "framework": [
-      "Define primary: new shares, cash to the company, existing holders diluted.",
-      "Define secondary: existing shares bought from holders, cash to the sellers.",
-      "Close with why later rounds mix both."
-    ],
-    "coachTip": "Follow the cash: primary money goes to the company, secondary money goes to the sellers. That one distinction explains dilution and share count too.",
-    "difficulty": "easy"
-  },
-  {
     "id": "cm-equity-015",
     "number": "MKT-329",
     "lesson": "cm-e-1",
@@ -730,27 +710,6 @@
     "difficulty": "hard"
   },
   {
-    "id": "cm-equity-036",
-    "number": "MKT-251",
-    "lesson": "cm-e-2",
-    "q": "What's the difference between cumulative and non-cumulative dividends on preferred stock?",
-    "a": "Cumulative dividends accrue every year whether or not they're paid, and all unpaid amounts must be paid, typically at exit or before any common distributions. That increases the investor's effective preference over time, like a return hurdle. Non-cumulative dividends are only owed if the board declares them, and unpaid dividends don't carry forward. In venture deals, non-cumulative dividends are standard and rarely paid; cumulative dividends appear more often in later-stage or structured deals.",
-    "keyPoints": [
-      "Cumulative: accrue every year, paid before common, often at exit",
-      "Acts like a return hurdle, growing the effective preference",
-      "Non-cumulative: only owed if declared, no carry-forward",
-      "VC standard is non-cumulative and rarely paid"
-    ],
-    "framework": [
-      "Define cumulative: accrues every year and is paid before common, often at exit.",
-      "Explain the effect: it grows the effective preference like a return hurdle.",
-      "Define non-cumulative: owed only if declared, no carry-forward.",
-      "Close with what is standard in VC versus structured deals."
-    ],
-    "coachTip": "Explain the economic effect of cumulative dividends: they quietly grow the preference over time. Noting non-cumulative is the VC standard shows you know how the market actually works.",
-    "difficulty": "medium"
-  },
-  {
     "id": "cm-equity-037",
     "number": "MKT-334",
     "lesson": "cm-e-2",
@@ -1056,7 +1015,11 @@
       "Close with how investors read the mix."
     ],
     "coachTip": "Go beyond definitions to what investors infer. A large secondary piece can signal insiders cashing out, and primary proceeds need a clear use.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": [
+      "What's the difference between primary and secondary shares in a private funding round?"
+    ],
+    "aliases": ["MKT-199"]
   },
   {
     "id": "cm-equity-052",
@@ -1410,7 +1373,11 @@
       "Close with the drawbacks."
     ],
     "coachTip": "Answer against both alternatives separately: cheaper than debt, less dilutive than equity. That structure directly matches how the question is asked.",
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "variants": [
+      "Why would a company issue a convertible bond rather than straight debt or common equity?"
+    ],
+    "aliases": ["EV-22"]
   },
   {
     "id": "cm-equity-069",
@@ -1431,7 +1398,11 @@
       "Close with when the hit is smaller."
     ],
     "coachTip": "Give the signaling reason; it's the one that shows judgment. Ending with when the drop is smaller, an accretive use or a purely secondary sale, shows you can tell the cases apart.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": [
+      "Why does a company's share price often fall when it announces an equity offering?"
+    ],
+    "aliases": ["EV-72"]
   },
   {
     "id": "cm-equity-070",

@@ -3,7 +3,10 @@ import { useState } from 'react'
 import { testItems } from '@/data/placement'
 import {
   formatDay,
+  itemPath,
+  itemTitle,
   planApplies,
+  planStale,
   planWeek,
   replan,
   usePlanBuilding,
@@ -12,7 +15,6 @@ import {
 } from '@/data/plan'
 import { useProgress, type StudyPlan } from '@/data/progress'
 import { questionByNumber } from '@/data/questionIndex'
-import { findLesson } from '@/data/sessions'
 import { Modal } from '@/components/shared/Modal'
 import { primaryButton, quietButton, secondaryButton } from '@/components/shared/buttons'
 import { daysUntil, useGoals } from '@/lib/goals'
@@ -21,8 +23,8 @@ import { navigate, useLocation } from '@/lib/router'
 import { PAGE_PATH, PLAN_PATH, TEST_PATH } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 
-// The study plan on Progress, under the interview date in This week: the way in to the placement
-// test, then the plan's current week, with the whole plan in a dialog (at /progress?plan).
+// The study plan on Home, under the interview date in This week: the way in to the placement
+// test, then the plan's current week, with the whole plan in a dialog (at /home?plan).
 
 const link =
   'text-left text-ink underline decoration-card-border-hover underline-offset-4 transition-colors hover:decoration-ink'
@@ -38,6 +40,19 @@ export function PlanLine() {
   const plan = planApplies(progress.plan, role, goals.interviewDate) ? progress.plan! : null
   let line: React.ReactNode
   if (building) line = <span role="status">Building your plan…</span>
+  else if (plan && planStale(plan, role))
+    line = (
+      <>
+        <span className="min-w-0 flex-1">Plan out of date</span>
+        <button
+          type="button"
+          onClick={() => replan(role, goals, progress)}
+          className={cn(link, 'shrink-0 text-[12.5px]')}
+        >
+          Rebuild
+        </button>
+      </>
+    )
   else if (plan) {
     const w = planWeek(plan)
     line = (
@@ -102,12 +117,6 @@ function PlanDialog({ plan, onClose }: { plan: StudyPlan; onClose: () => void })
   const now = planWeek(plan)
   const weeks = plan.weeks.map((w, i) => ({ ...w, items: weekItems(plan, i, progress) }))
   const current = weeks[now].items
-  const open = (item: PlanItem) =>
-    navigate(
-      item.kind === 'session'
-        ? `${PAGE_PATH.coaching}/${item.id}`
-        : `${PAGE_PATH['question-bank']}/${item.id}?drill=1`,
-    )
   return (
     <Modal
       label="Your plan"
@@ -168,6 +177,8 @@ function PlanDialog({ plan, onClose }: { plan: StudyPlan; onClose: () => void })
                               `${w.sessions.length} ${w.sessions.length === 1 ? 'session' : 'sessions'}`,
                             w.questions.length &&
                               `${w.questions.length} ${w.questions.length === 1 ? 'question' : 'questions'}`,
+                            w.mocks.length &&
+                              `${w.mocks.length} ${w.mocks.length === 1 ? 'mock' : 'mocks'}`,
                           ]
                             .filter(Boolean)
                             .join(' · ')}
@@ -178,7 +189,7 @@ function PlanDialog({ plan, onClose }: { plan: StudyPlan; onClose: () => void })
                       <ul className="mt-2 ml-[76px] max-[430px]:ml-0">
                         {(all ? current : current.slice(0, VISIBLE)).map((item) => (
                           <li key={item.id}>
-                            <PlanRow item={item} onOpen={() => open(item)} />
+                            <PlanRow item={item} onOpen={() => navigate(itemPath(item))} />
                           </li>
                         ))}
                       </ul>
@@ -225,10 +236,9 @@ function PlanDialog({ plan, onClose }: { plan: StudyPlan; onClose: () => void })
   )
 }
 
-// One item of the week: a study session or a question, ticked once done.
+// One item of the week: a study session, a question or a mock interview, ticked once done.
 function PlanRow({ item, onOpen }: { item: PlanItem; onOpen: () => void }) {
   const x = item.kind === 'question' ? questionByNumber(item.id) : null
-  const title = x ? x.q : `Study: ${findLesson(item.id)?.lesson.title ?? item.id}`
   return (
     <button
       type="button"
@@ -240,7 +250,7 @@ function PlanRow({ item, onOpen }: { item: PlanItem; onOpen: () => void }) {
     >
       {item.done ? (
         <>
-          <Check className="size-3.5 shrink-0 text-meter" strokeWidth={2.5} />
+          <Check className="size-3.5 shrink-0 text-progress" strokeWidth={2.5} />
           <span className="sr-only">Done:</span>
         </>
       ) : (
@@ -260,7 +270,7 @@ function PlanRow({ item, onOpen }: { item: PlanItem; onOpen: () => void }) {
           item.done && 'line-through decoration-card-border-hover',
         )}
       >
-        {title}
+        {itemTitle(item)}
       </span>
     </button>
   )

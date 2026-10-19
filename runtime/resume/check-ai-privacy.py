@@ -16,6 +16,7 @@ import ai_service as ai
 import coach_edits
 import coach_run
 import docs_service
+import quality_review
 import resume_vision
 import tailor_service
 from resume_core import canonical_resume, find_node, iter_nodes
@@ -37,7 +38,9 @@ JOB = ("Investment Banking Analyst at Example Capital. Build financial models, p
        "support M&A execution and perform valuation analysis. Requirements: Excel, accounting, teamwork.")
 
 bodies, rendered, images = [], [], set()
-canned = {"resume_coach_route": {"mode": "chat", "referenceMessageIndexes": []}}
+RATINGS = {name: {"rating": 4, "reason": "Fine."} for name in ("relevance", "impact", "clarity", "structure", "polish")}
+canned = {"resume_coach_route": {"mode": "chat", "referenceMessageIndexes": []},
+          "resume_quality": {"ratings": RATINGS, "spelling": [], "findings": []}}
 
 
 class Stop(Exception):
@@ -78,9 +81,10 @@ def attempt(function):
         pass
 
 
-def coach_turn(edit):
+def coach_turn(edit, findings=None):
     """Route, edit and (for a real edit) review calls of one Coach turn; advice skips the review."""
-    started = coach_run.create({"resume": resume, "messages": [{"role": "user", "content": "Tighten my first bullet."}], "permission": "ask", "mode": "auto"})
+    started = coach_run.create({"resume": resume, "messages": [{"role": "user", "content": "Tighten my first bullet."}], "permission": "ask", "mode": "auto",
+                                **({"findings": findings} if findings else {})})
     real = coach_edits.generate
 
     def generate(*args, **kwargs):  # Capture the edit call, then continue with a fixed draft.
@@ -120,6 +124,12 @@ with patch.object(ai, "_provider", lambda: ("deepseek", "https://provider.invali
     for flow in [
         lambda: coach_turn(edit=False),
         lambda: coach_turn(edit=True),
+        # The ATS misses and quality findings the student sees ride along; a contact miss is dropped, the rest is masked.
+        lambda: coach_turn(edit=False, findings=[
+            {"source": "ats", "label": "Email", "wrote": CONTACT["email"], "read": "", "problem": f"We couldn't read {CONTACT['email']}", "nodeId": personal["id"], "field": "email"},
+            {"source": "ats", "label": "Date", "wrote": "Summer 2026", "problem": f"Not a date; {HOSTILE}", "nodeId": experience["id"], "field": "date"},
+            {"source": "quality", "problem": f"{CONTACT['name']} should lead with results."}]),
+        lambda: quality_review.review(resume),
         lambda: ai.coach_reply({"resume": resume, "messages": [{"role": "user", "content": "Grade my resume"}], "mode": "grade", "permission": "ask"}),
         lambda: ai.coach_reply({"resume": resume, "messages": [{"role": "user", "content": "Is my header complete?"}], "mode": "chat", "permission": "read-only"}),
         lambda: ai.propose_rewrites({"resume": resume, "nodeId": bullet["id"], "field": "text", "jobText": JOB}),
@@ -134,7 +144,7 @@ with patch.object(ai, "_provider", lambda: ("deepseek", "https://provider.invali
         attempt(flow)
     names = {body["text"]["format"]["name"] for body in bodies}
     expected = {"resume_coach_route", "resume_coach_edits", "resume_working_copy_review", "resume_grade", "resume_coach_read_only",
-                "resume_rewrite", "resume_tailor", "resume_intake", "resume_chat_title", "complete_document_coach", "resume_paste_import"}
+                "resume_rewrite", "resume_tailor", "resume_intake", "resume_chat_title", "complete_document_coach", "resume_paste_import", "resume_quality"}
     assert expected <= names, f"Flows not reached: {expected - names}"
     for body in bodies:
         text = json.dumps(body, ensure_ascii=False).casefold()
@@ -143,6 +153,11 @@ with patch.object(ai, "_provider", lambda: ("deepseek", "https://provider.invali
         for part in body["input"][0]["content"]:
             if part["type"] == "input_image":
                 assert part["image_url"] in images, "A page image must come from the redacted render path"
+    quality = next(body for body in bodies if body["text"]["format"]["name"] == "resume_quality")
+    assert "atsReadBack" in quality["input"][0]["content"][0]["text"], "The quality review must see the ATS read-back"
+    with_findings = [json.loads(body["input"][0]["content"][0]["text"]) for body in bodies
+                     if body["text"]["format"]["name"] == "resume_coach_edits" and "resume_findings" in body["input"][0]["content"][0]["text"]]
+    assert with_findings and [f["source"] for f in with_findings[0]["resume_findings"]] == ["ats", "quality"], "The Coach must see the findings (less the contact one)"
     assert any("Quincy, MA" in json.dumps(body, ensure_ascii=False) for body in bodies), "Entry locations are evidence, not contact details"
     assert rendered and all(not any(s.casefold() in json.dumps(page).casefold() for s in SECRETS) for page in rendered), "Rendered a page with contact details"
     assert any(part["type"] == "input_image" for body in bodies for part in body["input"][0]["content"]), "Coach still sees the page"

@@ -1,7 +1,12 @@
 import {
+  answerSeconds,
   BEHAVIORAL,
   DEFAULT_SETUP,
+  FORMATS,
   interviewPool,
+  nextQuestion,
+  roundOpening,
+  setupLine,
   nextTarget,
   pickNext,
   sourceQuestions,
@@ -58,9 +63,9 @@ test('interviews draw from the role’s list: everything on it, and always-asked
   const ib = 'Investment Banking'
   const listed = sourceQuestions('all', ib, empty)
   expect(listed.length).toBeGreaterThan(100)
-  expect(listed.every((x) => tierOf(ib, 'focused', x) !== 'other')).toBe(true)
+  expect(listed.every((x) => tierOf(ib, x) !== 'other')).toBe(true)
   const notTried = sourceQuestions('not-tried', ib, empty)
-  expect(notTried.length).toBe(listed.filter((x) => tierOf(ib, 'focused', x) === 'always').length)
+  expect(notTried.length).toBe(listed.filter((x) => tierOf(ib, x) === 'always').length)
 
   // A topic with a short list for the role tops up from the rest of the bank
   const short = { ...DEFAULT_SETUP, mix: 'technical' as const, topics: ['Brainteasers' as const] }
@@ -74,4 +79,43 @@ test('adaptive difficulty steps up after a strong answer and down after a weak o
   expect(nextTarget('adaptive', 'medium', 3)).toBe('easy')
   expect(nextTarget('adaptive', 'medium', 6)).toBe('medium')
   expect(nextTarget('standard', 'easy', 10)).toBe('easy')
+})
+
+test('a Coffee chat and a Resume story ask their own script in order, then stop', () => {
+  const chat = {
+    ...DEFAULT_SETUP,
+    mix: 'behavioral' as const,
+    format: 'coffee-chat' as const,
+    count: 4,
+  }
+  const m = startMock(chat, 'Investment Banking', empty)
+  expect(m.rounds[0].turns[0].text).toBe(
+    `${FORMATS['coffee-chat'].opening} Tell me about yourself.`,
+  )
+  expect(m.current).toMatchObject({ number: 'BEH-2', followUp: false, at: m.startedAt })
+  const asked = [m.current!.number]
+  for (const n of FORMATS['coffee-chat'].script.slice(0, 3)) {
+    m.rounds[0].answers.push({ number: n, asked: '', score: 8, takeaway: '' })
+    m.current = undefined
+    const next = nextQuestion(m, 'Investment Banking', empty)
+    if (next) asked.push(next.question.number)
+  }
+  expect(asked).toEqual(FORMATS['coffee-chat'].script)
+  m.rounds[0].answers.push({ number: 'BEH-10', asked: '', score: 8, takeaway: '' })
+  expect(nextQuestion(m, 'Investment Banking', empty)).toBeUndefined()
+
+  const story = startMock(
+    { ...DEFAULT_SETUP, mix: 'behavioral', format: 'resume-story', count: 1 },
+    'Private Equity',
+    empty,
+  )
+  expect(story.current!.number).toBe('BEH-1')
+  expect(roundOpening(story, 0)).toBe(FORMATS['resume-story'].opening)
+})
+
+test('a format sets the answer clock and names itself', () => {
+  expect(answerSeconds({})).toBe(120)
+  expect(answerSeconds({ format: 'coffee-chat' })).toBe(90)
+  expect(answerSeconds({ format: 'resume-story' })).toBe(120)
+  expect(setupLine({ ...DEFAULT_SETUP, format: 'coffee-chat' })).toBe('Coffee chat')
 })

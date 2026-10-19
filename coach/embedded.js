@@ -30,6 +30,33 @@
   // the recognizer, whose late `end` brings the last phrase.
   let recognizer = null
   let heardAt = 0
+  // The app's dictation and voice, as on every other screen: OpenAI transcription in the browser
+  // recognizer's shape (src/lib/dictation.ts, which falls back to the browser's own), and OpenAI's
+  // voice for the Coach's read-aloud (src/lib/speech.ts playLine), the browser's voice if it fails.
+  if (parent !== window && parent.wspRecognition) {
+    window.SpeechRecognition = window.webkitSpeechRecognition = parent.wspRecognition
+  }
+  const synth = window.speechSynthesis
+  if (synth && parent !== window && parent.wspSpeak) {
+    const speakNative = synth.speak.bind(synth)
+    const cancelNative = synth.cancel.bind(synth)
+    let line = null
+    synth.speak = (utterance) => {
+      line?.stop()
+      const job = (line = parent.wspSpeak(utterance.text))
+      job.done.then((how) => {
+        if (line !== job) return
+        line = null
+        if (how === 'failed') speakNative(utterance)
+        else if (how !== 'stopped') utterance.onend?.(new Event('end'))
+      })
+    }
+    synth.cancel = () => {
+      line?.stop()
+      line = null
+      cancelNative()
+    }
+  }
   for (const name of ['SpeechRecognition', 'webkitSpeechRecognition']) {
     const Native = window[name]
     if (typeof Native === 'function')
@@ -116,14 +143,15 @@
   const frames = () =>
     new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
   // Stops the recorder through the Coach's own Stop, resolving once the recognizer's last phrase
-  // has landed in the field. The last phrase comes with `end`, usually within a second; the cap only
-  // guards a recognizer that never ends. (Words arriving after it would stay in the field.)
+  // has landed in the field. The last phrase comes with `end`, once it's transcribed (a second or
+  // two); the cap only guards a recognizer that never ends. (Words arriving after it would stay in
+  // the field.)
   function stopRecorder() {
     flushing = true
     const said = recognizer
       ? new Promise((resolve) => {
           recognizer.addEventListener('end', resolve, { once: true })
-          setTimeout(resolve, 5000)
+          setTimeout(resolve, 30000)
         })
       : Promise.resolve()
     recorder.querySelector('.speech-dictation-stop')?.click()
@@ -256,12 +284,14 @@
     paceVoiceOrb()
   }
   function showVoice() {
-    const { status, muted, error, notice } = voice.getSnapshot()
+    const snapshot = voice.getSnapshot()
+    const { status, muted, error, notice } = snapshot
     const on = VOICE_ON.includes(status)
     muteButton.setAttribute('aria-pressed', String(on && muted))
     say(
       error?.message ??
         notice ??
+        parent.wspLiveVoice.endNote?.(snapshot) ??
         (status === 'connecting'
           ? 'Connecting voice…'
           : status === 'closing'
@@ -280,12 +310,15 @@
     markVoice(trigger, !parent.wspLiveVoice.voiceUnavailable())
     if (hadFocus) trigger?.focus()
   }
+  // Polls for a value; stops when the time is up or the student ends voice (no polling for
+  // minutes after the orb is gone).
   const wait = (test, ms) =>
     new Promise((resolve, reject) => {
       const until = Date.now() + ms
       ;(function check() {
         const value = test()
         if (value) resolve(value)
+        else if (!voice) reject(new Error('Voice ended.'))
         else if (Date.now() > until) reject(new Error('The Coach did not answer in time.'))
         else setTimeout(check, 100)
       })()
@@ -385,6 +418,7 @@
   const originalFetch = window.fetch.bind(window)
   window.fetch = async (input, options) => {
     const url = new URL(input instanceof Request ? input.url : input, location.href)
+    let chatTurn = false
     if (
       url.origin === location.origin &&
       /^\/api\/(?:coach(?:\/|$)|books(?:\/|$)|study-playlists(?:\/|$)|question-reports$)/.test(
@@ -396,6 +430,7 @@
       if (url.pathname === '/api/coach' && typeof options?.body === 'string') {
         try {
           const body = JSON.parse(options.body)
+          chatTurn = body?.protocolVersion === 2
           const context =
             body?.protocolVersion === 2 && parent !== window
               ? await parent.wspCoachContext?.()
@@ -430,7 +465,16 @@
         /* Ordinary access still works when local storage is blocked. */
       }
     }
-    return originalFetch(input, options)
+    const response = await originalFetch(input, options)
+    // An answered Ask turn counts once for the owner's usage (src/lib/analytics.ts), never its text;
+    // a failed try or a retry doesn't.
+    if (chatTurn && response.ok)
+      try {
+        parent.wspTrackAI?.()
+      } catch {
+        /* Standalone, or a parent that isn't the app. */
+      }
+    return response
   }
   function closeHistory() {
     // A responsive reset belongs to the host's sidebar action, not the chat rail.
@@ -547,8 +591,12 @@
     const plan = document.querySelector('.coach-starters > button:first-child')
     if (plan) {
       if (plan.textContent !== 'Build a prep plan') plan.textContent = 'Build a prep plan'
-      plan.value = `Build a ${interviewRole} interview preparation plan.`
+      plan.value = `Build my ${interviewRole} interview prep plan.`
     }
+    // The same words as the AI Coach start screen's list.
+    const mock = document.querySelector('.coach-starters > button:nth-of-type(3)')
+    if (mock && mock.textContent !== 'Run a mock interview')
+      mock.textContent = 'Run a mock interview'
     const intro = document.querySelector('.coach-general-intro-full')
     const copy = `Work through ${interviewRole} questions, strengthen an answer, or plan your prep.`
     if (intro && intro.textContent !== copy) intro.textContent = copy
@@ -652,7 +700,8 @@
     stopActivity(true)
   })
   // The verified source renders plan, quiz, then mock in this fixed starter group.
-  // Capture before React handles it so both entry points share the primary Mock flow.
+  // Capture before React handles it so both entry points share the primary Mock flow, and plan and
+  // quiz go out at once as the student's message (the host Ask path), never into the field.
   document.addEventListener(
     'click',
     (event) => {
@@ -660,10 +709,14 @@
       if (event.target.closest('.coach-control-rail > button[aria-controls="coach-chat-list"]'))
         historyPreference = true
       if (event.target.closest('.coach-history-close')) historyPreference = false
-      if (!event.target.closest('.coach-view .coach-starters > button:nth-of-type(3)')) return
+      const starter = event.target.closest('.coach-view .coach-starters > button')
+      if (!starter) return
       event.preventDefault()
       event.stopImmediatePropagation()
-      parent.postMessage({ type: 'wsp-coach-start-mock' }, location.origin)
+      if (starter.matches(':nth-of-type(3)'))
+        return parent.postMessage({ type: 'wsp-coach-start-mock' }, location.origin)
+      window.__wspCoachRequest = { kind: 'ask', text: starter.value }
+      document.dispatchEvent(new Event('wsp-coach-request'))
     },
     true,
   )

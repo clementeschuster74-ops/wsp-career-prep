@@ -1,0 +1,529 @@
+{
+  "sources": [
+    {
+      "id": "s1",
+      "title": "Nora: Equity Research Analyst Interview Guide 2026",
+      "url": "https://interview.norahq.com/interview-guides/equity-research-analyst-interview-questions-guide-2026",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "s2",
+      "title": "Street of Walls: Hedge Fund Interview Questions",
+      "url": "https://www.streetofwalls.com/finance-training-courses/hedge-fund-training/hedge-fund-interview-questions/",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "s3",
+      "title": "Street of Walls: The Hedge Fund Interview (process)",
+      "url": "https://www.streetofwalls.com/finance-training-courses/hedge-fund-training/hedge-fund-interview/",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "s4",
+      "title": "Mergers & Inquisitions: Hedge Fund Recruiting",
+      "url": "https://www.mergersandinquisitions.com/hedge-fund-recruiting/",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "s5",
+      "title": "Mergers & Inquisitions: Equity Research Recruiting",
+      "url": "https://mergersandinquisitions.com/equity-research-recruiting/",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "s6",
+      "title": "WallStreetMojo: Top 20 Equity Research Interview Questions",
+      "url": "https://www.wallstreetmojo.com/equity-research-interview-questions/",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "s7",
+      "title": "FinanceWalk: Equity Research Interview Questions (Top 50)",
+      "url": "https://financewalk.com/equity-research-interview-questions/",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "s8",
+      "title": "MentorMe Careers: Top Equity Research Analyst Interview Questions",
+      "url": "https://mentormecareers.com/top-equity-research-analyst-interview-questions/",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "s9",
+      "title": "DigitalDefynd: 100 Equity Research Analyst Interview Questions",
+      "url": "https://digitaldefynd.com/IQ/equity-research-analyst-interview-questions/",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "s10",
+      "title": "CFI: Equity Research Interview Questions",
+      "url": "https://corporatefinanceinstitute.com/resources/career/equity-research-interview-questions/",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "s11",
+      "title": "The Valuation School: Equity Research Interview Questions 2025",
+      "url": "https://blog.thevaluationschool.com/equity-research-interview-questions-how-to-prepare-and-what-to-expect-2025-guide",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "s12",
+      "title": "WSO forum: Equity Research Interview - Technical Questions",
+      "url": "https://www.wallstreetoasis.com/forums/equity-research-interview-technical-questions",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "forum"
+    },
+    {
+      "id": "s13",
+      "title": "Glassdoor: Equity Research interview reports",
+      "url": "https://static.glassdoor.de/Interview/equity-research-interview-questions-SRCH_KO0,15_IP197.htm",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "interview reports"
+    },
+    {
+      "id": "s14",
+      "title": "WSO: Hedge Funds Interview Questions (40 samples)",
+      "url": "https://www.wallstreetoasis.com/resources/interviews/hedge-funds-interview-questions",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "s15",
+      "title": "FinanceWalk: Hedge Fund Interview Questions and Answers",
+      "url": "https://financewalk.com/hedge-fund-interview-questions-and-answers/",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "s16",
+      "title": "DigitalDefynd: Top 50 Hedge Fund Analyst Interview Questions",
+      "url": "https://digitaldefynd.com/IQ/hedge-fund-analyst-interview-questions/",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "s17",
+      "title": "Cube: FP&A Interview Questions",
+      "url": "https://cubesoftware.com/blog/fpa-interview-questions",
+      "roles": ["Corporate FP&A"],
+      "kind": "guide"
+    },
+    {
+      "id": "s18",
+      "title": "CFI: FP&A Interview Questions",
+      "url": "https://corporatefinanceinstitute.com/resources/fpa/fpa-interview-questions/",
+      "roles": ["Corporate FP&A"],
+      "kind": "guide"
+    },
+    {
+      "id": "s19",
+      "title": "Eduyush: FP&A Interview Questions & Answers Guide",
+      "url": "https://eduyush.com/blogs/interview-questions/fpa-interview-questions",
+      "roles": ["Corporate FP&A"],
+      "kind": "guide"
+    },
+    {
+      "id": "s20",
+      "title": "JobRise: FP&A Interview Questions 2026",
+      "url": "https://jobrise.io/en/blog/fp-and-a-interview-questions-2026/",
+      "roles": ["Corporate FP&A"],
+      "kind": "guide"
+    },
+    {
+      "id": "s21",
+      "title": "CloudZero: FP&A Interview Questions",
+      "url": "https://www.cloudzero.com/blog/fpa-interview-questions/",
+      "roles": ["Corporate FP&A"],
+      "kind": "guide"
+    },
+    {
+      "id": "s22",
+      "title": "WSO forum: FP&A Interview",
+      "url": "https://www.wallstreetoasis.com/forum/other/fpa-interview",
+      "roles": ["Corporate FP&A"],
+      "kind": "forum"
+    },
+    {
+      "id": "s23",
+      "title": "Final Round AI: 30 FP&A Analyst Interview Questions",
+      "url": "https://www.finalroundai.com/blog/fp-a-analyst-interview-questions",
+      "roles": ["Corporate FP&A"],
+      "kind": "guide"
+    },
+    {
+      "id": "s24",
+      "title": "Indeed: 63 FP&A Interview Questions",
+      "url": "https://in.indeed.com/career-advice/interviewing/fpa-interview-questions",
+      "roles": ["Corporate FP&A"],
+      "kind": "guide"
+    },
+    {
+      "id": "s25",
+      "title": "Wall Street Guide: 20 FP&A Interview Questions",
+      "url": "https://www.wallstreetguide.net/post/20-fp-a-interview-questions-and-answers",
+      "roles": ["Corporate FP&A"],
+      "kind": "guide"
+    },
+    {
+      "id": "s26",
+      "title": "Interview Pilot: Financial Analyst Interview Guide (FP&A)",
+      "url": "https://www.interviewpilot.app/interview-guides/financial-analyst",
+      "roles": ["Corporate FP&A"],
+      "kind": "guide"
+    },
+    {
+      "id": "s27",
+      "title": "Glassdoor: Boeing finance interview question ($10 depreciation)",
+      "url": "https://www.glassdoor.com/Interview/%E2%80%9CWalk-me-through-how-a-10-increase-in-depreciation-affects-the-three-financial-statements-%E2%80%9D-QTN_8331245.htm",
+      "roles": ["Corporate FP&A"],
+      "kind": "interview reports"
+    },
+    {
+      "id": "s28",
+      "title": "Naukri Code360: FP&A Interview Questions",
+      "url": "https://www.naukri.com/code360/library/fpa-interview-questions",
+      "roles": ["Corporate FP&A"],
+      "kind": "guide"
+    },
+    {
+      "id": "s29",
+      "title": "Quizlet: FP&A Interview Questions flashcards",
+      "url": "https://quizlet.com/576212041/fpa-interview-questions-flash-cards/",
+      "roles": ["Corporate FP&A"],
+      "kind": "guide"
+    },
+    {
+      "id": "s30",
+      "title": "Mergers & Inquisitions: Sales and Trading Interview Questions",
+      "url": "https://mergersandinquisitions.com/sales-and-trading-interview-questions/",
+      "roles": ["Sales & Trading"],
+      "kind": "guide"
+    },
+    {
+      "id": "s31",
+      "title": "WSO forum: How important is accounting for S&T",
+      "url": "https://www.wallstreetoasis.com/forums/how-important-is-accounting-for-st",
+      "roles": ["Sales & Trading"],
+      "kind": "forum"
+    },
+    {
+      "id": "s32",
+      "title": "Finbound: Sales & Trading Interview Questions Guide",
+      "url": "https://www.finbound.org/blog/sales-trading-interview-questions-guide",
+      "roles": ["Sales & Trading"],
+      "kind": "guide"
+    },
+    {
+      "id": "s33",
+      "title": "SalesAndTrading.org: S&T Internship Interview Questions",
+      "url": "https://salesandtrading.org/blogs/st/sales-and-trading-internship-interview-questions",
+      "roles": ["Sales & Trading"],
+      "kind": "guide"
+    },
+    {
+      "id": "s34",
+      "title": "eFinancialCareers: 20 interview questions banks ask salespeople and traders",
+      "url": "https://www.efinancialcareers.com/news/2014/01/the-20-interview-questions-banks-ask-prospective-salespeople-and-traders",
+      "roles": ["Sales & Trading"],
+      "kind": "article"
+    },
+    {
+      "id": "s35",
+      "title": "WSO forum: S&T interviews and how they differ from banking",
+      "url": "https://www.wallstreetoasis.com/forum/trading/st-interviews-and-how-they-differ-from-banking-interviews",
+      "roles": ["Sales & Trading"],
+      "kind": "forum"
+    },
+    {
+      "id": "s36",
+      "title": "WSO forum: GS Sales & Trading Superday - Need Help",
+      "url": "https://www.wallstreetoasis.com/forum/trading/gs-sales-trading-superday-need-help",
+      "roles": ["Sales & Trading"],
+      "kind": "forum"
+    },
+    {
+      "id": "s37",
+      "title": "Sell-side Handbook: Sales & Trading Interview Questions",
+      "url": "http://sellsidehandbook.com/interview/sales-trading-interview-questions/",
+      "roles": ["Sales & Trading"],
+      "kind": "guide"
+    }
+  ],
+  "matches": {
+    "ACC-1": {
+      "Hedge Fund / Equity Research": ["s1", "s8"],
+      "Corporate FP&A": ["s17", "s18", "s22", "s24", "s26", "s28", "s29"],
+      "Sales & Trading": ["s36"]
+    },
+    "ACC-3": {
+      "Corporate FP&A": ["s20"]
+    },
+    "ACC-4": {
+      "Hedge Fund / Equity Research": ["s1", "s8", "s13"],
+      "Corporate FP&A": ["s20", "s25", "s26", "s27"]
+    },
+    "ACC-5": {
+      "Hedge Fund / Equity Research": ["s14"]
+    },
+    "ACC-6": {
+      "Hedge Fund / Equity Research": ["s14"],
+      "Corporate FP&A": ["s17", "s18", "s29"]
+    },
+    "ACC-7": {
+      "Hedge Fund / Equity Research": ["s1", "s2"],
+      "Corporate FP&A": ["s23"]
+    },
+    "ACC-8": {
+      "Hedge Fund / Equity Research": ["s2"],
+      "Corporate FP&A": ["s17", "s19", "s23", "s24", "s25", "s26"]
+    },
+    "ACC-9": {
+      "Hedge Fund / Equity Research": ["s1"],
+      "Corporate FP&A": ["s23"]
+    },
+    "ACC-12": {
+      "Hedge Fund / Equity Research": ["s2", "s11"],
+      "Corporate FP&A": ["s20", "s23", "s24", "s25"]
+    },
+    "ACC-13": {
+      "Hedge Fund / Equity Research": ["s9"],
+      "Corporate FP&A": ["s23", "s25"]
+    },
+    "ACC-14": {
+      "Corporate FP&A": ["s19"]
+    },
+    "ACC-15": {
+      "Hedge Fund / Equity Research": ["s9"]
+    },
+    "ACC-16": {
+      "Hedge Fund / Equity Research": ["s9", "s12"]
+    },
+    "ACC-17": {
+      "Hedge Fund / Equity Research": ["s9"]
+    },
+    "ACC-21": {
+      "Hedge Fund / Equity Research": ["s1", "s9"],
+      "Corporate FP&A": ["s18", "s19", "s20", "s23", "s25"]
+    },
+    "ACC-22": {
+      "Hedge Fund / Equity Research": ["s1", "s12"]
+    },
+    "ACC-23": {
+      "Hedge Fund / Equity Research": ["s1"]
+    },
+    "ACC-24": {
+      "Hedge Fund / Equity Research": ["s7"],
+      "Corporate FP&A": ["s19"]
+    },
+    "ACC-25": {
+      "Hedge Fund / Equity Research": ["s9", "s16"]
+    },
+    "ACC-26": {
+      "Hedge Fund / Equity Research": ["s9"]
+    },
+    "ACC-27": {
+      "Corporate FP&A": ["s24"]
+    },
+    "ACC-28": {
+      "Corporate FP&A": ["s26"]
+    },
+    "ACC-29": {
+      "Hedge Fund / Equity Research": ["s2"]
+    },
+    "ACC-35": {
+      "Hedge Fund / Equity Research": ["s9"]
+    },
+    "ACC-36": {
+      "Hedge Fund / Equity Research": ["s12"]
+    },
+    "ACC-37": {
+      "Hedge Fund / Equity Research": ["s2", "s9"]
+    },
+    "ACC-38": {
+      "Hedge Fund / Equity Research": ["s8"]
+    },
+    "ACC-39": {
+      "Hedge Fund / Equity Research": ["s9"]
+    },
+    "ACC-41": {
+      "Hedge Fund / Equity Research": ["s8"],
+      "Corporate FP&A": ["s20"]
+    },
+    "ACC-43": {
+      "Hedge Fund / Equity Research": ["s1"]
+    },
+    "ACC-48": {
+      "Hedge Fund / Equity Research": ["s9"],
+      "Corporate FP&A": ["s28"]
+    },
+    "ACC-51": {
+      "Hedge Fund / Equity Research": ["s9"]
+    },
+    "ACC-52": {
+      "Hedge Fund / Equity Research": ["s9"]
+    },
+    "ACC-55": {
+      "Hedge Fund / Equity Research": ["s9"],
+      "Corporate FP&A": ["s21", "s24"]
+    },
+    "ACC-56": {
+      "Hedge Fund / Equity Research": ["s9"]
+    },
+    "ACC-59": {
+      "Corporate FP&A": ["s21"]
+    },
+    "ACC-61": {
+      "Hedge Fund / Equity Research": ["s9"]
+    },
+    "ACC-76": {
+      "Hedge Fund / Equity Research": ["s6", "s7", "s8", "s13"],
+      "Corporate FP&A": ["s19", "s21", "s23", "s24"]
+    },
+    "ACC-77": {
+      "Hedge Fund / Equity Research": ["s1"],
+      "Corporate FP&A": ["s17", "s21"]
+    },
+    "ACC-81": {
+      "Hedge Fund / Equity Research": ["s2"]
+    },
+    "ACC-82": {
+      "Corporate FP&A": ["s29"]
+    },
+    "ACC-85": {
+      "Hedge Fund / Equity Research": ["s2"]
+    },
+    "ACC-87": {
+      "Hedge Fund / Equity Research": ["s1"]
+    },
+    "ACC-88": {
+      "Hedge Fund / Equity Research": ["s1", "s9"]
+    },
+    "ACC-89": {
+      "Hedge Fund / Equity Research": ["s6", "s7", "s10"]
+    },
+    "ACC-90": {
+      "Hedge Fund / Equity Research": ["s9"]
+    },
+    "ACC-91": {
+      "Hedge Fund / Equity Research": ["s6", "s7", "s8", "s16"]
+    },
+    "ACC-92": {
+      "Corporate FP&A": ["s24"]
+    },
+    "ACC-93": {
+      "Corporate FP&A": ["s18"]
+    },
+    "ACC-94": {
+      "Corporate FP&A": ["s26"]
+    },
+    "ACC-95": {
+      "Hedge Fund / Equity Research": ["s15"]
+    },
+    "ACC-105": {
+      "Corporate FP&A": ["s17", "s18", "s24", "s28"]
+    },
+    "ACC-106": {
+      "Hedge Fund / Equity Research": ["s1"]
+    },
+    "ACC-109": {
+      "Hedge Fund / Equity Research": ["s9"]
+    },
+    "ACC-111": {
+      "Hedge Fund / Equity Research": ["s9"]
+    },
+    "ACC-116": {
+      "Hedge Fund / Equity Research": ["s2"]
+    },
+    "ACC-117": {
+      "Hedge Fund / Equity Research": ["s2"]
+    },
+    "ACC-144": {
+      "Hedge Fund / Equity Research": ["s9"]
+    },
+    "ACC-149": {
+      "Corporate FP&A": ["s17"]
+    },
+    "ACC-160": {
+      "Hedge Fund / Equity Research": ["s9"]
+    },
+    "ACC-190": {
+      "Hedge Fund / Equity Research": ["s1", "s9", "s15"]
+    },
+    "ACC-192": {
+      "Hedge Fund / Equity Research": ["s1"]
+    },
+    "ACC-201": {
+      "Hedge Fund / Equity Research": ["s9"]
+    },
+    "ACC-204": {
+      "Hedge Fund / Equity Research": ["s9"]
+    },
+    "ACC-217": {
+      "Hedge Fund / Equity Research": ["s9", "s15"],
+      "Corporate FP&A": ["s21"]
+    }
+  },
+  "unmatched": [
+    {
+      "question": "What is quality of earnings, and how do you assess it (cash conversion, accruals)?",
+      "roles": ["Hedge Fund / Equity Research"],
+      "sources": ["s1", "s9"]
+    },
+    {
+      "question": "Purchase vs pooling-of-interests accounting (outdated)",
+      "roles": ["Hedge Fund / Equity Research"],
+      "sources": ["s2"]
+    },
+    {
+      "question": "Why can EPS rise while free cash flow falls?",
+      "roles": ["Hedge Fund / Equity Research"],
+      "sources": ["s1"]
+    },
+    {
+      "question": "Enterprise value vs equity value; can equity value exceed EV (valuation, outside accounting set)",
+      "roles": ["Hedge Fund / Equity Research"],
+      "sources": ["s6", "s7", "s10"]
+    },
+    {
+      "question": "Trailing vs forward P/E; drawbacks of P/E (valuation multiples, outside accounting set)",
+      "roles": ["Hedge Fund / Equity Research"],
+      "sources": ["s6", "s7", "s10"]
+    },
+    {
+      "question": "What is a journal / a ledger (bookkeeping basics, debits and credits)",
+      "roles": ["Corporate FP&A"],
+      "sources": ["s24"]
+    },
+    {
+      "question": "Variance analysis: budget vs actual, flexible budget variance",
+      "roles": ["Corporate FP&A"],
+      "sources": ["s19", "s20", "s24", "s25"]
+    },
+    {
+      "question": "What is the fourth financial statement (statement of shareholders' equity)?",
+      "roles": ["Corporate FP&A"],
+      "sources": ["s17"]
+    },
+    {
+      "question": "Short-term vs long-term cash flow forecasting",
+      "roles": ["Corporate FP&A"],
+      "sources": ["s23", "s24"]
+    }
+  ],
+  "notes": {
+    "Sales & Trading": "Accounting rarely comes up in S&T interviews: guides (M&I, SalesAndTrading.org, eFinancialCareers 0 of 20, Finbound) list no accounting questions and center on markets, products, mental math and fit, and WSO practitioners say they were never asked accounting at bulge brackets. At most, candidates are told to know the three statements well enough to follow a company or credit story; desk-specific product knowledge matters far more.",
+    "Hedge Fund / Equity Research": "Hedge fund and ER guides say technicals mirror IB but lean more on accounting and financial statement analysis (Street of Walls, M&I); ER-specific guides emphasize statement linkages, depreciation walk-through, FCF, EBIT vs EBITDA, working capital, and earnings-quality red flags. Glassdoor/WSO/Reddit pages blocked direct fetch, so forum evidence comes from search snippets.",
+    "Corporate FP&A": "FP&A interviews are lighter on technical accounting and heavy on fit, budgeting/forecasting and variance analysis; the accounting that recurs is the three statements and their links, the $10 depreciation walk-through, working capital, EBITDA, free cash flow and the inventory write-down."
+  }
+}

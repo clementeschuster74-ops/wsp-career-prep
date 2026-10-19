@@ -7,6 +7,7 @@ import {
   BEHAVIORAL,
   DEFAULT_SETUP,
   DIFFICULTIES,
+  FORMATS,
   LENGTHS,
   MAX_COUNT,
   shapeOf,
@@ -34,7 +35,7 @@ import { suggestionsFor, type Suggestion } from './suggestions'
 // asking, one question at a time, in a card docked above the composer (not the role: it comes from
 // the app's setting, and can be changed through Adjust setup or by saying so); a suggested interview
 // arrives with them filled in and goes straight to "Ready to begin?". Clicking an option moves on
-// instantly; anything the student says in their own words goes to Claude, which turns it into
+// instantly; anything the student says in their own words goes to the AI, which turns it into
 // changes to the setup. The app always decides what to ask next. The role here is for this
 // interview only; it doesn't change the app's "Preparing for" setting.
 
@@ -92,6 +93,18 @@ const SOURCE_LABEL: Record<Source, string> = {
   'not-tried': 'Not tried yet',
 }
 
+// A Coffee chat or Resume story is a fixed script, and a suggested interview's card remembers its
+// result: change any setting and it's a standard interview of your own.
+const edited = (s: MockSetup, was: MockSetup) => {
+  const shape = (x: MockSetup) =>
+    JSON.stringify([x.mix, x.topics, x.difficulty, x.length, x.source, x.count, x.whole])
+  if (shape(s) === shape(was)) return s
+  const own = { ...s }
+  delete own.format
+  delete own.from
+  return own
+}
+
 const technicalTopics = (role: Role) => chaptersFor(role).filter((c) => c !== BEHAVIORAL)
 
 // The next thing to ask: the first setting not decided yet, then the confirmation.
@@ -121,11 +134,15 @@ function confirmation(setup: MockSetup, role: Role, available: number | null) {
 // A suggested interview's opening line: what it is in its own words, and how long and how hard.
 function pickedLine(x: Suggestion, role: Role, available: number | null) {
   const n = x.setup.count ?? shapeOf(x.setup).perRound
-  const size = x.setup.whole ? `all ${n}` : `about ${n}`
+  const size = x.setup.whole ? `all ${n}` : x.setup.format ? `${n}` : `about ${n}`
+  // A format runs a fixed script at a set pace, so it has no difficulty to name
+  const pace = x.setup.format
+    ? `, about ${FORMATS[x.setup.format].seconds} seconds an answer`
+    : ` at ${DIFFICULTIES[x.setup.difficulty].label.toLowerCase()} difficulty`
   return [
     `Here’s your interview: ${x.title}. ${x.detail}`,
     x.note,
-    `It’s ${size} ${n === 1 ? 'question' : 'questions'} (${x.time}) at ${DIFFICULTIES[x.setup.difficulty].label.toLowerCase()} difficulty.${topUp(x.setup, role, available)}`,
+    `It’s ${size} ${n === 1 ? 'question' : 'questions'} (${x.time})${pace}.${topUp(x.setup, role, available)}`,
     FEEDBACK,
   ]
     .filter(Boolean)
@@ -214,7 +231,7 @@ export function MockCoordinator({
   const dockRef = useRef<HTMLDivElement>(null)
   const pause = useEffectEvent(() => {
     if (speech.listening) setText(speech.transcript)
-    speech.stop()
+    void speech.stop() // its last words still land in the field (useConversationVoice)
   })
   useLayoutEffect(() => {
     activeRef.current = active
@@ -269,7 +286,7 @@ export function MockCoordinator({
     line: string,
     opts: { role?: Role; targeting?: boolean; answer: SetupTurn },
   ) => {
-    const s = { ...setup, ...patch }
+    const s = edited({ ...setup, ...patch }, setup)
     const r = opts.role ?? role
     const t = opts.targeting ?? targeting
     const f = new Set(filled)
@@ -368,7 +385,7 @@ export function MockCoordinator({
       answer: answered(picked.join(', ')),
     })
 
-  // In their own words, in the composer: Claude turns it into setup changes.
+  // In their own words, in the composer: the AI turns it into setup changes.
   const say = async (message: string) => {
     if (!activeRef.current || busyRef.current) return
     busyRef.current = true
@@ -457,6 +474,10 @@ export function MockCoordinator({
       s.count = Math.min(count(s.source, r), MAX_COUNT)
       s.whole = true
     }
+    if (edited(s, setup) !== s) {
+      delete s.format
+      delete s.from
+    }
     if (open === 'role' && !f.has('role')) f.add('role')
     setRole(r)
     setSetup(s)
@@ -521,7 +542,7 @@ export function MockCoordinator({
             ? technicalTopics(role).map((c) => {
                 // How much of the role's list the topic holds, as the Question Bank and Report
                 // Card count it.
-                const n = yourList(role, 'focused').find((t) => t.topic === c)?.always.length ?? 0
+                const n = yourList(role).find((t) => t.topic === c)?.always.length ?? 0
                 return {
                   id: c,
                   label: c,
@@ -601,6 +622,7 @@ export function MockCoordinator({
       <section
         ref={transcriptRef}
         aria-label="Set up a mock interview"
+        aria-live="polite"
         className="mock-transcript min-h-0 flex-1 space-y-5 overflow-y-auto pt-6 pb-6"
       >
         <SetupThread turns={turns} />
@@ -666,7 +688,7 @@ export function MockCoordinator({
 
 // The setup conversation: the student's messages, the coordinator's (a line, then a note), and each
 // question answered from its card. A question itself shows only in its card (and, once answered,
-// with its answer), so it's never on screen twice; voice and Claude still get it from the turn.
+// with its answer), so it's never on screen twice; voice and the AI still get it from the turn.
 export function SetupThread({ turns }: { turns: SetupTurn[] }) {
   return (
     <>

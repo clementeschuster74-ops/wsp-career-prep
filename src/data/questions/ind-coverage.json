@@ -484,7 +484,9 @@
       "Close with the alternative: P/E, P/TBV and dividend discount models."
     ],
     "coachTip": "Explain why EV breaks, not just that it does. Interest expense is effectively a bank's cost of goods sold, so you can't separate operating from financing.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": ["Why aren't enterprise value multiples used to value banks?"],
+    "aliases": ["VAL-110"]
   },
   {
     "id": "ind-coverage-027",
@@ -595,7 +597,9 @@
       "Close with the dividend discount model, tied to regulatory capital."
     ],
     "coachTip": "Split P&C from life insurers. Using one approach for both misses that life insurers need embedded value because of their long-duration liabilities.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": ["How would you value an insurance company?"],
+    "aliases": ["VAL-174"]
   },
   {
     "id": "ind-coverage-033",
@@ -976,27 +980,6 @@
     "difficulty": "easy"
   },
   {
-    "id": "ind-coverage-053",
-    "number": "IND-174",
-    "lesson": "ind-5",
-    "q": "Why might you use EV/EBITDAR instead of EV/EBITDA when comparing retailers?",
-    "a": "Retailers differ in whether they own or lease their stores. A company that leases records rent as an operating cost, while an owner has depreciation and debt instead, which makes EBITDA and EV inconsistent across the two. EBITDAR adds back rent, and you add capitalized lease obligations to enterprise value, putting leasing and owning companies on a comparable basis. Newer lease accounting has reduced this issue, but the adjustment is still common in retail comparisons.",
-    "keyPoints": [
-      "Owners vs. leasers make EBITDA and EV inconsistent",
-      "Leaser books rent as opex; owner has depreciation and debt",
-      "EBITDAR adds back rent; add capitalized leases to EV",
-      "Newer lease accounting reduces but doesn't eliminate the issue"
-    ],
-    "framework": [
-      "State the problem: owners and leasers report differently, so EBITDA and EV aren't comparable.",
-      "Explain how: a leaser books rent as opex, an owner has depreciation and debt.",
-      "Give the fix: add back rent for EBITDAR and add capitalized leases to EV.",
-      "Close by noting newer lease accounting has reduced but not removed the issue."
-    ],
-    "coachTip": "Mention both sides of the adjustment. Adding back rent without adding lease obligations to enterprise value creates a new mismatch.",
-    "difficulty": "hard"
-  },
-  {
     "id": "ind-coverage-054",
     "number": "IND-36",
     "lesson": "ind-5",
@@ -1146,7 +1129,12 @@
       "Close with the analysis point: compare the same quarter year over year and use averages."
     ],
     "coachTip": "The practical takeaway is what lands: a single balance sheet date can mislead, so compare the same quarter year over year.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": [
+      "How would you expect a retailer's working capital to behave around its peak holiday season?",
+      "How does a retailer's working capital change around the holiday season?"
+    ],
+    "aliases": ["ACC-200"]
   },
   {
     "id": "ind-coverage-062",
@@ -1191,7 +1179,9 @@
       "Sets the baseline for negotiations"
     ],
     "coachTip": "Give the order of claims, then add the nuance: negotiated plans sometimes give juniors a small recovery to win support, so the rule is a baseline, not always the outcome.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": ["What is the absolute priority rule, and does it always hold in practice?"],
+    "aliases": ["MKT-308"]
   },
   {
     "id": "ind-coverage-065",
@@ -1262,7 +1252,9 @@
       "Holders become the new owners with most influence"
     ],
     "coachTip": "Define it relative to enterprise value: the most senior class not fully covered. Then say why it matters, since its holders usually end up owning the company.",
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "variants": ["What is a fulcrum security?"],
+    "aliases": ["EV-140"]
   },
   {
     "id": "ind-coverage-069",
@@ -1303,7 +1295,13 @@
       "Close with market signs: bonds well below par, widening spreads, covenant waivers."
     ],
     "coachTip": "Group the warning signs into balance sheet, operating and market signals. A structured answer shows you'd watch distress develop from several angles.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": [
+      "What warning signs on the financial statements might suggest a company is heading toward distress?",
+      "What red flags on the financial statements signal a company may be heading for distress?",
+      "How can you tell from the financial statements that a company might be in trouble?"
+    ],
+    "aliases": ["ACC-217"]
   },
   {
     "id": "ind-coverage-071",
@@ -1984,26 +1982,6 @@
       "Close with how you'd analyze it: pass-through speed and margins in past commodity swings."
     ],
     "coachTip": "Mention the lag in pass-through contracts. Margins often get squeezed temporarily even when costs are eventually passed on, and past cycles show how long that lasts.",
-    "difficulty": "medium"
-  },
-  {
-    "id": "ind-coverage-109",
-    "number": "IND-145",
-    "lesson": "ind-9",
-    "q": "Why might EV/EBIT be more useful than EV/EBITDA for capital-intensive industrials?",
-    "a": "EBITDA ignores depreciation, which for capital-intensive businesses reflects a real, recurring need to replace equipment. Two companies with the same EBITDA may have very different capex needs, so EV/EBITDA can make the heavier-capex company look cheaper than it is. EV/EBIT treats depreciation as a proxy for maintenance capex, giving a better comparison of companies with different capital intensity.",
-    "keyPoints": [
-      "Depreciation reflects real, recurring equipment replacement",
-      "Same EBITDA can mean very different capex needs",
-      "EV/EBITDA flatters heavy-capex companies",
-      "EV/EBIT uses depreciation as proxy for maintenance capex"
-    ],
-    "framework": [
-      "State the issue: for capital-intensive companies, depreciation reflects a real, recurring replacement need.",
-      "Show the distortion: same EBITDA can hide very different capex, so EV/EBITDA flatters heavy spenders.",
-      "Close with the fix: EV/EBIT uses depreciation as a proxy for maintenance capex."
-    ],
-    "coachTip": "Use a two-company comparison: same EBITDA, different capex needs. That makes clear why EBITDA alone can make the heavier spender look cheap.",
     "difficulty": "medium"
   },
   {

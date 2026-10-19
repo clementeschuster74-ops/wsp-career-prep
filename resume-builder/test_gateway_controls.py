@@ -193,7 +193,7 @@ class AdmissionTests(unittest.TestCase):
         response.status, response.getheaders.return_value = 200, [('Content-Type', 'application/json')]
         response.read1.side_effect = [b'{}', b'']
         with listener() as server, patch('server.HTTPConnection', return_value=upstream):
-            status, headers, _ = call(server, '/coach-api/question-reports', headers={'Idempotency-Key': 'synthetic-id', 'X-WSP-Owner': 'untrusted', 'X-Request-Id': 'untrusted'})
+            status, headers, _ = call(server, '/coach-api/study-playlists/status', headers={'Idempotency-Key': 'synthetic-id', 'X-WSP-Owner': 'untrusted', 'X-Request-Id': 'untrusted'})
         self.assertEqual(status, 200)
         sent = upstream.request.call_args.kwargs['headers']
         self.assertEqual(sent['Idempotency-Key'], 'synthetic-id')

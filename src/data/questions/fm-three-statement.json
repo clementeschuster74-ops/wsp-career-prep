@@ -1,67 +1,5 @@
 [
   {
-    "id": "fm-three-statement-001",
-    "number": "FM-1",
-    "lesson": "fm-3s-1",
-    "q": "Walk me through how the three financial statements link together.",
-    "a": "Net income from the bottom of the income statement is the first line of the cash flow statement and also flows into retained earnings on the balance sheet. On the cash flow statement, you add back non-cash expenses like D&A and adjust for changes in working capital to get cash from operations, then add investing and financing flows. The net change in cash is added to beginning cash to get ending cash, which becomes the cash line on the balance sheet. Changes in balance sheet items such as PP&E, debt, and equity are all driven by lines on the cash flow statement, which is why the balance sheet balances.",
-    "keyPoints": [
-      "Net income starts the CFS and flows to retained earnings",
-      "CFS: add back non-cash items, adjust for working capital",
-      "Ending cash on the CFS becomes balance sheet cash",
-      "Watch out: don't forget the retained earnings link"
-    ],
-    "framework": [
-      "Start with net income and its two destinations: the top of the cash flow statement and retained earnings.",
-      "Explain how the cash flow statement adjusts net income for non-cash items and working capital.",
-      "Move ending cash to the balance sheet.",
-      "Close by saying every other balance sheet change runs through the cash flow statement, which is why it balances."
-    ],
-    "coachTip": "Follow net income through all three statements instead of describing each one. Forgetting the retained earnings link is the most common gap, so name it early.",
-    "difficulty": "easy"
-  },
-  {
-    "id": "fm-three-statement-002",
-    "number": "FM-2",
-    "lesson": "fm-3s-1",
-    "q": "If depreciation increases by $10, walk me through the three statements. Assume a 40% tax rate.",
-    "a": "On the income statement, operating income falls by $10 and, at a 40% tax rate, net income falls by $6.\nOn the cash flow statement, net income is down $6, but you add back the extra $10 of depreciation, so cash from operations and ending cash go up by $4.\nAnd on the balance sheet, cash is up $4 and PP&E is down $10, so assets fall by $6. On the other side, retained earnings are down $6 through net income, so the balance sheet balances. That net cash gain is the tax shield on the extra depreciation.",
-    "keyPoints": [
-      "IS: operating income down $10, net income down $6",
-      "CFS: add back $10 depreciation, cash up $4",
-      "BS: cash +$4, PP&E −$10, retained earnings −$6",
-      "The $4 is the tax shield: $10 × 40%"
-    ],
-    "framework": [
-      "Income statement first: operating income down $10, net income down $6.",
-      "Cash flow statement next: start from the lower net income, add back $10, cash up $4.",
-      "Balance sheet last: cash up $4, PP&E down $10, retained earnings down $6.",
-      "Close by naming the $4 as the tax shield."
-    ],
-    "coachTip": "Naming the $4 as the tax shield, $10 times 40%, shows you understand why cash goes up when profit goes down. Say it before they ask.",
-    "difficulty": "easy"
-  },
-  {
-    "id": "fm-three-statement-003",
-    "number": "FM-19",
-    "lesson": "fm-3s-1",
-    "q": "A company buys $100 of inventory with cash. How does that affect the three statements?",
-    "a": "There is no income statement impact at purchase, because inventory is only expensed as COGS when it is sold. On the cash flow statement, the increase in inventory is a use of working capital, so cash from operations falls by $100. On the balance sheet, cash is down $100 and inventory is up $100. Total assets are unchanged, and liabilities and equity are untouched, so it balances. If the company had bought on credit instead, accounts payable would rise by $100 and cash would not change.",
-    "keyPoints": [
-      "No income statement impact until inventory is sold as COGS",
-      "CFS: inventory increase is a $100 use of cash",
-      "BS: cash −$100, inventory +$100, total assets unchanged",
-      "Watch out: don't expense the inventory at purchase"
-    ],
-    "framework": [
-      "Income statement first: no impact until the inventory is sold as COGS.",
-      "Cash flow statement next: the inventory increase is a $100 use of cash.",
-      "Balance sheet last: cash down $100, inventory up $100, so total assets are unchanged."
-    ],
-    "coachTip": "Say \"no income statement impact\" with the reason: inventory is expensed only when sold. Adding how it changes if bought on credit shows you can flex the scenario.",
-    "difficulty": "medium"
-  },
-  {
     "id": "fm-three-statement-004",
     "number": "FM-23",
     "lesson": "fm-3s-1",
@@ -102,27 +40,6 @@
     "difficulty": "easy"
   },
   {
-    "id": "fm-three-statement-006",
-    "number": "FM-40",
-    "lesson": "fm-3s-1",
-    "q": "Stock-based compensation goes up by $10. Walk me through the three statements with a 25% tax rate.",
-    "a": "On the income statement, operating expenses rise by $10, so pre-tax income falls by $10 and net income falls by $7.50, assuming the expense is tax-deductible.\nOn the cash flow statement, net income is down $7.50, but SBC is non-cash, so you add back $10, and cash goes up by $2.50.\nAnd on the balance sheet, cash is up $2.50. In equity, retained earnings are down $7.50 and common stock and APIC are up $10, so equity is up $2.50 net. Both sides rise by $2.50.",
-    "keyPoints": [
-      "IS: expense +$10, net income down $7.50",
-      "CFS: add back $10 non-cash SBC, cash up $2.50",
-      "BS: RE −$7.50, APIC +$10, equity net +$2.50",
-      "Watch out: don't forget the APIC offset in equity"
-    ],
-    "framework": [
-      "Income statement first: expense up $10, net income down $7.50.",
-      "Cash flow statement next: add back the $10 of non-cash SBC, so cash is up $2.50.",
-      "Balance sheet last: cash up $2.50, retained earnings down $7.50, APIC up $10.",
-      "Close by confirming both sides rise $2.50."
-    ],
-    "coachTip": "The APIC offset is the trap. Most people stop at retained earnings and can't make the balance sheet balance; the shares issued add $10 back to equity.",
-    "difficulty": "medium"
-  },
-  {
     "id": "fm-three-statement-007",
     "number": "FM-25",
     "lesson": "fm-3s-1",
@@ -140,89 +57,6 @@
     ],
     "coachTip": "Go beyond the cash link. Saying every balance sheet change has a home on the cash flow statement explains why a correct model balances.",
     "difficulty": "easy"
-  },
-  {
-    "id": "fm-three-statement-008",
-    "number": "FM-26",
-    "lesson": "fm-3s-1",
-    "q": "A company pays a $20 dividend. How does that flow through the statements?",
-    "a": "Dividends do not touch the income statement because they are a distribution to shareholders, not an expense, so net income is unchanged. On the cash flow statement, the dividend is a $20 outflow in financing activities, so cash falls by $20. On the balance sheet, cash is down $20 on the assets side and retained earnings are down $20 in equity. Both sides fall by the same amount, so it balances.",
-    "keyPoints": [
-      "No income statement impact: a distribution, not an expense",
-      "CFS: $20 outflow in financing",
-      "BS: cash −$20, retained earnings −$20",
-      "Watch out: dividends never reduce net income"
-    ],
-    "framework": [
-      "Income statement first: no impact, because a dividend is a distribution, not an expense.",
-      "Cash flow statement next: a $20 outflow in financing.",
-      "Balance sheet last: cash down $20, retained earnings down $20."
-    ],
-    "coachTip": "Lead with why it skips the income statement: dividends go to owners, they aren't a cost of running the business. Putting them in net income is the error to avoid.",
-    "difficulty": "easy"
-  },
-  {
-    "id": "fm-three-statement-009",
-    "number": "FM-41",
-    "lesson": "fm-3s-1",
-    "q": "A company records $10 of accrued expenses that it hasn't paid yet. Walk me through it with a 40% tax rate.",
-    "a": "On the income statement, operating expenses rise by $10, so net income falls by $6.\nOn the cash flow statement, net income is down $6, but the increase in accrued expenses is a $10 source of working capital, so cash goes up by $4. That $4 is the tax savings, since no cash has actually gone out for the expense.\nAnd on the balance sheet, cash is up $4. Accrued liabilities are up $10 and retained earnings are down $6, so liabilities plus equity are up $4, and it balances.",
-    "keyPoints": [
-      "IS: expense +$10, net income down $6",
-      "CFS: accrued expense increase is a $10 source, cash up $4",
-      "BS: cash +$4, accrued liabilities +$10, RE −$6",
-      "The $4 is the tax savings; no cash left yet"
-    ],
-    "framework": [
-      "Income statement first: expense up $10, net income down $6.",
-      "Cash flow statement next: the accrued expense increase is a $10 source, so cash is up $4.",
-      "Balance sheet last: cash up $4, accrued liabilities up $10, retained earnings down $6.",
-      "Close by explaining the $4: tax savings, with no cash out yet."
-    ],
-    "coachTip": "Explain why cash rises on an expense: nothing has been paid yet, but taxes fell. That reasoning is what the interviewer is testing.",
-    "difficulty": "medium"
-  },
-  {
-    "id": "fm-three-statement-010",
-    "number": "FM-95",
-    "lesson": "fm-3s-1",
-    "q": "A company writes down $50 of PP&E. Assuming the write-down is tax-deductible at 40%, walk through the statements.",
-    "a": "On the income statement, the $50 write-down lowers pre-tax income by $50 and net income by $30.\nOn the cash flow statement, net income is down $30, but the write-down is non-cash, so you add back $50. Cash goes up by $20 because of the lower tax bill.\nAnd on the balance sheet, cash is up $20 and PP&E is down $50, so assets fall by $30. Retained earnings are down $30, so it balances. If the write-down weren't deductible for taxes, the tax savings would show up instead as a change in deferred taxes.",
-    "keyPoints": [
-      "IS: pre-tax income −$50, net income −$30",
-      "CFS: add back $50 non-cash write-down, cash up $20",
-      "BS: cash +$20, PP&E −$50, RE −$30",
-      "Watch out: if not deductible, tax effect goes to deferred taxes"
-    ],
-    "framework": [
-      "Income statement first: pre-tax income down $50, net income down $30.",
-      "Cash flow statement next: add back the $50 non-cash write-down, so cash is up $20.",
-      "Balance sheet last: cash up $20, PP&E down $50, retained earnings down $30.",
-      "Close with the non-deductible case and deferred taxes."
-    ],
-    "coachTip": "Treat it like extra depreciation: non-cash, but tax-deductible here, so cash goes up. Mentioning the deferred tax case if it weren't deductible shows depth.",
-    "difficulty": "medium"
-  },
-  {
-    "id": "fm-three-statement-011",
-    "number": "FM-122",
-    "lesson": "fm-3s-1",
-    "q": "A customer prepays $120 for a 12-month service contract. Walk through the statements when the cash is received and after the first month of service.",
-    "a": "When the cash is received, nothing hits the income statement. Cash rises by $120 on the balance sheet and deferred revenue, a liability, rises by $120. On the cash flow statement it shows up as an increase in deferred revenue within operating cash flow.\nAfter one month, $10 of revenue is recognized. Assuming no associated costs and a 25% tax rate, net income rises by $7.50. On the cash flow statement, the $10 decrease in deferred revenue is a use of cash, so cash falls $2.50 (the tax paid). Deferred revenue is down $10 and retained earnings are up $7.50, which matches assets being down $2.50.",
-    "keyPoints": [
-      "At receipt: cash +$120, deferred revenue +$120, no IS impact",
-      "After one month: $10 revenue, net income +$7.50 at 25% tax",
-      "CFS: $10 deferred revenue decrease, cash down $2.50 (tax paid)",
-      "Watch out: cash in upfront isn't revenue yet"
-    ],
-    "framework": [
-      "At receipt: no income statement impact; cash and deferred revenue each up $120.",
-      "After one month: $10 of revenue, net income up $7.50.",
-      "Cash flow statement: the $10 deferred revenue decrease, so cash is down $2.50 for the tax.",
-      "Balance sheet: deferred revenue down $10, retained earnings up $7.50, assets down $2.50."
-    ],
-    "coachTip": "Separate the two moments clearly. Cash received upfront isn't revenue; it's a liability until the service is delivered, and that's the distinction being tested.",
-    "difficulty": "hard"
   },
   {
     "id": "fm-three-statement-012",
@@ -243,46 +77,6 @@
     ],
     "coachTip": "Split interest from principal in your first sentence. Principal repayment never touches the income statement, and that's the trap this question sets.",
     "difficulty": "medium"
-  },
-  {
-    "id": "fm-three-statement-014",
-    "number": "FM-43",
-    "lesson": "fm-3s-1",
-    "q": "If you could have two of the three statements, which two would you choose?",
-    "a": "I would pick the income statement and the balance sheet, specifically a beginning and ending balance sheet plus the income statement for the period. With those, you can rebuild the cash flow statement: start with net income, add back non-cash items like D&A, and use the change in each balance sheet account to get working capital, capex, and financing flows. You cannot rebuild the balance sheet or the income statement from the other two with the same precision.",
-    "keyPoints": [
-      "Income statement plus beginning and ending balance sheets",
-      "Rebuild the CFS from net income and balance sheet changes",
-      "Can't rebuild the IS or BS from the other two as precisely"
-    ],
-    "framework": [
-      "Answer first: the income statement and the balance sheet.",
-      "Add the condition: beginning and ending balance sheets.",
-      "Explain how you'd rebuild the cash flow statement from net income and balance sheet changes.",
-      "Close with why it doesn't work the other way."
-    ],
-    "coachTip": "The real test is knowing the cash flow statement comes from the other two. Say you can rebuild it early, then show how.",
-    "difficulty": "medium"
-  },
-  {
-    "id": "fm-three-statement-015",
-    "number": "FM-123",
-    "lesson": "fm-3s-1",
-    "q": "A company sells equipment with a book value of $100 for $120 in cash. Walk through the statements with a 25% tax rate.",
-    "a": "On the income statement, the company records a $20 gain, so pre-tax income goes up by $20 and net income goes up by $15.\nOn the cash flow statement, net income is up $15, but the gain is subtracted in operating activities because the actual cash shows up in investing. So operating cash flow changes by $15 minus $20, or negative $5, which is the tax paid on the gain. Investing includes the $120 of proceeds, so net cash rises by $115.\nAnd on the balance sheet, cash is up $115 and PP&E is down $100, so assets are up $15. Retained earnings are up $15, so it balances.",
-    "keyPoints": [
-      "IS: $20 gain, net income +$15",
-      "CFS operations: +$15 − $20 gain = −$5 (tax on gain)",
-      "Investing: +$120 proceeds, net cash +$115",
-      "BS: cash +$115, PP&E −$100, RE +$15"
-    ],
-    "framework": [
-      "Income statement first: a $20 gain, net income up $15.",
-      "Cash flow statement next: subtract the gain in operations, a net $5 decrease, and add $120 in investing.",
-      "Balance sheet last: cash up $115, PP&E down $100, retained earnings up $15."
-    ],
-    "coachTip": "Explain why the gain is subtracted in operations: the full $120 already shows up in investing. The leftover negative $5 is the tax on the gain.",
-    "difficulty": "hard"
   },
   {
     "id": "fm-three-statement-016",
@@ -324,26 +118,6 @@
     ],
     "coachTip": "Say where each piece links from, not just the formula. Keeping buybacks out of retained earnings shows you've built the equity section yourself.",
     "difficulty": "easy"
-  },
-  {
-    "id": "fm-three-statement-018",
-    "number": "FM-124",
-    "lesson": "fm-3s-1",
-    "q": "A company records a $50 goodwill impairment that is not tax-deductible. Walk me through the three statements.",
-    "a": "On the income statement, pre-tax income falls by $50. Because the impairment isn't deductible, cash taxes don't change, so net income falls by the full $50, at least in a simple model that ignores deferred taxes.\nOn the cash flow statement, net income is down $50 and you add back the $50 non-cash impairment, so cash is unchanged.\nAnd on the balance sheet, goodwill is down $50 and retained earnings are down $50, so it balances. The point is that a non-deductible, non-cash charge hurts earnings but has no cash impact at all.",
-    "keyPoints": [
-      "IS: pre-tax and net income both fall by the full $50",
-      "Not deductible, so no tax savings",
-      "CFS: add back $50, cash unchanged",
-      "BS: goodwill −$50, retained earnings −$50"
-    ],
-    "framework": [
-      "Income statement first: pre-tax and net income both fall by the full $50.",
-      "Cash flow statement next: add back the $50 non-cash charge, so cash is unchanged.",
-      "Balance sheet last: goodwill down $50, retained earnings down $50."
-    ],
-    "coachTip": "The non-deductible part changes the answer: there's no tax savings, so net income falls the full $50 and cash doesn't move. Contrast it with a deductible write-down.",
-    "difficulty": "hard"
   },
   {
     "id": "fm-three-statement-019",
@@ -416,6 +190,7 @@
       "AR = revenue / 365 × DSO",
       "Inventory = COGS / 365 × DIO; AP = COGS / 365 × DPO",
       "Hold historical days flat or trend to a target",
+      "Change in each balance flows to operating cash flow",
       "Watch out: inventory and AP are driven by COGS, not revenue"
     ],
     "framework": [
@@ -425,7 +200,12 @@
       "Close with smaller items as a percentage and the change flowing to operating cash flow."
     ],
     "coachTip": "Point out that inventory and payables run off COGS, not revenue. Getting the base right is the detail that separates a careful answer.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": [
+      "How would you forecast working capital in a financial model?",
+      "How do you project working capital in a three-statement model?"
+    ],
+    "aliases": ["ACC-93"]
   },
   {
     "id": "fm-three-statement-023",
@@ -799,7 +579,12 @@
       "Close with what banks usually use: iteration plus a breaker."
     ],
     "coachTip": "End with what you'd actually do. Saying banks pair iterative calculation with a circuit breaker shows you know the standard choice, not just the options.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": [
+      "How do you handle circularity in a model?",
+      "How do you deal with circular references in an Excel model?"
+    ],
+    "aliases": ["ACC-182"]
   },
   {
     "id": "fm-three-statement-041",
@@ -841,7 +626,11 @@
       "Close with the common compromise: average with a circuit breaker."
     ],
     "coachTip": "Make the trade-off concrete with an LBO cash sweep, where balances fall fast and beginning-balance interest is noticeably off. That's when the choice actually matters.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": [
+      "What's the trade-off between calculating interest on beginning versus average debt balances?"
+    ],
+    "aliases": ["LBO-132"]
   },
   {
     "id": "fm-three-statement-043",
@@ -862,7 +651,12 @@
       "Close with where it flows: financing, the balance sheet, and interest on the income statement."
     ],
     "coachTip": "Call it the funding plug in your first sentence. Then show both directions, draw and repay, since many answers only cover the shortfall.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": [
+      "How does the revolver work in an LBO model?",
+      "How is a revolver used in an LBO model?"
+    ],
+    "aliases": ["LBO-68", "MKT-43"]
   },
   {
     "id": "fm-three-statement-044",
@@ -890,11 +684,12 @@
     "number": "FM-53",
     "lesson": "fm-3s-3",
     "q": "What is a cash sweep and how do you model it?",
-    "a": "A cash sweep uses excess cash to pay down prepayable debt, usually term loans, in order of seniority. You calculate cash available for optional repayment after operations, capex, mandatory amortization, revolver repayment, and a minimum cash balance, and then multiply by the sweep percentage from the credit agreement. For each tranche, the optional repayment is:\n=MIN(CashAvailableForSweep, DebtBeg - MandatoryRepay)\nCash that's still left over flows to the next tranche. Sweeps are central to LBO models and usually create circularity when interest is calculated on average balances.",
+    "a": "A cash sweep uses excess cash to pay down prepayable debt, usually term loans, in order of seniority. You calculate cash available for optional repayment after operations, capex, mandatory amortization, revolver repayment, and a minimum cash balance, and then multiply by the sweep percentage from the credit agreement. For each tranche, the optional repayment is:\n=MIN(CashAvailableForSweep, DebtBeg - MandatoryRepay)\nCash that's still left over flows to the next tranche. Sweeps are central to LBO models and usually create circularity when interest is calculated on average balances. The sweep percentage is often 50% to 75% of excess cash flow and can step down as leverage falls.",
     "keyPoints": [
       "Excess cash pays down prepayable debt in seniority order",
       "Cash available after operations, capex, mandatory amortization, minimum cash",
       "Per tranche: MIN(cash available, DebtBeg − MandatoryRepay)",
+      "Apply the sweep %, often 50 to 75% of excess cash",
       "Watch out: with average-balance interest, it's circular"
     ],
     "framework": [
@@ -904,7 +699,9 @@
       "Close with the circularity it creates under average-balance interest."
     ],
     "coachTip": "Get the order of uses right: operations, capex, mandatory amortization, revolver, minimum cash, then the sweep. Linking it to LBOs shows you know where it matters.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": ["What is a cash sweep?"],
+    "aliases": ["LBO-10"]
   },
   {
     "id": "fm-three-statement-046",
@@ -1110,7 +907,9 @@
       "Explain the interaction: only cash above the minimum is available, and the revolver draws to restore it."
     ],
     "coachTip": "Close with what goes wrong without it: the model sweeps cash to zero. That's an unrealistic result, and naming it shows why the input exists.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": ["Why do LBO models include a minimum cash balance?"],
+    "aliases": ["LBO-69"]
   },
   {
     "id": "fm-three-statement-056",
@@ -1315,26 +1114,6 @@
     ],
     "coachTip": "The fix is the strongest part. Having one depreciation cell feed all three statements stops the error from coming back.",
     "difficulty": "hard"
-  },
-  {
-    "id": "fm-three-statement-066",
-    "number": "FM-83",
-    "lesson": "fm-3s-4",
-    "q": "Why does the balance sheet have to balance?",
-    "a": "Because of double-entry accounting. Every transaction affects at least two accounts so that assets always equal liabilities plus shareholders' equity. Assets are what the company owns, and liabilities and equity show how those assets were funded, by creditors or by owners. In a model, if the statements are linked correctly, every flow on the cash flow statement changes cash and one other balance sheet item, so the identity holds automatically. A model that doesn't balance has a linking error somewhere.",
-    "keyPoints": [
-      "Double-entry accounting: every transaction hits two accounts",
-      "Assets = liabilities + shareholders' equity",
-      "Liabilities and equity show how assets were funded",
-      "A model that doesn't balance has a linking error"
-    ],
-    "framework": [
-      "Lead with double-entry accounting: every transaction hits at least two accounts.",
-      "Explain the identity with funding: assets were paid for by creditors or owners.",
-      "Close with the modeling point: a model that doesn't balance has a linking error."
-    ],
-    "coachTip": "Explain it with funding, not just the formula. Then tie it to modeling: if every cash flow line changes cash and one other account, the balance holds automatically.",
-    "difficulty": "easy"
   },
   {
     "id": "fm-three-statement-067",

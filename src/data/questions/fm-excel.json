@@ -421,26 +421,6 @@
     "difficulty": "easy"
   },
   {
-    "id": "fm-excel-022",
-    "number": "FM-34",
-    "lesson": "fm-x-2",
-    "q": "What sensitivities would you show in an LBO model?",
-    "a": "The standard ones show IRR and multiple of money for the sponsor against the purchase multiple and exit multiple, since entry and exit prices drive returns. Other common tables flex leverage, exit year, revenue growth, and EBITDA margin. Sponsors often also look at what purchase price hits a target IRR, like 20%, at different exit multiples. These tables tell the deal team how much they can pay and how much operating performance needs to go right.",
-    "keyPoints": [
-      "IRR and multiple of money for the sponsor",
-      "Against purchase multiple and exit multiple",
-      "Also leverage, exit year, revenue growth, EBITDA margin",
-      "What price hits a target IRR like 20%"
-    ],
-    "framework": [
-      "Lead with the standard table: IRR and multiple of money against purchase and exit multiples.",
-      "Add the other common flexes: leverage, exit year, growth, and margin.",
-      "Close with the target-IRR view: what price hits 20% at different exit multiples."
-    ],
-    "coachTip": "Explain what the deal team does with the tables: decide how much to pay. Linking the sensitivities to that decision shows you understand the deal, not just the Excel.",
-    "difficulty": "easy"
-  },
-  {
     "id": "fm-excel-023",
     "number": "FM-64",
     "lesson": "fm-x-2",

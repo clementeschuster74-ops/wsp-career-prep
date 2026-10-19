@@ -17,6 +17,8 @@ const empty = (): Progress => ({
   mine: {},
   sets: {},
   log: [],
+  badges: {},
+  games: {},
 })
 
 beforeEach(() => {
@@ -41,7 +43,7 @@ test('legacy learner data survives version migration and unknown metadata', asyn
     notes: { a: 'remember' },
   })
   p.toggleStar('b')
-  expect(JSON.parse(localStorage.getItem(KEY)!).v).toBe(1)
+  expect(JSON.parse(localStorage.getItem(KEY)!).v).toBe(2)
   expect(p.currentProgress().starred).toEqual({ a: true, b: true })
   expect(JSON.parse(p.backupText()).progress).not.toHaveProperty('_sync')
 })
@@ -76,6 +78,34 @@ test('nested corruption is discarded without discarding unrelated valid records'
   expect(Object.keys(p.currentProgress().drills)).toEqual(['good'])
   expect(p.currentProgress().plan).toBeUndefined()
   expect(p.currentProgress().placement).toBeUndefined()
+})
+
+test('an attempt keeps how the answer was built; earlier attempts without it stay valid; a bad value is dropped', async () => {
+  const p = await import('./progress')
+  p.recordDrill('q', { verdict: 'almost', points: ['hit', 'hit'], delivery: 'fail' })
+  expect(p.currentProgress().drills.q.attempts?.[0].delivery).toBe('fail')
+  // All key points with a delivery fail reads as 9 (Almost There), not 10
+  expect(p.lastScore(p.currentProgress().drills.q)).toBe(9)
+  p.restoreBackup(
+    backup({
+      ...empty(),
+      drills: {
+        old: { at: 1, verdict: 'ready', attempts: [{ at: 1, verdict: 'ready', points: ['hit'] }] },
+        built: {
+          at: 1,
+          verdict: 'ready',
+          attempts: [{ at: 1, verdict: 'ready', points: ['hit'], delivery: 'pass' }],
+        },
+        garbage: {
+          at: 1,
+          verdict: 'ready',
+          attempts: [{ at: 1, verdict: 'ready', points: ['hit'], delivery: 'maybe' }],
+        },
+      },
+    }),
+  )
+  expect(Object.keys(p.currentProgress().drills).sort()).toEqual(['built', 'old'])
+  expect(p.lastScore(p.currentProgress().drills.old)).toBe(10)
 })
 
 test('blocked and quota-limited storage retains memory and warns without saved text', async () => {
@@ -343,11 +373,20 @@ test('saved plans require a week and readable calendar dates for plan readers', 
     createdAt: 1,
     by: 'rules',
     summary: 'Practice',
-    weeks: [{ focus: 'Accounting', sessions: [], questions: [] }],
+    weeks: [{ focus: 'Accounting', sessions: [], questions: [], mocks: ['final'] }],
   }
   p.restoreBackup(backup({ ...empty(), plan: valid }))
   expect(p.currentProgress().plan).toEqual(valid)
-  for (const invalid of [{ weeks: [] }, { start: 'not a date' }, { interviewDate: 'bad' }]) {
+  // A plan saved before mocks were scheduled still loads, with none.
+  const old = { ...valid, weeks: [{ focus: 'Accounting', sessions: [], questions: ['ACC-1'] }] }
+  p.restoreBackup(backup({ ...empty(), plan: old }))
+  expect(p.currentProgress().plan?.weeks).toEqual([{ ...old.weeks[0], mocks: [] }])
+  for (const invalid of [
+    { weeks: [] },
+    { start: 'not a date' },
+    { interviewDate: 'bad' },
+    { weeks: [{ ...valid.weeks[0], mocks: ['bogus'] }] },
+  ]) {
     p.restoreBackup(backup({ ...empty(), plan: { ...valid, ...invalid } }))
     expect(p.currentProgress().plan).toBeUndefined()
   }
@@ -460,5 +499,195 @@ test('rejected stale question and set updates do not recreate activity after del
   expect(durable.tags).toEqual({})
   expect(durable.sets).toEqual({})
   expect(durable.log.map((e: { type: string }) => e.type)).toEqual(['mine-delete', 'set-delete'])
+  lock.remove()
+})
+
+test('work on a merged question moves to the question kept, once, from storage and backups', async () => {
+  // acc-advanced-002 was merged into acc-advanced-001; acc-advanced-006 into ma-accretion-065.
+  const a = (at: number, verdict = 'almost') => ({ at, verdict, points: ['hit', 'missed'] })
+  const stored = {
+    ...empty(),
+    drills: {
+      'acc-advanced-001': { at: 5, verdict: 'ready', asked: ['kept'], attempts: [a(5, 'ready')] },
+      'acc-advanced-002': { at: 9, verdict: 'almost', asked: ['merged'], attempts: [a(2), a(9)] },
+      'acc-advanced-006': {
+        at: 3,
+        verdict: 'needs-work',
+        asked: ['X1'],
+        attempts: [a(3, 'needs-work')],
+      },
+      'ma-accretion-065': {
+        at: 8,
+        verdict: 'ready',
+        asked: ['K1', 'K2'],
+        attempts: [a(8, 'ready')],
+      },
+    },
+    // Saved data may hold any key; one named like an Object built-in stays put.
+    starred: { 'acc-advanced-002': true, constructor: true },
+    tags: {
+      'acc-advanced-001': 'mastered',
+      'acc-advanced-002': 'weak',
+      'acc-advanced-006': 'weak',
+    },
+    focus: { 'acc-advanced-002': 7 },
+    notes: { 'acc-advanced-001': 'mine', 'acc-advanced-002': 'theirs' },
+    sets: { s: { id: 's', name: 'S', items: ['acc-advanced-002', 'acc-advanced-001'], at: 1 } },
+    log: [{ at: 1, type: 'star', id: 'acc-advanced-002' }],
+    plan: {
+      role: 'Investment Banking',
+      interviewDate: '2026-12-01',
+      weeklyGoal: 10,
+      start: '2026-10-12',
+      createdAt: 1,
+      by: 'rules',
+      summary: 'Plan',
+      weeks: [
+        { focus: 'Accounting', sessions: [], questions: ['ACC-105'] },
+        { focus: 'Accounting', sessions: [], questions: ['ACC-31', 'ACC-1'] },
+      ],
+    },
+  }
+  localStorage.setItem(KEY, JSON.stringify({ ...stored, v: 1 }))
+  const p = await import('./progress')
+  const moved = p.currentProgress()
+  expect(Object.keys(moved.drills).sort()).toEqual(['acc-advanced-001', 'ma-accretion-065'])
+  expect(moved.drills['acc-advanced-001']).toEqual({
+    at: 9,
+    verdict: 'almost',
+    asked: ['kept', 'merged'],
+    attempts: [
+      { ...a(2), from: 'acc-advanced-002' },
+      a(5, 'ready'),
+      { ...a(9), from: 'acc-advanced-002' },
+    ],
+  })
+  // The kept question's own drill is newer, so its wordings stay last (the next drill avoids K2).
+  expect(moved.drills['ma-accretion-065']).toEqual({
+    at: 8,
+    verdict: 'ready',
+    asked: ['X1', 'K1', 'K2'],
+    attempts: [{ ...a(3, 'needs-work'), from: 'acc-advanced-006' }, a(8, 'ready')],
+  })
+  expect(moved.starred).toEqual({ 'acc-advanced-001': true, constructor: true })
+  // The kept question's own tag wins.
+  expect(moved.tags).toEqual({ 'acc-advanced-001': 'mastered', 'ma-accretion-065': 'weak' })
+  expect(moved.focus).toEqual({ 'acc-advanced-001': 7 })
+  expect(moved.notes).toEqual({ 'acc-advanced-001': 'mine\n\ntheirs' })
+  expect(moved.sets.s.items).toEqual(['acc-advanced-001'])
+  expect(moved.log[0].id).toBe('acc-advanced-001')
+  // ACC-105 was merged into ACC-31: the plan lists it once, in the first week that had it.
+  expect(moved.plan?.weeks.map((w) => w.questions)).toEqual([['ACC-31'], ['ACC-1']])
+
+  // Saved on the next write; a tab still on the old ids writes them back, and they move again
+  // without doubling attempts.
+  p.toggleStar('x')
+  const saved = JSON.parse(localStorage.getItem(KEY)!)
+  expect(saved.drills).not.toHaveProperty('acc-advanced-002')
+  saved.drills['acc-advanced-002'] = stored.drills['acc-advanced-002']
+  localStorage.setItem(KEY, JSON.stringify(saved))
+  vi.resetModules()
+  const reloaded = (await import('./progress')).currentProgress()
+  expect(reloaded.drills).toEqual(moved.drills)
+
+  // A backup made before the merge restores onto the kept questions too.
+  p.restoreBackup(backup(stored))
+  expect(p.currentProgress().drills).toEqual(moved.drills)
+})
+
+test('a mock with a format, its source card, an answer clock start and delivery loads; a bad format or delivery does not', async () => {
+  const mock = (patch: object = {}, answer: object = {}) => ({
+    id: 'm',
+    role: 'Investment Banking',
+    setup: {
+      mix: 'behavioral',
+      topics: [],
+      source: 'all',
+      difficulty: 'standard',
+      length: 'interview',
+      format: 'coffee-chat',
+      from: 'coffee-chat',
+    },
+    startedAt: 1,
+    updatedAt: 1,
+    done: false,
+    target: 'easy',
+    current: { number: 'BEH-2', asked: 'Q', followUp: false, at: 5 },
+    rounds: [
+      {
+        turns: [],
+        answers: [
+          { number: 'BEH-2', asked: 'Q', score: 9, takeaway: '', delivery: 'fail', ...answer },
+        ],
+      },
+    ],
+    ...patch,
+  })
+  const loaded = async (m: object) => {
+    vi.resetModules()
+    const p = await import('./progress')
+    p.restoreBackup(backup({ ...empty(), mocks: { m } }))
+    return p.currentProgress().mocks
+  }
+  expect(await loaded(mock())).toHaveProperty('m.setup.format', 'coffee-chat')
+  expect(await loaded(mock())).toHaveProperty('m.rounds.0.answers.0.delivery', 'fail')
+  expect(await loaded(mock({}, { delivery: 'meh' }))).toEqual({})
+  const bad = mock()
+  bad.setup.format = 'speed-dating'
+  expect(await loaded(bad)).toEqual({})
+})
+
+test('badges and daily games are read back, kept in backups, and garbage is dropped', async () => {
+  const good = { at: 5, solved: true, mistakes: 0 }
+  localStorage.setItem(
+    KEY,
+    JSON.stringify({
+      ...empty(),
+      badges: { 'first-drill': { at: 1 }, 'Bad Id!': { at: 2 }, 'nailed-10': { at: 'soon' }, x: 3 },
+      games: {
+        'group-it:2026-10-07': good,
+        'group-it:2026-13-45': good,
+        'group-it:today': good,
+        'order-up:2026-10-07': { at: 1, solved: 'yes', mistakes: 0 },
+        'order-up:2026-10-08': { at: 1, solved: false, mistakes: -1 },
+        'order-up:2026-10-09': { at: 1, solved: false, mistakes: 1.5 },
+      },
+    }),
+  )
+  const p = await import('./progress')
+  expect(p.currentProgress().badges).toEqual({ 'first-drill': { at: 1 } })
+  expect(p.currentProgress().games).toEqual({ 'group-it:2026-10-07': good })
+  // They survive a backup and restore, and a save
+  const text = p.backupText()
+  p.resetProgress()
+  expect(p.currentProgress().games).toEqual({})
+  p.restoreBackup(text)
+  expect(p.currentProgress().badges).toEqual({ 'first-drill': { at: 1 } })
+  expect(p.currentProgress().games).toEqual({ 'group-it:2026-10-07': good })
+  p.awardBadges(['first-drill', 'streak-3', 'not a slug'])
+  expect(Object.keys(JSON.parse(localStorage.getItem(KEY)!).badges).sort()).toEqual([
+    'first-drill',
+    'streak-3',
+  ])
+})
+
+test('two tabs earning the same badge or finishing the same day keep the first one', async () => {
+  const lock = locks()
+  const a = await import('./progress')
+  vi.resetModules()
+  const b = await import('./progress')
+  const now = vi.spyOn(Date, 'now')
+  now.mockReturnValue(1000)
+  a.awardBadges(['first-game'])
+  a.recordGame('group-it', '2026-10-07', { solved: true, mistakes: 1 })
+  now.mockReturnValue(2000)
+  b.awardBadges(['first-game', 'perfect-puzzle'])
+  b.recordGame('group-it', '2026-10-07', { solved: false, mistakes: 4 })
+  b.recordGame('order-up', '2026-10-07', { solved: true, mistakes: 0 })
+  await lock.settle()
+  const saved = JSON.parse(localStorage.getItem(KEY)!)
+  expect(saved.games['group-it:2026-10-07']).toEqual({ at: 1000, solved: true, mistakes: 1 })
+  expect(Object.keys(saved.games).sort()).toEqual(['group-it:2026-10-07', 'order-up:2026-10-07'])
+  expect(saved.badges).toEqual({ 'first-game': { at: 1000 }, 'perfect-puzzle': { at: 2000 } })
   lock.remove()
 })

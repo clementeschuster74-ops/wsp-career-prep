@@ -1,21 +1,19 @@
-import { ArrowRight, CalendarDays, ChevronDown } from 'lucide-react'
+import { CalendarDays, ChevronDown } from 'lucide-react'
 import { useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { flushSync } from 'react-dom'
-import { dayKey, practiceThisWeek } from '@/data/activity'
-import { mockTitle, mocksByDate, type MockInterview, type Progress } from '@/data/progress'
+import { practiceThisWeek } from '@/data/activity'
+import type { Progress } from '@/data/progress'
 import { saveGoals } from '@/data/plan'
 import { ROLES, type Role } from '@/data/curriculum'
-import { daysUntil, interviewLine, MAX_BANK, useGoals, WEEKLY_GOALS, type Goals } from '@/lib/goals'
+import { interviewLine, MAX_BANK, useGoals, WEEKLY_GOALS, type Goals } from '@/lib/goals'
 import { setRole, useRole } from '@/lib/role'
-import { navigate } from '@/lib/router'
-import { PAGE_PATH } from '@/lib/routes'
 import { useHeightShift } from '@/lib/motion'
 import { cn } from '@/lib/utils'
-import { primaryButton, quietButton, secondaryButton } from '@/components/shared/buttons'
+import { primaryButton, quietButton } from '@/components/shared/buttons'
 import { PlanLine } from './StudyPlan'
 
-// The Progress dashboard's smaller panels: this week against the student's goal and their mock
-// interviews. Each is a heading over one card, like every section on the page.
+// Home's cards: a heading inside a card, with an optional action at its right, like every
+// section on the page.
 
 export function Panel({
   id,
@@ -31,16 +29,20 @@ export function Panel({
   children: React.ReactNode
 }) {
   return (
-    <section aria-labelledby={id} className={cn('flex min-w-0 flex-col', className)}>
+    <section
+      aria-labelledby={id}
+      className={cn(
+        'flex min-w-0 flex-col rounded-xl border border-card-border bg-surface px-5 pt-4 pb-5',
+        className,
+      )}
+    >
       <div className="flex min-h-8 items-center justify-between gap-3">
-        <h2 id={id} className="text-[15px] font-semibold text-ink-strong">
+        <h2 id={id} className="text-[14px] font-semibold text-ink-strong">
           {title}
         </h2>
         {action}
       </div>
-      <div className="mt-3 flex-1 rounded-xl border border-card-border bg-surface px-5 py-4">
-        {children}
-      </div>
+      <div className="mt-2 flex flex-1 flex-col">{children}</div>
     </section>
   )
 }
@@ -57,7 +59,7 @@ export function Bar({ value, className }: { value: number; className?: string })
   )
 }
 
-export function ThisWeek({ progress }: { progress: Progress }) {
+export function ThisWeek({ progress, className }: { progress: Progress; className?: string }) {
   const goals = useGoals()
   const role = useRole()
   const [editing, setEditing] = useState(false)
@@ -81,6 +83,7 @@ export function ThisWeek({ progress }: { progress: Progress }) {
     <Panel
       id="week-title"
       title="This week"
+      className={cn('@container', className)}
       action={
         !editing && (
           <button
@@ -98,16 +101,21 @@ export function ThisWeek({ progress }: { progress: Progress }) {
         {editing ? (
           <GoalsForm onSave={save} onCancel={close} />
         ) : (
-          <>
-            <p className="text-[13px] text-card-body">
-              <span className="text-[20px] leading-7 font-semibold text-ink-strong">{done}</span>
-              {` of ${goals.weeklyGoal} questions and concepts`}
-            </p>
-            <Bar value={done / goals.weeklyGoal} className="mt-2 h-1.5" />
-            <p className="mt-2 text-[12px] text-card-body">
-              {left > 0 ? `${left} to go by Saturday.` : 'Weekly goal reached.'}
-            </p>
-            <div className="mt-4 space-y-2.5 border-t border-card-border pt-3 text-[13px] text-ink">
+          // The goal; the interview and the plan beside it once the card is wide, else under it
+          <div className="grid gap-4 @lg:grid-cols-2 @lg:gap-6">
+            <div>
+              <p className="text-[13px] text-card-body">
+                <span className="text-[28px] leading-8 font-bold text-ink-strong tabular-nums">
+                  {done}
+                </span>
+                {` of ${goals.weeklyGoal} questions and concepts`}
+              </p>
+              <Bar value={done / goals.weeklyGoal} className="mt-2.5 h-2" />
+              <p className="mt-2 text-[12px] text-card-body">
+                {left > 0 ? `${left} to go by Saturday.` : 'Weekly goal reached.'}
+              </p>
+            </div>
+            <div className="space-y-2.5 border-t border-card-border pt-3 text-[13px] text-ink @lg:border-t-0 @lg:border-l @lg:pt-1 @lg:pl-6">
               <div className="flex items-center gap-2">
                 <CalendarDays className="size-4 shrink-0 text-icon-muted" strokeWidth={2} />
                 {goals.interviewDate ? (
@@ -124,7 +132,7 @@ export function ThisWeek({ progress }: { progress: Progress }) {
               </div>
               <PlanLine />
             </div>
-          </>
+          </div>
         )}
       </div>
     </Panel>
@@ -241,75 +249,4 @@ function Select(props: ComponentProps<'select'>) {
       />
     </span>
   )
-}
-
-const mockScore = (m: MockInterview) => {
-  const scores = m.rounds.flatMap((r) => r.answers.map((a) => a.score))
-  return scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : null
-}
-
-export function MockSummary({ progress }: { progress: Progress }) {
-  const mocks = mocksByDate(progress)
-  const ongoing = mocks.find((m) => !m.done)
-  const latest = mocks.find((m) => m.done)
-  const completed = mocks.filter((m) => m.done).length
-  const score = latest ? mockScore(latest) : null
-  return (
-    <Panel
-      id="mocks-title"
-      title="Mock interviews"
-      action={
-        completed > 0 && (
-          <span className="text-[12px] text-card-body tabular-nums">{completed} completed</span>
-        )
-      }
-    >
-      <div className="flex h-full flex-col">
-        {latest ? (
-          <button
-            type="button"
-            onClick={() => navigate(`${PAGE_PATH['mock-interviews']}/${latest.id}`)}
-            className="-mx-2 rounded-lg px-2 py-1 text-left transition-colors hover:bg-row"
-          >
-            <span className="block text-[12px] text-card-body">
-              Latest · {relative(latest.updatedAt)}
-            </span>
-            <span className="mt-0.5 block text-[13.5px] font-medium text-ink-strong">
-              {mockTitle(latest)}
-            </span>
-            <span className="mt-1 block text-[13px] text-card-body">
-              <span className="text-[20px] leading-7 font-semibold text-ink-strong">
-                {score === null ? '—' : score.toFixed(1)}
-              </span>
-              /10 average
-            </span>
-          </button>
-        ) : (
-          <p className="text-[13px] text-card-body">
-            A realistic interview for your role, with feedback at the end.
-          </p>
-        )}
-        <div className="mt-auto pt-4">
-          <button
-            type="button"
-            onClick={() =>
-              navigate(`${PAGE_PATH['mock-interviews']}/${ongoing ? ongoing.id : 'new'}`)
-            }
-            className={cn(secondaryButton, 'w-full gap-2 font-medium text-ink-strong')}
-          >
-            {ongoing ? 'Resume your mock interview' : 'Start a mock interview'}
-            <ArrowRight className="size-4" strokeWidth={2} />
-          </button>
-        </div>
-      </div>
-    </Panel>
-  )
-}
-
-function relative(t: number) {
-  const days = -daysUntil(dayKey(t))
-  if (days <= 0) return 'Today'
-  if (days === 1) return 'Yesterday'
-  if (days < 7) return `${days} days ago`
-  return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
 }

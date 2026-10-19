@@ -11,6 +11,7 @@ import projectedTags from 'virtual:wsp-data/tags'
 import { syllabusFor, conceptItem } from './syllabus'
 import { normalize } from '@/lib/utils'
 import type { Question } from './questionMeta'
+import merged from './merged.json'
 
 const source = import.meta.glob<Question[]>('./questions/*.json', {
   eager: true,
@@ -34,10 +35,10 @@ const original = Object.fromEntries(
   }),
 )
 
-test('derived bank reassembles all 2104 effective questions and aliases in source order', () => {
+test('derived bank reassembles all 1852 effective questions and aliases in source order', () => {
   expect(Object.keys(QUESTIONS)).toEqual(Object.keys(original))
   expect(QUESTIONS).toEqual(original)
-  expect(Object.values(QUESTIONS).flat()).toHaveLength(2104)
+  expect(Object.values(QUESTIONS).flat()).toHaveLength(1852)
   for (const [section, questions] of Object.entries(original)) {
     // The eager metadata never carries the lazy answer side.
     expect(QUESTION_INFO[section]).toEqual(
@@ -116,42 +117,34 @@ const sourceTiers: Record<string, { tiers: Record<Role, Rating> }> = Object.assi
   ...Object.values(tierFiles),
 )
 test('every role keeps the exact source Your List and topic order with canonical full hydration', () => {
-  for (const role of ROLES)
-    for (const depth of ['focused', 'comprehensive'] as const) {
-      const topics = chaptersFor(role)
-        .map((topic) => {
-          const xs = CURRICULA[topic]
-            .flatMap((s) => original[s.id] ?? [])
-            .sort(
-              (a, b) => Number(a.number.replace(/\D/g, '')) - Number(b.number.replace(/\D/g, '')),
-            )
-          const rated = (x: Question) => sourceTiers[x.number].tiers[role]
-          const tier = (x: Question) =>
-            rated(x) === 'never' || (rated(x) === 'sometimes' && depth === 'focused')
-              ? 'other'
-              : rated(x)
-          const rank: Record<string, number> = { always: 0, usually: 1, sometimes: 2, other: 3 }
-          const expected = [...xs].sort((a, b) => rank[tier(a)] - rank[tier(b)])
-          const actual = topicQuestionsFor(role, depth, topic).map((x) => questionById(x.id))
-          expect(actual).toEqual(expected)
-          for (const x of actual) expect(x).toBe(questionById(x.id))
-          return {
-            topic,
-            always: xs.filter((x) => tier(x) === 'always'),
-            usually: xs.filter((x) => tier(x) === 'usually'),
-            sometimes: xs.filter((x) => tier(x) === 'sometimes'),
-          }
-        })
-        .filter((t) => t.always.length + t.usually.length + t.sometimes.length)
-      expect(
-        yourList(role, depth).map((t) => ({
-          topic: t.topic,
-          always: t.always.map((x) => questionById(x.id)),
-          usually: t.usually.map((x) => questionById(x.id)),
-          sometimes: t.sometimes.map((x) => questionById(x.id)),
-        })),
-      ).toEqual(topics)
-    }
+  for (const role of ROLES) {
+    const topics = chaptersFor(role)
+      .map((topic) => {
+        const xs = CURRICULA[topic]
+          .flatMap((s) => original[s.id] ?? [])
+          .sort((a, b) => Number(a.number.replace(/\D/g, '')) - Number(b.number.replace(/\D/g, '')))
+        const rated = (x: Question) => sourceTiers[x.number].tiers[role]
+        const tier = (x: Question) => (rated(x) === 'never' ? 'other' : rated(x))
+        const rank: Record<string, number> = { always: 0, usually: 1, sometimes: 2, other: 3 }
+        const expected = [...xs].sort((a, b) => rank[tier(a)] - rank[tier(b)])
+        const actual = topicQuestionsFor(role, topic).map((x) => questionById(x.id))
+        expect(actual).toEqual(expected)
+        for (const x of actual) expect(x).toBe(questionById(x.id))
+        return {
+          topic,
+          always: xs.filter((x) => tier(x) === 'always'),
+          usually: xs.filter((x) => tier(x) === 'usually'),
+        }
+      })
+      .filter((t) => t.always.length + t.usually.length)
+    expect(
+      yourList(role).map((t) => ({
+        topic: t.topic,
+        always: t.always.map((x) => questionById(x.id)),
+        usually: t.usually.map((x) => questionById(x.id)),
+      })),
+    ).toEqual(topics)
+  }
 })
 
 test('section, topic, alias and ID lookups preserve canonical references, duplicates and own fallback', () => {
@@ -183,7 +176,7 @@ test('section, topic, alias and ID lookups preserve canonical references, duplic
     mocked.mockRestore()
   }
   for (const role of ROLES) {
-    const fullList = yourList(role, 'comprehensive')
+    const fullList = yourList(role)
       .flatMap(listQuestions)
       .map((x) => bank.questionById(x.id))
     for (const [i, x] of fullList.entries())
@@ -230,7 +223,7 @@ test('concept and tag projections preserve every item, borrowed title, goal and 
 
 test('every question has a unique id and one known concept per scored key point', () => {
   const questions = Object.values(original).flat()
-  expect(questions).toHaveLength(2104)
+  expect(questions).toHaveLength(1852)
   expect(new Set(questions.map((x) => x.id)).size).toBe(questions.length)
   const known = new Set(Object.values(conceptSource).flatMap((x) => x.concepts.map((c) => c.id)))
   const tags: Record<string, string[]> = Object.assign(
@@ -243,4 +236,22 @@ test('every question has a unique id and one known concept per scored key point'
     expect(tags[x.number]?.length, x.number).toBe(scored.length)
     for (const c of tags[x.number]) expect(known.has(c), `${x.number} ${c}`).toBe(true)
   }
+})
+
+test('every merged question moves to a live question, by id and by number', () => {
+  const live = Object.values(QUESTIONS).flat()
+  const numbers = new Set(live.map((x) => x.number))
+  for (const [from, to] of Object.entries(merged.ids)) {
+    expect(questionById(from), from).toBeUndefined()
+    expect(questionById(to)?.id, from).toBe(to)
+  }
+  for (const [from, to] of Object.entries(merged.numbers)) {
+    expect(numbers.has(from), from).toBe(false)
+    // Old links resolve through the kept question's aliases.
+    expect(questionByNumber(from)?.number, from).toBe(to)
+  }
+  // An alias belongs to one question and is never a live number.
+  const aliases = live.flatMap((x) => x.aliases ?? [])
+  expect(new Set(aliases).size).toBe(aliases.length)
+  expect(aliases.filter((n) => numbers.has(n))).toEqual([])
 })

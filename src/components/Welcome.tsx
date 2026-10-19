@@ -10,11 +10,11 @@ import { cleanName, graphemes, NAME_MAX, setLearner, useLearner } from '@/lib/le
 import { play } from '@/lib/motion'
 import { roleChosen, setRole, useRole } from '@/lib/role'
 import { currentUrl } from '@/lib/router'
-import { PAGE_PATH } from '@/lib/routes'
+import { movedHome, PAGE_PATH } from '@/lib/routes'
 import { cn } from '@/lib/utils'
 
-// A landing moment before the app, once per tab, when it opens on Progress (a deep link, a
-// Progress link with a query, or a reload mid-task goes straight in). A new student gets the
+// A landing moment before the app, once per tab, when it opens on Home (a deep link, a
+// Home link with a query, or a reload mid-task goes straight in). A new student gets the
 // landing, then a short setup: name, role and interview date, one at a time. Anyone who has used
 // the app before gets a welcome back, by name if they gave one.
 const SEEN = 'welcomed'
@@ -25,8 +25,10 @@ function welcomeDue() {
   } catch {
     // Storage can be blocked; then it shows on each landing.
   }
+  // On a landing: the root or Home, at its address or an old one (/progress)
   const url = currentUrl()
-  return ['/', PAGE_PATH['report-card']].includes(url.pathname) && !url.search
+  const path = movedHome(url.pathname) ?? url.pathname
+  return ['/', PAGE_PATH['report-card']].includes(path) && !url.search
 }
 
 // New means nothing saved yet: no name or skip, and no progress, goals or role from earlier use.
@@ -109,7 +111,8 @@ function Screen({ aside, children }: { aside?: ReactNode; children: ReactNode })
 // in the same place on every step; Back sits at the end (its label hidden on narrow screens).
 function Actions({ back, children }: { back?: ReactNode; children: ReactNode }) {
   return (
-    <div className="sticky bottom-0 mt-6 flex flex-wrap items-center gap-2 bg-page pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:gap-3">
+    // Content scrolling under it fades out above it rather than being cut mid-line
+    <div className="sticky bottom-0 mt-6 flex flex-wrap items-center gap-2 bg-page pt-4 pb-[max(1rem,env(safe-area-inset-bottom))] before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-6 before:bg-linear-to-b before:from-transparent before:to-page sm:gap-3">
       {children}
       {back && <span className="ml-auto">{back}</span>}
     </div>
@@ -210,7 +213,8 @@ function Setup({ onEnter, onLeave }: { onEnter: () => void; onLeave: () => void 
           className={cn('flex items-center gap-3', !counted && 'invisible')}
           aria-hidden={!counted}
         >
-          <span className="flex gap-1.5" aria-hidden="true">
+          {/* The dots go below 360px, where they'd push the count off the screen */}
+          <span className="flex gap-1.5 max-[360px]:hidden" aria-hidden="true">
             {Array.from({ length: ASKED }, (_, i) => (
               <span
                 key={i}
@@ -302,7 +306,8 @@ function NameForm({
         className="mt-8 block h-12 w-80 max-w-full rounded-lg border border-control-border bg-surface px-4 text-[18px] text-ink-strong"
       />
       <p id="learner-name-hint" className="mt-3 text-[13px] text-muted">
-        Saved on this device only. You can change it here on the welcome screen next time.
+        Shared with Wall Street Prep with your practice, to follow your progress. You can change it
+        here on the welcome screen next time.
       </p>
       <Actions back={back}>
         <button type="submit" disabled={!cleanName(draft)} className={cn(primaryButton, big)}>
@@ -381,7 +386,7 @@ function RoleStep({ back, onNext }: { back: ReactNode; onNext: () => void }) {
   )
 }
 
-// The interview date, the same one Progress counts down to (lib/goals), saved the same way (so a
+// The interview date, the same one Home counts down to (lib/goals), saved the same way (so a
 // study plan is rebuilt for it); optional, and Not sure yet clears it.
 function DateStep({ back, onNext }: { back: ReactNode; onNext: () => void }) {
   const goals = useGoals()
@@ -411,7 +416,7 @@ function DateStep({ back, onNext }: { back: ReactNode; onNext: () => void }) {
         <label htmlFor="interview-date">When is your interview?</label>
       </h1>
       <p id="interview-date-hint" className={cn(subline, 'mt-4')}>
-        Progress counts down to it, and the placement test plans your weeks around it.
+        Home counts down to it, and the placement test plans your weeks around it.
       </p>
       <input
         id="interview-date"
@@ -460,7 +465,7 @@ function Done({ name, back, onEnter }: { name: string; back: ReactNode; onEnter:
           onClick={onEnter}
           className={cn(primaryButton, big, 'gap-2')}
         >
-          Go to Progress
+          Go to Home
           <ArrowRight className="size-4" strokeWidth={2} />
         </button>
       </Actions>
@@ -537,7 +542,7 @@ function Return({ onEnter }: { onEnter: () => void }) {
           <>
             <Greeting lead="Welcome back" name={name} />
             <p className={cn(subline, 'mt-6')}>
-              {/* The role in green, as it shows when chosen */}
+              {/* The role in the brand color, as it shows when chosen */}
               Preparing for <span className="font-medium text-brand">{role}</span>.
             </p>
             <Actions>

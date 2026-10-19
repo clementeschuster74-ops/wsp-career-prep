@@ -469,7 +469,13 @@
       "Close with where it shows up and the compounding balance."
     ],
     "coachTip": "Answer both sides of the question. The trade is cash today for a higher rate, and the compounding balance is the risk you should flag.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": [
+      "Why would a borrower or lender use PIK interest?",
+      "What are the advantages of PIK interest for borrowers and lenders?",
+      "What is PIK interest, and why would a sponsor use it?"
+    ],
+    "aliases": ["ACC-137", "LBO-56"]
   },
   {
     "id": "ev-capital-structure-024",
@@ -485,46 +491,6 @@
     ],
     "coachTip": "Lead with 'residual claimant.' Then pair the downside, paid last and wiped out first, with the unlimited upside that justifies the highest required return.",
     "difficulty": "easy"
-  },
-  {
-    "id": "ev-capital-structure-025",
-    "number": "EV-69",
-    "lesson": "ev-cs-2",
-    "q": "Why does senior debt carry a lower interest rate than subordinated debt?",
-    "a": "Senior debt is repaid first in a default and is often secured by collateral, so its expected recovery is much higher and its risk of loss much lower. Subordinated lenders only get paid after senior lenders are made whole, so they may recover little or nothing in a downturn. To compensate for that extra risk, subordinated lenders demand higher coupons, and sometimes equity kickers like warrants. Interest rates step up as you move down the stack, reflecting each tranche's risk.",
-    "keyPoints": [
-      "Senior debt is repaid first and often secured",
-      "Higher expected recovery, lower risk of loss",
-      "Subordinated lenders may recover little or nothing",
-      "Sub debt demands higher coupons, sometimes warrants"
-    ],
-    "framework": [
-      "Start with senior debt: repaid first and often secured, so higher recovery.",
-      "Contrast subordinated debt: paid only after seniors, so it may recover nothing.",
-      "Close with pricing: higher coupons and sometimes warrants down the stack."
-    ],
-    "coachTip": "Frame it as expected recovery. The rate is compensation for expected loss, so link seniority to recovery before you mention coupons.",
-    "difficulty": "medium"
-  },
-  {
-    "id": "ev-capital-structure-026",
-    "number": "EV-70",
-    "lesson": "ev-cs-2",
-    "q": "Compare bank loans like term loans with high-yield bonds.",
-    "a": "Bank loans are usually senior secured, floating-rate, and prepayable at little or no penalty. They often require amortization and carry maintenance covenants, which makes them cheaper but more restrictive. High-yield bonds are typically unsecured or junior, fixed-rate, and bullet repayment at maturity. They have lighter incurrence covenants and call protection, meaning early repayment triggers a premium. Bonds cost more but give longer maturities and more flexibility. Leveraged buyouts often use both.",
-    "keyPoints": [
-      "Bank loans: senior secured, floating-rate, prepayable",
-      "Loans amortize and carry maintenance covenants",
-      "High-yield bonds: unsecured, fixed-rate, bullet maturity",
-      "Bonds have incurrence covenants and call protection; LBOs use both"
-    ],
-    "framework": [
-      "Describe bank loans: senior secured, floating rate, prepayable, amortizing, maintenance covenants.",
-      "Describe high-yield bonds: unsecured, fixed rate, bullet, incurrence covenants, call protection.",
-      "Close with the trade-off and that LBOs often use both."
-    ],
-    "coachTip": "Compare them on the same features in the same order: security, rate, repayment, covenants, prepayment. A side-by-side comparison is much easier to follow than two separate lists.",
-    "difficulty": "medium"
   },
   {
     "id": "ev-capital-structure-027",
@@ -545,68 +511,9 @@
       "Close with its cost relative to senior debt and equity."
     ],
     "coachTip": "Explain the gap it fills: more capital than senior lenders will provide without issuing equity. Then give the mid-teens return to show you know what it costs.",
-    "difficulty": "medium"
-  },
-  {
-    "id": "ev-capital-structure-028",
-    "number": "EV-87",
-    "lesson": "ev-cs-2",
-    "q": "What is a revolving credit facility, and where does it sit in the capital stack?",
-    "a": "A revolver is a flexible line of credit that a company can draw, repay, and redraw up to a set limit, like a corporate credit card. It's used for working capital and liquidity needs. It usually sits at the top of the stack as senior secured debt, often sharing first-lien collateral with term loans or ranking ahead of them. The company pays interest on drawn amounts and a commitment fee on the undrawn portion. Revolvers often carry maintenance covenants.",
-    "keyPoints": [
-      "Line of credit: draw, repay, redraw up to a limit",
-      "Used for working capital and liquidity",
-      "Top of the stack: senior secured, often first-lien",
-      "Interest on drawn amounts, commitment fee on undrawn"
-    ],
-    "framework": [
-      "Define it: a line of credit you draw, repay and redraw up to a limit.",
-      "Say what it's for: working capital and liquidity.",
-      "Place it at the top of the stack as senior secured debt.",
-      "Close with pricing: interest on drawn amounts, a commitment fee on undrawn."
-    ],
-    "coachTip": "Mention the commitment fee on the undrawn portion. It's the detail that shows you know how a revolver is priced, not just what it is.",
-    "difficulty": "easy"
-  },
-  {
-    "id": "ev-capital-structure-030",
-    "number": "EV-110",
-    "lesson": "ev-cs-2",
-    "q": "What is the difference between maintenance covenants and incurrence covenants?",
-    "a": "Maintenance covenants require the company to meet financial tests regularly, usually quarterly, such as a maximum leverage ratio or minimum interest coverage. Breaching them is a default even if the company takes no action. Incurrence covenants are only tested when the company takes a specific action, like issuing more debt, paying dividends, or making an acquisition. Bank loans traditionally have maintenance covenants, while high-yield bonds mostly have incurrence covenants. Covenant-lite loans have only incurrence-style terms.",
-    "keyPoints": [
-      "Maintenance: tested regularly, usually quarterly",
-      "Breach is a default even with no company action",
-      "Incurrence: tested only when taking an action like new debt",
-      "Bank loans: maintenance; high-yield bonds and cov-lite: incurrence"
-    ],
-    "framework": [
-      "Define maintenance covenants: tested regularly, and a breach is a default even with no action.",
-      "Define incurrence covenants: tested only when the company takes an action.",
-      "Close with where each shows up: bank loans versus high-yield bonds and cov-lite."
-    ],
-    "coachTip": "The sharpest point is that you can breach a maintenance covenant just by having a bad quarter. Incurrence covenants only bite when you act.",
-    "difficulty": "medium"
-  },
-  {
-    "id": "ev-capital-structure-031",
-    "number": "EV-111",
-    "lesson": "ev-cs-2",
-    "q": "What is the difference between a Term Loan A and a Term Loan B?",
-    "a": "A Term Loan A is typically held by banks, with a shorter maturity, often around five years. It has meaningful amortization during its life and a lower interest rate. A Term Loan B is sold mostly to institutional investors like CLOs and loan funds. It has a longer maturity, minimal amortization (around 1% per year with a bullet at maturity), and a higher spread. TLBs are more common in leveraged buyouts because they reduce required cash payments.",
-    "keyPoints": [
-      "TLA: held by banks, ~5-year maturity",
-      "TLA: meaningful amortization, lower rate",
-      "TLB: institutional investors like CLOs, longer maturity",
-      "TLB: ~1% amortization, bullet, higher spread; common in LBOs"
-    ],
-    "framework": [
-      "Describe the Term Loan A: banks, about five years, meaningful amortization, lower rate.",
-      "Describe the Term Loan B: institutional investors, longer, about 1% amortization, higher spread.",
-      "Close with why LBOs prefer TLBs: lower required cash payments."
-    ],
-    "coachTip": "Compare them on holder, maturity, amortization and price. Ending with why sponsors prefer the TLB shows you know why the difference matters.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": ["What is mezzanine financing?", "What is mezzanine debt?"],
+    "aliases": ["LBO-122", "MKT-58"]
   },
   {
     "id": "ev-capital-structure-032",
@@ -668,46 +575,6 @@
       "Close by naming the unsecured notes as the fulcrum security."
     ],
     "coachTip": "Keep a running balance out loud as you go down the stack. Naming the fulcrum security at the end shows you see where this leads in a restructuring.",
-    "difficulty": "hard"
-  },
-  {
-    "id": "ev-capital-structure-035",
-    "number": "EV-140",
-    "lesson": "ev-cs-2",
-    "q": "What is a fulcrum security?",
-    "a": "The fulcrum security is the most senior class in the capital structure that isn't fully covered by the company's value in a restructuring. Every class above it is repaid in full, while everything below it, including junior debt and equity, is typically wiped out. So the fulcrum class usually converts into most of the equity of the reorganized company. Distressed investors target it because it effectively controls the restructuring and captures any recovery in value.",
-    "keyPoints": [
-      "Most senior class not fully covered in a restructuring",
-      "Classes above are repaid in full; below are wiped out",
-      "Usually converts into most of the reorganized equity",
-      "Distressed investors target it to control the restructuring"
-    ],
-    "framework": [
-      "Define it: the most senior class not fully covered by value.",
-      "Say what happens above and below it.",
-      "Close with why it matters: it converts into most of the new equity, so distressed investors target it."
-    ],
-    "coachTip": "Explain why it's called the fulcrum: it's where value runs out. Then say why it matters, which is control of the restructuring.",
-    "difficulty": "hard"
-  },
-  {
-    "id": "ev-capital-structure-036",
-    "number": "EV-141",
-    "lesson": "ev-cs-2",
-    "q": "What is unitranche debt, and why do borrowers use it?",
-    "a": "Unitranche debt combines senior and subordinated debt into a single loan with one blended interest rate and one set of documents. It's typically provided by a direct lender or private credit fund. Borrowers like it for speed, simplicity, and certainty of execution, especially for middle-market LBOs, since there's one lender group instead of several. The blended rate is higher than pure senior debt but lower than a separate mezzanine tranche. Behind the scenes, lenders may split it into first-out and last-out pieces through an agreement among lenders.",
-    "keyPoints": [
-      "Senior and subordinated debt in one loan",
-      "One blended rate, one set of documents",
-      "Speed, simplicity, certainty; common in middle-market LBOs",
-      "Lenders may split into first-out and last-out behind the scenes"
-    ],
-    "framework": [
-      "Define it: senior and subordinated debt in one loan with one blended rate.",
-      "Give the borrower's reasons: speed, simplicity, certainty, especially in middle-market LBOs.",
-      "Close with pricing and the first-out and last-out split behind the scenes."
-    ],
-    "coachTip": "Mention the agreement among lenders splitting it into first-out and last-out pieces. It shows you know the single tranche is simple only from the borrower's side.",
     "difficulty": "hard"
   },
   {
@@ -884,27 +751,6 @@
     "difficulty": "medium"
   },
   {
-    "id": "ev-capital-structure-046",
-    "number": "EV-72",
-    "lesson": "ev-cs-3",
-    "q": "Why does a company's share price often fall when it announces an equity offering?",
-    "a": "There are two main reasons. First, signaling: managers know more than investors, and they're more likely to issue stock when they believe it's overvalued, so the market reads the announcement as a negative signal. Second, dilution and pricing: offerings are typically priced at a discount to attract buyers, and new supply puts pressure on the price. If the proceeds fund clearly value-creating projects, the reaction can be muted or even positive.",
-    "keyPoints": [
-      "Signaling: managers issue when stock looks overvalued",
-      "Offerings priced at a discount to attract buyers",
-      "New share supply pressures the price",
-      "Muted or positive if proceeds fund value-creating projects"
-    ],
-    "framework": [
-      "Say there are two reasons.",
-      "Give signaling first: managers issue when they think the stock is overvalued.",
-      "Give pricing second: the offering discount and new supply.",
-      "Close with the exception: value-creating uses of proceeds."
-    ],
-    "coachTip": "Lead with signaling and explain the information asymmetry. Dilution alone is the weaker answer, since a fairly priced issue doesn't destroy value.",
-    "difficulty": "medium"
-  },
-  {
     "id": "ev-capital-structure-047",
     "number": "EV-21",
     "lesson": "ev-cs-3",
@@ -923,7 +769,13 @@
       "Close with when it would be dilutive."
     ],
     "coachTip": "Give the rule before the numbers. Comparing the after-tax cost of cash with the earnings yield lets the interviewer check your math against a clear test.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": [
+      "Does a share buyback always increase EPS? How do you tell whether it's accretive?",
+      "Is a share buyback always accretive to EPS?",
+      "How do you know whether a buyback will increase EPS?"
+    ],
+    "aliases": ["ACC-111"]
   },
   {
     "id": "ev-capital-structure-048",
@@ -1048,26 +900,6 @@
     ],
     "coachTip": "For each method, say what makes it different: timing, speed or price. Contrasting them shows you know when a company would pick one over another.",
     "difficulty": "medium"
-  },
-  {
-    "id": "ev-capital-structure-054",
-    "number": "EV-144",
-    "lesson": "ev-cs-3",
-    "q": "What is a dividend recapitalization, and why do private equity firms use them?",
-    "a": "In a dividend recap, a company raises new debt and uses the proceeds to pay a large dividend to its owners. PE firms use them to return capital to their investors before an exit, which boosts IRR because cash comes back earlier, and to reduce their equity at risk. The trade-off is higher leverage, which increases the risk of distress and may limit future investment. They're more common when credit markets are receptive and the company has strong, stable cash flows to support more debt.",
-    "keyPoints": [
-      "Raise new debt, pay a large dividend to owners",
-      "Returns capital before exit, boosting IRR",
-      "Reduces PE sponsor's equity at risk",
-      "Trade-off: higher leverage and distress risk"
-    ],
-    "framework": [
-      "Define it: new debt raised to pay a large dividend to the owners.",
-      "Give the PE reasons: earlier cash boosts IRR and reduces equity at risk.",
-      "Close with the trade-off and when they're common."
-    ],
-    "coachTip": "Explain why it boosts IRR: cash comes back earlier. That one link to returns shows you understand a sponsor's motive.",
-    "difficulty": "hard"
   },
   {
     "id": "ev-capital-structure-055",
@@ -1247,28 +1079,11 @@
       "Close with the convertible exception."
     ],
     "coachTip": "Flag the convertible exception. In-the-money convertible preferred goes into diluted shares, and adding it to the bridge as well would count it twice.",
-    "difficulty": "medium"
-  },
-  {
-    "id": "ev-capital-structure-064",
-    "number": "EV-22",
-    "lesson": "ev-cs-4",
-    "q": "Why would a company issue a convertible bond rather than straight debt or common equity?",
-    "a": "Compared with straight debt, a convertible carries a lower coupon, because investors value the conversion option, which reduces cash interest. Compared with issuing common stock today, it effectively sells shares at a premium, since the conversion price is set above the current share price, so dilution is lower and delayed. It's popular with high-growth companies with volatile stocks, where the option is valuable, and with companies that have limited access to straight debt markets. The trade-off is potential dilution if the stock rises.",
-    "keyPoints": [
-      "Vs straight debt: lower coupon for the conversion option",
-      "Vs common: effectively sells shares at a premium",
-      "Dilution is lower and delayed",
-      "Popular with high-growth, volatile stocks"
+    "difficulty": "medium",
+    "variants": [
+      "Why is preferred stock added in the bridge from equity value to enterprise value?"
     ],
-    "framework": [
-      "Compare with straight debt: a lower coupon because of the conversion option.",
-      "Compare with common: effectively sells shares at a premium, so dilution is lower and delayed.",
-      "Say who issues them: high-growth companies with volatile stocks.",
-      "Close with the trade-off: dilution if the stock rises."
-    ],
-    "coachTip": "Answer as two comparisons, against debt and against equity. The point that it sells stock at a premium to today's price is what most candidates leave out.",
-    "difficulty": "medium"
+    "aliases": ["EV-25"]
   },
   {
     "id": "ev-capital-structure-065",
@@ -1303,7 +1118,11 @@
       "Non-cumulative is typical for bank regulatory capital"
     ],
     "coachTip": "Explain arrears: cumulative dividends must be caught up before common gets anything. Mentioning that banks use non-cumulative for regulatory capital shows depth.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": [
+      "What's the difference between cumulative and non-cumulative dividends on preferred stock?"
+    ],
+    "aliases": ["MKT-251"]
   },
   {
     "id": "ev-capital-structure-067",
@@ -1387,7 +1206,9 @@
       "Close by saying it isn't tax-effected."
     ],
     "coachTip": "The trap is tax-effecting preferred like debt. Say plainly that preferred dividends aren't deductible, so its cost goes in as is.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": ["How would you include preferred stock in WACC?"],
+    "aliases": ["VAL-162"]
   },
   {
     "id": "ev-capital-structure-071",
@@ -1449,27 +1270,6 @@
       "Close with how it trades at each extreme and the lattice or Monte Carlo models used on real deals."
     ],
     "coachTip": "Lead with 'bond plus a call option.' Then describe how it trades like a bond far below the conversion price and like equity far above it.",
-    "difficulty": "hard"
-  },
-  {
-    "id": "ev-capital-structure-074",
-    "number": "EV-150",
-    "lesson": "ev-cs-4",
-    "q": "Why do convertible arbitrage funds buy convertible bonds and short the underlying stock?",
-    "a": "They're trying to capture mispricing in the conversion option while hedging stock price risk. Buying the convertible gives exposure to the embedded option. Shorting shares in proportion to the option's delta neutralizes most of the equity exposure. As the stock moves, they rebalance the hedge, buying low and selling high, which earns returns from volatility. They also collect the coupon and short rebate. Returns come from the option being cheap relative to realized volatility, while the main risks are credit, liquidity, and borrow costs.",
-    "keyPoints": [
-      "Capture mispricing in the conversion option",
-      "Short shares by the option's delta to hedge equity risk",
-      "Rebalance as stock moves, earning from volatility",
-      "Main risks: credit, liquidity, borrow costs"
-    ],
-    "framework": [
-      "Say the goal: capture mispricing in the conversion option.",
-      "Explain the hedge: short shares by the option's delta.",
-      "Explain the returns: rebalancing earns from volatility, plus coupon and short rebate.",
-      "Close with the main risks: credit, liquidity, borrow costs."
-    ],
-    "coachTip": "Say the fund is betting on volatility, not stock direction. Delta hedging removes the stock bet, and that idea is what the interviewer is checking.",
     "difficulty": "hard"
   },
   {

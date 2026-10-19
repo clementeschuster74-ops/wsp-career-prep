@@ -2,13 +2,13 @@
   "source": "WSP - HTML",
   "revision": "e99e7d79a6f07fd5727017e08e7309968c20a5ad",
   "sourceSha256": "76f5084d189d3abb039245abb13a6d089ac3776a0389d351a49273ae8c1fbf6b",
-  "packagedSha256": "95a9450b57cf2e733bd401ec982efb7d7ae02478f52a6f878b0c3d1cc87381f8",
-  "bytes": 9253313,
-  "questionCatalogVersion": "sha256:8224d07761f8ef6089f20effba3440e51af972efa96ac4646bd0d49b4a4f25cb",
+  "packagedSha256": "32bfcb825e0c83cac5991d67c4dccb621c0b5799708ff2f3f84cb257c6d29ddf",
+  "bytes": 8938247,
+  "questionCatalogVersion": "sha256:50809887babe9e9d9c1561b817c005c07605e632bbc5d96ccf2a31fa24c5401b",
   "evidence": "output/playwright/plasma-merge-4194/HANDOFF.md",
   "includes": [
     "original Coach engine and single microphone pipeline",
-    "main question bank (2,104)"
+    "main question bank (1,852)"
   ],
   "excludes": [
     "the Coach's own question corpus",

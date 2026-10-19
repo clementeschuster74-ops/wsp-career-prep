@@ -1,0 +1,50 @@
+[
+  {
+    "number": "ACC-239",
+    "field": "a",
+    "problem": "Overstated: US GAAP lets companies elect mark-to-market pension accounting, which runs actuarial losses through net income",
+    "fix": "'Under US GAAP it goes to other comprehensive income, not net income, so' -> 'Under US GAAP it normally goes to other comprehensive income, not net income, so'"
+  },
+  {
+    "number": "ACC-239",
+    "field": "a",
+    "problem": "Same: add the US GAAP mark-to-market election so the OCI treatment isn't presented as universal",
+    "fix": "'Under US GAAP the loss can be amortized into pension expense over time; under IFRS it stays in OCI.' -> 'Under US GAAP the loss can be amortized into pension expense over time, unless the company uses mark-to-market accounting and books it in net income right away; under IFRS it stays in OCI.'"
+  },
+  {
+    "number": "EV-153",
+    "field": "a",
+    "problem": "Garbled: cash itself isn't 'structurally senior'; it's the subsidiary creditors who rank ahead",
+    "fix": "'or cash may be trapped at subsidiaries or structurally senior to the notes.' -> 'or cash may be trapped at subsidiaries whose creditors are structurally senior to the notes.'"
+  },
+  {
+    "number": "EV-154",
+    "field": "a",
+    "problem": "Secured debt still adds cash interest; it only lowers the rate, so it doesn't meet 'without increasing cash interest' as stated",
+    "fix": "'And sometimes it can borrow on a secured basis to get a lower rate.' -> 'Secured debt also helps at the margin, since a lower rate means less cash interest per dollar, though it still adds some.'"
+  },
+  {
+    "number": "MA-181",
+    "field": "a",
+    "problem": "Ambiguous: the target's $30 is already after tax; only the adjustments get taxed",
+    "fix": "'I'd do it in four steps and tax everything at once.' -> 'I'd do it in four steps and tax the pre-tax adjustments once.'"
+  },
+  {
+    "number": "MA-181",
+    "field": "a",
+    "problem": "Wrong attribution: of the ~$0.15 accretion, about half comes from net synergies ($7.50 after tax) and half from the cash half ($15 of earnings less $6.75 after-tax interest); stock half is exactly neutral ($15 / 7.5 shares = $2.00)",
+    "fix": "'As a check, the acquirer's P/E and the purchase P/E are both 15x, so the stock half is roughly neutral and the cash half drives the accretion.' -> 'As a check, both P/Es are 15x, so the stock half is neutral. The accretion comes from the cash half, costing 3% after tax against a 6.7% earnings yield, plus the synergies net of D&A.'"
+  },
+  {
+    "number": "MA-181",
+    "field": "keyPoints[3]",
+    "problem": "Keep key point consistent with corrected attribution",
+    "fix": "'Check: equal 15x P/Es make the stock half roughly neutral' -> 'Check: equal 15x P/Es make the stock half neutral; cash and net synergies drive accretion'"
+  },
+  {
+    "number": "MA-182",
+    "field": "a",
+    "problem": "Precision: ASU 2021-08 measures contract liabilities under ASC 606 as if the acquirer originated them (usually, not always, the carrying amount); add effective date. IFRS 3 still requires fair value, confirmed",
+    "fix": "'Under U.S. GAAP since ASU 2021-08, buyers generally carry deferred revenue at the target's existing amount,' -> 'Under U.S. GAAP since ASU 2021-08, effective for public companies in 2023, buyers measure it under ASC 606 as if they'd written the contracts, which usually means the target's existing amount,'"
+  }
+]

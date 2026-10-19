@@ -508,7 +508,6 @@
       "val-lbo-floor",
       "val-methods-overview"
     ],
-    "VAL-2": ["val-intrinsic-vs-relative", "val-intrinsic-vs-relative", "val-dcf-pros-cons"],
     "VAL-22": [
       "val-method-ranking",
       "val-control-vs-minority",
@@ -522,12 +521,6 @@
       "val-football-field",
       "val-football-field",
       "val-football-field"
-    ],
-    "VAL-62": [
-      "val-unlevered-dcf-ev",
-      "val-unlevered-dcf-ev",
-      "net-debt-items",
-      "val-ufcf-vs-lfcf"
     ],
     "VAL-63": ["val-reverse-dcf", "val-dcf-sanity-checks", "val-reverse-dcf"],
     "VAL-64": [
@@ -561,7 +554,6 @@
       "val-intrinsic-vs-relative",
       "val-intrinsic-vs-relative"
     ],
-    "VAL-36": ["val-dcf-key-drivers", "val-dcf-key-drivers", "val-tv-share", "val-dcf-key-drivers"],
     "VAL-66": ["val-ev-revenue", "val-ev-revenue", "val-dcf-limits"],
     "VAL-190": ["val-cyclical-companies", "val-cyclical-companies", "val-cyclical-companies"],
     "VAL-151": [
@@ -582,7 +574,6 @@
       "val-control-vs-minority",
       "val-control-premium"
     ],
-    "VAL-152": ["val-dcf-vs-comps", "val-ev-revenue", "val-ev-revenue", "val-reverse-dcf"],
     "VAL-192": ["val-reverse-dcf", "val-reverse-dcf", "val-reverse-dcf", "val-reverse-dcf"],
     "VAL-3": ["free-cash-flow", "free-cash-flow", "free-cash-flow", "free-cash-flow"],
     "VAL-4": [
@@ -635,7 +626,6 @@
       "val-ufcf-excludes-financing",
       "val-ufcf-excludes-financing"
     ],
-    "VAL-120": ["free-cash-flow", "free-cash-flow", "net-income-vs-cash", "free-cash-flow"],
     "VAL-121": ["val-negative-fcf", "val-negative-fcf", "roic-vs-wacc", "val-negative-fcf"],
     "VAL-70": ["ebitda-cash-proxy", "ebitda-cash-proxy", "ebitda-cash-proxy", "ebitda-cash-proxy"],
     "VAL-155": ["book-vs-tax", "deferred-tax-liabilities", "book-vs-tax"],
@@ -660,11 +650,9 @@
     "VAL-123": ["val-fcf-metrics", "val-fcf-metrics", "val-fcf-metrics", "val-fcf-metrics"],
     "VAL-124": ["val-fcf-metrics", "val-fcf-metrics", "val-fcf-metrics", "val-fcf-metrics"],
     "VAL-38": ["val-cagr", "val-cagr", "val-cagr", "val-cagr"],
-    "VAL-5": ["lbo-irr", "lbo-irr", "lbo-irr", "lbo-irr-vs-mom"],
     "VAL-26": ["val-cagr-vs-irr", "val-cagr-vs-irr", "val-cagr-vs-irr"],
     "VAL-71": ["val-cagr", "val-cagr", "bt-rule-of-72"],
     "VAL-72": ["val-cagr-vs-irr", "lbo-irr", "lbo-irr", "bt-rule-of-72"],
-    "VAL-73": ["val-cagr-vs-irr", "val-cagr-vs-irr", "val-cagr-vs-irr", "val-cagr-limits"],
     "VAL-195": ["lbo-cash-flow-timing", "lbo-irr-vs-mom", "lbo-cash-flow-timing"],
     "VAL-74": ["bt-rule-of-72", "bt-rule-of-72", "bt-rule-of-72", "bt-rule-of-72"],
     "VAL-39": ["lbo-irr-vs-mom", "lbo-irr-vs-mom", "lbo-irr-vs-mom", "lbo-irr-vs-mom"],
@@ -760,7 +748,6 @@
     ],
     "VAL-48": ["val-capm-inputs", "val-capm-inputs", "val-capm-inputs", "val-capm-inputs"],
     "VAL-49": ["val-capm-inputs", "val-capm-inputs", "val-capm-inputs", "val-capm-inputs"],
-    "VAL-162": ["val-wacc", "val-wacc", "val-wacc", "val-wacc"],
     "VAL-201": ["val-wacc-weights", "val-wacc-weights", "val-wacc-weights", "val-wacc-weights"],
     "VAL-202": ["val-extra-risk-premiums", "val-extra-risk-premiums", "val-extra-risk-premiums"],
     "VAL-163": ["val-wacc-limits", "val-wacc-limits", "val-wacc-limits", "val-wacc-limits"],
@@ -877,38 +864,11 @@
     ],
     "VAL-90": ["val-exit-multiple", "val-exit-multiple", "val-exit-multiple", "val-exit-multiple"],
     "VAL-211": ["roic-vs-wacc", "val-roic-growth-tv", "val-roic-growth-tv", "val-roic-growth-tv"],
-    "VAL-51": [
-      "diluted-share-count",
-      "diluted-share-count",
-      "diluted-share-count",
-      "diluted-share-count"
-    ],
-    "VAL-13": [
-      "treasury-stock-method",
-      "treasury-stock-method",
-      "treasury-stock-method",
-      "treasury-stock-method"
-    ],
     "VAL-167": [
       "circular-references",
       "circular-references",
       "circular-references",
       "circular-references"
-    ],
-    "VAL-168": [
-      "diluted-share-count",
-      "diluted-share-count",
-      "diluted-share-count",
-      "diluted-share-count"
-    ],
-    "VAL-91": ["if-converted", "if-converted", "if-converted"],
-    "VAL-169": ["if-converted", "if-converted", "if-converted", "if-converted"],
-    "VAL-212": ["if-converted", "if-converted", "if-converted", "if-converted"],
-    "VAL-170": [
-      "diluted-share-count",
-      "diluted-share-count",
-      "diluted-share-count",
-      "diluted-share-count"
     ],
     "VAL-213": ["val-bridge-consistency", "val-bridge-consistency", "val-bridge-consistency"],
     "VAL-92": [
@@ -918,18 +878,6 @@
       "deferred-tax-assets"
     ],
     "VAL-93": ["nols", "nols", "nols"],
-    "VAL-214": [
-      "val-bridge-consistency",
-      "investment-accounting",
-      "consolidation-nci",
-      "val-bridge-consistency"
-    ],
-    "VAL-136": [
-      "treasury-stock-method",
-      "treasury-stock-method",
-      "treasury-stock-method",
-      "diluted-share-count"
-    ],
     "VAL-171": [
       "effective-vs-marginal-tax",
       "effective-vs-marginal-tax",
@@ -949,18 +897,11 @@
       "val-financials-valuation",
       "val-price-to-book"
     ],
-    "VAL-52": ["val-ddm", "val-ddm", "val-ddm", "val-ddm"],
     "VAL-95": ["val-ddm", "val-ddm"],
     "VAL-96": ["val-startup-valuation", "val-startup-valuation", "val-scenario-valuation"],
     "VAL-172": ["val-startup-valuation", "val-startup-valuation", "val-startup-valuation"],
     "VAL-173": ["val-ddm-vs-dcf", "val-ddm-vs-dcf", "val-ddm-vs-dcf", "val-ddm-vs-dcf"],
     "VAL-215": ["val-ddm-vs-dcf", "val-ddm-vs-dcf", "val-ddm-vs-dcf", "val-financials-valuation"],
-    "VAL-174": [
-      "val-financials-valuation",
-      "val-financials-valuation",
-      "val-price-to-book",
-      "val-financials-valuation"
-    ],
     "VAL-216": [
       "val-residual-income",
       "val-residual-income",
@@ -968,11 +909,15 @@
       "val-residual-income"
     ],
     "VAL-138": ["val-ddm", "val-ddm", "val-ddm", "val-ddm"],
-    "VAL-217": ["val-scenario-valuation", "val-scenario-valuation", "val-scenario-valuation"],
+    "VAL-217": [
+      "val-scenario-valuation",
+      "val-scenario-valuation",
+      "val-scenario-valuation",
+      "val-scenario-valuation"
+    ],
     "VAL-175": ["val-dcf-limits", "val-dcf-limits", "val-dcf-limits", "val-asset-based-valuation"],
     "VAL-139": ["val-ddm-growth", "val-ddm-growth", "val-ddm-growth", "val-ddm-growth"],
     "VAL-176": ["val-ddm-growth", "val-ddm-growth", "val-ddm-growth", "val-ddm-growth"],
-    "VAL-140": ["val-ddm", "val-ddm", "val-ddm", "val-ddm"],
     "VAL-15": [
       "val-peer-selection",
       "val-comps-process",
@@ -1036,19 +981,12 @@
       "val-target-positioning",
       "val-football-field"
     ],
-    "VAL-142": [
-      "val-control-vs-minority",
-      "val-control-vs-minority",
-      "val-control-vs-minority",
-      "val-control-vs-minority"
-    ],
     "VAL-115": [
       "val-target-positioning",
       "val-target-positioning",
       "val-target-positioning",
       "val-target-positioning"
     ],
-    "VAL-101": ["val-multiple-drivers", "val-multiple-drivers", "val-multiple-drivers"],
     "VAL-219": [
       "val-comps-adjustments",
       "lease-ebitda-effects",
@@ -1069,18 +1007,11 @@
       "val-target-positioning"
     ],
     "VAL-102": ["treasury-stock-method", "net-debt-items", "net-debt-items"],
-    "VAL-56": ["val-multiple-drivers", "val-multiple-drivers", "val-multiple-drivers"],
     "VAL-17": [
       "val-deal-selection",
       "val-precedent-data",
       "val-precedents-process",
       "val-control-premium"
-    ],
-    "VAL-18": [
-      "val-control-premium",
-      "val-control-premium",
-      "val-synergies-multiples",
-      "val-deal-context"
     ],
     "VAL-103": [
       "val-precedents-pros-cons",
@@ -1095,7 +1026,6 @@
       "val-deal-selection"
     ],
     "VAL-105": ["lbo-vs-strategic", "val-deal-context", "val-deal-context", "val-deal-context"],
-    "VAL-57": ["lbo-vs-strategic", "lbo-vs-strategic", "lbo-vs-strategic", "lbo-vs-strategic"],
     "VAL-178": [
       "val-control-premium",
       "val-control-premium",
@@ -1159,12 +1089,6 @@
     "VAL-225": ["val-deal-context", "val-deal-context", "val-deal-context"],
     "VAL-20": ["capital-structure-neutral", "ev-vs-equity-pairing", "val-pe-ratio", "val-ev-ebit"],
     "VAL-21": ["ev-vs-equity-pairing", "ev-vs-equity-pairing", "ev-vs-equity-pairing"],
-    "VAL-107": [
-      "ev-vs-equity-pairing",
-      "ev-vs-equity-pairing",
-      "ev-vs-equity-pairing",
-      "ev-vs-equity-pairing"
-    ],
     "VAL-34": ["val-ev-revenue", "val-ev-revenue", "val-ev-revenue"],
     "VAL-59": ["val-peg", "val-peg", "val-peg"],
     "VAL-184": ["val-peg", "val-peg", "val-peg"],
@@ -1189,27 +1113,14 @@
       "val-industry-multiples"
     ],
     "VAL-227": ["lease-ebitda-effects", "lease-ebitda-effects", "lease-ebitda-effects"],
-    "VAL-186": [
-      "val-price-to-book",
-      "book-value-distortions",
-      "book-value-distortions",
-      "val-price-to-book"
-    ],
     "VAL-147": ["val-pe-ratio", "val-pe-ratio", "val-pe-ratio", "val-peg"],
     "VAL-228": ["val-price-to-book", "val-price-to-book", "val-price-to-book", "val-price-to-book"],
-    "VAL-110": [
-      "val-financials-valuation",
-      "val-financials-valuation",
-      "val-financials-valuation",
-      "val-price-to-book"
-    ],
     "VAL-187": [
       "val-multiple-fundamentals",
       "val-multiple-fundamentals",
       "val-multiple-fundamentals",
       "roic-vs-wacc"
     ],
-    "VAL-148": ["val-multiple-drivers", "val-multiple-drivers", "val-multiple-drivers"],
     "VAL-229": ["val-sbc-in-valuation", "val-sbc-in-valuation", "val-sbc-in-valuation"],
     "VAL-188": ["val-ev-revenue", "val-ev-revenue", "val-ev-revenue", "val-ev-revenue"],
     "VAL-149": [

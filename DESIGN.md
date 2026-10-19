@@ -2,35 +2,40 @@
 name: WSP Interview Prep
 description: Wall Street Prep's interview prep workspace; a quiet desk where the question and the next action come first.
 colors:
-  bankers-green: '#236747'
-  bankers-green-soft: '#dfede4'
-  progress-green: '#287d56'
-  focus-green: '#287d56'
-  page: '#fafbfa'
+  prep-cyan: '#06709e'
+  prep-cyan-soft: '#e3f1f8'
+  progress-green: '#1f744c'
+  progress-green-soft: '#e3f1ea'
+  meter: '#0a89c4'
+  page: '#f6f8f9'
   surface: '#ffffff'
-  sidebar: '#f1f4f2'
-  row: '#edf2ef'
-  tab: '#e7ece9'
+  sidebar: '#ffffff'
+  row: '#eef1f4'
+  tab: '#e6eaee'
   ink-strong: '#0f1318'
   ink: '#1f242b'
-  muted: '#606e65'
-  card-body: '#5e6a63'
-  card-border: '#dfe6e1'
-  card-border-hover: '#bdcdc2'
-  field-border: '#d9e0dc'
-  control-border: '#7f8d84'
+  muted: '#58626b'
+  card-body: '#58626b'
+  card-border: '#dfe3e7'
+  card-border-hover: '#c4cace'
+  field-border: '#dadfe4'
+  control-border: '#76828c'
+  tier-always: '#da5233'
   level-easy: '#3fb27f'
   level-medium: '#e0a42c'
   level-hard: '#e0605a'
-  bankers-green-dark: '#a0e6bc'
-  bankers-green-soft-dark: '#263e30'
-  page-dark: '#101614'
-  surface-dark: '#1b2420'
-  row-dark: '#1d2a22'
-  ink-strong-dark: '#f4f7f5'
-  ink-dark: '#e8efe9'
-  muted-dark: '#c4d0c7'
-  card-border-dark: '#2b3730'
+  prep-cyan-dark: '#86d3f7'
+  prep-cyan-soft-dark: '#12354a'
+  progress-green-dark: '#8cd6ab'
+  progress-green-soft-dark: '#1d3a2c'
+  page-dark: '#0f1216'
+  surface-dark: '#1b2025'
+  sidebar-dark: '#15191e'
+  row-dark: '#222830'
+  ink-strong-dark: '#f2f4f6'
+  ink-dark: '#e6e9ed'
+  muted-dark: '#c2c9d0'
+  card-border-dark: '#262b31'
 typography:
   display:
     fontFamily: 'Inter, ui-sans-serif, system-ui, sans-serif'
@@ -76,7 +81,7 @@ components:
   button-primary-hover:
     backgroundColor: '{colors.ink}'
   button-brand:
-    backgroundColor: '{colors.bankers-green}'
+    backgroundColor: '{colors.prep-cyan}'
     textColor: '{colors.page}'
     rounded: '{rounded.full}'
     padding: '0 14px'
@@ -89,17 +94,17 @@ components:
     height: '36px'
   button-secondary-hover:
     backgroundColor: '{colors.row}'
-  chip-topic:
+  topic-tab:
     backgroundColor: '{colors.row}'
     textColor: '{colors.card-body}'
-    rounded: '7px'
-    height: '34px'
-  chip-topic-selected:
-    backgroundColor: '{colors.bankers-green-soft}'
-    textColor: '{colors.bankers-green}'
+    rounded: '{rounded.md}'
+    height: '36px'
+  topic-tab-selected:
+    backgroundColor: '{colors.surface}'
+    textColor: '{colors.ink-strong}'
   nav-item-active:
-    backgroundColor: '{colors.bankers-green-soft}'
-    textColor: '{colors.bankers-green}'
+    backgroundColor: '{colors.prep-cyan-soft}'
+    textColor: '{colors.prep-cyan}'
     rounded: '{rounded.md}'
   input-search:
     backgroundColor: '{colors.surface}'
@@ -115,8 +120,8 @@ components:
 **Creative North Star: "The Analyst's Desk"**
 
 A quiet, well-ordered workspace where a candidate sits down to practice. Neutral, faintly
-green-tinted paper surfaces; near-black ink; Bankers' Green used sparingly, like a highlighter, for
-what is selected, current or improving. The question in front of the learner and the next action
+blue-grey paper surfaces; near-black ink; Prep Cyan used sparingly, like a highlighter, for what is
+selected or current, and Progress Green only where something is done or improving. The question in front of the learner and the next action
 always outrank the chrome, the brand and any decoration.
 
 Density is that of a working tool, not a marketing page: small, precise Inter type (mostly 12 to
@@ -127,7 +132,7 @@ name, so both themes are first-class.
 
 **Key Characteristics:**
 
-- Neutral paper and ink; green carries meaning (selection, progress, brand mark), never fills space.
+- Neutral paper and ink; cyan carries selection and the brand mark, green only progress; neither fills space.
 - Flat at rest; depth comes from tonal steps (page, surface, row, tab), not shadows.
 - Small, exact type with tight negative tracking on headings.
 - Refined and restrained controls: gentle 6 to 12px corners, hairline borders.
@@ -135,33 +140,40 @@ name, so both themes are first-class.
 
 ## Colors
 
-A near-monochrome green-grey neutral system with a single deep finance green accent.
+A near-monochrome cool blue-grey neutral system with one cyan accent (Wall Street Prep's own cyan family, darkened for contrast) and a green kept for progress only.
 
 ### Primary
 
-- **Bankers' Green** (#236747; dark #A0E6BC): the brand accent. Page-title icons, the selected tab
-  underline, the active sidebar item's text, selected topic chips, the caret, and the occasional
-  brand-colored action (mock interview start). Token `--color-brand`; the code is the source of
-  truth (older docs' blue #0B8ECC is history).
-- **Bankers' Green Soft** (#DFEDE4; dark #263E30): the quiet fill behind selected things: active
-  sidebar item, selected topic chip, text selection.
-- **Progress Green** (#287D56; dark #8CD6AB): meters and the focus ring (`--color-meter`,
-  `--color-focus`).
+- **Prep Cyan** (#06709E; dark #86D3F7): the brand accent. Page-title icons, the selected tab
+  underline, the active sidebar item's text, links, the caret, the focus ring
+  (`--color-focus`, the same value) and the key actions (Reveal, Next, Send, mock interview start).
+  Token `--color-brand`; the code is the source of truth. Darkened from Scott's cyan so text on it
+  keeps 4.5:1.
+- **Prep Cyan Soft** (#E3F1F8; dark #12354A): the quiet fill behind selected things: active
+  sidebar item, the selected role, text selection.
+- **Meter Cyan** (#0A89C4; dark #5CC0EE, charts #0A89C4; dark #4AAEE3): the generic meters and chart
+  marks (`--color-meter`, `--color-chart`), and the Often asked icon (`--color-tier-usually`).
+- **Progress Green** (#1F744C; dark #8CD6AB) and **Progress Green Soft** (#E3F1EA; dark #1D3A2C):
+  green kept only where it means progress: the Mastered tag, a correct or understood mark, a done
+  check, the Levels ladder and Paper LBO's within-range edge (`--color-progress`,
+  `--color-progress-soft`). The crown, star and triangle icon colors (`--color-mark-*`) are
+  unchanged.
+- **Always asked** (#DA5233; dark #FF7F61, `--color-tier-always`): Scott's coral, the flame.
 
 ### Neutral
 
-- **Paper** (#FAFBFA; dark #101614): the page background.
-- **Surface** (#FFFFFF; dark #1B2420): panels, fields, cards, menus.
-- **Sidebar Wash** (#F1F4F2; dark #141C18): the sidebar, set apart by tone and a #DFE5E1 border.
-- **Row Tint** (#EDF2EF; dark #1D2A22): hover rows, unselected chips, secondary hover fills.
-- **Tab Tint** (#E7ECE9; dark #28362E): segmented tracks and disabled fills.
-- **Ink Strong** (#0F1318; dark #F4F7F5): headings and primary buttons.
-- **Ink** (#1F242B; dark #E8EFE9): body text.
-- **Muted Sage** (#606E65; dark #C4D0C7) and **Card Body** (#5E6A63): secondary text, metadata,
+- **Paper** (#F6F8F9; dark #0F1216): the page background.
+- **Surface** (#FFFFFF; dark #1B2025): panels, fields, cards, menus.
+- **Sidebar Wash** (#FFFFFF; dark #15191E): the sidebar, set apart by a #E8EBEE border (dark #262B31).
+- **Row Tint** (#EEF1F4; dark #222830): hover rows, unselected chips, secondary hover fills.
+- **Tab Tint** (#E6EAEE; dark #2A3037): segmented tracks and disabled fills.
+- **Ink Strong** (#0F1318; dark #F2F4F6): headings and primary buttons.
+- **Ink** (#1F242B; dark #E6E9ED): body text.
+- **Muted Slate** (#58626B; dark #C2C9D0) and **Card Body** (same): secondary text, metadata,
   unselected tabs.
-- **Hairline** (#DFE6E1; dark #2B3730), **Hairline Hover** (#BDCDC2), **Field Border** (#D9E0DC):
-  dividers, card and field strokes.
-- **Control Border** (#7f8d84; dark #617669, `--color-control-border`): the outline of interactive
+- **Hairline** (#DFE3E7; dark #262B31), **Hairline Hover** (#C4CACE; dark #3A414A), **Field Border**
+  (#DADFE4; dark #2E343B): dividers, card and field strokes.
+- **Control Border** (#76828C; dark #6B7783, `--color-control-border`): the outline of interactive
   fields and controls (search, Filters, study-state toggles, selects), at least 3:1 against Paper,
   Surface and Row Tint.
 
@@ -175,9 +187,10 @@ A near-monochrome green-grey neutral system with a single deep finance green acc
 
 ### Named Rules
 
-**The Highlighter Rule.** Bankers' Green marks what is selected, current or improving. It is never a
-large background fill or a decorative wash. If more than a sliver of a screen is green, something
-is wrong.
+**The Highlighter Rule.** Prep Cyan marks what is selected or current, and Progress Green marks
+what is done, understood, mastered or improving. Neither is a large background fill or a
+decorative wash; if more than a sliver of a screen is colored, something is wrong. Green never
+marks selection, links or the focus ring: those are cyan.
 
 **The Twin Token Rule.** Never hard-code a color in a component. Use the `--color-*` token so the
 `.dark` redefinition carries it into the dark theme.
@@ -196,7 +209,7 @@ document: hierarchy comes from weight, size and tracking rather than from a seco
   greetings, over an 18 to 22px Card Body line. Its setup questions use a smaller headline
   (600, clamp(34px, 5vw, 56px), -0.035em). Nowhere inside the app.
 - **Headline** (600, 28px / 36px, -0.035em): page titles in the workspace (`.app-workspace h1`),
-  paired with a 25px Bankers' Green icon. Some views use 26px.
+  paired with a 25px Prep Cyan icon. Some views use 26px.
 - **Title** (600, 15 to 18px, -0.015em): section headings and question prompts in lists.
 - **Body** (400, 13 to 14px, about 1.5 line height): answers, coach messages, descriptions.
 - **Label** (500, 11.5 to 12.5px): metadata (topic, difficulty, "5 wordings"), chips, small
@@ -218,7 +231,9 @@ detail) use a narrower centered column, max 820px.
 
 **The Real Container Rule.** A container exists only when it marks a real object, boundary, state or
 interaction: dialogs, menus, tables, attachments, charts, grouped question context, focused forms.
-No panels nested in panels, no borders around every piece of content, no floating dashboard tiles.
+No panels nested in panels and no borders around every piece of content. Home's cards each hold one
+subject (the streak, the week, the level), side by side so the page needs no scrolling at first
+sight; they are not decoration.
 
 ## Elevation & Depth
 
@@ -242,7 +257,7 @@ floats over the page".
 Gently rounded and consistent: small controls and fields at 6px, most containers at 8px, larger
 panels and composers at 10 to 12px. Text buttons, pills and avatars are fully round: every filled and
 outlined button is a pill, one shape with the rounded AI composer. Borders are 1px hairlines;
-the selected tab is a 2px Bankers' Green underline, not a filled pill.
+the selected tab is a 2px Prep Cyan underline, not a filled pill.
 
 ## Motion
 
@@ -259,13 +274,12 @@ never delays a result: state changes at once and the animation runs on top.
 - **The sliding indicator.** Every segmented control and underline tab list has one indicator
   that slides to the selection instead of each item restyling itself: `useIndicator` measures the
   selected item into `--x/--y/--w/--h` on a `.slide-indicator` container, whose `::before` is the
-  pill (colored with `before:` utilities) or, with `.slide-underline`, the 2px Bankers' Green bar.
+  pill (colored with `before:` utilities) or, with `.slide-underline`, the 2px Prep Cyan bar.
   It snaps into place when it first shows or the layout resizes and fades out when nothing is
-  selected. Used by Practice's range and view tabs, the Question Bank's view tabs, the Score
-  trend's week marker, the AI Coach's Chat | Study switch and the study rail's
-  current concept. Labels keep one weight so nothing shifts under it.
+  selected. Used by the Question Bank's view tabs, the Score trend's week marker, the AI
+  Coach's Chat | Study switch and the study rail's current concept. Labels keep one weight so nothing shifts under it.
 - **Height** changes ease with the `.answer-reveal` grid-rows pattern (answers, wordings) or, when
-  content is swapped, `useHeightShift` (Practice's views, This week's goals form) with the new
+  content is swapped, `useHeightShift` (This week's goals form) with the new
   content fading in. Content-sized controls never move while something opens below them.
 - **Entrances** play once on mount, never on re-render: `.enter-fade`, `.enter-rise` (8px, a drill
   or answer card), `.enter-message` (6px; the learner's bubble comes from the right), `.enter-pop`
@@ -275,8 +289,9 @@ never delays a result: state changes at once and the animation runs on top.
   AI Coach's action rows rise once on first view, 30ms apart. New messages in a conversation use
   `.enter-message`; what was there when it opened shows as it stands.
 - **Pages**: a page (or study session) change fades the workspace in once (`play()`, 180ms), never
-  a filter, search or step within a page. A lazy page shows `Skeleton` bars laid out like it, and
-  fades in over them; an embedded module's iframe fades in when ready or shown.
+  a filter, search or step within a page. There are no skeleton loaders: the lazy pages' code is
+  fetched in the background once the app has loaded (`prefetch` in `src/App.tsx`), so a page
+  opens in place; an embedded module's iframe fades in when ready or shown.
 - **Waiting**: a choice card the AI is answering stays in place, dimmed and inert, until the next
   one rises in; the typing dots fade in.
 - **Overlays**: menus and popovers (`.wsp-popover`) drop 4px in (menus that open upward rise
@@ -308,21 +323,25 @@ Refined and restrained.
   controls, tabs, chips, filters, option rows and nav rows keep their own shapes.
 - **Primary:** Ink Strong fill with Paper text, 12.5px medium and 36px tall by default (13.5 to
   14px and 40 to 44px where a page's main action needs it); hover steps to Ink.
-- **Brand:** Bankers' Green fill with Paper text for the key action in a flow (for example starting
+- **Brand:** Prep Cyan fill with Paper text for the key action in a flow (for example starting
   a mock interview); hover dims slightly (`brightness(0.95)`).
 - **Secondary:** Surface with a Hairline Hover border and Ink text; hover fills Row Tint.
-- **Focus:** a 2px Progress Green outline with a 3px offset on every focusable element.
+- **Focus:** a 2px Prep Cyan outline with a 3px offset on every focusable element.
 
-### Chips
+### Topics and tags
 
-- **Topic chips:** 34px tall, 7px corners, Row Tint fill, Card Body text at 12px.
-- **Selected:** Bankers' Green Soft fill, Bankers' Green text and border, medium weight.
+- **Topics** (`src/components/home/ChapterTabs.tsx`, on Questions and Study Sessions): one
+  segmented row on a Row Tint track, each topic by its short name (the full name on hover) with its
+  question count; the selected one is raised on Surface with a hairline ring. The row stays one line:
+  when it is wider than the page it scrolls sideways and fades at the edge with more, never wrapping
+  onto several rows. Phones get a select instead.
 - **Study marks** (MetaIcons: `CrownIcon`, `WeakIcon`, `StarIcon`, one set for every surface) are
   the student's original platform's plain outlines: 24-unit grid, 1.75 stroke, round caps, in its
   order: crown, star, triangle. On, a mark takes its icon color (`--color-mark-mastered` green,
   `--color-mark-star` gold, `--color-mark-weak` red: brighter than the text tokens `--color-weak`
   and `--color-star`, never neon, 3:1 or more as graphics), the crown and star fill in, and the
-  triangle stays an outline.
+  triangle stays an outline. Not set, on the study card, they are silver (see its Actions); the
+  list rows keep their plain ink.
 - **Tags** sit beside the search: Mastered, Weak and Starred, each its own toggle
   that adds up with the others; each one's meaning shows on hover and focus. They are the student's
   own marks, never derived from the score.
@@ -339,7 +358,7 @@ Refined and restrained.
 
 - **Style:** Surface fill, 1px Control Border, 6 to 8px corners, 12.5 to 13px text, Muted
   placeholder.
-- **Focus:** the 2px Progress Green ring; the caret is Bankers' Green.
+- **Focus:** the 2px Prep Cyan ring; the caret is Prep Cyan.
 
 ### Navigation
 
@@ -347,11 +366,12 @@ Refined and restrained.
   Demo progress pinned at the bottom. Below the pages, after a hairline, New conversation (a
   page-style row; an icon with a tooltip in the rail) on every page on desktop, never in the
   phone menu. The chat controls (a Search row with a tiny ⌘K hint, then Pinned and History rows
-  that open a flyout of the whole list, each listing its latest chats under it; the same four as
+  that open a flyout of the whole list, each listing its latest under it (History is grouped:
+  drill sets with Target, study sessions with BookOpen, mock interviews, chats); the same four as
   icons in the rail) show on every page; the phone menu has the same Search row under its links,
   then a short history: up to three Pinned and three History, under small labels (Search, just
-  above, finds the rest). The active item is Bankers' Green Soft
-  with Bankers' Green semibold text; hover is Row Tint. Collapses to an icon rail; becomes a
+  above, finds the rest). The active item is Prep Cyan Soft
+  with Prep Cyan semibold text; hover is Row Tint. Collapses to an icon rail; becomes a
   full-screen menu on phones and tablets that fits without scrolling from 375×667 up (and at
   320×568 with History alone): the history shrinks first, each list to its label and one row and
   scrolling inside, never overlapping; the six links take what's left, 44 to 64px each, as one
@@ -362,21 +382,25 @@ Refined and restrained.
   screen.
 - **AI Coach switch:** the start screen's only place switch, a small "Chat | Study" control
   centred in its header (on its own row on phones): two equal 44px tabs on a fully round Surface
-  track with a 1px Control Border, and a Bankers' Green Soft pill ringed in Bankers' Green, inset
-  4px, that slides to the selected tab, whose label turns Bankers' Green (the motion ease-out; instant under reduced motion). Labels keep one weight, so
+  track with a 1px Control Border, and a Prep Cyan Soft pill ringed in Prep Cyan, inset
+  4px, that slides to the selected tab, whose label turns Prep Cyan (the motion ease-out; instant under reduced motion). Labels keep one weight, so
   nothing shifts. It matches the header's role picker: one pill
   family (44px, fully round, Control Border, Surface, 13px medium; 16px on phones). Never a
   full-width segmented slab.
 - **AI Coach breadcrumb:** inside the AI Coach every page has one breadcrumb bar: a back button
   (a 20px chevron in a 40px 8px square with a Control Border, 44px on touch, Row Tint on hover), then
-  "AI Coach / Chat", or "AI Coach / Sessions /" the type as a small Bankers' Green Soft chip
+  "AI Coach / Chat", or "AI Coach / Sessions /" the type as a small Prep Cyan Soft chip
   (Study or Mock) and the page (truncating). Back returns to the start screen on the same place
   and type. On phones "AI Coach" drops out and the chip shows only its icon.
-- **Tabs** (Questions: Your list / All questions / My questions / Sets / Paper LBO): medium-weight
-  text tabs on a hairline baseline; selected is Ink Strong over a 2px Bankers' Green underline that
-  slides between tabs, unselected is Muted. Paper LBO is a tab like the rest: the tool fills the
-  page under the same title and tabs. Below 481px All questions and My questions read "All" and
-  "Mine" so the five fit one line from 320px.
+- **Tabs** (Questions): Drills, All questions, My questions, Sets, Paper LBO, Brain Teasers:
+  medium-weight text tabs on a hairline baseline; selected is Ink Strong over a 2px Prep Cyan
+  underline that slides between tabs, unselected is Muted. Paper LBO and Brain Teasers fill the
+  page under the same title and tabs. Below 481px they read All, Mine, LBO and Teasers so the six
+  fit one line from 320px.
+- **Drills** (`src/components/questions/Drills.tsx`): a row per category, its Core and Depth status
+  with a thin bar, one action per set (Start, Continue or Review; the one the student should do
+  next is primary) and Redo Shaky only when something is Shaky; Study by topic opens one category
+  at a time, each topic with its concepts-understood meter, Study and one overflow menu.
 - **Empty lists** (no sets, no questions of your own, an empty set): `EmptyList`, a centred 15px
   semibold heading, one Card Body line on how to fill it, and its one primary action.
 - **Dialogs** (a note, Confirm, Report a problem, a set, your own question): `DialogCard` in
@@ -390,36 +414,66 @@ metadata line of icon plus label pairs (frequency in ink, difficulty with its co
 score with its band dot, read-only, and the "N wordings" control), and quiet 20px icon toggles
 (crown, star, triangle) plus an open chevron on the right, in 44px round hit areas, level with the
 prompt's first line. The whole row reveals the answer inline; the
-chevron opens the question. Rows are separated by hairlines, not boxed.
+chevron opens the question. Hover is a rounded Row Tint; an open row and its answer become one
+rounded Surface card; between rows, inset hairlines hide next to a hovered or open row.
 
 ### Study card (signature)
 
-A question's own page (QuestionDetail): above it, a quiet "‹ Question Bank" back link, with
-Filters and Contents on the right (icons only on phones). The card, a 16px-radius Surface with a
-soft two-layer lift, one centered column up to 780px wide, reads top to bottom:
+A question's own page (QuestionDetail): above it, a quiet "‹ Questions" back link, with
+Filters and Contents on the right (icons only on phones). In a sealed drill the bar reads "Back
+to <where it came from>" and the set with its place ("Core Accounting · 3 of 14"), and Filters and
+Contents leave. The card has one fixed height (`--question-card-h`): its top row stays one line, the
+question or answer scrolls inside with a soft fade, and the actions and Back / Next are pinned, so
+nothing moves between questions, on reveal or with a note. The last result is a chip in the top
+row ("Almost There last time", its takeaway in the tooltip); a note is a Note chip that opens the
+note panel: a side sheet from 900px, a bottom sheet below, saving as you type. The card, a 16px-radius Surface with a soft two-layer lift, one centered column up to 780px wide, reads top to bottom:
 
 - **Top row**: a muted breadcrumb, Topic / Section / **ID** (the section truncates first), then
   the difficulty. No score: it isn't what the student needs while studying the card.
 - **The question** as the hero: 24 to 32px semibold, centered, balanced, with generous space
-  around it that closes up, easing with the answer, when the answer opens.
-- **The answer**, once revealed, after a hairline: "Key points to remember" (small Bankers' Green
-  dots; a "Watch out" point gets an amber triangle), so the revealed card fits on one laptop
-  screen, then two chips that open in place, as in a Question Row: "Full answer" (the ideal
-  answer, 16px at a 66ch measure) and "N wordings" ("Also asked as"). Labels are 13px semibold
-  Muted, sentence case.
-- **Actions**, in order: the Bankers' Green "Reveal answer" (primary; full width on phones), then
-  muted icons in one color: the crown, star and triangle, the Coach glyph ("Ask Coach" opens the
-  Coach) and a "…" menu holding "Report a problem". All are
-  plain 26px icons in 44px round hit areas, no boxes; a mark that is on grows to 1.18
-  (`--motion-feedback`). On phones the icons sit centered under Reveal. Revealed, the button
-  becomes a quiet Row Tint "Hide answer" and Next turns Bankers' Green.
+  around it that closes up, easing with the answer, when the answer opens. Under it, a quiet
+  "Other wordings" toggle (muted 13px, a small chevron, Prep Cyan on hover) opens the other ways
+  it is asked ("Also asked as") in place, before or after revealing; it starts closed for every
+  question. The wordings belong to the question, so they are not part of the answer.
+- **The answer**, once revealed, after a hairline, is one reading column in study order, with no
+  tabs: "Key points to remember" (small Prep Cyan dots; a "Watch out" point gets an amber
+  triangle) and the coaching tip, so the revealed card fits on one laptop screen. Below them,
+  hairline rows open in place, each on its own so two can be read side by side: "Full answer"
+  (the ideal answer, 16px at a 66ch measure; "How to answer" on a behavioral question), "How to
+  structure it" (the numbered framework) and, once there are attempts, "Your past attempts (3)".
+  A row is a 44px button, a 14px semibold label and a chevron that turns; what it opens scrolls
+  into view once it has grown. Which rows are open is kept on this device and carries to the next
+  question; with no key points the full answer starts open. The note is not a view of the answer:
+  it has its Note chip above.
+- **Actions**, in order: the Prep Cyan "Reveal answer" (primary; full width on phones), then
+  the crown, star and triangle, silver until set: a diagonal gradient with a lighter band
+  (`--color-mark-silver-*`; graphite in light mode, its lightest step still 3:1 on the card, and
+  bright in dark mode), and on hover or focus a glint crosses it once (a linear 320ms sweep,
+  `--motion-morph`; with reduced motion only a darker step, or a soft glow in dark mode). Then the
+  muted Coach glyph ("Ask Coach" opens the Coach) and a "…" menu holding "Report a problem". All
+  are plain 30px icons in 44px round hit areas, no boxes; a mark that is on takes its own color and
+  grows to 1.18 (`--motion-feedback`). On phones the icons sit centered under Reveal. Revealed, the button
+  becomes a quiet Row Tint "Hide answer" and Next turns Prep Cyan.
 - **Back / N of M / Next** after a hairline, with a small "Shortcuts" popover (← → Space Esc) at
   the right. On phones they become a bar fixed to the bottom with 48px buttons; Shortcuts goes.
   The question text lives only in the buttons' accessible names.
 
-Report a problem is a small dialog (what's wrong, an optional note, Send) that posts to the Coach's
-question-reports service and says plainly whether it was sent; it never shows success it didn't
-get. The Coach opens docked beside the card from 1024px and full screen below; closing it returns
+Report a problem is a small dialog (what's wrong, a note, Send) that posts to the gateway, which
+keeps it for the owner, and says plainly whether it was sent; it never shows success it didn't get.
+On a question it opens from the "…" menu and the note is optional. Send feedback, at the foot of the
+profile card on every page, is the same dialog for anything else and asks for the feedback; one muted
+line under it says what is shared. The owner's browser also gets Command center there (a student's
+never does; `/command-center` first asks for the owner's password, one field and a full-width Sign
+in in a 384px column, with the reason a try failed under the field): one 1120px page (not in the
+sidebar) with a 7/30/90-day segmented range, a role select, Refresh and Sign out icons, a hairline
+grid of stats, day columns and bars in Meter Cyan's chart step (a readout above each chart follows
+the pointer or the arrow keys, so the heatmap needs no Less–More key), a weekday-by-hour heatmap in
+the same hue light to dark, drill bands in the score-dot colors with a legend, and plain tables that
+drop their secondary columns on phones. Students go by the name they gave, else "Student" and the
+start of their browser ID. A student opens their own page there (All students goes back): the same
+parts, with Needs work and Doing well topic cards and the key points their drills miss, each named
+from the question, and Edit name and role (outlined), which opens an inline card with the two fields,
+Save and Cancel; the last change shows in one muted line. The Coach opens docked beside the card from 1024px and full screen below; closing it returns
 focus to the Coach button.
 
 ### AI Composer (signature)
@@ -465,7 +519,7 @@ with a Paper icon: dark red with a light icon in light, light red with a dark ic
 inverts) whenever the mic is off: muted, or closed on the student's turn (after typing, nothing
 heard, a mic error). "Mute microphone" with `aria-pressed` mutes only the mic, and pressing it while
 off is the one way to reopen it. End voice is a solid Ink circle with a Paper ✕, neutral like a
-call's hang-up, so Send stays the one green control. In the AI Coach chat a 30px voice orb sits in
+call's hang-up, so Send stays the one cyan control. In the AI Coach chat a 30px voice orb sits in
 a 44px slot just before Mute (so the field keeps its idle width): the app's orb (`Orb.css`, paced by
 `src/lib/orb.ts`), breathing slowly while listening (muted too), shimmering while the voice speaks
 and slower between turns and while connecting; it is aria-hidden (the status line is the words) and
@@ -478,7 +532,7 @@ also the polite live region. The orb shrinks on short screens so the pill never 
 **Mode slot.** Between the field and the controls sits one optional slot for the AI Coach's mode.
 On the start screen's Sessions it holds the type picker, a compact 36px pill (icon, Study or Mock,
 chevron; 13px, 44px hit area) whose ~200px radio menu opens upward with two 44px rows: a plain
-muted icon, the name, and a Bankers' Green check on the current type. Inside a
+muted icon, the name, and a Prep Cyan check on the current type. Inside a
 conversation it is a quiet Muted label, because the mode is fixed there. In a narrow composer the
 field takes the first row and +, the mode, dictation (and Mock's voice) and send share the second;
 below a 336px composer the pill drops its name and keeps its icon and chevron.
@@ -489,23 +543,46 @@ session has Add files and Attach question; Mock on the start screen has Browse a
 Added text files show as removable Row Tint chips in a wrapping row above the field, under an
 attached question when there's one.
 
+### Home
+
+A dashboard that fits one screen (`src/components/home/Home.tsx`, `/home`): the user asked for
+everything key to be visible without sliding. The greeting row carries the role and the interview
+countdown, with the role picker and the data menu at its right. Under it:
+
+- **Top row**: four equal cards (`Panel`: 12px corners, hairline border, Surface, a 14px semibold
+  title with one optional action at the right; four columns from 1280px, two from 640px, one on
+  phones): Practice streak (the run, Best, and the last seven days as dated tiles: Progress Green
+  when practiced, today outlined in ink until it is), This week, Your level (the Intern to Managing
+  Director ladder), Achievements (earned count, the latest three, View all).
+- **Up next**: one full-width card on Prep Cyan Soft with a Prep Cyan border; the whole card is the
+  link, with a round Continue pill. A reason and "Picked by AI" show only when the AI chose.
+- **Four numbers** as quiet buttons, then **Your path** as a strip of five stages joined by a
+  hairline (stacked on phones). A stage is a circle: a Progress Green check when done, Ink Strong
+  when it is the one you are on, a hairline outline otherwise, with a thin meter under its name.
+- **Below the fold**, two columns (one on phones): Jump back in, Weak spots, Mock interviews, Score
+  trend (in bands); By topic runs the full width at the bottom.
+
+Your path (`/home/path`, an 860px column) lays the same five stages vertically on a line. Only the
+stage you are on starts open; the others fold to a "Show checklist (n)" line. A checklist row is
+one link: a check (empty until done), the title, where it stands, an arrow.
+
 ### Welcome screen
 
 A landing moment before the app (`src/components/Welcome.tsx`), once per tab, when the app opens
-on Progress (`/` or `/progress`, no query); deep links and reloads mid-task go straight in. Its own
+on Home (`/`, `/home` or an old `/progress` link, no query); deep links and reloads mid-task go straight in. Its own
 full screen on Page, no sidebar: a top bar (the logo; during setup, a quiet count of three short
 meter bars and "1 of 3") over a 760px column whose content is anchored at the same height on every
 step, so nothing jumps.
 
 - **New students** (no name or skip saved, and no progress, goals or role from earlier use): a
-  landing (for now a placeholder: "Welcome to WSP Interview Prep." and Get started), then setup,
+  landing (for now a placeholder: a one-line welcome and Get started), then setup,
   one step at a time. The name (a 48px field of up to 24 characters, counting an emoji as one, with
   a hint that it can be changed on the welcome screen next time; Continue, Skip); the role (the
-  six `ROLES` as 44 to 48px choices, two columns from 640px, selected in Bankers' Green Soft;
-  choosing sets the app's one role); the interview date (the same date Progress counts down to,
+  six `ROLES` as 44 to 48px choices, two columns from 640px, selected in Prep Cyan Soft;
+  choosing sets the app's one role); the interview date (the same date Home counts down to,
   saved like This week's, so a study plan is rebuilt for it; Continue, or Not sure yet, which
   clears it). Then "You're set, <name>." with the role and date chosen (the year shown when it
-  isn't this year) and Go to Progress.
+  isn't this year) and a button into Home.
 - **Setup's buttons:** the main action first, always in the same place, then the quiet option,
   then Back at the row's end (an arrow only below 400px); the first Back returns to the landing.
   The row pins to the bottom of the screen when a step is taller than it (a phone, 200% zoom).
@@ -519,11 +596,11 @@ step, so nothing jumps.
   one primary pill (Let's go) and a quiet Change name (or Add your name), which is where the name
   is changed; its Cancel, or Escape, returns focus there. Enter or Escape goes in. A name over 12
   characters steps the Display down to clamp(40px, 7vw, 80px), and the full stop stays with its
-  last letter. Entering the app puts focus on Progress's title.
+  last letter. Entering the app puts focus on Home's title.
 - **Motion:** the screen fades in once at `--motion-disclosure`; each step slides 12px in from the
   side it comes from (forward from the right, Back from the left) while fading, 220ms. Nothing
   waits on it, and none of it, nor the count's color change, plays under reduced motion.
-- No stats, imagery, shadows or gradients; green only for the logo, the count's done bars and the
+- No stats, imagery, shadows or gradients; cyan only for the logo, the count's done bars and the
   chosen role.
 
 ### AI Coach start
@@ -533,16 +610,19 @@ role right), the greeting (a 28px heading and one sentence that follow the place
 in when they change) centred in the free space, then a short action list directly above the
 composer, which is pinned at the bottom in a 760px column, where it stays during a conversation,
 with one muted line under it ("AI Coach can make mistakes. Double-check important answers.").
-Each action is a 48px row with no border: a 28px Bankers' Green Soft square holding the icon,
-the title, and a meta line (muted for work in progress, Bankers' Green for a suggestion). Chat
-shows the Coach's three starters; Sessions shows Jump back in (up to three, study and mock
-together) and two suggestions for the type, with a See all link.
+Each action is a 48px row with no border and 12px corners (Row Tint on hover): a plain muted
+18px icon with no box around it, the title, and a meta line (muted for work in progress, Prep
+Cyan for a suggestion). Chat shows the Coach's three starters (Build a prep plan, Quiz a weak area,
+Run a mock interview, worded the same in the Coach's own empty chat): one click sends the first two
+as the student's message, replacing anything unsent in the field, and opens the mock setup for the
+third; none ever fills the field. Sessions shows Jump back in (up to
+three, study and mock together) and two suggestions for the type, with a See all link.
 
 ### Study library
 
 AI Coach / Sessions / Study / All sessions: small titled sections (in progress, For you, Finished),
 then every session with search, topic tabs and filters. Work in progress sits in one
-hairline-bordered list (a type badge, title, next step, a count with a thin Progress Green bar,
+hairline-bordered list (a type badge, title, next step, a count with a thin Meter Cyan bar,
 when); suggestions are two-column cards with "N concepts"; finished rows carry their meta and one
 action. Empty sections say so in one honest line. Each session card's 36px Phosphor duotone icon
 fills with its row's color from `ICON_FILLS` (`src/data/curriculum.ts`: light blue, mint, violet,
@@ -553,8 +633,8 @@ one deliberate exception to the Twin Token Rule, kept because students recognise
 
 From 1100px a study session has a 320px Surface rail, "In this session", beside the 720px chat:
 the understood count and bar, then the syllabus in order, one mark per concept (understood is a
-filled Progress Green check, shaky a half-filled Shaky circle with its note, current a Progress
-Green ring and dot on a Row Tint band with its goal, not started a faint ring), and a footer with
+filled Progress Green check, shaky a half-filled Shaky circle with its note, current a Prep
+Cyan ring and dot on a Row Tint band with its goal, not started a faint ring), and a footer with
 when it started, its conversations and New conversation. Narrower, a "Concept X of Y" button in the
 breadcrumb bar opens the same content as a modal sheet (from the side; from the bottom on phones).
 
@@ -573,8 +653,39 @@ conversation's last line, so the composer never shifts. Scrolled away from the b
 way to three bouncing Muted dots in Jump to latest, which leads back there and follows the answer;
 pointing at it or focusing it brings the arrow back. Only one of the two shows at a time. Spinner,
 shine and dots hold still under reduced motion.
-Answers bold only a key term or figure. It should look like WSP built an excellent learning conversation, never like a
+Answers bold only a key term or figure. It should look like Wall Street Prep built an excellent learning conversation, never like a
 recolored generic chatbot.
+
+## Rules from the 2026-10-17 review
+
+The student's review of the merged app set these. They apply to every surface.
+
+- **Prep Cyan is the brand; green only marks progress.** Selection, links, focus and key actions
+  are cyan. Green appears only on done checks, Mastered, a correct or understood mark, the level
+  ladder and the streak's practiced days.
+- **No skeleton loaders.** A page prefetches in the background and renders in place; it never shows
+  grey placeholder bars.
+- **A question card keeps one fixed frame in every state.** It does not bounce or shift layout when
+  the answer is revealed, hidden or changes. Content that varies in length scrolls inside the frame
+  and fades at its edge; there are no hard clip lines (text cut mid-line at an invisible edge).
+- **One icon per concept, everywhere.** AI Coach: the sparkle-chat icon. Mastered: the crown.
+  Starred: the star. Weak: the warning triangle. Drills: Target. A study session: BookOpen. The same
+  concept never gets a second icon on another page.
+- **Repeat patterns across surfaces.** The same intent gets the same control and the same
+  behavior wherever it appears (one action per intent, one composer, one set of marks), instead of a
+  new variant per page.
+- **Dense, multi-part layouts are preferred** to long single-purpose pages with empty space. Home
+  puts many facts on one screen; a list page puts its filters, tabs and rows within reach of one
+  another.
+- **Lists are rounded rows**, not boxed cards and not ruled-off lines: full-width rows with rounded
+  hover and selected fills, as in Home's checklists, Weak spots, Mock interviews and the Question
+  Row, where an open row and its answer read as one card.
+- **Results are bands, never numbers.** A question's result is Shaky, Almost There or Nailed It
+  (Not Drilled before a first try); the score trend, the mock cards ("Last: Almost There"), Home's
+  mock history (Passed or Not passed, else a band on average) and each question of a mock use the
+  same bands. The one number left is a mock interview's average: its
+  results page and the break between Superday rounds show it out of 10, as the original version
+  does. Underneath, a score is still 0 to 10.
 
 ## Ideas for later
 
@@ -585,9 +696,9 @@ recolored generic chatbot.
 ### Do:
 
 - **Do** use the `--color-*` tokens for every color so light and dark stay twins.
-- **Do** keep Bankers' Green for selection, progress and the brand mark (The Highlighter Rule).
+- **Do** keep Prep Cyan for selection and the brand mark, and Progress Green for progress only (The Highlighter Rule).
 - **Do** keep surfaces flat at rest and use tone plus hairlines for structure.
-- **Do** keep every interactive target at least 44px on touch, with the 2px Progress Green focus
+- **Do** keep every interactive target at least 44px on touch, with the 2px Prep Cyan focus
   ring visible, and honor `prefers-reduced-motion`.
 - **Do** use the motion tokens and the shared indicator (see Motion). Motion communicates state
   and continuity, and never delays access to content.
@@ -603,10 +714,10 @@ recolored generic chatbot.
 
 ### Don't:
 
-- **Don't** use the blue #0B8ECC from older WSP design notes; the brand color is Bankers' Green.
+- **Don't** use the old Bankers' Green (#236747) or the blue #0B8ECC from older WSP design notes; the brand color is Prep Cyan, and green means progress.
 - **Don't** add a second typeface or decorative display type (the welcome screen's Display size
   is Inter, like everything else).
-- **Don't** add resting shadows, gradients or large green fills to panels and cards.
+- **Don't** add resting shadows, gradients or large colored fills to panels and cards.
 - **Don't** restyle the difficulty colors or the Weak / Starred / Mastered / Flag states; their
   meanings are locked.
 - **Don't** use glass, glows, bevels, bouncing or decorative animation, novelty AI visuals or

@@ -1,2018 +1,1820 @@
 {
   "IND-30": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "FP&A candidates at telecoms get asked their operating metrics."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-119": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A TMT group question on why telecom uses EBITDA multiples."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-166": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Content library valuation comes up only in media coverage interviews."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-31": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A common subscriber metric for telecom and media coverage."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-23": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A popular question on valuing growth without earnings."
+    "why": "Valuing unprofitable growth names comes up often."
   },
   "IND-32": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A markets-awareness question about growth and multiples."
+    "why": "Why tech trades rich: market-sense follow-up."
   },
   "IND-89": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A tech-group follow-up on valuation adjustments."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-97": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Media business model comparison for TMT candidates."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-120": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Capital intensity comparison asked in TMT groups."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-121": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A niche semiconductor question for tech coverage."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-122": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "FP&A at ad businesses forecasts these revenue drivers."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-167": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A niche infrastructure question for telecom coverage."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-54": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Marketplace analysis comes up in internet coverage interviews."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-1": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "The basic SaaS metric for software coverage interviews."
-  },
-  "IND-2": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A core SaaS unit economics question in software groups."
-  },
-  "IND-55": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Retention metrics asked in software coverage interviews."
-  },
-  "IND-33": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A common SaaS shorthand in software interviews."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-2": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "LTV/CAC used in marketing spend and budget allocation decisions."
+  },
+  "IND-55": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-33": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-24": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Asked in software groups about revenue multiples."
+    "why": "SaaS multiples common for tech-focused funds."
   },
   "IND-56": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Ties SaaS billing to the balance sheet for software groups."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-57": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A SaaS efficiency metric asked in software groups."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-168": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A niche SaaS efficiency metric."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-58": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A software group question on valuing unprofitable growth."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-169": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A deeper software question on business model transitions."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-98": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "SaaS FP&A roles test what drives gross margin."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-170": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "sometimes",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Asked in software-focused PE and leveraged finance."
+    "why": "Common PE twist: levering SaaS on ARR not EBITDA."
   },
   "IND-3": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "usually",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "The classic FIG opener; outside FIG it is rare."
+    "why": "Red Book classic: why banks aren't valued on EV/EBITDA."
   },
   "IND-4": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "Standard FIG valuation question for that group."
+    "why": "Standard follow-up: P/E, P/TBV, DDM for banks."
   },
   "IND-90": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A FIG follow-up linking returns to valuation."
+    "why": "P/B vs ROE: deeper bank valuation drill."
   },
   "IND-5": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A basic bank metric for FIG candidates."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-99": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A FIG metric asked in deeper bank discussions."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-59": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A bank capital question for FIG candidates."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-60": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Insurance valuation for FIG candidates."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-61": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A basic insurance metric for FIG candidates."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-123": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A FIG follow-up on why banks use equity value models."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-62": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "A rates question asked in FIG and markets interviews."
+    "why": "Rates-to-bank-earnings link; MKT-264 covers curve shape."
   },
   "IND-124": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A FIG question on credit costs."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-125": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Asset manager valuation for FIG candidates."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-171": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "An insurance follow-up for FIG candidates."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-34": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A healthcare group opener on sector structure."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-25": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A healthcare valuation question for biotech coverage."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-63": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A pharma question for healthcare coverage."
-  },
-  "IND-126": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "FP&A candidates at providers get asked their operating metrics."
-  },
-  "IND-100": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Payor mix drives provider revenue that FP&A forecasts."
-  },
-  "IND-127": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A healthcare services risk question."
-  },
-  "IND-101": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Healthcare subsector comparison for that group."
-  },
-  "IND-102": {
-    "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A pharma valuation detail for healthcare coverage."
+    "why": "Patent cliff: common healthcare thesis risk."
+  },
+  "IND-126": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-100": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-127": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-101": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-102": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-128": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A managed care metric for healthcare coverage."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-35": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A sector rotation question for healthcare and markets."
-  },
-  "IND-172": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A deeper pharma modeling question."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-172": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-173": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "sometimes",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Asked in healthcare PE and sponsor coverage."
+    "why": "Healthcare roll-ups are a frequent sponsor strategy to discuss."
   },
   "IND-6": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "The basic retail metric for consumer coverage."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-7": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "The consumer group opener on analyzing retailers."
-  },
-  "IND-174": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A retail valuation detail on rent-heavy businesses."
+    "why": "Retailer KPIs: common consumer coverage case."
   },
   "IND-36": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A retail working capital metric."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-64": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A follow-up to same-store sales in consumer groups."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-129": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A consumer brands valuation question."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-130": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "Store-level economics for consumer and retail coverage."
+    "why": "Store-level capital budgeting case: payback, IRR, cannibalization."
   },
   "IND-103": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A store-level profit metric for retail coverage."
+    "why": "Store-closure decisions in retail restructurings."
   },
   "IND-131": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "sometimes",
       "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A retail follow-up on comps versus margins."
+    "why": "Retail distress diagnosis drill."
   },
   "IND-132": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A retail business model question for consumer coverage."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-133": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Retail seasonality and liquidity for consumer and restructuring."
+    "why": "Retail RX: seasonal liquidity and ABL needs."
   },
   "IND-37": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "usually"
     },
-    "why": "A sector rotation basic for markets and consumer coverage."
+    "why": "Defensive vs cyclical sectors: core equity sales/sector-rotation idea."
   },
   "IND-8": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "always",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "The first thing every restructuring interview checks."
+    "why": "Most common RX basics question: reorganize vs liquidate."
   },
   "IND-38": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "always",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Core restructuring concept on who gets paid first."
+    "why": "APR underpins every recovery and waterfall question."
   },
   "IND-65": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "always",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A standard restructuring question on bankruptcy financing."
+    "why": "DIP financing is a staple RX first-round question."
   },
   "IND-66": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "always",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "In-court versus out-of-court is a restructuring staple."
+    "why": "In-court vs out-of-court is a standard RX question."
   },
   "IND-134": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A common restructuring tool asked in RX interviews."
+    "why": "Common out-of-court tool, follow-up to IND-66."
   },
   "IND-91": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "always",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Finding the fulcrum comes up in nearly every restructuring interview."
+    "why": "Fulcrum security is the signature RX concept."
   },
   "IND-92": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Distressed valuation is a regular restructuring question."
+    "why": "Standard follow-up: liquidation, going-concern, recovery approach."
   },
   "IND-104": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
     "why": "Distress warning signs come up often in RX interviews."
   },
   "IND-67": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "always",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A common restructuring question on asset sales in bankruptcy."
+    "why": "363 sales are standard RX coverage, asked constantly."
   },
   "IND-68": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A standard RX question on liquidity versus profitability."
+    "why": "Classic RX question: liquidity and maturities, not EBITDA."
   },
   "IND-175": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A standard Chapter 11 follow-up in restructuring interviews."
-  },
-  "IND-135": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "The core liquidity tool in restructuring work."
+    "why": "Standard follow-up to plan confirmation and APR."
   },
   "IND-105": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "RX interviewers check you know which side the group advises."
+    "why": "Firms ask candidates to know debtor vs creditor mandates."
   },
   "IND-39": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "The basic REIT question for real estate coverage."
-  },
-  "IND-9": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "The standard REIT earnings metric for real estate groups."
-  },
-  "IND-26": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A follow-up to FFO in real estate groups."
-  },
-  "IND-27": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "REIT valuation for real estate coverage candidates."
-  },
-  "IND-176": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A REIT valuation follow-up in real estate groups."
-  },
-  "IND-10": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "The most basic real estate metric across groups."
-  },
-  "IND-136": {
-    "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A REIT capital structure question."
-  },
-  "IND-137": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A REIT operating metric for real estate coverage."
-  },
-  "IND-40": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "NOI is the metric FP&A tracks at real estate companies."
-  },
-  "IND-106": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A REIT operating detail for real estate coverage."
-  },
-  "IND-138": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A rates sensitivity question for REITs and markets."
-  },
-  "IND-177": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A REIT valuation follow-up."
-  },
-  "IND-41": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "The strategy basics for real estate PE interviews."
-  },
-  "IND-42": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A real estate PE basic on IRR and multiples."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-9": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "FFO basics for REIT-focused coverage."
+  },
+  "IND-26": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-27": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-176": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-10": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-136": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-137": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-40": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-106": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-138": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Rate sensitivity of REITs, a markets-desk talking point."
+  },
+  "IND-177": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-41": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-42": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-93": {
     "tiers": {
       "Investment Banking": "never",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Waterfalls are a real estate PE topic, not a banking one."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-139": {
     "tiers": {
       "Investment Banking": "never",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Preferred returns are tested in real estate PE, not banking."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-94": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "The core real estate acquisition walkthrough."
-  },
-  "IND-69": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A key real estate underwriting sensitivity."
-  },
-  "IND-107": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Real estate debt metrics, also seen in restructuring."
-  },
-  "IND-140": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A real estate lending metric."
-  },
-  "IND-70": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A real estate PE returns question."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-69": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-107": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-140": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-70": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-108": {
     "tiers": {
       "Investment Banking": "never",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Asked of real estate PE candidates, not bankers."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-141": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A real estate PE returns follow-up."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-178": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A negative leverage question in real estate groups."
-  },
-  "IND-11": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "The industrials group opener on metrics."
-  },
-  "IND-43": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A standard industrials metric question."
-  },
-  "IND-71": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A cyclical valuation question for industrials coverage."
-  },
-  "IND-72": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "An industrials question on cost structure and cycles."
-  },
-  "IND-142": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "An aerospace and industrials business quality question."
-  },
-  "IND-179": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A cyclical valuation follow-up."
-  },
-  "IND-143": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Working capital matters for industrials and distressed names."
-  },
-  "IND-144": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "An input cost question for industrials and markets."
-  },
-  "IND-145": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A valuation detail for capital-intensive businesses."
-  },
-  "IND-180": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A roll-up question for industrials PE coverage."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-11": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-43": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-71": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Cyclicals restructure at trough; normalize earnings; covers IND-179."
+  },
+  "IND-72": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Fixed costs drive distress; covers IND-153."
+  },
+  "IND-142": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-143": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Working capital drains cash in a downturn."
+  },
+  "IND-144": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-180": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-12": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "The energy group opener on industry structure."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-28": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "E&P valuation for energy coverage candidates."
+    "why": "E&P is a frequent restructuring sector."
   },
   "IND-44": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "An energy-specific earnings metric."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-73": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Reserve categories for energy coverage."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-109": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A niche E&P metric."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-146": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Energy private equity funds underwrite on finding costs."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-181": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A niche oil and gas accounting question."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-147": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Midstream valuation for energy coverage."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-110": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "A refining margin question for energy and commodities."
+    "why": "Commodities desk drill; refinery margin spread."
   },
   "IND-182": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Commodity hedging matters in energy deals and distress."
-  },
-  "IND-111": {
-    "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A basic energy unit for that coverage."
-  },
-  "IND-183": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A deeper E&P valuation question."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-111": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-183": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-13": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "The general would-you-do-this-deal question in banking and PE."
+    "why": "Standard judgment follow-up after deal discussion."
   },
   "IND-74": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A common banking question on judging deal premiums."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-14": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Synergies are a standard M&A judgment question in banking."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-75": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A classic banking follow-up separating accretion from value."
-  },
-  "IND-76": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A common question on reading the market's reaction."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-15": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Bankers ask what could go wrong after any deal discussion."
-  },
-  "IND-77": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A standard M&A consideration question in banking."
-  },
-  "IND-148": {
-    "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A deeper follow-up on deal financing."
+    "why": "M&A risk judgment question worth practicing."
   },
   "IND-184": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A deeper value creation question."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-185": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A regulatory risk follow-up."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-45": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "An M&A execution risk question."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-186": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A deeper M&A valuation follow-up."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-149": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A deal judgment follow-up."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-112": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Diligence focus is a regular PE question."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-150": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A deal strategy question on diversification."
-  },
-  "IND-46": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "always",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "How you evaluate an investment comes up in nearly every PE interview."
-  },
-  "IND-187": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A deeper synergy sizing question."
-  },
-  "IND-151": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A concentration risk scenario in deal discussions."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-16": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "usually",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "always",
       "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "How to think about any business, asked across investing roles."
+    "why": "Core stock-pitch framing: how does this business make money."
   },
   "IND-17": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "always",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "Moats are standard in PE and investing discussions."
+    "why": "Moats are the backbone of any long thesis."
   },
   "IND-78": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A common investing follow-up to the moat question."
+    "why": "Standard follow-up: prove the moat with ROIC, margins, share."
   },
   "IND-18": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "usually",
-      "Restructuring": "sometimes",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "Investors ask it often; FP&A interviews rarely frame it this way."
+    "why": "Recurring revenue drives debt capacity and sponsor valuation."
   },
   "IND-95": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "usually",
-      "Restructuring": "sometimes",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A common investor judgment question; less so for FP&A."
+    "why": "Classic growth-vs-margin judgment question in PE screens."
   },
   "IND-79": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "usually",
       "Sales & Trading": "never"
     },
-    "why": "Pricing power is a frequent investing and planning question."
+    "why": "Pricing power is a common business-quality probe but rarely a guaranteed question; it is a follow-up to business model and moat."
   },
   "IND-80": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A business quality question for tech and investing."
+    "why": "Network effects follow-up on moats."
   },
   "IND-47": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A business quality concept tied to moats."
+    "why": "Switching costs as moat source, good follow-up."
   },
   "IND-48": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "usually",
       "Sales & Trading": "never"
     },
-    "why": "Unit economics are core for FP&A and growth investing."
+    "why": "Unit economics is useful FP&A business sense but not something an FP&A first round reliably asks; always 0 is inside the 0-2 range."
   },
   "IND-152": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A business model trade-off question."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-49": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "usually",
       "Restructuring": "sometimes",
       "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Concentration is a standard PE diligence and planning question."
-  },
-  "IND-153": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "never"
-    },
-    "why": "Cost structure risk is a core FP&A question."
+    "why": "Customer concentration is a core PE diligence and pricing risk."
   },
   "IND-113": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Cyclicality comes up in investing and markets interviews."
+    "why": "Cyclicality assessment frequent for long/short theses."
   },
   "IND-96": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "An investing question on returns versus growth."
+    "why": "ROIC vs growth is core investor framing."
   },
   "IND-114": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A framework question for industry analysis."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-188": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A business quality question via working capital."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-189": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "sometimes",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A valuation versus quality judgment scenario."
+    "why": "PE-style price vs quality judgment on recurring revenue."
   },
   "IND-154": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A business model comparison question."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-155": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "usually",
       "Sales & Trading": "never"
     },
-    "why": "Growth quality is common in investing and planning interviews."
+    "why": "Growth quality: organic vs acquired, pricing vs volume."
   },
   "IND-19": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Pitch me a target is asked across banking groups."
+    "why": "Common M&A pitch prompt in IB first rounds."
   },
   "IND-50": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A pitch follow-up on buyer selection."
-  },
-  "IND-20": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A classic banking question on buyer types."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-81": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A deeper banking pitch follow-up."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-51": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A banking question on pitch materials."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-156": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A banking process question on target screening."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-82": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A banking pitch follow-up on valuation outputs."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-190": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A banking and sponsor analysis on affordability."
-  },
-  "IND-157": {
-    "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A deeper banking pitch follow-up."
-  },
-  "IND-115": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A banking pitch follow-up on synergies."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-29": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "always",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "What makes a good LBO target is a PE staple."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-158": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A pitch follow-up on timing."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-191": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A niche M&A structure question."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-159": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A deal consideration follow-up."
-  },
-  "IND-52": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A strategy question on build versus buy."
-  },
-  "IND-160": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A pitch pressure-test follow-up."
-  },
-  "IND-192": {
-    "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A niche cross-border M&A follow-up."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
-  "IND-161": {
+  "IND-52": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "Build vs buy is a corporate strategy/capital allocation judgment."
+  },
+  "IND-160": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A pitch strategy follow-up."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
-  "IND-83": {
+  "IND-192": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A public M&A pricing follow-up."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-161": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-83": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-21": {
     "tiers": {
       "Investment Banking": "always",
-      "Private Equity": "usually",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Private Equity": "always",
+      "Restructuring": "always",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Walk me through a deal is asked in nearly every banking interview."
+    "why": "Classic IB fit question; covers what deal details to know."
   },
   "IND-53": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Prep for the deal question; rarely asked directly."
-  },
-  "IND-22": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Deal specifics are the standard follow-up in banking."
+    "why": "Prep for choosing a deal; covers tying it to group."
   },
   "IND-84": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "The standard valuation follow-up on a deal you discuss."
-  },
-  "IND-85": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A common follow-up on the market's reaction."
-  },
-  "IND-162": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A follow-up testing your own view on the deal."
-  },
-  "IND-116": {
     "tiers": {
       "Investment Banking": "sometimes",
       "Private Equity": "never",
@@ -2021,270 +1823,281 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A minor detail some bankers check."
+    "why": "Deeper follow-up on the deal you followed."
+  },
+  "IND-85": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-162": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-116": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-86": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Deal multiples are a standard banking follow-up."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-117": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "sometimes",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Handling a gap in deal knowledge."
+    "why": "Useful deal-discussion fallback tactic."
   },
   "IND-87": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Financing is a routine follow-up when you discuss a deal."
-  },
-  "IND-163": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A follow-up for blocked or failed deals."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
-  "IND-193": {
+  "IND-163": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A deeper follow-up on deal outcomes."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "IND-193": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-164": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "usually",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "PE candidates are often asked about a sponsor deal."
+    "why": "Standard PE follow-up: thesis, leverage, returns, exit of the deal."
   },
   "IND-88": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Handling pushback on your deal view."
-  },
-  "IND-118": {
-    "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Tying your deal to the group you want."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-194": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A deal terms follow-up."
-  },
-  "IND-195": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A niche public M&A term."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-196": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A deeper banking follow-up on pro forma impact."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-165": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A niche follow-up on deal timing and conditions."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-197": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "always",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "Called the most common technical question in restructuring interviews."
+    "why": "Core RX opener: walk through filing to plan confirmation."
   },
   "IND-198": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A hot restructuring topic that credit investors and sponsors also see."
+    "why": "LMEs dominate current RX practice; often asked."
   },
   "IND-199": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "Restructuring interviewers check whether you follow credit markets."
+    "why": "Market-awareness question RX groups regularly ask."
   },
   "IND-200": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "Restructuring analysts build and review these from their first week."
+    "why": "Building and reviewing a 13-week cash flow is analyst-job content more often asked as a follow-up than as a first-round staple for undergrads; pairs with the IND-21 promotion so counts hold."
   },
   "IND-201": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A modeling question restructuring groups use to test distressed intuition."
+    "why": "Common modeling follow-up for distressed situations."
   },
   "IND-202": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Tests working capital intuition in restructuring interviews."
-  },
-  "IND-203": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Tests whether you separate accounting value from recovery value."
+    "why": "Frequent working-capital follow-up on liquidity squeeze."
+  },
+  "IND-203": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Common follow-up to liquidation analysis questions."
   },
   "IND-204": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "always",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
     },
-    "why": "Sector groups expect you to follow their industry closely."
+    "why": "Sector view expected in nearly every HF/ER first round."
   },
   "IND-205": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "An energy coverage question; PV-10 also anchors reserve-based lending."
+    "why": "PV-10 drives reserve-based lending in E&P distress."
   },
   "IND-206": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "A standard SaaS question for software coverage and sponsor interviews."
+    "why": "ARR bridge is standard FP&A reporting at SaaS companies."
   },
   "IND-207": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A healthcare M&A question; event-driven funds also trade CVRs."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "IND-208": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A real estate PE favorite testing whether you underwrite the leases."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   }
 }

@@ -1,8 +1,8 @@
 import {
   FileText,
-  BookOpen,
+  BookMarked,
   UsersRound,
-  ChartColumnIncreasing,
+  House,
   LibraryBig,
   MessageCircleQuestion,
   type LucideIcon,
@@ -22,6 +22,8 @@ export type Page =
   | 'practice-tools'
   | 'paper-lbo'
   | 'networking'
+  // The owner's usage and feedback (components/owner); not in the sidebar.
+  | 'command-center'
 
 const AI_PAGES: Page[] = ['coach', 'ask', 'coaching', 'mock-interviews']
 export const isAIPage = (page: Page) => AI_PAGES.includes(page)
@@ -29,9 +31,9 @@ export const isAIPage = (page: Page) => AI_PAGES.includes(page)
 export const PAGES: { id: Page; label: string; icon: LucideIcon; blurb: string }[] = [
   {
     id: 'report-card',
-    label: 'Progress',
-    icon: ChartColumnIncreasing,
-    blurb: 'What to do next, how much you practice, and how ready you are for your role.',
+    label: 'Home',
+    icon: House,
+    blurb: 'Your path to ready: what to do next, your level and your practice streak.',
   },
   {
     id: 'question-bank',
@@ -61,7 +63,7 @@ export const PAGES: { id: Page; label: string; icon: LucideIcon; blurb: string }
   {
     id: 'books',
     label: 'Books',
-    icon: BookOpen,
+    icon: BookMarked,
     blurb: 'Your book library is empty.',
   },
 ]

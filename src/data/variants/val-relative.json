@@ -1,0 +1,1285 @@
+[
+  {
+    "id": "val-relative-001",
+    "number": "VAL-15",
+    "aliases": [],
+    "lesson": "val-rel-1",
+    "q": "Walk me through how you build a set of trading comps.",
+    "variants": [],
+    "a": "First, pick a peer group of public companies similar to the target in industry, business model, size, growth and geography.\nThen gather the financial data: share price, diluted shares, debt and cash, plus historical and projected revenue, EBITDA and earnings, from filings and consensus estimates.\nNext, calculate equity value and enterprise value for each peer, then the relevant multiples, such as EV/Revenue, EV/EBITDA and P/E, and look at the range, median and quartiles.\nFinally, apply a chosen range of multiples to the target's metrics to get an implied valuation range.",
+    "keyPoints": [
+      "Pick peers: industry, model, size, growth, geography",
+      "Gather prices, shares, debt, cash, historical and projected financials",
+      "Compute EV, equity value and multiples",
+      "Apply a range (median, quartiles) to target metrics"
+    ],
+    "framework": [
+      "Start with the peer group and the criteria you use to pick it.",
+      "Gather the data: prices, diluted shares, debt, cash, historical and projected financials.",
+      "Calculate equity value, enterprise value and the multiples, then the median and quartiles.",
+      "Finish by applying a range to the target's metrics to get an implied valuation range."
+    ],
+    "coachTip": "Keep the four steps in order and end with a range, not a single number. Mentioning consensus estimates for projections shows you've actually built one.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-relative-002",
+    "number": "VAL-16",
+    "aliases": [],
+    "lesson": "val-rel-1",
+    "q": "How do you choose the companies for a peer group?",
+    "variants": [],
+    "a": "Start with companies that face the same economics: similar industry and products, customers and business model. Then narrow by size, growth, margins and geography, since those drive multiples too. Sources include the target's own 10-K competitor list, industry classification codes, and research analysts' coverage lists. There's a trade-off: tighter criteria give more comparable companies but fewer of them. A set of about five to fifteen solid peers is typical, and you may split it into tiers of closest and broader comparables.",
+    "keyPoints": [
+      "Same economics: industry, products, customers, model",
+      "Narrow by size, growth, margins, geography",
+      "Sources: 10-K competitor list, industry codes, analyst coverage",
+      "Trade-off: tighter criteria, fewer peers; ~5–15 typical"
+    ],
+    "framework": [
+      "Start with economics: same industry, products, customers and business model.",
+      "Narrow by size, growth, margins and geography.",
+      "Name your sources: the 10-K competitor list, industry codes, analyst coverage.",
+      "Close with the trade-off and a typical set of five to fifteen, possibly tiered."
+    ],
+    "coachTip": "Name the trade-off: tighter criteria give better comparables but fewer of them. Suggesting tiers of closest and broader peers shows how bankers handle it.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-relative-003",
+    "number": "VAL-32",
+    "aliases": [],
+    "lesson": "val-rel-1",
+    "q": "What are the pros and cons of trading comps?",
+    "variants": [],
+    "a": "On the plus side, they reflect what the market is actually paying for similar businesses right now, they use public data that's easy to find, and they're quick to build and easy for clients to understand. The downside is that truly comparable companies are rare, so differences in growth, margins and risk can make the comparison weak. Multiples also reflect market sentiment, so if the whole sector is overvalued, so is your answer. And they give a minority value with no control premium, which matters in M&A.",
+    "keyPoints": [
+      "Pro: reflects what the market pays now",
+      "Pro: public data, quick, easy to explain",
+      "Con: true comparables are rare; sentiment carries through",
+      "Con: minority value, no control premium"
+    ],
+    "framework": [
+      "Give the pros: real market prices, public data, quick and easy to explain.",
+      "Give the cons: true comparables are rare and market sentiment carries through.",
+      "Close with the M&A limitation: a minority value with no control premium."
+    ],
+    "coachTip": "Mention that if the whole sector is overvalued, so is your answer. That point shows you know comps measure relative value, not intrinsic value.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-relative-004",
+    "number": "VAL-33",
+    "aliases": ["VAL-56", "VAL-101", "VAL-148"],
+    "lesson": "val-rel-1",
+    "q": "Why might two companies in the same industry trade at very different multiples?",
+    "variants": [
+      "If a company trades at a higher multiple than its peers, what does that tell you?",
+      "Why might a company trade at a discount to its peers?",
+      "Why do different industries trade at different average multiples?"
+    ],
+    "a": "Multiples reflect expected growth, profitability, risk and capital efficiency, and those can differ a lot even within an industry. A company growing faster, earning higher margins or higher returns on capital, or with more recurring revenue will usually trade at a premium. Higher risk, whether from customer concentration, heavy leverage, cyclicality or weak governance, pushes the multiple down. Size, liquidity, geographic mix and accounting differences also play a role. One company may also have a pending catalyst, like an acquisition rumor, that lifts its price.",
+    "keyPoints": [
+      "Multiples reflect growth, profitability, risk, capital efficiency",
+      "Premium: faster growth, higher margins/ROIC, recurring revenue",
+      "Discount: concentration, leverage, cyclicality, weak governance",
+      "Also size, liquidity, accounting, pending catalysts"
+    ],
+    "framework": [
+      "State the principle: multiples reflect growth, profitability, risk and capital efficiency.",
+      "Give what earns a premium: faster growth, higher margins or ROIC, recurring revenue.",
+      "Give what causes a discount: concentration, leverage, cyclicality, governance.",
+      "Close with the smaller factors: size, liquidity, accounting, catalysts."
+    ],
+    "coachTip": "Lead with the drivers of value, then use them to explain premiums and discounts. A list of reasons with no organizing idea sounds memorized.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-relative-005",
+    "number": "VAL-53",
+    "aliases": [],
+    "lesson": "val-rel-1",
+    "q": "Why do you usually focus on the median rather than the mean of a comps set?",
+    "variants": [],
+    "a": "The median is less affected by outliers. Peer sets are small, often under fifteen companies, so one company trading at 40x because of takeover speculation or depressed earnings can pull the average far from what's typical. The median shows the middle of the group. Bankers usually look at the 25th to 75th percentile range as well, and then use judgment about where the target should sit based on how it compares with peers.",
+    "keyPoints": [
+      "Median is less affected by outliers",
+      "Small peer sets: one 40x outlier skews the mean",
+      "Also show 25th to 75th percentile range",
+      "Use judgment on where the target sits"
+    ],
+    "coachTip": "Make the outlier concrete: with under fifteen peers, one company at 40x can drag the mean. Then mention the 25th to 75th percentile range bankers also show.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-relative-006",
+    "number": "VAL-97",
+    "aliases": [],
+    "lesson": "val-rel-1",
+    "q": "What do you do if there aren't any good comparable companies?",
+    "variants": [],
+    "a": "Widen the net carefully. Look at companies in adjacent industries with similar business models or end markets, include international peers, or use a smaller set with only the closest companies and a broader secondary tier. You can also compare companies on specific traits, such as growth or margin profile, rather than industry alone. Then give less weight to trading comps in the overall valuation and lean more on a DCF and on precedent transactions, and be open with the client about the limits.",
+    "keyPoints": [
+      "Widen carefully: adjacent industries, international peers",
+      "Compare on traits like growth or margin profile",
+      "Use a tight core set plus a broader tier",
+      "Lean more on DCF and precedents; flag limits to the client"
+    ],
+    "framework": [
+      "Widen the set carefully: adjacent industries and international peers.",
+      "Compare on traits like growth or margin profile, not just industry.",
+      "Use a tight core set plus a broader tier.",
+      "Close by weighting the DCF and precedents more and flagging the limits to the client."
+    ],
+    "coachTip": "Don't stop at finding more comps. Saying you'd lean more on other methods and be upfront with the client shows judgment.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-relative-007",
+    "number": "VAL-54",
+    "aliases": [],
+    "lesson": "val-rel-1",
+    "q": "Should you use trailing or forward multiples in trading comps?",
+    "variants": [],
+    "a": "Both are usually shown, but forward multiples, based on next year's projected earnings or EBITDA, often get more weight. Share prices reflect expectations about the future, forward numbers already exclude one-time items, and they adjust for growth and recent acquisitions. Trailing, or LTM, multiples use actual reported results, which are more objective but can be distorted by one-offs or by companies growing quickly. For a fast-growing company, forward multiples give a much fairer comparison.",
+    "keyPoints": [
+      "Show both; forward usually weighted more",
+      "Prices reflect future expectations",
+      "Forward excludes one-offs, adjusts for growth and deals",
+      "LTM is objective but distorted for fast growers"
+    ],
+    "framework": [
+      "Say you show both, but forward multiples usually get more weight.",
+      "Explain why: prices reflect the future, and forward numbers exclude one-offs and reflect growth and deals.",
+      "Close with LTM's role: objective but distorted for fast growers."
+    ],
+    "coachTip": "Give the reason forward multiples win: share prices are set on expectations. Then credit LTM for being objective so the answer isn't one-sided.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-relative-008",
+    "number": "VAL-55",
+    "aliases": [],
+    "lesson": "val-rel-1",
+    "q": "How do you calculate last-twelve-months figures?",
+    "variants": [],
+    "a": "Take the most recent full fiscal year, add the year-to-date results for the current year, and subtract the same year-to-date period from the prior year.\nLTM = Latest Fiscal Year + Current YTD - Prior-Year YTD\nFor example, if the fiscal year ends in December and the latest 10-Q is for September: FY revenue of 1,000 + nine-month revenue this year of 800 - nine-month revenue last year of 740 = LTM revenue of 1,060, covering October to September.",
+    "keyPoints": [
+      "LTM = latest fiscal year + current YTD − prior-year YTD",
+      "Example: 1,000 + 800 − 740",
+      "Answer: LTM revenue 1,060",
+      "Covers October to September"
+    ],
+    "framework": [
+      "Give the formula: latest fiscal year plus current YTD minus prior-year YTD.",
+      "Run the example: 1,000 + 800 - 740 = 1,060.",
+      "Close by saying which months it covers."
+    ],
+    "coachTip": "Say the formula in words before the numbers. Ending with the period covered, October to September, shows you know what the figure represents.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-relative-009",
+    "number": "VAL-98",
+    "aliases": [],
+    "lesson": "val-rel-1",
+    "q": "What is calendarization, and why do you need it in comps?",
+    "variants": [],
+    "a": "Calendarization adjusts each company's financials to a common period when peers have different fiscal year-ends. If the target's year ends in December and a peer's ends in June, their 'fiscal year' numbers cover periods six months apart, and comparing them would mix in different growth periods and economic conditions. You rebuild the peer's figures on a calendar-year basis by blending portions of two fiscal years. For a June year-end, calendar year results are about half of one fiscal year plus half of the next.",
+    "keyPoints": [
+      "Aligns peers with different fiscal year-ends",
+      "Otherwise periods cover different growth and conditions",
+      "Blend portions of two fiscal years",
+      "June year-end: about half of each of two fiscal years"
+    ],
+    "framework": [
+      "Define it: adjusting peers to a common period when fiscal year-ends differ.",
+      "Explain why: otherwise you compare different growth periods and conditions.",
+      "Close with how: blend two fiscal years, about half of each for a June year-end."
+    ],
+    "coachTip": "Give the June year-end example. Saying calendar year results are roughly half of each of two fiscal years shows you can actually do it.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-relative-010",
+    "number": "VAL-99",
+    "aliases": [],
+    "lesson": "val-rel-1",
+    "q": "What adjustments do you make to comps' financials before calculating multiples?",
+    "variants": [],
+    "a": "You scrub the numbers so the multiples reflect recurring operating performance. That means removing one-time items such as restructuring charges, impairments, litigation costs, and gains or losses on asset sales. You also make sure every company uses the same definitions: whether EBITDA is before or after stock-based comp, the same lease treatment, and the same share count method. Without these adjustments you'd be comparing different accounting choices and one-off events instead of the businesses themselves.",
+    "keyPoints": [
+      "Scrub to recurring operating performance",
+      "Remove restructuring, impairments, litigation, asset-sale gains",
+      "Consistent definitions: SBC, leases, share count method",
+      "Otherwise you compare accounting choices, not businesses"
+    ],
+    "framework": [
+      "State the goal: multiples should reflect recurring operating performance.",
+      "Remove one-time items: restructuring, impairments, litigation, asset-sale gains.",
+      "Make definitions consistent: SBC, leases, share count method.",
+      "Close with why: otherwise you're comparing accounting choices, not businesses."
+    ],
+    "coachTip": "Cover both kinds of adjustment: removing one-offs and making definitions consistent. Most candidates only mention the first.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-relative-011",
+    "number": "VAL-218",
+    "aliases": [],
+    "lesson": "val-rel-1",
+    "q": "A peer completed a large acquisition two months ago. How does that affect your comps?",
+    "variants": [],
+    "a": "Its trading value already reflects the combined company, but its LTM financials only include two months of the acquired business. EV/LTM EBITDA would look inflated. You'd fix it with pro forma financials: add the acquired company's pre-deal results so the LTM numbers show a full year of the combined business, and make sure debt and shares reflect the deal financing. Forward multiples help too, since consensus estimates should already include the acquisition.",
+    "keyPoints": [
+      "Market value reflects combined company; LTM has 2 months",
+      "EV/LTM EBITDA looks inflated",
+      "Fix: pro forma full-year results; update debt and shares",
+      "Forward multiples help: consensus includes the deal"
+    ],
+    "framework": [
+      "Name the mismatch: market value reflects the combined company, but LTM has only two months of the deal.",
+      "Say the effect: EV/LTM EBITDA looks inflated.",
+      "Give the fix: pro forma full-year results and updated debt and shares.",
+      "Close by noting forward multiples already include the deal."
+    ],
+    "coachTip": "Spot the mismatch first: full value on top, partial earnings below. Once you name it, the pro forma fix follows naturally.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-relative-012",
+    "number": "VAL-100",
+    "aliases": [],
+    "lesson": "val-rel-1",
+    "q": "The peer median EV/EBITDA is 9.0x. Your target has EBITDA of 50, net debt of 100 and 20 million diluted shares. What's the implied share price?",
+    "variants": [],
+    "a": "$17.50 per share.\nImplied enterprise value = 9.0 x 50 = 450\nEquity value = 450 - 100 net debt = 350\nShare price = 350 / 20 million shares = $17.50\nIn practice you'd do this across a range of multiples, for example the 25th to 75th percentile, to get a valuation range.",
+    "keyPoints": [
+      "Implied EV = 9.0 × 50 = 450",
+      "Equity value = 450 − 100 = 350",
+      "Answer: 350 / 20 million = $17.50",
+      "In practice apply a range, e.g. 25th–75th percentile"
+    ],
+    "framework": [
+      "Give the answer: $17.50 per share.",
+      "Show the steps: 9.0 x 50 = 450 EV, minus 100 net debt = 350 equity value.",
+      "Divide by 20 million shares.",
+      "Close by saying you'd apply a range of multiples on a real deal."
+    ],
+    "coachTip": "Remember to subtract net debt before dividing by shares. Going straight from enterprise value to share price is the mistake this question is set up to catch.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-relative-013",
+    "number": "VAL-141",
+    "aliases": [],
+    "lesson": "val-rel-1",
+    "q": "What is the output of a trading comps analysis?",
+    "variants": [],
+    "a": "It gives an implied valuation range for the target, not a single number. You apply a range of peer multiples, often around the 25th to 75th percentile, adjusted for how the target compares on growth and margins, to its metrics. That produces a range of enterprise values, equity values and share prices, which goes on the football field next to the other methods.",
+    "keyPoints": [
+      "An implied valuation range, not one number",
+      "Apply peer multiple range, often 25th–75th percentile",
+      "Adjust for target's growth and margins vs peers",
+      "Gives EV, equity value, share price ranges for football field"
+    ],
+    "coachTip": "Say 'a range, not a single number' up front. Then mention the football field, which shows you know where the output goes next.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-relative-015",
+    "number": "VAL-115",
+    "aliases": [],
+    "lesson": "val-rel-1",
+    "q": "One of your comps trades at 30x EBITDA while the rest are around 10x. What do you do?",
+    "variants": [],
+    "a": "Understand why before deciding. It could be takeover speculation, temporarily depressed EBITDA from a bad year or one-time charges, a much faster growth profile, or a business model that's actually different. If it's distorted by something temporary or isn't truly comparable, exclude it or mark it as not meaningful and explain why. If it reflects real differences, it may still be informative. Relying on the median rather than the mean limits the damage either way.",
+    "keyPoints": [
+      "Understand why before deciding",
+      "Takeover speculation, depressed EBITDA, faster growth, different model",
+      "If temporary or not comparable: exclude or mark NM, explain",
+      "Median limits the damage either way"
+    ],
+    "framework": [
+      "Say you'd find out why before deciding.",
+      "List the likely causes: takeover speculation, depressed EBITDA, faster growth, a different model.",
+      "Decide: exclude or mark NM if temporary or not comparable, and explain why.",
+      "Close by noting the median limits the damage either way."
+    ],
+    "coachTip": "Don't delete it on reflex. Investigating first and then explaining your choice is the judgment the interviewer wants to see.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-relative-017",
+    "number": "VAL-219",
+    "aliases": [],
+    "lesson": "val-rel-1",
+    "q": "How can different accounting standards distort a comps analysis?",
+    "variants": [],
+    "a": "Companies reporting under different standards, or making different choices within one standard, can report different EBITDA for the same economics. Lease accounting is a big one: under IFRS almost all lease costs sit below EBITDA as depreciation and interest, while under US GAAP operating lease costs stay in operating expenses, so IFRS reporters show higher EBITDA. Capitalized development costs, revenue recognition and treatment of certain items can differ too. You adjust to a common basis, for example lease-adjusting all peers, before comparing multiples.",
+    "keyPoints": [
+      "Different standards give different EBITDA for same economics",
+      "IFRS: lease costs below EBITDA; US GAAP: in opex",
+      "IFRS reporters show higher EBITDA",
+      "Adjust to a common basis before comparing"
+    ],
+    "framework": [
+      "State the problem: different standards give different EBITDA for the same economics.",
+      "Use leases as the main example: IFRS puts lease costs below EBITDA, US GAAP keeps them in opex.",
+      "Mention other differences briefly.",
+      "Close with the fix: adjust all peers to a common basis."
+    ],
+    "coachTip": "Lead with the lease example and say which way it cuts: IFRS reporters show higher EBITDA. A concrete direction beats a general statement about differences.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-relative-018",
+    "number": "VAL-177",
+    "aliases": [],
+    "lesson": "val-rel-1",
+    "q": "How does company size affect valuation multiples?",
+    "variants": [],
+    "a": "Larger companies often trade at higher multiples, all else equal. They tend to have more diversified revenue, more stable cash flows, better access to capital, more trading liquidity and more analyst coverage, all of which lower perceived risk. Small companies can trade at a discount for the opposite reasons, though a small company growing very quickly can still command a premium. That's why size is usually one of the criteria for choosing peers.",
+    "keyPoints": [
+      "Larger companies often trade at higher multiples",
+      "Diversified, stable, liquid, better capital access, more coverage",
+      "Small companies often discounted",
+      "Fast-growing small companies can still earn a premium"
+    ],
+    "coachTip": "Explain size through risk: diversification, stability, liquidity and coverage all lower perceived risk. Then add the exception for fast-growing small companies.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-relative-019",
+    "number": "VAL-143",
+    "aliases": [],
+    "lesson": "val-rel-1",
+    "q": "Where do you get the data for trading comps?",
+    "variants": [],
+    "a": "Historical financials come from company filings, such as annual and quarterly reports and earnings releases. Share prices and share counts come from market data providers and the latest filing. The balance sheet items for enterprise value, like debt and cash, come from the most recent filing. Forward estimates come from equity research consensus. Bankers usually pull much of this from databases, but check key figures, especially diluted shares and debt, against the filings.",
+    "keyPoints": [
+      "Historicals: annual and quarterly reports, earnings releases",
+      "Prices and shares: market data and latest filing",
+      "Debt and cash: most recent filing; estimates: consensus",
+      "Watch out: verify diluted shares and debt against filings"
+    ],
+    "framework": [
+      "Historicals: annual and quarterly reports and earnings releases.",
+      "Prices, shares, debt and cash: market data and the latest filing.",
+      "Projections: equity research consensus.",
+      "Close by saying you verify diluted shares and debt against the filings."
+    ],
+    "coachTip": "End with the check. Saying you verify database figures for shares and debt against filings shows you know where errors usually come from.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-relative-020",
+    "number": "VAL-220",
+    "aliases": [],
+    "lesson": "val-rel-1",
+    "q": "How can a regression of multiples against growth help position the target within its comps?",
+    "variants": [],
+    "a": "Instead of just picking a point in the peer range, you plot each peer's multiple, for example EV/Revenue, against a key driver like expected revenue growth or a combined growth-plus-margin score. Then you fit a line. If the relationship is strong, you plug in the target's growth to estimate the multiple it should trade at. It gives a more objective reason to place the target above or below the median. It only works if the peer set is big enough and the relationship is meaningful.",
+    "keyPoints": [
+      "Plot peer multiples against a driver like growth",
+      "Fit a line through the points",
+      "Plug in target's growth for its implied multiple",
+      "Needs enough peers and a meaningful relationship"
+    ],
+    "framework": [
+      "Plot each peer's multiple against a driver like expected growth.",
+      "Fit a line through the points.",
+      "Plug in the target's growth to get its implied multiple.",
+      "Close with the conditions: enough peers and a meaningful relationship."
+    ],
+    "coachTip": "Explain the benefit: a more objective reason to place the target above or below the median. Then admit it needs enough peers and a real relationship.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-relative-021",
+    "number": "VAL-102",
+    "aliases": [],
+    "lesson": "val-rel-1",
+    "q": "How do you calculate enterprise value for each company in a comps set?",
+    "variants": [],
+    "a": "Start with equity value: share price times diluted shares, using the treasury stock method for options. Add total debt, preferred stock and noncontrolling interests, and subtract cash and cash equivalents. Some practitioners also subtract non-operating assets like equity investments and add debt-like items such as underfunded pensions. The key is consistency: whatever you include in enterprise value should match the metric in the denominator. If EBITDA includes a subsidiary's full results, the noncontrolling interest belongs in EV.",
+    "keyPoints": [
+      "Equity value: price × diluted shares (treasury stock method)",
+      "Add debt, preferred, NCI; subtract cash",
+      "Sometimes subtract investments, add pension deficits",
+      "Watch out: EV components must match the denominator"
+    ],
+    "framework": [
+      "Start with equity value: price times diluted shares using the treasury stock method.",
+      "Add debt, preferred and noncontrolling interests, and subtract cash.",
+      "Mention the optional adjustments: investments and pension deficits.",
+      "Close with the consistency rule: EV must match the denominator."
+    ],
+    "coachTip": "Explain the consistency rule with the NCI example. If EBITDA includes all of a subsidiary, its noncontrolling interest belongs in EV.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-relative-023",
+    "number": "VAL-17",
+    "aliases": [],
+    "lesson": "val-rel-2",
+    "q": "Walk me through a precedent transactions analysis.",
+    "variants": [],
+    "a": "First, screen for past acquisitions of companies similar to the target, by industry, size, geography and time frame, usually the last few years.\nThen, for each deal, find the purchase price and the target's financials at the time of the deal, from merger filings, press releases and databases.\nNext, calculate transaction multiples, such as purchase enterprise value to LTM revenue and EBITDA, and sometimes the premium paid, and look at the range, median and quartiles.\nFinally, apply a selected range to the target's metrics to get an implied value that includes a control premium.",
+    "keyPoints": [
+      "Screen similar past deals: industry, size, geography, recent years",
+      "Find price and target financials at deal time",
+      "Compute EV/LTM revenue and EBITDA, premiums paid",
+      "Apply range to target: value includes control premium"
+    ],
+    "framework": [
+      "Screen for similar past deals by industry, size, geography and time frame.",
+      "Find each deal's price and the target's financials at the time.",
+      "Calculate EV/LTM revenue and EBITDA, and premiums paid, with the median and quartiles.",
+      "Finish by applying a range to the target, noting the value includes a control premium."
+    ],
+    "coachTip": "Keep the four steps in order and close on the control premium. That's what makes this method different from trading comps.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-relative-025",
+    "number": "VAL-103",
+    "aliases": [],
+    "lesson": "val-rel-2",
+    "q": "What are the pros and cons of precedent transactions?",
+    "variants": [],
+    "a": "On the plus side, they're based on prices actually paid for similar companies, they include a control premium and synergies, which matters for M&A pricing, and they show how buyers value businesses like this. The downsides are that data is often incomplete, especially for private targets, and each deal reflects its own circumstances, such as buyer type, competitive tension, synergies and market conditions at the time. Deals can be old, so the market may have changed. And there are often only a handful of truly relevant deals.",
+    "keyPoints": [
+      "Pro: actual prices paid for similar companies",
+      "Pro: includes control premium and synergies",
+      "Con: incomplete data, especially private targets",
+      "Con: deal-specific circumstances, stale dates, few deals"
+    ],
+    "framework": [
+      "Give the pros: actual prices paid, including control premium and synergies.",
+      "Give the cons: incomplete data, especially for private targets.",
+      "Add the deal-specific problems: circumstances, old dates, few deals."
+    ],
+    "coachTip": "Say each deal reflects its own circumstances: buyer type, competition and the market at the time. That's why the multiples vary so much.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-relative-026",
+    "number": "VAL-104",
+    "aliases": [],
+    "lesson": "val-rel-2",
+    "q": "How do you decide which deals to include in a precedent transactions analysis?",
+    "variants": [],
+    "a": "Use criteria similar to trading comps, with some deal-specific ones. The target should be in the same industry with a similar business model, size and geography. Deals should be recent enough to reflect current conditions, usually within three to five years, sometimes longer if deals are rare. You should also look at the deal type. Majority or full control acquisitions are more relevant than minority stakes, and distressed sales or unusual situations may need to be excluded or flagged.",
+    "keyPoints": [
+      "Same industry, model, size, geography",
+      "Recent: usually within 3–5 years",
+      "Control acquisitions over minority stakes",
+      "Exclude or flag distressed or unusual deals"
+    ],
+    "framework": [
+      "Start with comps-style criteria: industry, model, size, geography.",
+      "Add timing: usually the last three to five years.",
+      "Add deal type: control acquisitions over minority stakes.",
+      "Close by excluding or flagging distressed or unusual deals."
+    ],
+    "coachTip": "Show you know the deal-specific criteria. Timing, control and distress are what separate this answer from picking trading comps.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-relative-027",
+    "number": "VAL-105",
+    "aliases": [],
+    "lesson": "val-rel-2",
+    "q": "What questions would you ask about each deal in a precedent transactions set?",
+    "variants": [],
+    "a": "Who was the buyer, a strategic or a financial sponsor, and how large were the expected synergies? Was it a competitive auction or a negotiated deal? Was it paid in cash or stock? What were market conditions and financing like at the time? Was the target healthy or distressed? Was it a full acquisition or a minority stake? Were there unusual assets, tax benefits or regulatory issues? Each answer helps you judge whether the multiple is relevant to your target.",
+    "keyPoints": [
+      "Strategic or sponsor buyer; synergy size",
+      "Auction or negotiated; cash or stock",
+      "Market and financing conditions at the time",
+      "Healthy or distressed; full or minority; unusual assets"
+    ],
+    "framework": [
+      "Start with the buyer: strategic or sponsor, and the synergies.",
+      "Ask about the process and payment: auction or negotiated, cash or stock.",
+      "Ask about the context: market and financing conditions, the target's health, full or minority.",
+      "Close with why: each answer tells you whether the multiple applies to your target."
+    ],
+    "coachTip": "End by saying why you ask. The questions matter because they tell you whether a deal's multiple is relevant, not just to fill in a table.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-relative-029",
+    "number": "VAL-178",
+    "aliases": [],
+    "lesson": "val-rel-2",
+    "q": "How do you calculate a control premium? Give an example.",
+    "variants": [],
+    "a": "The control premium is the offer price per share compared with the target's unaffected share price, the price before the deal was announced or rumored.\nControl premium = (Offer Price / Unaffected Price) - 1\nIf a buyer offers $40 per share and the unaffected price was $32, the premium is 40 / 32 - 1 = 25%.\nBankers often measure it against several reference points, such as the price one day, one week and four weeks before announcement, since rumors can push the price up early.",
+    "keyPoints": [
+      "Premium = Offer Price / Unaffected Price − 1",
+      "$40 / $32 − 1",
+      "Answer: 25%",
+      "Measure vs 1-day, 1-week, 4-week prior prices"
+    ],
+    "framework": [
+      "Define it against the unaffected price.",
+      "Give the formula and the example: $40 / $32 - 1 = 25%.",
+      "Close with the reference points: one day, one week and four weeks before."
+    ],
+    "coachTip": "Say 'unaffected price' and explain why you check several dates: rumors can move the price before the announcement.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-relative-030",
+    "number": "VAL-144",
+    "aliases": [],
+    "lesson": "val-rel-2",
+    "q": "Why do you use the unaffected share price when measuring a premium?",
+    "variants": [],
+    "a": "Once rumors of a deal leak or the company says it's exploring a sale, the share price often rises as investors price in a likely premium. Measuring the premium against that inflated price understates what the buyer really paid over standalone value. The unaffected price, taken before any leaks, rumors or announcement, reflects the standalone value of the company, so the premium measured from it captures the true value of control and synergies.",
+    "keyPoints": [
+      "Leaks and rumors push the price up early",
+      "Inflated base understates the real premium",
+      "Unaffected price reflects standalone value",
+      "Premium then captures true control and synergy value"
+    ],
+    "coachTip": "Explain the direction of the error: an inflated base makes the premium look smaller than it really was. That one sentence is the answer.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-relative-031",
+    "number": "VAL-179",
+    "aliases": [],
+    "lesson": "val-rel-2",
+    "q": "How far back should you look when choosing precedent transactions?",
+    "variants": [],
+    "a": "Usually three to five years, since older deals reflect different market conditions, financing, interest rates and industry dynamics. But there's a trade-off. In industries with few deals you may need to go back further to have enough data points. It can also help to cover a full cycle rather than only a hot market, so you're not anchored to peak multiples. You'd typically note the date of each deal and give more weight to recent ones.",
+    "keyPoints": [
+      "Usually three to five years",
+      "Older deals reflect different rates, financing, dynamics",
+      "Few deals may require going further back",
+      "Cover a full cycle; weight recent deals more"
+    ],
+    "framework": [
+      "Give the usual answer: three to five years.",
+      "Explain why: older deals reflect different rates, financing and dynamics.",
+      "Close with the trade-offs: going back further when deals are rare, covering a cycle, weighting recent deals."
+    ],
+    "coachTip": "Mention covering a full cycle so you're not anchored to peak multiples. It shows you're thinking about bias in the data set, not just a cutoff date.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-relative-032",
+    "number": "VAL-221",
+    "aliases": [],
+    "lesson": "val-rel-2",
+    "q": "How can the form of payment, cash or stock, affect the multiple paid in a deal?",
+    "variants": [],
+    "a": "In a stock deal, the buyer pays with its own shares. If the buyer's stock is richly valued, the headline price may look high while the real cost to the buyer is lower, and target shareholders share in the combined company's risk and upside. Cash deals give the seller certainty and often come with a lower headline price for the same real value. Stock deals are also more common when valuations are high. When comparing multiples, it's worth noting the payment form and whether a stock-paid price was inflated by a high acquirer valuation.",
+    "keyPoints": [
+      "Stock deal: rich acquirer shares inflate headline price",
+      "Target holders share combined risk and upside",
+      "Cash deals give certainty, often lower headline price",
+      "Note payment form when comparing multiples"
+    ],
+    "framework": [
+      "Explain stock deals: a richly valued acquirer currency can inflate the headline price.",
+      "Add that target holders share the combined risk and upside.",
+      "Contrast cash deals: certainty and often a lower headline price.",
+      "Close by saying you note the payment form when comparing multiples."
+    ],
+    "coachTip": "The point is that the headline price and the real cost can differ in a stock deal. Saying the buyer's own valuation drives that gap is the strong answer.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-relative-033",
+    "number": "VAL-145",
+    "aliases": [],
+    "lesson": "val-rel-2",
+    "q": "Where do you find data on precedent transactions?",
+    "variants": [],
+    "a": "For public targets, merger proxies, tender offer documents and deal announcements disclose the price, terms and often the target's projections and the banks' fairness opinion analyses. Press releases and investor presentations give headline terms and synergy estimates. M&A databases collect many deals. For private targets, information is patchier. Often only the headline price is disclosed, and the target's financials may not be public at all, so you rely on news reports and industry sources.",
+    "keyPoints": [
+      "Public targets: merger proxies, tender offers, announcements",
+      "Proxies often include projections and fairness analyses",
+      "Press releases, presentations, M&A databases",
+      "Private targets: patchy, often headline price only"
+    ],
+    "framework": [
+      "Start with public targets: merger proxies, tender offers and announcements.",
+      "Note that proxies often include projections and fairness opinion analyses.",
+      "Add press releases, presentations and M&A databases.",
+      "Close with private targets: patchy data, often only the headline price."
+    ],
+    "coachTip": "Point to the merger proxy. Knowing it often contains the target's projections and the banks' analyses shows you've read one.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-relative-034",
+    "number": "VAL-180",
+    "aliases": [],
+    "lesson": "val-rel-2",
+    "q": "Why is it often hard to get good data for precedent transactions?",
+    "variants": [],
+    "a": "Many acquisitions involve private targets or private buyers, and they have no obligation to disclose the price or the target's financials. Even when the price is public, the EBITDA or revenue behind it may not be, so you can't calculate a multiple. Reported figures can also be on different bases, such as adjusted EBITDA with synergies or pro forma for other deals, making them hard to compare. That's why precedent sets often have gaps and why public-target deals tend to dominate.",
+    "keyPoints": [
+      "Private parties needn't disclose price or financials",
+      "Price public but EBITDA behind it may not be",
+      "Figures on different bases: adjusted, pro forma",
+      "So sets have gaps; public-target deals dominate"
+    ],
+    "framework": [
+      "Start with disclosure: private parties don't have to report the price or financials.",
+      "Add that even a public price may lack the EBITDA behind it.",
+      "Add inconsistent bases: adjusted or pro forma figures.",
+      "Close with the result: gaps in the set, dominated by public-target deals."
+    ],
+    "coachTip": "Explain that a known price alone doesn't give you a multiple. You need the target's EBITDA too, and that's the part that's usually missing.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-relative-035",
+    "number": "VAL-181",
+    "aliases": [],
+    "lesson": "val-rel-2",
+    "q": "Why are precedent transaction multiples usually based on LTM figures instead of forward figures?",
+    "variants": [],
+    "a": "Actual results for the twelve months before the deal are usually disclosed or can be rebuilt from filings, while projections at the time of the deal often aren't public, especially for private targets. LTM figures are also more objective, since they're reported rather than estimated. The downside is that for fast-growing targets, LTM multiples look high because the buyer is paying for future growth. When projections are disclosed, as in a public-company merger proxy, bankers often show forward multiples as well.",
+    "keyPoints": [
+      "LTM results usually disclosed or rebuildable",
+      "Deal-time projections often not public",
+      "LTM is reported, so more objective",
+      "Watch out: LTM multiples look high for fast growers"
+    ],
+    "framework": [
+      "Answer with availability: LTM results are usually disclosed or rebuildable, projections often aren't.",
+      "Add objectivity: LTM is reported, not estimated.",
+      "Close with the downside and when forward multiples are shown too."
+    ],
+    "coachTip": "Lead with data availability, not preference. Then flag that LTM multiples look high for fast growers because buyers pay for future growth.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-relative-036",
+    "number": "VAL-58",
+    "aliases": [],
+    "lesson": "val-rel-2",
+    "q": "What is a premiums paid analysis?",
+    "variants": [],
+    "a": "A premiums paid analysis looks at the premiums buyers paid over the unaffected share price in past acquisitions of public companies, and applies that range to the target's current unaffected price. For example, if comparable deals show premiums of 25% to 35% and the target trades at $50, the implied offer range is $62.50 to $67.50. It's commonly used alongside precedent multiples in public M&A, often filtered by industry, deal size or payment form.",
+    "keyPoints": [
+      "Premiums paid over unaffected price in past public deals",
+      "Apply range to target's unaffected price",
+      "25%–35% on $50 gives $62.50 to $67.50",
+      "Filter by industry, size or payment form"
+    ],
+    "framework": [
+      "Define it: premiums paid over the unaffected price in past public deals.",
+      "Apply the range to the target: 25% to 35% on $50 gives $62.50 to $67.50.",
+      "Close with how it's filtered and that it sits alongside precedent multiples."
+    ],
+    "coachTip": "Say it's only for public targets, since you need an unaffected share price. Then run the quick example.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-relative-037",
+    "number": "VAL-182",
+    "aliases": [],
+    "lesson": "val-rel-2",
+    "q": "Should you adjust precedent multiples for market conditions when the deal happened?",
+    "variants": [],
+    "a": "At least think about it. Multiples paid when markets were strong and financing was cheap tend to be higher than those paid during a downturn, so older deals may overstate or understate what a buyer would pay today. Bankers don't usually adjust the numbers mechanically, but they may weight recent deals more, compare each deal's multiple with where the sector was trading at the time, or look at the premium over trading value rather than the absolute multiple.",
+    "keyPoints": [
+      "Strong markets and cheap financing mean higher multiples",
+      "Older deals may over- or understate today's price",
+      "Usually no mechanical adjustment",
+      "Weight recent deals; compare to sector trading levels then"
+    ],
+    "framework": [
+      "Say yes, at least consider it.",
+      "Explain why: strong markets and cheap financing raise multiples.",
+      "Close with what bankers actually do: weight recent deals, compare with sector trading levels then, look at premiums."
+    ],
+    "coachTip": "Say bankers rarely adjust mechanically, then give the practical alternatives. That shows you know how it's done on a real deal team.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-relative-038",
+    "number": "VAL-222",
+    "aliases": [],
+    "lesson": "val-rel-2",
+    "q": "How would you treat a precedent deal where the buyer paid a lot for something unusual, like a large NOL or a strategic asset?",
+    "variants": [],
+    "a": "The headline multiple is distorted because part of the price reflects something your target doesn't have. You could adjust the price by subtracting the estimated value of the unusual element, such as the present value of the tax savings from the NOL, and recalculate the multiple on the rest. Or you could mark the deal as an outlier and give it less weight. The goal is a multiple that reflects the operating business comparable to your target.",
+    "keyPoints": [
+      "Headline multiple distorted by something target lacks",
+      "Subtract estimated value of the unusual element, e.g. NOL PV",
+      "Or mark as an outlier, give less weight",
+      "Goal: multiple for a comparable operating business"
+    ],
+    "framework": [
+      "Name the problem: part of the price reflects something your target lacks.",
+      "Give the first fix: subtract the unusual element's value, like the NOL's PV, and recalculate.",
+      "Give the second fix: mark it as an outlier and give it less weight.",
+      "Close with the goal: a multiple for a comparable operating business."
+    ],
+    "coachTip": "Offer a real adjustment, not just exclusion. Subtracting the present value of the NOL tax savings shows you can fix the number rather than drop it.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-relative-039",
+    "number": "VAL-19",
+    "aliases": [],
+    "lesson": "val-rel-2",
+    "q": "What's the difference between trading comps and transaction comps?",
+    "variants": [],
+    "a": "Trading comps value a company based on the current market multiples of similar public companies, so they reflect minority, non-control values at today's market prices. Transaction comps value it based on multiples paid in past acquisitions of similar companies, so they include a control premium and often synergies, and reflect market conditions at the time of each deal. Transaction comps usually give higher values and are especially relevant for pricing an M&A deal.",
+    "keyPoints": [
+      "Trading: current multiples of public peers",
+      "Trading comps reflect minority, non-control value",
+      "Transaction: multiples paid in past acquisitions",
+      "Transaction includes control premium, usually higher"
+    ],
+    "framework": [
+      "Define trading comps: current multiples of public peers, a minority value.",
+      "Define transaction comps: multiples paid in past acquisitions, including control and synergies.",
+      "Close with the result: transaction comps usually value higher and fit M&A pricing."
+    ],
+    "coachTip": "Make control the dividing line. Trading comps are minority prices today; transaction comps are control prices at the time of each deal.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-relative-040",
+    "number": "VAL-223",
+    "aliases": [],
+    "lesson": "val-rel-2",
+    "q": "How do expected synergies affect transaction multiples, and how should you interpret them?",
+    "variants": [],
+    "a": "Buyers often pay a price justified by synergies, but multiples are usually calculated on the target's standalone EBITDA before synergies. That makes them look high. A buyer paying 12x standalone EBITDA might be paying only 8x once expected cost savings are included. When comparing deals, it helps to know the synergy estimates and look at multiples on both a pre- and post-synergy basis. Otherwise a deal with large synergies can look like evidence of a high standalone value.",
+    "keyPoints": [
+      "Multiples usually on standalone, pre-synergy EBITDA",
+      "Price justified by synergies makes them look high",
+      "12x standalone may be ~8x post-synergy",
+      "Watch out: don't read synergy deals as high standalone value"
+    ],
+    "framework": [
+      "Explain the mismatch: price reflects synergies, but the multiple uses standalone EBITDA.",
+      "Give the example: 12x standalone may be about 8x after synergies.",
+      "Close with the fix: look at pre- and post-synergy multiples."
+    ],
+    "coachTip": "The 12x versus 8x example carries the answer. It shows how a synergy-heavy deal can look like a high standalone value when it isn't.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-relative-041",
+    "number": "VAL-183",
+    "aliases": [],
+    "lesson": "val-rel-2",
+    "q": "How should distressed sales be treated in a precedent transactions set?",
+    "variants": [],
+    "a": "Usually excluded or clearly flagged. A distressed seller, whether in bankruptcy, facing a liquidity crisis or under pressure from lenders, often sells at a steep discount because it has little leverage and few bidders. That multiple reflects the seller's situation, not the value of a healthy business, so including it would drag the range down. The exception is when your target is itself distressed, in which case those deals may be the most relevant ones.",
+    "keyPoints": [
+      "Usually excluded or clearly flagged",
+      "Distressed sellers have little leverage, few bidders",
+      "Multiple reflects seller's situation, drags the range down",
+      "Exception: target itself is distressed"
+    ],
+    "framework": [
+      "Answer first: usually exclude or clearly flag them.",
+      "Explain why: distressed sellers have little leverage and few bidders.",
+      "Close with the exception: when your target is itself distressed."
+    ],
+    "coachTip": "Say the multiple reflects the seller's situation, not the business. Then give the exception, which shows you're applying a principle, not a rule.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-relative-042",
+    "number": "VAL-106",
+    "aliases": [],
+    "lesson": "val-rel-2",
+    "q": "How do you calculate the transaction enterprise value in an acquisition?",
+    "variants": [],
+    "a": "Start with the equity purchase price: offer price per share times the target's diluted shares, calculated with the treasury stock method at the offer price. Then add the target's debt, preferred stock and noncontrolling interests that the buyer assumes or refinances, and subtract the target's cash. Divide that transaction EV by the target's LTM revenue or EBITDA to get the deal multiples. For private deals, the reported enterprise value is often the headline figure on a cash-free, debt-free basis.",
+    "keyPoints": [
+      "Equity price: offer × diluted shares at offer price",
+      "Add assumed debt, preferred, NCI; subtract cash",
+      "Divide by LTM revenue or EBITDA",
+      "Private deals: often cash-free, debt-free headline"
+    ],
+    "framework": [
+      "Start with the equity purchase price: offer price times diluted shares at the offer price.",
+      "Add assumed debt, preferred and NCI, and subtract cash.",
+      "Divide by LTM revenue or EBITDA.",
+      "Close with private deals: often a cash-free, debt-free headline."
+    ],
+    "coachTip": "Say you run the treasury stock method at the offer price, not the current price. That detail shows you know the deal changes the dilution.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-relative-043",
+    "number": "VAL-224",
+    "aliases": [],
+    "lesson": "val-rel-2",
+    "q": "Should minority stake investments be included in a precedent transactions analysis?",
+    "variants": [],
+    "a": "Generally not alongside control deals, or at least not without flagging them. A minority investor doesn't get control, so it typically doesn't pay a control premium, and the multiple can be much lower. In some cases, such as a strategic partner getting board seats and special rights or a growth equity investment in a fast-growing company, a minority price can even be higher. Either way it measures something different. If you include minority deals, show them separately from control transactions.",
+    "keyPoints": [
+      "Generally not alongside control deals",
+      "Minority investors usually pay no control premium",
+      "Strategic or growth minority stakes can price higher",
+      "If included, show separately"
+    ],
+    "framework": [
+      "Answer first: generally not alongside control deals.",
+      "Explain why: minority investors usually pay no control premium.",
+      "Add the exception: strategic or growth stakes can price higher.",
+      "Close by saying you'd show them separately if included."
+    ],
+    "coachTip": "The point is that a minority stake measures something different, whether its price is higher or lower. Keeping them separate follows from that.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-relative-044",
+    "number": "VAL-225",
+    "aliases": [],
+    "lesson": "val-rel-2",
+    "q": "Why might precedent transaction multiples come in below current trading multiples?",
+    "variants": [],
+    "a": "It seems backward since deals include a control premium, but it happens. The most common reason is timing: if sector multiples have risen since the deals were done, older deal multiples can sit below today's trading levels. The set may also include distressed sales, deals done during a downturn, or smaller or slower-growing targets. And LTM deal multiples compared with forward trading multiples aren't apples to apples. You'd look at premiums paid over the unaffected price at the time of each deal to check.",
+    "keyPoints": [
+      "Timing: sector multiples rose since the deals",
+      "Set may include distressed or downturn deals",
+      "Smaller or slower-growing targets",
+      "Watch out: LTM deal vs forward trading isn't apples to apples"
+    ],
+    "framework": [
+      "Acknowledge it seems backward, since deals include a premium.",
+      "Give the main reason: timing, if sector multiples have risen since.",
+      "Add the set's composition: distressed, downturn, smaller or slower-growing targets.",
+      "Close with the LTM versus forward mismatch and checking premiums paid."
+    ],
+    "coachTip": "Acknowledge the paradox, then lead with timing. Catching the LTM deal versus forward trading mismatch is what sets a strong answer apart.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-relative-045",
+    "number": "VAL-20",
+    "aliases": ["EV-54"],
+    "lesson": "val-rel-3",
+    "q": "Why is EV/EBITDA used more often than P/E?",
+    "variants": ["Why is EV/EBITDA generally better than P/E for comparing companies?"],
+    "a": "EV/EBITDA doesn't depend on capital structure. Enterprise value includes both debt and equity, and EBITDA is before interest, so companies with different leverage can be compared fairly. P/E is affected by leverage through interest expense, by tax rates and by non-cash items like D&A and impairments. EBITDA is also closer to operating cash flow and less affected by accounting choices. EV/EBITDA does ignore capital spending, so in capital-intensive industries EV/EBIT can be better.",
+    "keyPoints": [
+      "Independent of capital structure",
+      "EV includes debt and equity; EBITDA is before interest",
+      "P/E is hit by leverage, taxes, D&A, impairments",
+      "Ignores CapEx: EV/EBIT better for capital-intensive"
+    ],
+    "framework": [
+      "Lead with capital structure: EV/EBITDA isn't affected by leverage.",
+      "Contrast P/E: hit by interest, taxes and non-cash items.",
+      "Add that EBITDA is closer to operating cash flow.",
+      "Close with the limit: it ignores CapEx, so use EV/EBIT for capital-intensive firms."
+    ],
+    "coachTip": "Explain why it's capital-structure neutral: EV includes debt and EBITDA is before interest. Ending with the CapEx limitation shows balance.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-relative-046",
+    "number": "VAL-21",
+    "aliases": ["VAL-107"],
+    "lesson": "val-rel-3",
+    "q": "How do you match the numerator and denominator of a valuation multiple?",
+    "variants": ["Why doesn't EV/Net Income or Price/EBITDA make sense?"],
+    "a": "The metric in the denominator has to belong to the same capital providers as the value in the numerator. Enterprise value belongs to all capital providers, so it pairs with metrics before interest payments, such as revenue, EBITDA, EBIT and unlevered free cash flow. Equity value belongs only to shareholders, so it pairs with metrics after interest, such as net income (P/E), levered free cash flow and book value of equity. Mixing them is a common mistake that leads to meaningless multiples.",
+    "keyPoints": [
+      "Denominator must belong to same capital providers",
+      "EV pairs with pre-interest metrics: revenue, EBITDA, EBIT, UFCF",
+      "Equity pairs with post-interest: net income, LFCF, book equity",
+      "Watch out: mixing gives meaningless multiples"
+    ],
+    "framework": [
+      "State the rule: the denominator must belong to the same capital providers as the numerator.",
+      "Pair enterprise value with pre-interest metrics.",
+      "Pair equity value with post-interest metrics.",
+      "Close by saying mixing them gives meaningless multiples."
+    ],
+    "coachTip": "Frame it around who gets paid from each metric. 'Before or after interest' is a quick test that sorts every multiple correctly.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-relative-048",
+    "number": "VAL-34",
+    "aliases": [],
+    "lesson": "val-rel-3",
+    "q": "When would you use EV/Revenue instead of EV/EBITDA?",
+    "variants": [],
+    "a": "When EBITDA is negative, near zero or not yet representative, as with early-stage or high-growth companies that are investing heavily and haven't reached mature margins. It's also useful when margins within a sector vary for temporary reasons, or in industries where revenue scale is the main value driver, such as software, where recurring revenue matters most. The downside is that EV/Revenue ignores profitability, so it works best when peers are expected to reach similar long-term margins.",
+    "keyPoints": [
+      "EBITDA negative, near zero or not yet representative",
+      "Early-stage or high-growth companies investing heavily",
+      "Revenue-driven sectors like software",
+      "Watch out: ignores profitability; needs similar long-term margins"
+    ],
+    "framework": [
+      "Give the main case: EBITDA is negative, near zero or not yet representative.",
+      "Add revenue-driven sectors like software and temporary margin differences.",
+      "Close with the limit: it ignores profitability, so peers need similar long-term margins."
+    ],
+    "coachTip": "End with the condition that makes EV/Revenue valid: peers should reach similar long-term margins. Without it, the multiple can badly misvalue a company.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-relative-049",
+    "number": "VAL-59",
+    "aliases": [],
+    "lesson": "val-rel-3",
+    "q": "What is the PEG ratio, and why use it?",
+    "variants": [],
+    "a": "The PEG ratio is the P/E ratio divided by the expected annual earnings growth rate, expressed as a whole number. A company at 20x earnings growing at 10% a year has a PEG of 2.0. It adjusts P/E for growth, since fast-growing companies naturally trade at higher P/Es. A lower PEG suggests you're paying less for each unit of growth. It's a rough tool: it ignores risk, payout and how long growth will last, and it doesn't work for companies with low or negative growth.",
+    "keyPoints": [
+      "PEG = P/E ÷ expected growth rate (whole number)",
+      "20x at 10% growth = 2.0",
+      "Lower PEG: paying less per unit of growth",
+      "Watch out: ignores risk, payout, growth duration"
+    ],
+    "framework": [
+      "Define it: P/E divided by expected growth, as a whole number.",
+      "Give the example: 20x at 10% growth is 2.0.",
+      "Explain the use: it adjusts P/E for growth.",
+      "Close with its limits: risk, payout, growth duration, low growth."
+    ],
+    "coachTip": "Say growth goes in as a whole number, 10 not 0.10. Then name what PEG ignores, which shows you won't over-rely on it.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-relative-050",
+    "number": "VAL-184",
+    "aliases": [],
+    "lesson": "val-rel-3",
+    "q": "Company A trades at 20x earnings with 10% expected growth. Company B trades at 30x with 20% growth. Which looks cheaper?",
+    "variants": [],
+    "a": "On a PEG basis, Company B.\nCompany A's PEG is 20 divided by 10, or 2.0, and Company B's is 30 divided by 20, or 1.5.\nSo B has the higher P/E, but you're paying less for each point of growth. Before concluding it's cheaper, though, I'd check whether B's growth is as reliable and lasting as A's and whether B is riskier, since PEG ignores both.",
+    "keyPoints": [
+      "A: 20 / 10 = 2.0",
+      "B: 30 / 20 = 1.5",
+      "Answer: B looks cheaper on PEG",
+      "Watch out: check B's growth durability and risk"
+    ],
+    "framework": [
+      "Give the answer: B looks cheaper on a PEG basis.",
+      "Show the math: A is 2.0, B is 1.5.",
+      "Close with the check: whether B's growth is as durable and whether it's riskier."
+    ],
+    "coachTip": "Answer, then qualify. B looks cheaper per point of growth, but saying you'd check how reliable its growth is shows judgment.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-relative-051",
+    "number": "VAL-60",
+    "aliases": ["VAL-186"],
+    "lesson": "val-rel-3",
+    "q": "When is price-to-book value a useful multiple?",
+    "variants": ["When can price-to-book value be misleading?"],
+    "a": "When the balance sheet is the business, mainly for banks and insurers. Their assets and liabilities are largely financial and carried near market value, and their earnings come from the capital they hold, so book value is a meaningful measure of what shareholders own. Regulation also ties how much they can grow to their book capital. It's often paired with return on equity: a bank earning a high ROE should trade at a higher P/B. It's also used for some asset-heavy or holding companies.",
+    "keyPoints": [
+      "When the balance sheet is the business: banks, insurers",
+      "Financial assets carried near market value",
+      "Regulation ties growth to book capital",
+      "Pair with ROE: higher ROE, higher P/B"
+    ],
+    "framework": [
+      "Answer first: when the balance sheet is the business, mainly banks and insurers.",
+      "Explain why: financial assets near market value and regulation tied to book capital.",
+      "Close with the ROE pairing: higher ROE, higher P/B."
+    ],
+    "coachTip": "Pair P/B with ROE. Saying a bank earning a higher ROE should trade at a higher P/B shows you know how the multiple is actually read.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-relative-052",
+    "number": "VAL-108",
+    "aliases": ["IND-145"],
+    "lesson": "val-rel-3",
+    "q": "When would you use EV/EBIT instead of EV/EBITDA?",
+    "variants": [
+      "Why might EV/EBIT be more useful than EV/EBITDA for capital-intensive industrials?"
+    ],
+    "a": "When capital intensity differs a lot across the peer group. EBITDA ignores D&A, which is the accounting proxy for the cost of maintaining the asset base, so two companies with the same EBITDA can have very different capital needs. EV/EBIT captures that by deducting D&A, which is why it's often preferred for heavy-asset industries such as manufacturing or telecom. Some also use EV/(EBITDA - CapEx) to capture actual capital spending. The downside is that D&A policies vary, so EBIT can be affected by accounting differences.",
+    "keyPoints": [
+      "When capital intensity varies across peers",
+      "EBITDA ignores D&A, the cost of maintaining assets",
+      "Preferred for manufacturing, telecom; or EV/(EBITDA − CapEx)",
+      "Watch out: D&A policies vary across companies"
+    ],
+    "framework": [
+      "Answer first: when capital intensity differs a lot across peers.",
+      "Explain why: EBITDA ignores D&A, the cost of maintaining the asset base.",
+      "Give where it's used and the EV/(EBITDA - CapEx) alternative.",
+      "Close with the limit: D&A policies vary."
+    ],
+    "coachTip": "Explain that two companies with the same EBITDA can have very different capital needs. That's the gap EV/EBIT closes.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-relative-053",
+    "number": "VAL-109",
+    "aliases": [],
+    "lesson": "val-rel-3",
+    "q": "What are the main weaknesses of the P/E ratio?",
+    "variants": [],
+    "a": "P/E depends on capital structure, since interest expense reduces net income, so leverage changes the multiple. It's affected by tax rates and non-cash items like amortization of acquired intangibles, impairments and one-time gains or losses. It doesn't work for companies with negative or near-zero earnings. Share buybacks and accounting choices can also move EPS without changing the underlying business. That's why P/E is used more by equity investors and less in M&A, where EV-based multiples are preferred.",
+    "keyPoints": [
+      "Depends on capital structure via interest expense",
+      "Distorted by taxes, amortization, impairments, one-offs",
+      "Fails with negative or near-zero earnings",
+      "Buybacks and accounting move EPS; EV multiples preferred in M&A"
+    ],
+    "framework": [
+      "Lead with capital structure: interest expense makes P/E depend on leverage.",
+      "Add the distortions: taxes, amortization, impairments, one-offs.",
+      "Add that it fails with negative or near-zero earnings.",
+      "Close with buybacks and why M&A prefers EV multiples."
+    ],
+    "coachTip": "Lead with leverage, the biggest weakness. Ending with why M&A uses EV multiples instead ties the weaknesses to a practical choice.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-relative-054",
+    "number": "VAL-185",
+    "aliases": [],
+    "lesson": "val-rel-3",
+    "q": "Two companies have identical operations, but one has much more debt. How do their EV/EBITDA and P/E multiples compare?",
+    "variants": [],
+    "a": "Their EV/EBITDA multiples should be roughly the same, because both enterprise value and EBITDA reflect the operating business regardless of how it's financed. Their P/E multiples will differ, because the more levered company has higher interest expense, which lowers its net income, and its equity value is a smaller share of enterprise value. Whether its P/E ends up higher or lower depends on the cost of debt. This is why EV/EBITDA is preferred when comparing companies with different capital structures.",
+    "keyPoints": [
+      "EV/EBITDA roughly the same: operations identical",
+      "P/E differs: higher interest lowers net income",
+      "Levered company's equity is a smaller share of EV",
+      "Higher or lower P/E depends on cost of debt"
+    ],
+    "framework": [
+      "Answer EV/EBITDA first: roughly the same, since operations are identical.",
+      "Then P/E: different, because interest lowers net income and equity is a smaller share of EV.",
+      "Say the direction depends on the cost of debt.",
+      "Close with why EV/EBITDA is preferred for comparing capital structures."
+    ],
+    "coachTip": "Don't guess a direction for P/E. Net income and equity value both fall, so whether P/E ends up higher or lower depends on the cost of debt.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-relative-055",
+    "number": "VAL-226",
+    "aliases": [],
+    "lesson": "val-rel-3",
+    "q": "If a company borrows money to buy back shares, what happens to its P/E?",
+    "variants": [],
+    "a": "It depends on the cost of the debt compared with the earnings yield, which is the inverse of P/E. Each share bought back removes its earnings from the share count, but the company takes on after-tax interest. If the after-tax cost of debt is below the earnings yield (1 / P/E), the buyback raises EPS. A company at 20x has a 5% earnings yield, so borrowing at 4% after tax is accretive. Leverage also makes equity riskier, so the market may lower the P/E even as EPS rises.",
+    "keyPoints": [
+      "Compare after-tax cost of debt with earnings yield (1 / P/E)",
+      "Cost below earnings yield: buyback raises EPS",
+      "20x = 5% yield; 4% after-tax debt is accretive",
+      "Watch out: more leverage may lower the P/E"
+    ],
+    "framework": [
+      "State the test: after-tax cost of debt versus the earnings yield, 1 / P/E.",
+      "Explain the result: below the earnings yield, EPS rises.",
+      "Give the example: 20x is a 5% yield, so 4% after-tax debt is accretive.",
+      "Close with the catch: more leverage may lower the P/E itself."
+    ],
+    "coachTip": "Separate EPS from P/E. The buyback can raise EPS while the market lowers the multiple for the added risk, and that distinction is the question.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-relative-056",
+    "number": "VAL-146",
+    "aliases": [],
+    "lesson": "val-rel-3",
+    "q": "What are some industry-specific valuation multiples?",
+    "variants": [],
+    "a": "Many industries use metrics that capture their main value driver better than EBITDA. Examples: EV/EBITDAR for airlines and retailers with large lease costs, price to funds from operations for REITs, EV per subscriber for telecom and media, EV per barrel of proved reserves or production for oil and gas, price to tangible book for banks, and EV/ARR for subscription software. They're used alongside standard multiples, not in place of them.",
+    "keyPoints": [
+      "EV/EBITDAR: airlines, retailers",
+      "P/FFO: REITs; EV per subscriber: telecom, media",
+      "EV per barrel: oil and gas; P/TBV: banks; EV/ARR: SaaS",
+      "Used alongside standard multiples"
+    ],
+    "coachTip": "For each multiple, name the industry and the value driver it captures. Close by saying they're used alongside standard multiples, not instead of them.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-relative-057",
+    "number": "VAL-227",
+    "aliases": ["IND-174"],
+    "lesson": "val-rel-3",
+    "q": "Why are airlines and retailers often valued on EV/EBITDAR?",
+    "variants": ["Why might you use EV/EBITDAR instead of EV/EBITDA when comparing retailers?"],
+    "a": "These companies lease a lot of their aircraft or stores, and leasing versus owning changes reported EBITDA. A company that owns its assets shows the cost below EBITDA as depreciation, while one that leases may show rent above EBITDA, depending on the accounting. EBITDAR adds rent back so all companies are measured before asset financing costs. To stay consistent, enterprise value must be lease-adjusted too, by adding capitalized leases (often estimated as a multiple of annual rent, such as 7x to 8x) or the reported lease liability.",
+    "keyPoints": [
+      "Heavy leasing of aircraft or stores",
+      "Lease vs own changes reported EBITDA",
+      "EBITDAR adds back rent for comparability",
+      "Watch out: lease-adjust EV too (e.g. 7x–8x rent)"
+    ],
+    "framework": [
+      "Explain the problem: leasing versus owning changes reported EBITDA.",
+      "Explain the fix: EBITDAR adds rent back so everyone is measured before asset financing.",
+      "Close with consistency: lease-adjust EV too, such as 7x to 8x rent or the lease liability."
+    ],
+    "coachTip": "The trap is adjusting the denominator but not EV. Say you add capitalized leases to enterprise value so the multiple stays consistent.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-relative-059",
+    "number": "VAL-147",
+    "aliases": [],
+    "lesson": "val-rel-3",
+    "q": "What does a high P/E ratio usually indicate?",
+    "variants": [],
+    "a": "Investors are paying more for each dollar of current earnings, which usually means they expect earnings to grow quickly or see the earnings as low-risk and durable. It can also reflect temporarily depressed earnings, where the 'E' is unusually low, or plain overvaluation. So a high P/E isn't automatically good or bad. You'd compare it with the company's growth rate, as in the PEG ratio, and with peers.",
+    "keyPoints": [
+      "Paying more per dollar of current earnings",
+      "Expected fast growth or durable, low-risk earnings",
+      "Or temporarily depressed E, or overvaluation",
+      "Compare with growth (PEG) and peers"
+    ],
+    "coachTip": "Say a high P/E isn't automatically good or bad. Mention the depressed-E case, then say you'd compare it with growth and peers.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-relative-060",
+    "number": "VAL-228",
+    "aliases": [],
+    "lesson": "val-rel-3",
+    "q": "How is price-to-book value related to return on equity?",
+    "variants": [],
+    "a": "In a stable-growth model, P/B = (ROE - g) / (Cost of Equity - g). The key point is that a company earning exactly its cost of equity should trade at about 1.0x book, since it creates no value above the capital invested. If ROE is above the cost of equity, P/B should be above 1.0x, and below 1.0x if ROE falls short. For example, with an ROE of 15%, a cost of equity of 10% and growth of 4%, P/B = 11% / 6%, which is about 1.8x. That's why bank comps are often shown as P/B against ROE.",
+    "keyPoints": [
+      "P/B = (ROE − g) / (Ke − g)",
+      "ROE = Ke means about 1.0x book",
+      "ROE above Ke: P/B above 1.0x",
+      "15% ROE, 10% Ke, 4% g: 11% / 6% ≈ 1.8x"
+    ],
+    "framework": [
+      "Give the formula: P/B = (ROE - g) / (cost of equity - g).",
+      "Explain the anchor: ROE equal to the cost of equity means about 1.0x book.",
+      "Run the example: 15% ROE, 10% cost of equity, 4% growth is about 1.8x.",
+      "Close with why bank comps plot P/B against ROE."
+    ],
+    "coachTip": "The 1.0x anchor is the insight. A company earning exactly its cost of equity creates no value above its capital, so it trades at book.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-relative-062",
+    "number": "VAL-187",
+    "aliases": [],
+    "lesson": "val-rel-3",
+    "q": "What fundamentally drives a company's EV/EBITDA multiple?",
+    "variants": [],
+    "a": "In a simple steady-state model, EV = FCF / (WACC - g), so EV/EBITDA is roughly the share of EBITDA that converts to free cash flow divided by (WACC - g). A higher multiple comes from faster expected growth, a lower cost of capital or lower risk, and higher cash conversion, meaning lower taxes, CapEx and working capital needs relative to EBITDA. Growth only raises the multiple if the company earns returns above its cost of capital, which is why high-ROIC companies trade at premium multiples.",
+    "keyPoints": [
+      "Steady state: EV = FCF / (WACC − g)",
+      "EV/EBITDA ≈ FCF conversion / (WACC − g)",
+      "Higher with growth, lower WACC, better cash conversion",
+      "Growth helps only if ROIC exceeds cost of capital"
+    ],
+    "framework": [
+      "Start from the steady-state model: EV = FCF / (WACC - g).",
+      "Rewrite it: EV/EBITDA is roughly FCF conversion over (WACC - g).",
+      "Name the drivers: growth, cost of capital, cash conversion.",
+      "Close with the ROIC condition: growth helps only above the cost of capital."
+    ],
+    "coachTip": "Derive the drivers from the formula instead of listing them. Adding that growth only helps when ROIC beats the cost of capital is the advanced point.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-relative-064",
+    "number": "VAL-229",
+    "aliases": [],
+    "lesson": "val-rel-3",
+    "q": "Should EBITDA in your multiples be before or after stock-based compensation?",
+    "variants": [],
+    "a": "The key is consistency across the peer set and with the metric you apply the multiple to. Many companies report adjusted EBITDA that adds back SBC, which flatters companies that pay heavily in stock, common in tech. Comparing a company that pays in cash with one that pays in stock on adjusted EBITDA overstates the second one's profitability. Many practitioners prefer EBITDA after SBC, treating it as a real expense, or at least show both. Using adjusted EBITDA for the target but not for peers would skew the valuation.",
+    "keyPoints": [
+      "Consistency across peers and with target metric",
+      "Adjusted EBITDA adding back SBC flatters stock-heavy payers",
+      "Many prefer after-SBC EBITDA, or show both",
+      "Watch out: adjusted for target but not peers skews value"
+    ],
+    "framework": [
+      "Lead with consistency across peers and with the target.",
+      "Explain the problem: adding back SBC flatters companies that pay in stock.",
+      "Close with the preference: EBITDA after SBC, or show both."
+    ],
+    "coachTip": "Lead with consistency, then take a side: SBC is a real cost, so adding it back flatters companies that pay in stock. Adjusting the target but not peers skews the value.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-relative-065",
+    "number": "VAL-188",
+    "aliases": [],
+    "lesson": "val-rel-3",
+    "q": "What are the limitations of EV/Revenue multiples?",
+    "variants": [],
+    "a": "EV/Revenue ignores profitability and cost structure. Two companies with the same revenue can have very different margins and cash generation, so applying the same revenue multiple to both can badly misvalue one of them. It's also sensitive to business mix, since a company with low-margin pass-through revenue looks cheap on this multiple. It works best among peers with similar margin profiles, or when you expect margins to converge, and it's often paired with growth or gross margin to explain differences.",
+    "keyPoints": [
+      "Ignores profitability and cost structure",
+      "Same revenue, very different margins and cash",
+      "Pass-through, low-margin revenue looks cheap",
+      "Best with similar margins; pair with growth or gross margin"
+    ],
+    "framework": [
+      "Lead with the main limit: it ignores profitability and cost structure.",
+      "Add business mix: low-margin pass-through revenue looks cheap.",
+      "Close with when it works: similar margins, paired with growth or gross margin."
+    ],
+    "coachTip": "Use the pass-through revenue example. It shows how a low-margin company can look cheap on revenue when it isn't.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-relative-066",
+    "number": "VAL-149",
+    "aliases": [],
+    "lesson": "val-rel-3",
+    "q": "What do you do when a comparable company has negative EBITDA or earnings?",
+    "variants": [],
+    "a": "Mark the multiple as not meaningful and leave it out of the median and mean. A negative multiple isn't interpretable, and a tiny positive denominator would produce a huge, misleading multiple. You can still use that company for other multiples, such as EV/Revenue or forward multiples if its earnings are expected to turn positive. If many peers are unprofitable, that's a sign to switch to revenue- or metric-based multiples for the whole set.",
+    "keyPoints": [
+      "Mark as not meaningful (NM)",
+      "Exclude from median and mean",
+      "Tiny positive denominators give huge, misleading multiples",
+      "Still use for EV/Revenue; many unprofitable peers: switch metrics"
+    ],
+    "framework": [
+      "Mark the multiple NM and exclude it from the median and mean.",
+      "Explain why, including the tiny positive denominator problem.",
+      "Close with alternatives: use the company for other multiples, or switch metrics if many peers are unprofitable."
+    ],
+    "coachTip": "Mention near-zero earnings, not just negative ones. A tiny positive denominator creates a huge multiple that distorts the set just as badly.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-relative-067",
+    "number": "VAL-111",
+    "aliases": [],
+    "lesson": "val-rel-3",
+    "q": "Which multiples would you use to value a subscription software company?",
+    "variants": [],
+    "a": "Mostly revenue-based multiples, since many software companies reinvest heavily and have low or negative current profits. EV/Revenue, usually on forward or next-twelve-months revenue, and EV/ARR (annual recurring revenue) are standard. Investors then explain differences in those multiples with growth, gross margin, net revenue retention and a combined growth-plus-margin measure such as the 'Rule of 40'. For mature, profitable software companies, EV/EBITDA and EV/free cash flow become relevant, ideally with EBITDA measured after stock-based compensation.",
+    "keyPoints": [
+      "Mostly revenue-based: EV/NTM revenue, EV/ARR",
+      "Explain differences with growth, gross margin, net retention",
+      "Rule of 40: growth plus margin",
+      "Mature: EV/EBITDA and EV/FCF, EBITDA after SBC"
+    ],
+    "framework": [
+      "Lead with revenue multiples: EV/NTM revenue and EV/ARR.",
+      "Explain differences with growth, gross margin, net retention and the Rule of 40.",
+      "Close with mature software: EV/EBITDA and EV/FCF, with EBITDA after SBC."
+    ],
+    "coachTip": "Go beyond naming EV/Revenue. Explaining which metrics justify differences in the multiple, like net retention and the Rule of 40, shows you know the sector.",
+    "difficulty": "medium"
+  }
+]

@@ -1,4 +1,5 @@
 import { ArrowUpRight, X } from 'lucide-react'
+import { bandLabel } from '@/data/questionMeta'
 import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
 import {
   coachTurn,
@@ -25,7 +26,7 @@ import {
   useProgress,
 } from '@/data/progress'
 import type { Question } from '@/data/questions'
-import { coachReply, findLesson } from '@/data/sessions'
+import { TUTOR_OFFLINE, findLesson } from '@/data/sessions'
 import { syllabusFor } from '@/data/syllabus'
 import { aiSession } from '@/lib/sessionAI'
 import { aiAttempt, aiChat, aiExplain } from '@/lib/drillAI'
@@ -214,7 +215,14 @@ export function DrillPanel({
         }
 
         if (stage.first)
-          score = { ...score, first: outOf10(stage.first.points.map((p) => p.result)) }
+          score = {
+            ...score,
+            first: outOf10(
+              stage.first.points.map((p) => p.result),
+              false,
+              stage.first.delivery?.result,
+            ),
+          }
         if (stage.helped) score = markHelped(score)
         recordDrill(
           x.id,
@@ -223,6 +231,7 @@ export function DrillPanel({
             points: score.points.map((p) => p.result),
             helped: score.helped,
             takeaway: score.takeaway,
+            delivery: score.delivery?.result,
           },
           asked,
         )
@@ -261,7 +270,7 @@ export function DrillPanel({
         convo?.messageStart,
       )
       if (!allowed()) return null
-      const say = reply?.reply || coachReply(studyTurns.current++)
+      const say = reply?.reply || TUTOR_OFFLINE
       add({ from: 'coach', text: say })
       if (reply) setStage({ kind: 'study', current: reply.current })
       return { say }
@@ -279,7 +288,6 @@ export function DrillPanel({
   const studyStatus = Object.fromEntries(
     Object.entries((lesson && progress.sessions[lesson.id]) || {}).map(([id, v]) => [id, v.status]),
   )
-  const studyTurns = useRef(0)
   const studyTurn = async (
     text: string,
     current: string | null,
@@ -309,6 +317,7 @@ export function DrillPanel({
               score: outOf10(
                 last.score.points.map((p) => p.result),
                 last.score.helped,
+                last.score.delivery?.result,
               ),
               takeaway: last.score.takeaway ?? '',
             }
@@ -344,7 +353,6 @@ export function DrillPanel({
     setStudyConvo(next)
     if (messageStart !== studyConvo?.messageStart) {
       setStudyCovered([])
-      studyTurns.current = 0
     }
     return next
   }
@@ -395,7 +403,7 @@ export function DrillPanel({
   const ask = (text: string) => {
     if (!voiceLive.current) return
     const turn = ++playback.current
-    speech.stop()
+    speech.abort()
     setPhase('speaking')
     voice.say(text, () => {
       if (turn !== playback.current || !voiceLive.current) return
@@ -406,16 +414,17 @@ export function DrillPanel({
   // The student's turn ends (a pause, a tap on the orb, or a typed message sent from the composer)
   // and goes straight to the interviewer, as in a real conversation; the chat shows it afterward.
   const endTurn = async (typed = '') => {
-    if (!voiceLive.current || busy || (mutedRef.current && !typed)) return
-    speech.stop()
-    const said = [speech.transcript.trim(), typed].filter(Boolean).join(' ')
-    if (!said) return setPhase('missed')
-    if (typed) setDraft('')
+    if (!voiceLive.current || busy || phase === 'thinking' || (mutedRef.current && !typed)) return
     // A typed answer can arrive while the interviewer is still talking: cut the line off, so its
     // end doesn't open the mic while the interviewer is thinking.
     playback.current++
     voice.hush()
     setPhase('thinking')
+    // The last words are transcribed first.
+    const said = [(await speech.stop()).trim(), typed].filter(Boolean).join(' ')
+    if (!voiceLive.current) return
+    if (!said) return setPhase('missed')
+    if (typed) setDraft('')
     const next = await respond(said)
     if (!next || !voiceLive.current) return
     speech.setTranscript('')
@@ -431,7 +440,7 @@ export function DrillPanel({
   const toggleMute = () => {
     mutedRef.current = !micOff
     setVoiceMuted(mutedRef.current)
-    if (mutedRef.current) speech.stop()
+    if (mutedRef.current) void speech.stop()
     else if (!busy && !voice.speaking) {
       setPhase('listening')
       speech.start(speech.transcript)
@@ -443,9 +452,9 @@ export function DrillPanel({
     setVoiceMuted(false)
     saveDrillMode('voice')
     if (dictating) setDraft(speech.transcript)
+    speech.abort()
     speech.setTranscript('')
     setDictating(false)
-    speech.stop()
     setView('voice')
     ask(lastLine ?? x.q)
   }
@@ -466,7 +475,7 @@ export function DrillPanel({
     saveDrillMode('chat')
     if (speech.transcript.trim())
       setDraft([draft.trim(), speech.transcript.trim()].filter(Boolean).join(' '))
-    speech.stop()
+    speech.abort()
     voice.hush()
     setView('chat')
     setFocusOrb(false)
@@ -486,7 +495,7 @@ export function DrillPanel({
     if (voiceLive.current && speech.transcript.trim())
       setDraft([draft.trim(), speech.transcript.trim()].filter(Boolean).join(' '))
     voiceLive.current = false
-    speech.stop()
+    speech.abort()
     voice.hush()
   })
   useEffect(() => {
@@ -520,18 +529,20 @@ export function DrillPanel({
   // Dictation writes into the message box as the student talks.
   const shown = dictating ? speech.transcript : draft
   const toggleDictate = () => {
-    if (dictating) {
-      speech.stop()
-      setDraft(speech.transcript)
-      setDictating(false)
-    } else {
+    if (dictating)
+      // The last words are transcribed, then land in the box (the recorder shows it meanwhile).
+      void speech.stop().then((text) => {
+        setDraft(text)
+        setDictating(false)
+      })
+    else {
       setDictating(true)
       speech.start(draft)
     }
   }
   const send = () => {
     if (dictating) {
-      speech.stop()
+      speech.abort()
       setDictating(false)
     }
     const text = shown.trim()
@@ -574,7 +585,7 @@ export function DrillPanel({
           <button
             type="button"
             onClick={() => {
-              speech.stop()
+              speech.abort()
               voice.hush()
               onOpenInCoach()
             }}
@@ -607,7 +618,10 @@ export function DrillPanel({
             error={speech.error}
           />
         ) : (
-          <div className="mx-auto w-full max-w-3xl flex-1 space-y-4 px-6 pt-6 pb-4">
+          <div
+            className="mx-auto w-full max-w-3xl flex-1 space-y-4 px-6 pt-6 pb-4"
+            aria-live="polite"
+          >
             {messages.map((m) =>
               m.from === 'coach' ? (
                 <p
@@ -634,7 +648,9 @@ export function DrillPanel({
                   score={m.score}
                   debrief={m.text}
                   ideal={x.a}
-                  onStudy={openStudy}
+                  framework={x.framework}
+                  // Once the study stage has started, another click would only open a second conversation
+                  onStudy={stage.kind === 'study' ? undefined : openStudy}
                   // A retry is asked in one of the question's other wordings, when it has them
                   onRetry={() => {
                     const next = pickWording(base, drillHistory(base.id)?.asked, asked)
@@ -679,6 +695,7 @@ export function DrillPanel({
           onSend={view === 'voice' ? () => endTurn(draft.trim()) : send}
           busy={busy}
           dictating={dictating}
+          transcribing={speech.transcribing}
           error={view === 'chat' ? speech.error : null}
           onDictate={toggleDictate}
           onVoice={enterVoice}
@@ -725,6 +742,7 @@ function ResultCard({
   score,
   debrief,
   ideal,
+  framework,
   onRetry,
   onStudy,
   onNext,
@@ -733,18 +751,20 @@ function ResultCard({
   score: DrillScore
   debrief: string
   ideal: string
+  // The answer's order, shown when delivery fell short
+  framework?: string[]
   onRetry: () => void
   onStudy?: () => void
   onNext?: () => void
 }) {
   const points = score.points.map((p) => p.result)
-  const ten = outOf10(points, score.helped)
+  const ten = outOf10(points, score.helped, score.delivery?.result)
   // What was missed: the AI's sentences, or (scored without AI) the key points that fell short.
   const missed = score.missed ?? score.points.filter((p) => p.result !== 'hit').map((p) => p.point)
   const next = [
     {
       label: 'Try again',
-      detail: ten === 10 ? 'Redo it to lock it in.' : 'Redo it and aim for a 10.',
+      detail: ten === 10 ? 'Redo it to lock it in.' : 'Redo it and aim to nail it.',
       onClick: onRetry,
     },
     onStudy && {
@@ -761,19 +781,38 @@ function ResultCard({
       className={cn('scroll-mt-4 space-y-4 text-[14.5px] leading-[1.6] text-ink-strong', className)}
     >
       <p className="text-[15px] font-semibold">
-        Score: {ten}/10
+        {bandLabel(ten)}
         {score.first !== undefined && (
           <span className="ml-2 text-[13px] font-normal text-muted">
-            First try: {score.first}/10
+            First try: {bandLabel(score.first)}
           </span>
         )}
       </p>
       <p>{debrief}</p>
       {score.helped && (
         <p className="text-card-body">
-          Since you needed help on this one, it’s capped at 4 for now. Drill it again later to raise
-          it.
+          Since you needed help on this one, it counts as Shaky for now. Drill it again later to
+          raise it.
         </p>
+      )}
+      {/* Content (the key points, below) and delivery: how the answer was built */}
+      {score.delivery?.note && (
+        <div>
+          <p className="font-semibold">
+            {score.delivery.result === 'pass' ? 'Well built' : 'How you built it'}
+          </p>
+          <p className="mt-1">{score.delivery.note}</p>
+          {score.delivery.result === 'fail' && framework && framework.length > 0 && (
+            <ol className="mt-2 space-y-1 border-l-[3px] border-card-border-hover pl-4 text-[13.5px] text-ink">
+              {framework.map((step, i) => (
+                <li key={step} className="flex gap-2">
+                  <span className="shrink-0 font-medium text-muted">{i + 1}.</span>
+                  {step}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
       )}
       {missed.length > 0 && (
         <div>

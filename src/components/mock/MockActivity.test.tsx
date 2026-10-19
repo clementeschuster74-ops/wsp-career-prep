@@ -9,10 +9,12 @@ import { MockCoordinator } from './MockCoordinator'
 const { speech, voice, spoken } = vi.hoisted(() => ({
   speech: {
     listening: false,
+    transcribing: false,
     transcript: '',
     error: null,
     start: vi.fn(),
-    stop: vi.fn(),
+    stop: vi.fn(async () => ''),
+    abort: vi.fn(),
     setTranscript: vi.fn(),
   },
   voice: { say: vi.fn(), hush: vi.fn() },

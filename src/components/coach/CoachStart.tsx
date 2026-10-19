@@ -5,7 +5,6 @@ import { LiveVoiceView } from '@/components/shared/LiveVoice'
 import { shown, useLiveComposer } from '@/lib/liveVoice'
 import { CoachMark } from '@/components/shared/CoachMark'
 import { RolePicker } from '@/components/shared/RolePicker'
-import { Skeleton } from '@/components/shared/Skeleton'
 import { matchingLessons } from '@/data/sessions'
 import { openCoach, TOO_LARGE, tooLarge } from '@/lib/coachBridge'
 import {
@@ -96,7 +95,7 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
   }
   const ask = (message: string) => openCoach({ kind: 'ask', text: message })
   const send = () => {
-    speech.stop()
+    speech.abort()
     if (talking) {
       live.send(text)
       return setDraft('')
@@ -176,26 +175,18 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
                 <ActionRow
                   icon={ClipboardList}
                   title="Build a prep plan"
-                  onClick={() => ask(`Build a ${role} interview preparation plan.`)}
+                  onClick={() => ask(`Build my ${role} interview prep plan.`)}
                 />
                 <ActionRow
                   icon={Target}
                   title="Quiz a weak area"
                   onClick={() => ask('Quiz a weak area')}
                 />
-                <ActionRow icon={UsersRound} title="Run a mock drill" onClick={mockDrill} />
+                <ActionRow icon={UsersRound} title="Run a mock interview" onClick={mockDrill} />
               </ActionList>
             ) : (
               <div>
-                <Suspense
-                  fallback={
-                    <Skeleton
-                      label="Loading sessions"
-                      bars={['ml-3.5 h-4 w-28', 'mt-2 h-12', 'mt-1 h-12', 'mt-1 h-12']}
-                      className="mb-2.5"
-                    />
-                  }
-                >
+                <Suspense fallback={null}>
                   {/* While dictating, the list waits for the words to settle. */}
                   <JumpBackIn
                     key={type}
@@ -228,11 +219,14 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
             placeholder={attached && mode !== 'mock' ? 'Ask about this question' : m.placeholder}
             value={speech.listening ? speech.transcript : draft}
             onChange={(value) => {
+              // Cancel puts the draft back: words still on their way must not overwrite it.
+              if (speech.listening) speech.abort()
               setDraft(value)
               setNotice('')
             }}
             onSend={send}
             dictating={speech.listening}
+            transcribing={speech.transcribing}
             voiceActive={talking}
             voiceMicOff={live.voiceMicOff}
             // Mock's voice is the setup's (browser speech in and out): the composer's default.
@@ -240,16 +234,14 @@ export function CoachStart({ onOpenLesson }: { onOpenLesson: (id: string) => voi
             onMuteVoice={live.onMuteVoice}
             onEndVoice={live.onEndVoice}
             onVoice={() => {
-              speech.stop()
+              speech.abort()
               if (mode === 'ask') talk()
               else if (mode === 'study') study(true)
               else openMockSetup(undefined, text || undefined, true)
             }}
             onDictate={() => {
-              if (speech.listening) {
-                speech.stop()
-                setDraft(speech.transcript)
-              } else speech.start(draft)
+              if (speech.listening) void speech.stop().then(setDraft)
+              else speech.start(draft)
             }}
             error={(!speech.listening && live.status) || notice || speech.error}
             // Study's sessions are all one "See all" away above the list; Mock's library isn't.

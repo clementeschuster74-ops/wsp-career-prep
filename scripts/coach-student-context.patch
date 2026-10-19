@@ -10,11 +10,17 @@ index 2fef240..0f74cf1 100644
 -- For a likely typo, state a clear assumption or ask one brief clarification. For unclear or gibberish input, ask the learner to rephrase; do not invent their intended topic or force question-bank or Book material into the reply.
 +- Read obvious typos and dictation slips as what the learner clearly meant, without pointing them out or saying what you assumed; ask one brief clarification only when you genuinely can't tell what they meant. For unclear or gibberish input, ask the learner to rephrase; do not invent their intended topic or force question-bank or Book material into the reply.
  - Do not reject or redirect a request merely because it is unrelated to finance. Follow the provider's content policy and show any necessary refusal conversationally.
-@@ -184,3 +185,3 @@
+@@ -184,8 +185,8 @@
  - Use short paragraphs or numbered steps.
 -- Lead with the direct answer.
 +- Lead with the direct answer, in plain text: bold only a key term or figure, never a whole sentence or paragraph.
  - Unless the learner explicitly asks about frequency or difficulty, do not praise or label the question, call it a warm-up, classic, common, or frequently asked, or comment on how interviewers use it.
+ - Avoid unnecessary disclaimers and repetition.
+ - Ask no more than one follow-up question at a time.
+ 
+-Use Markdown and code blocks when they improve the answer. Use Markdown tables for comparisons and $...$ inline or separate-line $$ blocks for LaTeX formulas when they make the explanation clearer. Provide a longer explanation when the user requests depth or the task genuinely requires it.
++Use Markdown and code blocks when they improve the answer. Use Markdown tables for comparisons and LaTeX formulas when they make the explanation clearer: wrap every formula in double dollar signs, $$EV = E + D$$, inline or on its own line, never single dollar signs. Write money as plain text with one dollar sign, such as $100 or $1.5 billion, never inside a formula. Provide a longer explanation when the user requests depth or the task genuinely requires it.
+ 
 @@ -261,6 +262,7 @@ const MAX_QUESTION_CONTEXTS = 6;
  const MAX_FLAGGED_QUESTION_IDS = 4_000;
  const MAX_MEMORY_CONTEXTS = 8;

@@ -6,7 +6,7 @@ import { setLearner } from '@/lib/learner'
 import { setRole } from '@/lib/role'
 import { Welcome } from './Welcome'
 
-// The app behind it, stood in for by a marker so these stay quick (Progress is checked last).
+// The app behind it, stood in for by a marker so these stay quick (Home is checked last).
 const open = (path = '/') => {
   window.history.replaceState(null, '', path)
   return render(
@@ -22,7 +22,7 @@ const stored = (key: string) => JSON.parse(localStorage.getItem(key)!)
 // The shared setup saves a role before each test; a new student has none.
 beforeEach(() => localStorage.removeItem('role'))
 
-test('first open: landing, name, role, interview date, then Progress', async () => {
+test('first open: landing, name, role, interview date, then Home', async () => {
   const user = userEvent.setup()
   open()
   expect(heading()).toHaveTextContent('Welcome to Wall Street Prep Interview Prep.')
@@ -37,7 +37,7 @@ test('first open: landing, name, role, interview date, then Progress', async () 
 
   const field = screen.getByRole('textbox', { name: 'What should we call you?' })
   expect(field).toHaveFocus()
-  expect(field).toHaveAccessibleDescription(/^Saved on this device only\. You can change it/)
+  expect(field).toHaveAccessibleDescription(/^Shared with Wall Street Prep with your practice/)
   expect(screen.getByText('1 of 3')).toBeInTheDocument()
   const go = screen.getByRole('button', { name: 'Continue' })
   await user.type(field, '   ')
@@ -71,7 +71,7 @@ test('first open: landing, name, role, interview date, then Progress', async () 
     screen.getByText('Preparing for Private Equity. Interview on Fri, Nov 20, 2099.'),
   ).toBeInTheDocument()
   expect(stored('learner')).toEqual({ name: 'Mary Ann', declined: false })
-  await user.click(screen.getByRole('button', { name: /Go to Progress/ }))
+  await user.click(screen.getByRole('button', { name: /Go to Home/ }))
   expect(inApp()).toBeInTheDocument()
 })
 
@@ -88,7 +88,7 @@ test('Back returns a step with the answer kept; Skip and Not sure yet are rememb
   expect(heading()).toHaveTextContent(/^You’re set\.$/)
   expect(stored('learner')).toEqual({ name: '', declined: true })
   expect(stored('goals').interviewDate).toBeNull()
-  await user.click(screen.getByRole('button', { name: /Go to Progress/ }))
+  await user.click(screen.getByRole('button', { name: /Go to Home/ }))
   unmount()
   sessionStorage.clear()
   open()

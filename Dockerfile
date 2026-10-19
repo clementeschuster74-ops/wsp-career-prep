@@ -16,7 +16,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 COPY runtime/resume/requirements.txt runtime/resume/package.json runtime/resume/package-lock.json ./runtime/resume/
-RUN python -m pip install --no-cache-dir -r runtime/resume/requirements.txt \
+COPY resume-builder/requirements.txt ./resume-builder/
+RUN python -m pip install --no-cache-dir -r runtime/resume/requirements.txt -r resume-builder/requirements.txt \
  && cd runtime/resume && npm ci --include=dev && npx playwright install --with-deps chromium
 COPY . .
 COPY --from=frontend-build /app/dist/ ./dist/

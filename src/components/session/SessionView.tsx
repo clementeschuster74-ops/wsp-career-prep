@@ -1,4 +1,3 @@
-import { ArrowRight, Check, LoaderCircle } from 'lucide-react'
 import { lazy, Suspense, useEffect, useEffectEvent, useRef, useState } from 'react'
 import type { Question } from '@/data/questions'
 import type { Attached } from '@/lib/coachMode'
@@ -15,12 +14,11 @@ import {
 import { currentUrl, historyState, navigate } from '@/lib/router'
 import { conceptItem, syllabusFor } from '@/data/syllabus'
 import {
-  coachReply,
+  TUTOR_OFFLINE,
   findLesson,
   message,
   openSession,
   type Message,
-  type SessionPlan,
   type SessionRef,
 } from '@/data/sessions'
 import { TOO_LARGE, tooLarge, type CoachFile } from '@/lib/coachBridge'
@@ -30,22 +28,17 @@ import { useComposerDraft } from '@/lib/composerDraft'
 import { useSpeech } from '@/lib/speech'
 import { AIComposer, Typing, attachQuestion, useComposerFiles } from '../shared/AIComposer'
 import { useLiveComposer } from '@/lib/liveVoice'
+import { LiveVoiceOrb } from '../shared/LiveVoice'
 import { Breadcrumb } from '../shared/Breadcrumb'
 import { ModeLabel } from '../coach/ModePicker'
 import { SessionRail, SessionSheetButton } from './SessionRail'
 
 // The picker reads the whole Question Bank, so it loads when first opened.
+const DrillAction = lazy(() => import('./DrillAction'))
 const QuestionPicker = lazy(() => import('./QuestionPicker'))
 const AttachedQuestion = lazy(() =>
   import('./QuestionPicker').then((m) => ({ default: m.AttachedQuestion })),
 )
-
-const BUILD_STEPS = [
-  'Understanding your question',
-  'Finding related curriculum',
-  'Drafting a session plan',
-]
-const BUILD_STEP_MS = 650
 
 // A study session. With AI set up and a syllabus for the session, a tutor works through its
 // concepts one at a time (server/session.ts), and each concept's quick check is saved as
@@ -55,9 +48,9 @@ const BUILD_STEP_MS = 650
 //
 // Each time the student studies a session is a conversation, saved as it goes (data/progress):
 // opening the session resumes the latest unfinished one, `conversation` picks one (or "new"), and
-// coming from the Report Card or a drill always starts a new one. New conversation (in "In this
+// coming from Home or a drill always starts a new one. New conversation (in "In this
 // session") begins a new one, keeping how each concept stands; earlier ones stay saved and reopen
-// from the rail, the sidebar's history and its search, and Progress's Recent activity. The
+// from the rail, the sidebar's history and its search, and Home. The
 // composer's + attaches a question from the bank, or text files, to the next turn. A first message
 // (files, and an attached question) from the AI Coach start screen opens a new conversation in place of the tutor's
 // opening (coachMode's openStudy).
@@ -75,7 +68,6 @@ export function SessionView({
   conversation,
   at,
   onOpenConversation,
-  onOpenLesson,
 }: {
   session: SessionRef
   focus?: string
@@ -84,11 +76,11 @@ export function SessionView({
   // A message to open at (from search): scrolled to and highlighted until the student replies.
   at?: number
   onOpenConversation?: (id: string) => void
-  onOpenLesson: (lessonId: string) => void
 }) {
-  const [{ title, plan, messages: opening }] = useState(() => openSession(session))
-  const lessonId = session.kind === 'lesson' ? session.lessonId : null
-  const lesson = lessonId ? findLesson(lessonId)?.lesson : undefined
+  const [{ title, messages: opening }] = useState(() => openSession(session))
+  const lessonId = session.lessonId
+  const found = lessonId ? findLesson(lessonId) : null
+  const lesson = found?.lesson
   const syllabus = lessonId ? syllabusFor(lessonId) : []
   // From Focus Areas, `focus` is a concept id (older links carried its title).
   const focusItem = focus ? conceptItem(focus) : null
@@ -145,16 +137,11 @@ export function SessionView({
     ? [
         message(
           'coach',
-          `Let's start with ${midSentence(focusTitle)}, since that's what's been tripping you up. Once you've got it, we can keep going with the rest of this session, or you can test yourself on it from the Report Card.`,
+          `Let's start with ${midSentence(focusTitle)}, since that's what's been tripping you up. Once you've got it, we can keep going with the rest of this session, or you can test yourself on it from Home.`,
         ),
         ...opening,
       ]
     : opening
-  // A just-built custom session plays a short "building" step before the plan and first question.
-  const [buildStep, setBuildStep] = useState(
-    session.kind === 'custom' && session.fresh ? 0 : BUILD_STEPS.length,
-  )
-  const building = buildStep < BUILD_STEPS.length
   // A tutor writes the opening, so until it lands there's only the typing mark (the scripted
   // opener is its fallback, never shown above it).
   const opensWithTutor = !resumed && (!!handoff || tutored)
@@ -162,7 +149,7 @@ export function SessionView({
     resumed ? resumed.messages.map((m) => message(m.from, m.text)) : opensWithTutor ? [] : initial,
   )
   const [draft, setDraft] = useComposerDraft(
-    `study:${lessonId ?? (session.kind === 'custom' ? session.session.id : '')}:${conversation ?? resumed?.id ?? 'new'}:${focus ?? ''}:${from ?? ''}`,
+    `study:${lessonId}:${conversation ?? resumed?.id ?? 'new'}:${focus ?? ''}:${from ?? ''}`,
   )
   // Messages fade in as they arrive (as in a drill); a resumed conversation opens as it stands.
   const [opened] = useState(() => new Set(messages.map((m) => m.id)))
@@ -178,14 +165,13 @@ export function SessionView({
   const [picking, setPicking] = useState(false)
   const [attached, setAttached] = useState<Attached | null>(null)
   const [notice, setNotice] = useState('')
-  const turn = useRef(0)
   const endRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
   const speech = useSpeech()
   const live = useLiveComposer('study', (said) => respond(said))
   const shown = speech.listening ? speech.transcript : draft
   const staged = useComposerFiles(shown, setNotice, inputRef)
-  const canSend = shown.trim().length > 0 && !typing && !building
+  const canSend = shown.trim().length > 0 && !typing
   const lastCoach = () => messages.findLast((m) => m.from === 'coach')?.text
 
   // Voice asked for on the AI Coach start screen comes on once the opening (or the reply to the
@@ -198,18 +184,12 @@ export function SessionView({
     if (live.voiceReady) live.start(lastCoach())
   })
   useEffect(() => {
-    if (voiceAsked && !voiceStarted.current && !typing && !building) startVoice()
-  }, [voiceAsked, typing, building])
+    if (voiceAsked && !voiceStarted.current && !typing) startVoice()
+  }, [voiceAsked, typing])
 
   useEffect(() => {
-    if (!building) return
-    const t = window.setTimeout(() => setBuildStep((n) => n + 1), BUILD_STEP_MS)
-    return () => window.clearTimeout(t)
-  }, [building, buildStep])
-
-  useEffect(() => {
-    if (!building) inputRef.current?.focus()
-  }, [building])
+    inputRef.current?.focus()
+  }, [])
 
   const [highlight, setHighlight] = useState(at)
   const openAt = useRef(at)
@@ -221,7 +201,7 @@ export function SessionView({
       return
     }
     endRef.current?.scrollIntoView?.({ behavior: 'smooth', block: 'end' })
-  }, [messages, typing, buildStep])
+  }, [messages, typing])
 
   // What the student's drills say about this session's concepts (and the drill it came from),
   // worked out once when it opens. The questions load on demand, as they do for the Question Bank.
@@ -244,7 +224,7 @@ export function SessionView({
           ? {
               number: fromQuestion.number,
               q: fromQuestion.q,
-              score: outOf10(last.points, last.helped),
+              score: outOf10(last.points, last.helped, last.delivery),
               takeaway: last.takeaway ?? '',
             }
           : null,
@@ -394,8 +374,7 @@ export function SessionView({
     setTyping(true)
     try {
       const reply =
-        (await tutor(history, text, sent, files, context, fresh).catch(() => null)) ??
-        coachReply(turn.current++)
+        (await tutor(history, text, sent, files, context, fresh).catch(() => null)) ?? TUTOR_OFFLINE
       if (lifetime.current?.signal.aborted || !valid()) return ''
       setMessages((m) => [...m, message('coach', reply)])
       return reply
@@ -409,7 +388,7 @@ export function SessionView({
     const text = shown.trim()
     const { files } = staged
     if (tooLarge(text, files)) return setNotice(TOO_LARGE)
-    speech.stop()
+    speech.abort()
     speech.setTranscript('')
     setDraft('')
     const sent = attached
@@ -457,6 +436,11 @@ export function SessionView({
   return (
     <div className="study-session flex h-[100dvh] flex-col pt-3">
       <Breadcrumb mode="study" current={title}>
+        {found && (
+          <Suspense fallback={null}>
+            <DrillAction chapter={found.chapter} lessonId={found.lesson.id} />
+          </Suspense>
+        )}
         {rail && <SessionSheetButton {...rail} />}
       </Breadcrumb>
 
@@ -467,42 +451,37 @@ export function SessionView({
             aria-live="polite"
           >
             <div className="study-thread space-y-6">
-              {building && session.kind === 'custom' && (
-                <BuildingSteps topic={session.session.topic} step={buildStep} />
-              )}
-              {!building && plan && <PlanCard plan={plan} onOpenLesson={onOpenLesson} />}
-              {!building &&
-                messages.map((m, i) =>
-                  m.from === 'coach' ? (
-                    <p
-                      key={m.id}
-                      data-at={i}
-                      data-speaker="coach"
-                      className={cn(
-                        'wsp-conversation-message',
-                        arrived(m.id),
-                        i === highlight && 'rounded-lg bg-level-medium/15 px-3 py-2',
-                      )}
-                    >
+              {messages.map((m, i) =>
+                m.from === 'coach' ? (
+                  <p
+                    key={m.id}
+                    data-at={i}
+                    data-speaker="coach"
+                    className={cn(
+                      'wsp-conversation-message',
+                      arrived(m.id),
+                      i === highlight && 'rounded-lg bg-level-medium/15 px-3 py-2',
+                    )}
+                  >
+                    {m.text}
+                  </p>
+                ) : (
+                  <div
+                    key={m.id}
+                    data-at={i}
+                    className={cn(
+                      'flex justify-end',
+                      arrived(m.id),
+                      i === highlight && 'rounded-lg bg-level-medium/15 px-3 py-2',
+                    )}
+                    data-speaker="student"
+                  >
+                    <p className="wsp-conversation-message" data-speaker="student">
                       {m.text}
                     </p>
-                  ) : (
-                    <div
-                      key={m.id}
-                      data-at={i}
-                      className={cn(
-                        'flex justify-end',
-                        arrived(m.id),
-                        i === highlight && 'rounded-lg bg-level-medium/15 px-3 py-2',
-                      )}
-                      data-speaker="student"
-                    >
-                      <p className="wsp-conversation-message" data-speaker="student">
-                        {m.text}
-                      </p>
-                    </div>
-                  ),
-                )}
+                  </div>
+                ),
+              )}
               {typing && <Typing label="Coach is typing" />}
             </div>
             <div ref={endRef} />
@@ -512,30 +491,39 @@ export function SessionView({
             <AIComposer
               inputRef={inputRef}
               label="Your response"
-              placeholder={attached ? 'Ask about this question' : 'Answer in your own words'}
+              // The hint sits in the field: a tutor will give the full answer when asked, which
+              // students wouldn't otherwise guess.
+              placeholder={
+                attached
+                  ? 'Ask about this question'
+                  : tutored
+                    ? 'Answer, or ask for the full answer'
+                    : 'Answer in your own words'
+              }
               value={shown}
               onChange={(value) => {
-                if (speech.listening) speech.stop()
+                // Cancel puts the draft back: words still on their way must not overwrite it.
+                if (speech.listening) speech.abort()
                 setDraft(value)
                 setNotice('')
               }}
               onSend={send}
-              busy={typing || building}
+              busy={typing}
               dictating={speech.listening}
+              transcribing={speech.transcribing}
               onDictate={() => {
-                if (speech.listening) {
-                  speech.stop()
-                  setDraft(speech.transcript)
-                } else speech.start(draft)
+                if (speech.listening) void speech.stop().then(setDraft)
+                else speech.start(draft)
               }}
-              error={notice || live.status || speech.error}
+              error={notice || live.status || live.blocked || speech.error}
               voiceActive={live.voiceActive}
+              voiceOrb={<LiveVoiceOrb voice={live.voice} snapshot={live.snapshot} />}
               voiceMicOff={live.voiceMicOff}
               voiceReady={live.voiceReady}
               onMuteVoice={live.onMuteVoice}
               onEndVoice={live.onEndVoice}
               onVoice={() => {
-                speech.stop()
+                speech.abort()
                 live.start(lastCoach())
               }}
               // Only a tutor can take an attached question or files.
@@ -577,92 +565,5 @@ export function SessionView({
         {rail && <SessionRail {...rail} />}
       </div>
     </div>
-  )
-}
-
-function BuildingSteps({ topic, step }: { topic: string; step: number }) {
-  return (
-    <div className="rounded-xl border border-card-border bg-surface p-4" role="status">
-      <p className="text-[13px] text-card-body">
-        Building your session on{' '}
-        <span className="font-medium text-ink-strong">&ldquo;{topic}&rdquo;</span>
-      </p>
-      <ul className="mt-3 space-y-2">
-        {BUILD_STEPS.map((label, i) => (
-          <li
-            key={label}
-            className={cn(
-              'flex items-center gap-2 text-[13px] transition-colors',
-              i <= step ? 'text-ink-strong' : 'text-muted-faint',
-            )}
-          >
-            {i < step ? (
-              <Check className="size-4 text-ink-strong" strokeWidth={2.25} />
-            ) : i === step ? (
-              <LoaderCircle className="size-4 animate-spin text-icon-muted" strokeWidth={2} />
-            ) : (
-              <span className="size-4" />
-            )}
-            {label}
-          </li>
-        ))}
-      </ul>
-    </div>
-  )
-}
-
-function PlanCard({
-  plan,
-  onOpenLesson,
-}: {
-  plan: SessionPlan
-  onOpenLesson: (lessonId: string) => void
-}) {
-  return (
-    <section
-      aria-label="Session plan"
-      className="rounded-xl border border-card-border bg-surface p-4"
-    >
-      <p className="text-[11.5px] font-medium tracking-wide text-muted uppercase">
-        Your session plan
-      </p>
-      <h2 className="mt-1 text-[15px] leading-snug font-semibold text-ink-strong">{plan.title}</h2>
-      <p className="mt-3 text-[12.5px] font-medium text-ink-strong">What we&apos;ll cover</p>
-      <ol className="mt-1.5 space-y-1.5">
-        {plan.steps.map((step, i) => (
-          <li key={step} className="flex items-start gap-2.5 text-[13px] text-card-body">
-            <span className="mt-px flex size-[18px] shrink-0 items-center justify-center rounded-full bg-tab text-[10.5px] font-semibold text-ink-strong">
-              {i + 1}
-            </span>
-            {step}
-          </li>
-        ))}
-      </ol>
-      {plan.related.length > 0 && (
-        <>
-          <p className="mt-4 text-[12.5px] font-medium text-ink-strong">
-            Related in the curriculum
-          </p>
-          <ul className="mt-1.5 space-y-1">
-            {plan.related.map((r) => (
-              <li key={r.lessonId}>
-                <button
-                  type="button"
-                  onClick={() => onOpenLesson(r.lessonId)}
-                  className="group flex items-center gap-1.5 text-[13px] text-ink-strong hover:underline"
-                >
-                  {r.title}
-                  <span className="text-card-body">· {r.section}</span>
-                  <ArrowRight
-                    className="size-3.5 text-icon-muted group-hover:text-ink-strong"
-                    strokeWidth={2}
-                  />
-                </button>
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </section>
   )
 }

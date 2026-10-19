@@ -125,27 +125,6 @@
     "difficulty": "easy"
   },
   {
-    "id": "lbo-investing-007",
-    "number": "LBO-19",
-    "lesson": "lbo-pe-1",
-    "q": "Why can a strategic acquirer often pay more than a private equity firm for the same company?",
-    "a": "Strategics can usually justify a higher price because they can realize cost and revenue synergies that a standalone sponsor can't, so the business is worth more in their hands. They also typically have a lower cost of capital and no fixed exit horizon or hurdle IRR to hit. A sponsor's maximum price is capped by the return it needs from a standalone business with a limited debt load. That said, sponsors with an existing platform company in the same industry can sometimes compete by underwriting synergies of their own.",
-    "keyPoints": [
-      "Strategics can realize cost and revenue synergies",
-      "Lower cost of capital, no exit horizon or hurdle IRR",
-      "Sponsor price capped by required return and debt capacity",
-      "Exception: sponsor with a platform company can underwrite synergies"
-    ],
-    "framework": [
-      "Lead with synergies: the business is worth more combined with the strategic's operations.",
-      "Add the cost of capital and the lack of a hurdle IRR or exit horizon.",
-      "Explain the sponsor's ceiling: required return on a standalone business with limited debt.",
-      "Close with the exception: a sponsor with a platform company can underwrite synergies too."
-    ],
-    "coachTip": "Explain the sponsor's ceiling, not just the strategic's advantage. Saying the sponsor's price is capped by its required IRR shows you understand how a sponsor actually sets its bid.",
-    "difficulty": "medium"
-  },
-  {
     "id": "lbo-investing-008",
     "number": "LBO-112",
     "lesson": "lbo-pe-1",
@@ -498,27 +477,6 @@
     "difficulty": "medium"
   },
   {
-    "id": "lbo-investing-025",
-    "number": "LBO-115",
-    "lesson": "lbo-pe-2",
-    "q": "How would you think about customer concentration when evaluating a target?",
-    "a": "High concentration increases risk because losing one major customer could sharply cut revenue and cash flow, which is dangerous with a leveraged capital structure. In diligence I'd look at what share of revenue the top customers represent, contract length and renewal terms, how long the relationships have lasted, and switching costs. Lenders will also push back on leverage if a few customers dominate. Concentration isn't automatically a deal-killer, but it usually means lower leverage, a lower price, or protections like customer-specific diligence calls.",
-    "keyPoints": [
-      "Losing one big customer can cut cash flow under heavy debt",
-      "Check top-customer share, contract terms, tenure, switching costs",
-      "Lenders push back on leverage with concentration",
-      "Not a deal-killer: lower leverage, lower price, or protections"
-    ],
-    "framework": [
-      "Explain the risk: losing one large customer can sharply cut cash flow under a heavy debt load.",
-      "Say what you'd check: top-customer share, contract terms, tenure, switching costs.",
-      "Add the lender view: concentration limits leverage.",
-      "Close with how to handle it: not a deal-killer, but lower leverage, a lower price or protections."
-    ],
-    "coachTip": "Don't treat concentration as an automatic no. Saying how you'd price or structure around it, with lower leverage or a lower price, sounds like someone who has worked on deals.",
-    "difficulty": "medium"
-  },
-  {
     "id": "lbo-investing-026",
     "number": "LBO-116",
     "lesson": "lbo-pe-2",
@@ -846,89 +804,6 @@
     "difficulty": "easy"
   },
   {
-    "id": "lbo-investing-042",
-    "number": "LBO-55",
-    "lesson": "lbo-pe-3",
-    "q": "What are debt covenants, and what's the difference between maintenance and incurrence covenants?",
-    "a": "Covenants are restrictions in credit agreements that protect lenders. Maintenance covenants must be met every period, for example keeping leverage below 5.0x or interest coverage above 2.0x, tested quarterly. Incurrence covenants are only tested when the company takes a specific action, such as issuing more debt, paying dividends, or making an acquisition. Bank loans traditionally have maintenance covenants, while high-yield bonds have only incurrence covenants, giving the borrower more flexibility.",
-    "keyPoints": [
-      "Covenants restrict the borrower to protect lenders",
-      "Maintenance: tested every period, e.g. leverage < 5.0x quarterly",
-      "Incurrence: tested only on actions like new debt, dividends, M&A",
-      "Bank loans have maintenance; high-yield bonds only incurrence"
-    ],
-    "framework": [
-      "Define covenants: restrictions that protect lenders.",
-      "Explain maintenance covenants with an example, like leverage below 5.0x tested quarterly.",
-      "Explain incurrence covenants: tested only when the company takes an action like new debt or a dividend.",
-      "Close with where each appears: bank loans versus high-yield bonds."
-    ],
-    "coachTip": "The cleanest way to put it: maintenance is tested every period, incurrence only when you act. Adding that bonds carry only incurrence covenants shows you know where each one appears.",
-    "difficulty": "medium"
-  },
-  {
-    "id": "lbo-investing-043",
-    "number": "LBO-120",
-    "lesson": "lbo-pe-3",
-    "q": "What does it mean for a loan to be covenant-lite?",
-    "a": "A cov-lite loan lacks traditional financial maintenance covenants, so the borrower isn't tested each quarter on leverage or coverage ratios and has only incurrence-style protections, similar to a bond. That gives the sponsor more flexibility and makes technical defaults less likely during a temporary downturn. The downside for lenders is that they lose an early warning mechanism and a seat at the table before things deteriorate badly, which can lower recoveries. Cov-lite term loans often still have a springing covenant on the revolver when it's drawn.",
-    "keyPoints": [
-      "No financial maintenance covenants, only incurrence-style",
-      "More sponsor flexibility, fewer technical defaults in a downturn",
-      "Lenders lose early warning and a seat at the table; lower recoveries",
-      "Revolver often keeps a springing covenant when drawn"
-    ],
-    "framework": [
-      "Define it: no financial maintenance covenants, only incurrence-style protections.",
-      "Give the sponsor's benefit: more flexibility and fewer technical defaults in a downturn.",
-      "Give the lender's cost: no early warning and lower recoveries.",
-      "Close with the springing covenant on the revolver."
-    ],
-    "coachTip": "Cover both sides: flexibility for the sponsor, lost early warning for lenders. Mentioning the springing revolver covenant shows you know cov-lite isn't entirely covenant-free.",
-    "difficulty": "medium"
-  },
-  {
-    "id": "lbo-investing-045",
-    "number": "LBO-56",
-    "lesson": "lbo-pe-3",
-    "q": "What is PIK interest, and why would a sponsor use it?",
-    "a": "Payment-in-kind interest isn't paid in cash; it accrues and is added to the principal, so the debt balance grows over time. For example, $100 of 10% PIK notes becomes $110 after one year and $121 after two. Sponsors use it to preserve cash flow for senior debt repayment or growth, and to add leverage the company couldn't service in cash. The trade-off is cost: PIK debt carries a higher rate and compounds, eating into equity value at exit.",
-    "keyPoints": [
-      "Interest accrues to principal instead of being paid in cash",
-      "$100 at 10% PIK: $110 after year one, $121 after two",
-      "Preserves cash for senior paydown; adds leverage the company can't service in cash",
-      "Watch out: higher rate and compounding erode exit equity"
-    ],
-    "framework": [
-      "Define it: interest accrues to principal instead of being paid in cash.",
-      "Show the compounding: $100 at 10% PIK becomes $110, then $121.",
-      "Explain why sponsors use it: preserves cash and adds leverage the company can't service in cash.",
-      "Close with the cost: a higher rate that compounds and erodes exit equity."
-    ],
-    "coachTip": "Show the compounding with numbers. It makes clear that PIK isn't free cash flow relief; the balance grows and comes out of the equity at exit.",
-    "difficulty": "medium"
-  },
-  {
-    "id": "lbo-investing-046",
-    "number": "LBO-121",
-    "lesson": "lbo-pe-3",
-    "q": "What is unitranche debt, and why has private credit become common in LBOs?",
-    "a": "Unitranche debt combines senior and subordinated debt into a single loan with one blended interest rate, typically provided by a private credit fund or direct lender. Sponsors like it for speed, certainty of execution, simpler documentation, and a single lender relationship, especially in middle-market deals. There is no need to syndicate the loan, which reduces market risk between signing and closing. The trade-off is usually a higher rate than syndicated senior loans, though it can be cheaper than a full senior-plus-mezzanine stack.",
-    "keyPoints": [
-      "Senior and sub debt in one loan at one blended rate",
-      "Usually from private credit or direct lenders",
-      "Speed, certainty, simpler docs, no syndication risk",
-      "Higher rate than syndicated senior, maybe cheaper than senior + mezz"
-    ],
-    "framework": [
-      "Define it: senior and subordinated debt in one loan at one blended rate, usually from a direct lender.",
-      "Explain why sponsors like it: speed, certainty, simpler documents, no syndication risk.",
-      "Close with the cost trade-off: pricier than syndicated senior, sometimes cheaper than senior plus mezz."
-    ],
-    "coachTip": "Lead with certainty of execution. Removing syndication risk between signing and closing is the main reason sponsors pay up for private credit, especially in the middle market.",
-    "difficulty": "medium"
-  },
-  {
     "id": "lbo-investing-047",
     "number": "LBO-57",
     "lesson": "lbo-pe-3",
@@ -971,27 +846,6 @@
     "difficulty": "hard"
   },
   {
-    "id": "lbo-investing-049",
-    "number": "LBO-122",
-    "lesson": "lbo-pe-3",
-    "q": "What is mezzanine financing?",
-    "a": "Mezzanine financing is a layer of capital between senior debt and equity, typically subordinated, unsecured debt with a high interest rate that often includes a PIK component and warrants or other equity participation. It fills the gap when senior lenders won't provide enough leverage and the sponsor doesn't want to add more equity. Mezzanine investors target returns between senior debt and equity, often in the low-to-mid teens. It's more common in middle-market deals and is increasingly replaced by unitranche loans.",
-    "keyPoints": [
-      "Capital between senior debt and equity",
-      "Subordinated, unsecured, high rate, often PIK and warrants",
-      "Fills the gap when senior lenders won't go further",
-      "Targets low-to-mid teens returns; increasingly replaced by unitranche"
-    ],
-    "framework": [
-      "Place it in the stack: between senior debt and equity.",
-      "Describe its terms: subordinated, unsecured, high rate, often PIK and warrants.",
-      "Explain the role: it fills the gap when senior lenders won't go further and the sponsor won't add equity.",
-      "Close with its return target and the shift toward unitranche."
-    ],
-    "coachTip": "Explain why it exists, not just what it is: mezzanine fills the gap between what senior lenders will provide and what the sponsor wants to put in.",
-    "difficulty": "medium"
-  },
-  {
     "id": "lbo-investing-050",
     "number": "LBO-153",
     "lesson": "lbo-pe-3",
@@ -1013,27 +867,6 @@
     "difficulty": "hard"
   },
   {
-    "id": "lbo-investing-051",
-    "number": "LBO-154",
-    "lesson": "lbo-pe-3",
-    "q": "What is original issue discount, and how does it affect the lender's return?",
-    "a": "OID means debt is issued below face value: for example, a lender funds $98 for $100 of principal, a 98 OID. The borrower still owes and pays interest on the full $100, so the lender's effective yield exceeds the stated coupon. As a rough rule, each point of OID adds about 0.25% to annual yield on a four-year average life. For the sponsor it raises the cost of financing, and in the model it reduces the cash proceeds from the debt, meaning more equity or debt is needed to fund the uses.",
-    "keyPoints": [
-      "Debt issued below face, e.g. lender funds $98 for $100 (98 OID)",
-      "Borrower pays interest on full $100, so yield exceeds coupon",
-      "Rule of thumb: 1 point ≈ 0.25% yield on a four-year life",
-      "In the model: reduces cash proceeds, so more funding needed"
-    ],
-    "framework": [
-      "Define it with the example: the lender funds $98 for $100 of principal.",
-      "Explain the yield effect: interest is paid on the full $100, so yield exceeds the coupon.",
-      "Give the rule of thumb: one point of OID adds about 0.25% a year over a four-year life.",
-      "Close with the model impact: lower cash proceeds, so more funding is needed."
-    ],
-    "coachTip": "Mention the model impact, not just the lender's yield. OID means the debt raises less cash than its face value, so the sources and uses need more funding to close the gap.",
-    "difficulty": "hard"
-  },
-  {
     "id": "lbo-investing-052",
     "number": "LBO-93",
     "lesson": "lbo-pe-3",
@@ -1051,7 +884,9 @@
       "Close with what it signals and costs: seller confidence and a smaller equity check, but more total leverage."
     ],
     "coachTip": "Make the signaling point. A seller willing to finance part of the deal is betting on the business, and interviewers like hearing you read that as information.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": ["What is a seller note?"],
+    "aliases": ["MA-49"]
   },
   {
     "id": "lbo-investing-053",
@@ -1141,12 +976,13 @@
     "number": "LBO-60",
     "lesson": "lbo-pe-4",
     "q": "What is a dividend recapitalization, and why would a sponsor do one?",
-    "a": "In a dividend recap, the company raises new debt and uses the proceeds to pay a special dividend to its shareholders, primarily the sponsor. It lets the sponsor return capital to its investors before selling the company, which boosts IRR because cash comes back earlier. It also de-risks the investment, since part of the equity has been recovered. The typical timing is after the company has grown EBITDA and paid down debt, so it has capacity to re-lever.",
+    "a": "In a dividend recap, the company raises new debt and uses the proceeds to pay a special dividend to its shareholders, primarily the sponsor. It lets the sponsor return capital to its investors before selling the company, which boosts IRR because cash comes back earlier. It also de-risks the investment, since part of the equity has been recovered. The typical timing is after the company has grown EBITDA and paid down debt, so it has capacity to re-lever. The trade-off is higher leverage, which raises the risk of distress if performance slips.",
     "keyPoints": [
       "Company raises new debt to pay a special dividend to the sponsor",
       "Returns capital earlier, which boosts IRR",
       "De-risks the investment by recovering part of the equity",
-      "Typically after EBITDA growth and paydown create re-levering capacity"
+      "Typically after EBITDA growth and paydown create re-levering capacity",
+      "Watch out: it adds leverage and raises distress risk"
     ],
     "framework": [
       "Define it: the company raises new debt and pays a special dividend to the sponsor.",
@@ -1155,7 +991,9 @@
       "Close with timing: after EBITDA growth and paydown create room to re-lever."
     ],
     "coachTip": "Explain why it boosts IRR specifically: cash comes back sooner. Also say when it happens, since a recap only works once the company has grown into new debt capacity.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": ["What is a dividend recapitalization, and why do private equity firms use them?"],
+    "aliases": ["EV-144"]
   },
   {
     "id": "lbo-investing-058",

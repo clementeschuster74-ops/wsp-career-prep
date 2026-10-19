@@ -50,7 +50,6 @@ async function stop(child) {
 async function boundaries(origin) {
   for (const [path, status] of [
     ['/api/drill/status', 200],
-    ['/api/voice/status', 200],
     ['/api/session', 405],
   ]) {
     const response = await fetch(origin + path)
@@ -58,7 +57,6 @@ async function boundaries(origin) {
     assert.ok(response.headers.get('x-request-id'))
   }
   assert.deepEqual(await (await fetch(`${origin}/api/drill/status`)).json(), { ai: false })
-  assert.deepEqual(await (await fetch(`${origin}/api/voice/status`)).json(), { voice: false })
   assert.equal(
     (
       await fetch(`${origin}/api/drill/status`, {
@@ -81,7 +79,7 @@ async function boundaries(origin) {
     assert.equal((await response.json()).requestId, response.headers.get('x-request-id'))
   }
   // Every paid route has the same no-key fallback, including the formerly proxied dev planner.
-  for (const route of ['drill', 'session', 'interview', 'plan', 'plan/next', 'voice']) {
+  for (const route of ['drill', 'session', 'interview', 'plan', 'plan/next']) {
     assert.equal(
       (
         await fetch(`${origin}/api/${route}`, {

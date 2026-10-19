@@ -1,4 +1,5 @@
-"""GPT-Live voice for the AI Coach: session start, and client delegation answered by DeepSeek.
+"""OpenAI voice: GPT-Live for the AI Coach (session start, and client delegation answered by
+DeepSeek), and the app's spoken lines and dictation (text-to-speech and transcription).
 
 GPT-Live only listens and speaks. In chat, delegated turns are answered here through the Coach's
 DeepSeek path. In a study session, mock interview or the Resume Builder's Coach the browser runs each
@@ -6,7 +7,8 @@ turn through the same /api/session, /api/interview or Resume Coach call as a typ
 session only needs that mode's instructions: relay every candidate turn and say the reply as written.
 
 OPENAI_API_KEY stays in this process. The browser receives only the session ID and the SDP answer
-(https://developers.openai.com/api/docs/guides/voice-webrtc?api=live).
+(https://developers.openai.com/api/docs/guides/voice-webrtc?api=live), the spoken MP3 or the
+transcribed text.
 """
 from collections import deque
 from contextlib import closing
@@ -14,6 +16,7 @@ from http.client import HTTPConnection, HTTPSConnection
 from pathlib import Path
 from threading import BoundedSemaphore, Event, Lock, Thread
 from uuid import uuid4
+import base64
 import json
 import os
 import re
@@ -28,6 +31,20 @@ MAX_SDP = 64 * 1024
 # Only for callers without gateway admission; the gateway passes quota_checked=True.
 STARTS_PER_WINDOW, WINDOW_SECONDS = 6, 600
 MAX_SPOKEN = 900  # well inside the 500-token limit for session.commentary.append
+
+# Spoken lines (the mock interviewer, drill feedback, setup) in one ChatGPT voice everywhere.
+SPEECH_URL = 'https://api.openai.com/v1/audio/speech'
+SPEECH_MODEL, SPEECH_VOICE = 'gpt-4o-mini-tts', 'marin'
+SPEECH_INSTRUCTIONS = ('Speak as a calm, professional investment banking interviewer: clear, warm and measured, '
+                       'at an even pace. Say finance acronyms such as DCF, EV, EBITDA, LBO, WACC and M&A letter by letter.')
+MAX_SPEECH_TEXT, MAX_SPEECH_AUDIO = 2000, 8 * 1024 * 1024
+# Dictation: up to two minutes of audio (16 kHz WAV is 3.84 MB; compressed recordings are far smaller).
+TRANSCRIBE_URL = 'https://api.openai.com/v1/audio/transcriptions'
+TRANSCRIBE_MODEL = 'gpt-4o-mini-transcribe'
+TRANSCRIBE_PROMPT = ('An investment banking interview candidate speaking. Terms: Wall Street Prep, EBITDA, DCF, LBO, '
+                     'WACC, EV, M&A, accretion, dilution, free cash flow, enterprise value.')
+MIN_AUDIO, MAX_AUDIO = 1000, 4 * 1024 * 1024
+AUDIO_SECONDS = 45
 
 # Structure from https://developers.openai.com/api/docs/guides/live-prompting
 INSTRUCTIONS = """# Role and personality
@@ -257,6 +274,131 @@ def _read(response, maximum, operation):
         chunks.append(chunk)
 
 
+def _key(environ):
+    if environ.get('AI_DISABLED', '').strip().lower() in {'1', 'true', 'yes'}:
+        raise VoiceError(503, 'VOICE_NOT_CONFIGURED', FAILED)
+    key = environ.get('OPENAI_API_KEY', '').strip()
+    if not key:
+        raise VoiceError(503, 'VOICE_NOT_CONFIGURED', "Voice isn't set up on this server.")
+    return key
+
+
+def configured(environ=os.environ):
+    try:
+        return bool(_key(environ))
+    except VoiceError:
+        return False
+
+
+def _call(request, maximum, operation, urlopen, failed):
+    """One OpenAI request: the body (at most `maximum` bytes), or a VoiceError without provider details."""
+    try:
+        with (urlopen or _opener(operation))(request, timeout=operation.remaining()) as response:
+            return _read(response, maximum, operation)
+    except urllib.error.HTTPError as error:
+        code = ''
+        try:
+            code = str(json.loads(_read(error, 4096, operation)).get('error', {}).get('code') or '')
+        except (ValueError, AttributeError, OSError):
+            pass
+        finally:
+            error.close()
+        operation.check()
+        if error.code in {401, 403}:
+            raise VoiceError(503, 'VOICE_ACCESS', failed) from None
+        if code == 'insufficient_quota':
+            raise VoiceError(503, 'VOICE_QUOTA', 'The OpenAI voice balance is used up.') from None
+        if error.code == 429:
+            raise VoiceError(429, 'VOICE_BUSY', 'OpenAI voice is busy. Try again shortly.') from None
+        raise VoiceError(502, 'VOICE_PROVIDER', failed) from None
+    except (urllib.error.URLError, TimeoutError, OSError):
+        raise VoiceError(503, 'VOICE_NETWORK', 'Could not reach OpenAI. Check the connection and try again.') from None
+    except ValueError:
+        raise VoiceError(502, 'VOICE_PROVIDER', failed) from None
+
+
+def _headers(key, request_id, content_type='application/json'):
+    headers = {'Authorization': f'Bearer {key}', 'Content-Type': content_type}
+    if request_id:
+        headers['X-Request-Id'] = request_id
+    return headers
+
+
+def _operation(seconds, cancelled, retry):
+    """Runs `retry(operation)` under its own deadline when the caller didn't pass one."""
+    operation = VoiceOperation(seconds, cancelled)
+    try:
+        return operation.run(lambda: retry(operation))
+    except (TimeoutError, OSError):
+        raise VoiceError(503, 'VOICE_NETWORK', 'Could not reach OpenAI. Check the connection and try again.') from None
+
+
+def speak(text, environ=os.environ, urlopen=None, *, cancelled=lambda: False, operation=None, request_id=None):
+    """MP3 of `text` in the app's ChatGPT voice (gpt-4o-mini-tts)."""
+    if operation is None:
+        return _operation(AUDIO_SECONDS, cancelled, lambda operation: speak(
+            text, environ, urlopen, operation=operation, request_id=request_id))
+    operation.check()
+    if not isinstance(text, str) or not text.strip() or len(text) > 4 * MAX_SPEECH_TEXT:
+        raise VoiceError(400, 'VOICE_REQUEST', 'Text to speak is required.')
+    key = _key(environ)
+    body = json.dumps({'model': SPEECH_MODEL, 'voice': SPEECH_VOICE, 'input': ' '.join(text.split())[:MAX_SPEECH_TEXT],
+                       'instructions': SPEECH_INSTRUCTIONS, 'response_format': 'mp3'}).encode()
+    request = urllib.request.Request(SPEECH_URL, data=body, method='POST', headers=_headers(key, request_id))
+    audio = _call(request, MAX_SPEECH_AUDIO, operation, urlopen, 'OpenAI could not speak that line.')
+    if not audio:
+        raise VoiceError(502, 'VOICE_PROVIDER', 'OpenAI could not speak that line.')
+    return audio
+
+
+# What a recording is, by its first bytes (the browser's MediaRecorder or the Resume Builder's WAV).
+def _audio_type(audio):
+    if audio[:4] == b'RIFF' and audio[8:12] == b'WAVE':
+        return 'wav', 'audio/wav'
+    if audio[:4] == b'\x1a\x45\xdf\xa3':
+        return 'webm', 'audio/webm'
+    if audio[:4] == b'OggS':
+        return 'ogg', 'audio/ogg'
+    if audio[4:8] == b'ftyp':
+        return 'mp4', 'audio/mp4'
+    return None
+
+
+def transcribe(encoded, environ=os.environ, urlopen=None, *, cancelled=lambda: False, operation=None, request_id=None):
+    """The words in a base64 recording (gpt-4o-mini-transcribe). Audio is not saved."""
+    if operation is None:
+        return _operation(AUDIO_SECONDS, cancelled, lambda operation: transcribe(
+            encoded, environ, urlopen, operation=operation, request_id=request_id))
+    operation.check()
+    if not isinstance(encoded, str) or len(encoded) > 4 * ((MAX_AUDIO + 2) // 3):
+        raise VoiceError(400, 'VOICE_REQUEST', 'Record up to two minutes of audio.')
+    try:
+        audio = base64.b64decode(encoded, validate=True)
+    except ValueError:
+        raise VoiceError(400, 'VOICE_REQUEST', 'The recording is not valid audio.') from None
+    kind = _audio_type(audio)
+    if not kind or not MIN_AUDIO <= len(audio) <= MAX_AUDIO:
+        raise VoiceError(400, 'VOICE_REQUEST', 'The recording is not valid audio.' if not kind else 'Record between a second and two minutes of audio.')
+    key = _key(environ)
+    boundary = uuid4().hex
+    def field(name, value):
+        return f'--{boundary}\r\nContent-Disposition: form-data; name="{name}"\r\n\r\n{value}\r\n'.encode()
+    body = (field('model', TRANSCRIBE_MODEL) + field('language', 'en') + field('prompt', TRANSCRIBE_PROMPT)
+            + field('response_format', 'json')
+            + f'--{boundary}\r\nContent-Disposition: form-data; name="file"; filename="speech.{kind[0]}"\r\n'
+              f'Content-Type: {kind[1]}\r\n\r\n'.encode() + audio + f'\r\n--{boundary}--\r\n'.encode())
+    request = urllib.request.Request(TRANSCRIBE_URL, data=body, method='POST',
+                                     headers=_headers(key, request_id, f'multipart/form-data; boundary={boundary}'))
+    raw = _call(request, 256 * 1024, operation, urlopen, 'OpenAI could not transcribe the recording.')
+    try:
+        text = json.loads(raw).get('text')
+    except (ValueError, AttributeError):
+        text = None
+    if not isinstance(text, str):
+        raise VoiceError(502, 'VOICE_PROVIDER', 'OpenAI could not transcribe the recording.')
+    return {'text': ' '.join(text.split())}
+
+
 def start_session(sdp, environ=os.environ, urlopen=None, limiter=LIMITER, mode='chat', *, quota_checked=False, cancelled=lambda: False, operation=None, request_id=None):
     """Exchange the browser's SDP offer for a GPT-Live session with client delegation."""
     if operation is None:
@@ -271,40 +413,15 @@ def start_session(sdp, environ=os.environ, urlopen=None, limiter=LIMITER, mode='
         raise VoiceError(400, 'VOICE_REQUEST', 'An SDP offer is required.')
     if not isinstance(mode, str) or mode not in MODES:
         raise VoiceError(400, 'VOICE_REQUEST', 'Unknown voice mode.')
-    if environ.get('AI_DISABLED', '').strip().lower() in {'1', 'true', 'yes'}:
-        raise VoiceError(503, 'VOICE_NOT_CONFIGURED', FAILED)
-    key = environ.get('OPENAI_API_KEY', '').strip()
-    if not key:
-        raise VoiceError(503, 'VOICE_NOT_CONFIGURED', "Voice isn't set up on this server.")
+    key = _key(environ)
     if not quota_checked and not limiter.take():
         raise VoiceError(429, 'VOICE_BUSY', 'Too many voice sessions were started recently. Try again in a few minutes.')
     body = json.dumps({'session': {'model': 'gpt-live-1', 'instructions': MODES[mode], 'delegation': {'type': 'client'}},
                        'transport': {'type': 'webrtc', 'sdp': sdp}}).encode()
-    headers = {'Authorization': f'Bearer {key}', 'Content-Type': 'application/json'}
-    if request_id:
-        headers['X-Request-Id'] = request_id
-    request = urllib.request.Request(LIVE_SESSIONS_URL, data=body, method='POST', headers=headers)
+    request = urllib.request.Request(LIVE_SESSIONS_URL, data=body, method='POST', headers=_headers(key, request_id))
+    raw = _call(request, MAX_SDP * 2, operation, urlopen, 'OpenAI could not start the voice session.')
     try:
-        with (urlopen or _opener(operation))(request, timeout=operation.remaining()) as response:
-            result = json.loads(_read(response, MAX_SDP * 2, operation))
-    except urllib.error.HTTPError as error:
-        code = ''
-        try:
-            code = str(json.loads(_read(error, 4096, operation)).get('error', {}).get('code') or '')
-        except (ValueError, AttributeError, OSError):
-            pass
-        finally:
-            error.close()
-        operation.check()
-        if error.code in {401, 403}:
-            raise VoiceError(503, 'VOICE_ACCESS', 'OpenAI could not start the voice session.') from None
-        if code == 'insufficient_quota':
-            raise VoiceError(503, 'VOICE_QUOTA', 'The OpenAI voice balance is used up.') from None
-        if error.code == 429:
-            raise VoiceError(429, 'VOICE_BUSY', 'OpenAI voice is busy. Try again shortly.') from None
-        raise VoiceError(502, 'VOICE_PROVIDER', 'OpenAI could not start the voice session.') from None
-    except (urllib.error.URLError, TimeoutError, OSError):
-        raise VoiceError(503, 'VOICE_NETWORK', 'Could not reach OpenAI. Check the connection and try again.') from None
+        result = json.loads(raw)
     except ValueError:
         raise VoiceError(502, 'VOICE_PROVIDER', 'OpenAI returned an unreadable voice session.') from None
     session = result.get('session') if isinstance(result, dict) else None

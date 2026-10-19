@@ -3,135 +3,146 @@
     "tiers": {
       "Investment Banking": "always",
       "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "The canonical M&A question in every banking interview."
+    "why": "Core walkthrough; asked in nearly every IB M&A round."
   },
   "MA-9": {
     "tiers": {
       "Investment Banking": "always",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Private Equity": "always",
+      "Restructuring": "always",
+      "Hedge Fund / Equity Research": "always",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "usually"
     },
-    "why": "Accretion/dilution is the core vocabulary of any public deal."
+    "why": "Basic definition behind every merger model question."
   },
   "MA-22": {
     "tiers": {
       "Investment Banking": "always",
       "Private Equity": "usually",
-      "Restructuring": "sometimes",
+      "Restructuring": "usually",
       "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "The P/E shortcut is expected as instant mental math."
+    "why": "Classic P/E shortcut; Red Book staple."
   },
   "MA-23": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "sometimes",
       "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A worked version of the all-stock shortcut question."
+    "why": "Standard all-stock numeric follow-up."
   },
   "MA-24": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Tests foregone interest on cash in a simple example."
-  },
-  "MA-40": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Offer value math for a public target, a modeling detail."
-  },
-  "MA-68": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A judgment follow-up on the limits of EPS analysis."
-  },
-  "MA-69": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Separates EPS math from value creation; a common follow-up."
-  },
-  "MA-88": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Breakeven synergies is the classic hard follow-up to accretion."
-  },
-  "MA-99": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A standard check that you know the merger model inputs."
-  },
-  "MA-160": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Options and RSUs in purchase price is a technical detail."
+    "why": "Standard all-cash numeric follow-up."
+  },
+  "MA-40": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Offer value calc drill for public targets."
+  },
+  "MA-68": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Limits of EPS focus; judgment question."
+  },
+  "MA-69": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "always",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Core analyst judgment: EPS accretion is not value creation."
+  },
+  "MA-88": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Breakeven synergies; frequent follow-up."
+  },
+  "MA-99": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "MA-160": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-41": {
     "tiers": {
       "Investment Banking": "sometimes",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Contribution analysis appears in stock deal fairness work."
+    "why": "Contribution analysis; occasional IB technical."
   },
   "MA-126": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "MA-100": {
     "tiers": {
       "Investment Banking": "sometimes",
       "Private Equity": "never",
@@ -140,84 +151,62 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A tricky edge case for more technical interviews."
-  },
-  "MA-100": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Pro forma ownership math in stock deals."
+    "why": "Pro forma ownership calc drill."
   },
   "MA-70": {
     "tiers": {
       "Investment Banking": "usually",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Why a buyer accepts early dilution is a common accretion follow-up."
+    "why": "Common timing follow-up on dilution."
   },
   "MA-127": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Cash EPS versus GAAP EPS is a deeper technical follow-up."
+    "why": "Cash EPS vs GAAP EPS in ER earnings models."
   },
   "MA-10": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Investment Banking": "always",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "A common financing question, asked often but not every time."
+    "why": "Cash vs stock rationale, now incl. signalling; very common."
   },
   "MA-25": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "always",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Comparing costs of financing underpins every accretion answer."
-  },
-  "MA-71": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "The standard follow-up on which consideration is cheapest."
+    "why": "Cost of cash/debt/stock and which is cheapest; core."
   },
   "MA-11": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "Exchange ratios are basic mechanics of any stock deal."
+    "why": "Exchange ratio and implied price; frequent in stock deals."
   },
   "MA-72": {
     "tiers": {
@@ -228,40 +217,40 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "Fixed versus floating ratios matter for deal risk and arbitrage."
+    "why": "Fixed vs floating ratio; deeper stock-deal follow-up."
   },
   "MA-161": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Collars are a deeper structuring topic in stock deals."
-  },
-  "MA-12": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "The seller view of consideration; standard follow-up to stock versus cash."
-  },
-  "MA-128": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Tax effects of consideration are a technical follow-up."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "MA-12": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Seller side of cash vs stock; common pair."
+  },
+  "MA-128": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-162": {
     "tiers": {
@@ -272,326 +261,249 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A mixed funding example asked at more technical firms."
-  },
-  "MA-73": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A signaling follow-up on stock deals, not a staple."
+    "why": "Mixed-funding calc drill worth practicing."
   },
   "MA-129": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Debt funding affects leverage and ratings beyond EPS."
+    "why": "Debt funding effects on leverage and credit risk."
   },
   "MA-101": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A practical financing choice, occasionally discussed."
-  },
-  "MA-130": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A merger arb detail, asked mainly at event-driven funds."
-  },
-  "MA-102": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Simple math off an exchange ratio."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-163": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A conceptual nuance asked by technical interviewers."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-74": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Risk sharing under stock consideration is a judgment question."
-  },
-  "MA-26": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Combining balance sheets is the standard purchase accounting follow-up."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
-  "MA-13": {
+  "MA-26": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "always",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Goodwill creation is a basic accounting staple in deals."
+    "why": "Combining balance sheets and goodwill; Red Book core."
   },
   "MA-75": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A worked goodwill example with write-ups."
+    "why": "Goodwill with write-ups calc drill."
   },
   "MA-76": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Links write-ups to extra D&A and lower EPS."
+    "why": "Write-ups hitting EPS; deeper follow-up."
   },
   "MA-77": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Deal fee treatment is a merger model detail."
-  },
-  "MA-42": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Impairments come up when discussing failed deals."
-  },
-  "MA-164": {
-    "tiers": {
-      "Investment Banking": "sometimes",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Bargain purchases are a rare edge case."
+    "why": "Transaction fees treatment; occasional technical."
+  },
+  "MA-42": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-131": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A classic purchase accounting point in M&A and LBOs."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-43": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A purchase accounting step in M&A and LBO balance sheets."
-  },
-  "MA-103": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Follows the goodwill and write-up questions in deal roles."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-78": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "The income statement adjustments behind pro forma EPS."
-  },
-  "MA-132": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "usually",
-      "Restructuring": "usually",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "What happens to target debt matters most with heavy leverage."
+    "why": "IS adjustments; standard merger model follow-up."
+  },
+  "MA-132": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Target debt refinanced at close; ties to LBO S&U."
   },
   "MA-44": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Purchase price allocation is a core merger model topic for banking."
+    "why": "PPA concept; follows balance sheet combination."
   },
   "MA-165": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Noncontrolling interest accounting is a technical follow-up."
-  },
-  "MA-166": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Equity method versus consolidation is a fair accounting follow-up."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-104": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A three statement walk for expensed fees."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-14": {
     "tiers": {
-      "Investment Banking": "usually",
+      "Investment Banking": "always",
       "Private Equity": "usually",
-      "Restructuring": "sometimes",
+      "Restructuring": "usually",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "usually",
       "Sales & Trading": "never"
     },
-    "why": "Synergy types and reliability are core deal justification."
+    "why": "Synergy types and reliability; asked constantly."
   },
   "MA-45": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Listing cost synergies is a quick warm-up."
-  },
-  "MA-105": {
-    "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Revenue synergy examples, asked less often than cost."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "MA-105": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-79": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Valuing synergies is a standard follow-up to the synergy types question."
+    "why": "Valuing synergies; frequent follow-up."
   },
   "MA-80": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "Integration costs and phase-in shape realistic synergy cases."
+    "why": "Synergy phasing and integration costs land in FP&A budgets."
   },
   "MA-81": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "usually",
       "Private Equity": "sometimes",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Justifying the premium ties synergies to price paid."
+    "why": "Justifying premium via synergies; common follow-up."
   },
   "MA-46": {
     "tiers": {
@@ -602,7 +514,7 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Fairness opinions are a banking deliverable, rarely tested."
+    "why": "Fairness opinion and supporting analyses; occasional."
   },
   "MA-133": {
     "tiers": {
@@ -613,73 +525,51 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Criticism of fairness opinions rarely comes up in interviews."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-134": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Dis-synergies are a fair but uncommon follow-up."
-  },
-  "MA-167": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Synergies capping the price is a fair judgment question."
-  },
-  "MA-168": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Synergy sharing comes up in deeper deal discussions."
-  },
-  "MA-135": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Synergy-adjusted multiples are a fair follow-up."
-  },
-  "MA-136": {
-    "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "The analyses behind a fairness opinion, a banking detail."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
-  "MA-106": {
+  "MA-168": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Whether to pay for synergies is a judgment question."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "MA-135": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "MA-106": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-107": {
     "tiers": {
@@ -690,25 +580,25 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "How synergies enter the model is a standard merger model follow-up."
+    "why": "Synergies in pro forma EPS; common follow-up."
   },
   "MA-169": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Financial synergies are a niche skeptical-investor topic."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-27": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
@@ -716,102 +606,69 @@
   },
   "MA-89": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A technical NOL follow-up at deeper banks and in restructuring."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-82": {
     "tiers": {
       "Investment Banking": "sometimes",
       "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "DTLs from write-ups are a technical accounting follow-up."
+    "why": "Only live copy of the write-up DTL question (ACC-114 and LBO-162 merged into it), and its LBO variant is real PE material; rarely goes 9 to 10."
   },
   "MA-137": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A detailed DTL walk for very technical interviews."
-  },
-  "MA-15": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Stock versus asset tax treatment is a fair structuring question."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-170": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A tax structure follow-up that technical banks and PE firms ask."
-  },
-  "MA-47": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Step-up benefits explain buyer preference for asset deals."
-  },
-  "MA-83": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Double taxation explains C corp seller preferences."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-108": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Tax basis step-ups are a fair structuring follow-up."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-171": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
-      "Restructuring": "sometimes",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "NOL valuation allowances come up mainly in restructuring."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-172": {
     "tiers": {
@@ -822,40 +679,40 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Tax-free reorganization rules are too specialized for interviews."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-84": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Goodwill deductibility depends on deal structure."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-109": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A simpler version of the DTL unwinding question."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-110": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Tax rate choices are a merger model detail."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-173": {
     "tiers": {
@@ -866,51 +723,40 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Target deferred taxes treatment is too specialized."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-138": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "sometimes",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Valuing NOLs is a realistic follow-up for deal and restructuring roles."
+    "why": "Valuing NOLs matters for distressed targets and emergence."
   },
   "MA-16": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Earnouts are a common private deal structuring tool."
-  },
-  "MA-48": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Earnouts bridge valuation gaps; the standard follow-up."
-  },
-  "MA-85": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Private Equity": "usually",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "The natural follow-up to what an earnout is."
+    "why": "Earnouts bridge valuation gaps in PE deals."
+  },
+  "MA-85": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-174": {
     "tiers": {
@@ -921,40 +767,29 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Earnout accounting is too specialized for interviews."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-139": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Earnout modeling is fair game in technical merger model interviews."
-  },
-  "MA-49": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Seller financing comes up in middle-market and sponsor deals."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-140": {
     "tiers": {
       "Investment Banking": "never",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Seller financing rationale is a niche PE topic."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-141": {
     "tiers": {
@@ -965,29 +800,29 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Seller note terms are too detailed for interviews."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-50": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "usually",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Working capital pegs appear in most private deals."
+    "why": "WC peg matters to PE buyers; covers why it matters."
   },
   "MA-86": {
     "tiers": {
       "Investment Banking": "never",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Peg setting is a deal execution detail."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-87": {
     "tiers": {
@@ -998,18 +833,7 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A simple purchase price adjustment example."
-  },
-  "MA-142": {
-    "tiers": {
-      "Investment Banking": "never",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Peg protection for buyers is a niche follow-up."
+    "why": "Peg shortfall calc drill; purchase price adjustment."
   },
   "MA-111": {
     "tiers": {
@@ -1020,7 +844,7 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Escrow versus earnout is a deal terms detail."
+    "why": "Escrow vs earnout; PE deal-terms follow-up."
   },
   "MA-175": {
     "tiers": {
@@ -1031,29 +855,29 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Earnout metric choice is too specialized for interviews."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-143": {
     "tiers": {
       "Investment Banking": "never",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Rollover equity aligns sellers in PE deals."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-51": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Private Equity": "usually",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Cash-free, debt-free pricing is standard in private deals."
+    "why": "Cash-free debt-free pricing is how PE deals are quoted."
   },
   "MA-176": {
     "tiers": {
@@ -1064,18 +888,18 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Valuing earnouts at close is too specialized."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-1": {
     "tiers": {
       "Investment Banking": "always",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
+      "Private Equity": "always",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "usually"
     },
-    "why": "The opener for any M&A conversation, in any role."
+    "why": "Opening M&A question for any IB candidate."
   },
   "MA-2": {
     "tiers": {
@@ -1083,32 +907,32 @@
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Deal types are a standard early M&A question in banking."
+    "why": "Merger types; common basic question."
   },
   "MA-17": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Why deals fail is a common judgment question."
-  },
-  "MA-18": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A common buyer-type question; the LBO topic asks a near-duplicate."
+    "why": "Why deals fail; common judgment question."
+  },
+  "MA-18": {
+    "tiers": {
+      "Investment Banking": "always",
+      "Private Equity": "always",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Standard strategic vs sponsor comparison in IB interviews."
   },
   "MA-28": {
     "tiers": {
@@ -1116,32 +940,32 @@
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A basic definition that appears on most M&A question lists."
+    "why": "Basic terminology; often asked."
   },
   "MA-19": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "sometimes",
+      "Private Equity": "usually",
       "Restructuring": "usually",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Asset versus stock purchase is a standard structure question in banking."
+    "why": "Stock vs asset deal incl. tax angle; Red Book topic."
   },
   "MA-29": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "sometimes",
+      "Private Equity": "usually",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Control premiums come up whenever premiums are discussed."
+    "why": "Control premium concept; common."
   },
   "MA-144": {
     "tiers": {
@@ -1152,84 +976,73 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "One-step versus tender offer structure is too specialized."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-52": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Overpaying in auctions is a realistic judgment question for buyers."
-  },
-  "MA-53": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Synergies and control justify paying above standalone value."
-  },
-  "MA-90": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "usually",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Add-ons are how most PE portfolio companies grow."
-  },
-  "MA-112": {
-    "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Mergers of equals come up in deal discussions."
-  },
-  "MA-91": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "never"
-    },
-    "why": "Buy versus build is a classic corporate strategy question."
-  },
-  "MA-30": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Headline price as equity or enterprise value is a fair check."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "MA-90": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "usually",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Bolt-ons are core to PE buy-and-build."
+  },
+  "MA-112": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "MA-91": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "Buy vs build is a core FP&A capital allocation call."
+  },
+  "MA-30": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-113": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "Judging deal success afterward is a fair judgment question."
+    "why": "Post-deal value assessment of a covered company."
   },
   "MA-145": {
     "tiers": {
@@ -1240,29 +1053,29 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Reverse mergers rarely come up in interviews."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-54": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "usually",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "Acquirer stock reaction is the first thing investors judge."
+    "why": "Acquirer stock reaction; common judgment question."
   },
   "MA-114": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Diversification skepticism comes up with investors."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-146": {
     "tiers": {
@@ -1273,150 +1086,150 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Legal merger structures are too specialized for interviews."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-55": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Antitrust risk comes up in large strategic deals."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-3": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
+      "Investment Banking": "always",
+      "Private Equity": "never",
       "Restructuring": "sometimes",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "The sell-side process is what M&A bankers run."
+    "why": "Sell-side process walkthrough; core for M&A bankers."
   },
   "MA-20": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Sale process structure matters in banking and distressed sales."
-  },
-  "MA-31": {
-    "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A sale process basic that M&A bankers may be asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "MA-31": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-4": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "CIMs are core to banking and PE deal work."
-  },
-  "MA-92": {
-    "tiers": {
-      "Investment Banking": "sometimes",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A sale process basic that M&A bankers may be asked."
+    "why": "CIM contents; process follow-up."
+  },
+  "MA-92": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-32": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Private Equity": "usually",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "IOI versus LOI are the bid stages in a sale."
+    "why": "IOI vs LOI; PE submits both in auctions."
   },
   "MA-33": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Diligence is most of the work on a PE deal."
+    "why": "Due diligence; process follow-up."
   },
   "MA-34": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A deal protection term that bankers and sponsors negotiate."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-56": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A deal protection term common in sponsor take-privates."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-57": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A key deal term for bankers, sponsors and event-driven investors."
-  },
-  "MA-58": {
-    "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Breakup fees matter for deal completion risk."
-  },
-  "MA-147": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Sponsor financing in sale processes; fair game for bankers and PE."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "MA-58": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "MA-147": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-148": {
     "tiers": {
@@ -1427,73 +1240,73 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Fiduciary outs are a legal detail rarely tested."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-93": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Sell-side versus buy-side roles, a banking fit question."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-94": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A sale process step bankers run; fair game in banking."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-95": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Auction structure is fair game for bankers and buy-side deal teams."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-59": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Purchase agreement basics are fair game for deal roles."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-60": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Signing to closing steps matter for deal risk."
-  },
-  "MA-61": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Bid selection matters in banking and distressed auctions."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "MA-61": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Bid selection beyond price: certainty, financing."
   },
   "MA-149": {
     "tiers": {
@@ -1504,29 +1317,29 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Matching rights are too specialized for interviews."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-150": {
     "tiers": {
       "Investment Banking": "never",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "R&W insurance is now common in sponsor deals."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-5": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Hostile takeovers are a fair definitional question."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-96": {
     "tiers": {
@@ -1537,51 +1350,51 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Bear hugs are rarely asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-62": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Hostile bid mechanics; fair game for banking and activist funds."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-21": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "The poison pill is the best known takeover defense."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-35": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A takeover defense often asked alongside the poison pill."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-36": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A common takeover defense term; fair game where hostile deals come up."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-97": {
     "tiers": {
@@ -1592,7 +1405,7 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Pac-Man defense is trivia, not interview material."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-37": {
     "tiers": {
@@ -1603,7 +1416,7 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Golden parachutes rarely come up."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-115": {
     "tiers": {
@@ -1614,7 +1427,7 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Crown jewel defense is trivia."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-116": {
     "tiers": {
@@ -1625,7 +1438,7 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Leveraged recap as a defense is too niche."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-117": {
     "tiers": {
@@ -1636,7 +1449,7 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Stake building rules are too niche."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-63": {
     "tiers": {
@@ -1647,7 +1460,7 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Rarely asked in interviews today."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-151": {
     "tiers": {
@@ -1658,7 +1471,7 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Revlon duties are a legal topic rarely tested."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-118": {
     "tiers": {
@@ -1669,7 +1482,7 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Dual-class defense is too niche."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-152": {
     "tiers": {
@@ -1680,7 +1493,7 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Too specialized for interviews."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-98": {
     "tiers": {
@@ -1691,7 +1504,7 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Greenmail is historical trivia."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-119": {
     "tiers": {
@@ -1702,7 +1515,7 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Charter provisions are too niche."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-153": {
     "tiers": {
@@ -1713,7 +1526,7 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Hostile bid tactics are too niche."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-154": {
     "tiers": {
@@ -1724,31 +1537,9 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A legal question rarely asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-6": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "The separation toolkit for stressed parents and event-driven investors."
-  },
-  "MA-7": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Selling non-core assets is a standard restructuring lever."
-  },
-  "MA-38": {
     "tiers": {
       "Investment Banking": "sometimes",
       "Private Equity": "never",
@@ -1757,18 +1548,40 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Spin-off mechanics are fair game for banking and investing roles."
+    "why": "Divestiture vs spin vs carve-out; occasional."
   },
-  "MA-64": {
+  "MA-7": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Carve-out basics are fair game for banking and investing roles."
+    "why": "Distressed companies divest non-core assets for liquidity."
+  },
+  "MA-38": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "MA-64": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-120": {
     "tiers": {
@@ -1779,7 +1592,7 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Spin-off versus split-off is too niche."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-155": {
     "tiers": {
@@ -1790,18 +1603,18 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Tax-free spin rules are too specialized."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-65": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Spin versus sale is a fair separation judgment question."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-121": {
     "tiers": {
@@ -1812,7 +1625,7 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Tracking stock is rare today."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-122": {
     "tiers": {
@@ -1823,29 +1636,29 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "SEC filing details are too specialized."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-39": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
-      "Restructuring": "sometimes",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "The conglomerate discount drives separations."
+    "why": "Conglomerate discount underpins SOTP and breakup theses."
   },
   "MA-66": {
     "tiers": {
       "Investment Banking": "never",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "Stranded costs and TSAs matter in carve-outs."
+    "why": "Stranded costs/TSAs hit FP&A forecasts after divestitures."
   },
   "MA-156": {
     "tiers": {
@@ -1856,18 +1669,18 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Reverse Morris Trusts are too specialized."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-67": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Valuing a spin-off uses standalone comps and DCF."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-157": {
     "tiers": {
@@ -1878,29 +1691,29 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "The 20% threshold is a niche tax detail."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-123": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
-      "Restructuring": "sometimes",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "Discontinued operations accounting for a sold division."
+    "why": "Discontinued ops reporting affects FP&A forecasts and variance."
   },
   "MA-124": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
-      "Restructuring": "sometimes",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Tax leakage matters when weighing a divestiture."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-125": {
     "tiers": {
@@ -1911,105 +1724,105 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Carve-out buyers face standalone cost challenges."
+    "why": "Carve-out buys are common PE deals."
   },
   "MA-158": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A classic event-driven setup for investors."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-159": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
-      "Restructuring": "sometimes",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Debt allocation in spin-offs matters to creditors."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-177": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A natural follow-up once a candidate shows a deal is dilutive."
+    "why": "Fixing a dilutive deal; common follow-up."
   },
   "MA-178": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "A deal judgment question common in banking, PE and corporate development."
+    "why": "Evaluating a target; common open-ended question."
   },
   "MA-179": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "An occasional banking follow-up linking merger math to multiples."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-180": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
     },
-    "why": "A market-awareness question tying rates to deal financing and activity."
+    "why": "Rates and M&A; frequent market-awareness question."
   },
   "MA-181": {
     "tiers": {
       "Investment Banking": "usually",
       "Private Equity": "sometimes",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Paper merger math is a common banking technical test."
+    "why": "Paper merger model; common superday drill."
   },
   "MA-182": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A purchase accounting detail that matters when forecasting post-deal earnings."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "MA-183": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Asked in banking and corporate development, especially in global groups."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   }
 }

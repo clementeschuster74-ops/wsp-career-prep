@@ -1,0 +1,386 @@
+{
+  "sources": [
+    {
+      "id": "s1",
+      "url": "https://ibinterviewquestions.com/blog/walk-through-deal-you-followed-answer",
+      "title": "IBIQ: How to answer walk me through a deal you followed (search snippet; fetch 403)"
+    },
+    {
+      "id": "s2",
+      "url": "https://mergersandinquisitions.com/tell-me-about-a-recent-deal/",
+      "title": "Mergers & Inquisitions: Tell me about a recent deal (search snippet)"
+    },
+    {
+      "id": "s3",
+      "url": "https://www.wallstreetoasis.com/forum/investment-banking/interview-question-tell-me-about-a-recent-deal",
+      "title": "WSO forum: Tell me about a recent deal (snippet)"
+    },
+    {
+      "id": "s4",
+      "url": "https://www.wallstreetoasis.com/forum/investment-banking/interview-prep-deals",
+      "title": "WSO forum: Interview prep, deals (snippet)"
+    },
+    {
+      "id": "s5",
+      "url": "https://careers.rhsmith.umd.edu/blog/2026/02/02/investment-banking-interview-prep-2026-guide/",
+      "title": "UMD Smith careers: IB interview prep 2026 (same text on careers.canton.edu; counted once)"
+    },
+    {
+      "id": "s6",
+      "url": "https://www.scribd.com/document/444676614/Sample-interview-questions",
+      "title": "Scribd: sample IB interview notes (user upload, snippet)"
+    },
+    {
+      "id": "s7",
+      "url": "https://igotanoffer.com/blogs/finance/investment-banking-interview-sense-questions",
+      "title": "IGotAnOffer: IB business sense questions from Glassdoor reports (snippet; fetch 403)"
+    },
+    {
+      "id": "s8",
+      "url": "https://static.glassdoor.com.mx/Interview/JPMorganChase-Interview-E5224839-RVW102013219.htm",
+      "title": "Glassdoor: JPMorgan analyst interview reports (snippet)"
+    },
+    {
+      "id": "s9",
+      "url": "https://www.glassdoor.it/Colloquio/Deutsche-Bank-Colloquio-E3150-RVW17180001.htm",
+      "title": "Glassdoor: Deutsche Bank interview report (snippet)"
+    },
+    {
+      "id": "s10",
+      "url": "https://ibinterviewquestions.com/guides/fig-investment-banking/questions",
+      "title": "IBIQ: FIG investment banking guide questions (snippet)"
+    },
+    {
+      "id": "s11",
+      "url": "https://ibinterviewquestions.com/blog/how-to-value-a-bank-fig-valuation",
+      "title": "IBIQ: How to value a bank (snippet)"
+    },
+    {
+      "id": "s12",
+      "url": "https://www.superdayai.com/groups/fig",
+      "title": "SuperDay AI: FIG interview questions (snippet)"
+    },
+    {
+      "id": "s13",
+      "url": "https://www.wallstreetoasis.com/forum/investment-banking/valuation-question-for-fig-bankers",
+      "title": "WSO forum: FIG technicals threads (snippet)"
+    },
+    {
+      "id": "s14",
+      "url": "https://ibinterviewquestions.com/guides/restructuring-investment-banking/rx-technical-question-bank-dip-fulcrum-lmts-valuation",
+      "title": "IBIQ: Restructuring guide and question bank (snippet)"
+    },
+    {
+      "id": "s15",
+      "url": "https://www.superdayai.com/groups/restructuring",
+      "title": "SuperDay AI: Restructuring interview questions (snippet)"
+    },
+    {
+      "id": "s16",
+      "url": "https://bpb-us-w2.wpmucdn.com/voices.uchicago.edu/dist/8/3622/files/2025/09/Restructuring-Guide-_-Questions-and-Answers.pdf",
+      "title": "UChicago: Restructuring guide Q&A PDF (snippet)"
+    },
+    {
+      "id": "s17",
+      "url": "https://www.wallstreetoasis.com/forum/investment-banking/restructuring-interview-1st-analyst",
+      "title": "WSO forum: Restructuring interview, 1st analyst (snippet)"
+    },
+    {
+      "id": "s18",
+      "url": "https://ibinterviewquestions.com/guides/real-estate-investment-banking/ffo-vs-affo-how-to-explain-compare",
+      "title": "IBIQ: Real estate IB, FFO vs AFFO, NAV, cap rates (snippet)"
+    },
+    {
+      "id": "s19",
+      "url": "https://www.wallstreetoasis.com/forum/real-estate/typical-reib-interview-questions",
+      "title": "WSO forum: Typical REIB interview questions (snippet)"
+    },
+    {
+      "id": "s20",
+      "url": "https://ibinterviewquestions.com/guides/energy-investment-banking/energy-specific-technical-questions",
+      "title": "IBIQ: Energy IB technical questions, NAV, EBITDAX, reserves (snippet)"
+    },
+    {
+      "id": "s21",
+      "url": "https://www.wallstreetoasis.com/forum/investment-banking/og-ep-interview-questions",
+      "title": "WSO forum: O&G (E&P) interview questions (snippet)"
+    },
+    {
+      "id": "s22",
+      "url": "https://ibinterviewquestions.com/guides/tmt-investment-banking/arr-mrr-recurring-revenue-metrics",
+      "title": "IBIQ: TMT guide, ARR and SaaS metrics (snippet)"
+    },
+    {
+      "id": "s23",
+      "url": "https://www.wallstreetoasis.com/forum/investment-banking/technology-investment-banking-interview-prep-advice",
+      "title": "WSO forum: Technology IB interview prep advice (snippet)"
+    },
+    {
+      "id": "s24",
+      "url": "https://ibinterviewquestions.com/guides/healthcare-investment-banking/why-healthcare-valuation-is-different",
+      "title": "IBIQ: Healthcare IB valuation guide (snippet)"
+    },
+    {
+      "id": "s25",
+      "url": "https://www.wallstreetoasis.com/forum/investment-banking/healthcare-ib-interview-questions",
+      "title": "WSO forum: Healthcare IB interview questions (snippet)"
+    },
+    {
+      "id": "s26",
+      "url": "https://www.wallstreetoasis.com/forum/real-estate/re-pe-technical-interview-questions",
+      "title": "WSO forum: RE PE technical interview questions (snippet)"
+    },
+    {
+      "id": "s27",
+      "url": "https://joinleland.com/library/a/real-estate-private-equity-interview",
+      "title": "Leland: Real estate private equity interview guide (snippet)"
+    },
+    {
+      "id": "s28",
+      "url": "https://www.wallstreetoasis.com/forum/investment-banking/consumer-retail-healthcare-what-are-the-multiples",
+      "title": "WSO forum: Consumer retail multiples and metrics (snippet)"
+    },
+    {
+      "id": "s29",
+      "url": "https://ibinterviewquestions.com/guides/valuation-investment-banking/retail-consumer-valuation-ebitdar-unit-economics",
+      "title": "IBIQ: Retail valuation, EBITDAR and unit economics (snippet)"
+    },
+    {
+      "id": "s30",
+      "url": "https://ibinterviewquestions.com/guides/industrials-investment-banking/how-cyclicality-flows-through-industrial-financials",
+      "title": "IBIQ: Industrials cyclicality guide (snippet)"
+    },
+    {
+      "id": "s31",
+      "url": "https://resumegeni.com/blog/private-equity-analyst-interview-questions",
+      "title": "ResumeGeni: PE analyst interview questions (snippet)"
+    },
+    {
+      "id": "s32",
+      "url": "https://prospectrockpartners.com/top-25-private-equity-interview-questions/",
+      "title": "Prospect Rock: Top 25 PE interview questions (snippet)"
+    },
+    {
+      "id": "s33",
+      "url": "https://www.transacted.io/what-makes-a-good-lbo-candidate",
+      "title": "Transacted: What makes a good LBO candidate (snippet)"
+    },
+    {
+      "id": "s34",
+      "url": "https://www.intervyo.co.uk/interview-questions/private-equity-interview-questions",
+      "title": "Intervyo: PE interview questions (snippet)"
+    },
+    {
+      "id": "s35",
+      "url": "https://www.finbound.org/blog/equity-research-interview-questions-guide",
+      "title": "Finbound: Equity research interview questions (snippet)"
+    },
+    {
+      "id": "s36",
+      "url": "https://www.wallstreetoasis.com/forums/equity-research-interview-questions-stock-pitch",
+      "title": "WSO forum: ER interview questions and stock pitch (snippet)"
+    },
+    {
+      "id": "s37",
+      "url": "https://www.wallstreetoasis.com/forum/investment-banking/interview-question-what-two-companies-should-merge",
+      "title": "WSO forum: What two companies should merge (snippet)"
+    },
+    {
+      "id": "s38",
+      "url": "https://ibinterviewquestions.com/guides/valuation-investment-banking/strategic-buyers-vs-financial-buyers-multiple-impact",
+      "title": "IBIQ: Strategic vs financial buyers (snippet)"
+    },
+    {
+      "id": "s39",
+      "url": "https://startup.jobs/interview-questions/fpa-lead",
+      "title": "startup.jobs: FP&A lead interview questions (snippet)"
+    },
+    {
+      "id": "s40",
+      "url": "https://eduyush.com/blogs/interview-questions/fpa-interview-questions",
+      "title": "Eduyush: FP&A interview questions guide (snippet)"
+    },
+    {
+      "id": "s41",
+      "url": "https://dataford.io/questions/walk-me-through-the-key-drivers-of-weees-unit-economics-in-a-distribution-heavy-model",
+      "title": "Dataford: FP&A unit economics drivers question (snippet)"
+    },
+    {
+      "id": "s42",
+      "url": "https://vault.com/blogs/interviewing/33-interview-questions-wall-street-banks-are-asking-now",
+      "title": "Vault: 33 questions banks are asking (industry category; 2017, snippet)"
+    },
+    {
+      "id": "s43",
+      "url": "https://ibinterviewquestions.com/blog/stock-pitch-ib-interviews-guide",
+      "title": "IBIQ: Stock pitch in IB interviews (snippet)"
+    },
+    {
+      "id": "s44",
+      "url": "https://www.superdayai.com/groups/healthcare",
+      "title": "SuperDay AI: Healthcare interview questions (snippet)"
+    },
+    {
+      "id": "s45",
+      "url": "https://ibinterviewquestions.com/guides/healthcare-investment-banking/healthcare-sub-sector-map",
+      "title": "IBIQ: Healthcare sub-sector map (snippet)"
+    },
+    {
+      "id": "s46",
+      "url": "https://www.superdayai.com/banks/ducera-partners/interview-questions",
+      "title": "SuperDay AI: Ducera Partners RX interview questions (snippet)"
+    },
+    {
+      "id": "s47",
+      "url": "https://interview.norahq.com/interview-guides/private-equity-analyst-interview-questions-guide-2026",
+      "title": "NoraHQ: PE analyst interview guide 2026 (snippet)"
+    },
+    {
+      "id": "s48",
+      "url": "https://rolecatcher.com/en/interviews/careers/professionals/business-administrators/finance-professionals/financial-analysts/mergers-and-acquisitions-analyst",
+      "title": "RoleCatcher: M&A analyst interview guide (snippet)"
+    },
+    {
+      "id": "s49",
+      "url": "https://www.wallstreetoasis.com/forum/real-estate/real-estate-interview-questions-master-thread",
+      "title": "WSO forum: Real estate interview questions master thread (snippet)"
+    }
+  ],
+  "matches": {
+    "IND-21": ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s8", "s9"],
+    "IND-22": ["s1", "s3", "s4", "s6"],
+    "IND-53": ["s1", "s2"],
+    "IND-86": ["s3", "s4"],
+    "IND-84": ["s3", "s7"],
+    "IND-74": ["s3", "s7"],
+    "IND-87": ["s4", "s5", "s6"],
+    "IND-15": ["s1", "s7"],
+    "IND-14": ["s6", "s38"],
+    "IND-20": ["s38"],
+    "IND-19": ["s37", "s43"],
+    "IND-112": ["s48"],
+    "IND-29": ["s31", "s32", "s33", "s34", "s47"],
+    "IND-46": ["s31", "s32", "s34", "s47"],
+    "IND-49": ["s31", "s32"],
+    "IND-18": ["s31", "s32"],
+    "IND-17": ["s31", "s32", "s35", "s36"],
+    "IND-79": ["s32"],
+    "IND-47": ["s32"],
+    "IND-113": ["s31"],
+    "IND-16": ["s35", "s39", "s40"],
+    "IND-48": ["s39", "s40", "s41"],
+    "IND-153": ["s41"],
+    "IND-3": ["s10", "s11", "s12", "s13"],
+    "IND-4": ["s10", "s11", "s12", "s13"],
+    "IND-90": ["s10", "s11"],
+    "IND-123": ["s11", "s12"],
+    "IND-5": ["s11", "s12"],
+    "IND-59": ["s12"],
+    "IND-60": ["s11"],
+    "IND-8": ["s14", "s15", "s16", "s17"],
+    "IND-65": ["s14", "s15", "s16"],
+    "IND-91": ["s14", "s15", "s16", "s17"],
+    "IND-38": ["s14", "s15"],
+    "IND-66": ["s14", "s17"],
+    "IND-134": ["s14"],
+    "IND-135": ["s14"],
+    "IND-92": ["s14", "s17"],
+    "IND-104": ["s46"],
+    "IND-9": ["s18", "s19"],
+    "IND-26": ["s18", "s19"],
+    "IND-27": ["s18"],
+    "IND-176": ["s18"],
+    "IND-177": ["s18"],
+    "IND-10": ["s18", "s26", "s27", "s49"],
+    "IND-40": ["s18", "s26"],
+    "IND-93": ["s26", "s27"],
+    "IND-42": ["s26", "s27"],
+    "IND-70": ["s26"],
+    "IND-141": ["s26", "s27"],
+    "IND-94": ["s27"],
+    "IND-69": ["s27"],
+    "IND-28": ["s20", "s21"],
+    "IND-44": ["s20", "s21"],
+    "IND-73": ["s20"],
+    "IND-183": ["s20"],
+    "IND-181": ["s20"],
+    "IND-111": ["s20"],
+    "IND-12": ["s20"],
+    "IND-1": ["s22", "s23"],
+    "IND-55": ["s22", "s23"],
+    "IND-2": ["s22", "s23"],
+    "IND-33": ["s22"],
+    "IND-24": ["s22"],
+    "IND-98": ["s22"],
+    "IND-57": ["s39"],
+    "IND-63": ["s24"],
+    "IND-25": ["s24", "s25", "s44"],
+    "IND-172": ["s24", "s25"],
+    "IND-34": ["s45"],
+    "IND-127": ["s24"],
+    "IND-6": ["s28"],
+    "IND-64": ["s28"],
+    "IND-130": ["s28", "s29"],
+    "IND-174": ["s28", "s29"],
+    "IND-43": ["s30"],
+    "IND-71": ["s30"],
+    "IND-72": ["s30"]
+  },
+  "unmatched": [
+    {
+      "question": "Walk me through the Chapter 11 process, including the automatic stay",
+      "sources": ["s14", "s15"],
+      "note": "Cited as the most common RX technical; our bank only covers Ch 7 vs Ch 11 and pieces."
+    },
+    {
+      "question": "What are liability management transactions such as uptiers and drop-downs?",
+      "sources": ["s14"],
+      "note": "Mentioned in debt answers but not asked as a question."
+    },
+    {
+      "question": "What is PV-10 and how does it differ from a full NAV?",
+      "sources": ["s20"],
+      "note": "Energy group staple; not in bank."
+    },
+    {
+      "question": "Walk me through an ARR bridge (new, expansion, churn)",
+      "sources": ["s22", "s39"],
+      "note": "Appears in a modeling answer only."
+    },
+    {
+      "question": "Where are we in the credit cycle, and which sectors will produce restructurings?",
+      "sources": ["s14", "s46"],
+      "note": "RX market-awareness question; not in bank."
+    },
+    {
+      "question": "What is a trend or recent development in the sector you are interviewing for?",
+      "sources": ["s7", "s8", "s42"],
+      "note": "Group-fit market-awareness question; not in industry bank."
+    },
+    {
+      "question": "How do CVRs and earnouts bridge valuation gaps in healthcare and biotech deals?",
+      "sources": ["s24"],
+      "note": "Earnouts exist in M&A bank; CVRs absent."
+    },
+    {
+      "question": "Two identical buildings next door: should they have the same cap rate and value?",
+      "sources": ["s26"],
+      "note": "REPE intuition question; not in bank."
+    },
+    {
+      "question": "Recovery waterfall and fulcrum identification with numbers",
+      "sources": ["s14", "s15"],
+      "note": "Covered in cm-debt / ev-capital-structure banks, not here."
+    },
+    {
+      "question": "Pitch me a stock",
+      "sources": ["s35", "s36", "s43"],
+      "note": "Covered in cm-hedge-funds bank, not here."
+    },
+    {
+      "question": "What makes a good LBO candidate?",
+      "sources": ["s31", "s32", "s33"],
+      "note": "Also in lbo-investing bank; overlaps IND-29."
+    }
+  ]
+}

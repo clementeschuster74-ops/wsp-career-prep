@@ -16,7 +16,7 @@ test('an unfinished mock setup is kept while elsewhere, and comes back when setu
   await user.click(await screen.findByRole('button', { name: /Technical-heavy/ }))
   const draft = screen.getByRole('textbox', { name: 'Message the coordinator' })
   await user.type(draft, 'Keep this while checking progress')
-  await user.click(screen.getByRole('button', { name: 'Progress' }))
+  await user.click(screen.getByRole('button', { name: 'Home' }))
   await screen.findByRole('heading', { name: /^Welcome/ })
   // The hidden setup ignores its number-key shortcuts
   await user.keyboard('2')

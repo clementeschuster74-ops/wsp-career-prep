@@ -1,4 +1,6 @@
 import { CHAPTER_SHORT, chaptersFor, type Chapter, type Role } from '@/data/curriculum'
+import { PASS } from '@/data/behavioral'
+import { bandOf } from '@/data/questionMeta'
 import { BEHAVIORAL, DEFAULT_SETUP, MAX_COUNT, type MockSetup, type Source } from '@/data/mock'
 import { catalogFor } from '@/data/mockCatalog'
 import { lastScore, type DrillRecord } from '@/data/progress'
@@ -27,8 +29,7 @@ export const timeOf = (s: MockSetup) =>
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`
 
-// The technical topics the student has done worst on lately (average last score under 6), worst
-// first.
+// The technical topics the student has done worst on lately (Shaky on average), worst first.
 function weakestTopics(role: Role, drills: Record<string, DrillRecord>): Chapter[] {
   return chaptersFor(role)
     .filter((c) => c !== BEHAVIORAL)
@@ -38,7 +39,7 @@ function weakestTopics(role: Role, drills: Record<string, DrillRecord>): Chapter
         .filter((n): n is number => n !== undefined)
       return { c, avg: scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 10 }
     })
-    .filter((t) => t.avg < 6)
+    .filter((t) => bandOf(t.avg) === 'shaky')
     .sort((a, b) => a.avg - b.avg)
     .slice(0, 2)
     .map((t) => t.c)
@@ -52,13 +53,14 @@ function forYou(
   const out: Suggestion[] = []
   const weak = count('needs-work')
   if (weak > 0) {
-    const k = Math.min(weak, 8)
+    // Never fewer than a mock needs to pass (PASS.min): a short list is topped up from the role's.
+    const k = Math.max(PASS.min, Math.min(weak, 8))
     out.push({
       id: 'needs-work',
       title: 'Strengthen your weak areas',
       time: timeOf({ ...DEFAULT_SETUP, count: k }),
-      detail: 'Built around the topics where you’ve struggled most recently.',
-      note: `You have ${plural(weak, 'question you scored under 6 or that tests a weak spot', 'questions you scored under 6 or that test your weak spots')}. ${weak > k ? `I’ll pick ${k} of them.` : 'I’ll ask all of them.'}`,
+      detail: 'Built around your Shaky questions and the topics you’ve done worst on.',
+      note: `You have ${plural(weak, 'Shaky question or one that tests a weak spot', 'Shaky questions or ones that test your weak spots')}. ${weak > k ? `I’ll pick ${k} of them.` : 'I’ll ask all of them.'}`,
       setup: { ...DEFAULT_SETUP, source: 'needs-work', count: k },
       group: 'for-you',
     })
@@ -70,7 +72,7 @@ function forYou(
       id: 'tune-up',
       title: `${topics.map((t) => CHAPTER_SHORT[t]).join(' & ')} tune-up`,
       time: timeOf(setup),
-      detail: 'Recommended based on your recent drill performance.',
+      detail: `Your recent answers in ${topics.length > 1 ? 'these topics' : 'this topic'} are Shaky.`,
       setup,
       group: 'for-you',
     })
@@ -80,8 +82,8 @@ function forYou(
     const setup = {
       ...DEFAULT_SETUP,
       source: 'starred' as const,
-      count: Math.min(starred, MAX_COUNT),
-      whole: true,
+      count: Math.max(PASS.min, Math.min(starred, MAX_COUNT)),
+      whole: starred >= PASS.min,
     }
     out.push({
       id: 'starred',
@@ -96,9 +98,10 @@ function forYou(
       group: 'for-you',
     })
   }
-  // Nothing to work on yet: start with what matters most for the role.
+  // Nothing to work on yet: start with what matters most for the role, with enough questions for
+  // the mock to count as passed (PASS.min).
   const untried = count('not-tried')
-  if (!weak && !topics.length && untried > 0) {
+  if (!weak && !topics.length && untried >= PASS.min) {
     const k = Math.min(untried, 8)
     out.push({
       id: 'not-tried',
@@ -126,5 +129,9 @@ export function suggestionsFor(
     setup: { ...DEFAULT_SETUP, ...c.setup },
     group: c.more ? ('more' as const) : ('popular' as const),
   }))
-  return [...forYou(role, count, drills), ...catalog]
+  // Each remembers the card it came from, for the card's last result
+  return [...forYou(role, count, drills), ...catalog].map((x) => ({
+    ...x,
+    setup: { ...x.setup, from: x.id },
+  }))
 }

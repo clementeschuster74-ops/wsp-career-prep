@@ -1,16 +1,15 @@
 import {
   ArrowLeft,
   ArrowRight,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Eye,
   EyeOff,
-  FileText,
   Flag,
   Keyboard,
   ListOrdered,
   ListPlus,
-  MessagesSquare,
   NotebookPen,
   PenLine,
   SlidersHorizontal,
@@ -38,17 +37,22 @@ import {
   recordReveal,
   setNote,
   toggleStar,
+  scoreBandOf,
   toggleTag,
   useProgress,
+  type DrillRecord,
   type MyQuestion,
 } from '@/data/progress'
-import { TAGS } from '@/data/questionMeta'
+import { SCORE_BANDS, TAGS, bandLabel, bandOf, type ScoreBand } from '@/data/questionMeta'
+import { outOf10 } from '@/data/drill'
 import { DIFFICULTIES, numberOf, type Question } from '@/data/questions'
+import { BEHAVIORAL } from '@/data/mock'
 import { findLesson } from '@/data/sessions'
 import { openCoach } from '@/lib/coachBridge'
 import { useDismiss } from '@/lib/dismiss'
 import { loadDrillMode, type DrillMode } from '@/lib/drillMode'
-import { exit, play } from '@/lib/motion'
+import { runSummary, type Run } from '@/lib/run'
+import { exit, play, reducedMotion } from '@/lib/motion'
 import { cn, normalize } from '@/lib/utils'
 import { ActionMenu } from '@/components/shared/ActionMenu'
 import { DialogCard, Modal } from '@/components/shared/Modal'
@@ -56,7 +60,15 @@ import { brandButton, quietButton } from '@/components/shared/buttons'
 import { AnswerText } from './AnswerText'
 import { CoachMark } from '@/components/shared/CoachMark'
 import { DrillPanel } from './DrillPanel'
-import { DifficultyIcon, StarIcon, TAG_UI, ToggleChip, Tooltip, Wordings } from './MetaIcons'
+import {
+  DifficultyIcon,
+  ScoreDot,
+  SilverDefs,
+  StarIcon,
+  TAG_UI,
+  Tooltip,
+  Wordings,
+} from './MetaIcons'
 import { KeyPointList } from './KeyPoints'
 import { ReportDialog } from './ReportProblem'
 import { MyQuestionDialog } from './MyQuestionDialog'
@@ -80,25 +92,8 @@ export type Browsing = {
 // the session ("Study the concepts").
 const SHOW_SESSIONS = false
 
-export function QuestionDetail({
-  autoDrill = false,
-  list,
-  index,
-  browsing,
-  topic,
-  listFor,
-  onSwitch,
-  onShowAll,
-  chapterOf,
-  onGo,
-  onBack,
-  onTopic,
-  onOpenLesson,
-}: {
-  // Open with the Coach's drill already started (a ?drill=1 link from Progress or a study plan).
-  autoDrill?: boolean
-  list: Question[]
-  index: number
+// The Question Bank's list around the question: its filters and Contents, a way back to the list.
+export type Bank = {
   browsing: Browsing
   // The topic being browsed (or "My questions"), the same filters applied to any topic, and a way
   // to open a question from another topic (which then becomes the list being browsed).
@@ -107,15 +102,60 @@ export function QuestionDetail({
   onSwitch: (topic: Chapter, question: Question) => void
   // Drops the filters but stays on this question; absent when nothing is filtered.
   onShowAll?: () => void
-  chapterOf: (q: Question) => string
-  onGo: (index: number) => void
   onBack: () => void
   // All questions in the open question's topic, from the breadcrumb.
   onTopic: () => void
+}
+
+// A sealed drill has none of that: the question is limited to its set (`list`, in the order it
+// started in), named here, with Back to where it was opened and a Finish after the last question.
+export type Sealed = {
+  name: string
+  // Where Back and Finish return to ("Drills", "Progress")
+  back: string
+  run: Run
+  onBack: () => void
+  onFinish: () => void
+}
+
+// The parts of a revealed answer that open in place. Which are open is kept on this device and
+// carries from question to question; one not chosen yet falls back to its default (isOpen).
+type Part = 'full' | 'framework' | 'past'
+type OpenParts = Partial<Record<Part, boolean>>
+const OPEN_KEY = 'answerOpen'
+const savedOpen = (): OpenParts => {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(OPEN_KEY) ?? '{}')
+    return saved && typeof saved === 'object' ? (saved as OpenParts) : {}
+  } catch {
+    return {}
+  }
+}
+
+export function QuestionDetail({
+  autoDrill = false,
+  list,
+  index,
+  bank,
+  sealed,
+  chapterOf,
+  onGo,
+  onOpenLesson,
+}: {
+  // Open with the Coach's drill already started (a ?drill=1 link from Progress or a study plan).
+  autoDrill?: boolean
+  list: Question[]
+  index: number
+  bank?: Bank
+  sealed?: Sealed
+  chapterOf: (q: Question) => string
+  onGo: (index: number) => void
   onOpenLesson: (lessonId: string, from?: string) => void
 }) {
   const progress = useProgress()
   const x = list[index]
+  // Behavioral answers are coaching on how to build your own, not an answer to give.
+  const coaching = chapterOf(x) === BEHAVIORAL
   const starred = !!progress.starred[x.id]
   // Every study session that covers this question, the main one first.
   const sessions = [...new Set([x.lesson, ...(x.lessons ?? [])])].flatMap((id) => {
@@ -133,15 +173,26 @@ export function QuestionDetail({
   const [shownFor, setShownFor] = useState<string | null>(null)
   const revealed = shownFor === x.id
   const answerId = useId()
-  // Revealed, the key points show and the card fits on screen; the full answer and the other
-  // wordings open on request, each for the question on screen.
-  const [fullFor, setFullFor] = useState<string | null>(null)
-  const [waysFor, setWaysFor] = useState<string | null>(null)
-  const full = fullFor === x.id
-  const ways = waysFor === x.id
-  const fullId = useId()
-  // The student's private note, written from the … menu; shown with the answer.
+  // How the latest drill went, and every saved attempt (the last six), newest first.
+  const lastDrill = progress.drills[x.id]
+  const band = scoreBandOf(lastDrill)
+  const attempts = [...(lastDrill?.attempts ?? [])].filter((a) => a.points.length).reverse()
+  // The student's private note, written from the … menu; the Note chip in the top row opens it.
   const note = progress.notes[x.id] ?? ''
+  // Revealed, the answer is one column: the key points and tip, then the full answer, the
+  // framework and past attempts, each open or closed on its own. With no key points the full
+  // answer starts open, so a reveal never shows nothing.
+  const [opened, setOpened] = useState(savedOpen)
+  const isOpen = (part: Part) => opened[part] ?? (part === 'full' && !x.keyPoints?.length)
+  const togglePart = (part: Part) => {
+    const next = { ...opened, [part]: !isOpen(part) }
+    setOpened(next)
+    try {
+      localStorage.setItem(OPEN_KEY, JSON.stringify(next))
+    } catch {
+      // Storage can be blocked; the choice then lasts while the page is open.
+    }
+  }
   const own = !!progress.mine[x.id]
   const answerRef = useRef<HTMLDivElement>(null)
   const answerToggleRef = useRef<HTMLButtonElement>(null)
@@ -182,7 +233,13 @@ export function QuestionDetail({
   }
   const tag = progress.tags[x.id]
   const [contentsOpen, setContentsOpen] = useState(false)
-  const wordingsId = useId()
+  const [finishing, setFinishing] = useState(false)
+  const [noting, setNoting] = useState(false)
+  // Opened from the Note chip and the note deleted, the chip is gone: focus goes back to the question
+  useEffect(() => {
+    if (!noting && document.activeElement === document.body)
+      titleRef.current?.focus({ preventScroll: true })
+  }, [noting])
   const prev = index > 0 ? list[index - 1] : undefined
   const next = index < list.length - 1 ? list[index + 1] : undefined
 
@@ -208,13 +265,20 @@ export function QuestionDetail({
   // Ignored while typing, in menus, and inside the Coach's panel (which handles its own Escape).
   const onKeyDown = useEffectEvent((e: KeyboardEvent) => {
     const el = e.target as HTMLElement
+    // Handled already (arrows moving along a tab row)
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return
     if (el.closest('input, textarea, select, [contenteditable], dialog, [role="menu"]')) return
     if (e.key === 'Escape') {
       if (drilling && !document.querySelector('.question-main :is([role="menu"], .wsp-popover)'))
         endDrill()
     } else if (e.key === 'ArrowLeft' && prev) onGo(index - 1)
     else if (e.key === 'ArrowRight' && next) onGo(index + 1)
-    else if ((e.key === ' ' || e.key === 'Enter') && !el.closest('button, a, summary')) {
+    else if (
+      (e.key === ' ' || e.key === 'Enter') &&
+      !el.closest(
+        'button, a, summary, input, textarea, select, [role="tab"], [role="switch"], [role="menuitem"], [contenteditable]',
+      )
+    ) {
       e.preventDefault()
       setRevealed(!revealed)
     }
@@ -233,55 +297,79 @@ export function QuestionDetail({
   const markButton = 'flex size-11 items-center justify-center rounded-full transition-colors'
   return (
     <div className="question-detail mx-auto" data-coach={drilling || undefined}>
-      <div className="question-main mx-auto flex min-h-screen w-full min-w-0 flex-col">
+      <div className="question-main mx-auto flex w-full min-w-0 flex-col">
         <div className="flex min-h-14 items-center gap-1 py-1.5">
           <button
             type="button"
-            onClick={onBack}
-            aria-label="Back to Questions"
+            onClick={sealed ? sealed.onBack : bank?.onBack}
+            aria-label={`Back to ${sealed ? sealed.back : 'Questions'}`}
             className="-ml-1.5 flex h-11 shrink-0 items-center gap-1.5 rounded-[10px] pr-3 pl-1.5 text-[13.5px] font-medium text-muted transition-colors hover:bg-row hover:text-ink-strong"
           >
             <ChevronLeft aria-hidden="true" className="size-4" strokeWidth={2} />
-            Questions
+            {sealed ? sealed.back : 'Questions'}
           </button>
-          <span className="flex-1" />
-          {/* Which list this is, and its filters, folded into one button */}
-          <FiltersMenu browsing={browsing} position={position} onShowAll={onShowAll} />
-          <button
-            type="button"
-            onClick={() => setContentsOpen(true)}
-            className="-mr-3 flex h-11 items-center gap-2 rounded-[10px] px-3 text-[13.5px] text-ink transition-colors hover:bg-row hover:text-ink-strong max-sm:min-w-11 max-sm:justify-center"
-          >
-            <ListOrdered aria-hidden="true" className="size-4" strokeWidth={2} />
-            <span className="max-sm:sr-only">Contents</span>
-          </button>
+          {sealed ? (
+            <p className="min-w-0 flex-1 truncate text-right text-[13.5px] font-medium text-ink-strong tabular-nums">
+              {sealed.name} · {position}
+            </p>
+          ) : (
+            <span className="flex-1" />
+          )}
+          {bank && (
+            <>
+              {/* Which list this is, and its filters, folded into one button */}
+              <FiltersMenu
+                browsing={bank.browsing}
+                position={position}
+                onShowAll={bank.onShowAll}
+              />
+              <button
+                type="button"
+                onClick={() => setContentsOpen(true)}
+                className="-mr-3 flex h-11 items-center gap-2 rounded-[10px] px-3 text-[13.5px] text-ink transition-colors hover:bg-row hover:text-ink-strong max-sm:min-w-11 max-sm:justify-center"
+              >
+                <ListOrdered aria-hidden="true" className="size-4" strokeWidth={2} />
+                <span className="max-sm:sr-only">Contents</span>
+              </button>
+            </>
+          )}
         </div>
 
-        {/* The card reads top to bottom: where it sits, the question, the answer once revealed,
-              the student's actions, then the way through the list. Revealing closes up the space around
-              the question, so the card fits on screen. */}
+        {/* One fixed frame, the same size and place for every question and in every state: where it
+              sits and how the last drill went at the top; the student's actions and the way
+              through the list pinned at the bottom; between them the question, then once revealed
+              the answer, scrolling in place. Nothing here changes the card's size or position. */}
         <article
           aria-labelledby={titleId}
           className="question-card min-w-0 rounded-2xl border border-card-border bg-surface"
         >
-          <div className="flex min-h-11 flex-wrap items-center gap-x-4 text-[13px] text-muted">
-            <nav aria-label="Breadcrumb" className="max-w-full min-w-0">
+          {/* One line whatever the question: the section gives way first, then the topic */}
+          <div className="flex min-h-11 shrink-0 items-center gap-x-4 text-[13px] text-muted max-sm:gap-x-3">
+            <nav aria-label="Breadcrumb" className="min-w-0">
               <ol className="flex min-w-0 items-center gap-2">
-                <li className="shrink-0">
-                  <button
-                    type="button"
-                    onClick={onTopic}
-                    className="flex min-h-11 items-center underline-offset-2 hover:text-ink-strong hover:underline"
-                  >
-                    {chapterOf(x)}
-                  </button>
+                <li className="min-w-0 truncate max-sm:min-w-11">
+                  {bank ? (
+                    <button
+                      type="button"
+                      onClick={bank.onTopic}
+                      className="flex min-h-11 max-w-full items-center underline-offset-2 hover:text-ink-strong hover:underline"
+                    >
+                      {/* (a button's own text doesn't take an ellipsis) */}
+                      <span className="truncate">{chapterOf(x)}</span>
+                    </button>
+                  ) : (
+                    chapterOf(x)
+                  )}
                 </li>
                 {section && (
                   <>
-                    <li aria-hidden="true" className="text-icon-faint">
+                    <li aria-hidden="true" className="text-icon-faint max-[480px]:hidden">
                       /
                     </li>
-                    <li className="min-w-0 truncate" title={section}>
+                    <li
+                      className="min-w-0 shrink-[999] truncate max-[480px]:hidden"
+                      title={section}
+                    >
                       {section}
                     </li>
                   </>
@@ -296,82 +384,84 @@ export function QuestionDetail({
             </nav>
             <span className="flex min-h-11 shrink-0 items-center gap-1.5">
               <DifficultyIcon level={x.difficulty} />
-              {difficulty}
+              {/* Beside a last-drill chip, phones keep only the bars, so the number still fits */}
+              <span className={cn(band !== 'none' && 'max-sm:sr-only')}>{difficulty}</span>
             </span>
-            <Shortcuts />
+            {/* How the last drill went: a chip in the row, so it never adds a line */}
+            {band !== 'none' && <LastDrill band={band} record={lastDrill} />}
+            {/* Right-aligned, in a slot of its own so the row doesn't shift when a note exists */}
+            <div className="ml-auto flex shrink-0 items-center">
+              {/* (on phones only once there is one: that room goes to the breadcrumb) */}
+              <div className={cn('flex w-11 justify-end sm:w-[4.75rem]', !note && 'max-sm:w-0')}>
+                {note && <NoteChip note={note} onOpen={() => setNoting(true)} />}
+              </div>
+              <Shortcuts />
+            </div>
           </div>
 
-          <div className="question-stage" data-revealed={revealed || undefined}>
-            <h1
-              ref={titleRef}
-              id={titleId}
-              tabIndex={-1}
-              className="question-title mx-auto max-w-[620px] text-center font-semibold text-ink-strong"
+          {/* What varies scrolls here, fading at its edges; the rest of the card never moves */}
+          <div className="question-body">
+            <div className="question-stage" data-revealed={revealed || undefined}>
+              <h1
+                ref={titleRef}
+                id={titleId}
+                tabIndex={-1}
+                className="question-title mx-auto max-w-[620px] text-center font-semibold text-ink-strong"
+              >
+                {x.q}
+              </h1>
+              {x.variants && x.variants.length > 0 && (
+                <OtherWordings key={x.id} variants={x.variants} />
+              )}
+            </div>
+
+            <div
+              ref={answerRef}
+              id={answerId}
+              className="answer-reveal"
+              data-open={revealed}
+              aria-hidden={!revealed}
+              inert={!revealed}
             >
-              {x.q}
-            </h1>
-          </div>
-
-          <div
-            ref={answerRef}
-            id={answerId}
-            className="answer-reveal"
-            data-open={revealed}
-            aria-hidden={!revealed}
-            inert={!revealed}
-          >
-            <div className="answer-reveal-body">
-              <div className="border-t border-card-border py-6">
-                {x.keyPoints && x.keyPoints.length > 0 && <KeyPoints points={x.keyPoints} />}
-                {note && (
-                  <section aria-label="Your note" className="mt-5 max-w-[66ch]">
-                    <h2 className="question-card-label">Your note</h2>
-                    <p className="mt-2 text-[15px] leading-relaxed whitespace-pre-line text-ink">
-                      {note}
-                    </p>
-                  </section>
-                )}
-                <div className="mt-5 flex flex-wrap gap-2">
-                  <ToggleChip
-                    icon={FileText}
-                    label="Full answer"
-                    open={full}
-                    onToggle={() => setFullFor(full ? null : x.id)}
-                    controls={fullId}
-                  />
-                  {x.variants && x.variants.length > 0 && (
-                    <ToggleChip
-                      icon={MessagesSquare}
-                      label={`${x.variants.length + 1} wordings`}
-                      open={ways}
-                      onToggle={() => setWaysFor(ways ? null : x.id)}
-                      controls={wordingsId}
-                    />
-                  )}
+              {/* (6px of room each side, taken back by the margin, for the rows' focus rings: this
+                  wrapper clips what overflows it) */}
+              <div className="answer-reveal-body -mx-1.5 px-1.5">
+                <div className="border-t border-card-border pt-5 pb-6">
+                  {x.keyPoints && x.keyPoints.length > 0 && <KeyPoints points={x.keyPoints} />}
+                  {x.coachTip && <CoachTip tip={x.coachTip} />}
+                  <div className="mt-5 max-w-[66ch] divide-y divide-card-border border-y border-card-border first:mt-0 first:border-t-0">
+                    <Disclosure
+                      label={coaching ? 'How to answer' : 'Full answer'}
+                      open={isOpen('full')}
+                      onToggle={() => togglePart('full')}
+                    >
+                      <section aria-label={coaching ? 'How to answer' : 'Ideal answer'}>
+                        <AnswerText
+                          text={x.a}
+                          className="max-w-[66ch] text-[16px] leading-[1.65] text-ink"
+                        />
+                      </section>
+                    </Disclosure>
+                    {x.framework && x.framework.length > 0 && (
+                      <Disclosure
+                        label="How to structure it"
+                        open={isOpen('framework')}
+                        onToggle={() => togglePart('framework')}
+                      >
+                        <Framework steps={x.framework} />
+                      </Disclosure>
+                    )}
+                    {attempts.length > 0 && (
+                      <Disclosure
+                        label={`Your past attempts (${attempts.length})`}
+                        open={isOpen('past')}
+                        onToggle={() => togglePart('past')}
+                      >
+                        <PastAttempts attempts={attempts} question={x.q} />
+                      </Disclosure>
+                    )}
+                  </div>
                 </div>
-                <div
-                  id={fullId}
-                  className="answer-reveal"
-                  data-open={full}
-                  aria-hidden={!full}
-                  inert={!full}
-                >
-                  <section aria-label="Ideal answer" className="answer-reveal-body">
-                    <h2 className="question-card-label pt-5">Ideal answer</h2>
-                    <AnswerText
-                      text={x.a}
-                      className="mt-2.5 max-w-[66ch] text-[16px] leading-[1.65] text-ink"
-                    />
-                  </section>
-                </div>
-                {x.variants && x.variants.length > 0 && (
-                  <Wordings
-                    id={wordingsId}
-                    variants={x.variants}
-                    open={ways}
-                    className="max-w-[66ch] [&_section>p]:pt-5 [&_section>p]:text-[13px] [&_section>p]:font-semibold"
-                  />
-                )}
               </div>
             </div>
           </div>
@@ -387,10 +477,11 @@ export function QuestionDetail({
               aria-controls={answerId}
               onClick={() => setRevealed(!revealed)}
               className={cn(
-                'flex h-11 items-center gap-2 rounded-full text-[14.5px] transition-colors',
+                // The same size either way, so nothing beside it moves
+                'flex h-11 min-w-40 items-center justify-center gap-2 rounded-full px-4 text-[14.5px] transition-colors max-sm:h-12 max-sm:w-full',
                 revealed
-                  ? 'bg-row pr-4 pl-3 font-medium text-ink hover:bg-tab'
-                  : 'bg-brand pr-5 pl-4 font-semibold text-page hover:brightness-95 max-sm:h-12 max-sm:w-full max-sm:justify-center',
+                  ? 'bg-row font-medium text-ink hover:bg-tab'
+                  : 'bg-brand font-semibold text-page hover:brightness-95',
               )}
             >
               {revealed ? (
@@ -401,6 +492,8 @@ export function QuestionDetail({
               {revealed ? 'Hide answer' : 'Reveal answer'}
             </button>
             <div className="-mr-2.5 ml-auto flex items-center">
+              {/* Unmarked, the three marks are silver (MetaIcons: SilverDefs holds the gradient). */}
+              <SilverDefs />
               {/* Crown, star, triangle: the student's original platform's order. */}
               {TAGS.map(({ id, label }) => {
                 const on = tag === id
@@ -414,12 +507,9 @@ export function QuestionDetail({
                         aria-pressed={on}
                         aria-label={`Mark as ${name}`}
                         onClick={() => toggleTag(x.id, id)}
-                        className={cn(
-                          markButton,
-                          on ? mark : 'text-icon-muted hover:text-ink-strong',
-                        )}
+                        className={cn(markButton, on && mark)}
                       >
-                        <Icon className="mark-icon size-[30px]" />
+                        <Icon silver={!on} className="mark-icon size-[30px]" />
                       </button>
                     </Tooltip>
                     {id === 'mastered' && (
@@ -429,12 +519,9 @@ export function QuestionDetail({
                           aria-pressed={starred}
                           aria-label={starred ? 'Unstar question' : 'Star question'}
                           onClick={() => toggleStar(x.id)}
-                          className={cn(
-                            markButton,
-                            starred ? 'text-mark-star' : 'text-icon-muted hover:text-ink-strong',
-                          )}
+                          className={cn(markButton, starred && 'text-mark-star')}
                         >
-                          <StarIcon className="mark-icon size-[30px]" />
+                          <StarIcon silver={!starred} className="mark-icon size-[30px]" />
                         </button>
                       </Tooltip>
                     )}
@@ -455,7 +542,13 @@ export function QuestionDetail({
                   <CoachMark className="mark-icon size-[30px]" />
                 </button>
               </Tooltip>
-              <MoreMenu question={x} note={note} own={progress.mine[x.id]} onDeleted={onBack} />
+              <MoreMenu
+                question={x}
+                note={note}
+                own={progress.mine[x.id]}
+                onNote={() => setNoting(true)}
+                onDeleted={() => (sealed ? sealed.onBack : bank?.onBack)?.()}
+              />
             </div>
           </div>
 
@@ -476,16 +569,27 @@ export function QuestionDetail({
             <span className="shrink-0 text-center text-[13px] whitespace-nowrap text-muted tabular-nums">
               {position}
             </span>
-            <button
-              type="button"
-              disabled={!next}
-              onClick={() => onGo(index + 1)}
-              aria-label={next ? `Next question: ${next.q}` : 'Next'}
-              className={cn(step, revealed && next ? brand : quiet, 'pr-3 pl-4')}
-            >
-              Next
-              <ArrowRight aria-hidden="true" className="size-4" strokeWidth={2} />
-            </button>
+            {/* A sealed drill ends here: Finish shows how it went and returns to where it began */}
+            {sealed && !next ? (
+              <button
+                type="button"
+                onClick={() => setFinishing(true)}
+                className={cn(step, brand, 'pr-4 pl-4')}
+              >
+                Finish
+              </button>
+            ) : (
+              <button
+                type="button"
+                disabled={!next}
+                onClick={() => onGo(index + 1)}
+                aria-label={next ? `Next question: ${next.q}` : 'Next'}
+                className={cn(step, revealed && next ? brand : quiet, 'pr-3 pl-4')}
+              >
+                Next
+                <ArrowRight aria-hidden="true" className="size-4" strokeWidth={2} />
+              </button>
+            )}
           </nav>
           {/* The card's side edges are Back and Next too, for the pointer (the keyboard has the
               buttons above and the arrow keys) */}
@@ -534,16 +638,22 @@ export function QuestionDetail({
           </div>
         )}
 
-        {contentsOpen && (
+        {noting && <NotePanel question={x} note={note} onClose={() => setNoting(false)} />}
+
+        {finishing && sealed && (
+          <FinishDialog sealed={sealed} onClose={() => setFinishing(false)} />
+        )}
+
+        {contentsOpen && bank && (
           <Contents
             list={list}
             index={index}
-            browsing={browsing}
-            topic={topic}
-            listFor={listFor}
+            browsing={bank.browsing}
+            topic={bank.topic}
+            listFor={bank.listFor}
             onSwitch={(t, q) => {
               setContentsOpen(false)
-              onSwitch(t, q)
+              bank.onSwitch(t, q)
             }}
             chapterOf={chapterOf}
             onPick={(i) => {
@@ -579,16 +689,50 @@ export function QuestionDetail({
             }
             // Another question picked in the panel: it opens here, the panel staying open. One
             // outside this list opens in its own topic, as from Contents.
-            onSwitchQuestion={(q) => {
-              const at = list.findIndex((y) => y.id === q.id)
-              if (at >= 0) onGo(at)
-              // The picker offers only the bank's questions, which each have a topic.
-              else onSwitch(chapterOf(q) as Chapter, q)
-            }}
+            // (None in a sealed drill, which stays on its set.)
+            onSwitchQuestion={
+              bank
+                ? (q) => {
+                    const at = list.findIndex((y) => y.id === q.id)
+                    if (at >= 0) onGo(at)
+                    // The picker offers only the bank's questions, which each have a topic.
+                    else bank.onSwitch(chapterOf(q) as Chapter, q)
+                  }
+                : undefined
+            }
           />
         </CoachPanel>
       )}
     </div>
+  )
+}
+
+// What a sealed drill came to when its last question is done: how many were drilled, how many came
+// up a band, how many are at Nailed It. Back returns to where the drill began.
+function FinishDialog({ sealed, onClose }: { sealed: Sealed; onClose: () => void }) {
+  const { drills } = useProgress()
+  const r = runSummary(sealed.run, drills)
+  const rows = [
+    ['Drilled', `${r.drilled} of ${r.total}`],
+    ['Came up a band', r.up],
+    ['Nailed It', r.nailed],
+  ]
+  return (
+    <DialogCard title={sealed.name} width={400} onClose={onClose}>
+      <dl className="mt-3 divide-y divide-card-border border-y border-card-border text-[14px]">
+        {rows.map(([label, value]) => (
+          <div key={label} className="flex min-h-11 items-center justify-between gap-4">
+            <dt className="text-card-body">{label}</dt>
+            <dd className="font-medium text-ink-strong tabular-nums">{value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div className="mt-5 flex justify-end">
+        <button type="button" onClick={sealed.onFinish} className={cn(brandButton, 'px-5')}>
+          Back to {sealed.back}
+        </button>
+      </div>
+    </DialogCard>
   )
 }
 
@@ -743,14 +887,16 @@ function MoreMenu({
   question,
   note,
   own,
+  onNote,
   onDeleted,
 }: {
   question: Question
   note: string
   own?: MyQuestion
+  onNote: () => void
   onDeleted: () => void
 }) {
-  const [open, setOpen] = useState<'report' | 'note' | 'set' | 'edit' | 'delete' | null>(null)
+  const [open, setOpen] = useState<'report' | 'set' | 'edit' | 'delete' | null>(null)
   const close = () => setOpen(null)
   return (
     <>
@@ -760,8 +906,8 @@ function MoreMenu({
         actions={[
           {
             icon: NotebookPen,
-            label: note ? 'Edit your note' : 'Leave a note',
-            onSelect: () => setOpen('note'),
+            label: note ? 'Edit note' : 'Add note',
+            onSelect: onNote,
           },
           { icon: ListPlus, label: 'Add to set…', onSelect: () => setOpen('set') },
           ...(own
@@ -773,7 +919,6 @@ function MoreMenu({
         ]}
       />
       {open === 'report' && <ReportDialog question={question} onClose={close} />}
-      {open === 'note' && <NoteDialog question={question} note={note} onClose={close} />}
       {open === 'set' && <AddToSetDialog question={question} onClose={close} />}
       {open === 'edit' && own && <MyQuestionDialog question={own} onClose={close} />}
       {open === 'delete' && own && (
@@ -793,9 +938,36 @@ function MoreMenu({
   )
 }
 
-// "Leave a note" (or edit it): a private note on the question, over the page like Report a
-// problem. Saved on Save; Delete note clears one already saved.
-function NoteDialog({
+// In the card's top row once there is a note: opens it; hovering or focusing shows its first line.
+function NoteChip({ note, onOpen }: { note: string; onOpen: () => void }) {
+  const id = useId()
+  const first = note.trim().split('\n')[0]
+  return (
+    <Tooltip
+      id={id}
+      label={first.length > 90 ? `${first.slice(0, 90)}…` : first}
+      side="bottom-end"
+      wrap
+    >
+      <button
+        type="button"
+        aria-label="Edit note"
+        aria-describedby={id}
+        onClick={onOpen}
+        className="flex min-h-11 min-w-11 items-center justify-center gap-1.5 rounded-md px-1 text-[13px] transition-colors hover:text-ink-strong"
+      >
+        <NotebookPen aria-hidden="true" className="size-3.5" strokeWidth={1.75} />
+        <span className="max-sm:sr-only">Note</span>
+      </button>
+    </Tooltip>
+  )
+}
+
+// The question's private note, in a panel docked to the right edge (a bottom sheet on phones), so
+// the card stays where it is. It saves as you type (after a short pause, and when it closes), so
+// there's no Save: a quiet "Saved" says so. Delete note clears it. The AI Coach reads it.
+const NOTE_PAUSE = 400
+function NotePanel({
   question,
   note,
   onClose,
@@ -805,57 +977,109 @@ function NoteDialog({
   onClose: () => void
 }) {
   const [draft, setDraft] = useState(note)
+  const [saved, setSaved] = useState(false)
+  const pending = useRef<{ text: string; timer: number } | null>(null)
+  const field = useRef<HTMLTextAreaElement>(null)
   const fieldId = useId()
   const hintId = useId()
   const id = numberOf(question)
   const save = (text: string) => {
+    if (pending.current) window.clearTimeout(pending.current.timer)
+    pending.current = null
     setNote(question.id, text)
-    onClose()
   }
+  const change = (text: string) => {
+    setDraft(text)
+    setSaved(false)
+    if (pending.current) window.clearTimeout(pending.current.timer)
+    pending.current = {
+      text,
+      timer: window.setTimeout(() => {
+        save(text)
+        setSaved(true)
+      }, NOTE_PAUSE),
+    }
+  }
+  // Closing keeps what was typed since the last pause.
+  useEffect(
+    () => () => {
+      if (pending.current) {
+        window.clearTimeout(pending.current.timer)
+        setNote(question.id, pending.current.text)
+      }
+    },
+    [question.id],
+  )
   return (
-    <DialogCard title={`Your note on ${id}`} onSubmit={() => save(draft)} onClose={onClose}>
-      <label htmlFor={fieldId} className="sr-only">
-        Note
-      </label>
-      <textarea
-        id={fieldId}
-        value={draft}
-        maxLength={LIMITS.note}
-        rows={5}
-        autoFocus
-        aria-describedby={hintId}
-        placeholder="What to remember, a mistake you made, how you'd say it…"
-        onChange={(e) => setDraft(e.target.value)}
-        className="question-note mt-3 block w-full rounded-lg border border-control-border bg-surface px-3 py-2.5 text-[14px] leading-normal text-ink placeholder:text-placeholder"
-      />
-      <p id={hintId} className="mt-1.5 text-[12px] text-muted">
-        Private to you and saved on this device. The Coach sees it when you practice this question.
-      </p>
-      <div className="mt-5 flex flex-wrap items-center justify-end gap-2">
-        {note && (
+    <Modal label={`Note on ${id}`} drawer className="note-modal" onClose={onClose}>
+      <div className="note-panel flex h-full w-[380px] max-w-full flex-col border-l border-card-border bg-surface shadow-lg">
+        <div className="flex items-start gap-3 border-b border-card-border px-5 pt-3 pb-3">
+          <div className="min-w-0 flex-1 pt-1">
+            <p className="text-[15px] font-semibold text-ink-strong">
+              Note <span className="font-medium text-muted">{id}</span>
+            </p>
+            <p className="truncate text-[13px] text-card-body" title={question.q}>
+              {question.q}
+            </p>
+          </div>
           <button
             type="button"
-            onClick={() => save('')}
-            className={cn(quietButton, 'mr-auto min-h-11 px-4 text-[14px] font-medium text-weak')}
+            aria-label="Close note"
+            data-close
+            className="-mr-2 flex size-11 shrink-0 items-center justify-center rounded-lg text-icon-muted hover:bg-row hover:text-ink-strong"
           >
-            Delete note
+            <X className="size-4" strokeWidth={2} />
           </button>
-        )}
-        <button
-          type="button"
-          data-close
-          className={cn(quietButton, 'min-h-11 px-4 text-[14px] font-medium text-ink')}
-        >
-          Cancel
-        </button>
-        <button
-          type="submit"
-          className={cn(brandButton, 'min-h-11 px-5 text-[14px] font-semibold')}
-        >
-          Save
-        </button>
+        </div>
+        <div className="flex min-h-0 flex-1 flex-col px-5 pt-4 pb-4">
+          <label htmlFor={fieldId} className="sr-only">
+            Note
+          </label>
+          <textarea
+            ref={field}
+            id={fieldId}
+            value={draft}
+            maxLength={LIMITS.note}
+            // (Modal puts focus here, once it has noted where to return it)
+            aria-describedby={hintId}
+            placeholder="What to remember, a mistake you made, how you'd say it…"
+            onChange={(e) => change(e.target.value)}
+            className="question-note block min-h-32 w-full flex-1 rounded-lg border border-control-border bg-surface px-3 py-2.5 text-[14px] leading-normal text-ink placeholder:text-placeholder"
+          />
+          <p id={hintId} className="mt-2 text-[12px] text-muted">
+            Private, saved on this device. The AI Coach sees it when you practice this question.
+          </p>
+          {/* A fixed row, so nothing moves as it saves or when Delete appears */}
+          <div className="mt-1 flex min-h-11 items-center gap-3 text-[12.5px] text-muted">
+            <span role="status" className={cn('min-w-12', !saved && 'invisible')}>
+              {saved ? 'Saved' : ''}
+            </span>
+            {draft.length >= LIMITS.note - 200 && (
+              <span className="tabular-nums">
+                {draft.length} / {LIMITS.note}
+              </span>
+            )}
+            {draft && (
+              <button
+                type="button"
+                onClick={() => {
+                  setDraft('')
+                  save('')
+                  setSaved(true)
+                  field.current?.focus()
+                }}
+                className={cn(
+                  quietButton,
+                  'ml-auto min-h-11 px-3 text-[13.5px] font-medium text-weak',
+                )}
+              >
+                Delete note
+              </button>
+            )}
+          </div>
+        </div>
       </div>
-    </DialogCard>
+    </Modal>
   )
 }
 
@@ -966,7 +1190,7 @@ function Contents({
             type="button"
             aria-label="Close contents"
             data-close
-            className="flex size-7 items-center justify-center rounded-md text-icon-muted hover:bg-row hover:text-ink-strong"
+            className="touch-target flex size-7 items-center justify-center rounded-md text-icon-muted hover:bg-row hover:text-ink-strong"
           >
             <X className="size-4" strokeWidth={2} />
           </button>
@@ -993,7 +1217,7 @@ function Contents({
           className="mx-5 mb-3"
         />
         <div className="mx-5 mb-2 flex items-center gap-2">
-          <label className="flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-lg border border-control-border px-3">
+          <label className="touch-target flex min-h-9 min-w-0 flex-1 items-center gap-2 rounded-lg border border-control-border px-3">
             <Search className="size-3.5 shrink-0 text-search-icon" strokeWidth={2} />
             <input
               type="search"
@@ -1009,7 +1233,7 @@ function Contents({
             aria-pressed={starredOnly}
             onClick={() => setStarredOnly((v) => !v)}
             className={cn(
-              'flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-control-border px-2.5 text-[12.5px] whitespace-nowrap transition-colors',
+              'touch-target flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-control-border px-2.5 text-[12.5px] whitespace-nowrap transition-colors',
               starredOnly
                 ? 'border-star bg-star/10 font-medium text-star'
                 : 'text-ink hover:bg-row',
@@ -1133,11 +1357,206 @@ function BrowsingLine({
   )
 }
 
+// In the card's top row once it's been drilled: how the latest drill went, as its band and a dot
+// ("Almost There last time"), and on hover or focus the one thing to work on: what the AI scored
+// it missed (in general terms, never the answer).
+function LastDrill({ band, record }: { band: ScoreBand; record?: DrillRecord }) {
+  const id = useId()
+  const last = record?.attempts?.at(-1)
+  const takeaway = last?.takeaway?.trim()
+  const when = new Date(last?.at ?? record?.at ?? 0).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+  })
+  const tip =
+    band === 'shaky'
+      ? takeaway || 'Drill it again to firm it up.'
+      : band === 'almost'
+        ? takeaway || 'One more clean run nails it.'
+        : `You nailed this on ${when}. Drill it again anytime to keep it fresh.`
+  return (
+    <Tooltip id={id} label={tip} side="bottom-end" wrap>
+      <span
+        tabIndex={0}
+        aria-describedby={id}
+        className="flex min-h-11 min-w-0 items-center gap-1.5 rounded-md whitespace-nowrap"
+      >
+        <ScoreDot band={band} />
+        <span>
+          {SCORE_BANDS.find((b) => b.id === band)?.label}
+          <span className="max-[480px]:sr-only"> last time</span>
+        </span>
+      </span>
+    </Tooltip>
+  )
+}
+
+// Every saved attempt, newest first: when, how it went, and what it missed.
+function PastAttempts({
+  attempts,
+  question,
+}: {
+  attempts: DrillRecord['attempts'] & {}
+  question: string
+}) {
+  return (
+    <section aria-label="Past attempts" className="max-w-[66ch]">
+      <ol className="divide-y divide-card-border">
+        {attempts.map((a) => (
+          <li key={a.at} className="flex gap-3 py-2.5 text-[14px] leading-snug">
+            <span className="w-14 shrink-0 text-muted tabular-nums">
+              {new Date(a.at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+            </span>
+            <span className="min-w-0">
+              <span className="flex items-center gap-1.5 font-medium text-ink-strong">
+                <ScoreDot band={bandOf(outOf10(a.points, a.helped))} />
+                {bandLabel(outOf10(a.points, a.helped))}
+                {a.helped && <span className="font-normal text-muted">· with help</span>}
+              </span>
+              {a.takeaway && <span className="mt-0.5 block text-card-body">{a.takeaway}</span>}
+              {a.wording && a.wording !== question && (
+                <span className="mt-0.5 block text-muted">Asked as: {a.wording}</span>
+              )}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+// The order to say it in (Scott's answer framework), numbered in the text's own color.
+function Framework({ steps }: { steps: string[] }) {
+  return (
+    <section aria-label="Answer framework" className="max-w-[66ch]">
+      <ol className="space-y-2">
+        {steps.map((step, i) => (
+          <li key={step} className="flex gap-3 text-[14.5px] leading-normal text-ink">
+            <span aria-hidden="true" className="w-4 shrink-0 text-right text-muted tabular-nums">
+              {i + 1}
+            </span>
+            <span>{step}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )
+}
+
+// A chevron that turns over while what it opens is open.
+function Chevron({ open, className }: { open: boolean; className: string }) {
+  return (
+    <ChevronDown
+      aria-hidden="true"
+      strokeWidth={2}
+      className={cn(
+        'shrink-0 transition-transform duration-200 motion-reduce:transition-none',
+        open && 'rotate-180',
+        className,
+      )}
+    />
+  )
+}
+
+// The other ways the question is asked belong to the question, not the answer: a quiet toggle
+// under its title that opens them in place, before or after revealing. Keyed by the question, so
+// each one starts closed.
+function OtherWordings({ variants }: { variants: string[] }) {
+  const [open, setOpen] = useState(false)
+  const id = useId()
+  return (
+    <div className="mt-1 text-center">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen(!open)}
+        className="inline-flex min-h-11 items-center gap-1 rounded-lg px-2 text-[13px] text-muted underline-offset-4 transition-colors hover:text-brand hover:underline"
+      >
+        Other wordings
+        <Chevron open={open} className="size-3.5" />
+      </button>
+      <Wordings id={id} variants={variants} open={open} className="max-w-[66ch] text-left" />
+    </div>
+  )
+}
+
+// A part of the answer that opens in place under its own hairline row: the label and a chevron.
+// Each opens and closes on its own, so two can be read side by side. Opening one scrolls it into
+// view once it has grown (at once under reduced motion): the card's body is a fixed frame, so a
+// part opened near its bottom edge would otherwise open out of sight.
+function Disclosure({
+  label,
+  open,
+  onToggle,
+  children,
+}: {
+  label: string
+  open: boolean
+  onToggle: () => void
+  children: ReactNode
+}) {
+  const panelId = useId()
+  const itemRef = useRef<HTMLDivElement>(null)
+  const panelRef = useRef<HTMLDivElement>(null)
+  const toggle = () => {
+    onToggle()
+    const panel = panelRef.current
+    if (open || !panel) return
+    const show = () => itemRef.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' })
+    if (reducedMotion()) {
+      requestAnimationFrame(show)
+      return
+    }
+    const grown = (e: TransitionEvent) => {
+      if (e.target !== panel || e.propertyName !== 'grid-template-rows') return
+      panel.removeEventListener('transitionend', grown)
+      show()
+    }
+    panel.addEventListener('transitionend', grown)
+  }
+  return (
+    <div ref={itemRef} className="scroll-mb-8">
+      <button
+        type="button"
+        aria-expanded={open}
+        aria-controls={panelId}
+        onClick={toggle}
+        className="flex min-h-11 w-full items-center justify-between gap-3 rounded-lg text-left text-[14px] font-semibold text-ink-strong transition-colors hover:text-brand"
+      >
+        {label}
+        <Chevron open={open} className="size-4 text-icon-muted" />
+      </button>
+      <div
+        ref={panelRef}
+        id={panelId}
+        className="answer-reveal"
+        data-open={open}
+        aria-hidden={!open}
+        inert={!open}
+      >
+        <div className="answer-reveal-body">
+          <div className="pt-1 pb-4">{children}</div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// One line from the coach on how to land it.
+function CoachTip({ tip }: { tip: string }) {
+  return (
+    <section aria-label="Coaching tip" className="mt-5 max-w-[66ch] first:mt-0">
+      <h2 className="question-card-label mb-2">Coaching tip</h2>
+      <p className="text-[14.5px] leading-relaxed text-ink">{tip}</p>
+    </section>
+  )
+}
+
 // The must-say points.
 function KeyPoints({ points }: { points: string[] }) {
   return (
     <section aria-label="Key points to remember" className="max-w-[66ch]">
-      <h2 className="question-card-label mb-2.5">Key points to remember</h2>
       <KeyPointList points={points} />
     </section>
   )

@@ -29,7 +29,7 @@ test('SSR can query empty progress without browser globals or side effects', () 
           const p = await server.ssrLoadModule('/src/data/progress.ts');
           const empty = {
             starred: {}, tags: {}, drills: {}, focus: {}, sessions: {}, conversations: {},
-            mocks: {}, notes: {}, mine: {}, sets: {}, log: [],
+            mocks: {}, notes: {}, mine: {}, sets: {}, log: [], badges: {}, games: {},
           };
           assert.deepEqual(p.currentProgress(), empty);
           assert.equal(p.currentProgress(), p.currentProgress());
@@ -43,7 +43,6 @@ test('SSR can query empty progress without browser globals or side effects', () 
           assert.equal(p.mockById('missing'), undefined);
           assert.deepEqual(p.mocksByDate(p.currentProgress()), []);
           assert.deepEqual(p.setsByDate(p.currentProgress()), []);
-          assert.equal(p.scoreLabel(), undefined);
           assert.equal(p.lastScore(), undefined);
           assert.equal(p.scoreBandOf(), 'none');
           assert.deepEqual(p.readBackup(p.backupText()).progress, empty);

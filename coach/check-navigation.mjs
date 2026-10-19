@@ -22,7 +22,7 @@ try {
   const frame = page.frameLocator('iframe')
   await page.waitForFunction(() => messages.some((m) => m.type === 'wsp-coach-ready'))
   assert.equal(await frame.locator('.brand-strip').isVisible(), false)
-  const starter = frame.getByRole('button', { name: 'Run a mock drill', exact: true })
+  const starter = frame.getByRole('button', { name: 'Run a mock interview', exact: true })
   await starter.waitFor({ timeout: 60000 })
   await page.waitForFunction(
     () =>

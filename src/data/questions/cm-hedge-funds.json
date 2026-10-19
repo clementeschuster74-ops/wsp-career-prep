@@ -183,26 +183,6 @@
     "difficulty": "hard"
   },
   {
-    "id": "cm-hedge-funds-010",
-    "number": "MKT-214",
-    "lesson": "cm-h-1",
-    "q": "How do you analyze a company's business model?",
-    "a": "I start with how the company makes money: who the customers are, what they pay for, and whether revenue is recurring, transactional, or project-based. Then I look at unit economics, including gross margin, customer acquisition cost, and retention, and at the cost structure, especially how much is fixed versus variable, which drives operating leverage. Finally, I assess capital intensity and cash conversion, since a business that needs heavy capex or working capital to grow is worth less than one that grows with little reinvestment.",
-    "keyPoints": [
-      "How it makes money: customers, what they pay, recurring or not",
-      "Unit economics: gross margin, CAC, retention",
-      "Fixed vs. variable costs drive operating leverage",
-      "Capital intensity and cash conversion affect value"
-    ],
-    "framework": [
-      "Start with how the company makes money: customers, what they pay for, and how recurring it is.",
-      "Move to unit economics and the fixed versus variable cost structure.",
-      "Close with capital intensity and cash conversion, and why they affect value."
-    ],
-    "coachTip": "End on reinvestment needs. Noting that a business growing with little capex or working capital is worth more shows you connect the model to value.",
-    "difficulty": "easy"
-  },
-  {
     "id": "cm-hedge-funds-011",
     "number": "MKT-266",
     "lesson": "cm-h-1",
@@ -604,7 +584,11 @@
       "Close with the risks: credit, borrow, liquidity crunches and falling volatility."
     ],
     "coachTip": "Explain gamma in plain words: rebalancing the hedge means selling stock after it rises and buying after it falls. That shows you understand why the trade earns money.",
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "variants": [
+      "Why do convertible arbitrage funds buy convertible bonds and short the underlying stock?"
+    ],
+    "aliases": ["EV-150"]
   },
   {
     "id": "cm-hedge-funds-032",
@@ -804,27 +788,6 @@
     ],
     "coachTip": "The paradox is the strongest point: markets are efficient because people do the research, so research has to pay. It turns a defensive question into a confident answer.",
     "difficulty": "medium"
-  },
-  {
-    "id": "cm-hedge-funds-043",
-    "number": "MKT-94",
-    "lesson": "cm-h-3",
-    "q": "What is beta, and how does it fit into CAPM?",
-    "a": "Beta measures a stock's sensitivity to market moves: a beta of 1.3 means the stock tends to move 1.3% for every 1% move in the market. CAPM uses beta to estimate expected return: risk-free rate plus beta times the market risk premium. For example, with a 4% risk-free rate, a 5% market risk premium, and a beta of 1.3, the expected return is 4% + 1.3 x 5% = 10.5%. Beta captures only systematic risk, since CAPM assumes diversified investors aren't rewarded for company-specific risk.",
-    "keyPoints": [
-      "Beta = sensitivity to market moves",
-      "CAPM: risk-free + beta × market risk premium",
-      "4% + 1.3 × 5% = 10.5%",
-      "Watch out: beta captures only systematic risk"
-    ],
-    "framework": [
-      "Define beta as sensitivity to market moves.",
-      "Give the CAPM formula.",
-      "Work the example: 4% plus 1.3 times 5% is 10.5%.",
-      "Close by noting beta captures only systematic risk."
-    ],
-    "coachTip": "Explain beta with a number: a 1.3 beta moves about 1.3% for each 1% market move. Then connect it to CAPM, rather than treating them as separate facts.",
-    "difficulty": "easy"
   },
   {
     "id": "cm-hedge-funds-044",
@@ -1379,26 +1342,6 @@
       "More uncertainty means require a bigger margin"
     ],
     "coachTip": "Give the example: worth $100, bought at $65, a 35% margin. Then explain why it exists, that valuation is imprecise, and that more uncertainty demands a bigger cushion.",
-    "difficulty": "easy"
-  },
-  {
-    "id": "cm-hedge-funds-073",
-    "number": "MKT-99",
-    "lesson": "cm-h-5",
-    "q": "What is an economic moat? Give some examples.",
-    "a": "An economic moat is a durable competitive advantage that lets a company earn returns above its cost of capital for a long time, protecting it from competitors. Common sources are network effects, where a product becomes more valuable as more people use it; switching costs, like enterprise software embedded in workflows; cost advantages from scale or unique assets; intangible assets such as brands, patents, and licenses; and efficient scale in markets that only support one or two players. Evidence of a moat is sustained high returns on capital.",
-    "keyPoints": [
-      "Durable advantage: returns above cost of capital for years",
-      "Network effects and switching costs",
-      "Cost advantages, intangibles, efficient scale",
-      "Evidence: sustained high returns on capital"
-    ],
-    "framework": [
-      "Define a moat: a durable advantage that keeps returns above the cost of capital.",
-      "Go through the sources with an example each.",
-      "Close with the evidence: sustained high returns on capital."
-    ],
-    "coachTip": "Give a real company for each moat source you name. Ending with sustained high ROIC as proof shows you'd test for a moat rather than assume one.",
     "difficulty": "easy"
   },
   {

@@ -2,6 +2,8 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { conversationById, recordSessionConcept, resetProgress } from '@/data/progress'
 import { syllabusFor } from '@/data/syllabus'
+import { drillQuestions } from '@/data/drillOrder'
+import { currentRole } from '@/lib/role'
 import { SessionView } from './SessionView'
 
 // A fake tutor standing in for server/session.ts: opens on the first concept, then marks it
@@ -36,7 +38,7 @@ afterEach(() => vi.unstubAllGlobals())
 
 test('a study session works through its concepts, saving each check', async () => {
   const user = userEvent.setup()
-  render(<SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} onOpenLesson={() => {}} />)
+  render(<SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} />)
   // The concepts are tracked, not shown
   expect(screen.queryByRole('region', { name: 'Concepts in this session' })).not.toBeInTheDocument()
   // The tutor opens instead of the scripted opener
@@ -50,6 +52,18 @@ test('a study session works through its concepts, saving each check', async () =
   expect(saved.sessions['acc-fs-3'][syllabus[0].id].status).toBe('understood')
 })
 
+test('the field hints that the coach gives the full answer on request, and follows an attached question', async () => {
+  const user = userEvent.setup()
+  render(<SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} />)
+  await screen.findByText('Welcome. Why is depreciation called non-cash?')
+  const field = screen.getByRole('textbox', { name: 'Your response' })
+  expect(field).toHaveAttribute('placeholder', 'Answer, or ask for the full answer')
+  const picker = await openPicker(user)
+  await user.click(picker.getAllByRole('button', { name: /^[A-Z]+-\d+\b/ })[0])
+  await screen.findByRole('group', { name: /^Attached/ })
+  expect(field).toHaveAttribute('placeholder', 'Ask about this question')
+})
+
 test('In this session: each concept’s state, the current goal, the conversations and New conversation', async () => {
   const user = userEvent.setup()
   recordSessionConcept('acc-fs-3', syllabus[2].id, 'shaky')
@@ -57,7 +71,6 @@ test('In this session: each concept’s state, the current goal, the conversatio
   render(
     <SessionView
       session={{ kind: 'lesson', lessonId: 'acc-fs-3' }}
-      onOpenLesson={() => {}}
       onOpenConversation={(id) => opened.push(id)}
     />,
   )
@@ -104,7 +117,6 @@ test('a new session starts on its first concept, with only the typing mark until
   render(
     <SessionView
       session={{ kind: 'lesson', lessonId: 'acc-fs-3' }}
-      onOpenLesson={() => {}}
       onOpenConversation={() => {}}
     />,
   )
@@ -125,7 +137,6 @@ test('opened from Focus Areas, the tutor is told which concept to start with', a
     <SessionView
       session={{ kind: 'lesson', lessonId: 'acc-fs-3' }}
       focus="depreciation-tax-shield"
-      onOpenLesson={() => {}}
     />,
   )
   await screen.findByText('Welcome. Why is depreciation called non-cash?')
@@ -150,11 +161,7 @@ test('multiline messages retain exact text and harmless markup when saved and re
     }
   })
   const view = (conversation?: string) => (
-    <SessionView
-      session={{ kind: 'lesson', lessonId: 'acc-fs-3' }}
-      conversation={conversation}
-      onOpenLesson={() => {}}
-    />
+    <SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} conversation={conversation} />
   )
   const first = render(view())
   expect((await screen.findByText(tutorText, { normalizer: (text) => text })).textContent).toBe(
@@ -191,7 +198,6 @@ test('each time you study is a saved conversation: reopening resumes it, and you
       session={{ kind: 'lesson', lessonId: 'acc-fs-3' }}
       conversation={conversation}
       onOpenConversation={(id) => opened.push(id)}
-      onOpenLesson={() => {}}
     />
   )
   const first = render(view())
@@ -246,7 +252,6 @@ test('the + menu attaches a question from the bank: a removable chip, its answer
     <SessionView
       session={{ kind: 'lesson', lessonId: 'acc-fs-3' }}
       onOpenConversation={() => {}}
-      onOpenLesson={() => {}}
     />,
   )
   await screen.findByText('Welcome. Why is depreciation called non-cash?')
@@ -300,7 +305,7 @@ test('the + menu attaches a question from the bank: a removable chip, its answer
 
 test('the tutor is told when an attached question’s answer was never shown', async () => {
   const user = userEvent.setup()
-  render(<SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} onOpenLesson={() => {}} />)
+  render(<SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} />)
   await screen.findByText('Welcome. Why is depreciation called non-cash?')
   const picker = await openPicker(user)
   await user.click(picker.getAllByRole('button', { name: /^[A-Z]+-\d+\b/ })[0])
@@ -317,7 +322,7 @@ test('the tutor is told when an attached question’s answer was never shown', a
 
 test('Add files: text files go with the next turn only, and the transcript keeps just their names', async () => {
   const user = userEvent.setup({ applyAccept: false })
-  render(<SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} onOpenLesson={() => {}} />)
+  render(<SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} />)
   await screen.findByText('Welcome. Why is depreciation called non-cash?')
   const field = screen.getByRole('textbox', { name: 'Your response' })
   const pick = async (...files: File[]) => {
@@ -370,9 +375,7 @@ test('a late tutor response after leaving cannot mark concepts or save a reply',
       finish = resolve
     })
   })
-  const view = render(
-    <SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} onOpenLesson={() => {}} />,
-  )
+  const view = render(<SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} />)
   await vi.waitFor(() => expect(finish).toBeTypeOf('function'))
   view.unmount()
   expect(signal?.aborted).toBe(true)
@@ -392,7 +395,7 @@ test('a late tutor response after leaving cannot mark concepts or save a reply',
 
 test('same-task repeated submit sends one tutor turn and always releases the busy state', async () => {
   const { act, fireEvent } = await import('@testing-library/react')
-  render(<SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} onOpenLesson={() => {}} />)
+  render(<SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} />)
   await screen.findByText('Welcome. Why is depreciation called non-cash?')
   const input = screen.getByRole('textbox', { name: 'Your response' })
   fireEvent.change(input, { target: { value: 'Synthetic answer' } })
@@ -408,7 +411,7 @@ test('same-task repeated submit sends one tutor turn and always releases the bus
 
 test('reset while a tutor turn is pending wins over its late concept updates', async () => {
   const { act } = await import('@testing-library/react')
-  render(<SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} onOpenLesson={() => {}} />)
+  render(<SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} />)
   await screen.findByText('Welcome. Why is depreciation called non-cash?')
   let finish!: (value: unknown) => void
   vi.stubGlobal(
@@ -441,7 +444,7 @@ test('reset while a tutor turn is pending wins over its late concept updates', a
 
 test('a fresh turn after reset starts a new saved conversation without restoring old messages or concepts', async () => {
   const { act } = await import('@testing-library/react')
-  render(<SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} onOpenLesson={() => {}} />)
+  render(<SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} />)
   await screen.findByText('Welcome. Why is depreciation called non-cash?')
   const user = userEvent.setup()
   const input = screen.getByRole('textbox', { name: 'Your response' })
@@ -482,4 +485,17 @@ test('a fresh turn after reset starts a new saved conversation without restoring
     fromDrill: null,
   })
   expect(screen.getByText('First answer')).toBeInTheDocument()
+})
+
+test("a study session offers a drill on its topic's questions, returning to the session", async () => {
+  const user = userEvent.setup()
+  const [first] = drillQuestions(currentRole(), 'Accounting', 'acc-fs-3')
+  const n = drillQuestions(currentRole(), 'Accounting', 'acc-fs-3').length
+  expect(n).toBeGreaterThan(1)
+  render(<SessionView session={{ kind: 'lesson', lessonId: 'acc-fs-3' }} />)
+  await user.click(await screen.findByRole('button', { name: `Drill ${n} Questions` }))
+  expect(window.location.pathname).toBe(`/questions/${first.number}`)
+  const params = new URLSearchParams(window.location.search)
+  expect(params.get('set')).toBe('lesson:accounting:acc-fs-3')
+  expect(params.get('from')).toBe('/sessions/acc-fs-3')
 })

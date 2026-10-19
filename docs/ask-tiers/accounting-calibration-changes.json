@@ -1,0 +1,298 @@
+[
+  {
+    "number": "ACC-8",
+    "role": "Investment Banking",
+    "from": "usually",
+    "to": "always",
+    "reason": "Working capital definition is a core IB staple, cited by five independent sources.",
+    "sources": ["s2", "s3", "s8", "s29", "s30"]
+  },
+  {
+    "number": "ACC-8",
+    "role": "Private Equity",
+    "from": "usually",
+    "to": "always",
+    "reason": "Working capital is central to LBO cash flow and cited by six PE sources.",
+    "sources": ["s2", "s3", "s8", "s10", "s31", "s32"]
+  },
+  {
+    "number": "ACC-44",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Inventory purchase is a classic IB walk-through at the same depth as the others.",
+    "sources": ["s8", "s29"]
+  },
+  {
+    "number": "ACC-44",
+    "role": "Private Equity",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Simple walk-through rated in line with debt, interest and write-down walk-throughs.",
+    "sources": ["s8"]
+  },
+  {
+    "number": "ACC-44",
+    "role": "Hedge Fund / Equity Research",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Matches HF ratings for the other basic three-statement walk-throughs.",
+    "sources": []
+  },
+  {
+    "number": "ACC-44",
+    "role": "Corporate FP&A",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Inventory flows are day-to-day FP&A territory; matches the inventory write-down rating.",
+    "sources": []
+  },
+  {
+    "number": "ACC-39",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Revenue recognition is the standard follow-up to accrual accounting, cited by two IB sources.",
+    "sources": ["s8", "s29"]
+  },
+  {
+    "number": "ACC-40",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Matching principle pairs with accrual and depreciation questions, cited by two IB sources.",
+    "sources": ["s8", "s29"]
+  },
+  {
+    "number": "ACC-77",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Capitalize versus expense is cited by four IB sources and ties to EBITDA and capex.",
+    "sources": ["s3", "s8", "s9", "s29"]
+  },
+  {
+    "number": "ACC-77",
+    "role": "Private Equity",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Capitalization policy drives EBITDA quality in diligence, cited by two PE sources.",
+    "sources": ["s3", "s8"]
+  },
+  {
+    "number": "ACC-73",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Standard follow-up to the one-statement question, cited by two IB sources.",
+    "sources": ["s2", "s29"]
+  },
+  {
+    "number": "ACC-75",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Mirror of the positive-income cash burn question, cited by two IB sources.",
+    "sources": ["s29", "s30"]
+  },
+  {
+    "number": "ACC-47",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Equity issuance walk-through is the usual pair to raising $100 of debt.",
+    "sources": ["s30"]
+  },
+  {
+    "number": "ACC-34",
+    "role": "Investment Banking",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "PIK walk-through appears in two IB guides and matches the IB PIK concept rating.",
+    "sources": ["s19", "s29"]
+  },
+  {
+    "number": "ACC-34",
+    "role": "Restructuring",
+    "from": "usually",
+    "to": "always",
+    "reason": "PIK walk-through is a restructuring staple, cited by six RX sources.",
+    "sources": ["s13", "s14", "s15", "s17", "s18", "s19"]
+  },
+  {
+    "number": "ACC-138",
+    "role": "Restructuring",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "PIK compounding math is the natural RX follow-up, cited by two RX sources.",
+    "sources": ["s17", "s19"]
+  },
+  {
+    "number": "ACC-30",
+    "role": "Restructuring",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "DTAs and NOL value matter in distress, cited by two RX sources; matches NOL rating.",
+    "sources": ["s15", "s17"]
+  },
+  {
+    "number": "ACC-81",
+    "role": "Investment Banking",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No IB evidence; impairment (ACC-106) is the more common goodwill follow-up.",
+    "sources": []
+  },
+  {
+    "number": "ACC-26",
+    "role": "Hedge Fund / Equity Research",
+    "from": "always",
+    "to": "usually",
+    "reason": "Important in pitches but no longer above FCF; one source only.",
+    "sources": ["s9"]
+  },
+  {
+    "number": "ACC-76",
+    "role": "Hedge Fund / Equity Research",
+    "from": "usually",
+    "to": "always",
+    "reason": "Free cash flow is a staple of HF and ER interviews, cited by four sources.",
+    "sources": ["s6", "s7", "s8", "s13"]
+  },
+  {
+    "number": "ACC-79",
+    "role": "Hedge Fund / Equity Research",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Maintenance capex drives owner earnings and FCF, central to HF and ER pitches.",
+    "sources": []
+  },
+  {
+    "number": "ACC-2",
+    "role": "Hedge Fund / Equity Research",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Matches HF ratings for interest expense and other basic walk-throughs.",
+    "sources": []
+  },
+  {
+    "number": "ACC-6",
+    "role": "Corporate FP&A",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Capex and depreciation flows are core FP&A work, cited by three FP&A sources.",
+    "sources": ["s17", "s18", "s29"]
+  },
+  {
+    "number": "ACC-14",
+    "role": "Corporate FP&A",
+    "from": "always",
+    "to": "usually",
+    "reason": "Overlaps the always-rated working capital definition; one source only.",
+    "sources": ["s19"]
+  },
+  {
+    "number": "ACC-15",
+    "role": "Corporate FP&A",
+    "from": "always",
+    "to": "usually",
+    "reason": "Useful FP&A metric but no source evidence; below the true staples.",
+    "sources": []
+  },
+  {
+    "number": "ACC-4",
+    "role": "Sales & Trading",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "S&T rarely tests accounting; walk-throughs are not standard prep for the desk.",
+    "sources": []
+  },
+  {
+    "number": "ACC-11",
+    "role": "Sales & Trading",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No S&T evidence; accounting questions rarely come up in S&T interviews.",
+    "sources": []
+  },
+  {
+    "number": "ACC-28",
+    "role": "Sales & Trading",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No S&T evidence; possible on credit desks but not a staple.",
+    "sources": []
+  },
+  {
+    "number": "ACC-58",
+    "role": "Sales & Trading",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No S&T evidence; leverage talk arises on credit desks only.",
+    "sources": []
+  },
+  {
+    "number": "ACC-59",
+    "role": "Sales & Trading",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No S&T evidence; credit concept that only some desks raise.",
+    "sources": []
+  },
+  {
+    "number": "ACC-102",
+    "role": "Sales & Trading",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No S&T evidence; lender ratio questions are rare outside credit desks.",
+    "sources": []
+  },
+  {
+    "number": "ACC-27",
+    "role": "Hedge Fund / Equity Research",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No HF evidence; one of eleven HF return-metric items, trimmed to the core few.",
+    "sources": []
+  },
+  {
+    "number": "ACC-54",
+    "role": "Hedge Fund / Equity Research",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No HF evidence; ROA is secondary to ROE and ROIC for most equity investors.",
+    "sources": []
+  },
+  {
+    "number": "ACC-98",
+    "role": "Hedge Fund / Equity Research",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No HF evidence; a deeper ROE versus ROA follow-up, not a staple.",
+    "sources": []
+  },
+  {
+    "number": "ACC-99",
+    "role": "Hedge Fund / Equity Research",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No HF evidence; buyback effects on returns are a deeper follow-up.",
+    "sources": []
+  },
+  {
+    "number": "ACC-125",
+    "role": "Hedge Fund / Equity Research",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No HF evidence; ROIC arithmetic is a drill, not a standard question.",
+    "sources": []
+  },
+  {
+    "number": "ACC-166",
+    "role": "Hedge Fund / Equity Research",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No HF evidence; definitional ROIC follow-up already covered by the ROIC question.",
+    "sources": []
+  }
+]

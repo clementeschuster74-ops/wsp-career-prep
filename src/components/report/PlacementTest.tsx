@@ -66,7 +66,7 @@ export function PlacementTest() {
           className={cn(quietButton, 'touch-target -ml-2.5')}
         >
           <ChevronLeft className="size-3.5" strokeWidth={2} />
-          Progress
+          Home
         </button>
         {!test || params.has('new') ? (
           <Start role={role} />
@@ -151,7 +151,7 @@ function Start({ role }: { role: Role }) {
         interview.{' '}
         {days >= 0
           ? `Then your plan for the ${days === 1 ? 'day' : `${days} days`} to ${formatDay(goals.interviewDate!)} is built from what you got right.`
-          : 'Then, with your interview date set on Progress, your plan is built from what you got right.'}
+          : 'Then, with your interview date set on Home, your plan is built from what you got right.'}
       </p>
       {/* One fact per row: what it is, then the detail; side by side when there's room */}
       <dl className="mt-8 divide-y divide-card-border border-y border-card-border">
@@ -294,22 +294,25 @@ function Ask({
     return () => clearInterval(timer)
   }, [])
   const answer = (speech.listening ? speech.transcript : text).trim()
-  const done = (value: string | null) => {
-    speech.stop()
+  // Submitted while dictating: the last words are transcribed first, then it goes.
+  const done = async (value: string | null) => {
+    if (speech.transcribing) return
+    if (value !== null && speech.listening) value = (await speech.stop()).trim() || value
+    else speech.abort()
     onAnswer(x, value)
   }
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        if (answer) done(answer)
+        if (answer) void done(answer)
       }}
       className="enter-fade mt-6 rounded-xl border border-card-border bg-surface px-6 py-5 max-[700px]:px-4"
     >
       <div className="flex items-baseline justify-between gap-3">
         <p className="text-[12px] text-card-body">
           {CHAPTER_SHORT[item.topic]} ·{' '}
-          {TIER_LABEL[tierOf(role, 'focused', x) === 'always' ? 'always' : 'usually'].label}
+          {TIER_LABEL[tierOf(role, x) === 'always' ? 'always' : 'usually'].label}
         </p>
         <p
           className={cn(
@@ -340,7 +343,7 @@ function Ask({
             onKeyDown={(e) => {
               if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && answer) {
                 e.preventDefault()
-                done(answer)
+                void done(answer)
               }
             }}
             readOnly={speech.listening}
@@ -355,17 +358,17 @@ function Ask({
               type="button"
               aria-pressed={speech.listening}
               onClick={() => {
-                if (speech.listening) {
-                  speech.stop()
-                  setText(speech.transcript)
-                } else speech.start(text)
+                if (speech.listening) void speech.stop().then(setText)
+                else speech.start(text)
               }}
               className={cn(
                 'absolute bottom-2.5 left-2.5 flex h-8 items-center gap-1.5 rounded-full border border-card-border-hover px-3 text-[12.5px] font-medium transition-colors',
                 speech.listening ? 'bg-brand-soft text-brand' : 'bg-surface text-ink hover:bg-row',
               )}
             >
-              {speech.listening ? (
+              {speech.transcribing ? (
+                'Transcribing…'
+              ) : speech.listening ? (
                 <>
                   <span className="size-2 rounded-full bg-brand" aria-hidden="true" />
                   Listening · Stop
@@ -388,12 +391,12 @@ function Ask({
       <div className="mt-4 grid grid-cols-[auto_auto] items-center justify-between gap-2 max-[700px]:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
         <button
           type="button"
-          onClick={() => done(null)}
+          onClick={() => void done(null)}
           className={cn(secondaryButton, 'min-h-10 text-[13px]')}
         >
           I don’t know
         </button>
-        <button type="submit" disabled={!answer} className={primary}>
+        <button type="submit" disabled={!answer || speech.transcribing} className={primary}>
           Submit answer
           <ArrowRight className="size-4" strokeWidth={2} />
         </button>
@@ -425,8 +428,11 @@ function Split({
       aria-hidden="true"
       className={cn('flex gap-0.5 overflow-hidden rounded-full bg-ink/10', className)}
     >
-      <span className="bg-meter" style={{ width: `${total ? (right / total) * 100 : 0}%` }} />
-      <span className="bg-meter/45" style={{ width: `${total ? (partly / total) * 100 : 0}%` }} />
+      <span className="bg-progress" style={{ width: `${total ? (right / total) * 100 : 0}%` }} />
+      <span
+        className="bg-progress/45"
+        style={{ width: `${total ? (partly / total) * 100 : 0}%` }}
+      />
     </span>
   )
 }
@@ -467,7 +473,7 @@ function Results({ test }: { test: Placement }) {
                 ? `Your plan to ${formatDay(plan.interviewDate)} is ready: ${plan.weeks.length} ${plan.weeks.length === 1 ? 'week' : 'weeks'} at ${plan.weeklyGoal} a week.`
                 : goals.interviewDate && daysUntil(goals.interviewDate) >= 0
                   ? 'Your plan isn’t built yet.'
-                  : 'Add your interview date on Progress to get a plan from these results.'}
+                  : 'Add your interview date on Home to get a plan from these results.'}
           </p>
           {plan && !building ? (
             <button type="button" onClick={() => navigate(PLAN_PATH)} className={primary}>
@@ -537,7 +543,7 @@ function Results({ test }: { test: Placement }) {
                       <Icon
                         className={cn(
                           'size-3.5',
-                          result === 'right' ? 'text-meter' : 'text-icon-muted',
+                          result === 'right' ? 'text-progress' : 'text-icon-muted',
                         )}
                         strokeWidth={2.5}
                       />
@@ -563,7 +569,7 @@ function Results({ test }: { test: Placement }) {
           onClick={() => navigate(PAGE_PATH['report-card'])}
           className={secondaryButton}
         >
-          Back to Progress
+          Back to Home
         </button>
       </div>
     </>

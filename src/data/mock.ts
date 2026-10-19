@@ -1,9 +1,10 @@
-import { CHAPTERS, type Chapter, type Role } from './curriculum'
+import { BEHAVIORAL_CHAPTER, CHAPTERS, type Chapter, type Role } from './curriculum'
 import { conceptsOf, focusAreas } from './focus'
 import { pickWording } from './drill'
 import { lastScore, newConversation, type DrillRecord, type MockInterview } from './progress'
+import { bandOf } from './questionMeta'
 import { questionByNumber, TOPIC_QUESTIONS, type QuestionInfo as Question } from './questionIndex'
-import { askTierOf, tierOf, type AskTier } from './relevance'
+import { askTierOf, inPrep, type AskTier } from './relevance'
 
 // Mock interviews: what an interview is on, how hard and how long, and which questions it asks.
 //
@@ -11,10 +12,10 @@ import { askTierOf, tierOf, type AskTier } from './relevance'
 // technical only, or behavioral only, optionally narrowed to topics), a source (everything, or the
 // student's own lists: what needs work, starred, not tried yet), difficulty, and length. Questions
 // come from the role's list (see data/relevance), always-asked ones most often, so an interview tests
-// what the Question Bank and Report Card point to. A source or topic that runs short tops up with
+// what Questions and Home point to. A source or topic that runs short tops up with
 // list questions first, then the rest of the bank.
 
-export const BEHAVIORAL: Chapter = 'Behavioral / Practical Judgment'
+export const BEHAVIORAL = BEHAVIORAL_CHAPTER
 
 export type Mix = 'full' | 'technical' | 'behavioral'
 export type Source = 'all' | 'needs-work' | 'starred' | 'not-tried'
@@ -31,7 +32,37 @@ export type MockSetup = {
   // length, or all of a list (`whole`).
   count?: number
   whole?: boolean
+  // A format that isn't a standard interview, with its own fixed questions (see FORMATS).
+  format?: Format
+  // The suggested interview it was started from, if any (for its card's last result).
+  from?: string
 }
+
+// Formats beyond a standard interview. Each asks a fixed short script, in order. A Coffee chat is a
+// casual networking call with a friendly analyst: your story, why the firm, something beyond the
+// resume, then your questions for them. A Resume story is the resume walkthrough on its own, timed,
+// always with a follow-up.
+export type Format = 'coffee-chat' | 'resume-story'
+export const FORMATS: Record<
+  Format,
+  { label: string; script: string[]; opening: string; seconds: number }
+> = {
+  'coffee-chat': {
+    label: 'Coffee chat',
+    script: ['BEH-2', 'BEH-11', 'BEH-95', 'BEH-10'],
+    opening: 'Hey, thanks for making the time. I’m an analyst on the team, happy to chat.',
+    seconds: 90,
+  },
+  'resume-story': {
+    label: 'Resume story',
+    script: ['BEH-1'],
+    opening: 'Hi, thanks for coming in. Let’s start with the classic.',
+    seconds: 120,
+  },
+}
+// How long an answer should take, in seconds: the format's, or two minutes.
+export const answerSeconds = (s: Pick<MockSetup, 'format'>) =>
+  s.format ? FORMATS[s.format].seconds : 120
 
 // How many rounds, and questions per round, an interview runs.
 export const shapeOf = (s: Pick<MockSetup, 'length' | 'count'>) =>
@@ -68,9 +99,9 @@ export const LENGTHS: Record<
   },
   superday: {
     label: 'Superday',
-    detail: '4 rounds of 12, a new interviewer each round',
+    detail: '4 rounds of 6, about an hour, a new interviewer each round',
     rounds: 4,
-    perRound: 12,
+    perRound: 6,
   },
 }
 export const MIXES: Record<Mix, { label: string; detail: string }> = {
@@ -86,13 +117,13 @@ export const DIFFICULTIES: Record<Difficulty, { label: string; detail: string }>
 export const SOURCES: Record<Source, { label: string; detail: string; empty: string }> = {
   all: {
     label: 'Your list',
-    detail: 'The always- and usually-asked questions for your role',
+    detail: 'The always- and often-asked questions for your role',
     empty: '',
   },
   'needs-work': {
     label: 'What needs work',
-    detail: 'Questions you scored under 6, and your weak spots',
-    empty: 'Drill some questions first. What you score under 6 shows up here.',
+    detail: 'Questions you’re Shaky on, and your weak spots',
+    empty: 'Drill some questions first. What comes out Shaky shows up here.',
   },
   starred: {
     label: 'Starred',
@@ -108,9 +139,8 @@ export const SOURCES: Record<Source, { label: string; detail: string; empty: str
 
 // How often each question is asked for the role decides how often it comes up: always-asked most,
 // sometimes-asked only now and then, never-asked not at all while anything else is left. A source
-// like Your list is the role's list at Focused depth (always + usually), whatever the student's.
+// like Your list is the role's prep (always + usually asked).
 const TIER_WEIGHT: Record<AskTier, number> = { always: 3, usually: 1.5, sometimes: 0.2, never: 0 }
-const listed = (role: Role, x: Question) => tierOf(role, 'focused', x) !== 'other'
 
 // The topics an interview draws from.
 function topicsFor(setup: MockSetup): readonly Chapter[] {
@@ -129,7 +159,7 @@ export function sourceQuestions(
   topics?: readonly Chapter[],
 ) {
   const all = (topics ?? CHAPTERS).flatMap((c) => TOPIC_QUESTIONS[c])
-  if (source === 'all') return all.filter((x) => listed(role, x))
+  if (source === 'all') return all.filter((x) => inPrep(role, x))
   if (source === 'starred') return all.filter((x) => lists.starred[x.id])
   if (source === 'not-tried')
     return all.filter(
@@ -138,7 +168,7 @@ export function sourceQuestions(
   const weak = new Set(focusAreas(lists.drills, {}).concepts.map((c) => c.concept.id))
   return all.filter((x) => {
     const score = lastScore(lists.drills[x.id])
-    return (score !== undefined && score < 6) || conceptsOf(x).some((c) => weak.has(c))
+    return bandOf(score) === 'shaky' || conceptsOf(x).some((c) => weak.has(c))
   })
 }
 
@@ -159,7 +189,7 @@ export function interviewPool(setup: MockSetup, role: Role, lists: Lists) {
   if (own.length >= needed) return { pool: own, toppedUp: 0, own }
   const inOwn = new Set(own.map((x) => x.id))
   const rest = topics.flatMap((c) => TOPIC_QUESTIONS[c]).filter((x) => !inOwn.has(x.id))
-  const onList = rest.filter((x) => listed(role, x))
+  const onList = rest.filter((x) => inPrep(role, x))
   const extra = own.length + onList.length >= needed ? onList : rest
   // Picking from everything isn't a top-up of a list of your own.
   const toppedUp = setup.source === 'all' ? 0 : Math.min(extra.length, needed - own.length)
@@ -225,43 +255,23 @@ export function pickNext(opts: {
 }
 
 // A short line naming a setup, e.g. "Full interview · Adaptive · Interview length".
-// The setup in a plain sentence, e.g. "A full interview for Investment Banking", "A technical
-// interview on LBO / Sponsors for Private Equity, on what needs work".
-export function setupTitle(s: MockSetup, role: Role) {
-  const kind =
-    s.length === 'superday'
-      ? s.mix === 'full'
-        ? 'A Superday'
-        : `A ${s.mix === 'technical' ? 'technical' : 'behavioral'} Superday`
-      : s.mix === 'full'
-        ? 'A full interview'
-        : s.mix === 'technical'
-          ? 'A technical interview'
-          : 'A behavioral & fit interview'
-  const on = s.mix !== 'behavioral' && s.topics.length ? ` on ${s.topics.join(', ')}` : ''
-  const from: Record<Source, string> = {
-    all: '',
-    'needs-work': ', on what needs work',
-    starred: ', on your starred questions',
-    'not-tried': ', on questions you haven’t tried',
-  }
-  return `${kind}${on} for ${role}${from[s.source]}`
-}
-
 export const setupLine = (s: MockSetup) =>
-  [
-    s.topics.length ? `${MIXES[s.mix].label}: ${s.topics.join(', ')}` : MIXES[s.mix].label,
-    s.source !== 'all' && SOURCES[s.source].label,
-    DIFFICULTIES[s.difficulty].label,
-    lengthLabel(s).label,
-  ]
-    .filter(Boolean)
-    .join(' · ')
+  s.format
+    ? FORMATS[s.format].label
+    : [
+        s.topics.length ? `${MIXES[s.mix].label}: ${s.topics.join(', ')}` : MIXES[s.mix].label,
+        s.source !== 'all' && SOURCES[s.source].label,
+        DIFFICULTIES[s.difficulty].label,
+        lengthLabel(s).label,
+      ]
+        .filter(Boolean)
+        .join(' · ')
 
 // The whole setup in one sentence, for the coordinator to confirm: "a technical-heavy Investment
 // Banking interview on LBO / Sponsors, about 15 questions from your starred questions, adaptive
 // difficulty".
 export function setupSentence(s: MockSetup, role: Role) {
+  if (s.format) return `a ${FORMATS[s.format].label.toLowerCase()} for ${role}`
   const kind = { full: 'full', technical: 'technical-heavy', behavioral: 'behavioral-heavy' }[s.mix]
   const what = s.length === 'superday' && !s.count ? 'Superday' : 'interview'
   const on = s.mix !== 'behavioral' && s.topics.length ? ` on ${s.topics.join(', ')}` : ''
@@ -290,6 +300,8 @@ export const INTERVIEWERS = [
 ]
 
 export function roundOpening(m: Pick<MockInterview, 'setup'>, round: number) {
+  const format = (m.setup as MockSetup).format
+  if (format) return FORMATS[format].opening
   const { rounds } = shapeOf(m.setup as MockSetup)
   return rounds > 1
     ? `Hi, thanks for coming in. I'm ${INTERVIEWERS[round]} on the team, and this is round ${round + 1} of ${rounds}. Let's get into it.`
@@ -303,6 +315,11 @@ export function nextQuestion(m: MockInterview, role: Role, lists: Lists) {
   const round = m.rounds.length - 1
   const slot = m.rounds[round]?.answers.length ?? 0
   if (slot >= perRound) return undefined
+  // A format asks its script, in order
+  if (setup.format) {
+    const x = questionByNumber(FORMATS[setup.format].script[slot] ?? '')
+    return x && { question: x, asked: x.q }
+  }
   const { pool, own, toppedUp } = interviewPool(setup, role, lists)
   const used = new Set(
     m.rounds.flatMap((r) => r.answers.map((a) => questionByNumber(a.number)?.id ?? '')),
@@ -337,7 +354,13 @@ export function startMock(setup: MockSetup, role: Role, lists: Lists): MockInter
   const first = nextQuestion(m, role, lists)
   const opening = roundOpening(m, 0)
   m.rounds[0].turns.push({ from: 'coach', text: first ? `${opening} ${first.asked}` : opening })
-  if (first) m.current = { number: first.question.number, asked: first.asked, followUp: false }
+  if (first)
+    m.current = {
+      number: first.question.number,
+      asked: first.asked,
+      followUp: false,
+      at: startedAt,
+    }
   return m
 }
 

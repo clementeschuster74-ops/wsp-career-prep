@@ -53,8 +53,8 @@ assert.equal(
 // there, with any files (Add files) attached as that composer attaches them; Attach opens the
 // composer's question chooser; a bank question opens its thread; a thread request (the app
 // sidebar's Chats) selects that saved chat, and an unknown id is ignored; a pin request pins or
-// unpins one through the Coach's own action. A new chat that already holds an unsent draft keeps
-// both and sends neither.
+// unpins one through the Coach's own action. Ask's text takes the place of any unsent words the new
+// chat held (a starter is never added to them) and is sent.
 const hostRequests = `  const { ready, openQuestionThread } = coach;
   const [hostRequest, setHostRequest] = useState<{
     readonly kind: "ask" | "attach" | "question" | "thread" | "pin";
@@ -102,11 +102,6 @@ const hostRequests = `  const { ready, openQuestionThread } = coach;
       void coach.newGeneralThread().then((threadId) => {
         if (threadId === null) return setHostRequest(null);
         const text = request.text ?? "";
-        const draft = coach.drafts[threadId] ?? "";
-        if (draft.trim() && text) {
-          coach.setDraft(threadId, draft + "\\n\\n" + text);
-          return setHostRequest(null);
-        }
         if (text) coach.setDraft(threadId, text);
         setHostRequest({ ...request, threadId });
       });
@@ -253,6 +248,29 @@ for (const [before, after] of [
     'Coach composer adaptation boundary changed.',
   )
   adaptedComposer = adaptedComposer.replace(before, after)
+}
+// Money is text: a single $ never opens math, so "$100 of debt and $50 of cash" stays plain. Math is
+// $$...$$ (inline or on its own line); \(...\) becomes $$...$$. The upstream $-before-a-digit
+// escaping only guarded single-dollar math, and it broke $$1 + r$$, so it goes too.
+const richTextPath = resolve(source, 'src/features/coach/CoachRichText.tsx')
+let adaptedRichText = await readFile(richTextPath, 'utf8')
+assert.equal(
+  sha256(adaptedRichText),
+  'f3928090cb51a5d2e03b59d75688bffd578e1bc36f9d552e71bbbb7437361199',
+  'Coach rich text source changed; review currency adaptation.',
+)
+for (const [before, after] of [
+  [
+    /function hasInlineMathCloser[\s\S]*?\n}\n\nfunction normalizeMathText[\s\S]*?\n}\n/,
+    'function normalizeMathText(source: string): string {\n  return source.replace(/\\\\\\((.+?)\\\\\\)/gu, (_match, formula: string) => `$$${formula}$$`);\n}\n',
+  ],
+  [
+    'remarkPlugins={[remarkGfm, remarkMath]}',
+    'remarkPlugins={[remarkGfm, [remarkMath, { singleDollarTextMath: false }]]}',
+  ],
+]) {
+  assert.equal(adaptedRichText.split(before).length, 2, 'Coach rich text boundary changed.')
+  adaptedRichText = adaptedRichText.replace(before, () => after)
 }
 const appPath = resolve(source, 'src/App.tsx')
 let adaptedApp = await readFile(appPath, 'utf8')
@@ -494,6 +512,7 @@ const replacements = new Map([
   [sessionPath, adaptedSession],
   [transcriptPath, adaptedTranscript],
   [clipboardPath, adaptedClipboard],
+  [richTextPath, adaptedRichText],
   [composerPath, adaptedComposer],
   [appPath, adaptedApp],
   [packsPath, packs],

@@ -7,10 +7,12 @@ import { AIComposer, PAUSE_TO_SEND, useConversationVoice } from './AIComposer'
 const { speech, voice, capability } = vi.hoisted(() => ({
   speech: {
     listening: false,
+    transcribing: false,
     transcript: '',
     error: null,
     start: vi.fn(),
     stop: vi.fn(),
+    abort: vi.fn(),
     setTranscript: vi.fn(),
   },
   voice: { say: vi.fn(), hush: vi.fn() },
@@ -231,7 +233,8 @@ test('with voice on, a pause sends the spoken words, and typing takes over from 
   act(() => vi.advanceTimersByTime(1))
   expect(send).toHaveBeenCalledTimes(1)
   fireEvent.change(field, { target: { value: 'Spoken answer, typed' } })
-  expect(speech.stop).toHaveBeenCalled()
+  // Typing takes over: words still being transcribed are dropped, not added after it
+  expect(speech.abort).toHaveBeenCalled()
   speech.listening = false
   root.rerender(<VoiceHarness onSend={send} />)
   expect(field).toHaveValue('Spoken answer, typed')
@@ -307,11 +310,43 @@ test('dictating, it is a recorder as in ChatGPT: the words hidden till Stop puts
   expect(onChange).toHaveBeenLastCalledWith('Draft')
   await user.click(screen.getByRole('button', { name: 'Stop dictation' }))
   expect(onDictate).toHaveBeenCalledTimes(3)
+  // Send stops, and sends once the last words are transcribed into the field
   await user.click(screen.getByRole('button', { name: 'Send' }))
+  expect(onDictate).toHaveBeenCalledTimes(4)
+  rerender(<AIComposer {...props} value="Draft and more" dictating transcribing />)
+  expect(screen.getByRole('status')).toHaveTextContent('Transcribing…')
+  expect(onSend).not.toHaveBeenCalled()
+  rerender(<AIComposer {...props} value="Draft and more, finished" />)
   expect(onSend).toHaveBeenCalledTimes(1)
-  // Nothing heard yet, Send just stops
+  // Nothing heard, Send just stops
   rerender(<AIComposer {...props} value="" dictating />)
   await user.click(screen.getByRole('button', { name: 'Send' }))
+  expect(onDictate).toHaveBeenCalledTimes(5)
+  rerender(<AIComposer {...props} value="" />)
   expect(onSend).toHaveBeenCalledTimes(1)
-  expect(onDictate).toHaveBeenCalledTimes(4)
+})
+
+test('a mic error goes once the student types instead, and comes back if it happens again', async () => {
+  function Host({ error }: { error: string | null }) {
+    const [value, setValue] = useState('')
+    return (
+      <AIComposer
+        value={value}
+        onChange={setValue}
+        onSend={() => {}}
+        label="Your answer"
+        onDictate={() => {}}
+        actions={[]}
+        error={error}
+      />
+    )
+  }
+  const blocked = 'Microphone access is needed for voice.'
+  const view = render(<Host error={blocked} />)
+  expect(screen.getByRole('status')).toHaveTextContent(blocked)
+  await userEvent.setup().type(screen.getByRole('textbox'), 'Net income')
+  expect(screen.queryByRole('status')).toBeNull()
+  view.rerender(<Host error={null} />)
+  view.rerender(<Host error={blocked} />)
+  expect(screen.getByRole('status')).toHaveTextContent(blocked)
 })
