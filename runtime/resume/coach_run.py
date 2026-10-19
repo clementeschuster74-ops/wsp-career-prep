@@ -65,6 +65,8 @@ the current resume and presentation, not old assistant claims of missing work.
 For a right-margin request, occupying the requested number of lines alone does
 not satisfy the requested fit: inspect where the last line ends. Prefer a
 supported edit over asking for new facts when one can achieve the request.
+When the request says not to ask, pass a draft that makes a supported part of the
+fix without new facts; never clarify to ask for the facts it leaves out.
 Use original_hierarchy/candidate_hierarchy for ownership: nested transactions
 inherit their enclosing experience employer. Use candidate_date_context for
 upcoming roles; those roles do not need accomplishment bullets yet.

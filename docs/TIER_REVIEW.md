@@ -1,12 +1,14 @@
 # Question Tiers: Review Backlog
 
-What's left to settle about the per-role question tiers in `src/data/tiers/` (a retired design; the
-current ratings are in [CURRENT_STATE.md](CURRENT_STATE.md#content-and-data-model)). Every topic has a first pass, tagged to the sizing
-rule and the tagging rubric. This file collects what that pass couldn't settle: questions the bank
-is missing, product decisions, and judgment calls for an instructor.
+What's left to settle about the per-role question ratings in `src/data/askTiers/` (the current
+ratings and their counts are in [CURRENT_STATE.md](CURRENT_STATE.md#content-and-data-model)). Every
+topic has a first pass, tagged to the sizing rule and the tagging rubric. This file collects what
+that pass couldn't settle: questions the bank is missing, product decisions, and judgment calls for
+an instructor.
 
-Tick an item off in the same commit that settles it. Tiers below are as of October 5, 2026; **M** is
-must-know, **e** is essential.
+Tick an item off in the same commit that settles it. Except for the retag section, the items below
+are as of October 5, 2026, before the 2026-10-14 retag, and use the old names: **M** is must-know
+(now Always asked) and **e** is essential (now Often asked).
 
 - **Review page:** https://claude.ai/artifact/UWBvBjbq3E3qVE1WVNRLtp (each role's list per topic, with
   the reason for every tag; private until shared)
@@ -59,6 +61,16 @@ are a first pass, checked by a validator and for cross-topic duplicates but not 
 
 Instructors review **must-know** first: about 45 per role. Each item below is a call the tagger
 made that's worth a second opinion.
+
+### The 2026-10-14 retag from Scott's version (imported 2026-10-16)
+
+- [ ] **Every rating was redone by agents** to per-role targets (Investment Banking: 63 always, 146
+      often, 124 rarely asked), and 252 near-duplicate questions were merged into others. Neither
+      has had an instructor's review. Method, shares and borderline calls:
+      [ask-tiers/retag-notes.md](ask-tiers/retag-notes.md), [ask-tiers/shares.md](ask-tiers/shares.md).
+- [ ] Open from that retag: possible doubles in one role's prep (RX: EV-44 and IND-38; IB / PE:
+      VAL-150 and LBO-11), two half-finished merges (ACC-93, ACC-217; PIK in three places).
+- [ ] The notes below predate the retag; check each against the new ratings before acting on it.
 
 ### Accounting and LBO (the pilots)
 

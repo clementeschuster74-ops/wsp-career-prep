@@ -13,9 +13,9 @@ import { RolePicker } from '@/components/shared/RolePicker'
 import { ResumeBuilder } from '@/components/resume/ResumeBuilder'
 import { ListSearch } from '@/components/shared/ListSearch'
 import { SearchDialog } from '@/components/search/SearchDialog'
-import { Skeleton } from '@/components/shared/Skeleton'
 import { SessionView } from '@/components/session/SessionView'
 import { Sidebar } from '@/components/sidebar/Sidebar'
+import { BadgeWatcher } from '@/components/home/BadgeWatcher'
 import { CURRICULA, type Chapter } from '@/data/curriculum'
 import { isAIPage, PAGES } from '@/data/nav'
 import { findLesson, type SessionRef } from '@/data/sessions'
@@ -23,8 +23,9 @@ import { goToPage, rememberPlace } from '@/lib/lastPlace'
 import { goTo } from '@/lib/coachMode'
 import { openCoach } from '@/lib/coachBridge'
 import { play } from '@/lib/motion'
+import { startView } from '@/lib/analytics'
 import { navigate, useLocation } from '@/lib/router'
-import { PAGE_PATH, pageOf, subpath, topicFromSlug, topicSlug } from '@/lib/routes'
+import { movedHome, PAGE_PATH, pageOf, subpath, topicFromSlug, topicSlug } from '@/lib/routes'
 
 // The Question Bank carries ~2,000 questions, so it loads only when opened.
 const QuestionBank = lazy(() =>
@@ -38,13 +39,16 @@ const MockInterviews = lazy(() =>
 const MockHome = lazy(() =>
   import('@/components/mock/MockHome').then((m) => ({ default: m.MockHome })),
 )
+const CommandCenter = lazy(() =>
+  import('@/components/owner/CommandCenter').then((m) => ({ default: m.CommandCenter })),
+)
 const SessionsOverview = lazy(() =>
   import('@/components/coach/SessionLists').then((m) => ({ default: m.SessionsOverview })),
 )
 // Progress, the landing page, reads the same questions, so it loads on demand too.
-const ReportCard = lazy(() =>
-  import('@/components/report/ReportCard').then((m) => ({ default: m.ReportCard })),
-)
+// Home is the landing page: its code starts loading with the app, not after the first render.
+const homeModule = import('@/components/home/Home')
+const Home = lazy(() => homeModule.then((m) => ({ default: m.Home })))
 // Once the first screen is up, fetch the other big pages in the background so they open fast:
 // after the question data every page shares, so a page still loading it isn't slowed down.
 const prefetch = () =>
@@ -52,6 +56,8 @@ const prefetch = () =>
     void import('@/data/demo')
     void import('@/components/questions/QuestionBank')
     void import('@/components/mock/MockInterviews')
+    void import('@/components/mock/MockHome')
+    void import('@/components/coach/SessionLists')
   })
 if (typeof window !== 'undefined')
   window.addEventListener('load', () => (window.requestIdleCallback ?? setTimeout)(prefetch))
@@ -78,6 +84,11 @@ export default function App() {
   useEffect(() => {
     if (page === 'practice-tools') navigate('/questions', { replace: true })
   }, [page])
+  // Home's old addresses (/progress, /report-card) move to /home, keeping the rest of the link
+  const oldHome = movedHome(`${path}${params.size ? `?${params}` : ''}`)
+  useEffect(() => {
+    if (oldHome) navigate(oldHome, { replace: true })
+  }, [oldHome])
   const [resumeVisited, setResumeVisited] = useState(resumeActive)
   if (resumeActive && !resumeVisited) setResumeVisited(true)
   const [mockVisited, setMockVisited] = useState(page === 'mock-interviews')
@@ -149,6 +160,12 @@ export default function App() {
   // Remember where the student is in each section, for coming back to it from the sidebar.
   const search = params.toString()
   useEffect(() => rememberPlace(path, search), [path, search])
+  // Active time on each page and question, for the owner's usage counts (lib/analytics).
+  useEffect(
+    () =>
+      startView(page, page === 'question-bank' ? subpath(path, page)?.toUpperCase() : undefined),
+    [page, path],
+  )
   // A new page (or study session) fades the workspace in once; a filter, search, tab or step
   // within a page (Questions' Paper LBO tab too) keeps it as it is.
   const main = useRef<HTMLElement>(null)
@@ -170,6 +187,7 @@ export default function App() {
         onSearch={() => setSearching(true)}
         onNewConversation={newConversation}
       />
+      <BadgeWatcher />
       {searching && (
         <SearchDialog
           onClose={() => setSearching(false)}
@@ -202,17 +220,7 @@ export default function App() {
             hidden={page !== 'mock-interviews'}
             inert={page !== 'mock-interviews'}
           >
-            <Suspense
-              fallback={
-                !mockHome && (
-                  <Skeleton
-                    label="Loading questions"
-                    className="mx-auto max-w-[820px] pt-3"
-                    bars={['h-8 w-60', 'mt-8 h-6 w-3/4', 'mt-3 h-6 w-1/2']}
-                  />
-                )
-              }
-            >
+            <Suspense fallback={null}>
               <MockInterviews active={page === 'mock-interviews'} />
             </Suspense>
           </div>
@@ -241,51 +249,22 @@ export default function App() {
             at={params.has('m') ? Number(params.get('m')) : undefined}
             // Another conversation (or a new one) reopens the session on it
             onOpenConversation={(id) => openConversation(lessonId!, id)}
-            onOpenLesson={openLesson}
           />
         ) : page === 'question-bank' || page === 'paper-lbo' ? (
-          <Suspense
-            fallback={
-              <Skeleton
-                label="Loading questions"
-                className="mx-auto max-w-[1120px] pt-[47px]"
-                bars={[
-                  'h-9 w-64',
-                  'mt-8 h-8 w-56',
-                  'mt-5 h-10',
-                  'mt-5 h-16',
-                  'mt-2 h-16',
-                  'mt-2 h-16',
-                  'mt-2 h-16',
-                ]}
-              />
-            }
-          >
+          <Suspense fallback={null}>
             <QuestionBank onOpenLesson={openLesson} />
           </Suspense>
         ) : page === 'report-card' ? (
-          <Suspense
-            fallback={
-              <Skeleton
-                label="Loading progress"
-                className="mx-auto max-w-[1024px] pt-10"
-                bars={['h-8 w-44', 'mt-8 h-60', 'mt-8 h-44']}
-              />
-            }
-          >
-            <ReportCard />
+          <Suspense fallback={null}>
+            <Home />
+          </Suspense>
+        ) : page === 'command-center' ? (
+          <Suspense fallback={null}>
+            <CommandCenter />
           </Suspense>
         ) : page === 'mock-interviews' ? (
           mockHome && (
-            <Suspense
-              fallback={
-                <Skeleton
-                  label="Loading interviews"
-                  className="mx-auto max-w-[1024px] pt-3"
-                  bars={['h-8 w-60', 'mt-4 h-10 w-48', 'mt-6 h-28', 'mt-3 h-28', 'mt-3 h-28']}
-                />
-              }
-            >
+            <Suspense fallback={null}>
               <MockHome />
             </Suspense>
           )
@@ -308,20 +287,7 @@ export default function App() {
                 library below. */}
             {!query.trim() && !statusFilter && (
               <div>
-                <Suspense
-                  fallback={
-                    <Skeleton
-                      label="Loading sessions"
-                      bars={[
-                        'mt-10 h-4 w-48',
-                        'mt-2.5 h-14',
-                        'mt-1 h-14',
-                        'mt-7 h-4 w-56',
-                        'mt-2.5 h-24',
-                      ]}
-                    />
-                  }
-                >
+                <Suspense fallback={null}>
                   <SessionsOverview onOpenLesson={openLesson} />
                 </Suspense>
               </div>

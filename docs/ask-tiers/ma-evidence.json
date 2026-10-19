@@ -1,0 +1,451 @@
+{
+  "sources": [
+    {
+      "id": "s1",
+      "title": "WSP: M&A interview questions",
+      "url": "https://www.wallstreetprep.com/knowledge/ma-interview-questions/",
+      "roles": ["Investment Banking", "Private Equity"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s2",
+      "title": "Road to Offer: Merger model interview questions, 18 examples",
+      "url": "https://www.roadtooffer.com/blog/merger-model-interview-questions",
+      "roles": ["Investment Banking"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s3",
+      "title": "PrepLounge: M&A interview questions for finance (set 361)",
+      "url": "https://www.preplounge.com/en/finance-interview-questions/ma-interview-questions-for-finance-361",
+      "roles": ["Investment Banking"],
+      "kind": "question set",
+      "access": "fetched"
+    },
+    {
+      "id": "s4",
+      "title": "PrepLounge: Basic merger model interview questions (set 375)",
+      "url": "https://www.preplounge.com/en/finance-interview-questions/basic-merger-model-interview-questions-for-finance-375",
+      "roles": ["Investment Banking"],
+      "kind": "question set",
+      "access": "fetched"
+    },
+    {
+      "id": "s5",
+      "title": "PrepLounge: M&A and synergies interview questions (set 393)",
+      "url": "https://www.preplounge.com/de/finance-interview-questions/ma-synergies-interview-questions-for-finance-393?lang=en",
+      "roles": ["Investment Banking"],
+      "kind": "question set",
+      "access": "fetched"
+    },
+    {
+      "id": "s6",
+      "title": "Mergers & Inquisitions: IB interview questions and answers",
+      "url": "https://mergersandinquisitions.com/investment-banking-interview-questions-and-answers/",
+      "roles": ["Investment Banking"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s7",
+      "title": "UMD Smith careers: IB interview prep 2026 guide",
+      "url": "https://careers.rhsmith.umd.edu/blog/2026/02/02/investment-banking-interview-prep-2026-guide/",
+      "roles": ["Investment Banking"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s8",
+      "title": "Eduyush: Investment banking interview questions 2026",
+      "url": "https://eduyush.com/en-us/blogs/interview-questions/investment-banking-interview-questions",
+      "roles": ["Investment Banking"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s9",
+      "title": "Wall Street Playbook: Accretion/dilution interview questions",
+      "url": "https://www.wallstreetplaybook.org/accretion-dilution-interview-questions",
+      "roles": ["Investment Banking"],
+      "kind": "question set",
+      "access": "fetched"
+    },
+    {
+      "id": "s10",
+      "title": "Finbound: Accretion/dilution interview questions guide",
+      "url": "https://www.finbound.org/blog/accretion-dilution-interview-questions-guide",
+      "roles": ["Investment Banking"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s11",
+      "title": "PrivateEquityBro: Corporate development technical interview questions",
+      "url": "https://privateequitybro.com/corporate-development-technical-interview-questions-what-candidates-should-expect/",
+      "roles": ["Corporate FP&A"],
+      "kind": "guide (corp dev, used as proxy for corporate finance roles)",
+      "access": "fetched"
+    },
+    {
+      "id": "s12",
+      "title": "Leland: 50 most common private equity interview questions",
+      "url": "https://www.joinleland.com/library/a/the-50-most-common-private-equity-interview-questions",
+      "roles": ["Private Equity"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s13",
+      "title": "WSP: 25 private equity interview questions",
+      "url": "https://www.wallstreetprep.com/knowledge/25-private-equity-interview-questions-you-must-know/",
+      "roles": ["Private Equity"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s14",
+      "title": "Mergers & Inquisitions: Private equity interviews guide",
+      "url": "https://mergersandinquisitions.com/private-equity-interviews/",
+      "roles": ["Private Equity"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s15",
+      "title": "Mergers & Inquisitions: Restructuring investment banking",
+      "url": "https://mergersandinquisitions.com/restructuring-investment-banking/",
+      "roles": ["Restructuring"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s16",
+      "title": "WSP: Restructuring interview guide, technical questions",
+      "url": "https://www.wallstreetprep.com/knowledge/restructuring-interview-guide-technical-questions/",
+      "roles": ["Restructuring"],
+      "kind": "guide (no M&A questions; negative evidence)",
+      "access": "fetched"
+    },
+    {
+      "id": "s17",
+      "title": "Restructuring Interviews: Houlihan Lokey RX interview questions",
+      "url": "https://restructuringinterviews.com/blogs/restructuring/houlihan-lokey-restructuring-interview-questions",
+      "roles": ["Restructuring"],
+      "kind": "guide (no M&A questions; negative evidence)",
+      "access": "fetched"
+    },
+    {
+      "id": "s18",
+      "title": "Mergers & Inquisitions: Sales and trading interview questions",
+      "url": "https://mergersandinquisitions.com/sales-and-trading-interview-questions/",
+      "roles": ["Sales & Trading"],
+      "kind": "guide (no M&A questions; negative evidence)",
+      "access": "fetched"
+    },
+    {
+      "id": "s19",
+      "title": "Verve Copilot: Top 30 equity research interview questions",
+      "url": "https://www.vervecopilot.com/interview-questions/top-30-most-common-equity-research-interview-questions-you-should-prepare-for",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide (no M&A questions; negative evidence)",
+      "access": "fetched"
+    },
+    {
+      "id": "s20",
+      "title": "Glassdoor: Equity research interview reports (Jefferies A/D scenario)",
+      "url": "https://static.glassdoor.de/Interview/equity-research-interview-questions-SRCH_KO0,15_IP15.htm",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "interview reports",
+      "access": "search snippet only"
+    },
+    {
+      "id": "s21",
+      "title": "WSO forum: M&A interview in one week",
+      "url": "https://www.wallstreetoasis.com/forum/investment-banking/ma-interview-in-one-week-no-financial-knowledge",
+      "roles": ["Investment Banking", "Private Equity"],
+      "kind": "forum",
+      "access": "search snippet only (403)"
+    },
+    {
+      "id": "s22",
+      "title": "WSO forum: Merger arbitrage case study and interview threads",
+      "url": "https://www.wallstreetoasis.com/forum/hedge-fund/merger-arbitrage-case-study-0",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "forum",
+      "access": "search snippet only"
+    },
+    {
+      "id": "s23",
+      "title": "Glassdoor: Merger interview questions",
+      "url": "https://clear.glassdoor.nl/Interview/merger-interview-questions-SRCH_KO0,6_IP5.htm",
+      "roles": ["Investment Banking"],
+      "kind": "interview reports",
+      "access": "search snippet only (403)"
+    },
+    {
+      "id": "s24",
+      "title": "PrivateEquityBro: Top 50 questions of a typical M&A interview",
+      "url": "https://privateequitybro.com/top-50-questions-of-a-typical-ma-interview/",
+      "roles": ["Investment Banking"],
+      "kind": "question set",
+      "access": "fetched"
+    },
+    {
+      "id": "s25",
+      "title": "Vault: PJT Partners restructuring sample interviews",
+      "url": "https://legacy.vault.com/company-profiles/commercial-banking-and-investment-banking/pjt-partners/employee-reviews/sample-interviews",
+      "roles": ["Restructuring"],
+      "kind": "interview reports",
+      "access": "search snippet only"
+    },
+    {
+      "id": "s26",
+      "title": "IB Interview Questions: Strategic vs financial buyers",
+      "url": "https://ibinterviewquestions.com/guides/valuation-investment-banking/strategic-buyers-vs-financial-buyers-multiple-impact",
+      "roles": ["Investment Banking", "Private Equity"],
+      "kind": "guide",
+      "access": "search snippet only"
+    },
+    {
+      "id": "s27",
+      "title": "BIWS: Merger model assessment centre case study",
+      "url": "https://breakingintowallstreet.com/kb/ma-and-merger-models/investment-banking-assessment-centre-case-study",
+      "roles": ["Investment Banking"],
+      "kind": "guide",
+      "access": "search snippet only"
+    }
+  ],
+  "matches": {
+    "MA-8": {
+      "Investment Banking": ["s1", "s3", "s4", "s6", "s7", "s8"],
+      "Private Equity": ["s12", "s14"],
+      "Restructuring": ["s15", "s25"]
+    },
+    "MA-9": {
+      "Investment Banking": ["s1", "s2", "s3", "s4", "s8", "s9", "s24"],
+      "Private Equity": ["s12"],
+      "Hedge Fund / Equity Research": ["s20"],
+      "Corporate FP&A": ["s11"]
+    },
+    "MA-22": {
+      "Investment Banking": ["s1", "s2", "s3", "s4", "s5", "s6", "s7", "s9", "s10"]
+    },
+    "MA-23": {
+      "Investment Banking": ["s6", "s10"],
+      "Hedge Fund / Equity Research": ["s20"]
+    },
+    "MA-24": {
+      "Investment Banking": ["s4", "s10"]
+    },
+    "MA-68": {
+      "Investment Banking": ["s10"]
+    },
+    "MA-69": {
+      "Investment Banking": ["s2", "s9", "s10"],
+      "Corporate FP&A": ["s11"]
+    },
+    "MA-70": {
+      "Investment Banking": ["s9", "s10"]
+    },
+    "MA-88": {
+      "Investment Banking": ["s2"]
+    },
+    "MA-99": {
+      "Private Equity": ["s12"]
+    },
+    "MA-1": {
+      "Investment Banking": ["s1", "s2", "s3", "s5", "s24"]
+    },
+    "MA-10": {
+      "Investment Banking": ["s1", "s4", "s7", "s8", "s24"]
+    },
+    "MA-12": {
+      "Investment Banking": ["s4"]
+    },
+    "MA-25": {
+      "Investment Banking": ["s1", "s2", "s21"]
+    },
+    "MA-71": {
+      "Investment Banking": ["s2", "s9", "s21"]
+    },
+    "MA-129": {
+      "Investment Banking": ["s27"]
+    },
+    "MA-13": {
+      "Investment Banking": ["s1", "s2", "s5", "s21", "s23"],
+      "Private Equity": ["s13", "s21"],
+      "Corporate FP&A": ["s11"]
+    },
+    "MA-75": {
+      "Investment Banking": ["s1"],
+      "Private Equity": ["s13"]
+    },
+    "MA-44": {
+      "Investment Banking": ["s1", "s4", "s8"]
+    },
+    "MA-26": {
+      "Investment Banking": ["s2", "s8"],
+      "Private Equity": ["s12"]
+    },
+    "MA-82": {
+      "Investment Banking": ["s21"]
+    },
+    "MA-14": {
+      "Investment Banking": ["s1", "s2", "s3", "s5", "s7", "s8", "s21", "s23", "s24"],
+      "Corporate FP&A": ["s11"]
+    },
+    "MA-45": {
+      "Investment Banking": ["s3"]
+    },
+    "MA-79": {
+      "Investment Banking": ["s2", "s5", "s8"],
+      "Corporate FP&A": ["s11"]
+    },
+    "MA-80": {
+      "Investment Banking": ["s24"],
+      "Corporate FP&A": ["s11"]
+    },
+    "MA-134": {
+      "Corporate FP&A": ["s11"]
+    },
+    "MA-107": {
+      "Investment Banking": ["s3", "s4", "s10"]
+    },
+    "MA-106": {
+      "Investment Banking": ["s5"]
+    },
+    "MA-167": {
+      "Corporate FP&A": ["s11"]
+    },
+    "MA-27": {
+      "Investment Banking": ["s2", "s5"]
+    },
+    "MA-15": {
+      "Investment Banking": ["s1", "s24"]
+    },
+    "MA-19": {
+      "Investment Banking": ["s1", "s8"]
+    },
+    "MA-170": {
+      "Investment Banking": ["s1"],
+      "Private Equity": ["s1"]
+    },
+    "MA-16": {
+      "Investment Banking": ["s5"]
+    },
+    "MA-48": {
+      "Investment Banking": ["s5"]
+    },
+    "MA-143": {
+      "Private Equity": ["s13"]
+    },
+    "MA-2": {
+      "Investment Banking": ["s1", "s2", "s7"]
+    },
+    "MA-17": {
+      "Investment Banking": ["s3", "s5"]
+    },
+    "MA-18": {
+      "Investment Banking": ["s1", "s2", "s26"],
+      "Private Equity": ["s1", "s26"]
+    },
+    "MA-28": {
+      "Investment Banking": ["s1", "s2", "s3", "s24"]
+    },
+    "MA-29": {
+      "Investment Banking": ["s1"]
+    },
+    "MA-90": {
+      "Private Equity": ["s12", "s13"]
+    },
+    "MA-91": {
+      "Corporate FP&A": ["s11"]
+    },
+    "MA-55": {
+      "Investment Banking": ["s24"],
+      "Corporate FP&A": ["s11"],
+      "Hedge Fund / Equity Research": ["s22"]
+    },
+    "MA-3": {
+      "Investment Banking": ["s1"]
+    },
+    "MA-20": {
+      "Investment Banking": ["s1"]
+    },
+    "MA-33": {
+      "Investment Banking": ["s24"],
+      "Private Equity": ["s12"],
+      "Corporate FP&A": ["s11"]
+    },
+    "MA-66": {
+      "Corporate FP&A": ["s11"]
+    },
+    "MA-60": {
+      "Hedge Fund / Equity Research": ["s22"]
+    }
+  },
+  "unmatched": [
+    {
+      "question": "How can a buyer make a dilutive deal accretive?",
+      "roles": ["Investment Banking"],
+      "sources": ["s4", "s9"]
+    },
+    {
+      "question": "What makes a good acquisition target / how do you evaluate a target?",
+      "roles": ["Investment Banking", "Private Equity"],
+      "sources": ["s7", "s8", "s12"]
+    },
+    {
+      "question": "What are the combined company's EV/EBITDA and P/E after a deal?",
+      "roles": ["Investment Banking"],
+      "sources": ["s6"]
+    },
+    {
+      "question": "How do interest rates or rising financing costs affect M&A or a deal?",
+      "roles": ["Investment Banking", "Corporate FP&A"],
+      "sources": ["s8", "s11"]
+    },
+    {
+      "question": "How does cross-border M&A differ from domestic? (bank has only an Industry pitch version)",
+      "roles": ["Investment Banking", "Corporate FP&A"],
+      "sources": ["s5", "s11"]
+    },
+    {
+      "question": "How much debt can a buyer raise to fund an acquisition? (LBO bank covers debt capacity)",
+      "roles": ["Investment Banking"],
+      "sources": ["s4"]
+    },
+    {
+      "question": "Deferred revenue write-downs and inventory step-ups after a deal",
+      "roles": ["Corporate FP&A"],
+      "sources": ["s11"]
+    },
+    {
+      "question": "When should a company walk away from a deal?",
+      "roles": ["Corporate FP&A"],
+      "sources": ["s11"]
+    },
+    {
+      "question": "Paper M&A: quick accretion/dilution done by hand",
+      "roles": ["Investment Banking"],
+      "sources": ["s21"]
+    },
+    {
+      "question": "What goes into an M&A pitch book? (exists in another topic)",
+      "roles": ["Investment Banking"],
+      "sources": ["s1"]
+    },
+    {
+      "question": "Name a high-profile merger that failed and why (partly MA-17)",
+      "roles": ["Investment Banking"],
+      "sources": ["s5"]
+    },
+    {
+      "question": "Merger arb: implied deal probability from the spread (exists in Markets bank)",
+      "roles": ["Hedge Fund / Equity Research"],
+      "sources": ["s22"]
+    }
+  ]
+}

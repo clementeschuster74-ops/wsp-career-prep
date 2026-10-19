@@ -30,14 +30,15 @@
   {
     "id": "acc-statements-c02",
     "number": "ACC-21",
-    "aliases": [],
+    "aliases": ["FM-1"],
     "lesson": "acc-fs-1",
     "title": "How the three statements link",
     "q": "How are the three financial statements linked together?",
     "variants": [
       "How do the three financial statements connect to one another?",
       "How are the three main financial statements interconnected?",
-      "How do the three financial statements tie together?"
+      "How do the three financial statements tie together?",
+      "Walk me through how the three financial statements link together."
     ],
     "a": "Net income from the income statement is the first line of the cash flow statement and also flows into retained earnings on the balance sheet. The cash flow statement then adjusts net income for non-cash items like depreciation and for changes in balance sheet accounts such as working capital, PP&E, debt, and equity. The net change in cash at the bottom of the cash flow statement is added to the prior period's cash balance to get cash on the current balance sheet, which is what makes the balance sheet balance.",
     "keyPoints": [
@@ -84,13 +85,14 @@
   {
     "id": "acc-statements-c04",
     "number": "ACC-73",
-    "aliases": [],
+    "aliases": ["FM-43"],
     "lesson": "acc-fs-1",
     "title": "Choosing two of the three statements",
     "q": "If you could have only two of the three statements, which two would you choose?",
     "variants": [
       "If you could only look at two financial statements, which would they be?",
-      "Which two financial statements would you want if you couldn't have all three?"
+      "Which two financial statements would you want if you couldn't have all three?",
+      "If you could have two of the three statements, which two would you choose?"
     ],
     "a": "I'd take the income statement and the balance sheet, because you can reconstruct the cash flow statement from them as long as you have the beginning and ending balance sheets. Net income comes from the income statement, and the changes in each balance sheet account give you working capital changes, capex net of depreciation, and debt and equity flows. You can't go the other direction, since the cash flow statement alone doesn't tell you the balance sheet levels.",
     "keyPoints": [
@@ -194,14 +196,15 @@
   {
     "id": "acc-statements-c08",
     "number": "ACC-38",
-    "aliases": [],
+    "aliases": ["FM-83"],
     "lesson": "acc-fs-1",
     "title": "What the balance sheet shows",
     "q": "What's on the balance sheet, and why must it always balance?",
     "variants": [
       "What does the balance sheet show, and why does it have to balance?",
       "How is the balance sheet organized, and what does it tell you?",
-      "Walk me through the balance sheet."
+      "Walk me through the balance sheet.",
+      "Why does the balance sheet have to balance?"
     ],
     "a": "The balance sheet lists assets, such as cash, receivables, inventory, and PP&E, and the claims on those assets: liabilities, like payables and debt, and shareholders' equity. It must balance because every asset has to be funded by either a creditor or an owner, so Assets = Liabilities + Equity by definition. Every transaction has two sides under double-entry accounting, so any change in an asset is offset by another asset change or by a change in liabilities or equity.",
     "keyPoints": [
@@ -300,34 +303,6 @@
     "difficulty": "easy"
   },
   {
-    "id": "acc-statements-c12",
-    "number": "ACC-22",
-    "aliases": [],
-    "lesson": "acc-fs-1",
-    "title": "Positive net income but burning cash",
-    "q": "Can a company have positive net income but still burn cash? How?",
-    "variants": [
-      "How can a company have positive net income but negative cash flow in the same year?",
-      "Can a company be profitable and still burn cash? How?",
-      "How can a company report a profit but still see its cash balance fall?"
-    ],
-    "a": "Yes. Net income is an accrual measure, so it can diverge from cash in several ways. A fast-growing company may be booking sales on credit, so receivables and inventory build up and absorb cash. It may also be spending heavily on capex, which hits cash immediately but only reaches the income statement gradually through depreciation. Large debt principal repayments or dividends also reduce cash without touching net income.",
-    "keyPoints": [
-      "Yes: net income is accrual, not cash",
-      "Growing receivables and inventory absorb cash",
-      "Heavy capex hits cash now, income later via depreciation",
-      "Debt principal and dividends cut cash, not net income"
-    ],
-    "framework": [
-      "Answer yes, and say why: net income is an accrual measure, not cash.",
-      "Give the working capital case: growing receivables and inventory absorb cash.",
-      "Add capex: it hits cash now but reaches income only through depreciation.",
-      "Close with financing outflows like debt principal and dividends."
-    ],
-    "coachTip": "Lead with the fast-growing company building receivables and inventory. It's the most common real-world case and shows you understand why profitable companies still run out of cash.",
-    "difficulty": "medium"
-  },
-  {
     "id": "acc-statements-c13",
     "number": "ACC-75",
     "aliases": [],
@@ -424,43 +399,21 @@
     "difficulty": "hard"
   },
   {
-    "id": "acc-statements-c17",
-    "number": "ACC-140",
-    "aliases": [],
-    "lesson": "acc-fs-1",
-    "title": "Cash flow vs. expense timing",
-    "q": "What's the difference between a cash flow and an expense? Give an example where they happen in different periods.",
-    "variants": [
-      "Give me one example where cash goes out before the expense is recognized and one where the expense comes before the cash.",
-      "How is an expense different from a cash outflow? Give an example where they fall in different periods."
-    ],
-    "a": "An expense is recognized on the income statement when it's incurred, under accrual accounting, while a cash flow happens when money actually changes hands. Buying a machine is a cash outflow today, but the expense shows up over many years as depreciation. Conversely, an employee bonus earned this year but paid next year is an expense this year and a cash outflow next year. The cash flow statement exists to reconcile these timing differences.",
-    "keyPoints": [
-      "Expense recognized when incurred; cash flow when money moves",
-      "Machine: cash out today, expensed over years via depreciation",
-      "Bonus earned this year, paid next: expense now, cash later",
-      "CFS reconciles the timing differences"
-    ],
-    "framework": [
-      "Define each: an expense is recognized when incurred, a cash flow when money moves.",
-      "Give an example where cash comes first, like buying a machine.",
-      "Give one where the expense comes first, like a bonus paid next year.",
-      "Close by saying the cash flow statement reconciles the timing."
-    ],
-    "coachTip": "Giving examples in both directions is what makes this answer complete. The machine shows cash before expense, and the accrued bonus shows expense before cash.",
-    "difficulty": "medium"
-  },
-  {
     "id": "acc-statements-c18",
     "number": "ACC-3",
-    "aliases": [],
+    "aliases": ["ACC-118", "ACC-140"],
     "lesson": "acc-fs-2",
     "title": "Accrual vs. cash accounting",
     "q": "What is accrual accounting, and why do companies use it instead of cash accounting?",
     "variants": [
       "What's the difference between cash-based and accrual-based accounting?",
       "What is the fundamental difference between cash accounting and accrual accounting?",
-      "Why do companies use accrual accounting rather than cash accounting?"
+      "Why do companies use accrual accounting rather than cash accounting?",
+      "A company sells $100 of goods on credit. How does cash accounting treat this versus accrual accounting?",
+      "A company makes a $100 sale on credit. How is it recorded under cash accounting versus accrual accounting?",
+      "What's the difference between a cash flow and an expense? Give an example where they happen in different periods.",
+      "Give me one example where cash goes out before the expense is recognized and one where the expense comes before the cash.",
+      "How is an expense different from a cash outflow? Give an example where they fall in different periods."
     ],
     "a": "Under accrual accounting, revenue is recognized when it's earned and expenses are recognized when they're incurred, regardless of when cash moves. Cash accounting records items only when cash is received or paid. Accrual accounting gives a better picture of a company's economic performance in a period because it matches revenues with the costs of generating them. Public companies are required to use it under GAAP and IFRS.",
     "keyPoints": [
@@ -571,12 +524,13 @@
   {
     "id": "acc-statements-c23",
     "number": "ACC-78",
-    "aliases": [],
+    "aliases": ["FM-122"],
     "lesson": "acc-fs-2",
     "title": "$1,200 upfront service contract",
     "q": "A customer pays $1,200 upfront for a 12-month service contract. Walk me through the statements at the end of the first month, ignoring taxes.",
     "variants": [
-      "A customer prepays $1,200 for a 12-month service contract. Ignoring taxes, what do the statements look like after the first month?"
+      "A customer prepays $1,200 for a 12-month service contract. Ignoring taxes, what do the statements look like after the first month?",
+      "A customer prepays $120 for a 12-month service contract. Walk through the statements when the cash is received and after the first month of service."
     ],
     "a": "At the end of month one, the company has earned 1/12 of the contract.\nSo on the income statement, there's $100 of revenue, and pre-tax income is up $100.\nOn the cash flow statement, net income is up $100, plus there's a $1,100 increase in deferred revenue, so operating cash flow is up $1,200.\nAnd on the balance sheet, cash is up $1,200 on the asset side, and on the other side deferred revenue is up $1,100 and retained earnings are up $100. The remaining $1,100 gets recognized over the next 11 months.",
     "keyPoints": [
@@ -621,11 +575,13 @@
   {
     "id": "acc-statements-c25",
     "number": "ACC-142",
-    "aliases": [],
+    "aliases": ["FM-41"],
     "lesson": "acc-fs-2",
     "title": "Accrued $10 bonus paid next year",
     "q": "Walk me through a $10 bonus that's accrued this year but paid next year, with a 25% tax rate.",
-    "variants": [],
+    "variants": [
+      "A company records $10 of accrued expenses that it hasn't paid yet. Walk me through it with a 40% tax rate."
+    ],
     "a": "This year, operating expenses rise $10, so net income falls $7.50. On the cash flow statement, net income is down $7.50, but the $10 increase in accrued expenses is added back, so cash is up $2.50, from the tax savings. On the balance sheet, cash is up $2.50 and accrued liabilities are up $10, while retained earnings are down $7.50, so both sides rise $2.50.\nThen next year, paying the bonus reduces cash and accrued liabilities by $10, with no income statement impact.",
     "keyPoints": [
       "This year: opex +$10, net income −$7.50",
@@ -796,31 +752,6 @@
     "difficulty": "hard"
   },
   {
-    "id": "acc-statements-c32",
-    "number": "ACC-118",
-    "aliases": [],
-    "lesson": "acc-fs-2",
-    "title": "$100 credit sale: cash vs. accrual",
-    "q": "A company sells $100 of goods on credit. How does cash accounting treat this versus accrual accounting?",
-    "variants": [
-      "A company makes a $100 sale on credit. How is it recorded under cash accounting versus accrual accounting?"
-    ],
-    "a": "Under cash accounting, nothing is recorded until the customer pays, at which point $100 of revenue is recognized. Under accrual accounting, $100 of revenue is recognized at the time of sale, along with a $100 accounts receivable asset. When the customer later pays, cash rises and receivables fall, with no additional revenue. Accrual accounting shows the sale in the period the company actually earned it.",
-    "keyPoints": [
-      "Cash accounting: nothing until the customer pays",
-      "Accrual: $100 revenue and $100 A/R at the sale",
-      "Collection: cash up, A/R down, no new revenue",
-      "Accrual shows the sale in the period it was earned"
-    ],
-    "framework": [
-      "Cash accounting: nothing is recorded until the customer pays.",
-      "Accrual accounting: $100 of revenue and $100 of receivables at the sale.",
-      "At collection: cash up, receivables down, no new revenue."
-    ],
-    "coachTip": "Walk through the collection step under accrual and say no new revenue is recorded. That shows you understand receivables just convert to cash.",
-    "difficulty": "easy"
-  },
-  {
     "id": "acc-statements-c33",
     "number": "ACC-193",
     "aliases": [],
@@ -867,7 +798,7 @@
   {
     "id": "acc-statements-c35",
     "number": "ACC-4",
-    "aliases": [],
+    "aliases": ["FM-2"],
     "lesson": "acc-fs-3",
     "title": "$10 increase in depreciation",
     "q": "Walk me through how a $10 increase in depreciation affects the three statements, assuming a 25% tax rate.",
@@ -875,7 +806,8 @@
       "How does a $10 increase in depreciation flow through the three statements with a 25% tax rate?",
       "Depreciation goes up by $10. Walk me through the three financial statements, assuming a 25% tax rate.",
       "How would a $10 increase in depreciation expense affect the three financial statements at a 25% tax rate?",
-      "Walk me through the impact of $10 of additional depreciation on the three statements, with a 25% tax rate."
+      "Walk me through the impact of $10 of additional depreciation on the three statements, with a 25% tax rate.",
+      "If depreciation increases by $10, walk me through the three statements. Assume a 40% tax rate."
     ],
     "a": "On the income statement, operating income falls $10, and with a 25% tax rate net income falls $7.50.\nOn the cash flow statement, net income is down $7.50, but depreciation is a non-cash expense, so you add back $10, and cash is up $2.50.\nAnd on the balance sheet, cash is up $2.50 and PP&E is down $10, so total assets fall $7.50. On the other side, retained earnings are down $7.50, so it balances. That $2.50 cash increase is the tax shield.",
     "keyPoints": [
@@ -997,7 +929,7 @@
   {
     "id": "acc-statements-c40",
     "number": "ACC-7",
-    "aliases": [],
+    "aliases": ["MA-13"],
     "lesson": "acc-fs-3",
     "title": "What goodwill is and how it's created",
     "q": "What is goodwill and how is it created?",
@@ -1005,7 +937,8 @@
       "What is goodwill, and when does it arise?",
       "How is goodwill created in an acquisition?",
       "What is goodwill?",
-      "Explain goodwill and how it's calculated."
+      "Explain goodwill and how it's calculated.",
+      "What is goodwill and how is it created in an acquisition?"
     ],
     "a": "Goodwill is created in an acquisition when the purchase price exceeds the fair value of the target's identifiable net assets, including identifiable intangibles like customer relationships and trademarks. It represents things like synergies, assembled workforce, and brand value that can't be separately identified. For example, if a buyer pays $500 for a company whose identifiable net assets are worth $350 at fair value, it records $150 of goodwill on its balance sheet.",
     "keyPoints": [
@@ -1026,13 +959,14 @@
   {
     "id": "acc-statements-c41",
     "number": "ACC-80",
-    "aliases": [],
+    "aliases": ["MA-103"],
     "lesson": "acc-fs-3",
     "title": "Goodwill vs. other intangibles",
     "q": "How is goodwill different from other intangible assets?",
     "variants": [
       "What is the difference between goodwill and identifiable intangible assets?",
-      "How do goodwill and other intangible assets differ?"
+      "How do goodwill and other intangible assets differ?",
+      "What's the difference between goodwill and other intangible assets created in a deal?"
     ],
     "a": "Identifiable intangibles, like patents, customer lists, and trademarks, can be separated from the business or arise from contractual rights, so they can be valued individually. Most have finite lives and are amortized, although some, like certain trademarks, are indefinite-lived. Goodwill is the residual left over after all identifiable assets are valued, it's not amortized under US GAAP for public companies, and it's instead tested for impairment at least annually.",
     "keyPoints": [
@@ -1105,13 +1039,14 @@
   {
     "id": "acc-statements-c44",
     "number": "ACC-82",
-    "aliases": [],
+    "aliases": ["FM-123"],
     "lesson": "acc-fs-3",
     "title": "Selling $50 equipment for $70",
     "q": "A company sells a piece of equipment with a book value of $50 for $70 in cash. Walk me through the statements with a 25% tax rate.",
     "variants": [
       "A company sells equipment with a $50 book value for $70 in cash. Assuming a 25% tax rate, walk me through the three statements.",
-      "Walk me through the sale of an asset with a $50 book value for $70 of cash, at a 25% tax rate."
+      "Walk me through the sale of an asset with a $50 book value for $70 of cash, at a 25% tax rate.",
+      "A company sells equipment with a book value of $100 for $120 in cash. Walk through the statements with a 25% tax rate."
     ],
     "a": "On the income statement, a $20 gain is recorded, so pre-tax income is up $20 and net income is up $15.\nOn the cash flow statement, net income is up $15, but you subtract the $20 gain in operating activities since it's non-operating, and then show the $70 of proceeds in investing. So cash is up $65 overall.\nAnd on the balance sheet, cash is up $65 and PP&E is down $50, so assets rise $15, and retained earnings rise $15. The $5 of tax on the gain is paid in cash, which is why cash goes up $65 rather than $70.",
     "keyPoints": [
@@ -1157,13 +1092,14 @@
   {
     "id": "acc-statements-c46",
     "number": "ACC-194",
-    "aliases": [],
+    "aliases": ["MA-164"],
     "lesson": "acc-fs-3",
     "title": "Negative goodwill and bargain purchases",
     "q": "Can goodwill be negative? What happens in that case?",
     "variants": [
       "What happens if an acquirer pays less than the fair value of the target's identifiable net assets?",
-      "What is a bargain purchase, and how is it accounted for?"
+      "What is a bargain purchase, and how is it accounted for?",
+      "What happens if the purchase price is less than the fair value of the target's net assets?"
     ],
     "a": "Yes, economically. If an acquirer pays less than the fair value of the target's identifiable net assets, it's called a bargain purchase. Under both US GAAP and IFRS, the buyer first reassesses its fair value estimates, and if a shortfall remains, it recognizes the difference as a gain on the income statement immediately rather than recording negative goodwill on the balance sheet. It typically happens in distressed or forced sales.",
     "keyPoints": [
@@ -1254,7 +1190,7 @@
   {
     "id": "acc-statements-c50",
     "number": "ACC-8",
-    "aliases": [],
+    "aliases": ["ACC-149"],
     "lesson": "acc-fs-4",
     "title": "Defining working capital",
     "q": "What is working capital, and how do bankers usually define it?",
@@ -1263,7 +1199,10 @@
       "What is net working capital, and what does it usually include?",
       "Define working capital and list its core components.",
       "What is working capital in an interview context, and what does it usually try to capture?",
-      "What specific balance sheet items do you look at when considering net working capital?"
+      "What specific balance sheet items do you look at when considering net working capital?",
+      "Why do we typically exclude cash and debt from working capital when analyzing a business?",
+      "Why do you exclude cash and debt when calculating net working capital?",
+      "Why isn't cash included in operating working capital?"
     ],
     "a": "Working capital is current assets minus current liabilities. In practice, bankers usually focus on operating working capital, which excludes cash and debt-like items and captures the accounts tied to day-to-day operations: accounts receivable, inventory, and prepaid expenses minus accounts payable, accrued expenses, and deferred revenue. It measures how much cash is tied up in running the business.",
     "keyPoints": [
@@ -1380,14 +1319,15 @@
   {
     "id": "acc-statements-c55",
     "number": "ACC-44",
-    "aliases": [],
+    "aliases": ["FM-19"],
     "lesson": "acc-fs-4",
     "title": "Buying $10 of inventory with cash",
     "q": "A company buys $10 of inventory with cash. Walk me through the three statements.",
     "variants": [
       "What happens on the three statements when inventory goes up by $10 and the company pays for it with cash?",
       "You buy $10 of inventory with cash. How do the three statements change?",
-      "Walk me through a $10 inventory purchase with cash."
+      "Walk me through a $10 inventory purchase with cash.",
+      "A company buys $100 of inventory with cash. How does that affect the three statements?"
     ],
     "a": "On the income statement, nothing changes, because inventory isn't expensed until it's sold.\nOn the cash flow statement, the $10 increase in inventory is a use of cash in operating activities, so cash is down $10.\nAnd on the balance sheet, cash is down $10 and inventory is up $10, so total assets are unchanged, and nothing on the liabilities and equity side moves.",
     "keyPoints": [
@@ -1457,33 +1397,6 @@
     "difficulty": "medium"
   },
   {
-    "id": "acc-statements-c58",
-    "number": "ACC-197",
-    "aliases": [],
-    "lesson": "acc-fs-4",
-    "title": "Deferred revenue as debt-like in M&A",
-    "q": "Should deferred revenue be treated as a debt-like item in a valuation or M&A deal?",
-    "variants": [
-      "Is deferred revenue a debt-like item in an M&A transaction?",
-      "How should you treat deferred revenue in an acquisition?"
-    ],
-    "a": "It depends. Deferred revenue represents an obligation to deliver service, not to repay cash, and the cost to fulfill it is usually well below its face value, so it's generally treated as operating working capital. But in an acquisition, a buyer may argue the seller already collected cash for work the buyer will now have to perform, and negotiate a debt-like adjustment for the cost of fulfilling it. Purchase accounting can also reduce the deferred revenue balance to fair value, which temporarily lowers post-deal revenue.",
-    "keyPoints": [
-      "It depends; generally operating working capital",
-      "It's a service obligation, fulfillment cost below face value",
-      "Buyers may negotiate a debt-like adjustment for fulfillment cost",
-      "Purchase accounting can write it down, lowering post-deal revenue"
-    ],
-    "framework": [
-      "Answer that it depends, and give the default: it's usually operating working capital.",
-      "Explain why: it's a service obligation, and fulfillment cost is below face value.",
-      "Give the buyer's argument for a debt-like adjustment.",
-      "Close with the purchase accounting write-down and its effect on post-deal revenue."
-    ],
-    "coachTip": "Show both sides of the negotiation. The seller collected cash for work the buyer will perform, and that buyer's view is what separates a strong answer from the default.",
-    "difficulty": "hard"
-  },
-  {
     "id": "acc-statements-c59",
     "number": "ACC-198",
     "aliases": [],
@@ -1506,33 +1419,6 @@
     ],
     "coachTip": "Treat bad debt expense like depreciation: non-cash, with a tax shield. Calling the allowance a contra-asset at the start makes the balance sheet step easy to follow.",
     "difficulty": "hard"
-  },
-  {
-    "id": "acc-statements-c60",
-    "number": "ACC-149",
-    "aliases": [],
-    "lesson": "acc-fs-4",
-    "title": "Excluding cash and debt from working capital",
-    "q": "Why do we typically exclude cash and debt from working capital when analyzing a business?",
-    "variants": [
-      "Why do you exclude cash and debt when calculating net working capital?",
-      "Why isn't cash included in operating working capital?"
-    ],
-    "a": "Cash and short-term debt are financing items, not operating ones. Including cash would make working capital change with capital structure decisions, like raising money, rather than with operations. Short-term debt, including the current portion of long-term debt, is part of how the company is financed and is accounted for separately in net debt. Excluding them keeps working capital focused on the cash tied up in running the business, which is what you want to forecast in a DCF.",
-    "keyPoints": [
-      "Cash and short-term debt are financing, not operating items",
-      "Including cash ties working capital to capital structure choices",
-      "Debt is captured separately in net debt",
-      "Keeps focus on operating cash needs for a DCF forecast"
-    ],
-    "framework": [
-      "Say cash and short-term debt are financing items, not operating ones.",
-      "Explain the problem with cash: working capital would move with capital structure decisions.",
-      "Note debt is captured separately in net debt.",
-      "Close with the payoff: a clean view of operating cash needs for a DCF."
-    ],
-    "coachTip": "Tie it to the DCF: you want to forecast the cash operations need, and financing choices would distort that. Mentioning that debt already sits in net debt prevents double counting.",
-    "difficulty": "medium"
   },
   {
     "id": "acc-statements-c61",
@@ -1624,30 +1510,6 @@
     "difficulty": "medium"
   },
   {
-    "id": "acc-statements-c65",
-    "number": "ACC-200",
-    "aliases": [],
-    "lesson": "acc-fs-4",
-    "title": "Retailer working capital at the holidays",
-    "q": "How would you expect a retailer's working capital to behave around its peak holiday season?",
-    "variants": ["How does a retailer's working capital change around the holiday season?"],
-    "a": "Heading into the season, the retailer builds inventory ahead of demand, and much of that is funded by payables, but inventory usually rises faster, so working capital increases and cash is consumed, often financed by a revolver. During and just after the peak, inventory is sold through, much of it for cash or card receipts that settle quickly, and payables get paid down. Working capital falls sharply and cash rebuilds. That's why you should compare the same quarter year-over-year rather than sequential quarters.",
-    "keyPoints": [
-      "Pre-season: inventory builds faster than payables, WC rises",
-      "Cash consumed, often funded by a revolver",
-      "Post-peak: inventory sold, payables paid, WC falls, cash rebuilds",
-      "Compare the same quarter year-over-year, not sequentially"
-    ],
-    "framework": [
-      "Pre-season: inventory builds faster than payables, so working capital rises.",
-      "Say how it's funded: cash is consumed, often through a revolver.",
-      "Post-peak: inventory sells through, payables get paid, working capital falls and cash rebuilds.",
-      "Close with the analysis point: compare the same quarter year over year."
-    ],
-    "coachTip": "Walk through the season in time order, then give the analytical takeaway: compare the same quarter year over year. That last point shows you'd read the numbers correctly.",
-    "difficulty": "hard"
-  },
-  {
     "id": "acc-statements-c66",
     "number": "ACC-201",
     "aliases": [],
@@ -1698,13 +1560,14 @@
   {
     "id": "acc-statements-c68",
     "number": "ACC-10",
-    "aliases": [],
+    "aliases": ["FM-26"],
     "lesson": "acc-fs-5",
     "title": "Paying a $10 cash dividend",
     "q": "Walk me through how a $10 cash dividend affects the three statements.",
     "variants": [
       "A company pays a $10 cash dividend. Walk me through the three statements.",
-      "How does paying a $10 dividend flow through the three financial statements?"
+      "How does paying a $10 dividend flow through the three financial statements?",
+      "A company pays a $20 dividend. How does that flow through the statements?"
     ],
     "a": "On the income statement, there's no impact, because dividends are a distribution of profits, not an expense.\nOn the cash flow statement, cash flow from financing is down $10, so cash falls $10.\nAnd on the balance sheet, cash is down $10 on the asset side and retained earnings are down $10 on the equity side, so it balances. Since dividends aren't tax-deductible, there's no tax effect for the company.",
     "keyPoints": [
@@ -1775,32 +1638,6 @@
     "difficulty": "medium"
   },
   {
-    "id": "acc-statements-c71",
-    "number": "ACC-111",
-    "aliases": [],
-    "lesson": "acc-fs-5",
-    "title": "When buybacks are EPS accretive",
-    "q": "Does a share buyback always increase EPS? How do you tell whether it's accretive?",
-    "variants": [
-      "Is a share buyback always accretive to EPS?",
-      "How do you know whether a buyback will increase EPS?"
-    ],
-    "a": "Not always. A buyback reduces the share count, but it also reduces earnings by the after-tax cost of the cash used, either foregone interest income or new interest expense on debt. It's accretive if the company's earnings yield, net income divided by market cap or the inverse of the P/E, exceeds the after-tax cost of funding. For example, a company at a 20x P/E has a 5% earnings yield; funding with 4% pre-tax debt at a 25% tax rate costs 3% after tax, so the buyback is accretive.",
-    "keyPoints": [
-      "Not always: fewer shares, but lower earnings from funding cost",
-      "Accretive if earnings yield (1 ÷ P/E) > after-tax cost of funds",
-      "Example: 20x P/E = 5% yield vs. 4% × (1 − 25%) = 3%",
-      "Watch out: use the after-tax cost of cash or debt"
-    ],
-    "framework": [
-      "Answer not always: fewer shares, but lower earnings from the funding cost.",
-      "Give the test: accretive if earnings yield exceeds the after-tax cost of funds.",
-      "Walk through the numerical example."
-    ],
-    "coachTip": "Convert the P/E into an earnings yield, then compare it to the after-tax cost of cash or debt. Forgetting the tax adjustment is the usual mistake.",
-    "difficulty": "hard"
-  },
-  {
     "id": "acc-statements-c72",
     "number": "ACC-46",
     "aliases": [],
@@ -1844,13 +1681,14 @@
   {
     "id": "acc-statements-c74",
     "number": "ACC-87",
-    "aliases": [],
+    "aliases": ["FM-40"],
     "lesson": "acc-fs-5",
     "title": "$10 of stock-based compensation",
     "q": "Walk me through $10 of stock-based compensation on the three statements, with a 25% tax rate.",
     "variants": [
       "A company records $10 of stock-based compensation. How do the three statements change, assuming a 25% tax rate?",
-      "How does $10 of stock-based compensation flow through each financial statement at a 25% tax rate?"
+      "How does $10 of stock-based compensation flow through each financial statement at a 25% tax rate?",
+      "Stock-based compensation goes up by $10. Walk me through the three statements with a 25% tax rate."
     ],
     "a": "On the income statement, operating expenses rise $10, so net income falls $7.50, assuming for simplicity that the expense is tax-deductible in the period.\nOn the cash flow statement, net income is down $7.50, but SBC is non-cash, so you add back $10 and cash is up $2.50.\nAnd on the balance sheet, cash is up $2.50 on the asset side. On the other side, retained earnings fall $7.50 and common stock and APIC rise $10, so equity is up $2.50 and it balances. In reality, the tax deduction often comes at vesting or exercise, which creates deferred tax effects.",
     "keyPoints": [
@@ -1871,13 +1709,16 @@
   {
     "id": "acc-statements-c75",
     "number": "ACC-88",
-    "aliases": [],
+    "aliases": ["ACC-112"],
     "lesson": "acc-fs-5",
     "title": "Is stock-based comp a real expense",
     "q": "Is stock-based compensation a real expense, even though it's non-cash?",
     "variants": [
       "Is stock-based compensation a real cost if it doesn't use cash?",
-      "Should stock-based compensation be treated as a real expense?"
+      "Should stock-based compensation be treated as a real expense?",
+      "Should stock-based compensation be added back when calculating adjusted EBITDA?",
+      "Is it appropriate to exclude stock-based compensation from adjusted EBITDA?",
+      "A software company adds back stock-based compensation to adjusted EBITDA. Would you accept that adjustment?"
     ],
     "a": "Yes. SBC is a real economic cost because the company is paying employees with ownership that would otherwise belong to existing shareholders, which dilutes them. It's added back on the cash flow statement because no cash leaves, but ignoring it overstates profitability. A good way to see it: if the company paid employees in cash and then issued stock to raise that cash, nobody would call the wages non-cash. Many investors either treat SBC as an expense in their metrics or fully account for the dilution.",
     "keyPoints": [

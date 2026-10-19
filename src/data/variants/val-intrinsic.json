@@ -1,0 +1,1848 @@
+[
+  {
+    "id": "val-intrinsic-001",
+    "number": "VAL-6",
+    "aliases": [],
+    "lesson": "val-dcf-1",
+    "q": "Walk me through a DCF.",
+    "variants": [],
+    "a": "A DCF values a company on the present value of its future cash flows.\nFirst, you project unlevered free cash flow for five to ten years, which is EBIT times 1 minus the tax rate, plus D&A, minus CapEx, minus the increase in NWC. Then you estimate the discount rate, usually WACC.\nNext, you calculate terminal value with either the perpetuity growth method or an exit multiple. Then you discount the projected cash flows and the terminal value back to today and add them up to get enterprise value.\nFinally, you subtract net debt and other non-equity claims to get equity value, and divide by diluted shares for the implied share price.",
+    "keyPoints": [
+      "Project UFCF 5–10 years: EBIT(1 − t) + D&A − CapEx − ΔNWC",
+      "Discount at WACC",
+      "Terminal value: perpetuity growth or exit multiple",
+      "PV of cash flows + PV of TV = EV; less net debt, ÷ diluted shares"
+    ],
+    "framework": [
+      "Open with the one-line idea: value is the present value of future cash flows.",
+      "Project unlevered free cash flow and give its formula, then name WACC as the discount rate.",
+      "Add terminal value, discount everything back, and sum to enterprise value.",
+      "Close with the bridge: subtract net debt to get equity value, then divide by diluted shares."
+    ],
+    "coachTip": "Give the UFCF formula and finish at a share price without being asked. Many candidates stop at enterprise value; carrying it through the bridge shows you know where the number goes.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-002",
+    "number": "VAL-7",
+    "aliases": [],
+    "lesson": "val-dcf-1",
+    "q": "Why do you discount future cash flows in a DCF?",
+    "variants": [],
+    "a": "A dollar received in the future is worth less than a dollar today, for two reasons. You could invest today's dollar and earn a return, and future cash flows are uncertain. The discount rate captures both the time value of money and the risk of the cash flows. Discounting turns each future cash flow into its value today, so cash flows from different years can be added together into one present value.",
+    "keyPoints": [
+      "A future dollar is worth less than one today",
+      "Time value: today's dollar can earn a return",
+      "Risk: future cash flows are uncertain",
+      "Converts each year to today's value so they can be summed"
+    ],
+    "framework": [
+      "Start with the principle: a future dollar is worth less than one today.",
+      "Give the two reasons: time value and risk.",
+      "Close with the mechanics: discounting puts every year in today's dollars so they can be added."
+    ],
+    "coachTip": "Name both reasons, time value and risk. Many candidates stop at time value, and the risk piece is what ties the discount rate back to WACC.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-003",
+    "number": "VAL-41",
+    "aliases": [],
+    "lesson": "val-dcf-1",
+    "q": "How many years do you usually project in a DCF, and why?",
+    "variants": [],
+    "a": "Usually five to ten years. The idea is to project far enough out that the company reaches a steady, mature state, with stable growth, margins and reinvestment, so the terminal value assumptions are reasonable. A mature, stable company may need only five years. A high-growth company may need ten or more so that growth can taper down before the terminal year. Projecting further adds uncertainty, so there's a trade-off.",
+    "keyPoints": [
+      "Usually five to ten years",
+      "Far enough to reach a steady, mature state",
+      "Mature companies ~5 years; high growth 10+",
+      "Trade-off: longer projections add uncertainty"
+    ],
+    "framework": [
+      "Give the range up front: five to ten years.",
+      "Explain the goal: reach a steady, mature state before terminal value.",
+      "Contrast mature companies with high-growth ones, and close on the uncertainty trade-off."
+    ],
+    "coachTip": "Anchor the answer to steady state, not a fixed number. The length depends on when growth and margins level off, because terminal value assumes they have.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-004",
+    "number": "VAL-27",
+    "aliases": ["EV-14"],
+    "lesson": "val-dcf-1",
+    "q": "Once you have enterprise value from a DCF, how do you get to an implied share price?",
+    "variants": ["How do you get from the enterprise value in a DCF to an implied share price?"],
+    "a": "Subtract debt and other debt-like claims, and add cash and non-operating assets, to get equity value. That means subtracting total debt, preferred stock, noncontrolling interests and items like underfunded pensions, and adding cash and equity investments. Then divide equity value by diluted shares outstanding. Because in-the-money options depend on the share price, which depends on the share count, you calculate diluted shares with the treasury stock method at the implied price, which is circular and is solved by iterating.",
+    "keyPoints": [
+      "Subtract debt, preferred, NCI, pension deficits",
+      "Add cash and non-operating assets for equity value",
+      "Divide by diluted shares",
+      "Treasury stock method at implied price is circular: iterate"
+    ],
+    "framework": [
+      "Start with the bridge: subtract debt and debt-like claims, add cash and non-operating assets.",
+      "Divide equity value by diluted shares.",
+      "Close by flagging the treasury stock method circularity and that you iterate to solve it."
+    ],
+    "coachTip": "Name the debt-like items, like preferred, NCI and pension deficits, not just net debt. Mentioning the share count circularity separates someone who has built the model from someone reciting it.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-005",
+    "number": "VAL-75",
+    "aliases": [],
+    "lesson": "val-dcf-1",
+    "q": "Where do the projections in a DCF come from?",
+    "variants": [],
+    "a": "It depends on the situation. On a sell-side deal they usually come from management's forecasts, which bankers review and sometimes adjust. When valuing a public company without access to management, you'd use equity research consensus estimates for the first few years and extend them with your own assumptions. You can also build your own projections from drivers such as volume, price, margin trends, and CapEx and working capital as a percentage of revenue. Management cases tend to be optimistic, so bankers often show a downside case too.",
+    "keyPoints": [
+      "Sell-side: management forecasts, reviewed by bankers",
+      "Public company: consensus estimates, then extend",
+      "Or build from drivers: volume, price, margins, CapEx, NWC",
+      "Watch out: management cases skew optimistic; show a downside"
+    ],
+    "framework": [
+      "Say it depends on the situation, then give the sell-side source: management forecasts.",
+      "Cover public companies without management access: consensus estimates, then extend them.",
+      "Mention building from drivers, and close with the downside case."
+    ],
+    "coachTip": "Close with the point that management cases skew optimistic. It shows you'd question the numbers rather than just plug them in.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-006",
+    "number": "VAL-42",
+    "aliases": [],
+    "lesson": "val-dcf-1",
+    "q": "What is the mid-year convention, and why use it?",
+    "variants": [],
+    "a": "The mid-year convention assumes each year's cash flow arrives in the middle of the year rather than at the end, since companies generate cash throughout the year. You discount Year 1 by 0.5 periods, Year 2 by 1.5, and so on, instead of 1, 2, 3. Because each cash flow is discounted for half a year less, the valuation comes out a bit higher, roughly by a factor of (1 + WACC)^0.5. It's generally the more realistic assumption.",
+    "keyPoints": [
+      "Cash assumed to arrive mid-year, not year-end",
+      "Discount periods 0.5, 1.5, 2.5 instead of 1, 2, 3",
+      "Raises value by roughly (1 + WACC)^0.5",
+      "Generally more realistic"
+    ],
+    "framework": [
+      "Define it: cash arrives mid-year, not at year-end.",
+      "Show the mechanics: discount periods of 0.5, 1.5, 2.5 instead of 1, 2, 3.",
+      "Close with the effect: value rises slightly, roughly by (1 + WACC)^0.5."
+    ],
+    "coachTip": "Give the discount periods as numbers. Saying 0.5, 1.5, 2.5 proves you know how it changes the model, not just the idea behind it.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-007",
+    "number": "VAL-129",
+    "aliases": [],
+    "lesson": "val-dcf-1",
+    "q": "A company generates free cash flow of 100 in Year 3 and the discount rate is 10%. What is that cash flow worth today?",
+    "variants": [],
+    "a": "About 75.\nPV = 100 / (1.10)^3 = 100 / 1.331 = about 75.1\nIf you used the mid-year convention, you'd discount it by 2.5 periods instead: 100 / 1.10^2.5, which is about 78.8.",
+    "keyPoints": [
+      "PV = 100 / 1.10^3 = 100 / 1.331",
+      "Answer: about 75",
+      "Mid-year convention: 2.5 periods, about 78.8"
+    ],
+    "framework": [
+      "Give the answer first: about 75.",
+      "Show the math: 100 divided by 1.10 cubed, or 1.331.",
+      "Add the mid-year version if asked: 2.5 periods, about 78.8."
+    ],
+    "coachTip": "Discount by three full years, not 2.5, unless the interviewer mentions the mid-year convention. Saying 100 over 1.331 out loud lets them follow your math.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-008",
+    "number": "VAL-76",
+    "aliases": [],
+    "lesson": "val-dcf-1",
+    "q": "How would you check whether the output of your DCF is reasonable?",
+    "variants": [],
+    "a": "I'd run a few checks. First, look at the implied terminal multiple. If you used perpetuity growth, calculate the implied EV/EBITDA multiple, and if you used an exit multiple, back out the implied growth rate. Both should be sensible compared with peers and the economy. Second, check what share of enterprise value comes from terminal value. Third, compare the result with trading and transaction comps. Finally, run sensitivity tables on WACC and terminal assumptions to see how wide the range is.",
+    "keyPoints": [
+      "Check implied exit multiple or implied growth rate",
+      "Check terminal value share of enterprise value",
+      "Compare with trading and transaction comps",
+      "Run sensitivities on WACC and terminal assumptions"
+    ],
+    "framework": [
+      "Start with the terminal value cross-check: implied multiple or implied growth rate.",
+      "Check what share of enterprise value comes from terminal value.",
+      "Compare the result with trading and transaction comps.",
+      "Close with sensitivity tables on WACC and terminal assumptions."
+    ],
+    "coachTip": "Lead with the implied multiple or implied growth check. It tests the assumption that drives most of the value, which shows you know where a DCF usually goes wrong.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-009",
+    "number": "VAL-199",
+    "aliases": [],
+    "lesson": "val-dcf-1",
+    "q": "How do you handle a stub period when the valuation date falls partway through a fiscal year?",
+    "variants": [],
+    "a": "If the valuation date is, say, three months into the fiscal year, only nine months of Year 1 cash flow still belong to the buyer. You include a stub period with about 75% of Year 1's FCF, or the actual projected cash flow for the remaining months. Discount periods shift too: the stub is discounted by its fraction of a year (half of 0.75 with the mid-year convention), and each later year's discount period falls by 0.25 compared with a full-year schedule.",
+    "keyPoints": [
+      "Only remaining months of Year 1 belong to the buyer",
+      "Three months in: include ~75% of Year 1 FCF",
+      "Stub discounted by its fraction (0.375 with mid-year)",
+      "Each later period shifts down by 0.25"
+    ],
+    "framework": [
+      "Explain which cash flow belongs to the buyer: only the remaining months of Year 1.",
+      "Size the stub: three months in leaves about 75% of Year 1 FCF.",
+      "Close with discount periods: the stub uses its fraction of a year, and each later year shifts down by 0.25."
+    ],
+    "coachTip": "Don't stop at prorating the cash flow. Shifting every later discount period down is the step most candidates miss.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-intrinsic-010",
+    "number": "VAL-77",
+    "aliases": ["VAL-62"],
+    "lesson": "val-dcf-1",
+    "q": "What's the difference between a levered and an unlevered DCF, and why do bankers usually use the unlevered version?",
+    "variants": ["Does an unlevered DCF give you enterprise value or equity value?"],
+    "a": "An unlevered DCF discounts unlevered free cash flow at WACC to get enterprise value. A levered DCF discounts levered free cash flow, after interest and debt repayments, at the cost of equity to get equity value directly. Bankers usually prefer unlevered because it separates operating value from financing. You don't have to project the debt schedule, and companies with different capital structures can be compared. Levered DCFs are used mostly for financial institutions, where debt is part of operations.",
+    "keyPoints": [
+      "Unlevered: UFCF at WACC gives enterprise value",
+      "Levered: LFCF at cost of equity gives equity value",
+      "Unlevered separates operations from financing; no debt schedule",
+      "Levered used mostly for financial institutions"
+    ],
+    "framework": [
+      "Define both: unlevered cash flow at WACC gives enterprise value; levered cash flow at the cost of equity gives equity value.",
+      "Give the reasons bankers prefer unlevered: it separates operations from financing and skips the debt schedule.",
+      "Close with the exception: levered DCFs for financial institutions."
+    ],
+    "coachTip": "Pair each cash flow with its discount rate and its output. A mismatch, like levered cash flow at WACC, is the error interviewers listen for.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-011",
+    "number": "VAL-43",
+    "aliases": ["VAL-36"],
+    "lesson": "val-dcf-1",
+    "q": "What are the most important assumptions in a DCF?",
+    "variants": [
+      "Which valuation method is most sensitive to assumptions, and which assumptions matter most?"
+    ],
+    "a": "The discount rate and the terminal value assumptions, meaning the long-term growth rate or exit multiple, usually matter most, because terminal value is often most of enterprise value and discounting affects every cash flow. After that come the operating drivers: revenue growth and margins, which set how large the cash flows are, and reinvestment (CapEx and working capital), which sets how much of that profit turns into cash. Bankers show sensitivity tables on these to show the range of outcomes.",
+    "keyPoints": [
+      "Discount rate and terminal assumptions matter most",
+      "Terminal value is often most of enterprise value",
+      "Next: revenue growth and margins",
+      "Then reinvestment: CapEx and working capital"
+    ],
+    "framework": [
+      "Lead with the discount rate and terminal assumptions, and say why: terminal value is often most of enterprise value.",
+      "Next, revenue growth and margins.",
+      "Then reinvestment: CapEx and working capital.",
+      "Close with sensitivity tables as how you show the range."
+    ],
+    "coachTip": "Rank the assumptions instead of listing them. Explaining why WACC and terminal value come first is what shows judgment.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-012",
+    "number": "VAL-130",
+    "aliases": [],
+    "lesson": "val-dcf-1",
+    "q": "What does a sensitivity table show in a DCF, and which inputs usually go on it?",
+    "variants": [],
+    "a": "A sensitivity table shows how the implied value changes as you vary two key inputs at once. It turns one point estimate into a range. The most common pairing is WACC against the terminal growth rate, or WACC against the exit multiple. Other tables might flex revenue growth against EBITDA margin. It shows which assumptions drive the answer and gives the range that goes on the football field.",
+    "keyPoints": [
+      "Shows value as two key inputs vary together",
+      "Turns a point estimate into a range",
+      "Common: WACC vs terminal growth or exit multiple",
+      "Also revenue growth vs EBITDA margin; feeds football field"
+    ],
+    "framework": [
+      "Define it: value as two inputs vary together, turning a point estimate into a range.",
+      "Name the common pairing: WACC against terminal growth or the exit multiple.",
+      "Close with operating flexes and how the range feeds the football field."
+    ],
+    "coachTip": "Name the WACC versus terminal growth table specifically. It's built around the two assumptions that move value most, and saying so shows you know why.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-013",
+    "number": "VAL-161",
+    "aliases": [],
+    "lesson": "val-dcf-1",
+    "q": "How do you project the main line items that feed unlevered free cash flow?",
+    "variants": [],
+    "a": "Most items are driven off revenue. Project revenue first, from historical growth, market growth, or a volume-times-price build. Then project EBITDA or EBIT margins, often trending toward a target or peer levels. D&A and CapEx are usually a percentage of revenue, or tied to a fixed asset schedule, with CapEx at or above D&A for a growing company. Working capital items are projected with days or percentages, such as receivable days and inventory days. Taxes use a normalized rate on EBIT.",
+    "keyPoints": [
+      "Revenue first: history, market growth or volume × price",
+      "Margins trend toward target or peer levels",
+      "D&A and CapEx as % of revenue; CapEx ≥ D&A when growing",
+      "NWC via days or percentages; normalized tax on EBIT"
+    ],
+    "framework": [
+      "Start with revenue, since most items are driven off it.",
+      "Move to margins, then D&A and CapEx as a percentage of revenue.",
+      "Finish with working capital in days or percentages and taxes at a normalized rate on EBIT."
+    ],
+    "coachTip": "Say revenue drives almost everything else. Noting that CapEx should sit at or above D&A for a growing company shows you'd catch an inconsistent model.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-014",
+    "number": "VAL-200",
+    "aliases": [],
+    "lesson": "val-dcf-1",
+    "q": "If you run a levered DCF and an unlevered DCF on the same company, why might the equity values differ?",
+    "variants": [],
+    "a": "In theory they should match, but in practice they rarely do because the assumptions are inconsistent. The unlevered DCF usually assumes a constant target capital structure in WACC, while the levered DCF uses a debt schedule where leverage changes each year, which should also change the cost of equity. Differences in terminal value methods, the tax treatment of interest, and how cash builds up also create gaps. Getting them to agree requires the cost of equity to be updated each year as leverage changes.",
+    "keyPoints": [
+      "Should match in theory; rarely do in practice",
+      "Unlevered assumes constant target capital structure",
+      "Levered uses a debt schedule with changing leverage",
+      "Cost of equity must update yearly to reconcile"
+    ],
+    "framework": [
+      "Say they should match in theory but rarely do in real models.",
+      "Give the main cause: constant target leverage in WACC versus a changing debt schedule.",
+      "Add the other gaps, and close with the fix: update the cost of equity each year."
+    ],
+    "coachTip": "Lead with the mismatch in leverage assumptions. It's the main reason the two diverge, and naming the yearly cost of equity fix shows you understand it.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-intrinsic-015",
+    "number": "VAL-131",
+    "aliases": [],
+    "lesson": "val-dcf-1",
+    "q": "What does net present value mean, and what does a positive NPV tell you?",
+    "variants": [],
+    "a": "Net present value is the present value of all future cash inflows minus the present value of the cash outflows, including the initial investment, all discounted at the required rate of return. A positive NPV means the investment earns more than the required return, so it creates value. A negative NPV destroys value. A DCF is an NPV calculation where the 'investment' is the purchase price: if the price is below the DCF value, the buyer earns more than its cost of capital.",
+    "keyPoints": [
+      "PV of inflows minus PV of outflows at required return",
+      "Positive NPV: earns above required return, creates value",
+      "Negative NPV destroys value",
+      "DCF is an NPV where the investment is the purchase price"
+    ],
+    "framework": [
+      "Define NPV: PV of inflows minus PV of outflows at the required return.",
+      "Interpret the sign: positive creates value, negative destroys it.",
+      "Close by linking it to a DCF, where the investment is the purchase price."
+    ],
+    "coachTip": "Explain positive NPV as earning more than the required return, not just making money. Linking it to buying a company below its DCF value makes the answer stand out.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-016",
+    "number": "VAL-8",
+    "aliases": [],
+    "lesson": "val-dcf-2",
+    "q": "What is WACC, and how do you calculate it?",
+    "variants": [],
+    "a": "WACC, the weighted average cost of capital, is the blended return required by all of a company's capital providers, weighted by how much of each type of capital it uses. The formula is:\nWACC = E/(D+E) x Cost of Equity + D/(D+E) x Cost of Debt x (1 - tax rate)\nIf the company has preferred stock, add it as a third component. You use it to discount unlevered free cash flow because those cash flows belong to both debt and equity holders.",
+    "keyPoints": [
+      "Blended required return of all capital providers",
+      "WACC = E/(D+E) × Ke + D/(D+E) × Kd × (1 − t)",
+      "Add preferred as a third component if present",
+      "Discounts UFCF because it belongs to debt and equity"
+    ],
+    "framework": [
+      "Define it as the blended required return of all capital providers.",
+      "Give the formula, with the cost of debt after tax.",
+      "Close with why it discounts UFCF: those cash flows belong to debt and equity holders."
+    ],
+    "coachTip": "Say the (1 minus tax rate) on the cost of debt out loud. Ending with why WACC pairs with unlevered cash flow shows you know where it fits in the DCF.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-017",
+    "number": "VAL-9",
+    "aliases": [],
+    "lesson": "val-dcf-2",
+    "q": "How do you calculate the cost of equity?",
+    "variants": [],
+    "a": "Most people use the Capital Asset Pricing Model: Cost of Equity = Risk-Free Rate + Beta x Equity Risk Premium. The risk-free rate is usually the yield on a long-term government bond. Beta measures how much the stock moves with the market. The equity risk premium is the extra return investors expect for holding stocks over risk-free bonds. Sometimes a size premium or country risk premium is added for smaller companies or emerging markets.",
+    "keyPoints": [
+      "CAPM: Ke = Rf + Beta × ERP",
+      "Rf: long-term government bond yield",
+      "Beta: sensitivity to market; ERP: premium over risk-free",
+      "Sometimes add size or country risk premium"
+    ],
+    "framework": [
+      "Name CAPM and give the formula.",
+      "Define each input: risk-free rate, beta, equity risk premium.",
+      "Close with the add-ons: size or country risk premiums."
+    ],
+    "coachTip": "Give a one-line definition of each input rather than just the formula. Interviewers often follow up on beta, so be ready to go there next.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-018",
+    "number": "VAL-44",
+    "aliases": [],
+    "lesson": "val-dcf-2",
+    "q": "Why do you use the after-tax cost of debt in WACC?",
+    "variants": [],
+    "a": "Interest is tax-deductible, so every dollar of interest lowers the company's taxes and the real cost of borrowing is lower than the stated rate. If a company pays 8% on its debt and has a 25% tax rate, the after-tax cost is 8% x (1 - 25%) = 6%. Equity doesn't get this benefit because dividends aren't deductible. Since unlevered free cash flow is calculated as if there were no interest, this is where the tax benefit of debt enters the valuation.",
+    "keyPoints": [
+      "Interest is tax-deductible, lowering the real cost",
+      "8% × (1 − 25%) = 6% after tax",
+      "Dividends aren't deductible, so equity gets no shield",
+      "This is where the debt tax benefit enters the valuation"
+    ],
+    "framework": [
+      "Give the reason: interest is tax-deductible.",
+      "Show the example: 8% times (1 minus 25%) is 6%.",
+      "Close with where the benefit enters: UFCF ignores interest, so WACC carries the tax shield."
+    ],
+    "coachTip": "The last point is what separates strong answers: because unlevered free cash flow excludes interest, WACC is the only place the tax shield shows up.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-019",
+    "number": "VAL-45",
+    "aliases": [],
+    "lesson": "val-dcf-2",
+    "q": "Why is the cost of equity higher than the cost of debt?",
+    "variants": [],
+    "a": "Equity holders take more risk than lenders. Debt holders get contractual interest, rank ahead of equity in bankruptcy, and are often secured by assets. Equity holders get what's left after everyone else is paid, with no guaranteed return, so they require a higher expected return. On top of that, interest is tax-deductible and dividends aren't, which lowers the after-tax cost of debt further.",
+    "keyPoints": [
+      "Equity holders bear more risk than lenders",
+      "Debt: contractual interest, senior in bankruptcy, often secured",
+      "Equity: residual claim, no guaranteed return",
+      "Interest deductibility lowers debt's cost further"
+    ],
+    "coachTip": "Frame it around priority of claims: lenders get paid first and equity gets what's left. Then add the tax deductibility of interest as a second, separate reason.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-020",
+    "number": "VAL-46",
+    "aliases": [],
+    "lesson": "val-dcf-2",
+    "q": "How do you estimate a company's cost of debt?",
+    "variants": [],
+    "a": "Use the rate the company would pay to borrow today, not the coupon on its old debt. For a company with traded bonds, that's the yield to maturity on its long-term debt. If its bonds don't trade, you can use its credit rating and add the typical spread for that rating to the risk-free rate, or look at the yields on comparable companies' debt. For a private company, you might estimate a synthetic rating from interest coverage. Then apply (1 - tax rate) to get the after-tax cost.",
+    "keyPoints": [
+      "Use today's borrowing rate, not old coupons",
+      "Traded bonds: yield to maturity on long-term debt",
+      "Otherwise: rating spread over risk-free or peer yields",
+      "Watch out: apply (1 − t) for after-tax cost"
+    ],
+    "framework": [
+      "Lead with the principle: today's borrowing rate, not the old coupon.",
+      "Give the sources in order: yield to maturity, rating spreads or peer yields, a synthetic rating for private companies.",
+      "Close by tax-effecting it."
+    ],
+    "coachTip": "The coupon on old debt is the trap. Saying you want the current market rate shows you understand the cost of capital looks forward.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-021",
+    "number": "VAL-47",
+    "aliases": [],
+    "lesson": "val-dcf-2",
+    "q": "Should you use book values or market values to weight debt and equity in WACC?",
+    "variants": [],
+    "a": "Market values, because WACC should reflect what investors require today on capital at its current value. For equity that means market cap, never book equity, which often bears no relation to what investors hold. For debt, book value is often used as a proxy when the debt trades near par, but market value is better if the debt trades well above or below par. Many bankers use a target or peer-average capital structure instead of the company's current mix, especially when current leverage is unusual.",
+    "keyPoints": [
+      "Market values: reflect what investors require today",
+      "Equity: market cap, never book equity",
+      "Debt: book as proxy if near par, else market",
+      "Often use target or peer capital structure instead"
+    ],
+    "framework": [
+      "Answer first: market values.",
+      "Cover equity, then debt: market cap, and book debt only as a proxy when it trades near par.",
+      "Close with the alternative: a target or peer capital structure."
+    ],
+    "coachTip": "Say never book equity, plainly. Adding that bankers often use a target structure shows you know how bankers actually do it, not just the theory.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-022",
+    "number": "VAL-78",
+    "aliases": [],
+    "lesson": "val-dcf-2",
+    "q": "A company is 60% equity and 40% debt. Its cost of equity is 12%, its pre-tax cost of debt is 6%, and its tax rate is 25%. What's the WACC?",
+    "variants": [],
+    "a": "WACC is 9.0%.\nEquity contributes 60% times 12%, or 7.2%. The after-tax cost of debt is 6% times 1 minus 25%, or 4.5%, so debt contributes 40% times 4.5%, or 1.8%.\nAnd 7.2% plus 1.8% is 9.0%.",
+    "keyPoints": [
+      "Equity: 60% × 12% = 7.2%",
+      "After-tax debt: 6% × 0.75 = 4.5%; × 40% = 1.8%",
+      "Answer: WACC = 9.0%",
+      "Watch out: don't forget to tax-effect the debt"
+    ],
+    "framework": [
+      "Give the answer first: 9.0%.",
+      "Show the equity piece: 60% times 12% is 7.2%.",
+      "Show the debt piece after tax: 6% times 0.75 is 4.5%, and 40% of that is 1.8%."
+    ],
+    "coachTip": "Tax-effect the debt before weighting it. Skipping that gives 9.6%, the most common wrong answer.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-023",
+    "number": "VAL-28",
+    "aliases": [],
+    "lesson": "val-dcf-2",
+    "q": "What happens to WACC if a company takes on more debt?",
+    "variants": [],
+    "a": "At first WACC usually falls, because debt is cheaper than equity and interest is tax-deductible, so shifting the mix toward debt lowers the blended cost. But it doesn't fall forever. More debt makes the equity riskier, so the levered beta and cost of equity rise, and at high leverage lenders demand higher rates because default risk goes up. Past some point the higher costs outweigh the benefit and WACC rises again. That produces a U-shaped curve with an optimal capital structure somewhere in the middle.",
+    "keyPoints": [
+      "At first WACC falls: cheaper, tax-deductible debt",
+      "More debt raises levered beta and cost of equity",
+      "High leverage raises default risk and borrowing rates",
+      "U-shaped curve with an optimal capital structure"
+    ],
+    "framework": [
+      "Say WACC falls at first, and why: cheaper, tax-deductible debt.",
+      "Explain the offsets: a higher levered beta and, at high leverage, higher borrowing rates.",
+      "Close with the U-shaped curve and an optimal capital structure."
+    ],
+    "coachTip": "Don't stop at WACC going down. The interviewer wants the turn: more debt raises the cost of both equity and debt, so WACC eventually rises.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-024",
+    "number": "VAL-29",
+    "aliases": [],
+    "lesson": "val-dcf-2",
+    "q": "What happens to a DCF valuation if interest rates rise?",
+    "variants": [],
+    "a": "Value generally falls. Higher rates raise the risk-free rate, which raises the cost of equity through CAPM and the cost of debt, so WACC goes up and future cash flows are worth less today. The effect is largest on the terminal value and on companies whose cash flows are far in the future, such as high-growth businesses, because more distant cash flows are discounted more heavily. Higher rates may also slow growth or raise interest costs, which can hurt the projections too.",
+    "keyPoints": [
+      "Value generally falls",
+      "Higher risk-free rate raises Ke and Kd, so WACC",
+      "Hits terminal value and long-dated, high-growth companies most",
+      "May also slow growth and raise interest costs"
+    ],
+    "framework": [
+      "Answer first: value generally falls.",
+      "Trace it: higher risk-free rate, higher cost of equity and debt, higher WACC.",
+      "Say who gets hit hardest: terminal value and long-dated, high-growth companies.",
+      "Close with the second-order effect on the projections."
+    ],
+    "coachTip": "Point out that long-dated cash flows take the biggest hit. It explains why high-growth companies fall hardest when rates rise.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-025",
+    "number": "VAL-48",
+    "aliases": [],
+    "lesson": "val-dcf-2",
+    "q": "What do you use for the risk-free rate?",
+    "variants": [],
+    "a": "Usually the yield on a long-term government bond in the same currency as the cash flows, typically a 10-year bond, sometimes a 20- or 30-year bond to better match long-dated cash flows. The idea is to match the duration of the cash flows with an asset that has essentially no default risk. The key is consistency: the risk-free rate, the equity risk premium and the currency of the projections should all line up.",
+    "keyPoints": [
+      "Long-term government bond yield, usually 10-year",
+      "Sometimes 20- or 30-year for long-dated cash flows",
+      "Same currency as the cash flows",
+      "Keep Rf, ERP and projection currency consistent"
+    ],
+    "coachTip": "Lead with the 10-year government bond, then make the consistency point: the risk-free rate's currency must match the cash flows. That's the detail weaker answers leave out.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-026",
+    "number": "VAL-49",
+    "aliases": [],
+    "lesson": "val-dcf-2",
+    "q": "What is the equity risk premium?",
+    "variants": [],
+    "a": "The equity risk premium is the extra return investors expect from holding the overall stock market instead of risk-free government bonds. It's the market's price for bearing equity risk. In CAPM it's multiplied by beta, so a company with a beta of 1.2 gets 1.2 times the market premium. It can be estimated from historical returns, forward-looking implied estimates from current market prices, or surveys, and estimates often fall in the range of about 4% to 7%.",
+    "keyPoints": [
+      "Extra return expected from stocks over risk-free bonds",
+      "Multiplied by beta in CAPM",
+      "Estimated from history, implied market data or surveys",
+      "Typically about 4% to 7%"
+    ],
+    "coachTip": "Define it relative to risk-free bonds, then connect it to CAPM through beta. Having the rough 4% to 7% range ready shows you've used it, not just read about it.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-028",
+    "number": "VAL-201",
+    "aliases": [],
+    "lesson": "val-dcf-2",
+    "q": "Why might you use a target capital structure in WACC rather than the company's current one?",
+    "variants": [],
+    "a": "WACC should reflect the financing mix the company will have over the life of the cash flows you're discounting, especially in the terminal period. Current leverage can be unusual: a company might be temporarily over-levered after an acquisition, or under-levered with a lot of cash. Using the current mix could skew the discount rate. A target structure, often based on peer averages or management's stated policy, gives a more representative long-term cost of capital. It also avoids a circularity, since market-value weights depend on the equity value you're trying to solve for.",
+    "keyPoints": [
+      "WACC should reflect financing over the cash flows' life",
+      "Current leverage can be temporarily unusual",
+      "Target from peer averages or management policy",
+      "Avoids circularity of market-value weights"
+    ],
+    "framework": [
+      "Start with the principle: WACC should reflect financing over the life of the cash flows.",
+      "Explain why current leverage can mislead, such as after an acquisition.",
+      "Say where the target comes from, and close with the circularity it avoids."
+    ],
+    "coachTip": "Tie it to the terminal period, where most value sits. A temporary leverage spike shouldn't set the discount rate for cash flows decades out.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-intrinsic-029",
+    "number": "VAL-202",
+    "aliases": [],
+    "lesson": "val-dcf-2",
+    "q": "How would you adjust the discount rate for a company operating mainly in an emerging market?",
+    "variants": [],
+    "a": "You need to capture country risk, such as political instability, currency controls and weaker legal protections. A common approach is to add a country risk premium to the cost of equity, often estimated from the spread on that country's sovereign debt over a risk-free benchmark, sometimes scaled up for equity volatility. The cost of debt should also reflect local borrowing costs. Be careful with currency: if cash flows are in local currency, use a local risk-free rate that includes local inflation, so the discount rate and cash flows are consistent.",
+    "keyPoints": [
+      "Capture country risk: politics, currency controls, legal",
+      "Add a country risk premium to cost of equity",
+      "Often from sovereign spread, scaled for equity volatility",
+      "Watch out: match currency and inflation of Rf and cash flows"
+    ],
+    "framework": [
+      "Name the risks you're capturing: politics, currency controls, weak legal protections.",
+      "Give the main fix: a country risk premium on the cost of equity, often from sovereign spreads.",
+      "Close with currency consistency between the risk-free rate and the cash flows."
+    ],
+    "coachTip": "The currency match separates a strong answer. Local-currency cash flows need a local risk-free rate that carries local inflation.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-intrinsic-030",
+    "number": "VAL-163",
+    "aliases": [],
+    "lesson": "val-dcf-2",
+    "q": "Why is it a problem to use one company-wide WACC to value very different divisions?",
+    "variants": [],
+    "a": "Each division has its own risk. A conglomerate's overall WACC is a blend, so using it for every division undervalues the safe ones and overvalues the risky ones. It can also lead to bad capital allocation, because risky projects look better than they are and get funded. The fix is to estimate a separate WACC for each division using betas and capital structures from pure-play peers in that business, then value each segment on its own, as in a sum-of-the-parts.",
+    "keyPoints": [
+      "Each division has its own risk",
+      "Blended WACC undervalues safe units, overvalues risky ones",
+      "Leads to bad capital allocation",
+      "Fix: divisional WACCs from pure-play peers, sum-of-the-parts"
+    ],
+    "framework": [
+      "Start with the point: each division has its own risk.",
+      "Explain the distortion: safe units undervalued, risky ones overvalued, capital misallocated.",
+      "Close with the fix: divisional WACCs from pure-play peers in a sum-of-the-parts."
+    ],
+    "coachTip": "Say which way the error runs: a blended WACC undervalues safe divisions and overvalues risky ones. That direction is the substance of the answer.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-031",
+    "number": "VAL-203",
+    "aliases": [],
+    "lesson": "val-dcf-2",
+    "q": "Should WACC stay constant across the projection period in a DCF?",
+    "variants": [],
+    "a": "In a standard DCF it's usually held constant, which assumes the company keeps a stable target capital structure. If leverage is expected to change a lot, as in an LBO where debt is paid down quickly, a constant WACC is wrong because the cost of equity and the debt weight change each year. The options are to use a different WACC each year, discounting each cash flow by the cumulative product of the yearly rates, or to use adjusted present value, which values the operations and the tax shields separately.",
+    "keyPoints": [
+      "Usually constant: assumes stable target capital structure",
+      "Wrong when leverage changes a lot, as in an LBO",
+      "Option: year-by-year WACC, cumulative discounting",
+      "Option: APV, valuing operations and tax shields separately"
+    ],
+    "framework": [
+      "Say it's usually held constant, assuming a stable target capital structure.",
+      "Give the case where that fails: fast-changing leverage, as in an LBO.",
+      "Close with the two fixes: year-by-year WACC or APV."
+    ],
+    "coachTip": "Use the LBO as your example. Debt paydown changes both the weights and the cost of equity every year, which makes the problem concrete.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-intrinsic-032",
+    "number": "VAL-132",
+    "aliases": [],
+    "lesson": "val-dcf-2",
+    "q": "What is WACC for a company with no debt?",
+    "variants": [],
+    "a": "It's simply the cost of equity. With no debt, equity is 100% of capital, so the debt term drops out of the formula. The company's levered beta also equals its unlevered beta, because there's no financial leverage adding risk to the equity. For companies with net cash, some analysts still just use the cost of equity rather than modeling negative net debt in the weights.",
+    "keyPoints": [
+      "WACC equals the cost of equity",
+      "Debt term drops out: equity is 100% of capital",
+      "Levered beta equals unlevered beta",
+      "Net-cash companies often just use cost of equity"
+    ],
+    "coachTip": "Answer in one line: it's the cost of equity. Adding that levered and unlevered beta are equal here shows you understand why.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-033",
+    "number": "VAL-10",
+    "aliases": ["MKT-94"],
+    "lesson": "val-dcf-3",
+    "q": "What is beta?",
+    "variants": ["What is beta, and how does it fit into CAPM?"],
+    "a": "Beta measures how much a stock's returns move with the overall market. It's the stock's systematic, or non-diversifiable, risk. A beta of 1.0 means the stock tends to move in line with the market. A beta of 1.5 means it tends to move 50% more, up or down. A beta below 1.0 means it's less sensitive. In CAPM, beta scales the equity risk premium, so higher-beta companies have a higher cost of equity.",
+    "keyPoints": [
+      "Sensitivity of stock returns to the market",
+      "Measures systematic, non-diversifiable risk",
+      "1.0 moves with market; 1.5 moves 50% more",
+      "Scales the ERP in CAPM"
+    ],
+    "coachTip": "Say beta measures co-movement with the market, not volatility. Then use the 1.5 example to show what the number means for the stock.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-034",
+    "number": "VAL-50",
+    "aliases": [],
+    "lesson": "val-dcf-3",
+    "q": "What's the difference between systematic and unsystematic risk, and why does only systematic risk affect the cost of equity?",
+    "variants": [],
+    "a": "Systematic risk affects the whole market, such as recessions, interest rate changes and inflation, and can't be removed by diversifying. Unsystematic risk is specific to one company or industry, like a failed product launch, a lawsuit or losing a key customer, and it largely cancels out in a diversified portfolio. Because investors can diversify away unsystematic risk for free, the market doesn't pay them for bearing it. Only systematic risk, measured by beta, earns a premium in CAPM.",
+    "keyPoints": [
+      "Systematic: market-wide, can't be diversified away",
+      "Unsystematic: company-specific, cancels out in a portfolio",
+      "Diversifiable risk isn't rewarded",
+      "Only systematic risk (beta) earns a premium in CAPM"
+    ],
+    "framework": [
+      "Define systematic risk with examples, then unsystematic risk with examples.",
+      "Explain that diversification removes unsystematic risk at no cost.",
+      "Close with the conclusion: only systematic risk, measured by beta, earns a premium."
+    ],
+    "coachTip": "The heart of the answer is the why: investors aren't paid for risk they can diversify away for free. Say that logic, not just the definitions.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-035",
+    "number": "VAL-30",
+    "aliases": [],
+    "lesson": "val-dcf-3",
+    "q": "Why do you unlever and relever beta?",
+    "variants": [],
+    "a": "A company's observed beta reflects both its business risk and its financial risk from debt. When you use peers to estimate beta, each peer has a different capital structure, so their raw betas aren't comparable. You unlever each peer's beta to strip out the effect of debt, leaving the asset beta, which reflects business risk only. You take the median or average of those, then relever it at your company's target capital structure to get a levered beta for its cost of equity.",
+    "keyPoints": [
+      "Observed beta mixes business and financial risk",
+      "Peers have different capital structures",
+      "Unlever each to get asset beta, take median",
+      "Relever at target's capital structure"
+    ],
+    "framework": [
+      "Start with the problem: observed beta mixes business risk and financial risk.",
+      "Explain that peers have different capital structures, so you unlever each to an asset beta.",
+      "Close with taking the median and relevering at the target's capital structure."
+    ],
+    "coachTip": "Use the terms business risk and financial risk. They make clear what unlevering removes and what relevering puts back.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-036",
+    "number": "VAL-79",
+    "aliases": [],
+    "lesson": "val-dcf-3",
+    "q": "What's the formula for unlevering beta?",
+    "variants": [],
+    "a": "The common version is the Hamada formula. Unlevered beta equals levered beta divided by 1 plus (1 minus the tax rate) times D/E. To relever, levered beta equals unlevered beta times 1 plus (1 minus the tax rate) times D/E.\nFor example, a peer with a levered beta of 1.2, a D/E of 50% and a 25% tax rate has an unlevered beta of 1.2 divided by 1 plus 0.75 times 0.5. That's 1.2 divided by 1.375, or about 0.87. This version assumes debt carries no market risk, meaning a debt beta of zero.",
+    "keyPoints": [
+      "Unlevered = Levered / (1 + (1 − t) × D/E)",
+      "Relever: Unlevered × (1 + (1 − t) × D/E)",
+      "Example: 1.2 / 1.375 ≈ 0.87",
+      "Assumes debt beta of zero"
+    ],
+    "framework": [
+      "Give the unlevering formula, then the relevering version.",
+      "Run the example: 1.2 divided by 1.375 is about 0.87.",
+      "Close with the assumption: a debt beta of zero."
+    ],
+    "coachTip": "Have the formula ready and a quick example to run. Mentioning the zero debt beta assumption shows you know what the formula takes for granted.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-037",
+    "number": "VAL-80",
+    "aliases": [],
+    "lesson": "val-dcf-3",
+    "q": "The median unlevered beta of a company's peers is 0.8. Your target has a debt-to-equity ratio of 50% and a 25% tax rate. What's its levered beta?",
+    "variants": [],
+    "a": "About 1.10.\nLevered Beta = 0.8 x (1 + (1 - 25%) x 50%)\n= 0.8 x (1 + 0.375)\n= 0.8 x 1.375 = 1.10\nThe target's beta is higher than the peer asset beta because its debt adds financial risk to its equity.",
+    "keyPoints": [
+      "Levered = 0.8 × (1 + 0.75 × 50%)",
+      "0.8 × 1.375",
+      "Answer: about 1.10",
+      "Higher because debt adds financial risk to equity"
+    ],
+    "framework": [
+      "Give the answer first: about 1.10.",
+      "Show the math: 0.8 times 1.375.",
+      "Close with why it's higher: debt adds financial risk to equity."
+    ],
+    "coachTip": "Tax-effect the D/E before adding 1: 0.75 times 50% is 0.375. Then say in one line why the levered beta is above the asset beta.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-038",
+    "number": "VAL-81",
+    "aliases": [],
+    "lesson": "val-dcf-3",
+    "q": "Why would you use an industry beta instead of the company's own regression beta?",
+    "variants": [],
+    "a": "A single company's regression beta is noisy. It depends on the time period, the return frequency and the index you pick, and one-off events in that stock can distort it. Averaging unlevered betas across a group of peers smooths out that noise and reflects the business risk of the industry more reliably. It's also the only option for private companies, recently listed companies, or companies whose business has changed a lot, where historical stock data doesn't reflect current risk.",
+    "keyPoints": [
+      "Single regression beta is noisy",
+      "Depends on period, frequency, index; distorted by one-offs",
+      "Peer average of unlevered betas smooths the noise",
+      "Only option for private, newly listed or changed companies"
+    ],
+    "framework": [
+      "Lead with the problem: a single regression beta is noisy.",
+      "Name what drives the noise: period, frequency, index and one-off events.",
+      "Close with the cases where peers are the only option: private, newly listed or changed companies."
+    ],
+    "coachTip": "Give specific reasons the regression is noisy rather than just calling it unreliable. Naming the companies with no usable history completes the answer.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-039",
+    "number": "VAL-164",
+    "aliases": [],
+    "lesson": "val-dcf-3",
+    "q": "How is a regression beta calculated, and what choices affect it?",
+    "variants": [],
+    "a": "You regress the stock's periodic returns against the market index's returns over the same periods. The slope of the line is beta. Several choices affect the result: the look-back period (often two to five years), the return frequency (daily, weekly or monthly), and the index used as the market. Thinly traded stocks can show artificially low betas because their prices don't update in step with the market. Providers often publish adjusted betas to correct for some of this.",
+    "keyPoints": [
+      "Regress stock returns on market index returns",
+      "Slope of the line is beta",
+      "Choices: look-back period, frequency, index",
+      "Watch out: thinly traded stocks show artificially low betas"
+    ],
+    "framework": [
+      "Describe the regression: stock returns against index returns, with beta as the slope.",
+      "Name the choices that change it: look-back period, return frequency, index.",
+      "Close with the thin-trading problem and adjusted betas."
+    ],
+    "coachTip": "Mention that thinly traded stocks show artificially low betas. It shows you know the estimate can be off in a predictable direction.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-040",
+    "number": "VAL-204",
+    "aliases": [],
+    "lesson": "val-dcf-3",
+    "q": "What is an adjusted, or Blume, beta, and why use it?",
+    "variants": [],
+    "a": "An adjusted beta pulls the raw regression beta toward 1.0, on the view that betas tend to move toward the market average over time. The common Blume adjustment is: Adjusted Beta = 2/3 x Raw Beta + 1/3 x 1.0. A raw beta of 1.6 becomes about 1.40, and a raw beta of 0.4 becomes 0.60. The logic is that very high-beta companies tend to mature and become less risky, while very low-beta companies drift toward the market over time. Many data providers show adjusted betas by default.",
+    "keyPoints": [
+      "Pulls raw beta toward 1.0 over time",
+      "Adjusted = 2/3 × Raw + 1/3 × 1.0",
+      "1.6 → about 1.40; 0.4 → 0.60",
+      "Many providers show adjusted betas by default"
+    ],
+    "framework": [
+      "Define it: the raw beta pulled toward 1.0.",
+      "Give the formula and one example, like 1.6 becoming about 1.40.",
+      "Close with the reasoning: betas drift toward the market average over time."
+    ],
+    "coachTip": "Show the adjustment works both ways: high betas come down and low betas go up. That proves you see it as a pull toward 1.0, not a haircut.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-intrinsic-041",
+    "number": "VAL-133",
+    "aliases": [],
+    "lesson": "val-dcf-3",
+    "q": "What do a beta of 1, a beta of 0, and a negative beta mean?",
+    "variants": [],
+    "a": "A beta of 1 means the stock tends to move in line with the market. A beta of 0 means its returns are uncorrelated with the market, so it carries no systematic risk, and CAPM would give it a cost of equity equal to the risk-free rate. A negative beta means it tends to move opposite to the market, like some gold miners or hedging assets. That would imply a cost of equity below the risk-free rate, though that's rare for operating companies.",
+    "keyPoints": [
+      "Beta 1: moves in line with the market",
+      "Beta 0: uncorrelated; CAPM gives Ke = risk-free rate",
+      "Negative: moves opposite the market, e.g. gold miners",
+      "Negative implies Ke below Rf, rare for operating companies"
+    ],
+    "framework": [
+      "Take them in order: a beta of 1, then 0, then negative.",
+      "For each, say how the stock moves relative to the market.",
+      "Close with the CAPM result: Ke equals the risk-free rate at zero and falls below it when negative."
+    ],
+    "coachTip": "Connect each beta to its cost of equity through CAPM. A real example of a negative beta, like gold miners, makes the answer concrete.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-042",
+    "number": "VAL-82",
+    "aliases": [],
+    "lesson": "val-dcf-3",
+    "q": "What happens to a company's levered beta if it takes on more debt?",
+    "variants": [],
+    "a": "Levered beta goes up. The business risk, the unlevered beta, doesn't change, but there are now fixed interest claims ahead of equity, so the equity holders' returns become more volatile. Each change in operating income is spread over a smaller equity cushion. You can see it in the relevering formula: Levered Beta = Unlevered Beta x (1 + (1 - t) x D/E). As D/E rises, levered beta and the cost of equity rise.",
+    "keyPoints": [
+      "Levered beta rises",
+      "Unlevered (business) beta unchanged",
+      "Fixed interest claims make equity returns more volatile",
+      "Levered = Unlevered × (1 + (1 − t) × D/E)"
+    ],
+    "framework": [
+      "Answer first: levered beta rises.",
+      "Explain that business risk is unchanged, but fixed interest claims make equity returns swing more.",
+      "Close with the relevering formula, showing beta rising with D/E."
+    ],
+    "coachTip": "Separate the unlevered beta, which doesn't move, from the levered beta, which does. That distinction is the whole answer.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-043",
+    "number": "VAL-205",
+    "aliases": [],
+    "lesson": "val-dcf-3",
+    "q": "What assumptions are built into the standard unlevering formula, and when do they break down?",
+    "variants": [],
+    "a": "The Hamada formula assumes debt is risk-free, with a debt beta of zero, and that the company keeps a stable D/E ratio and can use its interest tax shields. Those assumptions break down for highly levered or distressed companies, where the debt carries real market risk. Ignoring that overstates how much risk the equity is taking. An alternative formula includes a debt beta: Unlevered Beta = [E x Levered Beta + D x (1 - t) x Debt Beta] / [E + D x (1 - t)]. For companies that can't use their tax shields, you'd drop the (1 - t) term.",
+    "keyPoints": [
+      "Hamada assumes debt beta of zero, stable D/E, usable tax shields",
+      "Breaks down for highly levered or distressed companies",
+      "Alternative formula includes a debt beta",
+      "Drop (1 − t) if tax shields can't be used"
+    ],
+    "framework": [
+      "List the assumptions: zero debt beta, stable D/E, usable tax shields.",
+      "Say when they break down: highly levered or distressed companies.",
+      "Close with the fixes: include a debt beta, or drop (1 minus t) when shields can't be used."
+    ],
+    "coachTip": "Explain the consequence: ignoring the debt beta for a distressed company overstates the risk in its equity. Knowing the alternative formula exists matters more than reciting it.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-intrinsic-044",
+    "number": "VAL-83",
+    "aliases": [],
+    "lesson": "val-dcf-3",
+    "q": "Would you calculate beta for a private company from its own data?",
+    "variants": [],
+    "a": "No, because a private company has no traded stock, so there are no returns to regress. You'd pick a set of comparable public companies, unlever each peer's beta using its own D/E and tax rate, take the median or mean of the unlevered betas, and relever it at the private company's target or actual capital structure. Many practitioners then add a size premium or company-specific risk premium, since small private firms often carry more risk than public peers.",
+    "keyPoints": [
+      "No: no traded stock, no returns to regress",
+      "Unlever comparable public peers' betas individually",
+      "Take median, relever at private company's structure",
+      "Often add size or company-specific premium"
+    ],
+    "framework": [
+      "Answer first: no, there's no traded stock to regress.",
+      "Walk through the peer method: unlever each peer, take the median, relever at the private company's structure.",
+      "Close with the size or company-specific premium."
+    ],
+    "coachTip": "Say no immediately, then show the process. Unlevering each peer individually is the step that shows you've done it.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-045",
+    "number": "VAL-134",
+    "aliases": [],
+    "lesson": "val-dcf-3",
+    "q": "Which would you expect to have the higher beta: a regulated electric utility or a young technology company?",
+    "variants": [],
+    "a": "The technology company. Utility demand is stable, prices are regulated and cash flows are predictable, so its earnings don't swing much with the economy, and utility betas are typically well below 1.0. A young tech company's revenue is sensitive to business spending and investor sentiment, and much of its value comes from distant cash flows, so its stock tends to move more than the market. Its beta is typically above 1.0.",
+    "keyPoints": [
+      "Technology company has the higher beta",
+      "Utility: stable demand, regulated prices; beta well below 1.0",
+      "Tech: sensitive to spending and sentiment, distant cash flows",
+      "Tech beta typically above 1.0"
+    ],
+    "coachTip": "Give the answer, then the reason in terms of sensitivity to the economy: regulated, stable demand on one side, spending-driven revenue and distant cash flows on the other.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-046",
+    "number": "VAL-206",
+    "aliases": [],
+    "lesson": "val-dcf-3",
+    "q": "When you unlever peer betas, why do you unlever each peer separately rather than unlevering the average beta?",
+    "variants": [],
+    "a": "Each peer's beta reflects its own capital structure and tax rate. To remove the effect of leverage correctly, you have to unlever each beta using that peer's own D/E and tax rate, then average the unlevered betas. If you averaged the levered betas first and unlevered them with an average D/E, peers with very different leverage would distort the result. Using the median of the individual unlevered betas also keeps outliers from skewing the estimate.",
+    "keyPoints": [
+      "Each beta reflects its own D/E and tax rate",
+      "Unlever each with its own inputs, then average",
+      "Averaging levered betas first distorts results",
+      "Median of unlevered betas limits outliers"
+    ],
+    "framework": [
+      "Start with why: each peer's beta reflects its own D/E and tax rate.",
+      "Give the correct order: unlever each, then average.",
+      "Close with the distortion from averaging first and why the median helps."
+    ],
+    "coachTip": "Make the order explicit: unlever first, average second. Averaging levered betas and unlevering with an average D/E is the shortcut interviewers are checking for.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-intrinsic-047",
+    "number": "VAL-207",
+    "aliases": [],
+    "lesson": "val-dcf-3",
+    "q": "How does operating leverage affect beta?",
+    "variants": [],
+    "a": "Operating leverage, the share of fixed costs in a company's cost structure, raises beta. With high fixed costs, a small change in revenue causes a larger percentage change in operating profit, so earnings and returns swing more with the economy. Airlines, semiconductor fabs and heavy manufacturers tend to have high operating leverage and higher asset betas. It's part of business risk, so it stays in the unlevered beta, unlike financial leverage, which you remove when unlevering.",
+    "keyPoints": [
+      "Higher fixed-cost share raises beta",
+      "Small revenue change → bigger profit swing",
+      "Airlines, fabs, heavy manufacturers have high asset betas",
+      "Business risk: stays in unlevered beta, unlike financial leverage"
+    ],
+    "framework": [
+      "Define operating leverage: the share of fixed costs.",
+      "Explain the mechanism: small revenue changes cause larger profit swings.",
+      "Give industry examples, and close by saying it stays in the unlevered beta."
+    ],
+    "coachTip": "The closing distinction lands the answer: operating leverage is business risk and stays after unlevering, while financial leverage is removed.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-intrinsic-048",
+    "number": "VAL-84",
+    "aliases": [],
+    "lesson": "val-dcf-3",
+    "q": "Can a stock with very high price volatility have a low beta?",
+    "variants": [],
+    "a": "Yes. Beta depends on how a stock moves with the market, not on how much it moves overall. Beta equals the correlation with the market times the stock's volatility divided by the market's volatility. A biotech whose price jumps on trial results can be extremely volatile, but if those jumps have nothing to do with the market, its correlation is low and so is its beta. Most of its risk is company-specific, which CAPM treats as diversifiable.",
+    "keyPoints": [
+      "Yes: beta measures co-movement, not total volatility",
+      "Beta = correlation × stock vol / market vol",
+      "Biotech trial-driven swings uncorrelated with market",
+      "Watch out: don't confuse volatility with beta"
+    ],
+    "framework": [
+      "Answer yes: beta measures co-movement, not total volatility.",
+      "Give the formula: correlation times stock volatility over market volatility.",
+      "Close with the biotech example."
+    ],
+    "coachTip": "The trap is treating volatility as beta. Use the correlation term to show how a wildly volatile stock can still have a low beta.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-049",
+    "number": "VAL-11",
+    "aliases": [],
+    "lesson": "val-dcf-4",
+    "q": "What is terminal value, and why do you need it in a DCF?",
+    "variants": [],
+    "a": "Terminal value is the value of all the cash flows beyond the explicit projection period, rolled into one number at the end of the forecast. You can't project cash flows forever, but a healthy company is expected to keep operating indefinitely, so without terminal value you'd leave out most of its worth. It usually makes up a large share of enterprise value in a DCF, often 60% to 80%, which is why its assumptions get so much scrutiny.",
+    "keyPoints": [
+      "Value of all cash flows beyond the projection period",
+      "Company assumed to operate indefinitely",
+      "Often 60% to 80% of DCF enterprise value",
+      "Hence heavy scrutiny of its assumptions"
+    ],
+    "framework": [
+      "Define it: the value of all cash flows beyond the projection period.",
+      "Explain why you need it: the company keeps operating indefinitely.",
+      "Close with its weight: often 60% to 80% of enterprise value."
+    ],
+    "coachTip": "Give the 60% to 80% share. It explains why terminal value assumptions get so much scrutiny, and interviewers often probe them next.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-050",
+    "number": "VAL-12",
+    "aliases": [],
+    "lesson": "val-dcf-4",
+    "q": "What are the two ways to calculate terminal value?",
+    "variants": [],
+    "a": "The perpetuity growth method, also called the Gordon growth method, assumes free cash flow grows at a constant rate forever: TV = FCF in the final year x (1 + g) / (WACC - g). The exit multiple method assumes the company is sold at the end of the projection period at a multiple of a metric, usually EBITDA, taken from comparable companies: TV = final-year EBITDA x EV/EBITDA multiple. Bankers often calculate both and cross-check them.",
+    "keyPoints": [
+      "Perpetuity growth: TV = FCF × (1 + g) / (WACC − g)",
+      "Exit multiple: TV = final-year EBITDA × EV/EBITDA",
+      "Multiple taken from comparable companies",
+      "Bankers calculate both and cross-check"
+    ],
+    "framework": [
+      "Give the perpetuity growth method and its formula.",
+      "Give the exit multiple method and where the multiple comes from.",
+      "Close by saying bankers compute both and cross-check them."
+    ],
+    "coachTip": "State both formulas precisely, including the (1 + g) in the numerator. Mentioning the cross-check shows you know how they're used together.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-051",
+    "number": "VAL-31",
+    "aliases": [],
+    "lesson": "val-dcf-4",
+    "q": "Final-year free cash flow is 100, the long-term growth rate is 2%, and WACC is 10%. What's the terminal value, and what is it worth today if the projection period is five years?",
+    "variants": [],
+    "a": "Terminal value is 1,275, worth about 792 today.\nTV = 100 x 1.02 / (10% - 2%) = 102 / 0.08 = 1,275\nThat value sits at the end of Year 5, so you discount it back five years: 1,275 / 1.10^5 = 1,275 / 1.611 = about 792.\nThe common mistake is to forget to grow the final-year cash flow by one more year before dividing.",
+    "keyPoints": [
+      "TV = 100 × 1.02 / (10% − 2%) = 1,275",
+      "Discount five years: 1,275 / 1.611",
+      "Answer: TV 1,275, worth about 792 today",
+      "Watch out: grow final-year FCF one more year first"
+    ],
+    "framework": [
+      "Give both answers first: terminal value of 1,275, worth about 792 today.",
+      "Show the terminal value math: 100 times 1.02, divided by 8%.",
+      "Discount it back five years: 1,275 divided by 1.611."
+    ],
+    "coachTip": "Grow the final-year cash flow one more year before dividing. Using 100 instead of 102 is the classic mistake here.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-052",
+    "number": "VAL-85",
+    "aliases": [],
+    "lesson": "val-dcf-4",
+    "q": "What are the pros and cons of the perpetuity growth method versus the exit multiple method?",
+    "variants": [],
+    "a": "The perpetuity growth method is grounded in fundamentals and doesn't rely on today's market pricing, but it's very sensitive to the growth rate and WACC, and a long-term growth rate is hard to pin down. The exit multiple method is easy to explain and reflects how buyers actually price companies, but it brings relative valuation into an intrinsic analysis. If sector multiples are inflated now, your DCF will be too. Bankers use both and check each against the other through implied multiples and implied growth rates.",
+    "keyPoints": [
+      "Perpetuity: grounded in fundamentals, not market pricing",
+      "Perpetuity con: very sensitive to g and WACC",
+      "Exit multiple: intuitive, reflects how buyers price",
+      "Exit multiple con: imports relative valuation into a DCF"
+    ],
+    "framework": [
+      "Take perpetuity growth first: its strength, then its weakness.",
+      "Then the exit multiple: its strength, then its weakness.",
+      "Close with how bankers use both and cross-check them."
+    ],
+    "coachTip": "Give one pro and one con for each method in parallel. The point to land is that the exit multiple brings market pricing into an intrinsic model.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-053",
+    "number": "VAL-86",
+    "aliases": [],
+    "lesson": "val-dcf-4",
+    "q": "What long-term growth rate would you use in the perpetuity growth method?",
+    "variants": [],
+    "a": "Something at or below the long-term nominal growth rate of the economy, typically in the range of long-term inflation to nominal GDP growth, often around 2% to 3% for a company in a developed market. No company can grow faster than the economy forever, or it would eventually become the economy. Mature or declining businesses might use a lower or even negative rate. The rate should also match the currency and inflation assumptions in the cash flows.",
+    "keyPoints": [
+      "At or below long-term nominal economic growth",
+      "Typically inflation to nominal GDP, ~2%–3%",
+      "Can't outgrow the economy forever",
+      "Mature or declining: lower or negative; match currency"
+    ],
+    "framework": [
+      "Give the number: at or below nominal economic growth, around 2% to 3%.",
+      "Explain why: no company can outgrow the economy forever.",
+      "Close with exceptions and consistency: lower or negative for declining businesses, matched to currency."
+    ],
+    "coachTip": "Give a number and the ceiling logic together. A rate above long-term GDP growth is the red flag interviewers want you to catch.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-054",
+    "number": "VAL-87",
+    "aliases": [],
+    "lesson": "val-dcf-4",
+    "q": "How do you sanity-check a terminal value?",
+    "variants": [],
+    "a": "Cross-check the two methods. If you used perpetuity growth, divide the terminal value by final-year EBITDA to get the implied exit multiple and compare it with current trading and deal multiples. If you used an exit multiple, back out the implied perpetual growth rate and make sure it's below long-term economic growth. Also check what share of enterprise value comes from terminal value and whether the terminal-year cash flow reflects a normalized, steady-state business.",
+    "keyPoints": [
+      "Perpetuity: compute implied exit multiple vs comps",
+      "Exit multiple: back out implied growth, below economy",
+      "Check terminal value share of EV",
+      "Terminal-year cash flow should be normalized steady state"
+    ],
+    "framework": [
+      "Cross-check the methods: implied multiple for perpetuity growth, implied growth for an exit multiple.",
+      "Check terminal value as a share of enterprise value.",
+      "Close with whether the terminal-year cash flow is normalized."
+    ],
+    "coachTip": "Lead with the implied-multiple cross-check. Asking whether the terminal-year cash flow is normalized shows you'd check the inputs, not just the output.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-055",
+    "number": "VAL-165",
+    "aliases": [],
+    "lesson": "val-dcf-4",
+    "q": "Your exit multiple method gives a terminal value of 1,200. Final-year free cash flow is 100 and WACC is 10%. What perpetual growth rate does that imply?",
+    "variants": [],
+    "a": "About 1.5%.\nRearranging TV = FCF x (1 + g) / (WACC - g) gives g = (TV x WACC - FCF) / (TV + FCF).\ng = (1,200 x 10% - 100) / (1,200 + 100) = (120 - 100) / 1,300 = about 1.5%\nThat's a reasonable long-term growth rate, so the exit multiple looks defensible. An implied rate of 5% or 6% would suggest the multiple is too high.",
+    "keyPoints": [
+      "g = (TV × WACC − FCF) / (TV + FCF)",
+      "(120 − 100) / 1,300",
+      "Answer: about 1.5%",
+      "Reasonable; 5%–6% would mean the multiple is too high"
+    ],
+    "framework": [
+      "Give the answer first: about 1.5%.",
+      "Show the rearranged formula and plug in: (120 minus 100) divided by 1,300.",
+      "Close with the judgment: 1.5% is reasonable, while 5% or 6% would flag a multiple that's too high."
+    ],
+    "coachTip": "Don't stop at the number. Interpreting it, that the exit multiple looks defensible, is what the question is really testing.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-056",
+    "number": "VAL-88",
+    "aliases": [],
+    "lesson": "val-dcf-4",
+    "q": "Terminal value makes up 85% of your DCF. Is that a problem?",
+    "variants": [],
+    "a": "Not necessarily, but it deserves a closer look. Terminal value often accounts for 60% to 80% of enterprise value, and higher for fast-growing companies whose cash flows come later. A very high share means the answer depends mostly on assumptions about the distant future, so small changes in the growth rate or WACC swing the value a lot. I'd check whether the projection period is long enough to reach steady state, cross-check the implied multiple, and show sensitivity tables to make the dependence clear.",
+    "keyPoints": [
+      "Not necessarily; typical is 60%–80%, higher for fast growers",
+      "Value hinges on distant-future assumptions",
+      "Check projection period reaches steady state",
+      "Cross-check implied multiple; show sensitivity tables"
+    ],
+    "framework": [
+      "Answer: not necessarily, and give the typical 60% to 80% range.",
+      "Explain the risk: value rests on distant assumptions and swings with g and WACC.",
+      "Close with what you'd check: projection length, implied multiple, sensitivity tables."
+    ],
+    "coachTip": "Avoid a flat yes or no. Saying it's high but explainable, then listing the checks you'd run, is what shows judgment.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-057",
+    "number": "VAL-208",
+    "aliases": [],
+    "lesson": "val-dcf-4",
+    "q": "Why can't the perpetual growth rate be higher than WACC, and why should it be well below it?",
+    "variants": [],
+    "a": "Mathematically, the Gordon growth formula divides by (WACC - g). If g equals WACC, the terminal value is infinite, and if g is higher, it turns negative, which is meaningless. Economically, a company growing faster than its discount rate forever would eventually be worth more than the whole economy. As g gets close to WACC, the denominator shrinks and the value explodes. That's why terminal growth is usually capped near long-term nominal GDP, keeping a comfortable gap between the two.",
+    "keyPoints": [
+      "Formula divides by (WACC − g)",
+      "g = WACC gives infinite TV; g > WACC goes negative",
+      "Faster than discount rate forever outgrows the economy",
+      "Keep g near long-term nominal GDP, well below WACC"
+    ],
+    "framework": [
+      "Start with the math: the formula divides by (WACC minus g).",
+      "Explain what breaks: infinite value at equality, negative value above it.",
+      "Close with the economics and why g stays near nominal GDP."
+    ],
+    "coachTip": "Cover both the math and the economics. The second half, why g should be well below WACC, comes from how fast value explodes as the gap shrinks.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-intrinsic-058",
+    "number": "VAL-209",
+    "aliases": [],
+    "lesson": "val-dcf-4",
+    "q": "How should the terminal-year free cash flow be set up before applying the perpetuity growth formula?",
+    "variants": [],
+    "a": "It should reflect a normalized, steady-state business growing at the terminal rate. Margins should be sustainable, not at a cyclical peak. CapEx should be at or above D&A so the asset base can support continued growth. The change in working capital should match the terminal growth rate. A useful check is the reinvestment rate, which should be roughly g / ROIC. If revenue grows forever but reinvestment has shrunk to maintenance levels, you're getting growth for free and overstating terminal value.",
+    "keyPoints": [
+      "Normalized, steady-state business at terminal growth",
+      "Sustainable margins, not a cyclical peak",
+      "CapEx at or above D&A; NWC change matches growth",
+      "Watch out: reinvestment ≈ g / ROIC, or growth is free"
+    ],
+    "framework": [
+      "Start with the principle: a normalized, steady-state business growing at the terminal rate.",
+      "Run the checks: sustainable margins, CapEx at or above D&A, NWC change matching growth.",
+      "Close with the reinvestment test: roughly g divided by ROIC."
+    ],
+    "coachTip": "The reinvestment check separates strong answers: growth forever on maintenance-level reinvestment is growth for free, and it overstates terminal value.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-intrinsic-059",
+    "number": "VAL-89",
+    "aliases": [],
+    "lesson": "val-dcf-4",
+    "q": "Which terminal value method tends to give a higher valuation?",
+    "variants": [],
+    "a": "There's no fixed rule, but the exit multiple method often gives a higher value, especially when market multiples are high. Current multiples can bake in high near-term growth, while a perpetuity growth rate of 2% to 3% is deliberately conservative. The gap also depends on WACC: a low discount rate can make the perpetuity method come out higher. If the two methods disagree sharply, one of your assumptions probably doesn't match the other.",
+    "keyPoints": [
+      "No fixed rule",
+      "Exit multiple often higher, especially with high market multiples",
+      "Low WACC can make perpetuity method higher",
+      "Sharp disagreement signals inconsistent assumptions"
+    ],
+    "framework": [
+      "Say there's no fixed rule.",
+      "Explain why the exit multiple is often higher: today's multiples bake in near-term growth.",
+      "Close with the exception and the signal: a low WACC can flip it, and a sharp gap means inconsistent assumptions."
+    ],
+    "coachTip": "Explain why the exit multiple often runs higher rather than just asserting it. Adding that a big gap signals inconsistent inputs shows you'd use it as a check.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-060",
+    "number": "VAL-135",
+    "aliases": [],
+    "lesson": "val-dcf-4",
+    "q": "Why do you discount terminal value back to the present?",
+    "variants": [],
+    "a": "Terminal value is calculated as of the end of the projection period, for example the end of Year 5, so it's expressed in Year-5 dollars. To add it to the present value of the projected cash flows, you have to discount it back to today using the same discount rate. Leaving out that step is a common mistake and hugely overstates enterprise value.",
+    "keyPoints": [
+      "TV is as of the end of the projection period",
+      "Expressed in Year-N dollars",
+      "Discount at the same rate to add to PV of cash flows",
+      "Watch out: skipping this hugely overstates EV"
+    ],
+    "coachTip": "Say terminal value is in Year-N dollars, so it has to be discounted like any other future cash flow. Skipping that step hugely overstates enterprise value.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-061",
+    "number": "VAL-210",
+    "aliases": [],
+    "lesson": "val-dcf-4",
+    "q": "How does the discounting of terminal value work when you use the mid-year convention?",
+    "variants": [],
+    "a": "It depends on the method. With the perpetuity growth method, the terminal value is built from cash flows that, under the mid-year convention, arrive mid-year, so it's typically discounted by N - 0.5 periods to stay consistent. With the exit multiple method, the terminal value represents a sale at the end of Year N, so it's discounted by the full N periods. Applying the mid-year adjustment to an exit multiple value would slightly overstate it.",
+    "keyPoints": [
+      "Perpetuity growth TV: discount N − 0.5 periods",
+      "Built from mid-year cash flows, so stay consistent",
+      "Exit multiple TV: sale at end of Year N, discount N periods",
+      "Watch out: mid-year on exit multiple slightly overstates"
+    ],
+    "framework": [
+      "Say it depends on the method.",
+      "Perpetuity growth: discount by N minus 0.5, consistent with mid-year cash flows.",
+      "Exit multiple: discount by the full N, since it represents a sale at year-end."
+    ],
+    "coachTip": "Explain the logic behind each period count, not just the numbers. The exit multiple is a sale at the end of Year N, so it doesn't get the half-year.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-intrinsic-062",
+    "number": "VAL-166",
+    "aliases": [],
+    "lesson": "val-dcf-4",
+    "q": "Can you use a negative terminal growth rate?",
+    "variants": [],
+    "a": "Yes, for businesses in secular decline, such as print media, legacy telecom, or a company with a depleting resource or a product being phased out. The Gordon growth formula still works: with g of -2% and WACC of 10%, the denominator is 12%, so terminal value is smaller relative to cash flow. The terminal-year cash flow should reflect lower reinvestment needs, since a shrinking business can often release working capital and spend less on CapEx. In some cases a finite-life DCF or liquidation value fits better.",
+    "keyPoints": [
+      "Yes, for secular decline: print, legacy telecom, depleting assets",
+      "Formula still works: g −2%, WACC 10%, denominator 12%",
+      "Lower reinvestment; may release working capital",
+      "Finite-life DCF or liquidation may fit better"
+    ],
+    "framework": [
+      "Answer yes, and give examples of secular decline.",
+      "Show the formula still works: g of minus 2% and WACC of 10% gives a 12% denominator.",
+      "Close with lower reinvestment needs and the alternatives: a finite-life DCF or liquidation value."
+    ],
+    "coachTip": "Mention that a shrinking business needs less reinvestment and may release working capital. It shows you'd adjust the cash flow, not just the growth rate.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-063",
+    "number": "VAL-90",
+    "aliases": [],
+    "lesson": "val-dcf-4",
+    "q": "Where does the multiple for the exit multiple method come from, and what's the catch?",
+    "variants": [],
+    "a": "It usually comes from current trading comps or precedent transactions, often the median EV/EBITDA of the peer group, sometimes adjusted down if today's multiples look high for a mature company. The catch is that this imports relative valuation into your intrinsic model: if the market is overpaying for the sector now, your DCF inherits it. It also assumes today's multiple will still hold five or ten years out, even though a company growing slower by then should trade at a lower multiple.",
+    "keyPoints": [
+      "From trading comps or precedents, often median EV/EBITDA",
+      "Sometimes adjusted down for a mature company",
+      "Catch: imports market pricing into an intrinsic model",
+      "Assumes today's multiple holds years out"
+    ],
+    "framework": [
+      "Give the source: trading comps or precedents, often the median EV/EBITDA.",
+      "Mention adjusting it down for a company that will be mature by then.",
+      "Close with the catch: it imports today's market pricing into an intrinsic model."
+    ],
+    "coachTip": "The catch is the point of the question. Say that if the sector is overpriced today, that overpricing flows straight into your DCF.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-064",
+    "number": "VAL-211",
+    "aliases": [],
+    "lesson": "val-dcf-4",
+    "q": "How does return on invested capital affect terminal value?",
+    "variants": [],
+    "a": "Growth only creates value when the company earns more than its cost of capital on the new investment. The value-driver version of the terminal value formula makes this clear: TV = NOPAT x (1 - g / ROIC) / (WACC - g), where g / ROIC is the share of profit that must be reinvested to grow. If ROIC equals WACC, the growth rate cancels out and TV = NOPAT / WACC, so growth adds nothing. Many practitioners assume terminal ROIC moves toward WACC as competition erodes excess returns.",
+    "keyPoints": [
+      "Growth creates value only if ROIC exceeds WACC",
+      "TV = NOPAT × (1 − g / ROIC) / (WACC − g)",
+      "ROIC = WACC: TV = NOPAT / WACC, growth adds nothing",
+      "Terminal ROIC often assumed to fade toward WACC"
+    ],
+    "framework": [
+      "Start with the principle: growth creates value only when ROIC exceeds WACC.",
+      "Give the value-driver formula and what g divided by ROIC represents.",
+      "Close with the ROIC equals WACC case and the common fade assumption."
+    ],
+    "coachTip": "Use the ROIC equals WACC case: the growth term cancels and growth adds nothing. That one example makes the whole idea clear.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-intrinsic-068",
+    "number": "VAL-167",
+    "aliases": [],
+    "lesson": "val-dcf-5",
+    "q": "Why is calculating diluted shares circular in a DCF, and how do you handle it?",
+    "variants": [],
+    "a": "The implied share price equals equity value divided by diluted shares. But the number of diluted shares from options under the treasury stock method depends on the share price. A higher price brings more options into the money and changes the buyback math. So the price depends on the share count, which depends on the price. In Excel you either turn on iterative calculation or solve it with a few manual passes until the price stops changing, which usually happens quickly.",
+    "keyPoints": [
+      "Price = equity value / diluted shares",
+      "Treasury stock method shares depend on price",
+      "Price and share count depend on each other",
+      "Solve with iterative calculation or manual passes"
+    ],
+    "framework": [
+      "Explain the loop: price depends on diluted shares, and diluted shares depend on price.",
+      "Say why: the treasury stock method uses the share price.",
+      "Close with the fix: iterative calculation or a few manual passes."
+    ],
+    "coachTip": "Spell out the loop in one sentence. Mentioning that it settles after a few passes shows you've actually built it.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-074",
+    "number": "VAL-213",
+    "aliases": [],
+    "lesson": "val-dcf-5",
+    "q": "How should operating leases be treated consistently in a DCF?",
+    "variants": [],
+    "a": "The key is matching the cash flows with the bridge. If lease payments stay in operating expenses, so free cash flow is after rent, don't subtract lease liabilities as debt, and use a WACC that excludes them. If you treat leases as debt, subtracting the lease liability in the bridge and including it in the WACC weights, then the lease payments must come out of free cash flow, which usually means adding back the implied interest and depreciation on the lease asset. Mixing the approaches double-counts or omits the leases. Peer multiples need the same consistency.",
+    "keyPoints": [
+      "Match cash flows with the bridge and WACC",
+      "Rent in opex: don't subtract leases as debt or weight in WACC",
+      "Leases as debt: remove lease payments from FCF",
+      "Watch out: mixing approaches double-counts or omits leases"
+    ],
+    "framework": [
+      "Lead with the rule: match the cash flows with the bridge and WACC.",
+      "Describe the rent-in-opex approach: no lease debt in the bridge or WACC.",
+      "Describe the leases-as-debt approach, and close with the double-counting risk."
+    ],
+    "coachTip": "Frame it as one consistency rule. If you subtract lease liabilities as debt, the lease payments have to come out of free cash flow too.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-intrinsic-075",
+    "number": "VAL-92",
+    "aliases": [],
+    "lesson": "val-dcf-5",
+    "q": "What happens to a DCF valuation if the corporate tax rate is cut?",
+    "variants": [],
+    "a": "Value generally rises. A lower tax rate increases NOPAT and therefore unlevered free cash flow in every year and in the terminal value. There's a small offset: the interest tax shield is worth less, so the after-tax cost of debt rises and WACC goes up slightly. For most companies the cash flow effect is much larger than the WACC effect. If the company carries deferred tax assets, those may be revalued lower.",
+    "keyPoints": [
+      "Value generally rises",
+      "Higher NOPAT and UFCF every year and in TV",
+      "Small offset: smaller tax shield raises WACC slightly",
+      "Deferred tax assets may be revalued lower"
+    ],
+    "framework": [
+      "Answer first: value generally rises.",
+      "Explain the main effect: higher NOPAT and UFCF every year and in terminal value.",
+      "Close with the offsets: a smaller tax shield raises WACC slightly, and deferred tax assets may be revalued lower."
+    ],
+    "coachTip": "Mention the WACC offset, then say why it's smaller than the cash flow effect. Weighing the two is what turns a correct answer into a good one.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-076",
+    "number": "VAL-93",
+    "aliases": ["EV-124"],
+    "lesson": "val-dcf-5",
+    "q": "How do you account for net operating losses in a DCF?",
+    "variants": ["How do you treat net operating losses (NOLs) in the enterprise value bridge?"],
+    "a": "NOLs reduce future cash taxes, so they add value. You can model them directly, lowering taxable income in the projection years until the NOL is used up, subject to annual usage limits. Or you can value the tax savings separately and add their present value as a non-operating asset in the bridge from enterprise value to equity value. Either works as long as you don't count them twice. In an acquisition, ownership-change rules may limit how much can be used each year, so the value can be lower.",
+    "keyPoints": [
+      "NOLs cut future cash taxes, adding value",
+      "Model directly in projected taxes, subject to limits",
+      "Or add PV of tax savings as a non-operating asset",
+      "Watch out: don't count twice; ownership-change limits apply"
+    ],
+    "framework": [
+      "Say NOLs add value by cutting future cash taxes.",
+      "Give the two ways to capture them: in projected taxes or as a separate asset in the bridge.",
+      "Close with the cautions: don't count them twice, and ownership-change limits apply."
+    ],
+    "coachTip": "Offer both methods and warn against counting NOLs twice. Mentioning ownership-change limits shows you know they can be worth less in an acquisition.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-079",
+    "number": "VAL-171",
+    "aliases": ["ACC-175"],
+    "lesson": "val-dcf-5",
+    "q": "Should you use the effective or the marginal tax rate in a DCF?",
+    "variants": [
+      "Which tax rate should you use when calculating unlevered free cash flow in a DCF?",
+      "What tax rate do you use in a DCF?",
+      "Should you use the effective or marginal tax rate for unlevered free cash flow?"
+    ],
+    "a": "It depends on the time frame. The effective rate, taxes actually paid divided by pre-tax income, reflects credits, lower foreign rates and one-time items, so it can be a good guide for near-term projections. Over the long term and in the terminal value, most analysts move toward the marginal statutory rate, because temporary benefits run out. For the interest tax shield in WACC, the marginal rate is usually more appropriate, since it's the rate saved on each extra dollar of interest.",
+    "keyPoints": [
+      "Depends on time frame",
+      "Effective rate can guide near-term projections",
+      "Long term and terminal: move to marginal statutory rate",
+      "Interest tax shield in WACC: marginal rate"
+    ],
+    "framework": [
+      "Say it depends on the time frame.",
+      "Near term: the effective rate can guide projections.",
+      "Long term and terminal value: move to the marginal statutory rate, which is also the right rate for the interest tax shield."
+    ],
+    "coachTip": "Explain why you move to the marginal rate: temporary credits and benefits run out. Using it for the tax shield shows you know what each rate measures.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-080",
+    "number": "VAL-137",
+    "aliases": [],
+    "lesson": "val-dcf-5",
+    "q": "What's the difference between basic and diluted shares outstanding?",
+    "variants": [],
+    "a": "Basic shares are the common shares actually issued and outstanding today. Diluted shares add the shares that would exist if dilutive securities were exercised or converted, such as in-the-money options and warrants, restricted stock units, and in-the-money convertibles. Diluted shares are always equal to or greater than basic shares. Valuation uses diluted shares because those holders share in equity value too.",
+    "keyPoints": [
+      "Basic: common shares actually outstanding today",
+      "Diluted adds in-the-money options, warrants, RSUs, convertibles",
+      "Diluted is always ≥ basic",
+      "Valuation uses diluted: those holders share equity value"
+    ],
+    "coachTip": "Name the securities that create dilution, then say why valuation uses diluted shares: those holders share in equity value too.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-081",
+    "number": "VAL-14",
+    "aliases": [],
+    "lesson": "val-dcf-6",
+    "q": "When would a DCF not be the right valuation method?",
+    "variants": [],
+    "a": "A DCF struggles when cash flows are hard to forecast or aren't the right measure of value. Examples: early-stage startups with no profits and highly uncertain paths, distressed companies that may not survive as going concerns, and highly cyclical businesses where one forecast can be misleading. Banks and insurers are another case, because debt and interest are part of their operations, so unlevered free cash flow doesn't mean much. In those cases you'd lean on comps, a DDM, asset-based methods or scenario analysis.",
+    "keyPoints": [
+      "When cash flows are hard to forecast or wrong measure",
+      "Early-stage startups, distressed or highly cyclical companies",
+      "Banks and insurers: debt is part of operations",
+      "Use comps, DDM, asset-based methods or scenarios"
+    ],
+    "framework": [
+      "Give the test: cash flows that are hard to forecast or aren't the right measure of value.",
+      "Give examples: startups, distressed and highly cyclical companies.",
+      "Add banks and insurers, and close with the alternatives."
+    ],
+    "coachTip": "Give a reason for each example rather than a list. Banks are the strongest case, because unlevered free cash flow means little when debt is part of operations.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-082",
+    "number": "VAL-94",
+    "aliases": [],
+    "lesson": "val-dcf-6",
+    "q": "Why don't you use a standard unlevered DCF to value a bank?",
+    "variants": [],
+    "a": "For a bank, debt isn't financing, it's raw material. Deposits and borrowings fund the loans that generate interest income, so you can't separate operations from financing. Interest expense is an operating cost, working capital doesn't mean much, and enterprise value isn't a meaningful concept. Instead you value equity directly, using a dividend discount model or a free-cash-flow-to-equity model that accounts for regulatory capital requirements, along with multiples like price to book value and P/E.",
+    "keyPoints": [
+      "For a bank, debt is raw material, not financing",
+      "Interest expense is operating; EV isn't meaningful",
+      "Value equity directly: DDM or FCFE with capital requirements",
+      "Multiples: price to book and P/E"
+    ],
+    "framework": [
+      "Lead with the core point: for a bank, debt is raw material, not financing.",
+      "Explain the consequences: interest is an operating cost and EV isn't meaningful.",
+      "Close with what you use instead: DDM or FCFE, plus P/B and P/E."
+    ],
+    "coachTip": "Lead with debt as raw material. Everything else in the answer follows from that one sentence.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-084",
+    "number": "VAL-95",
+    "aliases": [],
+    "lesson": "val-dcf-6",
+    "q": "A company will pay a dividend of $2 next year, dividends grow 4% a year forever, and the cost of equity is 9%. What's the share price?",
+    "variants": [],
+    "a": "$40.\nPrice = D1 / (Ke - g) = $2 / (9% - 4%) = $2 / 0.05 = $40\nIf the $2 were this year's dividend instead of next year's, you'd grow it first: $2 x 1.04 = $2.08, giving $2.08 / 0.05 = $41.60.",
+    "keyPoints": [
+      "Price = D1 / (Ke − g) = $2 / 5%",
+      "Answer: $40",
+      "Watch out: if $2 is this year's dividend, grow it first: $41.60"
+    ],
+    "framework": [
+      "Give the answer first: $40.",
+      "Show the math: $2 divided by (9% minus 4%).",
+      "Close with the variation: if $2 is this year's dividend, grow it first to get $41.60."
+    ],
+    "coachTip": "Check whether the dividend is next year's or this year's. Raising that yourself shows you know the formula uses D1.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-085",
+    "number": "VAL-96",
+    "aliases": [],
+    "lesson": "val-dcf-6",
+    "q": "How would you value an early-stage startup where a DCF doesn't work well?",
+    "variants": [],
+    "a": "I'd rely on methods that don't need precise long-term forecasts. Common approaches are revenue multiples or operating metrics, such as users or recurring revenue, from comparable companies and recent funding rounds; the venture capital method, which estimates an exit value and discounts it at a high target return; and scenario analysis that weights success, middling and failure outcomes. The price of recent financing rounds is often the strongest anchor, though preferred-stock terms can make the headline valuation look higher than the common equity is worth.",
+    "keyPoints": [
+      "Revenue or operating-metric multiples from comps and rounds",
+      "VC method: exit value discounted at high target return",
+      "Scenario analysis weighting success, middling, failure",
+      "Watch out: preferred terms inflate headline valuations"
+    ],
+    "framework": [
+      "Say you'd use methods that don't need precise long-term forecasts.",
+      "Cover multiples from comps and funding rounds, then the VC method.",
+      "Add scenario analysis, and close with recent rounds as the anchor and the preferred-terms caveat."
+    ],
+    "coachTip": "The preferred-terms caveat is the detail most candidates miss: a headline round valuation can overstate what the common equity is worth.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-086",
+    "number": "VAL-172",
+    "aliases": [],
+    "lesson": "val-dcf-6",
+    "q": "Walk me through the venture capital method with a quick example.",
+    "variants": [],
+    "a": "Estimate the company's value at exit, then discount it back at the investor's target return, which is high because of the risk.\nSuppose the startup could be worth $500 million in five years, and the investor targets a 40% annual return.\nPost-money value today = $500 million / 1.40^5 = $500 million / 5.38 = about $93 million\nIf the investor puts in $20 million, it needs about 21.5% ownership at exit. If future rounds will dilute it, it needs a larger stake now.",
+    "keyPoints": [
+      "Estimate exit value, discount at a high target return",
+      "$500M / 1.40^5 = $500M / 5.38 ≈ $93M post-money",
+      "$20M investment needs ~21.5% ownership at exit",
+      "Watch out: future dilution means a larger stake now"
+    ],
+    "framework": [
+      "Explain the method: estimate exit value, then discount at a high target return.",
+      "Run the example: $500 million divided by 1.40 to the fifth is about $93 million.",
+      "Close with ownership: $20 million needs about 21.5% at exit, more if later rounds dilute."
+    ],
+    "coachTip": "Carry the example through to the ownership stake. That's how VCs actually use the number, and adding later-round dilution finishes the answer.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-087",
+    "number": "VAL-173",
+    "aliases": ["VAL-52"],
+    "lesson": "val-dcf-6",
+    "q": "How does a dividend discount model differ from a DCF?",
+    "variants": ["What is the dividend discount model?"],
+    "a": "A standard DCF discounts unlevered free cash flow, cash available to all capital providers, at WACC to get enterprise value. A DDM discounts only the dividends actually paid to shareholders, at the cost of equity, to get equity value directly. The DCF values what the business generates, while the DDM values what's distributed. A DDM depends on payout policy, so it works best for companies with steady, predictable dividends and poorly for companies that retain most of their cash.",
+    "keyPoints": [
+      "DCF: UFCF at WACC gives enterprise value",
+      "DDM: dividends at cost of equity give equity value",
+      "DCF values what's generated; DDM what's distributed",
+      "DDM depends on payout policy; poor for cash retainers"
+    ],
+    "framework": [
+      "Describe the DCF: UFCF at WACC gives enterprise value.",
+      "Describe the DDM: dividends at the cost of equity give equity value.",
+      "Close with the core difference: what's generated versus what's distributed."
+    ],
+    "coachTip": "Use the line generated versus distributed. It sums up the difference and leads naturally to why payout policy limits the DDM.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-088",
+    "number": "VAL-215",
+    "aliases": [],
+    "lesson": "val-dcf-6",
+    "q": "When would a dividend discount model give the same answer as a levered DCF?",
+    "variants": [],
+    "a": "When dividends equal free cash flow to equity, meaning the company pays out all the cash available to shareholders after reinvestment and debt service, with no build-up of excess cash. Cash that's retained but not reinvested at the cost of equity makes the two diverge. A DDM would miss the value of that cash pile, while a levered DCF counts it. For banks, where regulatory capital limits what can be paid out, the two are usually close when you set dividends equal to the capital that can be distributed.",
+    "keyPoints": [
+      "When dividends equal free cash flow to equity",
+      "All cash after reinvestment and debt service paid out",
+      "Retained excess cash makes them diverge",
+      "Banks: close when dividends = distributable capital"
+    ],
+    "framework": [
+      "Give the condition: dividends equal free cash flow to equity.",
+      "Explain what breaks it: retained cash that isn't reinvested at the cost of equity.",
+      "Close with the bank case, where dividends track distributable capital."
+    ],
+    "coachTip": "Explain the divergence through the cash pile: a levered DCF counts retained cash, and a DDM misses it.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-intrinsic-090",
+    "number": "VAL-216",
+    "aliases": [],
+    "lesson": "val-dcf-6",
+    "q": "What is a residual income model, and when would you use it?",
+    "variants": [],
+    "a": "A residual income model values equity as current book value plus the present value of future 'excess' earnings, meaning net income minus a charge for the cost of equity on book value. Equity Value = Book Value + sum of PV of (Net Income - Ke x Beginning Book Value). If a company earns exactly its cost of equity, it's worth book value. It suits financial institutions and companies with little or erratic dividends, because it relies on the balance sheet and ROE rather than on payout decisions.",
+    "keyPoints": [
+      "Equity = book value + PV of excess earnings",
+      "Excess = net income − Ke × beginning book value",
+      "Earning exactly Ke means worth book value",
+      "Suits financials and companies with erratic dividends"
+    ],
+    "framework": [
+      "Give the formula: book value plus the PV of excess earnings.",
+      "Define excess earnings: net income minus Ke times beginning book value.",
+      "Close with the intuition and where it fits: earning exactly Ke means worth book, and it suits financials."
+    ],
+    "coachTip": "Use the intuition that a company earning exactly its cost of equity is worth book value. It shows you understand the model, not just the formula.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-intrinsic-091",
+    "number": "VAL-138",
+    "aliases": ["VAL-140"],
+    "lesson": "val-dcf-6",
+    "q": "Why is the dividend discount model a poor fit for many companies?",
+    "variants": ["What kind of company is a dividend discount model best suited for?"],
+    "a": "Plenty of companies pay small dividends or none at all, especially growth companies that reinvest everything, and others return cash mostly through buybacks. For those, a DDM would say the equity is worth little or would rest almost entirely on guessing when dividends will start. Payout policy is also a management choice, not a direct measure of cash generation, so a DDM can undervalue companies that keep cash on the balance sheet. It works best for mature, steady dividend payers.",
+    "keyPoints": [
+      "Many firms pay little or no dividends",
+      "Others return cash mostly through buybacks",
+      "Payout is a management choice, not cash generation",
+      "Undervalues companies that retain cash"
+    ],
+    "coachTip": "Name buybacks along with non-payers. Then make the point that payout is a management choice, not a measure of cash generation.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-092",
+    "number": "VAL-217",
+    "aliases": ["BT-160"],
+    "lesson": "val-dcf-6",
+    "q": "How would you value a biotech company whose value depends on whether its drug gets approved?",
+    "variants": ["How would you value a biotech company whose only drug is in Phase II trials?"],
+    "a": "A single DCF with an average outcome doesn't fit well, because the result is essentially binary. The standard approach is a risk-adjusted NPV. Project the drug's cash flows assuming approval, then weight each phase's costs and revenues by the cumulative probability of reaching it, using historical success rates by phase and therapy area. Discount at a rate that reflects market risk, not the approval risk, since that risk is already in the probabilities. Sum across the pipeline and add cash to get equity value. Build revenue from patients, market share and price, ramping to peak sales and falling after patent expiry.",
+    "keyPoints": [
+      "Binary outcome: single average DCF fits poorly",
+      "Risk-adjusted NPV: weight by cumulative phase probabilities",
+      "Discount at market-risk rate, not approval risk",
+      "Revenue: patients × share × price, falling after patent expiry",
+      "Watch out: don't double-count approval risk in the rate"
+    ],
+    "framework": [
+      "Say a single average DCF fits poorly because the outcome is binary.",
+      "Describe risk-adjusted NPV: weight each phase by its cumulative probability.",
+      "Close with the discount rate: market risk only, then sum the pipeline and add cash."
+    ],
+    "coachTip": "Keep approval risk out of the discount rate. It's already in the probabilities, and counting it twice is the trap.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-intrinsic-093",
+    "number": "VAL-175",
+    "aliases": [],
+    "lesson": "val-dcf-6",
+    "q": "Why does a standard DCF break down for a deeply distressed company?",
+    "variants": [],
+    "a": "A DCF assumes a going concern with stable financing, and neither holds for a distressed company. Near-term cash flows may be negative, the capital structure will likely change through restructuring, and the discount rate is hard to estimate because equity and debt carry extreme risk. Terminal value assumes the company survives, which is uncertain. Instead you'd look at liquidation value, restructuring scenarios with probabilities, and distressed comps. The equity may be worth something only as an option on a recovery.",
+    "keyPoints": [
+      "DCF assumes going concern with stable financing",
+      "Negative cash flows, restructured capital structure",
+      "Discount rate and terminal survival are uncertain",
+      "Use liquidation value, probability-weighted scenarios, distressed comps"
+    ],
+    "framework": [
+      "Start with what a DCF assumes: a going concern with stable financing.",
+      "Explain how distress breaks each one: negative cash flows, restructuring, an uncertain rate and terminal value.",
+      "Close with the alternatives: liquidation value, weighted scenarios, distressed comps."
+    ],
+    "coachTip": "Close with the point that the equity may be worth something only as an option on a recovery. It shows you understand where value sits in distress.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-094",
+    "number": "VAL-139",
+    "aliases": [],
+    "lesson": "val-dcf-6",
+    "q": "What is a multi-stage dividend discount model, and why use it?",
+    "variants": [],
+    "a": "A multi-stage DDM lets dividend growth change over time instead of assuming one constant rate forever. A typical two-stage model projects dividends explicitly for a high-growth period, often five to ten years, then applies the Gordon growth formula for a stable terminal stage and discounts everything at the cost of equity. It fits companies whose dividend growth will slow as they mature. A single-stage model would either overstate value with a high growth rate or miss the near-term growth with a low one.",
+    "keyPoints": [
+      "Lets dividend growth change over time",
+      "Explicit high-growth period, often 5–10 years",
+      "Then Gordon growth terminal stage at cost of equity",
+      "Single stage overstates or misses near-term growth"
+    ],
+    "framework": [
+      "Define it: dividend growth changes over time.",
+      "Describe the two-stage setup: an explicit high-growth period, then a Gordon growth terminal stage.",
+      "Close with why a single stage fails."
+    ],
+    "coachTip": "Explain the problem it solves: one constant rate either overstates value if set high or misses near-term growth if set low.",
+    "difficulty": "easy"
+  },
+  {
+    "id": "val-intrinsic-095",
+    "number": "VAL-176",
+    "aliases": [],
+    "lesson": "val-dcf-6",
+    "q": "How do you estimate the sustainable dividend growth rate in a DDM?",
+    "variants": [],
+    "a": "A common approach is the sustainable growth formula: g = ROE x retention ratio, where the retention ratio is 1 minus the payout ratio. If a company earns a 12% return on equity and keeps 40% of its earnings, it can grow earnings and dividends at about 4.8% a year without new equity. This links growth to reinvestment: a company can't raise its payout and its growth at the same time unless ROE improves. The long-term rate should still be capped near nominal economic growth.",
+    "keyPoints": [
+      "g = ROE × retention ratio (1 − payout)",
+      "12% ROE × 40% retention ≈ 4.8%",
+      "Can't raise payout and growth together unless ROE improves",
+      "Cap long-term rate near nominal economic growth"
+    ],
+    "framework": [
+      "Give the formula: ROE times the retention ratio.",
+      "Run the example: 12% times 40% is about 4.8%.",
+      "Close with the payout-growth trade-off and the cap near economic growth."
+    ],
+    "coachTip": "Explain the trade-off the formula implies: paying out more means growing slower unless ROE improves.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-097",
+    "number": "VAL-230",
+    "aliases": [],
+    "lesson": "val-dcf-1",
+    "q": "If depreciation goes up by $10, what happens to a DCF and to enterprise value? Assume a 25% tax rate.",
+    "variants": [
+      "How does a $10 increase in depreciation change unlevered free cash flow and the DCF value?",
+      "Depreciation rises by $10 and nothing else changes. Does the company's enterprise value go up or down?",
+      "Walk me through the valuation impact of $10 more depreciation."
+    ],
+    "a": "Assuming it's tax-deductible depreciation and CapEx doesn't change, enterprise value goes up slightly.\nEBIT falls by $10, so taxes fall by $2.50 and after-tax EBIT falls by $7.50.\nIn unlevered free cash flow you add the $10 back because it's non-cash, so free cash flow rises by $2.50, which is just the tax savings.\nIf the higher depreciation lasts for several years, enterprise value rises by the present value of those tax savings. EBITDA doesn't change, so an exit multiple terminal value is unaffected.\nIf the change is only for book purposes and not for tax, cash flow and value don't change at all.",
+    "keyPoints": [
+      "EBIT falls $10; taxes fall $2.50 at 25%",
+      "Add back the $10: UFCF rises $2.50, the tax savings",
+      "EV rises by the PV of those tax savings",
+      "Watch out: a book-only change has no cash or value effect"
+    ],
+    "framework": [
+      "Give the answer and assumptions first: EV rises slightly, if depreciation is tax-deductible and CapEx doesn't change.",
+      "Walk the math: EBIT falls $10, taxes fall $2.50, add back the $10, so UFCF rises $2.50.",
+      "Close with value: EV rises by the PV of the tax savings, and a book-only change does nothing."
+    ],
+    "coachTip": "State the tax-deductible assumption up front. The book-only case, where nothing changes, is the follow-up interviewers like to ask.",
+    "difficulty": "medium"
+  },
+  {
+    "id": "val-intrinsic-098",
+    "number": "VAL-233",
+    "aliases": [],
+    "lesson": "val-dcf-6",
+    "q": "How would you think about enterprise value for a distressed company with negative EBITDA and large contingent liabilities?",
+    "variants": [
+      "A distressed company has negative EBITDA and pending litigation. How do you get to an enterprise value?",
+      "How do contingent liabilities affect the valuation of a distressed company?",
+      "You can't use an EBITDA multiple because EBITDA is negative. How do you value a distressed business?"
+    ],
+    "a": "A multiple of current EBITDA doesn't work, so I'd value the business on normalized or turnaround EBITDA from a credible plan, cross-checked against revenue or asset multiples from distressed comps, with liquidation value as a floor.\nOn the claims side, I'd list everything ahead of equity: debt at face value plus accrued interest, underfunded pensions, leases, and contingent liabilities like litigation or environmental claims. I'd value those contingent items at their probability-weighted expected cost and treat them like debt.\nThen I'd compare enterprise value to the claims in order of priority to see where value runs out. Often the equity is worth little or nothing.",
+    "keyPoints": [
+      "Use normalized or turnaround EBITDA, not current EBITDA",
+      "Cross-check with distressed comps; liquidation value as the floor",
+      "Contingent liabilities at probability-weighted cost, treated like debt",
+      "Compare EV to claims by priority to see where value runs out"
+    ],
+    "framework": [
+      "Value the business on normalized or turnaround EBITDA, cross-checked with distressed comps, with liquidation value as the floor.",
+      "List the claims ahead of equity, valuing contingent liabilities at probability-weighted cost.",
+      "Close by comparing EV with the claims in priority order to see where value runs out."
+    ],
+    "coachTip": "Treat contingent liabilities like debt at their expected cost. Ending with where value runs out in the priority stack shows you know who actually gets paid.",
+    "difficulty": "hard"
+  },
+  {
+    "id": "val-intrinsic-099",
+    "number": "VAL-234",
+    "aliases": [],
+    "lesson": "val-dcf-2",
+    "q": "Why is WACC described as an opportunity cost?",
+    "variants": [
+      "In what sense is the cost of capital an opportunity cost?",
+      "The company doesn't actually pay its cost of equity. Why is it still a real cost?",
+      "Why should a project earn at least WACC to be worth doing?"
+    ],
+    "a": "Because it's the return investors give up by putting their money into this company instead of other investments with similar risk. Shareholders could buy other stocks with the same market risk, and lenders could lend to similar credits, so the company has to earn at least that blended return to justify using their capital.\nIt isn't an out-of-pocket cost. The cost of equity never shows up on the income statement, but it's still real.\nThat's why a project that's profitable on paper can still destroy value if it earns less than WACC. It's also why the rate should match the risk of the cash flows, not the company's cheapest source of funding.",
+    "keyPoints": [
+      "Return investors give up on similar-risk alternatives",
+      "Company must earn at least WACC to justify the capital",
+      "Not out-of-pocket: cost of equity never hits the income statement",
+      "Watch out: match the rate to the cash flows' risk, not cheapest funding"
+    ],
+    "framework": [
+      "Define it: the return investors give up on alternatives with similar risk.",
+      "Explain that it isn't out-of-pocket: the cost of equity never hits the income statement.",
+      "Close with the implication: projects earning below WACC destroy value, and the rate should match the cash flows' risk."
+    ],
+    "coachTip": "Stress that the cost of equity is real even though it never appears on the income statement. That's why a project profitable on paper can still destroy value.",
+    "difficulty": "medium"
+  }
+]

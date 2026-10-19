@@ -1,10 +1,15 @@
+import { act, renderHook } from '@testing-library/react'
 import {
   appendDelta,
+  endNote,
   IDLE_SECONDS,
+  LEFT_PAGE,
   LiveVoice,
   MAX_SESSION_SECONDS,
   orbState,
   shown,
+  useLiveComposer,
+  useLiveVoice,
 } from './liveVoice'
 
 test('transcript deltas group into turns by speaker', () => {
@@ -28,6 +33,17 @@ test('voice status maps onto the Orb', () => {
   expect(orbState('listening')).toBe('listening')
   expect(orbState('thinking')).toBe('thinking')
   expect(orbState('connecting')).toBe('thinking')
+})
+
+test('an ending the student did not choose is explained; their own End is not', () => {
+  const ended = (endReason: Parameters<typeof endNote>[0]['endReason']) =>
+    endNote({ status: 'ended', endReason })
+  expect(ended('idle')).toMatch(/5 minutes of quiet/)
+  expect(ended('limit')).toMatch(/75-minute limit/)
+  expect(ended('hidden')).toBe(LEFT_PAGE)
+  expect(ended(null)).toMatch(/session ended/)
+  expect(ended('user')).toBeNull()
+  expect(endNote({ status: 'listening', endReason: null })).toBeNull()
 })
 
 describe('session limits', () => {
@@ -84,7 +100,7 @@ describe('delegate modes', () => {
     expect(JSON.parse(fetch.mock.calls[0][1].body as string)).toEqual({
       transcript: [{ role: 'user', text: 'What is WACC?' }],
       // The student's progress goes along, as with typed Coach turns.
-      studentContext: expect.stringContaining('"weakSpots"'),
+      studentContext: expect.stringContaining('"weakConcepts"'),
     })
     expect(said()).toEqual([
       expect.objectContaining({ delegation_id: 'del_1', content: 'WACC is the blend.' }),
@@ -269,6 +285,7 @@ describe('session startup transport', () => {
       'AudioContext',
       class {
         close = async () => {}
+        resume = async () => {}
         createMediaStreamSource = () => ({ connect: () => {} })
         createAnalyser = () => ({ fftSize: 0 })
       },
@@ -338,5 +355,315 @@ describe('session startup transport', () => {
     await pending
     expect(remote).not.toHaveBeenCalled()
     expect(voice.getSnapshot().status).toBe('ended')
+  })
+})
+
+// The voice polish: what students hear and see between and during turns, and how a dead
+// connection or a dead delegate ends.
+describe('a live session', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+  const open = (options?: ConstructorParameters<typeof LiveVoice>[0], opening = '') => {
+    const voice = new LiveVoice({ idleSeconds: 99_999, ...options })
+    const sent: Record<string, unknown>[] = []
+    voice['send'] = (type: string, fields: Record<string, unknown> = {}) =>
+      void sent.push({ type, ...fields })
+    voice['opening'] = opening
+    voice['onEvent']({ type: 'session.started' })
+    // The assistant's audio level, as the analyser would report it
+    const audio = { level: 0 }
+    voice['output'] = {
+      getFloatTimeDomainData: (buffer: Float32Array) => buffer.fill(audio.level / 4),
+    } as unknown as AnalyserNode
+    const said = () => sent.filter((e) => e.type === 'session.commentary.append')
+    return { voice, sent, said, audio }
+  }
+
+  test('the status stays Thinking from the reply until the coach starts talking', async () => {
+    const { voice, audio } = open({ mode: 'study' })
+    voice.setDelegate(async () => 'Reply')
+    voice['onEvent']({ type: 'session.input_transcript.delta', delta: 'hi' })
+    await voice['answer']('d1')
+    vi.advanceTimersByTime(200)
+    expect(voice.getSnapshot().status).toBe('thinking')
+    audio.level = 0.3
+    vi.advanceTimersByTime(100)
+    expect(voice.getSnapshot().status).toBe('speaking')
+  })
+
+  test('a reply whose audio never comes does not hold Thinking past 3 seconds', async () => {
+    const { voice } = open({ mode: 'study' })
+    voice.setDelegate(async () => 'Reply')
+    voice['onEvent']({ type: 'session.input_transcript.delta', delta: 'hi' })
+    await voice['answer']('d1')
+    vi.advanceTimersByTime(2800)
+    expect(voice.getSnapshot().status).toBe('thinking')
+    vi.advanceTimersByTime(400)
+    expect(voice.getSnapshot().status).toBe('listening')
+  })
+
+  test('the opening line shows Thinking until it is spoken', () => {
+    const { voice } = open({ mode: 'mock' }, 'Walk me through a DCF.')
+    vi.advanceTimersByTime(300)
+    expect(voice.getSnapshot().status).toBe('thinking')
+  })
+
+  test('a pause inside the coach speech does not flip to Listening', () => {
+    const { voice, audio } = open()
+    audio.level = 0.3
+    vi.advanceTimersByTime(200)
+    expect(voice.getSnapshot().status).toBe('speaking')
+    audio.level = 0
+    vi.advanceTimersByTime(1000)
+    expect(voice.getSnapshot().status).toBe('speaking')
+    audio.level = 0.3
+    vi.advanceTimersByTime(200)
+    audio.level = 0
+    vi.advanceTimersByTime(1400)
+    expect(voice.getSnapshot().status).toBe('listening')
+  })
+
+  test('a quiet tail below the speaking level does not end speaking', () => {
+    const { voice, audio } = open()
+    audio.level = 0.3
+    vi.advanceTimersByTime(200)
+    audio.level = 0.012
+    vi.advanceTimersByTime(3000)
+    expect(voice.getSnapshot().status).toBe('speaking')
+  })
+
+  test('words added to a turn already answered still reach the next turn', async () => {
+    const { voice, said } = open({ mode: 'study' })
+    const seen: string[] = []
+    voice.setDelegate(async (text) => (seen.push(text), `Reply ${seen.length}`))
+    voice['onEvent']({ type: 'session.input_transcript.delta', delta: 'First part.' })
+    void voice['answer']('d1')
+    voice['onEvent']({ type: 'session.input_transcript.delta', delta: ' And a second part.' })
+    await voice['answer']('d2')
+    expect(seen).toEqual(['First part.', 'And a second part.'])
+    expect(said().map((e) => e.content)).toEqual(['Reply 1', 'Reply 2'])
+  })
+
+  test('a delegate that never answers says the honest line after 30 seconds, and the next turn runs', async () => {
+    const { voice, said } = open({ mode: 'study' })
+    voice.setDelegate(() => new Promise(() => {}))
+    voice['onEvent']({ type: 'session.input_transcript.delta', delta: 'hi' })
+    void voice['answer']('d1')
+    await vi.advanceTimersByTimeAsync(29_000)
+    expect(voice.getSnapshot().status).toBe('thinking')
+    await vi.advanceTimersByTimeAsync(1500)
+    expect(said().map((e) => e.content)).toEqual([
+      expect.stringMatching(/couldn't reach the coach/),
+    ])
+    voice.setDelegate(async (text) => `Reply to ${text}`)
+    voice['onEvent']({ type: 'session.input_transcript.delta', delta: ' Are you there?' })
+    await voice['answer']('d2')
+    expect(said().at(-1)?.content).toBe('Reply to Are you there?')
+  })
+
+  test('muting counts as activity: a muted hour is not idle, 5 silent unmuted minutes are', () => {
+    const { voice } = open({ idleSeconds: IDLE_SECONDS })
+    voice.setMuted(true)
+    vi.advanceTimersByTime(8 * 60_000)
+    expect(voice.getSnapshot().status).toBe('listening')
+    voice.setMuted(false)
+    vi.advanceTimersByTime(IDLE_SECONDS * 1000 + 500)
+    expect(voice.getSnapshot()).toMatchObject({ status: 'ended', endReason: 'idle' })
+  })
+
+  test('unmounting releases the microphone at once', () => {
+    const stop = vi.fn()
+    const { result, unmount } = renderHook(() => useLiveVoice())
+    const voice = result.current.voice
+    voice['mic'] = { getTracks: () => [{ stop }] } as unknown as MediaStream
+    voice['onEvent']({ type: 'session.started' })
+    unmount()
+    expect(stop).toHaveBeenCalled()
+    expect(voice.getSnapshot().status).toBe('ended')
+  })
+
+  test('leaving the page is said in the composer status, where the voice button starts it again', () => {
+    const { result } = renderHook(() => useLiveComposer('chat'))
+    const voice = result.current.voice
+    act(() => voice['onEvent']({ type: 'session.started' }))
+    expect(result.current.status).toBeNull()
+    act(() => voice.end('hidden', true))
+    expect(result.current.voiceActive).toBe(false)
+    expect(result.current.status).toBe('Voice ended because you left the page.')
+    act(() => voice.end('hidden', true)) // already ended: nothing changes
+    expect(result.current.status).toBe('Voice ended because you left the page.')
+  })
+
+  test('a session ended by the student, or by unmounting, shows no leave-the-page line', () => {
+    const { result } = renderHook(() => useLiveComposer('chat'))
+    act(() => result.current.voice['onEvent']({ type: 'session.started' }))
+    act(() => result.current.voice.end('user', true))
+    expect(result.current.status).toBeNull()
+  })
+})
+
+describe('a connection that goes quiet', () => {
+  beforeEach(() => vi.useFakeTimers())
+  afterEach(() => {
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+  // A peer, a channel and an audio element whose events the test fires
+  const wired = (play: () => Promise<void> = async () => {}) => {
+    const peerEvents: Record<string, (event?: unknown) => void> = {}
+    const channelEvents: Record<string, (event?: unknown) => void> = {}
+    const peer = { connectionState: 'new' }
+    const audioPlay = vi.fn(play)
+    const resume = vi.fn(async () => {})
+    const mic = { getTracks: () => [{ stop() {} }], getAudioTracks: () => [] }
+    vi.stubGlobal(
+      'AudioContext',
+      class {
+        state = 'suspended'
+        close = async () => {}
+        resume = resume
+        createMediaStreamSource = () => ({ connect: () => {} })
+        createAnalyser = () => ({ fftSize: 0, getFloatTimeDomainData() {} })
+      },
+    )
+    vi.stubGlobal(
+      'Audio',
+      class {
+        autoplay = false
+        srcObject: unknown = null
+        play = audioPlay
+      },
+    )
+    vi.stubGlobal('MediaStream', class {})
+    vi.stubGlobal(
+      'RTCPeerConnection',
+      class {
+        iceGatheringState = 'complete'
+        localDescription = { sdp: 'offer' }
+        constructor() {
+          Object.assign(this, peer)
+          Object.defineProperty(this, 'connectionState', { get: () => peer.connectionState })
+        }
+        addEventListener(type: string, listener: (event?: unknown) => void) {
+          peerEvents[type] = listener
+        }
+        removeEventListener() {}
+        addTrack() {}
+        close() {}
+        createDataChannel = () => ({
+          addEventListener: (type: string, listener: (event?: unknown) => void) => {
+            channelEvents[type] = listener
+          },
+          close() {},
+        })
+        createOffer = async () => ({ sdp: 'offer' })
+        setLocalDescription = async () => {}
+        setRemoteDescription = async () => {}
+      },
+    )
+    vi.stubGlobal('fetch', async () => ({
+      ok: true,
+      json: async () => ({ transport: { sdp: 'answer' } }),
+    }))
+    const voice = new LiveVoice({ stream: mic as unknown as MediaStream })
+    return {
+      voice,
+      peer,
+      peerEvents,
+      channelEvents,
+      audioPlay,
+      resume,
+      started: () => voice['onEvent']({ type: 'session.started' }),
+    }
+  }
+
+  test('a dropped connection that stays down for 5 seconds is a network error, not a silent end', async () => {
+    const { voice, peer, peerEvents, started } = wired()
+    await voice.start()
+    started()
+    peer.connectionState = 'disconnected'
+    peerEvents.connectionstatechange()
+    await vi.advanceTimersByTimeAsync(4000)
+    expect(voice.getSnapshot().status).toBe('listening')
+    await vi.advanceTimersByTimeAsync(1500)
+    expect(voice.getSnapshot()).toMatchObject({ status: 'error', error: { code: 'network' } })
+  })
+
+  test('a connection that comes back within 5 seconds carries on', async () => {
+    const { voice, peer, peerEvents, started } = wired()
+    await voice.start()
+    started()
+    peer.connectionState = 'disconnected'
+    peerEvents.connectionstatechange()
+    await vi.advanceTimersByTimeAsync(3000)
+    peer.connectionState = 'connected'
+    peerEvents.connectionstatechange()
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(voice.getSnapshot().status).toBe('listening')
+  })
+
+  test('the event channel closing under a live session is a network error', async () => {
+    const { voice, channelEvents, started } = wired()
+    await voice.start()
+    started()
+    channelEvents.close()
+    expect(voice.getSnapshot()).toMatchObject({ status: 'error', error: { code: 'network' } })
+  })
+
+  test('a session that never starts is a network error after 15 seconds', async () => {
+    const { voice } = wired()
+    await voice.start()
+    await vi.advanceTimersByTimeAsync(14_000)
+    expect(voice.getSnapshot().status).toBe('connecting')
+    await vi.advanceTimersByTimeAsync(1500)
+    expect(voice.getSnapshot()).toMatchObject({ status: 'error', error: { code: 'network' } })
+  })
+
+  test('a session that starts in time is not timed out', async () => {
+    const { voice, started } = wired()
+    await voice.start()
+    await vi.advanceTimersByTimeAsync(5000)
+    started()
+    await vi.advanceTimersByTimeAsync(20_000)
+    expect(voice.getSnapshot().status).toBe('listening')
+  })
+
+  test('the microphone asks for echo cancellation, noise suppression and gain control', async () => {
+    const getUserMedia = vi.fn(async () => ({ getTracks: () => [], getAudioTracks: () => [] }))
+    vi.stubGlobal('navigator', { mediaDevices: { getUserMedia } })
+    wired()
+    vi.stubGlobal('fetch', vi.fn())
+    const voice = new LiveVoice()
+    await voice.start()
+    expect(getUserMedia).toHaveBeenCalledWith({
+      audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
+    })
+  })
+
+  test('a suspended audio context is resumed when voice starts (iPhone)', async () => {
+    const { voice, resume } = wired()
+    await voice.start()
+    expect(resume).toHaveBeenCalled()
+  })
+
+  test('blocked playback says so, and the next tap plays it', async () => {
+    let allowed = false
+    const { voice, peerEvents, audioPlay, started } = wired(() =>
+      allowed ? Promise.resolve() : Promise.reject(new DOMException('blocked', 'NotAllowedError')),
+    )
+    await voice.start()
+    started()
+    peerEvents.track({ track: {} })
+    await vi.advanceTimersByTimeAsync(0)
+    expect(voice.getSnapshot().error).toMatchObject({ code: 'audio' })
+    expect(voice.getSnapshot().status).toBe('listening')
+    allowed = true
+    document.dispatchEvent(new Event('click'))
+    await vi.advanceTimersByTimeAsync(0)
+    expect(audioPlay).toHaveBeenCalledTimes(2)
+    expect(voice.getSnapshot().error).toBeNull()
   })
 })

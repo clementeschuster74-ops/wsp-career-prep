@@ -1,17 +1,20 @@
 import { useSyncExternalStore } from 'react'
 
 import { CHAPTERS, type Chapter } from './curriculum'
-import { outOf10, type PointResult, type Verdict } from './drill'
-import type { PlanReply } from './planSchema'
+import { outOf10, type Delivery, type PointResult, type Verdict } from './drill'
+import { PLAN_MOCKS, type PlanReply } from './planSchema'
+import { track, trackQuestion } from '@/lib/analytics'
 import {
   DIFFICULTIES,
-  SCORE_BANDS,
+  bandLabel,
+  bandOf,
   type Difficulty,
   type Question,
   type ScoreBand,
   type Tag,
 } from './questionMeta'
 import type { SessionStatus } from './syllabus'
+import merged from './merged.json'
 
 // The student's own Question Bank data: stars and tags, questions they added to Focus Areas
 // themselves, and every drill's result (what Focus Areas is built from). Kept in localStorage for
@@ -27,6 +30,11 @@ export type Attempt = {
   wording?: string
   // What it missed, in a sentence, when the AI scored it.
   takeaway?: string
+  // How the answer was built (against its framework), when the AI judged it.
+  delivery?: Delivery
+  // The merged question it was drilled on (data/merged.json): its key points were that
+  // question's, so it counts for the score but not for concepts.
+  from?: string
 }
 // Per question: the latest verdict, the wordings drilled so far (so drills rotate), and the last
 // few attempts, oldest first.
@@ -56,7 +64,13 @@ export type Progress = {
   sets: Record<string, StudySet>
   // The actions not dated anywhere above, oldest first, the last KEEP_LOG of them.
   log: Activity[]
+  // Achievements earned, by id (data/badges), with when. Kept once earned; never part of readiness.
+  badges: Record<string, { at: number }>
+  // Daily brain teasers finished, keyed "<game>:<YYYY-MM-DD>" (data/games); the first result for a
+  // day stays.
+  games: Record<string, GameResult>
 }
+export type GameResult = { at: number; solved: boolean; mistakes: number }
 
 // One logged action on a question (or a set, for set-delete): stars, tags, notes, answers read,
 // set changes and deleted own questions. Drills, study, mocks, the test, the plan, own questions
@@ -92,6 +106,7 @@ export type StudySet = { id: string; name: string; items: string[]; at: number; 
 
 // What a note, a question and a set may hold.
 export const LIMITS = { note: 2000, prompt: 500, answer: 8000, keyPoints: 5, point: 200, name: 60 }
+const KEEP_ATTEMPTS = 6
 
 // A placement test: the role it's for, its questions (ids) in the order asked, when it started
 // and finished, and how many answers the local rules scored (AI wasn't available). The answers
@@ -121,6 +136,8 @@ export type MockAnswer = {
   asked: string
   score: number
   takeaway: string
+  // How the answer was built, when the interviewer judged it.
+  delivery?: Delivery
 }
 // A turn in the setup conversation: the student, the coordinator (a line, then its question in
 // bold, then a note), or a question they answered from its options.
@@ -132,14 +149,24 @@ export type SetupTurn =
 export type MockInterview = {
   id: string
   role: string
-  setup: { mix: string; topics: string[]; source: string; difficulty: string; length: string }
+  setup: {
+    mix: string
+    topics: string[]
+    source: string
+    difficulty: string
+    length: string
+    // A Coffee chat or Resume story (see mock.ts FORMATS), and the suggested interview it began as.
+    format?: string
+    from?: string
+  }
   // How it was set up: the coordinator's conversation, shown above the interview.
   setupTurns?: SetupTurn[]
   startedAt: number
   updatedAt: number
   done: boolean
   // The question being asked now (and whether its follow-up is out), and the difficulty aimed for.
-  current?: { number: string; asked: string; followUp: boolean }
+  // `at`: when it was asked, for the answer clock.
+  current?: { number: string; asked: string; followUp: boolean; at?: number }
   target: string
   rounds: { turns: { from: 'coach' | 'student'; text: string }[]; answers: MockAnswer[] }[]
   summary?: { overall: string; strengths: string[]; improve: string[] }
@@ -171,6 +198,8 @@ const EMPTY: Progress = {
   mine: {},
   sets: {},
   log: [],
+  badges: {},
+  games: {},
 }
 
 const KEY = 'question-progress'
@@ -253,7 +282,9 @@ const attempt = (raw: unknown): raw is Attempt => {
     list(x.points, point) &&
     optional(x.helped, (v) => typeof v === 'boolean') &&
     optional(x.wording, string) &&
-    optional(x.takeaway, string)
+    optional(x.takeaway, string) &&
+    optional(x.delivery, (v) => v === 'pass' || v === 'fail') &&
+    optional(x.from, string)
   )
 }
 const drill = (raw: unknown): raw is DrillRecord => {
@@ -313,10 +344,17 @@ const mock = (raw: unknown): raw is MockInterview => {
     // Stored mock setup strings include legacy values such as difficulty 'mixed'.
     ['mix', 'source', 'difficulty', 'length'].every((k) => string(setup[k])) &&
     strings(setup.topics) &&
+    optional(setup.format, (v) => v === 'coffee-chat' || v === 'resume-story') &&
+    optional(setup.from, string) &&
     optional(x.setupTurns, (v) => list(v, setupTurn)) &&
     optional(x.current, (v) => {
       const c = record(v)
-      return string(c.number) && string(c.asked) && typeof c.followUp === 'boolean'
+      return (
+        string(c.number) &&
+        string(c.asked) &&
+        typeof c.followUp === 'boolean' &&
+        optional(c.at, number)
+      )
     }) &&
     list(x.rounds, (v) => {
       const r = record(v)
@@ -330,7 +368,8 @@ const mock = (raw: unknown): raw is MockInterview => {
             number(a.score) &&
             a.score >= 0 &&
             a.score <= 10 &&
-            string(a.takeaway)
+            string(a.takeaway) &&
+            optional(a.delivery, (d) => d === 'pass' || d === 'fail')
           )
         })
       )
@@ -369,13 +408,130 @@ const studyPlan = (raw: unknown): raw is StudyPlan => {
     x.weeks.length > 0 &&
     list(x.weeks, (v) => {
       const w = record(v)
-      return string(w.focus) && strings(w.sessions) && strings(w.questions)
+      return (
+        string(w.focus) &&
+        strings(w.sessions) &&
+        strings(w.questions) &&
+        // Plans saved before mocks were scheduled have none.
+        optional(w.mocks, (m) => list(m, (k) => (PLAN_MOCKS as readonly unknown[]).includes(k)))
+      )
     })
   )
+}
+const withMocks = (p: StudyPlan): StudyPlan => ({
+  ...p,
+  weeks: p.weeks.map((w) => ({ ...w, mocks: w.mocks ?? [] })),
+})
+
+const badge = (raw: unknown): raw is { at: number } => number(record(raw).at)
+const gameResult = (raw: unknown): raw is GameResult => {
+  const x = record(raw)
+  return (
+    number(x.at) &&
+    typeof x.solved === 'boolean' &&
+    number(x.mistakes) &&
+    Number.isInteger(x.mistakes) &&
+    x.mistakes >= 0
+  )
+}
+// Badge ids are slugs and game keys "<game>:<YYYY-MM-DD>"; other keys are dropped on read.
+const badgeId = (key: string) => /^[a-z0-9-]{1,80}$/.test(key)
+const gameKey = (key: string) => /^[a-z][a-z-]{0,30}:[\d-]{10}$/.test(key) && day(key.slice(-10))
+const keyed = <T>(x: unknown, valid: (key: string) => boolean, ok: (x: unknown) => x is T) =>
+  Object.fromEntries(Object.entries(entries(x, ok)).filter(([key]) => valid(key)))
+
+// Questions merged into another (data/merged.json): their saved work moves to the question kept.
+// It runs on every read, so a store, a backup or another tab still on the old ids all catch up,
+// and once moved nothing is left to move.
+// Own keys only: saved data may hold any string, such as "constructor".
+const keptId = (id: string) => (Object.hasOwn(merged.ids, id) ? merged.ids[id as never] : undefined)
+const keptNumber = (n: string) =>
+  Object.hasOwn(merged.numbers, n) ? merged.numbers[n as never] : undefined
+const unique = (ids: string[], kept: (id: string) => string | undefined) => [
+  ...new Set(ids.map((id) => kept(id) ?? id)),
+]
+function moveMerged(p: Progress): Progress {
+  const planned = new Set<string>()
+  const moved = (o: object) => Object.keys(o).some(keptId)
+  if (
+    ![p.drills, p.starred, p.tags, p.focus, p.notes].some(moved) &&
+    !p.log.some((e) => keptId(e.id)) &&
+    !Object.values(p.sets).some((s) => s.items.some(keptId)) &&
+    !p.placement?.items.some(keptId) &&
+    !p.plan?.weeks.some((w) => w.questions.some(keptNumber))
+  )
+    return p
+  const drills = { ...p.drills },
+    starred = { ...p.starred },
+    tags = { ...p.tags },
+    focus = { ...p.focus },
+    notes = { ...p.notes }
+  for (const [id, d] of Object.entries(p.drills)) {
+    const to = keptId(id)
+    if (!to) continue
+    delete drills[id]
+    const kept = drills[to]
+    const attempts = [
+      ...(kept?.attempts ?? []),
+      ...(d.attempts ?? []).map((a) => ({ ...a, from: a.from ?? id })),
+    ]
+      .sort((a, b) => a.at - b.at)
+      .filter((a, i, all) => i === 0 || all[i - 1].at !== a.at)
+      .slice(-KEEP_ATTEMPTS)
+    const latest = kept && kept.at >= d.at ? kept : d
+    // The newer record's wordings go last: the next drill avoids the last one asked.
+    const older = latest === d ? kept : d
+    const newer = latest.asked ?? []
+    const asked = [...(older?.asked ?? []).filter((w) => !newer.includes(w)), ...newer]
+    drills[to] = { verdict: latest.verdict, at: latest.at, asked, attempts }
+  }
+  for (const [id, to] of Object.entries(merged.ids)) {
+    if (p.starred[id]) starred[to] = true
+    if (p.tags[id]) tags[to] ??= p.tags[id]
+    if (p.focus[id]) focus[to] = Math.max(focus[to] ?? 0, p.focus[id])
+    const note = p.notes[id]
+    if (note) {
+      const joined = notes[to] ? `${notes[to]}\n\n${note}` : note
+      notes[to] = joined.length > LIMITS.note ? `${joined.slice(0, LIMITS.note - 1)}…` : joined
+    }
+    for (const field of [starred, tags, focus, notes]) delete field[id]
+  }
+  return {
+    ...p,
+    drills,
+    starred,
+    tags,
+    focus,
+    notes,
+    sets: Object.fromEntries(
+      Object.entries(p.sets).map(([id, set]) => [id, { ...set, items: unique(set.items, keptId) }]),
+    ),
+    log: p.log.map((e) => ({ ...e, id: keptId(e.id) ?? e.id })),
+    ...(p.placement
+      ? { placement: { ...p.placement, items: unique(p.placement.items, keptId) } }
+      : {}),
+    ...(p.plan
+      ? {
+          plan: {
+            ...p.plan,
+            // A question once, in the first week that had it or a question merged into it.
+            weeks: p.plan.weeks.map((w) => ({
+              ...w,
+              questions: unique(w.questions, keptNumber).filter(
+                (n) => !planned.has(n) && planned.add(n),
+              ),
+            })),
+          },
+        }
+      : {}),
+  }
 }
 
 // A versioned store still exposes the same learner-state shape to callers and backups.
 function read(saved: Record<string, unknown>): Progress {
+  return moveMerged(readRaw(saved))
+}
+function readRaw(saved: Record<string, unknown>): Progress {
   return {
     starred: entries(saved.starred, (x): x is true => x === true),
     tags: entries(saved.tags, (x): x is Tag => x === 'mastered' || x === 'weak'),
@@ -387,11 +543,13 @@ function read(saved: Record<string, unknown>): Progress {
     conversations: entries(saved.conversations, conversation),
     mocks: entries(saved.mocks, mock),
     ...(placement(saved.placement) ? { placement: saved.placement } : {}),
-    ...(studyPlan(saved.plan) ? { plan: saved.plan } : {}),
+    ...(studyPlan(saved.plan) ? { plan: withMocks(saved.plan) } : {}),
     notes: readNotes(saved.notes),
     mine: readMine(saved.mine),
     sets: readSets(saved.sets),
     log: readLog(saved.log),
+    badges: keyed(saved.badges, badgeId, badge),
+    games: keyed(saved.games, gameKey, gameResult),
   }
 }
 
@@ -449,6 +607,8 @@ const recordFields = [
   'notes',
   'mine',
   'sets',
+  'badges',
+  'games',
 ] as const
 const localDeletions = new Map<string, { revision?: number }>()
 const deletedSince = (sync: Sync, path: string, seen: number, observed: typeof localDeletions) =>
@@ -494,6 +654,8 @@ function share(next: Progress): Progress {
     'mine',
     'sets',
     'log',
+    'badges',
+    'games',
   ] as const)
     keep(key)
   return same ? progress : out
@@ -526,7 +688,7 @@ function transact(change: Change, optimistic = true): Promise<void> {
       if (!memoryOnly)
         localStorage.setItem(
           KEY,
-          JSON.stringify({ ...committed.progress, v: 1, _sync: committed.sync }),
+          JSON.stringify({ ...committed.progress, v: 2, _sync: committed.sync }),
         )
     } catch {
       memoryOnly = true
@@ -591,6 +753,8 @@ function update(next: Progress, reset = false, deletedMine?: string) {
             continue
           }
           if (blocked(path) || (field !== 'mine' && blocked(`mine:${id}`))) continue
+          // A badge or a day's game result is set once: another tab's earlier one stays.
+          if ((field === 'badges' || field === 'games') && values[id] !== undefined) continue
           accepted.add(path)
           let value = wanted[id]
           if (field === 'drills' && drill(value) && drill(values[id])) {
@@ -727,6 +891,7 @@ const logged = (type: Activity['type'], id: string, set?: string) => ({
 
 export function toggleStar(id: string) {
   const { [id]: was, ...rest } = progress.starred
+  trackQuestion('mark', id, { detail: 'starred', value: was ? 0 : 1 })
   update({
     ...progress,
     starred: was ? rest : { ...rest, [id]: true },
@@ -738,6 +903,9 @@ export function toggleStar(id: string) {
 export function toggleTag(id: string, tag: Tag) {
   const { [id]: was, ...rest } = progress.tags
   const cleared = was === tag
+  // Switching Weak to Mastered (or back) clears the one it had.
+  if (was && !cleared) trackQuestion('mark', id, { detail: was, value: 0 })
+  trackQuestion('mark', id, { detail: tag, value: cleared ? 0 : 1 })
   update({
     ...progress,
     tags: cleared ? rest : { ...rest, [id]: tag },
@@ -749,15 +917,12 @@ export function toggleTag(id: string, tag: Tag) {
 export function recordReveal(id: string) {
   const last = progress.log.at(-1)
   if (last?.type === 'reveal' && last.id === id && Date.now() - last.at < 60_000) return
+  trackQuestion('reveal', id)
   update({ ...progress, ...logged('reveal', id) })
 }
 
-export function toggleFocus(id: string) {
-  const { [id]: was, ...rest } = progress.focus
-  update({ ...progress, focus: was ? rest : { ...rest, [id]: Date.now() } })
-}
-
 export function recordSessionConcept(lessonId: string, concept: string, status: SessionStatus) {
+  track({ name: 'concept', target: lessonId, detail: status, label: concept })
   const was = progress.sessions[lessonId] ?? {}
   update({
     ...progress,
@@ -768,14 +933,26 @@ export function recordSessionConcept(lessonId: string, concept: string, status: 
   })
 }
 
-const KEEP_ATTEMPTS = 6
-
 export function recordDrill(
   id: string,
-  result: { verdict: Verdict; points?: PointResult[]; helped?: boolean; takeaway?: string },
+  result: {
+    verdict: Verdict
+    points?: PointResult[]
+    helped?: boolean
+    takeaway?: string
+    delivery?: Delivery
+  },
   wording?: string,
 ) {
   const was = progress.drills[id]
+  if (result.points?.length) {
+    const score = outOf10(result.points, result.helped, result.delivery)
+    trackQuestion('drill', id, {
+      detail: bandLabel(score),
+      value: score,
+      points: result.points.map((p) => p[0]).join(''),
+    })
+  }
   const before = was?.asked ?? []
   const asked = wording ? [...before.filter((w) => w !== wording), wording] : before
   const at = Date.now()
@@ -785,6 +962,7 @@ export function recordDrill(
     points: result.points ?? [],
     ...(result.helped ? { helped: true } : {}),
     ...(result.takeaway ? { takeaway: result.takeaway } : {}),
+    ...(result.delivery ? { delivery: result.delivery } : {}),
     ...(wording ? { wording } : {}),
   }
   const attempts = [...(was?.attempts ?? []), attempt].slice(-KEEP_ATTEMPTS)
@@ -801,6 +979,25 @@ export const drillHistory = (id: string) => progress.drills[id]
 export const savePlacement = (next: (current: Placement | undefined) => Placement) =>
   update({ ...progress, placement: next(progress.placement) })
 export const savePlan = (plan: StudyPlan) => update({ ...progress, plan })
+
+// Adds newly earned badges (data/badges), each stamped now; earned ones keep their first time.
+export function awardBadges(ids: string[]) {
+  const at = Date.now()
+  const fresh = ids.filter((id) => badgeId(id) && !progress.badges[id])
+  if (!fresh.length) return
+  update({
+    ...progress,
+    badges: { ...progress.badges, ...Object.fromEntries(fresh.map((id) => [id, { at }])) },
+  })
+}
+
+// A daily game finished (data/games), keyed "<game>:<YYYY-MM-DD>". The day's first result stays.
+export function recordGame(game: string, dayKey: string, result: Omit<GameResult, 'at'>) {
+  const key = `${game}:${dayKey}`
+  const saved = keyed({ [key]: { ...result, at: Date.now() } }, gameKey, gameResult)[key]
+  if (!saved || progress.games[key]) return
+  update({ ...progress, games: { ...progress.games, [key]: saved } })
+}
 
 // Clears everything (tests, the reviewers' demo menu, and Reset on Progress).
 export const resetProgress = () => update(EMPTY, true)
@@ -943,6 +1140,9 @@ export function saveConversation(c: Omit<Conversation, 'updatedAt'>) {
   const content = (x: Omit<Conversation, 'updatedAt'>) =>
     JSON.stringify([x.messages, x.current, x.covered])
   if (was && content(was) === content(c)) return
+  if (!was) track({ name: 'session', target: c.lessonId, detail: 'start' })
+  if (c.current === 'done' && was?.current !== 'done')
+    track({ name: 'session', target: c.lessonId, detail: 'finish' })
   const saved = { ...c, updatedAt: Date.now() }
   update({ ...progress, conversations: { ...progress.conversations, [c.id]: saved } })
 }
@@ -965,16 +1165,15 @@ export function conversationToResume(lessonId: string) {
 
 export const conversationById = (id: string): Conversation | undefined => progress.conversations[id]
 
-// Where a conversation began, in a few words.
-export const originLabel = (c: Conversation) =>
-  c.origin.kind === 'drill'
-    ? `from drill ${c.origin.number}`
-    : c.origin.kind === 'focus'
-      ? 'from Progress'
-      : 'started in Study'
-
 // Saves a mock interview as it goes, stamped with when.
 export function saveMock(m: Omit<MockInterview, 'updatedAt'>) {
+  const was = progress.mocks[m.id]
+  if (!was) track({ name: 'mock', detail: 'start' })
+  if (m.done && !was?.done) {
+    const scores = m.rounds.flatMap((r) => r.answers.map((a) => a.score))
+    const average = scores.length ? scores.reduce((a, b) => a + b, 0) / scores.length : 0
+    track({ name: 'mock', detail: 'finish', value: Math.round(average * 10) })
+  }
   update({ ...progress, mocks: { ...progress.mocks, [m.id]: { ...m, updatedAt: Date.now() } } })
 }
 export const mockById = (id: string): MockInterview | undefined => progress.mocks[id]
@@ -989,15 +1188,21 @@ const MIX_NAME: Record<string, string> = {
   technical: 'Technical',
   behavioral: 'Behavioral & fit',
 }
+const FORMAT_NAME: Record<string, string> = {
+  'coffee-chat': 'Coffee chat',
+  'resume-story': 'Resume story',
+}
 const LENGTH_NAME: Record<string, string> = {
   quick: 'Quick round',
   interview: 'Standard length',
   superday: 'Superday',
 }
 export const mockTitle = (m: MockInterview) =>
-  m.setup.length === 'superday'
-    ? `Superday · ${MIX_NAME[m.setup.mix]}`
-    : `${m.setup.topics.length ? m.setup.topics.join(', ') : MIX_NAME[m.setup.mix]} · ${LENGTH_NAME[m.setup.length]}`
+  m.setup.format
+    ? FORMAT_NAME[m.setup.format]
+    : m.setup.length === 'superday'
+      ? `Superday · ${MIX_NAME[m.setup.mix]}`
+      : `${m.setup.topics.length ? m.setup.topics.join(', ') : MIX_NAME[m.setup.mix]} · ${LENGTH_NAME[m.setup.length]}`
 
 // A new conversation's id and start time.
 export const newConversation = () => ({
@@ -1030,23 +1235,13 @@ export function progressWriteGuard(id?: string): () => boolean {
 export const currentProgress = () => progress
 export const useProgress = () => useSyncExternalStore(subscribe, currentProgress)
 
-// How a question's latest drill scored, out of 10 ("7/10"). Drills saved before scores were kept per
-// key point have no score to show; drilling again gives one. Undefined when it hasn't been drilled.
-export function scoreLabel(record?: DrillRecord) {
-  if (!record) return undefined
-  const score = lastScore(record)
-  return score === undefined ? 'Not scored' : `${score}/10`
-}
-
 // The latest drill's score out of 10, when there is one.
 export function lastScore(record?: DrillRecord) {
   const last = record?.attempts?.at(-1)
-  return last?.points.length ? outOf10(last.points, last.helped) : undefined
+  return last?.points.length ? outOf10(last.points, last.helped, last.delivery) : undefined
 }
 
 // Which score band a question falls in, for the Question Bank's Score filter.
 export function scoreBandOf(record?: DrillRecord): ScoreBand {
-  const score = lastScore(record)
-  if (score === undefined) return 'none'
-  return SCORE_BANDS.find((b) => score >= b.min && score <= b.max)!.id
+  return bandOf(lastScore(record))
 }

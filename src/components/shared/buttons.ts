@@ -6,7 +6,7 @@ const pill =
 
 // Ink Strong fill: the main action.
 export const primaryButton = `${pill} bg-ink-strong font-medium text-on-ink hover:bg-ink`
-// Bankers' Green fill: the key action in a flow (start, send, reveal).
+// Prep Cyan (brand) fill: the key action in a flow (start, send, reveal).
 export const brandButton = `${pill} bg-brand font-medium text-page hover:brightness-95`
 // Hairline outline: the quiet actions beside them.
 export const secondaryButton = `${pill} border border-card-border-hover bg-surface text-ink hover:bg-row`

@@ -46,6 +46,13 @@ export function QuestionCard({
   const [focus, setFocus] = useState(first)
   const rows = useRef<(HTMLButtonElement | null)[]>([])
 
+  // Answering removes the card that held focus; the next question (or Start) takes it, so the keyboard
+  // stays in the card. Focus anywhere else on the page is left alone.
+  useEffect(() => {
+    if (active && !busy && (!document.activeElement || document.activeElement === document.body))
+      rows.current[first]?.focus({ preventScroll: true })
+  }, [active, busy, first])
+
   const choose = (i: number) => {
     const o = options[i]
     if (!o || o.disabled) return
@@ -58,8 +65,8 @@ export function QuestionCard({
     if (!active || busy) return
     const onKey = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement | null
-      if (el?.closest('input, textarea, [contenteditable="true"]')) return
-      if (e.metaKey || e.ctrlKey || e.altKey) return
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return
+      if (el?.closest('input, textarea, select, a, [role="menu"], [contenteditable]')) return
       const step = (d: number) => {
         e.preventDefault()
         setFocus((f) => {

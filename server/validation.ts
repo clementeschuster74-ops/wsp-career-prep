@@ -1,5 +1,6 @@
 import type { DrillRequest } from './drill.js'
 import type { InterviewRequest } from './interview.js'
+import { checkLearner } from './learner.js'
 import type { SessionRequest } from './session.js'
 
 type Check = (value: unknown) => boolean
@@ -36,11 +37,13 @@ const object =
       Object.entries(record).every(([key, value]) => Object.hasOwn(shape, key) && shape[key](value))
     )
   }
+// The student model every AI turn may carry (server/learner.ts).
+const learner: Check = (v) => checkLearner(v) !== null
 const history = list(1000, object({ from: choices('coach', 'student'), text: string() }))
 const result = choices('hit', 'partial', 'missed')
 const question = object(
   { q: string(), a: string(32_000), keyPoints: list(100, string(4000)) },
-  { note: string(16_000) },
+  { note: string(16_000), framework: list(20, string(4000)) },
 )
 const concept = object({ id: string(200), title: string(1000), goal: string(4000) })
 const common = { question, history }
@@ -54,15 +57,18 @@ const drill = {
       helped: boolean,
       answer: string(),
     },
-    { nudged: boolean },
+    { nudged: boolean, learner },
   ),
-  explain: object({ kind: choices('explain'), ...common }),
-  chat: object({
-    kind: choices('chat'),
-    ...common,
-    text: string(),
-    points: list(100, object({ point: string(4000), result })),
-  }),
+  explain: object({ kind: choices('explain'), ...common }, { learner }),
+  chat: object(
+    {
+      kind: choices('chat'),
+      ...common,
+      text: string(),
+      points: list(100, object({ point: string(4000), result })),
+    },
+    { learner },
+  ),
 }
 const recordOf =
   (max: number, check: Check): Check =>
@@ -101,17 +107,31 @@ const session = object(
     ),
     files: list(3, object({ name: string(120), content: string(12_288) })),
     onCurrent: number(1000),
+    learner,
   },
 )
+const format = choices('coffee-chat', 'resume-story')
 const interviewCommon = { ...common, role: string(1000), answer: string(), last: boolean }
 const interview = {
-  answer: object({ kind: choices('answer'), ...interviewCommon, followUps: boolean }),
-  followup: object({ kind: choices('followup'), ...interviewCommon }),
-  summary: object({
-    kind: choices('summary'),
-    role: string(1000),
-    answers: list(2104, object({ q: string(), score: number(10), takeaway: string() })),
-  }),
+  answer: object(
+    { kind: choices('answer'), ...interviewCommon, followUps: boolean },
+    { format, long: boolean, learner },
+  ),
+  followup: object({ kind: choices('followup'), ...interviewCommon }, { format }),
+  summary: object(
+    {
+      kind: choices('summary'),
+      role: string(1000),
+      answers: list(
+        2104,
+        object(
+          { q: string(), score: number(10), takeaway: string() },
+          { delivery: choices('pass', 'fail') },
+        ),
+      ),
+    },
+    { format, learner },
+  ),
   coordinator: object({
     kind: choices('coordinator'),
     message: string(),
@@ -127,6 +147,8 @@ const interview = {
         source: choices('all', 'needs-work', 'starred', 'not-tried'),
         count: number(2104),
         whole: boolean,
+        format,
+        from: string(200),
       },
     ),
     roles: list(100, string(1000)),
@@ -148,5 +170,3 @@ function variant<T>(value: unknown, shapes: Record<string, Check>): T | null {
 export const checkDrill = (value: unknown) => variant<DrillRequest>(value, drill)
 export const checkSession = (value: unknown) => (session(value) ? (value as SessionRequest) : null)
 export const checkInterview = (value: unknown) => variant<InterviewRequest>(value, interview)
-export const checkVoice = (value: unknown) =>
-  object({ text: string(1024 * 1024) })(value) ? (value as { text: string }) : null

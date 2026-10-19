@@ -25,7 +25,8 @@
     "Gemini live-voice issuer removed (GPT-Live runs in the gateway)",
     "Resume ATS read-back score, import parser, AI privacy and speed (resume-runtime.patch)",
     "Check job match lists keyword gaps (after Resume-Matcher)",
-    "Resume score grades quality and spelling with AI",
+    "Resume score is the ATS read-back; AI grades quality and spelling beside it",
+    "Resume AI is DeepSeek only and the Coach reads the ATS misses and quality findings (resume-score.patch)",
     "Bounded paid transports, redacted request logs and background Gemini admission",
     "Resume Arial falls back to Liberation Sans where Arial is not installed",
     "Resume lockfile takes source-map-js 1.2.2"
@@ -34,7 +35,7 @@
     {
       "path": "resume/ai_service.py",
       "sourceSha256": "7fd3aa3d3d0b37b362a13cd6a00f797feb4225d1300e7d67d8c8c4d59a32e5a5",
-      "packagedSha256": "d764fc7c88e54a836c44e6d8593d941f9838c558e4859c852d6a366103014a4d"
+      "packagedSha256": "27c6810edce3e080b941ca75a096bbc7864e1612077e49f3ec09929030c357fc"
     },
     {
       "path": "resume/bb_job_feeds.py",
@@ -44,12 +45,12 @@
     {
       "path": "resume/coach_edits.py",
       "sourceSha256": "e8b3047bbc1ddd7dfe9515d5a4086d03941dd855de614c39d2b4b0b59d20a39e",
-      "packagedSha256": "2ecbf3944133e5def4c8c0a7b22bd17f086212743ed5e467a2c2052c195a5433"
+      "packagedSha256": "77d67920051fb71a462187baec8d38f6cfd7cefe03b74c479436bc05de10c2ee"
     },
     {
       "path": "resume/coach_run.py",
       "sourceSha256": "0240155be0cc61b1c56606d61fae60724f0ec4a0fa1a170f86921734a984bbe9",
-      "packagedSha256": "dbde891ad1e709d6ca901f773e5e813073fac972e7415097225a0a0a78ee44c6"
+      "packagedSha256": "47272badea91cf256ced2254dc031adc6f8b4468ebeac0357673bbaee58cab21"
     },
     {
       "path": "resume/deployment.py",
@@ -164,7 +165,7 @@
     {
       "path": "coach/scripts/deepseek-coach.mjs",
       "sourceSha256": "f4405fca968e880dd6f8405ae99f57eb2c64fa6f7a788c77c3f98afd409f10e9",
-      "packagedSha256": "cc616d654638f6cf925029596f135aedb7ff007b013a38fc8b86dc32fbd8b54a"
+      "packagedSha256": "cc329abed3612d9f89c7655afe2b4cd4270d9a484795f6a4986ad6955ee6e1ff"
     },
     {
       "path": "coach/scripts/deepseek-usage.mjs",
@@ -233,18 +234,18 @@
     },
     {
       "path": "coach/src/data/questions.json",
-      "sourceSha256": "022e313dab856173479944b5b00ac42da13f0401dbc008f18e16b49a66b3ebf6",
-      "packagedSha256": "022e313dab856173479944b5b00ac42da13f0401dbc008f18e16b49a66b3ebf6"
+      "sourceSha256": "cd10e3acce4ce2c941197e644f615518fa8850f4248c030aef76289c3356809d",
+      "packagedSha256": "cd10e3acce4ce2c941197e644f615518fa8850f4248c030aef76289c3356809d"
     },
     {
       "path": "coach/src/data/questionBankManifest.generated.json",
-      "sourceSha256": "33f4b9eb80ca502944cdd802f94dac81454386ce17a73ce2f7727eaf98f70472",
-      "packagedSha256": "33f4b9eb80ca502944cdd802f94dac81454386ce17a73ce2f7727eaf98f70472"
+      "sourceSha256": "0bb74cd29c632ea55250121d0bc2d56d4831329481b585323dd27cde32646572",
+      "packagedSha256": "0bb74cd29c632ea55250121d0bc2d56d4831329481b585323dd27cde32646572"
     },
     {
       "path": "coach/src/data/questionBankCatalog.lock.json",
-      "sourceSha256": "acdcdcbcd32a8f2f8905a9a29cdf5fe161ee199213e5a50d133cc57a266c78dd",
-      "packagedSha256": "acdcdcbcd32a8f2f8905a9a29cdf5fe161ee199213e5a50d133cc57a266c78dd"
+      "sourceSha256": "d6e39b50ca163d6569deb0c2c6e736f87faf211f6b6bfddf76d0dd2fcc38ad02",
+      "packagedSha256": "d6e39b50ca163d6569deb0c2c6e736f87faf211f6b6bfddf76d0dd2fcc38ad02"
     },
     {
       "path": "coach/src/data/bankQuestionIndex.generated.json",
@@ -253,8 +254,8 @@
     },
     {
       "path": "coach/src/data/questionBankAliases.json",
-      "sourceSha256": "69c341132d3219e616d17bca162661c5d95586c7dd8eb6d8f13ec273574a5e34",
-      "packagedSha256": "69c341132d3219e616d17bca162661c5d95586c7dd8eb6d8f13ec273574a5e34"
+      "sourceSha256": "8567480750fb8b911d6010c55a106197209a22a0b350cc58e06985150b2c8625",
+      "packagedSha256": "8567480750fb8b911d6010c55a106197209a22a0b350cc58e06985150b2c8625"
     },
     {
       "path": "coach/package.json",
@@ -298,8 +299,8 @@
     },
     {
       "path": "resume/ats_score.py",
-      "sourceSha256": "372b227d3c6dfb603341dcdde9b288e95e2be6bf2cbd44e1426cd9961fbb4e28",
-      "packagedSha256": "372b227d3c6dfb603341dcdde9b288e95e2be6bf2cbd44e1426cd9961fbb4e28"
+      "sourceSha256": "ae52c9ccf6a15bfb27b8004711e7d446c452476219ee546b38bdd34fb9a84aaa",
+      "packagedSha256": "ae52c9ccf6a15bfb27b8004711e7d446c452476219ee546b38bdd34fb9a84aaa"
     },
     {
       "path": "resume/resume_import.py",
@@ -318,8 +319,8 @@
     },
     {
       "path": "resume/quality_review.py",
-      "sourceSha256": "22398b7bf6307f6228ee35db710b1aba15d7d1ccc1eb535c7e5988ac4173deb6",
-      "packagedSha256": "22398b7bf6307f6228ee35db710b1aba15d7d1ccc1eb535c7e5988ac4173deb6"
+      "sourceSha256": "2263c75e3ac3b12462a7fd74a8e6cfa184c216f8da41d55a2f60d2ce6ef0e51c",
+      "packagedSha256": "2263c75e3ac3b12462a7fd74a8e6cfa184c216f8da41d55a2f60d2ce6ef0e51c"
     },
     {
       "path": "resume/provider_guard.py",

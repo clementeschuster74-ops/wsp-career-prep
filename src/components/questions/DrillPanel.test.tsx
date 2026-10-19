@@ -77,7 +77,7 @@ test('voice mode: asked aloud, words hidden while talking, a natural back-and-fo
   // Results are for reading: back in the chat, with the whole exchange transcribed
   const drill = within(screen.getByRole('region', { name: 'Drill' }))
   expect(await drill.findByRole('region', { name: 'Drill result' })).toHaveTextContent(
-    /Score: \d+\/10/,
+    /^(Shaky|Almost There|Nailed It)/,
   )
   expect(
     drill.getByText('Depreciation lowers net income but is not a cash outflow'),

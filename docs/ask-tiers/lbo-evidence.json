@@ -1,0 +1,416 @@
+{
+  "sources": [
+    {
+      "id": "s1",
+      "title": "WSP: 25 private equity interview questions",
+      "url": "https://www.wallstreetprep.com/knowledge/25-private-equity-interview-questions-you-must-know/",
+      "roles": ["Private Equity", "Investment Banking"],
+      "kind": "guide",
+      "note": "fetched"
+    },
+    {
+      "id": "s2",
+      "title": "Mergers & Inquisitions: Private equity interviews guide",
+      "url": "https://mergersandinquisitions.com/private-equity-interviews/",
+      "roles": ["Private Equity"],
+      "kind": "guide",
+      "note": "fetched"
+    },
+    {
+      "id": "s3",
+      "title": "Mergers & Inquisitions: IB interview questions and answers (LBO section)",
+      "url": "https://mergersandinquisitions.com/investment-banking-interview-questions-and-answers/",
+      "roles": ["Investment Banking"],
+      "kind": "guide",
+      "note": "fetched"
+    },
+    {
+      "id": "s4",
+      "title": "BIWS: LBO model interview questions, what to expect",
+      "url": "https://breakingintowallstreet.com/kb/leveraged-buyouts-and-lbo-models/lbo-interview-questions",
+      "roles": ["Investment Banking", "Private Equity"],
+      "kind": "guide",
+      "note": "fetched; same author as M&I so not independent of s2/s3"
+    },
+    {
+      "id": "s5",
+      "title": "CFI: Paper LBO tutorial for PE interviews",
+      "url": "https://corporatefinanceinstitute.com/resources/career/paper-lbo",
+      "roles": ["Private Equity"],
+      "kind": "guide",
+      "note": "fetched"
+    },
+    {
+      "id": "s6",
+      "title": "WSP: Paper LBO practice exercises",
+      "url": "https://www.wallstreetprep.com/knowledge/the-paper-lbo-practice-exercises-to-ace-the-private-equity-interview/",
+      "roles": ["Private Equity"],
+      "kind": "guide",
+      "note": "fetched"
+    },
+    {
+      "id": "s7",
+      "title": "Street of Walls: Paper LBO during interviews",
+      "url": "https://www.streetofwalls.com/articles/private-equity/recruiting-interviewing/pe-interview-paper-lbo-model",
+      "roles": ["Private Equity"],
+      "kind": "guide",
+      "note": "fetched"
+    },
+    {
+      "id": "s8",
+      "title": "PrepLounge forum: Are LBO questions common in BB interviews?",
+      "url": "https://www.preplounge.com/finance-forum/are-lbo-questions-common-in-bb-interviews-23170",
+      "roles": ["Investment Banking"],
+      "kind": "coach answers",
+      "note": "fetched"
+    },
+    {
+      "id": "s9",
+      "title": "PrepLounge: LBO question sets (titles and scenarios)",
+      "url": "https://www.preplounge.com/en/finance-interview-questions/lbo-leveraged-buyout",
+      "roles": ["Private Equity", "Investment Banking"],
+      "kind": "question bank",
+      "note": "fetched; only titles and scenarios visible"
+    },
+    {
+      "id": "s10",
+      "title": "CFI: Private equity interview questions",
+      "url": "https://corporatefinanceinstitute.com/resources/career/private-equity-interview-questions/",
+      "roles": ["Private Equity"],
+      "kind": "guide",
+      "note": "fetched"
+    },
+    {
+      "id": "s11",
+      "title": "Financial Edge: Must-know private equity interview questions",
+      "url": "https://www.fe.training/free-resources/careers-in-finance/private-equity-interview-questions/",
+      "roles": ["Private Equity"],
+      "kind": "guide",
+      "note": "fetched"
+    },
+    {
+      "id": "s12",
+      "title": "eFinancialCareers: Private equity interview questions (reported at large funds)",
+      "url": "https://www.efinancialcareers.com/news/private-equity-interview-questions",
+      "roles": ["Private Equity"],
+      "kind": "interview reports",
+      "note": "fetched"
+    },
+    {
+      "id": "s13",
+      "title": "Leland: Guide to the paper LBO PE interview question",
+      "url": "https://joinleland.com/library/a/a-comprehensive-guide-the-paper-lbo-pe-interview-question",
+      "roles": ["Private Equity"],
+      "kind": "guide",
+      "note": "fetched"
+    },
+    {
+      "id": "s14",
+      "title": "Leland: Private equity case study guide",
+      "url": "https://www.joinleland.com/library/a/private-equity-case-study",
+      "roles": ["Private Equity"],
+      "kind": "guide",
+      "note": "fetched"
+    },
+    {
+      "id": "s15",
+      "title": "Leland: 50 most common private equity interview questions",
+      "url": "https://www.joinleland.com/library/a/the-50-most-common-private-equity-interview-questions",
+      "roles": ["Private Equity"],
+      "kind": "guide",
+      "note": "fetched"
+    },
+    {
+      "id": "s16",
+      "title": "M&A Community: PE technical interview questions",
+      "url": "https://mnacommunity.com/insights/private-equity-technical-interview-questions/",
+      "roles": ["Private Equity"],
+      "kind": "guide",
+      "note": "fetched"
+    },
+    {
+      "id": "s17",
+      "title": "Wall Street Playbook: PE interview prep 2026",
+      "url": "https://wallstreetplaybook.org/pe-interview-prep-2026",
+      "roles": ["Private Equity"],
+      "kind": "guide",
+      "note": "fetched"
+    },
+    {
+      "id": "s18",
+      "title": "Finbound: Credit interview questions (downside, covenants)",
+      "url": "https://www.finbound.org/blog/credit-interview-questions-guide",
+      "roles": ["Restructuring", "Investment Banking"],
+      "kind": "guide",
+      "note": "fetched; credit and leveraged finance angle"
+    },
+    {
+      "id": "s19",
+      "title": "WSP: Investment banking superday guide (LBO section)",
+      "url": "https://www.wallstreetprep.com/knowledge/superday/",
+      "roles": ["Investment Banking"],
+      "kind": "guide",
+      "note": "fetched; says LBO questions are rare for summer analysts"
+    },
+    {
+      "id": "s20",
+      "title": "Road to Offer: LBO interview questions, 15 Q&As",
+      "url": "https://www.roadtooffer.com/blog/lbo-interview-questions",
+      "roles": ["Investment Banking", "Private Equity"],
+      "kind": "guide",
+      "note": "fetched"
+    },
+    {
+      "id": "s21",
+      "title": "Vault: 33 interview questions Wall Street banks are asking",
+      "url": "https://vault.com/blogs/interviewing/33-interview-questions-wall-street-banks-are-asking-now",
+      "roles": ["Investment Banking"],
+      "kind": "interview reports",
+      "note": "search snippet only"
+    },
+    {
+      "id": "s22",
+      "title": "IB Interview Questions: How to answer walk me through an LBO",
+      "url": "https://ibinterviewquestions.com/blog/how-to-answer-walk-me-through-lbo",
+      "roles": ["Investment Banking"],
+      "kind": "guide",
+      "note": "search snippet only; fetch blocked (403)"
+    },
+    {
+      "id": "s23",
+      "title": "Glassdoor: PE interview questions (candidate reports)",
+      "url": "https://static.glassdoor.at/Interview/pe-interview-questions-SRCH_KO0,2_IP21.htm",
+      "roles": ["Private Equity"],
+      "kind": "interview reports",
+      "note": "search snippet only"
+    },
+    {
+      "id": "s24",
+      "title": "WSO forum: LBO technicals",
+      "url": "https://www.wallstreetoasis.com/forum/investment-banking/lbo-technicals",
+      "roles": ["Investment Banking", "Private Equity"],
+      "kind": "forum",
+      "note": "search snippet only; WSO fetches blocked (403)"
+    },
+    {
+      "id": "s25",
+      "title": "WSO forum: Credit fund interview questions",
+      "url": "https://www.wallstreetoasis.com/forums/credit-fund-interview-questions-experiences-advice",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "forum",
+      "note": "search snippet only"
+    },
+    {
+      "id": "s26",
+      "title": "IB Interview Questions: Restructuring interview format",
+      "url": "https://ibinterviewquestions.com/guides/restructuring-investment-banking/the-restructuring-interview-format",
+      "roles": ["Restructuring"],
+      "kind": "guide",
+      "note": "search snippet only; fetch blocked (403)"
+    },
+    {
+      "id": "s27",
+      "title": "WSP: Restructuring interview technical questions",
+      "url": "https://www.wallstreetprep.com/knowledge/restructuring-interview-guide-technical-questions/",
+      "roles": ["Restructuring"],
+      "kind": "guide",
+      "note": "fetched; no LBO questions, PIK and covenants only inside answers"
+    },
+    {
+      "id": "s28",
+      "title": "Selby Jennings: Preparing for a hedge fund interview",
+      "url": "https://www.selbyjennings.com/en-us/industry-insights/career-advice/preparing-for-a-hedge-fund-interview-your-comprehensive-guide",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "recruiter guide",
+      "note": "search snippet only"
+    },
+    {
+      "id": "s29",
+      "title": "IB Interview Questions: PCA interview format and J-curve (fund economics)",
+      "url": "https://ibinterviewquestions.com/guides/private-capital-advisory/the-pca-interview-format",
+      "roles": ["Private Equity"],
+      "kind": "guide",
+      "note": "search snippet only"
+    },
+    {
+      "id": "s30",
+      "title": "Financial Edge: What would make a good LBO candidate (lesson)",
+      "url": "https://felix.fe.training/video-lesson/lesson/private-equity-interview-skills/?video=9874",
+      "roles": ["Private Equity"],
+      "kind": "guide",
+      "note": "search snippet only"
+    },
+    {
+      "id": "s31",
+      "title": "IB Interview Questions: Debt capacity analysis in LBOs",
+      "url": "https://ibinterviewquestions.com/blog/debt-capacity-analysis-lbo-guide",
+      "roles": ["Investment Banking", "Restructuring"],
+      "kind": "guide",
+      "note": "search snippet only"
+    },
+    {
+      "id": "x1",
+      "title": "IGotAnOffer: Private equity interview questions",
+      "url": "https://igotanoffer.com/blogs/finance/private-equity-interview-questions",
+      "roles": ["Private Equity"],
+      "kind": "guide",
+      "note": "fetch blocked (403); not used as evidence"
+    },
+    {
+      "id": "x2",
+      "title": "WSO: Private equity interview questions",
+      "url": "https://www.wallstreetoasis.com/resources/interviews/private-equity-interview-questions",
+      "roles": ["Private Equity"],
+      "kind": "guide",
+      "note": "fetch blocked (403); not used as evidence"
+    }
+  ],
+  "matches": {
+    "LBO-1": ["s1", "s8", "s11", "s16", "s19", "s20", "s23", "s25"],
+    "LBO-2": ["s1", "s8", "s12", "s19", "s20"],
+    "LBO-3": ["s1", "s8", "s16", "s17", "s19", "s20", "s25"],
+    "LBO-4": ["s1", "s3", "s4", "s8", "s11", "s16", "s17", "s19", "s20", "s21", "s30"],
+    "LBO-5": ["s1", "s11"],
+    "LBO-6": ["s11", "s12", "s15", "s16"],
+    "LBO-7": ["s8", "s17"],
+    "LBO-9": ["s1", "s5", "s8", "s17", "s20"],
+    "LBO-10": ["s18", "s20"],
+    "LBO-11": ["s1", "s28"],
+    "LBO-12": ["s1", "s11", "s17"],
+    "LBO-13": ["s11", "s17", "s20"],
+    "LBO-14": ["s1", "s4", "s5", "s6", "s17"],
+    "LBO-15": ["s11"],
+    "LBO-17": ["s4", "s11"],
+    "LBO-18": ["s20"],
+    "LBO-20": ["s9", "s17", "s18", "s20", "s31"],
+    "LBO-21": ["s1", "s20", "s26"],
+    "LBO-22": ["s1", "s3", "s4", "s12", "s15", "s16", "s17", "s19", "s20", "s22", "s23"],
+    "LBO-23": ["s5", "s17"],
+    "LBO-24": ["s1", "s11", "s20"],
+    "LBO-25": ["s2", "s4", "s5", "s6", "s7", "s13", "s14", "s17", "s20"],
+    "LBO-26": ["s1", "s11", "s17"],
+    "LBO-27": ["s9"],
+    "LBO-32": ["s1", "s18", "s25", "s26"],
+    "LBO-33": ["s16", "s17", "s18", "s26"],
+    "LBO-34": ["s17", "s18"],
+    "LBO-39": ["s15"],
+    "LBO-42": ["s1", "s10", "s14"],
+    "LBO-44": ["s5"],
+    "LBO-46": ["s5", "s6", "s17"],
+    "LBO-48": ["s17"],
+    "LBO-50": ["s1", "s20"],
+    "LBO-52": ["s14", "s15"],
+    "LBO-53": ["s12", "s14", "s24"],
+    "LBO-54": ["s14"],
+    "LBO-55": ["s17", "s18", "s26"],
+    "LBO-56": ["s1", "s11", "s17"],
+    "LBO-60": ["s1", "s9"],
+    "LBO-61": ["s1", "s11"],
+    "LBO-62": ["s29"],
+    "LBO-63": ["s1"],
+    "LBO-64": ["s1", "s17"],
+    "LBO-65": ["s1"],
+    "LBO-66": ["s5", "s12", "s23"],
+    "LBO-73": ["s9", "s13"],
+    "LBO-75": ["s14"],
+    "LBO-76": ["s1", "s10", "s14"],
+    "LBO-78": ["s3", "s20"],
+    "LBO-81": ["s2", "s3", "s6", "s13"],
+    "LBO-82": ["s18"],
+    "LBO-83": ["s14", "s18"],
+    "LBO-84": ["s18"],
+    "LBO-87": ["s2", "s6", "s13", "s14"],
+    "LBO-91": ["s16"],
+    "LBO-92": ["s9"],
+    "LBO-94": ["s15"],
+    "LBO-97": ["s29"],
+    "LBO-100": ["s5"],
+    "LBO-110": ["s14"],
+    "LBO-112": ["s1"],
+    "LBO-120": ["s18"],
+    "LBO-124": ["s20"],
+    "LBO-129": ["s29"],
+    "LBO-149": ["s18"],
+    "LBO-151": ["s30"],
+    "LBO-152": ["s13", "s14", "s15"],
+    "LBO-155": ["s9"],
+    "LBO-161": ["s4", "s15"],
+    "LBO-171": ["s12", "s17"],
+    "LBO-172": ["s3", "s4", "s12", "s17"]
+  },
+  "unmatched": [
+    {
+      "question": "What exit multiple do you need to hit a 20% IRR over five years?",
+      "sources": ["s12", "s17"],
+      "nearest": ["LBO-171", "LBO-172", "LBO-88"],
+      "note": "Back-solve for the exit multiple; our bank has break-even multiple and growth back-solve but not this exact form."
+    },
+    {
+      "question": "If the target had no existing debt, would returns to the sponsor be higher?",
+      "sources": ["s1"],
+      "nearest": ["LBO-43", "LBO-70"],
+      "note": "Gap: a returns trick question on refinanced debt."
+    },
+    {
+      "question": "What industries attract the most LBO deal flow, and what products suit an LBO target?",
+      "sources": ["s1"],
+      "nearest": ["LBO-4", "LBO-119"],
+      "note": "Partly covered by good-candidate questions."
+    },
+    {
+      "question": "Why is an LBO analysis often called a floor valuation?",
+      "sources": ["s1"],
+      "nearest": ["VAL-150", "LBO-11"],
+      "note": "Covered in the valuation bank (VAL-150), not in LBO."
+    },
+    {
+      "question": "How do NOLs work in an LBO?",
+      "sources": ["s17"],
+      "nearest": ["ACC-113", "MA-27"],
+      "note": "Covered in accounting and M&A banks."
+    },
+    {
+      "question": "How does growth equity differ from an LBO?",
+      "sources": ["s15"],
+      "nearest": ["MKT-44", "MKT-198"],
+      "note": "Gap: our growth equity questions compare to VC, not to buyouts."
+    },
+    {
+      "question": "EBITDA falls 20%: can this company still service its debt? / Rates rise 200 bps: what happens to coverage?",
+      "sources": ["s18"],
+      "nearest": ["LBO-167", "LBO-82", "LBO-84"],
+      "note": "Partly covered; no explicit stress-test question."
+    },
+    {
+      "question": "Would you do this deal? What would make you pass?",
+      "sources": ["s14", "s15"],
+      "nearest": ["LBO-152", "LBO-52"],
+      "note": "Case-study judgment prompt; partly covered."
+    },
+    {
+      "question": "Why not refinance earlier?",
+      "sources": ["s15"],
+      "nearest": ["LBO-60"],
+      "note": "Gap."
+    },
+    {
+      "question": "What multiple would you pay for this company, and why?",
+      "sources": ["s15", "s17"],
+      "nearest": ["LBO-88", "LBO-39"],
+      "note": "Partly covered."
+    },
+    {
+      "question": "Walk me through a deal you worked on.",
+      "sources": ["s2", "s11", "s17"],
+      "nearest": [],
+      "note": "Behavioral/deal-experience; belongs in the behavioral bank."
+    },
+    {
+      "question": "What are the advantages and limitations of an LBO model?",
+      "sources": ["s23"],
+      "nearest": ["LBO-11"],
+      "note": "Minor gap."
+    }
+  ],
+  "notes": "Matches are by meaning. s2, s3, s4 share an author (M&I/BIWS) and count as one independent source. Fetches blocked for WSO, IGotAnOffer, ibinterviewquestions; snippets used where noted. Glassdoor only via search snippet."
+}

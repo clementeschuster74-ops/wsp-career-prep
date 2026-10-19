@@ -2,7 +2,7 @@
   {
     "id": "acc-analysis-c01",
     "number": "ACC-12",
-    "aliases": [],
+    "aliases": ["ACC-50"],
     "lesson": "acc-fsa-1",
     "title": "What EBITDA is and why it's used",
     "q": "What is EBITDA, and why is it so widely used?",
@@ -10,7 +10,9 @@
       "What is EBITDA, conceptually?",
       "What is EBITDA?",
       "What is EBITDA, and how do you calculate it?",
-      "Why do bankers use EBITDA so much?"
+      "Why do bankers use EBITDA so much?",
+      "Why is EBITDA described as capital-structure neutral?",
+      "Why is EBITDA independent of capital structure?"
     ],
     "a": "EBITDA is earnings before interest, taxes, depreciation, and amortization, usually calculated as operating income plus D&A. It's popular because it approximates the operating profitability of the core business independent of capital structure, tax jurisdiction, and accounting choices around depreciation. That makes it useful for comparing companies and as the denominator in EV/EBITDA multiples and leverage ratios like Debt/EBITDA.",
     "keyPoints": [
@@ -109,14 +111,16 @@
   {
     "id": "acc-analysis-c05",
     "number": "ACC-25",
-    "aliases": [],
+    "aliases": ["ACC-159"],
     "lesson": "acc-fsa-1",
     "title": "Treating non-recurring items",
     "q": "How do you treat non-recurring items like restructuring charges when analyzing a company?",
     "variants": [
       "How should significant one-time gains or losses be handled when evaluating a company's ongoing profitability?",
       "When should non-recurring charges be added back to EBITDA, and when should they stay in?",
-      "How do you adjust for one-time charges when analyzing a company?"
+      "How do you adjust for one-time charges when analyzing a company?",
+      "A company recorded a large gain on the sale of a building this year. How should that affect your view of its EBITDA and earnings?",
+      "A company booked a large one-time gain from selling a building. How do you treat it when looking at EBITDA and earnings?"
     ],
     "a": "You generally add them back to get normalized or adjusted EBITDA and earnings, since the goal is to measure the ongoing earning power of the business. Examples include restructuring costs, litigation settlements, asset impairments, and gains or losses on asset sales. You adjust on an after-tax basis for net income and EPS. But you should be skeptical: if a company has restructuring charges every year, they're really a recurring cost of doing business and shouldn't be added back.",
     "keyPoints": [
@@ -213,57 +217,6 @@
     ],
     "coachTip": "End with the free cash flow check: if cash never catches up to adjusted EBITDA, the adjustments are overstated. That gives the interviewer a test you'd actually run.",
     "difficulty": "hard"
-  },
-  {
-    "id": "acc-analysis-c09",
-    "number": "ACC-112",
-    "aliases": [],
-    "lesson": "acc-fsa-1",
-    "title": "Adding back SBC in adjusted EBITDA",
-    "q": "Should stock-based compensation be added back when calculating adjusted EBITDA?",
-    "variants": [
-      "Is it appropriate to exclude stock-based compensation from adjusted EBITDA?",
-      "A software company adds back stock-based compensation to adjusted EBITDA. Would you accept that adjustment?"
-    ],
-    "a": "Many companies add it back because it's non-cash, but there's a strong case against doing so. SBC is a real cost of compensating employees; if it weren't paid in stock, it would be paid in cash. Adding it back overstates profitability, especially at tech companies where SBC can be a large share of revenue. If you do add it back, you should make sure the resulting dilution is fully reflected in the share count, otherwise you're ignoring the cost entirely.",
-    "keyPoints": [
-      "Many companies add it back as non-cash",
-      "Strong case against: it's real compensation cost",
-      "Overstates profitability, especially in tech",
-      "Watch out: if added back, reflect full dilution in share count"
-    ],
-    "framework": [
-      "Acknowledge that many companies add it back because it's non-cash.",
-      "Give the case against: it's real compensation that would otherwise be paid in cash.",
-      "Close with the condition: if you add it back, reflect the full dilution in the share count."
-    ],
-    "coachTip": "Take a position rather than listing both sides evenly. The point that impresses is the dilution condition: adding it back while ignoring dilution erases the cost entirely.",
-    "difficulty": "hard"
-  },
-  {
-    "id": "acc-analysis-c10",
-    "number": "ACC-159",
-    "aliases": [],
-    "lesson": "acc-fsa-1",
-    "title": "Gain on sale of a building",
-    "q": "A company recorded a large gain on the sale of a building this year. How should that affect your view of its EBITDA and earnings?",
-    "variants": [
-      "A company booked a large one-time gain from selling a building. How do you treat it when looking at EBITDA and earnings?"
-    ],
-    "a": "You should exclude it. A gain on an asset sale is non-operating and non-recurring, so it inflates net income and, if included in operating income, EBITDA, without reflecting the core business. You'd remove the pre-tax gain from EBITDA and EBIT and remove the after-tax gain from net income and EPS. On the cash flow statement, the gain is subtracted in operating activities and the full proceeds appear in investing.",
-    "keyPoints": [
-      "Exclude it: non-operating and non-recurring",
-      "Remove the pre-tax gain from EBITDA and EBIT",
-      "Remove the after-tax gain from net income and EPS",
-      "CFS: subtract gain in CFO, full proceeds in investing"
-    ],
-    "framework": [
-      "Say you'd exclude it: it's non-operating and non-recurring.",
-      "Remove the pre-tax gain from EBITDA and EBIT, and the after-tax gain from net income and EPS.",
-      "Close with the cash flow treatment: subtract the gain in CFO, full proceeds in investing."
-    ],
-    "coachTip": "Be precise about pre-tax versus after-tax: pre-tax comes out of EBITDA and EBIT, after-tax out of net income and EPS. That detail shows you'd adjust correctly in a model.",
-    "difficulty": "medium"
   },
   {
     "id": "acc-analysis-c11",
@@ -426,50 +379,6 @@
     "difficulty": "easy"
   },
   {
-    "id": "acc-analysis-c18",
-    "number": "ACC-91",
-    "aliases": [],
-    "lesson": "acc-fsa-1",
-    "title": "EBITDA to unlevered free cash flow",
-    "q": "How do you get from EBITDA to unlevered free cash flow?",
-    "variants": [
-      "Walk me from EBITDA to unlevered free cash flow.",
-      "How do you calculate unlevered free cash flow starting from EBITDA?"
-    ],
-    "a": "Start with EBITDA, subtract taxes calculated on EBIT, not on pre-tax income, so the tax figure ignores the interest tax shield. Then subtract capital expenditures and subtract the increase in net working capital, or add a decrease. Some models start from EBIT instead: EBIT times one minus the tax rate gives NOPAT, then add back D&A, subtract capex, and subtract the change in working capital. Both routes give the same answer.",
-    "keyPoints": [
-      "EBITDA − taxes on EBIT − capex − increase in NWC",
-      "Taxes on EBIT, ignoring the interest tax shield",
-      "Alternative: EBIT × (1 − t) = NOPAT, + D&A − capex − ΔNWC",
-      "Watch out: don't use taxes on pre-tax income"
-    ],
-    "framework": [
-      "Start with EBITDA and subtract taxes calculated on EBIT.",
-      "Subtract capex and the increase in net working capital.",
-      "Close with the EBIT route: NOPAT plus D&A, less capex and the change in working capital."
-    ],
-    "coachTip": "Say taxes are calculated on EBIT, not pre-tax income, and explain why: unlevered cash flow ignores the interest tax shield. That's the step interviewers listen for.",
-    "difficulty": "medium"
-  },
-  {
-    "id": "acc-analysis-c19",
-    "number": "ACC-50",
-    "aliases": [],
-    "lesson": "acc-fsa-1",
-    "title": "EBITDA is capital-structure neutral",
-    "q": "Why is EBITDA described as capital-structure neutral?",
-    "variants": ["Why is EBITDA independent of capital structure?"],
-    "a": "Because it's calculated before interest expense, EBITDA is the same regardless of how the company is financed. A company funded entirely with equity and an identical company funded mostly with debt will report the same EBITDA but very different net income. That's why EBITDA pairs with enterprise value, which also represents all capital providers, while net income pairs with equity value in metrics like P/E.",
-    "keyPoints": [
-      "Calculated before interest, so financing doesn't change it",
-      "Equity- and debt-funded twins have the same EBITDA",
-      "Net income differs with leverage",
-      "Pairs with enterprise value; net income pairs with equity value"
-    ],
-    "coachTip": "Use the twin-company example: one funded with equity, one with debt, same EBITDA. Ending on why EBITDA pairs with enterprise value shows you know how it's used in multiples.",
-    "difficulty": "easy"
-  },
-  {
     "id": "acc-analysis-c20",
     "number": "ACC-14",
     "aliases": [],
@@ -496,14 +405,16 @@
   {
     "id": "acc-analysis-c21",
     "number": "ACC-92",
-    "aliases": [],
+    "aliases": ["ACC-53"],
     "lesson": "acc-fsa-2",
     "title": "Is negative working capital bad",
     "q": "Is negative working capital a good or bad sign?",
     "variants": [
       "Is negative working capital necessarily a bad thing?",
       "What does negative net working capital mean, and is it necessarily bad?",
-      "When might negative net working capital be a good thing?"
+      "When might negative net working capital be a good thing?",
+      "What kinds of businesses tend to have a negative cash conversion cycle?",
+      "Which types of companies have negative cash conversion cycles?"
     ],
     "a": "It depends on why it's negative. For businesses like subscription software, retailers with fast inventory turns, or restaurants, negative working capital is a strength: they collect cash from customers before paying suppliers, so growth actually generates cash. But negative working capital can also signal distress, such as a company that can't pay its suppliers on time or has large current debt maturities. You have to look at the components to tell the difference.",
     "keyPoints": [
@@ -596,30 +507,6 @@
     "difficulty": "easy"
   },
   {
-    "id": "acc-analysis-c25",
-    "number": "ACC-93",
-    "aliases": [],
-    "lesson": "acc-fsa-2",
-    "title": "Forecasting working capital",
-    "q": "How would you forecast working capital in a financial model?",
-    "variants": ["How do you project working capital in a three-statement model?"],
-    "a": "The usual approach is to forecast each item using a driver tied to the income statement. Receivables are projected with DSO against revenue, inventory and payables with DIO and DPO against COGS, and other items like accrued expenses, prepaid expenses, and deferred revenue as a percentage of revenue or operating expenses. You base the assumptions on historical averages and adjust for expected changes. Then the year-over-year change in the resulting balances flows into the cash flow statement.",
-    "keyPoints": [
-      "Forecast each item with an income statement driver",
-      "A/R via DSO on revenue; inventory, A/P via DIO, DPO on COGS",
-      "Other items as % of revenue or opex",
-      "Year-over-year balance changes flow to the CFS"
-    ],
-    "framework": [
-      "Say each item gets an income statement driver.",
-      "Give the main ones: DSO on revenue, DIO and DPO on COGS.",
-      "Cover the rest as a percentage of revenue or opex, based on history.",
-      "Close with the change in balances flowing to the cash flow statement."
-    ],
-    "coachTip": "Match each item to the right driver, especially COGS for inventory and payables. Ending with how the change in balances hits the cash flow statement shows you know where it goes in the model.",
-    "difficulty": "medium"
-  },
-  {
     "id": "acc-analysis-c26",
     "number": "ACC-161",
     "aliases": [],
@@ -640,32 +527,6 @@
       "Close with the fallback: a percentage of revenue informed by billing terms."
     ],
     "coachTip": "Lead with billings. Saying deferred revenue is driven by what's invoiced, not what's recognized, is the insight that separates this from a generic working capital answer.",
-    "difficulty": "medium"
-  },
-  {
-    "id": "acc-analysis-c27",
-    "number": "ACC-94",
-    "aliases": [],
-    "lesson": "acc-fsa-2",
-    "title": "Fast growth draining cash",
-    "q": "Why can a fast-growing company run short of cash even when it's profitable?",
-    "variants": [
-      "Why do high-growth companies often run low on cash even when they're profitable?"
-    ],
-    "a": "Growth usually requires investing in working capital ahead of cash collection. As sales grow, receivables and inventory grow with them, and the cash to fund those balances goes out before customers pay. Growth often also requires capex for new capacity. So a company can report rising profits while its cash balance shrinks, and if it can't access financing, it can run out of liquidity. This is why growth companies often rely on revolvers or equity raises.",
-    "keyPoints": [
-      "Working capital must be funded ahead of collection",
-      "Receivables and inventory grow with sales",
-      "Growth also needs capex",
-      "Without financing, rising profits can still run out of cash"
-    ],
-    "framework": [
-      "Say growth requires funding working capital before cash is collected.",
-      "Explain that receivables and inventory grow with sales.",
-      "Add the capex needed for new capacity.",
-      "Close with the risk: without financing, it runs out of liquidity."
-    ],
-    "coachTip": "Frame it as timing: the cash for receivables and inventory goes out before customers pay. Mentioning revolvers or equity raises shows how real companies bridge that gap.",
     "difficulty": "medium"
   },
   {
@@ -830,32 +691,6 @@
     "difficulty": "hard"
   },
   {
-    "id": "acc-analysis-c35",
-    "number": "ACC-210",
-    "aliases": [],
-    "lesson": "acc-fsa-2",
-    "title": "Working capital peg in M&A",
-    "q": "What is a working capital peg in an M&A transaction?",
-    "variants": [
-      "What is a net working capital peg?",
-      "What is a working capital target in a purchase agreement?"
-    ],
-    "a": "The peg is a target level of net working capital that the seller agrees to deliver at closing, usually based on a normalized historical average. If actual working capital at closing is above the peg, the buyer pays the seller the difference; if it's below, the purchase price is reduced. It prevents the seller from draining working capital before closing, for example by aggressively collecting receivables or delaying payables, which would otherwise shift cash to the seller at the buyer's expense.",
-    "keyPoints": [
-      "Target net working capital delivered at closing",
-      "Usually a normalized historical average",
-      "Above peg: buyer pays more; below: price reduced",
-      "Stops the seller from draining working capital pre-close"
-    ],
-    "framework": [
-      "Define it: a target level of net working capital delivered at closing.",
-      "Explain the adjustment: above the peg the buyer pays more, below it the price falls.",
-      "Close with why it exists: to stop the seller draining working capital before closing."
-    ],
-    "coachTip": "Explain the purpose with an example of what the seller might do otherwise, like collecting receivables aggressively. That shows you understand the incentive the peg protects against.",
-    "difficulty": "hard"
-  },
-  {
     "id": "acc-analysis-c36",
     "number": "ACC-164",
     "aliases": [],
@@ -878,24 +713,6 @@
     ],
     "coachTip": "The counterintuitive point is the one to lead with: falling sales can release cash. Naming the offsets afterward shows you see the full picture.",
     "difficulty": "medium"
-  },
-  {
-    "id": "acc-analysis-c37",
-    "number": "ACC-53",
-    "aliases": [],
-    "lesson": "acc-fsa-2",
-    "title": "Businesses with negative cash cycles",
-    "q": "What kinds of businesses tend to have a negative cash conversion cycle?",
-    "variants": ["Which types of companies have negative cash conversion cycles?"],
-    "a": "Businesses that collect from customers before they pay suppliers. Examples include grocery and big-box retailers that sell inventory quickly for cash while paying suppliers on 30- to 60-day terms, restaurants, subscription software companies that bill annually upfront, and marketplaces that collect payments from buyers before remitting to sellers. For these companies, growth generates cash rather than consuming it.",
-    "keyPoints": [
-      "Collect from customers before paying suppliers",
-      "Grocery and big-box retailers, restaurants",
-      "Upfront-billing subscription software; marketplaces",
-      "For them, growth generates cash"
-    ],
-    "coachTip": "Start with the principle, collecting from customers before paying suppliers, then give two or three examples. Ending on growth generating cash shows why it matters.",
-    "difficulty": "easy"
   },
   {
     "id": "acc-analysis-c38",
@@ -963,13 +780,15 @@
   {
     "id": "acc-analysis-c41",
     "number": "ACC-26",
-    "aliases": [],
+    "aliases": ["ACC-166"],
     "lesson": "acc-fsa-3",
     "title": "ROIC and why it beats ROE",
     "q": "What is ROIC, and why do many investors prefer it to ROE?",
     "variants": [
       "What is return on invested capital, and how do you calculate it?",
-      "Why is ROIC often preferred to ROE?"
+      "Why is ROIC often preferred to ROE?",
+      "Why does ROIC use NOPAT rather than net income?",
+      "Why is the numerator of ROIC NOPAT and not net income?"
     ],
     "a": "ROIC is NOPAT, or EBIT times one minus the tax rate, divided by invested capital, which is typically debt plus equity minus excess cash, or equivalently net working capital plus net fixed assets. It measures returns to all capital providers on the capital actually used in operations. Investors prefer it because, unlike ROE, it isn't inflated by leverage and it focuses on operating performance. Comparing ROIC to WACC tells you whether the company creates value.",
     "keyPoints": [
@@ -1204,30 +1023,6 @@
     "difficulty": "hard"
   },
   {
-    "id": "acc-analysis-c51",
-    "number": "ACC-166",
-    "aliases": [],
-    "lesson": "acc-fsa-3",
-    "title": "Why ROIC uses NOPAT",
-    "q": "Why does ROIC use NOPAT rather than net income?",
-    "variants": ["Why is the numerator of ROIC NOPAT and not net income?"],
-    "a": "ROIC measures returns to all capital providers, both debt and equity, so the numerator should be the profit available to all of them before financing costs. NOPAT, which is EBIT after taxes, excludes interest expense and its tax shield. Using net income would mix a post-debt-holder profit with a denominator that includes debt, which is inconsistent. Net income is the right numerator for ROE because equity is the denominator.",
-    "keyPoints": [
-      "ROIC measures returns to debt and equity holders",
-      "NOPAT is profit before financing costs",
-      "Net income is post-debt-holder, inconsistent with debt in denominator",
-      "Net income pairs with equity in ROE"
-    ],
-    "framework": [
-      "Say ROIC measures returns to both debt and equity holders.",
-      "Explain that NOPAT is profit before financing costs.",
-      "Show the mismatch: net income is after debt holders, but debt is in the denominator.",
-      "Close with the pairing: net income goes with equity in ROE."
-    ],
-    "coachTip": "Frame it as matching numerator and denominator. Once you say both should cover all capital providers, the answer follows.",
-    "difficulty": "medium"
-  },
-  {
     "id": "acc-analysis-c52",
     "number": "ACC-98",
     "aliases": [],
@@ -1402,7 +1197,7 @@
   {
     "id": "acc-analysis-c60",
     "number": "ACC-28",
-    "aliases": [],
+    "aliases": ["ACC-22", "ACC-94"],
     "lesson": "acc-fsa-4",
     "title": "How profitable companies go bankrupt",
     "q": "How can a profitable company go bankrupt?",
@@ -1410,7 +1205,13 @@
       "Can a profitable company go bankrupt? How?",
       "Can a company be profitable but still run out of cash? How?",
       "Under what circumstances might a company have positive net income but be unable to pay its bills?",
-      "How can a profitable company run out of cash and go bankrupt?"
+      "How can a profitable company run out of cash and go bankrupt?",
+      "Can a company have positive net income but still burn cash? How?",
+      "How can a company have positive net income but negative cash flow in the same year?",
+      "Can a company be profitable and still burn cash? How?",
+      "How can a company report a profit but still see its cash balance fall?",
+      "Why can a fast-growing company run short of cash even when it's profitable?",
+      "Why do high-growth companies often run low on cash even when they're profitable?"
     ],
     "a": "Bankruptcy happens when a company can't pay its obligations as they come due, and that's about cash, not accounting profit. A profitable company can run out of cash if growth ties up cash in receivables and inventory, if it spends heavily on capex, or if it has large debt maturities it can't refinance. A covenant breach or a lender pulling a credit line can also trigger a liquidity crisis. Net income can look healthy while cash is draining.",
     "keyPoints": [
@@ -1753,33 +1554,6 @@
       "Close with maturity: the revolver often expires before the term debt."
     ],
     "coachTip": "The key is not taking the full commitment at face value. Saying you'd check how much can actually be drawn without breaching covenants shows lender-level thinking.",
-    "difficulty": "hard"
-  },
-  {
-    "id": "acc-analysis-c75",
-    "number": "ACC-217",
-    "aliases": [],
-    "lesson": "acc-fsa-4",
-    "title": "Warning signs of financial distress",
-    "q": "What warning signs on the financial statements might suggest a company is heading toward distress?",
-    "variants": [
-      "What red flags on the financial statements signal a company may be heading for distress?",
-      "How can you tell from the financial statements that a company might be in trouble?"
-    ],
-    "a": "Key signs include operating cash flow that consistently trails net income, declining interest coverage and rising leverage, shrinking cash along with growing revolver draws, and large debt maturities without a clear refinancing plan. Working capital red flags include rising DSO, bloated inventory, and stretched payables. Other signals are covenant amendments or waivers, going-concern language from auditors, asset sales to raise cash, and dividend cuts.",
-    "keyPoints": [
-      "Operating cash flow consistently trails net income",
-      "Falling coverage, rising leverage, growing revolver draws",
-      "Rising DSO, bloated inventory, stretched payables",
-      "Covenant waivers, going-concern language, asset sales, dividend cuts"
-    ],
-    "framework": [
-      "Lead with cash: operating cash flow consistently trailing net income.",
-      "Add the credit metrics: falling coverage, rising leverage, growing revolver draws, looming maturities.",
-      "Add working capital signs: rising DSO, bloated inventory, stretched payables.",
-      "Close with the event signals: covenant waivers, going-concern language, asset sales, dividend cuts."
-    ],
-    "coachTip": "Group the warning signs by category rather than listing them. Starting with cash flow trailing earnings shows you look at cash first.",
     "difficulty": "hard"
   }
 ]

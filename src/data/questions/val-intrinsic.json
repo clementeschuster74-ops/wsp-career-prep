@@ -78,7 +78,9 @@
       "Close by flagging the treasury stock method circularity and that you iterate to solve it."
     ],
     "coachTip": "Name the debt-like items, like preferred, NCI and pension deficits, not just net debt. Mentioning the share count circularity separates someone who has built the model from someone reciting it.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": ["How do you get from the enterprise value in a DCF to an implied share price?"],
+    "aliases": ["EV-14"]
   },
   {
     "id": "val-intrinsic-005",
@@ -508,26 +510,6 @@
     "difficulty": "easy"
   },
   {
-    "id": "val-intrinsic-027",
-    "number": "VAL-162",
-    "lesson": "val-dcf-2",
-    "q": "How would you include preferred stock in WACC?",
-    "a": "Add it as a separate component, weighted by its market value. The cost of preferred is usually its annual dividend divided by its price, or the yield on similar preferred securities. Because preferred dividends are usually not tax-deductible, there's no tax adjustment. The weights become equity, preferred and debt as a share of total capital. Preferred usually costs more than debt and less than common equity, since it ranks between them.",
-    "keyPoints": [
-      "Separate component weighted at market value",
-      "Cost: annual dividend / price, or similar preferred yields",
-      "No tax adjustment: dividends usually not deductible",
-      "Costs more than debt, less than common equity"
-    ],
-    "framework": [
-      "Say it's a separate component weighted at market value.",
-      "Give its cost: annual dividend over price, with no tax adjustment.",
-      "Close with where it sits: more expensive than debt, cheaper than common equity."
-    ],
-    "coachTip": "Explain why there's no tax adjustment: preferred dividends usually aren't deductible. Placing its cost between debt and common equity shows you understand its seniority.",
-    "difficulty": "medium"
-  },
-  {
     "id": "val-intrinsic-028",
     "number": "VAL-201",
     "lesson": "val-dcf-2",
@@ -635,7 +617,9 @@
       "Scales the ERP in CAPM"
     ],
     "coachTip": "Say beta measures co-movement with the market, not volatility. Then use the 1.5 example to show what the number means for the stock.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": ["What is beta, and how does it fit into CAPM?"],
+    "aliases": ["MKT-94"]
   },
   {
     "id": "val-intrinsic-034",
@@ -1248,41 +1232,6 @@
     "difficulty": "hard"
   },
   {
-    "id": "val-intrinsic-065",
-    "number": "VAL-51",
-    "lesson": "val-dcf-5",
-    "q": "Why do you use diluted shares rather than basic shares to calculate implied share price?",
-    "a": "Equity value belongs to everyone with a claim on the company's shares, including holders of options, warrants, restricted stock and convertibles that are in the money. If they exercise or convert, the share count goes up and each share's slice of equity value shrinks. Dividing by basic shares would ignore those claims and overstate value per share. In M&A this matters because a buyer has to pay for every diluted share.",
-    "keyPoints": [
-      "Equity value belongs to all share claimants",
-      "In-the-money options, warrants, RSUs, convertibles",
-      "Basic shares overstate value per share",
-      "In M&A buyer pays for every diluted share"
-    ],
-    "coachTip": "Explain it from the claim holders' side: in-the-money options and convertibles share in equity value too. The M&A point, that a buyer pays for every diluted share, makes it concrete.",
-    "difficulty": "easy"
-  },
-  {
-    "id": "val-intrinsic-066",
-    "number": "VAL-13",
-    "lesson": "val-dcf-5",
-    "q": "Walk me through the treasury stock method.",
-    "a": "The treasury stock method estimates the net new shares from in-the-money options and warrants. You assume all in-the-money options are exercised and the company uses the exercise proceeds to buy back shares at the current price.\nFor example, say there are 100 options with a strike price of 10 and the share price is 20. The proceeds are 100 times 10, or 1,000. That buys back 1,000 divided by 20, or 50 shares. So the net new shares are 100 minus 50, or 50.\nOut-of-the-money options are ignored because no one would exercise them.",
-    "keyPoints": [
-      "Assume in-the-money options exercised",
-      "Proceeds buy back shares at current price",
-      "Example: 100 × 10 = 1,000; 1,000 / 20 = 50 bought back",
-      "Net new shares 50; ignore out-of-the-money options"
-    ],
-    "framework": [
-      "Explain the assumption: in-the-money options are exercised and the proceeds buy back shares.",
-      "Run the example: 100 options at a strike of 10, a price of 20, so 50 shares bought back.",
-      "Give the net new shares, 50, and close by excluding out-of-the-money options."
-    ],
-    "coachTip": "Run a numerical example. Walking through proceeds, buyback and net shares shows you can do the math, and interviewers usually ask for one anyway.",
-    "difficulty": "easy"
-  },
-  {
     "id": "val-intrinsic-068",
     "number": "VAL-167",
     "lesson": "val-dcf-5",
@@ -1300,106 +1249,6 @@
       "Close with the fix: iterative calculation or a few manual passes."
     ],
     "coachTip": "Spell out the loop in one sentence. Mentioning that it settles after a few passes shows you've actually built it.",
-    "difficulty": "medium"
-  },
-  {
-    "id": "val-intrinsic-069",
-    "number": "VAL-168",
-    "lesson": "val-dcf-5",
-    "q": "How do you treat restricted stock units in the diluted share count?",
-    "a": "RSUs have no exercise price, so there's no buyback offset like there is for options. Each RSU becomes one share when it vests, so you add them to the share count in full. The main question is vesting. In a trading valuation some people include only vested or soon-to-vest units, but in an M&A context a change of control often accelerates vesting, so you'd typically include all unvested RSUs. Performance-based units may be included at their expected payout.",
-    "keyPoints": [
-      "No exercise price, so no buyback offset",
-      "Each RSU adds one full share",
-      "Trading: maybe only vested or soon-to-vest units",
-      "M&A: change of control often accelerates, include all"
-    ],
-    "framework": [
-      "Start with the difference from options: no exercise price, so each RSU adds one full share.",
-      "Raise the vesting question.",
-      "Close with the context split: trading may count only vested units, M&A usually includes all."
-    ],
-    "coachTip": "Lead with the missing buyback offset. That's what separates RSUs from options, and running them through the treasury stock method is the error to avoid.",
-    "difficulty": "medium"
-  },
-  {
-    "id": "val-intrinsic-070",
-    "number": "VAL-91",
-    "lesson": "val-dcf-5",
-    "q": "How do you treat convertible bonds when calculating equity value per share?",
-    "a": "Test whether the bond is in the money by comparing the share price with the conversion price. If it is, use the if-converted method: assume conversion, add the new shares (face value divided by conversion price) to the diluted count, and don't subtract the bond as debt in the bridge from enterprise value to equity value. If it's out of the money, treat it as debt and add no shares. You should never both count it as debt and add its shares.",
-    "keyPoints": [
-      "Compare share price with conversion price",
-      "In the money: if-converted, add face / conversion price shares",
-      "Out of the money: treat as debt, no shares",
-      "Watch out: never count as both debt and shares"
-    ],
-    "framework": [
-      "Start with the test: compare the share price with the conversion price.",
-      "In the money: use if-converted, add the shares, and don't subtract it as debt.",
-      "Out of the money: treat it as debt with no new shares."
-    ],
-    "coachTip": "Say the trap out loud: never count the convertible as both debt and new shares. That's what interviewers are checking for.",
-    "difficulty": "medium"
-  },
-  {
-    "id": "val-intrinsic-071",
-    "number": "VAL-169",
-    "lesson": "val-dcf-5",
-    "q": "A company has a $100 million convertible bond with a conversion price of $25, and its stock trades at $40. How do you treat it?",
-    "a": "It's in the money because $40 is above $25, so you treat it as converted.\nNew shares = $100 million / $25 = 4 million shares\nAdd those 4 million shares to the diluted share count and remove the $100 million from debt in the bridge from enterprise value to equity value. Conversion is better for holders: 4 million shares at $40 are worth $160 million, compared with $100 million in face value.",
-    "keyPoints": [
-      "In the money: $40 > $25",
-      "New shares = $100M / $25 = 4 million",
-      "Add shares, remove $100M from debt in the bridge",
-      "Holders get $160M vs $100M face"
-    ],
-    "framework": [
-      "Answer first: it's in the money, so treat it as converted.",
-      "Show the shares: $100 million divided by $25 is 4 million.",
-      "Close with the bridge: add the shares and remove the $100 million from debt."
-    ],
-    "coachTip": "Do both halves of the adjustment: add the shares and take the bond out of debt. Doing only one double-counts or drops the claim.",
-    "difficulty": "medium"
-  },
-  {
-    "id": "val-intrinsic-072",
-    "number": "VAL-212",
-    "lesson": "val-dcf-5",
-    "q": "How does net share settlement change the treatment of a convertible bond?",
-    "a": "With net share settlement, the company pays the face value of the bond in cash and only issues shares for the conversion value above face. So you treat the face value as debt and add only the excess shares. Excess shares = (share price - conversion price) x (face value / conversion price) / share price. With a $100 million bond, a $25 conversion price and a $40 stock price, the conversion value is $160 million, so the company issues $60 million / $40 = 1.5 million shares instead of 4 million. It's treated much like the treasury stock method.",
-    "keyPoints": [
-      "Company pays face value in cash, shares only for excess",
-      "Treat face value as debt, add only excess shares",
-      "Example: $160M − $100M = $60M / $40 = 1.5M shares",
-      "Works much like the treasury stock method"
-    ],
-    "framework": [
-      "Explain the structure: face value paid in cash, shares only for the excess.",
-      "Run the example: $160 million conversion value less $100 million face, divided by $40, is 1.5 million shares.",
-      "Close by comparing it with the treasury stock method."
-    ],
-    "coachTip": "Contrast the 1.5 million shares with the 4 million under full conversion. It shows why net share settlement matters for dilution.",
-    "difficulty": "hard"
-  },
-  {
-    "id": "val-intrinsic-073",
-    "number": "VAL-170",
-    "lesson": "val-dcf-5",
-    "q": "Should you count all outstanding options or only exercisable ones in the diluted share count?",
-    "a": "It depends on the context. In a trading valuation, some analysts count only exercisable, meaning vested, in-the-money options, because unvested ones can't be exercised yet and may be forfeited. In an M&A valuation you typically count all outstanding in-the-money options, because change-of-control provisions usually accelerate vesting and the buyer has to pay for them. Using all outstanding options is also the more conservative choice for per-share value.",
-    "keyPoints": [
-      "Depends on context",
-      "Trading: some count only vested in-the-money options",
-      "M&A: all outstanding in-the-money, vesting accelerates",
-      "All outstanding is the more conservative choice"
-    ],
-    "framework": [
-      "Say it depends on context.",
-      "Trading valuation: some count only vested, in-the-money options.",
-      "M&A: count all outstanding in-the-money options, since vesting usually accelerates."
-    ],
-    "coachTip": "Tie the M&A answer to change-of-control acceleration. It explains why a buyer pays for options that haven't vested yet.",
     "difficulty": "medium"
   },
   {
@@ -1460,42 +1309,9 @@
       "Close with the cautions: don't count them twice, and ownership-change limits apply."
     ],
     "coachTip": "Offer both methods and warn against counting NOLs twice. Mentioning ownership-change limits shows you know they can be worth less in an acquisition.",
-    "difficulty": "medium"
-  },
-  {
-    "id": "val-intrinsic-077",
-    "number": "VAL-214",
-    "lesson": "val-dcf-5",
-    "q": "How do you treat equity-method investments and noncontrolling interests in a DCF bridge?",
-    "a": "It comes down to matching what's in free cash flow. For an equity-method investment, where the company owns roughly 20% to 50%, the investee's cash flows aren't consolidated, so you add the value of the stake as a non-operating asset. For noncontrolling interests, the parent consolidates 100% of a subsidiary's cash flows even though it owns less than all of it, so you subtract the value belonging to the minority owners. Both adjustments keep the bridge consistent with what's in EBITDA and free cash flow.",
-    "keyPoints": [
-      "Match the bridge to what's in FCF",
-      "Equity-method stake (~20%–50%) not consolidated: add it",
-      "NCI: 100% consolidated but partly owned: subtract it",
-      "Keeps bridge consistent with EBITDA and FCF"
-    ],
-    "framework": [
-      "Lead with the principle: match the bridge to what's in free cash flow.",
-      "Equity-method stake: not consolidated, so add it.",
-      "Noncontrolling interest: fully consolidated but partly owned, so subtract it."
-    ],
-    "coachTip": "Explain each adjustment through consolidation. Which one you add and which you subtract follows from what's already in EBITDA.",
-    "difficulty": "hard"
-  },
-  {
-    "id": "val-intrinsic-078",
-    "number": "VAL-136",
-    "lesson": "val-dcf-5",
-    "q": "How do you treat warrants in the diluted share count?",
-    "a": "Treat them the same way as options, using the treasury stock method. If a warrant's exercise price is below the current share price, assume it's exercised, add the new shares, and subtract the shares the company could buy back with the exercise proceeds. Out-of-the-money warrants are excluded. The difference from employee options is that warrants are usually issued to investors or lenders and often have longer terms, but the math is the same.",
-    "keyPoints": [
-      "Same as options: treasury stock method",
-      "In the money: add shares, subtract buyback with proceeds",
-      "Out-of-the-money warrants excluded",
-      "Usually issued to investors or lenders, longer terms"
-    ],
-    "coachTip": "Say they're treated exactly like options under the treasury stock method. The differences are who holds them and how long they run, not the math.",
-    "difficulty": "easy"
+    "difficulty": "medium",
+    "variants": ["How do you treat net operating losses (NOLs) in the enterprise value bridge?"],
+    "aliases": ["EV-124"]
   },
   {
     "id": "val-intrinsic-079",
@@ -1515,7 +1331,13 @@
       "Long term and terminal value: move to the marginal statutory rate, which is also the right rate for the interest tax shield."
     ],
     "coachTip": "Explain why you move to the marginal rate: temporary credits and benefits run out. Using it for the tax shield shows you know what each rate measures.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": [
+      "Which tax rate should you use when calculating unlevered free cash flow in a DCF?",
+      "What tax rate do you use in a DCF?",
+      "Should you use the effective or marginal tax rate for unlevered free cash flow?"
+    ],
+    "aliases": ["ACC-175"]
   },
   {
     "id": "val-intrinsic-080",
@@ -1692,26 +1514,6 @@
     "difficulty": "hard"
   },
   {
-    "id": "val-intrinsic-089",
-    "number": "VAL-174",
-    "lesson": "val-dcf-6",
-    "q": "How would you value an insurance company?",
-    "a": "Like banks, insurers have float and investments that are part of their operations, so you value equity directly. Common methods are a dividend discount or excess-capital model, where cash available to shareholders is limited by regulatory capital requirements. Price to book value and price to tangible book value, often compared with return on equity, are widely used. Life insurers are sometimes valued on embedded value, the present value of profits from existing policies plus net assets. P/E is also used, but earnings can be volatile because of reserve changes and catastrophes.",
-    "keyPoints": [
-      "Float and investments are operations: value equity directly",
-      "DDM or excess-capital model limited by regulatory capital",
-      "P/B and P/TBV compared with ROE",
-      "Life insurers: embedded value; P/E volatile"
-    ],
-    "framework": [
-      "Start with why: float and investments are operations, so value equity directly.",
-      "Give the cash flow approach: DDM or excess-capital model, limited by regulatory capital.",
-      "Cover multiples: P/B and P/TBV against ROE, then embedded value for life insurers."
-    ],
-    "coachTip": "Pair price to book with ROE. Saying book multiples only make sense alongside returns shows you understand how financial companies are valued.",
-    "difficulty": "medium"
-  },
-  {
     "id": "val-intrinsic-090",
     "number": "VAL-216",
     "lesson": "val-dcf-6",
@@ -1751,11 +1553,12 @@
     "number": "VAL-217",
     "lesson": "val-dcf-6",
     "q": "How would you value a biotech company whose value depends on whether its drug gets approved?",
-    "a": "A single DCF with an average outcome doesn't fit well, because the result is essentially binary. The standard approach is a risk-adjusted NPV. Project the drug's cash flows assuming approval, then weight each phase's costs and revenues by the cumulative probability of reaching it, using historical success rates by phase and therapy area. Discount at a rate that reflects market risk, not the approval risk, since that risk is already in the probabilities. Sum across the pipeline and add cash to get equity value.",
+    "a": "A single DCF with an average outcome doesn't fit well, because the result is essentially binary. The standard approach is a risk-adjusted NPV. Project the drug's cash flows assuming approval, then weight each phase's costs and revenues by the cumulative probability of reaching it, using historical success rates by phase and therapy area. Discount at a rate that reflects market risk, not the approval risk, since that risk is already in the probabilities. Sum across the pipeline and add cash to get equity value. Build revenue from patients, market share and price, ramping to peak sales and falling after patent expiry.",
     "keyPoints": [
       "Binary outcome: single average DCF fits poorly",
       "Risk-adjusted NPV: weight by cumulative phase probabilities",
       "Discount at market-risk rate, not approval risk",
+      "Revenue: patients × share × price, falling after patent expiry",
       "Watch out: don't double-count approval risk in the rate"
     ],
     "framework": [
@@ -1764,7 +1567,9 @@
       "Close with the discount rate: market risk only, then sum the pipeline and add cash."
     ],
     "coachTip": "Keep approval risk out of the discount rate. It's already in the probabilities, and counting it twice is the trap.",
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "variants": ["How would you value a biotech company whose only drug is in Phase II trials?"],
+    "aliases": ["BT-160"]
   },
   {
     "id": "val-intrinsic-093",

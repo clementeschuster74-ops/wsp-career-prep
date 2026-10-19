@@ -5,164 +5,164 @@
       "Private Equity": "always",
       "Restructuring": "always",
       "Hedge Fund / Equity Research": "always",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
+      "Corporate FP&A": "always",
+      "Sales & Trading": "usually"
     },
-    "why": "The most-asked valuation question; S&T desks rarely test DCFs."
+    "why": "The most-asked valuation question."
   },
   "VAL-7": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
     },
-    "why": "Basic time value intuition, usually folded into the DCF walk-through."
+    "why": "Present value is the Red Book's first valuation question; usually folded into the DCF answer."
   },
   "VAL-41": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A common quick follow-up to the DCF walk-through."
+    "why": "Projection period length; occasional follow-up."
   },
   "VAL-27": {
     "tiers": {
-      "Investment Banking": "usually",
+      "Investment Banking": "always",
       "Private Equity": "usually",
       "Restructuring": "usually",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "The standard last step of the DCF walk-through."
+    "why": "EV to share price bridge asked after every DCF walk-through."
   },
   "VAL-75": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A light follow-up on where DCF inputs come from."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "VAL-42": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A technical DCF detail asked at more rigorous firms."
+    "why": "Mid-year convention; deeper DCF follow-up."
   },
   "VAL-129": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A simple discounting math check."
+    "why": "Simple discounting arithmetic, covered by the DCF and terminal value drills."
   },
   "VAL-76": {
     "tiers": {
       "Investment Banking": "sometimes",
       "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "A judgment follow-up after building a DCF."
+    "why": "DCF sanity checks; deeper follow-up."
   },
   "VAL-199": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A modeling detail for technical banking and research rounds."
+    "why": "Stub periods are a modeling detail, not an interview question."
   },
   "VAL-77": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "sometimes",
+      "Private Equity": "usually",
       "Restructuring": "sometimes",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A common follow-up contrasting the two DCF approaches."
+    "why": "Levered vs unlevered DCF (and which gives EV) is a standard follow-up."
   },
   "VAL-43": {
     "tiers": {
       "Investment Banking": "usually",
       "Private Equity": "usually",
-      "Restructuring": "usually",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "usually",
       "Sales & Trading": "never"
     },
-    "why": "A frequent DCF follow-up on what drives value."
+    "why": "Which assumptions drive a DCF comes up in nearly every valuation discussion."
   },
   "VAL-130": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "Sensitivity tables come up as a modeling follow-up."
+    "why": "Occasional: what goes on a sensitivity table."
   },
   "VAL-161": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "usually",
       "Sales & Trading": "never"
     },
-    "why": "A deeper follow-up on building the projections."
+    "why": "Research and FP&A build the projections line by line."
   },
   "VAL-200": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A technical edge case for demanding banking and research rounds."
+    "why": "Too technical for an undergraduate interview."
   },
   "VAL-131": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "always",
+      "Sales & Trading": "never"
     },
-    "why": "Core capital budgeting concept for FP&A; fair game elsewhere."
+    "why": "Raised: NPV is the core capital budgeting concept."
   },
   "VAL-8": {
     "tiers": {
@@ -170,32 +170,32 @@
       "Private Equity": "always",
       "Restructuring": "always",
       "Hedge Fund / Equity Research": "always",
-      "Corporate FP&A": "usually",
+      "Corporate FP&A": "always",
       "Sales & Trading": "sometimes"
     },
-    "why": "WACC is asked alongside nearly every DCF question."
+    "why": "Expected in nearly every valuation interview, and in FP&A (hurdle rates)."
   },
   "VAL-9": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
+      "Investment Banking": "always",
+      "Private Equity": "always",
       "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
+      "Hedge Fund / Equity Research": "always",
       "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "The standard follow-up to WACC; fair game but rare in S&T."
+    "why": "CAPM cost of equity; core WACC component."
   },
   "VAL-44": {
     "tiers": {
       "Investment Banking": "usually",
       "Private Equity": "usually",
       "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A classic quick follow-up on the debt tax shield."
+    "why": "A standard WACC follow-up on the interest tax shield."
   },
   "VAL-45": {
     "tiers": {
@@ -203,43 +203,43 @@
       "Private Equity": "usually",
       "Restructuring": "usually",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
     },
-    "why": "A classic conceptual question on capital costs."
+    "why": "A standard WACC follow-up; leads to \"why not all debt?\""
   },
   "VAL-46": {
     "tiers": {
       "Investment Banking": "sometimes",
       "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A routine follow-up on WACC inputs."
+    "why": "IB and RX ask how to estimate the cost of debt (yields, ratings)."
   },
   "VAL-47": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A technical WACC detail occasionally asked, including in FP&A."
+    "why": "Occasional: market vs book weights."
   },
   "VAL-78": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "usually",
       "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A quick WACC calculation some interviewers use."
+    "why": "A short WACC calculation drill; good prep."
   },
   "VAL-28": {
     "tiers": {
@@ -247,362 +247,351 @@
       "Private Equity": "usually",
       "Restructuring": "usually",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
     },
-    "why": "Popular leverage and WACC question; fair game on rates desks too."
+    "why": "Leverage and WACC is a standard question (EV-68 is a near-duplicate)."
   },
   "VAL-29": {
     "tiers": {
       "Investment Banking": "usually",
       "Private Equity": "usually",
-      "Restructuring": "usually",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "usually"
     },
-    "why": "A common rates question that also appears in markets interviews."
+    "why": "Rates and valuation is asked in every role, including S&T."
   },
   "VAL-48": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A routine WACC input question in banking interviews."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "VAL-49": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A standard CAPM follow-up in banking interviews."
-  },
-  "VAL-162": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A WACC detail for technical banks and research."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "VAL-201": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A deeper WACC question across valuation roles."
+    "why": "A WACC detail rarely asked of undergraduates."
   },
   "VAL-202": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Cross-border discount rates are fair game in banking, PE and research."
+    "why": "Country risk premiums are too specialized for undergraduate interviews."
   },
   "VAL-163": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "A divisional hurdle rate question at technical firms."
+    "why": "Divisional hurdle rates come up occasionally in FP&A."
   },
   "VAL-203": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "An advanced WACC question at technical banks and in PE."
+    "why": "Too technical for an undergraduate interview."
   },
   "VAL-132": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A quick conceptual check on WACC."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "VAL-10": {
     "tiers": {
       "Investment Banking": "usually",
       "Private Equity": "usually",
-      "Restructuring": "usually",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
     },
-    "why": "A basic risk question tied to cost of equity."
+    "why": "Beta is the standard CAPM follow-up."
   },
   "VAL-50": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A finance theory question asked mostly in markets roles."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "VAL-30": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
+      "Investment Banking": "always",
+      "Private Equity": "usually",
       "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Standard banking follow-up on beta; less tested in PE and RX."
+    "why": "Unlever/relever beta is a standard Red Book question."
   },
   "VAL-79": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "usually",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Formula recall occasionally asked after the unlevering question."
+    "why": "The formula that goes with the unlever/relever question."
   },
   "VAL-80": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A quick beta math check in technical rounds."
+    "why": "A calculation drill on relevering; occasional."
   },
   "VAL-81": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A follow-up on why peer betas are used."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "VAL-164": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "Beta calculation is fair game in banking, research and S&T."
+    "why": "How a regression beta is run is too technical to be worth drilling."
   },
   "VAL-204": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A beta adjustment detail for technical banks and research."
+    "why": "Too specialized for an undergraduate interview."
   },
   "VAL-133": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "Beta intuition is fair game across roles."
+    "why": "What a beta of 1, 0 or negative means; occasional."
   },
   "VAL-82": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A quick leverage and beta follow-up across roles."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "VAL-205": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Advanced beta theory for technical banks and research."
+    "why": "Too technical for an undergraduate interview."
   },
   "VAL-83": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A follow-up on private company valuation inputs."
+    "why": "Covered by the industry-beta question (private companies borrow peer betas)."
   },
   "VAL-134": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "An intuitive beta comparison, fair game across roles."
+    "why": "Which sectors have high or low betas; occasional."
   },
   "VAL-206": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A beta modeling nuance for banking, PE and research."
+    "why": "A modeling detail, not asked on its own."
   },
   "VAL-207": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "An advanced risk concept for research and technical banks."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "VAL-84": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "A risk concept for markets roles and technical banks."
+    "why": "Volatility vs beta; occasional for trading."
   },
   "VAL-11": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
+      "Investment Banking": "always",
+      "Private Equity": "never",
       "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "always",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
     },
-    "why": "Explaining terminal value is part of the DCF walk-through."
+    "why": "What TV is and why; core DCF concept."
   },
   "VAL-12": {
     "tiers": {
       "Investment Banking": "always",
-      "Private Equity": "usually",
-      "Restructuring": "usually",
+      "Private Equity": "always",
+      "Restructuring": "always",
       "Hedge Fund / Equity Research": "always",
       "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "Staple in banking and research DCF rounds; less central in PE and RX."
+    "why": "The two terminal value methods are expected whenever a DCF comes up."
   },
   "VAL-31": {
     "tiers": {
       "Investment Banking": "usually",
       "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A quick terminal value calculation, mostly in banking."
+    "why": "A short terminal value calculation drill; good prep."
   },
   "VAL-85": {
     "tiers": {
       "Investment Banking": "usually",
       "Private Equity": "usually",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "The standard follow-up to the two terminal value methods."
-  },
-  "VAL-86": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A frequent follow-up on the perpetuity growth assumption."
-  },
-  "VAL-87": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A judgment follow-up on terminal value."
-  },
-  "VAL-165": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
       "Restructuring": "sometimes",
       "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "An implied growth calculation asked at technical firms."
+    "why": "Comparing the two TV methods is a standard follow-up."
+  },
+  "VAL-86": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Choosing a long-term growth rate is a standard follow-up."
+  },
+  "VAL-87": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "VAL-165": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A back-solve calculation rarely asked; the TV sanity-check question covers the idea."
   },
   "VAL-88": {
     "tiers": {
@@ -610,1176 +599,945 @@
       "Private Equity": "sometimes",
       "Restructuring": "sometimes",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A common question on terminal value weight."
+    "why": "Terminal value dominating a DCF is a common judgment question."
   },
   "VAL-208": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A deeper growth assumption question, fair game in FP&A too."
+    "why": "Why g must sit below WACC; occasional follow-up."
   },
   "VAL-209": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A terminal-year normalization point for technical DCF rounds."
-  },
-  "VAL-89": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A judgment question occasionally asked in DCF-heavy roles."
-  },
-  "VAL-135": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A quick discounting check, fair game in most roles."
-  },
-  "VAL-210": {
-    "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A narrow DCF mechanic for technical banks."
+    "why": "A modeling detail of the terminal year; rarely asked."
   },
-  "VAL-166": {
+  "VAL-89": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "An edge case asked in technical and research rounds."
+    "why": "No fixed answer, and covered by the TV pros-and-cons question."
+  },
+  "VAL-135": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "VAL-210": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too technical for an undergraduate interview."
+  },
+  "VAL-166": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Declining businesses come up in restructuring."
   },
   "VAL-90": {
     "tiers": {
       "Investment Banking": "sometimes",
       "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A follow-up on the exit multiple approach."
-  },
-  "VAL-211": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "An advanced value driver topic for banking, PE and research."
-  },
-  "VAL-51": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Common equity bridge question in banking; less so in PE."
-  },
-  "VAL-13": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Common dilution question in banking; PE and research rarely press it."
-  },
-  "VAL-167": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A modeling nuance for banking and research."
-  },
-  "VAL-168": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "An RSU dilution detail asked in technical rounds."
-  },
-  "VAL-91": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Convertibles dilution follow-up, including for public-market investors."
-  },
-  "VAL-169": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A convertible math check for banking and research."
-  },
-  "VAL-212": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A convertible detail for technical banks and research."
-  },
-  "VAL-170": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A dilution detail for banking, take-privates and research."
-  },
-  "VAL-213": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Lease treatment is fair game across deal and research roles."
-  },
-  "VAL-92": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A quick conceptual question on taxes and value."
-  },
-  "VAL-93": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A follow-up on tax assets in a DCF."
-  },
-  "VAL-214": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A bridge detail asked at technical firms."
-  },
-  "VAL-136": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A dilution detail similar to options, also for public investors."
-  },
-  "VAL-171": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A technical DCF input question across valuation roles."
-  },
-  "VAL-137": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A basic share count question."
-  },
-  "VAL-14": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A common DCF limits question in banking and research interviews."
-  },
-  "VAL-94": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A classic question in FIG and technical interviews."
-  },
-  "VAL-52": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A basic alternative intrinsic method."
-  },
-  "VAL-95": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A quick Gordon growth calculation fair game in most roles."
-  },
-  "VAL-96": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Occasional question for growth sectors and public investors."
-  },
-  "VAL-172": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A venture valuation topic, fair game in banking and growth PE."
+    "why": "Exit multiple source and circularity; deeper follow-up."
+  },
+  "VAL-211": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "VAL-167": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A modeling detail (circular share count); rarely asked."
+  },
+  "VAL-213": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Lease treatment in a DCF; occasional for IB and RX."
+  },
+  "VAL-92": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Tax-rate change through DCF; judgment drill."
+  },
+  "VAL-93": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "NOLs are a real source of value in restructurings."
+  },
+  "VAL-171": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "VAL-137": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Basic vs diluted shares is covered in Enterprise Value."
+  },
+  "VAL-14": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "When a DCF is the wrong tool is a common follow-up."
+  },
+  "VAL-94": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Why banks need a different approach; occasional (IND-123 overlaps)."
+  },
+  "VAL-95": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A Gordon growth calculation; the terminal value drill covers the formula."
+  },
+  "VAL-96": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Startup valuation; occasional judgment question."
+  },
+  "VAL-172": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "The VC method is venture territory, outside these six roles."
   },
   "VAL-173": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A DDM versus DCF contrast fair game across roles."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "VAL-215": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A theory question for FIG banking and research."
-  },
-  "VAL-174": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A FIG valuation question for banking and research."
+    "why": "Too technical for an undergraduate interview."
   },
   "VAL-216": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A bank valuation model for FIG banking and research."
+    "why": "Residual income models are textbook material for financials; rarely asked."
   },
   "VAL-138": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A follow-up on DDM limits, fair game across roles."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "VAL-217": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A sector-specific question for healthcare coverage."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "VAL-175": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "always",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Central to restructuring valuation work."
+    "why": "Why a DCF breaks down in distress is core restructuring material."
   },
   "VAL-139": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A dividend model detail for FIG banking and research."
+    "why": "Multi-stage DDMs are a textbook detail."
   },
   "VAL-176": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Sustainable growth (ROE x retention) is a textbook detail."
+  },
+  "VAL-15": {
+    "tiers": {
+      "Investment Banking": "always",
+      "Private Equity": "always",
+      "Restructuring": "always",
+      "Hedge Fund / Equity Research": "always",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Walking through comps is expected in nearly every IB interview."
+  },
+  "VAL-16": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "usually",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A dividend growth detail for FIG banking and research."
-  },
-  "VAL-140": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Where DDM fits, relevant to research on dividend payers."
-  },
-  "VAL-15": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A frequent comps question, but not asked in nearly every interview."
-  },
-  "VAL-16": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "The standard follow-up on building comps."
+    "why": "Choosing a peer group is a standard comps follow-up."
   },
   "VAL-32": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A common pros and cons question on comps."
+    "why": "Pros and cons of trading comps is a standard follow-up."
   },
   "VAL-33": {
     "tiers": {
       "Investment Banking": "usually",
       "Private Equity": "usually",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "always",
+      "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "A popular judgment question on multiples."
+    "why": "Why peers trade differently: core stock-pitch reasoning."
   },
   "VAL-53": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A quick statistical follow-up on comps."
+    "why": "Median vs mean in a comps set; occasional."
   },
   "VAL-97": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A judgment follow-up on comps."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "VAL-54": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Investment Banking": "usually",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Common in research interviews; peripheral for FP&A."
+    "why": "Trailing vs forward multiples; IB and research ask it."
   },
   "VAL-55": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A basic comps mechanics question."
+    "why": "LTM calc; occasional comps drill."
   },
   "VAL-98": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A technical comps detail in banking, PE and restructuring."
+    "why": "Calendarization; occasional."
   },
   "VAL-99": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A deeper comps follow-up on normalizing peer financials."
+    "why": "Scrubbing comps for one-time items; occasional."
   },
   "VAL-218": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A comps scenario fair game across valuation roles."
+    "why": "A comps detail too narrow to come up."
   },
   "VAL-100": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A quick comps math check across valuation roles."
-  },
-  "VAL-141": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A basic comps concept question across valuation roles."
-  },
-  "VAL-142": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Investment Banking": "usually",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A conceptual follow-up on control value."
+    "why": "A comps-to-share-price calculation drill; good prep."
+  },
+  "VAL-141": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Covered by walking through comps."
   },
   "VAL-115": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A judgment question on outliers in comps."
-  },
-  "VAL-101": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Common in research interviews; fair game on equity desks."
+    "why": "Handling an outlier comp; occasional."
   },
   "VAL-219": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A cross-border comps detail for banking and research."
-  },
-  "VAL-177": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A size and multiples question for deal and research roles."
-  },
-  "VAL-143": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A light question on data sources."
-  },
-  "VAL-220": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A regression technique for banking and research."
-  },
-  "VAL-102": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A basic comps mechanics question."
-  },
-  "VAL-56": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "An intuitive question on relative valuation."
-  },
-  "VAL-17": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Standard banking method question; fair game for investors and FP&A."
-  },
-  "VAL-18": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Classic precedents follow-up in banking; fair game elsewhere."
-  },
-  "VAL-103": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A pros and cons follow-up on precedents, fair game in FP&A."
-  },
-  "VAL-104": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A follow-up on selecting deals."
-  },
-  "VAL-105": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A deeper precedents follow-up."
+    "why": "Too narrow for an undergraduate interview."
   },
-  "VAL-57": {
+  "VAL-177": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Classic buyer type question in banking and PE."
+    "why": "Covered by why companies trade at different multiples."
+  },
+  "VAL-143": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Data sources for comps; not asked on its own."
+  },
+  "VAL-220": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "VAL-102": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "EV for each comp is covered in Enterprise Value."
+  },
+  "VAL-17": {
+    "tiers": {
+      "Investment Banking": "always",
+      "Private Equity": "usually",
+      "Restructuring": "always",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Precedents walk-through pairs with comps; core IB."
+  },
+  "VAL-103": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Pros and cons of precedents; an IB follow-up."
+  },
+  "VAL-104": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Covered by walking through precedents."
+  },
+  "VAL-105": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Covered by walking through precedents."
   },
   "VAL-178": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A quick control premium calculation."
-  },
-  "VAL-144": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A premium measurement detail in banking and take-privates."
-  },
-  "VAL-179": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A deal selection detail in banking, PE and restructuring."
-  },
-  "VAL-221": {
-    "tiers": {
-      "Investment Banking": "sometimes",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A deeper M&A follow-up."
+    "why": "Calculating a control premium; occasional (MA-29 overlaps)."
+  },
+  "VAL-144": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Covered by the control premium question."
+  },
+  "VAL-179": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A detail of screening deals, not asked on its own."
+  },
+  "VAL-221": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too narrow for an undergraduate interview."
   },
   "VAL-145": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A light question on deal data."
+    "why": "Data sources for precedents; not asked on its own."
   },
   "VAL-180": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A follow-up on precedents limitations."
+    "why": "Covered by the pros and cons of precedents."
   },
   "VAL-181": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A precedents detail in banking, PE and restructuring."
+    "why": "A detail of precedents, not asked on its own."
   },
   "VAL-58": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A banking analysis occasionally asked."
+    "why": "A banking deliverable rarely asked about on its own."
   },
   "VAL-182": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A judgment follow-up on deal timing."
+    "why": "A detail of precedents, not asked on its own."
   },
   "VAL-222": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "An unusual-deal scenario for banking, PE and restructuring."
+    "why": "Too narrow for an undergraduate interview."
   },
   "VAL-19": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Private Equity": "usually",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A common contrast between the two relative methods."
+    "why": "Trading vs transaction comps is a standard relative valuation question."
   },
   "VAL-223": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A synergies follow-up for banking and PE."
+    "why": "Too narrow for an undergraduate interview."
   },
   "VAL-183": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "sometimes",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Distressed deal sets matter in banking, PE and restructuring."
+    "why": "Distressed sales in a precedents set matter in restructuring."
   },
   "VAL-106": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A basic transaction value question."
-  },
-  "VAL-224": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A deal-set scenario for banking and PE."
+    "why": "Transaction EV is covered in Enterprise Value and M&A."
   },
-  "VAL-225": {
+  "VAL-224": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A market-cycle judgment question for banking, PE and research."
+    "why": "Too narrow for an undergraduate interview."
+  },
+  "VAL-225": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A counterintuitive edge case; rarely asked."
   },
   "VAL-20": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "always",
+      "Private Equity": "always",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "always",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Core multiples question for banking and buy-side; S&T focuses on P/E itself."
+    "why": "EV/EBITDA vs P/E is a classic IB technical."
   },
   "VAL-21": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Private Equity": "usually",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A common question on matching multiples."
-  },
-  "VAL-107": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A follow-up testing numerator and denominator logic."
+    "why": "Matching numerator and denominator is a standard multiples question."
   },
   "VAL-34": {
     "tiers": {
       "Investment Banking": "usually",
       "Private Equity": "sometimes",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Common for unprofitable companies in banking and restructuring."
+    "why": "When to use a revenue multiple comes up often."
   },
   "VAL-59": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "A standard research multiple; fair game in banking and markets."
+    "why": "Research uses the PEG ratio; occasional in S&T."
   },
   "VAL-184": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "usually",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A classic PEG comparison in research; fair game elsewhere."
+    "why": "A PEG calculation; the PEG question covers it."
   },
   "VAL-60": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Useful for financials; fair game across roles, including equity desks."
+    "why": "P/B for banks/insurers; sector follow-up."
   },
   "VAL-108": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Three research sources ask it; fair game in banking."
+    "why": "EV/EBIT vs EV/EBITDA; multiples nuance."
   },
   "VAL-109": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A common question on P/E limitations."
+    "why": "P/E weaknesses; research asks it."
   },
   "VAL-185": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "usually",
       "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "Leverage and multiples is fair game, including on equity desks."
+    "why": "Same operations, different leverage: how multiples compare; IB and research ask it."
   },
   "VAL-226": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "A buyback P/E question for banking, research and S&T."
+    "why": "Debt-funded buybacks and P/E; occasional."
   },
   "VAL-146": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A sector knowledge question."
+    "why": "Industry-specific multiples; sector awareness."
   },
   "VAL-227": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "EBITDAR comes up in lease-heavy sectors and restructurings."
-  },
-  "VAL-186": {
-    "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A book value follow-up for banking and research."
+    "why": "EV/EBITDAR for lease-heavy sectors; occasional."
   },
   "VAL-147": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "usually"
     },
-    "why": "Core P/E question for research and S&T interviews."
+    "why": "What a high P/E means; asked in research and S&T."
   },
   "VAL-228": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A bank valuation link for FIG banking and research."
-  },
-  "VAL-110": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A classic FIG valuation question."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "VAL-187": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Core in research; fair game in banking, PE and RX."
-  },
-  "VAL-148": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "An intuitive industry multiples question across roles."
+    "why": "What drives an EV/EBITDA multiple; research asks it."
   },
   "VAL-229": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "An SBC adjustment question for banking, PE and research."
+    "why": "An SBC consistency detail; the SBC-in-FCF question is the better drill."
   },
   "VAL-188": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A revenue multiple follow-up across deal and research roles."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "VAL-149": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A practical comps question."
-  },
-  "VAL-111": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "SaaS multiples come up in tech coverage and software buyouts."
+    "why": "Covered by the negative-earnings question (mark it not meaningful)."
+  },
+  "VAL-111": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Valuing software on revenue multiples; research asks it."
   },
   "VAL-1": {
     "tiers": {
@@ -1790,240 +1548,97 @@
       "Corporate FP&A": "usually",
       "Sales & Trading": "usually"
     },
-    "why": "The opening valuation question in banking, buy-side and markets interviews."
-  },
-  "VAL-2": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Natural follow-up to the main methods question, mostly in banking."
+    "why": "The opening valuation question in almost any technical interview, for every role."
   },
   "VAL-22": {
     "tiers": {
-      "Investment Banking": "usually",
+      "Investment Banking": "always",
       "Private Equity": "usually",
-      "Restructuring": "usually",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A classic follow-up on the football field."
+    "why": "Which method gives highest value; classic football-field question."
   },
   "VAL-61": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
+      "Investment Banking": "always",
+      "Private Equity": "always",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "always",
       "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A common judgment question across valuation roles."
+    "why": "DCF vs comps judgment asked in most IB rounds."
   },
   "VAL-23": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "usually",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A common pros and cons question on DCF."
+    "why": "The usual follow-up to the DCF walk-through for IB, PE and research."
   },
   "VAL-35": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A banking output question."
-  },
-  "VAL-62": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A quick conceptual check on DCF output."
+    "why": "Bankers present valuations on a football field; mostly an IB question."
   },
   "VAL-63": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "usually",
+      "Hedge Fund / Equity Research": "always",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A classic research question on market views."
+    "why": "Intrinsic vs market price is the heart of investing."
   },
   "VAL-64": {
     "tiers": {
-      "Investment Banking": "usually",
+      "Investment Banking": "sometimes",
       "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A common private company question in banking and PE."
+    "why": "Common for IB and PE, which value private targets all the time."
   },
   "VAL-65": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "usually",
-      "Restructuring": "sometimes",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A diligence question asked in private equity."
+    "why": "PE diligence normalizes private-company financials (owner pay, one-offs)."
   },
   "VAL-189": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A private valuation detail for banking and PE."
+    "why": "Valuation-specialist territory (DLOM); not a front-office interview question."
   },
   "VAL-116": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Common in research; fair game in banking, PE and restructuring."
-  },
-  "VAL-117": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A restructuring staple; fair game for PE and distressed investors."
-  },
-  "VAL-150": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "LBO floor valuation is common in banking and PE."
-  },
-  "VAL-118": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A basic framing question on relative valuation."
-  },
-  "VAL-36": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A judgment question on valuation sensitivity across roles."
-  },
-  "VAL-66": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Common in banking, restructuring and research interviews."
-  },
-  "VAL-190": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A judgment question on cyclicals."
-  },
-  "VAL-151": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A sector valuation question in banking, PE and research."
-  },
-  "VAL-191": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A private company discount rate detail for banking and PE."
-  },
-  "VAL-119": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A control concept fair game in deal roles and restructuring."
-  },
-  "VAL-152": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A judgment question on choosing methods by company type."
-  },
-  "VAL-192": {
     "tiers": {
       "Investment Banking": "sometimes",
       "Private Equity": "never",
@@ -2032,18 +1647,117 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A reverse DCF technique for research and technical banks."
+    "why": "Sum-of-the-parts; occasional conglomerate question."
   },
-  "VAL-3": {
+  "VAL-117": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Liquidation value is core to restructuring; a rarer IB follow-up."
+  },
+  "VAL-150": {
     "tiers": {
       "Investment Banking": "usually",
       "Private Equity": "usually",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "IB and PE both use the LBO as a floor valuation; a standard methods follow-up."
+  },
+  "VAL-118": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Covered by the methods question; not asked on its own."
+  },
+  "VAL-66": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "sometimes",
       "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A common curveball: what to do when earnings multiples break."
+  },
+  "VAL-190": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Cyclical company valuation; judgment question."
+  },
+  "VAL-151": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Asset-heavy and NAV valuation comes up occasionally in restructuring."
+  },
+  "VAL-191": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Size and specific-risk premiums are valuation-specialist material."
+  },
+  "VAL-119": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Minority vs control value: an occasional IB/PE follow-up on premiums."
+  },
+  "VAL-192": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A buy-side tool; occasional in research interviews."
+  },
+  "VAL-3": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "usually",
       "Sales & Trading": "sometimes"
     },
-    "why": "A basic definition asked across roles."
+    "why": "The definition every valuation answer rests on; asked across roles."
   },
   "VAL-4": {
     "tiers": {
@@ -2052,339 +1766,306 @@
       "Restructuring": "always",
       "Hedge Fund / Equity Research": "always",
       "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "The core DCF input; asked in nearly every front-office valuation round."
+    "why": "Building unlevered FCF is expected in nearly every IB, PE, RX and research interview."
   },
   "VAL-24": {
     "tiers": {
-      "Investment Banking": "usually",
+      "Investment Banking": "always",
       "Private Equity": "always",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Key follow-up to unlevered FCF; levered FCF matters most in PE."
-  },
-  "VAL-67": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
       "Restructuring": "usually",
       "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "A frequent follow-up on levered FCF."
+    "why": "PE asks it constantly (levered FCF drives debt paydown); standard elsewhere."
+  },
+  "VAL-67": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "usually",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "The calculation behind the levered-vs-unlevered answer."
   },
   "VAL-25": {
     "tiers": {
       "Investment Banking": "usually",
       "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Common unlevered FCF logic check in banking and PE."
+    "why": "A common follow-up when walking from EBIT to unlevered FCF."
   },
   "VAL-112": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A technical unlevered FCF follow-up across valuation roles."
-  },
-  "VAL-37": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A basic follow-up on non-cash charges."
-  },
-  "VAL-68": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A conceptual working capital question."
-  },
-  "VAL-69": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A quick FCF calculation."
-  },
-  "VAL-113": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A debated SBC point in research and technical banking rounds."
-  },
-  "VAL-153": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Normalizing one-off items is fair game, including in FP&A."
-  },
-  "VAL-154": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Acquisition spend in FCF is debated for serial acquirers."
-  },
-  "VAL-193": {
-    "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A narrow unlevered FCF point, fair game in banking."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
-  "VAL-120": {
+  "VAL-37": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Basic and covered in Accounting; not worth a separate valuation drill."
+  },
+  "VAL-68": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Working capital and cash is covered in Accounting; not worth a separate valuation drill."
+  },
+  "VAL-69": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "A short calculation drill on the UFCF build; good prep for IB and PE."
+  },
+  "VAL-113": {
     "tiers": {
       "Investment Banking": "sometimes",
       "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A basic conceptual FCF question."
+    "why": "Research analysts debate SBC treatment; occasional for IB and PE."
+  },
+  "VAL-153": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "VAL-154": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Why acquisitions sit outside FCF; occasional."
+  },
+  "VAL-193": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too narrow to come up on its own."
   },
   "VAL-121": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A judgment question on negative FCF."
+    "why": "Occasional in research and FP&A: growth investment vs a weak business."
   },
   "VAL-70": {
     "tiers": {
       "Investment Banking": "usually",
       "Private Equity": "usually",
       "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A common question contrasting EBITDA and cash flow."
+    "why": "EBITDA vs FCF comes up across roles, and FP&A lives on the difference."
   },
   "VAL-155": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A cash tax point fair game in deal, research and FP&A roles."
+    "why": "Covered by Accounting deferred-tax questions; rare in a valuation interview."
   },
   "VAL-156": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
+      "Investment Banking": "never",
+      "Private Equity": "usually",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "Common in research; fair game in deal roles."
+    "why": "PE and research care about maintenance vs growth capex for cash conversion."
   },
   "VAL-122": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A basic accounting link question."
-  },
-  "VAL-194": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Pension claims matter in deal, research and RX work."
+    "why": "Basic and covered in Accounting; not asked on its own in valuation."
+  },
+  "VAL-194": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Pension liabilities matter in restructurings; rare elsewhere."
   },
   "VAL-157": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A quick working capital intuition question."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "VAL-123": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "A common research metric; fair game in deal roles and S&T."
+    "why": "Research and investing use FCF yield; occasional in S&T."
   },
   "VAL-124": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "usually",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "A key FP&A metric; fair game in deal and research roles."
+    "why": "FCF conversion; PE screening metric."
   },
   "VAL-38": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
     },
-    "why": "A basic growth metric question."
-  },
-  "VAL-5": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Asked via LBO questions in banking and PE, and for FP&A investment decisions."
+    "why": "Lowered: CAGR drill worth practicing."
   },
   "VAL-26": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "sometimes",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A basic returns concept that is fair game in most roles."
+    "why": "FP&A works with both CAGR (VAL-38) and project IRR (VAL-40, VAL-231); CAGR vs IRR is good extra practice and VAL-26 is its only home (LBO has no CAGR-vs-IRR question)."
   },
   "VAL-71": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A quick CAGR math check."
+    "why": "Duplicate of BT-59 (CAGR arithmetic); rated in Brainteasers."
   },
   "VAL-72": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Quick IRR math; a PE staple and fair game elsewhere."
-  },
-  "VAL-73": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A returns concept check; fair game in deal roles and FP&A."
+    "why": "Duplicate of BT-25 (3x over 5 years); rated in Brainteasers."
   },
   "VAL-195": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A sponsor returns question, fair game for banking candidates."
+    "why": "Duplicate of LBO-74 (dividend recap and IRR/MoM); rated in LBO."
   },
   "VAL-74": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Quick IRR mental math, most common in PE."
-  },
-  "VAL-39": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A PE staple on returns; fair game in banking and restructuring."
+    "why": "Duplicate of LBO-14 and BT-82 (doubling IRR); rated there."
+  },
+  "VAL-39": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Duplicate of LBO-24 (IRR vs MoM); rated in LBO."
   },
   "VAL-196": {
     "tiers": {
@@ -2392,32 +2073,32 @@
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A capital budgeting pitfall fair game in FP&A."
+    "why": "Corporate-finance theory; not a front-office interview question."
   },
   "VAL-158": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A returns judgment question fair game in most roles."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "VAL-125": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "CAGR limits are fair game in research and FP&A."
+    "why": "Covered by the CAGR-vs-IRR question."
   },
   "VAL-197": {
     "tiers": {
@@ -2428,51 +2109,51 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Too academic for these interviews."
+    "why": "Performance-measurement theory; not asked."
   },
   "VAL-40": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "usually",
       "Sales & Trading": "never"
     },
-    "why": "Capital budgeting concept for FP&A; fair game in deal roles."
+    "why": "FP&A approves projects on NPV and IRR; other roles get this inside the DCF answer."
   },
   "VAL-126": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A PE returns question, fair game for banking candidates."
+    "why": "Duplicate of LBO-12 (IRR in private equity); rated in LBO."
   },
   "VAL-114": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A sponsor returns question, fair game for banking candidates."
+    "why": "Duplicate of LBO-47 and LBO-145 (timing vs IRR and MoM); rated in LBO."
   },
   "VAL-159": {
     "tiers": {
       "Investment Banking": "never",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "An IRR math check mainly for PE candidates."
+    "why": "A puzzle rather than an interview question."
   },
   "VAL-198": {
     "tiers": {
@@ -2480,32 +2161,32 @@
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A capital budgeting concept fair game in FP&A."
+    "why": "MIRR is textbook corporate finance; rarely asked of undergraduates."
   },
   "VAL-127": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "CAGR checks in models are fair game in most roles."
+    "why": "Covered by the CAGR question; not asked on its own."
   },
   "VAL-160": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Growth math fair game in banking, research, FP&A and S&T."
+    "why": "A compounding-vs-averaging puzzle; Brainteasers covers this kind of math."
   },
   "VAL-128": {
     "tiers": {
@@ -2516,61 +2197,61 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Too theoretical for these interviews."
+    "why": "Trivial and not asked on its own."
   },
   "VAL-230": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Private Equity": "usually",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "The DCF twist on the classic depreciation question; common in IB."
+    "why": "The classic \"change one line, what happens to the DCF\" question."
   },
   "VAL-231": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "always",
+      "Sales & Trading": "never"
+    },
+    "why": "Raised: approving projects with NPV/IRR/payback is FP&A work."
+  },
+  "VAL-232": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "VAL-233": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Valuing a distressed company with negative EBITDA is restructuring core."
+  },
+  "VAL-234": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "usually",
       "Sales & Trading": "never"
     },
-    "why": "Core capital budgeting for FP&A; occasionally asked in deal roles."
-  },
-  "VAL-232": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A quick IB judgment question on what really drives value."
-  },
-  "VAL-233": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "always",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Core restructuring valuation; distressed investors ask it too."
-  },
-  "VAL-234": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A conceptual WACC follow-up that tests real understanding."
+    "why": "What the discount rate represents conceptually; IB and FP&A ask it."
   }
 }

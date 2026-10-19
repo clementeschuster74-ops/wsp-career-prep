@@ -1,8 +1,8 @@
 # WSP Interview Prep (Wall Street Prep Select)
 
 Investment banking interview prep: a role-based question bank with AI-scored drills, AI study
-sessions, mock interviews, a Progress dashboard, and embedded Resume Builder, Networking and Coach.
-Desktop and mobile.
+sessions, mock interviews, a Home dashboard (path to ready, streak, level, achievements), and
+embedded Resume Builder, Networking and Coach. Desktop and mobile.
 
 Built with ChatGPT/Codex earlier; names like Keychain account `codex-wsp-html` are leftovers, not
 instructions. The parent folder's `PRODUCT.md`/`DESIGN.md` describe another product: ignore them.
@@ -17,8 +17,10 @@ instructions. The parent folder's `PRODUCT.md`/`DESIGN.md` describe another prod
 ## Layout
 
 - `src/`: the app (Vite, React 19, TypeScript, Tailwind v4; `@/` = `src/`). Questions in
-  `src/data/questions/` (2,104, locked); progress in `localStorage` (`src/data/progress.ts`).
-- `server/`: AI prompts and calls; `api/` wraps them as HTTP. Keys stay server-side.
+  `src/data/questions/` (1,852, locked); progress in `localStorage` (`src/data/progress.ts`).
+- `server/`: AI prompts and calls; `api/` wraps them as HTTP. Keys stay server-side. Every AI turn
+  carries the student model (`src/data/learner.ts`, added by `src/lib/withLearner.ts`): bands and
+  counts, never scores; it tailors replies and never changes scoring.
 - `resume-builder/` (frontend + gateway `server.py`), `coach/` (frozen bundle `index.html`, adapted
   only via `embedded.js`/`embedded.css`), `runtime/` (Resume and Coach engines).
 - `runtime/` is built by `scripts/package-runtime.mjs` from pinned upstream + `scripts/*.patch`;
@@ -33,8 +35,8 @@ instructions. The parent folder's `PRODUCT.md`/`DESIGN.md` describe another prod
 - Workspace: `Start WSP Workspace.command` (needs `uv`, node 22, npm).
 - Gateway tests: `python3 -m unittest discover -s resume-builder -p 'test_*.py'`.
 - Browser checks (`*/check-*.mjs`): set `WSP_WORKSPACE_ORIGIN` to a running workspace.
-- Keys in `.env`: `DEEPSEEK_API_KEY` (all app AI), `OPENAI_API_KEY` (GPT-Live voice only),
-  `ELEVENLABS_*` (spoken audio). Never Anthropic keys.
+- Keys in `.env`: `DEEPSEEK_API_KEY` (all app AI), `OPENAI_API_KEY` (voice: GPT-Live, spoken
+  lines, dictation; gateway only). Never Anthropic keys.
 - Re-run `npm run build:coach` when questions change.
 
 ## How to work
@@ -61,6 +63,8 @@ instructions. The parent folder's `PRODUCT.md`/`DESIGN.md` describe another prod
 
 - Never change question content, IDs or classifications. Never invent metrics, questions or progress.
 - Keep study states stable: Mastered, Starred, Weak; Flag reports a problem.
+- Results are bands (Shaky, Almost There, Nailed It), never numbers; a mock's average is the one
+  exception. Always write "Wall Street Prep" in full in visible text, never "WSP".
 - No keys or credentials in browser code, tracked files or logs. `.env`, `.private/` stay local.
 - Never commit Red Book / Blue Book PDFs or send their text to an outside service.
 - Verify in the running app before calling something done; say what was and wasn't checked. Run

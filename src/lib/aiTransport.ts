@@ -1,4 +1,12 @@
+import { track } from './analytics'
 import { ownerFetch } from './ownerFetch'
+
+// Which AI mode each call is, for the owner's usage counts.
+const MODES: Record<string, string> = {
+  '/api/session': 'study',
+  '/api/drill': 'coach',
+  '/api/interview': 'mock',
+}
 import { loadedQuestions, type Question, type QuestionInfo } from '@/data/questionMeta'
 
 // Preserve each route's existing deadline and null fallback; validation happens before any caller
@@ -24,7 +32,10 @@ export async function aiPost<T>(
     })
     if (!response.ok || abort.signal.aborted) return null
     const reply: unknown = await response.json()
-    return !abort.signal.aborted && valid(reply) ? (reply as T) : null
+    if (abort.signal.aborted || !valid(reply)) return null
+    // An answered turn counts once (the mode, never the text); a failed or cancelled one doesn't.
+    if (MODES[path]) track({ name: 'ai', detail: MODES[path] })
+    return reply as T
   } catch {
     return null
   } finally {

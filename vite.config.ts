@@ -79,15 +79,7 @@ type ProxyReqHandler = (
 export default defineConfig(({ mode }) => {
   // Server-only secrets from .env (not exposed to the browser, which only sees VITE_ vars).
   const env = loadEnv(mode, process.cwd(), '')
-  for (const key of [
-    'DEEPSEEK_API_KEY',
-    'DRILL_MODEL',
-    'ELEVENLABS_API_KEY',
-    'ELEVENLABS_VOICE_ID',
-    'ELEVENLABS_MODEL',
-    'AI_DISABLED',
-    'AI_MAX_INFLIGHT',
-  ]) {
+  for (const key of ['DEEPSEEK_API_KEY', 'DRILL_MODEL', 'AI_DISABLED', 'AI_MAX_INFLIGHT']) {
     if (env[key] && !process.env[key]) process.env[key] = env[key]
   }
   return {

@@ -14,9 +14,7 @@ const stored = () => JSON.parse(localStorage.getItem('question-progress') ?? '{}
 test.each(ROLES)('demo progress for %s shows every Report Card state', (role) => {
   loadDemoProgress(role)
   const p = stored()
-  const [first, second, third, fourth] = reportCard(role, 'focused', p.drills).topics.filter(
-    (t) => t.graded,
-  )
+  const [first, second, third, fourth] = reportCard(role, p.drills).topics
   expect(first.done).toBe(true)
   expect(second.level).toBe('Associate')
   expect(second.toGoal.more).toBeGreaterThan(0)

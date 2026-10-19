@@ -6,9 +6,9 @@
       "Restructuring": "always",
       "Hedge Fund / Equity Research": "always",
       "Corporate FP&A": "always",
-      "Sales & Trading": "usually"
+      "Sales & Trading": "always"
     },
-    "why": "The opening accounting question in every role."
+    "why": "The opening accounting question in every banking interview."
   },
   "ACC-21": {
     "tiers": {
@@ -17,361 +17,328 @@
       "Restructuring": "always",
       "Hedge Fund / Equity Research": "always",
       "Corporate FP&A": "always",
-      "Sales & Trading": "usually"
+      "Sales & Trading": "always"
     },
-    "why": "Linking the statements is asked alongside the walk-through every time."
+    "why": "Asked with the walk-through every time."
   },
   "ACC-72": {
     "tiers": {
-      "Investment Banking": "usually",
+      "Investment Banking": "always",
       "Private Equity": "usually",
-      "Restructuring": "usually",
+      "Restructuring": "sometimes",
       "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "usually"
     },
-    "why": "A popular judgment question; most pick cash flow."
+    "why": "Popular Red Book judgment question; most pick cash flow."
   },
   "ACC-73": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "The standard follow-up to the one-statement question in banking."
+    "why": "Standard follow-up to the one-statement question."
   },
   "ACC-36": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "Basic income statement fluency, often a warm-up."
+    "why": "Income statement line items are what FP&A forecasts."
   },
   "ACC-37": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "usually",
+      "Private Equity": "never",
       "Restructuring": "usually",
       "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "usually"
     },
-    "why": "Cash flow sections are a standard early accounting question."
+    "why": "Cash flow structure; common early question."
   },
   "ACC-116": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A conceptual follow-up on the indirect method."
+    "why": "Why CFS starts with net income; linkage follow-up."
   },
   "ACC-38": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "usually"
     },
-    "why": "Balance sheet basics come up as a common warm-up."
+    "why": "Balance sheet basics; frequent warm-up."
   },
   "ACC-139": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "Fair game but rarely the focus."
+    "why": "Direct cash flow method used in treasury forecasting."
   },
   "ACC-74": {
     "tiers": {
       "Investment Banking": "usually",
       "Private Equity": "usually",
       "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A standard flow-through variant, key for leverage-focused roles."
+    "why": "Common $10 walk-through variant after depreciation."
   },
   "ACC-2": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
+      "Investment Banking": "always",
+      "Private Equity": "always",
+      "Restructuring": "always",
+      "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "usually"
     },
-    "why": "A classic walk-through in banking, investing and restructuring interviews."
-  },
-  "ACC-22": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Profit versus cash is a classic conceptual question."
+    "why": "Raising debt on the statements mirrors LBO financing."
   },
   "ACC-75": {
     "tiers": {
       "Investment Banking": "usually",
       "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
     },
-    "why": "Mirror of the cash burn question, most often asked in banking."
+    "why": "Frequent profit-versus-cash follow-up."
   },
   "ACC-117": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A basic conceptual point, rarely asked on its own."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-76": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
+      "Investment Banking": "always",
+      "Private Equity": "always",
       "Restructuring": "usually",
       "Hedge Fund / Equity Research": "always",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
+      "Corporate FP&A": "always",
+      "Sales & Trading": "never"
     },
-    "why": "Free cash flow is a staple for equity investors and common elsewhere."
+    "why": "CFO vs FCF; PE lives on free cash flow."
   },
   "ACC-188": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A trickier conceptual test at technical firms."
-  },
-  "ACC-140": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Timing of cash versus expense matters for budgeting."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-3": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "usually",
+      "Corporate FP&A": "always",
       "Sales & Trading": "sometimes"
     },
-    "why": "Accrual accounting is a common conceptual opener."
+    "why": "Accruals vs cash is core FP&A close work; covers credit-sale wording."
   },
   "ACC-39": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "Revenue recognition is the usual follow-up to accrual accounting."
+    "why": "Revenue recognition basics precede red-flag follow-ups."
   },
   "ACC-40": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "Matching pairs with accrual and depreciation questions, mostly in banking and FP&A."
+    "why": "Matching principle drives accrual decisions in budgets."
   },
   "ACC-77": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "usually",
+      "Corporate FP&A": "always",
       "Sales & Trading": "never"
     },
-    "why": "Capitalize versus expense drives EBITDA quality, deals and budgeting."
+    "why": "Promoted: capex vs opex is a constant budgeting call."
   },
   "ACC-141": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A deeper conceptual question on R&D treatment."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-78": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "A deferred revenue walk-through asked at technical firms."
+    "why": "Deferred revenue numeric drill worth practicing."
   },
   "ACC-41": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "usually",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "always",
       "Sales & Trading": "never"
     },
-    "why": "Accruals and prepaids are daily FP&A concepts."
+    "why": "Accruals and prepaids are month-end close basics."
   },
   "ACC-142": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "usually",
       "Sales & Trading": "never"
     },
-    "why": "An accrual walk-through asked as a deeper follow-up."
+    "why": "Accrued bonus is the textbook accrual walk-through."
   },
   "ACC-143": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "A prepaid walk-through asked as a deeper follow-up."
+    "why": "Prepaid rent walk-through: prepaid expense drill."
   },
   "ACC-189": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "Relevant for industrials coverage and project businesses."
+    "why": "Long-term contract revenue timing."
   },
   "ACC-190": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Spotting aggressive revenue is core to public equity research."
+    "why": "Revenue recognition red flags are core short-thesis material."
   },
   "ACC-191": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "ASC 606 detail is mostly for analysts and controllers."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-144": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "An earnings quality follow-up on capitalization."
+    "why": "Capitalization incentives probe accounting judgment."
   },
   "ACC-192": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A deeper distortion test at technical firms."
-  },
-  "ACC-118": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A basic cash versus accrual illustration."
+    "why": "Improper capitalization drill (WorldCom-style) worth practicing."
   },
   "ACC-193": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Matters for marketplaces and agents; occasionally probed."
+    "why": "Gross vs net revenue affects comparability and growth."
   },
   "ACC-119": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A textbook principle that rarely comes up directly."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-4": {
     "tiers": {
@@ -380,308 +347,110 @@
       "Restructuring": "always",
       "Hedge Fund / Equity Research": "always",
       "Corporate FP&A": "always",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "usually"
     },
-    "why": "The classic three-statement depreciation test outside sales and trading."
+    "why": "The classic $10 depreciation walk-through; near-certain in banking."
   },
   "ACC-5": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "The standard follow-up to the depreciation walk-through."
-  },
-  "ACC-6": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "The standard follow-up to the depreciation walk-through, including in FP&A."
-  },
-  "ACC-79": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "usually",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "never"
-    },
-    "why": "Maintenance capex drives free cash flow for investors, lenders and planners."
-  },
-  "ACC-145": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A deeper follow-up on capex analysis."
-  },
-  "ACC-7": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Goodwill comes up constantly in M&A discussions."
-  },
-  "ACC-80": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A follow-up on goodwill versus other intangibles."
-  },
-  "ACC-81": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A goodwill follow-up, less common than the impairment question."
-  },
-  "ACC-146": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Depreciation methods are fair game but rarely central."
-  },
-  "ACC-82": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A gain on sale walk-through asked at technical firms."
-  },
-  "ACC-147": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Capex to depreciation signals reinvestment for equity analysts."
-  },
-  "ACC-194": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Bargain purchases are a niche M&A and distressed topic."
-  },
-  "ACC-195": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Useful life changes are an earnings quality lever."
-  },
-  "ACC-196": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Adjusted earnings debates come up in equity and deal work."
-  },
-  "ACC-148": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A conceptual question on intangible recognition."
-  },
-  "ACC-8": {
     "tiers": {
       "Investment Banking": "always",
       "Private Equity": "always",
       "Restructuring": "usually",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "always",
-      "Sales & Trading": "sometimes"
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "usually"
     },
-    "why": "Working capital is a staple in IB, PE and FP&A interviews."
+    "why": "Core non-cash add-back concept behind every walk-through."
   },
-  "ACC-9": {
+  "ACC-6": {
+    "tiers": {
+      "Investment Banking": "always",
+      "Private Equity": "usually",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "Capex plus depreciation walk; staple IB statement drill."
+  },
+  "ACC-79": {
     "tiers": {
       "Investment Banking": "usually",
       "Private Equity": "usually",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "The standard working capital cash flow question."
-  },
-  "ACC-83": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "Maintenance vs growth capex drives LBO free cash flow."
+  },
+  "ACC-145": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "A receivable walk-through asked at technical firms."
+    "why": "Estimating maintenance capex is a deeper PE follow-up."
   },
-  "ACC-23": {
+  "ACC-7": {
     "tiers": {
-      "Investment Banking": "usually",
+      "Investment Banking": "always",
       "Private Equity": "usually",
       "Restructuring": "sometimes",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "usually",
+      "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "Deferred revenue is a common conceptual question."
+    "why": "Goodwill creation is core for M&A-focused banking."
   },
-  "ACC-43": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "The mirror of the receivables question."
-  },
-  "ACC-44": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "never"
-    },
-    "why": "A simple inventory walk-through, asked about as often as the other walk-throughs."
-  },
-  "ACC-84": {
+  "ACC-80": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "An inventory sale walk-through asked at technical firms."
-  },
-  "ACC-85": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Inventory methods matter for margin analysis."
-  },
-  "ACC-197": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A deal-specific debt-like item question."
+    "why": "Goodwill vs intangibles; deeper goodwill follow-up."
   },
-  "ACC-198": {
+  "ACC-81": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "usually",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Goodwill impairment vs amortization; standard goodwill follow-up."
+  },
+  "ACC-146": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "A reserve walk-through asked as a deeper follow-up."
+    "why": "Depreciation method choice affects forecasts."
   },
-  "ACC-149": {
+  "ACC-82": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A modeling convention question on working capital."
+    "why": "Gain on sale walk-through; tricky drill."
   },
-  "ACC-150": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Stretched payables signal liquidity stress and earnings quality."
-  },
-  "ACC-120": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A conceptual comparison of two balance sheet items."
-  },
-  "ACC-199": {
+  "ACC-147": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
@@ -690,238 +459,392 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A niche inventory topic for equity analysts."
+    "why": "Capex/D&A ratio a quick investment-intensity check."
   },
-  "ACC-151": {
+  "ACC-194": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "ACC-195": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Useful-life extension is a known earnings lever."
+  },
+  "ACC-196": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Adjusted EPS excluding amortization is common sell-side practice."
+  },
+  "ACC-148": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "ACC-8": {
+    "tiers": {
+      "Investment Banking": "always",
+      "Private Equity": "always",
+      "Restructuring": "always",
+      "Hedge Fund / Equity Research": "always",
+      "Corporate FP&A": "always",
+      "Sales & Trading": "usually"
+    },
+    "why": "Working capital definition is core banking technicals."
+  },
+  "ACC-9": {
+    "tiers": {
+      "Investment Banking": "always",
+      "Private Equity": "always",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "always",
+      "Sales & Trading": "never"
+    },
+    "why": "Standard working capital to cash flow check."
+  },
+  "ACC-83": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "A payables walk-through asked as a follow-up."
+    "why": "Credit sale drill, practice for AR flows."
   },
-  "ACC-200": {
+  "ACC-23": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "always",
+      "Private Equity": "always",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "always",
+      "Corporate FP&A": "always",
+      "Sales & Trading": "sometimes"
+    },
+    "why": "Deferred revenue is a staple banking accounting question."
+  },
+  "ACC-43": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "Pairs with the receivables cash flow question."
+  },
+  "ACC-44": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "A seasonal working capital judgment question."
+    "why": "Inventory purchase walk-through is a standard drill."
   },
-  "ACC-201": {
+  "ACC-84": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "Inventory sold on credit; good multi-step drill."
+  },
+  "ACC-85": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "Cash flow manipulation is core to forensic equity analysis."
+    "why": "FIFO/LIFO effects on margins asked in ER."
+  },
+  "ACC-198": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "Bad debt reserve, common close topic."
+  },
+  "ACC-150": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "Payables stretching flags unsustainable cash flow."
+  },
+  "ACC-120": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "ACC-199": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "ACC-151": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "ACC-201": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "CFO manipulation via working capital is classic earnings quality."
   },
   "ACC-45": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Retained earnings basics, occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-10": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A common equity walk-through in banking."
+    "why": "Dividend walk-through is a common quick drill."
   },
   "ACC-11": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "always",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "usually"
     },
-    "why": "EPS is how public equities are quoted and compared."
+    "why": "ER models EPS; basic vs diluted expected."
   },
   "ACC-86": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Buybacks are a common walk-through for public company roles."
-  },
-  "ACC-111": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "Buyback accretion is a frequent equity analysis question."
+    "why": "Buyback walk-through is a common drill."
   },
   "ACC-46": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "Stock splits are a light conceptual question."
+    "why": "Stock splits matter for equity traders and pricing."
   },
   "ACC-152": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A light conceptual question on dividend types."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-87": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "usually",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "SBC walk-through comes up for tech-focused roles."
+    "why": "SBC walkthrough is a frequent IB statement drill."
   },
   "ACC-88": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "usually",
+      "Private Equity": "usually",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "usually",
+      "Hedge Fund / Equity Research": "always",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "SBC as a real cost is a staple equity debate."
+    "why": "SBC as real cost is a core buy-side debate."
   },
   "ACC-121": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Equity components are basic and occasionally asked."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-153": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Negative equity is a frequent restructuring and LBO topic."
+    "why": "Negative equity typical of distressed companies."
   },
   "ACC-47": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Equity issuance walk-through, usually paired with raising debt in banking."
+    "why": "Equity issuance drill; less common than debt."
   },
   "ACC-154": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A technical EPS detail."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-155": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "A technical EPS detail involving preferred stock."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-156": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "A dividend timing detail asked as a follow-up."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-202": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "AOCI is a niche topic, mostly for FIG coverage."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-203": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "An antidilution detail on EPS."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-157": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Capital return policy is a common public equity question."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-12": {
     "tiers": {
@@ -932,645 +855,546 @@
       "Corporate FP&A": "always",
       "Sales & Trading": "usually"
     },
-    "why": "EBITDA is the shared metric for valuation, credit and planning."
+    "why": "EBITDA definition and use is asked constantly in banking."
   },
   "ACC-24": {
     "tiers": {
       "Investment Banking": "usually",
       "Private Equity": "always",
       "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
+      "Hedge Fund / Equity Research": "always",
       "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "Standard EBITDA follow-up testing what it leaves out."
+    "why": "EBITDA vs cash flow is the core PE judgment question."
   },
   "ACC-13": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "always",
       "Sales & Trading": "sometimes"
     },
-    "why": "Basic margin definitions; FP&A lives on margin analysis."
+    "why": "Margin analysis is the bread and butter of variance reporting."
   },
   "ACC-158": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Common cost-structure follow-up to margin questions."
-  },
-  "ACC-25": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Normalizing earnings is routine in any company analysis."
-  },
-  "ACC-89": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Frequent follow-up to defining EBITDA."
-  },
-  "ACC-48": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Key for forecasting margins in PE, research and FP&A."
-  },
-  "ACC-204": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "usually",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Adjusted EBITDA scrutiny matters for buyers, lenders and investors."
-  },
-  "ACC-112": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "SBC addbacks are a live debate for equity investors and sponsors."
-  },
-  "ACC-159": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Classic test of separating one-time gains from core earnings."
-  },
-  "ACC-90": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Margin diagnosis question favored by research and FP&A."
-  },
-  "ACC-205": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Relevant for lease-heavy credits, especially in restructuring."
-  },
-  "ACC-122": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Technical nuance asked as a deeper follow-up."
-  },
-  "ACC-206": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "Quality of earnings adjustments are core to M&A and buyouts."
+    "why": "Margin drivers across peers, benchmarking judgment."
   },
-  "ACC-49": {
+  "ACC-25": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Occasional follow-up on comparing profitability."
-  },
-  "ACC-160": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Private Equity": "usually",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "usually",
       "Sales & Trading": "never"
     },
-    "why": "Useful for forecasting and earnings analysis."
+    "why": "Non-recurring adjustments are core to EBITDA diligence."
   },
-  "ACC-123": {
+  "ACC-89": {
     "tiers": {
       "Investment Banking": "sometimes",
       "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "EBIT vs EBITDA; occasional follow-up."
+  },
+  "ACC-48": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "Operating leverage explains margin flex in forecasts."
+  },
+  "ACC-204": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "usually",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "Spotting aggressive add-backs is a PE favorite."
+  },
+  "ACC-90": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "usually",
+      "Sales & Trading": "never"
+    },
+    "why": "Classic margin variance diagnosis question."
+  },
+  "ACC-205": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Practical filing knowledge asked at some public-markets firms."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
-  "ACC-91": {
+  "ACC-122": {
     "tiers": {
-      "Investment Banking": "always",
-      "Private Equity": "always",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "EBITDA to free cash flow is a DCF staple."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
-  "ACC-50": {
+  "ACC-206": {
     "tiers": {
-      "Investment Banking": "usually",
+      "Investment Banking": "sometimes",
       "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Common reason given for EBITDA in valuation interviews."
+    "why": "Normalized/pro forma EBITDA adjustments are PE bread and butter."
+  },
+  "ACC-49": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "ACC-160": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "Incremental margin used in flex budgeting."
+  },
+  "ACC-123": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-14": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "Working capital interpretation, common across most finance roles."
+    "why": "Raised: reading working capital is core FP&A."
   },
   "ACC-92": {
     "tiers": {
       "Investment Banking": "usually",
       "Private Equity": "usually",
-      "Restructuring": "usually",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Standard working capital follow-up across roles."
+    "why": "Negative working capital judgment is often asked."
   },
   "ACC-15": {
     "tiers": {
       "Investment Banking": "sometimes",
       "Private Equity": "usually",
-      "Restructuring": "sometimes",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "Cash conversion cycle comes up most in FP&A and investing."
+    "why": "Cash conversion cycle ties to working capital diligence."
   },
   "ACC-51": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
     },
-    "why": "DSO math is a common working capital check."
+    "why": "DSO calculation drill."
   },
   "ACC-52": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "never"
-    },
-    "why": "Standard working capital days definitions."
-  },
-  "ACC-93": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "always",
-      "Sales & Trading": "never"
-    },
-    "why": "Working capital forecasting is central to modeling roles."
-  },
-  "ACC-161": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "never"
-    },
-    "why": "Subscription forecasting comes up mainly in FP&A."
-  },
-  "ACC-94": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Classic growth versus cash question across roles."
-  },
-  "ACC-162": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "never"
-    },
-    "why": "Quick cash conversion cycle math check."
-  },
-  "ACC-163": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "usually",
       "Sales & Trading": "never"
     },
-    "why": "Working capital cash release math, common in FP&A and PE."
+    "why": "DIO and DPO feed the working capital forecast."
   },
-  "ACC-124": {
+  "ACC-161": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Technical nuance on working capital ratios."
-  },
-  "ACC-207": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Calculation nuance asked occasionally."
-  },
-  "ACC-208": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Seasonality matters most for forecasting roles."
-  },
-  "ACC-95": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "usually",
       "Sales & Trading": "never"
     },
-    "why": "Diagnosing rising receivables is a common analysis case."
+    "why": "Forecasting deferred revenue is a direct FP&A task."
+  },
+  "ACC-162": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "CCC calc drill worth practicing."
+  },
+  "ACC-163": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "DSO improvement cash release; value creation lever."
+  },
+  "ACC-124": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "ACC-207": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "ACC-208": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "Seasonality in working capital forecasts."
+  },
+  "ACC-95": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "sometimes",
+      "Sales & Trading": "never"
+    },
+    "why": "Rising DSO is a classic red-flag case."
   },
   "ACC-209": {
     "tiers": {
       "Investment Banking": "never",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Supply chain finance distortion is a modern red flag."
+  },
+  "ACC-164": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "Specialist working capital distortion question."
+    "why": "Revenue decline and working capital; distress dynamics."
   },
-  "ACC-210": {
+  "ACC-165": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "usually",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "The peg is a standard deal mechanic for buyouts."
-  },
-  "ACC-164": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Working capital release in decline matters in distressed analysis."
-  },
-  "ACC-53": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Occasional business-model follow-up on working capital."
-  },
-  "ACC-165": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "never"
-    },
-    "why": "Practical forecasting case most relevant to FP&A."
+    "why": "Payment terms change: direct forecasting judgment."
   },
   "ACC-16": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Basic return metric asked mainly in public markets roles."
+    "why": "ROE basics for equity investors."
   },
   "ACC-54": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Basic return metric, occasionally asked in public markets roles."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-26": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "usually",
+      "Private Equity": "sometimes",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "ROIC is a key business quality metric for equity investors."
+    "why": "ROIC is a favored buy-side quality metric."
   },
   "ACC-27": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "DuPont comes up in some equity research interviews."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-96": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Follow-up to ROE in public markets interviews."
+    "why": "Deeper ROE follow-up: leverage and buybacks distort it."
   },
   "ACC-97": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "usually",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Value creation framing used by investors and sponsors."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-125": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Quick ROIC math check, occasionally used in equity research."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-126": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Efficiency ratio asked occasionally."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-127": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Inventory efficiency matters most for FP&A and operators."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-128": {
     "tiers": {
       "Investment Banking": "never",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Niche follow-up on comparing returns."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-211": {
     "tiers": {
       "Investment Banking": "never",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Specialist ROIC nuance for investors."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-212": {
     "tiers": {
       "Investment Banking": "never",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Deeper ROIC follow-up for investors."
-  },
-  "ACC-166": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A definitional ROIC follow-up for equity investors."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-98": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A deeper returns follow-up in some public markets interviews."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-129": {
     "tiers": {
       "Investment Banking": "never",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Niche efficiency ratio for capital-intensive firms."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-213": {
     "tiers": {
       "Investment Banking": "never",
-      "Private Equity": "sometimes",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "usually",
+      "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Incremental returns drive long-term equity investment theses."
+    "why": "Incremental ROIC used in compounder theses."
   },
   "ACC-99": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Buyback effects on returns, a deeper follow-up for equity investors."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-214": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Specialist ROIC edge case."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-167": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "Relevant mainly for financials coverage."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-55": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Basic liquidity ratio, core for restructuring."
+    "why": "Basic liquidity ratio asked in RX interviews."
   },
   "ACC-56": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Liquidity ratio follow-up, most relevant in restructuring."
+    "why": "Quick ratio; liquidity follow-up to current ratio."
   },
   "ACC-28": {
     "tiers": {
@@ -1579,77 +1403,33 @@
       "Restructuring": "always",
       "Hedge Fund / Equity Research": "usually",
       "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "Classic liquidity versus profit question, central to restructuring."
+    "why": "Core RX theme: profit vs cash, liquidity-driven distress."
   },
   "ACC-17": {
     "tiers": {
-      "Investment Banking": "usually",
+      "Investment Banking": "sometimes",
       "Private Equity": "usually",
       "Restructuring": "always",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "usually",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "Interest coverage is a core credit metric."
+    "why": "Coverage is the first distress check lenders run."
   },
   "ACC-100": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Deeper credit metric, standard in restructuring."
+    "why": "Debt service focus central to restructuring."
   },
   "ACC-57": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Fixed charge coverage appears in leveraged credit analysis."
-  },
-  "ACC-58": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "always",
-      "Restructuring": "always",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Leverage multiple is the core credit metric for lenders."
-  },
-  "ACC-101": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Liquidity ratio nuance, most relevant in restructuring."
-  },
-  "ACC-102": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "usually",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Open-ended credit question common in PE and restructuring."
-  },
-  "ACC-130": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
@@ -1658,897 +1438,666 @@
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Niche liquidity ratio."
+    "why": "Fixed charge coverage appears in covenant talk."
   },
-  "ACC-168": {
+  "ACC-58": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Private Equity": "always",
+      "Restructuring": "always",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "usually"
     },
-    "why": "Capex-adjusted coverage is a standard credit refinement."
+    "why": "Debt/EBITDA sizes every LBO; always asked in PE."
   },
-  "ACC-169": {
+  "ACC-101": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "ACC-102": {
+    "tiers": {
+      "Investment Banking": "never",
       "Private Equity": "sometimes",
       "Restructuring": "usually",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "DSCR math check for credit-focused interviews."
+    "why": "Lender mindset question common in RX."
+  },
+  "ACC-130": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "ACC-168": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "EBITDA minus capex is a PE cash proxy."
+  },
+  "ACC-169": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "DSCR calc drill worth practicing for RX."
   },
   "ACC-215": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "Credit puzzle favored in restructuring interviews."
+    "why": "Leverage vs coverage puzzle; good RX follow-up."
   },
   "ACC-59": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "always",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Core credit concept for restructuring and planning roles."
+    "why": "Liquidity vs solvency frames every distressed situation."
   },
   "ACC-170": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Occasional capital structure ratio question."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-171": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "Cash-based leverage metric used by credit analysts."
+    "why": "FCF to debt is a credit analysis staple."
   },
   "ACC-216": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "Revolver availability is central to restructuring liquidity work."
-  },
-  "ACC-217": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Distress signals are core to restructuring and short-side investing."
+    "why": "Revolver availability in liquidity analysis; deeper RX."
   },
   "ACC-60": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Equity analysts and FP&A track effective tax rates closely."
-  },
-  "ACC-61": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "usually",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "Explaining tax rate gaps matters most to analysts and FP&A."
+    "why": "Effective tax rate drivers matter for EPS forecasts."
   },
   "ACC-29": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "DTLs are a common deeper accounting question in deal roles."
+    "why": "DTLs come up often, especially with M&A."
   },
   "ACC-30": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Deferred tax assets matter for deals and NOL value in restructuring."
+    "why": "DTA follow-up to the DTL question."
   },
   "ACC-18": {
     "tiers": {
       "Investment Banking": "usually",
       "Private Equity": "usually",
       "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "NOLs matter in M&A, LBOs and distressed situations."
-  },
-  "ACC-113": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "NOL treatment in deals is a technical M&A follow-up."
+    "why": "NOLs are a frequent banking tax question."
   },
   "ACC-62": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Book versus tax books is background for deferred tax questions."
-  },
-  "ACC-172": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A numeric DTL example asked at more technical firms."
-  },
-  "ACC-131": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A cash flow follow-up to deferred tax questions."
-  },
-  "ACC-173": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Valuation allowances come up as a deeper tax follow-up."
-  },
-  "ACC-63": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A conceptual follow-up to defining a DTL."
-  },
-  "ACC-103": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Permanent versus temporary differences is a deeper tax nuance."
-  },
-  "ACC-218": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "An EV bridge nuance asked at more technical groups."
-  },
-  "ACC-104": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "A quick NOL math check in more technical interviews."
-  },
-  "ACC-132": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A specific DTA example used as a follow-up."
-  },
-  "ACC-114": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Deal-created DTLs are an advanced M&A accounting topic."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
-  "ACC-219": {
+  "ACC-172": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Asset versus stock deals is a common M&A structuring question."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "ACC-131": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "ACC-173": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "ACC-63": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "ACC-103": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "ACC-218": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "ACC-104": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "NOL usage calc drill."
+  },
+  "ACC-132": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-64": {
     "tiers": {
       "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Book versus cash taxes is a fair-game follow-up."
-  },
-  "ACC-133": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Current versus deferred tax splits come up as a follow-up."
-  },
-  "ACC-174": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Section 382 limits on NOLs come up in deal contexts."
-  },
-  "ACC-175": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Tax rate choice in a DCF is a modeling follow-up."
-  },
-  "ACC-220": {
-    "tiers": {
-      "Investment Banking": "sometimes",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "sometimes",
       "Sales & Trading": "never"
     },
-    "why": "Rate change effects matter mainly to analysts and accountants."
+    "why": "Book vs cash taxes; deeper tax follow-up."
   },
-  "ACC-134": {
+  "ACC-174": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "sometimes",
       "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Explains book versus cash tax gaps; a fair-game question."
+    "why": "NOL value to an acquirer; deal-specific follow-up."
+  },
+  "ACC-220": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-31": {
     "tiers": {
-      "Investment Banking": "usually",
+      "Investment Banking": "always",
       "Private Equity": "usually",
       "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
     },
-    "why": "A $10 write-down walk-through is a common IB technical."
-  },
-  "ACC-105": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "The inventory write-down walk is a classic three-statement question."
+    "why": "Classic write-down walk-through, including inventory write-downs."
   },
   "ACC-106": {
     "tiers": {
       "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Goodwill impairment is a standard M&A accounting follow-up."
-  },
-  "ACC-221": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Write-down reversals test GAAP versus IFRS knowledge."
-  },
-  "ACC-32": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "usually",
-      "Sales & Trading": "never"
-    },
-    "why": "Lease classification matters for analysts, FP&A and bankers."
-  },
-  "ACC-135": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A lease walk-through asked at more technical firms."
-  },
-  "ACC-115": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Lease effects on EBITDA matter when comparing IFRS and GAAP comps."
-  },
-  "ACC-222": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Leases in net debt is an EV bridge nuance."
+    "why": "Goodwill impairment is the standard goodwill follow-up."
   },
-  "ACC-65": {
+  "ACC-221": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Restricted cash treatment comes up in valuation and credit work."
-  },
-  "ACC-19": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "The equity method is a standard investments question in banking."
-  },
-  "ACC-107": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "An equity method walk-through for more technical interviews."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
-  "ACC-66": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Consolidation and NCI underpin the EV bridge in banking."
-  },
-  "ACC-33": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Adding NCI to enterprise value is a common EV bridge question."
-  },
-  "ACC-108": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Pairs with the NCI question in most EV bridge discussions."
-  },
-  "ACC-136": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Small investment accounting is fair game but rarely central."
-  },
-  "ACC-223": {
+  "ACC-32": {
     "tiers": {
       "Investment Banking": "sometimes",
       "Private Equity": "never",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "never",
-      "Corporate FP&A": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Intercompany eliminations matter mostly in consolidation work."
+    "why": "Lease accounting follow-up; comes up occasionally."
+  },
+  "ACC-135": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "ACC-115": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "ACC-65": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "ACC-19": {
+    "tiers": {
+      "Investment Banking": "sometimes",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Equity method; deeper follow-up for EV bridge."
+  },
+  "ACC-107": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "ACC-66": {
+    "tiers": {
+      "Investment Banking": "usually",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Consolidation/NCI matters for EV and M&A; incl. 80% case."
+  },
+  "ACC-136": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
+  },
+  "ACC-223": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-224": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Impairment effects on future depreciation are a follow-up."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-176": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Sale-leasebacks come up in PE, RX and retail analysis."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-177": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Unrealized gains matter for analysts and securities-focused roles."
-  },
-  "ACC-178": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Partial acquisition consolidation is an advanced M&A follow-up."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-179": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Big bath charges interest analysts and restructuring advisors."
-  },
-  "ACC-180": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
       "Restructuring": "never",
       "Hedge Fund / Equity Research": "sometimes",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "An equity method dividend walk is a deeper follow-up."
+    "why": "Big-bath write-downs are an earnings-management tell."
+  },
+  "ACC-180": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-67": {
     "tiers": {
-      "Investment Banking": "usually",
+      "Investment Banking": "never",
       "Private Equity": "usually",
       "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "PIK interest is a leveraged finance and restructuring staple."
+    "why": "PIK interest appears in many LBO capital structures."
   },
   "ACC-34": {
     "tiers": {
       "Investment Banking": "usually",
       "Private Equity": "usually",
-      "Restructuring": "always",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Restructuring": "usually",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "The PIK walk-through is a restructuring staple and common in PE."
-  },
-  "ACC-137": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "usually",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Why PIK is used matters in LBO and distressed financing."
-  },
-  "ACC-68": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "OID is a restructuring and leveraged finance staple."
+    "why": "PIK walk-through is a Red Book staple for banking."
   },
   "ACC-181": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "OID amortization walks come up in debt-focused roles."
+    "why": "OID accounting relevant to distressed debt issuance."
   },
   "ACC-225": {
     "tiers": {
       "Investment Banking": "never",
       "Private Equity": "never",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "OID tax treatment is a specialist credit topic."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-69": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Circularity from interest is a standard modeling question."
-  },
-  "ACC-182": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Handling circularity is a common modeling follow-up."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-35": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "sometimes",
+      "Corporate FP&A": "never",
       "Sales & Trading": "sometimes"
     },
-    "why": "The treasury stock method is a core IB valuation technical."
+    "why": "Treasury stock method needed for diluted share count."
   },
   "ACC-70": {
     "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "Why TSM is used is a conceptual follow-up."
-  },
-  "ACC-109": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Convertible dilution matters in banking, research and converts trading."
-  },
-  "ACC-71": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "never"
-    },
-    "why": "OTM option exclusion is a short TSM follow-up."
-  },
-  "ACC-110": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "RSU treatment is a share count follow-up."
-  },
-  "ACC-20": {
-    "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Diluted versus basic shares is a standard valuation question."
-  },
-  "ACC-226": {
-    "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "DCF share price circularity is an advanced valuation nuance."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-183": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
       "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Forecasting share count matters mainly to research and FP&A."
-  },
-  "ACC-227": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "never",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Net share settlement is a specialist convertible topic."
-  },
-  "ACC-184": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "never",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Outstanding versus exercisable options is a share count nuance."
-  },
-  "ACC-185": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "PIK toggles are common in restructuring and leveraged finance."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-138": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "sometimes",
-      "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "never",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "PIK compounding math, a common restructuring follow-up."
-  },
-  "ACC-186": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "OID on the cash flow statement is a deeper follow-up."
+    "why": "PIK compounding calc drill."
   },
   "ACC-187": {
     "tiers": {
-      "Investment Banking": "sometimes",
+      "Investment Banking": "never",
       "Private Equity": "never",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Warrants matter in restructurings; PSUs are a share count nuance."
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   },
   "ACC-228": {
     "tiers": {
-      "Investment Banking": "usually",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "usually",
-      "Sales & Trading": "sometimes"
+      "Sales & Trading": "never"
     },
-    "why": "Basic income statement fluency asked in banking and buyout interviews."
+    "why": "COGS vs opex maps to how budgets are built."
   },
   "ACC-229": {
     "tiers": {
       "Investment Banking": "usually",
       "Private Equity": "usually",
       "Restructuring": "usually",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "Mirror of the classic debt-raise walk-through, common in banking and PE."
-  },
-  "ACC-230": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "usually",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "Core to public equity analysis and buy-side diligence."
-  },
-  "ACC-231": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "usually",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "sometimes"
-    },
-    "why": "A favorite equity analyst probe of earnings quality."
-  },
-  "ACC-232": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
-      "Corporate FP&A": "sometimes",
-      "Sales & Trading": "never"
-    },
-    "why": "A harder debt walk-through used to test banking and PE candidates."
-  },
-  "ACC-233": {
-    "tiers": {
-      "Investment Banking": "sometimes",
-      "Private Equity": "sometimes",
-      "Restructuring": "sometimes",
-      "Hedge Fund / Equity Research": "sometimes",
+      "Hedge Fund / Equity Research": "never",
       "Corporate FP&A": "never",
       "Sales & Trading": "never"
     },
-    "why": "Pension walk-throughs come up for industrial and legacy-heavy buyout targets."
+    "why": "Debt paydown is how LBOs create equity value."
+  },
+  "ACC-230": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "usually",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "always",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Quality of earnings is the HF/ER accounting lens."
+  },
+  "ACC-231": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "sometimes",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "usually",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "EPS vs FCF divergence tests earnings-quality judgment."
+  },
+  "ACC-232": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "sometimes",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Refinancing with unamortized fees; RX-relevant drill."
+  },
+  "ACC-233": {
+    "tiers": {
+      "Investment Banking": "never",
+      "Private Equity": "never",
+      "Restructuring": "never",
+      "Hedge Fund / Equity Research": "never",
+      "Corporate FP&A": "never",
+      "Sales & Trading": "never"
+    },
+    "why": "Too niche or too detailed for a first-round interview in any role; browsable in All Questions."
   }
 }

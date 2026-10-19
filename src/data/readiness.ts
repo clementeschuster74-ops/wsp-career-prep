@@ -1,23 +1,27 @@
-import type { Role } from './curriculum'
-import { lastScore, type DrillRecord } from './progress'
+import { MOCKS, milestones, mockProgress } from './behavioral'
+import { technicalChaptersFor, type Role } from './curriculum'
+import { lastScore, type DrillRecord, type Progress } from './progress'
+import { bandOf } from './questionMeta'
 import type { QuestionInfo as Question } from './questionIndex'
 import { yourList, type ListTopic } from './relevance'
-import type { Depth } from '@/lib/role'
 
-// The Report Card: how ready the student is for a role, from how they've drilled.
+// Readiness: how ready the student is for a role, from how they've drilled (Home's level).
 //
-// Readiness rests on the role's always- and usually-asked questions (see data/relevance; the list
+// Readiness rests on the role's always- and often-asked questions (see data/relevance; the list
 // Questions opens on), not everything that might come up. Two things are measured on them, and
 // shown separately, because they need different fixes:
 //   coverage: how many of those questions they've practiced
 //   strength: their average latest score on the ones they've practiced
 // The first levels go by the lower of what the two support, so a few great drills can't look far
 // along, and lots of shaky ones can't either. The top level is stricter: every always-asked
-// question practiced with none under 5 (those are the ones they'll almost certainly get), 90% of
-// the usually-asked ones, a GOAL_AVERAGE average, and at Comprehensive depth a quarter of the
-// sometimes-asked ones. Each topic gets its level the same way from its own questions; a topic with
-// only sometimes-asked ones for the role isn't graded. Topics come in the list's order, the same as
-// the Question Bank's topic tabs.
+// question practiced with none Shaky (those are the ones they'll almost certainly get), 90% of
+// the often-asked ones, and a GOAL_AVERAGE average. Each topic gets its level the same way from
+// its own questions. Rarely-asked questions are extra practice and don't count. Students see bands
+// (questionMeta's bandOf), never these numbers. Topics come in
+// the list's order, the same as the Question Bank's topic tabs.
+//
+// This measures Technical only. Behavioral questions count toward the role's Behavioral
+// milestones instead (data/behavioral), and `readiness` puts the two together.
 
 // Career-ladder labels are tongue-in-cheek; drills still measure practice, not interview outcomes.
 export const LEVELS = ['Intern', 'Analyst', 'Associate', 'Managing Director'] as const
@@ -31,26 +35,19 @@ const NEEDS = [
   { coverage: 0.25, strength: 6 },
   { coverage: 0.6, strength: 7.5 },
 ]
-// The top level's share of the usually-asked questions practiced, and of the sometimes-asked ones
-// at Comprehensive depth.
-const TOP = { usually: 0.9, extra: 0.25 }
+// The top level's share of the often-asked questions practiced.
+export const TOP = { usually: 0.9 }
 
 const round1 = (n: number) => Math.round(n * 10) / 10
 const practicedIn = (xs: Question[], drills: Record<string, DrillRecord>) =>
   xs.filter((x) => lastScore(drills[x.id]) !== undefined)
-// Under 5 on the latest try: the questions to redo first.
+// Shaky on the latest try: the questions to redo first.
 const isLow = (x: Question, drills: Record<string, DrillRecord>) =>
-  (lastScore(drills[x.id]) ?? 10) < 5
+  bandOf(lastScore(drills[x.id])) === 'shaky'
 
-// Coverage and strength over the always- and usually-asked questions, the level they support, and
-// what's left to the top level (which `extra`, the sometimes-asked ones at Comprehensive depth, also
-// counts toward).
-function measure(
-  always: Question[],
-  usually: Question[],
-  extra: Question[],
-  drills: Record<string, DrillRecord>,
-) {
+// Coverage and strength over the always- and often-asked questions, the level they support, and
+// what's left to the top level.
+function measure(always: Question[], usually: Question[], drills: Record<string, DrillRecord>) {
   const core = [...always, ...usually]
   const scores = core.map((x) => lastScore(drills[x.id])).filter((n) => n !== undefined)
   const practiced = scores.length
@@ -60,17 +57,14 @@ function measure(
   const alwaysLow = always.filter((x) => isLow(x, drills)).length
   const usuallyPracticed = practicedIn(usually, drills).length
   const usuallyNeeded = Math.ceil(TOP.usually * usually.length)
-  const extraPracticed = practicedIn(extra, drills).length
-  const extraNeeded = Math.ceil(TOP.extra * extra.length)
-  // What the top level takes in practice: every always-asked question and 90% of the usually-asked.
+  // What the top level takes in practice: every always-asked question and 90% of the often-asked.
   const topNeeded = always.length + usuallyNeeded
   const topPracticed = alwaysPracticed + Math.min(usuallyPracticed, usuallyNeeded)
   const top =
     core.length > 0 &&
     topPracticed === topNeeded &&
     alwaysLow === 0 &&
-    (strength ?? 0) >= GOAL_AVERAGE &&
-    extraPracticed >= extraNeeded
+    (strength ?? 0) >= GOAL_AVERAGE
   let level = 0
   for (let i = 1; i < NEEDS.length; i++) {
     if (coverage >= NEEDS[i].coverage && (strength ?? 0) >= NEEDS[i].strength) level = i
@@ -95,28 +89,21 @@ function measure(
           )
   // The goal is the top level, Managing Director; the others are milestones on the way. What's
   // left to reach it, in the order to do it: practice the questions still needed, redo the
-  // always-asked ones under 5 and raise the average, then (at Comprehensive depth) practice some
-  // sometimes-asked ones.
+  // always-asked ones still Shaky and raise the average.
   const toGoal = {
     more: topNeeded - topPracticed,
     strength: GOAL_AVERAGE,
     needsStrength: core.length > 0 && ((strength ?? 0) < GOAL_AVERAGE || alwaysLow > 0),
     alwaysLow,
-    extraMore: Math.max(0, extraNeeded - extraPracticed),
   }
   const done = level === LEVELS.length - 1
-  // How close to the goal, 0 to 1: its parts weighed equally (the extra only when there is one). A
-  // topic with only sometimes-asked questions (not graded) only has that part.
-  const extraProgress = extraNeeded ? Math.min(1, extraPracticed / extraNeeded) : 1
-  const parts = [
-    ...(core.length
-      ? [
-          topNeeded ? topPracticed / topNeeded : 1,
-          Math.min(1, (strength ?? 0) / GOAL_AVERAGE) * (alwaysLow ? 0.9 : 1),
-        ]
-      : []),
-    ...(extraNeeded ? [extraProgress] : []),
-  ]
+  // How close to the goal, 0 to 1: its parts weighed equally.
+  const parts = core.length
+    ? [
+        topNeeded ? topPracticed / topNeeded : 1,
+        Math.min(1, (strength ?? 0) / GOAL_AVERAGE) * (alwaysLow ? 0.9 : 1),
+      ]
+    : []
   const goalProgress = done ? 1 : parts.reduce((a, b) => a + b, 0) / (parts.length || 1)
   return {
     level: LEVELS[level],
@@ -133,52 +120,63 @@ function measure(
 }
 export type Measure = ReturnType<typeof measure>
 
-export type TopicGrade = Measure & {
-  topic: ListTopic['topic']
-  // False when the topic has no always- or usually-asked questions for the role: no level, just its
-  // sometimes-asked ones (how many, and how many practiced).
-  graded: boolean
-  extra: number
-  extraPracticed: number
-  // Always- and usually-asked questions not practiced yet, and practiced ones by latest score:
-  // under 5, and 5–7.
-  untested: Question[]
-  practicedQuestions: Question[]
-  low: Question[]
-  mid: Question[]
-  // Sometimes-asked questions (Comprehensive depth) not practiced yet.
-  extraUntested: Question[]
-}
+export type TopicGrade = Measure &
+  ListTopic & {
+    // Always- and often-asked questions not practiced yet, and practiced ones by latest band: Shaky,
+    // and Almost There.
+    untested: Question[]
+    practicedQuestions: Question[]
+    low: Question[]
+    mid: Question[]
+  }
 
 export function topicGrade(t: ListTopic, drills: Record<string, DrillRecord>): TopicGrade {
   // Always-asked first, so its next step starts with them
   const core = [...t.always, ...t.usually]
   return {
-    ...measure(t.always, t.usually, t.sometimes, drills),
-    topic: t.topic,
-    graded: core.length > 0,
-    extra: t.sometimes.length,
-    extraPracticed: practicedIn(t.sometimes, drills).length,
+    ...measure(t.always, t.usually, drills),
+    ...t,
     untested: core.filter((x) => lastScore(drills[x.id]) === undefined),
     practicedQuestions: practicedIn(core, drills),
     low: core.filter((x) => isLow(x, drills)),
-    mid: core.filter((x) => {
-      const n = lastScore(drills[x.id])
-      return n !== undefined && n >= 5 && n <= 7
-    }),
-    extraUntested: t.sometimes.filter((x) => lastScore(drills[x.id]) === undefined),
+    mid: core.filter((x) => bandOf(lastScore(drills[x.id])) === 'almost'),
   }
 }
 
-// Every topic on the role's list at the student's depth, in the list's order, and all of them
-// together.
-export function reportCard(role: Role, depth: Depth, drills: Record<string, DrillRecord>) {
-  const list = yourList(role, depth)
+// Every technical topic on the role's list, in the list's order, and all of them together.
+// Behavioral is left out: it's measured by milestones, not by this.
+export function reportCard(role: Role, drills: Record<string, DrillRecord>) {
+  const technical = technicalChaptersFor(role)
+  const list = yourList(role).filter((t) => technical.includes(t.topic))
   const overall = measure(
     list.flatMap((t) => t.always),
     list.flatMap((t) => t.usually),
-    list.flatMap((t) => t.sometimes),
     drills,
   )
   return { overall, topics: list.map((t) => topicGrade(t, drills)) }
 }
+
+// A role's readiness (decided in docs/unified-version-plan.md, N3): Technical, the level students
+// see (Managing Director is ready), plus the Behavioral milestones and the three mocks to pass.
+// Ready means Technical at the top and every milestone done.
+export function readiness(role: Role, progress: Progress) {
+  const card = reportCard(role, progress.drills)
+  const list = milestones(role, progress)
+  const behavioral = {
+    milestones: list,
+    done: list.filter((m) => m.done).length,
+    total: list.length,
+  }
+  return {
+    role,
+    card,
+    technical: card.overall,
+    behavioral,
+    mocks: Object.fromEntries(MOCKS.map((k) => [k, mockProgress(role, progress, k)])) as Record<
+      (typeof MOCKS)[number],
+      ReturnType<typeof mockProgress>
+    >,
+    ready: card.overall.done && behavioral.done === behavioral.total,
+  }
+}
+export type Readiness = ReturnType<typeof readiness>

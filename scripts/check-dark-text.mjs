@@ -141,23 +141,23 @@ try {
         const palette = await page.locator('body').evaluate((el) => {
           const s = getComputedStyle(el)
           return Object.fromEntries(
-            ['page', 'card', 'report', 'sidebar', 'ink', 'muted', 'card-body', 'placeholder'].map(
+            ['page', 'card', 'row', 'sidebar', 'ink', 'muted', 'card-body', 'placeholder'].map(
               (k) => [k, s.getPropertyValue(`--color-${k}`).trim()],
             ),
           )
         })
         const expected =
           theme === 'dark'
-            ? { page: '#101614', card: '#18221c', report: '#1b2d23', sidebar: '#141c18' }
+            ? { page: '#0f1216', card: '#181c21', row: '#222830', sidebar: '#15191e' }
             : {
-                page: '#fafbfa',
+                page: '#f6f8f9',
                 card: '#ffffff',
-                report: '#e8f0eb',
-                sidebar: '#f1f4f2',
+                row: '#eef1f4',
+                sidebar: '#ffffff',
                 ink: '#1f242b',
-                muted: '#606e65',
-                'card-body': '#5e6a63',
-                placeholder: '#657269',
+                muted: '#58626b',
+                'card-body': '#58626b',
+                placeholder: '#5f6972',
               }
         for (const [key, value] of Object.entries(expected))
           check(

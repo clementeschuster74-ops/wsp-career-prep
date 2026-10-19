@@ -391,7 +391,6 @@
       "ev-vs-equity-pairing"
     ],
     "EV-24": ["consolidation-nci", "ev-nci-in-bridge", "ev-nci-in-bridge", "ev-vs-equity-pairing"],
-    "EV-25": ["ev-preferred-in-bridge", "ev-preferred-in-bridge", "ev-preferred-in-bridge"],
     "EV-26": ["ev-purchase-price", "ev-purchase-price", "ev-purchase-price", "ev-purchase-price"],
     "EV-27": [
       "ev-market-vs-book-equity",
@@ -409,8 +408,6 @@
     ],
     "EV-53": ["ev-negative-values", "ev-negative-values", "negative-equity"],
     "EV-92": ["ev-financing-independence", "ev-financing-independence", "ev-net-debt", "ev-bridge"],
-    "EV-54": ["capital-structure-neutral", "ev-ebitda-vs-pe", "ev-ebitda-vs-pe"],
-    "EV-14": ["ev-implied-share-price", "ev-implied-share-price", "ev-implied-share-price"],
     "EV-93": ["ev-share-count-inputs", "ev-share-count-inputs", "diluted-share-count"],
     "EV-94": [
       "ev-vs-equity-pairing",
@@ -453,7 +450,12 @@
       "ev-nci-in-bridge",
       "ev-vs-equity-pairing"
     ],
-    "EV-56": ["lease-ebitda-effects", "lease-ebitda-effects", "lease-ebitda-effects"],
+    "EV-56": [
+      "lease-ebitda-effects",
+      "lease-ebitda-effects",
+      "lease-ebitda-effects",
+      "lease-ebitda-effects"
+    ],
     "EV-97": ["ev-pensions", "ev-pensions", "ev-pensions"],
     "EV-98": [
       "ev-cash-adjustments",
@@ -486,18 +488,11 @@
       "ev-non-operating-assets",
       "ev-non-operating-assets"
     ],
-    "EV-124": ["nols", "ev-non-operating-assets", "nols"],
     "EV-125": [
       "ev-debt-like-items",
       "deferred-revenue",
       "ev-debt-like-items",
       "ev-debt-like-items"
-    ],
-    "EV-126": [
-      "ev-non-operating-assets",
-      "ev-non-operating-assets",
-      "ev-non-operating-assets",
-      "ev-non-operating-assets"
     ],
     "EV-127": [
       "ev-cash-adjustments",
@@ -510,12 +505,6 @@
       "diluted-share-count",
       "diluted-share-count",
       "ev-vesting-change-of-control"
-    ],
-    "EV-31": [
-      "treasury-stock-method",
-      "treasury-stock-method",
-      "treasury-stock-method",
-      "treasury-stock-method"
     ],
     "EV-15": [
       "ev-moneyness",
@@ -571,22 +560,11 @@
       "ev-equity-issuance-effects",
       "ev-equity-issuance-effects"
     ],
-    "EV-35": [
-      "ev-financing-independence",
-      "ev-net-debt",
-      "ev-financing-independence",
-      "ev-financing-independence"
-    ],
     "EV-36": [
       "stock-splits-dividends",
       "stock-splits-dividends",
       "stock-splits-dividends",
       "stock-splits-dividends"
-    ],
-    "EV-83": [
-      "ev-equity-issuance-effects",
-      "ev-equity-issuance-effects",
-      "ev-equity-issuance-effects"
     ],
     "EV-7": ["ev-payout-effects", "ev-payout-effects", "ev-payout-effects", "ev-payout-effects"],
     "EV-16": ["ev-payout-effects", "ev-payout-effects", "ev-payout-effects", "ev-payout-effects"],
@@ -607,12 +585,6 @@
       "ev-equity-issuance-effects",
       "ev-acquisition-divestiture-effects",
       "ev-equity-issuance-effects"
-    ],
-    "EV-63": [
-      "ev-payout-effects",
-      "ev-financing-independence",
-      "ev-payout-effects",
-      "ev-leveraged-recap"
     ],
     "EV-106": [
       "ev-acquisition-divestiture-effects",
@@ -651,12 +623,6 @@
       "ev-conversion-exercise-effects",
       "treasury-stock-method"
     ],
-    "EV-77": [
-      "ev-modigliani-miller",
-      "ev-interest-tax-shield",
-      "ev-distress-costs",
-      "ev-optimal-capital-structure"
-    ],
     "EV-8": [
       "ev-interest-tax-shield",
       "ev-debt-vs-equity",
@@ -669,7 +635,6 @@
       "ev-interest-tax-shield",
       "ev-interest-tax-shield"
     ],
-    "EV-38": ["ev-debt-vs-equity", "ev-debt-vs-equity", "ev-debt-vs-equity", "ev-debt-vs-equity"],
     "EV-39": ["leverage-ratios", "leverage-ratios", "coverage-ratios", "ev-industry-leverage"],
     "EV-40": ["ev-covenants", "ev-covenants", "ev-covenants", "ev-covenants"],
     "EV-41": [
@@ -716,23 +681,11 @@
       "ev-modigliani-miller"
     ],
     "EV-85": ["ev-pecking-order", "ev-pecking-order", "ev-pecking-order", "ev-pecking-order"],
-    "EV-67": [
-      "ev-industry-leverage",
-      "ev-industry-leverage",
-      "ev-industry-leverage",
-      "ev-industry-leverage"
-    ],
     "EV-137": [
       "ev-leverage-cost-of-equity",
       "ev-leverage-cost-of-equity",
       "ev-leverage-cost-of-equity",
       "ev-leverage-cost-of-equity"
-    ],
-    "EV-68": [
-      "ev-optimal-capital-structure",
-      "ev-leverage-cost-of-equity",
-      "ev-optimal-capital-structure",
-      "ev-optimal-capital-structure"
     ],
     "EV-109": ["ev-distress-costs", "ev-distress-costs", "ev-distress-costs", "ev-distress-costs"],
     "EV-138": ["ev-agency-costs", "ev-agency-costs", "ev-agency-costs", "ev-covenants"],
@@ -761,17 +714,7 @@
       "ev-seniority-risk-return",
       "ev-seniority-risk-return"
     ],
-    "EV-69": [
-      "ev-seniority-risk-return",
-      "ev-seniority-risk-return",
-      "ev-absolute-priority",
-      "ev-seniority-risk-return"
-    ],
-    "EV-70": ["ev-loans-vs-bonds", "ev-loans-vs-bonds", "ev-loans-vs-bonds", "ev-loans-vs-bonds"],
     "EV-71": ["ev-mezzanine", "ev-mezzanine", "ev-mezzanine", "ev-mezzanine"],
-    "EV-87": ["ev-revolver", "ev-revolver", "ev-revolver", "ev-revolver"],
-    "EV-110": ["ev-covenants", "ev-covenants", "ev-covenants", "ev-covenants"],
-    "EV-111": ["ev-loans-vs-bonds", "ev-loans-vs-bonds", "ev-loans-vs-bonds", "ev-loans-vs-bonds"],
     "EV-112": ["ev-ytm-vs-ytw", "ev-ytm-vs-ytw", "ev-ytm-vs-ytw", "ev-ytm-vs-ytw"],
     "EV-113": [
       "ev-seniority-risk-return",
@@ -785,13 +728,6 @@
       "ev-absolute-priority",
       "ev-fulcrum-security"
     ],
-    "EV-140": [
-      "ev-fulcrum-security",
-      "ev-fulcrum-security",
-      "ev-fulcrum-security",
-      "ev-fulcrum-security"
-    ],
-    "EV-141": ["ev-unitranche", "ev-unitranche", "ev-unitranche", "ev-unitranche"],
     "EV-142": [
       "ev-creditor-protections",
       "ev-creditor-protections",
@@ -820,12 +756,6 @@
       "ev-equity-vs-debt-raise",
       "ev-equity-vs-debt-raise",
       "ev-equity-vs-debt-raise"
-    ],
-    "EV-72": [
-      "ev-equity-offering-reaction",
-      "ev-equity-offering-reaction",
-      "ev-equity-offering-reaction",
-      "ev-equity-offering-reaction"
     ],
     "EV-21": ["eps-accretion-dilution", "eps-accretion-dilution", "eps-accretion-dilution"],
     "EV-73": [
@@ -859,12 +789,6 @@
       "ev-buyback-methods",
       "ev-buyback-methods"
     ],
-    "EV-144": [
-      "ev-leveraged-recap",
-      "ev-leveraged-recap",
-      "ev-leveraged-recap",
-      "ev-leveraged-recap"
-    ],
     "EV-145": ["ev-leveraged-recap", "ev-leveraged-recap", "ev-agency-costs", "ev-leveraged-recap"],
     "EV-146": [
       "ev-buyback-vs-dividend",
@@ -894,12 +818,6 @@
     ],
     "EV-50": ["ev-warrants", "ev-warrants", "ev-warrants", "ev-warrants"],
     "EV-76": ["ev-preferred-in-bridge", "ev-preferred-in-bridge", "ev-preferred-in-bridge"],
-    "EV-22": [
-      "ev-why-convertibles",
-      "ev-why-convertibles",
-      "ev-why-convertibles",
-      "ev-why-convertibles"
-    ],
     "EV-51": ["ev-preferred-cost", "ev-preferred-cost", "ev-preferred-cost", "ev-preferred-cost"],
     "EV-91": [
       "ev-cumulative-preferred",
@@ -939,12 +857,6 @@
       "ev-liquidation-preference"
     ],
     "EV-149": [
-      "ev-convertible-valuation",
-      "ev-convertible-valuation",
-      "ev-convertible-valuation",
-      "ev-convertible-valuation"
-    ],
-    "EV-150": [
       "ev-convertible-valuation",
       "ev-convertible-valuation",
       "ev-convertible-valuation",

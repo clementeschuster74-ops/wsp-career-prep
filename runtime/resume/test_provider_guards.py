@@ -21,6 +21,17 @@ class ProviderGuards(unittest.TestCase):
         self.env.start()
         self.addCleanup(self.env.stop)
 
+    def test_resume_ai_is_deepseek_only(self):
+        with patch.dict(os.environ, {"OPENAI_API_KEY": "synthetic-openai", "AI_PROVIDER": "openai"}):
+            with self.assertRaises(ai.AIError) as caught:
+                ai._provider()
+            self.assertEqual(caught.exception.code, "AI_NOT_CONFIGURED")
+            self.assertFalse(ai.provider_status()["configured"])
+        with patch.dict(os.environ, {"DEEPSEEK_API_KEY": "synthetic-deepseek", "OPENAI_API_KEY": "synthetic-openai"}):
+            provider, url, _, key = ai._provider()
+            self.assertEqual((provider, key), ("deepseek", "synthetic-deepseek"))
+            self.assertTrue(url.startswith("https://api.deepseek.com/"))
+
     def test_kill_switch_blocks_all_transports(self):
         with patch.dict(os.environ, {"AI_DISABLED": "1", "GEMINI_API_KEY": "synthetic-only-key-0000"}), \
              patch.object(ai, "_provider", return_value=("deepseek", "https://provider.invalid", "deepseek-flash", "synthetic")), \

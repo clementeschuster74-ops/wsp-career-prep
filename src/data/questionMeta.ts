@@ -35,13 +35,14 @@ export type QuestionInfo = Omit<Question, 'a' | 'framework' | 'coachTip'>
 export const loadedQuestions: { byId?: (id: string) => Question | undefined } = {}
 
 // How often a question comes up in interviews for the role, as screens show it (see
-// data/relevance): always and usually asked make up the role's list, and in Comprehensive depth
-// sometimes asked joins them. `word` is the label inside a sentence ("28 always-asked questions").
+// data/relevance): always and often asked (stored as `usually`) make up the role's list; rarely
+// asked (`sometimes`) is extra practice. `word` is the label inside a sentence ("63 always-asked
+// questions").
 export type ListTier = 'always' | 'usually' | 'sometimes'
 export const LIST_TIERS: { id: ListTier; label: string; word: string }[] = [
   { id: 'always', label: 'Always asked', word: 'always-asked' },
-  { id: 'usually', label: 'Usually asked', word: 'usually-asked' },
-  { id: 'sometimes', label: 'Sometimes asked', word: 'sometimes-asked' },
+  { id: 'usually', label: 'Often asked', word: 'often-asked' },
+  { id: 'sometimes', label: 'Rarely asked', word: 'rarely-asked' },
 ]
 export const TIER_LABEL = Object.fromEntries(LIST_TIERS.map((t) => [t.id, t])) as Record<
   ListTier,
@@ -69,15 +70,25 @@ export const DIFFICULTIES: { id: Difficulty; label: string }[] = [
   { id: 'hard', label: 'Hard' },
 ]
 
-// Score bands for filtering by how a question's latest drill went (out of 10). "Not drilled" is any
-// question without a score yet: never drilled, or drilled before scores were kept.
+// How a question's latest drill went, as students see it: a band, never a number (the 0–10 score
+// stays internal). "Not Drilled" is any question without a score yet: never drilled, or drilled
+// before scores were kept.
 export const SCORE_BANDS = [
-  { id: 'none', label: 'Not drilled', min: -1, max: -1 },
-  { id: '0-4', label: '<5', min: 0, max: 4 },
-  { id: '5-7', label: '5–7', min: 5, max: 7 },
-  { id: '8-10', label: '8–10', min: 8, max: 10 },
+  { id: 'none', label: 'Not Drilled', min: -1, max: -1 },
+  { id: 'shaky', label: 'Shaky', min: 0, max: 6 },
+  { id: 'almost', label: 'Almost There', min: 7, max: 9 },
+  { id: 'nailed', label: 'Nailed It', min: 10, max: 10 },
 ] as const
 export type ScoreBand = (typeof SCORE_BANDS)[number]['id']
+
+// The band a 0–10 score falls in, or 'none' without one. Goes by each band's lower bound, so an
+// average between whole numbers (6.5) lands in the band below the next one (Shaky).
+export const bandOf = (score?: number | null): ScoreBand =>
+  score === undefined || score === null
+    ? 'none'
+    : ([...SCORE_BANDS].reverse().find((b) => b.id !== 'none' && score >= b.min)?.id ?? 'shaky')
+export const bandLabel = (score?: number | null) =>
+  SCORE_BANDS.find((b) => b.id === bandOf(score))!.label
 
 // The student's own tags for a question, set by hand, one at a time (Mastered or Weak; Starred is
 // its own bookmark). They never change its score, which only drills set and Progress reports.

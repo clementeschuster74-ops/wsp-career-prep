@@ -1,0 +1,745 @@
+{
+  "sources": [
+    {
+      "id": "v1",
+      "title": "WSP: DCF interview questions",
+      "url": "https://www.wallstreetprep.com/knowledge/dcf-model-interview-questions/",
+      "roles": ["Investment Banking", "Private Equity", "Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "v2",
+      "title": "WSP: Walk me through a DCF",
+      "url": "https://www.wallstreetprep.com/knowledge/walk-me-through-dcf/",
+      "roles": ["Investment Banking", "Private Equity", "Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "v3",
+      "title": "WSP: Top investment banking interview questions",
+      "url": "https://www.wallstreetprep.com/knowledge/top-10-investment-banking-interview-questions/",
+      "roles": ["Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "v4",
+      "title": "WSP: 25 private equity interview questions",
+      "url": "https://www.wallstreetprep.com/knowledge/25-private-equity-interview-questions-you-must-know/",
+      "roles": ["Private Equity"],
+      "kind": "guide"
+    },
+    {
+      "id": "v5",
+      "title": "WSP: Restructuring interview guide, technical questions",
+      "url": "https://www.wallstreetprep.com/knowledge/restructuring-interview-guide-technical-questions/",
+      "roles": ["Restructuring"],
+      "kind": "guide"
+    },
+    {
+      "id": "v6",
+      "title": "Mergers & Inquisitions: IB interview questions and answers",
+      "url": "https://mergersandinquisitions.com/investment-banking-interview-questions-and-answers/",
+      "roles": ["Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "v7",
+      "title": "Mergers & Inquisitions: WACC formula and interview questions",
+      "url": "https://mergersandinquisitions.com/wacc-formula/",
+      "roles": ["Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "v8",
+      "title": "Mergers & Inquisitions: Private equity interviews",
+      "url": "https://mergersandinquisitions.com/private-equity-interviews/",
+      "roles": ["Private Equity"],
+      "kind": "guide"
+    },
+    {
+      "id": "v9",
+      "title": "Mergers & Inquisitions: Equity research recruiting",
+      "url": "https://mergersandinquisitions.com/equity-research-recruiting/",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "v10",
+      "title": "Mergers & Inquisitions: Asset management interview questions",
+      "url": "https://mergersandinquisitions.com/asset-management-interview-questions/",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "v11",
+      "title": "Mergers & Inquisitions: Hedge fund recruiting",
+      "url": "https://www.mergersandinquisitions.com/hedge-fund-recruiting/",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "v12",
+      "title": "Mergers & Inquisitions: Sales and trading interview questions",
+      "url": "https://mergersandinquisitions.com/sales-and-trading-interview-questions/",
+      "roles": ["Sales & Trading"],
+      "kind": "guide"
+    },
+    {
+      "id": "v13",
+      "title": "BIWS: Investment banking interview guide (topic list)",
+      "url": "https://breakingintowallstreet.com/investment-banking-interview-guide/",
+      "roles": ["Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "v14",
+      "title": "CFI: Walk me through a DCF",
+      "url": "https://corporatefinanceinstitute.com/resources/careers/interviews/walk-me-through-a-dcf",
+      "roles": ["Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "v15",
+      "title": "CFI: Equity research interview questions",
+      "url": "https://corporatefinanceinstitute.com/resources/career/equity-research-interview-questions/",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "v16",
+      "title": "CFI: FP&A interview questions",
+      "url": "https://corporatefinanceinstitute.com/resources/fpa/fpa-interview-questions/",
+      "roles": ["Corporate FP&A"],
+      "kind": "guide"
+    },
+    {
+      "id": "v17",
+      "title": "Finance-able: IB interview questions (valuation levels 1 to 3)",
+      "url": "https://finance-able.com/investment-banking-interview-questions/",
+      "roles": ["Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "v18",
+      "title": "M&A Community: PE technical interview questions",
+      "url": "https://mnacommunity.com/insights/private-equity-technical-interview-questions/",
+      "roles": ["Private Equity"],
+      "kind": "guide"
+    },
+    {
+      "id": "v19",
+      "title": "Street of Walls: Private equity interview",
+      "url": "https://www.streetofwalls.com/finance-training-courses/private-equity-training/private-equity-interview/",
+      "roles": ["Private Equity"],
+      "kind": "guide"
+    },
+    {
+      "id": "v20",
+      "title": "Street of Walls: Hedge fund interview questions",
+      "url": "https://www.streetofwalls.com/finance-training-courses/hedge-fund-training/hedge-fund-interview-questions/",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "v21",
+      "title": "PE Path: PE interview questions",
+      "url": "https://pepath.net/blog/pe-interview-questions.html",
+      "roles": ["Private Equity"],
+      "kind": "guide"
+    },
+    {
+      "id": "v22",
+      "title": "WallStreetMojo: Equity research interview questions",
+      "url": "https://www.wallstreetmojo.com/equity-research-interview-questions/",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "v23",
+      "title": "FinanceWalk: Equity research interview questions (overlaps heavily with v15)",
+      "url": "https://financewalk.com/equity-research-interview-questions/",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "v24",
+      "title": "Nora: Equity research analyst interview guide 2026",
+      "url": "https://interview.norahq.com/interview-guides/equity-research-analyst-interview-questions-guide-2026",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "v25",
+      "title": "Restructuring Interviews: Top 15 restructuring questions",
+      "url": "https://restructuringinterviews.com/pages/top-15-restructuring-interview-questions",
+      "roles": ["Restructuring"],
+      "kind": "guide"
+    },
+    {
+      "id": "v26",
+      "title": "SuperdayAI: Houlihan Lokey interview questions",
+      "url": "https://www.superdayai.com/banks/houlihan-lokey/interview-questions",
+      "roles": ["Restructuring"],
+      "kind": "interview reports"
+    },
+    {
+      "id": "v27",
+      "title": "Wall Street Playbook: Restructuring interview prep",
+      "url": "https://wallstreetplaybook.org/restructuring-interview-prep",
+      "roles": ["Restructuring"],
+      "kind": "guide"
+    },
+    {
+      "id": "v28",
+      "title": "Glassdoor: valuation interview question listings (search snippets only)",
+      "url": "https://static.glassdoor.es/Interview/valuation-interview-questions-SRCH_KO0,9_IP132.htm",
+      "roles": ["Investment Banking", "Hedge Fund / Equity Research"],
+      "kind": "interview reports"
+    },
+    {
+      "id": "v29",
+      "title": "WSO forum: upcoming interview with a top restructuring group (search snippet only)",
+      "url": "https://www.wallstreetoasis.com/forum/investment-banking/restructuring-upcoming-interview-with-a-top-restructuring-group",
+      "roles": ["Restructuring"],
+      "kind": "forum"
+    },
+    {
+      "id": "v30",
+      "title": "Finbound: Sales and trading interview questions guide",
+      "url": "https://www.finbound.org/blog/sales-trading-interview-questions-guide",
+      "roles": ["Sales & Trading"],
+      "kind": "guide"
+    },
+    {
+      "id": "v31",
+      "title": "SalesAndTrading.org: S&T internship interview questions",
+      "url": "https://salesandtrading.org/blogs/st/sales-and-trading-internship-interview-questions",
+      "roles": ["Sales & Trading"],
+      "kind": "guide"
+    },
+    {
+      "id": "v32",
+      "title": "Glassdoor: trading interview question listings (search snippets only)",
+      "url": "https://static.glassdoor.at/Interview/trading-interview-questions-SRCH_KO0,7_IP471.htm",
+      "roles": ["Sales & Trading"],
+      "kind": "interview reports"
+    },
+    {
+      "id": "v33",
+      "title": "Wall Street Guide: 20 FP&A interview questions",
+      "url": "https://www.wallstreetguide.net/post/20-fp-a-interview-questions-and-answers",
+      "roles": ["Corporate FP&A"],
+      "kind": "guide"
+    },
+    {
+      "id": "v34",
+      "title": "Final Round AI: FP&A analyst interview questions",
+      "url": "https://www.finalroundai.com/blog/fp-a-analyst-interview-questions",
+      "roles": ["Corporate FP&A"],
+      "kind": "guide"
+    },
+    {
+      "id": "v35",
+      "title": "Cube: FP&A interview questions",
+      "url": "https://cubesoftware.com/blog/fpa-interview-questions",
+      "roles": ["Corporate FP&A"],
+      "kind": "guide"
+    },
+    {
+      "id": "v36",
+      "title": "Eduyush: FP&A interview questions (search snippet only)",
+      "url": "https://eduyush.com/blogs/interview-questions/fpa-interview-questions",
+      "roles": ["Corporate FP&A"],
+      "kind": "guide"
+    },
+    {
+      "id": "v37",
+      "title": "IGotAnOffer: IB valuation interview questions (fetch blocked; search snippet only)",
+      "url": "https://igotanoffer.com/en/advice/investment-banking-valuation-interview-questions",
+      "roles": ["Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "v38",
+      "title": "Wall Street Playbook: Walk me through a DCF (search snippet only)",
+      "url": "https://wallstreetplaybook.org/blog/walk-me-through-a-dcf-interview-question",
+      "roles": ["Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "v39",
+      "title": "The Valuation School: Equity research interview questions",
+      "url": "https://blog.thevaluationschool.com/equity-research-interview-questions-how-to-prepare-and-what-to-expect-2025-guide",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide"
+    },
+    {
+      "id": "v40",
+      "title": "WSP: Essential reading for IB interviews",
+      "url": "https://www.wallstreetprep.com/knowledge/investment-banking-interview/",
+      "roles": ["Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "v41",
+      "title": "BIWS: DCF tutorials (search snippet only)",
+      "url": "https://breakingintowallstreet.com/kb/discounted-cash-flow-analysis-dcf/",
+      "roles": ["Investment Banking"],
+      "kind": "guide"
+    },
+    {
+      "id": "v42",
+      "title": "WSO forum: DCF/valuation question, negative EBITDA comps (search snippet only)",
+      "url": "https://www.wallstreetoasis.com/forum/investment-banking/dcfvaluation-question",
+      "roles": ["Investment Banking"],
+      "kind": "forum"
+    }
+  ],
+  "matches": {
+    "VAL-6": {
+      "Investment Banking": ["v1", "v2", "v6", "v13", "v14", "v17", "v28", "v37", "v38", "v41"],
+      "Private Equity": ["v1", "v2", "v8", "v18", "v21"],
+      "Restructuring": ["v29", "v27"],
+      "Hedge Fund / Equity Research": ["v2", "v9", "v11", "v22", "v23", "v24", "v39"],
+      "Corporate FP&A": ["v36"]
+    },
+    "VAL-1": {
+      "Investment Banking": ["v3", "v6", "v13", "v17", "v37", "v40"],
+      "Private Equity": ["v19"],
+      "Hedge Fund / Equity Research": ["v15", "v23", "v24"],
+      "Sales & Trading": ["v32"]
+    },
+    "VAL-2": {
+      "Investment Banking": ["v17", "v40"]
+    },
+    "VAL-8": {
+      "Investment Banking": ["v1", "v6", "v7", "v13", "v17", "v28"],
+      "Private Equity": ["v8", "v18", "v21"],
+      "Hedge Fund / Equity Research": ["v22", "v23", "v24"],
+      "Corporate FP&A": ["v36", "v34"],
+      "Restructuring": ["v27"]
+    },
+    "VAL-9": {
+      "Investment Banking": ["v1", "v3", "v17", "v28"],
+      "Hedge Fund / Equity Research": ["v10"]
+    },
+    "VAL-45": {
+      "Investment Banking": ["v1", "v3", "v17", "v28"]
+    },
+    "VAL-44": {
+      "Investment Banking": ["v17"]
+    },
+    "VAL-46": {
+      "Investment Banking": ["v1"]
+    },
+    "VAL-48": {
+      "Investment Banking": ["v1", "v17", "v37"]
+    },
+    "VAL-49": {
+      "Investment Banking": ["v1", "v17"]
+    },
+    "VAL-47": {
+      "Investment Banking": ["v17"]
+    },
+    "VAL-162": {
+      "Investment Banking": ["v17"],
+      "Hedge Fund / Equity Research": ["v22"]
+    },
+    "VAL-10": {
+      "Investment Banking": ["v1", "v17", "v28"],
+      "Hedge Fund / Equity Research": ["v15", "v22", "v23"]
+    },
+    "VAL-164": {
+      "Investment Banking": ["v3", "v17"]
+    },
+    "VAL-30": {
+      "Investment Banking": ["v17"],
+      "Hedge Fund / Equity Research": ["v15", "v23"]
+    },
+    "VAL-79": {
+      "Investment Banking": ["v17"]
+    },
+    "VAL-83": {
+      "Investment Banking": ["v17"]
+    },
+    "VAL-28": {
+      "Investment Banking": ["v1", "v6", "v7", "v28"]
+    },
+    "VAL-29": {
+      "Investment Banking": ["v6", "v28"],
+      "Hedge Fund / Equity Research": ["v24"],
+      "Sales & Trading": ["v32"]
+    },
+    "VAL-11": {
+      "Investment Banking": ["v17"],
+      "Hedge Fund / Equity Research": ["v22"]
+    },
+    "VAL-12": {
+      "Investment Banking": ["v1", "v2", "v6", "v17", "v37", "v41"],
+      "Hedge Fund / Equity Research": ["v15", "v22", "v23", "v24"],
+      "Restructuring": ["v27"]
+    },
+    "VAL-86": {
+      "Investment Banking": ["v17"],
+      "Hedge Fund / Equity Research": ["v24"]
+    },
+    "VAL-87": {
+      "Investment Banking": ["v6", "v41"]
+    },
+    "VAL-85": {
+      "Investment Banking": ["v37"],
+      "Hedge Fund / Equity Research": ["v24"]
+    },
+    "VAL-166": {
+      "Hedge Fund / Equity Research": ["v22"]
+    },
+    "VAL-41": {
+      "Investment Banking": ["v17", "v28"],
+      "Hedge Fund / Equity Research": ["v15", "v23"]
+    },
+    "VAL-42": {
+      "Investment Banking": ["v1"],
+      "Hedge Fund / Equity Research": ["v15", "v23"]
+    },
+    "VAL-43": {
+      "Investment Banking": ["v6"],
+      "Private Equity": ["v18"]
+    },
+    "VAL-130": {
+      "Investment Banking": ["v2"],
+      "Hedge Fund / Equity Research": ["v22", "v24"]
+    },
+    "VAL-27": {
+      "Investment Banking": ["v2", "v37"]
+    },
+    "VAL-51": {
+      "Investment Banking": ["v2"]
+    },
+    "VAL-13": {
+      "Investment Banking": ["v2"]
+    },
+    "VAL-77": {
+      "Investment Banking": ["v1", "v2"],
+      "Private Equity": ["v1"],
+      "Hedge Fund / Equity Research": ["v2"]
+    },
+    "VAL-14": {
+      "Investment Banking": ["v1", "v37"],
+      "Hedge Fund / Equity Research": ["v15", "v24"]
+    },
+    "VAL-23": {
+      "Investment Banking": ["v1"],
+      "Private Equity": ["v18"],
+      "Hedge Fund / Equity Research": ["v23", "v24"]
+    },
+    "VAL-22": {
+      "Investment Banking": ["v6", "v17"],
+      "Private Equity": ["v18", "v21"]
+    },
+    "VAL-150": {
+      "Investment Banking": ["v17"],
+      "Private Equity": ["v4", "v21"]
+    },
+    "VAL-61": {
+      "Investment Banking": ["v28"],
+      "Hedge Fund / Equity Research": ["v10", "v24"]
+    },
+    "VAL-35": {
+      "Investment Banking": ["v17"]
+    },
+    "VAL-63": {
+      "Hedge Fund / Equity Research": ["v9", "v11", "v24"],
+      "Private Equity": ["v21"]
+    },
+    "VAL-15": {
+      "Hedge Fund / Equity Research": ["v9", "v23", "v24"]
+    },
+    "VAL-16": {
+      "Investment Banking": ["v6"],
+      "Hedge Fund / Equity Research": ["v24"]
+    },
+    "VAL-33": {
+      "Investment Banking": ["v3"],
+      "Hedge Fund / Equity Research": ["v23", "v24"]
+    },
+    "VAL-56": {
+      "Investment Banking": ["v3"]
+    },
+    "VAL-101": {
+      "Hedge Fund / Equity Research": ["v24"]
+    },
+    "VAL-148": {
+      "Private Equity": ["v19"],
+      "Hedge Fund / Equity Research": ["v15"]
+    },
+    "VAL-147": {
+      "Hedge Fund / Equity Research": ["v15", "v22"],
+      "Sales & Trading": ["v32"]
+    },
+    "VAL-109": {
+      "Hedge Fund / Equity Research": ["v22", "v23"]
+    },
+    "VAL-54": {
+      "Hedge Fund / Equity Research": ["v22", "v23", "v24"]
+    },
+    "VAL-20": {
+      "Investment Banking": ["v6", "v17", "v37"]
+    },
+    "VAL-108": {
+      "Investment Banking": ["v6"],
+      "Hedge Fund / Equity Research": ["v15", "v22", "v23"]
+    },
+    "VAL-34": {
+      "Investment Banking": ["v3", "v17"],
+      "Hedge Fund / Equity Research": ["v24"]
+    },
+    "VAL-21": {
+      "Investment Banking": ["v3", "v17"]
+    },
+    "VAL-185": {
+      "Hedge Fund / Equity Research": ["v15", "v23"]
+    },
+    "VAL-59": {
+      "Hedge Fund / Equity Research": ["v22"]
+    },
+    "VAL-111": {
+      "Hedge Fund / Equity Research": ["v24"]
+    },
+    "VAL-60": {
+      "Hedge Fund / Equity Research": ["v15", "v24"]
+    },
+    "VAL-228": {
+      "Hedge Fund / Equity Research": ["v15"]
+    },
+    "VAL-110": {
+      "Hedge Fund / Equity Research": ["v24"]
+    },
+    "VAL-94": {
+      "Hedge Fund / Equity Research": ["v24"]
+    },
+    "VAL-217": {
+      "Hedge Fund / Equity Research": ["v24"],
+      "Investment Banking": ["v41"]
+    },
+    "VAL-151": {
+      "Hedge Fund / Equity Research": ["v15", "v24", "v9"]
+    },
+    "VAL-116": {
+      "Hedge Fund / Equity Research": ["v24"]
+    },
+    "VAL-140": {
+      "Hedge Fund / Equity Research": ["v24"]
+    },
+    "VAL-52": {
+      "Hedge Fund / Equity Research": ["v24"]
+    },
+    "VAL-66": {
+      "Investment Banking": ["v3", "v17"],
+      "Private Equity": ["v21"],
+      "Restructuring": ["v26"]
+    },
+    "VAL-149": {
+      "Investment Banking": ["v42"]
+    },
+    "VAL-115": {
+      "Hedge Fund / Equity Research": ["v24"]
+    },
+    "VAL-18": {
+      "Investment Banking": ["v6", "v17"],
+      "Private Equity": ["v18", "v21"],
+      "Restructuring": ["v27"]
+    },
+    "VAL-19": {
+      "Investment Banking": ["v17"],
+      "Restructuring": ["v27"]
+    },
+    "VAL-96": {
+      "Investment Banking": ["v17"],
+      "Restructuring": ["v26"]
+    },
+    "VAL-175": {
+      "Restructuring": ["v5", "v26", "v29"]
+    },
+    "VAL-117": {
+      "Restructuring": ["v5", "v26", "v27"]
+    },
+    "VAL-93": {
+      "Private Equity": ["v21"]
+    },
+    "VAL-3": {
+      "Private Equity": ["v19"],
+      "Hedge Fund / Equity Research": ["v23", "v10"],
+      "Corporate FP&A": ["v34"],
+      "Restructuring": ["v27"]
+    },
+    "VAL-4": {
+      "Investment Banking": ["v3", "v17", "v2", "v41"],
+      "Hedge Fund / Equity Research": ["v24", "v11"]
+    },
+    "VAL-24": {
+      "Investment Banking": ["v1", "v2"],
+      "Private Equity": ["v1"],
+      "Hedge Fund / Equity Research": ["v22", "v23"]
+    },
+    "VAL-67": {
+      "Hedge Fund / Equity Research": ["v22", "v23"]
+    },
+    "VAL-25": {
+      "Investment Banking": ["v17"]
+    },
+    "VAL-112": {
+      "Investment Banking": ["v17"]
+    },
+    "VAL-70": {
+      "Private Equity": ["v21"],
+      "Hedge Fund / Equity Research": ["v10"]
+    },
+    "VAL-68": {
+      "Investment Banking": ["v6"]
+    },
+    "VAL-157": {
+      "Investment Banking": ["v6"]
+    },
+    "VAL-121": {
+      "Hedge Fund / Equity Research": ["v24"]
+    },
+    "VAL-123": {
+      "Hedge Fund / Equity Research": ["v24"]
+    },
+    "VAL-161": {
+      "Hedge Fund / Equity Research": ["v24", "v11"]
+    },
+    "VAL-5": {
+      "Investment Banking": ["v6", "v13", "v17"],
+      "Private Equity": ["v4", "v18", "v19", "v21"],
+      "Corporate FP&A": ["v34", "v36"]
+    },
+    "VAL-39": {
+      "Investment Banking": ["v17"],
+      "Private Equity": ["v4", "v21"]
+    },
+    "VAL-74": {
+      "Investment Banking": ["v6"],
+      "Private Equity": ["v4", "v8", "v21"]
+    },
+    "VAL-72": {
+      "Private Equity": ["v4", "v21"]
+    },
+    "VAL-195": {
+      "Private Equity": ["v21"]
+    },
+    "VAL-114": {
+      "Private Equity": ["v21"]
+    },
+    "VAL-126": {
+      "Private Equity": ["v4"],
+      "Investment Banking": ["v17"]
+    },
+    "VAL-158": {
+      "Private Equity": ["v19"]
+    },
+    "VAL-131": {
+      "Investment Banking": ["v13"],
+      "Corporate FP&A": ["v33", "v34", "v36"]
+    },
+    "VAL-40": {
+      "Corporate FP&A": ["v36"]
+    },
+    "VAL-7": {
+      "Investment Banking": ["v13"],
+      "Hedge Fund / Equity Research": ["v20"]
+    },
+    "VAL-129": {
+      "Investment Banking": ["v6"],
+      "Hedge Fund / Equity Research": ["v20"]
+    }
+  },
+  "unmatched": [
+    {
+      "question": "How does a $10 increase in depreciation change a DCF or enterprise value?",
+      "roles": ["Investment Banking"],
+      "sources": ["v37"]
+    },
+    {
+      "question": "Evaluate a capex project: payback period vs NPV vs IRR against a hurdle rate",
+      "roles": ["Corporate FP&A"],
+      "sources": ["v33", "v34", "v36"]
+    },
+    {
+      "question": "Which company is worth more, one with $100 of assets or $200?",
+      "roles": ["Investment Banking"],
+      "sources": ["v40"]
+    },
+    {
+      "question": "How much would you pay for a company producing constant cash flow forever (perpetuity value)?",
+      "roles": ["Investment Banking"],
+      "sources": ["v6"]
+    },
+    {
+      "question": "Combined EV, equity value and multiples after a stock-funded acquisition",
+      "roles": ["Investment Banking"],
+      "sources": ["v6"]
+    },
+    {
+      "question": "Why is WACC an opportunity cost of capital?",
+      "roles": ["Investment Banking"],
+      "sources": ["v17"]
+    },
+    {
+      "question": "What are Stage 1 and Stage 2 of a DCF?",
+      "roles": ["Investment Banking"],
+      "sources": ["v17"]
+    },
+    {
+      "question": "How would you value a taco stand (small local business)?",
+      "roles": ["Investment Banking"],
+      "sources": ["v17"]
+    },
+    {
+      "question": "How do consensus estimates feed multiples, and how do you set a price target?",
+      "roles": ["Hedge Fund / Equity Research"],
+      "sources": ["v24", "v9"]
+    },
+    {
+      "question": "Why would Buffett prefer EBIT to EBITDA multiples?",
+      "roles": ["Hedge Fund / Equity Research"],
+      "sources": ["v15", "v22", "v23"]
+    },
+    {
+      "question": "Estimate EV for a distressed company with negative EBITDA and contingent liabilities",
+      "roles": ["Restructuring"],
+      "sources": ["v26"]
+    },
+    {
+      "question": "Where would each debt tranche and the equity trade if Chapter 11 looks likely?",
+      "roles": ["Restructuring"],
+      "sources": ["v25"]
+    },
+    {
+      "question": "Which EBITDA add-backs would you challenge, and when is EBITDA a poor cash flow proxy?",
+      "roles": ["Private Equity"],
+      "sources": ["v21"]
+    },
+    {
+      "question": "What is cash-on-cash return, and why look at it alongside IRR?",
+      "roles": ["Private Equity"],
+      "sources": ["v4"]
+    },
+    {
+      "question": "Two deals at 23% and 30% IRR: what two questions would you ask before choosing?",
+      "roles": ["Private Equity"],
+      "sources": ["v19"]
+    },
+    {
+      "question": "What does a high P/E mean to the market versus to a trader?",
+      "roles": ["Sales & Trading"],
+      "sources": ["v32"]
+    },
+    {
+      "question": "How would a 409A valuation of a pre-revenue startup be built?",
+      "roles": ["Restructuring"],
+      "sources": ["v26"]
+    }
+  ],
+  "notes": "Many sites (WSO, IGotAnOffer, Glassdoor, some BIWS pages) blocked fetches; entries marked 'search snippet only' rely on search results. v15 and v23 share most questions, so they are treated as one independent source in calibration."
+}

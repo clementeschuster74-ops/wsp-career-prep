@@ -1,67 +1,32 @@
 import { renderHook } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { ROLES } from './curriculum'
-import { askNextStep, learnerSummary, nextSteps, requestBody } from './nextStep'
-import {
-  recordDrill,
-  resetProgress,
-  saveSet,
-  toggleInSet,
-  toggleStar,
-  toggleTag,
-  useProgress,
-} from './progress'
-import { questionById } from './questions'
+import { learnerModel } from './learner'
+import { askNextStep, requestBody } from './nextStep'
+import { recordDrill, resetProgress, toggleStar, useProgress } from './progress'
 import type { Goals } from '@/lib/goals'
-import { reportCard } from './readiness'
 
 const ROLE = ROLES[0]
 const NO_DATE: Goals = { interviewDate: null, bank: '', weeklyGoal: 20 }
 const ID = 'acc-statements-001'
 const current = () => renderHook(() => useProgress()).result.current
-const steps = (goals = NO_DATE, weak = {}) => {
-  const p = current()
-  return nextSteps(reportCard(ROLE, 'focused', p.drills), p, ROLE, goals, weak)
-}
-
+// Steps as Home offers them: a stage's unfinished items
+const steps = () =>
+  ['a', 'b', 'c'].map((id) => ({
+    id: `path:${id}`,
+    title: `Item ${id}`,
+    detail: 'Drill it',
+    action: { label: 'Continue', to: `/questions/ACC-1?x=${id}` },
+  }))
 afterEach(() => resetProgress())
-
-test('every step is real and routable, the rules’ pick first, ids unique', () => {
-  const fresh = steps()
-  expect(fresh[0]).toMatchObject({
-    id: expect.stringMatching(/^topic:/),
-    action: { label: 'Start drill' },
-  })
-  expect(fresh.at(-1)!.id).toBe('mock:new')
-  // An interview date ahead and no test yet: the placement test comes first
-  const date = new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10)
-  expect(steps({ interviewDate: date, bank: '', weeklyGoal: 20 })[0].id).toBe('placement')
-
-  // After the mock interview: weak spots' sessions, questions marked Weak, the newest sets
-  const lesson = questionById(ID).lesson
-  toggleTag(ID, 'weak')
-  const set = saveSet({ name: 'Tonight' })
-  toggleInSet(set.id, ID)
-  saveSet({ name: 'Empty' })
-  const more = steps(NO_DATE, { [lesson]: ['Accruals'] })
-  const ids = more.map((s) => s.id)
-  expect(ids.slice(ids.indexOf('mock:new') + 1)).toEqual([
-    `weak:${lesson}`,
-    'tagged:weak',
-    `set:${set.id}`,
-  ])
-  expect(new Set(ids).size).toBe(ids.length)
-  expect(more.every((s) => s.action.to.startsWith('/'))).toBe(true)
-  expect(more[0]).toEqual(fresh[0])
-})
 
 test('the learner summary is made of saved facts, newest first', () => {
   toggleStar(ID)
   recordDrill(ID, { verdict: 'almost', points: ['hit', 'missed'] })
   const p = current()
-  const s = learnerSummary(reportCard(ROLE, 'focused', p.drills), p, ROLE, NO_DATE)
+  const s = learnerModel(ROLE, p, NO_DATE)
   expect(s.recent.map((e) => e.did)).toEqual([
-    expect.stringMatching(/^answered \S+ \(Accounting\), scored \d+\/10$/),
+    expect.stringMatching(/^answered \S+ \(Accounting\), went Shaky$/),
     expect.stringMatching(/^starred \S+$/),
   ])
   expect(s).toMatchObject({ role: ROLE, interviewDate: null, placementTest: 'not taken' })

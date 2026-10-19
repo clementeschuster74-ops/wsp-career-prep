@@ -42,6 +42,25 @@ try:  # A managing director is a title, not an ownership claim: the invented pra
 except ai.AIError as error:
     assert "recognition" in str(error), str(error)
 
+# Another form of a verb the student used as a verb is the same claim (close -> closed); nouns, titles and new verbs are not.
+SERVER = ("I worked as a server and cashier where I took orders, handled cash, and made sure customers were happy. I was "
+          "trusted to close the restaurant on weekends and train new employees, which showed my leadership and responsibility.")
+for faithful, cited in [("Closed the restaurant on weekends and trained new employees", SERVER),
+                        ("Trained new hires on the sales process", "Trained new hires on the sales process"),
+                        ("Training new hires on the sales process", "Trained new hires on the sales process"),
+                        ("Managed weekly inventory counts", "Manages weekly inventory counts")]:
+    ai.validate_candidate(faithful, [{"id": "b", "text": cited}], cited, cited_ids=["b"])
+for invented, cited in [("Led the valuation workstream", "Lead analyst on the valuation workstream"),
+                        ("Led the valuation workstream", "Promoted to lead analyst on the valuation workstream"),
+                        ("Closed a client sale", "Helped to close a client sale"),
+                        ("Automated the weekly report", "Built automation for the weekly report"),
+                        ("Closed the restaurant on weekends and ensured customers were happy", SERVER)]:
+    try:
+        ai.validate_candidate(invented, [{"id": "b", "text": cited}], cited, cited_ids=["b"])
+        raise AssertionError(f"Accepted an invented claim: {invented}")
+    except ai.AIError as error:
+        assert error.code == "AI_UNSUPPORTED_CLAIM", error.code
+
 # Tailor (AI-06): valid items apply, invalid ones are dropped and reported, job match is supplied.
 resume = canonical_resume()
 visible = visible_node_ids(resume)
@@ -93,4 +112,40 @@ for answer, kept in [(organized("3.85/4.00", []), "3.85/4.00"), (organized("4.00
     review = [entry["value"] for section in pasted["sections"] if section["title"] == ai.REVIEW_TITLE for entry in section["entries"]]
     assert gpas == ([kept] if kept else []) and rows == ["Excel, PowerPoint"], (gpas, rows)
     assert any("CFA Charterholder" in line for line in review), "An instruction line stays text to review"
+# Findings from the score panel reach the Coach as data: bad shapes fail, unknown or contact nodes lose their place.
+demo = canonical_resume()
+bullet_id = next(node["id"] for node, _ in iter_nodes(demo) if node.get("type") == "bullet" and node["id"] in visible_node_ids(demo))
+contact_id = next(node["id"] for node, _ in iter_nodes(demo) if node.get("type") == "personal" and "email" in node)
+kept = ai._coach_findings([{"source": "ats", "problem": " Date unreadable. ", "nodeId": bullet_id, "field": "text"},
+                           {"source": "quality", "problem": "Lead with results.", "nodeId": "gone", "field": "text"},
+                           {"source": "ats", "problem": "Email unreadable.", "nodeId": contact_id, "field": "email"}], demo)
+assert kept == [{"source": "ats", "problem": "Date unreadable.", "nodeId": bullet_id, "field": "text"},
+                {"source": "quality", "problem": "Lead with results."}], kept
+for bad in ({"source": "user", "problem": "x"}, {"source": "ats"}, {"source": "ats", "problem": 3}, {"source": "ats", "problem": "x", "extra": "y"}):
+    try:
+        ai._coach_findings([bad], demo)
+        raise AssertionError(f"Accepted {bad}")
+    except ValueError:
+        pass
+# A Fix request may remove an item a finding says to remove; any other request may not.
+from coach_edits import removal_findings, remove_item
+finding = {"source": "quality", "problem": "Delete this filler bullet; it adds nothing.", "nodeId": bullet_id, "field": "text"}
+fix = {"recent_messages": [{"role": "user", "content": "Fix all issues flagged in my resume checks; remove what they say to remove."}], "resume_findings": [finding]}
+change = remove_item(demo, {"kind": "remove_item", "target_id": bullet_id, "rationale": "Requested."}, fix["recent_messages"][0]["content"], None, set(), removal_findings(fix))
+assert change["targetId"] == bullet_id, change
+other = {**fix, "recent_messages": [{"role": "user", "content": "Remove something."}]}
+assert removal_findings(other) is None, "Only a Fix request removes what a finding names"
+# On a Fix request a section may go only when it holds just the item its finding says to remove.
+from coach_edits import delete_section
+lone = {"id": "sec-lone", "type": "skills", "title": "References", "entries": [{"id": "lab-lone", "type": "labeled", "label": "", "value": "Available upon request"}]}
+with_lone = {**demo, "sections": [*demo["sections"], lone]}
+lone_fix = {**fix, "resume_findings": [{**finding, "nodeId": "lab-lone", "field": "value", "problem": "Filler; remove it."}]}
+delete = {"kind": "delete_section", "target_id": "sec-lone", "rationale": "Requested."}
+assert delete_section(with_lone, delete, set(), removal_findings(lone_fix))["targetId"] == "sec-lone"
+for named in (removal_findings(fix), set()):
+    try:
+        delete_section(with_lone, delete, set(), named)
+        raise AssertionError("A Fix deleted a section its finding does not name")
+    except ValueError:
+        pass
 print("ok: invented claims and fragments rejected; tailoring kept 2 valid changes and reported 4 dropped items")

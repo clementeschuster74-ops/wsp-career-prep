@@ -49,13 +49,27 @@ export const conceptsOf = (x: Question) => TAGS[x.number] ?? []
 
 const ALL = CHAPTERS.flatMap((c) => TOPIC_QUESTIONS[c])
 // Every question that tests a concept, in the topic's usual order.
-export const questionsFor = (conceptId: string) =>
-  ALL.filter((x) => conceptsOf(x).includes(conceptId))
+// Indexed on first use: the student model asks for every concept, and a scan of every question
+// per concept took ~100 ms.
+let byConcept: Map<string, Question[]> | undefined
+export const questionsFor = (conceptId: string) => {
+  if (!byConcept) {
+    byConcept = new Map()
+    for (const x of ALL)
+      for (const id of new Set(conceptsOf(x))) {
+        const list = byConcept.get(id)
+        if (list) list.push(x)
+        else byConcept.set(id, [x])
+      }
+  }
+  return byConcept.get(conceptId) ?? []
+}
 
 // How a concept went in one attempt: needing to be taught counts as missing everything.
 const resultFor = (x: Question, a: Attempt, conceptId: string): PointResult | null => {
   const i = conceptsOf(x).indexOf(conceptId)
-  if (i < 0) return null
+  // An attempt moved from a merged question scored that question's key points.
+  if (i < 0 || a.from) return null
   return a.helped ? 'missed' : (a.points[i] ?? null)
 }
 
@@ -67,6 +81,9 @@ export type Evidence = { question: Question; at: number; result: PointResult; he
 // Study sessions add to that: a concept left shaky in a session's quick check (since it was last
 // cleared) is weak too, and one understood in a session after the misses is "learned": ready to
 // be tested, which only a drill can confirm.
+// Understood is yes or no, by the latest evidence: understood once its point was hit in a drill or
+// it was understood in a study session, and no longer once it's missed, needed teaching or left
+// shaky after that. A single question is enough: points are graded per concept.
 function conceptState(
   conceptId: string,
   drills: Record<string, DrillRecord>,
@@ -92,7 +109,10 @@ function conceptState(
   const lastMiss = open.at(-1)?.at ?? 0
   const learned = !!study && study.status === 'understood' && study.at > lastMiss
   const drilledIn = new Set(evidence.map((e) => e.question)).size
-  return { missedIn, weak, shaky, learned, drilledIn }
+  const last = evidence.at(-1)
+  const understood =
+    study && (!last || study.at > last.at) ? study.status === 'understood' : last?.result === 'hit'
+  return { missedIn, weak, shaky, learned, drilledIn, understood }
 }
 
 // What the student's drills say about each of a study session's concepts, for its opening: not
@@ -155,9 +175,7 @@ function latestStudy(
 }
 
 // How many of a topic's concepts (its study sessions' syllabi) the student understands, for
-// Progress's topic rows. A concept counts once a study session's quick check marked it understood
-// (and nothing has been missed since), or once drills have covered it with no misses open. Either
-// kind of practice moves it.
+// Progress's topic rows (see conceptState). Either kind of practice moves it.
 export function conceptsUnderstood(
   // One study session or several (a whole topic): concepts taught in more than one count once
   lessonId: string | readonly string[],
@@ -172,16 +190,13 @@ export function conceptsUnderstood(
       ),
     ),
   ]
-  const understood = ids.filter((id) => {
-    const s = conceptState(id, drills, study[id])
-    return s.learned || (s.drilledIn > 0 && !s.missedIn.length && !s.shaky)
-  }).length
+  const understood = ids.filter((id) => conceptState(id, drills, study[id]).understood).length
   return { understood, total: ids.length }
 }
 
 // The concepts an attempt fell short on (all of them when it had to be taught).
 const missedIn = (x: Question, a: Attempt) =>
-  conceptsOf(x).filter((_, i) => a.helped || a.points[i] !== 'hit')
+  a.from ? [] : conceptsOf(x).filter((_, i) => a.helped || a.points[i] !== 'hit')
 
 // Why a question needs practice, in words (the coach's one-line takeaway when the AI scored it),
 // and the one place to learn what it missed.

@@ -265,9 +265,12 @@ class GatewayTests(unittest.TestCase):
             def proxy(self, port=None, path=None):
                 self.respond(200, str(port or self.server.backend_port).encode())
         with gateway(handler=RoutingHandler) as port:
-            for path in ('/api/drill', '/api/drill/status', '/api/session', '/api/interview', '/api/plan', '/api/plan/next', '/api/voice', '/api/voice/status'):
+            for path in ('/api/drill', '/api/drill/status', '/api/session', '/api/interview', '/api/plan', '/api/plan/next'):
                 self.assertEqual(request(port, path)[2], b'3')
-            for path in ('/api/bootstrap', '/api/voice/transcribe', '/api/pdf', '/api/import'):
+            # OpenAI speech and dictation are the gateway's own (live_voice), never a child's.
+            with patch.dict('os.environ', {}, clear=True):
+                self.assertEqual(json.loads(request(port, '/api/voice/status')[2]), {'voice': False})
+            for path in ('/api/bootstrap', '/api/pdf', '/api/import'):
                 self.assertEqual(request(port, path)[2], b'1')
             self.assertEqual(request(port, '/coach-api/coach')[2], b'2')
 

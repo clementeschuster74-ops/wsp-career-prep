@@ -6,53 +6,119 @@ product intent, `DESIGN.md` the visual system, `docs/SYSTEM_DESIGN_PRINCIPLES.md
 guidance and `README.md` setup. When this document and the code disagree, the code wins; fix this
 document.
 
-Last verified against commit `5352885` on 2026-10-12. Tags in the operations sections: **V** =
-verified in code, **R** = researched but not verified (platform, provider or legal facts the code
-cannot prove), **C** = needs counsel.
+The product, content, AI and plan sections were checked against commit `b18b137` (branch
+`unified-merge`) on 2026-10-17; the packaging, hosting, operations and compliance sections were
+last verified against `5352885` on 2026-10-12. Tags in the operations sections: **V** = verified in
+code, **R** = researched but not verified (platform, provider or legal facts the code cannot
+prove), **C** = needs counsel.
 
 ## Product and navigation
 
 Wall Street Prep's interview prep app for finance roles: a question bank with AI-scored drills, an
-AI Coach (chat, study sessions, mock interviews), Progress with a placement test and study plan,
+AI Coach (chat, study sessions, mock interviews), Home with a placement test and an AI week plan,
 and the embedded Resume Builder and Networking. A prototype: progress lives in the browser, there
-are no accounts.
+are no accounts. The app is the merge of two versions (`docs/unified-version-plan.md`): Scott's
+(`smccarthy-wsp/wsp-interview-app`, frozen at `c1e105b`) won on features and content, ours on UX
+flow and the design system.
 
-- **Sidebar** (`src/data/nav.ts:29-67`): Progress, Questions, AI Coach, Resume Builder, Networking,
-  Books (an empty library in this release). Below them: New conversation, Search (also ⌘K / Ctrl+K,
-  `src/App.tsx:123`), Pinned and History (`src/components/sidebar/Sidebar.test.tsx:18`).
-- **Every view has a URL** (`src/lib/routes.ts:17-28`), so reload, Back and shared links work.
-  Progress (`/progress`) is the landing page; `/` and unknown paths show it.
-- **Questions** (`/questions`) tabs: Your list, All questions, My questions, Sets, Paper LBO
-  (`src/components/questions/QuestionBank.tsx:612-629`). A question page reveals the ideal answer
-  and key points, holds the student's Mastered, Weak and Star tags, and opens a drill beside it.
-- **AI Coach** (`/coach`) opens on a Chat | Study switch (`src/components/coach/CoachSwitch.tsx:5-8`).
+- **Sidebar** (`src/data/nav.ts`): Home, Questions, AI Coach, Resume Builder, Networking, Books (an
+  empty library in this release). Below them: New conversation, Search (also ⌘K / Ctrl+K,
+  `src/App.tsx`), Pinned and History (`src/components/sidebar/Sidebar.test.tsx`). History lists
+  drill sets (Target icon), study sessions (BookOpen), mock interviews and chats, newest first.
+- **Every view has a URL** (`src/lib/routes.ts`), so reload, Back and shared links work. Home
+  (`/home`) is the landing page; `/` and unknown paths show it, and `/progress`, `/report-card`
+  and `/focus-areas` links (with anything after them) redirect there.
+- **Home** (`/home`, `src/components/home/Home.tsx`): one screen, as the user decided on 2026-10-17
+  ("without sliding you can see everything"). The top row has Practice streak (the last seven days
+  as dated tiles, the flame, Best; derived from `src/data/activity.ts` practice days), This week
+  (the weekly goal, the interview date and the study plan line), Your level (the Intern to
+  Managing Director ladder, stages done, what is left to the goal) and Achievements (earned count,
+  the latest three, View all). Then Up next, four numbers (questions drilled, questions nailed,
+  study sessions completed, mock interviews passed, each opening what it counts) and Your path as a
+  strip of five stages. Below: Jump back in (Core or Depth sets and study sessions part-done, then
+  starred questions), Weak spots (each concept with Learn, or Test yourself once learned), Mock
+  interviews (history), Score trend (12 weeks, in bands) and By topic. The year heatmap is gone.
+  - **Up next** is the AI's pick (`POST /api/plan/next`, `server/nextStep.ts`) among the unfinished
+    items of the path stage the student is on, sent with the student model. The first unfinished
+    item is the fallback with no key, a failed or invalid reply, and while the AI is asked. The
+    pick is cached in the browser for a day (ten minutes if the AI wasn't available).
+  - **Your path** (`/home/path`, `src/data/path.ts`): five stages in a suggested order: Your Story,
+    Core Technicals, Depth, Behavioral Stories, Mock Interviews. They split the readiness rule
+    exactly (below), so every stage done is ready. Each has a checklist (`stageItems`); an item
+    opens the sealed drill (or mock setup) it counts. Only the current stage starts open; the others
+    fold to one line.
+  - **Achievements** (`/home/achievements`, `src/data/badges.ts`): milestones worked out from saved
+    progress, recorded the first time they pass (`progress.badges`) and never taken back. They never
+    feed readiness. `BadgeWatcher` loads the checks lazily and shows one toast, which opens the list.
+- **Questions** (`/questions`): browse by topic, with multi-select filters (Frequency, Difficulty,
+  Score, your tags; options within a filter add up) and the topics as one segmented row by short
+  name (`src/components/home/ChapterTabs.tsx`). All questions hides the questions never asked for
+  the role until "Show Them" (`outside=1`). Tabs: Drills, All questions, My questions, Sets, Paper LBO, Brain Teasers
+  (`src/components/questions/QuestionBank.tsx`). A question page reveals the ideal answer and key
+  points, holds the student's Mastered, Weak and Star tags, and opens a drill beside it.
+  - Sealed drills have their data: `?set=<kind>[:<topic>[:<lesson>]]&from=<path>` in
+    `src/lib/routes.ts` (core, depth, redo, lesson, extra, starred, story, stories), the sets in
+    `src/data/drillOrder.ts` (Core = always asked, Depth = often asked, Redo Shaky) and a frozen
+    order per browser tab in `sessionStorage` (`src/lib/run.ts`), so answering never reshuffles the
+    set. The Drills tab (`/questions?list=drills`, the landing; `src/components/questions/Drills.tsx`)
+    opens each set where it picks up; a sealed drill's page keeps to its set, labels Back from
+    `placeLabel` and ends with a Finish summary (`runSummary`). Old `list=yours` links open All
+    questions on the always- and often-asked tiers.
+  - Brain Teasers (`/questions?list=teasers`, lazy; `src/components/games/`): Group It and Order
+    Up, a week of days and an archive, results in `progress.games`.
+  - The question page's card keeps one fixed frame (`--question-card-h`); the last result is a chip
+    and the note is a docked panel that autosaves (`src/components/questions/QuestionDetail.tsx`).
+- **AI Coach** (`/coach`) opens on a Chat | Study switch (`src/components/coach/CoachSwitch.tsx`).
   Chat is the embedded Coach (`/ask`); Study starts a study session (`/sessions/<id>`) or a mock
   interview's setup (`/mock-interviews/new`).
-- **Progress**: Recommended next step, This week (weekly goal, interview date, the study plan),
-  Your level, By topic, Weak spots, Score trend, Mock interviews.
-- **Role and depth**: six roles (`src/data/curriculum.ts:78-85`), Investment Banking by default.
-  Depth is Focused (always- and usually-asked questions) or Comprehensive (adds sometimes-asked)
-  (`src/lib/role.ts:6-14`). One setting for the whole app.
+- **Role**: six roles (`src/data/curriculum.ts`), Investment Banking by default
+  (`src/lib/role.ts`). One setting for the whole app. There is no depth setting: the prep is always
+  the role's always- and often-asked questions.
 
 How the practice works:
 
 - **Drill**: one question, answered aloud or typed. A strong complete answer is scored at once; a
   partial one gets one coaching pointer and one scored retry; a fragment is asked again for the
   whole answer; a non-answer is re-asked in another wording, then taught and scored at most 4/10
-  (`src/data/drill.ts:60`). Each key point is covered (1), partly covered (0.5) or missed; the
-  verdict is `ready` at 85% of the credit, `almost` at 50%, else `needs-work`
-  (`src/data/drill.ts:105-111`). Scores are out of 10.
+  (`src/data/drill.ts`). Each key point is covered (1), partly covered (0.5) or missed; the
+  verdict is `ready` at 85% of the credit, `almost` at 50%, else `needs-work`. The AI also judges
+  delivery (how the answer was built against the question's framework); a delivery fail caps a
+  score at 9, so Nailed It needs both content and delivery. Rule-scored drills have no delivery
+  verdict.
+- **Bands.** A score is 0 to 10 underneath (`outOf10`) but students see bands, never numbers
+  (`bandOf`, `src/data/questionMeta.ts`): Shaky 0-6, Almost There 7-9, Nailed It 10, Not Drilled
+  before a first try. The one number shown is a mock interview's average (below).
 - **Study session**: a tutor teaches a session's concepts one at a time and marks each
-  understood or shaky with a quick check. Conversations are saved and can be resumed.
-- **Mock interview**: a coordinator sets it up (question mix, topics, length, difficulty, source; `src/data/mock.ts:24-34`); the
-  interviewer asks without coaching; results come at the end and every answer counts like a drill.
-  The per-role catalog is `src/data/mockCatalog.ts`.
-- **Level** (`src/data/readiness.ts:7-36`): coverage (share of the list's always- and
-  usually-asked questions practiced) and strength (average latest score). Intern, then Analyst
+  understood or shaky with a quick check. Conversations are saved and can be resumed. When the AI
+  can't be reached the tutor says so (`TUTOR_OFFLINE`, `src/data/sessions.ts`); there are no canned
+  stock replies.
+- **Mock interview**: a coordinator sets it up (question mix, topics, length, difficulty, source;
+  `src/data/mock.ts`); the interviewer asks without coaching; results come at the end and every
+  answer counts like a drill. The per-role catalog is `src/data/mockCatalog.ts`.
+  - **Formats**: standard interviews, plus Coffee chat (four fixed questions with a friendly
+    analyst) and Resume story (the resume walkthrough alone, always with a follow-up)
+    (`FORMATS` in `src/data/mock.ts`).
+  - **Pressure** (`src/components/mock/InterviewRunner.tsx`): an answer clock (90 s in a Coffee chat,
+    else 120 s) that turns amber past three quarters and red past the limit; an answer that runs well
+    past it (by the clock when spoken, by length when typed) counts as a delivery fail. At Advanced
+    difficulty, and at Adaptive once past the easy questions, the interviewer follows up; the
+    follow-up answer re-scores the question and only ever raises it.
+  - **Results**: each question shows a band. A mock's average shows as a number out of 10 on its
+    results page and in the break between Superday rounds; its cards (`MockHome`, "Last: Almost
+    There") and Home's history show bands.
+  - **Passing** (`src/data/behavioral.ts`): finished, at least 4 answers, at least 75% Almost There
+    or better, and none of the role's always-asked questions Shaky. Three kinds count toward
+    Ready: behavioral, technical and final round (the Superday for Investment Banking). A card
+    also shows its pass status.
+- **Level** (`src/data/readiness.ts`): coverage (share of the prep's always- and often-asked
+  technical questions practiced) and strength (average latest score). Intern, then Analyst
   (25%, 6+), Associate (60%, 7.5+). Managing Director needs every always-asked question practiced
-  with none under 5, 90% of the usually-asked ones, an average of 8.5+ and, at Comprehensive depth,
-  a quarter of the sometimes-asked ones. Levels name practice, never interview readiness.
-- **Weak spot** (`src/data/focus.ts:64-91`): a concept missed in two or more different questions,
+  with none Shaky, 90% of the often-asked ones, an average of 8.5+. Rarely-asked questions
+  don't count. Levels name practice, never interview readiness.
+- **Ready** is Technical at Managing Director plus the Behavioral milestones (`behavioral.ts`: Your
+  Story's questions, the four stories, the role's signature piece, the three mocks passed). The five
+  path stages split exactly that rule.
+- **Weak spot** (`src/data/focus.ts`): a concept missed in two or more different questions,
   needed taught, or left shaky in a study session; two hits in a row clear it.
 
 ## Content and data model
@@ -63,55 +129,59 @@ Role ──rating per question──▶ Question ──tests──▶ Concept �
 ```
 
 Importance flows down from the question's rating (concepts and sessions derive theirs,
-`src/data/relevance.ts:70-99`); weakness flows up from drills (`src/data/focus.ts`). All of it is
+`src/data/relevance.ts`); weakness flows up from drills (`src/data/focus.ts`). All of it is
 in `src/data/`:
 
 | Path                         | Holds                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `questions/`, `variants/`    | 2,104 questions in 10 topics and 26 section files (`src/data/questionData.test.ts:40`). A `variants/` file is the reviewed version of its section and replaces it at build time (`scripts/question-data.mjs:32-46`). Locked: never edit.                                                                                                                                                                                                                      |
+| `questions/`, `variants/`    | 1,852 questions in 10 topics and 26 section files (`src/data/questionData.test.ts`). A `variants/` file is the reviewed version of its section and replaces it at build time (`scripts/question-data.mjs:32-46`). Locked: never edit.                                                                                                                                                                                                                         |
 | `askTiers/`                  | One file per topic, keyed by question number: `{ tiers: { <role>: always \| usually \| sometimes \| never }, why }`. Only `tiers` reaches the browser (`scripts/question-data.mjs:51-59`).                                                                                                                                                                                                                                                                    |
 | `concepts/`                  | Per topic: `concepts` (1,026 in all), `tags` (each question's scored key points mapped to concepts) and `syllabus` (each study session's concept list).                                                                                                                                                                                                                                                                                                       |
 | `chapters/`, `curriculum.ts` | The 107 study sessions in 26 sections; topics, roles and each topic's priority per role, from the Red Book.                                                                                                                                                                                                                                                                                                                                                   |
 | `placement/`                 | Per section, keyed by question number: `{ quick, seconds }`. `quick`: answerable aloud in about 2 minutes and scored on its key points (`src/data/placement.ts:11-13`); `seconds` (30 to 120) is unused. Only the `quick` numbers reach the browser (`scripts/question-data.mjs:60-66`). New questions are labelled by the same rule, which also excludes anything needing paper, Excel or a personal story, with a blind second pass on a random 10% sample. |
-| `progress.ts`                | Everything the student has done, in `localStorage['question-progress']` (`src/data/progress.ts:176`): stars, tags, drills, study sessions and conversations, mocks, `placement`, `plan`, notes, own questions, sets.                                                                                                                                                                                                                                          |
+| `progress.ts`                | Everything the student has done, in `localStorage['question-progress']` (version 2): stars, tags, drills, study sessions and conversations, mocks, `placement`, `plan`, notes, own questions, sets, `badges` and `games`. On read, the saved work of the 252 merged questions moves to the question kept.                                                                                                                                                     |
+| `merged.json`                | `{ ids, numbers }`, 252 each: the old ID and number of every merged question and the question it was merged into. Cumulative; a key is never a live ID.                                                                                                                                                                                                                                                                                                       |
 
-- **A question** (`src/data/questionMeta.ts:5-28`) has a permanent number (`ACC-12`), its study
+- **A question** (`src/data/questionMeta.ts`) has a permanent number (`ACC-12`), its study
   session(s), the question, an ideal answer written as speech, 3-4 key points (a last "Watch out:"
   point is a trap, not scored), an optional framework and coach tip, a difficulty, other wordings
   (`variants`) and the numbers of merged duplicates (`aliases`).
-- **Ratings** show as Always, Usually and Sometimes asked (`src/data/questionMeta.ts:40-45`). Your
-  list is the always- and usually-asked questions; at Comprehensive depth the sometimes-asked join
-  it; never-asked ones are on no list (`src/data/relevance.ts:9-31`). Counts at this commit:
+- **Ratings** show as Always, Often and Rarely asked (stored as `always`, `usually`, `sometimes`;
+  `src/data/questionMeta.ts`). The prep, readiness, the path and the plan are the always- and
+  often-asked questions; rarely-asked ones are extra practice under All questions (Frequency
+  filter), and never-asked ones are on no list and are hidden on All questions until "Show Them"
+  (`src/data/relevance.ts`). Counts at this commit (Scott's 2026-10-14 retag, agent-written and
+  not yet instructor-reviewed; `docs/TIER_REVIEW.md`):
 
-  | Role                         | Always | Usually | Sometimes | Never |
-  | ---------------------------- | -----: | ------: | --------: | ----: |
-  | Investment Banking           |     28 |     287 |     1,319 |   470 |
-  | Private Equity               |     35 |     264 |     1,234 |   571 |
-  | Restructuring                |     33 |     209 |       885 |   977 |
-  | Hedge Fund / Equity Research |     24 |     246 |     1,287 |   547 |
-  | Corporate FP&A               |     19 |     144 |       854 | 1,087 |
-  | Sales & Trading              |     13 |     140 |       789 | 1,162 |
+  | Role                         | Always | Often | Rarely | Never |
+  | ---------------------------- | -----: | ----: | -----: | ----: |
+  | Investment Banking           |     63 |   146 |    124 | 1,519 |
+  | Private Equity               |     58 |   142 |    118 | 1,534 |
+  | Restructuring                |     53 |   121 |    112 | 1,566 |
+  | Hedge Fund / Equity Research |     49 |   129 |    116 | 1,558 |
+  | Corporate FP&A               |     32 |    92 |    122 | 1,606 |
+  | Sales & Trading              |     33 |    94 |    126 | 1,599 |
 
-- **Other browser storage**: `role` and `depth` (`src/lib/role.ts:16-17`), Coach chats in
-  IndexedDB `wspCoach.v1` (`src/data/coachChats.ts:8`). Progress export, import and reset are the
-  only data controls (`src/components/report/ProgressMenu.tsx`).
+- **Other browser storage**: `role` (`src/lib/role.ts`; the retired `depth` key is removed on load), Coach chats in
+  IndexedDB `wspCoach.v1` (`src/data/coachChats.ts:8`). Export, import and reset of the saved progress are
+  the only data controls (Home's data menu, `src/components/report/ProgressMenu.tsx`).
 - **Demo progress** (`src/data/demo.ts`): the sidebar's flask menu loads a made-up student for
   reviewers; it is hidden when built with `VITE_HIDE_DEMO=true`.
 
 ## Placement test and plan
 
 A test shows what the student gets right for their role; DeepSeek turns that and their interview
-date into a week-by-week plan, shown in Progress's existing panels.
+date into a week-by-week plan that schedules the path to ready, shown in Home's This week card.
 
-**Entry.** Once an interview date is set (Progress, This week, Edit goals) and there is no test for
-the current role, the Recommended next step offers "Take the placement test" (an unfinished mock or
-study session still comes first; `src/data/nextStep.ts:95-143`). Changing the date or the weekly
-goal rebuilds the plan from the same results. A plan applies only to its role and date and only
-until that date (`src/data/plan.ts:269-276`).
+**Entry.** Once an interview date is set (Home, This week, Edit goals) and there is no test for the
+current role, the plan line under the date offers "Plan it: take the placement test"
+(`src/components/report/StudyPlan.tsx`); after the test, "Plan the days to your interview". Changing
+the role, bank, date or weekly goal rebuilds the plan from the same results. A plan applies only to
+its role and date and only until that date (`planApplies`, `src/data/plan.ts`).
 
-**The test** (`src/data/placement.ts`, at `/progress/test`):
+**The test** (`src/data/placement.ts`, at `/home/test`):
 
-- 50 questions (`TEST_SIZE`) from the role's Focused list, only `quick` placement items. Each topic
+- 50 questions (`TEST_SIZE`) from the role's list (always- and often-asked), only `quick` placement items. Each topic
   gets a share in proportion to its list (always-asked counted double), at least 2; about two
   thirds always-asked within a topic; picks prefer undrilled questions, an easy-medium-hard spread
   and untested concepts. Topics take turns, easier first. The same progress gives the same test.
@@ -123,56 +193,106 @@ until that date (`src/data/plan.ts:269-276`).
   `recordDrill`, so level, practice and Weak spots see it; the test itself is the `placement`
   field of the progress object.
 
-**The plan** (`src/data/plan.ts`, `src/data/planSchema.ts`, `server/plan.ts`):
+**The plan** (`src/data/plan.ts`, `src/data/planSchema.ts`, `server/plan.ts`) schedules the path:
 
 - The browser builds the request: test results by topic, today and the interview date, the bank,
-  the weekly goal (10, 20, 30 or 50, `src/data/planSchema.ts:5`), the Focused list's questions not
-  already at 8+, and the study sessions that teach the student's weak concepts.
+  the weekly goal (10, 20, 30 or 50, `WEEKLY_GOALS` in `src/data/planSchema.ts`), the path's
+  questions still to do, each tagged with its `stage` (Your Story and Behavioral Stories until
+  Nailed It, Core and Depth until 8+), the mock interviews not yet passed, the study sessions
+  that teach the student's weak concepts, and the student model.
 - `POST /api/plan` asks DeepSeek expert (temperature 0, thinking off, one JSON object, inputs sent
-  as untrusted data) with a 75 s budget (`server/deepseek.ts:95`); the browser gives up at 80 s.
-- The reply is `{ summary, weeks: [{ focus, sessions, questions }] }` and is rejected unless
-  (`src/data/planSchema.ts:109-143`): one week per 7 days left (1 to 12); every ID in it was
-  offered and appears at most once; each week fits the weekly goal; no usually-asked question comes
-  in a week before an always-asked or missed one. The server also checks every offered ID is real
-  (`server/plan.ts:37-43`); the browser checks again before saving.
-- Fallback (no key, the standalone HTML, an error, a timeout or a rejected reply): a rule-based plan
-  of the same shape (`src/data/plan.ts:74-123`), labelled "planned by rules (the AI planner wasn't
-  available)": weak-concept sessions first, then the test's wrong and partly right questions,
-  untested always-asked ones (weakest topic first), always-asked ones under 8, then usually-asked;
-  with more than one week, the last ends with a mock interview. The app, not the AI, says when the
-  weekly goal can't fit the always-asked and missed questions and which goal would.
-- Saved as `plan` on the progress object, with its role and date.
+  as untrusted data, a reply that breaks a rule retried once) with a 75 s budget
+  (`server/deepseek.ts`); the browser gives up at 80 s.
+- The reply is `{ summary, weeks: [{ focus, sessions, questions, mocks }] }` and is rejected unless
+  (`checkPlan`, `src/data/planSchema.ts`): one week per 7 days left (1 to 12); every ID and mock
+  kind in it was offered and appears at most once; each week fits 2 sessions and the weekly goal's
+  questions; and the path's order holds:
+  - every Your Story question is in week 1 or 2;
+  - no often-asked (Depth) question comes in a week before the last week with a Core or missed
+    question;
+  - the behavioral mock is no earlier than the last week with a Your Story or Behavioral Stories
+    question, the technical mock no earlier than the last week with a Core question, and the final
+    round only in the last week.
 
-**Where it shows.** Recommended next step: the plan's next unfinished item; with a key,
-`POST /api/plan/next` lets the expert model pick one of the app's candidate steps and say why
-(`server/nextStep.ts`). This week: "View plan" opens this week's items, the weeks ahead, Update plan
-and Retake the test (`src/components/report/StudyPlan.tsx`).
+  The server also checks every offered ID is real (`offersOnlyReal`, `server/plan.ts`); the browser
+  checks again before saving.
+
+- Fallback (no key, the standalone HTML, an error, a timeout or a rejected reply): a rule-based plan
+  of the same shape (`rulePlan`, `src/data/plan.ts`), labelled "planned by rules (the AI planner
+  wasn't available)", in the path's order: Your Story questions (weeks 1 and 2 only), the test's
+  wrong then partly right questions, untested Core questions (weakest topic first), Core ones under
+  8, Behavioral Stories, and last Depth. Each week starts with up to two study sessions for weak
+  concepts, and each mock follows the questions it comes after (the final round in the last week).
+  The app, not the AI, says when the weekly goal can't fit the Your Story, Core, Behavioral
+  Stories and missed questions, and which goal would.
+- Saved as `plan` on the progress object, with its role and date. A plan that lists a question no
+  longer on the path (its rating changed, or it was merged) shows "Plan out of date" with a Rebuild
+  button (`planStale`).
+
+**Where it shows.** Home's This week card: the plan's current week and "View plan", which opens
+this week's items, the weeks ahead, Update plan and Retake the test
+(`src/components/report/StudyPlan.tsx`, `/home?plan`). Up next on Home picks from the path's items
+(above), not from the plan; the plan feeds the student model's `studyPlan` line, which every AI
+turn carries.
 
 ## AI and voice
 
-| Provider          | Used for                                                                                                                                  | Where                                                                 |
-| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| DeepSeek          | All text AI: drills (`deepseek-v4-flash`, or `DRILL_MODEL`), study sessions, mocks, plan, next step and the QA agents (`deepseek-v4-pro`) | `server/deepseek.ts:13`, `server/drill.ts:84`, `qa/agents.ts:8`       |
-| DeepSeek (Coach)  | The embedded Coach's chat, including a flash call that decides whether a turn needs web search                                            | `runtime/coach/scripts/deepseek-coach.mjs`, `coach/README.md`         |
-| DeepSeek (Resume) | Resume AI, contact details masked                                                                                                         | `runtime/resume/ai_service.py`, `runtime/resume/ai_privacy.py`        |
-| OpenAI GPT-Live   | Live voice (`gpt-live-1`)                                                                                                                 | `resume-builder/live_voice.py`                                        |
-| ElevenLabs        | Interviewer speech (`eleven_v4_turbo` by default)                                                                                         | `server/voice.ts`                                                     |
-| Google Gemini     | Resume dictation and job search                                                                                                           | `runtime/resume/voice_service.py`, `runtime/resume/job_web_search.py` |
-| Brave Search      | Coach web search                                                                                                                          | `runtime/coach/scripts/coach-web-search.mjs`                          |
+| Provider          | Used for                                                                                                                                  | Where                                                          |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| DeepSeek          | All text AI: drills (`deepseek-v4-flash`, or `DRILL_MODEL`), study sessions, mocks, plan, next step and the QA agents (`deepseek-v4-pro`) | `server/deepseek.ts`, `server/drill.ts`, `qa/agents.ts`        |
+| DeepSeek (Coach)  | The embedded Coach's chat, including a flash call that decides whether a turn needs web search                                            | `runtime/coach/scripts/deepseek-coach.mjs`, `coach/README.md`  |
+| DeepSeek (Resume) | Resume AI, contact details masked                                                                                                         | `runtime/resume/ai_service.py`, `runtime/resume/ai_privacy.py` |
+| OpenAI GPT-Live   | Live voice (`gpt-live-1`)                                                                                                                 | `resume-builder/live_voice.py`                                 |
+| OpenAI speech     | Every spoken line (`gpt-4o-mini-tts`, voice `marin`) and all dictation (`gpt-4o-mini-transcribe`)                                         | `resume-builder/live_voice.py`, `src/lib/openaiVoice.ts`       |
+| Google Gemini     | Job search                                                                                                                                | `runtime/resume/job_web_search.py`                             |
+| Brave Search      | Coach web search                                                                                                                          | `runtime/coach/scripts/coach-web-search.mjs`                   |
 
 - **One checked JSON reply.** Every Interview API turn asks for one JSON object, checks it, retries
-  once with a reminder, then throws so the caller falls back (`server/deepseek.ts:4-8`). Drill,
-  study, mock and next-step turns have 28 s (`server/deepseek.ts:177`); the plan has 75 s. The app,
-  not the AI, controls the flow (for example, at most one retry in a drill).
-- **Fallbacks.** Without a key: drills score by matching key terms, study sessions and mocks use
-  scripted replies and rule-based scoring, the plan is built by rules, and speech uses the
-  browser's voice. The app never uses Anthropic API keys.
+  once with a reminder, then throws so the caller falls back (`server/deepseek.ts`). Drill,
+  study, mock and next-step turns have 28 s; the plan has 75 s. The app, not the AI, controls the
+  flow (for example, at most one retry in a drill).
+- **The student model** (`src/data/learner.ts` `learnerModel`, `src/data/learnerSchema.ts`,
+  `server/learner.ts`, `src/lib/withLearner.ts`): one compact picture of the student, sent with
+  every AI turn: the study tutor and drill coach, the mock interviewer, Up next (`/api/plan/next`)
+  and the week plan; the AI Coach's context (`src/lib/coachContext.ts`, up to 3,000 characters)
+  builds on it too. It holds the role, interview date and weekly goal, questions drilled by band,
+  the path's stages, topics, weak concepts, study sessions, mocks, streak, the plan's current week,
+  the placement test and recent activity. It is built from saved progress when the request leaves
+  (and left out if it can't load), never stored, and is bands and counts, never scores. The server
+  accepts it only as plain JSON of at most 8,000 characters nested at most 5 deep
+  (`checkLearner`); the builder keeps it under 6,000. It goes into each prompt as untrusted data
+  that tailors the reply: it never changes scoring, and the AI is told never to mention it.
+  Progress stays in the browser; there is no server-side store and there are no accounts. It is the
+  first step toward one AI that knows each student, tailors which questions come up more often and
+  recommends courses.
+- **Fallbacks.** Without a key: drills and mock interviews score by matching key terms (mocks with
+  scripted interviewer lines), the plan is built by rules, Up next is the first unfinished item,
+  speech and dictation use the browser's voice and recognizer, and the study tutor says it can't reach the AI instead of
+  replying. The app never uses Anthropic API keys. Locally, `npm run dev` reads
+  `DEEPSEEK_API_KEY` from a git-ignored `.env` (see `.env.example`).
 - **Keys stay on the server.** Only live-voice audio goes from the browser straight to OpenAI, over
-  a session the gateway opens.
+  a session the gateway opens; spoken lines and dictation go through the gateway.
 - **Resume's model name differs on purpose.** Resume sends page images to DeepSeek's `/responses`
-  and runs only on a model `supports_vision` accepts (`runtime/resume/ai_service.py:1130-1132`),
+  and runs only on a model `supports_vision` accepts (`runtime/resume/ai_service.py:1129-1130`),
   so it defaults to `deepseek-flash` (`DEEPSEEK_MODEL`, read only by Resume, overrides it), not
   the text-only `deepseek-v4-*` chat-completions names the Interview API and Coach share.
+- **Resume score.** The number is the ATS score (`ats_block` in `runtime/resume/ats_score.py`), with
+  AI on or off: the exported PDF is read back by the app's own parser and compared field by field
+  (contact, headings, roles and dates, readable text) plus 30% of the rule checks. The AI quality
+  review (`runtime/resume/quality_review.py`, `/api/quality-review`) is shown beside it as its own
+  quality grade and never changes the number. It sees the resume text and the parser's read-back
+  (the parsed text and every miss, contact details masked like every Resume AI request) and returns
+  ratings, spelling and up to eight findings tied to a field (moved to the field whose text they
+  quote when the model names the wrong one). "Fix with AI" on a miss or finding sends it to the
+  Resume Coach as `findings`, which proposes edits through the usual check and apply flow
+  (`runtime/resume/ai_service.py` `_coach_findings`). The chat message never quotes an AI finding
+  (the Coach treats the student's words as facts it may use); only the app's own ATS wording is
+  spelled out (`resume-builder/ats-score.mjs` `fixPrompt`). A Fix may remove an item a finding says
+  to remove (`coach_edits.removal_findings`, from `scripts/resume-score.patch`). "Fix resume with
+  AI" (`fixAllWithAi` in `resume-builder/app/app.js`) runs the first eight findings one at a time
+  through that same Fix, applies each change the check passes (one Undo each), skips the rest and a
+  finding on a field it already changed, shows "Fixing 2 of 6…", ends with one summary (changed,
+  needs your facts) and refreshes the score and quality review once; Stop ends it early.
 - **QA agents** (`npm run qa`): a simulated student and a judge, both on the expert model, run real
   drills and study sessions; check mock interviews by hand. Compare a model change with
   `DRILL_MODEL=<candidate>`.
@@ -184,10 +304,24 @@ DeepSeek is the AI Coach's brain: Chat (the Coach runtime's `/api/coach`), study
 `server/deepseek.ts` except Chat. Voice is OpenAI GPT-Live over WebRTC with **client delegation**:
 it only listens and speaks, and hands each turn back for DeepSeek to answer. Voice is in the AI
 Coach's Chat, study sessions and mock interviews, and in the Resume Builder's Coach (the same engine
-and orb, bundled by `npm run build:resume`). Question drills and mock setup use the browser's speech
-recognition, and ElevenLabs reads their replies when configured, otherwise the browser's voice
-(`src/lib/speech.ts:145-259`). Gemini live voice was removed (the embedded Coach's own voice button
-now starts GPT-Live instead); Resume Builder's Gemini dictation is unchanged.
+and orb, bundled by `npm run build:resume`). Question drills and mock setup talk turn by turn:
+OpenAI's voice says each line and OpenAI transcribes each answer (below). ElevenLabs and Gemini
+dictation were removed; Gemini live voice before them.
+
+- **Spoken lines and dictation** (every mic button and every line the app reads aloud: drills, mock
+  setup, the placement test, the embedded Coach's own mic and read-aloud, the Resume Builder's
+  dictation): the gateway answers `POST /api/voice` `{text}` with an MP3 from `gpt-4o-mini-tts`
+  (voice `marin`, a calm interviewer's instructions), and `POST /api/voice/transcribe`
+  `{audio: base64}` (WebM, Ogg, MP4 or WAV, at most two minutes) with `{text}` from
+  `gpt-4o-mini-transcribe`; `GET /api/voice/status` says whether `OPENAI_API_KEY` is set
+  (`resume-builder/live_voice.py` `speak`/`transcribe`, `resume-builder/server.py` `audio`; paid
+  routes 2 and 4 units, provider `openai`). The browser side is `src/lib/openaiVoice.ts`: `playLine`
+  and `OpenAIRecognition`, which records with MediaRecorder, cuts at each pause and transcribes only
+  pieces that held speech, in the browser recognizer's shape, so `useSpeech` and the Coach frame
+  (`coach/embedded.js`, through `coachBridge`) use it unchanged; the Resume Builder keeps its own WAV
+  recorder against the same endpoint. Stop shows "Transcribing…" until the last words land. A failed
+  line falls back to the browser's voice; a failed transcription says so and the tab then uses the
+  browser's recognizer (where there is one).
 
 - **Session start**: the browser engine (`src/lib/liveVoice.ts`) sends its SDP offer to the gateway,
   `POST /coach-api/live/session` (`resume-builder/live_voice.py`). The gateway calls
@@ -232,8 +366,9 @@ now starts GPT-Live instead); Resume Builder's Gemini dictation is unchanged.
 the outputs never edited by hand (`WSP Interview Prep.html`, `dist/`, `dist-api/`,
 `resume-builder/app/`, `runtime/coach/dist/`). The Interview API is `server/` (prompts and
 provider calls) wrapped by `api/` and served by `scripts/serve-api.mjs`; its routes are
-`/api/drill`, `/api/session`, `/api/interview`, `/api/plan`, `/api/plan/next` and `/api/voice`,
-plus `/api/drill/status` and `/api/voice/status` (`server/http.ts:14-25`). In dev,
+`/api/drill`, `/api/session`, `/api/interview`, `/api/plan` and `/api/plan/next`, plus
+`/api/drill/status` (`server/http.ts`). `/api/voice`, `/api/voice/status` and
+`/api/voice/transcribe` are the gateway's own (`resume-builder/server.py` `audio`). In dev,
 `vite.config.ts` serves the same handlers.
 
 ## Packaging
@@ -259,7 +394,7 @@ plus `/api/drill/status` and `/api/voice/status` (`server/http.ts:14-25`). In de
 ## Local workspace and ports
 
 `Start WSP Workspace.command` (or `npm run start:workspace`) starts whatever is missing without
-replacing running processes, then opens `/progress` (`resume-builder/launch.py:159-193`). It needs
+replacing running processes, then opens `/home` (`resume-builder/launch.py:159-193`). It needs
 `uv`, `node` 22 and `npm` on PATH; the first launch installs the Resume engine's dependencies into
 the ignored `.workspace-runtime/`.
 
@@ -382,36 +517,37 @@ the ignored `.workspace-runtime/`.
 Read once at process start unless noted. Secret = never log, never commit, never put in a URL. For
 `npm run dev`, `.env` holds the dev subset (`.env.example`).
 
-| Name                                                                 | Read at                                                                                                                                                                                                                                                                                        | Default                                                                 | Effect                                                                                                                                                                                                                                                           | Secret           |
-| -------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------- |
-| `AI_DISABLED`                                                        | `resume-builder/server.py:182`; `resume-builder/live_voice.py:274`; `server/request.ts:12`; `runtime/resume/provider_guard.py:36`; `runtime/coach/scripts/deepseek-coach.mjs:2229`; `runtime/coach/scripts/coach-web-search.mjs:23`; `runtime/coach/scripts/study-playlist-generation.mjs:380` | unset                                                                   | Stops AI. Every service accepts `1`, `true` or `yes`, any case, surrounding whitespace ignored, as `runtime/resume/provider_guard.py:36` (Python and Node differ only on exotic characters such as a leading byte-order mark)                                    | no               |
-| `AI_DAILY_BUDGET`                                                    | `resume-builder/server.py:181`                                                                                                                                                                                                                                                                 | 1000 (0 to 1,000,000)                                                   | Gateway-wide weight units per UTC day; weights in `resume-builder/server.py:95-112`                                                                                                                                                                              | no               |
-| `AI_IP_CALLS_PER_10MIN`                                              | `resume-builder/server.py:180`                                                                                                                                                                                                                                                                 | 60                                                                      | Per-IP token bucket of paid calls, refilled continuously (`resume-builder/server.py:209-214`)                                                                                                                                                                    | no               |
-| `WSP_OWNER_KEY`                                                      | `resume-builder/server.py:183`                                                                                                                                                                                                                                                                 | empty (off)                                                             | Owner bypass, see below; removed from children (`scripts/start-workspace.py:100`)                                                                                                                                                                                | yes              |
-| `WSP_MAX_REQUESTS`                                                   | `resume-builder/server.py:232`                                                                                                                                                                                                                                                                 | 16 (1 to 64)                                                            | Concurrent proxied requests (`/version`, `/api/*`, `/coach-api/*`, `/fonts/*`) and POST body reads (all but the loopback-only, 1 KiB `/_internal/ai-admission`), taken before the body is read (`resume-builder/server.py:637-643`); static GETs are not counted | no               |
-| `WSP_MAX_AI_REQUESTS`                                                | `resume-builder/server.py:193`                                                                                                                                                                                                                                                                 | 4 (1 to 32)                                                             | Concurrent paid calls through the gateway; owner included                                                                                                                                                                                                        | no               |
-| `WSP_READY_TIMEOUT`                                                  | `resume-builder/server.py:233`                                                                                                                                                                                                                                                                 | 15 s (0 to 90)                                                          | How long an API call waits for its child                                                                                                                                                                                                                         | no               |
-| `WSP_DRAIN_TIMEOUT`                                                  | `resume-builder/server.py:234`                                                                                                                                                                                                                                                                 | 10 s (0 to 20)                                                          | Shutdown drain                                                                                                                                                                                                                                                   | no               |
-| `WSP_TRUSTED_PROXY_CIDRS`                                            | `resume-builder/server.py:186-187`                                                                                                                                                                                                                                                             | empty                                                                   | Proxies allowed to vouch for `X-Forwarded-For` (`resume-builder/server.py:148-162`)                                                                                                                                                                              | no               |
-| `AI_MAX_INFLIGHT`                                                    | `server/request.ts:82-83`                                                                                                                                                                                                                                                                      | 8                                                                       | Node API AI calls at once; read per request                                                                                                                                                                                                                      | no               |
-| `WSP_INTERNAL_AI_TOKEN`                                              | `resume-builder/server.py:184`; `runtime/resume/job_web_search.py:138`                                                                                                                                                                                                                         | random per start (`scripts/start-workspace.py:99`)                      | Authenticates the Resume engine's background admission (`resume-builder/server.py:367-388`)                                                                                                                                                                      | yes              |
-| `WSP_INTERNAL_GATEWAY_ORIGIN`                                        | `runtime/resume/job_web_search.py:139`                                                                                                                                                                                                                                                         | set by the supervisor (`scripts/start-workspace.py:118`)                | Where background admission is requested                                                                                                                                                                                                                          | no               |
-| `WSP_PUBLIC_ORIGIN`, `RENDER_EXTERNAL_URL`                           | `scripts/start-workspace.py:19`; `resume-builder/server.py:721`                                                                                                                                                                                                                                | none; required hosted                                                   | Canonical HTTPS origin; when set, hosted limits apply (`resume-builder/server.py:655`)                                                                                                                                                                           | no               |
-| `WORKSPACE_PUBLIC_ACCESS`                                            | `resume-builder/server.py:91`; `scripts/start-workspace.py:23`                                                                                                                                                                                                                                 | unset                                                                   | `true` turns off the login                                                                                                                                                                                                                                       | no               |
-| `WORKSPACE_USERNAME`, `WORKSPACE_PASSWORD`                           | `resume-builder/server.py:88`                                                                                                                                                                                                                                                                  | empty                                                                   | Optional Basic login, constant-time compare (`resume-builder/server.py:451`); removed from children                                                                                                                                                              | password: yes    |
-| `PORT`                                                               | `scripts/start-workspace.py:25`; `resume-builder/server.py:715`; `scripts/serve-api.mjs:6`; `runtime/resume/deployment.py:7`                                                                                                                                                                   | 10000 hosted, 18897 local gateway, 18896 API                            | Listener port                                                                                                                                                                                                                                                    | no               |
-| `DEEPSEEK_API_KEY`                                                   | `server/deepseek.ts:16`; `runtime/coach/scripts/serve-dist.mjs:90`; `runtime/resume/ai_service.py:1118-1119`                                                                                                                                                                                   | none                                                                    | All text AI                                                                                                                                                                                                                                                      | yes              |
-| `DRILL_MODEL`                                                        | `server/drill.ts:84`                                                                                                                                                                                                                                                                           | `deepseek-v4-flash`                                                     | Drill model                                                                                                                                                                                                                                                      | no               |
-| `OPENAI_API_KEY`                                                     | `resume-builder/live_voice.py:276`; `runtime/resume/ai_service.py:1124`                                                                                                                                                                                                                        | none                                                                    | GPT-Live voice. Removed from children hosted (`scripts/start-workspace.py:100`), so the Resume OpenAI fallback runs only locally                                                                                                                                 | yes              |
-| `AI_PROVIDER`, `DEEPSEEK_BASE_URL`, `DEEPSEEK_MODEL`, `OPENAI_MODEL` | `runtime/resume/ai_service.py:1115-1127`                                                                                                                                                                                                                                                       | auto, `https://api.deepseek.com`, `deepseek-flash`, `gpt-5.5`           | Resume AI provider and model                                                                                                                                                                                                                                     | no               |
-| `GEMINI_API_KEY`                                                     | `runtime/resume/voice_service.py:19`; job search reuses it (`runtime/resume/job_web_search.py:170-171`)                                                                                                                                                                                        | none                                                                    | Resume dictation and job search                                                                                                                                                                                                                                  | yes              |
-| `ELEVENLABS_API_KEY`, `ELEVENLABS_VOICE_ID`, `ELEVENLABS_MODEL`      | `server/voice.ts:15`; `server/voice.ts:27`; `server/voice.ts:9`                                                                                                                                                                                                                                | none, none, `eleven_v4_turbo`                                           | Interviewer speech; without it the browser voice is used                                                                                                                                                                                                         | key: yes         |
-| `BRAVE_SEARCH_API_KEY`                                               | `runtime/coach/scripts/serve-dist.mjs:91`                                                                                                                                                                                                                                                      | none (search off)                                                       | Coach Web Search                                                                                                                                                                                                                                                 | yes              |
-| `WSP_QUESTION_REPORTS_UPSTREAM`                                      | `runtime/coach/scripts/serve-dist.mjs:118`                                                                                                                                                                                                                                                     | unset: reports get 503 (`runtime/coach/scripts/serve-dist.mjs:271-275`) | HTTPS `.../functions/v1/question-reports` URL                                                                                                                                                                                                                    | treat as private |
-| `RENDER_GIT_COMMIT`                                                  | `scripts/build-api.mjs:3`; `server/http.ts:26`                                                                                                                                                                                                                                                 | none                                                                    | `/version` SHA                                                                                                                                                                                                                                                   | no               |
-| `RENDER`                                                             | `runtime/resume/deployment.py:17`; `runtime/resume/job_web_search.py:140`                                                                                                                                                                                                                      | unset                                                                   | Resume engine treats the process as hosted                                                                                                                                                                                                                       | no               |
-| `RESUME_APP_PORT`, `RESUME_BIND_HOST`, `RESUME_PUBLIC_ORIGIN`        | `runtime/resume/deployment.py:7`; `runtime/resume/deployment.py:29`; `runtime/resume/deployment.py:14`                                                                                                                                                                                         | set by the supervisor (`scripts/start-workspace.py:117`)                | Resume engine listener                                                                                                                                                                                                                                           | no               |
-| `VITE_HIDE_DEMO` (build time)                                        | `src/components/sidebar/DemoMenu.tsx:10`                                                                                                                                                                                                                                                       | unset: the demo menu shows                                              | Not set by the `Dockerfile` (see U8)                                                                                                                                                                                                                             | no               |
+| Name                                                          | Read at                                                                                                                                                                                                                                                                                        | Default                                                                                  | Effect                                                                                                                                                                                                                                                           | Secret                              |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| `AI_DISABLED`                                                 | `resume-builder/server.py:182`; `resume-builder/live_voice.py:274`; `server/request.ts:12`; `runtime/resume/provider_guard.py:36`; `runtime/coach/scripts/deepseek-coach.mjs:2229`; `runtime/coach/scripts/coach-web-search.mjs:23`; `runtime/coach/scripts/study-playlist-generation.mjs:380` | unset                                                                                    | Stops AI. Every service accepts `1`, `true` or `yes`, any case, surrounding whitespace ignored, as `runtime/resume/provider_guard.py:36` (Python and Node differ only on exotic characters such as a leading byte-order mark)                                    | no                                  |
+| `AI_DAILY_BUDGET`                                             | `resume-builder/server.py:181`                                                                                                                                                                                                                                                                 | 1000 (0 to 1,000,000)                                                                    | Gateway-wide weight units per UTC day; weights in `resume-builder/server.py:95-112`                                                                                                                                                                              | no                                  |
+| `AI_IP_CALLS_PER_10MIN`                                       | `resume-builder/server.py:180`                                                                                                                                                                                                                                                                 | 60                                                                                       | Per-IP token bucket of paid calls, refilled continuously (`resume-builder/server.py:209-214`)                                                                                                                                                                    | no                                  |
+| `WSP_OWNER_KEY`                                               | `resume-builder/server.py:183`                                                                                                                                                                                                                                                                 | empty (off)                                                                              | Owner bypass, see below; removed from children (`scripts/start-workspace.py:100`)                                                                                                                                                                                | yes                                 |
+| `WSP_MAX_REQUESTS`                                            | `resume-builder/server.py:232`                                                                                                                                                                                                                                                                 | 16 (1 to 64)                                                                             | Concurrent proxied requests (`/version`, `/api/*`, `/coach-api/*`, `/fonts/*`) and POST body reads (all but the loopback-only, 1 KiB `/_internal/ai-admission`), taken before the body is read (`resume-builder/server.py:637-643`); static GETs are not counted | no                                  |
+| `WSP_MAX_AI_REQUESTS`                                         | `resume-builder/server.py:193`                                                                                                                                                                                                                                                                 | 4 (1 to 32)                                                                              | Concurrent paid calls through the gateway; owner included                                                                                                                                                                                                        | no                                  |
+| `WSP_READY_TIMEOUT`                                           | `resume-builder/server.py:233`                                                                                                                                                                                                                                                                 | 15 s (0 to 90)                                                                           | How long an API call waits for its child                                                                                                                                                                                                                         | no                                  |
+| `WSP_DRAIN_TIMEOUT`                                           | `resume-builder/server.py:234`                                                                                                                                                                                                                                                                 | 10 s (0 to 20)                                                                           | Shutdown drain                                                                                                                                                                                                                                                   | no                                  |
+| `WSP_TRUSTED_PROXY_CIDRS`                                     | `resume-builder/server.py:186-187`                                                                                                                                                                                                                                                             | empty                                                                                    | Proxies allowed to vouch for `X-Forwarded-For` (`resume-builder/server.py:148-162`)                                                                                                                                                                              | no                                  |
+| `AI_MAX_INFLIGHT`                                             | `server/request.ts:82-83`                                                                                                                                                                                                                                                                      | 8                                                                                        | Node API AI calls at once; read per request                                                                                                                                                                                                                      | no                                  |
+| `WSP_INTERNAL_AI_TOKEN`                                       | `resume-builder/server.py:184`; `runtime/resume/job_web_search.py:138`                                                                                                                                                                                                                         | random per start (`scripts/start-workspace.py:99`)                                       | Authenticates the Resume engine's background admission (`resume-builder/server.py:367-388`)                                                                                                                                                                      | yes                                 |
+| `WSP_INTERNAL_GATEWAY_ORIGIN`                                 | `runtime/resume/job_web_search.py:139`                                                                                                                                                                                                                                                         | set by the supervisor (`scripts/start-workspace.py:118`)                                 | Where background admission is requested                                                                                                                                                                                                                          | no                                  |
+| `WSP_PUBLIC_ORIGIN`, `RENDER_EXTERNAL_URL`                    | `scripts/start-workspace.py:19`; `resume-builder/server.py:721`                                                                                                                                                                                                                                | none; required hosted                                                                    | Canonical HTTPS origin; when set, hosted limits apply (`resume-builder/server.py:655`)                                                                                                                                                                           | no                                  |
+| `WORKSPACE_PUBLIC_ACCESS`                                     | `resume-builder/server.py:91`; `scripts/start-workspace.py:23`                                                                                                                                                                                                                                 | unset                                                                                    | `true` turns off the login                                                                                                                                                                                                                                       | no                                  |
+| `WORKSPACE_USERNAME`, `WORKSPACE_PASSWORD`                    | `resume-builder/server.py:88`                                                                                                                                                                                                                                                                  | empty                                                                                    | Optional Basic login, constant-time compare (`resume-builder/server.py:451`); removed from children                                                                                                                                                              | password: yes                       |
+| `PORT`                                                        | `scripts/start-workspace.py:25`; `resume-builder/server.py:715`; `scripts/serve-api.mjs:6`; `runtime/resume/deployment.py:7`                                                                                                                                                                   | 10000 hosted, 18897 local gateway, 18896 API                                             | Listener port                                                                                                                                                                                                                                                    | no                                  |
+| `DEEPSEEK_API_KEY`                                            | `server/deepseek.ts:16`; `runtime/coach/scripts/serve-dist.mjs:90`; `runtime/resume/ai_service.py:1122-1123`                                                                                                                                                                                   | none                                                                                     | All text AI                                                                                                                                                                                                                                                      | yes                                 |
+| `DRILL_MODEL`                                                 | `server/drill.ts:84`                                                                                                                                                                                                                                                                           | `deepseek-v4-flash`                                                                      | Drill model                                                                                                                                                                                                                                                      | no                                  |
+| `OPENAI_API_KEY`                                              | `resume-builder/live_voice.py:276`                                                                                                                                                                                                                                                             | none                                                                                     | All voice: GPT-Live, spoken lines and dictation, in the gateway only. Removed from children hosted (`scripts/start-workspace.py:100`); Resume AI never uses it                                                                                                   | yes                                 |
+| `DEEPSEEK_BASE_URL`, `DEEPSEEK_MODEL`                         | `runtime/resume/ai_service.py:1120-1126`                                                                                                                                                                                                                                                       | `https://api.deepseek.com`, `deepseek-flash`                                             | Resume AI endpoint and model (DeepSeek only; with no `DEEPSEEK_API_KEY` Resume AI is off)                                                                                                                                                                        | no                                  |
+| `GEMINI_API_KEY`                                              | `runtime/resume/job_web_search.py:170-171` (the engine's Gemini dictation is no longer reachable: the gateway answers `/api/voice/transcribe`)                                                                                                                                                 | none                                                                                     | Job search                                                                                                                                                                                                                                                       | yes                                 |
+| `BRAVE_SEARCH_API_KEY`                                        | `runtime/coach/scripts/serve-dist.mjs:91`                                                                                                                                                                                                                                                      | none (search off)                                                                        | Coach Web Search                                                                                                                                                                                                                                                 | yes                                 |
+| `WSP_QUESTION_REPORTS_UPSTREAM`                               | `runtime/coach/scripts/serve-dist.mjs:118`, only for the Coach run on its own: the workspace gateway keeps reports itself                                                                                                                                                                      | unset: reports get 503 (`runtime/coach/scripts/serve-dist.mjs:271-275`)                  | HTTPS `.../functions/v1/question-reports` URL                                                                                                                                                                                                                    | treat as private                    |
+| `DATABASE_URL`                                                | `resume-builder/server.py:140` (`owner_store`)                                                                                                                                                                                                                                                 | locally a SQLite file, `.private/workspace.db`; hosted, unset: reports and usage get 503 | a Postgres URL (Render: the database's Internal Database URL)                                                                                                                                                                                                    | secret: holds the database password |
+| `WSP_OWNER_PASSWORD`                                          | `resume-builder/server.py` (`signed_in`, `sign_in`)                                                                                                                                                                                                                                            | empty: the command center is open locally, closed hosted                                 | 15+ characters; the command center sign-in                                                                                                                                                                                                                       | secret                              |
+| `RENDER_GIT_COMMIT`                                           | `scripts/build-api.mjs:3`; `server/http.ts:26`                                                                                                                                                                                                                                                 | none                                                                                     | `/version` SHA                                                                                                                                                                                                                                                   | no                                  |
+| `RENDER`                                                      | `runtime/resume/deployment.py:17`; `runtime/resume/job_web_search.py:140`                                                                                                                                                                                                                      | unset                                                                                    | Resume engine treats the process as hosted                                                                                                                                                                                                                       | no                                  |
+| `RESUME_APP_PORT`, `RESUME_BIND_HOST`, `RESUME_PUBLIC_ORIGIN` | `runtime/resume/deployment.py:7`; `runtime/resume/deployment.py:29`; `runtime/resume/deployment.py:14`                                                                                                                                                                                         | set by the supervisor (`scripts/start-workspace.py:117`)                                 | Resume engine listener                                                                                                                                                                                                                                           | no                                  |
+| `VITE_HIDE_DEMO` (build time)                                 | `src/components/sidebar/DemoMenu.tsx:10`                                                                                                                                                                                                                                                       | unset: the demo menu shows                                                               | Not set by the `Dockerfile` (see U8)                                                                                                                                                                                                                             | no                                  |
 
 `render.yaml` describes a different free service and lists only `NODE_ENV`,
 `WORKSPACE_PUBLIC_ACCESS` and five provider settings (`render.yaml:1-24`); no shipped first-party
@@ -447,6 +583,61 @@ code reads `NODE_ENV`.
 Locally (no public origin) every call is admitted and the key does nothing
 (`resume-builder/server.py:201`).
 
+### Owner data: reports, usage and the command center (`DATABASE_URL`)
+
+The gateway keeps four tables (`resume-builder/store.py`): **reports** (Report a problem on a
+question, Send feedback from the profile card, the Coach's own Flag), **events** (usage),
+**visitors** (each browser's first and last visit, the name the student gave on the welcome screen,
+role and phone/tablet/desktop) and **account_changes** (every name or role change the owner makes,
+with what it was before; only added to). Usage is keyed by a random browser ID (the same one reports
+carry), and the name sits only on the visitor row, never in an event; no note, answer, chat text or
+URL query is sent: active
+seconds on each page and question (counted while the tab shows and the student did something in the
+last two minutes, with the UTC hour and weekday), answers revealed, marks, each drill's score out of
+10, band and which key points it hit, partly made or missed (in the question's order), study
+concepts understood or shaky, answered AI turns by mode, study sessions and mock interviews started
+and finished, with a finished mock's average (`src/lib/analytics.ts`, hooked into
+`src/data/progress.ts` and `src/lib/aiTransport.ts`). The command center shows everyone (topics
+weakest first, questions by time, lowest score or most marked weak, when students practice,
+filterable by role) and each student on their own page (`/command-center?student=<id>`: topics they
+do well or badly on, the key points their drills keep missing, time and score trend per question,
+study concepts, mocks, reports and recent activity), where the owner can also change the student's
+name and role: their app takes the change with the reply to its next usage batch
+(`POST /api/owner/student`; until it does, the owner's values stand). Browsers with Global Privacy
+Control, the standalone file and the owner's own browser (one that signed in to the command center,
+or holds the owner key) send nothing. The welcome screen's name field and the profile card tell
+students their name, role and practice are shared with Wall Street Prep.
+
+- **Locally** both live in `.private/workspace.db` (SQLite, git-ignored). The command center is
+  open at `http://127.0.0.1:<port>/command-center`, linked from the profile card, unless
+  `WSP_OWNER_PASSWORD` is set, which asks for it here too.
+- **Sign-in** (`WSP_OWNER_PASSWORD`, 15 characters or more; shorter counts as unset): nothing in the
+  app links to `/command-center` for a student. The page asks for the password, compared in
+  constant time; a match sets a 12-hour `wsp_owner` cookie (HttpOnly, SameSite=Strict, Secure when
+  hosted, Path=/api) signed with a key made from the password, so changing the password signs
+  everyone out. Five tries per address and 100 in all every 10 minutes, then 429. Sign out (the
+  icon beside Refresh) clears the cookie. Hosted without the password, sign-in answers 503 and every
+  read 403. The gateway never forwards cookies to its services, and `scripts/start-workspace.py`
+  hides `WSP_OWNER_PASSWORD` and `DATABASE_URL` from them.
+- **Hosted** the gateway uses Postgres where `DATABASE_URL` points; without it reports and usage get
+  503 and the dialogs say they weren't sent, rather than keep data a restart erases (a Render free
+  instance loses its files at every deploy, restart and spin-down). The browser stops sending usage
+  after the first 503.
+- **To switch it on** (not done; the owner decides): create a Render Postgres database (a paid plan;
+  the free one expires) in the service's region, set the web service's `DATABASE_URL` to its
+  Internal Database URL, set `WSP_OWNER_PASSWORD`, and deploy. Tables are created on first use. The
+  owner then opens `/command-center` and signs in; the profile card links there from then on.
+- **Reads and the owner's edits** need the sign-in (else 403): `GET /api/owner/summary?days=7|30|90&role=`,
+  `GET /api/owner/visitor?id=<browser id>`, `GET /api/reports` (the latest 500, newest first),
+  `POST /api/owner/student` (`{visitor, name, role}`).
+- **Writes**: `POST /api/reports` (16 KB; 20 per browser and 300 in all every 10 minutes) and
+  `POST /api/events` (32 KB, at most 50 events; 60 batches per browser and 6,000 in all every 10
+  minutes, by browser ID because on Render every student arrives from the proxy's address). A report
+  retried with the same ID is kept once; so is an event. Malformed events are dropped, the rest of
+  their batch kept. A refusal (404, 429, 503) rests the browser's sending for 10 minutes.
+- **Size**: events grow about 150 bytes each; nothing deletes them yet. Check the database's disk use
+  in the Render dashboard and add a retention rule before it matters.
+
 ### Provider spend caps (user action)
 
 The gateway's limits reset on every restart (below), so each provider console's own cap is the real
@@ -454,9 +645,8 @@ backstop. For each, set a hard monthly limit and a usage alert. Whether each con
 cap, and where, is R:
 
 - [ ] DeepSeek (all text AI): prepaid balance; keep it low and turn off auto top-up. R
-- [ ] OpenAI (GPT-Live voice): project budget and usage limits. R
-- [ ] ElevenLabs (interviewer voice): plan character quota; turn off usage-based overage. R
-- [ ] Google Gemini (Resume dictation and job search): Cloud billing budget and API quota. R
+- [ ] OpenAI (GPT-Live, spoken lines, dictation): project budget and usage limits. R
+- [ ] Google Gemini (job search): Cloud billing budget and API quota. R
 - [ ] Brave Search (Coach Web Search): plan request limit. R
 
 ### Host limits
@@ -474,7 +664,7 @@ cap, and where, is R:
 | Child body caps       | Node API 1 MiB; Coach 128 KiB; reports 8 KiB; DOCX 15 MiB; voice SDP 64 KiB                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | `server/request.ts:87-88`; `runtime/coach/scripts/deepseek-coach.mjs:252`; `runtime/coach/scripts/serve-dist.mjs:39`; `runtime/resume/docs_service.py:24`; `resume-builder/live_voice.py:27`                                                                                                                                           |
 | Gateway timeouts      | client socket 20 s; upstream proxy 600 s; child readiness 15 s; startup 90 s                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `resume-builder/server.py:270`; `resume-builder/server.py:574`; `resume-builder/server.py:233`; `scripts/start-workspace.py:54`                                                                                                                                                                                                        |
 | Child server timeouts | Interview API: request 30 s, headers 15 s. Coach: keep-alive 5 s, headers 10 s, request 15 s                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | `scripts/serve-api.mjs:10-11`; `runtime/coach/scripts/serve-dist.mjs:737-739`                                                                                                                                                                                                                                                          |
-| Provider timeouts     | DeepSeek 75 s (drill, study, mock and next-step turns 28 s); ElevenLabs 28 s; Coach provider 120 s; Brave 15 s; reports upstream 12 s; voice start 20 s, delegate 60 s; Gemini 45 s                                                                                                                                                                                                                                                                                                                                                                                           | `server/deepseek.ts:95`, `server/deepseek.ts:177`; `server/voice.ts:23`; `runtime/coach/scripts/deepseek-coach.mjs:2125`; `runtime/coach/scripts/coach-web-search.mjs:30`; `runtime/coach/scripts/serve-dist.mjs:41`; `resume-builder/live_voice.py:107`; `runtime/resume/voice_service.py:42`, `runtime/resume/job_web_search.py:180` |
+| Provider timeouts     | DeepSeek 75 s (drill, study, mock and next-step turns 28 s); OpenAI speech and dictation 45 s; Coach provider 120 s; Brave 15 s; reports upstream 12 s; voice start 20 s, delegate 60 s; Gemini 45 s                                                                                                                                                                                                                                                                                                                                                                          | `server/deepseek.ts:95`, `server/deepseek.ts:177`; `server/voice.ts:23`; `runtime/coach/scripts/deepseek-coach.mjs:2125`; `runtime/coach/scripts/coach-web-search.mjs:30`; `runtime/coach/scripts/serve-dist.mjs:41`; `resume-builder/live_voice.py:107`; `runtime/resume/voice_service.py:42`, `runtime/resume/job_web_search.py:180` |
 | Document rendering    | one shared render slot; 5 s wait for it; 80 s per DOCX render (PDF or page image), 30 s per Resume Builder snapshot for the Coach                                                                                                                                                                                                                                                                                                                                                                                                                                             | `runtime/resume/resume_vision.py:13`, `runtime/resume/resume_vision.py:59`; `runtime/resume/docs_service.py:153`, `runtime/resume/docs_service.py:161`                                                                                                                                                                                 |
 
 ### Limiter caveats
@@ -502,19 +692,29 @@ cap, and where, is R:
 
 ## Data, providers and compliance
 
-| Provider and host                                                                  | Receives                                                                                                                                                                                                                              | Trigger                                                                                                                                                          | Where the data lives locally                                                                                                                                | Retention                                                                                                                                                                                                                              |
-| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| DeepSeek `api.deepseek.com/chat/completions` (Interview API)                       | Question, model answer, the candidate's answer or transcript and conversation history (drills, study sessions, mock interviews, plan, next step); a fixed `user_id` of `wsp_local`, no per-person ID                                  | `server/deepseek.ts:10`, `server/deepseek.ts:49`                                                                                                                 | `localStorage['question-progress']` (`src/data/progress.ts:176`)                                                                                            | Gateway and Node logs hold route, status, time and token counts only (`resume-builder/server.py:417-419`, `server/request.ts:65-72`). DeepSeek's own retention: not in code, C                                                         |
-| DeepSeek (Coach)                                                                   | Typed message (up to 4,000 characters), up to 40 history messages, question contexts, memory summaries, student context of up to 3,000 characters with name, target bank, goals, progress and weak questions; notes for note clean-up | `runtime/coach/scripts/deepseek-coach.mjs:50`, `runtime/coach/scripts/deepseek-coach.mjs:258-265`; `src/lib/coachContext.ts:19`, `src/lib/coachContext.ts:45-46` | IndexedDB `wspCoach.v1` (`src/data/coachChats.ts:8`)                                                                                                        | C                                                                                                                                                                                                                                      |
-| DeepSeek (Resume) `{DEEPSEEK_BASE_URL}/responses`                                  | Resume text and page images with contact details masked                                                                                                                                                                               | `runtime/resume/ai_service.py:1114-1123`; `runtime/resume/ai_privacy.py:1-9`                                                                                     | Browser keys such as `ai-resume-builder:team-demo:v1` (`resume-builder/app/state.mjs:5`) and `wsp-recruiting-crm:v1` (`resume-builder/app/crm-state.mjs:1`) | Render temp directories are deleted after each job (`runtime/resume/render_process.py:48`); DeepSeek's retention C                                                                                                                     |
-| OpenAI GPT-Live `api.openai.com/v1/live/sessions`, then WebRTC                     | The gateway sends the SDP offer and instructions. **Microphone audio goes from the browser straight to OpenAI**; OpenAI returns transcripts and speaks the app's replies                                                              | `resume-builder/live_voice.py:26`; `src/lib/liveVoice.ts:203`, `src/lib/liveVoice.ts:217`; CSP `connect-src` (`resume-builder/server.py:35`)                     | Transcripts become the screen's saved conversation                                                                                                          | API abuse logs up to 30 days; Realtime-specific retention unconfirmed, R                                                                                                                                                               |
-| ElevenLabs `api.elevenlabs.io`                                                     | Interviewer lines to speak, up to 2,000 characters                                                                                                                                                                                    | `server/voice.ts:29`, `server/voice.ts:40`                                                                                                                       | none                                                                                                                                                        | C                                                                                                                                                                                                                                      |
-| Google Gemini `generativelanguage.googleapis.com` (dictation)                      | Up to 120 s of WAV audio                                                                                                                                                                                                              | `runtime/resume/voice_service.py:15`, `runtime/resume/voice_service.py:37`                                                                                       | none; "audio is not saved" (`runtime/resume/voice_service.py:1`)                                                                                            | C                                                                                                                                                                                                                                      |
-| Google Gemini with Google Search (job search)                                      | Firm names, careers URLs and the date; no user text found                                                                                                                                                                             | `runtime/resume/job_web_search.py:177`, `runtime/resume/job_web_search.py:207-208`                                                                               | Server file `runtime/resume/tmp/eb-bb-watch.json` (`runtime/resume/watch_jobs.py:17`)                                                                       | C                                                                                                                                                                                                                                      |
-| Brave `api.search.brave.com`                                                       | The typed Coach message only, as the query (up to 2,000 characters), only when Web Search is on                                                                                                                                       | `runtime/coach/scripts/coach-web-search.mjs:3-18`, `runtime/coach/scripts/coach-web-search.mjs:25-29`                                                            | none                                                                                                                                                        | C                                                                                                                                                                                                                                      |
-| Browser speech recognition (Chrome, Edge, Safari)                                  | Microphone audio, sent to the browser vendor's recognizer (Chrome: likely Google)                                                                                                                                                     | `src/lib/speech.ts:4-5`                                                                                                                                          | none                                                                                                                                                        | Vendor-side, R                                                                                                                                                                                                                         |
-| Google Fonts                                                                       | Visitor IP and user agent on page load                                                                                                                                                                                                | `index.html:10-13`                                                                                                                                               | none                                                                                                                                                        | C                                                                                                                                                                                                                                      |
-| Report a problem: `/coach-api/question-reports` to `WSP_QUESTION_REPORTS_UPSTREAM` | Question number, reason, note (up to 500 characters), a random pseudonym                                                                                                                                                              | `resume-builder/server.py:663-665`; `src/components/questions/ReportProblem.tsx:19-21`, `src/components/questions/ReportProblem.tsx:66`                          | `localStorage['wsp-report-pseudonym']`                                                                                                                      | The gateway forwards only allowlisted headers (`resume-builder/server.py:575`); the Coach sets `x-forwarded-for` to its socket peer, the gateway's loopback address (`runtime/coach/scripts/serve-dist.mjs:288`). Upstream retention C |
+| Provider and host                                                                 | Receives                                                                                                                                                                                                                              | Trigger                                                                                                                                                          | Where the data lives locally                                                                                                                                | Retention                                                                                                                                                                      |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| DeepSeek `api.deepseek.com/chat/completions` (Interview API)                      | Question, model answer, the candidate's answer or transcript and conversation history (drills, study sessions, mock interviews, plan, next step); a fixed `user_id` of `wsp_local`, no per-person ID                                  | `server/deepseek.ts:10`, `server/deepseek.ts:49`                                                                                                                 | `localStorage['question-progress']` (`src/data/progress.ts:176`)                                                                                            | Gateway and Node logs hold route, status, time and token counts only (`resume-builder/server.py:417-419`, `server/request.ts:65-72`). DeepSeek's own retention: not in code, C |
+| DeepSeek (Coach)                                                                  | Typed message (up to 4,000 characters), up to 40 history messages, question contexts, memory summaries, student context of up to 3,000 characters with name, target bank, goals, progress and weak questions; notes for note clean-up | `runtime/coach/scripts/deepseek-coach.mjs:50`, `runtime/coach/scripts/deepseek-coach.mjs:258-265`; `src/lib/coachContext.ts:19`, `src/lib/coachContext.ts:45-46` | IndexedDB `wspCoach.v1` (`src/data/coachChats.ts:8`)                                                                                                        | C                                                                                                                                                                              |
+| DeepSeek (Resume) `{DEEPSEEK_BASE_URL}/responses`                                 | Resume text and page images with contact details masked                                                                                                                                                                               | `runtime/resume/ai_service.py:1120-1126`; `runtime/resume/ai_privacy.py:1-9`                                                                                     | Browser keys such as `ai-resume-builder:team-demo:v1` (`resume-builder/app/state.mjs:5`) and `wsp-recruiting-crm:v1` (`resume-builder/app/crm-state.mjs:1`) | Render temp directories are deleted after each job (`runtime/resume/render_process.py:48`); DeepSeek's retention C                                                             |
+| OpenAI GPT-Live `api.openai.com/v1/live/sessions`, then WebRTC                    | The gateway sends the SDP offer and instructions. **Microphone audio goes from the browser straight to OpenAI**; OpenAI returns transcripts and speaks the app's replies                                                              | `resume-builder/live_voice.py:26`; `src/lib/liveVoice.ts:203`, `src/lib/liveVoice.ts:217`; CSP `connect-src` (`resume-builder/server.py:35`)                     | Transcripts become the screen's saved conversation                                                                                                          | API abuse logs up to 30 days; Realtime-specific retention unconfirmed, R                                                                                                       |
+| OpenAI speech and transcription `api.openai.com/v1/audio/*` (through the gateway) | Lines to speak (up to 2,000 characters); recorded dictation (up to two minutes, sent only when it held speech)                                                                                                                        | `resume-builder/live_voice.py` `speak`, `transcribe`                                                                                                             | none; audio is not saved                                                                                                                                    | API abuse logs up to 30 days, R                                                                                                                                                |
+| Google Gemini `generativelanguage.googleapis.com` (dictation, unreachable)        | none since dictation moved to OpenAI                                                                                                                                                                                                  | `runtime/resume/voice_service.py:15`, `runtime/resume/voice_service.py:37`                                                                                       | none; "audio is not saved" (`runtime/resume/voice_service.py:1`)                                                                                            | C                                                                                                                                                                              |
+| Google Gemini with Google Search (job search)                                     | Firm names, careers URLs and the date; no user text found                                                                                                                                                                             | `runtime/resume/job_web_search.py:177`, `runtime/resume/job_web_search.py:207-208`                                                                               | Server file `runtime/resume/tmp/eb-bb-watch.json` (`runtime/resume/watch_jobs.py:17`)                                                                       | C                                                                                                                                                                              |
+| Brave `api.search.brave.com`                                                      | The typed Coach message only, as the query (up to 2,000 characters), only when Web Search is on                                                                                                                                       | `runtime/coach/scripts/coach-web-search.mjs:3-18`, `runtime/coach/scripts/coach-web-search.mjs:25-29`                                                            | none                                                                                                                                                        | C                                                                                                                                                                              |
+| Browser speech recognition (Chrome, Edge, Safari)                                 | Microphone audio, sent to the browser vendor's recognizer (Chrome: likely Google)                                                                                                                                                     | `src/lib/speech.ts:4-5`                                                                                                                                          | none                                                                                                                                                        | Vendor-side, R                                                                                                                                                                 |
+| Google Fonts                                                                      | Visitor IP and user agent on page load                                                                                                                                                                                                | `index.html:10-13`                                                                                                                                               | none                                                                                                                                                        | C                                                                                                                                                                              |
+
+The student model (`src/data/learner.ts`) goes to DeepSeek with every Interview API turn: bands,
+counts, dates and recent activity, no name, scores or contact details. The Coach's chat request
+carries a larger context built on it, with the student's name and bank.
+
+Problem reports and usage stay with the gateway, with no outside service besides the owner's own
+database: Report a problem, Send feedback and the Coach's own Flag keep the question number or page
+path, reason, note (up to 1,000 characters), a random browser pseudonym and the user agent; usage
+events keep that pseudonym, the page, a question number or study session id, seconds and a few
+labels; the visitor row keeps the name the student gave, their role and device class. No IP address
+is stored. See Owner data (`DATABASE_URL`).
 
 Server logs: one JSON line per API request (id, route, status, ms, provider), never bodies,
 queries or documents (`resume-builder/server.py:414-422`). Render's log retention: R.
@@ -594,7 +794,7 @@ resume-builder -p 'test_*.py'`. Interview API: `node scripts/check-api.mjs`. Sma
 | U2   | First-interaction AI notice in drills, mock interviews and study sessions                                   |
 | U3   | Microphone explanation before the prompt, naming Google, OpenAI and Gemini                                  |
 | U4   | Notice in Report a problem; correct the "Private to you" note copy                                          |
-| U5   | Erase all local data, storage-full notice and history caps (only Progress reset exists)                     |
+| U5   | Erase all local data, storage-full notice and history caps (only the progress reset exists)                 |
 | U6   | Crash, offline, not-found and `<noscript>` states                                                           |
 | U7   | Skip link and accessibility statement                                                                       |
 | U8   | `VITE_HIDE_DEMO=true` in the image build, so the demo menu is hidden                                        |

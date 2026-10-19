@@ -1,4 +1,4 @@
-// Resume score breakdown and skill match markup (installed as app/wsp-ats-score.mjs).
+// ATS score breakdown, quality review and skill match markup (installed as app/wsp-ats-score.mjs).
 // Pure functions: app.js passes its own escapeHtml and the existing "Edit field" action.
 
 const MATCH_ORDER = ['missing', 'partial', 'matched', 'unsupported']
@@ -10,16 +10,17 @@ const MATCH_LABELS = {
 }
 const IMPORTANCE = { required: 'Required', preferred: 'Preferred' }
 
-// The five parts of the deterministic score, then what the parser read back from the exported PDF.
-export function atsMarkup(ats, { escapeHtml, fieldAction }) {
+// The ATS score's parts and what the parser read back from the exported PDF. fixAction(id) returns the
+// "Fix with AI" button for a miss (or nothing); ids come from scoreFindings, so a click finds the same miss.
+export function atsMarkup(ats, { escapeHtml, fieldAction, fixAction = () => '' }) {
   if (!ats) return ''
   const value = (text) => (text == null || text === '' ? '<em>Nothing</em>' : escapeHtml(text))
   // ok null: a part the importer couldn't read from the uploaded file, so it wasn't checked (neutral, still editable).
   const row = (field) => `<li class="ats-field" data-ok="${field.ok}">
-      <p class="ats-field-label"><strong>${escapeHtml(field.label)}</strong><span>${field.ok ? 'Read as written' : field.ok === null ? 'Not checked' : 'Not read as written'}</span></p>
+      <p class="ats-field-label"><strong>${escapeHtml(field.label)}</strong><span>${field.ok ? 'Read as written' : field.ok === null ? 'Not checked' : field.expected ? 'Not read as written' : 'Missing'}</span></p>
       <dl><div><dt>You wrote</dt><dd>${value(field.expected)}</dd></div>${field.ok === null ? '' : `<div><dt>Read back</dt><dd>${value(field.read)}</dd></div>`}</dl>
       ${field.cause ? `<p class="ats-field-cause">${escapeHtml(field.cause)}</p>` : ''}
-      ${!field.ok && field.nodeId && field.field ? `<div class="issue-actions">${fieldAction(field)}</div>` : ''}
+      ${!field.ok && field.nodeId && field.field ? `<div class="issue-actions">${fieldAction(field)}${fixAction(`ats-${(ats.fields || []).indexOf(field)}`)}</div>` : ''}
     </li>`
   const fields = Array.isArray(ats.fields) ? ats.fields : []
   const misses = fields.filter((field) => field.ok === false)
@@ -98,15 +99,63 @@ export function jobMatchMarkup(match, { escapeHtml }) {
     .join('')
 }
 
-// The Resume score with AI on: the quality review (runtime/resume/quality_review.py), scaled by how
-// cleanly an ATS reads the exported PDF back (the four read-back parts, 70 points): a perfect read keeps
-// the grade, half a read keeps 85% of it. A withheld score (unread contact or core section) stays withheld.
-export function resumeScore(review, ats) {
-  if (!Number.isFinite(review?.quality) || !Number.isFinite(ats?.score)) return null
-  const read = (ats.components || [])
-    .filter((part) => part.id !== 'content')
-    .reduce((sum, part) => sum + Number(part.earned), 0)
-  return Math.round(review.quality * (0.7 + (0.3 * Math.min(read, 70)) / 70))
+// What the score panel can send to the Coach: every ATS field not read as written (contact details are checked
+// locally and never an AI target), then the quality review's findings and spelling mistakes. Plain strings only,
+// the shape /api/coach-run accepts as `findings`; `id` is for the panel's Fix buttons and stays out of the request.
+export function scoreFindings(ats, review) {
+  const found = []
+  const add = (id, finding) =>
+    found.push({
+      id,
+      ...Object.fromEntries(
+        Object.entries(finding).filter(([, value]) => typeof value === 'string' && value.trim()),
+      ),
+    })
+  ;(ats?.fields || []).forEach((field, index) => {
+    if (field.ok === false && field.group !== 'contact')
+      add(`ats-${index}`, {
+        source: 'ats',
+        label: field.label,
+        wrote: field.expected,
+        read: field.read,
+        problem: field.cause,
+        nodeId: field.nodeId,
+        field: field.field,
+      })
+  })
+  ;(review?.findings || []).forEach((item, index) =>
+    add(`quality-${index}`, {
+      source: 'quality',
+      label: CRITERIA[item.criterion],
+      problem: item.problem,
+      nodeId: item.nodeId,
+      field: item.field,
+    }),
+  )
+  ;(review?.spelling || []).forEach((typo, index) =>
+    add(`spelling-${index}`, {
+      source: 'quality',
+      label: 'Spelling',
+      problem: `“${typo.word}” should be “${typo.correction}”`,
+      nodeId: typo.nodeId,
+      field: typo.field,
+    }),
+  )
+  return found.filter((finding) => finding.problem).slice(0, 24)
+}
+
+// The chat message for a Fix: one finding ("Fix resume with AI" sends them one at a time), or the generic request when
+// nothing is flagged. Quality findings travel only as data (scoreFindings): the Coach treats the student's own words as
+// facts it may use, and an AI finding's suggestions are not the student's facts. ATS misses are the app's own wording
+// about the student's text (for example the standard headings to use), so they are spelled out. "flagged in my resume
+// checks" lets the Coach remove what a finding says to remove (coach_edits.removal_findings). In "Fix resume with AI"
+// (noQuestions) the Coach makes the part of the fix those facts support instead of asking; the run lists the rest.
+export function fixPrompt([finding], { noQuestions = false } = {}) {
+  if (!finding)
+    return 'Fix this resume now. Improve the writing, formatting and page fit using only my existing facts. Keep all content and transaction ownership intact. Apply supported improvements and flag anything that needs my input.'
+  const ats =
+    finding.source === 'ats' ? `\n- ${finding.label}: ${finding.problem}`.slice(0, 240) : ''
+  return `Fix the ${finding.label ? `“${finding.label}” ` : ''}problem flagged in my resume checks, using only my existing facts (remove the item if the check says to), and keep everything else as it is.${noQuestions ? ' Don’t ask me anything: make every improvement those facts support now, even if it only partly fixes the problem, and add no new numbers or claims.' : ''}${ats}`
 }
 
 const CRITERIA = {
@@ -117,14 +166,23 @@ const CRITERIA = {
   polish: 'Polish',
 }
 
-// The review's five ratings and its spelling mistakes, each with the existing "Edit field" action.
-export function qualityMarkup(review, { escapeHtml, fieldAction, fieldName }) {
+// The AI quality review, beside the ATS score and not part of it: its grade and five ratings, what to fix and its
+// spelling mistakes, each with the existing "Edit field" action and a Fix with AI button (fixAction(id)).
+export function qualityMarkup(
+  review,
+  { escapeHtml, fieldAction, fieldName, fixAction = () => '' },
+) {
   if (!review?.ratings) return ''
   const typos = Array.isArray(review.spelling) ? review.spelling : []
+  const findings = Array.isArray(review.findings) ? review.findings : []
+  const actions = (item, id) =>
+    `<div class="issue-actions">${item.nodeId && item.field ? fieldAction(item) : ''}${fixAction(id)}</div>`
   return `<section class="ats-section" aria-labelledby="quality-title">
-    <h4 id="quality-title">Quality</h4>
-    <p class="ats-note">Rated against good ${escapeHtml(fieldName || 'Finance')} resumes at your stage.</p>
-    <dl class="ats-parts">${Object.entries(CRITERIA)
+    <h4 id="quality-title">AI quality review</h4>
+    <p class="ats-note">Rated against good ${escapeHtml(fieldName || 'Finance')} resumes at your stage. This grade is separate from your ATS score.</p>
+    <dl class="ats-parts"><div><dt>Quality grade</dt><dd class="ats-points">${Number(review.quality)} / 100</dd></div>${Object.entries(
+      CRITERIA,
+    )
       .filter(([id]) => review.ratings[id])
       .map(
         ([id, label]) => `<div>
@@ -133,15 +191,30 @@ export function qualityMarkup(review, { escapeHtml, fieldAction, fieldName }) {
       )
       .join('')}</dl>
   </section>
+  ${
+    findings.length
+      ? `<section class="ats-section" aria-labelledby="findings-title">
+    <h4 id="findings-title">What to fix</h4>
+    <ul class="ats-fields">${findings
+      .map(
+        (item, index) => `<li class="ats-field" data-ok="false">
+      <p class="ats-field-label"><strong>${escapeHtml(CRITERIA[item.criterion] || '')}</strong></p>
+      <p class="ats-field-cause">${escapeHtml(item.problem)}</p>
+      ${actions(item, `quality-${index}`)}</li>`,
+      )
+      .join('')}</ul>
+  </section>`
+      : ''
+  }
   <section class="ats-section" aria-labelledby="spelling-title">
     <h4 id="spelling-title">Spelling</h4>
     ${
       typos.length
         ? `<ul class="ats-fields">${typos
             .map(
-              (typo) => `<li class="ats-field" data-ok="false">
+              (typo, index) => `<li class="ats-field" data-ok="false">
       <p class="ats-field-label"><strong>${escapeHtml(typo.word)}</strong><span>Should be “${escapeHtml(typo.correction)}”</span></p>
-      <div class="issue-actions">${fieldAction(typo)}</div></li>`,
+      <div class="issue-actions">${fieldAction(typo)}${fixAction(`spelling-${index}`)}</div></li>`,
             )
             .join('')}</ul>`
         : '<p class="ats-note">No spelling mistakes found.</p>'

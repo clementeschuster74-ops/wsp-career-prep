@@ -362,14 +362,6 @@
     }
   ],
   "tags": {
-    "FM-1": ["statement-linkages", "indirect-method", "statement-linkages"],
-    "FM-2": [
-      "after-tax-impact",
-      "depreciation-non-cash",
-      "balance-sheet-equation",
-      "depreciation-tax-shield"
-    ],
-    "FM-19": ["inventory-accounting", "working-capital-cash-flow", "balance-sheet-equation"],
     "FM-23": ["statement-linkages", "statement-linkages", "retained-earnings-dividends"],
     "FM-24": [
       "capitalize-vs-expense",
@@ -377,28 +369,10 @@
       "balance-sheet-equation",
       "capex-cash-timing"
     ],
-    "FM-40": ["after-tax-impact", "stock-based-comp", "stock-based-comp"],
     "FM-25": ["statement-linkages", "fm-cfs-from-balance-sheet", "cfs-sections"],
-    "FM-26": ["retained-earnings-dividends", "cfs-sections", "retained-earnings-dividends"],
-    "FM-41": [
-      "after-tax-impact",
-      "working-capital-cash-flow",
-      "accrued-vs-prepaid",
-      "after-tax-impact"
-    ],
-    "FM-95": ["after-tax-impact", "asset-write-downs", "balance-sheet-equation"],
-    "FM-122": ["deferred-revenue", "after-tax-impact", "deferred-revenue"],
     "FM-42": ["financing-bypasses-is", "cfs-sections", "balance-sheet-equation"],
-    "FM-43": ["statement-linkages", "fm-cfs-from-balance-sheet", "statement-linkages"],
-    "FM-123": ["gain-on-sale", "gain-on-sale", "cfs-sections", "balance-sheet-equation"],
     "FM-27": ["ar-cash-impact", "ar-cash-impact", "balance-sheet-equation", "growth-consumes-cash"],
     "FM-28": ["retained-earnings-dividends", "fm-roll-forward-links", "statement-linkages"],
-    "FM-124": [
-      "goodwill-impairment",
-      "goodwill-impairment",
-      "indirect-method",
-      "balance-sheet-equation"
-    ],
     "FM-44": [
       "fm-ppe-schedule",
       "statement-linkages",
@@ -417,7 +391,12 @@
       "fm-cost-forecasting",
       "operating-leverage"
     ],
-    "FM-5": ["days-metrics", "days-metrics", "working-capital-forecasting"],
+    "FM-5": [
+      "days-metrics",
+      "days-metrics",
+      "working-capital-forecasting",
+      "working-capital-forecasting"
+    ],
     "FM-45": [
       "days-metrics",
       "working-capital-forecasting",
@@ -441,12 +420,6 @@
       "working-capital-forecasting",
       "days-metrics",
       "working-capital-forecasting"
-    ],
-    "FM-125": [
-      "fm-capex-da-forecast",
-      "fm-defensible-assumptions",
-      "free-cash-flow",
-      "maintenance-vs-growth-capex"
     ],
     "FM-29": ["fm-tax-forecast", "nols", "book-vs-tax"],
     "FM-49": [
@@ -513,7 +486,7 @@
     ],
     "FM-20": ["fm-revolver", "fm-revolver", "fm-revolver", "statement-linkages"],
     "FM-128": ["fm-revolver", "fm-revolver", "fm-revolver"],
-    "FM-53": ["fm-cash-sweep", "fm-cash-sweep", "fm-cash-sweep"],
+    "FM-53": ["fm-cash-sweep", "fm-cash-sweep", "fm-cash-sweep", "fm-cash-sweep"],
     "FM-100": [
       "fm-iterative-calculation",
       "fm-circularity-errors",
@@ -558,7 +531,6 @@
       "fm-constant-vs-growing-gap",
       "fm-ppe-schedule"
     ],
-    "FM-104": ["fm-wc-signs", "ap-cash-impact", "fm-imbalance-size", "fm-wc-signs"],
     "FM-105": [
       "fm-cfs-from-balance-sheet",
       "fm-wc-signs",
@@ -578,12 +550,6 @@
       "fm-constant-vs-growing-gap",
       "fm-single-source-links"
     ],
-    "FM-83": [
-      "balance-sheet-equation",
-      "balance-sheet-equation",
-      "balance-sheet-equation",
-      "fm-imbalance-debugging"
-    ],
     "FM-57": ["fm-no-plugs", "fm-no-plugs", "fm-no-plugs"],
     "FM-58": [
       "fm-cfs-from-balance-sheet",
@@ -592,20 +558,7 @@
       "fm-single-source-links"
     ],
     "FM-30": ["fm-cash-link", "fm-cash-link", "fm-cash-link", "fm-audit-tools"],
-    "FM-134": [
-      "fm-circularity-errors",
-      "fm-circularity-errors",
-      "fm-circuit-breaker",
-      "fm-circuit-breaker"
-    ],
     "FM-106": ["fm-wc-signs", "fm-wc-signs", "fm-wc-signs", "working-capital-cash-flow"],
-    "FM-84": ["fm-balance-check", "fm-balance-check", "fm-balance-check"],
-    "FM-135": [
-      "fm-model-review",
-      "fm-imbalance-debugging",
-      "fm-imbalance-size",
-      "fm-circuit-breaker"
-    ],
     "FM-107": [
       "fm-cfs-from-balance-sheet",
       "fm-cfs-from-balance-sheet",
@@ -634,12 +587,6 @@
     "FM-12": ["fm-xlookup", "fm-xlookup", "fm-xlookup"],
     "FM-59": ["fm-two-way-lookup", "fm-two-way-lookup", "fm-two-way-lookup", "fm-hardcodes"],
     "FM-60": ["fm-match-types", "fm-match-types", "fm-match-types"],
-    "FM-108": [
-      "fm-cell-references",
-      "fm-cell-references",
-      "fm-cell-references",
-      "fm-cell-references"
-    ],
     "FM-61": ["fm-multi-criteria-lookup", "fm-multi-criteria-lookup", "fm-multi-criteria-lookup"],
     "FM-31": ["fm-lookup-errors", "fm-lookup-errors", "fm-iferror-risk"],
     "FM-32": ["fm-match-types", "fm-match-types", "fm-match-types"],
@@ -653,7 +600,6 @@
     "FM-138": ["fm-calculation-speed", "fm-calculation-speed", "fm-audit-tools"],
     "FM-86": ["fm-vlookup-limits", "fm-vlookup-limits", "fm-vlookup-limits", "fm-index-match"],
     "FM-109": ["fm-xlookup", "fm-xlookup", "fm-multi-criteria-lookup", "fm-multi-criteria-lookup"],
-    "FM-63": ["fm-vlookup-limits", "fm-vlookup-limits", "fm-vlookup-limits", "fm-index-match"],
     "FM-139": ["fm-lookup-errors", "fm-lookup-errors", "fm-lookup-errors"],
     "FM-33": ["fm-cell-references", "fm-cell-references", "fm-cell-references"],
     "FM-110": ["fm-index-match", "fm-match-types", "fm-timeline-header"],
@@ -669,12 +615,6 @@
       "fm-sensitivity-inputs",
       "fm-sensitivity-inputs",
       "fm-sensitivity-inputs"
-    ],
-    "FM-34": [
-      "fm-sensitivity-inputs",
-      "fm-sensitivity-inputs",
-      "fm-sensitivity-inputs",
-      "fm-goal-seek"
     ],
     "FM-64": ["fm-data-table-limits", "fm-data-table-limits", "fm-data-table-limits"],
     "FM-21": [
@@ -730,8 +670,6 @@
       "fm-scenario-toggle"
     ],
     "FM-113": ["fm-data-table-limits", "fm-data-table-recalc", "fm-data-table-recalc"],
-    "FM-144": ["fm-data-table-limits", "fm-data-table-limits", "fm-data-table-limits"],
-    "FM-88": ["fm-data-table-setup", "fm-data-table-setup", "fm-data-table-setup"],
     "FM-15": [
       "fm-color-conventions",
       "fm-color-conventions",
@@ -806,7 +744,6 @@
       "fm-circuit-breaker"
     ],
     "FM-118": ["fm-cash-link", "fm-cash-link", "fm-cash-link", "fm-imbalance-debugging"],
-    "FM-149": ["fm-balance-check", "fm-balance-check", "fm-balance-check"],
     "FM-93": ["fm-error-checks", "fm-error-checks", "fm-error-checks", "fm-error-checks"],
     "FM-76": [
       "fm-debt-schedule-checks",

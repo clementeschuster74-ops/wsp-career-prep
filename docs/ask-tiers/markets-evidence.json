@@ -1,0 +1,399 @@
+{
+  "sources": [
+    {
+      "id": "s1",
+      "title": "M&I: Sales and trading interview questions guide",
+      "url": "https://mergersandinquisitions.com/sales-and-trading-interview-questions/",
+      "roles": ["Sales & Trading"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s2",
+      "title": "M&I: Leveraged finance overview (interview topics)",
+      "url": "https://mergersandinquisitions.com/leveraged-finance/",
+      "roles": ["Investment Banking"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s3",
+      "title": "M&I: Private credit interview questions",
+      "url": "https://mergersandinquisitions.com/private-credit-interview-questions/",
+      "roles": ["Private Equity", "Restructuring", "Hedge Fund / Equity Research"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s4",
+      "title": "eFinancialCareers: 20 questions banks ask salespeople and traders",
+      "url": "https://www.efinancialcareers.com/news/2014/01/the-20-interview-questions-banks-ask-prospective-salespeople-and-traders",
+      "roles": ["Sales & Trading"],
+      "kind": "list",
+      "access": "fetched"
+    },
+    {
+      "id": "s5",
+      "title": "Street of Walls: Hedge fund interview questions",
+      "url": "https://www.streetofwalls.com/finance-training-courses/hedge-fund-training/hedge-fund-interview-questions/",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "list",
+      "access": "fetched"
+    },
+    {
+      "id": "s6",
+      "title": "Street of Walls: Hedge fund interview questions (format)",
+      "url": "https://streetofwalls.com/articles/hedge-fund/recruiting-interviewing/hedge-fund-interview-questions/",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s7",
+      "title": "PrepLounge: Market questions in finance interviews",
+      "url": "https://www.preplounge.com/en/finance-interview-basics/market-questions",
+      "roles": ["Investment Banking", "Private Equity"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s8",
+      "title": "Finbound: Credit interview questions guide",
+      "url": "https://www.finbound.org/blog/credit-interview-questions-guide",
+      "roles": ["Investment Banking", "Private Equity", "Restructuring"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s9",
+      "title": "Finbound: Equity research interview questions guide",
+      "url": "https://www.finbound.org/blog/equity-research-interview-questions-guide",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s10",
+      "title": "Finbound: Hedge fund interview questions guide",
+      "url": "https://www.finbound.org/blog/hedge-fund-interview-questions-guide",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s11",
+      "title": "Intervyo: Sales and trading interview questions",
+      "url": "https://www.intervyo.co.uk/interview-questions/sales-and-trading-interview-questions",
+      "roles": ["Sales & Trading"],
+      "kind": "list",
+      "access": "fetched"
+    },
+    {
+      "id": "s12",
+      "title": "Wall Street Playbook: Sales and trading interview questions",
+      "url": "https://www.wallstreetplaybook.org/blog/sales-and-trading-interview-questions",
+      "roles": ["Sales & Trading"],
+      "kind": "guide",
+      "access": "fetched"
+    },
+    {
+      "id": "s13",
+      "title": "RestructuringInterviews: Top 15 restructuring interview questions",
+      "url": "https://restructuringinterviews.com/pages/top-15-restructuring-interview-questions",
+      "roles": ["Restructuring"],
+      "kind": "list",
+      "access": "fetched"
+    },
+    {
+      "id": "s14",
+      "title": "PrepLounge: IPO interview questions for finance",
+      "url": "https://www.preplounge.com/en/finance-interview-questions/ipo-interview-questions-for-finance-395",
+      "roles": ["Investment Banking"],
+      "kind": "list",
+      "access": "fetched"
+    },
+    {
+      "id": "s15",
+      "title": "IB Interview Questions: ECM technical questions guide",
+      "url": "https://ibinterviewquestions.com/guides/equity-capital-markets/ecm-technical-questions-valuation-process-products",
+      "roles": ["Investment Banking"],
+      "kind": "guide",
+      "access": "search snippet only (fetch returned 403)"
+    },
+    {
+      "id": "s16",
+      "title": "IB Interview Questions: DCM interview format",
+      "url": "https://ibinterviewquestions.com/guides/debt-capital-markets/the-dcm-interview-format",
+      "roles": ["Investment Banking"],
+      "kind": "guide",
+      "access": "search snippet only (fetch returned 403)"
+    },
+    {
+      "id": "s17",
+      "title": "IB Interview Questions / PrepLounge: covenants and restructuring triggers",
+      "url": "https://ibinterviewquestions.com/guides/restructuring-investment-banking/covenant-breaches-and-default-triggers",
+      "roles": ["Investment Banking", "Restructuring"],
+      "kind": "guide",
+      "access": "search snippets only"
+    },
+    {
+      "id": "s18",
+      "title": "Glassdoor: S&T and trader interview reports (TD, HSBC, Sberbank)",
+      "url": "https://www.glassdoor.ca/Interview/TD-Interview-E3767-RVW2581124.htm",
+      "roles": ["Sales & Trading"],
+      "kind": "reports",
+      "access": "search snippets only"
+    },
+    {
+      "id": "s19",
+      "title": "WSO: First round fixed income sales interview thread",
+      "url": "https://www.wallstreetoasis.com/forum/job-search/first-round-interview-for-fixed-income-sales-need-help",
+      "roles": ["Sales & Trading"],
+      "kind": "forum",
+      "access": "search snippet only"
+    },
+    {
+      "id": "s20",
+      "title": "Glassdoor: PIMCO portfolio manager and portfolio interview reports",
+      "url": "https://static.glassdoor.ie/Interview/PIMCO-Portfolio-Manager-Interview-Questions-EI_IE3585.0,5_KO6,23.htm",
+      "roles": ["Hedge Fund / Equity Research", "Sales & Trading"],
+      "kind": "reports",
+      "access": "search snippets only"
+    },
+    {
+      "id": "s21",
+      "title": "TechInterview / QuantVault: options Greeks trading interview guides",
+      "url": "https://www.techinterview.org/post/3233477254/options-greeks-quant-trading-interview/",
+      "roles": ["Sales & Trading"],
+      "kind": "guide",
+      "access": "search snippets only"
+    },
+    {
+      "id": "s22",
+      "title": "Northeastern Careers: Finance interviews (market awareness)",
+      "url": "https://careers.northeastern.edu/resources/finance-interviews/",
+      "roles": ["Investment Banking", "Private Equity"],
+      "kind": "guide",
+      "access": "search snippet only"
+    },
+    {
+      "id": "s23",
+      "title": "WSO / InterviewPrep: hedge fund exposure and short selling topics",
+      "url": "https://www.wallstreetoasis.com/forums/hedge-fund-net-vs-gross-exposures",
+      "roles": ["Hedge Fund / Equity Research"],
+      "kind": "forum",
+      "access": "search snippets only"
+    },
+    {
+      "id": "s24",
+      "title": "Vault: 7 most important sales and trading interview questions",
+      "url": "https://vault.com/blogs/interviewing/how-to-answer-the-7-most-important-sales-trading-interview-questions",
+      "roles": ["Sales & Trading"],
+      "kind": "guide",
+      "access": "search snippets only (fetch returned shell page)"
+    },
+    {
+      "id": "s25",
+      "title": "eFinancialCareers: Front office interviews (macro questions)",
+      "url": "https://www.efinancialcareers.com/news/2011/12/front-office-interviews",
+      "roles": ["Sales & Trading"],
+      "kind": "guide",
+      "access": "search snippet only"
+    }
+  ],
+  "matches": {
+    "s1": [
+      "MKT-34",
+      "MKT-54",
+      "MKT-51",
+      "MKT-84",
+      "MKT-37",
+      "MKT-175",
+      "MKT-189",
+      "MKT-36",
+      "MKT-60",
+      "MKT-5",
+      "MKT-64",
+      "MKT-260",
+      "MKT-32",
+      "MKT-52",
+      "MKT-88"
+    ],
+    "s2": ["MKT-117", "MKT-60", "MKT-118", "MKT-340", "MKT-34"],
+    "s3": ["MKT-118", "MKT-227", "MKT-8", "MKT-116", "MKT-115", "MKT-60", "MKT-34"],
+    "s4": [
+      "MKT-51",
+      "MKT-34",
+      "MKT-54",
+      "MKT-267",
+      "MKT-57",
+      "MKT-56",
+      "MKT-62",
+      "MKT-64",
+      "MKT-19",
+      "MKT-84",
+      "MKT-220"
+    ],
+    "s5": [
+      "MKT-51",
+      "MKT-267",
+      "MKT-87",
+      "MKT-17",
+      "MKT-19",
+      "MKT-34",
+      "MKT-84",
+      "MKT-5",
+      "MKT-64",
+      "MKT-37",
+      "MKT-166",
+      "MKT-279",
+      "MKT-35",
+      "MKT-3",
+      "MKT-62",
+      "MKT-36",
+      "MKT-117"
+    ],
+    "s6": ["MKT-51", "MKT-267"],
+    "s7": ["MKT-34", "MKT-153", "MKT-151"],
+    "s8": ["MKT-1", "MKT-57", "MKT-125", "MKT-8", "MKT-123", "MKT-6", "MKT-124", "MKT-190"],
+    "s9": ["MKT-51", "MKT-159", "MKT-52", "MKT-158"],
+    "s10": ["MKT-51", "MKT-267", "MKT-88", "MKT-52", "MKT-160", "MKT-34", "MKT-24"],
+    "s11": ["MKT-34", "MKT-84", "MKT-54", "MKT-32", "MKT-33", "MKT-292"],
+    "s12": ["MKT-54", "MKT-84", "MKT-187", "MKT-350", "MKT-52"],
+    "s13": ["MKT-310", "MKT-60", "MKT-115"],
+    "s14": ["MKT-14", "MKT-76", "MKT-47", "MKT-46", "MKT-142", "MKT-338", "MKT-34"],
+    "s15": [
+      "MKT-14",
+      "MKT-141",
+      "MKT-142",
+      "MKT-335",
+      "MKT-15",
+      "MKT-77",
+      "MKT-252",
+      "MKT-144",
+      "MKT-146",
+      "MKT-255",
+      "MKT-254",
+      "MKT-48",
+      "MKT-47"
+    ],
+    "s16": [
+      "MKT-60",
+      "MKT-5",
+      "MKT-64",
+      "MKT-118",
+      "MKT-62",
+      "MKT-84",
+      "MKT-61",
+      "MKT-122",
+      "MKT-157"
+    ],
+    "s17": ["MKT-8", "MKT-126", "MKT-125", "MKT-323", "MKT-308", "MKT-127", "MKT-1"],
+    "s18": ["MKT-85", "MKT-154", "MKT-54", "MKT-34", "MKT-5", "MKT-261", "MKT-37"],
+    "s19": ["MKT-5", "MKT-64", "MKT-312"],
+    "s20": ["MKT-5", "MKT-64", "MKT-34"],
+    "s21": ["MKT-37", "MKT-175", "MKT-55", "MKT-176", "MKT-189", "MKT-370"],
+    "s22": ["MKT-34", "MKT-84", "MKT-260", "MKT-153"],
+    "s23": ["MKT-165", "MKT-96", "MKT-350", "MKT-23", "MKT-28"],
+    "s24": ["MKT-34", "MKT-32", "MKT-82"],
+    "s25": ["MKT-34", "MKT-155", "MKT-260"]
+  },
+  "unmatched": [
+    {
+      "source": "s1",
+      "item": "What drives FX rates?"
+    },
+    {
+      "source": "s1",
+      "item": "Black-Scholes intuition and assumptions"
+    },
+    {
+      "source": "s1",
+      "item": "Where would you invest $10 million? (portfolio allocation)"
+    },
+    {
+      "source": "s12",
+      "item": "Allocate $100M across asset classes as a PM"
+    },
+    {
+      "source": "s24",
+      "item": "If I gave you $1 million, how would you invest it?"
+    },
+    {
+      "source": "s5",
+      "item": "Allocate $100,000; what do you own personally?"
+    },
+    {
+      "source": "s1",
+      "item": "Current levels of VIX, credit indices, FX pairs, oil and gold"
+    },
+    {
+      "source": "s4",
+      "item": "Current gold price and S&P 500 level (partly covered by MKT-34)"
+    },
+    {
+      "source": "s4",
+      "item": "How does the US Treasury market differ from other debt markets?"
+    },
+    {
+      "source": "s4",
+      "item": "Which compounding frequency pays more? (brainteaser bank)"
+    },
+    {
+      "source": "s4",
+      "item": "How Glass-Steagall affects capital markets participants"
+    },
+    {
+      "source": "s16",
+      "item": "G-spread, I-spread, Z-spread and OAS; new issue concession"
+    },
+    {
+      "source": "s16",
+      "item": "How do credit ratings affect pricing and market access?"
+    },
+    {
+      "source": "s16",
+      "item": "Name a company likely to tap the bond market soon, and why"
+    },
+    {
+      "source": "s8",
+      "item": "Can this company service its debt if EBITDA falls 20%? (credit downside case)"
+    },
+    {
+      "source": "s8",
+      "item": "How do you judge leverage for cyclical versus defensive businesses?"
+    },
+    {
+      "source": "s3",
+      "item": "Workouts versus formal restructuring (partly in Industry bank)"
+    },
+    {
+      "source": "s3",
+      "item": "Direct lending market trends right now"
+    },
+    {
+      "source": "s14",
+      "item": "Current IPO market trends and their drivers"
+    },
+    {
+      "source": "s14",
+      "item": "IPO share math: new shares and market cap from a raise (MKT-147 is EPS-focused)"
+    },
+    {
+      "source": "s15",
+      "item": "Bookbuilding versus an M&A auction; what is decided on the pricing call"
+    },
+    {
+      "source": "s11",
+      "item": "How do futures and options differ?"
+    },
+    {
+      "source": "s5",
+      "item": "Securities lending definition (MKT-279 covers borrow cost)"
+    },
+    {
+      "source": "s10",
+      "item": "Market view without a single stock: what moved and what would change your mind (partly MKT-34)"
+    }
+  ]
+}

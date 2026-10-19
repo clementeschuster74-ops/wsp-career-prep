@@ -12,38 +12,48 @@ export type VoicePhase = 'speaking' | 'listening' | 'thinking' | 'missed'
 // always in view: the orb shrinks on short screens (and the page or mock stage scrolls, with the
 // composer pinned, only when even a small orb doesn't fit). In a fixed-height stage (`fit`, the mock
 // interview) it takes exactly the room left; on the drill's scrolling page it follows screen height.
+// Where the interviewer's line is shown (`line` given, even before it arrives) its room is kept, so
+// the orb never resizes as the line grows.
 export function VoiceView({
   autoFocus = false,
   fit = false,
   line,
   phase,
   level,
+  getLevel,
   onDone,
   muted,
   error,
+  retry = 'Turn the mic on to try again.',
+  speaker = 'Interviewer',
 }: {
   autoFocus?: boolean
   fit?: boolean
   line?: string
   phase: VoicePhase
   level: number
+  // Read every animation frame instead of `level` when given (the orb eases to it without
+  // re-rendering this view).
+  getLevel?: () => number
   // Ends the answer from the orb; without it (GPT-Live hears the end itself) the orb is just a picture.
   onDone?: () => void
   muted: boolean
   error?: string | null
+  // What to do about `error`, shown as the status line.
+  retry?: string
+  // Who the orb is: the Interviewer (drills, mock interviews) or the Coach.
+  speaker?: string
 }) {
   const orbState: OrbState =
     phase === 'speaking' ? 'speaking' : phase === 'listening' ? 'listening' : 'thinking'
   const hearing = phase === 'listening' && !muted
   const canEnd = hearing && !!onDone
-  // The mic toggle below is the one way to reopen the mic.
-  const retry = 'Turn the mic on to try again.'
   const cue = muted
     ? 'Microphone muted'
     : error
       ? retry
       : {
-          speaking: 'Interviewer speaking',
+          speaking: `${speaker} speaking`,
           listening: 'Listening…',
           thinking: 'Thinking…',
           missed: `Didn’t catch that. ${retry}`,
@@ -60,23 +70,25 @@ export function VoiceView({
         <button
           type="button"
           autoFocus={autoFocus}
-          aria-label={canEnd ? 'I’m done answering' : 'Interviewer'}
+          aria-label={canEnd ? 'I’m done answering' : speaker}
           onClick={canEnd ? () => onDone!() : undefined}
           className={cn('rounded-full', !canEnd && 'cursor-default')}
         >
           <Orb
             state={orbState}
             level={hearing ? level : 0}
+            getLevel={hearing ? getLevel : undefined}
             size={fit ? 'min(180px, 100cqh)' : 'clamp(64px, 22dvh, 180px)'}
           />
         </button>
       </div>
 
-      {line && (
+      {line !== undefined && (
         <p
-          // Focusable so a long line can be scrolled from the keyboard
+          // Focusable so a long line can be scrolled from the keyboard. A longer line fades at either
+          // edge instead of being cut mid-line; at its start and end the text clears the fades.
           tabIndex={0}
-          className="mt-[clamp(4px,2dvh,16px)] max-h-[4.5lh] w-full max-w-[64ch] shrink-0 overflow-y-auto text-center text-[14px] leading-[1.5] text-muted"
+          className="mt-[clamp(4px,2dvh,16px)] max-h-[4.5lh] min-h-[4.5lh] w-full max-w-[64ch] shrink-0 overflow-y-auto [mask-image:linear-gradient(transparent,#000_0.5lh,#000_calc(100%-1lh),transparent)] pt-[0.5lh] pb-[1lh] text-center text-[14px] leading-[1.5] text-muted"
         >
           {line}
         </p>

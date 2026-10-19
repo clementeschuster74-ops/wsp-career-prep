@@ -1,0 +1,90 @@
+[
+  {
+    "number": "LBO-14",
+    "role": "Private Equity",
+    "from": "usually",
+    "to": "always",
+    "reason": "Quick MoM-to-IRR math is part of nearly every PE paper LBO.",
+    "sources": ["s1", "s4", "s5", "s6", "s17"]
+  },
+  {
+    "number": "LBO-53",
+    "role": "Private Equity",
+    "from": "always",
+    "to": "usually",
+    "reason": "Common, but deal discussions often replace it; no source says near-universal.",
+    "sources": ["s12", "s14", "s24"]
+  },
+  {
+    "number": "LBO-37",
+    "role": "Private Equity",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No direct evidence; usually covered inside the 2 and 20 answer.",
+    "sources": []
+  },
+  {
+    "number": "LBO-57",
+    "role": "Private Equity",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No evidence; a deeper follow-up to debt sizing, rarely asked alone.",
+    "sources": []
+  },
+  {
+    "number": "LBO-147",
+    "role": "Private Equity",
+    "from": "usually",
+    "to": "sometimes",
+    "reason": "No evidence; overlaps LBO-18 and LBO-26, which stay usually.",
+    "sources": []
+  },
+  {
+    "number": "LBO-56",
+    "role": "Private Equity",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Three PE guides list PIK as a core question.",
+    "sources": ["s1", "s11", "s17"]
+  },
+  {
+    "number": "LBO-61",
+    "role": "Private Equity",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Add-on acquisitions appear in two independent PE question lists.",
+    "sources": ["s1", "s11"]
+  },
+  {
+    "number": "LBO-78",
+    "role": "Private Equity",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Exit below entry is a standard PE returns follow-up in two sources.",
+    "sources": ["s3", "s20"]
+  },
+  {
+    "number": "LBO-83",
+    "role": "Private Equity",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Case-study and credit guides both push candidates on the downside case.",
+    "sources": ["s14", "s18"]
+  },
+  {
+    "number": "LBO-152",
+    "role": "Private Equity",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Naming the biggest risk is a standard PE case-study question in three sources.",
+    "sources": ["s13", "s14", "s15"]
+  },
+  {
+    "number": "LBO-172",
+    "role": "Private Equity",
+    "from": "sometimes",
+    "to": "usually",
+    "reason": "Back-solving for a target return appears in M&I/BIWS, eFinancialCareers and Playbook.",
+    "sources": ["s3", "s4", "s12", "s17"]
+  }
+]

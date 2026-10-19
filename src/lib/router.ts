@@ -15,7 +15,7 @@ const subscribe = (listener: () => void) => {
 const fileMode = () => window.location.protocol === 'file:' || import.meta.env.MODE === 'standalone'
 const current = () =>
   fileMode()
-    ? window.location.hash.slice(1) || '/progress'
+    ? window.location.hash.slice(1) || '/home'
     : window.location.pathname + window.location.search
 
 export const currentUrl = () => new URL(current(), 'https://local.invalid')

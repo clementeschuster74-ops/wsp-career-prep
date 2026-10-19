@@ -96,6 +96,12 @@ const motionReplacements = [
     '  // The parent sidebar can resize this iframe one frame before its window resize event.\n  new ResizeObserver(updatePreviewScale).observe($(".paper-stage"));\n  window.addEventListener("resize", () => { workspaceTransition?.skipTransition(); sizeTemplateGallery();',
   ],
 ]
+// GPT-Live has a thinking phase upstream's voice didn't (between the student's turn and the
+// Coach's spoken reply); without it the orb read "Voice ready" mid-conversation.
+motionReplacements.push([
+  '  if (phase === "transcribing") return { state: "thinking", label: "Transcribing…" };',
+  '  if (phase === "thinking") return { state: "thinking", label: "Coach is thinking" };\n  if (phase === "transcribing") return { state: "thinking", label: "Transcribing…" };',
+])
 for (const [before, after] of motionReplacements) {
   if (application.split(before).length !== 2)
     throw new Error(`Resume app contract changed: ${before}`)
@@ -156,6 +162,16 @@ await buildResumeVoice()
 execFileSync('git', ['apply', '--directory=resume-builder/app', 'scripts/resume-app.patch'], {
   cwd: root,
 })
+// Dictation is OpenAI's through the gateway's /api/voice/transcribe (resume-builder/live_voice.py),
+// not the Resume engine's Gemini, so its readiness isn't the engine's voice status: a server
+// without OpenAI says so when a recording is sent.
+const patched = await readFile(resolve(target, 'app.js'), 'utf8')
+if (patched.split('!bootstrap.voice?.configured').length !== 3)
+  throw new Error('Resume dictation contract changed; review its readiness check.')
+await writeFile(
+  resolve(target, 'app.js'),
+  patched.replaceAll('!bootstrap.voice?.configured', '!voiceSupported()'),
+)
 const manifest = []
 async function inventory(directory) {
   for (const entry of await readdir(directory, { withFileTypes: true })) {

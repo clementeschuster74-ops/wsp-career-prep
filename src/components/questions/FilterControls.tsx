@@ -12,21 +12,31 @@ import { StarIcon } from './MetaIcons'
 
 // Filters for the Question Bank and Study Sessions. FilterMenu (below) is the list pages' Filters
 // menu. FilterButtons is the same facets as rows of buttons (Asked on your list, Difficulty, Score,
-// then Starred), used in the question page's Filters panel. Either way one option per facet is on at
-// a time: picking another switches to it, and picking the one that's on turns the facet off.
+// then Starred), used in the question page's Filters panel. Either way the facets narrow together;
+// the Question Bank's take several options each (Hard or Medium).
 
 export type FacetOption = { id: string; label: string; icon?: ReactNode }
-export type Facet = { key: string; label: string; options: FacetOption[]; selected: string[] }
+// A facet takes one option at a time (picking another switches, the one that's on turns it off)
+// unless `multi`: then options add up.
+export type Facet = {
+  key: string
+  label: string
+  options: FacetOption[]
+  selected: string[]
+  multi?: boolean
+}
 
 // Filters look like settings, not tabs: each set is one segmented control, its buttons joined
 // inside a single thin border with dividers between them (topics are the separate pills). A button
-// that is narrowing the list takes a light green tint.
+// that is narrowing the list takes a light brand tint.
 const group =
   'filter-options flex h-[30px] shrink-0 divide-x divide-control-border overflow-hidden rounded-md border border-control-border'
 const button = (on: boolean) =>
   cn(
     'flex items-center gap-1.5 px-2.5 text-[11.5px] whitespace-nowrap transition-colors focus-visible:relative focus-visible:ring-2 focus-visible:ring-focus focus-visible:ring-inset focus-visible:outline-none',
-    on ? 'bg-report font-medium text-ink-strong' : 'text-ink hover:bg-row hover:text-ink-strong',
+    on
+      ? 'bg-brand-soft font-medium text-ink-strong'
+      : 'text-ink hover:bg-row hover:text-ink-strong',
   )
 
 export function StarredToggle({ on, onChange }: { on: boolean; onChange: () => void }) {
@@ -90,8 +100,8 @@ const menuItems = (level: Element | null | undefined) =>
 
 // The list page's filters, in the style of a search app's filter menu: one Filters button opens a
 // menu of facets (plus Starred and Sort), each opening its options to the side. What's on shows
-// beside the button as removable chips, so the list never hides that it's narrowed. Options are
-// one per facet, as with the buttons: picking the one that's on turns the facet off.
+// beside the button as removable chips, so the list never hides that it's narrowed. A `multi` facet
+// takes several options, as the buttons do; Sort always takes one.
 export function FilterMenu({
   facets,
   starred,
@@ -219,6 +229,7 @@ export function FilterMenu({
     isOn: (id: string) => boolean,
     pick: (id: string) => void,
     heading: string,
+    multi: boolean,
   ) => (
     <div key={key} className="relative">
       <button
@@ -260,7 +271,7 @@ export function FilterMenu({
             <button
               key={o.id}
               type="button"
-              role="menuitemradio"
+              role={multi ? 'menuitemcheckbox' : 'menuitemradio'}
               data-item
               aria-checked={isOn(o.id)}
               onClick={() => pick(o.id)}
@@ -334,11 +345,16 @@ export function FilterMenu({
                 f.key,
                 f.label,
                 f.icon,
-                f.options.find((o) => f.selected.includes(o.id))?.label,
+                // What's on, e.g. "Hard, Medium"
+                f.options
+                  .filter((o) => f.selected.includes(o.id))
+                  .map((o) => o.label)
+                  .join(', '),
                 f.options,
                 (id) => f.selected.includes(id),
                 (id) => onToggle(f.key, id),
                 'Filter by',
+                !!f.multi,
               ),
             )}
             {onStarred && (
@@ -371,6 +387,7 @@ export function FilterMenu({
                 (id) => id === sort.value,
                 sort.onChange,
                 'Sort by',
+                false,
               )}
             <div className="my-1.5 h-px bg-card-border" />
             <button

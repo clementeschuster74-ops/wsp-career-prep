@@ -45,6 +45,8 @@ test('a superseded plan cannot overwrite the latest request or clear its buildin
     first = buildPlan(req)
     last = buildPlan({ ...req, interviewDate: '2099-11-21' })
   })
+  // Each request leaves once the student model is built.
+  await vi.waitFor(() => expect(resolves).toHaveLength(2))
   await act(async () => {
     resolves[0]({ ok: false })
     await first
@@ -64,14 +66,8 @@ test('a superseded plan cannot overwrite the latest request or clear its buildin
 test('reset wins over an in-flight plan build', async () => {
   const { buildPlan, planRequest } = await import('./plan')
   const { currentProgress } = await import('./progress')
-  let finish!: (value: unknown) => void
-  vi.stubGlobal(
-    'fetch',
-    () =>
-      new Promise((resolve) => {
-        finish = resolve
-      }),
-  )
+  const finishes: ((value: unknown) => void)[] = []
+  vi.stubGlobal('fetch', () => new Promise((resolve) => finishes.push(resolve)))
   const pending = buildPlan(
     planRequest(
       'Investment Banking',
@@ -79,8 +75,9 @@ test('reset wins over an in-flight plan build', async () => {
       currentProgress(),
     ),
   )
+  await vi.waitFor(() => expect(finishes).toHaveLength(1))
   resetProgress()
-  finish({ ok: false })
+  finishes[0]({ ok: false })
   await pending
   expect(currentProgress().plan).toBeUndefined()
   const fresh = buildPlan(
@@ -90,8 +87,69 @@ test('reset wins over an in-flight plan build', async () => {
       currentProgress(),
     ),
   )
-  finish({ ok: false })
+  await vi.waitFor(() => expect(finishes).toHaveLength(2))
+  finishes[1]({ ok: false })
   await fresh
   expect(currentProgress().plan?.interviewDate).toBe('2099-11-21')
   vi.unstubAllGlobals()
+})
+
+// A plan with these questions and mocks in its one week, made at time 100.
+const planOf = (questions: string[], mocks: ('behavioral' | 'technical' | 'final')[] = []) => ({
+  role: 'Investment Banking',
+  interviewDate: '2099-11-20',
+  weeklyGoal: 20,
+  start: '2099-11-01',
+  createdAt: 100,
+  by: 'rules' as const,
+  summary: 'Plan',
+  weeks: [{ focus: 'Accounting', sessions: [], questions, mocks }],
+})
+
+test('a mock is done once a finished mock of its kind is saved after the plan was made', async () => {
+  const { weekItems, itemTitle, itemPath } = await import('./plan')
+  const mock = (updatedAt: number, mix = 'behavioral', done = true) =>
+    ({
+      done,
+      updatedAt,
+      setup: { mix, topics: [], difficulty: 'standard', length: 'interview' },
+    }) as never
+  const items = (mocks: Record<string, never>) =>
+    weekItems(planOf([], ['behavioral', 'technical']), 0, {
+      drills: {},
+      sessions: {},
+      mocks,
+    } as never)
+  expect(items({})).toEqual([
+    { kind: 'mock', id: 'behavioral', done: false },
+    { kind: 'mock', id: 'technical', done: false },
+  ])
+  // Before the plan, unfinished, or another kind: not done. After the plan, finished: done.
+  expect(items({ a: mock(99), b: mock(200, 'behavioral', false) }).map((i) => i.done)).toEqual([
+    false,
+    false,
+  ])
+  expect(items({ a: mock(200) }).map((i) => i.done)).toEqual([true, false])
+  expect(itemTitle({ kind: 'mock', id: 'technical', done: false })).toBe('A technical mock')
+  expect(itemPath({ kind: 'mock', id: 'technical', done: false })).toBe('/mock-interviews')
+})
+
+test('a plan is out of date when it lists a question that left the path, not when one is nailed', async () => {
+  const { planRequest, planStale } = await import('./plan')
+  const { currentProgress } = await import('./progress')
+  const { TOPIC_QUESTIONS } = await import('./questionIndex')
+  const { tierOf } = await import('./relevance')
+  const role = 'Investment Banking'
+  const req = planRequest(
+    role,
+    { interviewDate: '2099-11-20', bank: '', weeklyGoal: 20 },
+    currentProgress(),
+  )
+  const [onPath] = req.questions
+  const off = Object.values(TOPIC_QUESTIONS)
+    .flat()
+    .find((x) => tierOf(role, x) === 'other')!
+  expect(planStale(planOf([onPath.number]), role)).toBe(false)
+  expect(planStale(planOf([onPath.number, off.number]), role)).toBe(true)
+  expect(planStale(planOf([]), role)).toBe(false)
 })

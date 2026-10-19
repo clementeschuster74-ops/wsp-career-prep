@@ -155,7 +155,7 @@ assert.throws(
 assert.throws(() => store.moveNode('s-contact', 1), /Contact information stays at the top/)
 assert.ok(store.moveNode('s-lead', 's-work', 'before'))
 
-// The field the Resume score judges against: one of four, undoable, Finance when unset.
+// The field the AI quality review judges against: one of four, undoable, Finance when unset.
 store = fresh()
 assert.throws(() => store.setTarget('field', 'law'), /Unknown resume field/)
 store.setTarget('field', 'software')

@@ -10,8 +10,10 @@ import {
 } from '@/data/progress'
 import { syllabusFor } from '@/data/syllabus'
 import { questionByNumber } from '@/data/questions'
+import type { Chapter } from '@/data/curriculum'
+import { TOPIC_QUESTIONS } from '@/data/questionIndex'
+import { askTierOf } from '@/data/relevance'
 import { findLesson } from '@/data/sessions'
-import { setDepth } from '@/lib/role'
 
 const main = () => within(screen.getByRole('main'))
 
@@ -24,7 +26,7 @@ test('the study library: an overview, then Accounting with its Red Book sections
   render(<App />)
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Study sessions')
   expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent(
-    /^AI Coach\/Study\s*All sessions/,
+    /^AI Coach\/Study\/All sessions/,
   )
   await screen.findByRole('region', { name: 'Finished' })
   // Status isn't a tab; it's a filter
@@ -105,7 +107,8 @@ test('chapter tabs switch the curriculum', async () => {
   await user.click(tabs.getByRole('tab', { name: /^Valuation\d+$/ }))
   expect(screen.getByRole('heading', { name: 'Intrinsic Valuation' })).toBeInTheDocument()
 
-  await user.click(tabs.getByRole('tab', { name: /^Industry \/ Deal Judgment\d+$/ }))
+  // A short tab name is read out in full
+  await user.click(tabs.getByRole('tab', { name: /^Industry \/ Deal Judgment, \d+$/ }))
   expect(screen.getByRole('heading', { name: 'Deal Judgment' })).toBeInTheDocument()
 
   // Topics outside the Red Book
@@ -125,19 +128,27 @@ test('clicking a card opens its coaching session, and back returns to the page',
   )
   // AI Coach / the fixed mode / the session, and the composer shows the mode, not a chip
   expect(screen.getByRole('navigation', { name: 'Breadcrumb' })).toHaveTextContent(
-    /^AI Coach\/Study\s*Margins, EBITDA & Non-Recurring Items/,
+    /^AI Coach\/Study\/Margins, EBITDA & Non-Recurring Items/,
   )
   expect(screen.getByTitle('The mode is set for this conversation')).toHaveTextContent('Study')
   expect(screen.queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument()
-  expect(screen.getByText(/why do you think they prefer it over net income/)).toBeInTheDocument()
+  // The plain opener is the fallback once the tutor's request, which first builds the student
+  // model, finds no AI
+  expect(
+    await screen.findByText(
+      /Let's dive into Margins, EBITDA & Non-Recurring Items/,
+      {},
+      { timeout: 5000 },
+    ),
+  ).toBeInTheDocument()
 
-  // Send is off until there's text; Enter sends and the coach answers
+  // Send is off until there's text; Enter sends, and with no AI here the tutor says so
   const input = screen.getByRole('textbox', { name: 'Your response' })
   expect(screen.getByRole('button', { name: 'Send' })).toBeDisabled()
   await user.type(input, 'It shows operating performance{Enter}')
   expect(screen.getByText('It shows operating performance')).toBeInTheDocument()
   expect(
-    await screen.findByText(/walk me through a quick example/, {}, { timeout: 2000 }),
+    await screen.findByText(/can't reach the AI tutor/, {}, { timeout: 2000 }),
   ).toBeInTheDocument()
 
   // Back goes to the AI Coach start screen, on Sessions with Study picked
@@ -204,7 +215,7 @@ test('opens on Progress; main nav switches between Question Bank, AI Coach and P
   render(<App />)
   const nav = within(screen.getByRole('navigation', { name: 'Main' }))
   expect(await screen.findByRole('heading', { level: 1, name: /^Welcome/ })).toBeInTheDocument()
-  expect(nav.getByRole('button', { name: 'Progress' })).toHaveAttribute('aria-current', 'page')
+  expect(nav.getByRole('button', { name: 'Home' })).toHaveAttribute('aria-current', 'page')
 
   await user.click(nav.getByRole('button', { name: 'Questions' }))
   expect(await screen.findByRole('heading', { level: 1, name: 'Questions' })).toBeInTheDocument()
@@ -212,7 +223,7 @@ test('opens on Progress; main nav switches between Question Bank, AI Coach and P
   await user.click(nav.getByRole('button', { name: 'AI Coach' }))
   expect(await screen.findByRole('heading', { level: 1, name: 'AI Coach' })).toBeInTheDocument()
 
-  await user.click(nav.getByRole('button', { name: 'Progress' }))
+  await user.click(nav.getByRole('button', { name: 'Home' }))
   expect(await screen.findByRole('heading', { level: 1, name: /^Welcome/ })).toBeInTheDocument()
 
   await user.click(nav.getByRole('button', { name: 'AI Coach' }))
@@ -248,13 +259,10 @@ test('the profile shows the role, switches it, and holds the theme switch', asyn
   expect(card.getByRole('radio', { name: 'Investment Banking' })).toHaveFocus()
   await user.click(card.getByRole('radio', { name: 'Private Equity' }))
   expect(profile).toHaveAccessibleName('John Doe, Private Equity: profile and settings')
-  expect(card.getByText('Preparing for Private Equity · Focused')).toBeInTheDocument()
+  expect(card.getByText('Preparing for Private Equity')).toBeInTheDocument()
   await user.click(card.getByRole('radio', { name: 'Investment Banking' }))
-  // Depth is kept with the role: Comprehensive adds the sometimes-asked questions
-  await user.click(card.getByRole('radio', { name: /^Comprehensive/ }))
-  expect(card.getByText('Preparing for Investment Banking · Comprehensive')).toBeInTheDocument()
-  expect(localStorage.getItem('depth')).toBe('comprehensive')
-  await user.click(card.getByRole('radio', { name: /^Focused/ }))
+  // The prep is always the role's always- and often-asked questions: no depth to choose
+  expect(card.queryByRole('radio', { name: /^(Focused|Comprehensive)/ })).not.toBeInTheDocument()
   const toggle = card.getByRole('switch', { name: 'Dark theme' })
   expect(toggle).toHaveAttribute('aria-checked', 'false')
   await user.click(toggle)
@@ -282,9 +290,11 @@ const openFilters = async (user: User) => {
 const filterOption = async (user: User, facet: string, option: string) => {
   await openFilters(user)
   await user.hover(main().getByRole('menuitem', { name: new RegExp(`^${facet}`) }))
-  return within(main().getByRole('menu', { name: facet })).getByRole('menuitemradio', {
-    name: option,
-  })
+  // Filters take several options; Sort takes one
+  return within(main().getByRole('menu', { name: facet })).getByRole(
+    facet === 'Sort' ? 'menuitemradio' : 'menuitemcheckbox',
+    { name: option },
+  )
 }
 const pick = async (user: User, facet: string, option: string) =>
   user.click(await filterOption(user, facet, option))
@@ -321,15 +331,22 @@ test('question bank filters by difficulty and score', async () => {
   const hard = shownCount()
   expect(hard).toBeGreaterThan(0)
   expect(hard).toBeLessThan(all)
-  // One at a time: another switches to it, and the one that's on turns the set off
+  // Options in a filter add up: Medium too shows Hard or Medium; turning one off leaves the other
   await pick(user, 'Difficulty', 'Medium')
   expect(await filterOption(user, 'Difficulty', 'Medium')).toHaveAttribute('aria-checked', 'true')
+  expect(await filterOption(user, 'Difficulty', 'Hard')).toHaveAttribute('aria-checked', 'true')
+  expect(new URLSearchParams(window.location.search).get('difficulty')?.split(',').sort()).toEqual([
+    'hard',
+    'medium',
+  ])
+  expect(shownCount()).toBeGreaterThan(hard)
+  await pick(user, 'Difficulty', 'Hard')
   expect(await filterOption(user, 'Difficulty', 'Hard')).toHaveAttribute('aria-checked', 'false')
   expect(window.location.search).toContain('difficulty=medium')
   await pick(user, 'Difficulty', 'Medium')
   expect(shownCount()).toBe(all)
   await pick(user, 'Difficulty', 'Hard')
-  await pick(user, 'Score', 'Not drilled')
+  await pick(user, 'Score', 'Not Drilled')
   expect(shownCount()).toBeLessThanOrEqual(hard)
   // Clear all resets every facet
   await openFilters(user)
@@ -386,9 +403,12 @@ test('question bank shows 50 questions a page, with a choice of page size', asyn
   const user = userEvent.setup()
   render(<App />)
   await openQuestionBank(user)
+  // Accounting asks fewer than 50 for the role; with the questions outside it, it runs to pages
+  await user.click(main().getByRole('button', { name: 'Show Them' }))
   const rows = () => main().getAllByRole('button', { name: /^(Star|Unstar) question$/ }).length
   const pages = within(screen.getByRole('navigation', { name: 'Pages' }))
   const total = shownCount()
+  expect(total).toBe(TOPIC_QUESTIONS.Accounting.length)
   expect(rows()).toBe(50)
   expect(pages.getByText(`1–50 of ${total}`)).toBeInTheDocument()
 
@@ -401,7 +421,8 @@ test('question bank shows 50 questions a page, with a choice of page size', asyn
   expect(rows()).toBe(total)
   expect(pages.queryByRole('button', { name: 'Next page' })).not.toBeInTheDocument()
   await user.selectOptions(pages.getByRole('combobox'), '50')
-})
+  await user.click(main().getByRole('button', { name: 'Hide Them' }))
+}, 30_000)
 
 test('a row shows its answer inline, while the star and the arrow stay independent', async () => {
   resetProgress()
@@ -579,7 +600,7 @@ test('the URL records where you are, so links and reloads land in the same place
   expect(await filterOption(user, 'Difficulty', 'Hard')).toHaveAttribute('aria-checked', 'true')
 
   // Filters write to the URL
-  await pick(user, 'Score', 'Not drilled')
+  await pick(user, 'Score', 'Not Drilled')
   expect(window.location.search).toBe('?topic=valuation&difficulty=hard&score=none')
 
   // Opening a question adds a history entry; its back arrow is a real Back
@@ -613,26 +634,32 @@ test('the URL records where you are, so links and reloads land in the same place
   expect(window.location.pathname).toBe('/coach')
 })
 
-test('revealing shows the key points, then the full answer and other wordings on request; the next question starts hidden', async () => {
+test('revealing shows the key points; the full answer opens in place and other wordings sit under the question; the next question starts hidden', async () => {
   const user = userEvent.setup()
   window.history.replaceState(null, '', '/questions/ACC-1')
   render(<App />)
+  const wordings = screen.getByRole('button', { name: 'Other wordings' })
+  expect(wordings).toHaveAttribute('aria-expanded', 'false')
   const reveal = await screen.findByRole('button', { name: 'Reveal answer' })
   await user.click(reveal)
   expect(screen.getByRole('button', { name: 'Hide answer' })).toHaveAttribute(
     'aria-expanded',
     'true',
   )
-  // The key points, so the card fits on screen; the full answer and "Also asked as" open on request
+  // The key points first, in one column: no tabs, the full answer a row below them
   const points = screen.getByRole('region', { name: 'Key points to remember' })
   expect(within(points).getAllByRole('listitem').length).toBeGreaterThanOrEqual(3)
+  expect(screen.queryByRole('tablist', { name: 'Show' })).toBeNull()
   expect(screen.queryByRole('region', { name: 'Ideal answer' })).toBeNull()
-  expect(screen.queryByRole('region', { name: 'Also asked as' })).toBeNull()
   await user.click(screen.getByRole('button', { name: 'Full answer' }))
-  const answer = screen.getByRole('region', { name: 'Ideal answer' })
-  expect(points.compareDocumentPosition(answer) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-  await user.click(screen.getByRole('button', { name: /^\d+ wordings$/ }))
+  expect(screen.getByRole('region', { name: 'Ideal answer' })).toBeInTheDocument()
+  expect(points).toBeVisible()
+  // Other wordings belong to the question: under its title, open or closed with the answer showing
+  expect(screen.queryByRole('region', { name: 'Also asked as' })).toBeNull()
+  await user.click(wordings)
+  expect(wordings).toHaveAttribute('aria-expanded', 'true')
   expect(screen.getByRole('region', { name: 'Also asked as' })).toBeInTheDocument()
+  expect(screen.getByRole('region', { name: 'Ideal answer' })).toBeInTheDocument()
   // Next is the main action now; the next question opens with its answer hidden
   await user.click(screen.getByRole('button', { name: /^Next question:/ }))
   expect(screen.getByRole('button', { name: 'Reveal answer' })).toHaveAttribute(
@@ -665,8 +692,8 @@ test('drilling a question in the side panel: answer, coaching and one retry, a r
   const result = within(drill.getByRole('region', { name: 'Drill result' }))
   // Written like a chat reply: the score out of 10 (and the first try's), what was missed, a
   // stronger version, and what to do next
-  expect(result.getByText(/Score: 7\/10/)).toBeInTheDocument()
-  expect(result.getByText('First try: 3/10')).toBeInTheDocument()
+  expect(result.getByText(/^Almost There/)).toBeInTheDocument()
+  expect(result.getByText('First try: Shaky')).toBeInTheDocument()
   expect(result.getByText('What you missed')).toBeInTheDocument()
   expect(result.getByText('A stronger version would sound like:')).toBeInTheDocument()
   expect(result.getByRole('button', { name: /Try again/ })).toBeInTheDocument()
@@ -701,7 +728,7 @@ test('drilling a question in the side panel: answer, coaching and one retry, a r
 
 test('filters can change from the question page without leaving the question', async () => {
   const user = userEvent.setup()
-  window.history.replaceState(null, '', '/questions/ACC-111?topic=accounting&difficulty=hard')
+  window.history.replaceState(null, '', '/questions/ACC-115?topic=accounting&difficulty=hard')
   render(<App />)
   const title = (await screen.findByRole('heading', { level: 1 })).textContent
 
@@ -711,10 +738,10 @@ test('filters can change from the question page without leaving the question', a
   const browsing = within(panel.getByRole('group', { name: 'Browsing' }))
   await user.click(
     within(panel.getByRole('group', { name: 'Score' })).getByRole('button', {
-      name: 'Not drilled',
+      name: 'Not Drilled',
     }),
   )
-  expect(browsing.getByRole('button', { name: 'Remove Not drilled' })).toBeInTheDocument()
+  expect(browsing.getByRole('button', { name: 'Remove Not Drilled' })).toBeInTheDocument()
   expect(window.location.search).toBe('?topic=accounting&difficulty=hard&score=none')
   expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(title!)
 
@@ -748,50 +775,43 @@ test('search looks across every topic, current topic first, on both pages', asyn
   expect(window.location.search).toContain('topic=valuation')
 })
 
-test('the search box beside Filters searches your list, then offers all questions', async () => {
+test('the search box beside Filters searches every topic, and says what emptied the list', async () => {
   const user = userEvent.setup()
-  window.history.replaceState(null, '', '/questions')
+  window.history.replaceState(null, '', '/questions?topic=accounting')
   render(<App />)
-  const search = await screen.findByRole('searchbox', { name: 'Search your list' })
-  // Every topic of your list, without leaving it
+  const search = await screen.findByRole('searchbox', { name: 'Search all questions' })
   await user.type(search, 'WACC')
-  expect(window.location.search).toBe('?list=yours&topic=all&q=WACC')
+  expect(window.location.search).toBe('?topic=accounting&q=WACC')
   expect(main().getAllByRole('button', { name: /^VAL-\d+/ }).length).toBeGreaterThan(0)
   // The box shows the query, so there's no chip for it
   expect(main().queryByRole('button', { name: /^Remove/ })).not.toBeInTheDocument()
 
-  // Nothing on your list: the message names the search and every filter on
+  // Nothing matches: the message names the search and every filter on
+  await user.clear(search)
   await user.click(main().getAllByRole('button', { name: 'Star question' })[0])
   await user.click(starredToggle())
-  await user.clear(search)
   await user.type(search, 'zzzz')
   expect(
-    main().getByText(/No questions on your list match “zzzz” with these filters: Starred\./),
+    main().getByText(/No questions match “zzzz” with these filters: Starred\./),
   ).toBeInTheDocument()
-  // Clearing the filters keeps the search; then search the whole bank instead
+  // Clearing the filters keeps the search
   await user.click(main().getByRole('button', { name: 'Clear filters' }))
   expect(starredToggle()).toHaveAttribute('aria-pressed', 'false')
-  expect(main().getByText(/No questions on your list match “zzzz”\./)).toBeInTheDocument()
-  await user.click(main().getByRole('button', { name: 'Search all questions' }))
-  expect(screen.getByRole('tab', { name: 'All questions' })).toHaveAttribute(
-    'aria-selected',
-    'true',
-  )
-  expect(screen.getByRole('searchbox', { name: 'Search all questions' })).toHaveValue('zzzz')
+  expect(main().getByText(/No questions match “zzzz”\./)).toBeInTheDocument()
 })
 
-test('clearing a search of your list goes back to the topic you were on', async () => {
+test('clearing a search keeps the topic you were on', async () => {
   const user = userEvent.setup()
-  window.history.replaceState(null, '', '/questions?list=yours&topic=valuation')
+  window.history.replaceState(null, '', '/questions?topic=valuation')
   render(<App />)
-  const search = await screen.findByRole('searchbox', { name: 'Search your list' })
+  const search = await screen.findByRole('searchbox', { name: 'Search all questions' })
   await user.type(search, 'WACC')
-  expect(window.location.search).toBe('?list=yours&topic=all&q=WACC')
+  expect(window.location.search).toBe('?topic=valuation&q=WACC')
   await user.clear(search)
-  expect(window.location.search).toBe('?list=yours&topic=valuation')
+  expect(window.location.search).toBe('?topic=valuation')
 })
 
-test('Report Card: readiness for the role, topic grades, and a weak concept to learn or test', async () => {
+test('Home: the level for the role, the path, topic grades, and a weak concept to learn or test', async () => {
   const user = userEvent.setup()
   // Two drills that missed the same concept
   const { recordDrill } = await import('@/data/progress')
@@ -805,42 +825,33 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
       .keyPoints!.filter((p) => !/^Watch out/.test(p))
       .map(() => 'missed'),
   })
-  // Old Focus Areas links land on the Report Card
+  // Old Focus Areas links land on Home, at its own address
   window.history.replaceState(null, '', '/focus-areas')
   render(<App />)
+  await waitFor(() => expect(window.location.pathname).toBe('/home'))
   const readiness = within(await screen.findByRole('region', { name: 'Your level' }))
-  // A level, not a number, with coverage and strength shown separately and what the next level takes
+  // A level, not a number, and what's left to reach the top one: all 58 always-asked and 117
+  // (90%) of the often-asked questions (ACC-5 and ACC-6 are always asked for Investment Banking)
   expect(readiness.getByText('Intern', { selector: 'p' })).toBeInTheDocument()
-  // Measured on the always- and usually-asked questions, the same list the Question Bank opens on
-  // (ACC-5 and ACC-6 are usually asked for Investment Banking)
-  expect(readiness.getByText('2 of 315 always- and usually-asked questions')).toBeInTheDocument()
-  // The goal is the top level, with what's left to reach it: all 28 always-asked and 259 (90%) of
-  // the usually-asked questions
+  expect(readiness.getByText('0 of 5 stages done.')).toBeInTheDocument()
   expect(readiness.getByText('Goal: Managing Director.')).toBeInTheDocument()
   expect(
     readiness.getByText(
-      /^Left: practice 285 more questions · raise your average to 8\.5 \(now \d\.\d\)\.$/,
+      /^Left: practice 173 more questions · redo 1 always-asked question still Shaky · bring your average close to Nailed It \(now Shaky\)\.$/,
     ),
   ).toBeInTheDocument()
-  // Practice over time comes first, then one next step (unfinished work first, else the first
-  // practice on the list)
-  const nextStep = screen.getByRole('region', { name: 'Recommended next step' })
-  expect(
-    screen.getByRole('region', { name: 'Practice' }).compareDocumentPosition(nextStep) &
-      Node.DOCUMENT_POSITION_FOLLOWING,
-  ).toBeTruthy()
-  expect(
-    within(nextStep).getByRole('button', {
-      name: /^(Resume|Continue|Start drill|Start)$/,
-    }),
-  ).toBeInTheDocument()
+  // The recommended next step, and the path as a strip of its five stages
+  const upNext = screen.getByRole('region', { name: 'Up next' })
+  expect(within(upNext).getByRole('button', { name: /^Continue: / })).toBeInTheDocument()
+  const path = within(screen.getByRole('region', { name: 'Your path' }))
+  expect(path.getByRole('button', { name: /^Your Story: .*you’re here$/ })).toBeInTheDocument()
   const topics = within(screen.getByRole('region', { name: 'By topic' }))
   const row = (topic: string) =>
     topics.getByRole('button', { name: topic }).closest('li') as HTMLElement
   // No old Core / Light labels; each topic says where it stands and what to do next
   expect(row('Accounting')).not.toHaveTextContent(/Core/)
   expect(row('Accounting')).toHaveTextContent(
-    /Intern.*2 of 65 practiced.*\d+ of \d+ concepts understood.*Practice$/,
+    /Intern.*2 of 38 practiced.*\d+ of \d+ concepts understood.*Practice$/,
   )
   expect(row('Accounting')).toHaveTextContent(/\d+% to goal/)
   // How many concepts are understood says what it counts, on hover and on focus
@@ -854,7 +865,7 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
     'data-empty',
   )
   // A topic with nothing practiced yet: not tested, and no "0% to goal"
-  expect(row('Brainteasers')).toHaveTextContent(/Not tested.*0 of 1 practiced.*Practice$/)
+  expect(row('Brainteasers')).toHaveTextContent(/Not tested.*0 of 2 practiced.*Practice$/)
   expect(row('Brainteasers')).not.toHaveTextContent(/to goal/)
   // "Not tested yet" is folded into the table
   expect(screen.queryByRole('region', { name: 'Not tested yet' })).not.toBeInTheDocument()
@@ -862,14 +873,14 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
   // The action opens the Question Bank filtered to just those questions, not the Coach
   await user.click(within(row('Accounting')).getByRole('button', { name: /^Practice: Accounting/ }))
   await waitFor(() => expect(window.location.pathname).toBe('/questions'))
-  expect(window.location.search).toBe('?list=yours&topic=accounting&score=none')
+  expect(window.location.search).toBe('?topic=accounting&tier=always%2Cusually&score=none')
   expect(screen.queryByRole('region', { name: 'Drill' })).not.toBeInTheDocument()
-  // Accounting's 65 always- and usually-asked questions, less the two drilled
-  await screen.findByRole('list', { name: 'Your list' })
-  expect(shownCount()).toBe(63)
+  // Accounting's 38 always- and often-asked questions, less the two drilled
+  await screen.findByText('1–36 of 36')
+  expect(shownCount()).toBe(36)
   await user.click(
     within(screen.getByRole('navigation', { name: 'Main' })).getByRole('button', {
-      name: 'Progress',
+      name: 'Home',
     }),
   )
   expect(
@@ -882,7 +893,7 @@ test('Report Card: readiness for the role, topic grades, and a weak concept to l
     within(screen.getByRole('region', { name: 'By topic' }))
       .getByRole('button', { name: 'Brainteasers' })
       .closest('li'),
-  ).toHaveTextContent('0 of 48 practiced')
+  ).toHaveTextContent('0 of 24 practiced')
   expect(localStorage.getItem('role')).toBe('Sales & Trading')
 
   // No "next 3 things" for now
@@ -957,7 +968,7 @@ test('Mastered and Weak are your own tags, apart from the score', async () => {
       .getAllByRole('button', { name: /^ACC-\d+/ })
       .map((b) => b.textContent?.match(/^ACC-\d+/)?.[0])
   // The score shows on its row, read-only
-  expect(row('ACC-6').getByText(/^Last score \d+\/10$/)).toBeInTheDocument()
+  expect(row('ACC-6').getByText(/^(Shaky|Almost There|Nailed It)$/)).toBeInTheDocument()
   const tags = within(screen.getByRole('group', { name: 'Your tags' }))
   // Each says what it shows; Starred lives here only, not in the Filters menu too
   expect(tags.getByRole('button', { name: 'Mastered' })).toHaveAccessibleDescription(
@@ -1002,16 +1013,20 @@ test('Mastered and Weak are your own tags, apart from the score', async () => {
   expect(shown()).toEqual(['ACC-7'])
 })
 
-test('Your list rows keep their tag and show their last score', async () => {
+test('Rows keep their tag and show their last score', async () => {
   const user = userEvent.setup()
   resetProgress()
   recordDrill(questionByNumber('ACC-6')!.id, { verdict: 'ready', points: ['hit', 'hit', 'hit'] })
-  window.history.replaceState(null, '', '/questions')
+  window.history.replaceState(null, '', '/questions?topic=accounting')
   render(<App />)
-  const list = within(await main().findByRole('list', { name: 'Your list' }))
   const row = (n: string) =>
-    within(list.getByRole('button', { name: new RegExp(`^${n}\\D`) }).closest('li')!)
-  expect(row('ACC-6').getByText(/^Last score \d+\/10$/)).toBeInTheDocument()
+    within(
+      main()
+        .getByRole('button', { name: new RegExp(`^${n}\\D`) })
+        .closest('li')!,
+    )
+  await main().findByRole('button', { name: /^ACC-6\D/ })
+  expect(row('ACC-6').getByText(/^(Shaky|Almost There|Nailed It)$/)).toBeInTheDocument()
   const weak = row('ACC-1').getByRole('button', { name: 'Mark as weak' })
   await user.click(weak)
   expect(weak).toHaveAttribute('aria-pressed', 'true')
@@ -1027,8 +1042,8 @@ test('the Score filter finds questions by how their latest drill went', async ()
   window.history.replaceState(null, '', '/questions?topic=accounting')
   render(<App />)
   await screen.findByRole('button', { name: /^ACC-1\D/ })
-  await pick(user, 'Score', '<5')
-  expect(window.location.search).toBe('?topic=accounting&score=0-4')
+  await pick(user, 'Score', 'Shaky')
+  expect(window.location.search).toBe('?topic=accounting&score=shaky')
   expect(
     main()
       .getAllByRole('button', { name: /^ACC-\d+/ })
@@ -1076,14 +1091,16 @@ test('All questions puts the topics in order of how much they matter for the rol
   // Each topic says how many questions it has
   expect(tabs()[0]).toHaveTextContent(/^Accounting\d+$/)
   // Every topic can be browsed; your list (not a topic filter) is what narrows to what matters
-  expect(tabs().find((t) => /^LBO \/ Sponsors\d+$/.test(t.textContent!))).toHaveAttribute(
+  expect(tabs().find((t) => /^LBOs\d+$/.test(t.textContent!))).toHaveAttribute(
     'aria-selected',
     'true',
   )
   expect(main().queryByRole('button', { name: 'Core topics only' })).not.toBeInTheDocument()
 
   await user.selectOptions(main().getByRole('combobox', { name: 'Role' }), 'Sales & Trading')
-  expect(tabs()[0]).toHaveTextContent('Corporate Finance / Markets')
+  // Topics go by their short names, the full one on hover
+  expect(tabs()[0]).toHaveTextContent(/^Corp Fin\d+$/)
+  expect(tabs()[0]).toHaveAttribute('title', 'Corporate Finance / Markets')
 })
 
 test('All questions filters by how often a question is asked for the role', async () => {
@@ -1094,98 +1111,212 @@ test('All questions filters by how often a question is asked for the role', asyn
   const all = shownCount()
   await pick(user, 'Frequency', 'Always asked')
   expect(window.location.search).toBe('?topic=valuation&tier=always')
-  // Valuation's 5 always-asked questions for Investment Banking
-  expect(shownCount()).toBe(5)
+  // Valuation's 15 always-asked questions for Investment Banking
+  expect(shownCount()).toBe(15)
   expect(shownCount()).toBeLessThan(all)
   expect(main().getByRole('button', { name: 'Remove Always asked' })).toBeInTheDocument()
-  // Sometimes asked is an option only at Comprehensive depth
-  await openFilters(user)
-  await user.hover(main().getByRole('menuitem', { name: /^Frequency/ }))
-  expect(
-    within(main().getByRole('menu', { name: 'Frequency' })).queryByRole('menuitemradio', {
-      name: 'Sometimes asked',
-    }),
-  ).not.toBeInTheDocument()
+  // All questions also offers Rarely asked
+  expect(await filterOption(user, 'Frequency', 'Rarely asked')).toBeInTheDocument()
 })
 
-test('the Question Bank opens on your list for the role, with everything under All questions', async () => {
+test('Frequency, Difficulty and Score each take several options, and the filters narrow together', async () => {
   const user = userEvent.setup()
-  window.history.replaceState(null, '', '/questions')
+  window.history.replaceState(null, '', '/questions?topic=valuation')
   render(<App />)
-  expect(await screen.findByRole('tab', { name: 'Your list' })).toHaveAttribute(
+  await screen.findByRole('button', { name: /^VAL-1\D/ }, { timeout: 5000 })
+  await pick(user, 'Frequency', 'Always asked')
+  const always = shownCount()
+  // Often asked joins Always asked rather than replacing it
+  await pick(user, 'Frequency', 'Often asked')
+  expect(shownCount()).toBeGreaterThan(always)
+  expect(main().getByRole('button', { name: 'Remove Always asked' })).toBeInTheDocument()
+  expect(main().getByRole('button', { name: 'Remove Often asked' })).toBeInTheDocument()
+  expect(new URLSearchParams(window.location.search).get('tier')).toBe('always,usually')
+  // What's on shows under the facet's name in the menu
+  await openFilters(user)
+  expect(main().getByRole('menuitem', { name: /^Frequency/ })).toHaveTextContent(
+    'Always asked, Often asked',
+  )
+  // Score takes two as well, and the facets narrow together: both of them, and the frequency
+  const both = shownCount()
+  await pick(user, 'Score', 'Not Drilled')
+  await pick(user, 'Score', 'Shaky')
+  expect(new URLSearchParams(window.location.search).get('score')).toBe('none,shaky')
+  expect(shownCount()).toBe(both)
+  await pick(user, 'Difficulty', 'Easy')
+  expect(shownCount()).toBeLessThan(both)
+  await pick(user, 'Difficulty', 'Medium')
+  expect(new URLSearchParams(window.location.search).get('difficulty')).toBe('easy,medium')
+  expect(shownCount()).toBe(both)
+})
+
+test('topic counts follow the filters and the search; a topic with none fades but still opens', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/questions?topic=accounting&difficulty=hard')
+  render(<App />)
+  await screen.findByRole('tab', { name: /^Accounting\d+$/ }, { timeout: 5000 })
+  const topics = within(main().getByRole('tablist', { name: 'Topic' }))
+  const count = (name: RegExp) =>
+    Number(topics.getByRole('tab', { name }).textContent!.match(/\d+$/))
+  const ib = 'Investment Banking'
+  const hardIn = (topic: Chapter) =>
+    TOPIC_QUESTIONS[topic].filter((x) => x.difficulty === 'hard' && askTierOf(ib, x) !== 'never')
+      .length
+  // The count is what picking the topic would show: this filter on, never-asked ones hidden
+  expect(count(/^Accounting\d+$/)).toBe(hardIn('Accounting'))
+  expect(count(/^Valuation\d+$/)).toBe(hardIn('Valuation'))
+  expect(count(/^Accounting\d+$/)).toBe(shownCount())
+
+  // Nothing is drilled, so Nailed It leaves every topic at 0: muted, yet each still opens
+  await pick(user, 'Score', 'Nailed It')
+  const valuation = topics.getByRole('tab', { name: /^Valuation0$/ })
+  expect(valuation).not.toHaveAttribute('aria-disabled')
+  expect(valuation).toHaveClass('text-muted')
+  expect(topics.getByRole('tab', { name: /^Accounting0$/ })).toHaveAttribute(
     'aria-selected',
     'true',
   )
-  // Opening on the role's first topic, Accounting, by number
+  await user.click(valuation)
+  expect(window.location.search).toContain('topic=valuation')
+  expect(topics.getByRole('tab', { name: /^Valuation0$/ })).toHaveAttribute('aria-selected', 'true')
+  expect(topics.getByRole('tab', { name: /^Valuation0$/ })).not.toHaveClass('text-muted')
+
+  // A search narrows every topic's count too
+  await user.click(main().getByRole('button', { name: 'Remove Score Nailed It' }))
+  await user.type(main().getByRole('searchbox', { name: 'Search all questions' }), 'WACC')
+  await waitFor(() =>
+    expect(topics.getByRole('tab', { name: /^Valuation\d+$/ })).toBeInTheDocument(),
+  )
+  expect(count(/^Valuation\d+$/)).toBeLessThan(hardIn('Valuation'))
+  expect(count(/^Valuation\d+$/)).toBeGreaterThan(0)
+})
+
+test('All questions hides what is never asked for the role, one click from showing it', async () => {
+  const user = userEvent.setup()
+  const ib = 'Investment Banking'
+  const never = (topic: Chapter) =>
+    TOPIC_QUESTIONS[topic].filter((x) => askTierOf(ib, x) === 'never').length
+  window.history.replaceState(null, '', '/questions?topic=accounting')
+  render(<App />)
+  await screen.findByRole('button', { name: /^ACC-1\D/ }, { timeout: 5000 })
+  const asked = TOPIC_QUESTIONS.Accounting.length - never('Accounting')
+  expect(shownCount()).toBe(asked)
+  expect(
+    main().getByText(`${never('Accounting')} questions outside your role are hidden.`),
+  ).toBeInTheDocument()
+  expect(main().queryByText(/^Not asked for/)).not.toBeInTheDocument()
+
+  await user.click(main().getByRole('button', { name: 'Show Them' }))
+  expect(window.location.search).toBe('?topic=accounting&outside=1')
+  expect(shownCount()).toBe(TOPIC_QUESTIONS.Accounting.length)
+  expect(main().getByText(/Showing questions outside your role too/)).toBeInTheDocument()
+  // Each row on the page is tagged exactly when its question is never asked for the role
+  const rows = main().getAllByRole('button', { name: /^ACC-\d+/ })
+  for (const button of rows) {
+    const number = button.textContent!.match(/^ACC-\d+/)![0]
+    const tagged = within(button.closest('li')!).queryByText(`Not asked for ${ib}`)
+    expect(!!tagged, number).toBe(askTierOf(ib, questionByNumber(number)!) === 'never')
+  }
+  expect(main().getAllByText(`Not asked for ${ib}`).length).toBeGreaterThan(0)
+  await user.click(main().getByRole('button', { name: 'Hide Them' }))
+  expect(window.location.search).toBe('?topic=accounting')
+  expect(shownCount()).toBe(asked)
+})
+
+test('a search says how many matches are outside the role, and Show Them tags them', async () => {
+  const user = userEvent.setup()
+  // MKT-42 is never asked in Investment Banking interviews
+  window.history.replaceState(null, '', '/questions?topic=markets&q=MKT-42')
+  render(<App />)
+  expect(
+    await main().findByText('1 more match outside your role.', {}, { timeout: 5000 }),
+  ).toBeInTheDocument()
+  expect(main().queryByRole('button', { name: /^MKT-42\D/ })).not.toBeInTheDocument()
+  // Hidden from the topic chips' counts as well
+  expect(main().getByRole('tab', { name: /^Corporate Finance \/ Markets, 0$/ })).toBeInTheDocument()
+
+  await user.click(main().getByRole('button', { name: 'Show Them' }))
+  expect(window.location.search).toContain('outside=1')
+  const row = main()
+    .getByRole('button', { name: /^MKT-42\D/ })
+    .closest('li')!
+  expect(within(row).getByText('Not asked for Investment Banking')).toBeInTheDocument()
+  expect(main().getByRole('tab', { name: /^Corporate Finance \/ Markets, 1$/ })).toBeInTheDocument()
+})
+
+const ibCount = (topic: Chapter, tiers: string[]) =>
+  TOPIC_QUESTIONS[topic].filter((x) => tiers.includes(askTierOf('Investment Banking', x))).length
+
+test('an old your-list link is All questions on the always- and often-asked, nothing outside the role', async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/questions?list=yours&topic=accounting')
+  render(<App />)
+  expect(await screen.findByRole('tab', { name: 'All questions' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+  expect(screen.queryByRole('tab', { name: 'Your list' })).not.toBeInTheDocument()
+  // The prep only: the role's rarely asked and unasked questions are not in it
+  expect(shownCount()).toBe(ibCount('Accounting', ['always', 'usually']))
+  expect(main().queryByText(/outside your role/)).not.toBeInTheDocument()
+  expect(main().queryByRole('button', { name: 'Show Them' })).not.toBeInTheDocument()
+  expect(await filterOption(user, 'Frequency', 'Always asked')).toHaveAttribute(
+    'aria-checked',
+    'true',
+  )
+  expect(
+    within(main().getByRole('menu', { name: 'Frequency' })).getByRole('menuitemcheckbox', {
+      name: 'Often asked',
+    }),
+  ).toHaveAttribute('aria-checked', 'true')
+
+  // Rarely asked questions are practice, one filter option away
+  await pick(user, 'Frequency', 'Always asked')
+  await pick(user, 'Frequency', 'Often asked')
+  await pick(user, 'Frequency', 'Rarely asked')
+  expect(ibCount('Accounting', ['sometimes'])).toBeGreaterThan(0)
+  expect(shownCount()).toBe(ibCount('Accounting', ['sometimes']))
+  const row = main()
+    .getAllByRole('button', { name: /^ACC-\d+/ })[0]
+    .closest('li')!
+  expect(within(row).getByText('Rarely asked')).toBeInTheDocument()
+})
+
+test("the Question Bank opens on Drills; the role's list is All questions on what is asked most", async () => {
+  const user = userEvent.setup()
+  window.history.replaceState(null, '', '/questions')
+  render(<App />)
+  expect(await screen.findByRole('tab', { name: 'Drills' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+  expect(
+    within(main().getByRole('list', { name: 'Categories' })).getAllByRole('heading', {
+      level: 2,
+    })[0],
+  ).toHaveTextContent('Accounting')
+  expect(main().queryByRole('tablist', { name: 'Topic' })).not.toBeInTheDocument()
+
+  // All questions opens on the role's first topic, by number
+  await user.click(screen.getByRole('tab', { name: 'All questions' }))
   const topics = within(main().getByRole('tablist', { name: 'Topic' }))
   expect(topics.getAllByRole('tab')[0]).toHaveAttribute('aria-selected', 'true')
   expect(topics.getAllByRole('tab')[0]).toHaveTextContent(/^Accounting\d+$/)
-  expect(topics.getAllByRole('tab').at(-1)).toHaveTextContent(/^All topics\d+$/)
-  // One list, no topic headers
-  const list = within(main().getByRole('list', { name: 'Your list' }))
-  const rows = list.getAllByRole('button', { name: /^[A-Z]+-\d+/ })
-  expect(rows.every((r) => r.textContent!.startsWith('ACC-'))).toBe(true)
-  expect(main().queryByRole('heading', { name: 'Accounting' })).not.toBeInTheDocument()
-  expect(rows[0].closest('li')).toHaveTextContent(/^ACC-1\s*Walk me through.*Always asked/)
-  expect(rows[1].closest('li')).toHaveTextContent(/^ACC-2\s*Walk me through.*Usually asked/)
-  expect(main().queryByRole('group', { name: /: Always asked$/ })).not.toBeInTheDocument()
-
-  // A question opened from the list steps through the list
-  await user.click(list.getByRole('button', { name: 'Open question ACC-1' }))
+  // Frequency narrows it to the role's list, and the role decides the list
+  await pick(user, 'Frequency', 'Always asked')
+  expect(window.location.search).toBe('?topic=accounting&tier=always')
+  expect(shownCount()).toBe(ibCount('Accounting', ['always']))
+  await user.click(main().getAllByRole('button', { name: /^Open question ACC-1$/ })[0])
   expect(window.location.pathname).toBe('/questions/ACC-1')
-  expect(window.location.search).toBe('?list=yours&topic=accounting')
+  expect(window.location.search).toBe('?topic=accounting&tier=always')
   await user.click(screen.getByRole('button', { name: /^Next question:/ }))
   expect(window.location.pathname).toBe('/questions/ACC-2')
   await user.click(screen.getByRole('button', { name: 'Back to Questions' }))
   await waitFor(() => expect(window.location.pathname).toBe('/questions'))
-
-  // All topics, then the same filters as All questions plus Tier
-  await user.click(
-    within(main().getByRole('tablist', { name: 'Topic' })).getByRole('tab', {
-      name: /^All topics/,
-    }),
-  )
-  expect(window.location.search).toBe('?list=yours&topic=all')
-  const everything = shownCount()
-  // Pages of 50, like All questions
-  expect(everything).toBeGreaterThan(50)
-  expect(
-    within(main().getByRole('list', { name: 'Your list' })).getAllByRole('listitem'),
-  ).toHaveLength(50)
-  expect(main().getByRole('button', { name: 'Page 2' })).toBeInTheDocument()
-  await pick(user, 'Frequency', 'Always asked')
-  expect(shownCount()).toBe(28)
-  expect(shownCount()).toBeLessThan(everything)
-  expect(window.location.search).toBe('?list=yours&topic=all&tier=always')
-  expect(
-    within(main().getByRole('list', { name: 'Your list' })).queryByText('Usually asked'),
-  ).not.toBeInTheDocument()
-  await openFilters(user)
-  expect(main().getByRole('menuitem', { name: /^Difficulty/ })).toBeInTheDocument()
-  expect(main().getByRole('menuitem', { name: /^Score/ })).toBeInTheDocument()
-
-  // The role decides the list
   await user.selectOptions(main().getByRole('combobox', { name: 'Role' }), 'Corporate FP&A')
-  expect(shownCount()).toBe(19)
-
-  // All questions is the whole bank, by topic, keeping the filters
-  await user.click(screen.getByRole('tab', { name: 'All questions' }))
-  expect(window.location.search).toBe('?topic=accounting&tier=always')
-  await openFilters(user)
-  expect(main().getByRole('menuitem', { name: /^Frequency/ })).toBeInTheDocument()
-})
-
-test('Comprehensive depth adds the sometimes-asked questions to your list', async () => {
-  const user = userEvent.setup()
-  setDepth('comprehensive')
-  window.history.replaceState(null, '', '/questions?list=yours&topic=all')
-  render(<App />)
-  await screen.findByRole('list', { name: 'Your list' })
-  // 28 always-, 287 usually- and 1,319 sometimes-asked for Investment Banking
-  expect(shownCount()).toBe(1634)
-  await pick(user, 'Frequency', 'Sometimes asked')
-  expect(shownCount()).toBe(1319)
-  expect(window.location.search).toBe('?list=yours&topic=all&tier=sometimes')
+  expect(shownCount()).toBe(
+    TOPIC_QUESTIONS.Accounting.filter((x) => askTierOf('Corporate FP&A', x) === 'always').length,
+  )
 })
 
 test('topic tabs are one Tab stop, moved through with the arrow keys', async () => {
@@ -1218,12 +1349,17 @@ test('topic tabs are one Tab stop, moved through with the arrow keys', async () 
   expect(fresh().filter((t) => t.tabIndex === 0)).toEqual([fresh().at(-1)])
 })
 
-test('the Paper LBO is the last Questions tab: estimates are checked, kept across visits, then the next case', async () => {
+test('Paper LBO is a Questions tab: estimates are checked, kept across visits, then the next case', async () => {
   const user = userEvent.setup()
   window.history.replaceState(null, '', '/questions')
   render(<App />)
   const tabs = await screen.findByRole('tablist', { name: 'Questions' })
-  expect(within(tabs).getAllByRole('tab').at(-1)).toHaveAccessibleName('Paper LBO')
+  // (A long name sits in the tab's first span; a phone's short name follows it)
+  expect(
+    within(tabs)
+      .getAllByRole('tab')
+      .map((t) => t.querySelector('span')?.textContent ?? t.textContent),
+  ).toEqual(['Drills', 'All questions', 'My questions', 'Sets', 'Paper LBO', 'Brain Teasers'])
   await user.click(within(tabs).getByRole('tab', { name: 'Paper LBO' }))
   // Under the same title and tabs, with its tab selected, and no frame: it is part of the app
   expect(window.location.pathname).toBe('/paper-lbo')

@@ -1,8 +1,10 @@
 import { afterEach, expect, test } from 'vitest'
+import { loadDemoProgress } from '@/data/demo'
 import { recordDrill, resetProgress, toggleStar, toggleTag } from '@/data/progress'
 import { coachContext, MAX_CONTEXT } from './coachContext'
 import { setGoals } from './goals'
 import { setLearner } from './learner'
+import { currentRole } from './role'
 
 afterEach(() => {
   resetProgress()
@@ -12,7 +14,7 @@ afterEach(() => {
 
 const read = () =>
   JSON.parse(coachContext()) as Record<string, unknown> & {
-    markedWeak: { number: string; question: string; lastScore?: number }[]
+    markedWeak: { number: string; question: string; lastDrill?: string }[]
     lowestScores: { number: string }[]
     notPracticedYet: { number: string }[]
   }
@@ -46,11 +48,18 @@ test('weak marks, scores, stars and goals come through, within the size cap', ()
   expect(c.markedWeak).toEqual([
     expect.objectContaining({
       number: 'EV-1',
-      lastScore: 5,
+      lastDrill: 'Shaky',
       question: expect.stringContaining('enterprise value'),
     }),
   ])
   expect(c.lowestScores.map((x) => x.number)).not.toContain('EV-1')
   expect(c.lowestScores).toHaveLength(1)
   expect(c.starred).toEqual(['EV-1'])
+})
+
+test('a student with a lot done still gets complete JSON within the cap', () => {
+  loadDemoProgress(currentRole())
+  const text = coachContext()
+  expect(text.length).toBeLessThanOrEqual(MAX_CONTEXT)
+  expect(JSON.parse(text)).toMatchObject({ level: expect.any(String), path: expect.any(Object) })
 })

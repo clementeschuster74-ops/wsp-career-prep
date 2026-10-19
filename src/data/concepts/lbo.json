@@ -348,12 +348,6 @@
       "lbo-leverage-limits"
     ],
     "LBO-27": ["lbo-vs-strategic", "lbo-vs-strategic", "lbo-vs-strategic", "lbo-vs-strategic"],
-    "LBO-19": [
-      "lbo-vs-strategic",
-      "lbo-vs-strategic",
-      "lbo-debt-capacity-price",
-      "lbo-buy-and-build"
-    ],
     "LBO-112": ["ev-interest-tax-shield", "ev-interest-tax-shield", "ev-interest-tax-shield"],
     "LBO-89": ["lbo-deal-parties", "lbo-deal-parties", "lbo-deal-parties", "lbo-deal-parties"],
     "LBO-113": ["lbo-take-private", "lbo-take-private", "lbo-take-private", "lbo-take-private"],
@@ -369,12 +363,6 @@
       "lbo-leverage-limits",
       "lbo-leverage-limits"
     ],
-    "LBO-147": [
-      "lbo-leverage-limits",
-      "lbo-leverage-limits",
-      "lbo-leverage-limits",
-      "lbo-leverage-limits"
-    ],
     "LBO-28": [
       "lbo-cash-flow-focus",
       "net-income-vs-cash",
@@ -382,12 +370,6 @@
       "lbo-cash-flow-focus"
     ],
     "LBO-29": ["lbo-definition", "lbo-definition", "lbo-definition", "lbo-leverage-magnifies"],
-    "LBO-148": [
-      "lbo-debt-paydown-value",
-      "lbo-debt-paydown-value",
-      "lbo-debt-paydown-value",
-      "lbo-irr-benchmarks"
-    ],
     "LBO-90": ["lbo-deal-parties", "lbo-deal-parties", "lbo-deal-parties"],
     "LBO-4": [
       "lbo-cash-flow-stability",
@@ -407,13 +389,6 @@
       "lbo-capex-intensity",
       "lbo-capex-intensity"
     ],
-    "LBO-50": ["lbo-candidate-traits", "lbo-candidate-traits", "lbo-candidate-traits"],
-    "LBO-51": [
-      "lbo-candidate-traits",
-      "lbo-candidate-traits",
-      "lbo-candidate-traits",
-      "lbo-candidate-traits"
-    ],
     "LBO-91": [
       "lbo-management-team",
       "lbo-management-team",
@@ -421,13 +396,6 @@
       "lbo-management-team"
     ],
     "LBO-52": ["lbo-diligence", "lbo-diligence", "lbo-diligence", "lbo-diligence"],
-    "LBO-115": ["lbo-diligence", "lbo-diligence", "lbo-diligence", "lbo-diligence"],
-    "LBO-116": [
-      "lbo-working-capital-intensity",
-      "lbo-working-capital-intensity",
-      "seasonal-working-capital",
-      "lbo-working-capital-intensity"
-    ],
     "LBO-149": ["lbo-cash-flow-stability", "lbo-cash-flow-stability", "lbo-cash-flow-stability"],
     "LBO-117": ["lbo-downside-protection", "lbo-downside-protection", "lbo-downside-protection"],
     "LBO-118": [
@@ -460,14 +428,12 @@
       "lbo-downside-protection",
       "lbo-downside-protection"
     ],
-    "LBO-119": ["lbo-buy-and-build", "lbo-buy-and-build", "lbo-multiple-arbitrage"],
     "LBO-152": [
       "lbo-investment-thesis",
       "lbo-investment-thesis",
       "lbo-investment-thesis",
       "lbo-investment-thesis"
     ],
-    "LBO-92": ["lbo-candidate-traits", "lbo-debt-paydown-value", "lbo-candidate-traits"],
     "LBO-20": ["lbo-debt-sizing", "leverage-ratios", "coverage-ratios", "lbo-debt-sizing"],
     "LBO-32": ["leverage-ratios", "coverage-ratios", "coverage-ratios", "lbo-debt-sizing"],
     "LBO-21": ["ev-revolver", "lbo-debt-tranches", "lbo-debt-tranches", "lbo-debt-tranches"],
@@ -478,10 +444,6 @@
       "lbo-debt-sizing"
     ],
     "LBO-34": ["ev-revolver", "ev-revolver", "ev-revolver", "ev-revolver"],
-    "LBO-55": ["ev-covenants", "ev-covenants", "ev-covenants", "ev-covenants"],
-    "LBO-120": ["ev-covenants", "ev-covenants", "ev-covenants", "ev-covenants"],
-    "LBO-56": ["pik-interest", "pik-interest", "pik-interest"],
-    "LBO-121": ["ev-unitranche", "ev-unitranche", "ev-unitranche", "ev-unitranche"],
     "LBO-57": [
       "lbo-debt-capacity-price",
       "lbo-debt-capacity-price",
@@ -494,14 +456,12 @@
       "lbo-interest-rates",
       "lbo-interest-rates"
     ],
-    "LBO-122": ["ev-mezzanine", "ev-mezzanine", "ev-mezzanine", "ev-mezzanine"],
     "LBO-153": [
       "lbo-call-protection",
       "lbo-call-protection",
       "lbo-call-protection",
       "lbo-call-protection"
     ],
-    "LBO-154": ["oid", "oid", "oid", "oid"],
     "LBO-93": ["lbo-seller-note", "lbo-seller-note", "lbo-seller-note", "lbo-seller-note"],
     "LBO-35": [
       "ev-seniority-risk-return",
@@ -547,18 +507,6 @@
       "lbo-value-creation-levers",
       "lbo-value-creation-levers",
       "lbo-value-creation-levers"
-    ],
-    "LBO-155": [
-      "lbo-returns-attribution",
-      "lbo-returns-attribution",
-      "lbo-returns-attribution",
-      "lbo-returns-attribution"
-    ],
-    "LBO-36": [
-      "lbo-multiple-expansion",
-      "lbo-multiple-expansion",
-      "lbo-multiple-expansion",
-      "lbo-multiple-expansion"
     ],
     "LBO-124": [
       "lbo-holding-period",
@@ -682,23 +630,13 @@
     "LBO-65": ["lbo-fee-treatment", "lbo-fee-treatment", "lbo-fee-treatment", "lbo-fee-treatment"],
     "LBO-131": ["lbo-fee-treatment", "lbo-fee-treatment", "lbo-fee-treatment", "lbo-fee-treatment"],
     "LBO-23": ["lbo-debt-schedule", "lbo-debt-schedule", "fm-cash-sweep", "fm-cash-sweep"],
-    "LBO-10": ["fm-cash-sweep", "fm-cash-sweep", "fm-cash-sweep", "fm-cash-sweep"],
     "LBO-66": ["fm-cash-sweep", "fm-cash-sweep", "fm-cash-sweep", "fm-revolver"],
-    "LBO-41": ["lbo-debt-schedule", "lbo-debt-schedule", "lbo-debt-schedule", "lbo-debt-schedule"],
     "LBO-67": [
       "circular-references",
       "circular-references",
       "circular-references",
       "circular-references"
     ],
-    "LBO-132": [
-      "circular-references",
-      "circular-references",
-      "circular-references",
-      "circular-references"
-    ],
-    "LBO-68": ["fm-revolver", "fm-revolver", "fm-revolver", "fm-revolver"],
-    "LBO-69": ["fm-minimum-cash", "fm-minimum-cash", "fm-minimum-cash", "fm-minimum-cash"],
     "LBO-100": [
       "lbo-operating-projections",
       "lbo-operating-projections",
@@ -712,13 +650,6 @@
       "lbo-returns-sensitivities"
     ],
     "LBO-43": ["lbo-sources-uses", "lbo-sources-uses", "lbo-sources-uses", "lbo-sources-uses"],
-    "LBO-70": [
-      "lbo-purchase-price",
-      "lbo-purchase-price",
-      "lbo-purchase-price",
-      "lbo-purchase-price"
-    ],
-    "LBO-71": ["pik-interest", "pik-interest", "pik-interest", "pik-interest"],
     "LBO-101": ["fm-cash-sweep", "fm-cash-sweep", "lbo-call-protection", "fm-cash-sweep"],
     "LBO-44": [
       "lbo-exit-equity-value",
@@ -743,12 +674,6 @@
       "lbo-pro-forma-balance-sheet",
       "lbo-pro-forma-balance-sheet",
       "lbo-pro-forma-balance-sheet"
-    ],
-    "LBO-162": [
-      "deferred-tax-liabilities",
-      "deferred-tax-liabilities",
-      "deferred-tax-liabilities",
-      "acquisition-tax-structure"
     ],
     "LBO-102": ["depreciation-tax-shield", "depreciation-tax-shield", "depreciation-tax-shield"],
     "LBO-134": [
@@ -819,7 +744,6 @@
       "lbo-irr-benchmarks",
       "lbo-irr-benchmarks"
     ],
-    "LBO-87": ["lbo-paper-lbo", "lbo-paper-lbo", "lbo-paper-lbo", "lbo-paper-lbo"],
     "LBO-15": [
       "lbo-irr-benchmarks",
       "lbo-irr-benchmarks",
@@ -891,15 +815,6 @@
       "lbo-returns-sensitivities",
       "lbo-returns-sensitivities"
     ],
-    "LBO-81": ["lbo-paper-lbo", "lbo-paper-lbo", "lbo-paper-lbo", "lbo-paper-lbo"],
-    "LBO-141": [
-      "lbo-irr-benchmarks",
-      "lbo-irr-benchmarks",
-      "lbo-irr-benchmarks",
-      "lbo-irr-benchmarks"
-    ],
-    "LBO-48": ["lbo-irr-benchmarks", "lbo-irr-benchmarks", "lbo-irr-benchmarks"],
-    "LBO-170": ["lbo-irr-vs-mom", "lbo-irr-vs-mom", "lbo-irr-vs-mom", "lbo-irr-vs-mom"],
     "LBO-171": [
       "lbo-solve-backwards",
       "lbo-solve-backwards",
@@ -925,12 +840,6 @@
       "lbo-solve-backwards"
     ],
     "LBO-107": ["lbo-irr", "lbo-irr", "lbo-holding-period", "lbo-holding-period"],
-    "LBO-108": [
-      "lbo-equity-check-size",
-      "lbo-equity-check-size",
-      "lbo-equity-check-size",
-      "lbo-equity-check-size"
-    ],
     "LBO-173": [
       "lbo-preferred-equity",
       "lbo-preferred-equity",
@@ -943,10 +852,8 @@
       "lbo-management-equity",
       "lbo-management-equity"
     ],
-    "LBO-143": ["lbo-gross-vs-net", "lbo-gross-vs-net", "lbo-gross-vs-net", "lbo-gross-vs-net"],
     "LBO-83": ["lbo-downside-case", "lbo-downside-case", "lbo-downside-case", "lbo-downside-case"],
     "LBO-144": ["fm-minimum-cash", "fm-minimum-cash", "fm-minimum-cash", "fm-minimum-cash"],
-    "LBO-110": ["lbo-downside-case", "lbo-downside-case", "lbo-downside-case", "lbo-downside-case"],
     "LBO-174": [
       "lbo-irr-limitations",
       "lbo-irr-limitations",
@@ -959,14 +866,12 @@
       "lbo-cash-flow-timing",
       "lbo-cash-flow-timing"
     ],
-    "LBO-175": ["lbo-leverage-limits", "lbo-leverage-limits", "lbo-leverage-limits"],
     "LBO-146": [
       "lbo-cash-flow-timing",
       "lbo-cash-flow-timing",
       "lbo-cash-flow-timing",
       "lbo-cash-flow-timing"
     ],
-    "LBO-111": ["lbo-mom", "lbo-mom", "lbo-mom"],
     "LBO-176": ["lbo-irr-benchmarks", "lbo-solve-backwards", "lbo-exit-equity-value"],
     "LBO-177": ["lbo-purchase-price", "lbo-sources-uses", "lbo-debt-sizing"],
     "LBO-178": [

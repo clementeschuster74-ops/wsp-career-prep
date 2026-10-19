@@ -1,13 +1,14 @@
 import {
   ChevronDown,
   CircleDashed,
+  CircleOff,
   Flame,
   MessagesSquare,
   PenLine,
   Repeat,
   type LucideIcon,
 } from 'lucide-react'
-import type { ReactNode, SVGProps } from 'react'
+import { useId, type ReactNode, type SVGProps } from 'react'
 import { isOwn } from '@/data/progress'
 import { DIFFICULTIES, type Difficulty, type Question } from '@/data/questionMeta'
 import { TIER_LABEL, type ListTier, type ScoreBand, type Tag } from '@/data/questionMeta'
@@ -116,8 +117,17 @@ export function TierIcon({ tier, className }: { tier: ListTier; className?: stri
 // The study marks (Mastered, Weak, Starred) as drawn on the student's original platform: outlines
 // on a 24-unit grid. When on, they take the mark's color, the crown and the star fill in (their
 // first path, `fill`), the triangle stays an outline, and a pressed mark (.mark-icon) grows a little.
+// `silver` is a mark that isn't on, on the study card: stroked with SilverDefs' gradient, with a
+// glint (a copy of the strokes seen through a moving band, .mark-band) that crosses it once on
+// hover or focus. Each icon has its own mask, so pointing at one mark moves only its glint.
 const mark = (paths: string[], fill = false) =>
-  function MarkIcon({ strokeWidth = 1.75, ...props }: SVGProps<SVGSVGElement>) {
+  function MarkIcon({
+    strokeWidth = 1.75,
+    silver = false,
+    className,
+    ...props
+  }: SVGProps<SVGSVGElement> & { silver?: boolean }) {
+    const glint = useId()
     return (
       <svg
         viewBox="0 0 24 24"
@@ -127,14 +137,57 @@ const mark = (paths: string[], fill = false) =>
         strokeWidth={strokeWidth}
         strokeLinecap="round"
         strokeLinejoin="round"
+        className={cn(silver && 'mark-silver', className)}
         {...props}
       >
+        {silver && (
+          <mask id={glint}>
+            <g transform="rotate(25 12 12)">
+              <rect
+                className="mark-band"
+                x="-6"
+                y="-4"
+                width="6"
+                height="32"
+                fill="url(#mark-soft)"
+              />
+            </g>
+          </mask>
+        )}
         {paths.map((d, i) => (
           <path key={d} d={d} className={fill && i === 0 ? 'mark-fill' : undefined} />
         ))}
+        {silver && (
+          <g stroke="#fff" mask={`url(#${glint})`}>
+            {paths.map((d) => (
+              <path key={d} d={d} />
+            ))}
+          </g>
+        )}
       </svg>
     )
   }
+
+// The gradients the silver marks point to, drawn once where they are used (a gradient inside a
+// display:none svg doesn't paint, so this svg is just 0 by 0). In the icons' 24-unit space, so a
+// bare line (the crown's base, the triangle's stem) takes it too; the stop colors are in index.css.
+export function SilverDefs() {
+  return (
+    <svg width="0" height="0" aria-hidden="true" focusable="false" className="absolute">
+      <linearGradient id="mark-silver" gradientUnits="userSpaceOnUse" x1="3" y1="3" x2="21" y2="21">
+        <stop offset="0" className="mark-silver-mid" />
+        <stop offset="0.22" className="mark-silver-hi" />
+        <stop offset="0.58" className="mark-silver-mid" />
+        <stop offset="1" className="mark-silver-lo" />
+      </linearGradient>
+      <linearGradient id="mark-soft">
+        <stop offset="0" stopColor="#000" />
+        <stop offset="0.5" stopColor="#fff" />
+        <stop offset="1" stopColor="#000" />
+      </linearGradient>
+    </svg>
+  )
+}
 // oxlint-disable-next-line react/only-export-components -- mark() returns a component
 export const CrownIcon = mark(['M4 19 3 6l5 5 4-7 4 7 5-5-1 13H4Z', 'M5 19h14'], true)
 // oxlint-disable-next-line react/only-export-components -- mark() returns a component
@@ -155,9 +208,9 @@ export const StarIcon = mark(
 export const TAG_UI = {
   mastered: {
     icon: CrownIcon,
-    color: 'text-brand',
+    color: 'text-progress',
     mark: 'text-mark-mastered',
-    tint: 'bg-brand-soft',
+    tint: 'bg-progress-soft',
     filled: true,
     hint: 'Questions you marked mastered',
   },
@@ -192,9 +245,9 @@ export function ScoreDot({ band }: { band: ScoreBand }) {
         'size-2 shrink-0 rounded-full',
         band === 'none'
           ? 'border border-icon-muted'
-          : band === '0-4'
+          : band === 'shaky'
             ? 'bg-level-hard'
-            : band === '5-7'
+            : band === 'almost'
               ? 'bg-level-medium'
               : 'bg-level-easy',
       )}
@@ -215,11 +268,14 @@ export const MetaPipe = () => (
 export function QuestionMeta({
   question: x,
   tier,
+  notAsked,
   hideWays = false,
   className,
 }: {
   question: Question
   tier?: ListTier | 'other'
+  // "Not asked for Private Equity", for a question never asked for the role.
+  notAsked?: string
   hideWays?: boolean
   className?: string
 }) {
@@ -229,6 +285,12 @@ export function QuestionMeta({
         <span className="flex items-center gap-1.5">
           <TierIcon tier={tier} />
           {TIER_LABEL[tier].label}
+        </span>
+      )}
+      {notAsked && (
+        <span className="flex items-center gap-1.5">
+          <CircleOff aria-hidden="true" className="size-3.5 text-icon-muted" strokeWidth={2} />
+          {notAsked}
         </span>
       )}
       {isOwn(x) && (

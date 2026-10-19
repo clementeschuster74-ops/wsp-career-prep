@@ -536,27 +536,6 @@
     "difficulty": "medium"
   },
   {
-    "id": "val-relative-028",
-    "number": "VAL-57",
-    "lesson": "val-rel-2",
-    "q": "Who can usually pay more for a company, a strategic buyer or a financial sponsor?",
-    "a": "Usually a strategic buyer, because it can realize synergies such as cost savings from combining operations and revenue gains from cross-selling. That makes the target worth more to it, so it can pay a higher price and still create value. A financial sponsor is limited by what it can borrow and the returns it needs, typically 20% or more, without those synergies. That isn't always true: when debt is cheap and plentiful, sponsors can pay prices that compete with strategic buyers, and sponsors with existing platform companies may realize synergies too.",
-    "keyPoints": [
-      "Usually the strategic: cost and revenue synergies",
-      "Sponsor limited by debt capacity and ~20%+ return target",
-      "Cheap, plentiful debt lets sponsors compete",
-      "Sponsors with platform companies may have synergies too"
-    ],
-    "framework": [
-      "Answer first: usually the strategic buyer.",
-      "Explain why: cost and revenue synergies make the target worth more to it.",
-      "Contrast the sponsor: limited by debt capacity and a 20%+ return target.",
-      "Close with the exceptions: cheap debt and platform companies."
-    ],
-    "coachTip": "Give the exceptions. Saying sponsors can compete when debt is cheap, or when they have a platform company, shows you know the rule doesn't always hold.",
-    "difficulty": "easy"
-  },
-  {
     "id": "val-relative-029",
     "number": "VAL-178",
     "lesson": "val-rel-2",
@@ -897,7 +876,9 @@
       "Close with the limit: it ignores CapEx, so use EV/EBIT for capital-intensive firms."
     ],
     "coachTip": "Explain why it's capital-structure neutral: EV includes debt and EBITDA is before interest. Ending with the CapEx limitation shows balance.",
-    "difficulty": "easy"
+    "difficulty": "easy",
+    "variants": ["Why is EV/EBITDA generally better than P/E for comparing companies?"],
+    "aliases": ["EV-54"]
   },
   {
     "id": "val-relative-046",
@@ -1041,7 +1022,11 @@
       "Close with the limit: D&A policies vary."
     ],
     "coachTip": "Explain that two companies with the same EBITDA can have very different capital needs. That's the gap EV/EBIT closes.",
-    "difficulty": "medium"
+    "difficulty": "medium",
+    "variants": [
+      "Why might EV/EBIT be more useful than EV/EBITDA for capital-intensive industrials?"
+    ],
+    "aliases": ["IND-145"]
   },
   {
     "id": "val-relative-053",
@@ -1139,7 +1124,9 @@
       "Close with consistency: lease-adjust EV too, such as 7x to 8x rent or the lease liability."
     ],
     "coachTip": "The trap is adjusting the denominator but not EV. Say you add capitalized leases to enterprise value so the multiple stays consistent.",
-    "difficulty": "hard"
+    "difficulty": "hard",
+    "variants": ["Why might you use EV/EBITDAR instead of EV/EBITDA when comparing retailers?"],
+    "aliases": ["IND-174"]
   },
   {
     "id": "val-relative-058",
@@ -1197,26 +1184,6 @@
     ],
     "coachTip": "The 1.0x anchor is the insight. A company earning exactly its cost of equity creates no value above its capital, so it trades at book.",
     "difficulty": "hard"
-  },
-  {
-    "id": "val-relative-061",
-    "number": "VAL-110",
-    "lesson": "val-rel-3",
-    "q": "Why aren't enterprise value multiples used to value banks?",
-    "a": "For a bank, debt like deposits and borrowings is part of operations, not financing. Interest expense is its main cost of goods sold, so EBITDA doesn't mean anything, and there's no clean line between operating and financing liabilities. Enterprise value, which adds debt to equity, would be huge and meaningless. So banks are valued on equity-based multiples, mainly P/E, P/B and price to tangible book, often compared with return on equity.",
-    "keyPoints": [
-      "Deposits and borrowings are operations, not financing",
-      "Interest is the main cost; EBITDA is meaningless",
-      "EV would be huge and meaningless",
-      "Use P/E, P/B, P/TBV with ROE"
-    ],
-    "framework": [
-      "Explain that a bank's debt is part of operations, not financing.",
-      "Show what breaks: interest is the main cost, so EBITDA and EV mean nothing.",
-      "Close with what's used instead: P/E, P/B and P/TBV alongside ROE."
-    ],
-    "coachTip": "Lead with deposits being raw material, not financing. Once you say that, it's clear why EV and EBITDA don't work.",
-    "difficulty": "medium"
   },
   {
     "id": "val-relative-062",
