@@ -45,6 +45,30 @@ import SwiftUI
 // web's focus there only places the caret); iPad and Mac focus the message box as the web does.
 // The Practice a different question picker is a sheet (the web's dialog, full screen at 375 px).
 
+// MARK: - Dictation that waits for the last words
+
+/// Speech whose last words arrive after `stop()` (dictation through the gateway, transcribed a
+/// phrase at a time): `transcribing` while they are on their way, and `finish()` to wait for them.
+@MainActor protocol DictatingSpeech: ConversationSpeech {
+    var transcribing: Bool { get }
+    func finish() async -> String
+}
+
+extension SpeechRecognizer: DictatingSpeech {}
+
+extension ConversationSpeech {
+    /// The last words are still being turned into text (the composer shows "Transcribing…").
+    var transcribing: Bool { (self as? any DictatingSpeech)?.transcribing ?? false }
+
+    /// `stop()` that waits for the last words and returns the whole answer; a recognizer that has
+    /// everything at once returns at once.
+    func finish() async -> String {
+        if let late = self as? any DictatingSpeech { return await late.finish() }
+        stop()
+        return transcript
+    }
+}
+
 // MARK: - Model
 
 /// The drill's state and its flow: one student turn at a time from any mode, AI scoring and
@@ -179,6 +203,9 @@ import SwiftUI
     @ObservationIgnored private var nextId = 0
     @ObservationIgnored private var began = false
     @ObservationIgnored private var tasks: [UUID: Task<Void, Never>] = [:]
+    /// Bumped by every dictation start, stop, cancel and send, so a Stop still waiting for the last
+    /// words does nothing once the dictation was cancelled or ended another way.
+    @ObservationIgnored private var dictation = 0
     /// When the recognizer last brought words, for the orb's swell without a mic level.
     @ObservationIgnored private var heardAt = Date.distantPast
 
@@ -252,6 +279,26 @@ import SwiftUI
     var pauseEndsTurn: Bool { hearing && speech.listening && !speech.transcript.isEmpty }
 
     var results: Int { messages.count(where: { $0.from == .result }) }
+
+    /// How the latest result's answer was built. The result's own reply carries it once
+    /// `DrillScore.delivery` is parsed; the saved attempt's verdict (no note) stands in meanwhile, for
+    /// the newest result only.
+    func delivery(for id: Int) -> (result: Drill.Delivery, note: String)? {
+        guard id == messages.last(where: { $0.from == .result })?.id,
+              let saved = progress.drillHistory(base.id)?.attempts?.last?.delivery
+        else { return nil }
+        return (saved, "")
+    }
+
+    /// The latest result's haptic: success for Nailed It, a warning for Shaky.
+    var resultFeedback: SensoryFeedback? {
+        guard let m = messages.last(where: { $0.from == .result }), let score = m.score else { return nil }
+        switch DrillResultCard.band(score, delivery: delivery(for: m.id)?.result) {
+        case .nailed: return .success
+        case .shaky: return .warning
+        default: return nil
+        }
+    }
 
     /// The last study tutor call failed, and no reset or deletion has dropped it since.
     var studyFailed: Bool { failedStudy?.allowed() == true }
@@ -565,7 +612,7 @@ import SwiftUI
             if voiceLive {
                 playback += 1
                 voiceLive = false
-                speech.stop()
+                speech.abort()
                 speech.transcript = ""
                 showing = .chat
                 focusOrb = false
@@ -590,7 +637,7 @@ import SwiftUI
         guard voiceLive else { return }
         playback += 1
         let turn = playback
-        speech.stop()
+        speech.abort()
         phase = .speaking
         voice.say(text) { [weak self] in
             guard let self, turn == self.playback, self.voiceLive else { return }
@@ -602,19 +649,20 @@ import SwiftUI
     /// The student's turn ends (a pause, a tap on the orb, or a typed message sent from the
     /// composer) and goes straight to the interviewer; the chat shows it afterward.
     func endTurn(_ typed: String = "") async {
-        guard voiceLive, !busy, !(voiceMuted && typed.isEmpty) else { return }
-        speech.stop()
-        let said = [Utils.trim(speech.transcript), typed].filter { !$0.isEmpty }.joined(separator: " ")
-        if said.isEmpty {
-            phase = .missed
-            return
-        }
-        if !typed.isEmpty { draft = "" }
+        guard voiceLive, !busy, phase != .thinking, !(voiceMuted && typed.isEmpty) else { return }
         // A typed answer can arrive while the interviewer is still talking: cut the line off, so
         // its end doesn't open the mic while the interviewer is thinking.
         playback += 1
         voice.hush()
         phase = .thinking
+        // The last words are transcribed first, so none are lost.
+        let said = [Utils.trim(await speech.finish()), typed].filter { !$0.isEmpty }.joined(separator: " ")
+        guard voiceLive else { return }
+        if said.isEmpty {
+            phase = .missed
+            return
+        }
+        if !typed.isEmpty { draft = "" }
         guard let next = await respond(said), voiceLive else { return }
         speech.transcript = ""
         if next.finished {
@@ -649,9 +697,10 @@ import SwiftUI
         voiceMuted = false
         DrillMode.saveDrillMode(.voice, defaults)
         if dictating { draft = speech.transcript }
+        dictation += 1
+        speech.abort()
         speech.transcript = ""
         dictating = false
-        speech.stop()
         showing = .voice
         ask(lastLine ?? x.q)
     }
@@ -668,7 +717,7 @@ import SwiftUI
         voiceLive = false
         DrillMode.saveDrillMode(.chat, defaults)
         keepSpoken()
-        speech.stop()
+        speech.abort()
         voice.hush()
         showing = .chat
         focusOrb = false
@@ -717,24 +766,52 @@ import SwiftUI
         if !speech.transcript.isEmpty { heardAt = .now }
     }
 
+    /// The recorder's Stop (or the mic, to start). Through the gateway the last words are still being
+    /// transcribed after Stop: `finish()` waits for them (the composer shows "Transcribing…"), and
+    /// they land in the message box, none lost.
     func toggleDictate() {
-        if dictating {
-            speech.stop()
-            draft = speech.transcript
-            dictating = false
-        } else {
+        guard dictating else {
+            dictation += 1
             dictating = true
             speech.start(from: draft)
+            return
         }
+        guard !speech.transcribing else { return }
+        dictation += 1
+        let turn = dictation
+        run { [self] in
+            let text = await speech.finish()
+            // Cancelled meanwhile: the words went with it.
+            guard turn == dictation else { return }
+            draft = text
+            dictating = false
+        }
+    }
+
+    /// The recorder's Cancel: the words, even those still on their way, go. The composer then puts
+    /// the draft back exactly as it was.
+    func cancelDictate() {
+        dictation += 1
+        speech.abort()
+        dictating = false
     }
 
     @discardableResult
     func send() -> Task<Void, Never>? {
-        let text = Utils.trim(shown)
         if dictating {
-            speech.stop()
-            dictating = false
+            // Sent mid-dictation: the last words are transcribed first, then the whole answer goes.
+            guard !speech.transcribing else { return nil }
+            dictation += 1
+            return run { [self] in
+                let text = Utils.trim(await speech.finish())
+                dictating = false
+                guard !text.isEmpty, !busy else { return }
+                draft = ""
+                speech.transcript = ""
+                _ = await respond(text)
+            }
         }
+        let text = Utils.trim(draft)
         guard !text.isEmpty, !busy else { return nil }
         draft = ""
         speech.transcript = ""
@@ -757,7 +834,8 @@ import SwiftUI
         playback += 1
         if voiceLive { keepSpoken() }
         voiceLive = false
-        speech.stop()
+        dictation += 1
+        speech.abort()
         voice.hush()
         dictating = false
         if showing == .voice {
@@ -771,7 +849,7 @@ import SwiftUI
 
     /// Before Open in AI Coach hands the question over.
     func quiet() {
-        speech.stop()
+        speech.abort()
         voice.hush()
     }
 }
@@ -831,7 +909,8 @@ struct DrillPanel: View {
                 try? await Task.sleep(for: DrillPanelModel.PAUSE)
                 if !Task.isCancelled { model.finishTurn() }
             }
-            .sensoryFeedback(.success, trigger: model.results)
+            // Nailed It is a success, Shaky a warning; Almost There is quiet.
+            .sensoryFeedback(trigger: model.results) { _, _ in model.resultFeedback }
             // The picker presents its own sheet and hands the question back after it closes.
             .background {
                 if picking {
@@ -1055,7 +1134,9 @@ struct DrillPanel: View {
         case .result:
             if let score = m.score {
                 DrillResultCard(
-                    score: score, debrief: m.text, ideal: model.x.a,
+                    score: score, debrief: m.text, ideal: model.x.a, framework: model.x.framework ?? [],
+                    // Fed by the AI reply's delivery verdict (`DrillScore.delivery`) once that is parsed; until then the saved attempt's verdict, without its note.
+                    delivery: model.delivery(for: m.id),
                     onRetry: { model.retry() },
                     onStudy: model.lesson == nil ? nil : { _ = model.becomeStudy() },
                     onNext: onNext)
@@ -1104,6 +1185,8 @@ struct DrillPanel: View {
             field: $field,
             busy: model.busy,
             dictating: model.dictating,
+            transcribing: model.speech.transcribing,
+            onCancelDictate: { model.cancelDictate() },
             level: { model.speech.level() },
             onDictate: { model.toggleDictate() },
             onVoice: { model.enterVoice() },
@@ -1204,12 +1287,18 @@ private struct DrillHeader: View {
 
 // MARK: - Result
 
-/// The scored result, written like a chat reply (D-21): the score, the coach's debrief, what was
-/// missed, how a stronger answer sounds, and what to do next.
+/// The scored result, written like a chat reply (D-21): the band, the coach's debrief, how the
+/// answer was built, what was missed, how a stronger answer sounds, and what to do next. Never a
+/// number: Shaky, Almost There or Nailed It.
 struct DrillResultCard: View {
     let score: Drill.DrillScore
     let debrief: String
     let ideal: String
+    /// The question's answer framework, numbered under "How you built it" when the delivery fell short.
+    var framework: [String] = []
+    /// How the answer was built (against the framework) and the AI's one line on it; nil when no
+    /// verdict was reached, which scores on content alone.
+    var delivery: (result: Drill.Delivery, note: String)? = nil
     let onRetry: () -> Void
     let onStudy: (() -> Void)?
     let onNext: (() -> Void)?
@@ -1228,23 +1317,34 @@ struct DrillResultCard: View {
         score.missed ?? score.points.filter { $0.result != .hit }.map(\.point)
     }
 
-    nonisolated static func ten(_ score: Drill.DrillScore) -> Int {
-        Drill.outOf10(score.points.map(\.result), score.helped ?? false)
+    /// The score out of 10 that decides the band (never shown): helped caps it at 4, a delivery
+    /// fail at 9.
+    nonisolated static func ten(_ score: Drill.DrillScore, delivery: Drill.Delivery? = nil) -> Int {
+        Drill.outOf10(score.points.map(\.result), score.helped ?? false, delivery)
+    }
+
+    nonisolated static func band(_ score: Drill.DrillScore, delivery: Drill.Delivery? = nil) -> QuestionMeta.ScoreBand {
+        QuestionMeta.bandOf(Double(ten(score, delivery: delivery)))
+    }
+
+    /// The delivery block's title.
+    nonisolated static func deliveryTitle(_ delivery: Drill.Delivery) -> String {
+        delivery == .pass ? "Well built" : "How you built it"
     }
 
     /// What to do next, in order; Study and Next only where the drill has them.
     nonisolated static func options(ten: Int, study: Bool, next: Bool) -> [Option] {
-        var options = [Option(label: "Try again", detail: ten == 10 ? "Redo it to lock it in." : "Redo it and aim for a 10.")]
+        var options = [Option(label: "Try again", detail: ten == 10 ? "Redo it to lock it in." : "Redo it and aim to nail it.")]
         if study { options.append(Option(label: "Study the concepts", detail: "Learn this question’s concepts in a guided study session.")) }
         if next { options.append(Option(label: "Next question", detail: "Move on to the next one.")) }
         return options
     }
 
-    nonisolated static let HELPED = "Since you needed help on this one, it’s capped at 4 for now. Drill it again later to raise it."
+    nonisolated static let HELPED = "Since you needed help on this one, it counts as Shaky for now. Drill it again later to raise it."
     nonisolated static let RULES = "Scored without AI (it isn’t set up here), by checking for each key point’s main terms, so wording matters more than it would with a real interviewer."
 
     var body: some View {
-        let ten = Self.ten(score)
+        let ten = Self.ten(score, delivery: delivery?.result)
         let missed = Self.missed(score)
         VStack(alignment: .leading, spacing: regular ? 16 : 14) {
             scoreLine(ten)
@@ -1252,6 +1352,7 @@ struct DrillResultCard: View {
             if score.helped == true {
                 Text(Self.HELPED).foregroundStyle(.cardBody)
             }
+            if let delivery { deliveryBlock(delivery) }
             if !missed.isEmpty {
                 VStack(alignment: .leading, spacing: 6) {
                     Text("What you missed").font(.inter(.semibold, size: 14.5, relativeTo: .body))
@@ -1324,6 +1425,34 @@ struct DrillResultCard: View {
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Drill result")
+    }
+
+    /// Content (the key points, below) and delivery: how the answer was built. On a fail, the
+    /// framework's steps in order.
+    private func deliveryBlock(_ delivery: (result: Drill.Delivery, note: String)) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(Self.deliveryTitle(delivery.result))
+                .font(.inter(.semibold, size: 14.5, relativeTo: .body))
+                .accessibilityAddTraits(.isHeader)
+            if !delivery.note.isEmpty { Text(delivery.note).fixedSize(horizontal: false, vertical: true) }
+            if delivery.result == .fail && !framework.isEmpty {
+                VStack(alignment: .leading, spacing: 4) {
+                    ForEach(Array(framework.enumerated()), id: \.offset) { i, step in
+                        HStack(alignment: .firstTextBaseline, spacing: 8) {
+                            Text("\(i + 1).").foregroundStyle(.muted).font(.inter(.medium, size: 13.5, relativeTo: .footnote))
+                            Text(step).fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                }
+                .font(.inter(.regular, size: 13.5, relativeTo: .footnote))
+                .foregroundStyle(.ink)
+                .padding(.leading, 16)
+                .padding(.top, 4)
+                .overlay(alignment: .leading) { Rectangle().fill(.cardBorderHover).frame(width: 3) }
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("Answer framework")
+            }
+        }
     }
 
     private func scoreLine(_ ten: Int) -> some View {
