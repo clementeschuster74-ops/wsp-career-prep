@@ -146,6 +146,18 @@ struct LiveVoiceSessionTests {
         LiveVoice.forgetUnavailable()
     }
 
+    @Test func theButtonDimsBeforeItIsPressedWhenTheGatewayHasNoVoice() async {
+        LiveVoice.forgetUnavailable()
+        let without = rig(status: false)
+        #expect(without.voice.voiceReady)
+        await without.voice.refreshAvailability()
+        #expect(!without.voice.voiceReady)
+        LiveVoice.forgetUnavailable()
+        let with = rig()
+        await with.voice.refreshAvailability()
+        #expect(with.voice.voiceReady)
+    }
+
     @Test(arguments: [
         (LiveGateway.Session.failure(.busy), "Voice is busy right now. Try again in a few minutes."),
         (.failure(.network), "Couldn't reach voice. Check your connection and try again."),

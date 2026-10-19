@@ -585,6 +585,21 @@ struct AIComposer: View {
         .help("Mute microphone")
         .composerHover()
 
+        // Typing while voice is on: Send appears with the words (the keyboard's Return only starts
+        // a new line on iPhone); the voice answers the typed turn aloud.
+        if ready {
+            Button {
+                send()
+            } label: {
+                Image(icon: "lucide.arrow-up")
+            }
+            .roundControl(fill: .brand, border: .brand, foreground: .onInk)
+            .keyboardShortcut(KeyboardShortcut(.return, modifiers: .command))
+            .accessibilityLabel("Send")
+            .help("Send")
+            .composerHover()
+        }
+
         Button {
             refocus = .voice
             onEndVoice?()

@@ -613,6 +613,7 @@ struct ChatView: View {
                 ToolbarItem(placement: .navigation) { newChat }
             }
         }
+        .task { await live.refreshAvailability() }
         .task {
             live.delegate = { [weak model, catalog] said in try await Self.voiceTurn(said, model: model, catalog: catalog) }
             model.studentContext = { [progress, goals, learner, roles, catalog] in
