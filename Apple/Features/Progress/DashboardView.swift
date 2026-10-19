@@ -1,22 +1,22 @@
 import SwiftUI
 
-/// src/components/report/Dashboard.tsx. The Progress dashboard's smaller panels: this week against
-/// the student's goal (with the Edit goals form) and their mock interviews. Each is a heading over
-/// one card, like every section on the page; `Panel`, `PanelRows` and `Bar` are that section, its
-/// rows and the thin meter, which ReportCardView, ScoreTrendView and PlacementTestView use too.
+/// src/components/report/Dashboard.tsx. Home's shared card and its This week panel: this week
+/// against the student's goal (with the Edit goals form). Each panel is a heading over one card, like
+/// every section on the page; `Panel`, `PanelRows` and `Bar` are that section, its rows and the thin
+/// meter, which HomeCards, ScoreTrendView and PlacementTestView use too. The Mock interviews panel
+/// that sat here is Home's own now (HomeCards `MockHistory`).
 ///
 /// iPhone layout (compared with the web at 375 px): the web's phone layout is already one column,
-/// heading over card, and nothing in these two cards is secondary, so order and hierarchy stay:
+/// heading over card, and nothing in the card is secondary, so order and hierarchy stay:
 /// "This week" with Edit goals on the right, then the count, the meter, "N to go by Saturday.", a
-/// rule, the interview line (or "Add your interview: role, bank and date") and the plan line;
-/// "Mock interviews" with "N completed" on the right, then the latest mock (date, title, average)
-/// as one tappable row, and the full-width start or resume button. What moves: the Edit goals form
-/// opens in a sheet ("Edit goals", Cancel and Save in its bar, at the medium detent) instead of
-/// growing inside the card (FEATURES P-27), so the keyboard and the date picker get the room and
-/// nothing below on Home jumps; "Add your interview…" opens the same form. iPad and Mac open it as
-/// a popover from Edit goals (the spec's choice; Slide Over falls back to the sheet), so the card
-/// keeps its size (P-87 has nothing to animate). Escape cancels; Return in Bank saves, as does
-/// ⌘Return on iPad and Return on the Mac; focus starts on the first field and returns to Edit goals.
+/// rule, the interview line (or "Add your interview: role, bank and date") and the plan line. What
+/// moves: the Edit goals form opens in a sheet ("Edit goals", Cancel and Save in its bar, at the
+/// medium detent) instead of growing inside the card (FEATURES P-27), so the keyboard and the date
+/// picker get the room and nothing below on Home jumps; "Add your interview…" opens the same form.
+/// iPad and Mac open it as a popover from Edit goals (the spec's choice; Slide Over falls back to
+/// the sheet), so the card keeps its size (P-87 has nothing to animate). Escape cancels; Return in
+/// Bank saves, as does ⌘Return on iPad and Return on the Mac; focus starts on the first field and
+/// returns to Edit goals.
 ///
 /// Native touches: the goals form is the system's `Form` (menu pickers for "Interviewing for" and
 /// "Weekly goal", a labeled text field for Bank with "Optional", the compact date picker with a
@@ -28,6 +28,9 @@ import SwiftUI
 extension EnvironmentValues {
     /// True inside the iPhone Home list: each `Panel` is then one of its `Section`s.
     @Entry var panelsInList = false
+    /// True on Home's bento grid: each `Panel` is then a tile (surface, hairline, 20 pt corners,
+    /// 16 pt padding) with a small muted title.
+    @Entry var bentoTiles = false
 }
 
 /// A section of the page: its heading (with an optional action on the right) over one card, the
@@ -40,6 +43,7 @@ struct Panel<Action: View, Content: View>: View {
     let content: Content
 
     @Environment(\.panelsInList) private var inList
+    @Environment(\.bentoTiles) private var bento
     @Environment(\.dynamicTypeSize) private var typeSize
 
     init(title: String, @ViewBuilder action: () -> Action, @ViewBuilder content: () -> Content) {
@@ -49,7 +53,19 @@ struct Panel<Action: View, Content: View>: View {
     }
 
     var body: some View {
-        if inList {
+        if bento {
+            VStack(alignment: .leading, spacing: 8) {
+                heading
+                VStack(alignment: .leading, spacing: 0) { content }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            }
+            .padding(16)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .background(Color.surface, in: .rect(cornerRadius: 20, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.cardBorder))
+            .accessibilityElement(children: .contain)
+            .accessibilityLabel(title)
+        } else if inList {
             SwiftUI.Section {
                 content
             } header: {
@@ -83,8 +99,8 @@ struct Panel<Action: View, Content: View>: View {
             : AnyLayout(HStackLayout(spacing: 12))
         return layout {
             Text(title)
-                .textStyle(.title)
-                .foregroundStyle(.inkStrong)
+                .font(bento ? .inter(.semibold, size: 13, relativeTo: .footnote) : TextStyle.title.font)
+                .foregroundStyle(bento ? Color.muted : Color.inkStrong)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
@@ -148,10 +164,12 @@ struct Bar: View {
     let value: Double
     /// The web's `h-1.5`; the placement runner's is `h-1`.
     var height: CGFloat = 6
+    /// The fill: Meter, or Progress for the level ladder's rungs (`bg-progress`).
+    var tint: Color = .meter
 
     var body: some View {
         ProgressView(value: Double(DashboardRules.fill(value)), total: 100)
-            .progressViewStyle(MeterStyle(height: height))
+            .progressViewStyle(MeterStyle(height: height, fill: tint))
             .motion(Motion.morph, value: value)
             .accessibilityHidden(true)
     }
@@ -245,7 +263,7 @@ struct ThisWeek: View {
                         .tint(.ink)
                     }
                 }
-                // The plan dialog is the window's /progress?plan, so a link or the placement
+                // The plan dialog is the window's /home?plan, so a link or the placement
                 // test's "See your plan" opens it too.
                 PlanLine(showsPlan: Bindable(router).showsPlan)
             }
@@ -435,154 +453,10 @@ struct InterviewDateField: View {
     }
 }
 
-// MARK: - Mock interviews
-
-struct MockSummary: View {
-    let progress: Progress.State
-
-    @Environment(Router.self) private var router
-
-    init(progress: Progress.State) {
-        self.progress = progress
-    }
-
-    var body: some View {
-        let s = DashboardRules.summary(progress)
-        Panel(title: "Mock interviews") {
-            if let completed = s.completed {
-                Text(completed)
-                    .font(.inter(.regular, size: 12, relativeTo: .caption))
-                    .foregroundStyle(.cardBody)
-                    .monospacedDigit()
-            }
-        } content: {
-            VStack(alignment: .leading, spacing: 0) {
-                if let latest = s.latest {
-                    Button {
-                        router.open(.mock(id: latest.id))
-                    } label: {
-                        VStack(alignment: .leading, spacing: 0) {
-                            Text(latest.line)
-                                .font(.inter(.regular, size: 12, relativeTo: .caption))
-                                .foregroundStyle(.cardBody)
-                            Text(latest.title)
-                                .font(.inter(.medium, size: 13.5, relativeTo: .footnote))
-                                .foregroundStyle(.inkStrong)
-                                .padding(.top, 2)
-                            Text("\(Text(latest.score).font(.inter(.semibold, size: 20, relativeTo: .title3)).foregroundStyle(.inkStrong))/10 average")
-                                .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                                .foregroundStyle(.cardBody)
-                                .monospacedDigit()
-                                .padding(.top, 4)
-                        }
-                        .multilineTextAlignment(.leading)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 4)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .contentShape(RoundedRectangle(cornerRadius: 8))
-                    }
-                    .buttonStyle(.borderless)
-                    #if os(iOS)
-                    .hoverEffect(.highlight)
-                    #endif
-                    .padding(.horizontal, -8)
-                } else {
-                    Text(DashboardRules.MOCK_INTRO)
-                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                        .foregroundStyle(.cardBody)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Spacer(minLength: 0)
-                Button {
-                    router.open(s.ongoing.map { Route.mock(id: $0) } ?? .mockSetup())
-                } label: {
-                    HStack(spacing: 8) {
-                        Text(s.button)
-                        Image(icon: "lucide.arrow-right")
-                            .font(.system(size: 13, weight: .medium))
-                            .accessibilityHidden(true)
-                    }
-                    // The web's `font-medium text-ink-strong` on this one secondary pill. Both sit
-                    // on the label, because `pillButton` sets the pill's own font and tint inside.
-                    .fontWeight(.medium)
-                    .foregroundStyle(.inkStrong)
-                    .frame(maxWidth: .infinity)
-                }
-                .pillButton(.secondary)
-                .controlSize(.large)
-                .padding(.top, 16)
-            }
-        }
-    }
-}
-
 // MARK: - Rules
 
 /// The panels' pure logic, pinned to the web by Apple/Tests/DashboardTests.swift.
 enum DashboardRules {
-    static let MOCK_INTRO = "A realistic interview for your role, with feedback at the end."
-
-    struct Latest: Hashable, Sendable {
-        let id: String
-        /// "Latest · Today", "Latest · 3 days ago", "Latest · Oct 6".
-        let line: String
-        let title: String
-        /// The average to one decimal, or "—" without scored answers.
-        let score: String
-    }
-
-    /// What the Mock interviews card shows.
-    struct Summary: Hashable, Sendable {
-        /// "N completed", or nil with none finished.
-        let completed: String?
-        /// The latest finished mock.
-        let latest: Latest?
-        /// The mock still going, which the button resumes.
-        let ongoing: String?
-        let button: String
-    }
-
-    static func summary(_ p: Progress.State, now: Double = Progress.now()) -> Summary {
-        let mocks = Progress.mocksByDate(p)
-        let ongoing = mocks.first { !$0.done }
-        let finished = mocks.filter(\.done)
-        let latest = finished.first.map { m in
-            Latest(
-                id: m.id,
-                line: "Latest · \(relative(m.updatedAt, now: now))",
-                title: Progress.mockTitle(m),
-                score: mockScore(m).map(Mock.toFixed1) ?? "—"
-            )
-        }
-        return Summary(
-            completed: finished.isEmpty ? nil : "\(finished.count) completed",
-            latest: latest,
-            ongoing: ongoing?.id,
-            button: ongoing == nil ? "Start a mock interview" : "Resume your mock interview"
-        )
-    }
-
-    /// The mean of every scored answer in every round, or nil without any.
-    static func mockScore(_ m: Progress.MockInterview) -> Double? {
-        let scores = m.rounds.flatMap { $0.answers.map(\.score) }
-        return scores.isEmpty ? nil : scores.reduce(0, +) / Double(scores.count)
-    }
-
-    /// Today, Yesterday, N days ago, else the short date ("Oct 6"), where the student is.
-    static func relative(_ t: Double, now: Double = Progress.now()) -> String {
-        let days = -GoalsStore.daysUntil(Activity.dayKey(t), now)
-        if days <= 0 { return "Today" }
-        if days == 1 { return "Yesterday" }
-        if days < 7 { return "\(days) days ago" }
-        let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "en_US_POSIX")
-        formatter.calendar = Calendar(identifier: .gregorian)
-        formatter.timeZone = .current
-        formatter.dateFormat = "MMM d"
-        return formatter.string(from: Date(timeIntervalSince1970: t / 1000))
-    }
-
     /// The meter's fill in whole percent: `Math.round(clamp(value, 0, 1) * 100)`.
     static func fill(_ value: Double) -> Int {
         let v = value.isNaN ? 0 : min(1, max(0, value))
@@ -598,7 +472,6 @@ enum DashboardRules {
     ScrollView {
         VStack(spacing: 40) {
             ThisWeek(progress: progress.state)
-            MockSummary(progress: progress.state)
         }
         .padding(16)
     }

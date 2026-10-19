@@ -1,9 +1,10 @@
 import SwiftUI
 
-/// src/components/report/StudyPlan.tsx. The study plan on Progress, under the interview date in
+/// src/components/report/StudyPlan.tsx. The study plan on Home, under the interview date in
 /// This week (DashboardView places `PlanLine(showsPlan:)` there, bound to `Router.showsPlan`): the
-/// way in to the placement test, then the plan's current week, with the whole plan in a sheet (the
-/// web's dialog at /progress?plan).
+/// way in to the placement test, then the plan's current week (or "Plan out of date" with
+/// Rebuild, when it lists a question no longer on the role's path), with the whole plan in a sheet
+/// (the web's dialog at /home?plan).
 ///
 /// iPhone layout (compared with the web at 375 px): the plan line is already one row and stays as
 /// it is (list-checks icon, then "Building your plan…", the test link, or "Week N of M · focus"
@@ -39,10 +40,13 @@ enum StudyPlanRules {
     /// The current week's items shown before "Show N more" (`VISIBLE`).
     static let VISIBLE = 6
     static let VIEW_PLAN = "View plan"
+    static let REBUILD = "Rebuild"
 
     /// The plan line's state, in the web's order of precedence.
     enum Line: Hashable, Sendable {
         case building
+        /// The plan lists a question that is no longer on the role's path (`Plan.planStale`).
+        case stale
         /// `index` is 0-based; `count` is the plan's weeks.
         case week(index: Int, count: Int, focus: String)
         case finishTest(answered: Int, of: Int)
@@ -68,6 +72,7 @@ enum StudyPlanRules {
         guard let date = interviewDate, GoalsStore.daysUntil(date, now) >= 0 else { return nil }
         if building { return .building }
         if let plan = appliedPlan(progress, role: role, interviewDate: date, now: now) {
+            if Plan.planStale(plan, role, in: catalog) { return .stale }
             let w = Plan.planWeek(plan, now: now)
             // A saved plan always has a week; one without any shows the test's line instead of
             // failing as `plan.weeks[w].focus` would on the web.
@@ -91,6 +96,7 @@ enum StudyPlanRules {
     static func label(_ line: Line) -> String {
         switch line {
         case .building: "Building your plan…"
+        case .stale: "Plan out of date"
         case .week(let index, let count, let focus): "Week \(index + 1) of \(count) · \(focus)"
         case .finishTest(let answered, let of): "Finish the placement test (\(answered) of \(of))"
         case .planDays: "Plan the days to your interview"
@@ -266,6 +272,8 @@ struct PlanLine: View {
             case .building:
                 Text(StudyPlanRules.label(line))
                     .fixedSize(horizontal: false, vertical: true)
+            case .stale:
+                staleLine(line)
             case .week:
                 weekLine(line)
             case .finishTest, .takeTest:
@@ -281,10 +289,20 @@ struct PlanLine: View {
     }
 
     @ViewBuilder private func weekLine(_ line: StudyPlanRules.Line) -> some View {
+        planLine(line, PlanLink(title: StudyPlanRules.VIEW_PLAN, size: 12.5) { setShown(true) })
+    }
+
+    /// "Plan out of date" with Rebuild, which makes the plan again from the finished test.
+    @ViewBuilder private func staleLine(_ line: StudyPlanRules.Line) -> some View {
+        planLine(line, PlanLink(title: StudyPlanRules.REBUILD, size: 12.5) {
+            planner.replan(roles.role, goals.goals, in: content)
+        })
+    }
+
+    @ViewBuilder private func planLine(_ line: StudyPlanRules.Line, _ view: PlanLink) -> some View {
         let text = Text(StudyPlanRules.label(line))
             .frame(maxWidth: .infinity, alignment: .leading)
             .fixedSize(horizontal: false, vertical: true)
-        let view = PlanLink(title: StudyPlanRules.VIEW_PLAN, size: 12.5) { setShown(true) }
         if typeSize.isAccessibilitySize {
             VStack(alignment: .leading, spacing: 2) {
                 text

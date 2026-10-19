@@ -14,10 +14,12 @@ import Foundation
 ///   /coach                      the AI Coach start screen; /ask is Ask's chat
 ///   /mock-interviews/new, /mock-interviews/<id>   a mock's setup, run or results (a bare
 ///                               /mock-interviews opens Mock interview's home)
-///   /progress (old /report-card and /focus-areas links land there too)
-///   /progress/test              the placement test (?new: its start page); /progress?plan opens
+///   /home (old /progress, /report-card and /focus-areas links land there too)
+///   /home/test                  the placement test (?new: its start page); /home?plan opens
 ///                               the study plan
-/// "/" and anything unknown show Progress, the landing page.
+///   /home/path                  Your path: the five stages with their checklists
+///   /home/achievements          every achievement
+/// "/" and anything unknown show Home, the landing page.
 ///
 /// The list has no pages (one continuous list, FEATURES Q-29): an old link's `?page=` is ignored
 /// and never written.
@@ -43,7 +45,7 @@ enum Routes {
             case .questionBank: "/questions"
             case .coaching: "/sessions"
             case .mockInterviews: "/mock-interviews"
-            case .reportCard: "/progress"
+            case .reportCard: "/home"
             case .resumeBuilder: "/resume-builder"
             case .coach: "/coach"
             case .ask: CoachBridge.ASK_PATH
@@ -55,12 +57,23 @@ enum Routes {
         }
     }
 
-    /// Inside Progress: the placement test, and the study plan's dialog.
+    /// Inside Home: the placement test, the study plan's dialog, Your path and the achievements.
     static let TEST_PATH = "\(WebPage.reportCard.path)/test"
     static let PLAN_PATH = "\(WebPage.reportCard.path)?plan"
+    static let PATH_PATH = "\(WebPage.reportCard.path)/path"
+    static let ACHIEVEMENTS_PATH = "\(WebPage.reportCard.path)/achievements"
+
+    /// Home's old addresses (it was Progress, and before that the Report Card and Focus Areas),
+    /// moved to /home with whatever came after them: /progress/test is /home/test (`movedHome`).
+    static func movedHome(_ path: String) -> String? {
+        for old in ["/progress", "/report-card", "/focus-areas"] where path == old || path.hasPrefix(old + "/") {
+            return WebPage.reportCard.path + path.dropFirst(old.count)
+        }
+        return nil
+    }
 
     static func pageOf(_ path: String) -> WebPage {
-        if path == "/focus-areas" || path == "/report-card" { return .reportCard }
+        if movedHome(path) != nil { return .reportCard }
         return WebPage.allCases.first { path == $0.path || path.hasPrefix($0.path + "/") } ?? .reportCard
     }
 
@@ -225,7 +238,7 @@ enum Routes {
         /// The list the link shows, or the one an opened question steps through; nil leaves the
         /// window's list as it is.
         var questionView: QuestionView?
-        /// /progress?plan: Progress opens the study plan's dialog.
+        /// /home?plan: Home opens the study plan's dialog.
         var plan = false
     }
 
@@ -236,14 +249,20 @@ enum Routes {
 
     /// The screen a link names, as App.tsx and each page read their address.
     static func target(of location: DeepLinks.Location, in catalog: Catalog) -> Target {
-        let path = location.path
+        let path = movedHome(location.path) ?? location.path
         switch pageOf(path) {
         case .reportCard:
-            // PlacementTest.tsx reads `params.has('new')`: its start page, even over a test taken.
-            if subpath(path, .reportCard) == "test" {
+            switch subpath(path, .reportCard) {
+            case "test":
+                // PlacementTest.tsx reads `params.has('new')`: its start page, even over a test taken.
                 return Target(page: .progress, path: [.placementTest(new: location.has("new"))])
+            case "path":
+                return Target(page: .progress, path: [.yourPath()])
+            case "achievements":
+                return Target(page: .progress, path: [.achievements])
+            default:
+                return Target(page: .progress, plan: location.has("plan"))
             }
-            return Target(page: .progress, plan: location.has("plan"))
 
         case .questionBank, .practiceTools:
             // The old Practice tools page redirects to a bare /questions.
@@ -331,7 +350,7 @@ enum Routes {
 
 extension Router {
     /// Shows the screen a link names, as the web's address does: its destination is selected and
-    /// that destination's stack becomes the link's screen. /progress?plan opens the study plan's
+    /// that destination's stack becomes the link's screen. /home?plan opens the study plan's
     /// dialog (`showsPlan`), and any other address closes it, as the web's address does.
     @discardableResult
     func openLink(_ location: DeepLinks.Location, in catalog: Catalog) -> Routes.Target {
