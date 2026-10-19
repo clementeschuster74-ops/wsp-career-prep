@@ -176,14 +176,14 @@ private struct Breath: ViewModifier, Animatable {
     }
 }
 
-/// Orb.css's fixed artwork colors. The orb is a picture, not themed chrome: the web draws it with
-/// these literals in light and dark alike, and no `--color-*` token carries them.
+/// Orb.css's artwork colors: `--orb-1`…`--orb-4` of src/index.css, the brand cyan deep where it is
+/// lit to pale at the rim, deeper in dark mode.
 @MainActor private enum OrbArt {
     static let sphere: [Gradient.Stop] = [
-        .init(color: rgb(0x2a55e0), location: 0),
-        .init(color: rgb(0x3b6cf2), location: 0.38),
-        .init(color: rgb(0x7ea2f7), location: 0.70),
-        .init(color: rgb(0xcfdcfd), location: 1),
+        .init(color: Color(light: 0x06709e, dark: 0x0a89c4), location: 0),
+        .init(color: Color(light: 0x0a89c4, dark: 0x2fa6df), location: 0.38),
+        .init(color: Color(light: 0x5cc0ee, dark: 0x86d3f7), location: 0.70),
+        .init(color: Color(light: 0xe3f1f8, dark: 0xcfeefc), location: 1),
     ]
     /// The light sits at 50% 18%.
     static let light = UnitPoint(x: 0.5, y: 0.18)

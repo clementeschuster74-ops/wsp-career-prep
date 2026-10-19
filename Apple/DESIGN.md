@@ -2,42 +2,46 @@
 name: Wall Street Prep Interview Prep (iPhone, iPad and Mac)
 description: Premium and clear; the Analyst's Desk inside Apple's frame, native chrome and controls holding the website's content, colors and words.
 colors:
-  brand: '#236747'
-  brand-dark: '#a0e6bc'
-  brand-soft: '#dfede4'
-  brand-soft-dark: '#263e30'
-  focus: '#287d56'
-  focus-dark: '#92ddb1'
-  meter: '#287d56'
-  meter-dark: '#8cd6ab'
-  page: '#fafbfa'
-  page-dark: '#101614'
+  brand: '#06709e'
+  brand-dark: '#86d3f7'
+  brand-soft: '#e3f1f8'
+  brand-soft-dark: '#12354a'
+  focus: '#06709e'
+  focus-dark: '#86d3f7'
+  meter: '#0a89c4'
+  meter-dark: '#5cc0ee'
+  progress: '#1f744c'
+  progress-dark: '#8cd6ab'
+  progress-soft: '#e3f1ea'
+  progress-soft-dark: '#1d3a2c'
+  page: '#f6f8f9'
+  page-dark: '#0f1216'
   surface: '#ffffff'
-  surface-dark: '#1b2420'
+  surface-dark: '#1b2025'
   card: '#ffffff'
-  card-dark: '#18221c'
-  sidebar: '#f1f4f2'
-  sidebar-dark: '#141c18'
-  row: '#edf2ef'
-  row-dark: '#1d2a22'
-  tab: '#e7ece9'
-  tab-dark: '#28362e'
+  card-dark: '#181c21'
+  sidebar: '#ffffff'
+  sidebar-dark: '#15191e'
+  row: '#eef1f4'
+  row-dark: '#222830'
+  tab: '#e6eaee'
+  tab-dark: '#2a3037'
   ink-strong: '#0f1318'
-  ink-strong-dark: '#f4f7f5'
+  ink-strong-dark: '#f2f4f6'
   ink: '#1f242b'
-  ink-dark: '#e8efe9'
+  ink-dark: '#e6e9ed'
   on-ink: '#ffffff'
   on-ink-dark: '#0f1318'
-  muted: '#5f6d64'
-  muted-dark: '#c4d0c7'
-  card-body: '#5e6a63'
-  card-body-dark: '#c4d0c7'
-  card-border: '#dfe6e1'
-  card-border-dark: '#2b3730'
-  card-border-hover: '#bdcdc2'
-  card-border-hover-dark: '#405348'
-  control-border: '#7f8d84'
-  control-border-dark: '#617669'
+  muted: '#58626b'
+  muted-dark: '#c2c9d0'
+  card-body: '#58626b'
+  card-body-dark: '#c2c9d0'
+  card-border: '#dfe3e7'
+  card-border-dark: '#262b31'
+  card-border-hover: '#c4cace'
+  card-border-hover-dark: '#3a414a'
+  control-border: '#76828c'
+  control-border-dark: '#6b7783'
   mark-mastered: '#1f9d5c'
   mark-mastered-dark: '#5fd394'
   mark-weak: '#ff3b30'
@@ -48,10 +52,10 @@ colors:
   weak-dark: '#f0756d'
   shaky: '#8a5a12'
   shaky-dark: '#e0a42c'
-  tier-always: '#e0605a'
-  tier-always-dark: '#f0857f'
-  tier-usually: '#4362d4'
-  tier-usually-dark: '#8ea2f0'
+  tier-always: '#da5233'
+  tier-always-dark: '#ff7f61'
+  tier-usually: '#0a89c4'
+  tier-usually-dark: '#5cc0ee'
   level-easy: '#3fb27f'
   level-medium: '#e0a42c'
   level-hard: '#e0605a'
@@ -140,8 +144,8 @@ sections 4 and 7.
 
 **Creative North Star: "The Analyst's Desk, in Apple's frame"**
 
-The website's quiet, well-ordered desk (paper surfaces, near-black ink, Bankers' Green used like a
-highlighter for what is selected, current or improving) sits inside the frame every iPhone, iPad
+The website's quiet, well-ordered desk (cool blue-grey paper, near-black ink, Prep Cyan used like a
+highlighter for what is selected or current, Progress Green only where something is done or improving) sits inside the frame every iPhone, iPad
 and Mac user already knows. Apple owns the frame: tab bar, navigation bars, toolbars, sheets,
 menus, pickers, alerts, search fields and empty states, in Liquid Glass. The website owns
 everything on the desk: the question card, question rows and marks, chips, underline tabs, the
@@ -155,7 +159,7 @@ looks like a web page in a window.
 
 **Tone: premium and clear** (clemente, 2026-10-15: "Something premium and clear"). Premium
 comes from restraint and finish, not ornament: exact Inter type with generous spacing, crisp
-hairlines, one green accent used sparingly, calm motion, glass only where Apple puts it, and every
+hairlines, one cyan accent used sparingly, calm motion, glass only where Apple puts it, and every
 edge, state and size handled. Clear means one obvious next action per screen, plain words,
 nothing decorative competing with the question, and hierarchy readable at a glance in light,
 dark and at AX5. Both live inside the existing tokens and the native-controls rule: no new
@@ -166,7 +170,7 @@ colors, typefaces, gradients or effects to "look premium".
 - Native chrome, website content; Liquid Glass on chrome only.
 - Same information and functions as the website; laid out for the device (one column on iPhone,
   the website's Laptop L layout on iPad and Mac).
-- Flat at rest, small exact Inter type, hairline dividers, green as a highlighter.
+- Flat at rest, small exact Inter type, hairline dividers, cyan as a highlighter, green for progress only.
 - Calm motion: zero-bounce springs, haptics on state changes, nothing loops but the voice orb.
 - Light and dark are the same tokens; every size from a 320 pt iPhone to AX5 text works.
 
@@ -179,24 +183,28 @@ any departure that is not on this list.
 | -------------------------------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- |
 | San Francisco for UI text              | Inter, bundled, scaled with Dynamic Type through `TextStyle`                             | The website's type is part of the brand ("colours and every word stay the website's")             |
 | Semantic system colors                 | The website's tokens, each a light and dark pair in `Token`                              | Same reason; every token has a dark twin, so Dark Mode stays first-class                          |
-| Segmented control for sections         | The website's underline tabs (Questions) and Chat/Study switch                           | Five tabs don't fit a segmented control at 375 pt, and the sliding green indicator is the brand's |
+| Segmented control for sections         | The website's underline tabs (Questions) and Chat/Study switch                           | Five tabs don't fit a segmented control at 375 pt, and the sliding cyan indicator is the brand's |
 | Inset grouped list cells               | The website's full-width rows between hairlines, in a plain `List` so swipe actions work | Question rows are a signature component; More is the one grouped list                             |
 | iPad sidebar via `NavigationSplitView` | The website's sidebar, drawn in an `HStack`, with its 56 pt rail                         | Keeps the website's look and width (SH-08)                                                        |
 | Bouncy symbol and spring effects       | Swap and draw-in effects, zero-bounce springs                                            | The website's motion never bounces or overshoots                                                  |
 
 ## Colors
 
-The website's palette, unchanged: neutral, faintly green paper and ink, one green accent that
-carries meaning, and the study and difficulty colors whose meanings are locked. The frontmatter
+The website's palette, unchanged: cool blue-grey paper and ink, one cyan accent (Wall Street
+Prep's own cyan family, darkened for contrast), green kept for progress only, and the study and
+difficulty colors whose meanings are locked. The frontmatter
 lists the main tokens (`name` light, `name-dark` dark); `Token` in `Tokens.swift` has all of them.
-Bankers' Green is the app's tint (`AccentColor`), so system controls and links pick it up.
+Prep Cyan is the app's tint (`AccentColor`), so system controls and links pick it up.
 
 ### Primary
 
-- **Bankers' Green** (`brand`, #236747 / dark #a0e6bc): selected, current and improving; the tint
-  of system controls; the brand pill (Reveal answer, Start, Send).
-- **Bankers' Green Soft** (`brand-soft`): the selected chip, sidebar row and Chat/Study pill.
-- **Progress Green** (`focus`, `meter`): the focus ring and meter fills.
+- **Prep Cyan** (`brand`, `focus`, #06709e / dark #86d3f7): selected and current; links, the caret,
+  the focus ring, the tint of system controls; the key actions (Reveal, Next, Send, mock start).
+- **Prep Cyan Soft** (`brand-soft`): the quiet fill behind selected things: the selected chip,
+  sidebar row, role and Chat/Study pill.
+- **Meter Cyan** (`meter`, `chart`, `tier-usually`): generic meters, chart marks, the Often asked icon.
+- **Progress Green** (`progress`, `progress-soft`, #1f744c / dark #8cd6ab): only where something is
+  done or improving: the Mastered tag, a correct or understood mark, a done check, the levels.
 
 ### Neutral
 
@@ -217,8 +225,9 @@ Bankers' Green is the app's tint (`AccentColor`), so system controls and links p
 
 ### Named Rules
 
-**The Highlighter Rule.** Bankers' Green marks what is selected, current or improving. Never a large
-fill or a decorative wash.
+**The Highlighter Rule.** Prep Cyan marks what is selected or current; Progress Green marks what is
+done, understood, mastered or improving. Neither is a large fill or a decorative wash. Green never
+marks selection, links or the focus ring.
 
 **The Token Rule.** Colors only through the `Token` styles (`.ink`, `.muted`, `.brand`, …), never a
 literal, so the dark twin comes along.
@@ -282,7 +291,7 @@ never hand-rolled with blur on content.
 
 The website's shapes: 6 pt small controls and fields, 8 pt most containers, 12 pt panels and the
 composer, 16 pt the question card. Every filled or outlined text button is a full pill. Hairlines
-are 1 pt; the selected tab is a 2 pt Bankers' Green underline. System chrome keeps Apple's shapes.
+are 1 pt; the selected tab is a 2 pt Prep Cyan underline. System chrome keeps Apple's shapes.
 
 ## Motion
 
@@ -332,7 +341,7 @@ practice grid, meters and charts, Recommended next step and This week, panels, t
 (`pillButton`: primary, brand, secondary, quiet, on the system's button styles; 44 pt on iPhone and
 iPad, the system size on the Mac), the AI composer and messages, the voice orb, the logo.
 
-**Focus:** the website's ring, 2 pt Progress Green outside the control, never animated, on every
+**Focus:** the website's ring, 2 pt Prep Cyan outside the control, never animated, on every
 control reachable by keyboard on iPad and Mac.
 
 ## Do's and Don'ts

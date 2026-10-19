@@ -19,6 +19,9 @@ const out = (name: string, data: unknown) =>
 type Turn = { from: 'coach' | 'student'; text: string }
 
 test('drillAI goldens', async () => {
+  // Every AI body carries the student model (lib/withLearner), which is dated: fix the day.
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(Date.UTC(2026, 9, 15, 12))
   const bank = CHAPTERS.flatMap((c) => TOPIC_QUESTIONS[c])
   const ids = [
     'acc-statements-001',

@@ -1,5 +1,7 @@
 {
   "WEEKLY_GOALS": [10, 20, 30, 50],
+  "PLAN_STAGES": ["story", "core", "depth", "stories"],
+  "PLAN_MOCKS": ["behavioral", "technical", "final"],
   "weeksUntil": [
     ["2026-10-15", "2026-10-15", 1],
     ["2026-10-15", "2026-10-16", 1],
@@ -42,244 +44,221 @@
       {
         "number": "ACC-1",
         "topic": "Accounting",
-        "tier": "usually",
+        "stage": "story",
         "difficulty": "easy",
         "test": "wrong",
         "score": 0
       },
       {
-        "number": "ACC-72",
+        "number": "ACC-80",
         "topic": "EV / Equity Value / Capital Structure",
-        "tier": "always",
+        "stage": "core",
         "difficulty": "medium",
         "test": null,
         "score": null
       },
       {
-        "number": "ACC-142",
+        "number": "ACC-169",
         "topic": "Valuation",
-        "tier": "always",
+        "stage": "core",
         "difficulty": "medium",
         "test": null,
         "score": null
       },
       {
-        "number": "ACC-212",
+        "number": "EV-21",
         "topic": "M&A",
-        "tier": "usually",
-        "difficulty": "hard",
+        "stage": "depth",
+        "difficulty": "medium",
         "test": null,
         "score": null
       },
       {
-        "number": "EV-49",
+        "number": "EV-106",
         "topic": "LBO / Sponsors",
-        "tier": "always",
-        "difficulty": "easy",
+        "stage": "core",
+        "difficulty": "medium",
         "test": null,
         "score": 4
       },
       {
-        "number": "EV-119",
+        "number": "VAL-34",
         "topic": "Financial Modeling / Excel Logic",
-        "tier": "always",
+        "stage": "core",
         "difficulty": "medium",
         "test": "wrong",
         "score": null
       },
       {
-        "number": "VAL-35",
+        "number": "VAL-115",
         "topic": "Corporate Finance / Markets",
-        "tier": "usually",
-        "difficulty": "easy",
-        "test": null,
-        "score": null
-      },
-      {
-        "number": "VAL-105",
-        "topic": "Brainteasers",
-        "tier": "always",
-        "difficulty": "medium",
-        "test": null,
-        "score": null
-      },
-      {
-        "number": "VAL-175",
-        "topic": "Industry / Deal Judgment",
-        "tier": "always",
-        "difficulty": "medium",
-        "test": null,
-        "score": 8
-      },
-      {
-        "number": "MA-11",
-        "topic": "Behavioral / Practical Judgment",
-        "tier": "usually",
-        "difficulty": "easy",
-        "test": null,
-        "score": null
-      },
-      {
-        "number": "MA-81",
-        "topic": "Accounting",
-        "tier": "always",
-        "difficulty": "medium",
-        "test": "wrong",
-        "score": null
-      },
-      {
-        "number": "MA-151",
-        "topic": "EV / Equity Value / Capital Structure",
-        "tier": "always",
+        "stage": "depth",
         "difficulty": "hard",
         "test": null,
         "score": null
       },
       {
-        "number": "LBO-38",
+        "number": "VAL-197",
+        "topic": "Brainteasers",
+        "stage": "core",
+        "difficulty": "hard",
+        "test": null,
+        "score": null
+      },
+      {
+        "number": "MA-37",
+        "topic": "Industry / Deal Judgment",
+        "stage": "core",
+        "difficulty": "easy",
+        "test": null,
+        "score": 8
+      },
+      {
+        "number": "MA-116",
+        "topic": "Behavioral / Practical Judgment",
+        "stage": "depth",
+        "difficulty": "medium",
+        "test": null,
+        "score": null
+      },
+      {
+        "number": "LBO-9",
+        "topic": "Accounting",
+        "stage": "core",
+        "difficulty": "easy",
+        "test": "wrong",
+        "score": null
+      },
+      {
+        "number": "LBO-95",
+        "topic": "EV / Equity Value / Capital Structure",
+        "stage": "story",
+        "difficulty": "easy",
+        "test": null,
+        "score": null
+      },
+      {
+        "number": "FM-3",
         "topic": "Valuation",
-        "tier": "usually",
+        "stage": "depth",
         "difficulty": "easy",
         "test": null,
         "score": 1
       },
       {
-        "number": "LBO-108",
+        "number": "FM-80",
         "topic": "M&A",
-        "tier": "always",
+        "stage": "stories",
         "difficulty": "easy",
         "test": null,
         "score": null
       },
       {
-        "number": "LBO-178",
+        "number": "MKT-1",
         "topic": "LBO / Sponsors",
-        "tier": "always",
+        "stage": "core",
         "difficulty": "easy",
         "test": null,
         "score": null
       },
       {
-        "number": "FM-65",
+        "number": "MKT-73",
         "topic": "Financial Modeling / Excel Logic",
-        "tier": "usually",
-        "difficulty": "medium",
+        "stage": "depth",
+        "difficulty": "easy",
         "test": "wrong",
         "score": null
       },
       {
-        "number": "FM-135",
+        "number": "MKT-149",
         "topic": "Corporate Finance / Markets",
-        "tier": "always",
-        "difficulty": "hard",
+        "stage": "core",
+        "difficulty": "medium",
         "test": null,
         "score": 5
       },
       {
-        "number": "MKT-42",
+        "number": "MKT-230",
         "topic": "Brainteasers",
-        "tier": "always",
+        "stage": "core",
         "difficulty": "medium",
         "test": null,
         "score": null
       },
       {
-        "number": "MKT-112",
+        "number": "MKT-307",
         "topic": "Industry / Deal Judgment",
-        "tier": "usually",
-        "difficulty": "easy",
+        "stage": "depth",
+        "difficulty": "hard",
         "test": null,
         "score": null
       },
       {
-        "number": "MKT-182",
+        "number": "MKT-380",
         "topic": "Behavioral / Practical Judgment",
-        "tier": "always",
+        "stage": "core",
         "difficulty": "medium",
         "test": null,
         "score": null
       },
       {
-        "number": "MKT-252",
+        "number": "BT-67",
         "topic": "Accounting",
-        "tier": "always",
+        "stage": "core",
         "difficulty": "medium",
         "test": "wrong",
         "score": 9
       },
       {
-        "number": "MKT-322",
+        "number": "BT-152",
         "topic": "EV / Equity Value / Capital Structure",
-        "tier": "usually",
+        "stage": "depth",
         "difficulty": "hard",
         "test": null,
         "score": null
       },
       {
-        "number": "BT-5",
+        "number": "IND-31",
         "topic": "Valuation",
-        "tier": "always",
+        "stage": "story",
         "difficulty": "easy",
         "test": null,
         "score": null
       },
       {
-        "number": "BT-75",
+        "number": "IND-104",
         "topic": "M&A",
-        "tier": "always",
-        "difficulty": "medium",
+        "stage": "core",
+        "difficulty": "easy",
         "test": null,
         "score": null
       },
       {
-        "number": "BT-145",
+        "number": "IND-184",
         "topic": "LBO / Sponsors",
-        "tier": "usually",
-        "difficulty": "medium",
+        "stage": "depth",
+        "difficulty": "hard",
         "test": null,
         "score": 2
       },
       {
-        "number": "IND-19",
+        "number": "BEH-50",
         "topic": "Financial Modeling / Excel Logic",
-        "tier": "always",
-        "difficulty": "easy",
+        "stage": "core",
+        "difficulty": "medium",
         "test": "wrong",
         "score": null
       },
       {
-        "number": "IND-89",
+        "number": "BEH-129",
         "topic": "Corporate Finance / Markets",
-        "tier": "always",
-        "difficulty": "hard",
-        "test": null,
-        "score": null
-      },
-      {
-        "number": "IND-159",
-        "topic": "Brainteasers",
-        "tier": "usually",
+        "stage": "stories",
         "difficulty": "medium",
-        "test": null,
-        "score": null
-      },
-      {
-        "number": "BEH-21",
-        "topic": "Industry / Deal Judgment",
-        "tier": "always",
-        "difficulty": "hard",
-        "test": null,
-        "score": 6
-      },
-      {
-        "number": "BEH-91",
-        "topic": "Behavioral / Practical Judgment",
-        "tier": "always",
-        "difficulty": "easy",
         "test": null,
         "score": null
       }
     ],
+    "mocks": ["behavioral", "technical", "final"],
     "sessions": [
       {
         "id": "acc-fs-1",
@@ -478,240 +457,216 @@
           {
             "number": "ACC-1",
             "topic": "Accounting",
-            "tier": "usually",
+            "stage": "story",
             "difficulty": "easy",
             "test": "wrong",
             "score": 11
           },
           {
-            "number": "ACC-72",
+            "number": "ACC-80",
             "topic": "EV / Equity Value / Capital Structure",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "ACC-142",
+            "number": "ACC-169",
             "topic": "Valuation",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "ACC-212",
+            "number": "EV-21",
             "topic": "M&A",
-            "tier": "usually",
-            "difficulty": "hard",
+            "stage": "depth",
+            "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "EV-49",
+            "number": "EV-106",
             "topic": "LBO / Sponsors",
-            "tier": "always",
-            "difficulty": "easy",
+            "stage": "core",
+            "difficulty": "medium",
             "test": null,
             "score": 4
           },
           {
-            "number": "EV-119",
+            "number": "VAL-34",
             "topic": "Financial Modeling / Excel Logic",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": "wrong",
             "score": null
           },
           {
-            "number": "VAL-35",
+            "number": "VAL-115",
             "topic": "Corporate Finance / Markets",
-            "tier": "usually",
-            "difficulty": "easy",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "VAL-105",
-            "topic": "Brainteasers",
-            "tier": "always",
-            "difficulty": "medium",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "VAL-175",
-            "topic": "Industry / Deal Judgment",
-            "tier": "always",
-            "difficulty": "medium",
-            "test": null,
-            "score": 8
-          },
-          {
-            "number": "MA-11",
-            "topic": "Behavioral / Practical Judgment",
-            "tier": "usually",
-            "difficulty": "easy",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "MA-81",
-            "topic": "Accounting",
-            "tier": "always",
-            "difficulty": "medium",
-            "test": "wrong",
-            "score": null
-          },
-          {
-            "number": "MA-151",
-            "topic": "EV / Equity Value / Capital Structure",
-            "tier": "always",
+            "stage": "depth",
             "difficulty": "hard",
             "test": null,
             "score": null
           },
           {
-            "number": "LBO-38",
+            "number": "VAL-197",
+            "topic": "Brainteasers",
+            "stage": "core",
+            "difficulty": "hard",
+            "test": null,
+            "score": null
+          },
+          {
+            "number": "MA-37",
+            "topic": "Industry / Deal Judgment",
+            "stage": "core",
+            "difficulty": "easy",
+            "test": null,
+            "score": 8
+          },
+          {
+            "number": "MA-116",
+            "topic": "Behavioral / Practical Judgment",
+            "stage": "depth",
+            "difficulty": "medium",
+            "test": null,
+            "score": null
+          },
+          {
+            "number": "LBO-9",
+            "topic": "Accounting",
+            "stage": "core",
+            "difficulty": "easy",
+            "test": "wrong",
+            "score": null
+          },
+          {
+            "number": "LBO-95",
+            "topic": "EV / Equity Value / Capital Structure",
+            "stage": "story",
+            "difficulty": "easy",
+            "test": null,
+            "score": null
+          },
+          {
+            "number": "FM-3",
             "topic": "Valuation",
-            "tier": "usually",
+            "stage": "depth",
             "difficulty": "easy",
             "test": null,
             "score": 1
           },
           {
-            "number": "LBO-108",
+            "number": "FM-80",
             "topic": "M&A",
-            "tier": "always",
+            "stage": "stories",
             "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "LBO-178",
+            "number": "MKT-1",
             "topic": "LBO / Sponsors",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "FM-65",
+            "number": "MKT-73",
             "topic": "Financial Modeling / Excel Logic",
-            "tier": "usually",
-            "difficulty": "medium",
+            "stage": "depth",
+            "difficulty": "easy",
             "test": "wrong",
             "score": null
           },
           {
-            "number": "FM-135",
+            "number": "MKT-149",
             "topic": "Corporate Finance / Markets",
-            "tier": "always",
-            "difficulty": "hard",
+            "stage": "core",
+            "difficulty": "medium",
             "test": null,
             "score": 5
           },
           {
-            "number": "MKT-42",
+            "number": "MKT-230",
             "topic": "Brainteasers",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "MKT-112",
+            "number": "MKT-307",
             "topic": "Industry / Deal Judgment",
-            "tier": "usually",
-            "difficulty": "easy",
+            "stage": "depth",
+            "difficulty": "hard",
             "test": null,
             "score": null
           },
           {
-            "number": "MKT-182",
+            "number": "MKT-380",
             "topic": "Behavioral / Practical Judgment",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "MKT-252",
+            "number": "BT-67",
             "topic": "Accounting",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": "wrong",
             "score": 9
           },
           {
-            "number": "MKT-322",
+            "number": "BT-152",
             "topic": "EV / Equity Value / Capital Structure",
-            "tier": "usually",
+            "stage": "depth",
             "difficulty": "hard",
             "test": null,
             "score": null
           },
           {
-            "number": "BT-5",
+            "number": "IND-31",
             "topic": "Valuation",
-            "tier": "always",
+            "stage": "story",
             "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "BT-75",
+            "number": "IND-104",
             "topic": "M&A",
-            "tier": "always",
-            "difficulty": "medium",
+            "stage": "core",
+            "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "BT-145",
+            "number": "IND-184",
             "topic": "LBO / Sponsors",
-            "tier": "usually",
-            "difficulty": "medium",
+            "stage": "depth",
+            "difficulty": "hard",
             "test": null,
             "score": 2
           },
           {
-            "number": "IND-19",
+            "number": "BEH-50",
             "topic": "Financial Modeling / Excel Logic",
-            "tier": "always",
-            "difficulty": "easy",
+            "stage": "core",
+            "difficulty": "medium",
             "test": "wrong",
             "score": null
           },
           {
-            "number": "IND-89",
+            "number": "BEH-129",
             "topic": "Corporate Finance / Markets",
-            "tier": "always",
-            "difficulty": "hard",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "IND-159",
-            "topic": "Brainteasers",
-            "tier": "usually",
+            "stage": "stories",
             "difficulty": "medium",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "BEH-21",
-            "topic": "Industry / Deal Judgment",
-            "tier": "always",
-            "difficulty": "hard",
-            "test": null,
-            "score": 6
-          },
-          {
-            "number": "BEH-91",
-            "topic": "Behavioral / Practical Judgment",
-            "tier": "always",
-            "difficulty": "easy",
             "test": null,
             "score": null
           }
@@ -726,240 +681,216 @@
           {
             "number": "ACC-1",
             "topic": "Accounting",
-            "tier": "usually",
+            "stage": "story",
             "difficulty": "easy",
             "test": "wrong",
             "score": 10
           },
           {
-            "number": "ACC-72",
+            "number": "ACC-80",
             "topic": "EV / Equity Value / Capital Structure",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "ACC-142",
+            "number": "ACC-169",
             "topic": "Valuation",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "ACC-212",
+            "number": "EV-21",
             "topic": "M&A",
-            "tier": "usually",
-            "difficulty": "hard",
+            "stage": "depth",
+            "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "EV-49",
+            "number": "EV-106",
             "topic": "LBO / Sponsors",
-            "tier": "always",
-            "difficulty": "easy",
+            "stage": "core",
+            "difficulty": "medium",
             "test": null,
             "score": 4
           },
           {
-            "number": "EV-119",
+            "number": "VAL-34",
             "topic": "Financial Modeling / Excel Logic",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": "wrong",
             "score": null
           },
           {
-            "number": "VAL-35",
+            "number": "VAL-115",
             "topic": "Corporate Finance / Markets",
-            "tier": "usually",
-            "difficulty": "easy",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "VAL-105",
-            "topic": "Brainteasers",
-            "tier": "always",
-            "difficulty": "medium",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "VAL-175",
-            "topic": "Industry / Deal Judgment",
-            "tier": "always",
-            "difficulty": "medium",
-            "test": null,
-            "score": 8
-          },
-          {
-            "number": "MA-11",
-            "topic": "Behavioral / Practical Judgment",
-            "tier": "usually",
-            "difficulty": "easy",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "MA-81",
-            "topic": "Accounting",
-            "tier": "always",
-            "difficulty": "medium",
-            "test": "wrong",
-            "score": null
-          },
-          {
-            "number": "MA-151",
-            "topic": "EV / Equity Value / Capital Structure",
-            "tier": "always",
+            "stage": "depth",
             "difficulty": "hard",
             "test": null,
             "score": null
           },
           {
-            "number": "LBO-38",
+            "number": "VAL-197",
+            "topic": "Brainteasers",
+            "stage": "core",
+            "difficulty": "hard",
+            "test": null,
+            "score": null
+          },
+          {
+            "number": "MA-37",
+            "topic": "Industry / Deal Judgment",
+            "stage": "core",
+            "difficulty": "easy",
+            "test": null,
+            "score": 8
+          },
+          {
+            "number": "MA-116",
+            "topic": "Behavioral / Practical Judgment",
+            "stage": "depth",
+            "difficulty": "medium",
+            "test": null,
+            "score": null
+          },
+          {
+            "number": "LBO-9",
+            "topic": "Accounting",
+            "stage": "core",
+            "difficulty": "easy",
+            "test": "wrong",
+            "score": null
+          },
+          {
+            "number": "LBO-95",
+            "topic": "EV / Equity Value / Capital Structure",
+            "stage": "story",
+            "difficulty": "easy",
+            "test": null,
+            "score": null
+          },
+          {
+            "number": "FM-3",
             "topic": "Valuation",
-            "tier": "usually",
+            "stage": "depth",
             "difficulty": "easy",
             "test": null,
             "score": 1
           },
           {
-            "number": "LBO-108",
+            "number": "FM-80",
             "topic": "M&A",
-            "tier": "always",
+            "stage": "stories",
             "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "LBO-178",
+            "number": "MKT-1",
             "topic": "LBO / Sponsors",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "FM-65",
+            "number": "MKT-73",
             "topic": "Financial Modeling / Excel Logic",
-            "tier": "usually",
-            "difficulty": "medium",
+            "stage": "depth",
+            "difficulty": "easy",
             "test": "wrong",
             "score": null
           },
           {
-            "number": "FM-135",
+            "number": "MKT-149",
             "topic": "Corporate Finance / Markets",
-            "tier": "always",
-            "difficulty": "hard",
+            "stage": "core",
+            "difficulty": "medium",
             "test": null,
             "score": 5
           },
           {
-            "number": "MKT-42",
+            "number": "MKT-230",
             "topic": "Brainteasers",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "MKT-112",
+            "number": "MKT-307",
             "topic": "Industry / Deal Judgment",
-            "tier": "usually",
-            "difficulty": "easy",
+            "stage": "depth",
+            "difficulty": "hard",
             "test": null,
             "score": null
           },
           {
-            "number": "MKT-182",
+            "number": "MKT-380",
             "topic": "Behavioral / Practical Judgment",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "MKT-252",
+            "number": "BT-67",
             "topic": "Accounting",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": "wrong",
             "score": 9
           },
           {
-            "number": "MKT-322",
+            "number": "BT-152",
             "topic": "EV / Equity Value / Capital Structure",
-            "tier": "usually",
+            "stage": "depth",
             "difficulty": "hard",
             "test": null,
             "score": null
           },
           {
-            "number": "BT-5",
+            "number": "IND-31",
             "topic": "Valuation",
-            "tier": "always",
+            "stage": "story",
             "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "BT-75",
+            "number": "IND-104",
             "topic": "M&A",
-            "tier": "always",
-            "difficulty": "medium",
+            "stage": "core",
+            "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "BT-145",
+            "number": "IND-184",
             "topic": "LBO / Sponsors",
-            "tier": "usually",
-            "difficulty": "medium",
+            "stage": "depth",
+            "difficulty": "hard",
             "test": null,
             "score": 2
           },
           {
-            "number": "IND-19",
+            "number": "BEH-50",
             "topic": "Financial Modeling / Excel Logic",
-            "tier": "always",
-            "difficulty": "easy",
+            "stage": "core",
+            "difficulty": "medium",
             "test": "wrong",
             "score": null
           },
           {
-            "number": "IND-89",
+            "number": "BEH-129",
             "topic": "Corporate Finance / Markets",
-            "tier": "always",
-            "difficulty": "hard",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "IND-159",
-            "topic": "Brainteasers",
-            "tier": "usually",
+            "stage": "stories",
             "difficulty": "medium",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "BEH-21",
-            "topic": "Industry / Deal Judgment",
-            "tier": "always",
-            "difficulty": "hard",
-            "test": null,
-            "score": 6
-          },
-          {
-            "number": "BEH-91",
-            "topic": "Behavioral / Practical Judgment",
-            "tier": "always",
-            "difficulty": "easy",
             "test": null,
             "score": null
           }
@@ -975,240 +906,216 @@
           {
             "number": "ACC-1",
             "topic": "Accounting",
-            "tier": "usually",
+            "stage": "story",
             "difficulty": "easy",
             "test": "wrong",
             "score": 0
           },
           {
-            "number": "ACC-72",
+            "number": "ACC-80",
             "topic": "EV / Equity Value / Capital Structure",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": "right",
             "score": null
           },
           {
-            "number": "ACC-142",
+            "number": "ACC-169",
             "topic": "Valuation",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "ACC-212",
+            "number": "EV-21",
             "topic": "M&A",
-            "tier": "usually",
-            "difficulty": "hard",
+            "stage": "depth",
+            "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "EV-49",
+            "number": "EV-106",
             "topic": "LBO / Sponsors",
-            "tier": "always",
-            "difficulty": "easy",
+            "stage": "core",
+            "difficulty": "medium",
             "test": null,
             "score": 4
           },
           {
-            "number": "EV-119",
+            "number": "VAL-34",
             "topic": "Financial Modeling / Excel Logic",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": "wrong",
             "score": null
           },
           {
-            "number": "VAL-35",
+            "number": "VAL-115",
             "topic": "Corporate Finance / Markets",
-            "tier": "usually",
-            "difficulty": "easy",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "VAL-105",
-            "topic": "Brainteasers",
-            "tier": "always",
-            "difficulty": "medium",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "VAL-175",
-            "topic": "Industry / Deal Judgment",
-            "tier": "always",
-            "difficulty": "medium",
-            "test": null,
-            "score": 8
-          },
-          {
-            "number": "MA-11",
-            "topic": "Behavioral / Practical Judgment",
-            "tier": "usually",
-            "difficulty": "easy",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "MA-81",
-            "topic": "Accounting",
-            "tier": "always",
-            "difficulty": "medium",
-            "test": "wrong",
-            "score": null
-          },
-          {
-            "number": "MA-151",
-            "topic": "EV / Equity Value / Capital Structure",
-            "tier": "always",
+            "stage": "depth",
             "difficulty": "hard",
             "test": null,
             "score": null
           },
           {
-            "number": "LBO-38",
+            "number": "VAL-197",
+            "topic": "Brainteasers",
+            "stage": "core",
+            "difficulty": "hard",
+            "test": null,
+            "score": null
+          },
+          {
+            "number": "MA-37",
+            "topic": "Industry / Deal Judgment",
+            "stage": "core",
+            "difficulty": "easy",
+            "test": null,
+            "score": 8
+          },
+          {
+            "number": "MA-116",
+            "topic": "Behavioral / Practical Judgment",
+            "stage": "depth",
+            "difficulty": "medium",
+            "test": null,
+            "score": null
+          },
+          {
+            "number": "LBO-9",
+            "topic": "Accounting",
+            "stage": "core",
+            "difficulty": "easy",
+            "test": "wrong",
+            "score": null
+          },
+          {
+            "number": "LBO-95",
+            "topic": "EV / Equity Value / Capital Structure",
+            "stage": "story",
+            "difficulty": "easy",
+            "test": null,
+            "score": null
+          },
+          {
+            "number": "FM-3",
             "topic": "Valuation",
-            "tier": "usually",
+            "stage": "depth",
             "difficulty": "easy",
             "test": null,
             "score": 1
           },
           {
-            "number": "LBO-108",
+            "number": "FM-80",
             "topic": "M&A",
-            "tier": "always",
+            "stage": "stories",
             "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "LBO-178",
+            "number": "MKT-1",
             "topic": "LBO / Sponsors",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "FM-65",
+            "number": "MKT-73",
             "topic": "Financial Modeling / Excel Logic",
-            "tier": "usually",
-            "difficulty": "medium",
+            "stage": "depth",
+            "difficulty": "easy",
             "test": "wrong",
             "score": null
           },
           {
-            "number": "FM-135",
+            "number": "MKT-149",
             "topic": "Corporate Finance / Markets",
-            "tier": "always",
-            "difficulty": "hard",
+            "stage": "core",
+            "difficulty": "medium",
             "test": null,
             "score": 5
           },
           {
-            "number": "MKT-42",
+            "number": "MKT-230",
             "topic": "Brainteasers",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "MKT-112",
+            "number": "MKT-307",
             "topic": "Industry / Deal Judgment",
-            "tier": "usually",
-            "difficulty": "easy",
+            "stage": "depth",
+            "difficulty": "hard",
             "test": null,
             "score": null
           },
           {
-            "number": "MKT-182",
+            "number": "MKT-380",
             "topic": "Behavioral / Practical Judgment",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "MKT-252",
+            "number": "BT-67",
             "topic": "Accounting",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": "wrong",
             "score": 9
           },
           {
-            "number": "MKT-322",
+            "number": "BT-152",
             "topic": "EV / Equity Value / Capital Structure",
-            "tier": "usually",
+            "stage": "depth",
             "difficulty": "hard",
             "test": null,
             "score": null
           },
           {
-            "number": "BT-5",
+            "number": "IND-31",
             "topic": "Valuation",
-            "tier": "always",
+            "stage": "story",
             "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "BT-75",
+            "number": "IND-104",
             "topic": "M&A",
-            "tier": "always",
-            "difficulty": "medium",
+            "stage": "core",
+            "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "BT-145",
+            "number": "IND-184",
             "topic": "LBO / Sponsors",
-            "tier": "usually",
-            "difficulty": "medium",
+            "stage": "depth",
+            "difficulty": "hard",
             "test": null,
             "score": 2
           },
           {
-            "number": "IND-19",
+            "number": "BEH-50",
             "topic": "Financial Modeling / Excel Logic",
-            "tier": "always",
-            "difficulty": "easy",
+            "stage": "core",
+            "difficulty": "medium",
             "test": "wrong",
             "score": null
           },
           {
-            "number": "IND-89",
+            "number": "BEH-129",
             "topic": "Corporate Finance / Markets",
-            "tier": "always",
-            "difficulty": "hard",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "IND-159",
-            "topic": "Brainteasers",
-            "tier": "usually",
+            "stage": "stories",
             "difficulty": "medium",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "BEH-21",
-            "topic": "Industry / Deal Judgment",
-            "tier": "always",
-            "difficulty": "hard",
-            "test": null,
-            "score": 6
-          },
-          {
-            "number": "BEH-91",
-            "topic": "Behavioral / Practical Judgment",
-            "tier": "always",
-            "difficulty": "easy",
             "test": null,
             "score": null
           }
@@ -1223,240 +1130,216 @@
           {
             "number": "acc-12",
             "topic": "Accounting",
-            "tier": "usually",
+            "stage": "story",
             "difficulty": "easy",
             "test": "wrong",
             "score": 0
           },
           {
-            "number": "ACC-72",
+            "number": "ACC-80",
             "topic": "EV / Equity Value / Capital Structure",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "ACC-142",
+            "number": "ACC-169",
             "topic": "Valuation",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "ACC-212",
+            "number": "EV-21",
             "topic": "M&A",
-            "tier": "usually",
-            "difficulty": "hard",
+            "stage": "depth",
+            "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "EV-49",
+            "number": "EV-106",
             "topic": "LBO / Sponsors",
-            "tier": "always",
-            "difficulty": "easy",
+            "stage": "core",
+            "difficulty": "medium",
             "test": null,
             "score": 4
           },
           {
-            "number": "EV-119",
+            "number": "VAL-34",
             "topic": "Financial Modeling / Excel Logic",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": "wrong",
             "score": null
           },
           {
-            "number": "VAL-35",
+            "number": "VAL-115",
             "topic": "Corporate Finance / Markets",
-            "tier": "usually",
-            "difficulty": "easy",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "VAL-105",
-            "topic": "Brainteasers",
-            "tier": "always",
-            "difficulty": "medium",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "VAL-175",
-            "topic": "Industry / Deal Judgment",
-            "tier": "always",
-            "difficulty": "medium",
-            "test": null,
-            "score": 8
-          },
-          {
-            "number": "MA-11",
-            "topic": "Behavioral / Practical Judgment",
-            "tier": "usually",
-            "difficulty": "easy",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "MA-81",
-            "topic": "Accounting",
-            "tier": "always",
-            "difficulty": "medium",
-            "test": "wrong",
-            "score": null
-          },
-          {
-            "number": "MA-151",
-            "topic": "EV / Equity Value / Capital Structure",
-            "tier": "always",
+            "stage": "depth",
             "difficulty": "hard",
             "test": null,
             "score": null
           },
           {
-            "number": "LBO-38",
+            "number": "VAL-197",
+            "topic": "Brainteasers",
+            "stage": "core",
+            "difficulty": "hard",
+            "test": null,
+            "score": null
+          },
+          {
+            "number": "MA-37",
+            "topic": "Industry / Deal Judgment",
+            "stage": "core",
+            "difficulty": "easy",
+            "test": null,
+            "score": 8
+          },
+          {
+            "number": "MA-116",
+            "topic": "Behavioral / Practical Judgment",
+            "stage": "depth",
+            "difficulty": "medium",
+            "test": null,
+            "score": null
+          },
+          {
+            "number": "LBO-9",
+            "topic": "Accounting",
+            "stage": "core",
+            "difficulty": "easy",
+            "test": "wrong",
+            "score": null
+          },
+          {
+            "number": "LBO-95",
+            "topic": "EV / Equity Value / Capital Structure",
+            "stage": "story",
+            "difficulty": "easy",
+            "test": null,
+            "score": null
+          },
+          {
+            "number": "FM-3",
             "topic": "Valuation",
-            "tier": "usually",
+            "stage": "depth",
             "difficulty": "easy",
             "test": null,
             "score": 1
           },
           {
-            "number": "LBO-108",
+            "number": "FM-80",
             "topic": "M&A",
-            "tier": "always",
+            "stage": "stories",
             "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "LBO-178",
+            "number": "MKT-1",
             "topic": "LBO / Sponsors",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "FM-65",
+            "number": "MKT-73",
             "topic": "Financial Modeling / Excel Logic",
-            "tier": "usually",
-            "difficulty": "medium",
+            "stage": "depth",
+            "difficulty": "easy",
             "test": "wrong",
             "score": null
           },
           {
-            "number": "FM-135",
+            "number": "MKT-149",
             "topic": "Corporate Finance / Markets",
-            "tier": "always",
-            "difficulty": "hard",
+            "stage": "core",
+            "difficulty": "medium",
             "test": null,
             "score": 5
           },
           {
-            "number": "MKT-42",
+            "number": "MKT-230",
             "topic": "Brainteasers",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "MKT-112",
+            "number": "MKT-307",
             "topic": "Industry / Deal Judgment",
-            "tier": "usually",
-            "difficulty": "easy",
+            "stage": "depth",
+            "difficulty": "hard",
             "test": null,
             "score": null
           },
           {
-            "number": "MKT-182",
+            "number": "MKT-380",
             "topic": "Behavioral / Practical Judgment",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "MKT-252",
+            "number": "BT-67",
             "topic": "Accounting",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": "wrong",
             "score": 9
           },
           {
-            "number": "MKT-322",
+            "number": "BT-152",
             "topic": "EV / Equity Value / Capital Structure",
-            "tier": "usually",
+            "stage": "depth",
             "difficulty": "hard",
             "test": null,
             "score": null
           },
           {
-            "number": "BT-5",
+            "number": "IND-31",
             "topic": "Valuation",
-            "tier": "always",
+            "stage": "story",
             "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "BT-75",
+            "number": "IND-104",
             "topic": "M&A",
-            "tier": "always",
-            "difficulty": "medium",
+            "stage": "core",
+            "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "BT-145",
+            "number": "IND-184",
             "topic": "LBO / Sponsors",
-            "tier": "usually",
-            "difficulty": "medium",
+            "stage": "depth",
+            "difficulty": "hard",
             "test": null,
             "score": 2
           },
           {
-            "number": "IND-19",
+            "number": "BEH-50",
             "topic": "Financial Modeling / Excel Logic",
-            "tier": "always",
-            "difficulty": "easy",
+            "stage": "core",
+            "difficulty": "medium",
             "test": "wrong",
             "score": null
           },
           {
-            "number": "IND-89",
+            "number": "BEH-129",
             "topic": "Corporate Finance / Markets",
-            "tier": "always",
-            "difficulty": "hard",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "IND-159",
-            "topic": "Brainteasers",
-            "tier": "usually",
+            "stage": "stories",
             "difficulty": "medium",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "BEH-21",
-            "topic": "Industry / Deal Judgment",
-            "tier": "always",
-            "difficulty": "hard",
-            "test": null,
-            "score": 6
-          },
-          {
-            "number": "BEH-91",
-            "topic": "Behavioral / Practical Judgment",
-            "tier": "always",
-            "difficulty": "easy",
             "test": null,
             "score": null
           }
@@ -1471,240 +1354,216 @@
           {
             "number": "ACC-12345",
             "topic": "Accounting",
-            "tier": "usually",
+            "stage": "story",
             "difficulty": "easy",
             "test": "wrong",
             "score": 0
           },
           {
-            "number": "ACC-72",
+            "number": "ACC-80",
             "topic": "EV / Equity Value / Capital Structure",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "ACC-142",
+            "number": "ACC-169",
             "topic": "Valuation",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "ACC-212",
+            "number": "EV-21",
             "topic": "M&A",
-            "tier": "usually",
-            "difficulty": "hard",
+            "stage": "depth",
+            "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "EV-49",
+            "number": "EV-106",
             "topic": "LBO / Sponsors",
-            "tier": "always",
-            "difficulty": "easy",
+            "stage": "core",
+            "difficulty": "medium",
             "test": null,
             "score": 4
           },
           {
-            "number": "EV-119",
+            "number": "VAL-34",
             "topic": "Financial Modeling / Excel Logic",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": "wrong",
             "score": null
           },
           {
-            "number": "VAL-35",
+            "number": "VAL-115",
             "topic": "Corporate Finance / Markets",
-            "tier": "usually",
-            "difficulty": "easy",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "VAL-105",
-            "topic": "Brainteasers",
-            "tier": "always",
-            "difficulty": "medium",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "VAL-175",
-            "topic": "Industry / Deal Judgment",
-            "tier": "always",
-            "difficulty": "medium",
-            "test": null,
-            "score": 8
-          },
-          {
-            "number": "MA-11",
-            "topic": "Behavioral / Practical Judgment",
-            "tier": "usually",
-            "difficulty": "easy",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "MA-81",
-            "topic": "Accounting",
-            "tier": "always",
-            "difficulty": "medium",
-            "test": "wrong",
-            "score": null
-          },
-          {
-            "number": "MA-151",
-            "topic": "EV / Equity Value / Capital Structure",
-            "tier": "always",
+            "stage": "depth",
             "difficulty": "hard",
             "test": null,
             "score": null
           },
           {
-            "number": "LBO-38",
+            "number": "VAL-197",
+            "topic": "Brainteasers",
+            "stage": "core",
+            "difficulty": "hard",
+            "test": null,
+            "score": null
+          },
+          {
+            "number": "MA-37",
+            "topic": "Industry / Deal Judgment",
+            "stage": "core",
+            "difficulty": "easy",
+            "test": null,
+            "score": 8
+          },
+          {
+            "number": "MA-116",
+            "topic": "Behavioral / Practical Judgment",
+            "stage": "depth",
+            "difficulty": "medium",
+            "test": null,
+            "score": null
+          },
+          {
+            "number": "LBO-9",
+            "topic": "Accounting",
+            "stage": "core",
+            "difficulty": "easy",
+            "test": "wrong",
+            "score": null
+          },
+          {
+            "number": "LBO-95",
+            "topic": "EV / Equity Value / Capital Structure",
+            "stage": "story",
+            "difficulty": "easy",
+            "test": null,
+            "score": null
+          },
+          {
+            "number": "FM-3",
             "topic": "Valuation",
-            "tier": "usually",
+            "stage": "depth",
             "difficulty": "easy",
             "test": null,
             "score": 1
           },
           {
-            "number": "LBO-108",
+            "number": "FM-80",
             "topic": "M&A",
-            "tier": "always",
+            "stage": "stories",
             "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "LBO-178",
+            "number": "MKT-1",
             "topic": "LBO / Sponsors",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "FM-65",
+            "number": "MKT-73",
             "topic": "Financial Modeling / Excel Logic",
-            "tier": "usually",
-            "difficulty": "medium",
+            "stage": "depth",
+            "difficulty": "easy",
             "test": "wrong",
             "score": null
           },
           {
-            "number": "FM-135",
+            "number": "MKT-149",
             "topic": "Corporate Finance / Markets",
-            "tier": "always",
-            "difficulty": "hard",
+            "stage": "core",
+            "difficulty": "medium",
             "test": null,
             "score": 5
           },
           {
-            "number": "MKT-42",
+            "number": "MKT-230",
             "topic": "Brainteasers",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "MKT-112",
+            "number": "MKT-307",
             "topic": "Industry / Deal Judgment",
-            "tier": "usually",
-            "difficulty": "easy",
+            "stage": "depth",
+            "difficulty": "hard",
             "test": null,
             "score": null
           },
           {
-            "number": "MKT-182",
+            "number": "MKT-380",
             "topic": "Behavioral / Practical Judgment",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "MKT-252",
+            "number": "BT-67",
             "topic": "Accounting",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": "wrong",
             "score": 9
           },
           {
-            "number": "MKT-322",
+            "number": "BT-152",
             "topic": "EV / Equity Value / Capital Structure",
-            "tier": "usually",
+            "stage": "depth",
             "difficulty": "hard",
             "test": null,
             "score": null
           },
           {
-            "number": "BT-5",
+            "number": "IND-31",
             "topic": "Valuation",
-            "tier": "always",
+            "stage": "story",
             "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "BT-75",
+            "number": "IND-104",
             "topic": "M&A",
-            "tier": "always",
-            "difficulty": "medium",
+            "stage": "core",
+            "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "BT-145",
+            "number": "IND-184",
             "topic": "LBO / Sponsors",
-            "tier": "usually",
-            "difficulty": "medium",
+            "stage": "depth",
+            "difficulty": "hard",
             "test": null,
             "score": 2
           },
           {
-            "number": "IND-19",
+            "number": "BEH-50",
             "topic": "Financial Modeling / Excel Logic",
-            "tier": "always",
-            "difficulty": "easy",
+            "stage": "core",
+            "difficulty": "medium",
             "test": "wrong",
             "score": null
           },
           {
-            "number": "IND-89",
+            "number": "BEH-129",
             "topic": "Corporate Finance / Markets",
-            "tier": "always",
-            "difficulty": "hard",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "IND-159",
-            "topic": "Brainteasers",
-            "tier": "usually",
+            "stage": "stories",
             "difficulty": "medium",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "BEH-21",
-            "topic": "Industry / Deal Judgment",
-            "tier": "always",
-            "difficulty": "hard",
-            "test": null,
-            "score": 6
-          },
-          {
-            "number": "BEH-91",
-            "topic": "Behavioral / Practical Judgment",
-            "tier": "always",
-            "difficulty": "easy",
             "test": null,
             "score": null
           }
@@ -1719,240 +1578,216 @@
           {
             "number": "ACC-1234",
             "topic": "Accounting",
-            "tier": "usually",
+            "stage": "story",
             "difficulty": "easy",
             "test": "wrong",
             "score": 0
           },
           {
-            "number": "ACC-72",
+            "number": "ACC-80",
             "topic": "EV / Equity Value / Capital Structure",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "ACC-142",
+            "number": "ACC-169",
             "topic": "Valuation",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "ACC-212",
+            "number": "EV-21",
             "topic": "M&A",
-            "tier": "usually",
-            "difficulty": "hard",
+            "stage": "depth",
+            "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "EV-49",
+            "number": "EV-106",
             "topic": "LBO / Sponsors",
-            "tier": "always",
-            "difficulty": "easy",
+            "stage": "core",
+            "difficulty": "medium",
             "test": null,
             "score": 4
           },
           {
-            "number": "EV-119",
+            "number": "VAL-34",
             "topic": "Financial Modeling / Excel Logic",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": "wrong",
             "score": null
           },
           {
-            "number": "VAL-35",
+            "number": "VAL-115",
             "topic": "Corporate Finance / Markets",
-            "tier": "usually",
-            "difficulty": "easy",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "VAL-105",
-            "topic": "Brainteasers",
-            "tier": "always",
-            "difficulty": "medium",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "VAL-175",
-            "topic": "Industry / Deal Judgment",
-            "tier": "always",
-            "difficulty": "medium",
-            "test": null,
-            "score": 8
-          },
-          {
-            "number": "MA-11",
-            "topic": "Behavioral / Practical Judgment",
-            "tier": "usually",
-            "difficulty": "easy",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "MA-81",
-            "topic": "Accounting",
-            "tier": "always",
-            "difficulty": "medium",
-            "test": "wrong",
-            "score": null
-          },
-          {
-            "number": "MA-151",
-            "topic": "EV / Equity Value / Capital Structure",
-            "tier": "always",
+            "stage": "depth",
             "difficulty": "hard",
             "test": null,
             "score": null
           },
           {
-            "number": "LBO-38",
+            "number": "VAL-197",
+            "topic": "Brainteasers",
+            "stage": "core",
+            "difficulty": "hard",
+            "test": null,
+            "score": null
+          },
+          {
+            "number": "MA-37",
+            "topic": "Industry / Deal Judgment",
+            "stage": "core",
+            "difficulty": "easy",
+            "test": null,
+            "score": 8
+          },
+          {
+            "number": "MA-116",
+            "topic": "Behavioral / Practical Judgment",
+            "stage": "depth",
+            "difficulty": "medium",
+            "test": null,
+            "score": null
+          },
+          {
+            "number": "LBO-9",
+            "topic": "Accounting",
+            "stage": "core",
+            "difficulty": "easy",
+            "test": "wrong",
+            "score": null
+          },
+          {
+            "number": "LBO-95",
+            "topic": "EV / Equity Value / Capital Structure",
+            "stage": "story",
+            "difficulty": "easy",
+            "test": null,
+            "score": null
+          },
+          {
+            "number": "FM-3",
             "topic": "Valuation",
-            "tier": "usually",
+            "stage": "depth",
             "difficulty": "easy",
             "test": null,
             "score": 1
           },
           {
-            "number": "LBO-108",
+            "number": "FM-80",
             "topic": "M&A",
-            "tier": "always",
+            "stage": "stories",
             "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "LBO-178",
+            "number": "MKT-1",
             "topic": "LBO / Sponsors",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "FM-65",
+            "number": "MKT-73",
             "topic": "Financial Modeling / Excel Logic",
-            "tier": "usually",
-            "difficulty": "medium",
+            "stage": "depth",
+            "difficulty": "easy",
             "test": "wrong",
             "score": null
           },
           {
-            "number": "FM-135",
+            "number": "MKT-149",
             "topic": "Corporate Finance / Markets",
-            "tier": "always",
-            "difficulty": "hard",
+            "stage": "core",
+            "difficulty": "medium",
             "test": null,
             "score": 5
           },
           {
-            "number": "MKT-42",
+            "number": "MKT-230",
             "topic": "Brainteasers",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "MKT-112",
+            "number": "MKT-307",
             "topic": "Industry / Deal Judgment",
-            "tier": "usually",
-            "difficulty": "easy",
+            "stage": "depth",
+            "difficulty": "hard",
             "test": null,
             "score": null
           },
           {
-            "number": "MKT-182",
+            "number": "MKT-380",
             "topic": "Behavioral / Practical Judgment",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "MKT-252",
+            "number": "BT-67",
             "topic": "Accounting",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": "wrong",
             "score": 9
           },
           {
-            "number": "MKT-322",
+            "number": "BT-152",
             "topic": "EV / Equity Value / Capital Structure",
-            "tier": "usually",
+            "stage": "depth",
             "difficulty": "hard",
             "test": null,
             "score": null
           },
           {
-            "number": "BT-5",
+            "number": "IND-31",
             "topic": "Valuation",
-            "tier": "always",
+            "stage": "story",
             "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "BT-75",
+            "number": "IND-104",
             "topic": "M&A",
-            "tier": "always",
-            "difficulty": "medium",
+            "stage": "core",
+            "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "BT-145",
+            "number": "IND-184",
             "topic": "LBO / Sponsors",
-            "tier": "usually",
-            "difficulty": "medium",
+            "stage": "depth",
+            "difficulty": "hard",
             "test": null,
             "score": 2
           },
           {
-            "number": "IND-19",
+            "number": "BEH-50",
             "topic": "Financial Modeling / Excel Logic",
-            "tier": "always",
-            "difficulty": "easy",
+            "stage": "core",
+            "difficulty": "medium",
             "test": "wrong",
             "score": null
           },
           {
-            "number": "IND-89",
+            "number": "BEH-129",
             "topic": "Corporate Finance / Markets",
-            "tier": "always",
-            "difficulty": "hard",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "IND-159",
-            "topic": "Brainteasers",
-            "tier": "usually",
+            "stage": "stories",
             "difficulty": "medium",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "BEH-21",
-            "topic": "Industry / Deal Judgment",
-            "tier": "always",
-            "difficulty": "hard",
-            "test": null,
-            "score": 6
-          },
-          {
-            "number": "BEH-91",
-            "topic": "Behavioral / Practical Judgment",
-            "tier": "always",
-            "difficulty": "easy",
             "test": null,
             "score": null
           }
@@ -1967,240 +1802,216 @@
           {
             "number": "-12",
             "topic": "Accounting",
-            "tier": "usually",
+            "stage": "story",
             "difficulty": "easy",
             "test": "wrong",
             "score": 0
           },
           {
-            "number": "ACC-72",
+            "number": "ACC-80",
             "topic": "EV / Equity Value / Capital Structure",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "ACC-142",
+            "number": "ACC-169",
             "topic": "Valuation",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "ACC-212",
+            "number": "EV-21",
             "topic": "M&A",
-            "tier": "usually",
-            "difficulty": "hard",
+            "stage": "depth",
+            "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "EV-49",
+            "number": "EV-106",
             "topic": "LBO / Sponsors",
-            "tier": "always",
-            "difficulty": "easy",
+            "stage": "core",
+            "difficulty": "medium",
             "test": null,
             "score": 4
           },
           {
-            "number": "EV-119",
+            "number": "VAL-34",
             "topic": "Financial Modeling / Excel Logic",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": "wrong",
             "score": null
           },
           {
-            "number": "VAL-35",
+            "number": "VAL-115",
             "topic": "Corporate Finance / Markets",
-            "tier": "usually",
-            "difficulty": "easy",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "VAL-105",
-            "topic": "Brainteasers",
-            "tier": "always",
-            "difficulty": "medium",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "VAL-175",
-            "topic": "Industry / Deal Judgment",
-            "tier": "always",
-            "difficulty": "medium",
-            "test": null,
-            "score": 8
-          },
-          {
-            "number": "MA-11",
-            "topic": "Behavioral / Practical Judgment",
-            "tier": "usually",
-            "difficulty": "easy",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "MA-81",
-            "topic": "Accounting",
-            "tier": "always",
-            "difficulty": "medium",
-            "test": "wrong",
-            "score": null
-          },
-          {
-            "number": "MA-151",
-            "topic": "EV / Equity Value / Capital Structure",
-            "tier": "always",
+            "stage": "depth",
             "difficulty": "hard",
             "test": null,
             "score": null
           },
           {
-            "number": "LBO-38",
+            "number": "VAL-197",
+            "topic": "Brainteasers",
+            "stage": "core",
+            "difficulty": "hard",
+            "test": null,
+            "score": null
+          },
+          {
+            "number": "MA-37",
+            "topic": "Industry / Deal Judgment",
+            "stage": "core",
+            "difficulty": "easy",
+            "test": null,
+            "score": 8
+          },
+          {
+            "number": "MA-116",
+            "topic": "Behavioral / Practical Judgment",
+            "stage": "depth",
+            "difficulty": "medium",
+            "test": null,
+            "score": null
+          },
+          {
+            "number": "LBO-9",
+            "topic": "Accounting",
+            "stage": "core",
+            "difficulty": "easy",
+            "test": "wrong",
+            "score": null
+          },
+          {
+            "number": "LBO-95",
+            "topic": "EV / Equity Value / Capital Structure",
+            "stage": "story",
+            "difficulty": "easy",
+            "test": null,
+            "score": null
+          },
+          {
+            "number": "FM-3",
             "topic": "Valuation",
-            "tier": "usually",
+            "stage": "depth",
             "difficulty": "easy",
             "test": null,
             "score": 1
           },
           {
-            "number": "LBO-108",
+            "number": "FM-80",
             "topic": "M&A",
-            "tier": "always",
+            "stage": "stories",
             "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "LBO-178",
+            "number": "MKT-1",
             "topic": "LBO / Sponsors",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "FM-65",
+            "number": "MKT-73",
             "topic": "Financial Modeling / Excel Logic",
-            "tier": "usually",
-            "difficulty": "medium",
+            "stage": "depth",
+            "difficulty": "easy",
             "test": "wrong",
             "score": null
           },
           {
-            "number": "FM-135",
+            "number": "MKT-149",
             "topic": "Corporate Finance / Markets",
-            "tier": "always",
-            "difficulty": "hard",
+            "stage": "core",
+            "difficulty": "medium",
             "test": null,
             "score": 5
           },
           {
-            "number": "MKT-42",
+            "number": "MKT-230",
             "topic": "Brainteasers",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "MKT-112",
+            "number": "MKT-307",
             "topic": "Industry / Deal Judgment",
-            "tier": "usually",
-            "difficulty": "easy",
+            "stage": "depth",
+            "difficulty": "hard",
             "test": null,
             "score": null
           },
           {
-            "number": "MKT-182",
+            "number": "MKT-380",
             "topic": "Behavioral / Practical Judgment",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "MKT-252",
+            "number": "BT-67",
             "topic": "Accounting",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": "wrong",
             "score": 9
           },
           {
-            "number": "MKT-322",
+            "number": "BT-152",
             "topic": "EV / Equity Value / Capital Structure",
-            "tier": "usually",
+            "stage": "depth",
             "difficulty": "hard",
             "test": null,
             "score": null
           },
           {
-            "number": "BT-5",
+            "number": "IND-31",
             "topic": "Valuation",
-            "tier": "always",
+            "stage": "story",
             "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "BT-75",
+            "number": "IND-104",
             "topic": "M&A",
-            "tier": "always",
-            "difficulty": "medium",
+            "stage": "core",
+            "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "BT-145",
+            "number": "IND-184",
             "topic": "LBO / Sponsors",
-            "tier": "usually",
-            "difficulty": "medium",
+            "stage": "depth",
+            "difficulty": "hard",
             "test": null,
             "score": 2
           },
           {
-            "number": "IND-19",
+            "number": "BEH-50",
             "topic": "Financial Modeling / Excel Logic",
-            "tier": "always",
-            "difficulty": "easy",
+            "stage": "core",
+            "difficulty": "medium",
             "test": "wrong",
             "score": null
           },
           {
-            "number": "IND-89",
+            "number": "BEH-129",
             "topic": "Corporate Finance / Markets",
-            "tier": "always",
-            "difficulty": "hard",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "IND-159",
-            "topic": "Brainteasers",
-            "tier": "usually",
+            "stage": "stories",
             "difficulty": "medium",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "BEH-21",
-            "topic": "Industry / Deal Judgment",
-            "tier": "always",
-            "difficulty": "hard",
-            "test": null,
-            "score": 6
-          },
-          {
-            "number": "BEH-91",
-            "topic": "Behavioral / Practical Judgment",
-            "tier": "always",
-            "difficulty": "easy",
             "test": null,
             "score": null
           }
@@ -2215,240 +2026,216 @@
           {
             "number": "AC-C-12",
             "topic": "Accounting",
-            "tier": "usually",
+            "stage": "story",
             "difficulty": "easy",
             "test": "wrong",
             "score": 0
           },
           {
-            "number": "ACC-72",
+            "number": "ACC-80",
             "topic": "EV / Equity Value / Capital Structure",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "ACC-142",
+            "number": "ACC-169",
             "topic": "Valuation",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "ACC-212",
+            "number": "EV-21",
             "topic": "M&A",
-            "tier": "usually",
-            "difficulty": "hard",
+            "stage": "depth",
+            "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "EV-49",
+            "number": "EV-106",
             "topic": "LBO / Sponsors",
-            "tier": "always",
-            "difficulty": "easy",
+            "stage": "core",
+            "difficulty": "medium",
             "test": null,
             "score": 4
           },
           {
-            "number": "EV-119",
+            "number": "VAL-34",
             "topic": "Financial Modeling / Excel Logic",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": "wrong",
             "score": null
           },
           {
-            "number": "VAL-35",
+            "number": "VAL-115",
             "topic": "Corporate Finance / Markets",
-            "tier": "usually",
-            "difficulty": "easy",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "VAL-105",
-            "topic": "Brainteasers",
-            "tier": "always",
-            "difficulty": "medium",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "VAL-175",
-            "topic": "Industry / Deal Judgment",
-            "tier": "always",
-            "difficulty": "medium",
-            "test": null,
-            "score": 8
-          },
-          {
-            "number": "MA-11",
-            "topic": "Behavioral / Practical Judgment",
-            "tier": "usually",
-            "difficulty": "easy",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "MA-81",
-            "topic": "Accounting",
-            "tier": "always",
-            "difficulty": "medium",
-            "test": "wrong",
-            "score": null
-          },
-          {
-            "number": "MA-151",
-            "topic": "EV / Equity Value / Capital Structure",
-            "tier": "always",
+            "stage": "depth",
             "difficulty": "hard",
             "test": null,
             "score": null
           },
           {
-            "number": "LBO-38",
+            "number": "VAL-197",
+            "topic": "Brainteasers",
+            "stage": "core",
+            "difficulty": "hard",
+            "test": null,
+            "score": null
+          },
+          {
+            "number": "MA-37",
+            "topic": "Industry / Deal Judgment",
+            "stage": "core",
+            "difficulty": "easy",
+            "test": null,
+            "score": 8
+          },
+          {
+            "number": "MA-116",
+            "topic": "Behavioral / Practical Judgment",
+            "stage": "depth",
+            "difficulty": "medium",
+            "test": null,
+            "score": null
+          },
+          {
+            "number": "LBO-9",
+            "topic": "Accounting",
+            "stage": "core",
+            "difficulty": "easy",
+            "test": "wrong",
+            "score": null
+          },
+          {
+            "number": "LBO-95",
+            "topic": "EV / Equity Value / Capital Structure",
+            "stage": "story",
+            "difficulty": "easy",
+            "test": null,
+            "score": null
+          },
+          {
+            "number": "FM-3",
             "topic": "Valuation",
-            "tier": "usually",
+            "stage": "depth",
             "difficulty": "easy",
             "test": null,
             "score": 1
           },
           {
-            "number": "LBO-108",
+            "number": "FM-80",
             "topic": "M&A",
-            "tier": "always",
+            "stage": "stories",
             "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "LBO-178",
+            "number": "MKT-1",
             "topic": "LBO / Sponsors",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "FM-65",
+            "number": "MKT-73",
             "topic": "Financial Modeling / Excel Logic",
-            "tier": "usually",
-            "difficulty": "medium",
+            "stage": "depth",
+            "difficulty": "easy",
             "test": "wrong",
             "score": null
           },
           {
-            "number": "FM-135",
+            "number": "MKT-149",
             "topic": "Corporate Finance / Markets",
-            "tier": "always",
-            "difficulty": "hard",
+            "stage": "core",
+            "difficulty": "medium",
             "test": null,
             "score": 5
           },
           {
-            "number": "MKT-42",
+            "number": "MKT-230",
             "topic": "Brainteasers",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "MKT-112",
+            "number": "MKT-307",
             "topic": "Industry / Deal Judgment",
-            "tier": "usually",
-            "difficulty": "easy",
+            "stage": "depth",
+            "difficulty": "hard",
             "test": null,
             "score": null
           },
           {
-            "number": "MKT-182",
+            "number": "MKT-380",
             "topic": "Behavioral / Practical Judgment",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": null,
             "score": null
           },
           {
-            "number": "MKT-252",
+            "number": "BT-67",
             "topic": "Accounting",
-            "tier": "always",
+            "stage": "core",
             "difficulty": "medium",
             "test": "wrong",
             "score": 9
           },
           {
-            "number": "MKT-322",
+            "number": "BT-152",
             "topic": "EV / Equity Value / Capital Structure",
-            "tier": "usually",
+            "stage": "depth",
             "difficulty": "hard",
             "test": null,
             "score": null
           },
           {
-            "number": "BT-5",
+            "number": "IND-31",
             "topic": "Valuation",
-            "tier": "always",
+            "stage": "story",
             "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "BT-75",
+            "number": "IND-104",
             "topic": "M&A",
-            "tier": "always",
-            "difficulty": "medium",
+            "stage": "core",
+            "difficulty": "easy",
             "test": null,
             "score": null
           },
           {
-            "number": "BT-145",
+            "number": "IND-184",
             "topic": "LBO / Sponsors",
-            "tier": "usually",
-            "difficulty": "medium",
+            "stage": "depth",
+            "difficulty": "hard",
             "test": null,
             "score": 2
           },
           {
-            "number": "IND-19",
+            "number": "BEH-50",
             "topic": "Financial Modeling / Excel Logic",
-            "tier": "always",
-            "difficulty": "easy",
+            "stage": "core",
+            "difficulty": "medium",
             "test": "wrong",
             "score": null
           },
           {
-            "number": "IND-89",
+            "number": "BEH-129",
             "topic": "Corporate Finance / Markets",
-            "tier": "always",
-            "difficulty": "hard",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "IND-159",
-            "topic": "Brainteasers",
-            "tier": "usually",
+            "stage": "stories",
             "difficulty": "medium",
-            "test": null,
-            "score": null
-          },
-          {
-            "number": "BEH-21",
-            "topic": "Industry / Deal Judgment",
-            "tier": "always",
-            "difficulty": "hard",
-            "test": null,
-            "score": 6
-          },
-          {
-            "number": "BEH-91",
-            "topic": "Behavioral / Practical Judgment",
-            "tier": "always",
-            "difficulty": "easy",
             "test": null,
             "score": null
           }
@@ -3303,32 +3090,38 @@
           {
             "focus": "Core topics",
             "sessions": ["acc-fs-1"],
-            "questions": ["ACC-1", "ACC-72", "ACC-142", "EV-49", "EV-119"]
+            "questions": ["ACC-1", "LBO-95", "IND-31", "ACC-80", "ACC-169"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["VAL-105", "VAL-175", "MA-81", "MA-151", "LBO-108"]
+            "questions": ["EV-106", "VAL-34", "VAL-197", "MA-37", "LBO-9"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-178", "FM-65", "FM-135", "MKT-42", "MKT-182"]
+            "questions": ["MKT-1", "MKT-73", "MKT-149", "MKT-230", "MKT-380"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["MKT-252", "BT-5", "BT-75", "IND-19", "IND-89"]
+            "questions": ["BT-67", "IND-104", "BEH-50", "EV-21", "VAL-115"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["BEH-21", "BEH-91", "ACC-212", "VAL-35", "MA-11"]
+            "questions": ["MA-116", "FM-3", "FM-80", "MKT-307", "BT-152"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-38", "MKT-112", "MKT-322", "BT-145", "IND-159"]
+            "questions": ["IND-184", "BEH-129"],
+            "mocks": ["behavioral", "technical", "final"]
           }
         ]
       },
@@ -3346,32 +3139,38 @@
           {
             "focus": "Core topics",
             "sessions": ["acc-fs-1"],
-            "questions": ["ACC-1", "ACC-72", "ACC-142", "EV-49", "EV-119"]
+            "questions": ["ACC-1", "LBO-95", "IND-31", "ACC-80", "ACC-169"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["VAL-105", "VAL-175", "MA-81", "MA-151", "LBO-108"]
+            "questions": ["EV-106", "VAL-34", "VAL-197", "MA-37", "LBO-9"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-178", "FM-65", "FM-135", "MKT-42", "MKT-182"]
+            "questions": ["MKT-1", "MKT-73", "MKT-149", "MKT-230", "MKT-380"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["MKT-252", "BT-5", "BT-75", "IND-19", "IND-89"]
+            "questions": ["BT-67", "IND-104", "BEH-50", "EV-21", "VAL-115"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["BEH-21", "BEH-91", "ACC-212", "VAL-35", "MA-11"]
+            "questions": ["MA-116", "FM-3", "FM-80", "MKT-307", "BT-152"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-38", "MKT-112", "MKT-322", "BT-145", "IND-159"]
+            "questions": ["IND-184", "BEH-129"],
+            "mocks": ["behavioral", "technical", "final"]
           }
         ],
         "extra": 1
@@ -3385,32 +3184,38 @@
           {
             "focus": "Core topics",
             "sessions": ["acc-fs-1"],
-            "questions": ["ACC-1", "ACC-72", "ACC-142", "EV-49", "EV-119"]
+            "questions": ["ACC-1", "LBO-95", "IND-31", "ACC-80", "ACC-169"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["VAL-105", "VAL-175", "MA-81", "MA-151", "LBO-108"]
+            "questions": ["EV-106", "VAL-34", "VAL-197", "MA-37", "LBO-9"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-178", "FM-65", "FM-135", "MKT-42", "MKT-182"]
+            "questions": ["MKT-1", "MKT-73", "MKT-149", "MKT-230", "MKT-380"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["MKT-252", "BT-5", "BT-75", "IND-19", "IND-89"]
+            "questions": ["BT-67", "IND-104", "BEH-50", "EV-21", "VAL-115"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["BEH-21", "BEH-91", "ACC-212", "VAL-35", "MA-11"]
+            "questions": ["MA-116", "FM-3", "FM-80", "MKT-307", "BT-152"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-38", "MKT-112", "MKT-322", "BT-145", "IND-159"]
+            "questions": ["IND-184", "BEH-129"],
+            "mocks": ["behavioral", "technical", "final"]
           }
         ]
       },
@@ -3424,32 +3229,38 @@
           {
             "focus": "Core topics",
             "sessions": ["acc-fs-1"],
-            "questions": ["ACC-1", "ACC-72", "ACC-142", "EV-49", "EV-119"]
+            "questions": ["ACC-1", "LBO-95", "IND-31", "ACC-80", "ACC-169"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["VAL-105", "VAL-175", "MA-81", "MA-151", "LBO-108"]
+            "questions": ["EV-106", "VAL-34", "VAL-197", "MA-37", "LBO-9"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-178", "FM-65", "FM-135", "MKT-42", "MKT-182"]
+            "questions": ["MKT-1", "MKT-73", "MKT-149", "MKT-230", "MKT-380"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["MKT-252", "BT-5", "BT-75", "IND-19", "IND-89"]
+            "questions": ["BT-67", "IND-104", "BEH-50", "EV-21", "VAL-115"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["BEH-21", "BEH-91", "ACC-212", "VAL-35", "MA-11"]
+            "questions": ["MA-116", "FM-3", "FM-80", "MKT-307", "BT-152"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-38", "MKT-112", "MKT-322", "BT-145", "IND-159"]
+            "questions": ["IND-184", "BEH-129"],
+            "mocks": ["behavioral", "technical", "final"]
           }
         ]
       },
@@ -3463,32 +3274,38 @@
           {
             "focus": "Core topics",
             "sessions": ["acc-fs-1"],
-            "questions": ["ACC-1", "ACC-72", "ACC-142", "EV-49", "EV-119"]
+            "questions": ["ACC-1", "LBO-95", "IND-31", "ACC-80", "ACC-169"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["VAL-105", "VAL-175", "MA-81", "MA-151", "LBO-108"]
+            "questions": ["EV-106", "VAL-34", "VAL-197", "MA-37", "LBO-9"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-178", "FM-65", "FM-135", "MKT-42", "MKT-182"]
+            "questions": ["MKT-1", "MKT-73", "MKT-149", "MKT-230", "MKT-380"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["MKT-252", "BT-5", "BT-75", "IND-19", "IND-89"]
+            "questions": ["BT-67", "IND-104", "BEH-50", "EV-21", "VAL-115"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["BEH-21", "BEH-91", "ACC-212", "VAL-35", "MA-11"]
+            "questions": ["MA-116", "FM-3", "FM-80", "MKT-307", "BT-152"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-38", "MKT-112", "MKT-322", "BT-145", "IND-159"]
+            "questions": ["IND-184", "BEH-129"],
+            "mocks": ["behavioral", "technical", "final"]
           }
         ]
       },
@@ -3502,32 +3319,38 @@
           {
             "focus": "Core topics",
             "sessions": ["acc-fs-1"],
-            "questions": ["ACC-1", "ACC-72", "ACC-142", "EV-49", "EV-119"]
+            "questions": ["ACC-1", "LBO-95", "IND-31", "ACC-80", "ACC-169"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["VAL-105", "VAL-175", "MA-81", "MA-151", "LBO-108"]
+            "questions": ["EV-106", "VAL-34", "VAL-197", "MA-37", "LBO-9"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-178", "FM-65", "FM-135", "MKT-42", "MKT-182"]
+            "questions": ["MKT-1", "MKT-73", "MKT-149", "MKT-230", "MKT-380"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["MKT-252", "BT-5", "BT-75", "IND-19", "IND-89"]
+            "questions": ["BT-67", "IND-104", "BEH-50", "EV-21", "VAL-115"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["BEH-21", "BEH-91", "ACC-212", "VAL-35", "MA-11"]
+            "questions": ["MA-116", "FM-3", "FM-80", "MKT-307", "BT-152"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-38", "MKT-112", "MKT-322", "BT-145", "IND-159"]
+            "questions": ["IND-184", "BEH-129"],
+            "mocks": ["behavioral", "technical", "final"]
           }
         ]
       },
@@ -3541,32 +3364,38 @@
           {
             "focus": "Core topics",
             "sessions": ["acc-fs-1"],
-            "questions": ["ACC-1", "ACC-72", "ACC-142", "EV-49", "EV-119"]
+            "questions": ["ACC-1", "LBO-95", "IND-31", "ACC-80", "ACC-169"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["VAL-105", "VAL-175", "MA-81", "MA-151", "LBO-108"]
+            "questions": ["EV-106", "VAL-34", "VAL-197", "MA-37", "LBO-9"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-178", "FM-65", "FM-135", "MKT-42", "MKT-182"]
+            "questions": ["MKT-1", "MKT-73", "MKT-149", "MKT-230", "MKT-380"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["MKT-252", "BT-5", "BT-75", "IND-19", "IND-89"]
+            "questions": ["BT-67", "IND-104", "BEH-50", "EV-21", "VAL-115"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["BEH-21", "BEH-91", "ACC-212", "VAL-35", "MA-11"]
+            "questions": ["MA-116", "FM-3", "FM-80", "MKT-307", "BT-152"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-38", "MKT-112", "MKT-322", "BT-145", "IND-159"]
+            "questions": ["IND-184", "BEH-129"],
+            "mocks": ["behavioral", "technical", "final"]
           }
         ]
       },
@@ -3580,27 +3409,32 @@
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["VAL-105", "VAL-175", "MA-81", "MA-151", "LBO-108"]
+            "questions": ["EV-106", "VAL-34", "VAL-197", "MA-37", "LBO-9"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-178", "FM-65", "FM-135", "MKT-42", "MKT-182"]
+            "questions": ["MKT-1", "MKT-73", "MKT-149", "MKT-230", "MKT-380"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["MKT-252", "BT-5", "BT-75", "IND-19", "IND-89"]
+            "questions": ["BT-67", "IND-104", "BEH-50", "EV-21", "VAL-115"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["BEH-21", "BEH-91", "ACC-212", "VAL-35", "MA-11"]
+            "questions": ["MA-116", "FM-3", "FM-80", "MKT-307", "BT-152"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-38", "MKT-112", "MKT-322", "BT-145", "IND-159"]
+            "questions": ["IND-184", "BEH-129"],
+            "mocks": ["behavioral", "technical", "final"]
           }
         ]
       },
@@ -3614,34 +3448,40 @@
           {
             "focus": "Core topics",
             "sessions": ["acc-fs-1"],
-            "questions": ["ACC-1", "ACC-72", "ACC-142", "EV-49", "EV-119"]
+            "questions": ["ACC-1", "LBO-95", "IND-31", "ACC-80", "ACC-169"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["VAL-105", "VAL-175", "MA-81", "MA-151", "LBO-108"]
+            "questions": ["EV-106", "VAL-34", "VAL-197", "MA-37", "LBO-9"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-178", "FM-65", "FM-135", "MKT-42", "MKT-182"]
+            "questions": ["MKT-1", "MKT-73", "MKT-149", "MKT-230", "MKT-380"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["MKT-252", "BT-5", "BT-75", "IND-19", "IND-89"]
+            "questions": ["BT-67", "IND-104", "BEH-50", "EV-21", "VAL-115"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["BEH-21", "BEH-91", "ACC-212", "VAL-35", "MA-11"]
+            "questions": ["MA-116", "FM-3", "FM-80", "MKT-307", "BT-152"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-38", "MKT-112", "MKT-322", "BT-145", "IND-159"]
+            "questions": ["IND-184", "BEH-129"],
+            "mocks": ["behavioral", "technical", "final"]
           },
-          { "focus": "Core topics", "sessions": [], "questions": [] }
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] }
         ]
       },
       "ok": false
@@ -3651,19 +3491,19 @@
       "plan": {
         "summary": "A plan.",
         "weeks": [
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] }
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] }
         ]
       },
       "ok": false
@@ -3676,32 +3516,38 @@
           {
             "focus": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
             "sessions": ["acc-fs-1"],
-            "questions": ["ACC-1", "ACC-72", "ACC-142", "EV-49", "EV-119"]
+            "questions": ["ACC-1", "LBO-95", "IND-31", "ACC-80", "ACC-169"],
+            "mocks": []
           },
           {
             "focus": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
             "sessions": [],
-            "questions": ["VAL-105", "VAL-175", "MA-81", "MA-151", "LBO-108"]
+            "questions": ["EV-106", "VAL-34", "VAL-197", "MA-37", "LBO-9"],
+            "mocks": []
           },
           {
             "focus": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
             "sessions": [],
-            "questions": ["LBO-178", "FM-65", "FM-135", "MKT-42", "MKT-182"]
+            "questions": ["MKT-1", "MKT-73", "MKT-149", "MKT-230", "MKT-380"],
+            "mocks": []
           },
           {
             "focus": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
             "sessions": [],
-            "questions": ["MKT-252", "BT-5", "BT-75", "IND-19", "IND-89"]
+            "questions": ["BT-67", "IND-104", "BEH-50", "EV-21", "VAL-115"],
+            "mocks": []
           },
           {
             "focus": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
             "sessions": [],
-            "questions": ["BEH-21", "BEH-91", "ACC-212", "VAL-35", "MA-11"]
+            "questions": ["MA-116", "FM-3", "FM-80", "MKT-307", "BT-152"],
+            "mocks": []
           },
           {
             "focus": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
             "sessions": [],
-            "questions": ["LBO-38", "MKT-112", "MKT-322", "BT-145", "IND-159"]
+            "questions": ["IND-184", "BEH-129"],
+            "mocks": ["behavioral", "technical", "final"]
           }
         ]
       },
@@ -3715,32 +3561,38 @@
           {
             "focus": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
             "sessions": ["acc-fs-1"],
-            "questions": ["ACC-1", "ACC-72", "ACC-142", "EV-49", "EV-119"]
+            "questions": ["ACC-1", "LBO-95", "IND-31", "ACC-80", "ACC-169"],
+            "mocks": []
           },
           {
             "focus": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
             "sessions": [],
-            "questions": ["VAL-105", "VAL-175", "MA-81", "MA-151", "LBO-108"]
+            "questions": ["EV-106", "VAL-34", "VAL-197", "MA-37", "LBO-9"],
+            "mocks": []
           },
           {
             "focus": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
             "sessions": [],
-            "questions": ["LBO-178", "FM-65", "FM-135", "MKT-42", "MKT-182"]
+            "questions": ["MKT-1", "MKT-73", "MKT-149", "MKT-230", "MKT-380"],
+            "mocks": []
           },
           {
             "focus": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
             "sessions": [],
-            "questions": ["MKT-252", "BT-5", "BT-75", "IND-19", "IND-89"]
+            "questions": ["BT-67", "IND-104", "BEH-50", "EV-21", "VAL-115"],
+            "mocks": []
           },
           {
             "focus": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
             "sessions": [],
-            "questions": ["BEH-21", "BEH-91", "ACC-212", "VAL-35", "MA-11"]
+            "questions": ["MA-116", "FM-3", "FM-80", "MKT-307", "BT-152"],
+            "mocks": []
           },
           {
             "focus": "fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
             "sessions": [],
-            "questions": ["LBO-38", "MKT-112", "MKT-322", "BT-145", "IND-159"]
+            "questions": ["IND-184", "BEH-129"],
+            "mocks": ["behavioral", "technical", "final"]
           }
         ]
       },
@@ -3754,37 +3606,43 @@
           {
             "focus": "Core topics",
             "sessions": ["acc-fs-1"],
-            "questions": ["ACC-1", "ACC-72", "ACC-142", "EV-49", "EV-119"],
+            "questions": ["ACC-1", "LBO-95", "IND-31", "ACC-80", "ACC-169"],
+            "mocks": [],
             "note": ""
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["VAL-105", "VAL-175", "MA-81", "MA-151", "LBO-108"],
+            "questions": ["EV-106", "VAL-34", "VAL-197", "MA-37", "LBO-9"],
+            "mocks": [],
             "note": ""
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-178", "FM-65", "FM-135", "MKT-42", "MKT-182"],
+            "questions": ["MKT-1", "MKT-73", "MKT-149", "MKT-230", "MKT-380"],
+            "mocks": [],
             "note": ""
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["MKT-252", "BT-5", "BT-75", "IND-19", "IND-89"],
+            "questions": ["BT-67", "IND-104", "BEH-50", "EV-21", "VAL-115"],
+            "mocks": [],
             "note": ""
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["BEH-21", "BEH-91", "ACC-212", "VAL-35", "MA-11"],
+            "questions": ["MA-116", "FM-3", "FM-80", "MKT-307", "BT-152"],
+            "mocks": [],
             "note": ""
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-38", "MKT-112", "MKT-322", "BT-145", "IND-159"],
+            "questions": ["IND-184", "BEH-129"],
+            "mocks": ["behavioral", "technical", "final"],
             "note": ""
           }
         ]
@@ -3796,31 +3654,36 @@
       "plan": {
         "summary": "A plan.",
         "weeks": [
-          { "focus": "Core topics", "sessions": [], "questions": [1] },
+          { "focus": "Core topics", "sessions": [], "questions": [1], "mocks": [] },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["VAL-105", "VAL-175", "MA-81", "MA-151", "LBO-108"]
+            "questions": ["EV-106", "VAL-34", "VAL-197", "MA-37", "LBO-9"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-178", "FM-65", "FM-135", "MKT-42", "MKT-182"]
+            "questions": ["MKT-1", "MKT-73", "MKT-149", "MKT-230", "MKT-380"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["MKT-252", "BT-5", "BT-75", "IND-19", "IND-89"]
+            "questions": ["BT-67", "IND-104", "BEH-50", "EV-21", "VAL-115"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["BEH-21", "BEH-91", "ACC-212", "VAL-35", "MA-11"]
+            "questions": ["MA-116", "FM-3", "FM-80", "MKT-307", "BT-152"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-38", "MKT-112", "MKT-322", "BT-145", "IND-159"]
+            "questions": ["IND-184", "BEH-129"],
+            "mocks": ["behavioral", "technical", "final"]
           }
         ]
       },
@@ -3831,31 +3694,36 @@
       "plan": {
         "summary": "A plan.",
         "weeks": [
-          { "focus": "Core topics", "sessions": [], "questions": ["ZZZ-1"] },
+          { "focus": "Core topics", "sessions": [], "questions": ["ZZZ-1"], "mocks": [] },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["VAL-105", "VAL-175", "MA-81", "MA-151", "LBO-108"]
+            "questions": ["EV-106", "VAL-34", "VAL-197", "MA-37", "LBO-9"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-178", "FM-65", "FM-135", "MKT-42", "MKT-182"]
+            "questions": ["MKT-1", "MKT-73", "MKT-149", "MKT-230", "MKT-380"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["MKT-252", "BT-5", "BT-75", "IND-19", "IND-89"]
+            "questions": ["BT-67", "IND-104", "BEH-50", "EV-21", "VAL-115"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["BEH-21", "BEH-91", "ACC-212", "VAL-35", "MA-11"]
+            "questions": ["MA-116", "FM-3", "FM-80", "MKT-307", "BT-152"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-38", "MKT-112", "MKT-322", "BT-145", "IND-159"]
+            "questions": ["IND-184", "BEH-129"],
+            "mocks": ["behavioral", "technical", "final"]
           }
         ]
       },
@@ -3866,31 +3734,36 @@
       "plan": {
         "summary": "A plan.",
         "weeks": [
-          { "focus": "Core topics", "sessions": [], "questions": ["acc-fs-1"] },
+          { "focus": "Core topics", "sessions": [], "questions": ["acc-fs-1"], "mocks": [] },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["VAL-105", "VAL-175", "MA-81", "MA-151", "LBO-108"]
+            "questions": ["EV-106", "VAL-34", "VAL-197", "MA-37", "LBO-9"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-178", "FM-65", "FM-135", "MKT-42", "MKT-182"]
+            "questions": ["MKT-1", "MKT-73", "MKT-149", "MKT-230", "MKT-380"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["MKT-252", "BT-5", "BT-75", "IND-19", "IND-89"]
+            "questions": ["BT-67", "IND-104", "BEH-50", "EV-21", "VAL-115"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["BEH-21", "BEH-91", "ACC-212", "VAL-35", "MA-11"]
+            "questions": ["MA-116", "FM-3", "FM-80", "MKT-307", "BT-152"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-38", "MKT-112", "MKT-322", "BT-145", "IND-159"]
+            "questions": ["IND-184", "BEH-129"],
+            "mocks": ["behavioral", "technical", "final"]
           }
         ]
       },
@@ -3901,31 +3774,36 @@
       "plan": {
         "summary": "A plan.",
         "weeks": [
-          { "focus": "Core topics", "sessions": ["ACC-1"], "questions": [] },
+          { "focus": "Core topics", "sessions": ["ACC-1"], "questions": [], "mocks": [] },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["VAL-105", "VAL-175", "MA-81", "MA-151", "LBO-108"]
+            "questions": ["EV-106", "VAL-34", "VAL-197", "MA-37", "LBO-9"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-178", "FM-65", "FM-135", "MKT-42", "MKT-182"]
+            "questions": ["MKT-1", "MKT-73", "MKT-149", "MKT-230", "MKT-380"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["MKT-252", "BT-5", "BT-75", "IND-19", "IND-89"]
+            "questions": ["BT-67", "IND-104", "BEH-50", "EV-21", "VAL-115"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["BEH-21", "BEH-91", "ACC-212", "VAL-35", "MA-11"]
+            "questions": ["MA-116", "FM-3", "FM-80", "MKT-307", "BT-152"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-38", "MKT-112", "MKT-322", "BT-145", "IND-159"]
+            "questions": ["IND-184", "BEH-129"],
+            "mocks": ["behavioral", "technical", "final"]
           }
         ]
       },
@@ -3936,31 +3814,36 @@
       "plan": {
         "summary": "A plan.",
         "weeks": [
-          { "focus": "Core topics", "sessions": [], "questions": ["ACC-1", "ACC-1"] },
+          { "focus": "Core topics", "sessions": [], "questions": ["ACC-1", "ACC-1"], "mocks": [] },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["VAL-105", "VAL-175", "MA-81", "MA-151", "LBO-108"]
+            "questions": ["EV-106", "VAL-34", "VAL-197", "MA-37", "LBO-9"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-178", "FM-65", "FM-135", "MKT-42", "MKT-182"]
+            "questions": ["MKT-1", "MKT-73", "MKT-149", "MKT-230", "MKT-380"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["MKT-252", "BT-5", "BT-75", "IND-19", "IND-89"]
+            "questions": ["BT-67", "IND-104", "BEH-50", "EV-21", "VAL-115"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["BEH-21", "BEH-91", "ACC-212", "VAL-35", "MA-11"]
+            "questions": ["MA-116", "FM-3", "FM-80", "MKT-307", "BT-152"],
+            "mocks": []
           },
           {
             "focus": "Core topics",
             "sessions": [],
-            "questions": ["LBO-38", "MKT-112", "MKT-322", "BT-145", "IND-159"]
+            "questions": ["IND-184", "BEH-129"],
+            "mocks": ["behavioral", "technical", "final"]
           }
         ]
       },
@@ -3971,18 +3854,18 @@
       "plan": {
         "summary": "A plan.",
         "weeks": [
-          { "focus": "Core topics", "sessions": [], "questions": ["ACC-1"] },
-          { "focus": "Core topics", "sessions": [], "questions": ["ACC-1"] },
-          { "focus": "Core topics", "sessions": [], "questions": ["ACC-1"] },
-          { "focus": "Core topics", "sessions": [], "questions": ["ACC-1"] },
-          { "focus": "Core topics", "sessions": [], "questions": ["ACC-1"] },
-          { "focus": "Core topics", "sessions": [], "questions": ["ACC-1"] }
+          { "focus": "Core topics", "sessions": [], "questions": ["ACC-1"], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": ["ACC-1"], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": ["ACC-1"], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": ["ACC-1"], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": ["ACC-1"], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": ["ACC-1"], "mocks": [] }
         ]
       },
       "ok": false
     },
     {
-      "name": "11 in a week",
+      "name": "goal plus one in a week",
       "plan": {
         "summary": "A plan.",
         "weeks": [
@@ -3991,29 +3874,28 @@
             "sessions": [],
             "questions": [
               "ACC-1",
-              "ACC-72",
-              "ACC-142",
-              "EV-49",
-              "EV-119",
-              "VAL-105",
-              "VAL-175",
-              "MA-81",
-              "MA-151",
-              "LBO-108",
-              "LBO-178"
-            ]
+              "LBO-95",
+              "IND-31",
+              "ACC-80",
+              "ACC-169",
+              "EV-106",
+              "VAL-34",
+              "VAL-197",
+              "MA-37"
+            ],
+            "mocks": []
           },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] }
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] }
         ]
       },
       "ok": false
     },
     {
-      "name": "10 in a week",
+      "name": "goal less 2 in a week",
       "plan": {
         "summary": "A plan.",
         "weeks": [
@@ -4022,37 +3904,56 @@
             "sessions": [],
             "questions": [
               "ACC-1",
-              "ACC-72",
-              "ACC-142",
-              "EV-49",
-              "EV-119",
-              "VAL-105",
-              "VAL-175",
-              "MA-81",
-              "MA-151",
-              "LBO-108"
-            ]
+              "LBO-95",
+              "IND-31",
+              "ACC-80",
+              "ACC-169",
+              "EV-106",
+              "VAL-34",
+              "VAL-197"
+            ],
+            "mocks": []
           },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] }
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] }
         ]
       },
       "ok": true
     },
     {
-      "name": "usually first",
+      "name": "three sessions in a week",
       "plan": {
         "summary": "A plan.",
         "weeks": [
-          { "focus": "Core topics", "sessions": [], "questions": ["ACC-212"] },
-          { "focus": "Core topics", "sessions": [], "questions": ["ACC-1"] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] }
+          {
+            "focus": "Core topics",
+            "sessions": ["acc-fs-1", "acc-adv-2", "val-cft-1"],
+            "questions": [],
+            "mocks": []
+          },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] }
+        ]
+      },
+      "ok": false
+    },
+    {
+      "name": "depth first",
+      "plan": {
+        "summary": "A plan.",
+        "weeks": [
+          { "focus": "Core topics", "sessions": [], "questions": ["EV-21"], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": ["ACC-80"], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] }
         ]
       },
       "ok": false
@@ -4062,12 +3963,152 @@
       "plan": {
         "summary": "A plan.",
         "weeks": [
-          { "focus": "Core topics", "sessions": [], "questions": ["ACC-212", "ACC-1"] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] }
+          { "focus": "Core topics", "sessions": [], "questions": ["EV-21", "ACC-80"], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "story in week 2",
+      "plan": {
+        "summary": "A plan.",
+        "weeks": [
+          { "focus": "Core topics", "sessions": [], "questions": ["ACC-80"], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": ["LBO-95"], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] }
+        ]
+      },
+      "ok": true
+    },
+    {
+      "name": "story in week 3",
+      "plan": {
+        "summary": "A plan.",
+        "weeks": [
+          { "focus": "Core topics", "sessions": [], "questions": ["ACC-80"], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": ["LBO-95"], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] }
+        ]
+      },
+      "ok": false
+    },
+    {
+      "name": "mocks missing",
+      "plan": {
+        "summary": "A plan.",
+        "weeks": [
+          {
+            "focus": "Core topics",
+            "sessions": ["acc-fs-1"],
+            "questions": ["ACC-1", "LBO-95", "IND-31", "ACC-80", "ACC-169"]
+          },
+          {
+            "focus": "Core topics",
+            "sessions": [],
+            "questions": ["EV-106", "VAL-34", "VAL-197", "MA-37", "LBO-9"]
+          },
+          {
+            "focus": "Core topics",
+            "sessions": [],
+            "questions": ["MKT-1", "MKT-73", "MKT-149", "MKT-230", "MKT-380"]
+          },
+          {
+            "focus": "Core topics",
+            "sessions": [],
+            "questions": ["BT-67", "IND-104", "BEH-50", "EV-21", "VAL-115"]
+          },
+          {
+            "focus": "Core topics",
+            "sessions": [],
+            "questions": ["MA-116", "FM-3", "FM-80", "MKT-307", "BT-152"]
+          },
+          { "focus": "Core topics", "sessions": [], "questions": ["IND-184", "BEH-129"] }
+        ]
+      },
+      "ok": false
+    },
+    {
+      "name": "unknown mock",
+      "plan": {
+        "summary": "A plan.",
+        "weeks": [
+          { "focus": "x", "sessions": [], "questions": [], "mocks": ["oral"] },
+          { "focus": "x", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "x", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "x", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "x", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "x", "sessions": [], "questions": [], "mocks": [] }
+        ]
+      },
+      "ok": false
+    },
+    {
+      "name": "duplicate mock",
+      "plan": {
+        "summary": "A plan.",
+        "weeks": [
+          { "focus": "x", "sessions": [], "questions": [], "mocks": ["technical"] },
+          { "focus": "x", "sessions": [], "questions": [], "mocks": ["technical"] },
+          { "focus": "x", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "x", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "x", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "x", "sessions": [], "questions": [], "mocks": [] }
+        ]
+      },
+      "ok": false
+    },
+    {
+      "name": "final before the last week",
+      "plan": {
+        "summary": "A plan.",
+        "weeks": [
+          { "focus": "x", "sessions": [], "questions": [], "mocks": ["final"] },
+          { "focus": "x", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "x", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "x", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "x", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "x", "sessions": [], "questions": [], "mocks": [] }
+        ]
+      },
+      "ok": false
+    },
+    {
+      "name": "technical mock before the last core question",
+      "plan": {
+        "summary": "A plan.",
+        "weeks": [
+          { "focus": "x", "sessions": [], "questions": ["ACC-80"], "mocks": ["technical"] },
+          { "focus": "x", "sessions": [], "questions": ["ACC-169"], "mocks": [] },
+          { "focus": "x", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "x", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "x", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "x", "sessions": [], "questions": [], "mocks": [] }
+        ]
+      },
+      "ok": false
+    },
+    {
+      "name": "mock only",
+      "plan": {
+        "summary": "A plan.",
+        "weeks": [
+          { "focus": "x", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "x", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "x", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "x", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "x", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "x", "sessions": [], "questions": [], "mocks": ["final"] }
         ]
       },
       "ok": true
@@ -4077,12 +4118,12 @@
       "plan": {
         "summary": "A plan.",
         "weeks": [
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] }
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] }
         ]
       },
       "ok": false
@@ -4092,12 +4133,12 @@
       "plan": {
         "summary": "A plan.",
         "weeks": [
-          { "focus": "Core topics", "sessions": ["acc-adv-2"], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] }
+          { "focus": "Core topics", "sessions": ["acc-adv-2"], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] }
         ]
       },
       "ok": true
@@ -4109,7 +4150,7 @@
       "interviewDate": "2026-10-15",
       "plan": {
         "summary": "A plan.",
-        "weeks": [{ "focus": "Core topics", "sessions": [], "questions": ["ACC-1"] }]
+        "weeks": [{ "focus": "Core topics", "sessions": [], "questions": ["ACC-80"], "mocks": [] }]
       },
       "ok": true
     },
@@ -4119,18 +4160,18 @@
       "plan": {
         "summary": "A plan.",
         "weeks": [
-          { "focus": "Core topics", "sessions": [], "questions": ["ACC-1"] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] },
-          { "focus": "Core topics", "sessions": [], "questions": [] }
+          { "focus": "Core topics", "sessions": [], "questions": ["ACC-80"], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] },
+          { "focus": "Core topics", "sessions": [], "questions": [], "mocks": [] }
         ]
       },
       "ok": true

@@ -22,6 +22,8 @@
             "maxItems": 200,
             "items": { "type": "string" }
           },
+          "delivery": { "type": "string", "enum": ["pass", "fail"] },
+          "delivery_note": { "type": "string" },
           "reply": { "type": "string" }
         },
         "required": ["fell_into_trap", "missed", "notes", "quality", "reply", "results", "takeaway"]
@@ -36,6 +38,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -53,6 +57,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" },
               "extra": { "value": 1 }
             }
@@ -67,6 +73,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -81,6 +89,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -95,6 +105,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -109,6 +121,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -123,6 +137,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -137,6 +153,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -150,6 +168,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -164,6 +184,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -178,6 +200,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -192,6 +216,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -206,6 +232,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -220,6 +248,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -233,6 +263,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -247,6 +279,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -261,6 +295,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -275,6 +311,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -289,6 +327,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -303,6 +343,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -316,6 +358,8 @@
               "notes": { "list": [{ "value": "text" }, { "value": "text" }] },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -330,6 +374,8 @@
               "fell_into_trap": { "value": null },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -344,6 +390,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -358,6 +406,8 @@
               "fell_into_trap": { "value": 0 },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -372,6 +422,8 @@
               "fell_into_trap": { "value": "false" },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -386,6 +438,8 @@
               "fell_into_trap": { "value": null },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -399,6 +453,8 @@
               "notes": { "list": [{ "value": "text" }, { "value": "text" }] },
               "fell_into_trap": { "value": false },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -413,6 +469,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": null },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -427,6 +485,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": 1 },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -441,6 +501,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": null },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -455,6 +517,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": true },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -469,6 +533,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -482,6 +548,8 @@
               "notes": { "list": [{ "value": "text" }, { "value": "text" }] },
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -496,6 +564,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "value": null },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -510,6 +580,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "object": {} },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -524,6 +596,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "value": "x" },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -538,6 +612,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "repeat": { "value": "text" }, "count": 200 },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -552,6 +628,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "repeat": { "value": "text" }, "count": 201 },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -565,7 +643,25 @@
               "notes": { "list": [{ "value": "text" }, { "value": "text" }] },
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
-              "missed": { "list": [{ "value": "text" }] }
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery_note": { "value": "text" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": true
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [{ "value": "hit" }, { "value": "hit" }] },
+              "notes": { "list": [{ "value": "text" }, { "value": "text" }] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": null },
+              "delivery_note": { "value": "text" },
+              "reply": { "value": "text" }
             }
           },
           "ok": false
@@ -579,6 +675,182 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": 1 },
+              "delivery_note": { "value": "text" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [{ "value": "hit" }, { "value": "hit" }] },
+              "notes": { "list": [{ "value": "text" }, { "value": "text" }] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": null },
+              "delivery_note": { "value": "text" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [{ "value": "hit" }, { "value": "hit" }] },
+              "notes": { "list": [{ "value": "text" }, { "value": "text" }] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": true },
+              "delivery_note": { "value": "text" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [{ "value": "hit" }, { "value": "hit" }] },
+              "notes": { "list": [{ "value": "text" }, { "value": "text" }] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "not-a-choice" },
+              "delivery_note": { "value": "text" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [{ "value": "hit" }, { "value": "hit" }] },
+              "notes": { "list": [{ "value": "text" }, { "value": "text" }] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": true
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [{ "value": "hit" }, { "value": "hit" }] },
+              "notes": { "list": [{ "value": "text" }, { "value": "text" }] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": null },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [{ "value": "hit" }, { "value": "hit" }] },
+              "notes": { "list": [{ "value": "text" }, { "value": "text" }] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": 1 },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [{ "value": "hit" }, { "value": "hit" }] },
+              "notes": { "list": [{ "value": "text" }, { "value": "text" }] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": null },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [{ "value": "hit" }, { "value": "hit" }] },
+              "notes": { "list": [{ "value": "text" }, { "value": "text" }] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": true },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [{ "value": "hit" }, { "value": "hit" }] },
+              "notes": { "list": [{ "value": "text" }, { "value": "text" }] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": true
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [{ "value": "hit" }, { "value": "hit" }] },
+              "notes": { "list": [{ "value": "text" }, { "value": "text" }] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [{ "value": "hit" }, { "value": "hit" }] },
+              "notes": { "list": [{ "value": "text" }, { "value": "text" }] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": null }
             }
           },
@@ -593,6 +865,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": 1 }
             }
           },
@@ -607,6 +881,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": null }
             }
           },
@@ -621,6 +897,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": true }
             }
           },
@@ -635,6 +913,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "" }
             }
           },
@@ -667,6 +947,8 @@
             "maxItems": 200,
             "items": { "type": "string" }
           },
+          "delivery": { "type": "string", "enum": ["pass", "fail"] },
+          "delivery_note": { "type": "string" },
           "reply": { "type": "string" }
         },
         "required": ["fell_into_trap", "missed", "notes", "quality", "reply", "results", "takeaway"]
@@ -681,6 +963,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -698,6 +982,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" },
               "extra": { "value": 1 }
             }
@@ -712,6 +998,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -726,6 +1014,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -740,6 +1030,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -754,6 +1046,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -768,6 +1062,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -782,6 +1078,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -795,6 +1093,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -809,6 +1109,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -823,6 +1125,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -837,6 +1141,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -851,6 +1157,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -872,6 +1180,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -885,6 +1195,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -899,6 +1211,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -913,6 +1227,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -927,6 +1243,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -941,6 +1259,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -962,6 +1282,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -975,6 +1297,8 @@
               "notes": { "list": [{ "value": "text" }, { "value": "text" }, { "value": "text" }] },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -989,6 +1313,8 @@
               "fell_into_trap": { "value": null },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1003,6 +1329,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1017,6 +1345,8 @@
               "fell_into_trap": { "value": 0 },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1031,6 +1361,8 @@
               "fell_into_trap": { "value": "false" },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1045,6 +1377,8 @@
               "fell_into_trap": { "value": null },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1058,6 +1392,8 @@
               "notes": { "list": [{ "value": "text" }, { "value": "text" }, { "value": "text" }] },
               "fell_into_trap": { "value": false },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1072,6 +1408,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": null },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1086,6 +1424,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": 1 },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1100,6 +1440,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": null },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1114,6 +1456,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": true },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1128,6 +1472,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1141,6 +1487,8 @@
               "notes": { "list": [{ "value": "text" }, { "value": "text" }, { "value": "text" }] },
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1155,6 +1503,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "value": null },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1169,6 +1519,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "object": {} },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1183,6 +1535,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "value": "x" },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1197,6 +1551,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "repeat": { "value": "text" }, "count": 200 },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1211,6 +1567,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "repeat": { "value": "text" }, "count": 201 },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1224,7 +1582,25 @@
               "notes": { "list": [{ "value": "text" }, { "value": "text" }, { "value": "text" }] },
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
-              "missed": { "list": [{ "value": "text" }] }
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery_note": { "value": "text" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": true
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [{ "value": "hit" }, { "value": "hit" }, { "value": "hit" }] },
+              "notes": { "list": [{ "value": "text" }, { "value": "text" }, { "value": "text" }] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": null },
+              "delivery_note": { "value": "text" },
+              "reply": { "value": "text" }
             }
           },
           "ok": false
@@ -1238,6 +1614,182 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": 1 },
+              "delivery_note": { "value": "text" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [{ "value": "hit" }, { "value": "hit" }, { "value": "hit" }] },
+              "notes": { "list": [{ "value": "text" }, { "value": "text" }, { "value": "text" }] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": null },
+              "delivery_note": { "value": "text" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [{ "value": "hit" }, { "value": "hit" }, { "value": "hit" }] },
+              "notes": { "list": [{ "value": "text" }, { "value": "text" }, { "value": "text" }] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": true },
+              "delivery_note": { "value": "text" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [{ "value": "hit" }, { "value": "hit" }, { "value": "hit" }] },
+              "notes": { "list": [{ "value": "text" }, { "value": "text" }, { "value": "text" }] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "not-a-choice" },
+              "delivery_note": { "value": "text" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [{ "value": "hit" }, { "value": "hit" }, { "value": "hit" }] },
+              "notes": { "list": [{ "value": "text" }, { "value": "text" }, { "value": "text" }] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": true
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [{ "value": "hit" }, { "value": "hit" }, { "value": "hit" }] },
+              "notes": { "list": [{ "value": "text" }, { "value": "text" }, { "value": "text" }] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": null },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [{ "value": "hit" }, { "value": "hit" }, { "value": "hit" }] },
+              "notes": { "list": [{ "value": "text" }, { "value": "text" }, { "value": "text" }] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": 1 },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [{ "value": "hit" }, { "value": "hit" }, { "value": "hit" }] },
+              "notes": { "list": [{ "value": "text" }, { "value": "text" }, { "value": "text" }] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": null },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [{ "value": "hit" }, { "value": "hit" }, { "value": "hit" }] },
+              "notes": { "list": [{ "value": "text" }, { "value": "text" }, { "value": "text" }] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": true },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [{ "value": "hit" }, { "value": "hit" }, { "value": "hit" }] },
+              "notes": { "list": [{ "value": "text" }, { "value": "text" }, { "value": "text" }] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": true
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [{ "value": "hit" }, { "value": "hit" }, { "value": "hit" }] },
+              "notes": { "list": [{ "value": "text" }, { "value": "text" }, { "value": "text" }] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [{ "value": "hit" }, { "value": "hit" }, { "value": "hit" }] },
+              "notes": { "list": [{ "value": "text" }, { "value": "text" }, { "value": "text" }] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": null }
             }
           },
@@ -1252,6 +1804,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": 1 }
             }
           },
@@ -1266,6 +1820,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": null }
             }
           },
@@ -1280,6 +1836,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": true }
             }
           },
@@ -1294,6 +1852,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "" }
             }
           },
@@ -1323,6 +1883,8 @@
             "maxItems": 200,
             "items": { "type": "string" }
           },
+          "delivery": { "type": "string", "enum": ["pass", "fail"] },
+          "delivery_note": { "type": "string" },
           "reply": { "type": "string" }
         },
         "required": ["fell_into_trap", "missed", "notes", "quality", "reply", "results", "takeaway"]
@@ -1337,6 +1899,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1354,6 +1918,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" },
               "extra": { "value": 1 }
             }
@@ -1368,6 +1934,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1382,6 +1950,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1396,6 +1966,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1410,6 +1982,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1424,6 +1998,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1438,6 +2014,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1451,6 +2029,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1465,6 +2045,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1479,6 +2061,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1493,6 +2077,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1507,6 +2093,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1521,6 +2109,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1534,6 +2124,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1548,6 +2140,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1562,6 +2156,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1576,6 +2172,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1590,6 +2188,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1604,6 +2204,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1617,6 +2219,8 @@
               "notes": { "list": [] },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1631,6 +2235,8 @@
               "fell_into_trap": { "value": null },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1645,6 +2251,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1659,6 +2267,8 @@
               "fell_into_trap": { "value": 0 },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1673,6 +2283,8 @@
               "fell_into_trap": { "value": "false" },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1687,6 +2299,8 @@
               "fell_into_trap": { "value": null },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1700,6 +2314,8 @@
               "notes": { "list": [] },
               "fell_into_trap": { "value": false },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1714,6 +2330,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": null },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1728,6 +2346,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": 1 },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1742,6 +2362,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": null },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1756,6 +2378,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": true },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1770,6 +2394,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1783,6 +2409,8 @@
               "notes": { "list": [] },
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1797,6 +2425,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "value": null },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1811,6 +2441,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "object": {} },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1825,6 +2457,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "value": "x" },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1839,6 +2473,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "repeat": { "value": "text" }, "count": 200 },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1853,6 +2489,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "repeat": { "value": "text" }, "count": 201 },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -1866,7 +2504,25 @@
               "notes": { "list": [] },
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
-              "missed": { "list": [{ "value": "text" }] }
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery_note": { "value": "text" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": true
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [] },
+              "notes": { "list": [] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": null },
+              "delivery_note": { "value": "text" },
+              "reply": { "value": "text" }
             }
           },
           "ok": false
@@ -1880,6 +2536,182 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": 1 },
+              "delivery_note": { "value": "text" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [] },
+              "notes": { "list": [] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": null },
+              "delivery_note": { "value": "text" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [] },
+              "notes": { "list": [] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": true },
+              "delivery_note": { "value": "text" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [] },
+              "notes": { "list": [] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "not-a-choice" },
+              "delivery_note": { "value": "text" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [] },
+              "notes": { "list": [] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": true
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [] },
+              "notes": { "list": [] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": null },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [] },
+              "notes": { "list": [] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": 1 },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [] },
+              "notes": { "list": [] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": null },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [] },
+              "notes": { "list": [] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": true },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [] },
+              "notes": { "list": [] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": true
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [] },
+              "notes": { "list": [] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "quality": { "value": "strong" },
+              "results": { "list": [] },
+              "notes": { "list": [] },
+              "fell_into_trap": { "value": false },
+              "takeaway": { "value": "text" },
+              "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": null }
             }
           },
@@ -1894,6 +2726,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": 1 }
             }
           },
@@ -1908,6 +2742,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": null }
             }
           },
@@ -1922,6 +2758,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": true }
             }
           },
@@ -1936,6 +2774,8 @@
               "fell_into_trap": { "value": false },
               "takeaway": { "value": "text" },
               "missed": { "list": [{ "value": "text" }] },
+              "delivery": { "value": "pass" },
+              "delivery_note": { "value": "text" },
               "reply": { "value": "" }
             }
           },
@@ -3354,6 +4194,7 @@
             "items": { "type": "string", "enum": ["hit", "partial", "missed"] }
           },
           "takeaway": { "type": "string" },
+          "delivery": { "type": "string", "enum": ["pass", "fail"] },
           "follow_up": { "type": "string" },
           "reply": { "type": "string" }
         },
@@ -3372,6 +4213,7 @@
                 ]
               },
               "takeaway": { "value": "text" },
+              "delivery": { "value": "pass" },
               "follow_up": { "value": "text" },
               "reply": { "value": "text" }
             }
@@ -3393,6 +4235,7 @@
                 ]
               },
               "takeaway": { "value": "text" },
+              "delivery": { "value": "pass" },
               "follow_up": { "value": "text" },
               "reply": { "value": "text" },
               "extra": { "value": 1 }
@@ -3404,6 +4247,7 @@
           "value": {
             "object": {
               "takeaway": { "value": "text" },
+              "delivery": { "value": "pass" },
               "follow_up": { "value": "text" },
               "reply": { "value": "text" }
             }
@@ -3415,6 +4259,7 @@
             "object": {
               "results": { "value": null },
               "takeaway": { "value": "text" },
+              "delivery": { "value": "pass" },
               "follow_up": { "value": "text" },
               "reply": { "value": "text" }
             }
@@ -3426,6 +4271,7 @@
             "object": {
               "results": { "object": {} },
               "takeaway": { "value": "text" },
+              "delivery": { "value": "pass" },
               "follow_up": { "value": "text" },
               "reply": { "value": "text" }
             }
@@ -3437,6 +4283,7 @@
             "object": {
               "results": { "value": "x" },
               "takeaway": { "value": "text" },
+              "delivery": { "value": "pass" },
               "follow_up": { "value": "text" },
               "reply": { "value": "text" }
             }
@@ -3455,6 +4302,7 @@
                 ]
               },
               "takeaway": { "value": "text" },
+              "delivery": { "value": "pass" },
               "follow_up": { "value": "text" },
               "reply": { "value": "text" }
             }
@@ -3474,6 +4322,7 @@
                 ]
               },
               "takeaway": { "value": "text" },
+              "delivery": { "value": "pass" },
               "follow_up": { "value": "text" },
               "reply": { "value": "text" }
             }
@@ -3491,6 +4340,7 @@
                   { "value": "hit" }
                 ]
               },
+              "delivery": { "value": "pass" },
               "follow_up": { "value": "text" },
               "reply": { "value": "text" }
             }
@@ -3509,6 +4359,7 @@
                 ]
               },
               "takeaway": { "value": null },
+              "delivery": { "value": "pass" },
               "follow_up": { "value": "text" },
               "reply": { "value": "text" }
             }
@@ -3527,6 +4378,7 @@
                 ]
               },
               "takeaway": { "value": 1 },
+              "delivery": { "value": "pass" },
               "follow_up": { "value": "text" },
               "reply": { "value": "text" }
             }
@@ -3545,6 +4397,7 @@
                 ]
               },
               "takeaway": { "value": null },
+              "delivery": { "value": "pass" },
               "follow_up": { "value": "text" },
               "reply": { "value": "text" }
             }
@@ -3563,6 +4416,7 @@
                 ]
               },
               "takeaway": { "value": true },
+              "delivery": { "value": "pass" },
               "follow_up": { "value": "text" },
               "reply": { "value": "text" }
             }
@@ -3581,6 +4435,7 @@
                 ]
               },
               "takeaway": { "value": "" },
+              "delivery": { "value": "pass" },
               "follow_up": { "value": "text" },
               "reply": { "value": "text" }
             }
@@ -3599,6 +4454,26 @@
                 ]
               },
               "takeaway": { "value": "text" },
+              "follow_up": { "value": "text" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": true
+        },
+        {
+          "value": {
+            "object": {
+              "results": {
+                "list": [
+                  { "value": "hit" },
+                  { "value": "hit" },
+                  { "value": "hit" },
+                  { "value": "hit" }
+                ]
+              },
+              "takeaway": { "value": "text" },
+              "delivery": { "value": null },
+              "follow_up": { "value": "text" },
               "reply": { "value": "text" }
             }
           },
@@ -3616,6 +4491,101 @@
                 ]
               },
               "takeaway": { "value": "text" },
+              "delivery": { "value": 1 },
+              "follow_up": { "value": "text" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "results": {
+                "list": [
+                  { "value": "hit" },
+                  { "value": "hit" },
+                  { "value": "hit" },
+                  { "value": "hit" }
+                ]
+              },
+              "takeaway": { "value": "text" },
+              "delivery": { "value": null },
+              "follow_up": { "value": "text" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "results": {
+                "list": [
+                  { "value": "hit" },
+                  { "value": "hit" },
+                  { "value": "hit" },
+                  { "value": "hit" }
+                ]
+              },
+              "takeaway": { "value": "text" },
+              "delivery": { "value": true },
+              "follow_up": { "value": "text" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "results": {
+                "list": [
+                  { "value": "hit" },
+                  { "value": "hit" },
+                  { "value": "hit" },
+                  { "value": "hit" }
+                ]
+              },
+              "takeaway": { "value": "text" },
+              "delivery": { "value": "not-a-choice" },
+              "follow_up": { "value": "text" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "results": {
+                "list": [
+                  { "value": "hit" },
+                  { "value": "hit" },
+                  { "value": "hit" },
+                  { "value": "hit" }
+                ]
+              },
+              "takeaway": { "value": "text" },
+              "delivery": { "value": "pass" },
+              "reply": { "value": "text" }
+            }
+          },
+          "ok": false
+        },
+        {
+          "value": {
+            "object": {
+              "results": {
+                "list": [
+                  { "value": "hit" },
+                  { "value": "hit" },
+                  { "value": "hit" },
+                  { "value": "hit" }
+                ]
+              },
+              "takeaway": { "value": "text" },
+              "delivery": { "value": "pass" },
               "follow_up": { "value": null },
               "reply": { "value": "text" }
             }
@@ -3634,6 +4604,7 @@
                 ]
               },
               "takeaway": { "value": "text" },
+              "delivery": { "value": "pass" },
               "follow_up": { "value": 1 },
               "reply": { "value": "text" }
             }
@@ -3652,6 +4623,7 @@
                 ]
               },
               "takeaway": { "value": "text" },
+              "delivery": { "value": "pass" },
               "follow_up": { "value": null },
               "reply": { "value": "text" }
             }
@@ -3670,6 +4642,7 @@
                 ]
               },
               "takeaway": { "value": "text" },
+              "delivery": { "value": "pass" },
               "follow_up": { "value": true },
               "reply": { "value": "text" }
             }
@@ -3688,6 +4661,7 @@
                 ]
               },
               "takeaway": { "value": "text" },
+              "delivery": { "value": "pass" },
               "follow_up": { "value": "" },
               "reply": { "value": "text" }
             }
@@ -3706,6 +4680,7 @@
                 ]
               },
               "takeaway": { "value": "text" },
+              "delivery": { "value": "pass" },
               "follow_up": { "value": "text" }
             }
           },
@@ -3723,6 +4698,7 @@
                 ]
               },
               "takeaway": { "value": "text" },
+              "delivery": { "value": "pass" },
               "follow_up": { "value": "text" },
               "reply": { "value": null }
             }
@@ -3741,6 +4717,7 @@
                 ]
               },
               "takeaway": { "value": "text" },
+              "delivery": { "value": "pass" },
               "follow_up": { "value": "text" },
               "reply": { "value": 1 }
             }
@@ -3759,6 +4736,7 @@
                 ]
               },
               "takeaway": { "value": "text" },
+              "delivery": { "value": "pass" },
               "follow_up": { "value": "text" },
               "reply": { "value": null }
             }
@@ -3777,6 +4755,7 @@
                 ]
               },
               "takeaway": { "value": "text" },
+              "delivery": { "value": "pass" },
               "follow_up": { "value": "text" },
               "reply": { "value": true }
             }
@@ -3795,6 +4774,7 @@
                 ]
               },
               "takeaway": { "value": "text" },
+              "delivery": { "value": "pass" },
               "follow_up": { "value": "text" },
               "reply": { "value": "" }
             }

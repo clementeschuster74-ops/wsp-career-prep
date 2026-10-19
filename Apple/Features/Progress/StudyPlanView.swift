@@ -560,7 +560,7 @@ private struct PlanRow: View {
         if item.done {
             Image(icon: "lucide.check")
                 .font(.system(size: 10, weight: .bold))
-                .foregroundStyle(.meter)
+                .foregroundStyle(.progress)
                 .frame(width: 14, height: 14)
         } else {
             // The web's box, not a glyph (StudyPlan.tsx:247-250).

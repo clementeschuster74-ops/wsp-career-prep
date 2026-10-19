@@ -18,6 +18,9 @@ const out = (name: string, data: unknown) =>
 type Request = Parameters<typeof aiSession>[0]
 
 test('sessionAI goldens', async () => {
+  // Every AI body carries the student model (lib/withLearner), which is dated: fix the day.
+  vi.useFakeTimers({ toFake: ['Date'] })
+  vi.setSystemTime(Date.UTC(2026, 9, 15, 12))
   const lessons = Object.values(CURRICULA)
     .flatMap((sections) => sections.flatMap((s) => s.lessons.map((l) => l.id)))
     .filter((id) => syllabusFor(id).length > 0)

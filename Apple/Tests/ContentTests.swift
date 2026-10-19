@@ -2,7 +2,7 @@ import Foundation
 import Testing
 @testable import WSPPrep
 
-/// The bundled bank is the locked source: 2,104 questions, the same IDs and numbers, the same
+/// The bundled bank is the locked source: the same questions, IDs and numbers, the same
 /// ratings for every role (src/data/questionData.test.ts).
 struct ContentTests {
     static let data = URL(filePath: #filePath).deletingLastPathComponent().appending(path: "../../src/data").standardized
@@ -26,8 +26,8 @@ struct ContentTests {
             let ids = Dictionary(uniqueKeysWithValues: xs.map { ($0.number, $0.id) })
             return reviewed[section].map { $0.map { SourceQuestion(id: ids[$0.number] ?? $0.id, number: $0.number) } } ?? xs
         }
-        #expect(content.all.count == 2104)
-        #expect(Set(content.all.map(\.id)).count == 2104)
+        #expect(content.all.count == source.count)
+        #expect(Set(content.all.map(\.id)).count == source.count)
         #expect(Set(content.all.map { "\($0.id) \($0.number)" }) == Set(source.map { "\($0.id) \($0.number)" }))
 
         let ratings = try Self.read([String: Rated].self, "askTiers").values.reduce(into: [:]) { $0.merge($1) { a, _ in a } }

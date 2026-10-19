@@ -22,7 +22,7 @@
   },
   {
    "path": "/report-card",
-   "due": false
+   "due": true
   },
   {
    "path": "/?x=1",

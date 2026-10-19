@@ -10,6 +10,8 @@ import {
   SORTS,
   TAGS,
   TIER_LABEL,
+  bandLabel,
+  bandOf,
   type Question,
 } from '@/data/questionMeta'
 import { orderQuestions } from '@/data/questionOrder'
@@ -24,7 +26,16 @@ const out = (name: string, data: unknown) =>
   writeFileSync(fileURLToPath(new URL(name, import.meta.url)), JSON.stringify(data) + '\n')
 
 test('questionMeta goldens', () => {
-  out('questionMeta.json', { LIST_TIERS, TIER_LABEL, SORTS, DIFFICULTIES, SCORE_BANDS, TAGS })
+  // bandOf / bandLabel at every whole score, the halves between (an average lands in the band
+  // below the next one), and no score.
+  const scores = [undefined, null, ...Array.from({ length: 21 }, (_, i) => i / 2)]
+  const bands = scores.map((score) => ({
+    score: score ?? null,
+    undefined: score === undefined,
+    band: bandOf(score),
+    label: bandLabel(score),
+  }))
+  out('questionMeta.json', { LIST_TIERS, TIER_LABEL, SORTS, DIFFICULTIES, SCORE_BANDS, TAGS, bands })
 })
 
 test('questionOrder goldens', () => {
@@ -69,21 +80,17 @@ test('questionOrder goldens', () => {
       ]),
   )
   const index = new Map(all.map((x, i) => [x, i]))
-  // Every role, depth and sort over the whole corpus, as positions in it. Identical orders are
-  // stored once (depth only changes the Frequency sorts).
+  // Every role and sort over the whole corpus, as positions in it. Identical orders are stored
+  // once.
   const orders: number[][] = []
   const seen = new Map<string, number>()
   const cases = ROLES.flatMap((role) =>
-    (['focused', 'comprehensive'] as const).flatMap((depth) =>
-      SORTS.map(({ id: sort }) => {
-        const order = orderQuestions(all, sort, role, depth, drills, topicOf).map((x) =>
-          index.get(x)!,
-        )
-        const key = order.join(',')
-        if (!seen.has(key)) seen.set(key, orders.push(order) - 1)
-        return { role, depth, sort, order: seen.get(key)! }
-      }),
-    ),
+    SORTS.map(({ id: sort }) => {
+      const order = orderQuestions(all, sort, role, drills, topicOf).map((x) => index.get(x)!)
+      const key = order.join(',')
+      if (!seen.has(key)) seen.set(key, orders.push(order) - 1)
+      return { role, sort, order: seen.get(key)! }
+    }),
   )
   // The web test's queries and filters: the corpus questions each role, query and filter leaves
   // (positions in the corpus), the inputs the web test sorts.
@@ -115,7 +122,7 @@ test('questionOrder goldens', () => {
         const q = normalize(query.trim())
         const filters = [
           () => true,
-          (x: Question) => tierOf(role, 'focused', x) === 'always',
+          (x: Question) => tierOf(role, x) === 'always',
           (x: Question) => x.difficulty === 'hard',
           (x: Question) => scoreBandOf(drills[x.id]) === 'none',
           (x: Question) => starred.has(x.id) || weak.has(x.id),

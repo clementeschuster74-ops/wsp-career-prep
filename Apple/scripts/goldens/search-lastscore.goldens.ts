@@ -3,9 +3,9 @@ import { fileURLToPath } from 'node:url'
 import { format, resolveConfig } from 'prettier'
 import { test } from 'vitest'
 import { CHAPTERS, CURRICULA } from '@/data/curriculum'
-import { outOf10, type PointResult } from '@/data/drill'
-import { lastScore, scoreBandOf, scoreLabel, type DrillRecord } from '@/data/progress'
-import type { Question } from '@/data/questionMeta'
+import { outOf10, type Delivery, type PointResult } from '@/data/drill'
+import { lastScore, scoreBandOf, type DrillRecord } from '@/data/progress'
+import { bandLabel, type Question } from '@/data/questionMeta'
 import { QUESTIONS, TOPIC_QUESTIONS, matchesSearch, wordingsOf } from '@/data/questions'
 import { normalize } from '@/lib/utils'
 
@@ -268,12 +268,18 @@ test('lastScore goldens', async () => {
           ...Array<PointResult>(n - h - p).fill('missed'),
         ])
   const helps = [undefined, false, true]
+  // Delivery (how the answer was built) only caps a score at 9; a drill from before it was judged
+  // has none.
+  const deliveries: (Delivery | undefined)[] = [undefined, 'pass', 'fail']
   const scores = lists.flatMap((points) =>
-    helps.map((helped) => ({
-      points,
-      helped: helped ?? null,
-      score: helped === undefined ? outOf10(points) : outOf10(points, helped),
-    })),
+    helps.flatMap((helped) =>
+      deliveries.map((delivery) => ({
+        points,
+        helped: helped ?? null,
+        delivery: delivery ?? null,
+        score: outOf10(points, helped, delivery),
+      })),
+    ),
   )
 
   // Records: none, no attempts, empty attempts, a last attempt with no points after a scored one,
@@ -294,27 +300,30 @@ test('lastScore goldens', async () => {
   ]
   for (const [i, points] of lists.slice(0, ordered).entries())
     for (const helped of helps)
-      records.push({
-        verdict: 'almost',
-        at: 1760400000000 + i,
-        attempts: [
-          { at: 1760300000000, verdict: 'ready', points: ['hit'], helped: true },
-          {
-            at: 1760400000000 + i,
-            verdict: 'almost',
-            points,
-            ...(helped === undefined ? {} : { helped }),
-            takeaway: 'Missed the tax shield.',
-          },
-        ],
-      })
+      for (const delivery of deliveries)
+        records.push({
+          verdict: 'almost',
+          at: 1760400000000 + i,
+          attempts: [
+            { at: 1760300000000, verdict: 'ready', points: ['hit'], helped: true },
+            {
+              at: 1760400000000 + i,
+              verdict: 'almost',
+              points,
+              ...(helped === undefined ? {} : { helped }),
+              ...(delivery === undefined ? {} : { delivery }),
+              takeaway: 'Missed the tax shield.',
+            },
+          ],
+        })
   await out('lastScore.json', {
     scores,
     records: records.map((record) => ({
       record: record ?? null,
       lastScore: lastScore(record) ?? null,
       band: scoreBandOf(record),
-      label: scoreLabel(record) ?? null,
+      // The student-facing label: a band name ("Not Drilled" without a score), never a number.
+      label: bandLabel(lastScore(record)),
     })),
   })
 })

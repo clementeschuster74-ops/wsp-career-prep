@@ -218,9 +218,9 @@ private struct SplitBar: View {
     var body: some View {
         GeometryReader { geo in
             HStack(spacing: 2) {
-                Rectangle().fill(Color.meter)
+                Rectangle().fill(Color.progress)
                     .frame(width: total > 0 ? geo.size.width * Double(right) / Double(total) : 0)
-                Rectangle().fill(Color.meter.opacity(0.45))
+                Rectangle().fill(Color.progress.opacity(0.45))
                     .frame(width: total > 0 ? geo.size.width * Double(partly) / Double(total) : 0)
             }
         }
@@ -237,8 +237,8 @@ private struct SplitLegend: View {
 
     var body: some View {
         Flow(spacing: 12, rowSpacing: 4) {
-            item("Right", tally.right, Color.meter)
-            item("Partly right", tally.partly, Color.meter.opacity(0.45))
+            item("Right", tally.right, Color.progress)
+            item("Partly right", tally.partly, Color.progress.opacity(0.45))
             item("Wrong", tally.wrong, Color.ink.opacity(0.1))
         }
     }
@@ -937,7 +937,7 @@ private struct AnswerRow: View {
                 HStack(spacing: 4) {
                     Image(icon: PlacementCopy.resultIcon(result))
                         .font(.system(size: 11, weight: .bold))
-                        .foregroundStyle(result == .right ? Color.meter : Color.iconMuted)
+                        .foregroundStyle(result == .right ? Color.progress : Color.iconMuted)
                         .accessibilityHidden(true)
                     Text(verbatim: PlacementCopy.resultLabel(result))
                         .font(.inter(.regular, size: 12, relativeTo: .caption))

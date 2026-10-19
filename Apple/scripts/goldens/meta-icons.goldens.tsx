@@ -41,15 +41,13 @@ test('meta icons goldens', () => {
   const all = [...CHAPTERS.flatMap((c) => TOPIC_QUESTIONS[c]), own]
   const meta = all.map((x, i) => {
     const role = ROLES[i % ROLES.length]
-    const depth = i % 2 ? 'comprehensive' : 'focused'
     // Every 11th has no tier passed (as on pages that don't rate it).
-    const tier = i % 11 === 0 ? null : tierOf(role, depth, x)
+    const tier = i % 11 === 0 ? null : tierOf(role, x)
     const hideWays = i % 5 === 0
     const line = html(<QuestionMeta question={x} tier={tier ?? undefined} hideWays={hideWays} />)
     return {
       id: x.id,
       role,
-      depth,
       tier,
       hideWays,
       items: [...line.children].map((c) => c.textContent),

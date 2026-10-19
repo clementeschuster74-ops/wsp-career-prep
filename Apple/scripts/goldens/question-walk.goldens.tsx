@@ -6,7 +6,8 @@ import { CHAPTERS, ROLES, type Chapter } from '@/data/curriculum'
 import { conceptsOf } from '@/data/focus'
 import { resetProgress, saveMine, saveSet, toggleStar, toggleTag } from '@/data/progress'
 import { questionByNumber, type Question } from '@/data/questions'
-import { setDepth, setRole } from '@/lib/role'
+import { yourList } from '@/data/relevance'
+import { setRole } from '@/lib/role'
 
 // Real outputs of src/components/questions/QuestionBank.tsx choosing what the question page walks
 // (Apple/docs/questions-spec.md §6.1): for each address and set of marks, the props it hands
@@ -19,18 +20,23 @@ import { setDepth, setRole } from '@/lib/role'
 const out = (name: string, data: unknown) =>
   writeFileSync(fileURLToPath(new URL(name, import.meta.url)), JSON.stringify(data) + '\n')
 
+// QuestionDetail's props: the list it steps through and, from All questions, a Sets tab or My
+// questions, `bank` (the Browsing line and the ways out); from a sealed drill, `sealed` instead.
 type Props = {
   list: Question[]
   index: number
-  browsing: { scope: string; filters: { key: string; label: string; remove?: () => void }[]; controls?: unknown }
-  topic: string
-  listFor: (topic: Chapter) => Question[]
-  onSwitch: (topic: Chapter, question: Question) => void
-  onShowAll?: () => void
+  bank?: {
+    browsing: { scope: string; filters: { key: string; label: string; remove?: () => void }[]; controls?: unknown }
+    topic: string
+    listFor: (topic: Chapter) => Question[]
+    onSwitch: (topic: Chapter, question: Question) => void
+    onShowAll?: () => void
+    onBack: () => void
+    onTopic: () => void
+  }
+  sealed?: { name: string; back: string; run: { numbers: string[] }; onBack: () => void; onFinish: () => void }
   chapterOf: (q: Question) => string
   onGo: (index: number) => void
-  onBack: () => void
-  onTopic: () => void
 }
 const seen: { props: Props | null } = { props: null }
 vi.mock('@/components/questions/QuestionDetail', () => ({
@@ -54,7 +60,6 @@ const here = () => window.location.pathname + window.location.search
 
 type Setup = {
   role?: string
-  depth?: 'focused' | 'comprehensive'
   starred?: string[]
   tags?: [string, 'mastered' | 'weak'][]
   // Own questions, saved in order (MY-1, MY-2, …).
@@ -64,15 +69,18 @@ type Setup = {
 }
 type Case = { name: string; url: string; setup?: Setup }
 
+// A question in Accounting's often-asked set, which a Depth drill must open on
+const depthFirst = yourList(ROLES[0]).find((t) => t.topic === 'Accounting')!.usually[0].number
 const accConcept = conceptsOf(questionByNumber('ACC-5')!)[0]
 const cases: Case[] = [
   { name: 'topic, bare link', url: '/questions/ACC-5' },
-  { name: 'your list, default topic', url: '/questions/ACC-5?list=yours' },
-  { name: 'your list, every topic', url: '/questions/VAL-3?list=yours&topic=all' },
-  { name: 'your list, search', url: '/questions/ACC-5?list=yours&topic=all&q=balance+sheet' },
+  // An old list=yours link is All questions on the two frequencies Your list was
+  { name: 'old your list link', url: '/questions/ACC-5?list=yours' },
+  { name: 'always and often asked', url: '/questions/VAL-3?topic=valuation&tier=always,usually' },
+  { name: 'always and often asked, search', url: '/questions/ACC-5?tier=always,usually&q=balance+sheet' },
   {
-    name: 'your list, topic, tier, sort',
-    url: '/questions/ACC-5?list=yours&topic=accounting&tier=always&sort=difficulty-desc',
+    name: 'always asked, topic, sort',
+    url: '/questions/ACC-5?topic=accounting&tier=always&sort=difficulty-desc',
   },
   {
     name: 'topic filters keep the open question',
@@ -85,13 +93,11 @@ const cases: Case[] = [
     setup: { starred: ['ACC-6', 'ACC-12', 'VAL-1'] },
   },
   { name: 'topic, score none', url: '/questions/VAL-2?topic=valuation&score=none&sort=number-desc' },
+  { name: 'topic, score shaky', url: '/questions/VAL-2?topic=valuation&score=shaky' },
   { name: 'concept', url: `/questions/ACC-5?topic=accounting&concept=${accConcept}` },
-  {
-    name: 'comprehensive, sometimes',
-    url: '/questions/ACC-5?list=yours&topic=accounting&tier=sometimes',
-    setup: { depth: 'comprehensive' },
-  },
-  { name: 'another role', url: '/questions/LBO-4?list=yours', setup: { role: ROLES[1] } },
+  { name: 'rarely asked', url: '/questions/ACC-5?topic=accounting&tier=sometimes' },
+  { name: 'what is never asked, shown', url: '/questions/ACC-5?topic=accounting&outside=1' },
+  { name: 'another role', url: '/questions/LBO-4?topic=lbo&tier=always,usually', setup: { role: ROLES[1] } },
   { name: 'another role, a topic it ranks low', url: '/questions/BT-2', setup: { role: ROLES[5] } },
   {
     name: 'set',
@@ -134,6 +140,16 @@ const cases: Case[] = [
   },
   { name: 'lower-case number', url: '/questions/acc-5?topic=accounting' },
   { name: 'question outside the linked topic', url: '/questions/ACC-5?topic=valuation' },
+  // Sealed drills: just the set, in its frozen order, whatever filters the address carries
+  { name: 'sealed core drill', url: '/questions/ACC-5?set=core:accounting&from=/home&drill=1' },
+  { name: 'sealed depth drill', url: `/questions/${depthFirst}?set=depth:accounting&from=/home/path&drill=1` },
+  { name: 'a question outside its sealed set', url: '/questions/ACC-5?set=depth:accounting&from=/home' },
+  { name: 'sealed story drill', url: '/questions/BEH-2?set=story&from=/home&drill=1' },
+  {
+    name: 'sealed starred drill',
+    url: '/questions/ACC-6?set=starred&from=/questions?topic=accounting',
+    setup: { starred: ['ACC-6', 'ACC-12', 'VAL-1'] },
+  },
 ]
 
 const numbers = (xs: Question[]) => xs.map((x) => x.number)
@@ -144,7 +160,6 @@ test('question walk goldens', async () => {
     resetProgress()
     localStorage.clear()
     setRole((c.setup?.role ?? ROLES[0]) as (typeof ROLES)[number])
-    setDepth(c.setup?.depth ?? 'focused')
     for (const n of c.setup?.starred ?? []) toggleStar(id(n))
     for (const [n, tag] of c.setup?.tags ?? []) toggleTag(id(n), tag)
     const own: string[] = []
@@ -170,31 +185,37 @@ test('question walk goldens', async () => {
       return to
     }
     const next = p.index + 1 < p.list.length ? p.index + 1 : p.index
-    const other = p.listFor('Valuation')
+    const b = p.bank
+    const other = b?.listFor('Valuation') ?? []
     results.push({
       name: c.name,
       url,
       role: c.setup?.role ?? ROLES[0],
-      depth: c.setup?.depth ?? 'focused',
       progress,
       list: numbers(p.list),
       index: p.index,
-      scope: p.browsing.scope,
-      filters: p.browsing.filters.map((f) => ({ key: f.key, label: f.label, removable: !!f.remove })),
-      controls: !!p.browsing.controls,
-      topic: p.topic,
-      showAll: !!p.onShowAll,
+      // From a bank list: the Browsing line and the ways out; from a sealed drill, its name, where
+      // Back goes ("Back to Home") and the frozen run.
+      scope: b?.browsing.scope ?? null,
+      filters: b?.browsing.filters.map((f) => ({ key: f.key, label: f.label, removable: !!f.remove })) ?? null,
+      controls: !!b?.browsing.controls,
+      topic: b?.topic ?? null,
+      showAll: !!b?.onShowAll,
+      sealed: p.sealed ? { name: p.sealed.name, back: p.sealed.back, run: p.sealed.run.numbers } : null,
       chapterOf: p.list.map(p.chapterOf),
-      listFor: Object.fromEntries(
-        (['Accounting', 'Valuation', 'Brainteasers'] as Chapter[]).map((t) => [t, numbers(p.listFor(t))]),
-      ),
+      listFor: b
+        ? Object.fromEntries(
+            (['Accounting', 'Valuation', 'Brainteasers'] as Chapter[]).map((t) => [t, numbers(b.listFor(t))]),
+          )
+        : null,
       urls: {
         go: p.index >= 0 ? leads(() => p.onGo(next)) : null,
-        back: leads(p.onBack),
-        topic: leads(p.onTopic),
-        switch: other.length ? leads(() => p.onSwitch('Valuation', other[0])) : null,
-        showAll: p.onShowAll ? leads(p.onShowAll) : null,
-        remove: p.browsing.filters.map((f) => (f.remove ? leads(f.remove) : null)),
+        back: leads(b ? b.onBack : p.sealed!.onBack),
+        finish: p.sealed ? leads(p.sealed.onFinish) : null,
+        topic: b ? leads(b.onTopic) : null,
+        switch: b && other.length ? leads(() => b.onSwitch('Valuation', other[0])) : null,
+        showAll: b?.onShowAll ? leads(b.onShowAll) : null,
+        remove: b?.browsing.filters.map((f) => (f.remove ? leads(f.remove) : null)) ?? null,
       },
       own,
     })
