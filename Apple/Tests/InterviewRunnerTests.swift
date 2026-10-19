@@ -21,17 +21,17 @@ struct InterviewRunnerTests {
     /// with no follow-ups, and the summary comes back at the end.
     static func allHit(_ log: Log) -> InterviewRunnerModel.AI {
         InterviewRunnerModel.AI(
-            answer: { _, x, _, last, _, _ in
+            answer: { _, x, _, last, _, _, _, _, _ in
                 await log.record("answer")
                 return InterviewAI.AnswerReply(
                     results: Array(repeating: Drill.PointResult.hit, count: InterviewAI.count(x)), takeaway: "", follow_up: "",
                     reply: last ? "Great, that’s everything I had." : "Okay.")
             },
-            followUp: { _, x, _, _, _ in
+            followUp: { _, x, _, _, _, _ in
                 await log.record("followup")
                 return InterviewAI.FollowUpReply(results: Array(repeating: Drill.PointResult.hit, count: InterviewAI.count(x)), takeaway: "", reply: "Okay.")
             },
-            summary: { _, _ in
+            summary: { _, _, _, _ in
                 await log.record("summary")
                 return InterviewAI.SummaryReply(overall: "A steady interview.", strengths: ["Clear structure"], improve: ["More depth"])
             }
@@ -93,15 +93,15 @@ struct InterviewRunnerTests {
         let catalog = try await ContentStore.shared.content()
         let store = ProgressStore(fileURL: nil)
         let ai = InterviewRunnerModel.AI(
-            answer: { _, x, _, _, _, _ in
+            answer: { _, x, _, _, _, _, _, _, _ in
                 InterviewAI.AnswerReply(
                     results: Array(repeating: Drill.PointResult.missed, count: InterviewAI.count(x)), takeaway: "Missed it.",
                     follow_up: "And what if the tax rate were zero?", reply: "And what if the tax rate were zero?")
             },
-            followUp: { _, x, _, _, _ in
+            followUp: { _, x, _, _, _, _ in
                 InterviewAI.FollowUpReply(results: Array(repeating: Drill.PointResult.hit, count: InterviewAI.count(x)), takeaway: "", reply: "Okay.")
             },
-            summary: { _, _ in nil }
+            summary: { _, _, _, _ in nil }
         )
         let m = Mock.startMock(
             Self.setup { $0.mix = .technical; $0.length = .quick; $0.difficulty = .advanced }, Self.ib, Mock.Lists(), in: catalog)
@@ -133,6 +133,85 @@ struct InterviewRunnerTests {
         #expect(now.rounds[0].turns[0].text.hasPrefix("Hi, thanks for coming in."))
     }
 
+    // MARK: Contracts (interviewAI.ts: format, long, learner, delivery)
+
+    /// What the interviewer was sent, per call.
+    @MainActor final class Seen {
+        var answer: [(format: InterviewAI.Format?, long: Bool, learner: Bool, followUps: Bool)] = []
+        var followUp: [InterviewAI.Format?] = []
+        var summary: [(format: InterviewAI.Format?, learner: Bool, delivery: [Drill.Delivery?])] = []
+        func record(answer: (InterviewAI.Format?, Bool, Bool, Bool)) { self.answer.append(answer) }
+        func record(followUp: InterviewAI.Format?) { self.followUp.append(followUp) }
+        func record(summary: (InterviewAI.Format?, Bool, [Drill.Delivery?])) { self.summary.append(summary) }
+    }
+
+    static func recording(_ seen: Seen, delivery: Drill.Delivery?, followUp: String = "") -> InterviewRunnerModel.AI {
+        InterviewRunnerModel.AI(
+            answer: { _, x, followUps, _, _, _, format, long, learner in
+                await seen.record(answer: (format, long, learner != nil, followUps))
+                return InterviewAI.AnswerReply(
+                    results: Array(repeating: Drill.PointResult.hit, count: InterviewAI.count(x)), takeaway: "", delivery: delivery,
+                    follow_up: followUp, reply: "Okay.")
+            },
+            followUp: { _, x, _, _, _, format in
+                await seen.record(followUp: format)
+                return InterviewAI.FollowUpReply(
+                    results: Array(repeating: Drill.PointResult.hit, count: InterviewAI.count(x)), takeaway: "", reply: "Okay.")
+            },
+            summary: { _, answers, format, learner in
+                await seen.record(summary: (format, learner != nil, answers.map(\.delivery)))
+                return InterviewAI.SummaryReply(overall: "Fine.", strengths: [], improve: [])
+            }
+        )
+    }
+
+    @Test func aFormatInterviewSendsItsFormatAndAnswerDeliveryAndPressesWithAFollowUp() async throws {
+        let catalog = try await ContentStore.shared.content()
+        let store = ProgressStore(fileURL: nil)
+        let seen = Seen()
+        let m = Mock.startMock(Self.setup { $0.format = .resumeStory }, Self.ib, Mock.Lists(), in: catalog)
+        store.saveMock(m)
+        let model = InterviewRunnerModel(
+            id: m.id, progress: store, catalog: catalog, ai: Self.recording(seen, delivery: .fail, followUp: "Why that move?"))
+        try await #require(model.send("I started in audit.")).value
+        // The resume walkthrough always gets a follow-up; the student model rides along.
+        #expect(seen.answer.count == 1)
+        #expect(seen.answer[0].format == .resumeStory && seen.answer[0].followUps && seen.answer[0].learner && !seen.answer[0].long)
+        // A delivery fail caps a question that hit every point below Nailed It, and is kept.
+        let asked = try #require(store.mockById(m.id))
+        #expect(asked.rounds[0].answers[0].delivery == .fail)
+        #expect(asked.rounds[0].answers[0].score == 9)
+
+        // The follow-up carries the format (no student model), and the first answer's delivery still caps.
+        try await #require(model.send("Because of the team.")).value
+        #expect(seen.followUp == [.resumeStory])
+        #expect(try #require(store.mockById(m.id)).rounds[0].answers[0].score == 9)
+
+        // The one-question script is done: the assessment carries the format, the student model and the delivery.
+        #expect(seen.summary.count == 1)
+        #expect(seen.summary[0].format == .resumeStory && seen.summary[0].learner && seen.summary[0].delivery == [.fail])
+    }
+
+    @Test func aPassingDeliveryKeepsFullMarksAndAnAnswerPastItsTimeIsCutIn() async throws {
+        let catalog = try await ContentStore.shared.content()
+        let store = ProgressStore(fileURL: nil)
+        let seen = Seen()
+        let m = Mock.startMock(Self.setup { $0.mix = .technical; $0.length = .quick }, Self.ib, Mock.Lists(), in: catalog)
+        store.saveMock(m)
+        let model = InterviewRunnerModel(id: m.id, progress: store, catalog: catalog, ai: Self.recording(seen, delivery: .pass))
+        try await #require(model.send("Short and built well.")).value
+        #expect(try #require(store.mockById(m.id)).rounds[0].answers[0].score == 10)
+        #expect(seen.answer[0].format == nil && !seen.answer[0].long)
+
+        // 120 seconds allows 420 words typed (150 a minute, 1.4 over); more is cut in on and fails.
+        #expect(InterviewRunnerModel.ranLong(Array(repeating: "word", count: 420).joined(separator: " "), seconds: 120) == false)
+        #expect(InterviewRunnerModel.ranLong(Array(repeating: "word", count: 421).joined(separator: " "), seconds: 120))
+        try await #require(model.send(Array(repeating: "word", count: 450).joined(separator: " "))).value
+        #expect(seen.answer[1].long)
+        let now = try #require(store.mockById(m.id))
+        #expect(now.rounds[0].answers[1].delivery == .fail && now.rounds[0].answers[1].score == 9)
+    }
+
     // MARK: InterviewRunner.race.test.tsx
 
     /// Holds every interviewer call until the test lets it answer.
@@ -158,9 +237,9 @@ struct InterviewRunnerTests {
         let gate = Gate()
         // The web's stub answers { ok: false }: no AI reply, so the rules would score it.
         let ai = InterviewRunnerModel.AI(
-            answer: { _, _, _, _, _, _ in await gate.wait(); return nil },
-            followUp: { _, _, _, _, _ in await gate.wait(); return nil },
-            summary: { _, _ in await gate.wait(); return nil }
+            answer: { _, _, _, _, _, _, _, _, _ in await gate.wait(); return nil },
+            followUp: { _, _, _, _, _, _ in await gate.wait(); return nil },
+            summary: { _, _, _, _ in await gate.wait(); return nil }
         )
         let m = Mock.startMock(Mock.DEFAULT_SETUP, Self.ib, Mock.Lists(), in: catalog)
         store.saveMock(m)

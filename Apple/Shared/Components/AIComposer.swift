@@ -898,6 +898,9 @@ extension SpeechVoice: ConversationSpeaker {}
         self.voice = voice
     }
 
+    /// Dictation has stopped and its last words are still on their way (the composer waits).
+    var transcribing: Bool { speech.transcribing }
+
     /// The mic is off: muted, or closed on the student's turn.
     var voiceMicOff: Bool { voiceActive && (muted || (!waiting && !speech.listening)) }
 
@@ -929,11 +932,18 @@ extension SpeechVoice: ConversationSpeaker {}
 
     func onDictate() {
         if speech.listening {
-            stopListening()
+            // The gateway's last words land a moment after the mic stops.
+            Task { draft.wrappedValue = await speech.finish() }
         } else {
             voice.hush()
             speech.start(from: draft.wrappedValue)
         }
+    }
+
+    /// Before a send: while dictating, waits for the last words and puts them in the draft, so the
+    /// send isn't missing them.
+    func finishListening() async {
+        if speech.listening { draft.wrappedValue = await speech.finish() }
     }
 
     func beforeSend() {
@@ -977,6 +987,8 @@ extension SpeechVoice: ConversationSpeaker {}
     private func stopListening() {
         if speech.listening { draft.wrappedValue = speech.transcript }
         speech.stop()
+        // The gateway's last words land after the mic closes.
+        if speech.transcribing { Task { draft.wrappedValue = await speech.finish() } }
     }
 
     private func end() {

@@ -159,18 +159,25 @@ struct InterviewStage: Equatable, Sendable {
 @MainActor @Observable final class InterviewRunnerModel {
     /// The interviewer (`/api/interview`, InterviewAI); tests pass their own.
     struct AI: Sendable {
-        var answer: @Sendable (_ role: String, _ x: Question, _ followUps: Bool, _ last: Bool, _ history: [InterviewAI.Turn], _ answer: String) async -> InterviewAI.AnswerReply?
-        var followUp: @Sendable (_ role: String, _ x: Question, _ last: Bool, _ history: [InterviewAI.Turn], _ answer: String) async -> InterviewAI.FollowUpReply?
-        var summary: @Sendable (_ role: String, _ answers: [InterviewAI.SummaryAnswer]) async -> InterviewAI.SummaryReply?
+        typealias Format = InterviewAI.Format
+        /// `long` is the answer running well past its time (the interviewer cuts in); `learner` is the
+        /// student model (only the answer and summary turns carry it, as the web's `postTailored`).
+        var answer: @Sendable (_ role: String, _ x: Question, _ followUps: Bool, _ last: Bool, _ history: [InterviewAI.Turn], _ answer: String, _ format: Format?, _ long: Bool, _ learner: OrderedJSON?) async -> InterviewAI.AnswerReply?
+        var followUp: @Sendable (_ role: String, _ x: Question, _ last: Bool, _ history: [InterviewAI.Turn], _ answer: String, _ format: Format?) async -> InterviewAI.FollowUpReply?
+        var summary: @Sendable (_ role: String, _ answers: [InterviewAI.SummaryAnswer], _ format: Format?, _ learner: OrderedJSON?) async -> InterviewAI.SummaryReply?
 
         static let live = AI(
-            answer: { role, x, followUps, last, history, answer in
-                await InterviewAI.aiInterviewAnswer(role, x, followUps: followUps, last: last, history: history, answer: answer)
+            answer: { role, x, followUps, last, history, answer, format, long, learner in
+                await InterviewAI.aiInterviewAnswer(
+                    role, x, followUps: followUps, last: last, history: history, answer: answer,
+                    format: format, long: long ? true : nil, learner: learner)
             },
-            followUp: { role, x, last, history, answer in
-                await InterviewAI.aiInterviewFollowUp(role, x, last: last, history: history, answer: answer)
+            followUp: { role, x, last, history, answer, format in
+                await InterviewAI.aiInterviewFollowUp(role, x, last: last, history: history, answer: answer, format: format)
             },
-            summary: { role, answers in await InterviewAI.aiInterviewSummary(role, answers) }
+            summary: { role, answers, format, learner in
+                await InterviewAI.aiInterviewSummary(role, answers, format: format, learner: learner)
+            }
         )
     }
 
@@ -244,17 +251,19 @@ struct InterviewStage: Equatable, Sendable {
         if current.followUp {
             // The follow-up answer counts too: the question is scored on both answers together, and
             // only ever goes up.
-            let reply = await ai.followUp(role, x, last, history, text)
+            let reply = await ai.followUp(role, x, last, history, text, stage.setup.format)
             guard valid(), let prior = next.rounds[round].answers.indices.last else { return }
+            // The first answer's delivery still caps the question.
+            let delivery = next.rounds[round].answers[prior].delivery
             if let reply, reply.results.count == must,
-               Double(Drill.outOf10(reply.results)) > next.rounds[round].answers[prior].score {
-                next.rounds[round].answers[prior].score = Double(Drill.outOf10(reply.results))
+               Double(Drill.outOf10(reply.results, false, delivery)) > next.rounds[round].answers[prior].score {
+                next.rounds[round].answers[prior].score = Double(Drill.outOf10(reply.results, false, delivery))
                 next.rounds[round].answers[prior].takeaway = reply.takeaway
                 progress.recordDrill(
                     x.id,
                     Progress.DrillResult(
                         verdict: Drill.verdictOf(reply.results), points: reply.results,
-                        takeaway: Self.nonEmpty(reply.takeaway)),
+                        takeaway: Self.nonEmpty(reply.takeaway), delivery: delivery),
                     wording: current.asked)
             }
             await advance(next, stage, role, next.rounds[round].answers[prior].score, Self.nonEmpty(reply?.reply) ?? fallback)
@@ -262,19 +271,31 @@ struct InterviewStage: Equatable, Sendable {
         }
 
         let difficulty = stage.setup.difficulty
-        let followUps = difficulty == .advanced || (difficulty == .adaptive && next.target == Mock.Target.hard.rawValue)
-        let reply = await ai.answer(role, x, followUps, last, history, text)
+        // The interviewer presses with follow-ups at Advanced, and at Adaptive once past the easy
+        // questions; the resume walkthrough always gets one.
+        let format = stage.setup.format
+        let followUps = difficulty == .advanced
+            || (difficulty == .adaptive && next.target != Mock.Target.easy.rawValue)
+            || format == .resumeStory
+        // Ran long: well past the time an answer should take, by length when typed (about 150 words
+        // a minute); the voice clock is the web's GPT-Live view, deferred here.
+        let long = Self.ranLong(text, seconds: Mock.answerSeconds(stage.setup))
+        let reply = await ai.answer(role, x, followUps, last, history, text, format, long, await Learner.current(progress: progress))
         guard valid() else { return }
         let points = reply.flatMap { $0.results.count == must ? $0.results : nil }
             ?? Drill.scoreAnswer(x, text).points.map(\.result)
-        let score = Double(Drill.outOf10(points))
+        // Nailed It takes a well-built answer here too, as in drills; a reply without a delivery
+        // verdict still scores on content.
+        let delivery = long ? Drill.Delivery.fail : reply?.delivery
+        let score = Double(Drill.outOf10(points, false, delivery))
         // Saved like a drill, so scores, coverage and weak spots update.
         progress.recordDrill(
             x.id,
-            Progress.DrillResult(verdict: Drill.verdictOf(points), points: points, takeaway: Self.nonEmpty(reply?.takeaway)),
+            Progress.DrillResult(
+                verdict: Drill.verdictOf(points), points: points, takeaway: Self.nonEmpty(reply?.takeaway), delivery: delivery),
             wording: current.asked)
         next.rounds[round].answers.append(
-            .init(number: x.number, asked: current.asked, score: score, takeaway: reply?.takeaway ?? ""))
+            .init(number: x.number, asked: current.asked, score: score, takeaway: reply?.takeaway ?? "", delivery: delivery))
         if let followUp = Self.nonEmpty(reply?.follow_up) {
             next.current = .init(number: current.number, asked: current.asked, followUp: true)
             next.rounds[round].turns.append(.init(from: .coach, text: followUp))
@@ -326,7 +347,10 @@ struct InterviewStage: Equatable, Sendable {
         let answers = next.rounds.flatMap(\.answers)
         var summary: InterviewAI.SummaryReply?
         if !answers.isEmpty {
-            summary = await ai.summary(role, answers.map { InterviewAI.SummaryAnswer(q: $0.asked, score: $0.score, takeaway: $0.takeaway) })
+            summary = await ai.summary(
+                role,
+                answers.map { InterviewAI.SummaryAnswer(q: $0.asked, score: $0.score, takeaway: $0.takeaway, delivery: $0.delivery) },
+                m.setup.format, await Learner.current(progress: progress))
         }
         guard valid(), var saved = progress.mockById(next.id) else { return }
         saved.done = true
@@ -357,6 +381,11 @@ struct InterviewStage: Equatable, Sendable {
             self.working = false
             self.busy = false
         }
+    }
+
+    /// A typed answer past `limit / 60 × 150 × 1.4` words (InterviewRunner.tsx:259).
+    static func ranLong(_ text: String, seconds limit: Int) -> Bool {
+        Double(text.split(whereSeparator: \.isWhitespace).count) > Double(limit) / 60 * 150 * 1.4
     }
 
     /// JavaScript's `text || fallback`: an empty reply counts as none.
@@ -556,21 +585,20 @@ private struct RunningInterview: View {
             busy: model.busy,
             disabled: !active,
             dictating: dictating,
+            transcribing: speech.transcribing,
+            onCancelDictate: { speech.abort() },
             level: { speech.level() },
             onDictate: {
                 if dictating {
-                    speech.stop()
-                    drafts[draftKey] = speech.transcript
+                    // The gateway's last words land a moment after the mic stops.
+                    Task { drafts[draftKey] = await speech.finish() }
                 } else {
                     speech.start(from: draft)
                 }
             },
             // The web's GPT-Live voice is deferred: the button shows its unavailable state.
             onVoice: {
-                if dictating {
-                    speech.stop()
-                    drafts[draftKey] = speech.transcript
-                }
+                if dictating { Task { drafts[draftKey] = await speech.finish() } }
             },
             voiceReady: false,
             actions: [],
@@ -584,9 +612,17 @@ private struct RunningInterview: View {
     }
 
     private func send() {
+        // Dictating: wait for the last words, then send them.
+        if dictating {
+            Task {
+                drafts[draftKey] = await speech.finish()
+                send()
+            }
+            return
+        }
         let hadFocus = field
         guard let work = model.send(shown) else { return }
-        speech.stop()
+        speech.abort()
         drafts[draftKey] = ""
         speech.transcript = ""
         Task {
@@ -597,13 +633,15 @@ private struct RunningInterview: View {
 
     private func end() {
         guard model.end() != nil else { return }
-        speech.stop()
+        speech.abort()
     }
 
     /// Leaving or going to the background: the mic stops, what it heard stays in the draft.
     private func pause() {
-        if speech.listening { drafts[draftKey] = speech.transcript }
-        speech.stop()
+        guard speech.listening else { return }
+        drafts[draftKey] = speech.transcript
+        // The gateway's last words still land in the draft.
+        Task { drafts[draftKey] = await speech.finish() }
     }
 }
 
