@@ -188,6 +188,7 @@ struct CoachStartView: View {
         #endif
         .environment(\.coachActionsRise, rise)
         .composerFileImporter(isPresented: $importing, files: $files, text: text, notice: $notice, field: $field)
+        .task { await live.refreshAvailability() }
         .task {
             live.studentContext = { [progress, goals, learner, roles, catalog] in
                 CoachContext.coachContext(
@@ -322,8 +323,7 @@ struct CoachStartView: View {
         VStack(spacing: 0) {
             if talking {
                 LiveTranscript(turns: live.transcript)
-                    .frame(maxHeight: 200)
-                    .padding(.bottom, 8)
+                    .padding(.bottom, live.transcript.isEmpty ? 0 : 8)
             }
             composer
             Text("AI Coach can make mistakes. Double-check important answers.")

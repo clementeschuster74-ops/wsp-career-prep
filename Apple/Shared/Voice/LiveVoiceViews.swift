@@ -67,6 +67,10 @@ struct LiveVoiceOrb: View {
 /// bottom (the web's `.coach-voice-transcript`).
 struct LiveTranscript: View {
     let turns: [LiveTurn]
+    /// It is as tall as what was said, up to this; then it scrolls, its top edge fading.
+    var maxHeight: CGFloat = 200
+
+    @State private var contentHeight: CGFloat = 0
 
     private var shown: [(id: Int, turn: LiveTurn, text: String)] {
         turns.enumerated().compactMap { index, turn in
@@ -84,8 +88,11 @@ struct LiveTranscript: View {
                     }
                 }
                 .padding(.vertical, 4)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { contentHeight = $0 }
             }
             .scrollBounceBehavior(.basedOnSize)
+            .scrollEdgeEffectStyle(.soft, for: .top)
+            .frame(height: min(contentHeight, maxHeight))
             .onChange(of: turns.last?.text) {
                 if let last = shown.last?.id { proxy.scrollTo(last, anchor: .bottom) }
             }

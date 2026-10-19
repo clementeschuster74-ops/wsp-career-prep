@@ -1,6 +1,7 @@
 import AVFoundation
 import Foundation
 import Observation
+import os
 #if os(iOS)
 import UIKit
 #endif
@@ -31,6 +32,12 @@ import UIKit
 }
 
 /// The gateway calls. Replaceable in tests.
+/// What the session reports to the system log: states and status codes only, never a transcript,
+/// an SDP or a key.
+enum LiveVoiceLog {
+    static let log = Logger(subsystem: "WSPPrep", category: "live-voice")
+}
+
 struct LiveGateway: Sendable {
     enum Session: Equatable, Sendable {
         case answer(String)
@@ -51,6 +58,7 @@ struct LiveGateway: Sendable {
                   let reply = await APIClient.shared.send(
                       "/coach-api/live/session", method: "POST", body: body, timeout: .seconds(30))
             else { return .failure(.network) }
+            LiveVoiceLog.log.info("session reply \(reply.status, privacy: .public)")
             guard (200..<300).contains(reply.status) else {
                 return .failure(LiveVoiceRules.serverError(
                     status: reply.status, code: LiveVoiceRules.errorCode(in: reply.data)))
@@ -159,6 +167,7 @@ struct LiveAudioSession: Sendable {
     private static weak var current: LiveVoice?
     /// A recent "voice isn't set up here" answer, so the button doesn't ask again at once.
     private static var unavailableUntil = 0.0
+    private var unavailableMarks = 0
 
     /// Forgets a remembered "not set up" answer (tests).
     static func forgetUnavailable() { unavailableUntil = 0 }
@@ -224,7 +233,23 @@ struct LiveAudioSession: Sendable {
 
     /// Whether the button should offer voice now: false for a minute after the gateway said it
     /// can't run it (liveVoice.ts `voiceUnavailable`).
-    var voiceReady: Bool { now() >= Self.unavailableUntil }
+    var voiceReady: Bool {
+        _ = unavailableMarks // observed: the button redraws when voice is marked unavailable
+        return now() >= Self.unavailableUntil
+    }
+
+    /// Asks the gateway whether it has voice (GET /api/voice/status), so a button for a gateway
+    /// with none shows dimmed before it is pressed (the web's `markVoice`). A session in progress
+    /// is left alone.
+    func refreshAvailability() async {
+        guard !voiceActive else { return }
+        if await gateway.status() == false { markUnavailable() }
+    }
+
+    private func markUnavailable() {
+        Self.unavailableUntil = now() + LiveVoiceRules.UNAVAILABLE_SECONDS
+        unavailableMarks += 1
+    }
 
     /// Waits for `condition` on the main actor, polling as the web's embedded Coach does; throws
     /// when `seconds` pass first or the task is cancelled. For a screen's delegate that has to
@@ -324,6 +349,15 @@ struct LiveAudioSession: Sendable {
     private func receive(_ message: LiveBridgeMessage, start mine: Int) {
         guard starts == mine, status != .ended, status != .error else { return }
         switch message {
+        case .connection(let state): LiveVoiceLog.log.info("page connection \(state, privacy: .public)")
+        case .failure(let code): LiveVoiceLog.log.info("page failure \(code.rawValue, privacy: .public)")
+        case .offer: LiveVoiceLog.log.info("page offer")
+        case .ready: LiveVoiceLog.log.info("page ready")
+        case .channelClosed: LiveVoiceLog.log.info("page channel closed")
+        case .audio(let blocked): LiveVoiceLog.log.info("page audio blocked \(blocked, privacy: .public)")
+        case .event, .levels: break
+        }
+        switch message {
         case .ready, .audio(blocked: false):
             if error?.code == .audio { error = nil }
         case .offer(let sdp):
@@ -364,6 +398,10 @@ struct LiveAudioSession: Sendable {
     }
 
     private func onEvent(_ event: LiveEvent) {
+        switch event {
+        case .started, .closed, .delegation: LiveVoiceLog.log.info("event \(String(describing: event).prefix(12), privacy: .public)")
+        default: break
+        }
         switch event {
         case .started:
             guard !started else { return }
@@ -524,7 +562,7 @@ struct LiveAudioSession: Sendable {
 
     private func fail(_ code: LiveVoiceErrorCode, message: String? = nil, ifStart mine: Int, remember: Bool = false) {
         guard starts == mine, status != .ended else { return }
-        if remember || code == .notConfigured { Self.unavailableUntil = now() + LiveVoiceRules.UNAVAILABLE_SECONDS }
+        if remember || code == .notConfigured { markUnavailable() }
         release()
         status = .error
         error = LiveVoiceError(code: code, message: message ?? LiveVoiceRules.message(for: code))
