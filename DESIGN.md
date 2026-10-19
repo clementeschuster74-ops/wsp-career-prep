@@ -232,7 +232,7 @@ detail) use a narrower centered column, max 820px.
 **The Real Container Rule.** A container exists only when it marks a real object, boundary, state or
 interaction: dialogs, menus, tables, attachments, charts, grouped question context, focused forms.
 No panels nested in panels and no borders around every piece of content. Home's cards each hold one
-subject (the streak, the week, the level), side by side so the page needs no scrolling at first
+subject (the next step, the level, the week), side by side so the page needs no scrolling at first
 sight; they are not decoration.
 
 ## Elevation & Depth
@@ -545,22 +545,35 @@ attached question when there's one.
 
 ### Home
 
-A dashboard that fits one screen (`src/components/home/Home.tsx`, `/home`): the user asked for
-everything key to be visible without sliding. The greeting row carries the role and the interview
-countdown, with the role picker and the data menu at its right. Under it:
+A dense dashboard laid out as a bento grid (`src/components/home/Home.tsx`, `/home`), like the
+native app's Home: the user asked for everything key to be visible at once. The greeting row
+carries the interview countdown, with the practice streak, the role picker and the data menu at its
+right. Under it, one grid of tiles (`Panel`: 12px corners, hairline border, Surface, a 14px
+semibold title with one optional action at the right) with 12px gaps: two columns on phones, four
+once the page is 896px wide (a container query on `.home`). In reading order:
 
-- **Top row**: four equal cards (`Panel`: 12px corners, hairline border, Surface, a 14px semibold
-  title with one optional action at the right; four columns from 1280px, two from 640px, one on
-  phones): Practice streak (the run, Best, and the last seven days as dated tiles: Progress Green
-  when practiced, today outlined in ink until it is), This week, Your level (the Intern to Managing
-  Director ladder), Achievements (earned count, the latest three, View all).
-- **Up next**: one full-width card on Prep Cyan Soft with a Prep Cyan border; the whole card is the
-  link, with a round Continue pill. A reason and "Picked by AI" show only when the AI chose.
-- **Four numbers** as quiet buttons, then **Your path** as a strip of five stages joined by a
-  hairline (stacked on phones). A stage is a circle: a Progress Green check when done, Ink Strong
-  when it is the one you are on, a hairline outline otherwise, with a thin meter under its name.
-- **Below the fold**, two columns (one on phones): Jump back in, Weak spots, Mock interviews, Score
-  trend (in bands); By topic runs the full width at the bottom.
+- **Up next**, the hero: full width on phones, two columns by two rows on desktop with Your level
+  and This week stacked beside it (side by side between). The whole tile is the link, with a round
+  Prep Cyan Continue pill; the title grows to 32px when the tile is large. A reason and "Picked by
+  AI" show only when the AI chose.
+- **Your level** (the Intern to Managing Director ladder) and **This week**.
+- **Four numbers** as small tiles (two by two on phones, one row from 576px), then **Your path**,
+  full width, as a strip of five stages joined by a hairline (stacked on phones). A stage is a
+  circle: a Progress Green check when done, Ink Strong when it is the one you are on, a hairline
+  outline otherwise, with a thin meter under its name.
+- **Achievements** and **Jump back in** (a quarter each on desktop), **Weak spots**, **Mock
+  interviews**, **Score trend** (in bands; a half each), then **By topic** full width. On phones
+  each is full width. Jump back in is left out when nothing is started or starred, and
+  Achievements takes its place.
+
+**Practice streak** sits in the app's top bar, as Duolingo shows it: on phones and tablets the
+closed menu bar's right end (the sidebar keeps an element for it), else the greeting row. It is
+Scott's flame and the run as a bold tabular number, a 44px pill: the flame is coral and the number
+Ink Strong once today is practiced, both grey until then and at 0. It opens a popover (a modal
+dialog over a clear backdrop, placed under it; scrolling, resizing, a click outside or Escape
+closes it and focus returns): the run, Best, the last seven days as dated tiles (Progress Green
+when practiced, today outlined in ink until it is) and, unless today is done, the nudge to the next
+item on the path.
 
 Your path (`/home/path`, an 860px column) lays the same five stages vertically on a line. Only the
 stage you are on starts open; the others fold to a "Show checklist (n)" line. A checklist row is

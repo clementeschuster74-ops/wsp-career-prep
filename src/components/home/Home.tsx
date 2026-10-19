@@ -15,9 +15,11 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type CSSProperties,
   type ReactNode,
 } from 'react'
+import { createPortal } from 'react-dom'
 import { suggestionsFor } from '@/components/mock/suggestions'
 import { Bar, Panel, ThisWeek } from '@/components/report/Dashboard'
 import { PlacementTest } from '@/components/report/PlacementTest'
@@ -48,6 +50,7 @@ import {
 import { conceptDrillSet, focusAreas, type WeakConcept } from '@/data/focus'
 import { sourceQuestions } from '@/data/mock'
 import { learnerModel } from '@/data/learner'
+import { TOP_BAR_END } from '@/data/nav'
 import { ALL, useRecommendedStep, type Step } from '@/data/nextStep'
 import {
   currentStage,
@@ -77,12 +80,12 @@ import { useStudentName } from '@/lib/student'
 import { cn } from '@/lib/utils'
 import { AchievementsCard, AllAchievements } from './Achievements'
 
-// Home, the landing page (docs/unified-version-plan.md, M5): a dashboard that fits on one screen
-// (decided with the student-facing review, 2026-10-17): the practice streak, this week, your level
-// and achievements across the top, then the recommended next step, the key numbers and your path
-// as a strip of five stages. Scrolling down: what you left unfinished, weak spots, mock
-// interviews, the score trend, and each topic at the bottom. The path's checklists have a page of
-// their own, Your path.
+// Home, the landing page (docs/unified-version-plan.md, M5): a dense dashboard (the student-facing
+// review, 2026-10-17) laid out as a bento grid, like the native app's Home (2026-10-19): the
+// recommended next step as the largest tile with your level and this week beside it, the key
+// numbers, your path as a strip of five stages, then achievements, what you left unfinished, weak
+// spots, mock interviews, the score trend, and each topic at the bottom. The practice streak sits
+// in the top bar, as Duolingo shows it. The path's checklists have a page of their own, Your path.
 //
 //   /home                Home (old /progress, /report-card links land here)
 //   /home/path           Your path: the five stages with their checklists
@@ -133,6 +136,11 @@ function useTitleFocus() {
   return title
 }
 
+// Tile widths in Home's grid: two columns on phones, four once the page is wide (896px). A quarter
+// tile is half the page in between; a half tile is the whole width on phones.
+const QUARTER = 'col-span-2 @xl:col-span-1'
+const HALF = 'col-span-2 @xl:col-span-1 @4xl:col-span-2'
+
 function Overview() {
   const { progress, role, r, path, here, items } = usePath()
   const goals = useGoals()
@@ -143,10 +151,15 @@ function Overview() {
   const first = useStudentName().split(' ')[0]
   const title = useTitleFocus()
   const days = goals.interviewDate ? daysUntil(goals.interviewDate) : null
+  const jump = unfinished(role, progress)
+  // The streak goes in the app's top bar: on phones and tablets that's the closed menu bar (the
+  // sidebar keeps its right end for it, always in the page), else Home's own top row.
+  const bar = usePhone() ? document.getElementById(TOP_BAR_END) : null
+  const streak = <PracticeStreak progress={progress} next={nextItem} />
 
   return (
-    <div className="home mx-auto pt-8 pb-16">
-      {/* Who it's for, and the role it's tailored to with the data controls at the right */}
+    <div className="home @container mx-auto pt-8 pb-16">
+      {/* Who it's for; the streak, the role it's tailored to and the data controls at the right */}
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0">
           <h1
@@ -168,6 +181,7 @@ function Overview() {
           )}
         </div>
         <div className="flex items-end gap-1 max-[700px]:w-full">
+          {bar ? createPortal(streak, bar) : <div className="mr-3">{streak}</div>}
           <div className="min-w-0 max-[700px]:flex-1">
             <RolePicker />
           </div>
@@ -175,40 +189,43 @@ function Overview() {
         </div>
       </div>
 
-      {/* Without scrolling, a Z in the order things matter (the reading order too). Across the
-          top: what to do next, the largest card, then the streak. Down the diagonal to this week,
-          then across: the four counts as small squares, ending on your level. Below, a band of
-          where you are on the way: the path and achievements. */}
-      <div className="mt-6 grid gap-3 md:grid-cols-2 xl:grid-cols-12">
+      {/* The bento, in reading order: what to do next, the largest tile, with your level and this
+          week beside it; the four counts; the path; then achievements and what's unfinished, what
+          keeps slipping, mocks, the trend, and each topic across the bottom. A tile with nothing
+          to show is left out, and the one before it takes its place. */}
+      <div className="mt-6 grid grid-cols-2 gap-3 @4xl:grid-cols-4">
         <UpNext
           stage={here}
           items={here ? items[here.id] : []}
           progress={progress}
           role={role}
-          className="md:col-span-2 xl:col-span-7"
+          className="col-span-2 @4xl:row-span-2"
         />
-        <Streak progress={progress} next={nextItem} className="xl:col-span-5" />
-        <ThisWeek progress={progress} className="xl:col-span-4" />
-        <Stats role={role} progress={progress} className="xl:col-span-4" />
-        <WhereYouStand r={r} path={path} className="xl:col-span-4" />
+        <WhereYouStand r={r} path={path} className={HALF} />
+        <ThisWeek progress={progress} className={HALF} />
+        <Stats role={role} progress={progress} className="col-span-full" />
+        <PathStrip path={path} here={here} className="col-span-full" />
+        <AchievementsCard className={jump ? QUARTER : 'col-span-2'} />
+        {jump && <JumpBackIn {...jump} className={QUARTER} />}
+        <WeakSpots progress={progress} className={HALF} />
+        <MockHistory role={role} progress={progress} className={HALF} />
+        <ScoreTrend progress={progress} className="col-span-2" />
+        <ByTopic topics={r.card.topics} className="col-span-full" />
       </div>
-      <div className="mt-8 grid gap-3 xl:grid-cols-12">
-        <PathStrip path={path} here={here} className="xl:col-span-9" />
-        <AchievementsCard className="xl:col-span-3" />
-      </div>
-
-      {/* Scrolling down: what's unfinished and what keeps slipping, mocks, the trend, each topic */}
-      <div className="mt-12 grid items-start gap-6 lg:grid-cols-2">
-        <JumpBackIn role={role} progress={progress} />
-        <WeakSpots progress={progress} />
-        <MockHistory role={role} progress={progress} />
-        <ScoreTrend progress={progress} />
-      </div>
-      <ByTopic topics={r.card.topics} className="mt-6" />
       <PageFade />
     </div>
   )
 }
+
+// Phones and tablets, where the sidebar is a menu under the app's top bar (index.css).
+const PHONE = '(max-width: 900px)'
+const onPhoneChange = (changed: () => void) => {
+  const media = window.matchMedia?.(PHONE)
+  media?.addEventListener('change', changed)
+  return () => media?.removeEventListener('change', changed)
+}
+const usePhone = () =>
+  useSyncExternalStore(onPhoneChange, () => window.matchMedia?.(PHONE).matches ?? false)
 
 // The page fades into the window's bottom edge while there's more below, so a card is never
 // sliced there; at the end it rests in the page's bottom padding, over nothing.
@@ -445,12 +462,12 @@ function UpNext({
         type="button"
         onClick={() => navigate(step.action.to)}
         aria-label={`${step.action.label}: ${step.title}. ${step.detail}`}
-        className="group flex w-full flex-col items-start rounded-xl border border-brand/40 bg-brand-soft px-6 pt-5 pb-6 text-left transition-[border-color,box-shadow] hover:border-brand hover:shadow-sm"
+        className="group flex w-full flex-col items-start rounded-xl border border-card-border bg-surface px-6 pt-5 pb-6 text-left transition-[border-color,box-shadow] hover:border-card-border-hover hover:shadow-sm"
       >
         <span className="text-[13px] font-semibold text-brand">
           Up next{picked && stage ? ` · ${stage.name}` : ''}
         </span>
-        <span className="mt-2 block text-[24px] leading-tight font-semibold tracking-tight text-balance text-ink-strong">
+        <span className="mt-auto block pt-2 text-[24px] leading-tight font-semibold tracking-tight text-balance text-ink-strong @4xl:text-[32px]">
           {step.title}
         </span>
         <span className="mt-1.5 block text-[14px] text-card-body">{step.detail}</span>
@@ -459,7 +476,7 @@ function UpNext({
             {step.reason} <span className="text-muted">· Picked by AI</span>
           </span>
         )}
-        <span aria-hidden="true" className="mt-auto pt-5">
+        <span aria-hidden="true" className="pt-5">
           <span className={cn(brandButton, 'h-10 px-4 text-[13.5px]')}>
             {step.action.label}
             <MoveRight
@@ -644,18 +661,13 @@ function WhereYouStand({
   )
 }
 
-// Practice streak: the run so far with Scott's flame (grey at 0), your best, and the last seven
-// days as dated tiles (filled when you practiced, today outlined until you do); unless today's
-// done, a nudge to the next thing on your path.
-function Streak({
-  progress,
-  next,
-  className,
-}: {
-  progress: Progress
-  next?: Item
-  className?: string
-}) {
+// Practice streak, in the app's top bar as Duolingo shows it: Scott's flame and the run so far,
+// coral once today is practiced, grey until then (and at 0). It opens the details: the run, your
+// best, the last seven days as dated tiles (filled when you practiced, today outlined until you do)
+// and, unless today's done, a nudge to the next thing on your path. The details are a dialog in the
+// top layer (the phone's bar clips what hangs below it), placed under the button and inside the
+// window; a click outside, Escape, scrolling or resizing closes it, back on the button.
+function PracticeStreak({ progress, next }: { progress: Progress; next?: Item }) {
   const days = useMemo(() => practiceDays(progress), [progress])
   const streak = streaks(days)
   // The last seven days, today last, as of when Home opened
@@ -668,100 +680,161 @@ function Streak({
   )
   const today = dayKey(week[6].getTime())
   const doneToday = days.has(today)
+  const run = `${streak.current === 1 ? 'day' : 'days'} in a row`
+  const [open, setOpen] = useState(false)
+  const button = useRef<HTMLButtonElement>(null)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const titleId = useId()
+  useLayoutEffect(() => {
+    const d = dialog.current
+    const b = button.current?.getBoundingClientRect()
+    if (!open || !d || !b) return
+    if (!d.open) d.showModal()
+    d.style.top = `${Math.max(8, Math.min(b.bottom + 6, innerHeight - d.offsetHeight - 8))}px`
+    d.style.left = `${Math.max(8, Math.min(b.right - d.offsetWidth, innerWidth - d.offsetWidth - 8))}px`
+    const close = () => d.close()
+    addEventListener('scroll', close)
+    addEventListener('resize', close)
+    return () => {
+      removeEventListener('scroll', close)
+      removeEventListener('resize', close)
+    }
+  }, [open])
   return (
-    <Panel
-      id="streak-title"
-      title="Practice streak"
-      className={className}
-      action={
-        streak.longest > 0 && (
-          <span className="text-[12px] text-card-body tabular-nums">Best: {streak.longest}</span>
-        )
-      }
-    >
-      <p className="flex items-center gap-3">
-        <FlameIcon
-          size={44}
-          weight="duotone"
-          aria-hidden="true"
+    <>
+      <button
+        ref={button}
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={`Practice streak, ${streak.current} ${run}, ${doneToday ? 'practiced today' : 'not practiced today'}`}
+        onClick={() => setOpen(true)}
+        className="flex h-11 min-w-11 shrink-0 items-center justify-center gap-1 rounded-full px-1.5 transition-colors hover:bg-row"
+      >
+        <Flame lit={doneToday} size={26} />
+        <span
           className={cn(
-            'icon-duotone shrink-0',
-            streak.current ? 'text-ink-strong' : 'text-icon-faint opacity-60',
+            'text-[17px] leading-none font-bold tabular-nums',
+            doneToday ? 'text-ink-strong' : 'text-muted',
           )}
-          style={
-            {
-              '--color-icon-fill': streak.current ? 'var(--color-tier-always)' : 'transparent',
-            } as CSSProperties
-          }
-        />
-        <span className="text-[32px] leading-none font-bold text-ink-strong tabular-nums">
+        >
           {streak.current}
         </span>
-        <span className="text-[13px] text-card-body">
-          {streak.current === 1 ? 'day' : 'days'} in a row
-        </span>
-      </p>
-      <ol aria-label="The last seven days" className="mt-auto grid grid-cols-7 gap-1.5 pt-4">
-        {week.map((d) => {
-          const key = dayKey(d.getTime())
-          const active = days.has(key)
-          const isToday = key === today
-          return (
-            <li
-              key={key}
-              className="flex flex-col items-center gap-1.5"
-              aria-label={`${d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}: ${active ? 'practiced' : isToday ? 'not yet' : 'missed'}`}
-            >
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'text-[10px]',
-                  isToday ? 'font-semibold text-ink-strong' : 'text-muted',
-                )}
-              >
-                {d.toLocaleDateString('en-US', { weekday: 'narrow' })}
-              </span>
-              <span
-                aria-hidden="true"
-                className={cn(
-                  'flex aspect-square w-full max-w-9 items-center justify-center rounded-lg text-[11px] font-medium tabular-nums',
-                  active
-                    ? 'bg-progress text-on-ink'
-                    : isToday
-                      ? 'border-2 border-ink-strong text-ink-strong'
-                      : 'border border-card-border bg-page text-muted',
-                )}
-              >
-                {d.getDate()}
-              </span>
-            </li>
-          )
-        })}
-      </ol>
-      {!doneToday && next && (
-        <button
-          type="button"
-          onClick={() => navigate(next.to)}
-          className="group mt-4 flex items-center gap-1 text-left text-[13px] font-medium text-brand hover:underline"
+      </button>
+      {open && (
+        <dialog
+          ref={dialog}
+          aria-labelledby={titleId}
+          className="wsp-popover fixed inset-auto m-0 max-h-[calc(100dvh-16px)] w-[320px] max-w-[calc(100vw-16px)] overflow-y-auto rounded-xl border border-card-border bg-surface p-0 text-ink shadow-lg backdrop:bg-transparent"
+          onClick={(e) => e.target === dialog.current && dialog.current.close()}
+          onClose={() => {
+            setOpen(false)
+            button.current?.focus({ preventScroll: true })
+          }}
         >
-          {streak.current ? 'Practice today to keep your streak' : 'Answer a question to start one'}
-          <MoveRight
-            aria-hidden="true"
-            className="size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5"
-            strokeWidth={2}
-          />
-        </button>
+          <div className="px-5 pt-4 pb-5">
+            <div className="flex min-h-8 items-center justify-between gap-3">
+              <h2 id={titleId} className="text-[14px] font-semibold text-ink-strong">
+                Practice streak
+              </h2>
+              {streak.longest > 0 && (
+                <span className="text-[12px] text-card-body tabular-nums">
+                  Best: {streak.longest}
+                </span>
+              )}
+            </div>
+            <p className="mt-2 flex items-center gap-3">
+              <Flame lit={doneToday} size={44} />
+              <span className="text-[32px] leading-none font-bold text-ink-strong tabular-nums">
+                {streak.current}
+              </span>
+              <span className="text-[13px] text-card-body">{run}</span>
+            </p>
+            <ol aria-label="The last seven days" className="mt-4 grid grid-cols-7 gap-1.5">
+              {week.map((d) => {
+                const key = dayKey(d.getTime())
+                const active = days.has(key)
+                const isToday = key === today
+                return (
+                  <li
+                    key={key}
+                    className="flex flex-col items-center gap-1.5"
+                    aria-label={`${d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}: ${active ? 'practiced' : isToday ? 'not yet' : 'missed'}`}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'text-[10px]',
+                        isToday ? 'font-semibold text-ink-strong' : 'text-muted',
+                      )}
+                    >
+                      {d.toLocaleDateString('en-US', { weekday: 'narrow' })}
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className={cn(
+                        'flex aspect-square w-full max-w-9 items-center justify-center rounded-lg text-[11px] font-medium tabular-nums',
+                        active
+                          ? 'bg-progress text-on-ink'
+                          : isToday
+                            ? 'border-2 border-ink-strong text-ink-strong'
+                            : 'border border-card-border bg-page text-muted',
+                      )}
+                    >
+                      {d.getDate()}
+                    </span>
+                  </li>
+                )
+              })}
+            </ol>
+            {!doneToday && next && (
+              <button
+                type="button"
+                onClick={() => {
+                  dialog.current?.close()
+                  navigate(next.to)
+                }}
+                className="group mt-4 flex items-center gap-1 text-left text-[13px] font-medium text-brand hover:underline"
+              >
+                {streak.current
+                  ? 'Practice today to keep your streak'
+                  : 'Answer a question to start one'}
+                <MoveRight
+                  aria-hidden="true"
+                  className="size-3.5 shrink-0 transition-transform group-hover:translate-x-0.5"
+                  strokeWidth={2}
+                />
+              </button>
+            )}
+          </div>
+        </dialog>
       )}
-    </Panel>
+    </>
+  )
+}
+
+// Scott's flame: coral inside once today is practiced, else grey.
+function Flame({ lit, size }: { lit: boolean; size: number }) {
+  return (
+    <FlameIcon
+      size={size}
+      weight="duotone"
+      aria-hidden="true"
+      className={cn('icon-duotone shrink-0', lit ? 'text-ink-strong' : 'text-icon-faint')}
+      style={
+        {
+          '--color-icon-fill': lit ? 'var(--color-tier-always)' : 'var(--color-tab)',
+        } as CSSProperties
+      }
+    />
   )
 }
 
 // What you started and haven't finished, most recent first, at most three: a category's Core or
 // Depth set once some but not all of it is drilled, a study session in progress; then your starred
-// questions as a drill. Nothing started and nothing starred: no card.
-function JumpBackIn({ role, progress }: { role: Role; progress: Progress }) {
+// questions as a drill. Nothing started and nothing starred: nothing, and Home leaves its tile out.
+function unfinished(role: Role, progress: Progress) {
   const { drills } = progress
-  const home = PAGE_PATH['report-card']
   const items: { key: string; title: string; meta: string; at: number; to: string }[] = []
   for (const topic of chaptersFor(role)) {
     for (const tier of SET_TIERS) {
@@ -773,7 +846,7 @@ function JumpBackIn({ role, progress }: { role: Role; progress: Progress }) {
           title: setName(topic, tier),
           meta: `Drill · ${drilled.length} of ${xs.length}`,
           at: Math.max(...drilled.map((x) => drills[x.id].at)),
-          to: setUrl(topic, tier, tierStart(xs, drills).number, home),
+          to: setUrl(topic, tier, tierStart(xs, drills).number, PAGE_PATH['report-card']),
         })
     }
     for (const lesson of CURRICULA[topic].flatMap((s) => s.lessons)) {
@@ -791,9 +864,16 @@ function JumpBackIn({ role, progress }: { role: Role; progress: Progress }) {
   }
   const recent = items.sort((a, b) => b.at - a.at).slice(0, 3)
   const starred = drillSetQuestions(role, { kind: 'starred' }, drills, progress.starred)
-  if (!recent.length && !starred.length) return null
+  return recent.length || starred.length ? { recent, starred } : null
+}
+
+function JumpBackIn({
+  recent,
+  starred,
+  className,
+}: NonNullable<ReturnType<typeof unfinished>> & { className?: string }) {
   return (
-    <Panel id="jump-title" title="Jump back in">
+    <Panel id="jump-title" title="Jump back in" className={className}>
       <ul className="-mx-2">
         {recent.map((x) => (
           <li key={x.key}>
@@ -805,7 +885,7 @@ function JumpBackIn({ role, progress }: { role: Role; progress: Progress }) {
             <Tile
               title="Starred questions"
               meta={`Drill · ${starred.length} ${starred.length === 1 ? 'question' : 'questions'}`}
-              to={drillSetUrl({ kind: 'starred' }, starred[0].number, home)}
+              to={drillSetUrl({ kind: 'starred' }, starred[0].number, PAGE_PATH['report-card'])}
             />
           </li>
         )}
@@ -854,7 +934,7 @@ function Stats({
   return (
     <section
       aria-label="Statistics"
-      className={cn('grid auto-rows-fr grid-cols-2 gap-3', className)}
+      className={cn('grid auto-rows-fr grid-cols-2 gap-3 @xl:grid-cols-4', className)}
     >
       <Stat
         value={drilled}
@@ -898,7 +978,7 @@ function Stat({ value, label, to }: { value: number; label: string; to: string }
 // session, opened on it) or, once learned there, Test yourself (a short drill on its questions).
 // Five, then Show all.
 const SHOWN = 5
-function WeakSpots({ progress }: { progress: Progress }) {
+function WeakSpots({ progress, className }: { progress: Progress; className?: string }) {
   const weak = useMemo(
     () => focusAreas(progress.drills, progress.focus, progress.sessions).concepts,
     [progress.drills, progress.focus, progress.sessions],
@@ -908,6 +988,7 @@ function WeakSpots({ progress }: { progress: Progress }) {
     <Panel
       id="weak-title"
       title="Weak spots"
+      className={className}
       action={
         weak.length > 0 && (
           <span className="text-[12px] text-card-body tabular-nums">{weak.length}</span>
@@ -968,7 +1049,15 @@ function WeakRow({ weak: w }: { weak: WeakConcept }) {
 
 // Your finished mock interviews, latest first: the three kinds the path counts say Passed or Not
 // passed; the rest say how the answers went on average. Each opens its results.
-function MockHistory({ role, progress }: { role: Role; progress: Progress }) {
+function MockHistory({
+  role,
+  progress,
+  className,
+}: {
+  role: Role
+  progress: Progress
+  className?: string
+}) {
   const mocks = mocksByDate(progress).filter((m) => m.done)
   const ongoing = mocksByDate(progress).find((m) => !m.done)
   const [all, setAll] = useState(false)
@@ -976,6 +1065,7 @@ function MockHistory({ role, progress }: { role: Role; progress: Progress }) {
     <Panel
       id="mocks-title"
       title="Mock interviews"
+      className={className}
       action={
         <button
           type="button"
