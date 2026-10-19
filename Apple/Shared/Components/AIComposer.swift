@@ -55,8 +55,8 @@ struct AIComposer: View {
     /// 3.5s lets those pass without a long wait (X-32).
     nonisolated static let PAUSE_TO_SEND: Duration = .milliseconds(3500)
 
-    /// src/lib/liveVoice.ts's `VOICE_UNAVAILABLE` (live voice itself is deferred natively).
-    nonisolated static let VOICE_UNAVAILABLE = "Voice isn't available right now. You can keep typing."
+    /// src/lib/liveVoice.ts's `VOICE_UNAVAILABLE`, for a gateway with no GPT-Live (LiveVoice.swift).
+    nonisolated static let VOICE_UNAVAILABLE = LiveVoiceRules.VOICE_UNAVAILABLE
 
     /// The web's "in this browser" reads "on this device" here, since there's no browser.
     nonisolated static let DICTATION_UNAVAILABLE = "Dictation is unavailable on this device. You can keep typing."
@@ -154,6 +154,7 @@ struct AIComposer: View {
     let voiceMicOff: Bool
     let onMuteVoice: (() -> Void)?
     let onEndVoice: (() -> Void)?
+    let voiceOrb: AnyView?
     let mode: AnyView?
     let attachment: AnyView?
     let sendEmpty: Bool
@@ -174,6 +175,8 @@ struct AIComposer: View {
     ///   - voiceReady: whether this device can run the voice behind `onVoice`.
     ///   - voiceMicOff: the mic is off: muted, or closed on the student's turn (typing, nothing
     ///     heard, a mic error). The toggle then shows muted, and pressing it opens the mic.
+    ///   - voiceOrb: the live session's small orb, in its own slot before Mute (a conversation that
+    ///     stays on screen, where there is no stage); its state is spoken by the host.
     ///   - mode: sits in the free space before the controls: the AI Coach's mode chip, or the
     ///     fixed mode inside a conversation (X-39).
     ///   - attachment: a row above the field (a question attached in study, the file chips).
@@ -207,6 +210,7 @@ struct AIComposer: View {
         voiceMicOff: Bool = false,
         onMuteVoice: (() -> Void)? = nil,
         onEndVoice: (() -> Void)? = nil,
+        voiceOrb: AnyView? = nil,
         mode: AnyView? = nil,
         attachment: AnyView? = nil,
         sendEmpty: Bool = false,
@@ -236,6 +240,7 @@ struct AIComposer: View {
         self.voiceMicOff = voiceMicOff
         self.onMuteVoice = onMuteVoice
         self.onEndVoice = onEndVoice
+        self.voiceOrb = voiceOrb
         self.mode = mode
         self.attachment = attachment
         self.sendEmpty = sendEmpty
@@ -560,6 +565,9 @@ struct AIComposer: View {
 
     /// Voice on: Mute (one name, its state as a toggle) and End voice (X-31).
     @ViewBuilder private var voiceControls: some View {
+        if let voiceOrb {
+            voiceOrb.frame(width: 44, height: 44)
+        }
         Button {
             onMuteVoice?()
         } label: {

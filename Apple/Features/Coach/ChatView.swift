@@ -33,6 +33,10 @@ import AppKit
 // system toolbar button; the system's safe-area bar for the composer, with the scroll edge effect
 // in place of a painted dock; Stop in Send's place while a reply comes in (Esc stops, ⌘↩ sends);
 // Jump to latest message as the web's flat round button.
+// Voice is the web's GPT-Live (LiveVoice.swift, embedded.js `startVoice`): the orb sits in the
+// composer's slot before Mute and End; what the student says is sent as a chat message through
+// the composer's own path and the Coach's reply is what voice says, so spoken and typed turns are
+// one saved conversation (`voiceTurn`).
 // Not connected, the Chat shows the Coach's shared state
 // (`CoachNotConnected`: the web's mark, copy, held message, Reconnect and workspace link in the
 // system's `ContentUnavailableView` layout); VoiceOver hears the heading when it shows.
@@ -548,6 +552,8 @@ import AppKit
 /// navigation bar, with New chat in it.
 struct ChatView: View {
     @State private var speech = SpeechRecognizer()
+    /// GPT-Live; its turns are this chat's own (`voiceTurn`).
+    @State private var live = LiveVoice()
     @State private var importing = false
     /// On screen in its stack; with `router.page` it says whether the Chat is the page showing
     /// (iPad keeps a visited destination alive while hidden).
@@ -608,6 +614,7 @@ struct ChatView: View {
             }
         }
         .task {
+            live.delegate = { [weak model, catalog] said in try await Self.voiceTurn(said, model: model, catalog: catalog) }
             model.studentContext = { [progress, goals, learner, roles, catalog] in
                 CoachContext.coachContext(
                     progress: progress.state, goals: goals.goals, learner: learner.learner,
@@ -631,7 +638,11 @@ struct ChatView: View {
         }
         .onChange(of: bridge.pending) { take() }
         // Another chat, or a new one: the response being read is no longer on screen.
-        .onChange(of: model.threadId) { voice.hush() }
+        .onChange(of: model.threadId) { old, _ in
+            voice.hush()
+            // Another chat (not the new one's first message) is not the conversation voice joined.
+            if old != nil { live.stop() }
+        }
         .onChange(of: model.status) {
             take()
             model.deliver(in: catalog)
@@ -669,6 +680,7 @@ struct ChatView: View {
         // The gateway's last words still land in the draft.
         if speech.listening { Task { model.draft = await speech.finish() } }
         voice.hush()
+        live.stop(now: true)
     }
 
     /// Read aloud, or Stop reading on the response being read.
@@ -913,12 +925,19 @@ struct ChatView: View {
                 onCancelDictate: { speech.abort() },
                 level: { speech.level() },
                 onDictate: { dictate() },
-                // The Coach's voice is the web's GPT-Live, deferred: the button shows its
-                // unavailable state, as on the start screen.
-                onVoice: { speech.stop() },
-                voiceReady: false,
+                onVoice: {
+                    speech.stop()
+                    voice.hush()
+                    live.start(mode: .chat)
+                },
+                voiceReady: live.voiceReady,
                 actions: [.addFiles { importing = true }],
-                error: micError ?? (model.fileNotice.isEmpty ? nil : model.fileNotice),
+                error: live.statusLine ?? micError ?? (model.fileNotice.isEmpty ? nil : model.fileNotice),
+                voiceActive: live.voiceActive,
+                voiceMicOff: live.voiceMicOff,
+                onMuteVoice: { live.setMuted(!live.muted) },
+                onEndVoice: { live.stop() },
+                voiceOrb: AnyView(LiveVoiceOrb(voice: live)),
                 attachment: model.files.isEmpty
                     ? nil
                     : AnyView(ComposerFileChips(files: Bindable(model).files, notice: Bindable(model).fileNotice, field: $focused)))
@@ -976,7 +995,32 @@ struct ChatView: View {
         }
     }
 
+    /// One spoken (or typed-while-talking) turn (embedded.js `voiceTurn`): sent as a chat message
+    /// the way the composer sends it, keeping any draft, and answered with the Coach's reply as
+    /// plain text. Throws when the turn didn't happen or the student moved to another chat, and
+    /// voice says it couldn't reach the Coach rather than another chat's answer.
+    private static func voiceTurn(_ said: String, model: ChatModel?, catalog: Catalog) async throws -> String {
+        guard let model else { throw CancellationError() }
+        try await LiveVoice.wait(seconds: 120) { !model.replying }
+        let before = model.messages.count
+        let draft = model.draft
+        model.send(said, in: catalog)
+        // Send clears the draft; the typed words come back, in the chat now open.
+        if !draft.isEmpty { model.draft = draft }
+        guard let id = model.threadId, model.messages.count > before else { throw CancellationError() }
+        try await LiveVoice.wait(seconds: 120) { !model.replying }
+        guard model.threadId == id, model.end == nil, let reply = model.messages.last, reply.role == .assistant
+        else { throw CancellationError() }
+        return MessageRow.plain(reply.content)
+    }
+
     private func send() {
+        // Voice on: typing goes to the voice, as a turn it answers aloud.
+        if live.voiceActive {
+            live.sendText(model.draft)
+            model.draft = ""
+            return
+        }
         // Dictating: wait for the last words, then send them.
         if speech.listening {
             Task {
