@@ -30,10 +30,9 @@ import {
 } from '@phosphor-icons/react'
 import { createElement, useId } from 'react'
 import type { BadgeKind } from '@/data/badges'
-import { cn } from '@/lib/utils'
 
 // A badge's emblem: a rounded hexagon with a silver frame and a dark inside, its icon in the middle
-// in a blue to lime gradient, a few sparkles around it. Not earned yet: just a grey outline and a grey icon.
+// in a blue to lime gradient, a few sparkles around it. Not earned yet: only its grey outline.
 
 // Each badge's own icon where it has one, else its kind's.
 const BY_ID: [RegExp, PhosphorIcon][] = [
@@ -180,15 +179,9 @@ export function BadgeEmblem({
             <stop offset="1" stopColor="#0c1e2c" />
           </linearGradient>
         </defs>
-        {/* The medal's ribbon, behind it */}
-        {shape === 'medal' && (
-          <path
-            d="M34 0 L48 0 L56 26 L44 30 Z M66 0 L52 0 L44 26 L56 30 Z"
-            fill={earned ? '#0b8ecc' : 'none'}
-            className={earned ? undefined : 'stroke-card-border-hover'}
-            strokeWidth={earned ? 0 : 3}
-            strokeLinejoin="round"
-          />
+        {/* The medal's ribbon, behind it (earned only; not earned is just the ring) */}
+        {shape === 'medal' && earned && (
+          <path d="M34 0 L48 0 L56 26 L44 30 Z M66 0 L52 0 L44 26 L56 30 Z" fill="#0b8ecc" />
         )}
         {earned ? (
           <>
@@ -229,17 +222,19 @@ export function BadgeEmblem({
           />
         )}
       </svg>
-      <span
-        className={cn('absolute flex', !earned && 'text-icon-faint')}
-        style={{ top: `${(cy / 112) * 100}%`, transform: 'translateY(-50%)' }}
-      >
-        {createElement(iconFor(id, kind), {
-          size: size * (shape === 'medal' || shape === 'burst' ? 0.36 : 0.42),
-          weight: earned ? 'fill' : 'regular',
-          // Earned: painted with the gradient defined above (ids are page-wide)
-          ...(earned ? { color: `url(#icon-${uid})` } : {}),
-        })}
-      </span>
+      {earned && (
+        <span
+          className="absolute flex"
+          style={{ top: `${(cy / 112) * 100}%`, transform: 'translateY(-50%)' }}
+        >
+          {createElement(iconFor(id, kind), {
+            size: size * (shape === 'medal' || shape === 'burst' ? 0.36 : 0.42),
+            weight: 'fill',
+            // Painted with the gradient defined above (ids are page-wide)
+            color: `url(#icon-${uid})`,
+          })}
+        </span>
+      )}
     </span>
   )
 }
