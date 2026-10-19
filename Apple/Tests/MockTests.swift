@@ -77,11 +77,12 @@ struct MockTests {
             struct Shape: Decodable { let rounds: Int; let perRound: Int }
             let setup: Mock.Setup
             let role: String
-            let title: String
             let line: String
             let sentence: String
             let length: Length
             let shape: Shape
+            /// The format's seconds an answer, when the setup has one.
+            let seconds: Int?
         }
         struct Source: Decodable {
             let role: String
@@ -190,7 +191,7 @@ struct MockTests {
         let g = try Self.golden()
         #expect(g.words.count > 900)
         for w in g.words {
-            #expect(Mock.setupTitle(w.setup, w.role) == w.title)
+            if let seconds = w.seconds { #expect(Mock.answerSeconds(w.setup) == seconds) }
             #expect(Mock.setupLine(w.setup) == w.line)
             #expect(Mock.setupSentence(w.setup, w.role) == w.sentence)
             let length = Mock.lengthLabel(w.setup)
@@ -292,6 +293,23 @@ struct MockTests {
         #expect(Progress.checked(m) == m)
         let current = try #require(m.current)
         #expect(m.rounds[0].turns[0].text == "Hi, thanks for coming in. Let's get started. \(current.asked)")
+    }
+
+    @Test func aFormatAsksItsScriptAndEditingASettingMakesItAStandardInterview() async throws {
+        let catalog = try await ContentStore.shared.content()
+        var setup = Mock.DEFAULT_SETUP
+        setup.mix = .behavioral
+        setup.format = .coffeeChat
+        setup.count = 4
+        #expect(Mock.answerSeconds(setup) == 90 && Mock.answerSeconds(Mock.DEFAULT_SETUP) == 120)
+        let m = Mock.startMock(setup, Self.ib, Self.empty, in: catalog)
+        #expect(m.rounds[0].turns[0].text.hasPrefix(Mock.FORMATS[.coffeeChat]!.opening))
+        #expect(m.current?.number == "BEH-2" && m.current?.at == m.startedAt)
+        #expect(Mock.Setup(m.setup).format == .coffeeChat)
+        var edited = setup
+        edited.difficulty = .advanced
+        #expect(MockCoordinatorModel.edited(edited, setup).format == nil)
+        #expect(MockCoordinatorModel.edited(setup, setup).format == .coffeeChat)
     }
 
     @Test func aLegacyDifficultyReadsAsStandard() {

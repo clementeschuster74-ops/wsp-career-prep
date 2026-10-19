@@ -89,7 +89,7 @@ struct SessionItemsTests {
             )
         }
         #expect(SessionItems.totalQuestions(setup("marathon", nil)) == SessionItems.totalQuestions(setup("interview", nil)))
-        #expect(SessionItems.totalQuestions(setup("superday", nil)) == 48)
+        #expect(SessionItems.totalQuestions(setup("superday", nil)) == 24)
         #expect(SessionItems.totalQuestions(setup("quick", 23)) == 23)
         #expect(SessionItems.totalQuestions(setup("quick", 0)) == 8)
     }

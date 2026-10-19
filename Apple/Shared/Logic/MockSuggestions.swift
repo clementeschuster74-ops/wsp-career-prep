@@ -42,11 +42,15 @@ enum MockSuggestions {
         }
     }
 
+    /// The fewest answers a finished mock needs to pass: `PASS.min` in behavioral.ts, which lives
+    /// in `Behavioral` once that lands (a mock under it never counts), so a suggestion asks at least this many.
+    static let PASS_MIN = 4
+
     private static func plural(_ n: Int, _ one: String, _ many: String) -> String {
         "\(n) \(n == 1 ? one : many)"
     }
 
-    /// The technical topics the student has done worst on lately (average last score under 6),
+    /// The technical topics the student has done worst on lately (Shaky on average),
     /// worst first, at most two.
     private static func weakestTopics(
         _ role: String, _ drills: [String: Progress.DrillRecord], in catalog: Catalog
@@ -57,7 +61,7 @@ enum MockSuggestions {
                 let scores = (catalog.topicQuestions[c] ?? []).compactMap { Progress.lastScore(drills[$0.id]) }
                 return (c: c, avg: scores.isEmpty ? 10 : Double(scores.reduce(0, +)) / Double(scores.count))
             }
-            .filter { $0.avg < 6 }
+            .filter { QuestionMeta.bandOf($0.avg) == .shaky }
             .stableSorted { $0.avg < $1.avg }
             .prefix(2)
             .map { $0.c }
@@ -70,19 +74,20 @@ enum MockSuggestions {
         var out: [Suggestion] = []
         let weak = count(.needsWork)
         if weak > 0 {
-            let k = min(weak, 8)
+            // Never fewer than a mock needs to pass: a short list is topped up from the role's.
+            let k = max(PASS_MIN, min(weak, 8))
             var setup = Mock.DEFAULT_SETUP
             setup.source = .needsWork
             setup.count = k
             let questions = plural(
-                weak, "question you scored under 6 or that tests a weak spot",
-                "questions you scored under 6 or that test your weak spots"
+                weak, "Shaky question or one that tests a weak spot",
+                "Shaky questions or ones that test your weak spots"
             )
             out.append(Suggestion(
                 id: "needs-work",
                 title: "Strengthen your weak areas",
                 time: timeOf(setup),
-                detail: "Built around the topics where you’ve struggled most recently.",
+                detail: "Built around your Shaky questions and the topics you’ve done worst on.",
                 note: "You have \(questions). \(weak > k ? "I’ll pick \(k) of them." : "I’ll ask all of them.")",
                 setup: setup,
                 group: .forYou
@@ -98,7 +103,7 @@ enum MockSuggestions {
                 id: "tune-up",
                 title: "\(topics.map { Curriculum.short($0, in: catalog) }.joined(separator: " & ")) tune-up",
                 time: timeOf(setup),
-                detail: "Recommended based on your recent drill performance.",
+                detail: "Your recent answers in \(topics.count > 1 ? "these topics" : "this topic") are Shaky.",
                 note: nil,
                 setup: setup,
                 group: .forYou
@@ -108,8 +113,8 @@ enum MockSuggestions {
         if starred > 0 {
             var setup = Mock.DEFAULT_SETUP
             setup.source = .starred
-            setup.count = min(starred, Mock.MAX_COUNT)
-            setup.whole = true
+            setup.count = max(PASS_MIN, min(starred, Mock.MAX_COUNT))
+            setup.whole = starred >= PASS_MIN
             out.append(Suggestion(
                 id: "starred",
                 title: "Your starred questions",
@@ -122,9 +127,10 @@ enum MockSuggestions {
                 group: .forYou
             ))
         }
-        // Nothing to work on yet: start with what matters most for the role.
+        // Nothing to work on yet: start with what matters most for the role, with enough questions
+        // for the mock to count as passed.
         let untried = count(.notTried)
-        if weak == 0 && topics.isEmpty && untried > 0 {
+        if weak == 0 && topics.isEmpty && untried >= PASS_MIN {
             let k = min(untried, 8)
             var setup = Mock.DEFAULT_SETUP
             setup.mix = .technical
@@ -151,7 +157,7 @@ enum MockSuggestions {
         return Mock.Setup(
             mix: p.mix ?? d.mix, topics: p.topics ?? d.topics, source: p.source ?? d.source,
             difficulty: p.difficulty ?? d.difficulty, length: p.length ?? d.length,
-            count: p.count ?? d.count, whole: p.whole ?? d.whole
+            count: p.count ?? d.count, whole: p.whole ?? d.whole, format: p.format
         )
     }
 
@@ -168,6 +174,11 @@ enum MockSuggestions {
                 setup: setupOf(c.setup), group: c.more ? .more : .popular
             )
         }
-        return forYou(role, count, drills, in: catalog) + interviews
+        // Each remembers the card it came from, for the card's last result.
+        return (forYou(role, count, drills, in: catalog) + interviews).map { x in
+            var x = x
+            x.setup.from = x.id
+            return x
+        }
     }
 }

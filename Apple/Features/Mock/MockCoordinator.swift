@@ -171,15 +171,29 @@ struct MockCoordinator: View {
         "Here’s your interview: \(Mock.setupSentence(setup, role)).\(topUp(setup, role, available)) \(FEEDBACK)"
     }
 
+    /// A Coffee chat or Resume story is a fixed script, and a suggested interview's card remembers
+    /// its result: change any setting and it's a standard interview of your own (MockCoordinator.tsx
+    /// `edited`).
+    nonisolated static func edited(_ s: Mock.Setup, _ was: Mock.Setup) -> Mock.Setup {
+        if s.mix == was.mix && s.topics == was.topics && s.difficulty == was.difficulty && s.length == was.length
+            && s.source == was.source && s.count == was.count && s.whole == was.whole { return s }
+        var own = s
+        own.format = nil
+        own.from = nil
+        return own
+    }
+
     /// A suggested interview's opening line: what it is in its own words, and how long and how hard.
     nonisolated static func pickedLine(_ x: MockSuggestions.Suggestion, _ role: String, _ available: Int?) -> String {
         let n = x.setup.count ?? Mock.shapeOf(x.setup).perRound
-        let size = x.setup.whole == true ? "all \(n)" : "about \(n)"
-        let difficulty = (Mock.DIFFICULTIES[x.setup.difficulty]?.label ?? "").lowercased()
+        let size = x.setup.whole == true ? "all \(n)" : x.setup.format != nil ? "\(n)" : "about \(n)"
+        // A format runs a fixed script at a set pace, so it has no difficulty to name.
+        let pace = x.setup.format.map { ", about \(Mock.FORMATS[$0]!.seconds) seconds an answer" }
+            ?? " at \((Mock.DIFFICULTIES[x.setup.difficulty]?.label ?? "").lowercased()) difficulty"
         return [
             "Here’s your interview: \(x.title). \(x.detail)",
             x.note ?? "",
-            "It’s \(size) \(n == 1 ? "question" : "questions") (\(x.time)) at \(difficulty) difficulty.\(topUp(x.setup, role, available))",
+            "It’s \(size) \(n == 1 ? "question" : "questions") (\(x.time))\(pace).\(topUp(x.setup, role, available))",
             FEEDBACK,
         ]
         .filter { !$0.isEmpty }
@@ -327,6 +341,7 @@ struct MockCoordinator: View {
     ) {
         var s = setup
         patch(&s)
+        s = Self.edited(s, setup)
         let r = newRole ?? role
         let t = newTargeting ?? targeting
         var f = filled
@@ -559,6 +574,7 @@ struct MockCoordinator: View {
             s.count = min(count(s.source, r), Mock.MAX_COUNT)
             s.whole = true
         }
+        s = Self.edited(s, wasSetup)
         if open == .role { f.insert(.role) }
         role = r
         setup = s

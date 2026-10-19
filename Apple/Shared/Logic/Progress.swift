@@ -564,7 +564,8 @@ enum Progress {
         }
         let savedAt = text(file["savedAt"], 40)
         return Backup(
-            progress: read(file["progress"] ?? .null, topics: Set(catalog.chapters.map(\.name))),
+            // Work on a question since merged into another restores onto the one kept (progress.ts `read`).
+            progress: moveMerged(read(file["progress"] ?? .null, topics: Set(catalog.chapters.map(\.name))), catalog.merged),
             savedAt: savedAt.isEmpty ? nil : savedAt
         )
     }

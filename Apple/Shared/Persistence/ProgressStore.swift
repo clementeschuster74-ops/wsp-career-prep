@@ -59,6 +59,14 @@ import Synchronization
         state = next
     }
 
+    /// Moves saved work on questions merged into another to the question kept (the web does it on
+    /// every read). The shell calls it once the catalog has loaded, before anything shows progress;
+    /// a state with nothing to move is left as it is, so it is safe to call on every launch.
+    func moveMerged(in catalog: Catalog) {
+        let next = Progress.moveMerged(state, catalog.merged)
+        if next != state { update(next) }
+    }
+
     // MARK: Reading
 
     func drillHistory(_ id: String) -> Progress.DrillRecord? { state.drills[id] }
