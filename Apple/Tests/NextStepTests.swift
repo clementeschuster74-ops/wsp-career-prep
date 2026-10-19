@@ -83,15 +83,10 @@ struct NextStepTests {
             }
 
             let model = Learner.learnerModel(role: c.role, progress: c.progress, goals: Self.goals(c.goals), now: c.now, in: catalog)
-            // `conceptsUnderstood` follows Focus (focus.ts: understood by the latest evidence), which
-            // another port owns; everything else is compared whole.
-            #expect(LearnerTests.same(model, c.learner), "\(c.name)")
+            #expect(LearnerTests.value(model) == c.learner, "\(c.name)")
             #expect(Learner.check(model) != nil, "\(c.name)")
             // The text is the web's, key order and all: the cache key hashes it.
-            #expect(
-                LearnerTests.withoutConcepts(NextStep.requestBody(c.steps, model)) == LearnerTests.withoutConcepts(c.body),
-                "\(c.name)"
-            )
+            #expect(NextStep.requestBody(c.steps, model) == c.body, "\(c.name)")
 
             #expect(r.card.topics.map(\.topic) == c.topics.map(\.topic), "\(c.name)")
             for (t, w) in zip(r.card.topics, c.topics) {
