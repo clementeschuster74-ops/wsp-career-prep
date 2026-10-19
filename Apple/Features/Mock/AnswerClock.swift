@@ -66,11 +66,14 @@ struct AnswerClockView: View {
         }
     }
 
+    /// The web's `text-level-medium` and `text-level-hard` are the difficulty dots' colors, about 2:1
+    /// on the light page; text takes the same hues at text contrast (Shaky's amber, Weak's red), and
+    /// the web's own in dark mode.
     private func color(_ tone: AnswerClock.Tone) -> Color {
         switch tone {
         case .muted: .muted
-        case .warning: .levelMedium
-        case .over: .levelHard
+        case .warning: .shaky
+        case .over: .weak
         }
     }
 
