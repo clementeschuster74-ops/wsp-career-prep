@@ -24,16 +24,19 @@ enum MetaIcons {
     /// One item of a question's meta line, in the web's order.
     enum Item: Hashable, Sendable {
         case tier(QuestionMeta.ListTier)
+        case notAsked(String)
         case yours
         case difficulty(Difficulty)
         case wordings(Int)
     }
 
     /// `QuestionMeta`: the tier when the question is on the role's list (nil and `.other` show
-    /// none), "Yours" for the student's own, the difficulty, then "N wordings" unless `hideWays`.
-    static func items(_ x: Question, tier: Relevance.Tier?, hideWays: Bool) -> [Item] {
+    /// none), "Not asked for {role}" for one never asked for the role (`notAsked`), "Yours" for the
+    /// student's own, the difficulty, then "N wordings" unless `hideWays`.
+    static func items(_ x: Question, tier: Relevance.Tier?, hideWays: Bool, notAsked: String? = nil) -> [Item] {
         var items: [Item] = []
         if let tier, let listTier = QuestionMeta.ListTier(rawValue: tier.rawValue) { items.append(.tier(listTier)) }
+        if let notAsked { items.append(.notAsked(notAsked)) }
         if Progress.isOwn(x) { items.append(.yours) }
         items.append(.difficulty(x.difficulty))
         if !hideWays, let count = wordingCount(x) { items.append(.wordings(count)) }
@@ -43,6 +46,7 @@ enum MetaIcons {
     static func text(_ item: Item) -> String {
         switch item {
         case .tier(let tier): QuestionMeta.TIER_LABEL[tier]?.label ?? ""
+        case .notAsked(let text): text
         case .yours: "Yours"
         case .difficulty(let level): QuestionMeta.DIFFICULTIES.first { $0.id == level }?.label ?? ""
         case .wordings(let count): "\(count) wordings"
@@ -213,6 +217,20 @@ struct MarkIcon: View {
     }
 }
 
+extension ShapeStyle where Self == LinearGradient {
+    /// A mark that isn't set, on the study card (index.css `.mark-silver-*`, SilverDefs): a cool silver
+    /// running top-left to bottom-right, brightest a fifth of the way along. The web's glint on hover
+    /// has no native counterpart; the pressed grow (`markGrow`) answers a touch instead.
+    static var markSilver: LinearGradient {
+        LinearGradient(
+            stops: [
+                .init(color: .markSilverMid, location: 0), .init(color: .markSilverHi, location: 0.22),
+                .init(color: .markSilverMid, location: 0.58), .init(color: .markSilverLo, location: 1),
+            ],
+            startPoint: .topLeading, endPoint: .bottomTrailing)
+    }
+}
+
 extension View {
     /// `.mark-icon`: a pressed mark grows a little (1.18), a pointed-at or open one less (1.12),
     /// easing with the feedback motion. As on the web, where the hover rule wins on specificity, a
@@ -346,10 +364,12 @@ struct ScoreDot: View {
 struct QuestionMetaLine: View {
     let question: Question
     var tier: Relevance.Tier? = nil
+    /// "Not asked for Private Equity", for a question never asked for the role.
+    var notAsked: String? = nil
     var hideWays = false
 
     var body: some View {
-        let items = MetaIcons.items(question, tier: tier, hideWays: hideWays)
+        let items = MetaIcons.items(question, tier: tier, hideWays: hideWays, notAsked: notAsked)
         Flow(spacing: 12, rowSpacing: 4) { content(items) }
             .font(Self.font)
             .foregroundStyle(.muted)
@@ -375,6 +395,7 @@ struct QuestionMetaLine: View {
     @ViewBuilder private func icon(_ item: MetaIcons.Item) -> some View {
         switch item {
         case .tier(let tier): TierIcon(tier: tier)
+        case .notAsked: MetaSymbol("lucide.circle-off").foregroundStyle(.iconMuted)
         case .yours: MetaSymbol("pencil.line").foregroundStyle(.iconMuted)
         case .difficulty(let level): DifficultyIcon(level: level)
         case .wordings: MetaSymbol("lucide.messages-square").foregroundStyle(.iconMuted)
