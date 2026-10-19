@@ -336,4 +336,53 @@ struct InterviewRunnerTests {
             rounds: [.init(turns: [], answers: [a, b]), .init(turns: [], answers: [a])], summary: nil)
         #expect(InterviewStage.averageLine(m) == "Average across 3 questions · Round 1: 7.0/10 · Round 2: 8.0/10")
     }
+
+    // MARK: Live voice
+
+    /// Spoken, it ran long by the clock: past 1.5 × the limit, not by length (InterviewRunner.tsx:259).
+    @Test func aSpokenAnswerRunsLongPast15TimesTheLimit() {
+        #expect(!InterviewRunnerModel.ranLong(spokenFor: 179, seconds: 120))
+        #expect(!InterviewRunnerModel.ranLong(spokenFor: 180, seconds: 120))
+        #expect(InterviewRunnerModel.ranLong(spokenFor: 181, seconds: 120))
+    }
+
+    final class Longs: @unchecked Sendable { var seen: [Bool] = [] }
+
+    private func spokenRig(askedMsAgo: Double) async throws -> (InterviewRunnerModel, ProgressStore, Longs) {
+        let catalog = try await ContentStore.shared.content()
+        let store = ProgressStore(fileURL: nil)
+        let longs = Longs()
+        var m = Mock.startMock(Self.setup { $0.mix = .technical; $0.length = .quick }, Self.ib, Mock.Lists(), in: catalog)
+        m.current?.at = AnswerClock.nowMs - askedMsAgo
+        store.saveMock(m)
+        let ai = InterviewRunnerModel.AI(
+            answer: { _, x, _, _, _, _, _, long, _ in
+                longs.seen.append(long)
+                return InterviewAI.AnswerReply(
+                    results: Array(repeating: Drill.PointResult.hit, count: InterviewAI.count(x)), takeaway: "", follow_up: "", reply: "Next question.")
+            },
+            followUp: { _, _, _, _, _, _ in nil },
+            summary: { _, _, _, _ in nil })
+        let model = InterviewRunnerModel(id: m.id, progress: store, catalog: catalog, ai: ai)
+        model.since = 0
+        return (model, store, longs)
+    }
+
+    @Test func aSpokenAnswerIsTheTypedAnswerAndVoiceSaysWhatTheInterviewerSaidAfterIt() async throws {
+        let (model, store, longs) = try await spokenRig(askedMsAgo: 30_000)
+        let reply = try await model.voiceTurn("It is the discount rate.")
+        #expect(reply.hasPrefix("Next question.") || reply.contains("Next question."))
+        let turns = try #require(store.mockById(model.id)?.rounds.last?.turns)
+        #expect(turns.contains { $0.from == .student && $0.text == "It is the discount rate." })
+        #expect(longs.seen == [false])
+    }
+
+    @Test func aLongSpokenAnswerIsCutInByTheClock() async throws {
+        let (model, store, longs) = try await spokenRig(askedMsAgo: 181_000)
+        _ = try await model.voiceTurn("Short words, long wait.")
+        #expect(longs.seen == [true])
+        // Delivery fails, so the score is capped.
+        let answer = try #require(store.mockById(model.id)?.rounds.last?.answers.last)
+        #expect(answer.delivery == .fail)
+    }
 }

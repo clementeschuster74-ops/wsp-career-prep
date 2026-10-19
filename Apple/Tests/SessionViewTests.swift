@@ -543,4 +543,30 @@ import Testing
         #expect(Array(texts(m).suffix(2)) == ["No cash leaves.", "Exactly. Next, the tax shield: what does it save?"])
         #expect(progress.state.sessions[lessonId]?[syllabus[0].id]?.status == .understood)
     }
+
+    // MARK: Live voice
+
+    @Test func aSpokenTurnIsTheTypedTurnAndVoiceSaysTheTutorsReply() async throws {
+        let (catalog, syllabus, progress) = try await setup()
+        let m = model(catalog, progress, standard(syllabus))
+        m.start()
+        await m.settle()
+        let reply = try await m.voiceTurn("No cash leaves.")
+        #expect(reply == "Exactly. Next, the tax shield: what does it save?")
+        // Saved as the student's line and the tutor's, like a typed turn.
+        #expect(Array(texts(m).suffix(2)) == ["No cash leaves.", reply])
+        #expect(progress.state.sessions[lessonId]?[syllabus[0].id]?.status == .understood)
+    }
+
+    @Test func aSpokenTurnThatCantGoThrowsSoVoiceSaysItCouldntReachTheCoach() async throws {
+        let (catalog, syllabus, progress) = try await setup()
+        let m = model(catalog, progress, standard(syllabus), reach: { false })
+        m.start()
+        await m.settle()
+        await #expect(throws: CancellationError.self) { try await m.voiceTurn("No cash leaves.") }
+        let offline = model(catalog, progress, FakeTutor { _ in nil })
+        offline.start()
+        await offline.settle()
+        await #expect(throws: CancellationError.self) { try await offline.voiceTurn("Hello") }
+    }
 }

@@ -10,6 +10,9 @@ struct LiveVoiceStage: View {
     let voice: LiveVoice
     /// Who is talking: the Coach, or the Interviewer in a mock interview.
     var speaker = "Coach"
+    /// What the speaker last said, under the status (a mock's question); the live transcript's
+    /// latest line replaces it once there is one.
+    var line: String?
 
     @ScaledMetric(relativeTo: .body) private var side: CGFloat = 150
 
@@ -24,6 +27,15 @@ struct LiveVoiceStage: View {
                 .textStyle(.label)
                 .foregroundStyle(.muted)
                 .opacity(voice.status == .connecting ? 0 : 1)
+            if let caption {
+                ScrollView {
+                    Text(caption).textStyle(.body).foregroundStyle(.ink).frame(maxWidth: .infinity)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                .scrollEdgeEffectStyle(.soft, for: .bottom)
+                .frame(maxHeight: 150)
+                .fixedSize(horizontal: false, vertical: true)
+            }
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -34,6 +46,12 @@ struct LiveVoiceStage: View {
         .onChange(of: Self.cue(voice, speaker: speaker)) { _, cue in
             if !cue.isEmpty { AccessibilityNotification.Announcement(cue).post() }
         }
+    }
+
+    private var caption: String? {
+        let said = voice.transcript.last { $0.role == .assistant }.map { LiveVoiceRules.shown($0.text) }
+        let text = said?.isEmpty == false ? said : line
+        return text?.isEmpty == false ? text : nil
     }
 
     /// The status under the orb (LiveVoiceOrb's `cue` on the web).
