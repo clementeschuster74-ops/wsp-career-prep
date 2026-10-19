@@ -50,9 +50,9 @@ struct MockRetentionTests {
         let gate = InterviewRunnerTests.Gate()
         let log = InterviewRunnerTests.Log()
         let ai = InterviewRunnerModel.AI(
-            answer: { _, _, _, _, _, _ in await log.record("answer"); await gate.wait(); return nil },
-            followUp: { _, _, _, _, _ in await gate.wait(); return nil },
-            summary: { _, _ in nil }
+            answer: { _, _, _, _, _, _, _, _, _ in await log.record("answer"); await gate.wait(); return nil },
+            followUp: { _, _, _, _, _, _ in await gate.wait(); return nil },
+            summary: { _, _, _, _ in nil }
         )
         let m = Mock.startMock(
             InterviewRunnerTests.setup { $0.mix = .technical; $0.length = .quick }, Self.ib, Mock.Lists(), in: catalog)

@@ -666,7 +666,8 @@ struct ChatView: View {
 
     private func pause() {
         model.stop()
-        speech.stop()
+        // The gateway's last words still land in the draft.
+        if speech.listening { Task { model.draft = await speech.finish() } }
         voice.hush()
     }
 
@@ -908,6 +909,8 @@ struct ChatView: View {
                 field: $focused,
                 busy: model.replying,
                 dictating: speech.listening,
+                transcribing: speech.transcribing,
+                onCancelDictate: { speech.abort() },
                 level: { speech.level() },
                 onDictate: { dictate() },
                 // The Coach's voice is the web's GPT-Live, deferred: the button shows its
@@ -966,16 +969,21 @@ struct ChatView: View {
 
     private func dictate() {
         if speech.listening {
-            speech.stop()
+            // The gateway's last words land a moment after the mic stops.
+            Task { model.draft = await speech.finish() }
         } else {
             speech.start(from: model.draft)
         }
     }
 
     private func send() {
+        // Dictating: wait for the last words, then send them.
         if speech.listening {
-            speech.stop()
-            model.draft = speech.transcript
+            Task {
+                model.draft = await speech.finish()
+                send()
+            }
+            return
         }
         model.submit(model.draft, in: catalog)
     }

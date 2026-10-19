@@ -104,8 +104,17 @@ struct ResumeCoachView: View {
                     busy: coach.busy,
                     disabled: !aiOn,
                     dictating: speech.listening,
+                    transcribing: speech.transcribing,
+                    onCancelDictate: { speech.abort() },
                     level: { speech.level() },
-                    onDictate: { speech.listening ? speech.stop() : speech.start(from: coach.draft) },
+                    onDictate: {
+                        if speech.listening {
+                            // The gateway's last words land a moment after the mic stops.
+                            Task { coach.draft = await speech.finish() }
+                        } else {
+                            speech.start(from: coach.draft)
+                        }
+                    },
                     actions: [],
                     error: speech.error
                 )
@@ -249,9 +258,13 @@ struct ResumeCoachView: View {
 
     /// Sends `prompt` (a starter), or the field when nil.
     private func send(_ prompt: String?) {
+        // Dictating: wait for the last words, then send.
         if speech.listening {
-            speech.stop()
-            coach.draft = speech.transcript
+            Task {
+                coach.draft = await speech.finish()
+                send(prompt)
+            }
+            return
         }
         coach.send(prompt, nodeID: nodeID)
     }

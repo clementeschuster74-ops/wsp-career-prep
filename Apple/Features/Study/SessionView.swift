@@ -9,7 +9,7 @@ import SwiftUI
 // No AI (owner decision 28, on purpose unlike the web, which answers from a scripted opener and four
 // canned replies and saves them, S-18): the session first checks that the Coach answers through the
 // gateway, as the Chat does (`CoachAPI.status`, the Chat's loading bars meanwhile). When it doesn't
-// (no gateway set, or the gateway down), the session shows the Chat's not-connected state
+// (the gateway down or its AI not ready), the session shows the Chat's not-connected state
 // (`CoachNotConnected`, with any message held from the start screen; Reconnect checks again) in
 // place of the conversation, and nothing is sent or saved: no progress, no conversation, so no
 // "In progress" status, Search or Recent entry. Connected, a tutor call that fails (the opening or
@@ -799,7 +799,8 @@ private struct SessionScreen: View {
         AIComposer(
             value: shown,
             onChange: { value in
-                if speech.listening { speech.stop() }
+                // Cancel puts the draft back: words still on their way must not overwrite it.
+                if speech.listening { speech.abort() }
                 drafts[draftKey] = value
                 model.notice = ""
             },
@@ -809,11 +810,13 @@ private struct SessionScreen: View {
             field: $field,
             busy: model.typing,
             dictating: speech.listening,
+            transcribing: speech.transcribing,
+            onCancelDictate: { speech.abort() },
             level: { speech.level() },
             onDictate: {
                 if speech.listening {
-                    speech.stop()
-                    drafts[draftKey] = speech.transcript
+                    // The gateway's last words land a moment after the mic stops.
+                    Task { drafts[draftKey] = await speech.finish() }
                 } else {
                     speech.start(from: draft)
                 }
@@ -854,8 +857,16 @@ private struct SessionScreen: View {
     }
 
     private func send() {
+        // Dictating: wait for the last words, then send them.
+        if speech.listening {
+            Task {
+                drafts[draftKey] = await speech.finish()
+                send()
+            }
+            return
+        }
         guard model.send(shown) else { return }
-        speech.stop()
+        speech.abort()
         speech.transcript = ""
         drafts[draftKey] = ""
     }
