@@ -14,15 +14,16 @@ struct PlanSchemaTests {
         role: "Investment Banking", today: "2026-10-09", interviewDate: "2026-10-23", bank: "", weeklyGoal: 10,
         topics: [.init(topic: "Accounting", right: 1, partly: 0, wrong: 1, stopped: false)],
         questions: [
-            .init(number: "ACC-1", topic: "Accounting", tier: .always, difficulty: .easy, test: nil, score: nil),
-            .init(number: "ACC-2", topic: "Accounting", tier: .usually, difficulty: .medium, test: .wrong, score: 3),
-            .init(number: "ACC-3", topic: "Accounting", tier: .usually, difficulty: .hard, test: nil, score: nil),
+            .init(number: "ACC-1", topic: "Accounting", stage: .core, difficulty: .easy, test: nil, score: nil),
+            .init(number: "ACC-2", topic: "Accounting", stage: .depth, difficulty: .medium, test: .wrong, score: 3),
+            .init(number: "ACC-3", topic: "Accounting", stage: .depth, difficulty: .hard, test: nil, score: nil),
         ],
+        mocks: ["technical", "final"],
         sessions: [.init(id: "accounting-basics-1", title: "Accounting basics", topic: "Accounting", weak: ["Revenue recognition"])]
     )
 
-    func week(_ questions: [String], _ sessions: [String] = []) -> Week {
-        Week(focus: "Accounting", sessions: sessions, questions: questions)
+    func week(_ questions: [String], _ sessions: [String] = [], mocks: [String] = []) -> Week {
+        Week(focus: "Accounting", sessions: sessions, questions: questions, mocks: mocks)
     }
 
     func accepts(_ weeks: [Week], summary: String = "Two weeks.", _ r: Request? = nil) -> Bool {
@@ -68,6 +69,9 @@ struct PlanSchemaTests {
         #expect(!ok { $0.sessions[0].id = "accounting-basics" })
         #expect(ok { $0.sessions[0].id = "a-1" })
         #expect(!ok { $0.topics[0].right = 101 })
+        #expect(ok { $0.mocks = [] })
+        #expect(!ok { $0.mocks = ["lunch"] })
+        #expect(!ok { $0.mocks = ["behavioral", "technical", "final", "final"] })
     }
 
     @Test func sendsNullForMissingTestAndScore() throws {
@@ -83,21 +87,55 @@ struct PlanSchemaTests {
         #expect(!accepts(Array(plan.dropFirst())))
         #expect(!accepts([week(["ACC-9"]), week([])]))
         #expect(!accepts([week(["ACC-1", "ACC-1"]), week([])]))
-        // A usually-asked question in a week before an always-asked or missed one (the same week is fine).
+        // An often-asked (depth) question in a week before a core or missed one (the same week is fine).
         #expect(!accepts([week(["ACC-3"]), week(["ACC-1", "ACC-2"])]))
+        #expect(!accepts([week(["ACC-3", "ACC-2"]), week(["ACC-1"])]))
+        #expect(!accepts([week(["ACC-2", "ACC-3"]), week(["ACC-1"])]))
         #expect(!accepts([week(["ACC-1", "ACC-3"]), week(["ACC-2"])]))
+        #expect(accepts([week(["ACC-1", "ACC-2", "ACC-3"]), week([])]))
+        // Mocks come from the request, once each, and the technical one no earlier than the last
+        // core question; the final round only in the last week.
+        #expect(accepts([week(["ACC-1", "ACC-2"]), week(["ACC-3"], mocks: ["technical", "final"])]))
+        #expect(!accepts([week(["ACC-1", "ACC-2"], mocks: ["final"]), week(["ACC-3"])]))
+        #expect(!accepts([week(["ACC-1", "ACC-2"], mocks: ["behavioral"]), week(["ACC-3"])]))
+        #expect(!accepts([week(["ACC-1", "ACC-2"], mocks: ["technical"]), week(["ACC-3"], mocks: ["technical"])]))
+        // Technical before the last core question is too early.
+        #expect(!accepts([week(["ACC-2"], mocks: ["technical"]), week(["ACC-1", "ACC-3"])]))
+        #expect(accepts([week([], mocks: []), week(["ACC-1"], mocks: ["final"])]))
+        // A mock alone is something to do.
+        #expect(accepts([week([]), week([], mocks: ["final"])]))
         // Nothing to do; study sessions alone are enough.
         #expect(!accepts([week([]), week([])]))
         #expect(accepts([week([], ["accounting-basics-1"]), week([])]))
         #expect(accepts([week(["ACC-1", "ACC-2", "ACC-3"], ["accounting-basics-1"]), week([])]))
         #expect(!accepts(plan, summary: " Two weeks."))
         #expect(!accepts([Week(focus: String(repeating: "x", count: 81), sessions: [], questions: ["ACC-1"]), week([])]))
-        #expect(!accepts([week(Array(repeating: "ACC-1", count: 11)), week([])]))
+        #expect(!accepts([week(Array(repeating: "ACC-1", count: 9)), week([])]))
+        // At most two sessions a week.
+        #expect(!accepts([week([], ["accounting-basics-1", "a-2", "a-3"]), week(["ACC-1"])]))
 
         // An extra key.
-        let extra = #"{"summary":"Two weeks.","extra":true,"weeks":[{"focus":"Accounting","sessions":[],"questions":["ACC-1"]},{"focus":"Accounting","sessions":[],"questions":[]}]}"#
+        let extra = #"{"summary":"Two weeks.","extra":true,"weeks":[{"focus":"Accounting","sessions":[],"questions":["ACC-1"],"mocks":[]},{"focus":"Accounting","sessions":[],"questions":[],"mocks":[]}]}"#
         let raw = try #require(WSPPrep.Progress.parse(Data(extra.utf8)))
         #expect(PlanSchema.checkPlan(raw, req) == nil)
+        // A week without its mocks, or an unknown one, is no plan.
+        let bare = #"{"summary":"Two weeks.","weeks":[{"focus":"Accounting","sessions":[],"questions":["ACC-1"]},{"focus":"Accounting","sessions":[],"questions":[],"mocks":[]}]}"#
+        #expect(PlanSchema.checkPlan(try #require(WSPPrep.Progress.parse(Data(bare.utf8))), req) == nil)
+    }
+
+    /// Your Story only in weeks 1 and 2.
+    @Test func storyOnlyInTheFirstTwoWeeks() {
+        var r = req
+        r.interviewDate = "2026-10-30"
+        r.questions = [
+            .init(number: "BEH-2", topic: "Behavioral / Practical Judgment", stage: .story, difficulty: .easy, test: nil, score: nil),
+            .init(number: "ACC-1", topic: "Accounting", stage: .core, difficulty: .easy, test: nil, score: nil),
+        ]
+        r.mocks = []
+        #expect(PlanSchema.weeksUntil(r.today, r.interviewDate) == 3)
+        #expect(accepts([week(["BEH-2"]), week(["ACC-1"]), week([])], r))
+        #expect(accepts([week([]), week(["BEH-2"]), week(["ACC-1"])], r))
+        #expect(!accepts([week([]), week(["ACC-1"]), week(["BEH-2"])], r))
     }
 
     @Test func weekWithinGoal() {
@@ -105,11 +143,15 @@ struct PlanSchemaTests {
         let r = Request(
             role: "Investment Banking", today: "2026-10-09", interviewDate: "2026-10-09", bank: "", weeklyGoal: 10,
             topics: [],
-            questions: numbers.map { .init(number: $0, topic: "Accounting", tier: .always, difficulty: .easy, test: nil, score: nil) },
+            questions: numbers.map { .init(number: $0, topic: "Accounting", stage: .core, difficulty: .easy, test: nil, score: nil) },
+            mocks: [],
             sessions: [.init(id: "accounting-basics-1", title: "Accounting basics", topic: "Accounting", weak: [])]
         )
-        let ten = Array(numbers.prefix(10))
-        #expect(!accepts([week(ten, ["accounting-basics-1"])], summary: "One week.", r))
-        #expect(accepts([week(ten)], summary: "One week.", r))
+        // A week keeps two of the goal for sessions: 8 questions of 10, whatever else it holds.
+        let eight = Array(numbers.prefix(8))
+        #expect(PlanSchema.weekQuestions(10) == 8)
+        #expect(accepts([week(eight, ["accounting-basics-1"])], summary: "One week.", r))
+        #expect(accepts([week(eight)], summary: "One week.", r))
+        #expect(!accepts([week(Array(numbers.prefix(9)))], summary: "One week.", r))
     }
 }

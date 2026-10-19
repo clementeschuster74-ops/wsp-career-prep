@@ -120,6 +120,11 @@ struct StudyPlanViewTests {
         #expect(StudyPlanRules.status(week(1, 1), items: [], index: 2, current: 0) == "1 session · 1 question")
         #expect(StudyPlanRules.status(week(2, 0), items: [], index: 2, current: 0) == "2 sessions")
         #expect(StudyPlanRules.status(week(0, 0), items: [], index: 2, current: 0) == "")
+        var mocks = week(1, 18)
+        mocks.mocks = ["technical"]
+        #expect(StudyPlanRules.status(mocks, items: [], index: 2, current: 0) == "1 session · 18 questions · 1 mock")
+        mocks.mocks = ["technical", "final"]
+        #expect(StudyPlanRules.status(mocks, items: [], index: 2, current: 0) == "1 session · 18 questions · 2 mocks")
         #expect(StudyPlanRules.status(week(0, 0), items: [], index: 0, current: 0) == "0 of 0 done")
     }
 

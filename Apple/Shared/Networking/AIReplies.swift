@@ -8,14 +8,14 @@ import Foundation
 /// Use: `APIClient.post` decodes the reply as `AIReplies.JSONValue`, validates it with
 /// `validReply(schema, $0)`, and the route file decodes its typed reply with `decode(_:from:)`.
 enum AIReplies {
-    /// A plain-data reply schema. Objects require every listed key and allow no others, as the
-    /// web's `object(…)` builds them.
+    /// A plain-data reply schema. Objects require every listed key except the optional ones, and
+    /// allow no others, as the web's `object(…)` builds them.
     indirect enum ReplySchema: Hashable, Sendable {
         /// A string, limited to `oneOf` when given (the web's `enum`).
         case text(oneOf: [String]?)
         case flag
         case list(ReplySchema, minItems: Int, maxItems: Int)
-        case record([String: ReplySchema])
+        case record([String: ReplySchema], optional: Set<String> = [])
     }
 
     /// Any JSON value, decoded as `JSON.parse` would see it.
@@ -63,8 +63,8 @@ enum AIReplies {
     private static func array(_ items: ReplySchema) -> ReplySchema {
         .list(items, minItems: 0, maxItems: 200)
     }
-    private static func object(_ properties: [String: ReplySchema]) -> ReplySchema {
-        .record(properties)
+    private static func object(_ properties: [String: ReplySchema], optional: Set<String> = []) -> ReplySchema {
+        .record(properties, optional: optional)
     }
     private static func results(_ count: Int) -> ReplySchema {
         .list(choice(["hit", "partial", "missed"]), minItems: count, maxItems: count)
@@ -79,8 +79,12 @@ enum AIReplies {
             "fell_into_trap": boolean,
             "takeaway": string,
             "missed": array(string),
+            // Asked for, but a reply without them still scores on content (no delivery cap) rather
+            // than falling back to the rules.
+            "delivery": choice(["pass", "fail"]),
+            "delivery_note": string,
             "reply": string,
-        ])
+        ], optional: ["delivery", "delivery_note"])
     }
 
     static let drillExplainReply = object(["explanation": string])
@@ -116,9 +120,11 @@ enum AIReplies {
         object([
             "results": results(count),
             "takeaway": string,
+            // Asked for, but a reply without it still scores on content, as in a drill.
+            "delivery": choice(["pass", "fail"]),
             "follow_up": string,
             "reply": string,
-        ])
+        ], optional: ["delivery"])
     }
 
     static func coordinatorReply(_ roles: [String], _ topics: [String]) -> ReplySchema {
@@ -149,8 +155,8 @@ enum AIReplies {
         case (.list(let items, let minItems, let maxItems), .array(let values)):
             return values.count <= maxItems && values.count >= minItems
                 && values.allSatisfy { validReply(items, $0) }
-        case (.record(let properties), .object(let record)):
-            return properties.keys.allSatisfy { record[$0] != nil }
+        case (.record(let properties, let optional), .object(let record)):
+            return properties.keys.allSatisfy { optional.contains($0) || record[$0] != nil }
                 && record.allSatisfy { entry in
                     guard let property = properties[entry.key] else { return false }
                     return validReply(property, entry.value)
