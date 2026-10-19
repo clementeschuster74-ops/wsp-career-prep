@@ -1,0 +1,210 @@
+{
+  "chapters": [
+    {
+      "name": "Accounting",
+      "short": "Accounting",
+      "sections": ["acc-statements", "acc-analysis", "acc-advanced"]
+    },
+    {
+      "name": "EV / Equity Value / Capital Structure",
+      "short": "EV & Cap Structure",
+      "sections": ["ev-bridge", "ev-capital-structure"]
+    },
+    {
+      "name": "Valuation",
+      "short": "Valuation",
+      "sections": ["val-theory", "val-intrinsic", "val-relative"]
+    },
+    { "name": "M&A", "short": "M&A", "sections": ["ma-concepts", "ma-accretion"] },
+    { "name": "LBO / Sponsors", "short": "LBOs", "sections": ["lbo-investing", "lbo-modeling"] },
+    {
+      "name": "Financial Modeling / Excel Logic",
+      "short": "Modeling",
+      "sections": ["fm-three-statement", "fm-excel"]
+    },
+    {
+      "name": "Corporate Finance / Markets",
+      "short": "Corp Fin",
+      "sections": ["cm-debt", "cm-equity", "cm-macro", "cm-hedge-funds", "cm-trading"]
+    },
+    {
+      "name": "Brainteasers",
+      "short": "Brainteasers",
+      "sections": ["bt-estimation", "bt-logic", "bt-math"]
+    },
+    {
+      "name": "Industry / Deal Judgment",
+      "short": "Industry",
+      "sections": ["ind-coverage", "ind-judgment"]
+    },
+    {
+      "name": "Behavioral / Practical Judgment",
+      "short": "Behavioral",
+      "sections": ["bh-story", "bh-judgment"]
+    }
+  ],
+  "roles": [
+    {
+      "role": "Investment Banking",
+      "order": [
+        "Accounting",
+        "EV / Equity Value / Capital Structure",
+        "Valuation",
+        "M&A",
+        "Financial Modeling / Excel Logic",
+        "Corporate Finance / Markets",
+        "Behavioral / Practical Judgment",
+        "LBO / Sponsors",
+        "Brainteasers",
+        "Industry / Deal Judgment"
+      ],
+      "priorities": [
+        "high",
+        "high",
+        "high",
+        "high",
+        "medium",
+        "high",
+        "high",
+        "low",
+        "varies",
+        "high"
+      ]
+    },
+    {
+      "role": "Private Equity",
+      "order": [
+        "Accounting",
+        "EV / Equity Value / Capital Structure",
+        "Valuation",
+        "LBO / Sponsors",
+        "Financial Modeling / Excel Logic",
+        "Corporate Finance / Markets",
+        "Behavioral / Practical Judgment",
+        "M&A",
+        "Brainteasers",
+        "Industry / Deal Judgment"
+      ],
+      "priorities": [
+        "high",
+        "high",
+        "high",
+        "medium",
+        "high",
+        "high",
+        "high",
+        "low",
+        "varies",
+        "high"
+      ]
+    },
+    {
+      "role": "Restructuring",
+      "order": [
+        "Accounting",
+        "EV / Equity Value / Capital Structure",
+        "Valuation",
+        "Financial Modeling / Excel Logic",
+        "Corporate Finance / Markets",
+        "Behavioral / Practical Judgment",
+        "M&A",
+        "LBO / Sponsors",
+        "Brainteasers",
+        "Industry / Deal Judgment"
+      ],
+      "priorities": [
+        "high",
+        "high",
+        "high",
+        "medium",
+        "medium",
+        "high",
+        "high",
+        "low",
+        "varies",
+        "high"
+      ]
+    },
+    {
+      "role": "Hedge Fund / Equity Research",
+      "order": [
+        "Accounting",
+        "EV / Equity Value / Capital Structure",
+        "Valuation",
+        "Corporate Finance / Markets",
+        "Behavioral / Practical Judgment",
+        "M&A",
+        "Financial Modeling / Excel Logic",
+        "Brainteasers",
+        "LBO / Sponsors",
+        "Industry / Deal Judgment"
+      ],
+      "priorities": [
+        "high",
+        "high",
+        "high",
+        "medium",
+        "low",
+        "medium",
+        "high",
+        "medium",
+        "varies",
+        "high"
+      ]
+    },
+    {
+      "role": "Corporate FP&A",
+      "order": [
+        "Accounting",
+        "Financial Modeling / Excel Logic",
+        "Behavioral / Practical Judgment",
+        "EV / Equity Value / Capital Structure",
+        "Valuation",
+        "M&A",
+        "LBO / Sponsors",
+        "Corporate Finance / Markets",
+        "Brainteasers",
+        "Industry / Deal Judgment"
+      ],
+      "priorities": [
+        "high",
+        "medium",
+        "medium",
+        "low",
+        "low",
+        "high",
+        "low",
+        "low",
+        "varies",
+        "high"
+      ]
+    },
+    {
+      "role": "Sales & Trading",
+      "order": [
+        "Corporate Finance / Markets",
+        "Brainteasers",
+        "Behavioral / Practical Judgment",
+        "Accounting",
+        "EV / Equity Value / Capital Structure",
+        "Valuation",
+        "M&A",
+        "LBO / Sponsors",
+        "Financial Modeling / Excel Logic",
+        "Industry / Deal Judgment"
+      ],
+      "priorities": [
+        "medium",
+        "medium",
+        "medium",
+        "low",
+        "low",
+        "low",
+        "high",
+        "high",
+        "varies",
+        "high"
+      ]
+    }
+  ]
+}

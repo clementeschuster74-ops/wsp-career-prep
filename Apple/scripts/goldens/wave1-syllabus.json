@@ -1,0 +1,2952 @@
+{
+  "syllabi": [
+    {
+      "id": "acc-fs-1",
+      "concepts": [
+        "income-statement-structure",
+        "balance-sheet-equation",
+        "cfs-sections",
+        "financing-bypasses-is",
+        "indirect-method",
+        "statement-linkages",
+        "net-income-vs-cash",
+        "after-tax-impact",
+        "balance-sheet-only-transactions",
+        "free-cash-flow"
+      ],
+      "titles": 3216111087,
+      "goals": 3134486389
+    },
+    {
+      "id": "acc-fs-2",
+      "concepts": [
+        "accrual-vs-cash",
+        "revenue-recognition",
+        "matching-principle",
+        "accrued-vs-prepaid",
+        "capitalize-vs-expense",
+        "rd-expensing",
+        "conservatism",
+        "earnings-quality-red-flags"
+      ],
+      "titles": 1485716604,
+      "goals": 1255017241
+    },
+    {
+      "id": "acc-fs-3",
+      "concepts": [
+        "depreciation-non-cash",
+        "depreciation-tax-shield",
+        "capex-cash-timing",
+        "maintenance-vs-growth-capex",
+        "goodwill-creation",
+        "identifiable-intangibles",
+        "goodwill-impairment",
+        "depreciation-methods",
+        "gain-on-sale"
+      ],
+      "titles": 1015405808,
+      "goals": 2968135751
+    },
+    {
+      "id": "acc-fs-4",
+      "concepts": [
+        "working-capital-definition",
+        "working-capital-cash-flow",
+        "ar-cash-impact",
+        "deferred-revenue",
+        "ap-cash-impact",
+        "inventory-accounting",
+        "fifo-lifo",
+        "bad-debt-allowance"
+      ],
+      "titles": 3011731750,
+      "goals": 2739674533
+    },
+    {
+      "id": "acc-fs-5",
+      "concepts": [
+        "equity-components",
+        "retained-earnings-dividends",
+        "financing-bypasses-is",
+        "eps-calculation",
+        "share-buybacks",
+        "eps-accretion-dilution",
+        "stock-splits-dividends",
+        "stock-based-comp",
+        "negative-equity"
+      ],
+      "titles": 2945869880,
+      "goals": 4048001608
+    },
+    {
+      "id": "acc-fsa-1",
+      "concepts": [
+        "profit-margins",
+        "ebitda-vs-ebit",
+        "capital-structure-neutral",
+        "ebitda-cash-proxy",
+        "non-recurring-items",
+        "operating-leverage",
+        "lease-ebitda-effects"
+      ],
+      "titles": 79906694,
+      "goals": 2117351279
+    },
+    {
+      "id": "acc-fsa-2",
+      "concepts": [
+        "working-capital-cash-flow",
+        "days-metrics",
+        "cash-conversion-cycle",
+        "negative-working-capital",
+        "growth-consumes-cash",
+        "working-capital-forecasting",
+        "cash-flow-manipulation",
+        "seasonal-working-capital",
+        "working-capital-peg"
+      ],
+      "titles": 1977432324,
+      "goals": 54637179
+    },
+    {
+      "id": "acc-fsa-3",
+      "concepts": [
+        "roa",
+        "turnover-ratios",
+        "roe",
+        "dupont",
+        "roic",
+        "roic-vs-wacc",
+        "book-value-distortions",
+        "bank-returns"
+      ],
+      "titles": 1729238028,
+      "goals": 3195389920
+    },
+    {
+      "id": "acc-fsa-4",
+      "concepts": [
+        "liquidity-ratios",
+        "leverage-ratios",
+        "coverage-ratios",
+        "ebitda-cash-proxy",
+        "liquidity-vs-solvency"
+      ],
+      "titles": 2732911110,
+      "goals": 3786737336
+    },
+    {
+      "id": "acc-adv-1",
+      "concepts": [
+        "effective-vs-marginal-tax",
+        "book-vs-tax",
+        "permanent-vs-temporary",
+        "deferred-tax-liabilities",
+        "deferred-tax-assets",
+        "nols",
+        "acquisition-tax-structure"
+      ],
+      "titles": 248551537,
+      "goals": 2052768964
+    },
+    {
+      "id": "acc-adv-2",
+      "concepts": [
+        "asset-write-downs",
+        "goodwill-impairment",
+        "lease-accounting",
+        "lease-ebitda-effects",
+        "net-debt-items",
+        "investment-accounting",
+        "consolidation-nci",
+        "ev-vs-equity-pairing"
+      ],
+      "titles": 3819172918,
+      "goals": 713405828
+    },
+    {
+      "id": "acc-adv-3",
+      "concepts": [
+        "pik-interest",
+        "oid",
+        "circular-references",
+        "treasury-stock-method",
+        "if-converted",
+        "anti-dilution",
+        "diluted-share-count"
+      ],
+      "titles": 3402115755,
+      "goals": 3246727594
+    },
+    {
+      "id": "ev-b-1",
+      "concepts": [
+        "ev-equity-value",
+        "ev-enterprise-value",
+        "ev-bridge",
+        "ev-cash-subtraction",
+        "ev-nci-in-bridge",
+        "ev-preferred-in-bridge",
+        "ev-purchase-price",
+        "ev-market-vs-book-equity",
+        "ev-vs-equity-pairing",
+        "ev-implied-share-price"
+      ],
+      "titles": 2879104154,
+      "goals": 3402988232
+    },
+    {
+      "id": "ev-b-2",
+      "concepts": [
+        "ev-debt-definition",
+        "ev-net-debt",
+        "ev-negative-values",
+        "ev-non-operating-assets",
+        "ev-cash-adjustments",
+        "ev-equity-investments-in-bridge",
+        "lease-ebitda-effects",
+        "ev-pensions",
+        "ev-debt-like-items",
+        "ev-market-vs-book-claims"
+      ],
+      "titles": 711109933,
+      "goals": 2416407060
+    },
+    {
+      "id": "ev-b-3",
+      "concepts": [
+        "diluted-share-count",
+        "ev-share-count-inputs",
+        "treasury-stock-method",
+        "ev-moneyness",
+        "ev-tranche-tsm",
+        "ev-rsus",
+        "ev-vesting-change-of-control",
+        "if-converted",
+        "ev-dilution-share-price"
+      ],
+      "titles": 921730294,
+      "goals": 251049981
+    },
+    {
+      "id": "ev-b-4",
+      "concepts": [
+        "ev-financing-independence",
+        "ev-equity-issuance-effects",
+        "ev-payout-effects",
+        "stock-splits-dividends",
+        "ev-acquisition-divestiture-effects",
+        "ev-conversion-exercise-effects",
+        "ev-non-cash-events",
+        "ev-ebitda-vs-pe",
+        "ev-modigliani-miller"
+      ],
+      "titles": 394732526,
+      "goals": 1838787126
+    },
+    {
+      "id": "ev-cs-1",
+      "concepts": [
+        "ev-debt-vs-equity",
+        "ev-interest-tax-shield",
+        "ev-cost-of-capital-estimates",
+        "ev-leverage-cost-of-equity",
+        "ev-modigliani-miller",
+        "ev-distress-costs",
+        "ev-agency-costs",
+        "ev-optimal-capital-structure",
+        "ev-pecking-order",
+        "ev-industry-leverage"
+      ],
+      "titles": 3418985508,
+      "goals": 756491066
+    },
+    {
+      "id": "ev-cs-2",
+      "concepts": [
+        "ev-capital-stack",
+        "ev-secured-vs-unsecured",
+        "ev-seniority-risk-return",
+        "ev-revolver",
+        "ev-loans-vs-bonds",
+        "ev-unitranche",
+        "ev-mezzanine",
+        "ev-ytm-vs-ytw",
+        "ev-covenants",
+        "ev-absolute-priority",
+        "ev-fulcrum-security",
+        "ev-creditor-protections"
+      ],
+      "titles": 2226987429,
+      "goals": 3500902950
+    },
+    {
+      "id": "ev-cs-3",
+      "concepts": [
+        "ev-uses-of-cash",
+        "ev-reinvest-vs-return",
+        "ev-equity-vs-debt-raise",
+        "ev-equity-offering-reaction",
+        "ev-dividend-policy",
+        "ev-payout-ratio",
+        "ev-buyback-vs-dividend",
+        "ev-buyback-value",
+        "ev-buyback-methods",
+        "ev-paydown-vs-buyback",
+        "ev-leveraged-recap"
+      ],
+      "titles": 1091957151,
+      "goals": 3285886035
+    },
+    {
+      "id": "ev-cs-4",
+      "concepts": [
+        "ev-preferred-stock",
+        "ev-why-preferred",
+        "ev-cumulative-preferred",
+        "ev-liquidation-preference",
+        "ev-preferred-cost",
+        "ev-convertible-bonds",
+        "ev-conversion-terms",
+        "ev-why-convertibles",
+        "ev-convertible-valuation",
+        "ev-mandatory-convertibles",
+        "ev-warrants",
+        "ev-hybrid-capital"
+      ],
+      "titles": 3852136606,
+      "goals": 1294206252
+    },
+    {
+      "id": "val-cft-1",
+      "concepts": [
+        "val-methods-overview",
+        "val-intrinsic-vs-relative",
+        "val-dcf-pros-cons",
+        "val-dcf-vs-comps",
+        "val-method-ranking",
+        "val-unlevered-dcf-ev",
+        "val-reverse-dcf",
+        "val-private-company-valuation",
+        "val-sotp",
+        "val-lbo-floor"
+      ],
+      "titles": 1149852877,
+      "goals": 1498852388
+    },
+    {
+      "id": "val-cft-2",
+      "concepts": [
+        "free-cash-flow",
+        "val-ufcf-build",
+        "val-ufcf-excludes-financing",
+        "val-ufcf-vs-lfcf",
+        "val-lfcf-build",
+        "val-growth-reinvestment",
+        "val-sbc-in-valuation",
+        "val-acquisitions-in-fcf",
+        "val-negative-fcf",
+        "val-fcf-metrics"
+      ],
+      "titles": 873671721,
+      "goals": 450210571
+    },
+    {
+      "id": "val-cft-3",
+      "concepts": [
+        "val-cagr",
+        "val-cagr-limits",
+        "val-cagr-sanity-check",
+        "lbo-irr",
+        "val-irr-npv",
+        "val-cagr-vs-irr",
+        "bt-rule-of-72",
+        "lbo-irr-vs-mom",
+        "lbo-cash-flow-timing",
+        "val-irr-limits"
+      ],
+      "titles": 3910816455,
+      "goals": 3415906525
+    },
+    {
+      "id": "val-dcf-1",
+      "concepts": [
+        "val-dcf-steps",
+        "val-time-value",
+        "val-npv",
+        "fm-forecast-horizon",
+        "val-line-item-projections",
+        "val-mid-year-convention",
+        "val-levered-dcf",
+        "val-dcf-key-drivers",
+        "val-sensitivity-tables",
+        "val-dcf-sanity-checks"
+      ],
+      "titles": 833365699,
+      "goals": 622257870
+    },
+    {
+      "id": "val-dcf-2",
+      "concepts": [
+        "val-wacc",
+        "val-capm",
+        "val-capm-inputs",
+        "val-cost-of-debt",
+        "val-ke-vs-kd",
+        "val-wacc-weights",
+        "ev-optimal-capital-structure",
+        "val-rates-and-value",
+        "val-extra-risk-premiums",
+        "val-wacc-limits"
+      ],
+      "titles": 2874180403,
+      "goals": 3612592651
+    },
+    {
+      "id": "val-dcf-3",
+      "concepts": [
+        "val-beta",
+        "val-systematic-risk",
+        "val-regression-beta",
+        "val-adjusted-beta",
+        "val-industry-beta",
+        "val-unlever-relever",
+        "val-beta-formula",
+        "ev-leverage-cost-of-equity",
+        "val-business-risk",
+        "val-beta-vs-volatility"
+      ],
+      "titles": 2785884708,
+      "goals": 957558223
+    },
+    {
+      "id": "val-dcf-4",
+      "concepts": [
+        "val-terminal-value",
+        "val-tv-share",
+        "val-perpetuity-growth",
+        "val-terminal-growth-rate",
+        "val-exit-multiple",
+        "val-tv-methods-compared",
+        "val-discount-tv",
+        "val-tv-sanity-check",
+        "val-terminal-year-normalization",
+        "val-roic-growth-tv"
+      ],
+      "titles": 2543785981,
+      "goals": 308121721
+    },
+    {
+      "id": "val-dcf-5",
+      "concepts": [
+        "diluted-share-count",
+        "treasury-stock-method",
+        "if-converted",
+        "circular-references",
+        "val-bridge-consistency",
+        "consolidation-nci",
+        "nols",
+        "val-tax-rate-change",
+        "effective-vs-marginal-tax"
+      ],
+      "titles": 2139782232,
+      "goals": 436310537
+    },
+    {
+      "id": "val-dcf-6",
+      "concepts": [
+        "val-dcf-limits",
+        "val-financials-valuation",
+        "val-ddm",
+        "val-ddm-vs-dcf",
+        "val-ddm-growth",
+        "val-residual-income",
+        "val-startup-valuation",
+        "val-scenario-valuation",
+        "val-asset-based-valuation",
+        "val-cyclical-companies"
+      ],
+      "titles": 2265132355,
+      "goals": 4186797394
+    },
+    {
+      "id": "val-rel-1",
+      "concepts": [
+        "val-comps-process",
+        "val-peer-selection",
+        "val-comps-pros-cons",
+        "val-control-vs-minority",
+        "val-multiple-drivers",
+        "val-comps-periods",
+        "val-comps-adjustments",
+        "val-implied-value",
+        "val-target-positioning",
+        "val-football-field"
+      ],
+      "titles": 2900417350,
+      "goals": 2695954357
+    },
+    {
+      "id": "val-rel-2",
+      "concepts": [
+        "val-precedents-process",
+        "val-precedent-data",
+        "val-deal-selection",
+        "val-deal-context",
+        "val-control-premium",
+        "val-premiums-paid",
+        "val-synergies-multiples",
+        "lbo-vs-strategic",
+        "val-lbo-floor",
+        "val-precedents-pros-cons"
+      ],
+      "titles": 926764857,
+      "goals": 4024988829
+    },
+    {
+      "id": "val-rel-3",
+      "concepts": [
+        "ev-vs-equity-pairing",
+        "capital-structure-neutral",
+        "val-ev-ebit",
+        "val-ev-revenue",
+        "val-pe-ratio",
+        "val-peg",
+        "val-price-to-book",
+        "val-leverage-and-multiples",
+        "val-industry-multiples",
+        "val-multiple-fundamentals"
+      ],
+      "titles": 2592192024,
+      "goals": 582264719
+    },
+    {
+      "id": "ma-c-1",
+      "concepts": [
+        "ma-deal-rationale",
+        "ma-deal-types",
+        "ma-build-vs-buy",
+        "ma-strategic-value",
+        "ma-bolt-on",
+        "ma-merger-vs-acquisition",
+        "ma-merger-structures",
+        "ma-reverse-merger",
+        "ma-why-deals-fail",
+        "ma-integration-risk",
+        "ma-winners-curse",
+        "ma-antitrust-review"
+      ],
+      "titles": 4039297973,
+      "goals": 175936525
+    },
+    {
+      "id": "ma-c-2",
+      "concepts": [
+        "ma-auction-process",
+        "ma-auction-vs-negotiated",
+        "ma-teaser-cim",
+        "ma-nda",
+        "ma-ioi-vs-loi",
+        "ma-due-diligence",
+        "ma-sell-side-vs-buy-side",
+        "ma-bid-evaluation",
+        "ma-deal-protections",
+        "ma-breakup-fees",
+        "ma-mac-clause",
+        "ma-signing-to-closing"
+      ],
+      "titles": 1739392710,
+      "goals": 2461914758
+    },
+    {
+      "id": "ma-c-3",
+      "concepts": [
+        "ma-hostile-takeover",
+        "ma-tender-offer-vs-proxy-fight",
+        "ma-toehold",
+        "ma-poison-pill",
+        "ma-staggered-board",
+        "ma-charter-defenses",
+        "ma-golden-parachute",
+        "ma-white-knight-squire",
+        "ma-pac-man",
+        "ma-scorched-earth",
+        "ma-greenmail",
+        "ma-board-duties"
+      ],
+      "titles": 1986910609,
+      "goals": 3358052655
+    },
+    {
+      "id": "ma-c-4",
+      "concepts": [
+        "ma-separation-types",
+        "ma-divestiture-rationale",
+        "ma-conglomerate-discount",
+        "ma-spin-off",
+        "ma-section-355",
+        "ma-spin-vs-sale",
+        "ma-carve-out",
+        "ma-other-separation-structures",
+        "ma-reverse-morris-trust",
+        "ma-standalone-carve-out",
+        "ma-stranded-costs-tsa",
+        "ma-divestiture-reporting"
+      ],
+      "titles": 2215819778,
+      "goals": 4173345414
+    },
+    {
+      "id": "ma-ad-1",
+      "concepts": [
+        "ma-merger-model-steps",
+        "eps-accretion-dilution",
+        "ma-offer-value",
+        "ma-new-shares-issued",
+        "ma-pro-forma-eps",
+        "ma-pe-shortcut",
+        "ma-breakeven-synergies",
+        "ma-contribution-analysis",
+        "ma-accretion-limits",
+        "ma-multi-year-accretion",
+        "ma-unprofitable-target",
+        "ma-cash-eps"
+      ],
+      "titles": 4081679939,
+      "goals": 36387416
+    },
+    {
+      "id": "ma-ad-2",
+      "concepts": [
+        "ma-why-pay-stock",
+        "ma-cost-of-cash",
+        "ma-cost-of-debt-funding",
+        "ma-cost-of-stock",
+        "ma-weighted-cost-test",
+        "ma-exchange-ratio",
+        "ma-fixed-vs-floating-ratio",
+        "ma-collars",
+        "ma-cash-vs-stock-tradeoffs",
+        "ma-stock-deal-signaling",
+        "ma-debt-financing-risk",
+        "ma-staple-financing"
+      ],
+      "titles": 1201931286,
+      "goals": 632398172
+    },
+    {
+      "id": "ma-ad-3",
+      "concepts": [
+        "ma-pro-forma-balance-sheet",
+        "ma-purchase-price-allocation",
+        "identifiable-intangibles",
+        "ma-write-up-dtl",
+        "goodwill-creation",
+        "ma-eliminate-target-equity",
+        "ma-negative-goodwill",
+        "goodwill-impairment",
+        "ma-write-up-da",
+        "lbo-fee-treatment",
+        "ma-pro-forma-income-statement",
+        "ma-target-debt-treatment"
+      ],
+      "titles": 2183364845,
+      "goals": 2185546170
+    },
+    {
+      "id": "ma-ad-4",
+      "concepts": [
+        "ma-cost-synergies",
+        "ma-revenue-synergies",
+        "ma-synergy-phase-in",
+        "ma-valuing-synergies",
+        "ma-dis-synergies",
+        "ma-financial-synergies",
+        "ma-justifying-premium",
+        "ma-max-price",
+        "ma-synergy-split",
+        "ma-fairness-opinion",
+        "ma-acquirer-stock-reaction",
+        "ma-deal-success-measures"
+      ],
+      "titles": 3463753079,
+      "goals": 3052163766
+    },
+    {
+      "id": "ma-ad-5",
+      "concepts": [
+        "acquisition-tax-structure",
+        "ma-stock-vs-asset-deal",
+        "ma-tax-basis-step-up",
+        "ma-tax-deductible-goodwill",
+        "ma-c-corp-double-tax",
+        "ma-338h10",
+        "ma-dtl-unwind",
+        "nols",
+        "ma-valuing-nols",
+        "ma-deferred-taxes-in-deals",
+        "ma-tax-free-reorg",
+        "effective-vs-marginal-tax"
+      ],
+      "titles": 1185341381,
+      "goals": 2361273133
+    },
+    {
+      "id": "ma-ad-6",
+      "concepts": [
+        "ma-earnout",
+        "ma-earnout-rationale",
+        "ma-earnout-metrics",
+        "ma-earnout-disputes",
+        "ma-earnout-accounting",
+        "ma-modeling-earnouts",
+        "ma-seller-note-terms",
+        "ma-cash-free-debt-free",
+        "ma-nwc-peg-mechanics",
+        "ma-reps-indemnification",
+        "ma-escrow-holdback",
+        "ma-rw-insurance"
+      ],
+      "titles": 1849903651,
+      "goals": 2290549426
+    },
+    {
+      "id": "lbo-pe-1",
+      "concepts": [
+        "lbo-definition",
+        "lbo-deal-parties",
+        "lbo-leverage-magnifies",
+        "ev-interest-tax-shield",
+        "lbo-returns-drivers",
+        "lbo-debt-paydown-value",
+        "lbo-multiple-expansion",
+        "lbo-leverage-limits",
+        "lbo-vs-strategic",
+        "lbo-take-private"
+      ],
+      "titles": 1054823827,
+      "goals": 311933278
+    },
+    {
+      "id": "lbo-pe-2",
+      "concepts": [
+        "lbo-cash-flow-focus",
+        "lbo-candidate-traits",
+        "lbo-cash-flow-stability",
+        "lbo-capex-intensity",
+        "lbo-working-capital-intensity",
+        "lbo-management-team",
+        "lbo-diligence",
+        "lbo-quality-of-earnings",
+        "lbo-investment-thesis",
+        "lbo-downside-protection"
+      ],
+      "titles": 2400770768,
+      "goals": 3259978367
+    },
+    {
+      "id": "lbo-pe-3",
+      "concepts": [
+        "lbo-debt-sizing",
+        "lbo-debt-tranches",
+        "ev-revolver",
+        "ev-covenants",
+        "ev-mezzanine",
+        "ev-unitranche",
+        "lbo-seller-note",
+        "lbo-call-protection",
+        "lbo-debt-capacity-price",
+        "lbo-interest-rates"
+      ],
+      "titles": 4127580702,
+      "goals": 471055427
+    },
+    {
+      "id": "lbo-pe-4",
+      "concepts": [
+        "lbo-exit-routes",
+        "lbo-strategic-vs-sponsor-exit",
+        "lbo-dividend-recap",
+        "lbo-value-creation-levers",
+        "lbo-buy-and-build",
+        "lbo-multiple-arbitrage",
+        "lbo-returns-attribution",
+        "lbo-multiple-expansion",
+        "lbo-holding-period",
+        "lbo-exit-planning"
+      ],
+      "titles": 1780942114,
+      "goals": 3004898131
+    },
+    {
+      "id": "lbo-pe-5",
+      "concepts": [
+        "lbo-lp-gp-structure",
+        "lbo-capital-calls",
+        "lbo-management-fee",
+        "lbo-carried-interest",
+        "lbo-preferred-return",
+        "lbo-distribution-waterfall",
+        "lbo-waterfall-types",
+        "lbo-fund-metrics",
+        "lbo-gross-vs-net",
+        "lbo-management-equity"
+      ],
+      "titles": 643938067,
+      "goals": 3778614208
+    },
+    {
+      "id": "lbo-m-1",
+      "concepts": [
+        "lbo-model-steps",
+        "lbo-purchase-price",
+        "lbo-sources-uses",
+        "lbo-fee-treatment",
+        "lbo-pro-forma-balance-sheet",
+        "lbo-operating-projections",
+        "lbo-debt-schedule",
+        "fm-cash-sweep",
+        "fm-minimum-cash",
+        "lbo-exit-equity-value",
+        "lbo-vs-dcf",
+        "lbo-model-checks"
+      ],
+      "titles": 1631293068,
+      "goals": 2837211824
+    },
+    {
+      "id": "lbo-m-2",
+      "concepts": [
+        "lbo-irr",
+        "lbo-mom",
+        "lbo-irr-vs-mom",
+        "lbo-irr-benchmarks",
+        "lbo-cash-flow-timing",
+        "lbo-paper-lbo",
+        "lbo-solve-backwards",
+        "lbo-returns-sensitivities",
+        "lbo-equity-check-size",
+        "lbo-downside-case",
+        "lbo-preferred-equity",
+        "lbo-irr-limitations"
+      ],
+      "titles": 3060959685,
+      "goals": 362350863
+    },
+    {
+      "id": "fm-3s-1",
+      "concepts": [
+        "statement-linkages",
+        "indirect-method",
+        "after-tax-impact",
+        "depreciation-tax-shield",
+        "working-capital-cash-flow",
+        "fm-cfs-from-balance-sheet",
+        "fm-roll-forward-links",
+        "fm-ppe-schedule",
+        "retained-earnings-dividends",
+        "fm-share-count-forecast"
+      ],
+      "titles": 1103931296,
+      "goals": 3111910592
+    },
+    {
+      "id": "fm-3s-2",
+      "concepts": [
+        "fm-driver-based-revenue",
+        "fm-top-down-bottom-up",
+        "fm-subscription-revenue",
+        "fm-retail-revenue",
+        "fm-cost-forecasting",
+        "working-capital-forecasting",
+        "fm-capex-da-forecast",
+        "fm-tax-forecast",
+        "fm-defensible-assumptions",
+        "fm-forecast-horizon"
+      ],
+      "titles": 2606718153,
+      "goals": 3417781500
+    },
+    {
+      "id": "fm-3s-3",
+      "concepts": [
+        "fm-interest-forecast",
+        "fm-average-vs-beginning-balance",
+        "circular-references",
+        "fm-iterative-calculation",
+        "fm-circuit-breaker",
+        "fm-copy-paste-macro",
+        "fm-circularity-convergence",
+        "fm-revolver",
+        "fm-minimum-cash",
+        "fm-cash-sweep"
+      ],
+      "titles": 725653025,
+      "goals": 111091267
+    },
+    {
+      "id": "fm-3s-4",
+      "concepts": [
+        "fm-balance-check",
+        "fm-imbalance-debugging",
+        "fm-imbalance-size",
+        "fm-constant-vs-growing-gap",
+        "fm-wc-signs",
+        "fm-cash-link",
+        "fm-single-source-links",
+        "fm-no-plugs",
+        "fm-circularity-errors",
+        "fm-historical-bs-entry"
+      ],
+      "titles": 2392067888,
+      "goals": 4212847100
+    },
+    {
+      "id": "fm-x-1",
+      "concepts": [
+        "fm-cell-references",
+        "fm-vlookup-limits",
+        "fm-index-match",
+        "fm-xlookup",
+        "fm-match-types",
+        "fm-two-way-lookup",
+        "fm-multi-criteria-lookup",
+        "fm-lookup-errors",
+        "fm-sumifs",
+        "fm-calculation-speed"
+      ],
+      "titles": 2895993621,
+      "goals": 2735572469
+    },
+    {
+      "id": "fm-x-2",
+      "concepts": [
+        "fm-sensitivity-analysis",
+        "fm-sensitivity-inputs",
+        "fm-tornado-chart",
+        "fm-sensitivity-ranges",
+        "fm-data-table-setup",
+        "fm-data-table-limits",
+        "fm-data-table-recalc",
+        "fm-scenario-toggle",
+        "fm-scenario-design",
+        "fm-goal-seek"
+      ],
+      "titles": 694645955,
+      "goals": 578501735
+    },
+    {
+      "id": "fm-x-3",
+      "concepts": [
+        "fm-inputs-vs-calculations",
+        "fm-hardcodes",
+        "fm-color-conventions",
+        "fm-model-layout",
+        "fm-timeline-header",
+        "fm-consistent-formulas",
+        "fm-flags",
+        "fm-simple-formulas",
+        "fm-formatting",
+        "fm-documentation"
+      ],
+      "titles": 793718853,
+      "goals": 2041302067
+    },
+    {
+      "id": "fm-x-4",
+      "concepts": [
+        "fm-error-checks",
+        "fm-master-check",
+        "fm-debt-schedule-checks",
+        "fm-audit-tools",
+        "fm-excel-error-values",
+        "fm-iferror-risk",
+        "fm-model-review",
+        "fm-sanity-checks",
+        "fm-stress-testing",
+        "fm-external-links"
+      ],
+      "titles": 1842519784,
+      "goals": 1238277449
+    },
+    {
+      "id": "cm-d-1",
+      "concepts": [
+        "ev-capital-stack",
+        "ev-loans-vs-bonds",
+        "mkt-tla-vs-tlb",
+        "mkt-credit-ratings",
+        "ev-seniority-risk-return",
+        "ev-secured-vs-unsecured",
+        "mkt-recovery-rates",
+        "mkt-structural-subordination",
+        "ev-mezzanine",
+        "mkt-private-credit",
+        "mkt-debt-investor-base",
+        "ev-absolute-priority"
+      ],
+      "titles": 1937389873,
+      "goals": 2088404797
+    },
+    {
+      "id": "cm-d-2",
+      "concepts": [
+        "mkt-bond-pricing",
+        "mkt-coupon-vs-yield",
+        "mkt-price-yield-inverse",
+        "mkt-ytm",
+        "ev-ytm-vs-ytw",
+        "mkt-premium-discount",
+        "mkt-zero-coupon-bonds",
+        "mkt-clean-dirty-price",
+        "mkt-fixed-vs-floating",
+        "mkt-credit-spreads",
+        "oid"
+      ],
+      "titles": 4256574516,
+      "goals": 989520227
+    },
+    {
+      "id": "cm-d-3",
+      "concepts": [
+        "mkt-duration",
+        "mkt-macaulay-vs-modified",
+        "mkt-duration-price-change",
+        "mkt-duration-drivers",
+        "mkt-convexity",
+        "mkt-negative-convexity",
+        "mkt-dv01",
+        "mkt-floater-duration",
+        "mkt-duration-uses",
+        "mkt-duration-limits"
+      ],
+      "titles": 834839548,
+      "goals": 1978011679
+    },
+    {
+      "id": "cm-d-4",
+      "concepts": [
+        "ev-revolver",
+        "fm-revolver",
+        "mkt-abl-borrowing-base",
+        "mkt-crisis-revolver-draws",
+        "mkt-amortization-vs-prepayment",
+        "fm-cash-sweep",
+        "lbo-call-protection",
+        "mkt-make-whole",
+        "mkt-equity-clawback",
+        "mkt-soft-call",
+        "mkt-refinancing-risk",
+        "mkt-amend-and-extend"
+      ],
+      "titles": 4286438079,
+      "goals": 3102134179
+    },
+    {
+      "id": "cm-d-5",
+      "concepts": [
+        "ev-covenants",
+        "mkt-affirmative-negative-covenants",
+        "mkt-financial-covenants",
+        "mkt-covenant-cushion",
+        "mkt-covenant-breach",
+        "mkt-equity-cure",
+        "mkt-credit-agreement-ebitda",
+        "mkt-restricted-payments",
+        "mkt-unrestricted-subs",
+        "mkt-springing-covenant",
+        "mkt-negative-pledge",
+        "mkt-change-of-control-put"
+      ],
+      "titles": 3937971868,
+      "goals": 1169901676
+    },
+    {
+      "id": "cm-d-6",
+      "concepts": [
+        "mkt-bridge-loans",
+        "mkt-bridge-economics",
+        "mkt-commitment-letters",
+        "mkt-certain-funds",
+        "mkt-market-flex",
+        "mkt-underwritten-vs-best-efforts",
+        "ma-staple-financing",
+        "mkt-commercial-paper",
+        "mkt-cp-backstop"
+      ],
+      "titles": 3314733353,
+      "goals": 2675772279
+    },
+    {
+      "id": "cm-e-1",
+      "concepts": [
+        "mkt-funding-stages",
+        "mkt-pre-post-money",
+        "mkt-round-dilution",
+        "mkt-fully-diluted-cap-table",
+        "mkt-option-pool-shuffle",
+        "val-startup-valuation",
+        "mkt-vc-power-law",
+        "mkt-convertible-notes-safes",
+        "mkt-down-rounds",
+        "mkt-growth-equity",
+        "mkt-growth-metrics",
+        "mkt-venture-debt"
+      ],
+      "titles": 2460352955,
+      "goals": 2540298319
+    },
+    {
+      "id": "cm-e-2",
+      "concepts": [
+        "mkt-vc-preferred",
+        "ev-liquidation-preference",
+        "mkt-conversion-breakpoint",
+        "mkt-preference-stacking",
+        "mkt-anti-dilution-protection",
+        "mkt-pro-rata-rights",
+        "mkt-control-rights",
+        "mkt-drag-tag",
+        "mkt-redemption-rights",
+        "mkt-founder-vesting",
+        "mkt-common-vs-preferred-value",
+        "mkt-term-sheet"
+      ],
+      "titles": 3878738060,
+      "goals": 576644822
+    },
+    {
+      "id": "cm-e-3",
+      "concepts": [
+        "mkt-ipo-pros-cons",
+        "mkt-ipo-process",
+        "mkt-underwriting-syndicate",
+        "mkt-sec-registration",
+        "mkt-roadshow-bookbuild",
+        "mkt-ipo-pricing",
+        "mkt-ipo-pop",
+        "mkt-greenshoe",
+        "mkt-lockups",
+        "mkt-primary-vs-secondary",
+        "mkt-dual-class"
+      ],
+      "titles": 4067322755,
+      "goals": 3056787412
+    },
+    {
+      "id": "cm-e-4",
+      "concepts": [
+        "mkt-follow-on-offerings",
+        "ev-equity-offering-reaction",
+        "mkt-accelerated-bookbuild",
+        "mkt-block-trades",
+        "mkt-shelf-registration",
+        "mkt-atm-offerings",
+        "mkt-rights-offerings",
+        "mkt-private-placements",
+        "mkt-direct-listings",
+        "mkt-spacs",
+        "ev-why-convertibles",
+        "ev-equity-vs-debt-raise"
+      ],
+      "titles": 216480453,
+      "goals": 3997596104
+    },
+    {
+      "id": "cm-m-1",
+      "concepts": [
+        "mkt-fed-mandate",
+        "mkt-fomc",
+        "mkt-fed-funds-rate",
+        "mkt-ample-reserves",
+        "mkt-qe-qt",
+        "mkt-policy-transmission",
+        "mkt-forward-guidance",
+        "mkt-lender-of-last-resort",
+        "mkt-inflation-target",
+        "mkt-monetary-vs-fiscal",
+        "mkt-taylor-rule",
+        "mkt-rates-view"
+      ],
+      "titles": 2633940743,
+      "goals": 2122069942
+    },
+    {
+      "id": "cm-m-2",
+      "concepts": [
+        "mkt-yield-curve",
+        "mkt-term-premium",
+        "mkt-curve-inversion",
+        "mkt-curve-moves",
+        "mkt-forward-rates",
+        "mkt-real-rates",
+        "mkt-inflation-measures",
+        "mkt-inflation-causes",
+        "mkt-fighting-inflation",
+        "mkt-inflation-and-assets",
+        "mkt-curve-and-banks",
+        "mkt-rates-for-dcm"
+      ],
+      "titles": 1248827508,
+      "goals": 3721518508
+    },
+    {
+      "id": "cm-h-1",
+      "concepts": [
+        "mkt-pitch-structure",
+        "mkt-idea-generation",
+        "mkt-variant-view",
+        "mkt-catalysts",
+        "mkt-business-model-analysis",
+        "mkt-management-quality",
+        "mkt-price-target",
+        "mkt-scenario-skew",
+        "mkt-thesis-risks",
+        "mkt-position-sizing",
+        "mkt-sell-discipline",
+        "mkt-pitch-prep"
+      ],
+      "titles": 1767276158,
+      "goals": 3125089516
+    },
+    {
+      "id": "cm-h-2",
+      "concepts": [
+        "mkt-hedge-vs-mutual-fund",
+        "mkt-hf-fees",
+        "mkt-long-short-equity",
+        "mkt-gross-net-exposure",
+        "mkt-market-neutral",
+        "mkt-merger-arb",
+        "mkt-activism",
+        "mkt-global-macro",
+        "mkt-quant-strategies",
+        "mkt-distressed-investing",
+        "mkt-capital-structure-arb",
+        "mkt-multi-manager"
+      ],
+      "titles": 3284520245,
+      "goals": 1855871051
+    },
+    {
+      "id": "cm-h-3",
+      "concepts": [
+        "mkt-mpt",
+        "mkt-diversification",
+        "mkt-portfolio-correlation",
+        "val-beta",
+        "mkt-alpha",
+        "mkt-factor-models",
+        "mkt-sharpe-ratio",
+        "mkt-sortino-information-ratio",
+        "mkt-max-drawdown",
+        "mkt-pm-evaluation",
+        "mkt-emh",
+        "mkt-behavioral-finance"
+      ],
+      "titles": 1983418233,
+      "goals": 2362335953
+    },
+    {
+      "id": "cm-h-4",
+      "concepts": [
+        "mkt-short-sale-mechanics",
+        "mkt-short-risks",
+        "mkt-borrow-cost",
+        "mkt-short-squeeze",
+        "mkt-locates",
+        "mkt-index-vs-alpha-short",
+        "mkt-short-candidates",
+        "mkt-event-driven",
+        "mkt-spin-offs",
+        "mkt-post-reorg-equity",
+        "mkt-tender-offers",
+        "mkt-index-rebalancing"
+      ],
+      "titles": 1931844016,
+      "goals": 4166528492
+    },
+    {
+      "id": "cm-h-5",
+      "concepts": [
+        "mkt-value-investing",
+        "mkt-intrinsic-value",
+        "mkt-margin-of-safety",
+        "ind-moat",
+        "roic-vs-wacc",
+        "mkt-value-traps",
+        "mkt-owner-earnings",
+        "mkt-deep-value-vs-compounders",
+        "mkt-value-vs-growth",
+        "mkt-volatility-vs-risk",
+        "mkt-averaging-down",
+        "mkt-sell-discipline"
+      ],
+      "titles": 1197326977,
+      "goals": 2277853754
+    },
+    {
+      "id": "cm-t-1",
+      "concepts": [
+        "mkt-st-roles",
+        "mkt-ficc-vs-equities",
+        "mkt-market-making",
+        "mkt-bid-ask-spread",
+        "mkt-inventory-risk",
+        "mkt-order-types",
+        "mkt-order-routing",
+        "mkt-execution-algos",
+        "mkt-etfs",
+        "mkt-index-weighting",
+        "mkt-trade-idea",
+        "mkt-market-awareness"
+      ],
+      "titles": 4161387147,
+      "goals": 4082066047
+    },
+    {
+      "id": "cm-t-2",
+      "concepts": [
+        "mkt-calls-puts",
+        "mkt-intrinsic-time-value",
+        "mkt-option-pricing-inputs",
+        "mkt-implied-vol",
+        "mkt-put-call-parity",
+        "mkt-delta",
+        "mkt-gamma",
+        "mkt-theta",
+        "mkt-vega",
+        "mkt-delta-hedging",
+        "mkt-option-strategies",
+        "mkt-early-exercise"
+      ],
+      "titles": 3512046383,
+      "goals": 1922753533
+    },
+    {
+      "id": "cm-t-3",
+      "concepts": [
+        "mkt-forwards-vs-futures",
+        "mkt-futures-margin",
+        "mkt-clearing-counterparty",
+        "mkt-forward-pricing",
+        "mkt-contango-backwardation",
+        "mkt-futures-hedging",
+        "mkt-basis-risk",
+        "mkt-interest-rate-swaps",
+        "mkt-swap-valuation",
+        "mkt-dv01",
+        "mkt-cds",
+        "mkt-cds-bond-basis"
+      ],
+      "titles": 3887877068,
+      "goals": 2059635073
+    },
+    {
+      "id": "cm-t-4",
+      "concepts": [
+        "mkt-securitization",
+        "mkt-spvs",
+        "mkt-securitization-waterfall",
+        "mkt-credit-enhancement",
+        "mkt-mbs",
+        "mkt-prepayment-risk",
+        "mkt-cmos",
+        "mkt-abs",
+        "mkt-cdo-vs-clo",
+        "mkt-clo-coverage-tests",
+        "mkt-default-correlation",
+        "mkt-2008-crisis"
+      ],
+      "titles": 1270704672,
+      "goals": 1250938947
+    },
+    {
+      "id": "bt-e-1",
+      "concepts": [
+        "bt-clarify-scope",
+        "bt-top-down-vs-bottom-up",
+        "bt-population-chain",
+        "bt-segment-the-market",
+        "bt-demand-vs-capacity",
+        "bt-stock-vs-flow",
+        "bt-units-to-dollars",
+        "bt-volume-conversions",
+        "bt-round-assumptions",
+        "bt-sanity-check"
+      ],
+      "titles": 2957716399,
+      "goals": 2381695449
+    },
+    {
+      "id": "bt-e-2",
+      "concepts": [
+        "bt-comparable-sales",
+        "bt-cash-flow-valuation",
+        "bt-normalize-owner-earnings",
+        "bt-earnings-multiple",
+        "bt-cap-rate",
+        "bt-asset-floor",
+        "bt-value-driver",
+        "bt-risk-discount-rate",
+        "bt-finite-life",
+        "bt-strategic-premium"
+      ],
+      "titles": 1680381353,
+      "goals": 1338730993
+    },
+    {
+      "id": "bt-l-1",
+      "concepts": [
+        "bt-expected-value",
+        "bt-count-outcomes",
+        "bt-combinations",
+        "bt-complement-rule",
+        "bt-inclusion-exclusion",
+        "bt-conditional-probability",
+        "bt-bayes-base-rates",
+        "bt-geometric-waiting",
+        "bt-recursion-states",
+        "bt-risk-of-ruin"
+      ],
+      "titles": 2585737244,
+      "goals": 2006551735
+    },
+    {
+      "id": "bt-l-2",
+      "concepts": [
+        "bt-hidden-lever",
+        "bt-maximize-information",
+        "bt-work-backwards",
+        "bt-sequence-under-constraints",
+        "bt-deduce-by-elimination",
+        "bt-pigeonhole",
+        "bt-count-systematically",
+        "bt-work-in-rates",
+        "bt-translate-to-algebra",
+        "bt-exponential-growth"
+      ],
+      "titles": 2232975828,
+      "goals": 273417084
+    },
+    {
+      "id": "bt-l-3",
+      "concepts": [
+        "bt-clarify-scope",
+        "bt-hypothesis-first",
+        "bt-narrate-reasoning",
+        "bt-small-cases",
+        "bt-decompose",
+        "bt-key-assumption",
+        "bt-get-unstuck",
+        "bt-course-correct",
+        "bt-symmetry",
+        "bt-sampling-noise"
+      ],
+      "titles": 2854989598,
+      "goals": 3204194201
+    },
+    {
+      "id": "bt-m-1",
+      "concepts": [
+        "bt-build-from-10-and-1",
+        "bt-friendly-fractions",
+        "bt-round-and-adjust",
+        "bt-difference-of-squares",
+        "bt-binomial-squares",
+        "bt-percentage-base",
+        "bt-compounding-percentages",
+        "bt-points-vs-percent",
+        "bt-weighted-average",
+        "bt-finance-ratios"
+      ],
+      "titles": 1839115653,
+      "goals": 2331733108
+    },
+    {
+      "id": "bt-m-2",
+      "concepts": [
+        "bt-compound-interest",
+        "bt-rule-of-72",
+        "bt-count-doublings",
+        "lbo-irr-benchmarks",
+        "bt-bracket-and-interpolate",
+        "bt-rule-of-72-limits",
+        "bt-natural-log-shortcuts",
+        "bt-effective-annual-rate",
+        "bt-present-value",
+        "bt-perpetuity"
+      ],
+      "titles": 2497304583,
+      "goals": 1924960208
+    },
+    {
+      "id": "ind-1",
+      "concepts": [
+        "ind-telecom-metrics",
+        "ind-arpu",
+        "ind-telecom-capital-intensity",
+        "ind-tech-premium-multiples",
+        "ind-unprofitable-tech-valuation",
+        "ind-semis-fabless-vs-idm",
+        "ind-ad-vs-subscription",
+        "ind-digital-ad-drivers",
+        "ind-content-library",
+        "ind-tower-economics",
+        "ind-marketplace-gmv",
+        "ind-marketplace-vs-retailer"
+      ],
+      "titles": 3397613457,
+      "goals": 33207140
+    },
+    {
+      "id": "ind-2",
+      "concepts": [
+        "ind-arr",
+        "ind-saas-billings",
+        "ind-net-retention",
+        "ind-ltv-cac",
+        "ind-cac-payback",
+        "ind-magic-number",
+        "ind-saas-gross-margin",
+        "ind-rule-of-40",
+        "ind-saas-negative-ebitda",
+        "ind-saas-valuation",
+        "ind-subscription-transition",
+        "ind-recurring-revenue-lbo"
+      ],
+      "titles": 83017880,
+      "goals": 2227213014
+    },
+    {
+      "id": "ind-3",
+      "concepts": [
+        "ind-bank-no-ev",
+        "ind-bank-ptbv",
+        "ind-bank-ddm",
+        "ind-nim",
+        "ind-efficiency-ratio",
+        "ind-credit-provisions",
+        "ind-cet1",
+        "ind-bank-rate-sensitivity",
+        "ind-insurance-valuation",
+        "ind-combined-ratio",
+        "ind-insurance-float",
+        "ind-asset-manager"
+      ],
+      "titles": 2392286121,
+      "goals": 4250878394
+    },
+    {
+      "id": "ind-4",
+      "concepts": [
+        "ind-healthcare-subsectors",
+        "ind-defensive-demand",
+        "ind-biotech-rnpv",
+        "ind-patent-cliff",
+        "ind-pharma-multiples",
+        "ind-devices-vs-pharma",
+        "ind-hospital-metrics",
+        "ind-payor-mix",
+        "ind-reimbursement-risk",
+        "ind-mlr",
+        "ind-healthcare-rollups",
+        "lbo-buy-and-build"
+      ],
+      "titles": 2464473920,
+      "goals": 2438403814
+    },
+    {
+      "id": "ind-5",
+      "concepts": [
+        "ind-same-store-sales",
+        "ind-comp-drivers",
+        "ind-comps-vs-profit",
+        "ind-retail-metrics",
+        "ind-inventory-turnover",
+        "lease-ebitda-effects",
+        "ind-four-wall-ebitda",
+        "ind-new-store-economics",
+        "ind-ecommerce-retail",
+        "seasonal-working-capital",
+        "ind-brand-value",
+        "ind-staples-vs-discretionary"
+      ],
+      "titles": 1665450433,
+      "goals": 3151287543
+    },
+    {
+      "id": "ind-6",
+      "concepts": [
+        "ind-distress-warning-signs",
+        "ind-13-week-cash-flow",
+        "ind-out-of-court",
+        "ind-distressed-exchange",
+        "ind-chapter-11-vs-7",
+        "ev-absolute-priority",
+        "ind-distressed-valuation",
+        "ev-fulcrum-security",
+        "ind-dip-financing",
+        "ind-363-sale",
+        "ind-cramdown",
+        "ind-debtor-vs-creditor-advisory"
+      ],
+      "titles": 1420098568,
+      "goals": 222415043
+    },
+    {
+      "id": "ind-7",
+      "concepts": [
+        "ind-reit-structure",
+        "ind-noi",
+        "ind-cap-rate-drivers",
+        "ind-ffo",
+        "ind-affo",
+        "ind-same-property-noi",
+        "ind-reit-operating-metrics",
+        "ind-reit-valuation",
+        "ind-reit-nav",
+        "ind-nav-premium-discount",
+        "ind-reit-capital-recycling",
+        "ind-reit-rate-sensitivity"
+      ],
+      "titles": 2753059525,
+      "goals": 1330868614
+    },
+    {
+      "id": "ind-8",
+      "concepts": [
+        "ind-re-strategies",
+        "ind-re-vs-corporate-pe",
+        "ind-re-underwriting",
+        "ind-exit-cap-rate",
+        "ind-ltv-dscr",
+        "ind-debt-yield",
+        "ind-levered-vs-unlevered-irr",
+        "ind-negative-leverage",
+        "ind-re-return-metrics",
+        "ind-cash-on-cash",
+        "lbo-distribution-waterfall",
+        "ind-re-promote-tiers"
+      ],
+      "titles": 776353293,
+      "goals": 3980769094
+    },
+    {
+      "id": "ind-9",
+      "concepts": [
+        "ind-industrial-metrics",
+        "ind-backlog-book-to-bill",
+        "operating-leverage",
+        "ind-aftermarket",
+        "ind-mid-cycle",
+        "val-cyclical-companies",
+        "ind-cyclical-pe",
+        "ind-industrial-working-capital",
+        "ind-raw-material-pass-through",
+        "val-ev-ebit",
+        "lbo-buy-and-build"
+      ],
+      "titles": 2125015632,
+      "goals": 3965000655
+    },
+    {
+      "id": "ind-10",
+      "concepts": [
+        "ind-oil-gas-value-chain",
+        "ind-boe",
+        "ind-reserve-categories",
+        "ind-reserve-life",
+        "ind-fd-costs",
+        "ind-se-vs-full-cost",
+        "ind-ebitdax",
+        "ind-ep-nav",
+        "ind-ep-valuation",
+        "ind-ep-hedging",
+        "ind-midstream-valuation",
+        "ind-crack-spread"
+      ],
+      "titles": 3638306477,
+      "goals": 1111586882
+    },
+    {
+      "id": "ind-dj-1",
+      "concepts": [
+        "ind-deal-evaluation-framework",
+        "ind-synergy-types",
+        "ma-valuing-synergies",
+        "ma-justifying-premium",
+        "ind-value-creation-test",
+        "ma-accretion-limits",
+        "ma-cash-vs-stock-tradeoffs",
+        "ma-why-deals-fail",
+        "ma-integration-risk",
+        "ind-risk-allocation-terms",
+        "ma-max-price",
+        "ma-conglomerate-discount"
+      ],
+      "titles": 276992891,
+      "goals": 1309595445
+    },
+    {
+      "id": "ind-dj-2",
+      "concepts": [
+        "mkt-business-model-analysis",
+        "ind-unit-economics",
+        "ind-recurring-revenue",
+        "ind-moat",
+        "ind-network-effects",
+        "ind-switching-costs",
+        "ind-pricing-power",
+        "ind-moat-evidence",
+        "ind-five-forces",
+        "ind-asset-light-vs-heavy",
+        "ind-cyclicality-assessment",
+        "ind-growth-quality"
+      ],
+      "titles": 695381636,
+      "goals": 2452072146
+    },
+    {
+      "id": "ind-dj-3",
+      "concepts": [
+        "ind-acquisition-pitch",
+        "ind-buyer-selection",
+        "ind-seller-case",
+        "ma-build-vs-buy",
+        "ind-target-screening",
+        "ind-pitch-book",
+        "ind-ability-to-pay",
+        "ma-antitrust-review",
+        "ind-why-now",
+        "ind-tuck-in-vs-transformative",
+        "ind-larger-target",
+        "ind-cross-border"
+      ],
+      "titles": 363090251,
+      "goals": 2307987457
+    },
+    {
+      "id": "ind-dj-4",
+      "concepts": [
+        "ind-deal-choice",
+        "ind-deal-facts",
+        "ind-deal-walkthrough",
+        "ma-acquirer-stock-reaction",
+        "ind-deal-financing",
+        "ind-pro-forma-impact",
+        "ma-signing-to-closing",
+        "ind-termination-fees",
+        "ind-failed-deals",
+        "ma-deal-success-measures",
+        "ind-hindsight-critique",
+        "ind-deal-pushback"
+      ],
+      "titles": 3540366968,
+      "goals": 1107505207
+    },
+    {
+      "id": "bh-s-1",
+      "concepts": [
+        "beh-story-arc",
+        "beh-explain-decisions",
+        "beh-land-on-this-role",
+        "beh-stay-concise",
+        "beh-prove-interest",
+        "beh-transferable-skills",
+        "beh-know-it-in-depth",
+        "beh-address-weak-spots",
+        "beh-move-toward",
+        "beh-personal-detail"
+      ],
+      "titles": 3923301469,
+      "goals": 153784805
+    },
+    {
+      "id": "bh-s-2",
+      "concepts": [
+        "beh-ground-in-the-work",
+        "beh-know-the-job",
+        "beh-sustain-the-pace",
+        "beh-fit-not-quality",
+        "beh-firm-specific",
+        "beh-cite-conversations",
+        "beh-sector-knowledge",
+        "beh-follow-deals",
+        "beh-consistent-search",
+        "beh-growth-goals"
+      ],
+      "titles": 1062726033,
+      "goals": 2125696385
+    },
+    {
+      "id": "bh-s-3",
+      "concepts": [
+        "beh-job-relevant-strengths",
+        "beh-back-claims",
+        "beh-star-structure",
+        "beh-make-role-clear",
+        "beh-quantify-impact",
+        "beh-real-weakness",
+        "beh-show-progress",
+        "beh-humble-confidence",
+        "beh-focus-on-lessons",
+        "beh-take-feedback"
+      ],
+      "titles": 1001954184,
+      "goals": 4255581546
+    },
+    {
+      "id": "bh-j-1",
+      "concepts": [
+        "beh-clarify-scope",
+        "beh-size-the-work",
+        "beh-weigh-stakes",
+        "beh-escalate-early",
+        "beh-let-seniors-prioritize",
+        "beh-bring-options",
+        "beh-accuracy-over-polish",
+        "beh-work-through-team",
+        "beh-task-system",
+        "beh-capacity-updates"
+      ],
+      "titles": 3026368086,
+      "goals": 2032074364
+    },
+    {
+      "id": "bh-j-2",
+      "concepts": [
+        "beh-confirm-the-error",
+        "beh-tell-right-away",
+        "beh-own-the-mistake",
+        "beh-bring-the-fix",
+        "beh-plain-bad-news",
+        "beh-seniors-own-client",
+        "beh-flag-senior-errors",
+        "beh-check-your-work",
+        "beh-prevent-repeats",
+        "beh-try-then-ask"
+      ],
+      "titles": 2219576394,
+      "goals": 1653776195
+    },
+    {
+      "id": "bh-j-3",
+      "concepts": [
+        "beh-build-trust",
+        "beh-about-the-work",
+        "beh-understand-their-view",
+        "beh-persuade-with-evidence",
+        "beh-raise-privately",
+        "beh-disagree-and-commit",
+        "beh-escalate-for-deliverable",
+        "beh-stay-composed",
+        "beh-adapt-to-others",
+        "beh-help-teammates"
+      ],
+      "titles": 4260309139,
+      "goals": 788503337
+    },
+    {
+      "id": "bh-j-4",
+      "concepts": [
+        "beh-confidentiality",
+        "beh-information-barriers",
+        "beh-mnpi-to-compliance",
+        "beh-pause-and-understand",
+        "beh-seek-guidance",
+        "beh-framing-vs-misleading",
+        "beh-hold-the-line",
+        "beh-report-misconduct",
+        "beh-always-tell-truth"
+      ],
+      "titles": 2887641186,
+      "goals": 3742355384
+    },
+    {
+      "id": "bh-j-5",
+      "concepts": [
+        "beh-always-have-questions",
+        "beh-open-questions",
+        "beh-tailor-to-interviewer",
+        "beh-ask-about-them",
+        "beh-listen-and-follow-up",
+        "beh-concrete-culture",
+        "beh-avoid-red-flag-questions",
+        "beh-finish-strong",
+        "beh-close-professionally"
+      ],
+      "titles": 4193326171,
+      "goals": 2690981958
+    },
+    { "id": "nope", "concepts": [], "titles": 2166136261, "goals": 2166136261 }
+  ],
+  "conceptItem": [
+    {
+      "id": "statement-linkages",
+      "item": { "id": "statement-linkages", "title": "How the statements link", "goal": 2516145112 }
+    },
+    {
+      "id": "indirect-method",
+      "item": {
+        "id": "indirect-method",
+        "title": "Indirect method and add-backs",
+        "goal": 593205043
+      }
+    },
+    {
+      "id": "free-cash-flow",
+      "item": { "id": "free-cash-flow", "title": "Free cash flow", "goal": 4292183622 }
+    },
+    {
+      "id": "financing-bypasses-is",
+      "item": {
+        "id": "financing-bypasses-is",
+        "title": "Financing flows skip the IS",
+        "goal": 4241085371
+      }
+    },
+    {
+      "id": "after-tax-impact",
+      "item": {
+        "id": "after-tax-impact",
+        "title": "After-tax net income impact",
+        "goal": 454722032
+      }
+    },
+    {
+      "id": "depreciation-tax-shield",
+      "item": {
+        "id": "depreciation-tax-shield",
+        "title": "Depreciation's tax shield",
+        "goal": 1690769843
+      }
+    },
+    {
+      "id": "goodwill-creation",
+      "item": { "id": "goodwill-creation", "title": "Goodwill creation", "goal": 750899597 }
+    },
+    {
+      "id": "identifiable-intangibles",
+      "item": {
+        "id": "identifiable-intangibles",
+        "title": "Identifiable intangibles and amortization",
+        "goal": 3568350811
+      }
+    },
+    {
+      "id": "goodwill-impairment",
+      "item": { "id": "goodwill-impairment", "title": "Goodwill impairment", "goal": 1687563723 }
+    },
+    {
+      "id": "working-capital-cash-flow",
+      "item": {
+        "id": "working-capital-cash-flow",
+        "title": "Working capital and cash flow",
+        "goal": 1162643619
+      }
+    },
+    {
+      "id": "seasonal-working-capital",
+      "item": {
+        "id": "seasonal-working-capital",
+        "title": "Seasonal working capital",
+        "goal": 2514618841
+      }
+    },
+    {
+      "id": "retained-earnings-dividends",
+      "item": {
+        "id": "retained-earnings-dividends",
+        "title": "Retained earnings and dividends",
+        "goal": 1288653335
+      }
+    },
+    {
+      "id": "eps-accretion-dilution",
+      "item": {
+        "id": "eps-accretion-dilution",
+        "title": "EPS accretion and dilution",
+        "goal": 2771282015
+      }
+    },
+    {
+      "id": "stock-splits-dividends",
+      "item": {
+        "id": "stock-splits-dividends",
+        "title": "Stock splits and stock dividends",
+        "goal": 2232220361
+      }
+    },
+    {
+      "id": "ebitda-cash-proxy",
+      "item": { "id": "ebitda-cash-proxy", "title": "EBITDA vs cash flow", "goal": 3683541673 }
+    },
+    {
+      "id": "capital-structure-neutral",
+      "item": {
+        "id": "capital-structure-neutral",
+        "title": "Capital-structure-neutral metrics",
+        "goal": 3154284614
+      }
+    },
+    {
+      "id": "ev-vs-equity-pairing",
+      "item": {
+        "id": "ev-vs-equity-pairing",
+        "title": "Matching metrics to EV or equity",
+        "goal": 2126929624
+      }
+    },
+    {
+      "id": "operating-leverage",
+      "item": {
+        "id": "operating-leverage",
+        "title": "Operating leverage and incremental margin",
+        "goal": 2824748412
+      }
+    },
+    {
+      "id": "lease-ebitda-effects",
+      "item": {
+        "id": "lease-ebitda-effects",
+        "title": "Leases, EBITDA and EBITDAR",
+        "goal": 2172205531
+      }
+    },
+    {
+      "id": "working-capital-forecasting",
+      "item": {
+        "id": "working-capital-forecasting",
+        "title": "Forecasting working capital",
+        "goal": 1775842167
+      }
+    },
+    {
+      "id": "roic-vs-wacc",
+      "item": { "id": "roic-vs-wacc", "title": "ROIC vs WACC value creation", "goal": 2750240526 }
+    },
+    {
+      "id": "effective-vs-marginal-tax",
+      "item": {
+        "id": "effective-vs-marginal-tax",
+        "title": "Effective vs marginal tax rate",
+        "goal": 1352278021
+      }
+    },
+    {
+      "id": "nols",
+      "item": { "id": "nols", "title": "NOLs and their limits", "goal": 2548884364 }
+    },
+    {
+      "id": "acquisition-tax-structure",
+      "item": {
+        "id": "acquisition-tax-structure",
+        "title": "Asset vs stock deal taxes",
+        "goal": 2957651292
+      }
+    },
+    {
+      "id": "consolidation-nci",
+      "item": {
+        "id": "consolidation-nci",
+        "title": "Consolidation and noncontrolling interest",
+        "goal": 1685762105
+      }
+    },
+    { "id": "oid", "item": { "id": "oid", "title": "Original issue discount", "goal": 681000548 } },
+    {
+      "id": "circular-references",
+      "item": { "id": "circular-references", "title": "Model circularity", "goal": 2758222750 }
+    },
+    {
+      "id": "treasury-stock-method",
+      "item": {
+        "id": "treasury-stock-method",
+        "title": "Treasury stock method",
+        "goal": 1368549169
+      }
+    },
+    {
+      "id": "if-converted",
+      "item": { "id": "if-converted", "title": "Convertible dilution", "goal": 323551135 }
+    },
+    {
+      "id": "diluted-share-count",
+      "item": { "id": "diluted-share-count", "title": "Diluted share count", "goal": 3993664777 }
+    },
+    {
+      "id": "bt-clarify-scope",
+      "item": { "id": "bt-clarify-scope", "title": "Clarify the scope first", "goal": 3198152136 }
+    },
+    {
+      "id": "bt-rule-of-72",
+      "item": { "id": "bt-rule-of-72", "title": "Rule of 72", "goal": 1977986307 }
+    },
+    {
+      "id": "ev-interest-tax-shield",
+      "item": { "id": "ev-interest-tax-shield", "title": "Interest tax shield", "goal": 1718970885 }
+    },
+    {
+      "id": "ev-leverage-cost-of-equity",
+      "item": {
+        "id": "ev-leverage-cost-of-equity",
+        "title": "Leverage and cost of equity",
+        "goal": 2964897149
+      }
+    },
+    {
+      "id": "ev-modigliani-miller",
+      "item": { "id": "ev-modigliani-miller", "title": "Modigliani-Miller", "goal": 2181159541 }
+    },
+    {
+      "id": "ev-optimal-capital-structure",
+      "item": {
+        "id": "ev-optimal-capital-structure",
+        "title": "Optimal capital structure",
+        "goal": 778067860
+      }
+    },
+    {
+      "id": "ev-capital-stack",
+      "item": { "id": "ev-capital-stack", "title": "The capital stack", "goal": 3146042762 }
+    },
+    {
+      "id": "ev-secured-vs-unsecured",
+      "item": {
+        "id": "ev-secured-vs-unsecured",
+        "title": "Secured vs unsecured debt",
+        "goal": 1130054295
+      }
+    },
+    {
+      "id": "ev-seniority-risk-return",
+      "item": {
+        "id": "ev-seniority-risk-return",
+        "title": "Seniority and required return",
+        "goal": 532899993
+      }
+    },
+    {
+      "id": "ev-revolver",
+      "item": { "id": "ev-revolver", "title": "Revolving credit facility", "goal": 2189358425 }
+    },
+    {
+      "id": "ev-loans-vs-bonds",
+      "item": {
+        "id": "ev-loans-vs-bonds",
+        "title": "Term loans vs high-yield bonds",
+        "goal": 4016669000
+      }
+    },
+    {
+      "id": "ev-unitranche",
+      "item": { "id": "ev-unitranche", "title": "Unitranche debt", "goal": 1097162458 }
+    },
+    {
+      "id": "ev-mezzanine",
+      "item": { "id": "ev-mezzanine", "title": "Mezzanine financing", "goal": 3105400904 }
+    },
+    {
+      "id": "ev-covenants",
+      "item": { "id": "ev-covenants", "title": "Debt covenants", "goal": 2128117303 }
+    },
+    {
+      "id": "ev-absolute-priority",
+      "item": {
+        "id": "ev-absolute-priority",
+        "title": "Absolute priority and recoveries",
+        "goal": 2895818721
+      }
+    },
+    {
+      "id": "ev-fulcrum-security",
+      "item": { "id": "ev-fulcrum-security", "title": "Fulcrum security", "goal": 2002686030 }
+    },
+    {
+      "id": "ev-ytm-vs-ytw",
+      "item": {
+        "id": "ev-ytm-vs-ytw",
+        "title": "Yield to maturity vs yield to worst",
+        "goal": 2708587889
+      }
+    },
+    {
+      "id": "ev-equity-vs-debt-raise",
+      "item": {
+        "id": "ev-equity-vs-debt-raise",
+        "title": "When to raise equity vs debt",
+        "goal": 3107639018
+      }
+    },
+    {
+      "id": "ev-equity-offering-reaction",
+      "item": {
+        "id": "ev-equity-offering-reaction",
+        "title": "Equity offering price reaction",
+        "goal": 619897873
+      }
+    },
+    {
+      "id": "ev-liquidation-preference",
+      "item": {
+        "id": "ev-liquidation-preference",
+        "title": "Liquidation preferences",
+        "goal": 1196988852
+      }
+    },
+    {
+      "id": "ev-why-convertibles",
+      "item": { "id": "ev-why-convertibles", "title": "Why issue convertibles", "goal": 1476369070 }
+    },
+    {
+      "id": "ind-moat",
+      "item": { "id": "ind-moat", "title": "Competitive moats", "goal": 2781495005 }
+    },
+    {
+      "id": "lbo-multiple-expansion",
+      "item": {
+        "id": "lbo-multiple-expansion",
+        "title": "Multiple expansion and exit multiple assumptions",
+        "goal": 2624993085
+      }
+    },
+    {
+      "id": "lbo-vs-strategic",
+      "item": {
+        "id": "lbo-vs-strategic",
+        "title": "Sponsors vs strategic acquirers",
+        "goal": 4060744392
+      }
+    },
+    {
+      "id": "lbo-call-protection",
+      "item": {
+        "id": "lbo-call-protection",
+        "title": "High-yield call protection",
+        "goal": 2030475856
+      }
+    },
+    {
+      "id": "lbo-buy-and-build",
+      "item": { "id": "lbo-buy-and-build", "title": "Buy-and-build and add-ons", "goal": 481764111 }
+    },
+    {
+      "id": "lbo-distribution-waterfall",
+      "item": {
+        "id": "lbo-distribution-waterfall",
+        "title": "Distribution waterfall and GP catch-up",
+        "goal": 39161067
+      }
+    },
+    {
+      "id": "lbo-fee-treatment",
+      "item": {
+        "id": "lbo-fee-treatment",
+        "title": "Transaction vs financing fees",
+        "goal": 1979551638
+      }
+    },
+    {
+      "id": "lbo-irr",
+      "item": { "id": "lbo-irr", "title": "Internal rate of return", "goal": 3173560954 }
+    },
+    {
+      "id": "lbo-irr-vs-mom",
+      "item": {
+        "id": "lbo-irr-vs-mom",
+        "title": "Why you need both IRR and MoM",
+        "goal": 3941743946
+      }
+    },
+    {
+      "id": "lbo-irr-benchmarks",
+      "item": {
+        "id": "lbo-irr-benchmarks",
+        "title": "IRR benchmarks and mental math",
+        "goal": 231014862
+      }
+    },
+    {
+      "id": "lbo-cash-flow-timing",
+      "item": {
+        "id": "lbo-cash-flow-timing",
+        "title": "Cash flow timing and XIRR",
+        "goal": 1162709163
+      }
+    },
+    {
+      "id": "ma-build-vs-buy",
+      "item": { "id": "ma-build-vs-buy", "title": "Build vs buy", "goal": 4143250436 }
+    },
+    {
+      "id": "ma-why-deals-fail",
+      "item": { "id": "ma-why-deals-fail", "title": "Why deals destroy value", "goal": 3046207937 }
+    },
+    {
+      "id": "ma-integration-risk",
+      "item": { "id": "ma-integration-risk", "title": "Integration risk", "goal": 2144282115 }
+    },
+    {
+      "id": "ma-antitrust-review",
+      "item": { "id": "ma-antitrust-review", "title": "Antitrust review", "goal": 1627939349 }
+    },
+    {
+      "id": "ma-signing-to-closing",
+      "item": {
+        "id": "ma-signing-to-closing",
+        "title": "Signing to closing and closing risk",
+        "goal": 2850657198
+      }
+    },
+    {
+      "id": "ma-conglomerate-discount",
+      "item": {
+        "id": "ma-conglomerate-discount",
+        "title": "Diversification and the conglomerate discount",
+        "goal": 3166551403
+      }
+    },
+    {
+      "id": "ma-accretion-limits",
+      "item": {
+        "id": "ma-accretion-limits",
+        "title": "Limits of accretion/dilution",
+        "goal": 3677705457
+      }
+    },
+    {
+      "id": "ma-cash-vs-stock-tradeoffs",
+      "item": {
+        "id": "ma-cash-vs-stock-tradeoffs",
+        "title": "Cash vs stock: risk and seller preference",
+        "goal": 3097430643
+      }
+    },
+    {
+      "id": "ma-staple-financing",
+      "item": { "id": "ma-staple-financing", "title": "Staple financing", "goal": 95571359 }
+    },
+    {
+      "id": "ma-valuing-synergies",
+      "item": { "id": "ma-valuing-synergies", "title": "Valuing synergies", "goal": 2928336994 }
+    },
+    {
+      "id": "ma-justifying-premium",
+      "item": { "id": "ma-justifying-premium", "title": "Justifying the premium", "goal": 19953327 }
+    },
+    {
+      "id": "ma-max-price",
+      "item": { "id": "ma-max-price", "title": "Maximum price and walk-away", "goal": 1587442368 }
+    },
+    {
+      "id": "ma-acquirer-stock-reaction",
+      "item": {
+        "id": "ma-acquirer-stock-reaction",
+        "title": "Why acquirers' stocks fall",
+        "goal": 3532494658
+      }
+    },
+    {
+      "id": "ma-deal-success-measures",
+      "item": {
+        "id": "ma-deal-success-measures",
+        "title": "Judging whether a deal worked",
+        "goal": 3659049413
+      }
+    },
+    { "id": "mkt-dv01", "item": { "id": "mkt-dv01", "title": "DV01", "goal": 3788860928 } },
+    {
+      "id": "mkt-business-model-analysis",
+      "item": {
+        "id": "mkt-business-model-analysis",
+        "title": "Analyzing the business model",
+        "goal": 2647142286
+      }
+    },
+    {
+      "id": "mkt-sell-discipline",
+      "item": {
+        "id": "mkt-sell-discipline",
+        "title": "When to exit a position",
+        "goal": 3728053278
+      }
+    },
+    {
+      "id": "fm-forecast-horizon",
+      "item": {
+        "id": "fm-forecast-horizon",
+        "title": "Forecast horizon and steady state",
+        "goal": 3754141305
+      }
+    },
+    {
+      "id": "fm-revolver",
+      "item": { "id": "fm-revolver", "title": "Revolver mechanics", "goal": 3986477354 }
+    },
+    {
+      "id": "fm-minimum-cash",
+      "item": { "id": "fm-minimum-cash", "title": "Minimum cash balance", "goal": 755895311 }
+    },
+    {
+      "id": "fm-cash-sweep",
+      "item": { "id": "fm-cash-sweep", "title": "Cash sweep", "goal": 1878582886 }
+    },
+    {
+      "id": "val-lbo-floor",
+      "item": {
+        "id": "val-lbo-floor",
+        "title": "LBO analysis as a price floor",
+        "goal": 1707570906
+      }
+    },
+    {
+      "id": "val-beta",
+      "item": { "id": "val-beta", "title": "What beta measures", "goal": 3394410239 }
+    },
+    {
+      "id": "val-startup-valuation",
+      "item": {
+        "id": "val-startup-valuation",
+        "title": "Valuing startups and the VC method",
+        "goal": 1712658561
+      }
+    },
+    {
+      "id": "val-cyclical-companies",
+      "item": {
+        "id": "val-cyclical-companies",
+        "title": "Valuing cyclical companies",
+        "goal": 2834140699
+      }
+    },
+    {
+      "id": "val-ev-ebit",
+      "item": { "id": "val-ev-ebit", "title": "EV/EBIT vs EV/EBITDA", "goal": 1770359659 }
+    },
+    {
+      "id": "income-statement-structure",
+      "item": {
+        "id": "income-statement-structure",
+        "title": "Income statement structure",
+        "goal": 2241786614
+      }
+    },
+    {
+      "id": "conservatism",
+      "item": { "id": "conservatism", "title": "Conservatism principle", "goal": 3088865754 }
+    },
+    {
+      "id": "bad-debt-allowance",
+      "item": {
+        "id": "bad-debt-allowance",
+        "title": "Allowance for doubtful accounts",
+        "goal": 2203112880
+      }
+    },
+    {
+      "id": "cash-conversion-cycle",
+      "item": {
+        "id": "cash-conversion-cycle",
+        "title": "Cash conversion cycle",
+        "goal": 3620114593
+      }
+    },
+    {
+      "id": "liquidity-vs-solvency",
+      "item": {
+        "id": "liquidity-vs-solvency",
+        "title": "Liquidity, solvency and distress",
+        "goal": 4279232115
+      }
+    },
+    {
+      "id": "beh-story-arc",
+      "item": { "id": "beh-story-arc", "title": "Tell a logical career arc", "goal": 766169037 }
+    },
+    {
+      "id": "beh-firm-specific",
+      "item": {
+        "id": "beh-firm-specific",
+        "title": "Specific reasons for this firm",
+        "goal": 1797253129
+      }
+    },
+    {
+      "id": "beh-job-relevant-strengths",
+      "item": {
+        "id": "beh-job-relevant-strengths",
+        "title": "Pick strengths the job needs",
+        "goal": 1918965534
+      }
+    },
+    {
+      "id": "beh-bring-options",
+      "item": {
+        "id": "beh-bring-options",
+        "title": "Bring options, not just problems",
+        "goal": 3364308611
+      }
+    },
+    {
+      "id": "beh-flag-senior-errors",
+      "item": {
+        "id": "beh-flag-senior-errors",
+        "title": "Flag a senior's error respectfully",
+        "goal": 4004176278
+      }
+    },
+    {
+      "id": "beh-confidentiality",
+      "item": {
+        "id": "beh-confidentiality",
+        "title": "Keep deal information confidential",
+        "goal": 2927509558
+      }
+    },
+    {
+      "id": "beh-avoid-red-flag-questions",
+      "item": {
+        "id": "beh-avoid-red-flag-questions",
+        "title": "Avoid pay, hours and exit questions",
+        "goal": 1598176661
+      }
+    },
+    {
+      "id": "bt-volume-conversions",
+      "item": {
+        "id": "bt-volume-conversions",
+        "title": "Volume and unit conversions",
+        "goal": 890126117
+      }
+    },
+    {
+      "id": "bt-strategic-premium",
+      "item": {
+        "id": "bt-strategic-premium",
+        "title": "Scarcity and strategic premiums",
+        "goal": 3479662174
+      }
+    },
+    {
+      "id": "bt-maximize-information",
+      "item": {
+        "id": "bt-maximize-information",
+        "title": "Get the most information per test",
+        "goal": 1996384154
+      }
+    },
+    {
+      "id": "bt-decompose",
+      "item": { "id": "bt-decompose", "title": "Decompose the unknown", "goal": 2077908264 }
+    },
+    {
+      "id": "bt-compounding-percentages",
+      "item": {
+        "id": "bt-compounding-percentages",
+        "title": "Compounding vs averaging percentages",
+        "goal": 2746329277
+      }
+    },
+    {
+      "id": "ev-equity-value",
+      "item": { "id": "ev-equity-value", "title": "Equity value", "goal": 2728060071 }
+    },
+    {
+      "id": "ev-debt-definition",
+      "item": { "id": "ev-debt-definition", "title": "What counts as debt", "goal": 1275695611 }
+    },
+    {
+      "id": "ev-vesting-change-of-control",
+      "item": {
+        "id": "ev-vesting-change-of-control",
+        "title": "Unvested awards and change of control",
+        "goal": 2808166036
+      }
+    },
+    {
+      "id": "ev-industry-leverage",
+      "item": {
+        "id": "ev-industry-leverage",
+        "title": "Debt capacity by industry",
+        "goal": 1376819175
+      }
+    },
+    {
+      "id": "ev-why-preferred",
+      "item": { "id": "ev-why-preferred", "title": "Why issue preferred", "goal": 1411738628 }
+    },
+    {
+      "id": "ind-tech-premium-multiples",
+      "item": {
+        "id": "ind-tech-premium-multiples",
+        "title": "Why tech trades at premium multiples",
+        "goal": 285560633
+      }
+    },
+    {
+      "id": "ind-ltv-cac",
+      "item": { "id": "ind-ltv-cac", "title": "LTV/CAC", "goal": 2892183139 }
+    },
+    {
+      "id": "ind-nim",
+      "item": { "id": "ind-nim", "title": "Banks: net interest margin", "goal": 3751755787 }
+    },
+    {
+      "id": "ind-patent-cliff",
+      "item": {
+        "id": "ind-patent-cliff",
+        "title": "Pharma: patent cliffs and LOE",
+        "goal": 491767575
+      }
+    },
+    {
+      "id": "ind-inventory-turnover",
+      "item": {
+        "id": "ind-inventory-turnover",
+        "title": "Retail: inventory turnover",
+        "goal": 606373786
+      }
+    },
+    {
+      "id": "ind-dip-financing",
+      "item": { "id": "ind-dip-financing", "title": "DIP financing", "goal": 3325654919 }
+    },
+    {
+      "id": "ind-reit-nav",
+      "item": { "id": "ind-reit-nav", "title": "REITs: net asset value", "goal": 662948110 }
+    },
+    {
+      "id": "ind-re-return-metrics",
+      "item": {
+        "id": "ind-re-return-metrics",
+        "title": "Real estate return metrics",
+        "goal": 3472809782
+      }
+    },
+    {
+      "id": "ind-reserve-categories",
+      "item": {
+        "id": "ind-reserve-categories",
+        "title": "Proved, probable and possible reserves",
+        "goal": 3119746311
+      }
+    },
+    {
+      "id": "ind-value-creation-test",
+      "item": {
+        "id": "ind-value-creation-test",
+        "title": "Deal return vs cost of capital",
+        "goal": 4252806237
+      }
+    },
+    {
+      "id": "ind-acquisition-pitch",
+      "item": {
+        "id": "ind-acquisition-pitch",
+        "title": "Structuring an acquisition pitch",
+        "goal": 4210505789
+      }
+    },
+    {
+      "id": "ind-deal-walkthrough",
+      "item": {
+        "id": "ind-deal-walkthrough",
+        "title": "Walking through a deal in two minutes",
+        "goal": 1979396730
+      }
+    },
+    {
+      "id": "lbo-leverage-limits",
+      "item": {
+        "id": "lbo-leverage-limits",
+        "title": "Risks and limits of leverage",
+        "goal": 3588219525
+      }
+    },
+    {
+      "id": "lbo-debt-sizing",
+      "item": { "id": "lbo-debt-sizing", "title": "Sizing LBO debt", "goal": 3974437658 }
+    },
+    {
+      "id": "lbo-exit-planning",
+      "item": { "id": "lbo-exit-planning", "title": "Exit planning and timing", "goal": 3799472983 }
+    },
+    {
+      "id": "lbo-sources-uses",
+      "item": {
+        "id": "lbo-sources-uses",
+        "title": "Sources & uses and the equity plug",
+        "goal": 212297933
+      }
+    },
+    {
+      "id": "lbo-equity-check-size",
+      "item": {
+        "id": "lbo-equity-check-size",
+        "title": "Equity check size and returns",
+        "goal": 399081247
+      }
+    },
+    {
+      "id": "ma-auction-vs-negotiated",
+      "item": {
+        "id": "ma-auction-vs-negotiated",
+        "title": "Auction vs negotiated sale",
+        "goal": 318891672
+      }
+    },
+    {
+      "id": "ma-toehold",
+      "item": { "id": "ma-toehold", "title": "Toehold stakes and 13D limits", "goal": 2396056707 }
+    },
+    {
+      "id": "ma-spin-off",
+      "item": { "id": "ma-spin-off", "title": "Spin-off mechanics", "goal": 3558932812 }
+    },
+    {
+      "id": "ma-new-shares-issued",
+      "item": {
+        "id": "ma-new-shares-issued",
+        "title": "New shares and pro forma ownership",
+        "goal": 3421218266
+      }
+    },
+    {
+      "id": "ma-weighted-cost-test",
+      "item": {
+        "id": "ma-weighted-cost-test",
+        "title": "Weighted cost vs target earnings yield",
+        "goal": 3225087564
+      }
+    },
+    {
+      "id": "ma-target-debt-treatment",
+      "item": {
+        "id": "ma-target-debt-treatment",
+        "title": "Refinancing vs assuming target debt",
+        "goal": 1745460717
+      }
+    },
+    {
+      "id": "ma-c-corp-double-tax",
+      "item": {
+        "id": "ma-c-corp-double-tax",
+        "title": "C corp double tax on asset sales",
+        "goal": 793241863
+      }
+    },
+    {
+      "id": "ma-nwc-peg-mechanics",
+      "item": {
+        "id": "ma-nwc-peg-mechanics",
+        "title": "Setting the peg and the true-up",
+        "goal": 1920282626
+      }
+    },
+    {
+      "id": "mkt-coupon-vs-yield",
+      "item": { "id": "mkt-coupon-vs-yield", "title": "Coupon vs yield", "goal": 4102357465 }
+    },
+    {
+      "id": "mkt-convexity",
+      "item": { "id": "mkt-convexity", "title": "Convexity", "goal": 445402024 }
+    },
+    {
+      "id": "mkt-amend-and-extend",
+      "item": { "id": "mkt-amend-and-extend", "title": "Amend and extend", "goal": 33820602 }
+    },
+    {
+      "id": "mkt-bridge-loans",
+      "item": {
+        "id": "mkt-bridge-loans",
+        "title": "Bridge loans and certainty of funds",
+        "goal": 1066337893
+      }
+    },
+    {
+      "id": "mkt-option-pool-shuffle",
+      "item": {
+        "id": "mkt-option-pool-shuffle",
+        "title": "Option pool shuffle",
+        "goal": 2344504045
+      }
+    },
+    {
+      "id": "mkt-control-rights",
+      "item": {
+        "id": "mkt-control-rights",
+        "title": "Protective provisions and board control",
+        "goal": 2904545197
+      }
+    },
+    {
+      "id": "mkt-ipo-pop",
+      "item": { "id": "mkt-ipo-pop", "title": "IPO discount and first-day pop", "goal": 4112010634 }
+    },
+    {
+      "id": "mkt-direct-listings",
+      "item": { "id": "mkt-direct-listings", "title": "Direct listings", "goal": 3600274788 }
+    },
+    {
+      "id": "mkt-taylor-rule",
+      "item": { "id": "mkt-taylor-rule", "title": "Taylor rule", "goal": 3640053897 }
+    },
+    {
+      "id": "mkt-curve-and-banks",
+      "item": {
+        "id": "mkt-curve-and-banks",
+        "title": "Curve shape and bank margins",
+        "goal": 1854271032
+      }
+    },
+    {
+      "id": "mkt-hedge-vs-mutual-fund",
+      "item": {
+        "id": "mkt-hedge-vs-mutual-fund",
+        "title": "Hedge funds vs mutual funds",
+        "goal": 1466606242
+      }
+    },
+    {
+      "id": "mkt-mpt",
+      "item": { "id": "mkt-mpt", "title": "Modern portfolio theory", "goal": 2758207508 }
+    },
+    {
+      "id": "mkt-short-risks",
+      "item": { "id": "mkt-short-risks", "title": "Why shorting is harder", "goal": 2945112158 }
+    },
+    {
+      "id": "mkt-intrinsic-value",
+      "item": {
+        "id": "mkt-intrinsic-value",
+        "title": "Estimating intrinsic value",
+        "goal": 839784207
+      }
+    },
+    {
+      "id": "mkt-inventory-risk",
+      "item": {
+        "id": "mkt-inventory-risk",
+        "title": "Market maker inventory risk",
+        "goal": 2131664601
+      }
+    },
+    {
+      "id": "mkt-put-call-parity",
+      "item": { "id": "mkt-put-call-parity", "title": "Put-call parity", "goal": 1541347078 }
+    },
+    {
+      "id": "mkt-contango-backwardation",
+      "item": {
+        "id": "mkt-contango-backwardation",
+        "title": "Contango and backwardation",
+        "goal": 2528936963
+      }
+    },
+    {
+      "id": "mkt-prepayment-risk",
+      "item": {
+        "id": "mkt-prepayment-risk",
+        "title": "Prepayment and extension risk",
+        "goal": 1577247079
+      }
+    },
+    {
+      "id": "fm-top-down-bottom-up",
+      "item": {
+        "id": "fm-top-down-bottom-up",
+        "title": "Top-down vs bottom-up forecasts",
+        "goal": 616600767
+      }
+    },
+    {
+      "id": "fm-circularity-convergence",
+      "item": {
+        "id": "fm-circularity-convergence",
+        "title": "Why circularity converges",
+        "goal": 2862190176
+      }
+    },
+    {
+      "id": "fm-vlookup-limits",
+      "item": {
+        "id": "fm-vlookup-limits",
+        "title": "VLOOKUP and HLOOKUP limits",
+        "goal": 1585738833
+      }
+    },
+    {
+      "id": "fm-sensitivity-ranges",
+      "item": {
+        "id": "fm-sensitivity-ranges",
+        "title": "Sensitivity ranges and increments",
+        "goal": 1623873952
+      }
+    },
+    {
+      "id": "fm-consistent-formulas",
+      "item": {
+        "id": "fm-consistent-formulas",
+        "title": "Consistent row formulas",
+        "goal": 3293461040
+      }
+    },
+    {
+      "id": "fm-sanity-checks",
+      "item": { "id": "fm-sanity-checks", "title": "Sanity checking outputs", "goal": 2719784717 }
+    },
+    {
+      "id": "val-ufcf-build",
+      "item": { "id": "val-ufcf-build", "title": "Unlevered FCF build", "goal": 663728679 }
+    },
+    {
+      "id": "val-irr-npv",
+      "item": { "id": "val-irr-npv", "title": "IRR vs NPV", "goal": 3867877757 }
+    },
+    { "id": "val-wacc", "item": { "id": "val-wacc", "title": "WACC formula", "goal": 413745557 } },
+    {
+      "id": "val-industry-beta",
+      "item": {
+        "id": "val-industry-beta",
+        "title": "Industry vs regression beta",
+        "goal": 4080836405
+      }
+    },
+    {
+      "id": "val-tv-sanity-check",
+      "item": {
+        "id": "val-tv-sanity-check",
+        "title": "Implied multiple and implied growth",
+        "goal": 2527060472
+      }
+    },
+    {
+      "id": "val-asset-based-valuation",
+      "item": {
+        "id": "val-asset-based-valuation",
+        "title": "Asset-based and liquidation valuation",
+        "goal": 2098412065
+      }
+    },
+    {
+      "id": "val-precedent-data",
+      "item": {
+        "id": "val-precedent-data",
+        "title": "Precedent transaction data",
+        "goal": 1128302637
+      }
+    },
+    {
+      "id": "val-industry-multiples",
+      "item": {
+        "id": "val-industry-multiples",
+        "title": "Industry-specific multiples",
+        "goal": 3658498859
+      }
+    },
+    { "id": "no-such-concept", "item": null },
+    { "id": "", "item": null }
+  ]
+}

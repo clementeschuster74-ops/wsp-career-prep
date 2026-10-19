@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The `--color-*` tokens of src/index.css: `@theme` for light, `.dark` for dark (a token the dark
-/// block doesn't redefine keeps its light value). TokenTests checks every value against the CSS.
+/// block doesn't redefine keeps its light value). TokenTests checks every value against the CSS;
+/// the light Muted, Muted Faint and Placeholder are a step darker for 4.5:1 (web-fixes.md).
 enum Token: String, CaseIterable, Sendable {
     case page, surface, sidebar, tab, row, card, student, crumb, status, ink, muted, placeholder, brand, focus, meter, chart, shaky, weak, star
     case onInk = "on-ink", sidebarBorder = "sidebar-border", inkStrong = "ink-strong"
@@ -10,7 +11,9 @@ enum Token: String, CaseIterable, Sendable {
     case brandSoft = "brand-soft", studentInk = "student-ink"
     case markMastered = "mark-mastered", markWeak = "mark-weak", markStar = "mark-star", markStarFill = "mark-star-fill"
     case tierAlways = "tier-always", tierUsually = "tier-usually"
+    case mutedFaint = "muted-faint", report
     case levelEasy = "level-easy", levelMedium = "level-medium", levelHard = "level-hard"
+    case searchIcon = "search-icon", searchPlaceholder = "search-placeholder"
 
     var hex: (light: UInt32, dark: UInt32) {
         switch self {
@@ -21,8 +24,9 @@ enum Token: String, CaseIterable, Sendable {
         case .sidebarBorder: (0xdfe5e1, 0x2b3730)
         case .inkStrong: (0x0f1318, 0xf4f7f5)
         case .ink: (0x1f242b, 0xe8efe9)
-        case .muted: (0x606e65, 0xc4d0c7)
-        case .placeholder: (0x657269, 0xb9c8be)
+        case .muted: (0x5f6d64, 0xc4d0c7)
+        case .mutedFaint: (0x606c63, 0xb9c8be)
+        case .placeholder: (0x5f6c63, 0xb9c8be)
         case .iconMuted: (0x66756c, 0xb9c8be)
         case .iconFaint: (0x7c8780, 0xa8bbae)
         case .fieldBorder: (0xd9e0dc, 0x344239)
@@ -39,6 +43,7 @@ enum Token: String, CaseIterable, Sendable {
         case .cardBorderHover: (0xbdcdc2, 0x405348)
         case .cardBody: (0x5e6a63, 0xc4d0c7)
         case .status: (0x454b52, 0xd8e0dc)
+        case .report: (0xe8f0eb, 0x1b2d23)
         case .brand: (0x236747, 0xa0e6bc)
         case .brandSoft: (0xdfede4, 0x263e30)
         case .focus: (0x287d56, 0x92ddb1)
@@ -54,8 +59,13 @@ enum Token: String, CaseIterable, Sendable {
         case .levelEasy: (0x3fb27f, 0x3fb27f)
         case .levelMedium: (0xe0a42c, 0xe0a42c)
         case .levelHard: (0xe0605a, 0xe0605a)
+        case .searchIcon: (0x747474, 0xb9c8be)
+        case .searchPlaceholder: (0x69756d, 0xb9c8be)
         }
     }
+
+    /// Opacity of `.scrim`, the web's `backdrop:bg-black/25`.
+    static let scrimOpacity = 0.25
 
     fileprivate static let colors = Dictionary(uniqueKeysWithValues: allCases.map { ($0, $0.makeColor()) })
 
@@ -98,6 +108,7 @@ extension ShapeStyle where Self == Color {
     static var inkStrong: Color { Color(.inkStrong) }
     static var ink: Color { Color(.ink) }
     static var muted: Color { Color(.muted) }
+    static var mutedFaint: Color { Color(.mutedFaint) }
     static var placeholder: Color { Color(.placeholder) }
     static var iconMuted: Color { Color(.iconMuted) }
     static var iconFaint: Color { Color(.iconFaint) }
@@ -115,6 +126,7 @@ extension ShapeStyle where Self == Color {
     static var cardBorderHover: Color { Color(.cardBorderHover) }
     static var cardBody: Color { Color(.cardBody) }
     static var status: Color { Color(.status) }
+    static var report: Color { Color(.report) }
     static var brand: Color { Color(.brand) }
     static var brandSoft: Color { Color(.brandSoft) }
     static var focus: Color { Color(.focus) }
@@ -130,4 +142,8 @@ extension ShapeStyle where Self == Color {
     static var levelEasy: Color { Color(.levelEasy) }
     static var levelMedium: Color { Color(.levelMedium) }
     static var levelHard: Color { Color(.levelHard) }
+    static var searchIcon: Color { Color(.searchIcon) }
+    static var searchPlaceholder: Color { Color(.searchPlaceholder) }
+    /// The web's dialog backdrop (Modal.tsx `backdrop:bg-black/25`), the same in light and dark.
+    static var scrim: Color { Color.black.opacity(Token.scrimOpacity) }
 }

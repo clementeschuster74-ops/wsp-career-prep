@@ -1,0 +1,1797 @@
+{
+  "matchingLessons": [
+    { "query": "", "ids": [] },
+    { "query": "   ", "ids": [] },
+    { "query": "EBITDA", "ids": ["acc-fsa-1", "val-rel-3", "lbo-pe-4"] },
+    { "query": "  ebitda  ", "ids": ["acc-fsa-1", "val-rel-3", "lbo-pe-4"] },
+    { "query": "Equity Value", "ids": ["ev-b-1", "ev-b-2", "ev-b-3", "ev-b-4"] },
+    { "query": "taxes", "ids": ["acc-adv-1", "ma-ad-5"] },
+    { "query": "deferred tax", "ids": ["acc-adv-1", "ma-ad-5"] },
+    { "query": "DCF", "ids": ["val-dcf-1", "val-dcf-5", "val-dcf-6"] },
+    {
+      "query": "Accretion",
+      "ids": ["ma-ad-1", "ma-ad-2", "ma-ad-3", "ma-ad-4", "ma-ad-5", "ma-ad-6"]
+    },
+    { "query": "xyzzy", "ids": [] },
+    { "query": "ETFs", "ids": ["cm-t-1"] },
+    { "query": "Équity", "ids": [] },
+    { "query": "lbo", "ids": ["lbo-pe-1", "lbo-pe-2", "lbo-m-1", "lbo-m-2"] },
+    { "query": "WACC", "ids": ["val-dcf-2"] },
+    { "query": "brainteaser", "ids": [] },
+    {
+      "query": "Statements",
+      "ids": [
+        "acc-fs-1",
+        "fm-3s-1",
+        "acc-fs-2",
+        "acc-fs-3",
+        "acc-fs-4",
+        "acc-fs-5",
+        "acc-fsa-1",
+        "acc-fsa-2",
+        "acc-fsa-3",
+        "acc-fsa-4",
+        "ma-ad-3",
+        "fm-3s-2",
+        "fm-3s-3",
+        "fm-3s-4"
+      ]
+    },
+    { "query": "NOLs", "ids": ["acc-adv-1", "ind-1", "ma-ad-5"] },
+    { "query": "Allocation", "ids": ["ev-cs-3"] },
+    { "query": "Adjustments", "ids": ["val-dcf-5", "ma-ad-3"] },
+    {
+      "query": "Model",
+      "ids": [
+        "ma-ad-1",
+        "lbo-m-1",
+        "fm-x-3",
+        "ind-dj-2",
+        "acc-adv-3",
+        "val-dcf-6",
+        "ma-ad-2",
+        "ma-ad-3",
+        "ma-ad-4",
+        "ma-ad-5",
+        "ma-ad-6",
+        "lbo-m-2",
+        "fm-3s-1",
+        "fm-3s-2",
+        "fm-3s-3",
+        "fm-3s-4",
+        "fm-x-4",
+        "cm-h-1"
+      ]
+    },
+    { "query": "Creation", "ids": ["lbo-pe-4"] },
+    { "query": "Scenarios", "ids": ["fm-x-2"] },
+    {
+      "query": "Equity",
+      "ids": [
+        "acc-fs-5",
+        "ev-b-1",
+        "ev-cs-1",
+        "cm-e-1",
+        "cm-e-4",
+        "ind-8",
+        "ev-b-2",
+        "ev-b-3",
+        "ev-b-4",
+        "ev-cs-2",
+        "ev-cs-3",
+        "val-dcf-2",
+        "lbo-pe-1",
+        "lbo-pe-2",
+        "lbo-pe-3",
+        "lbo-pe-4",
+        "lbo-pe-5",
+        "cm-e-2",
+        "cm-e-3"
+      ]
+    },
+    { "query": "Situations", "ids": ["cm-h-4", "ind-6", "bh-j-4"] },
+    { "query": "Puzzles", "ids": ["bt-l-2"] },
+    { "query": "Restructuring", "ids": ["ind-6"] },
+    { "query": "Resume", "ids": ["bh-s-1"] },
+    {
+      "query": "Financial Statements & Accrual Concepts",
+      "ids": ["acc-fs-1", "acc-fs-2", "acc-fs-3", "acc-fs-4", "acc-fs-5"]
+    },
+    { "query": "Enterprise Value & Equity Value", "ids": ["ev-b-1", "ev-b-2", "ev-b-3", "ev-b-4"] },
+    {
+      "query": "Intrinsic Valuation",
+      "ids": ["val-dcf-1", "val-dcf-2", "val-dcf-3", "val-dcf-4", "val-dcf-5", "val-dcf-6"]
+    },
+    {
+      "query": "Accretion/Dilution Modeling",
+      "ids": ["ma-ad-1", "ma-ad-2", "ma-ad-3", "ma-ad-4", "ma-ad-5", "ma-ad-6"]
+    },
+    { "query": "Three-Statement Modeling", "ids": ["fm-3s-1", "fm-3s-2", "fm-3s-3", "fm-3s-4"] },
+    { "query": "Equity Financing", "ids": ["ev-cs-1", "cm-e-1", "cm-e-2", "cm-e-3", "cm-e-4"] },
+    { "query": "Estimation & Market Sizing", "ids": ["bt-e-1", "bt-e-2"] },
+    {
+      "query": "Industry Coverage",
+      "ids": [
+        "ind-1",
+        "ind-2",
+        "ind-3",
+        "ind-4",
+        "ind-5",
+        "ind-6",
+        "ind-7",
+        "ind-8",
+        "ind-9",
+        "ind-10"
+      ]
+    },
+    { "query": "Practical Judgment", "ids": ["bh-j-1", "bh-j-2", "bh-j-3", "bh-j-4", "bh-j-5"] },
+    { "query": " through the income ", "ids": ["acc-fs-1"] },
+    { "query": "r the stack from sec", "ids": ["ev-cs-2"] },
+    { "query": "uss how hostile bids", "ids": ["ma-c-3"] },
+    { "query": "why interest on aver", "ids": ["fm-3s-3"] },
+    { "query": "uss what shapes the ", "ids": ["cm-m-2"] },
+    { "query": "r the metrics and va", "ids": ["ind-1"] },
+    { "query": " through what you'd ", "ids": ["bh-j-1"] }
+  ],
+  "findLesson": [
+    { "id": "acc-fs-1", "found": { "chapter": "Accounting", "section": "acc-statements" } },
+    { "id": "acc-fs-2", "found": { "chapter": "Accounting", "section": "acc-statements" } },
+    { "id": "acc-fs-3", "found": { "chapter": "Accounting", "section": "acc-statements" } },
+    { "id": "acc-fs-4", "found": { "chapter": "Accounting", "section": "acc-statements" } },
+    { "id": "acc-fs-5", "found": { "chapter": "Accounting", "section": "acc-statements" } },
+    { "id": "acc-fsa-1", "found": { "chapter": "Accounting", "section": "acc-analysis" } },
+    { "id": "acc-fsa-2", "found": { "chapter": "Accounting", "section": "acc-analysis" } },
+    { "id": "acc-fsa-3", "found": { "chapter": "Accounting", "section": "acc-analysis" } },
+    { "id": "acc-fsa-4", "found": { "chapter": "Accounting", "section": "acc-analysis" } },
+    { "id": "acc-adv-1", "found": { "chapter": "Accounting", "section": "acc-advanced" } },
+    { "id": "acc-adv-2", "found": { "chapter": "Accounting", "section": "acc-advanced" } },
+    { "id": "acc-adv-3", "found": { "chapter": "Accounting", "section": "acc-advanced" } },
+    {
+      "id": "ev-b-1",
+      "found": { "chapter": "EV / Equity Value / Capital Structure", "section": "ev-bridge" }
+    },
+    {
+      "id": "ev-b-2",
+      "found": { "chapter": "EV / Equity Value / Capital Structure", "section": "ev-bridge" }
+    },
+    {
+      "id": "ev-b-3",
+      "found": { "chapter": "EV / Equity Value / Capital Structure", "section": "ev-bridge" }
+    },
+    {
+      "id": "ev-b-4",
+      "found": { "chapter": "EV / Equity Value / Capital Structure", "section": "ev-bridge" }
+    },
+    {
+      "id": "ev-cs-1",
+      "found": {
+        "chapter": "EV / Equity Value / Capital Structure",
+        "section": "ev-capital-structure"
+      }
+    },
+    {
+      "id": "ev-cs-2",
+      "found": {
+        "chapter": "EV / Equity Value / Capital Structure",
+        "section": "ev-capital-structure"
+      }
+    },
+    {
+      "id": "ev-cs-3",
+      "found": {
+        "chapter": "EV / Equity Value / Capital Structure",
+        "section": "ev-capital-structure"
+      }
+    },
+    {
+      "id": "ev-cs-4",
+      "found": {
+        "chapter": "EV / Equity Value / Capital Structure",
+        "section": "ev-capital-structure"
+      }
+    },
+    { "id": "val-cft-1", "found": { "chapter": "Valuation", "section": "val-theory" } },
+    { "id": "val-cft-2", "found": { "chapter": "Valuation", "section": "val-theory" } },
+    { "id": "val-cft-3", "found": { "chapter": "Valuation", "section": "val-theory" } },
+    { "id": "val-dcf-1", "found": { "chapter": "Valuation", "section": "val-intrinsic" } },
+    { "id": "val-dcf-2", "found": { "chapter": "Valuation", "section": "val-intrinsic" } },
+    { "id": "val-dcf-3", "found": { "chapter": "Valuation", "section": "val-intrinsic" } },
+    { "id": "val-dcf-4", "found": { "chapter": "Valuation", "section": "val-intrinsic" } },
+    { "id": "val-dcf-5", "found": { "chapter": "Valuation", "section": "val-intrinsic" } },
+    { "id": "val-dcf-6", "found": { "chapter": "Valuation", "section": "val-intrinsic" } },
+    { "id": "val-rel-1", "found": { "chapter": "Valuation", "section": "val-relative" } },
+    { "id": "val-rel-2", "found": { "chapter": "Valuation", "section": "val-relative" } },
+    { "id": "val-rel-3", "found": { "chapter": "Valuation", "section": "val-relative" } },
+    { "id": "ma-c-1", "found": { "chapter": "M&A", "section": "ma-concepts" } },
+    { "id": "ma-c-2", "found": { "chapter": "M&A", "section": "ma-concepts" } },
+    { "id": "ma-c-3", "found": { "chapter": "M&A", "section": "ma-concepts" } },
+    { "id": "ma-c-4", "found": { "chapter": "M&A", "section": "ma-concepts" } },
+    { "id": "ma-ad-1", "found": { "chapter": "M&A", "section": "ma-accretion" } },
+    { "id": "ma-ad-2", "found": { "chapter": "M&A", "section": "ma-accretion" } },
+    { "id": "ma-ad-3", "found": { "chapter": "M&A", "section": "ma-accretion" } },
+    { "id": "ma-ad-4", "found": { "chapter": "M&A", "section": "ma-accretion" } },
+    { "id": "ma-ad-5", "found": { "chapter": "M&A", "section": "ma-accretion" } },
+    { "id": "ma-ad-6", "found": { "chapter": "M&A", "section": "ma-accretion" } },
+    { "id": "lbo-pe-1", "found": { "chapter": "LBO / Sponsors", "section": "lbo-investing" } },
+    { "id": "lbo-pe-2", "found": { "chapter": "LBO / Sponsors", "section": "lbo-investing" } },
+    { "id": "lbo-pe-3", "found": { "chapter": "LBO / Sponsors", "section": "lbo-investing" } },
+    { "id": "lbo-pe-4", "found": { "chapter": "LBO / Sponsors", "section": "lbo-investing" } },
+    { "id": "lbo-pe-5", "found": { "chapter": "LBO / Sponsors", "section": "lbo-investing" } },
+    { "id": "lbo-m-1", "found": { "chapter": "LBO / Sponsors", "section": "lbo-modeling" } },
+    { "id": "lbo-m-2", "found": { "chapter": "LBO / Sponsors", "section": "lbo-modeling" } },
+    {
+      "id": "fm-3s-1",
+      "found": { "chapter": "Financial Modeling / Excel Logic", "section": "fm-three-statement" }
+    },
+    {
+      "id": "fm-3s-2",
+      "found": { "chapter": "Financial Modeling / Excel Logic", "section": "fm-three-statement" }
+    },
+    {
+      "id": "fm-3s-3",
+      "found": { "chapter": "Financial Modeling / Excel Logic", "section": "fm-three-statement" }
+    },
+    {
+      "id": "fm-3s-4",
+      "found": { "chapter": "Financial Modeling / Excel Logic", "section": "fm-three-statement" }
+    },
+    {
+      "id": "fm-x-1",
+      "found": { "chapter": "Financial Modeling / Excel Logic", "section": "fm-excel" }
+    },
+    {
+      "id": "fm-x-2",
+      "found": { "chapter": "Financial Modeling / Excel Logic", "section": "fm-excel" }
+    },
+    {
+      "id": "fm-x-3",
+      "found": { "chapter": "Financial Modeling / Excel Logic", "section": "fm-excel" }
+    },
+    {
+      "id": "fm-x-4",
+      "found": { "chapter": "Financial Modeling / Excel Logic", "section": "fm-excel" }
+    },
+    { "id": "cm-d-1", "found": { "chapter": "Corporate Finance / Markets", "section": "cm-debt" } },
+    { "id": "cm-d-2", "found": { "chapter": "Corporate Finance / Markets", "section": "cm-debt" } },
+    { "id": "cm-d-3", "found": { "chapter": "Corporate Finance / Markets", "section": "cm-debt" } },
+    { "id": "cm-d-4", "found": { "chapter": "Corporate Finance / Markets", "section": "cm-debt" } },
+    { "id": "cm-d-5", "found": { "chapter": "Corporate Finance / Markets", "section": "cm-debt" } },
+    { "id": "cm-d-6", "found": { "chapter": "Corporate Finance / Markets", "section": "cm-debt" } },
+    {
+      "id": "cm-e-1",
+      "found": { "chapter": "Corporate Finance / Markets", "section": "cm-equity" }
+    },
+    {
+      "id": "cm-e-2",
+      "found": { "chapter": "Corporate Finance / Markets", "section": "cm-equity" }
+    },
+    {
+      "id": "cm-e-3",
+      "found": { "chapter": "Corporate Finance / Markets", "section": "cm-equity" }
+    },
+    {
+      "id": "cm-e-4",
+      "found": { "chapter": "Corporate Finance / Markets", "section": "cm-equity" }
+    },
+    {
+      "id": "cm-m-1",
+      "found": { "chapter": "Corporate Finance / Markets", "section": "cm-macro" }
+    },
+    {
+      "id": "cm-m-2",
+      "found": { "chapter": "Corporate Finance / Markets", "section": "cm-macro" }
+    },
+    {
+      "id": "cm-h-1",
+      "found": { "chapter": "Corporate Finance / Markets", "section": "cm-hedge-funds" }
+    },
+    {
+      "id": "cm-h-2",
+      "found": { "chapter": "Corporate Finance / Markets", "section": "cm-hedge-funds" }
+    },
+    {
+      "id": "cm-h-3",
+      "found": { "chapter": "Corporate Finance / Markets", "section": "cm-hedge-funds" }
+    },
+    {
+      "id": "cm-h-4",
+      "found": { "chapter": "Corporate Finance / Markets", "section": "cm-hedge-funds" }
+    },
+    {
+      "id": "cm-h-5",
+      "found": { "chapter": "Corporate Finance / Markets", "section": "cm-hedge-funds" }
+    },
+    {
+      "id": "cm-t-1",
+      "found": { "chapter": "Corporate Finance / Markets", "section": "cm-trading" }
+    },
+    {
+      "id": "cm-t-2",
+      "found": { "chapter": "Corporate Finance / Markets", "section": "cm-trading" }
+    },
+    {
+      "id": "cm-t-3",
+      "found": { "chapter": "Corporate Finance / Markets", "section": "cm-trading" }
+    },
+    {
+      "id": "cm-t-4",
+      "found": { "chapter": "Corporate Finance / Markets", "section": "cm-trading" }
+    },
+    { "id": "bt-e-1", "found": { "chapter": "Brainteasers", "section": "bt-estimation" } },
+    { "id": "bt-e-2", "found": { "chapter": "Brainteasers", "section": "bt-estimation" } },
+    { "id": "bt-l-1", "found": { "chapter": "Brainteasers", "section": "bt-logic" } },
+    { "id": "bt-l-2", "found": { "chapter": "Brainteasers", "section": "bt-logic" } },
+    { "id": "bt-l-3", "found": { "chapter": "Brainteasers", "section": "bt-logic" } },
+    { "id": "bt-m-1", "found": { "chapter": "Brainteasers", "section": "bt-math" } },
+    { "id": "bt-m-2", "found": { "chapter": "Brainteasers", "section": "bt-math" } },
+    {
+      "id": "ind-1",
+      "found": { "chapter": "Industry / Deal Judgment", "section": "ind-coverage" }
+    },
+    {
+      "id": "ind-2",
+      "found": { "chapter": "Industry / Deal Judgment", "section": "ind-coverage" }
+    },
+    {
+      "id": "ind-3",
+      "found": { "chapter": "Industry / Deal Judgment", "section": "ind-coverage" }
+    },
+    {
+      "id": "ind-4",
+      "found": { "chapter": "Industry / Deal Judgment", "section": "ind-coverage" }
+    },
+    {
+      "id": "ind-5",
+      "found": { "chapter": "Industry / Deal Judgment", "section": "ind-coverage" }
+    },
+    {
+      "id": "ind-6",
+      "found": { "chapter": "Industry / Deal Judgment", "section": "ind-coverage" }
+    },
+    {
+      "id": "ind-7",
+      "found": { "chapter": "Industry / Deal Judgment", "section": "ind-coverage" }
+    },
+    {
+      "id": "ind-8",
+      "found": { "chapter": "Industry / Deal Judgment", "section": "ind-coverage" }
+    },
+    {
+      "id": "ind-9",
+      "found": { "chapter": "Industry / Deal Judgment", "section": "ind-coverage" }
+    },
+    {
+      "id": "ind-10",
+      "found": { "chapter": "Industry / Deal Judgment", "section": "ind-coverage" }
+    },
+    {
+      "id": "ind-dj-1",
+      "found": { "chapter": "Industry / Deal Judgment", "section": "ind-judgment" }
+    },
+    {
+      "id": "ind-dj-2",
+      "found": { "chapter": "Industry / Deal Judgment", "section": "ind-judgment" }
+    },
+    {
+      "id": "ind-dj-3",
+      "found": { "chapter": "Industry / Deal Judgment", "section": "ind-judgment" }
+    },
+    {
+      "id": "ind-dj-4",
+      "found": { "chapter": "Industry / Deal Judgment", "section": "ind-judgment" }
+    },
+    {
+      "id": "bh-s-1",
+      "found": { "chapter": "Behavioral / Practical Judgment", "section": "bh-story" }
+    },
+    {
+      "id": "bh-s-2",
+      "found": { "chapter": "Behavioral / Practical Judgment", "section": "bh-story" }
+    },
+    {
+      "id": "bh-s-3",
+      "found": { "chapter": "Behavioral / Practical Judgment", "section": "bh-story" }
+    },
+    {
+      "id": "bh-j-1",
+      "found": { "chapter": "Behavioral / Practical Judgment", "section": "bh-judgment" }
+    },
+    {
+      "id": "bh-j-2",
+      "found": { "chapter": "Behavioral / Practical Judgment", "section": "bh-judgment" }
+    },
+    {
+      "id": "bh-j-3",
+      "found": { "chapter": "Behavioral / Practical Judgment", "section": "bh-judgment" }
+    },
+    {
+      "id": "bh-j-4",
+      "found": { "chapter": "Behavioral / Practical Judgment", "section": "bh-judgment" }
+    },
+    {
+      "id": "bh-j-5",
+      "found": { "chapter": "Behavioral / Practical Judgment", "section": "bh-judgment" }
+    },
+    { "id": "nope", "found": null },
+    { "id": "", "found": null }
+  ],
+  "titleFromTopic": [
+    { "topic": "  why is EBITDA used???  ", "title": "Why is EBITDA used" },
+    { "topic": "what is a DCF.", "title": "What is a DCF" },
+    { "topic": "hello?!.", "title": "Hello" },
+    { "topic": "?", "title": "" },
+    { "topic": "ß test", "title": "SS test" },
+    { "topic": "𐐨x", "title": "𐐨x" },
+    { "topic": "é", "title": "É" },
+    {
+      "topic": "how do deferred taxes work with depreciation?",
+      "title": "How do deferred taxes work with depreciation"
+    },
+    { "topic": "Walk me through an LBO", "title": "Walk me through an LBO" },
+    { "topic": "equity value vs enterprise value", "title": "Equity value vs enterprise value" },
+    {
+      "topic": "merger accretion dilution analysis",
+      "title": "Merger accretion dilution analysis"
+    },
+    {
+      "topic": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx   yyyyyy",
+      "title": "Xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…"
+    },
+    {
+      "topic": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…"
+    },
+    {
+      "topic": "word word word word word word word word word word word word word word word word word word word word ",
+      "title": "Word word word word word word word word word word word word word wo…"
+    },
+    {
+      "topic": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀bbbb",
+      "title": "Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀…"
+    },
+    { "topic": "nothing matches qqqq", "title": "Nothing matches qqqq" },
+    { "topic": "", "title": "" },
+    { "topic": " ", "title": "" },
+    { "topic": "\t\n", "title": "" },
+    { "topic": " x ", "title": "X" },
+    { "topic": "﻿x﻿", "title": "X" },
+    { "topic": "x", "title": "x" },
+    { "topic": " x　", "title": "X" },
+    { "topic": "a  b", "title": "A  b" },
+    { "topic": "Mary Ann Lee", "title": "Mary Ann Lee" },
+    { "topic": " mary   ann ", "title": "Mary   ann" },
+    { "topic": "élodie", "title": "Élodie" },
+    { "topic": "ßtraße", "title": "SStraße" },
+    { "topic": "ǆemal", "title": "Ǆemal" },
+    { "topic": "İstanbul", "title": "İstanbul" },
+    { "topic": "😀 smile", "title": "😀 smile" },
+    { "topic": "𐐨x", "title": "𐐨x" },
+    { "topic": "école", "title": "École" },
+    { "topic": "ΣΑΣ ΟΔΟΣ", "title": "ΣΑΣ ΟΔΟΣ" },
+    { "topic": "👨‍👩‍👧 family", "title": "👨‍👩‍👧 family" },
+    { "topic": "🇨🇱🇺🇸", "title": "🇨🇱🇺🇸" },
+    { "topic": "x\r\ny", "title": "X\r\ny" },
+    { "topic": "한국어", "title": "한국어" },
+    { "topic": "नमस्ते", "title": "नमस्ते" },
+    { "topic": "DCF strengths", "title": "DCF strengths" },
+    { "topic": "Free cash flow", "title": "Free cash flow" },
+    { "topic": "EV/EBITDA multiple", "title": "EV/EBITDA multiple" },
+    { "topic": "M&A Accretion", "title": "M&A Accretion" },
+    { "topic": "iPhone XR", "title": "IPhone XR" },
+    { "topic": "A", "title": "A" },
+    { "topic": "aB", "title": "AB" },
+    { "topic": "ÀB", "title": "ÀB" },
+    { "topic": "ÉCOLE Normale", "title": "ÉCOLE Normale" }
+  ],
+  "customSessions": [
+    {
+      "topic": "  why is EBITDA used???  ",
+      "title": "Why is EBITDA used",
+      "trimmed": "why is EBITDA used???",
+      "plan": {
+        "title": "Why is EBITDA used",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "what is a DCF.",
+      "title": "What is a DCF",
+      "trimmed": "what is a DCF.",
+      "plan": {
+        "title": "What is a DCF",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "hello?!.",
+      "title": "Hello",
+      "trimmed": "hello?!.",
+      "plan": {
+        "title": "Hello",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "?",
+      "title": "",
+      "trimmed": "?",
+      "plan": {
+        "title": "",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "ß test",
+      "title": "SS test",
+      "trimmed": "ß test",
+      "plan": {
+        "title": "SS test",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "𐐨x",
+      "title": "𐐨x",
+      "trimmed": "𐐨x",
+      "plan": {
+        "title": "𐐨x",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "é",
+      "title": "É",
+      "trimmed": "é",
+      "plan": {
+        "title": "É",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "how do deferred taxes work with depreciation?",
+      "title": "How do deferred taxes work with depreciation",
+      "trimmed": "how do deferred taxes work with depreciation?",
+      "plan": {
+        "title": "How do deferred taxes work with depreciation",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": [
+          {
+            "lessonId": "acc-adv-1",
+            "title": "Taxes: DTLs, DTAs & NOLs",
+            "section": "Advanced Accounting"
+          },
+          {
+            "lessonId": "ma-ad-5",
+            "title": "Taxes in M&A",
+            "section": "Accretion/Dilution Modeling"
+          }
+        ]
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "Walk me through an LBO",
+      "title": "Walk me through an LBO",
+      "trimmed": "Walk me through an LBO",
+      "plan": {
+        "title": "Walk me through an LBO",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": [
+          {
+            "lessonId": "val-dcf-1",
+            "title": "Walk Me Through a DCF",
+            "section": "Intrinsic Valuation"
+          },
+          {
+            "lessonId": "ma-ad-1",
+            "title": "Walk Me Through a Merger Model",
+            "section": "Accretion/Dilution Modeling"
+          }
+        ]
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "equity value vs enterprise value",
+      "title": "Equity value vs enterprise value",
+      "trimmed": "equity value vs enterprise value",
+      "plan": {
+        "title": "Equity value vs enterprise value",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": [
+          {
+            "lessonId": "ev-b-1",
+            "title": "Equity Value vs. Enterprise Value",
+            "section": "Enterprise Value & Equity Value"
+          },
+          {
+            "lessonId": "ev-b-2",
+            "title": "Net Debt & Non-Operating Assets",
+            "section": "Enterprise Value & Equity Value"
+          }
+        ]
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "merger accretion dilution analysis",
+      "title": "Merger accretion dilution analysis",
+      "trimmed": "merger accretion dilution analysis",
+      "plan": {
+        "title": "Merger accretion dilution analysis",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": [
+          {
+            "lessonId": "ma-ad-1",
+            "title": "Walk Me Through a Merger Model",
+            "section": "Accretion/Dilution Modeling"
+          }
+        ]
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx   yyyyyy",
+      "title": "Xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+      "trimmed": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx   yyyyyy",
+      "plan": {
+        "title": "Xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx…",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "title": "Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…",
+      "trimmed": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "plan": {
+        "title": "Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa…",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "word word word word word word word word word word word word word word word word word word word word ",
+      "title": "Word word word word word word word word word word word word word wo…",
+      "trimmed": "word word word word word word word word word word word word word word word word word word word word",
+      "plan": {
+        "title": "Word word word word word word word word word word word word word wo…",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀bbbb",
+      "title": "Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀…",
+      "trimmed": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀bbbb",
+      "plan": {
+        "title": "Aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa😀…",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "nothing matches qqqq",
+      "title": "Nothing matches qqqq",
+      "trimmed": "nothing matches qqqq",
+      "plan": {
+        "title": "Nothing matches qqqq",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "",
+      "title": "",
+      "trimmed": "",
+      "plan": {
+        "title": "",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": " ",
+      "title": "",
+      "trimmed": "",
+      "plan": {
+        "title": "",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "\t\n",
+      "title": "",
+      "trimmed": "",
+      "plan": {
+        "title": "",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": " x ",
+      "title": "X",
+      "trimmed": "x",
+      "plan": {
+        "title": "X",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "﻿x﻿",
+      "title": "X",
+      "trimmed": "x",
+      "plan": {
+        "title": "X",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "x",
+      "title": "x",
+      "trimmed": "x",
+      "plan": {
+        "title": "x",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": " x　",
+      "title": "X",
+      "trimmed": "x",
+      "plan": {
+        "title": "X",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "a  b",
+      "title": "A  b",
+      "trimmed": "a  b",
+      "plan": {
+        "title": "A  b",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "Mary Ann Lee",
+      "title": "Mary Ann Lee",
+      "trimmed": "Mary Ann Lee",
+      "plan": {
+        "title": "Mary Ann Lee",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": " mary   ann ",
+      "title": "Mary   ann",
+      "trimmed": "mary   ann",
+      "plan": {
+        "title": "Mary   ann",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "élodie",
+      "title": "Élodie",
+      "trimmed": "élodie",
+      "plan": {
+        "title": "Élodie",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "ßtraße",
+      "title": "SStraße",
+      "trimmed": "ßtraße",
+      "plan": {
+        "title": "SStraße",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "ǆemal",
+      "title": "Ǆemal",
+      "trimmed": "ǆemal",
+      "plan": {
+        "title": "Ǆemal",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "İstanbul",
+      "title": "İstanbul",
+      "trimmed": "İstanbul",
+      "plan": {
+        "title": "İstanbul",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "😀 smile",
+      "title": "😀 smile",
+      "trimmed": "😀 smile",
+      "plan": {
+        "title": "😀 smile",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "𐐨x",
+      "title": "𐐨x",
+      "trimmed": "𐐨x",
+      "plan": {
+        "title": "𐐨x",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "école",
+      "title": "École",
+      "trimmed": "école",
+      "plan": {
+        "title": "École",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "ΣΑΣ ΟΔΟΣ",
+      "title": "ΣΑΣ ΟΔΟΣ",
+      "trimmed": "ΣΑΣ ΟΔΟΣ",
+      "plan": {
+        "title": "ΣΑΣ ΟΔΟΣ",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "👨‍👩‍👧 family",
+      "title": "👨‍👩‍👧 family",
+      "trimmed": "👨‍👩‍👧 family",
+      "plan": {
+        "title": "👨‍👩‍👧 family",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "🇨🇱🇺🇸",
+      "title": "🇨🇱🇺🇸",
+      "trimmed": "🇨🇱🇺🇸",
+      "plan": {
+        "title": "🇨🇱🇺🇸",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "x\r\ny",
+      "title": "X\r\ny",
+      "trimmed": "x\r\ny",
+      "plan": {
+        "title": "X\r\ny",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "한국어",
+      "title": "한국어",
+      "trimmed": "한국어",
+      "plan": {
+        "title": "한국어",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "नमस्ते",
+      "title": "नमस्ते",
+      "trimmed": "नमस्ते",
+      "plan": {
+        "title": "नमस्ते",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "DCF strengths",
+      "title": "DCF strengths",
+      "trimmed": "DCF strengths",
+      "plan": {
+        "title": "DCF strengths",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "Free cash flow",
+      "title": "Free cash flow",
+      "trimmed": "Free cash flow",
+      "plan": {
+        "title": "Free cash flow",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": [
+          {
+            "lessonId": "val-cft-2",
+            "title": "Free Cash Flow",
+            "section": "Valuation Fundamentals"
+          },
+          {
+            "lessonId": "val-dcf-1",
+            "title": "Walk Me Through a DCF",
+            "section": "Intrinsic Valuation"
+          }
+        ]
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "EV/EBITDA multiple",
+      "title": "EV/EBITDA multiple",
+      "trimmed": "EV/EBITDA multiple",
+      "plan": {
+        "title": "EV/EBITDA multiple",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "M&A Accretion",
+      "title": "M&A Accretion",
+      "trimmed": "M&A Accretion",
+      "plan": {
+        "title": "M&A Accretion",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "iPhone XR",
+      "title": "IPhone XR",
+      "trimmed": "iPhone XR",
+      "plan": {
+        "title": "IPhone XR",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "A",
+      "title": "A",
+      "trimmed": "A",
+      "plan": {
+        "title": "A",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "aB",
+      "title": "AB",
+      "trimmed": "aB",
+      "plan": {
+        "title": "AB",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "ÀB",
+      "title": "ÀB",
+      "trimmed": "ÀB",
+      "plan": {
+        "title": "ÀB",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    },
+    {
+      "topic": "ÉCOLE Normale",
+      "title": "ÉCOLE Normale",
+      "trimmed": "ÉCOLE Normale",
+      "plan": {
+        "title": "ÉCOLE Normale",
+        "steps": [
+          "Pin down the core idea behind your question",
+          "Work through a concrete example together",
+          "Apply it to a real-world scenario and check your understanding"
+        ],
+        "related": []
+      },
+      "messages": [
+        [
+          "coach",
+          "Let's get into it. To start, tell me what you already know about this and where it stops making sense for you."
+        ]
+      ]
+    }
+  ],
+  "openLesson": [
+    {
+      "lessonId": "acc-fs-1",
+      "title": "The Three Financial Statements",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into The Three Financial Statements. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "acc-fs-5",
+      "title": "Equity, Dividends & EPS",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into Equity, Dividends & EPS. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "acc-fsa-4",
+      "title": "Liquidity & Credit Ratios",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into Liquidity & Credit Ratios. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "ev-b-1",
+      "title": "Equity Value vs. Enterprise Value",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into Equity Value vs. Enterprise Value. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "ev-cs-1",
+      "title": "Debt vs. Equity Financing",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into Debt vs. Equity Financing. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "val-cft-1",
+      "title": "Valuation Approaches",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into Valuation Approaches. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "val-dcf-2",
+      "title": "WACC & the Cost of Capital",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into WACC & the Cost of Capital. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "val-dcf-6",
+      "title": "When a DCF Breaks Down & the DDM",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into When a DCF Breaks Down & the DDM. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "ma-c-1",
+      "title": "M&A Fundamentals & Deal Rationale",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into M&A Fundamentals & Deal Rationale. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "ma-ad-1",
+      "title": "Walk Me Through a Merger Model",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into Walk Me Through a Merger Model. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "ma-ad-5",
+      "title": "Taxes in M&A",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into Taxes in M&A. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "lbo-pe-3",
+      "title": "Debt Capacity",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into Debt Capacity. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "lbo-m-2",
+      "title": "IRR, MoM & Returns Analysis",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into IRR, MoM & Returns Analysis. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "fm-3s-4",
+      "title": "Why the Balance Sheet Doesn’t Balance",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into Why the Balance Sheet Doesn’t Balance. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "fm-x-4",
+      "title": "Error Checks & Auditing",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into Error Checks & Auditing. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "cm-d-4",
+      "title": "Revolvers, Amortization & Prepayment",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into Revolvers, Amortization & Prepayment. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "cm-e-2",
+      "title": "VC Terms",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into VC Terms. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "cm-m-2",
+      "title": "Rates, the Yield Curve & Inflation",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into Rates, the Yield Curve & Inflation. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "cm-h-4",
+      "title": "Shorting & Special Situations",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into Shorting & Special Situations. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "cm-t-3",
+      "title": "Forwards, Futures & Swaps",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into Forwards, Futures & Swaps. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "bt-l-1",
+      "title": "Probability & Expected Value",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into Probability & Expected Value. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "bt-m-2",
+      "title": "Compounding & the Rule of 72",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into Compounding & the Rule of 72. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "ind-4",
+      "title": "Healthcare",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into Healthcare. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "ind-8",
+      "title": "Real Estate Private Equity",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into Real Estate Private Equity. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "ind-dj-2",
+      "title": "Evaluating a Business Model",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into Evaluating a Business Model. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "bh-s-2",
+      "title": "Why This Role, Why This Firm",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into Why This Role, Why This Firm. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "bh-j-3",
+      "title": "Teamwork & Difficult Colleagues",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive into Teamwork & Difficult Colleagues. Before we get into it, what do you already know about this topic, and which part feels least clear?"
+        ]
+      ]
+    },
+    {
+      "lessonId": "acc-fsa-1",
+      "title": "Margins, EBITDA & Non-Recurring Items",
+      "messages": [
+        [
+          "coach",
+          "Hey there! Let's dive right in: When bankers and investors talk about EBITDA, why do you think they prefer it over net income as a profitability metric?"
+        ],
+        ["student", "it's a better proxy for cashflow"],
+        [
+          "coach",
+          "Right, EBITDA is often seen as a proxy for cash flow because it excludes non-cash expenses like depreciation and amortization. But let's push on that a bit. Why do you think it's important to focus on cash flow in the first place? What does EBITDA help us understand about a business that net income might not?"
+        ]
+      ]
+    },
+    { "lessonId": "nope", "title": "", "messages": [] }
+  ],
+  "coachReply": [
+    "Good start. Can you walk me through a quick example to show how that works in practice?",
+    "That's part of it. What would change if the company had a lot more debt?",
+    "Nice. Now flip it around: when would that reasoning break down?",
+    "Exactly. How would you explain that to a colleague in two sentences?",
+    "Good start. Can you walk me through a quick example to show how that works in practice?",
+    "That's part of it. What would change if the company had a lot more debt?",
+    "Nice. Now flip it around: when would that reasoning break down?",
+    "Exactly. How would you explain that to a colleague in two sentences?",
+    "Good start. Can you walk me through a quick example to show how that works in practice?"
+  ]
+}

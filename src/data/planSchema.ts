@@ -90,7 +90,7 @@ const requestShape = exact({
   sessions: listOf(
     120,
     exact({
-      id: (v) => typeof v === 'string' && /^[a-z]+(-[a-z]+)*-\d{1,3}$/.test(v),
+      id: (v) => typeof v === 'string' && /^[a-z0-9]+(-[a-z0-9]+)*-\d{1,3}$/.test(v),
       title: text(120),
       topic: text(60),
       weak: listOf(20, text(120)),
