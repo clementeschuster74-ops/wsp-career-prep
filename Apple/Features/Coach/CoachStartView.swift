@@ -318,11 +318,13 @@ struct CoachStartView: View {
             placeholder: Self.placeholder(mode, attached: attached != nil),
             field: $field,
             dictating: speech.listening,
+            transcribing: speech.transcribing,
+            onCancelDictate: { speech.abort() },
             level: { speech.level() },
             onDictate: {
                 if speech.listening {
-                    speech.stop()
-                    draft = speech.transcript
+                    // The gateway's last words land a moment after the mic stops.
+                    Task { draft = await speech.finish() }
                 } else {
                     speech.start(from: draft)
                 }
@@ -409,9 +411,15 @@ struct CoachStartView: View {
     }
 
     private func send() {
-        // Read the words before stopping: `text` reads the draft once listening ends.
+        // Dictating: wait for the last words, then send them.
+        if speech.listening {
+            Task {
+                draft = await speech.finish()
+                send()
+            }
+            return
+        }
         let text = self.text
-        speech.stop()
         let outcome = Self.outcome(mode: mode, text: text, files: files, attached: attached, in: catalog)
         // A send that opens another screen lets go of the field first: a focus left set while the
         // Chat is pushed came back stale, and the next tap raised the keyboard without its inset
