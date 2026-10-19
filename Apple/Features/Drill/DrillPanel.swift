@@ -114,10 +114,20 @@ import SwiftUI
 
         static func live(_ progress: ProgressStore) -> AI {
             AI(
-                attempt: { x, turn in await DrillAI.aiAttempt(x, turn, progress: progress) },
-                chat: { x, points, history, text in await DrillAI.aiChat(x, points, history, text, progress: progress) },
-                explain: { x, history in await DrillAI.aiExplain(x, history, progress: progress) },
-                study: { body in await SessionAI.aiSession(body) },
+                attempt: { x, turn in
+                    await DrillAI.aiAttempt(x, turn, progress: progress, learner: await Learner.current(progress: progress))
+                },
+                chat: { x, points, history, text in
+                    await DrillAI.aiChat(x, points, history, text, progress: progress, learner: await Learner.current(progress: progress))
+                },
+                explain: { x, history in
+                    await DrillAI.aiExplain(x, history, progress: progress, learner: await Learner.current(progress: progress))
+                },
+                study: { body in
+                    var tailored = body
+                    tailored.learner = await Learner.current(progress: progress)
+                    return await SessionAI.aiSession(tailored)
+                },
                 reach: { await SessionModel.answers(CoachAPI.status()) })
         }
     }
@@ -332,7 +342,7 @@ import SwiftUI
         let fromAI = ai.flatMap {
             Drill.scoreFromAI(
                 x, results: $0.results, notes: $0.notes, fellIntoTrap: $0.fell_into_trap,
-                takeaway: $0.takeaway, missed: $0.missed)
+                takeaway: $0.takeaway, missed: $0.missed, delivery: $0.delivery, deliveryNote: $0.delivery_note)
         }
         var score = fromAI ?? Drill.scoreAnswer(x, text)
         let quality: DrillAI.AttemptQuality
@@ -392,7 +402,7 @@ import SwiftUI
             x.id,
             Progress.DrillResult(
                 verdict: score.verdict, points: score.points.map(\.result), helped: score.helped,
-                takeaway: score.takeaway),
+                takeaway: score.takeaway, delivery: score.delivery?.result),
             wording: asked)
         let close = said ?? (s.helped ? "Good, that’s the answer in your own words." : "Here’s how you did.")
         add(.result, close, score: score)

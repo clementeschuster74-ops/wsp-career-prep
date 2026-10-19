@@ -269,7 +269,11 @@ struct SessionView: View {
         catalog: Catalog,
         progress: ProgressStore,
         reach: @escaping @Sendable () async -> Bool = { await SessionModel.answers(CoachAPI.status()) },
-        tutor: @escaping Tutor = { await SessionAI.aiSession($0) }
+        tutor: @escaping Tutor = { body in
+            var tailored = body
+            tailored.learner = await Learner.current()
+            return await SessionAI.aiSession(tailored)
+        }
     ) {
         self.reach = reach
         self.session = session
