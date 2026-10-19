@@ -1,11 +1,12 @@
 import Foundation
 
 /// What matters for a role (src/data/relevance.ts). Every question is rated per role by how often
-/// it's asked: always, usually, sometimes or never. The role's list is its always- and
-/// usually-asked questions; at Comprehensive depth the sometimes-asked ones join them. Roles are
-/// plain strings (`Catalog.roles`) and depths are "focused" or "comprehensive", as on the web.
+/// it's asked: always, usually (shown as "Often asked"), sometimes ("Rarely asked") or never. The
+/// role's list, which screens show first and which readiness and the plan count, is its always-
+/// and usually-asked questions. Rarely asked ones are extra practice, never part of the list;
+/// never-asked ones are on no list. Roles are plain strings (`Catalog.roles`).
 enum Relevance {
-    /// How a list shows a question at a depth: its tier, or other when it's off the list.
+    /// A question's tier for the role, or other when it's never asked.
     enum Tier: String, Codable, Hashable, Sendable {
         case always, usually, sometimes, other
     }
@@ -14,8 +15,6 @@ enum Relevance {
         var topic: String
         var always: [Question]
         var usually: [Question]
-        /// Empty at Focused depth.
-        var sometimes: [Question]
     }
 
     /// How much of the role's list a study session teaches (`sessionCoverage`).
@@ -32,39 +31,45 @@ enum Relevance {
         catalog.tiers[x.number]?[role] ?? .never
     }
 
-    static func tierOf(_ role: String, _ depth: String, _ x: Question, in catalog: Catalog) -> Tier {
+    static func tierOf(_ role: String, _ x: Question, in catalog: Catalog) -> Tier {
         switch askTierOf(role, x, in: catalog) {
         case .always: .always
         case .usually: .usually
-        case .sometimes: depth == "focused" ? .other : .sometimes
+        case .sometimes: .sometimes
         case .never: .other
         }
     }
 
-    /// A topic's questions for the role: always, usually, (sometimes,) then the rest, each by number.
-    static func topicQuestionsFor(_ role: String, _ depth: String, _ topic: String, in catalog: Catalog) -> [Question] {
-        func rank(_ x: Question) -> Int { TIER_RANK[tierOf(role, depth, x, in: catalog)] ?? 3 }
+    /// Whether the question is in the role's prep: always or usually asked.
+    static func inPrep(_ role: String, _ x: Question, in catalog: Catalog) -> Bool {
+        let t = tierOf(role, x, in: catalog)
+        return t == .always || t == .usually
+    }
+
+    /// A topic's questions for the role: always, usually, sometimes, then the rest, each by number.
+    static func topicQuestionsFor(_ role: String, _ topic: String, in catalog: Catalog) -> [Question] {
+        func rank(_ x: Question) -> Int { TIER_RANK[tierOf(role, x, in: catalog)] ?? 3 }
         return (catalog.topicQuestions[topic] ?? []).stableSorted { rank($0) < rank($1) }
     }
 
     /// Your list: each topic with questions on it, in order of how much the topic matters for the role.
-    static func yourList(_ role: String, _ depth: String, in catalog: Catalog) -> [ListTopic] {
+    static func yourList(_ role: String, in catalog: Catalog) -> [ListTopic] {
         func of(_ topic: String, _ t: Tier) -> [Question] {
-            (catalog.topicQuestions[topic] ?? []).filter { tierOf(role, depth, $0, in: catalog) == t }
+            (catalog.topicQuestions[topic] ?? []).filter { tierOf(role, $0, in: catalog) == t }
         }
         return Curriculum.chaptersFor(role, in: catalog)
-            .map { ListTopic(topic: $0, always: of($0, .always), usually: of($0, .usually), sometimes: of($0, .sometimes)) }
+            .map { ListTopic(topic: $0, always: of($0, .always), usually: of($0, .usually)) }
             .filter { !listQuestions($0).isEmpty }
     }
 
     /// A list topic's questions in the order they're shown.
     static func listQuestions(_ t: ListTopic) -> [Question] {
-        t.always + t.usually + t.sometimes
+        t.always + t.usually
     }
 
     /// The list in the order it's shown, for stepping through it question by question.
-    static func yourListFlat(_ role: String, _ depth: String, in catalog: Catalog) -> [Question] {
-        yourList(role, depth, in: catalog).flatMap { listQuestions($0) }
+    static func yourListFlat(_ role: String, in catalog: Catalog) -> [Question] {
+        yourList(role, in: catalog).flatMap { listQuestions($0) }
     }
 
     /// Concepts take their tier from the questions: always-asked if an always-asked question tests
@@ -72,8 +77,8 @@ enum Relevance {
     /// Concepts no list question tests are left out.
     static func conceptTiers(_ role: String, in catalog: Catalog) -> [String: Tier] {
         var out: [String: Tier] = [:]
-        for x in yourListFlat(role, "focused", in: catalog) {
-            let tier = tierOf(role, "focused", x, in: catalog)
+        for x in yourListFlat(role, in: catalog) {
+            let tier = tierOf(role, x, in: catalog)
             for id in catalog.tags[x.number] ?? [] where tier == .always || out[id] == nil {
                 out[id] = tier
             }

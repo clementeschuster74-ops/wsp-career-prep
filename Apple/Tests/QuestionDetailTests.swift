@@ -30,7 +30,6 @@ struct QuestionDetailTests {
             let name: String
             let url: String
             let role: String
-            let depth: String
             let progress: WSPPrep.Progress.State
             let list: [String]
             let index: Int
@@ -66,7 +65,7 @@ struct QuestionDetailTests {
                 Issue.record("\(c.name): \(c.url) opens no question")
                 continue
             }
-            let found = QuestionWalk(number: number, view: view, role: c.role, depth: c.depth, state: c.progress, catalog: catalog)
+            let found = QuestionWalk(number: number, view: view, role: c.role, state: c.progress, catalog: catalog)
             let walk = try #require(found, "\(c.name)")
             #expect(walk.list.map(\.number) == c.list, "\(c.name)")
             #expect((walk.index ?? -1) == c.index, "\(c.name)")
@@ -111,7 +110,7 @@ struct QuestionDetailTests {
         let set = try store.saveSet(name: "Two", items: [a.id, b.id])
         var view = QuestionView(yours: false)
         view.set = set.id
-        let found = QuestionWalk(number: "ACC-5", view: view, role: catalog.roles[0], depth: "focused", state: store.state, catalog: catalog)
+        let found = QuestionWalk(number: "ACC-5", view: view, role: catalog.roles[0], state: store.state, catalog: catalog)
         let walk = try #require(found)
         #expect(walk.position == "1 of 2")
         // Back is disabled at the start; Next goes to the second question.

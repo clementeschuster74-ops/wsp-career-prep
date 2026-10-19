@@ -1327,14 +1327,12 @@ struct DrillResultCard: View {
     }
 
     private func scoreLine(_ ten: Int) -> some View {
-        let main = Text("Score: \(ten)/10").font(.inter(.semibold, size: 15, relativeTo: .headline))
+        let main = Text(verbatim: QuestionMeta.bandLabel(Double(ten))).font(.inter(.semibold, size: 15, relativeTo: .headline))
         // The web's `ml-2` before First try: an en space.
         let first = score.first.map {
-            Text("\u{2002}First try: \($0)/10").font(.inter(.regular, size: 13, relativeTo: .footnote)).foregroundStyle(.muted)
+            Text(verbatim: "\u{2002}First try: \(QuestionMeta.bandLabel(Double($0)))").font(.inter(.regular, size: 13, relativeTo: .footnote)).foregroundStyle(.muted)
         } ?? Text(verbatim: "")
         return Text("\(main)\(first)")
-            .monospacedDigit()
-            .contentTransition(.numericText(value: Double(ten)))
             .accessibilityAddTraits(.isHeader)
     }
 

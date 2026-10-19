@@ -70,7 +70,7 @@ enum ScoreTrendRules {
         let w = weeks[i]
         let label = i == LAST ? "This week" : "Week of \(date(w.start, calendar: calendar))"
         guard let average = w.average else { return "\(label): no scored drills" }
-        return "\(label): average \(Mock.toFixed1(average)) across \(plural(w.answers, "answer"))"
+        return "\(label): \(QuestionMeta.bandLabel(average)) on average across \(plural(w.answers, "answer"))"
     }
 
     /// The label under a column: "Now" for this week, the date every fourth week, else nothing.
@@ -110,7 +110,7 @@ private struct ScoreTrendCard: View {
 
     var body: some View {
         Panel(title: "Score trend") {
-            Text("Average drill score by week")
+            Text("How your drills went, by week")
                 .font(.inter(.regular, size: 12, relativeTo: .caption))
                 .foregroundStyle(.cardBody)
                 .multilineTextAlignment(.trailing)
@@ -211,14 +211,14 @@ private struct ScoreTrendChart: View {
         .chartXScale(domain: -0.5...(Double(ScoreTrendRules.LAST) + 0.5))
         .chartYScale(domain: 0...10)
         .chartYAxis {
-            // 0, 5 and 10 beside the plot, the hairlines across it, the baseline stronger.
-            AxisMarks(position: .leading, values: [0.0, 5, 10]) { value in
+            // The scale in bands, never numbers: where Almost There and Nailed It begin, the
+            // hairlines across the plot, the baseline stronger.
+            AxisMarks(position: .leading, values: [0.0, 7, 10]) { value in
                 AxisGridLine(stroke: StrokeStyle(lineWidth: 1))
                     .foregroundStyle(value.index == 0 ? Color.cardBorderHover : Color.cardBorder)
                 AxisValueLabel {
-                    Text(verbatim: "\(Int(value.as(Double.self) ?? 0))")
+                    Text(verbatim: QuestionMeta.bandLabel(value.as(Double.self) ?? 0))
                         .font(Self.axisFont)
-                        .monospacedDigit()
                         .foregroundStyle(.muted)
                         .accessibilityHidden(true)
                 }
@@ -313,8 +313,8 @@ private struct ScoreTrendDescriptor: AXChartDescriptorRepresentable {
             yAxis: AXNumericDataAxisDescriptor(
                 title: "Average score",
                 range: 0...10,
-                gridlinePositions: [0, 5, 10],
-                valueDescriptionProvider: Mock.toFixed1
+                gridlinePositions: [0, 7, 10],
+                valueDescriptionProvider: { QuestionMeta.bandLabel($0) }
             ),
             additionalAxes: [],
             series: series

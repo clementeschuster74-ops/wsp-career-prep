@@ -63,23 +63,24 @@ struct PlacementTests {
         #expect(ids.count == Placement.TEST_SIZE)
         #expect(questions.count == ids.count)
         #expect(Set(ids).count == Placement.TEST_SIZE)
-        let list = Set(Relevance.yourListFlat(Self.role, "focused", in: catalog).map(\.id))
+        let list = Set(Relevance.yourListFlat(Self.role, in: catalog).map(\.id))
         #expect(ids.allSatisfy { list.contains($0) })
         var perTopic: [String: Int] = [:]
         for x in questions { perTopic[catalog.topic(of: x) ?? "", default: 0] += 1 }
         // At least 2 from every topic, or all it has when it has fewer quick ones on the list
-        for t in Relevance.yourList(Self.role, "focused", in: catalog) {
+        for t in Relevance.yourList(Self.role, in: catalog) {
             let room = Relevance.listQuestions(t).filter { catalog.placement.contains($0.number) }.count
             if room > 0 { #expect((perTopic[t.topic] ?? 0) >= min(2, room)) }
         }
-        // Always-asked first: every quick always-asked question on the list is in it
+        // About two thirds always-asked within a topic, or every quick always-asked one it has
         func always(_ x: Question) -> Bool {
-            catalog.placement.contains(x.number) && Relevance.tierOf(Self.role, "focused", x, in: catalog) == .always
+            catalog.placement.contains(x.number) && Relevance.tierOf(Self.role, x, in: catalog) == .always
         }
-        #expect(
-            Set(questions.filter(always).map(\.id))
-                == Set(Relevance.yourListFlat(Self.role, "focused", in: catalog).filter(always).map(\.id))
-        )
+        for t in Relevance.yourList(Self.role, in: catalog) {
+            let picked = questions.filter { catalog.topic(of: $0) == t.topic }
+            let available = t.always.filter(always).count
+            #expect(picked.filter(always).count >= min(available, Int((Double(picked.count) * 2 / 3).rounded())), "\(t.topic)")
+        }
         // Topics take turns: the first round asks each topic once.
         #expect(Set(questions.prefix(perTopic.count).compactMap { catalog.topic(of: $0) }).count == perTopic.count)
     }

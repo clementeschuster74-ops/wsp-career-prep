@@ -182,7 +182,7 @@ struct ThisWeek: View {
 
     var body: some View {
         let goals = goalsStore.goals
-        let done = Activity.practiceThisWeek(progress, in: catalog)
+        let done = Activity.practiceThisWeek(progress)
         Panel(title: "This week") {
             Button("Edit goals", action: open)
                 .pillButton(.quiet)

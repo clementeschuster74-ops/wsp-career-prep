@@ -9,7 +9,6 @@ struct QuestionOrderParityTests {
     struct Golden: Decodable {
         struct Case: Decodable {
             let role: String
-            let depth: String
             let sort: QuestionMeta.SortId
             /// Position in `orders`.
             let order: Int
@@ -48,13 +47,13 @@ struct QuestionOrderParityTests {
         }
     }
 
-    @Test func everyRoleDepthAndSortMatchesTheWeb() async throws {
+    @Test func everyRoleAndSortMatchesTheWeb() async throws {
         let f = try await Self.fixture()
-        #expect(f.golden.cases.count == f.catalog.roles.count * 2 * QuestionMeta.SortId.allCases.count)
+        #expect(f.golden.cases.count == f.catalog.roles.count * QuestionMeta.SortId.allCases.count)
         for c in f.golden.cases {
-            let actual = QuestionOrder.orderQuestions(f.all, c.sort, c.role, c.depth, f.golden.drills, f.topicOf, in: f.catalog)
+            let actual = QuestionOrder.orderQuestions(f.all, c.sort, c.role, f.golden.drills, f.topicOf, in: f.catalog)
             let expected = f.golden.orders[c.order].map { f.all[$0].id }
-            #expect(actual.map(\.id) == expected, "\(c.role), \(c.depth), \(c.sort.rawValue)")
+            #expect(actual.map(\.id) == expected, "\(c.role), \(c.sort.rawValue)")
         }
     }
 
@@ -62,7 +61,7 @@ struct QuestionOrderParityTests {
     @Test func emptyInputStaysEmpty() async throws {
         let f = try await Self.fixture()
         for sort in QuestionMeta.SortId.allCases {
-            #expect(QuestionOrder.orderQuestions([], sort, f.catalog.roles[0], "focused", [:], f.topicOf, in: f.catalog).isEmpty)
+            #expect(QuestionOrder.orderQuestions([], sort, f.catalog.roles[0], [:], f.topicOf, in: f.catalog).isEmpty)
         }
     }
 
@@ -72,7 +71,7 @@ struct QuestionOrderParityTests {
         let f = try await Self.fixture()
         let roles = f.catalog.roles
         try #require(f.golden.search.subsets.count == roles.count)
-        let web = Dictionary(uniqueKeysWithValues: f.golden.cases.map { ("\($0.role)|\($0.depth)|\($0.sort.rawValue)", f.golden.orders[$0.order]) })
+        let web = Dictionary(uniqueKeysWithValues: f.golden.cases.map { ("\($0.role)|\($0.sort.rawValue)", f.golden.orders[$0.order]) })
         for (r, role) in roles.enumerated() {
             for (q, filters) in f.golden.search.subsets[r].enumerated() {
                 for (i, subset) in filters.enumerated() {
@@ -80,9 +79,9 @@ struct QuestionOrderParityTests {
                     let kept = Set(subset)
                     for sort in QuestionMeta.SortId.allCases {
                         let label: Comment = "\(role), query \(q) “\(f.golden.search.queries[q])”, filter \(i), \(sort.rawValue)"
-                        let actual = QuestionOrder.orderQuestions(xs, sort, role, "focused", f.golden.drills, f.topicOf, in: f.catalog).map(\.id)
+                        let actual = QuestionOrder.orderQuestions(xs, sort, role, f.golden.drills, f.topicOf, in: f.catalog).map(\.id)
                         let frozen = Self.before(xs, sort, role, f.golden.drills, f.topicOf, f.catalog).map(\.id)
-                        let order = try #require(web["\(role)|focused|\(sort.rawValue)"])
+                        let order = try #require(web["\(role)|\(sort.rawValue)"])
                         #expect(actual == frozen, label)
                         #expect(actual == order.filter { kept.contains($0) }.map { f.all[$0].id }, label)
                     }
@@ -92,7 +91,7 @@ struct QuestionOrderParityTests {
     }
 
     /// The test's frozen Wave 1 comparator, a separate oracle for the locale, ties and unscored-last
-    /// contract (depth Focused). Keys are worked out once per question; they're pure.
+    /// contract (Keys are worked out once per question; they're pure.
     static func before(
         _ xs: [Question],
         _ sort: QuestionMeta.SortId,
@@ -111,7 +110,7 @@ struct QuestionOrderParityTests {
         let difficulties: [Difficulty: Double] = [.easy: 0, .medium: 1, .hard: 2]
         func key(_ x: Question) -> Double? {
             switch by {
-            case "asked": tiers[Relevance.tierOf(role, "focused", x, in: catalog)]
+            case "asked": tiers[Relevance.tierOf(role, x, in: catalog)]
             case "difficulty": difficulties[x.difficulty]
             case "score": WSPPrep.Progress.lastScore(drills[x.id]).map { Double($0) }
             default: 0

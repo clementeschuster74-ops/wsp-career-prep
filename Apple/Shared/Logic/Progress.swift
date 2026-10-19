@@ -19,6 +19,11 @@ enum Progress {
         var wording: String?
         /// What it missed, in a sentence, when the AI scored it.
         var takeaway: String?
+        /// How the answer was built (against its framework), when the AI judged it.
+        var delivery: Drill.Delivery?
+        /// The merged question it was drilled on: its key points were that question's, so it counts
+        /// for the score but not for concepts.
+        var from: String?
     }
 
     /// Per question: the latest verdict, the wordings drilled so far (so drills rotate), and the last
@@ -36,6 +41,7 @@ enum Progress {
         var points: [Drill.PointResult]?
         var helped: Bool?
         var takeaway: String?
+        var delivery: Drill.Delivery?
     }
 
     /// How one concept went in a study session's quick check.
@@ -157,6 +163,8 @@ enum Progress {
         /// Out of 10.
         var score: Double
         var takeaway: String
+        /// How the answer was built, when the interviewer judged it.
+        var delivery: Drill.Delivery?
     }
 
     /// A turn in the setup conversation: the student, the coordinator (a line, then its question in
@@ -226,6 +234,14 @@ enum Progress {
             /// whether that's all of a list (`whole`). Kept as stored so a backup loses nothing.
             var count: Double?
             var whole: Bool?
+            /// A Coffee chat or Resume story (mock.ts FORMATS) and the suggested interview it began as.
+            var format: Format?
+            var from: String?
+
+            enum Format: String, Codable, Hashable, Sendable {
+                case coffeeChat = "coffee-chat"
+                case resumeStory = "resume-story"
+            }
         }
 
         /// The question being asked now, and whether its follow-up is out.
@@ -233,6 +249,8 @@ enum Progress {
             var number: String
             var asked: String
             var followUp: Bool
+            /// When it was asked, for the answer clock.
+            var at: Double?
         }
 
         struct Round: Codable, Hashable, Sendable {
@@ -356,12 +374,26 @@ enum Progress {
         var sets: [String: StudySet] = [:]
         /// The actions not dated anywhere above, oldest first, the last `KEEP_LOG` of them.
         var log: [Activity] = []
+        /// Achievements earned, by id, with when. Kept once earned.
+        var badges: [String: Badge] = [:]
+        /// Daily brain teasers finished, keyed "<game>:<YYYY-MM-DD>"; the first result of a day stays.
+        var games: [String: GameResult] = [:]
 
         init() {}
 
         init(from decoder: any Decoder) throws {
             self = Progress.read(try Raw(from: decoder))
         }
+    }
+
+    struct Badge: Codable, Hashable, Sendable {
+        var at: Double
+    }
+
+    struct GameResult: Codable, Hashable, Sendable {
+        var at: Double
+        var solved: Bool
+        var mistakes: Int
     }
 
     /// The stored file's bookkeeping (`_sync`): `revision` counts committed changes, `reset` is the
@@ -419,24 +451,16 @@ enum Progress {
         x.id.hasPrefix("my-")
     }
 
-    /// How a question's latest drill scored, out of 10 ("7/10"). Drills saved before scores were kept
-    /// per key point have no score to show ("Not scored"); nil when it hasn't been drilled.
-    static func scoreLabel(_ record: DrillRecord? = nil) -> String? {
-        guard let record else { return nil }
-        return lastScore(record).map { "\($0)/10" } ?? "Not scored"
-    }
-
     /// The latest drill's score out of 10, when there is one: nil without a record, without
     /// attempts, or when the last attempt has no points (an earlier attempt never stands in).
     static func lastScore(_ record: DrillRecord? = nil) -> Int? {
         guard let last = record?.attempts?.last, !last.points.isEmpty else { return nil }
-        return Drill.outOf10(last.points, last.helped ?? false)
+        return Drill.outOf10(last.points, last.helped ?? false, last.delivery)
     }
 
     /// Which score band a question falls in, for the Question Bank's Score filter.
     static func scoreBandOf(_ record: DrillRecord? = nil) -> QuestionMeta.ScoreBand {
-        guard let score = lastScore(record) else { return QuestionMeta.ScoreBand.none }
-        return QuestionMeta.SCORE_BANDS.first { score >= $0.min && score <= $0.max }!.id
+        QuestionMeta.bandOf(lastScore(record).map(Double.init))
     }
 
     // MARK: Readers
@@ -491,10 +515,12 @@ enum Progress {
     }
 
     private static let MIX_NAME = ["full": "Full interview", "technical": "Technical", "behavioral": "Behavioral & fit"]
+    private static let FORMAT_NAME: [MockInterview.Setup.Format: String] = [.coffeeChat: "Coffee chat", .resumeStory: "Resume story"]
     private static let LENGTH_NAME = ["quick": "Quick round", "interview": "Standard length", "superday": "Superday"]
 
     /// A mock interview's short name, for lists.
     static func mockTitle(_ m: MockInterview) -> String {
+        if let format = m.setup.format { return FORMAT_NAME[format]! }
         let mix = MIX_NAME[m.setup.mix] ?? m.setup.mix
         if m.setup.length == "superday" { return "Superday · \(mix)" }
         let what = m.setup.topics.isEmpty ? mix : m.setup.topics.joined(separator: ", ")
@@ -545,7 +571,8 @@ enum Progress {
 
     // MARK: Storage
 
-    /// The stored file: the progress fields, then `v: 1` and `_sync`, as the web writes them.
+    /// The stored file: the progress fields, then `v: 2` and `_sync`, as the web writes them. The
+    /// reader ignores `v`, so v1 files load too.
     struct Stored: Encodable, Sendable {
         let progress: State
         let sync: Sync
@@ -557,7 +584,7 @@ enum Progress {
         func encode(to encoder: any Encoder) throws {
             try progress.encode(to: encoder)
             var c = encoder.container(keyedBy: Key.self)
-            try c.encode(1, forKey: .v)
+            try c.encode(2, forKey: .v)
             try c.encode(sync, forKey: ._sync)
         }
     }
@@ -780,6 +807,8 @@ enum Progress {
         p.mine = readMine(saved["mine"], topics: topics)
         p.sets = readSets(saved["sets"])
         p.log = readLog(saved["log"])
+        p.badges = entries(saved["badges"]) { x in x["at"]?.numberValue.map(Badge.init) }.filter { isBadgeID($0.key) }
+        p.games = entries(saved["games"], readGameResult).filter { isGameKey($0.key) }
         return p
     }
 
@@ -828,15 +857,44 @@ enum Progress {
         x?.stringValue.flatMap(Drill.Verdict.init(rawValue:))
     }
 
+    private static func readDelivery(_ x: Raw) -> Drill.Delivery? {
+        x.stringValue.flatMap(Drill.Delivery.init(rawValue:))
+    }
+
+    private static func readGameResult(_ x: Raw) -> GameResult? {
+        guard let at = x["at"]?.numberValue, let solved = x["solved"]?.boolValue,
+              let mistakes = x["mistakes"]?.numberValue, mistakes >= 0, let n = Int(exactly: mistakes)
+        else { return nil }
+        return GameResult(at: at, solved: solved, mistakes: n)
+    }
+
+    /// Badge ids are slugs: the web's `/^[a-z0-9-]{1,80}$/`.
+    static func isBadgeID(_ id: String) -> Bool {
+        (1...80).contains(id.utf8.count) && id.utf8.allSatisfy { (97...122).contains($0) || (48...57).contains($0) || $0 == 45 }
+    }
+
+    /// Game keys are "<game>:<YYYY-MM-DD>": the web's `/^[a-z][a-z-]{0,30}:[\d-]{10}$/` and a real date.
+    static func isGameKey(_ key: String) -> Bool {
+        guard let colon = key.lastIndex(of: ":") else { return false }
+        let game = Array(key[..<colon].utf8)
+        return (1...31).contains(game.count) && (97...122).contains(game[0])
+            && game.allSatisfy { (97...122).contains($0) || $0 == 45 } && isDay(String(key[key.index(after: colon)...]))
+    }
+
     private static func readAttempt(_ x: Raw) -> Attempt? {
         guard let at = x["at"]?.numberValue,
               let verdict = readVerdict(x["verdict"]),
               let points = x["points"]?.list({ $0.stringValue.flatMap(Drill.PointResult.init(rawValue:)) }),
               let helped = optional(x["helped"], { $0.boolValue }),
               let wording = optional(x["wording"], { $0.stringValue }),
-              let takeaway = optional(x["takeaway"], { $0.stringValue })
+              let takeaway = optional(x["takeaway"], { $0.stringValue }),
+              let delivery = optional(x["delivery"], readDelivery),
+              let from = optional(x["from"], { $0.stringValue })
         else { return nil }
-        return Attempt(at: at, verdict: verdict, points: points, helped: helped, wording: wording, takeaway: takeaway)
+        return Attempt(
+            at: at, verdict: verdict, points: points, helped: helped, wording: wording, takeaway: takeaway,
+            delivery: delivery, from: from
+        )
     }
 
     private static func readDrill(_ x: Raw) -> DrillRecord? {
@@ -914,9 +972,10 @@ enum Progress {
         guard let number = x["number"]?.stringValue,
               let asked = x["asked"]?.stringValue,
               let score = x["score"]?.numberValue, score >= 0, score <= 10,
-              let takeaway = x["takeaway"]?.stringValue
+              let takeaway = x["takeaway"]?.stringValue,
+              let delivery = optional(x["delivery"], readDelivery)
         else { return nil }
-        return MockAnswer(number: number, asked: asked, score: score, takeaway: takeaway)
+        return MockAnswer(number: number, asked: asked, score: score, takeaway: takeaway, delivery: delivery)
     }
 
     private static func readMock(_ x: Raw) -> MockInterview? {
@@ -932,11 +991,14 @@ enum Progress {
               let difficulty = setup?["difficulty"]?.stringValue,
               let length = setup?["length"]?.stringValue,
               let topics = setup?["topics"]?.strings,
+              let format = optional(setup?["format"], { $0.stringValue.flatMap(MockInterview.Setup.Format.init(rawValue:)) }),
+              let from = optional(setup?["from"], { $0.stringValue }),
               let setupTurns = optional(x["setupTurns"], { $0.list(readSetupTurn) }),
               let current = optional(x["current"], { c -> MockInterview.Current? in
-                  guard let number = c["number"]?.stringValue, let asked = c["asked"]?.stringValue, let followUp = c["followUp"]?.boolValue
+                  guard let number = c["number"]?.stringValue, let asked = c["asked"]?.stringValue, let followUp = c["followUp"]?.boolValue,
+                        let at = optional(c["at"], { $0.numberValue })
                   else { return nil }
-                  return MockInterview.Current(number: number, asked: asked, followUp: followUp)
+                  return MockInterview.Current(number: number, asked: asked, followUp: followUp, at: at)
               }),
               let rounds = x["rounds"]?.list({ r -> MockInterview.Round? in
                   guard let turns = r["turns"]?.list(readMessage), let answers = r["answers"]?.list(readMockAnswer)
@@ -955,7 +1017,8 @@ enum Progress {
             setup: .init(
                 mix: mix, topics: topics, source: source, difficulty: difficulty, length: length,
                 // The web doesn't check these: a value of another type is left out, the mock kept.
-                count: setup?["count"]?.numberValue, whole: setup?["whole"]?.boolValue
+                count: setup?["count"]?.numberValue, whole: setup?["whole"]?.boolValue,
+                format: format, from: from
             ),
             setupTurns: setupTurns, startedAt: startedAt, updatedAt: updatedAt, done: done, current: current,
             target: target, rounds: rounds, summary: summary
@@ -992,9 +1055,11 @@ enum Progress {
               let summary = x["summary"]?.stringValue,
               let weeks = x["weeks"]?.list({ w -> PlanSchema.PlanWeek? in
                   guard let focus = w["focus"]?.stringValue, let sessions = w["sessions"]?.strings,
-                        let questions = w["questions"]?.strings
+                        let questions = w["questions"]?.strings,
+                        // Plans saved before mocks were scheduled have none.
+                        let mocks = optional(w["mocks"], { $0.list { $0.stringValue.flatMap { PlanSchema.PLAN_MOCKS.contains($0) ? $0 : nil } } })
                   else { return nil }
-                  return PlanSchema.PlanWeek(focus: focus, sessions: sessions, questions: questions)
+                  return PlanSchema.PlanWeek(focus: focus, sessions: sessions, questions: questions, mocks: mocks ?? [])
               }),
               !weeks.isEmpty
         else { return nil }

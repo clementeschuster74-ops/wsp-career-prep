@@ -439,7 +439,7 @@ private struct RowMeta: View {
     }
 }
 
-/// "Last score 8/10" after its band's dot, kept together.
+/// Its band's name ("Almost There") after the band's dot, kept together.
 private struct RowScore: View {
     let score: Int
     let band: QuestionMeta.ScoreBand
@@ -447,9 +447,7 @@ private struct RowScore: View {
     var body: some View {
         HStack(spacing: 6) {
             ScoreDot(band: band)
-            Text(verbatim: "Last score \(score)/10")
-                .monospacedDigit()
-                .contentTransition(.numericText(value: Double(score)))
+            Text(verbatim: QuestionMeta.bandLabel(Double(score)))
         }
         .font(QuestionMetaLine.font)
         .foregroundStyle(.muted)
@@ -643,7 +641,7 @@ private struct ZoomSource: ViewModifier {
             QuestionRow(
                 question: x,
                 list: QuestionView(),
-                tier: Relevance.tierOf(role, "comprehensive", x, in: catalog),
+                tier: Relevance.tierOf(role, x, in: catalog),
                 quickOpen: open == x.id
             ) { open = $0 ? x.id : nil }
         }

@@ -501,7 +501,7 @@ private struct PlacementAsk: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(verbatim: PlacementCopy.askMeta(
-                    item.topic, always: Relevance.tierOf(role, "focused", x, in: catalog) == .always, in: catalog))
+                    item.topic, always: Relevance.tierOf(role, x, in: catalog) == .always, in: catalog))
                     .font(.inter(.regular, size: 12, relativeTo: .caption))
                     .foregroundStyle(Color.cardBody)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -1150,7 +1150,7 @@ enum PlacementCopy {
         let then = if let interviewDate, days >= 0 {
             "Then your plan for the \(days == 1 ? "day" : "\(days) days") to \(Plan.formatDay(interviewDate)) is built from what you got right."
         } else {
-            "Then, with your interview date set on Progress, your plan is built from what you got right."
+            "Then, with your interview date set on Home, your plan is built from what you got right."
         }
         return "\(count) questions from your \(role) list, each answered once, the way you would in the interview. \(then)"
     }
@@ -1223,7 +1223,7 @@ enum PlacementCopy {
             return "Your plan to \(Plan.formatDay(plan.interviewDate)) is ready: \(weeks) \(weeks == 1 ? "week" : "weeks") at \(number(plan.weeklyGoal)) a week."
         }
         if let interviewDate, GoalsStore.daysUntil(interviewDate, now) >= 0 { return "Your plan isn’t built yet." }
-        return "Add your interview date on Progress to get a plan from these results."
+        return "Add your interview date on Home to get a plan from these results."
     }
 
     enum Action: Hashable, Sendable {

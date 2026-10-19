@@ -65,7 +65,7 @@ struct WSPPrepApp: App {
         #endif
 
         #if os(macOS)
-        // ⌘,: the profile, role, depth and appearance, and the gateway (FEATURES SD-01).
+        // ⌘,: the profile, role and appearance, and the gateway (FEATURES SD-01).
         Settings {
             TabView {
                 Tab("Profile and settings", systemImage: "person.crop.circle") {

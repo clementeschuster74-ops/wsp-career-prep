@@ -70,14 +70,14 @@ enum Plan {
             sessions[lesson]?.weak.append(weak.concept.title)
         }
 
-        // The always- and usually-asked questions only, whatever the depth: a plan's weeks are short.
-        let questions = Relevance.yourListFlat(role, "focused", in: catalog).compactMap { x -> PlanSchema.PlanRequest.Question? in
+        // The always- and usually-asked questions only: a plan's weeks are short.
+        let questions = Relevance.yourListFlat(role, in: catalog).compactMap { x -> PlanSchema.PlanRequest.Question? in
             let score = Progress.lastScore(progress.drills[x.id])
             guard (score ?? 0) < 8 else { return nil }
             return PlanSchema.PlanRequest.Question(
                 number: x.number,
                 topic: catalog.topic(of: x) ?? "",
-                tier: Relevance.tierOf(role, "focused", x, in: catalog) == .always ? .always : .usually,
+                tier: Relevance.tierOf(role, x, in: catalog) == .always ? .always : .usually,
                 difficulty: x.difficulty,
                 test: results[x.id],
                 score: score
