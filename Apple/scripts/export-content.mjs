@@ -98,10 +98,20 @@ for (const x of bundled)
 const sections = new Set(chapters.flatMap((c) => c.sections.map((s) => s.id)))
 for (const section of Object.keys(questions)) if (!sections.has(section)) fail(`section ${section} is in no topic`)
 
+// The daily games (src/data/games.ts): day 1 as the web has it (games.ts imports the app's virtual
+// modules, so its START line is read as text) and the Group It puzzles.
+const start = readFileSync(resolve(data, 'games.ts'), 'utf8').match(/const START = new Date\((\d+), (\d+), (\d+)\)/)
+if (!start) fail('src/data/games.ts has no START date')
+const games = {
+  start: `${start[1]}-${String(Number(start[2]) + 1).padStart(2, '0')}-${start[3].padStart(2, '0')}`,
+  groupIt: JSON.parse(readFileSync(resolve(data, 'games/group-it.json'), 'utf8')),
+}
+
 mkdirSync(dirname(out), { recursive: true })
 writeFileSync(
   out,
   JSON.stringify({
+    games,
     roles: curriculum.ROLES,
     chapters,
     priorities,
