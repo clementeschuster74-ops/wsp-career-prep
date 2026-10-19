@@ -518,11 +518,12 @@ enum CoachAPI {
         _ request: Request,
         base: @escaping @Sendable () -> URL? = { GatewaySettings.baseURL },
         ownerKey: @escaping @Sendable (URL) -> String? = { OwnerKey.read(for: $0) },
-        transport: @escaping Transport = CoachAPI.live
+        transport: @escaping Transport = CoachAPI.live,
+        login: @escaping @Sendable (URL) -> String? = { GatewayLogin.authorization(for: $0) }
     ) -> AsyncStream<Update> {
         let (updates, continuation) = AsyncStream<Update>.makeStream()
         let task = Task {
-            let end = await run(request, base: base, ownerKey: ownerKey, transport: transport) { continuation.yield(.text($0)) }
+            let end = await run(request, base: base, ownerKey: ownerKey, login: login, transport: transport) { continuation.yield(.text($0)) }
             if !Task.isCancelled { continuation.yield(end) }
             continuation.finish()
         }
@@ -534,6 +535,7 @@ enum CoachAPI {
         _ body: Request,
         base: @Sendable () -> URL?,
         ownerKey: @escaping @Sendable (URL) -> String?,
+        login: @escaping @Sendable (URL) -> String?,
         transport: Transport,
         text: (String) -> Void
     ) async -> Update {
@@ -547,7 +549,7 @@ enum CoachAPI {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("application/x-ndjson", forHTTPHeaderField: "Accept")
         request.timeoutInterval = idleSeconds
-        let (owned, refuses) = APIClient.withOwnerKey(request, gateway: gateway) { ownerKey(gateway) }
+        let (owned, refuses) = APIClient.withOwnerKey(request, gateway: gateway, login: login) { ownerKey(gateway) }
         do {
             let (status, type, lines) = try await transport(owned, refuses)
             guard status == 200 else { return .failed(Failure(status: status)) }
@@ -601,7 +603,7 @@ enum CoachAPI {
     }
 }
 
-/// A request carrying the owner key never follows a redirect (APIClient's rule, `redirect: 'error'`).
+/// A request carrying the owner key or the Basic sign-in never follows a redirect (APIClient's rule, `redirect: 'error'`).
 private final class NoRedirects: NSObject, URLSessionTaskDelegate, Sendable {
     static let shared = NoRedirects()
 
@@ -613,5 +615,25 @@ private final class NoRedirects: NSObject, URLSessionTaskDelegate, Sendable {
         completionHandler: @escaping @Sendable (URLRequest?) -> Void
     ) {
         completionHandler(nil)
+    }
+}
+
+/// The question catalog the gateway's Coach and report service check against: the status route's
+/// `catalogVersion`, read at runtime (never a constant, since it moves with the questions) and kept
+/// for the rest of the app session per gateway. A failed lookup caches nothing, so the next ask retries.
+actor CatalogVersion {
+    static let shared = CatalogVersion()
+
+    private var known: (gateway: URL, version: String)?
+
+    func current(
+        gateway: URL? = GatewaySettings.baseURL,
+        status: @Sendable () async -> CoachAPI.Status? = { await CoachAPI.status() }
+    ) async -> String? {
+        guard let gateway else { return nil }
+        if let known, known.gateway == gateway { return known.version }
+        guard let version = await status()?.catalogVersion, !version.isEmpty, version.count <= 80 else { return nil }
+        known = (gateway, version)
+        return version
     }
 }

@@ -259,6 +259,8 @@ struct ProfileSections: View {
         }
         .listRowBackground(Color(Token.surface))
 
+        ProfileFeedback()
+
         ProfileAbout()
     }
 }
@@ -625,6 +627,37 @@ private struct ProfileThemeToggle: View {
         .toggleStyle(.switch)
         .frame(minHeight: 44)
         .sensoryFeedback(.selection, trigger: dark)
+    }
+}
+
+/// "Send feedback" (the web's profile-menu item): Report a problem about the app, with the screen the
+/// student came from.
+private struct ProfileFeedback: View {
+    @Environment(Router.self) private var router: Router?
+    @State private var path = "/home"
+    @State private var open = false
+
+    var body: some View {
+        SwiftUI.Section {
+            Button {
+                path = router.map { ReportProblem.screenPath(page: $0.page, route: $0.paths[$0.page]?.last) } ?? "/home"
+                open = true
+            } label: {
+                SwiftUI.Label {
+                    Text("Send feedback")
+                        .textStyle(.body)
+                        .foregroundStyle(.ink)
+                } icon: {
+                    Image(icon: "lucide.message-square-plus")
+                        .foregroundStyle(.iconMuted)
+                }
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .contentShape(.rect)
+            }
+            .buttonStyle(.borderless)
+            .sheet(isPresented: $open) { ReportProblemSheet(feedbackFrom: path) }
+        }
+        .listRowBackground(Color(Token.surface))
     }
 }
 

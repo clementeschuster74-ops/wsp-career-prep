@@ -123,3 +123,62 @@ private func hang() async {
     }
     return condition()
 }
+
+/// Spoken lines through the gateway (live_voice.py `speak`): the text the gateway takes, its error
+/// codes, and the system voice on any failure.
+@MainActor
+struct SpokenLineTests {
+    @Test func theGatewayGetsOneLineOfAtMost2000Characters() async {
+        #expect(SpeechVoice.spokenText("  Walk me\n\n through\t a   DCF.  ") == "Walk me through a DCF.")
+        #expect(SpeechVoice.spokenText(String(repeating: "word ", count: 1_000)).count == 2_000)
+        #expect(SpeechVoice.spokenText(String(repeating: "😀", count: 2_500)).unicodeScalars.count == 2_000)
+        #expect(SpeechVoice.spokenText(" \n ") == "")
+
+        let heard = HeardText()
+        let gateway = SpeechVoice.Gateway(status: { true }, audio: { text in heard.add(text); return Data([1]) })
+        _ = await gateway.speech("  a \n b  ")
+        #expect(await gateway.speech("  \n ") == nil)
+        #expect(heard.all == ["a b"])
+    }
+
+    @Test func theGatewaysVoiceErrorCodesAreRead() {
+        func body(_ code: String) -> Data { Data(#"{"error":{"code":"\#(code)","message":"x"},"requestId":"r"}"#.utf8) }
+        for failure in SpeechVoice.Failure.allCases {
+            #expect(SpeechVoice.Failure.code(in: body(failure.rawValue)) == failure)
+        }
+        #expect(SpeechVoice.Failure.code(in: body("VOICE_QUOTA")) == .quota)
+        #expect(SpeechVoice.Failure.code(in: body("SOMETHING_ELSE")) == nil)
+        #expect(SpeechVoice.Failure.code(in: Data("not json".utf8)) == nil)
+    }
+
+    @Test func audioThatWontPlayFallsBackToTheSystemVoice() async {
+        let gateway = SpeechVoice.Gateway(status: { true }, audio: { _ in Data("not audio".utf8) })
+        let voice = SpeechVoice(gateway: gateway, watchdog: .zero)
+        var ended = 0
+        voice.say("Synthetic") { ended += 1 }
+        for _ in 0..<500 where ended == 0 { try? await Task.sleep(for: .milliseconds(10)) }
+        #expect(ended == 1)
+        voice.hush()
+    }
+
+    @Test func oneFailedTranscriptionSendsTheRestOfTheSessionOnDevice() async {
+        defer { SpeechRecognizer.gatewayFailed = false }
+        #expect(await SpeechRecognizer.viaGateway(ready: { true }))
+        #expect(await !SpeechRecognizer.viaGateway(ready: { false }))
+        SpeechRecognizer.gatewayFailed = true
+        #expect(await !SpeechRecognizer.viaGateway(ready: { Issue.record("asked the gateway after a failure"); return true }))
+    }
+
+    @Test func dictationErrorsUseTheWebCopy() {
+        #expect(SpeechRecognizer.message(for: "transcription") == "Couldn’t turn that recording into words. Try again, or switch to typing.")
+        #expect(SpeechRecognizer.message(for: "audio-capture") == "No microphone found. Connect one, or switch to typing.")
+        #expect(SpeechRecognizer.message(for: "service-not-allowed") == "Dictation isn’t available here. Switch to typing to answer instead.")
+        #expect(SpeechRecognizer.message(for: "network") == "Dictation needs a connection. Switch to typing, or try again.")
+    }
+}
+
+private final class HeardText: Sendable {
+    private let texts = Mutex<[String]>([])
+    func add(_ text: String) { texts.withLock { $0.append(text) } }
+    var all: [String] { texts.withLock { $0 } }
+}

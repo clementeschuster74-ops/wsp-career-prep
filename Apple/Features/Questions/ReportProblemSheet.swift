@@ -1,34 +1,48 @@
 import SwiftUI
 
-/// "Report a problem" on a bank question (src/components/questions/ReportProblem.tsx). It goes to
-/// the Coach runtime's question-reports endpoint, through the gateway, in the same shape the Coach's
-/// own Flag sends; its reasons are the Coach's. Only the service's own "accepted" (or "already have
+/// "Report a problem" on a bank question and "Send feedback" about the app
+/// (src/components/questions/ReportProblem.tsx). Both go to the gateway's `/api/reports`, which keeps
+/// every report for the owner (resume-builder/reports.py), in the Coach's protocol-v1 shape; the
+/// reasons are the gateway's (reportReasons.ts). Only the service's own "accepted" (or "already have
 /// it") counts as sent; anything else is a failure, never a quiet success.
 enum ReportProblem {
+    /// What a report is about: a bank question (by its number), or the app at the screen the
+    /// student was on (its path, as `screenPath` writes it).
+    enum Target: Equatable, Sendable {
+        case question(String)
+        case app(path: String)
+    }
+
     enum Reason: String, Codable, CaseIterable, Sendable {
-        case incorrect, unclear, typo, other
+        case incorrect, unclear, typo, classification, bug, confusing, suggestion, other
 
         var label: String {
             switch self {
             case .incorrect: "Incorrect answer"
-            case .unclear: "Unclear explanation"
-            case .typo: "Typo or formatting"
+            case .unclear: "Unclear wording or explanation"
+            case .typo: "Typo or broken formatting"
+            case .classification: "Wrong topic or difficulty"
+            case .bug: "Something’s broken"
+            case .confusing: "Something’s confusing"
+            case .suggestion: "A suggestion"
             case .other: "Something else"
             }
         }
+
+        /// The reasons the gateway accepts for a question, and for the app (`reportReasons.ts`).
+        static let question: [Reason] = [.incorrect, .unclear, .typo, .classification, .other]
+        static let app: [Reason] = [.bug, .confusing, .suggestion, .other]
     }
 
     enum Outcome: String, Sendable {
         case sent, unavailable, rateLimited = "rate-limited", rejected, network
     }
 
-    static let MAX_NOTE = 500
-    static let ENDPOINT = "/coach-api/question-reports"
+    static let MAX_NOTE = 1000
+    static let ENDPOINT = "/api/reports"
     static let PSEUDONYM_KEY = "wsp-report-pseudonym"
-    /// The question catalog the Coach's report service checks reports against: `catalogVersion` of
-    /// runtime/coach/src/data/questionBankCatalog.lock.json (the Coach is built from the same
-    /// questions). ReportProblemTests fails when the lock file moves on and this doesn't.
-    static let catalogVersion = "sha256:8224d07761f8ef6089f20effba3440e51af972efa96ac4646bd0d49b4a4f25cb"
+    /// The web's `AbortSignal.timeout(15_000)`: a 15 s deadline on the whole exchange.
+    static let deadline: Duration = .seconds(15)
 
     static let noteHint = "Up to \(MAX_NOTE) characters. Leave out names and anything confidential."
 
@@ -40,9 +54,10 @@ enum ReportProblem {
     struct Payload: Encodable, Sendable {
         struct Report: Encodable, Sendable {
             let clientSubmissionId: String
-            var targetType = "question"
+            let targetType: String
             let targetId: String
-            let reportCatalogVersion: String
+            /// A question's report names the catalog it was read from; the app's has none.
+            let reportCatalogVersion: String?
             let reason: Reason
             let details: String
             let clientCreatedAt: String
@@ -59,23 +74,11 @@ enum ReportProblem {
         var client = Client()
     }
 
-    typealias Transport = @Sendable (URLRequest) async throws -> (Data, URLResponse)
-
-    /// The web's `AbortSignal.timeout(15_000)`: a 15 s deadline on the whole exchange.
-    private static let session: URLSession = {
-        let configuration = URLSessionConfiguration.default
-        configuration.timeoutIntervalForRequest = 15
-        configuration.timeoutIntervalForResource = 15
-        return URLSession(configuration: configuration)
-    }()
-
-    static let live: Transport = { try await ReportProblem.session.data(for: $0) }
-
     /// A lowercase UUID, as `crypto.randomUUID()` writes it.
     static func newID() -> String { UUID().uuidString.lowercased() }
 
-    /// A random ID for this install, so the service can tell repeat reports apart without knowing
-    /// who sent them.
+    /// A random ID for this install, kept for good, so the service can tell repeat reports apart
+    /// without knowing who sent them.
     static func pseudonym(_ defaults: UserDefaults) -> String {
         if let saved = defaults.string(forKey: PSEUDONYM_KEY), !saved.isEmpty { return saved }
         let id = newID()
@@ -90,48 +93,76 @@ enum ReportProblem {
         return note
     }
 
-    static func request(
-        question: Question,
+    /// A note the gateway accepts: it refuses control characters other than tab and newline.
+    static func cleaned(_ note: String) -> String {
+        String(String.UnicodeScalarView(note.unicodeScalars.filter {
+            $0 == "\t" || $0 == "\n" || $0.properties.generalCategory != .control
+        }))
+    }
+
+    /// The screen's address for "Send feedback", in the form the gateway accepts
+    /// (`^/[A-Za-z0-9/._%-]{0,199}$`): what the student was looking at, as the web's `location.pathname`.
+    static func screenPath(page: Page, route: Route?) -> String {
+        let path: String
+        switch route {
+        case .question(let number, _, _)?: path = "/questions/\(number)"
+        case .studySet?: path = "/questions/sets"
+        case .placementTest?: path = "/home/test"
+        case .chat?: path = "/coach/chat"
+        case .studyLibrary?: path = "/coach/study"
+        case .studySession(let lesson, _, _, _, _)?: path = "/coach/study/\(lesson)"
+        case .mockHome?: path = "/coach/mock"
+        case .mockSetup?: path = "/coach/mock/new"
+        case .mock(let id)?: path = "/coach/mock/\(id)"
+        case nil:
+            switch page {
+            case .progress: path = "/home"
+            case .questions: path = "/questions"
+            case .coach: path = "/coach"
+            case .resume: path = "/resume-builder"
+            case .networking: path = "/networking"
+            case .books: path = "/books"
+            }
+        }
+        let allowed = Set("ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789/._%-")
+        return String(path.filter { allowed.contains($0) }.prefix(200))
+    }
+
+    /// The request body for one report.
+    static func payload(
+        target: Target,
         reason: Reason,
         details: String,
         id: String,
         pseudonym: String,
-        baseURL: URL,
+        catalogVersion: String?,
         now: Date = .now
-    ) -> URLRequest? {
-        let payload = Payload(report: Payload.Report(
+    ) -> Payload {
+        let (type, targetId, version): (String, String, String?) = switch target {
+        case .question(let number): ("question", number, catalogVersion)
+        case .app(let path): ("app", path, nil)
+        }
+        return Payload(report: Payload.Report(
             clientSubmissionId: id,
-            targetId: question.number,
-            reportCatalogVersion: catalogVersion,
+            targetType: type,
+            targetId: targetId,
+            reportCatalogVersion: version,
             reason: reason,
             details: details,
             clientCreatedAt: now.ISO8601Format(Date.ISO8601FormatStyle(includingFractionalSeconds: true)),
             deliveryPseudonym: pseudonym
         ))
-        guard let body = try? JSONEncoder().encode(payload),
-              let url = URL(string: ENDPOINT, relativeTo: baseURL)?.absoluteURL
-        else { return nil }
-        var request = URLRequest(url: url)
-        request.httpMethod = "POST"
-        request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue(id, forHTTPHeaderField: "Idempotency-Key")
-        request.httpBody = body
-        request.timeoutInterval = 15
-        return request
     }
 
-    /// Sends one report and says how it went. No gateway is the web's 404: unavailable.
-    static func send(_ request: URLRequest?, transport: Transport) async -> Outcome {
-        guard let request else { return .unavailable }
-        let reply: (Data, URLResponse)
-        do {
-            reply = try await transport(request)
-        } catch {
-            return .network
-        }
-        guard let http = reply.1 as? HTTPURLResponse else { return .unavailable }
-        return outcome(status: http.statusCode, body: reply.0)
+    /// Sends one report (its `Idempotency-Key` is its submission id) and says how it went.
+    static func send(_ payload: Payload, via client: APIClient = .shared) async -> Outcome {
+        guard let body = try? JSONEncoder().encode(payload) else { return .rejected }
+        guard let reply = await client.send(
+            ENDPOINT, method: "POST", body: body,
+            headers: ["Accept": "application/json", "Idempotency-Key": payload.report.clientSubmissionId],
+            timeout: deadline
+        ) else { return .network }
+        return outcome(status: reply.status, body: reply.data)
     }
 
     static func outcome(status code: Int, body: Data) -> Outcome {
@@ -143,8 +174,11 @@ enum ReportProblem {
         return .unavailable
     }
 
-    static func sentMessage(_ number: String) -> String {
-        "Report sent. Thanks for flagging \(number)."
+    static func sentMessage(_ target: Target) -> String {
+        switch target {
+        case .question(let number): "Report sent. Thanks for flagging \(number)."
+        case .app: "Feedback sent. Thanks for letting us know."
+        }
     }
 
     /// `Couldn’t send the report. ` and the web's `FAILED` line; nil when it went.
@@ -167,21 +201,41 @@ final class ReportProblemModel {
         case idle, sending, finished(ReportProblem.Outcome)
     }
 
-    let question: Question
+    let target: ReportProblem.Target
     var reason: ReportProblem.Reason?
     var note = ""
     private(set) var phase = Phase.idle
 
     /// One ID per report as written, so a retry of the same report isn't counted twice.
     @ObservationIgnored private var submission: (key: String, id: String)?
-    private let transport: ReportProblem.Transport
+    private let client: APIClient
     private let defaults: UserDefaults
+    private let catalogVersion: @Sendable () async -> String?
 
-    init(question: Question, transport: @escaping ReportProblem.Transport = ReportProblem.live, defaults: UserDefaults = StoreFiles.defaults) {
-        self.question = question
-        self.transport = transport
+    init(
+        target: ReportProblem.Target,
+        client: APIClient = .shared,
+        defaults: UserDefaults = StoreFiles.defaults,
+        catalogVersion: @escaping @Sendable () async -> String? = { await CatalogVersion.shared.current() }
+    ) {
+        self.target = target
+        self.client = client
         self.defaults = defaults
+        self.catalogVersion = catalogVersion
     }
+
+    var isQuestion: Bool {
+        if case .question = target { true } else { false }
+    }
+
+    var reasons: [ReportProblem.Reason] { isQuestion ? ReportProblem.Reason.question : ReportProblem.Reason.app }
+
+    var title: String {
+        if case .question(let number) = target { "Report a problem with \(number)" } else { "Send feedback" }
+    }
+
+    /// The note field's label: optional for a question, needed for the app.
+    var noteLabel: String { isQuestion ? "Note (optional)" : "Your feedback" }
 
     var sent: Bool { phase == .finished(.sent) }
 
@@ -190,9 +244,14 @@ final class ReportProblemModel {
         return ReportProblem.failureMessage(outcome)
     }
 
-    /// Send, unless no reason is chosen or a send is under way. The form stays filled on failure.
-    func submit(baseURL: URL?) async {
-        guard let reason, phase != .sending else { return }
+    /// A reason is chosen, the app's feedback has words, and no send is under way.
+    var canSend: Bool {
+        reason != nil && phase != .sending && (isQuestion || !Utils.trim(note).isEmpty)
+    }
+
+    /// Send, unless it can't be sent yet. The form stays filled on failure.
+    func submit() async {
+        guard canSend, let reason else { return }
         let key = "\(reason.rawValue)\n\(note)"
         let id: String
         if let submission, submission.key == key {
@@ -202,28 +261,28 @@ final class ReportProblemModel {
             submission = (key, id)
         }
         phase = .sending
-        var request: URLRequest?
-        if let baseURL {
-            request = ReportProblem.request(
-                question: question,
-                reason: reason,
-                details: Utils.trim(note),
-                id: id,
-                pseudonym: ReportProblem.pseudonym(defaults),
-                baseURL: baseURL
-            )
-        }
-        phase = .finished(await ReportProblem.send(request, transport: transport))
+        let version = isQuestion ? await catalogVersion() : nil
+        let report = ReportProblem.payload(
+            target: target,
+            reason: reason,
+            details: ReportProblem.cleaned(Utils.trim(note)),
+            id: id,
+            pseudonym: ReportProblem.pseudonym(defaults),
+            catalogVersion: version
+        )
+        phase = .finished(await ReportProblem.send(report, via: client))
     }
 }
 
-/// A small sheet: what's wrong, an optional note, Send. It says plainly whether the report went.
-/// Present it for bank questions only; it closes itself with Cancel or Done.
+/// A small sheet: what's wrong, a note (optional for a question, needed for the app), Send. It says
+/// plainly whether the report went. Present it for a bank question (`init(question:)`, not the
+/// student's own) or from the profile menu's Send feedback (`init(feedbackFrom:)`); it closes itself
+/// with Cancel or Done.
 ///
 /// The web's `DialogCard` as a system Form sheet: the title is the inline navigation title, then a
-/// "What’s wrong?" section of the four reasons, a "Note (optional)" section with the three-line
-/// note, its hint and the Weak failure line in the footer; sent, "Report sent. Thanks for flagging
-/// {id}." alone.
+/// "What’s wrong?" section of the reasons, a "Note (optional)" ("Your feedback") section with the
+/// three-line note, its hint and the Weak failure line in the footer; sent, "Report sent. Thanks for
+/// flagging {id}." ("Feedback sent. Thanks for letting us know.") alone.
 /// iPhone (375 px): what moved and why: the dialog's footer buttons (Cancel, Send / Sending…, Done)
 /// are the sheet's toolbar buttons, since a sheet's actions live there, and the web's Close × is
 /// Cancel; the reasons are the system's checkmark rows. Medium and large detents.
@@ -243,7 +302,12 @@ struct ReportProblemSheet: View {
     private static let failureID = "failure"
 
     init(question: Question) {
-        _model = State(initialValue: ReportProblemModel(question: question))
+        _model = State(initialValue: ReportProblemModel(target: .question(question.number)))
+    }
+
+    /// Send feedback about the app, from the screen at `path` (`ReportProblem.screenPath`).
+    init(feedbackFrom path: String) {
+        _model = State(initialValue: ReportProblemModel(target: .app(path: path)))
     }
 
     var body: some View {
@@ -261,7 +325,7 @@ struct ReportProblemSheet: View {
                         }
                     }
             }
-            .navigationTitle("Report a problem with \(model.question.number)")
+            .navigationTitle(model.title)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -276,7 +340,7 @@ struct ReportProblemSheet: View {
         }
         .onChange(of: model.phase) { _, phase in
             guard case .finished(let outcome) = phase else { return }
-            let text = ReportProblem.failureMessage(outcome) ?? ReportProblem.sentMessage(model.question.number)
+            let text = ReportProblem.failureMessage(outcome) ?? ReportProblem.sentMessage(model.target)
             AccessibilityNotification.Announcement(text).post()
         }
         .onChange(of: model.note) { _, note in
@@ -292,7 +356,7 @@ struct ReportProblemSheet: View {
     private var form: some View {
         if model.sent {
             Form {
-                Text(ReportProblem.sentMessage(model.question.number))
+                Text(ReportProblem.sentMessage(model.target))
                     .font(.inter(.regular, size: 14, relativeTo: .subheadline))
                     .foregroundStyle(.ink)
                     .transition(Motion.transition(reduceMotion: reduceMotion))
@@ -318,10 +382,10 @@ struct ReportProblemSheet: View {
                         .foregroundStyle(.ink)
                         .focused($noteFocused)
                         .labelsHidden()
-                        .accessibilityLabel("Note (optional)")
+                        .accessibilityLabel(model.noteLabel)
                         .accessibilityHint(ReportProblem.noteHint)
                 } header: {
-                    Text("Note \(Text("(optional)").font(.inter(.regular, size: 13, relativeTo: .subheadline)).foregroundStyle(.muted))")
+                    noteHeader
                         .font(.inter(.semibold, size: 13, relativeTo: .subheadline))
                         .foregroundStyle(.inkStrong)
                         .textCase(nil)
@@ -360,20 +424,27 @@ struct ReportProblemSheet: View {
             ToolbarItem(placement: .confirmationAction) {
                 Button {
                     noteFocused = false
-                    Task { [model] in await model.submit(baseURL: GatewaySettings.baseURL) }
+                    Task { [model] in await model.submit() }
                 } label: {
                     Text(model.phase == .sending ? "Sending…" : "Send")
                 }
-                .disabled(model.reason == nil || model.phase == .sending)
+                .disabled(!model.canSend)
             }
         }
     }
 
-    /// The web's four radios as the system's one-of choice; none is picked until one is chosen,
+    /// "Note (optional)" for a question, "Your feedback" for the app.
+    private var noteHeader: Text {
+        model.isQuestion
+            ? Text("Note \(Text("(optional)").font(.inter(.regular, size: 13, relativeTo: .subheadline)).foregroundStyle(.muted))")
+            : Text("Your feedback")
+    }
+
+    /// The web's radios as the system's one-of choice; none is picked until one is chosen,
     /// and Send waits for it.
     private var reasonPicker: some View {
         Picker("What’s wrong?", selection: $model.reason) {
-            ForEach(ReportProblem.Reason.allCases, id: \.self) { reason in
+            ForEach(model.reasons, id: \.self) { reason in
                 Text(reason.label)
                     .font(.inter(.regular, size: 14, relativeTo: .subheadline))
                     .foregroundStyle(.ink)
