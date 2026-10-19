@@ -78,6 +78,37 @@ struct ConceptFile: Codable, Sendable {
 
 /// Everything the app reads from src/data, as Apple/scripts/sync-content.sh bundles it, indexed
 /// once (src/data/questionCatalog.ts). Immutable, so it's shared freely across threads.
+/// The questions merged into another (src/data/merged.json), by id and by number: saved work on an
+/// old one moves to the question kept. The file's order is kept, as the web walks it in that order.
+struct MergedQuestions: Decodable, Sendable {
+    /// Merged question id → the id kept.
+    let ids: [(old: String, kept: String)]
+    /// Merged question number → the number kept.
+    let numbers: [String: String]
+    private let keptIds: [String: String]
+
+    static let none = MergedQuestions(ids: [], numbers: [])
+
+    init(ids: [(old: String, kept: String)], numbers: [(old: String, kept: String)]) {
+        self.ids = ids
+        self.numbers = Dictionary(numbers.map { ($0.old, $0.kept) }, uniquingKeysWith: { _, last in last })
+        keptIds = Dictionary(ids.map { ($0.old, $0.kept) }, uniquingKeysWith: { _, last in last })
+    }
+
+    private enum Key: String, CodingKey { case ids, numbers }
+
+    init(from decoder: any Decoder) throws {
+        let c = try decoder.container(keyedBy: Key.self)
+        func pairs(_ key: Key) throws -> [(old: String, kept: String)] {
+            try c.decode([[String]].self, forKey: key).map { (old: $0[0], kept: $0[1]) }
+        }
+        self.init(ids: try pairs(.ids), numbers: try pairs(.numbers))
+    }
+
+    func kept(id: String) -> String? { keptIds[id] }
+    func kept(number: String) -> String? { numbers[number] }
+}
+
 final class Catalog: Sendable {
     let roles: [String]
     let chapters: [Chapter]
@@ -96,6 +127,8 @@ final class Catalog: Sendable {
     let all: [Question]
     /// The daily games' day 1 and Group It puzzles (src/data/games.ts); nil in a fixture without them.
     let games: GamesContent?
+    /// Questions merged into another; empty in a fixture without them.
+    let merged: MergedQuestions
     private let byID: [String: Question]
     private let byNumber: [String: Question]
     private let topicOfSection: [String: String]
@@ -110,6 +143,7 @@ final class Catalog: Sendable {
         let tags: [String: [String]]
         let placement: [String]
         let games: GamesContent?
+        let merged: MergedQuestions?
     }
 
     convenience init(contentsOf url: URL) throws {
@@ -126,6 +160,7 @@ final class Catalog: Sendable {
         tags = file.tags
         placement = Set(file.placement)
         games = file.games
+        merged = file.merged ?? .none
         sectionQuestions = file.questions
         topicOfSection = Dictionary(uniqueKeysWithValues: file.chapters.flatMap { c in c.sections.map { ($0.id, c.name) } })
         let digits = { (x: Question) in Int(x.number.filter(\.isNumber)) ?? 0 }
