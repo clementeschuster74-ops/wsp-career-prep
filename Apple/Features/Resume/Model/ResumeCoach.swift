@@ -261,6 +261,19 @@ final class ResumeCoach {
 
     var busy: Bool { running != nil }
 
+    /// One spoken (or typed-while-talking) turn for live voice (the Resume Builder's voice.mjs, mode
+    /// "resume"): the same run as the composer, answered with Coach's reply. Throws when nothing was
+    /// sent or no reply came, so voice says it couldn't reach Coach rather than inventing a line.
+    func voiceTurn(_ said: String, nodeID: String?) async throws -> String {
+        try await LiveVoice.wait(seconds: 120) { !busy }
+        let before = messages.count
+        send(said, nodeID: nodeID)
+        guard messages.count > before else { throw CancellationError() }
+        try await LiveVoice.wait(seconds: 120) { !busy }
+        guard let last = messages.last, last.role == "assistant", messages.count > before + 1 else { throw CancellationError() }
+        return last.content
+    }
+
     func setPermission(_ value: Permission) {
         guard value != permission else { return }
         permission = value
