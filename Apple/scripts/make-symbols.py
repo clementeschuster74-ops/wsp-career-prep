@@ -46,11 +46,11 @@ ASSETS = ROOT / "Apple/App/Assets.xcassets"
 # web's own glyph clemente chose for Explore (the phone menu's Menu).
 LUCIDE = [
     "arrow-down-up", "arrow-left", "arrow-right", "arrow-up", "arrow-up-right", "audio-lines",
-    "book-open", "calendar-clock", "calendar-days", "chart-no-axes-column-increasing", "check",
-    "chevron-down", "chevron-left", "chevron-right", "circle-alert", "circle-dashed",
+    "award", "book-marked", "book-open", "calendar-clock", "calendar-days", "chart-no-axes-column-increasing", "check",
+    "chevron-down", "chevron-left", "chevron-right", "circle-alert", "circle-dashed", "circle-off",
     "clipboard-check", "clipboard-list", "clock", "corner-down-left", "download", "ellipsis",
-    "file-text", "flame", "gauge", "goal", "graduation-cap", "info", "keyboard", "library-big",
-    "list-checks", "list-ordered", "list-plus", "menu", "message-square-plus",
+    "file-text", "flame", "gauge", "goal", "graduation-cap", "house", "info", "keyboard", "library-big",
+    "list-checks", "list-ordered", "list-plus", "lock", "menu", "message-square-plus",
     "message-square-text", "messages-square", "mic", "mic-off", "minus", "notebook-pen",
     "paperclip", "pencil", "pin", "pin-off", "play", "plus", "refresh-cw", "repeat", "rotate-ccw",
     "save", "search", "sliders-horizontal", "square", "square-pen", "target", "trash",
@@ -63,20 +63,28 @@ LUCIDE_FILL = ["square"]
 # (src/data/chapters/*.ts) and the rest of the web's Phosphor glyphs.
 PHOSPHOR = [
     "ArrowFatDown", "ArrowsClockwise", "ArrowsCounterClockwise", "ArrowsLeftRight", "ArrowsMerge",
-    "ArrowsSplit", "Bank", "Barbell", "Bell", "Bridge", "Briefcase", "Broadcast", "Bug",
+    "ArrowsSplit", "Bank", "Barbell", "Bell", "BookOpenUser", "Bridge", "Briefcase", "Broadcast", "Bug",
     "BuildingOffice", "Buildings", "Calculator", "CalendarDots", "ChartBar", "ChartLine",
-    "ChartLineUp", "ChartPie", "ChartPieSlice", "CheckSquare", "Clock", "Cloud", "CoinVertical",
+    "ChartLineUp", "ChartPie", "ChartPieSlice", "ChatsCircle", "CheckSquare", "Clock", "Cloud", "CoinVertical",
     "Coins", "Compass", "Crosshair", "CurrencyDollar", "Diamond", "DiceFive", "Drop", "Equals",
-    "Factory", "FastForward", "FileText", "Files", "FirstAidKit", "FlowArrow", "Function", "GasPump",
+    "Factory", "FastForward", "FileText", "Files", "FirstAidKit", "Flame", "FlowArrow", "Function", "GasPump",
     "Gauge", "Gavel", "Gear", "GridFour", "Handshake", "Hourglass", "HourglassMedium", "HouseLine",
     "Infinity", "Lightbulb", "Link", "ListBullets", "MagnifyingGlass", "MapTrifold", "Megaphone",
     "Money", "Notebook", "Package", "PaintBrush", "Percent", "Receipt", "RocketLaunch", "Ruler",
     "Scales", "Shapes", "ShieldCheck", "ShieldWarning", "ShoppingCart", "SignOut", "Signature",
     "SlidersHorizontal", "Stack", "Storefront", "Strategy", "Target", "TreeStructure", "TrendDown",
-    "Trophy", "User", "UsersThree", "WarningCircle", "Warning", "Waveform", "Wrench",
+    "Trophy", "User", "UserCheck", "UsersThree", "WarningCircle", "Warning", "Waveform", "Wrench",
 ]
 # Phosphor's fill weight, without a twin: the lesson status icons (CurriculumSections.tsx StatusIcon).
 PHOSPHOR_FILL = ["CheckCircle", "CircleHalf"]
+# The badge emblems' icons (BadgeEmblem.tsx): the regular outline for an unearned badge and the
+# solid Phosphor Fill weight for an earned one, as `phosphor.<name>.solid`.
+PHOSPHOR_EMBLEM = [
+    "ArrowsClockwise", "Bank", "Barbell", "Brain", "Calculator", "CalendarCheck", "ChartLine",
+    "ChartLineUp", "ChatCircleDots", "Crown", "Diamond", "Factory", "Fire", "GameController",
+    "Handshake", "Lightning", "LockKey", "MicrophoneStage", "PuzzlePiece", "Rocket", "Scales",
+    "SealCheck", "Sparkle", "Star", "Table", "Trophy", "UserCircle",
+]
 # The web's own mark components (src/components/questions/MetaIcons.tsx) and their symbol names.
 MARKS = {"Crown": "crown", "Star": "star", "Weak": "weak"}
 # The Coach's response action icons drawn here as its bundle draws them.
@@ -92,12 +100,15 @@ CAP = 70.459  # San Francisco's cap height at 100 pt; the system centres a symbo
 # Prints each icon's elements as [tag, attributes]: Lucide's node list, and Phosphor's regular and
 # duotone React fragments (the duotone's fill area is the child with opacity 0.2), or its fill.
 DUMP = """
-const [lucide, phosphor, phosphorFill] = JSON.parse(process.argv[1])
+const [lucide, phosphor, phosphorFill, emblem] = JSON.parse(process.argv[1])
 const kebab = n => n.replace(/(?<!^)(?=[A-Z])/g, '-').toLowerCase()
 const kids = el => [el.props.children].flat().filter(Boolean).map(({ type, props: { children, ...a } }) => [type, a])
 const out = {}
 for (const n of lucide) {
-  out['lucide.' + n] = (await import(`./node_modules/lucide-react/dist/esm/icons/${n}.mjs`)).__iconData.node
+  // Some names are aliases (book-marked is book-bookmark): follow the re-export
+  let m = await import(`./node_modules/lucide-react/dist/esm/icons/${n}.mjs`)
+  if (!m.__iconData) m = await import(`./node_modules/lucide-react/dist/esm/icons/${(await import('node:fs')).readFileSync(`./node_modules/lucide-react/dist/esm/icons/${n}.mjs`, 'utf8').match(/from '\.\/(.+?)\.mjs'/)[1]}.mjs`)
+  out['lucide.' + n] = m.__iconData.node
 }
 for (const n of phosphor) {
   const weights = (await import(`./node_modules/@phosphor-icons/react/dist/defs/${n}.es.js`)).default
@@ -107,6 +118,11 @@ for (const n of phosphor) {
 for (const n of phosphorFill) {
   const weights = (await import(`./node_modules/@phosphor-icons/react/dist/defs/${n}.es.js`)).default
   out['phosphor.' + kebab(n)] = kids(weights.get('fill'))
+}
+for (const n of emblem) {
+  const weights = (await import(`./node_modules/@phosphor-icons/react/dist/defs/${n}.es.js`)).default
+  out['phosphor.' + kebab(n)] ??= kids(weights.get('regular'))
+  out['phosphor.' + kebab(n) + '.solid'] = kids(weights.get('fill'))
 }
 console.log(JSON.stringify(out))
 """
@@ -322,7 +338,7 @@ def resume_inline():
 
 
 def main():
-    icons = json.loads(subprocess.check_output(["node", "--input-type=module", "-e", DUMP, json.dumps([LUCIDE, PHOSPHOR, PHOSPHOR_FILL])], cwd=ROOT, text=True))
+    icons = json.loads(subprocess.check_output(["node", "--input-type=module", "-e", DUMP, json.dumps([LUCIDE, PHOSPHOR, PHOSPHOR_FILL, PHOSPHOR_EMBLEM])], cwd=ROOT, text=True))
     symbols = {name: (elements, False) for name, elements in icons.items()}
     symbols |= {f"lucide.{n}.fill": (icons[f"lucide.{n}"], True) for n in LUCIDE_FILL}
     symbols |= marks() | coach_mark() | coach_actions() | coach_regenerate() | concept_marks() | resume_icons()
