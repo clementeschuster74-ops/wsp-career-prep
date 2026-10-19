@@ -227,61 +227,34 @@ enum NextStep {
         }
         let questions = { (n: Int) in n == 1 ? "question" : "questions" }
         // Steps 1 and 2 need no Frequency filter: the topic on Your list is its always- and
-        // usually-asked questions (at Comprehensive depth its sometimes-asked ones too, after them).
-        // 1. Practice the always- and usually-asked questions not done yet.
+        // often-asked questions.
+        // 1. Practice the always- and often-asked questions not done yet.
         if g.more > 0 {
             return drill(
                 "Practice",
-                "\(g.more) always- or usually-asked \(questions(g.more)) left to practice.",
+                "\(g.more) always- or often-asked \(questions(g.more)) left to practice.",
                 t.untested
             ) { $0.scores = [QuestionMeta.ScoreBand.none] }
         }
-        // 2. Raise the average, worst first.
+        // 2. Raise the average, Shaky first. With nothing Shaky or Almost There left, every
+        // practiced question is Nailed It, so the average is already at the goal.
         if g.needsStrength {
             if !t.low.isEmpty {
                 return drill(
-                    "Redo \(t.low.count) under 5",
-                    "\(t.low.count) \(questions(t.low.count)) scored under 5. Redo them to raise your average.",
+                    "Redo \(t.low.count) Shaky",
+                    "\(t.low.count) \(questions(t.low.count)) still Shaky. Redo them to raise your average.",
                     t.low
-                ) { $0.scores = [.low] }
+                ) { $0.scores = [.shaky] }
             }
             if !t.mid.isEmpty {
                 return drill(
-                    "Redo \(t.mid.count) scored 5–7",
-                    "\(t.mid.count) \(questions(t.mid.count)) scored 5–7. Redo them to raise your average.",
+                    "Redo \(t.mid.count) Almost There",
+                    "\(t.mid.count) \(questions(t.mid.count)) Almost There. Redo them to nail them.",
                     t.mid
-                ) { $0.scores = [.middle] }
-            }
-            // Everything's 8+ but the average is short: the lowest-scoring one first.
-            let lowest = t.practicedQuestions.stableSorted {
-                (Progress.lastScore(drills[$0.id]) ?? 0) < (Progress.lastScore(drills[$1.id]) ?? 0)
-            }
-            var view = ALL
-            view.yours = true
-            view.topic = t.topic
-            return Action(
-                label: "Raise to \(jsNumber(g.strength))+",
-                to: Routes.questionsUrl(view, number: coach ? lowest.first?.number : nil, drill: true),
-                reason: "Your average is under \(jsNumber(g.strength)). Start with your lowest score."
-            )
-        }
-        // 3. At Comprehensive depth, some of the sometimes-asked ones.
-        if g.extraMore > 0 {
-            return drill(
-                "Practice",
-                "\(g.extraMore) sometimes-asked \(questions(g.extraMore)) left to practice.",
-                t.extraUntested
-            ) {
-                $0.tiers = [.sometimes]
-                $0.scores = [QuestionMeta.ScoreBand.none]
+                ) { $0.scores = [.almost] }
             }
         }
         return nil
-    }
-
-    /// A number as JavaScript writes it in a template: 8.5 is "8.5", 8 is "8".
-    private static func jsNumber(_ x: Double) -> String {
-        x == x.rounded() && abs(x) < 1e15 ? String(Int(x)) : "\(x)"
     }
 
     // MARK: What the AI is told
@@ -404,7 +377,7 @@ enum NextStep {
         for e in progress.log {
             events.append((e.at, Utils.trim("\(LOGGED[e.type] ?? "") \(e.type == .setDelete ? "" : number(e.id))")))
         }
-        let week = Activity.practiceStats(progress, 7, now: now, in: catalog)
+        let week = Activity.practiceStats(progress, 7, now: now)
         let placement = progress.placement
         return Summary(
             role: role,
@@ -412,7 +385,7 @@ enum NextStep {
             interviewDate: goals.interviewDate,
             daysToInterview: goals.interviewDate.map { GoalsStore.daysUntil($0, now) },
             weeklyGoal: goals.weeklyGoal,
-            practicedThisWeek: Activity.practiceThisWeek(progress, now: now, in: catalog),
+            practicedThisWeek: Activity.practiceThisWeek(progress, now: now),
             last7Days: Summary.Week(answered: week.answered, conceptsStudied: week.concepts, activeDays: week.activeDays),
             streakDays: week.streak,
             daysSinceLastPractice: week.sinceLast.map { Int($0) },
@@ -422,11 +395,9 @@ enum NextStep {
             topics: card.topics.map { t in
                 Summary.Topic(
                     topic: t.topic,
-                    level: t.graded ? (t.practiced > 0 ? t.level.rawValue : "not tested") : "not graded",
-                    practiced: t.graded
-                        ? "\(t.practiced) of \(t.total) always- or usually-asked"
-                        : "\(t.extraPracticed) of \(t.extra) sometimes-asked",
-                    average: t.graded ? t.strength.map(fixed1) : nil
+                    level: t.practiced > 0 ? t.level.rawValue : "not tested",
+                    practiced: "\(t.practiced) of \(t.total) always- or often-asked",
+                    average: t.strength.map(fixed1)
                 )
             },
             weakSpots: Array(weak.flatMap(\.concepts).prefix(10)),

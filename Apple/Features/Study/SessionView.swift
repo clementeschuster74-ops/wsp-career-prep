@@ -28,8 +28,7 @@ import SwiftUI
 // Voice is the web's GPT-Live, deferred this round: the voice button shows the web's own
 // unavailable state ("Voice isn't available right now. You can keep typing."), as CoachStartView's
 // does, and a start screen's voice request is read once and dropped (S-33, S-41). Dictation works
-// (S-34). Custom sessions ("Build your own session": build steps and a plan card) are switched off
-// on the web (App.tsx) and no route opens one here; they stay ported and dormant (S-40).
+// (S-34). The web's custom "Build your own session" is gone, and so is its canned tutor reply.
 //
 // What moved and why, on every width: the web's breadcrumb row (back box, "AI Coach / Study /",
 // the session title truncating, the "1 of 10" pill) is the system navigation bar
@@ -53,7 +52,7 @@ import SwiftUI
 // with the scroll edge effect in place of a painted fade.
 
 /// One study session: the AI Coach destination's `Route.studySession`. The shell passes the route's
-/// values; custom sessions take a `.custom` ref (dormant, S-40).
+/// values.
 struct SessionView: View {
     let session: Sessions.SessionRef
     let focus: String?
@@ -77,7 +76,7 @@ struct SessionView: View {
     /// Which view instance owns the model (a first save hands it to the replaced route's view).
     @State private var token = UUID()
 
-    /// The route this screen was pushed with (lessons only; custom sessions have none).
+    /// The route this screen was pushed with.
     private var route: Route? {
         guard case .lesson(let lessonId) = session else { return nil }
         return .studySession(lesson: lessonId, from: from, conversation: conversation, focus: focus, at: at)
@@ -144,11 +143,10 @@ struct SessionView: View {
         next.start()
     }
 
-    /// The web's draft key: `study:<lesson or custom id>:<conversation, resumed id or new>:<focus>:<from>`.
+    /// The web's draft key: `study:<lesson id>:<conversation, resumed id or new>:<focus>:<from>`.
     private func draftKey(_ model: SessionModel) -> String {
         let owner: String = switch session {
         case .lesson(let lessonId): lessonId
-        case .custom(let custom, _): custom.id
         }
         return "study:\(owner):\(conversation ?? model.resumedId ?? "new"):\(focus ?? ""):\(from ?? "")"
     }
@@ -173,13 +171,6 @@ struct SessionView: View {
     nonisolated static func answers(_ status: CoachAPI.Status?) -> Bool {
         status?.status == "ready"
     }
-
-    nonisolated static let BUILD_STEPS = [
-        "Understanding your question",
-        "Finding related curriculum",
-        "Drafting a session plan",
-    ]
-    nonisolated static let BUILD_STEP: Duration = .milliseconds(650)
 
     /// The conversation being saved: its id, start, the guard a reset or deletion trips, and where
     /// its saved transcript starts (a fresh turn after a reset keeps the earlier lines on screen but
@@ -217,7 +208,6 @@ struct SessionView: View {
     let focus: String?
     let from: String?
     let title: String
-    let plan: Sessions.SessionPlan?
     let lessonId: String?
     let lesson: Lesson?
     let syllabus: [Syllabus.SyllabusItem]
@@ -235,7 +225,6 @@ struct SessionView: View {
     private(set) var current: String?
     private(set) var messages: [Sessions.Message]
     private(set) var typing: Bool
-    private(set) var buildStep: Int
     /// The message opened at, highlighted until the student replies (S-24).
     private(set) var highlight: Int?
     /// The tutor call that failed, which Retry sends again.
@@ -291,7 +280,6 @@ struct SessionView: View {
         tutorCall = tutor
         let opening = Sessions.openSession(session, in: catalog)
         title = opening.title
-        plan = opening.plan
         let lessonId: String? = if case .lesson(let id) = session { id } else { nil }
         self.lessonId = lessonId
         lesson = lessonId.flatMap { Sessions.findLesson($0, in: catalog)?.lesson }
@@ -329,8 +317,6 @@ struct SessionView: View {
         // A new conversation starts on the focus, else the first concept not yet understood; the
         // tutor's opening only suggests where to go, so the student's answer is what moves it.
         current = saved?.current ?? focusItem?.id ?? checklist.first { status[$0.id] != .understood }?.id
-        // A just-built custom session plays a short "building" step before the plan.
-        buildStep = if case .custom(_, true) = session { 0 } else { Self.BUILD_STEPS.count }
         // A tutor writes the opening, so until it lands there's only the typing mark.
         let opensWithTutor = saved == nil && (handed != nil || !checklist.isEmpty)
         if let saved {
@@ -347,7 +333,6 @@ struct SessionView: View {
 
     var connected: Bool { connection == .connected }
     var tutored: Bool { !checklist.isEmpty }
-    var building: Bool { buildStep < Self.BUILD_STEPS.count }
     /// How each concept stands, from the saved quick checks.
     var status: [String: Syllabus.SessionStatus] { Self.status(progress, lessonId) }
     /// The student has said something in this conversation (New conversation is offered then).
@@ -398,18 +383,9 @@ struct SessionView: View {
         }
     }
 
-    /// Starts the build steps and the tutor's opening (or the start screen's first message).
+    /// Starts the tutor's opening (or the start screen's first message).
     private func open() {
         begun = true
-        if building {
-            run {
-                while self.building, !self.left {
-                    try? await Task.sleep(for: Self.BUILD_STEP)
-                    if self.left { return }
-                    self.buildStep += 1
-                }
-            }
-        }
         begin()
     }
 
@@ -459,7 +435,7 @@ struct SessionView: View {
     /// too large, which the status line then says).
     @discardableResult func send(_ raw: String) -> Bool {
         let text = Utils.trim(raw)
-        guard connected, !text.isEmpty, !typing, !building, !busy else { return false }
+        guard connected, !text.isEmpty, !typing, !busy else { return false }
         if CoachBridge.tooLarge(text, files) {
             notice = CoachBridge.TOO_LARGE
             return false
@@ -701,14 +677,11 @@ private struct SessionScreen: View {
             }
         }
         .onAppear {
-            if regular, !model.building { field = true }
-        }
-        .onChange(of: model.building) { _, building in
-            if regular, !building { field = true }
+            if regular { field = true }
         }
         // Reconnected: the composer takes the keyboard, as on open.
         .onChange(of: model.connected) { _, connected in
-            if regular, connected, !model.building { field = true }
+            if regular, connected { field = true }
         }
         .onDisappear { speech.stop() }
     }
@@ -760,7 +733,6 @@ private struct SessionScreen: View {
             }
             .onChange(of: model.messages.count) { follow(proxy) }
             .onChange(of: model.typing) { follow(proxy) }
-            .onChange(of: model.buildStep) { follow(proxy) }
             // The web's polite live region: a coach reply is read out as it lands.
             .onChange(of: model.messages.last?.id) {
                 guard let last = model.messages.last, last.from == .coach else { return }
@@ -782,17 +754,9 @@ private struct SessionScreen: View {
 
     private var thread: some View {
         VStack(alignment: .leading, spacing: 24) {
-            if model.building, case .custom(let custom, _) = model.session {
-                BuildingSteps(topic: custom.topic, step: model.buildStep)
-            }
-            if !model.building, let plan = model.plan {
-                PlanCard(plan: plan) { lessonId in router.open(.studySession(lesson: lessonId)) }
-            }
-            if !model.building {
-                ForEach(Array(model.messages.enumerated()), id: \.element.id) { i, m in
-                    MessageView(message: m, highlighted: i == model.highlight, bubbleMax: bubbleMax)
-                        .transition(arrival(m.from))
-                }
+            ForEach(Array(model.messages.enumerated()), id: \.element.id) { i, m in
+                MessageView(message: m, highlighted: i == model.highlight, bubbleMax: bubbleMax)
+                    .transition(arrival(m.from))
             }
             if model.typing {
                 Typing(label: "Coach is typing")
@@ -839,7 +803,7 @@ private struct SessionScreen: View {
             label: "Your response",
             placeholder: model.attached != nil ? "Ask about this question" : "Answer in your own words",
             field: $field,
-            busy: model.typing || model.building,
+            busy: model.typing,
             dictating: speech.listening,
             level: { speech.level() },
             onDictate: {
@@ -945,129 +909,6 @@ private struct MessageView: View {
                 .frame(maxWidth: bubbleMax, alignment: .trailing)
                 .frame(maxWidth: .infinity, alignment: .trailing)
         }
-    }
-}
-
-// MARK: - Custom sessions (dormant, S-40)
-
-private struct BuildingSteps: View {
-    let topic: String
-    let step: Int
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            Text("Building your session on \(Text(verbatim: "“\(topic)”").font(.custom(TextStyle.Weight.medium.postScriptName, size: 13, relativeTo: .footnote)).foregroundStyle(.inkStrong))")
-                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .footnote))
-                .foregroundStyle(.cardBody)
-            VStack(alignment: .leading, spacing: 8) {
-                ForEach(Array(SessionModel.BUILD_STEPS.enumerated()), id: \.offset) { i, label in
-                    HStack(spacing: 8) {
-                        Group {
-                            if i < step {
-                                Image(systemName: "checkmark")
-                                    .font(.system(size: 15, weight: .semibold))
-                                    .foregroundStyle(.inkStrong)
-                            } else if i == step {
-                                SwiftUI.ProgressView().controlSize(.small).tint(.iconMuted)
-                            } else {
-                                Color.clear
-                            }
-                        }
-                        .frame(width: 16, height: 16)
-                        .accessibilityHidden(true)
-                        Text(label)
-                            .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .footnote))
-                            .foregroundStyle(i <= step ? Color.inkStrong : Color.mutedFaint)
-                    }
-                    .motion(Motion.crossfade, value: step)
-                }
-            }
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.cardBorder, lineWidth: 1))
-        .accessibilityElement(children: .combine)
-    }
-}
-
-private struct PlanCard: View {
-    let plan: Sessions.SessionPlan
-    let onOpenLesson: (String) -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text("Your session plan")
-                .font(.custom(TextStyle.Weight.medium.postScriptName, size: 11.5, relativeTo: .caption))
-                .tracking(0.025 * 11.5)
-                .textCase(.uppercase)
-                .foregroundStyle(.muted)
-            Text(verbatim: plan.title)
-                .font(.custom(TextStyle.Weight.semibold.postScriptName, size: 15, relativeTo: .headline))
-                .tracking(-0.015 * 15)
-                .foregroundStyle(.inkStrong)
-                .padding(.top, 4)
-                .accessibilityAddTraits(.isHeader)
-            Text("What we'll cover")
-                .font(.custom(TextStyle.Weight.medium.postScriptName, size: 12.5, relativeTo: .footnote))
-                .foregroundStyle(.inkStrong)
-                .padding(.top, 12)
-            VStack(alignment: .leading, spacing: 6) {
-                ForEach(Array(plan.steps.enumerated()), id: \.offset) { i, step in
-                    HStack(alignment: .top, spacing: 10) {
-                        Text(verbatim: "\(i + 1)")
-                            .font(.custom(TextStyle.Weight.semibold.postScriptName, size: 10.5, relativeTo: .caption2))
-                            .foregroundStyle(.inkStrong)
-                            .frame(width: 18, height: 18)
-                            .background(.tab, in: Circle())
-                            .padding(.top, 1)
-                        Text(verbatim: step)
-                            .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .footnote))
-                            .foregroundStyle(.cardBody)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                    .accessibilityElement(children: .combine)
-                }
-            }
-            .padding(.top, 6)
-            if !plan.related.isEmpty {
-                Text("Related in the curriculum")
-                    .font(.custom(TextStyle.Weight.medium.postScriptName, size: 12.5, relativeTo: .footnote))
-                    .foregroundStyle(.inkStrong)
-                    .padding(.top, 16)
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(plan.related, id: \.lessonId) { r in
-                        Button {
-                            onOpenLesson(r.lessonId)
-                        } label: {
-                            HStack(spacing: 6) {
-                                Text(verbatim: r.title).foregroundStyle(.inkStrong)
-                                Text(verbatim: "· \(r.section)").foregroundStyle(.cardBody)
-                                Image(systemName: "arrow.right")
-                                    .font(.system(size: 12, weight: .medium))
-                                    .foregroundStyle(.iconMuted)
-                                    .accessibilityHidden(true)
-                            }
-                            .font(.custom(TextStyle.Weight.regular.postScriptName, size: 13, relativeTo: .footnote))
-                            // The web's 20 px link is too small to tap: 44 pt here.
-                            .frame(minHeight: 44)
-                            .contentShape(Rectangle())
-                        }
-                        .buttonStyle(.borderless)
-                        #if os(iOS)
-                        .hoverEffect(.highlight)
-                        #endif
-                    }
-                }
-                .padding(.top, 2)
-            }
-        }
-        .padding(16)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.surface, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(.cardBorder, lineWidth: 1))
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Session plan")
     }
 }
 

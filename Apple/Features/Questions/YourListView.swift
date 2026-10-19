@@ -71,7 +71,7 @@ struct YourListView<Header: View>: View {
                 QuestionRow(
                     question: x,
                     list: list,
-                    tier: Relevance.tierOf(role, roleStore.depth, x, in: content),
+                    tier: Relevance.tierOf(role, x, in: content),
                     quickOpen: quickId == x.id,
                     onQuickToggle: { on in onQuickToggle(on ? x.id : nil) }
                 )
@@ -143,7 +143,7 @@ private struct ListColumn: ViewModifier {
     let role = Curriculum.ROLES[0]
     YourListView(
         role: role,
-        questions: Relevance.yourListFlat(role, "focused", in: catalog),
+        questions: Relevance.yourListFlat(role, in: catalog),
         quickId: quickId,
         onQuickToggle: { quickId = $0 },
         list: QuestionView()

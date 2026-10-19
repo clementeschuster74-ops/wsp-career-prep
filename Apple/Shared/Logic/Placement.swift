@@ -60,7 +60,7 @@ enum Placement {
     /// the same test.
     static func selectTest(_ role: String, _ drills: Drills, _ size: Int = TEST_SIZE, in catalog: Catalog) -> [String] {
         let isQuick = { (x: Question) in catalog.placement.contains(x.number) }
-        let topics = Relevance.yourList(role, "focused", in: catalog)
+        let topics = Relevance.yourList(role, in: catalog)
             .map { (must: $0.always.filter(isQuick), extra: $0.usually.filter(isQuick)) }
             .filter { $0.must.count + $0.extra.count > 0 }
         let room = topics.map { $0.must.count + $0.extra.count }

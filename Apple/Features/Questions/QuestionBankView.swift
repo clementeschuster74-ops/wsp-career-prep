@@ -144,8 +144,8 @@ enum QuestionBank {
 
     // MARK: Reading the view
 
-    static func scope(_ view: QuestionView, _ role: String, _ depth: String, in catalog: Catalog) -> Scope {
-        scope(view, fullList: Relevance.yourList(role, depth, in: catalog))
+    static func scope(_ view: QuestionView, _ role: String, in catalog: Catalog) -> Scope {
+        scope(view, fullList: Relevance.yourList(role, in: catalog))
     }
 
     private static func scope(_ view: QuestionView, fullList: [Relevance.ListTopic]) -> Scope {
@@ -170,11 +170,11 @@ enum QuestionBank {
     /// Whether a question passes the view's filters and the (normalized) search. `haystack` is
     /// `Questions.searchText`, or a cache of it.
     static func passes(
-        _ x: Question, _ view: QuestionView, _ q: String, _ role: String, _ depth: String, _ p: Progress.State,
+        _ x: Question, _ view: QuestionView, _ q: String, _ role: String, _ p: Progress.State,
         in catalog: Catalog, haystack: (Question) -> String = Questions.searchText
     ) -> Bool {
         if !view.tiers.isEmpty {
-            let tier = Relevance.tierOf(role, depth, x, in: catalog).rawValue
+            let tier = Relevance.tierOf(role, x, in: catalog).rawValue
             guard view.tiers.contains(where: { $0.rawValue == tier }) else { return false }
         }
         if !view.difficulties.isEmpty, !view.difficulties.contains(x.difficulty) { return false }
@@ -187,27 +187,27 @@ enum QuestionBank {
 
     /// What the view shows (QuestionBank.tsx:157-220, 717-737).
     static func lists(
-        _ view: QuestionView, _ role: String, _ depth: String, _ p: Progress.State,
+        _ view: QuestionView, _ role: String, _ p: Progress.State,
         in catalog: Catalog, haystack: (Question) -> String = Questions.searchText
     ) -> Lists {
-        let fullList = Relevance.yourList(role, depth, in: catalog)
+        let fullList = Relevance.yourList(role, in: catalog)
         let scope = Self.scope(view, fullList: fullList)
         let own = Progress.ownQuestions(p.mine)
         let q = query(view.q)
         var out = Lists(scope: scope, own: own)
 
-        // Each topic's questions for the role: always, usually, (sometimes,) the rest, then their own.
+        // Each topic's questions for the role: always, usually, sometimes, the rest, then their own.
         func topicQuestions(_ topic: String) -> [Question] {
-            Relevance.topicQuestionsFor(role, depth, topic, in: catalog) + own.filter { p.mine[$0.id]?.topic == topic }
+            Relevance.topicQuestionsFor(role, topic, in: catalog) + own.filter { p.mine[$0.id]?.topic == topic }
         }
-        func matches(_ x: Question) -> Bool { passes(x, view, q, role, depth, p, in: catalog, haystack: haystack) }
+        func matches(_ x: Question) -> Bool { passes(x, view, q, role, p, in: catalog, haystack: haystack) }
         func order(_ xs: [Question]) -> [Question] {
-            QuestionOrder.orderQuestions(xs, view.sort, role, depth, p.drills, { topicOf($0, p, in: catalog) }, in: catalog)
+            QuestionOrder.orderQuestions(xs, view.sort, role, p.drills, { topicOf($0, p, in: catalog) }, in: catalog)
         }
 
         switch scope.tab {
         case .yours:
-            // Its topics (or the one picked), each always, usually, then sometimes, filtered, as one
+            // Its topics (or the one picked), each always, usually, filtered, as one
             // list in the chosen sort.
             let inScope = fullList.filter { scope.listTopic == nil || $0.topic == scope.listTopic }
             out.questions = order(inScope.flatMap { Relevance.listQuestions($0).filter(matches) })
@@ -238,11 +238,6 @@ enum QuestionBank {
             break
         }
         return out
-    }
-
-    /// The Frequency options: Sometimes asked only at Comprehensive depth.
-    static func tierOptions(_ depth: String) -> [QuestionMeta.TierLabel] {
-        QuestionMeta.LIST_TIERS.filter { depth == "comprehensive" || $0.id != .sometimes }
     }
 
     /// Every filter that's on, in the web's order (the Browsing line's, less the search): the
@@ -500,8 +495,7 @@ struct QuestionBankView: View {
 
     private var view: QuestionView { router.questionView }
     private var role: String { roleStore.role }
-    private var depth: String { roleStore.depth }
-    private var scope: QuestionBank.Scope { QuestionBank.scope(view, role, depth, in: content) }
+    private var scope: QuestionBank.Scope { QuestionBank.scope(view, role, in: content) }
     /// The web's `--workspace-gutter`: 12 pt on phones, clamp(28, 3.5vw, 64) wider.
     /// iPhone below the accessibility sizes: the design prototype's compact header (one scope line,
     /// the three states in a row, the count beside Filters).
@@ -615,7 +609,7 @@ struct QuestionBankView: View {
     // MARK: Your list, All questions, My questions
 
     private var listPage: some View {
-        let lists = QuestionBank.lists(view, role, depth, progress.state, in: content, haystack: haystacks.text)
+        let lists = QuestionBank.lists(view, role, progress.state, in: content, haystack: haystacks.text)
         let ids = lists.questions.map(\.id)
         return ScrollViewReader { proxy in
             List {
@@ -730,7 +724,7 @@ struct QuestionBankView: View {
             QuestionRow(
                 question: x,
                 list: QuestionBank.openView(x, view, scope, progress.state, in: content),
-                tier: Relevance.tierOf(role, depth, x, in: content),
+                tier: Relevance.tierOf(role, x, in: content),
                 quickOpen: quickId == x.id
             ) { on in quickId = on ? x.id : nil }
             // `divide-y border-y border-card-border`: a rule under every row, and over the first.
@@ -971,7 +965,7 @@ struct QuestionBankView: View {
         let facets = [
             FilterControls.Facet(
                 key: "tiers", label: "Frequency", icon: AnyView(MetaSymbol("flame", size: 16, weight: .regular)),
-                options: QuestionBank.tierOptions(depth).map { t in
+                options: QuestionMeta.LIST_TIERS.map { t in
                     Option(id: t.id.rawValue, label: t.label, icon: AnyView(TierIcon(tier: t.id)))
                 },
                 selected: view.tiers.map(\.rawValue)),

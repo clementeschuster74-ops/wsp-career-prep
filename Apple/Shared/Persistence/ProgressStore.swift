@@ -5,7 +5,7 @@ import Synchronization
 
 /// The student's progress (src/data/progress.ts's module store): one copy for the whole app, so
 /// every window shows the same data, saved after every change to `question-progress.json` in the
-/// app's folder of Application Support, in the web's `question-progress` JSON (with `v: 1` and
+/// app's folder of Application Support, in the web's `question-progress` JSON (with `v: 2` and
 /// `_sync`). Each change is checked by the web's reader where it touches (limits, broken records
 /// dropped) and applied at once; the file is written on a background queue that keeps only the
 /// latest save, and `flush()` (called by the shell when the scene goes inactive) finishes it. If the
@@ -149,7 +149,8 @@ import Synchronization
             points: result.points ?? [],
             helped: result.helped == true ? true : nil,
             wording: said,
-            takeaway: result.takeaway?.isEmpty == false ? result.takeaway : nil
+            takeaway: result.takeaway?.isEmpty == false ? result.takeaway : nil,
+            delivery: result.delivery
         )
         var next = state
         next.drills[id] = Progress.DrillRecord(
@@ -171,6 +172,26 @@ import Synchronization
     func savePlan(_ plan: Progress.StudyPlan) {
         var next = state
         next.plan = Progress.checked(plan)
+        update(next)
+    }
+
+    /// Adds newly earned badges, each stamped `at`; an earned one keeps its first time and a
+    /// badge is never revoked. Ids that aren't slugs are dropped, as the reader would.
+    func awardBadges(_ ids: [String], at: Double = Progress.now()) {
+        let fresh = Set(ids.filter { Progress.isBadgeID($0) && state.badges[$0] == nil })
+        guard !fresh.isEmpty else { return }
+        var next = state
+        for id in fresh { next.badges[id] = Progress.Badge(at: at) }
+        update(next)
+    }
+
+    /// A daily game finished, keyed "<game>:<YYYY-MM-DD>". The day's first result stays; a key the
+    /// reader would drop (or a negative mistake count) saves nothing.
+    func recordGame(game: String, day: String, solved: Bool, mistakes: Int, at: Double = Progress.now()) {
+        let key = "\(game):\(day)"
+        guard Progress.isGameKey(key), mistakes >= 0, at.isFinite, state.games[key] == nil else { return }
+        var next = state
+        next.games[key] = Progress.GameResult(at: at, solved: solved, mistakes: mistakes)
         update(next)
     }
 
