@@ -637,16 +637,25 @@ struct QuestionBankView: View {
         #else
         let fixed = !typeSize.isAccessibilitySize
         #endif
-        return ViewThatFits(in: .horizontal) {
-            // The web's tabs keep their own widths at the column's leading edge.
-            if isRegularWidth && fixed {
-                picker(short: false).pickerStyle(.segmented).fixedSize(horizontal: true, vertical: false)
+        return Group {
+            // Phones: a segmented control's ideal width is six equal segments of the widest name, wider
+            // than the phone even where the names fit, so `ViewThatFits` would always pick the menu. The
+            // page's own width decides: 56 pt a segment holds "Teasers", with the page margins.
+            if !isRegularWidth && fixed && width >= 6 * 56 + 32 {
+                picker(short: true).pickerStyle(.segmented)
+            } else {
+                ViewThatFits(in: .horizontal) {
+                    // The web's tabs keep their own widths at the column's leading edge.
+                    if isRegularWidth && fixed {
+                        picker(short: false).pickerStyle(.segmented).fixedSize(horizontal: true, vertical: false)
+                    }
+                    if isRegularWidth && fixed {
+                        picker(short: true).pickerStyle(.segmented).fixedSize(horizontal: true, vertical: false)
+                    }
+                    // The shared select: the system menu behind a 44 pt label.
+                    picker(short: false).systemSelect("Questions", value: selected.label)
+                }
             }
-            if fixed {
-                picker(short: true).pickerStyle(.segmented).fixedSize(horizontal: isRegularWidth, vertical: false)
-            }
-            // The shared select: the system menu behind a 44 pt label.
-            picker(short: false).systemSelect("Questions", value: selected.label)
         }
         .tint(.brand)
         .frame(maxWidth: .infinity, alignment: .leading)
