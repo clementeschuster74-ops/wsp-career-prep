@@ -357,6 +357,16 @@ enum Learner {
         return model
     }
 
+    /// The model of the student as they are now, for an AI call to carry (the web's `withLearner`,
+    /// which reads the saved role, progress and goals when the request leaves). nil when the
+    /// catalog can't load: the request goes without it.
+    @MainActor static func current(
+        progress: ProgressStore = .shared, roles: RoleStore = .shared, goals: GoalsStore = .shared
+    ) async -> OrderedJSON? {
+        guard let catalog = try? await ContentStore.shared.content() else { return nil }
+        return learnerModel(role: roles.role, progress: progress.state, goals: goals.goals, in: catalog)
+    }
+
     /// `object[key] = object[key].slice(0, count)`, for a list that is there.
     static func trim(_ object: inout OrderedJSON, _ key: String, _ count: Int) {
         if let items = object[key]?.items { object[key] = .array(Array(items.prefix(count))) }

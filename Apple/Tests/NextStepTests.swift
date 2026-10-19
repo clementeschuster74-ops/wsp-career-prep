@@ -2,12 +2,12 @@ import Foundation
 import Testing
 @testable import WSPPrep
 
-/// NextStep (src/data/nextStep.ts) and the path it reads (src/data/path.ts) against the web code's
-/// outputs (next-step.json, written by Apple/scripts/goldens/next-step.goldens.ts): for the same
-/// progress, goals, role and time the web was given, each role's stages and their checklists (with
-/// the addresses they open), the student model, the request body with its cache-key hash, and each
-/// topic's next step; then the AI pick's checks and cache against a scripted gateway. The goldens
-/// are dated at noon UTC, so local days match in most time zones.
+/// NextStep (src/data/nextStep.ts) against the web code's outputs (next-step.json, written by
+/// Apple/scripts/goldens/next-step.goldens.ts): for the same progress, goals, role and time the web
+/// was given, Up next's candidates, the student model, the request body with its cache-key hash, and
+/// each topic's next step; then the AI pick's checks and cache against a scripted gateway. The path
+/// it reads is pinned in PathTests from the same file. The goldens are dated at noon UTC, so local
+/// days match in most time zones.
 struct NextStepTests {
     struct Golden: Decodable {
         struct Goals: Decodable {
@@ -64,22 +64,13 @@ struct NextStepTests {
         GoalsStore.Goals(interviewDate: g.interviewDate, bank: g.bank, weeklyGoal: g.weeklyGoal)
     }
 
-    @Test func stagesItemsLearnerAndBodyMatchTheWeb() async throws {
+    @Test func candidatesLearnerAndBodyMatchTheWeb() async throws {
         let catalog = try await ContentStore.shared.content()
         let golden = try Self.golden()
         for c in golden.cases {
             let r = Readiness.readiness(c.role, c.progress, in: catalog)
             let stages = ReadyPath.stages(r, c.progress.drills)
-            #expect(stages.map { Golden.Stage(id: $0.id.rawValue, name: $0.name, about: $0.about, done: $0.done, fill: $0.fill, status: $0.status) } == c.stages, "\(c.name)")
             let here = ReadyPath.currentStage(stages)
-            #expect(here?.id.rawValue == c.stage, "\(c.name)")
-            for stage in ReadyPath.STAGE_IDS {
-                let items = ReadyPath.stageItems(stage, r, c.progress.drills, in: catalog)
-                #expect(
-                    items.map { Golden.Item(id: $0.id, title: $0.title, detail: $0.detail, task: $0.task, to: $0.to, done: $0.done) } == c.items[stage.rawValue],
-                    "\(c.name) \(stage)"
-                )
-            }
             // Up next's candidates: the unfinished items of the current stage, a Core or Depth row
             // named by its set (the generator offers the bare topic).
             let items = here.map { ReadyPath.stageItems($0.id, r, c.progress.drills, in: catalog) } ?? []
