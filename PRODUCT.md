@@ -47,13 +47,15 @@ Six-item sidebar (`src/data/nav.ts`), with New conversation, Search, Pinned and 
 (History lists drill sets, study sessions, mock interviews and chats):
 
 - **Home** (the landing page, at `/home`; the old `/progress`, `/report-card` and `/focus-areas`
-  links land there): a dashboard that fits one screen. Across the top: the practice streak (the last
-  seven days and the best run), this week (the weekly goal, the interview date and the AI study plan
-  line), the student's level (Intern to Managing Director) and achievements. Then Up next (the AI's
-  pick among the unfinished items of the path stage the student is on), four numbers (questions
-  drilled and nailed, study sessions completed, mock interviews passed) and Your path as a strip of
-  five stages. Below: Jump back in, Weak spots, mock interview history, the score trend and each
-  topic. **Your path** (`/home/path`) opens the five stages (Your Story, Core Technicals, Depth,
+  links land there): a dense dashboard laid out as a bento grid, like the native app's. The
+  practice streak sits in the top bar (the run; it opens the last seven days and the best run).
+  Up next (the AI's pick among the unfinished items of the path stage the student is on) is the
+  largest tile, with the student's level (Intern to Managing Director) and this week (the weekly
+  goal, the interview date and the AI study plan line) beside it. Then four numbers (questions
+  drilled and nailed, study sessions completed, mock interviews passed), Your path as a strip of
+  five stages, achievements, Jump back in, Weak spots, mock interview history, the score trend and
+  each topic.
+  **Your path** (`/home/path`) opens the five stages (Your Story, Core Technicals, Depth,
   Behavioral Stories, Mock Interviews) with their checklists, and **Achievements**
   (`/home/achievements`) lists every badge.
 - **Questions**: opens on **Drills**: each category with its Core (always asked) and Depth (often

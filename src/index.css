@@ -171,8 +171,10 @@ body:has(.workspace-modal[open], .app-sidebar[aria-modal='true']) {
   outline: 2px solid var(--color-focus);
   outline-offset: 3px;
 }
-/* A page's title takes focus only so a screen reader starts there; it's not a control, so no ring. */
-:is(h1, h2)[tabindex='-1']:focus-visible {
+/* A page's title, or a dialog with no control to start on, takes focus only so a screen reader
+   starts there; it's not a control, so no ring. */
+:is(h1, h2)[tabindex='-1']:focus-visible,
+dialog:focus-visible {
   outline: none;
 }
 input,
@@ -1914,6 +1916,9 @@ select {
   background: var(--color-tab);
   color: var(--color-ink);
 }
+.sidebar-brand-end:empty {
+  display: none;
+}
 /* Pinned and History beside the sidebar (ChatPanel): a modal dialog over a clear backdrop, placed
    by the sidebar beside its trigger; it pops in (.enter-pop) and closes at once. */
 .chat-flyout {
@@ -2241,6 +2246,14 @@ select {
     position: absolute;
     right: 0;
     color: var(--color-ink);
+  }
+  /* A page's own control at the bar's right (Home's streak), gone while the menu is open. */
+  .sidebar-brand > .sidebar-brand-end {
+    position: absolute;
+    right: 0;
+  }
+  .sidebar-frame:not([data-collapsed='true']) .sidebar-brand-end {
+    display: none;
   }
   .sidebar-row {
     font-size: 16px;

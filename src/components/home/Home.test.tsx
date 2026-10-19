@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
 import { storyQuestions } from '@/data/behavioral'
+import { TOP_BAR_END } from '@/data/nav'
 import { questionByNumber } from '@/data/questionIndex'
 import { setRole } from '@/lib/role'
 import { Home } from './Home'
@@ -92,19 +93,39 @@ test('Your path: five stages, the one you’re on open, each item opening its se
   expect(url.searchParams.get('drill')).toBe('1')
 })
 
-test('the practice streak shows the last seven days, today last, at 0 with a nudge', () => {
+test('the practice streak is in the top bar, grey at 0, and opens the last seven days with a nudge', async () => {
   setRole(IB)
-  vi.stubGlobal(
-    'fetch',
-    vi.fn(async () => ({ ok: false })),
-  )
+  const user = userEvent.setup()
   render(<Home />)
-  const streak = within(screen.getByRole('region', { name: 'Practice streak' }))
+  const flame = screen.getByRole('button', {
+    name: 'Practice streak, 0 days in a row, not practiced today',
+  })
+  expect(flame).toHaveAttribute('aria-expanded', 'false')
+  await user.click(flame)
+  expect(flame).toHaveAttribute('aria-expanded', 'true')
+  const streak = within(screen.getByRole('dialog', { name: 'Practice streak' }))
   expect(streak.getByText('days in a row')).toBeInTheDocument()
   const days = streak.getAllByRole('listitem')
   expect(days).toHaveLength(7)
   expect(days[6]).toHaveAccessibleName(/: not yet$/)
   expect(streak.getByRole('button', { name: /Answer a question to start one/ })).toBeInTheDocument()
+  // Nothing started or starred yet: no Jump back in tile
+  expect(screen.queryByRole('region', { name: 'Jump back in' })).not.toBeInTheDocument()
+})
+
+test('on phones the streak goes in the app bar the sidebar keeps for it', () => {
+  setRole(IB)
+  vi.stubGlobal('matchMedia', (query: string) => ({
+    matches: query === '(max-width: 900px)',
+    addEventListener() {},
+    removeEventListener() {},
+  }))
+  const bar = document.body.appendChild(document.createElement('div'))
+  bar.id = TOP_BAR_END
+  render(<Home />)
+  expect(within(bar).getByRole('button', { name: /^Practice streak, / })).toBeInTheDocument()
+  bar.remove()
+  vi.unstubAllGlobals()
 })
 
 test('the interview line asks the role, bank and date, and the plan is tailored to them', async () => {
