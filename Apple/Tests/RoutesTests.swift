@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 @testable import WSPPrep
 
@@ -8,8 +9,20 @@ import Testing
 /// it is checked against what those pages show.
 struct RoutesTests {
     struct Golden: Decodable, Sendable {
+        struct DrillSetShape: Decodable, Equatable {
+            let kind: String
+            let topic: String?
+            let lesson: String?
+        }
+        struct Teasers: Decodable, Equatable {
+            let game: String?
+            let day: String?
+            let week: String?
+        }
         struct View: Decodable, Equatable {
             let yours: Bool
+            let drills: Bool
+            let teasers: Teasers?
             let mine: Bool
             let topic: String?
             let tiers: [String]
@@ -21,6 +34,9 @@ struct RoutesTests {
             let concept: String?
             let sort: String
             let set: String?
+            let drillSet: DrillSetShape?
+            let from: String?
+            let outside: Bool
         }
         struct ViewCase: Decodable {
             let query: String
@@ -71,17 +87,28 @@ struct RoutesTests {
 
     static func shape(_ view: QuestionView) -> Golden.View {
         Golden.View(
-            yours: view.yours, mine: view.mine, topic: view.topic,
+            yours: view.yours, drills: view.drills == true,
+            teasers: view.teasers.map { Golden.Teasers(game: $0.game, day: $0.day, week: $0.week) },
+            mine: view.mine, topic: view.topic,
             tiers: view.tiers.map(\.rawValue), q: view.q,
             difficulties: view.difficulties.map(\.rawValue), scores: view.scores.map(\.rawValue),
             tags: view.tags.map(\.rawValue), starred: view.starred, concept: view.concept,
-            sort: view.sort.rawValue, set: view.set
+            sort: view.sort.rawValue, set: view.set,
+            drillSet: view.drillSet.map { set in
+                let parts = set.param.components(separatedBy: ":")
+                return Golden.DrillSetShape(
+                    kind: set.kind, topic: set.topic,
+                    lesson: parts.count > 2 ? parts[2] : nil)
+            },
+            from: view.from, outside: view.outside == true
         )
     }
 
     @Test func pathsMatchTheWeb() throws {
         let golden = Self.golden
-        #expect(Dictionary(uniqueKeysWithValues: Routes.WebPage.allCases.map { ($0.rawValue, $0.path) }) == golden.PAGE_PATH)
+        // The owner's command center is the web's only; the app has no such page.
+        #expect(Dictionary(uniqueKeysWithValues: Routes.WebPage.allCases.map { ($0.rawValue, $0.path) })
+            == golden.PAGE_PATH.filter { $0.key != "command-center" })
         #expect(Routes.TEST_PATH == golden.TEST_PATH)
         #expect(Routes.PLAN_PATH == golden.PLAN_PATH)
         for c in golden.pages {
@@ -161,25 +188,37 @@ struct RoutesTests {
     }
 
     @Test func questionLinks() async throws {
-        // A bare /questions (and the old Practice tools page) opens on your list.
+        // A bare /questions (and the old Practice tools page) is the Drills tab.
         #expect(try await Self.target("/questions") == Routes.Target(page: .questions, questionView: QuestionView()))
         #expect(try await Self.target("/practice-tools?tab=x") == Routes.Target(page: .questions, questionView: QuestionView()))
+        #expect(QuestionBank.tab(of: QuestionView()) == .drills)
+
+        var drills = QuestionView()
+        drills.drills = true
+        drills.topic = "Valuation"
+        #expect(try await Self.target("/questions?list=drills&topic=valuation") == Routes.Target(page: .questions, questionView: drills))
+        #expect(QuestionBank.tab(of: drills) == .drills)
 
         var all = QuestionView()
-        all.yours = false
         all.topic = "Accounting"
         #expect(try await Self.target("/questions?topic=accounting") == Routes.Target(page: .questions, questionView: all))
+        #expect(QuestionBank.tab(of: all) == .all)
 
         // A question opens over the list it steps through, looked up in any case.
         #expect(try await Self.target("/questions/acc-12?topic=accounting&drill=1") == Routes.Target(
             page: .questions, path: [.question(number: "ACC-12", list: all, drill: true)], questionView: all))
 
+        // The old Your list link is All questions on Always and Often asked; must-know and
+        // essential are those tiers' old names.
         var legacy = QuestionView()
+        legacy.tiers = [.always, .usually]
+        #expect(try await Self.target("/questions?list=yours&page=4") == Routes.Target(page: .questions, questionView: legacy))
         legacy.tiers = [.always]
-        #expect(try await Self.target("/questions?list=yours&tier=must-know&page=4") == Routes.Target(page: .questions, questionView: legacy))
+        #expect(try await Self.target("/questions?list=yours&tier=must-know") == Routes.Target(page: .questions, questionView: legacy))
+        #expect(QuestionBank.tab(of: legacy) == .all)
 
         // Paper LBO is the bank's tab in place, and its list's link is the web's own page.
-        let lbo = QuestionView(yours: false, paperLbo: true)
+        let lbo = QuestionView(paperLbo: true)
         #expect(try await Self.target("/paper-lbo") == Routes.Target(page: .questions, questionView: lbo))
         #expect(Routes.questionsUrl(lbo) == "/paper-lbo")
 
@@ -191,6 +230,108 @@ struct RoutesTests {
         #expect(try await Self.target("/questions/acc-1?list=set&set=s-1") == Routes.Target(
             page: .questions, path: [.studySet(id: "s-1"), .question(number: "ACC-1", list: StudySets.setView("s-1"))],
             questionView: sets))
+    }
+
+    /// Brain Teasers is a tab; where it is (game, day, week) is in the address, and an unknown game
+    /// reads as the week.
+    @Test func teasersLinks() async throws {
+        var week = QuestionView()
+        week.teasers = TeasersView()
+        #expect(try await Self.target("/questions?list=teasers") == Routes.Target(page: .questions, questionView: week))
+        #expect(QuestionBank.tab(of: week) == .teasers)
+
+        var day = QuestionView()
+        day.teasers = TeasersView(game: "order-up", day: "2026-10-16", week: "2026-10-12")
+        let url = "/questions?list=teasers&game=order-up&day=2026-10-16&week=2026-10-12"
+        #expect(try await Self.target(url) == Routes.Target(page: .questions, questionView: day))
+        #expect(Routes.questionsUrl(day) == url)
+        #expect(try await Self.target("/questions?list=teasers&game=bogus").questionView?.teasers == TeasersView())
+        // The Drill this question link: the question under an empty view, its drill started.
+        #expect(TeasersTab<EmptyView>.drillUrl("ACC-5") == "/questions/ACC-5?drill=1")
+    }
+
+    /// A sealed drill link (what Home builds with `DrillLink.url`) opens the question over the list,
+    /// leaving the list as it is; `from` must be an app path.
+    @Test func sealedDrillLinks() async throws {
+        let link = DrillLink(set: .core(topic: "Accounting"), number: "ACC-5", from: "/home/path")
+        #expect(link.url == "/questions/ACC-5?set=core%3Aaccounting&from=%2Fhome%2Fpath&drill=1")
+        let target = try await Self.target(link.url)
+        var view = QuestionView()
+        view.topic = "Accounting"
+        view.drillSet = .core(topic: "Accounting")
+        view.from = "/home/path"
+        #expect(target == Routes.Target(
+            page: .questions, path: [.question(number: "ACC-5", list: view, drill: true)], questionView: nil))
+        // It reads back to the address that opened it.
+        #expect(Routes.questionsUrl(view, number: "ACC-5", drill: true) == link.url)
+
+        // Every kind round-trips through the address.
+        let sets: [DrillSet] = [
+            .core(topic: "Accounting"), .depth(topic: "M&A"), .redo(topic: "Valuation"),
+            .lesson(topic: "LBO / Sponsors", lesson: "lbo-1"), .extra(topic: "LBO / Sponsors", lesson: "lbo-1"),
+            .starred, .story, .stories,
+        ]
+        for set in sets {
+            #expect(DrillSet.parse(set.param) == set, "\(set.param)")
+            let url = DrillOrder.drillSetUrl(set, "ACC-5", from: DrillOrder.DRILLS_URL)
+            let read = Routes.readQuestionView(DeepLinks.Location(url))
+            #expect(read.drillSet == set, "\(url)")
+            #expect(read.from == DrillOrder.DRILLS_URL, "\(url)")
+            #expect(Routes.questionsUrl(read, number: "ACC-5", drill: true) == url, "\(url)")
+        }
+        for bad in ["story:accounting", "core", "core:accounting:lbo-1", "lesson:lbo", "extra:lbo", "bogus", ""] {
+            #expect(DrillSet.parse(bad) == nil, "\(bad)")
+        }
+    }
+
+    /// `from` is where Back and Finish go, so it can't be a way out of the app.
+    @Test func fromIsAnAppPath() {
+        let read = { (from: String) -> String? in
+            Routes.readQuestionView(DeepLinks.Location("/questions/ACC-5?set=core:accounting&from=" + from)).from
+        }
+        #expect(read("%2Fhome") == "/home")
+        #expect(read("%2Fquestions%3Flist%3Ddrills") == "/questions?list=drills")
+        #expect(read("%2F%2Fevil.test") == nil)
+        #expect(read("%2F%5Cevil.test") == nil)
+        #expect(read("%2F%09%2Fevil.test") == nil)
+        #expect(read("%2Fa%0Ab") == nil)
+        #expect(read("%2Fa%0D%0Ab") == nil)
+        #expect(read("https%3A%2F%2Fevil.test") == nil)
+        #expect(read("home") == nil)
+        #expect(read("") == nil)
+    }
+
+    /// A place saved before the new fields decodes (a saved route must still restore), and the
+    /// new fields survive a save.
+    @MainActor @Test func savedRoutesStillDecode() throws {
+        let old = #"""
+        {"question":{"number":"ACC-1","list":{"yours":true,"mine":false,"topic":"Accounting","tiers":["always"],"q":"","difficulties":[],"scores":[],"tags":["weak"],"starred":false,"sort":"number"},"drill":false}}
+        """#
+        let route = try JSONDecoder().decode(Route.self, from: Data(old.utf8))
+        guard case .question(let number, let list, let drill) = route else {
+            Issue.record("not a question")
+            return
+        }
+        #expect(number == "ACC-1" && !drill)
+        #expect(list.topic == "Accounting" && list.tiers == [.always] && list.tags == [.weak])
+        #expect(list.drills == nil && list.teasers == nil && list.outside == nil && list.drillSet == nil && list.from == nil)
+
+        var sealed = QuestionView()
+        sealed.topic = "Valuation"
+        sealed.drillSet = .redo(topic: "Valuation")
+        sealed.from = "/questions?list=drills"
+        sealed.teasers = TeasersView(game: "group-it", day: "2026-10-16")
+        sealed.outside = true
+        let saved = Route.question(number: "VAL-2", list: sealed)
+        #expect(try JSONDecoder().decode(Route.self, from: JSONEncoder().encode(saved)) == saved)
+        // A saved place decodes whole, old or new.
+        let router = Router()
+        router.page = .questions
+        router.paths[.questions] = [saved]
+        router.questionView = sealed
+        let place = try #require(DeepLinks.Place(DeepLinks.Place(router).data))
+        #expect(place.paths[.questions] == [saved])
+        #expect(place.questionView == sealed)
     }
 
     @Test func coachLinks() async throws {
@@ -227,16 +368,32 @@ struct RoutesTests {
         router.questionView.q = "ebitda"
 
         let landed = router.openLink(DeepLinks.Location("/questions/ACC-1?list=yours"), in: catalog)
-        let yours = QuestionView()
+        var yours = QuestionView()
+        yours.tiers = [.always, .usually]
         #expect(landed.questionView == yours)
         #expect(router.page == .questions)
         #expect(router.paths[.questions] == [.question(number: "ACC-1", list: yours)])
         #expect(router.questionView == yours)
         #expect(router.paths[.coach] == [.mockHome])
 
+        // A sealed drill link opens the question and leaves the list behind it as it is.
+        let link = DrillLink(set: .depth(topic: "M&A"), number: "MA-3", from: DrillOrder.DRILLS_URL)
+        router.openLink(DeepLinks.Location(link.url), in: catalog)
+        guard case .question(let number, let list, true)? = router.paths[.questions]?.last else {
+            Issue.record("no sealed drill: \(String(describing: router.paths[.questions]))")
+            return
+        }
+        #expect(number == "MA-3" && list.drillSet == .depth(topic: "M&A") && list.from == DrillOrder.DRILLS_URL)
+        #expect(router.questionView == yours)
+        // Back to where it began is a link too.
+        router.paths[.questions] = []
+        router.openLink(DeepLinks.Location(DrillOrder.DRILLS_URL), in: catalog)
+        #expect(router.paths[.questions] == [])
+        #expect(QuestionBank.tab(of: router.questionView) == .drills)
+
         router.openLink(DeepLinks.Location("/paper-lbo"), in: catalog)
         #expect(router.paths[.questions] == [])
-        #expect(router.questionView == QuestionView(yours: false, paperLbo: true))
+        #expect(router.questionView == QuestionView(paperLbo: true))
 
         #expect(router.openLink(DeepLinks.Location("/progress?plan"), in: catalog).plan)
         #expect(router.page == .progress)

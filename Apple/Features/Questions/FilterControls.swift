@@ -10,10 +10,11 @@ import SwiftUI
 // iPhone and in a compact iPad window, a popover on iPad and the Mac. Both show `FilterList`, a
 // grouped list titled "Filters": each facet (Frequency, Difficulty, Score, or Status), Sort by,
 // then Clear all (destructive, disabled with nothing on). Options are
-// Button rows with the web's icon and a check; tapping the one that's on turns its facet off (the
-// caller's `onToggle`, QuestionBank's `toggledIn`), which a Picker can't do. Picking keeps it open.
-// `FilterButtons` is the same facets, then Starred, as button-style toggles for the question page's
-// Filters sheet. Either way one option per facet is on at a time.
+// Button rows with the web's icon and a check; tapping one adds it to its facet, tapping one that's
+// on takes it out (the caller's `onToggle`, QuestionBank's `toggleIn`), which a Picker can't do.
+// Every facet is multi-select: options within a facet add up, facets narrow together. Picking keeps
+// it open. `FilterButtons` is the same facets, then Starred, as button-style toggles for the
+// question page's Filters sheet.
 //
 // What moved vs the web, and why: the web's menu opens one facet's options at a time in a flyout
 // (or inline below 1100 px); here every group is shown at once, so each option is one tap and the
@@ -377,8 +378,8 @@ private struct FilterList: View {
 
 // MARK: - Filter buttons
 
-/// The question page's filters: every facet's options as button-style toggles, then Starred. The
-/// one on takes the brand fill; tapping it turns its facet off.
+/// The question page's filters: every facet's options as button-style toggles, then Starred. Those
+/// on take the brand fill; tapping one adds or removes it.
 struct FilterButtons: View {
     let facets: [FilterControls.Facet]
     let starred: Bool
@@ -471,18 +472,18 @@ private struct FilterControlsPreview: View {
         var chips: [FilterControls.FilterChip] = []
         for t in view.tiers {
             if let label = QuestionMeta.TIER_LABEL[t]?.label {
-                chips.append(FilterControls.FilterChip(key: "tier", label: label, remove: { view.tiers = [] }))
+                chips.append(FilterControls.FilterChip(key: "tier-\(t.rawValue)", label: label, remove: { view.tiers.removeAll { $0 == t } }))
             }
         }
         for d in view.difficulties {
             if let label = QuestionMeta.DIFFICULTIES.first(where: { $0.id == d })?.label {
-                chips.append(FilterControls.FilterChip(key: "difficulty", label: label, remove: { view.difficulties = [] }))
+                chips.append(FilterControls.FilterChip(key: d.rawValue, label: label, remove: { view.difficulties.removeAll { $0 == d } }))
             }
         }
         for b in view.scores {
             if let band = QuestionMeta.SCORE_BANDS.first(where: { $0.id == b }) {
                 let label = band.id == .none ? band.label : "Score \(band.label)"
-                chips.append(FilterControls.FilterChip(key: "score", label: label, remove: { view.scores = [] }))
+                chips.append(FilterControls.FilterChip(key: "score-\(b.rawValue)", label: label, remove: { view.scores.removeAll { $0 == b } }))
             }
         }
         if view.sort != .number, let label = QuestionMeta.SORTS.first(where: { $0.id == view.sort })?.label {
@@ -491,13 +492,9 @@ private struct FilterControlsPreview: View {
         return chips
     }
 
-    /// QuestionBank's `toggledIn`: the option alone, or nothing if it was already on.
+    /// QuestionBank's `toggleIn`: the option added, or taken out if it was already on.
     private func toggle(_ key: String, _ id: String) {
-        switch key {
-        case "tiers": view.tiers = view.tiers.map { $0.rawValue } == [id] ? [] : [QuestionMeta.ListTier(rawValue: id)].compactMap { $0 }
-        case "difficulties": view.difficulties = view.difficulties.map { $0.rawValue } == [id] ? [] : [Difficulty(rawValue: id)].compactMap { $0 }
-        default: view.scores = view.scores.map { $0.rawValue } == [id] ? [] : [QuestionMeta.ScoreBand(rawValue: id)].compactMap { $0 }
-        }
+        QuestionBank.toggling(key, id, in: &view)
     }
 
     var body: some View {

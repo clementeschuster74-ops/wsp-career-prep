@@ -20,10 +20,11 @@ struct QuestionDetailTests {
         struct Urls: Decodable {
             let go: String?
             let back: String
-            let topic: String
+            let finish: String?
+            let topic: String?
             let `switch`: String?
             let showAll: String?
-            let remove: [String?]
+            let remove: [String?]?
         }
 
         struct Case: Decodable {
@@ -33,14 +34,22 @@ struct QuestionDetailTests {
             let progress: WSPPrep.Progress.State
             let list: [String]
             let index: Int
-            let scope: String
-            let filters: [Filter]
+            let scope: String?
+            let filters: [Filter]?
             let controls: Bool
-            let topic: String
+            let topic: String?
             let showAll: Bool
+            let sealed: Sealed?
             let chapterOf: [String]
-            let listFor: [String: [String]]
+            let listFor: [String: [String]]?
             let urls: Urls
+        }
+
+        /// A sealed drill: its name, where Back goes named, and the frozen run.
+        struct Sealed: Decodable {
+            let name: String
+            let back: String
+            let run: [String]
         }
 
         let chapters: [String]
@@ -59,30 +68,53 @@ struct QuestionDetailTests {
         // Contents lists the topics in the web's CHAPTERS order.
         #expect(catalog.chapters.map(\.name) == golden.chapters)
         #expect(golden.cases.contains { $0.index < 0 } && golden.cases.contains { $0.index >= 0 })
+        #expect(golden.cases.contains { $0.sealed != nil })
         for c in golden.cases {
             let target = Routes.target(of: DeepLinks.Location(c.url), in: catalog)
-            guard case .question(let number, let view, _)? = target.path.last else {
+            guard case .question(let number, let view, let drill)? = target.path.last else {
                 Issue.record("\(c.name): \(c.url) opens no question")
                 continue
             }
-            let found = QuestionWalk(number: number, view: view, role: c.role, state: c.progress, catalog: catalog)
+            // A sealed drill's run is frozen once, when the page opens (`drill=1` starts it afresh).
+            if let set = view.drillSet, let from = view.from { Run.clear(Run.key(set, from: from)) }
+            let run = QuestionWalk.sealedRun(view, number: number, fresh: drill, role: c.role, state: c.progress, catalog: catalog)
+            let found = QuestionWalk(number: number, view: view, role: c.role, state: c.progress, catalog: catalog, run: run)
             let walk = try #require(found, "\(c.name)")
             #expect(walk.list.map(\.number) == c.list, "\(c.name)")
             #expect((walk.index ?? -1) == c.index, "\(c.name)")
+            #expect(walk.list.map(walk.chapterOf) == c.chapterOf, "\(c.name)")
+            let open = walk.open.number
+
+            if let web = c.sealed {
+                // A sealed drill: its name and run, Back and Finish to where it began, no filters.
+                let sealed = try #require(walk.sealed, "\(c.name): sealed")
+                #expect(sealed.name == web.name, "\(c.name): name")
+                #expect(sealed.back == web.back, "\(c.name): back")
+                #expect(sealed.run.numbers == web.run, "\(c.name): run")
+                #expect(sealed.from == c.urls.back, "\(c.name): back address")
+                #expect(sealed.from == c.urls.finish, "\(c.name): finish address")
+                #expect(!walk.controls && !walk.showAll && walk.filters.isEmpty, "\(c.name): no filters")
+                #expect(c.scope == nil && c.filters == nil && c.topic == nil, "\(c.name): no browsing line")
+                // Next stays in the drill: the same address with the next question.
+                if let go = c.urls.go, let index = walk.index {
+                    let next = walk.list[index + 1 < walk.list.count ? index + 1 : index]
+                    #expect(Routes.questionsUrl(walk.place(for: next), number: next.number) == go, "\(c.name): next")
+                }
+                continue
+            }
+            #expect(walk.sealed == nil, "\(c.name): not sealed")
             #expect(walk.scope == c.scope, "\(c.name)")
-            #expect(walk.filters.map(\.key) == c.filters.map(\.key), "\(c.name)")
-            #expect(walk.filters.map(\.label) == c.filters.map(\.label), "\(c.name)")
-            #expect(c.filters.allSatisfy { $0.removable }, "\(c.name)")
+            #expect(walk.filters.map(\.key) == c.filters?.map(\.key), "\(c.name)")
+            #expect(walk.filters.map(\.label) == c.filters?.map(\.label), "\(c.name)")
+            #expect(c.filters?.allSatisfy { $0.removable } == true, "\(c.name)")
             #expect(walk.controls == c.controls, "\(c.name)")
             #expect(walk.topic == c.topic, "\(c.name)")
             #expect(walk.showAll == c.showAll, "\(c.name)")
-            #expect(walk.list.map(walk.chapterOf) == c.chapterOf, "\(c.name)")
-            for (topic, numbers) in c.listFor {
+            for (topic, numbers) in c.listFor ?? [:] {
                 #expect(walk.listFor(topic).map(\.number) == numbers, "\(c.name): \(topic)")
             }
 
             // Each way out lands where the web's does.
-            let open = walk.open.number
             if let go = c.urls.go, let index = walk.index {
                 let next = walk.list[index + 1 < walk.list.count ? index + 1 : index]
                 #expect(Routes.questionsUrl(walk.place(for: next), number: next.number) == go, "\(c.name): next")
@@ -95,11 +127,49 @@ struct QuestionDetailTests {
                 #expect(c.urls.`switch` == nil, "\(c.name): switch")
             }
             #expect((walk.showAll ? Routes.questionsUrl(walk.showAllView, number: open) : nil) == c.urls.showAll, "\(c.name): show all")
-            #expect(walk.filters.count == c.urls.remove.count, "\(c.name): removes")
-            for (filter, url) in zip(walk.filters, c.urls.remove) {
+            let removes = c.urls.remove ?? []
+            #expect(walk.filters.count == removes.count, "\(c.name): removes")
+            for (filter, url) in zip(walk.filters, removes) {
                 #expect(Routes.questionsUrl(walk.removing(filter.chip), number: open) == url, "\(c.name): remove \(filter.label)")
             }
         }
+    }
+
+    /// The Finish dialog's numbers (runSummary): drilled since the run started, came up a band, and
+    /// at Nailed It now. The first of a Redo Shaky run, drilled again, stays in its run.
+    @MainActor @Test func finishSumsUpTheRun() async throws {
+        let catalog = try await ContentStore.shared.content()
+        let role = Curriculum.ROLES[0]
+        let store = ProgressStore(fileURL: nil)
+        let core = DrillOrder.setQuestions(role, "Accounting", .always, in: catalog)
+        let (a, b) = (core[0], core[1])
+        func drill(_ x: Question, _ verdict: Drill.Verdict, _ points: [Drill.PointResult]) {
+            store.recordDrill(x.id, .init(verdict: verdict, points: points))
+        }
+        drill(a, .needsWork, [.missed, .partial, .missed])
+        drill(b, .needsWork, [.missed, .partial, .missed])
+        let set = DrillSet.redo(topic: "Accounting")
+        let from = "/home"
+        // The run starts after those drills (times are milliseconds).
+        try await Task.sleep(for: .milliseconds(20))
+        Run.clear(Run.key(set, from: from))
+        let view = Routes.readQuestionView(DeepLinks.Location(DrillOrder.redoUrl("Accounting", a.number, from: from)))
+        let run = try #require(QuestionWalk.sealedRun(view, number: a.number, fresh: true, role: role, state: store.state, catalog: catalog))
+        #expect(run.numbers == [a.number, b.number])
+        // Drilling the first again, to Nailed It, takes it out of Redo Shaky but not out of the run.
+        try await Task.sleep(for: .milliseconds(20))
+        drill(a, .ready, Array(repeating: .hit, count: 4))
+        let again = try #require(QuestionWalk.sealedRun(view, number: b.number, fresh: false, role: role, state: store.state, catalog: catalog))
+        #expect(again.numbers == [a.number, b.number])
+        let summary = Run.summary(again, store.state.drills, in: catalog)
+        #expect(summary == Run.Summary(total: 2, drilled: 1, up: 1, nailed: 1))
+        let sheet = FinishSheet(
+            sealed: QuestionWalk.Sealed(name: "Redo Shaky Accounting", back: "Home", from: from, set: set, run: again),
+            summary: summary, onFinish: {})
+        #expect(sheet.rows.map(\.label) == ["Drilled", "Came up a band", "Nailed It"])
+        #expect(sheet.rows.map(\.value) == ["1 of 2", "1", "1"])
+        Run.clear(Run.key(set, from: from))
+        #expect(Run.get(Run.key(set, from: from)) == nil)
     }
 
     @Test func aStudyCardStepsThroughItsList() async throws {
@@ -108,7 +178,7 @@ struct QuestionDetailTests {
         let a = try #require(catalog.question(number: "ACC-5"))
         let b = try #require(catalog.question(number: "ACC-6"))
         let set = try store.saveSet(name: "Two", items: [a.id, b.id])
-        var view = QuestionView(yours: false)
+        var view = QuestionView()
         view.set = set.id
         let found = QuestionWalk(number: "ACC-5", view: view, role: catalog.roles[0], state: store.state, catalog: catalog)
         let walk = try #require(found)
@@ -152,8 +222,8 @@ struct QuestionDetailTests {
     }
 
     @Test func theMoreMenuOffersNoteSetThenReport() {
-        #expect(QuestionMoreAction.actions(own: false).map { $0.label(hasNote: false) } == ["Leave a note", "Add to set…", "Report a problem"])
-        #expect(QuestionMoreAction.actions(own: true).map { $0.label(hasNote: false) } == ["Leave a note", "Add to set…", "Edit question", "Delete question"])
+        #expect(QuestionMoreAction.actions(own: false).map { $0.label(hasNote: false) } == ["Add note", "Add to set…", "Report a problem"])
+        #expect(QuestionMoreAction.actions(own: true).map { $0.label(hasNote: false) } == ["Add note", "Add to set…", "Edit question", "Delete question"])
     }
 
     @Test func aNoteIsSavedThenShownAndTheMenuOffersToEditIt() {
@@ -161,7 +231,7 @@ struct QuestionDetailTests {
         store.setNote("acc-x-1", "Use EBITDA margin")
         #expect(store.noteOf("acc-x-1") == "Use EBITDA margin")
         let hasNote = !(store.noteOf("acc-x-1") ?? "").isEmpty
-        #expect(QuestionMoreAction.actions(own: false).first?.label(hasNote: hasNote) == "Edit your note")
+        #expect(QuestionMoreAction.actions(own: false).first?.label(hasNote: hasNote) == "Edit note")
         // Saving it blank removes it.
         store.setNote("acc-x-1", "   ")
         #expect(store.noteOf("acc-x-1") == nil)

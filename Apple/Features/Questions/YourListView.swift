@@ -29,7 +29,7 @@ struct YourListView<Header: View>: View {
     let header: Header
 
     init(
-        label: String = "Your list",
+        label: String = "Questions",
         role: String,
         questions: [Question],
         quickId: String?,
@@ -99,7 +99,7 @@ struct YourListView<Header: View>: View {
 
 extension YourListView where Header == EmptyView {
     init(
-        label: String = "Your list",
+        label: String = "Questions",
         role: String,
         questions: [Question],
         quickId: String?,
@@ -136,7 +136,7 @@ private struct ListColumn: ViewModifier {
     }
 }
 
-#Preview("Your list") {
+#Preview("A list of questions") {
     @Previewable @State var quickId: String? = nil
     let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
     let role = Curriculum.ROLES[0]
