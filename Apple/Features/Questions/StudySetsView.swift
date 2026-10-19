@@ -505,8 +505,8 @@ enum StudySetAI {
         var description: String
         var count: Int
         var shape: Shape
-        /// The catalog the generator checks requests against, as Report a problem sends.
-        var catalogVersion = ReportProblem.catalogVersion
+        /// The catalog the generator checks requests against, read from the gateway at runtime.
+        var catalogVersion: String
     }
 
     enum Outcome: Equatable, Sendable {
@@ -597,15 +597,18 @@ final class AISetModel {
     private let transport: APIClient.Transport
     private let baseURL: @Sendable () -> URL?
     private let ownerKey: @Sendable (URL) -> String?
+    private let catalogVersion: @Sendable () async -> String?
 
     init(
         transport: @escaping APIClient.Transport = APIClient.live,
         baseURL: @escaping @Sendable () -> URL? = { GatewaySettings.baseURL },
-        ownerKey: @escaping @Sendable (URL) -> String? = { OwnerKey.read(for: $0) }
+        ownerKey: @escaping @Sendable (URL) -> String? = { OwnerKey.read(for: $0) },
+        catalogVersion: @escaping @Sendable () async -> String? = { await CatalogVersion.shared.current() }
     ) {
         self.transport = transport
         self.baseURL = baseURL
         self.ownerKey = ownerKey
+        self.catalogVersion = catalogVersion
     }
 
     /// Asks the Coach, unless a request is under way or there's nothing to ask; saves the set it
@@ -621,17 +624,26 @@ final class AISetModel {
         guard !busy, !text.isEmpty else { return nil }
         busy = true
         error = ""
-        let body = StudySetAI.Request(
-            requestId: UUID().uuidString.lowercased(),
-            description: text,
-            count: count,
-            shape: .init(kind: mix.rawValue)
-        )
+        let (count, kind) = (self.count, mix.rawValue)
         let base = baseURL()
         let ownerKey = self.ownerKey
         let transport = self.transport
+        let catalogVersion = self.catalogVersion
         let task = Task { @MainActor [weak self] in
-            let outcome = await StudySetAI.generate(body, baseURL: base, ownerKey: ownerKey, transport: transport, in: catalog)
+            // Without the gateway's catalog version the request can't be checked: the Coach is unreachable.
+            let outcome: StudySetAI.Outcome?
+            if let version = await catalogVersion() {
+                let body = StudySetAI.Request(
+                    requestId: UUID().uuidString.lowercased(),
+                    description: text,
+                    count: count,
+                    shape: .init(kind: kind),
+                    catalogVersion: version
+                )
+                outcome = await StudySetAI.generate(body, baseURL: base, ownerKey: ownerKey, transport: transport, in: catalog)
+            } else {
+                outcome = Task.isCancelled ? nil : .failed(StudySetAI.UNREACHABLE)
+            }
             guard let self, !Task.isCancelled, let outcome else { return }
             switch outcome {
             case .made(let name, let items):

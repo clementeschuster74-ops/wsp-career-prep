@@ -659,7 +659,7 @@ Plan §8 item 6 is decided (2026-10-16, clemente: "connect resume builder and bu
 | X-31 | Composer while voice on (Mute aria-pressed, End voice, same slots) | src/components/shared/AIComposer.tsx:264-326 | Same | Same | 2 | built |
 | X-32 | Pause to send after 3.5s silence (study and setup) | src/components/shared/AIComposer.tsx:106-110,197-204 | Same | Same | 4 | built |
 | X-33 | Browser voice loop (reply read, mic reopens, mute, late reply blocked) | src/components/shared/AIComposer.tsx:521-627 | Speech loop controller | Same | 4 | built |
-| X-34 | Spoken replies: ElevenLabs via /api/voice, else system voice; 2.5s watchdog; newer line cuts | src/lib/speech.ts:123-259 | `/api/voice` audio or AVSpeechSynthesizer | Same | 2 | planned |
+| X-34 | Spoken replies: OpenAI voice via /api/voice (gpt-4o-mini-tts), else system voice; 2.5s watchdog; newer line cuts | src/lib/speech.ts:123-259 | `/api/voice` audio or AVSpeechSynthesizer | Same | 2 | planned |
 | X-35 | + menu (rows rise; arrows wrap; dimmed when busy; hidden without actions) | src/components/shared/AIComposer.tsx:397-501 | Composer `Menu` | Same | 2 | built |
 | X-36 | Attach question action | src/components/shared/AIComposer.tsx:35-42,224 | + menu row | Same | 4 | built |
 | X-37 | Add files action (chips with Remove; refusals in status line) | src/components/shared/AIComposer.tsx:44-104 | + menu row, `.fileImporter` | Same | 4 | built |
@@ -729,7 +729,7 @@ Pending approvals on web (`docs/CURRENT_STATE.md:589-603`) and open decisions. L
 | OD-03 | Open decision: Progress trend | PRODUCT.md:85-86 | P-50 follows web | Same | — | not in scope |
 | OD-04 | Open decision: resume-based mock questions | PRODUCT.md:85-86 | Depends on §8 item 6 | Same | — | not in scope |
 | OD-05 | Open decision: past drill attempts per question | PRODUCT.md:85-86 | Data kept (last 6, SD-29) | Same | — | not in scope |
-| OD-06 | Open decision: keep or remove Gemini and ElevenLabs (ADR-0001) | docs/adr/0001-gemini-and-elevenlabs.md:1-30 | X-34 falls back to system voice either way | Same | — | not in scope |
+| OD-06 | Open decision: keep or remove Gemini (ADR-0001; the voice is OpenAI's now) | docs/adr/0001-gemini-and-elevenlabs.md:1-30 | X-34 falls back to system voice either way | Same | — | not in scope |
 | OD-07 | Open decision: remaining one-version merge waves | docs/unified-version-plan.md | Feature map updated when waves land | Same | — | not in scope |
 
 ## Device fit
