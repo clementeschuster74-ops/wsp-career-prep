@@ -101,6 +101,10 @@ struct QuestionDetailView: View {
     @State private var took = false
     @State private var left = false
     @State private var listOnEntry: QuestionView?
+    /// A sealed drill's run, frozen when the drill starts (`makeWalk`).
+    @State private var runs = RunCache()
+    /// A sealed drill's Finish summary is showing.
+    @State private var finishing = false
 
     /// The drill is open, starting this way (the student's choice; the panel's model keeps its own).
     @State private var drillMode: DrillMode?
@@ -157,7 +161,7 @@ struct QuestionDetailView: View {
 
     var body: some View {
         Group {
-            if let walk = QuestionWalk(number: current, view: view, role: roles.role, state: progress.state, catalog: content) {
+            if let walk = makeWalk(current) {
                 page(walk)
             } else {
                 // Not a question (or one just deleted): the list shows, as on the web.
@@ -184,24 +188,37 @@ struct QuestionDetailView: View {
         }
     }
 
+    /// The walk for a question: a sealed drill's run is frozen once (QuestionBank.tsx:427-450), when
+    /// the drill opens (`drill=1` starts it afresh), and kept while the page steps through it.
+    private func makeWalk(_ number: String) -> QuestionWalk? {
+        QuestionWalk(
+            number: number, view: view, role: roles.role, state: progress.state, catalog: content,
+            run: runs.run(for: view, number: number, fresh: drill) {
+                QuestionWalk.sealedRun(view, number: number, fresh: $0, role: roles.role, state: progress.state, catalog: content)
+            }
+        )
+    }
+
     // MARK: - The page
 
     @ViewBuilder private func page(_ walk: QuestionWalk) -> some View {
         let x = walk.open
+        // A sealed drill's header: "{set name} · {i of n}" (QuestionDetail.tsx:311-318).
+        let heading = walk.sealed.map { "\($0.name) · \(walk.position)" }
         HStack(alignment: .top, spacing: 0) {
             Group {
                 if regular {
                     // The bar names the question (the web's aria-current crumb); the Mac adds its topic.
                     main(walk)
-                        .navigationTitle(Text(verbatim: x.number))
+                        .navigationTitle(Text(verbatim: heading ?? x.number))
                         #if os(macOS)
                         .navigationSubtitle(Text(verbatim: walk.chapterOf(x)))
                         #endif
                 } else {
                     // iPhone: the bar says where the deck is, with the list under it (the prototype).
                     deck(walk)
-                        .navigationTitle(Text(verbatim: walk.position))
-                        .navigationSubtitle(Text(verbatim: walk.setName))
+                        .navigationTitle(Text(verbatim: heading ?? walk.position))
+                        .modifier(SetSubtitle(text: walk.sealed == nil ? walk.setName : nil))
                         // A way to step without swiping (Switch Control, motor access): the title's
                         // system menu.
                         .toolbarTitleMenu { titleMenu(walk) }
@@ -230,13 +247,35 @@ struct QuestionDetailView: View {
         }
         .onChange(of: DrillSlot.Key(question: x.id, open: drillMode != nil), initial: true) { syncDrill(x) }
         .toolbar {
-            ScreenControls {
-                if regular {
-                    filtersButton(walk)
-                    contentsButton(walk)
-                } else {
-                    listMenu(walk)
+            if let sealed = walk.sealed {
+                // A sealed drill has no list to filter or browse: Back to where it was opened, and,
+                // on the last question, Finish (iPad has it in the card's foot too).
+                ToolbarItem(placement: .navigation) { sealedBack(sealed) }
+                if !regular && walk.neighbor(1) == nil {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button("Finish") { finishing = true }
+                            .buttonStyle(.borderedProminent)
+                            .tint(.brand)
+                    }
                 }
+            } else {
+                ScreenControls {
+                    if regular {
+                        filtersButton(walk)
+                        contentsButton(walk)
+                    } else {
+                        listMenu(walk)
+                    }
+                }
+            }
+        }
+        .navigationBarBackButtonHidden(walk.sealed != nil)
+        .sheet(isPresented: Binding(get: { finishing && walk.sealed != nil }, set: { finishing = $0 })) {
+            if let sealed = walk.sealed {
+                FinishSheet(
+                    sealed: sealed,
+                    summary: Run.summary(sealed.run, progress.state.drills, in: content)
+                ) { leaveSealed(sealed, finished: true) }
             }
         }
         #if os(iOS)
@@ -289,6 +328,7 @@ struct QuestionDetailView: View {
                 onCoach: { openDrill() },
                 onTopic: { leave(to: walk.topicView, back: false) },
                 onStep: { go(walk, to: $0) },
+                onFinish: walk.sealed != nil && walk.neighbor(1) == nil ? { finishing = true } : nil,
                 onDialog: { dialog = $0 },
                 onDelete: { askDelete(walk) },
                 onPullUp: { flickStar(walk.open) },
@@ -349,10 +389,7 @@ struct QuestionDetailView: View {
         return ZStack {
             // Built only while a card moves (a drag, a fling, the first-run nudge), so at rest
             // nothing under the open card is in the tree for VoiceOver or a search to find.
-            if dx != 0 || flying, let toward, let under = QuestionWalk(
-                number: toward.number, view: view, role: roles.role,
-                state: progress.state, catalog: content
-            ) {
+            if dx != 0 || flying, let toward, let under = makeWalk(toward.number) {
                 NeighborPage(walk: under)
                     .scaleEffect(0.94 + 0.06 * lift)
                     .offset(y: 14 * (1 - lift))
@@ -636,8 +673,27 @@ struct QuestionDetailView: View {
     private func departed() {
         guard !left, !fromList, router.questionView == listOnEntry else { return }
         let shown = (router.paths[.questions] ?? []).contains { if case .question = $0 { true } else { false } }
-        guard !shown, let walk = QuestionWalk(number: current, view: view, role: roles.role, state: progress.state, catalog: content) else { return }
+        guard !shown, let walk = makeWalk(current), walk.sealed == nil else { return }
         router.questionView = walk.backView
+    }
+
+    /// A sealed drill's Back: "‹ Drills" (the web's `Back to {place}`), where the drill was opened.
+    private func sealedBack(_ sealed: QuestionWalk.Sealed) -> some View {
+        Button { leaveSealed(sealed, finished: false) } label: {
+            Label { Text(verbatim: sealed.back) } icon: { Image(icon: "lucide.chevron-left") }
+        }
+        .accessibilityLabel(Text(verbatim: "Back to \(sealed.back)"))
+    }
+
+    /// Back and Finish return to where the drill was opened (`navigate(view.from)`); Finish also
+    /// forgets the run, so the set starts afresh next time.
+    private func leaveSealed(_ sealed: QuestionWalk.Sealed, finished: Bool) {
+        guard !left else { return }
+        left = true
+        finishing = false
+        if finished { Run.clear(Run.key(sealed.set, from: sealed.from)) }
+        if case .question? = router.paths[.questions]?.last { router.paths[.questions]?.removeLast() }
+        router.openLink(DeepLinks.Location(sealed.from), in: content)
     }
 
     /// Back to the list showing `target`. Going back (`back`) from a question opened from the list
@@ -778,10 +834,10 @@ enum DrillSlot: Equatable {
 // MARK: - The walk
 
 /// Which list the question page steps through and everything said about it (QuestionBank.tsx
-/// 441-518, Apple/docs/questions-spec.md §6.1): a set in its order when the question is in it, My
-/// questions, Your list as filtered and sorted, or the topic as All questions lists it. The open
-/// question always stays in its own walk, even when it no longer matches the filters. Pure, so the
-/// parity test pins it to the web (Apple/scripts/goldens/question-walk.goldens.tsx).
+/// 427-518, Apple/docs/questions-spec.md §6.1): a sealed drill's frozen run when the question is in
+/// it, a set in its order when the question is in it, My questions, or the topic as All questions
+/// lists it. The open question always stays in its own walk, even when it no longer matches the
+/// filters. Pure, so the parity test pins it to the web (Apple/scripts/goldens/question-walk.goldens.tsx).
 struct QuestionWalk {
     static let MINE = "My questions"
 
@@ -813,11 +869,37 @@ struct QuestionWalk {
     let index: Int?
     let fromSet: Bool
     let fromMine: Bool
-    let fromYours: Bool
+    /// A sealed drill: the question is limited to its set (`list`, in the order the run froze),
+    /// with Back to where it was opened and a Finish after the last question.
+    let sealed: Sealed?
     let chapter: String
-    let listTopic: String?
-    /// The Browsing line's scope: "Set: …", "My questions", "Your list: …", "Your list" or the topic.
+    /// The Browsing line's scope: "Set: …", "My questions", the topic, or a sealed drill's name.
     let scope: String
+
+    /// What a sealed drill shows and returns to (QuestionDetail.tsx `Sealed`).
+    struct Sealed: Hashable, Sendable {
+        /// "Core Accounting", "Redo Shaky Valuation", "Starred Questions".
+        let name: String
+        /// Where Back and Finish return to, as `placeLabel` names it ("Drills", "Home").
+        let back: String
+        /// The app path they return to (validated, starts with "/").
+        let from: String
+        let set: DrillSet
+        let run: Run
+    }
+
+    /// A sealed drill's run for this address (QuestionBank.tsx:427-450): the one the drill is in if
+    /// it holds the question and the drill isn't being started afresh (`drill=1`), else a new one
+    /// from the set as it is now. nil for an address that isn't a sealed drill.
+    static func sealedRun(
+        _ view: QuestionView, number: String, fresh: Bool, role: String, state: Progress.State, catalog: Catalog
+    ) -> Run? {
+        guard let set = view.drillSet, let from = view.from else { return nil }
+        let key = Run.key(set, from: from)
+        if !fresh, let saved = Run.get(key), saved.numbers.contains(number) { return saved }
+        let xs = DrillOrder.drillSetQuestions(role, set, state.drills, starred: state.starred, mine: state.mine, in: catalog)
+        return Run.runFor(key, xs, state.drills, number: number, fresh: fresh)
+    }
     /// The filters behind the walk, in the web's order; none for a set or My questions.
     let filters: [Filter]
     /// Whether the Filters panel offers the filter buttons (not for a set or My questions).
@@ -827,37 +909,43 @@ struct QuestionWalk {
     private let own: [Question]
     private let query: String
 
-    init?(number: String, view: QuestionView, role: String, state: Progress.State, catalog: Catalog) {
+    init?(number: String, view: QuestionView, role: String, state: Progress.State, catalog: Catalog, run: Run? = nil) {
         let own = Progress.ownQuestions(state.mine)
         let lower = number.lowercased()
         guard let open = catalog.question(number: number) ?? own.first(where: { $0.number.lowercased() == lower }) else { return nil }
         let topicOf = { (x: Question) in Self.topicOf(x, state, catalog) }
+        var sealedList: [Question]?
         let q = Utils.normalize(Utils.trim(view.q))
         let matches = { (x: Question) in Self.passes(x, view, q, role, state, catalog) }
         let order = { (xs: [Question]) in
             QuestionOrder.orderQuestions(xs, view.sort, role, state.drills, topicOf, in: catalog)
         }
 
+        // A sealed drill is just its frozen set, whatever filters the address carries; a question
+        // that has left the set falls through to the topic walk.
+        var sealed: Sealed?
+        if let set = view.drillSet, let from = view.from, let run {
+            let xs = run.numbers.compactMap { n in catalog.question(number: n) ?? own.first { $0.number == n } }
+            if xs.contains(where: { $0.id == open.id }) {
+                sealed = Sealed(name: QuestionBank.sealedName(set, in: catalog), back: DrillOrder.placeLabel(from), from: from, set: set, run: run)
+                sealedList = xs
+            }
+        }
+
         // My questions steps through them all; an own question without a topic is only there.
         let mineView = Progress.isOwn(open) && (view.mine || topicOf(open) == nil)
-        let yours = !mineView && view.yours
         let urlTopic = Self.urlTopic(view)
         let chapter = urlTopic ?? topicOf(open) ?? "Accounting"
-        let fullList = Relevance.yourList(role, in: catalog)
-        let listTopic: String? = !yours ? nil : view.topic == "all" ? nil : (urlTopic ?? fullList.first?.topic)
 
         let set = view.set.flatMap { $0.isEmpty ? nil : state.sets[$0] }
         let inSet = set.map { s in s.items.compactMap { id in catalog.question(id: id) ?? own.first { $0.id == id } } } ?? []
-        let fromSet = inSet.contains { $0.id == open.id }
-        let keep = { (x: Question) in x.id == open.id || matches(x) }
-        let yourWalk = order(fullList.filter { listTopic == nil || $0.topic == listTopic }
-            .flatMap { Relevance.listQuestions($0).filter(keep) })
-        let fromYours = yours && yourWalk.contains { $0.id == open.id }
-        let fromMine = !fromSet && mineView
-        let list = fromSet ? inSet
+        let fromSet = sealed == nil && inSet.contains { $0.id == open.id }
+        // What's never asked for the role is hidden unless shown (outside=1), here as on the list.
+        let keep = { (x: Question) in x.id == open.id || (matches(x) && QuestionBank.visible(x, view, role, in: catalog)) }
+        let fromMine = sealed == nil && !fromSet && mineView
+        let list = sealedList ?? (fromSet ? inSet
             : fromMine ? own
-            : fromYours ? yourWalk
-            : order(Self.topicQuestions(chapter, role, own, state, catalog).filter(keep))
+            : order(Self.topicQuestions(chapter, role, own, state, catalog).filter(keep)))
 
         self.catalog = catalog
         self.role = role
@@ -870,17 +958,18 @@ struct QuestionWalk {
         self.index = list.firstIndex { $0.id == open.id }
         self.fromSet = fromSet
         self.fromMine = fromMine
-        self.fromYours = fromYours
+        self.sealed = sealed
         self.chapter = chapter
-        self.listTopic = listTopic
-        if let set, fromSet {
+        if let sealed {
+            scope = sealed.name
+        } else if let set, fromSet {
             scope = "Set: \(set.name)"
         } else if fromMine {
             scope = Self.MINE
         } else {
-            scope = yours ? listTopic.map { "Your list: \($0)" } ?? "Your list" : chapter
+            scope = chapter
         }
-        let plain = !fromSet && !fromMine
+        let plain = sealed == nil && !fromSet && !fromMine
         filters = plain ? Self.filters(view, q, catalog) : []
         controls = plain
         let narrowed = !q.isEmpty || !view.tiers.isEmpty || !view.difficulties.isEmpty || !view.scores.isEmpty
@@ -915,23 +1004,20 @@ struct QuestionWalk {
     /// Another topic's questions under the same filters, for Contents (tier-then-number order).
     func listFor(_ topic: String) -> [Question] {
         Self.topicQuestions(topic, role, own, state, catalog)
-            .filter { Self.passes($0, view, query, role, state, catalog) }
+            .filter { Self.passes($0, view, query, role, state, catalog) && QuestionBank.visible($0, view, role, in: catalog) }
     }
 
     /// The list view showing `x` in this walk, with `patch` applied (the web's `go`).
     func place(for x: Question, _ patch: (inout QuestionView) -> Void = { _ in }) -> QuestionView {
         var v = view
-        if fromSet {
+        if sealed != nil {
+            // The drill stays on its set: nothing about the address changes with the question.
+        } else if fromSet {
             v.set = view.set
         } else if fromMine {
             v.mine = true
             v.set = nil
-        } else if fromYours {
-            v.yours = true
-            v.topic = listTopic ?? "all"
-            v.set = nil
         } else {
-            v.yours = false
             v.topic = chapter
             v.set = nil
         }
@@ -943,7 +1029,6 @@ struct QuestionWalk {
     func switchView(_ topic: String, _ x: Question) -> QuestionView {
         place(for: x) {
             $0.topic = topic
-            $0.yours = false
             $0.mine = false
             $0.set = nil
         }
@@ -981,9 +1066,9 @@ struct QuestionWalk {
 
     /// The list Back returns to (the web's `onBack` without the list's history mark).
     var backView: QuestionView {
-        if fromMine { return QuestionView(yours: false, mine: true) }
+        if fromMine { return QuestionView(mine: true) }
         var v = view
-        if !fromSet { v.topic = fromYours ? listTopic ?? "all" : chapter }
+        if !fromSet { v.topic = chapter }
         v.set = fromSet ? view.set : nil
         return v
     }
@@ -991,7 +1076,7 @@ struct QuestionWalk {
     /// The breadcrumb's topic: All questions for it with nothing narrowed, or My questions for an
     /// own question without one.
     var topicView: QuestionView {
-        Self.topicOf(open, state, catalog).map { QuestionView(yours: false, topic: $0) } ?? QuestionView(yours: false, mine: true)
+        Self.topicOf(open, state, catalog).map { QuestionView(topic: $0) } ?? QuestionView(mine: true)
     }
 
     // MARK: Rules
@@ -1050,21 +1135,10 @@ struct QuestionWalk {
         return out
     }
 
-    /// The Filters panel's buttons: one option per facet (picking the one on turns it off); tags
-    /// add up.
+    /// The Filters panel's buttons: every facet is multi-select, so options add up (picking the one
+    /// on turns it off).
     static func toggle(_ key: String, _ id: String, in v: inout QuestionView) {
-        func toggled<T: RawRepresentable & Equatable>(_ list: [T]) -> [T] where T.RawValue == String {
-            list.contains { $0.rawValue == id } ? [] : T(rawValue: id).map { [$0] } ?? list
-        }
-        switch key {
-        case "tiers": v.tiers = toggled(v.tiers)
-        case "difficulties": v.difficulties = toggled(v.difficulties)
-        case "scores": v.scores = toggled(v.scores)
-        case "tags":
-            guard let tag = QuestionMeta.Tag(rawValue: id) else { return }
-            if v.tags.contains(tag) { v.tags.removeAll { $0 == tag } } else { v.tags.append(tag) }
-        default: break
-        }
+        QuestionBank.toggling(key, id, in: &v)
     }
 }
 
@@ -1148,7 +1222,7 @@ private struct NeighborPage: View {
                 walk: walk, revealed: false, open: AnswerOpen(), waysOpen: false, drilling: false,
                 titleOpacity: 1, titleFocused: $titleFocused, focus: $focus,
                 onReveal: { _ in }, onPart: { _ in }, onWays: {}, onCoach: {}, onTopic: {},
-                onStep: { _ in }, onDialog: { _ in }, onDelete: {}, onPullUp: {}, deckNote: nil
+                onStep: { _ in }, onFinish: nil, onDialog: { _ in }, onDelete: {}, onPullUp: {}, deckNote: nil
             )
         }
         .allowsHitTesting(false)
@@ -1362,6 +1436,8 @@ private struct QuestionCard: View {
     let onCoach: () -> Void
     let onTopic: () -> Void
     let onStep: (Question) -> Void
+    /// The last question of a sealed drill: Finish takes the place of Next.
+    let onFinish: (() -> Void)?
     let onDialog: (QuestionDetailView.Dialog) -> Void
     let onDelete: () -> Void
     /// iPhone: pulled up past the card's end, which stars or unstars the question.
@@ -1407,7 +1483,7 @@ private struct QuestionCard: View {
                 }
             if regular {
                 actions.padding(.top, 12)
-                StepsRow(walk: walk, revealed: revealed, onStep: onStep)
+                StepsRow(walk: walk, revealed: revealed, onStep: onStep, onFinish: onFinish)
                     .padding(.top, 16)
             } else {
                 revealRow
@@ -2171,6 +2247,7 @@ private struct StepsRow: View {
     let walk: QuestionWalk
     let revealed: Bool
     let onStep: (Question) -> Void
+    let onFinish: (() -> Void)?
 
     var body: some View {
         let next = walk.neighbor(1)
@@ -2180,9 +2257,19 @@ private struct StepsRow: View {
                 .studyPill(prominent: false, outlined: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             StepsPosition(position: walk.position)
-            StepButton(kind: .next, target: next, primary: primary, onStep: onStep)
-                .studyPill(prominent: primary, outlined: true)
-                .frame(maxWidth: .infinity, alignment: .trailing)
+            Group {
+                if let onFinish {
+                    // A sealed drill ends here: Finish shows how it went and returns to where it began.
+                    Button(action: onFinish) {
+                        Text(verbatim: "Finish").font(.inter(.semibold, size: 14, relativeTo: .subheadline))
+                    }
+                    .studyPill(prominent: true, outlined: true)
+                } else {
+                    StepButton(kind: .next, target: next, primary: primary, onStep: onStep)
+                        .studyPill(prominent: primary, outlined: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .trailing)
         }
         .padding(.top, 16)
         .overlay(alignment: .top) { Rectangle().fill(.cardBorder).frame(height: 1) }
@@ -2836,4 +2923,101 @@ enum QuestionMoreAction: Hashable, Sendable {
     .environment(DraftStore(defaults: nil))
     .environment(router)
     .environment(CoachBridge(router: router, chats: ChatStore(fileURL: nil)))
+}
+
+// MARK: - A sealed drill's run
+
+/// Keeps the run a sealed drill froze for this page, so answering a question (which can move it
+/// out of Redo Shaky, say) never rebuilds the set under the student. The web memoizes it on the
+/// address and the open question (QuestionBank.tsx:431-450); `fresh` (`drill=1`) applies to the
+/// first one only, as a step is a plain address without it.
+@MainActor final class RunCache {
+    private var key: String?
+    private var made: [String: Run?] = [:]
+    private var first = true
+
+    func run(for view: QuestionView, number: String, fresh: Bool, make: (Bool) -> Run?) -> Run? {
+        guard let set = view.drillSet, let from = view.from else { return nil }
+        let key = Run.key(set, from: from)
+        if self.key != key {
+            self.key = key
+            made = [:]
+        }
+        if let cached = made[number] { return cached }
+        let run = make(fresh && first)
+        first = false
+        made[number] = .some(run)
+        return run
+    }
+}
+
+/// The bar's subtitle, where there is one (a sealed drill's name is in its title instead).
+private struct SetSubtitle: ViewModifier {
+    let text: String?
+
+    func body(content: Content) -> some View {
+        if let text { content.navigationSubtitle(Text(verbatim: text)) } else { content }
+    }
+}
+
+// MARK: - A sealed drill's Finish
+
+/// What a sealed drill came to when its last question is done (QuestionDetail.tsx:712-745): how many
+/// were drilled, how many came up a band, how many sit at Nailed It. The button returns to where
+/// the drill began.
+struct FinishSheet: View {
+    let sealed: QuestionWalk.Sealed
+    let summary: Run.Summary
+    let onFinish: () -> Void
+
+    @Environment(\.dismiss) private var dismiss
+
+    /// The dialog's rows, in the web's order.
+    var rows: [(label: String, value: String)] {
+        [("Drilled", "\(summary.drilled) of \(summary.total)"), ("Came up a band", "\(summary.up)"), ("Nailed It", "\(summary.nailed)")]
+    }
+
+    var body: some View {
+        NavigationStack {
+            VStack(alignment: .leading, spacing: 0) {
+                VStack(spacing: 0) {
+                    ForEach(rows, id: \.label) { row in
+                        HStack(spacing: 16) {
+                            Text(verbatim: row.label).foregroundStyle(.cardBody)
+                            Spacer(minLength: 8)
+                            Text(verbatim: row.value).fontWeight(.medium).foregroundStyle(.inkStrong).monospacedDigit()
+                        }
+                        .font(.inter(.regular, size: 14, relativeTo: .subheadline))
+                        .frame(minHeight: 44)
+                        .accessibilityElement(children: .combine)
+                        .overlay(alignment: .bottom) { Rectangle().fill(Color.cardBorder).frame(height: 1).accessibilityHidden(true) }
+                    }
+                }
+                .overlay(alignment: .top) { Rectangle().fill(Color.cardBorder).frame(height: 1).accessibilityHidden(true) }
+                .padding(.top, 12)
+                Button(action: onFinish) {
+                    Text(verbatim: "Back to \(sealed.back)")
+                }
+                .pillButton(.brand)
+                .frame(maxWidth: .infinity, alignment: .trailing)
+                .padding(.top, 20)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 20)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.page)
+            .navigationTitle(Text(verbatim: sealed.name))
+            #if os(iOS)
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button(role: .close) { dismiss() }
+                        .keyboardShortcut(.cancelAction)
+                }
+            }
+        }
+        .presentationDetents([.height(300), .large])
+        .presentationDragIndicator(.visible)
+    }
 }

@@ -68,6 +68,10 @@ const cases: Case[] = [
   { name: 'a low-priority role, least asked first', url: '/questions?topic=accounting&sort=asked-asc', setup: { role: ROLES[5] } },
   { name: 'all questions', url: '/questions?topic=accounting' },
   { name: 'all questions, show what is never asked', url: '/questions?topic=accounting&outside=1' },
+  { name: 'all questions, hidden for a low-priority role', url: '/questions?topic=valuation', setup: { role: ROLES[5] } },
+  { name: 'all questions, shown for a low-priority role', url: '/questions?topic=valuation&outside=1', setup: { role: ROLES[5] } },
+  { name: 'all questions, search with hidden matches', url: '/questions?topic=valuation&q=wacc', setup: { role: ROLES[5] } },
+  { name: 'all questions, several options in a facet', url: '/questions?topic=valuation&difficulty=easy,hard&tier=always,sometimes&score=none,shaky' },
   { name: 'all questions, number desc', url: '/questions?topic=lbo&sort=number-desc' },
   { name: 'all questions, search', url: '/questions?topic=valuation&q=enterprise+value' },
   { name: 'all questions, search elsewhere', url: '/questions?topic=brainteasers&q=wacc' },
@@ -137,6 +141,16 @@ test('question bank goldens', async () => {
       : null
     const chips = q('button[aria-label^="Remove "]').map((b) => b.getAttribute('aria-label')!.slice(7))
     const search = container.querySelector('input[type=search]')?.getAttribute('aria-label') ?? null
+    const note = q('p').find((p) => /outside your role/.test(p.textContent ?? ''))
+    const outsideNote = note
+      ? {
+          text: [...note.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join('').trim(),
+          button: note.querySelector('button')?.textContent ?? null,
+        }
+      : null
+    const tagged = q('ul.question-list > li')
+      .filter((li) => li.textContent?.includes('Not asked for '))
+      .map((li) => li.querySelector('button[aria-label^="Open question "]')!.getAttribute('aria-label')!.slice('Open question '.length))
     const mineLine = q('p').find((p) => p.textContent?.includes('private to you'))?.textContent ?? null
     const mineEmpty = q('h2').find((h) => h.textContent === 'No questions of your own yet') ? true : false
 
@@ -169,6 +183,11 @@ test('question bank goldens', async () => {
       act(() => void fireEvent.change(input(), { target: { value: '' } }))
       leads.clear = here()
     }
+    if (note?.querySelector('button'))
+      leads.outside = view((root) => {
+        const n = [...root.querySelectorAll('p')].find((p) => /outside your role/.test(p.textContent ?? ''))
+        fireEvent.click(n!.querySelector('button')!)
+      }).to!
     for (const label of empty?.buttons ?? [])
       leads[`empty:${label}`] = view((root) =>
         fireEvent.click([...root.querySelectorAll('p.text-center button')].find((b) => b.textContent === label)!),
@@ -189,6 +208,8 @@ test('question bank goldens', async () => {
       search,
       mineLine,
       mineEmpty,
+      outsideNote,
+      tagged,
       leads,
     })
     cleanup()

@@ -1,23 +1,27 @@
 import SwiftUI
 
 // src/components/questions/QuestionBank.tsx: the Questions destination's root (the shell owns the
-// NavigationStack and its `.navigationDestination`). The view tabs (Your list, All questions, My
-// questions, Sets, Paper LBO), then the tab's content: Your list and All questions with their topic
-// chips, search, the Mastered, Weak and Starred toggles, the Filters menu and its chips, and the
-// questions as one continuous list with their count at the top (no pages or page size, Q-29); My
-// questions with Add question; Sets (StudySetsView, each set pushed as StudySetScreen); Paper LBO
-// (PaperLboView). Everything the list shows lives in `router.questionView`, as the web keeps it in
-// the URL: a filter, search, sort or topic change replaces it (no push) and takes the list back to
-// its top (Q-95). Opening a question (a row's Open) pushes `.question(number:list:)` with the list
-// it steps through (QuestionRow does the push); coming back finds the list where it was, even if
-// this root was re-created meanwhile (Q-28: the top row is kept per window in SceneStorage as the
-// list scrolls). The rules are `enum QuestionBank` below, pinned to the web's rendered page by
-// QuestionBankTests (Apple/scripts/goldens/question-bank.goldens.tsx).
+// NavigationStack and its `.navigationDestination`). The view tabs in the web's order (Drills, All
+// questions, My questions, Sets, Paper LBO, Brain Teasers), then the tab's content: Drills
+// (DrillsView, where a bare /questions opens); All questions with its topic row, search, the
+// Mastered, Weak and Starred toggles, the Filters menu and its chips, and the questions as one
+// continuous list with their count at the top (no pages or page size, Q-29), the questions outside
+// the role hidden behind "Show Them"; My questions with Add question; Sets (StudySetsView, each set
+// pushed as StudySetScreen); Paper LBO (PaperLboView); Brain Teasers (TeasersTab). Everything the
+// list shows lives in `router.questionView`, as the web keeps it in the URL: a filter, search, sort
+// or topic change replaces it (no push) and takes the list back to its top (Q-95). Opening a
+// question (a row's Open) pushes `.question(number:list:)` with the list it steps through
+// (QuestionRow does the push); coming back finds the list where it was, even if this root was
+// re-created meanwhile (Q-28: the top row is kept per window in SceneStorage as the list scrolls).
+// A sealed drill (a question with `set` and `from`) is the question page alone (QuestionDetailView).
+// The rules are `enum QuestionBank` below, pinned to the web's rendered page by QuestionBankTests
+// (Apple/scripts/goldens/question-bank.goldens.tsx).
 //
-// Built from SwiftUI's own controls, styled to the web: the view tabs are a segmented Picker (a menu
-// Picker where five segments don't fit: 320 pt, accessibility sizes), the study states are
-// button-style Toggles tinted in their colours when on, the empty states are ContentUnavailableView
-// with the web's copy, and the list is a plain List. Layout, order, copy and colours stay the web's.
+// Built from SwiftUI's own controls, styled to the web: the view tabs are a segmented Picker (short
+// names on phones so the six fit at 320 pt, a menu Picker where they still don't: accessibility
+// sizes), the study states are button-style Toggles tinted in their colours when on, the empty
+// states are ContentUnavailableView with the web's copy, and the list is a plain List. Layout,
+// order, copy and colours stay the web's.
 //
 // iPhone (the web at 375 px, shots mobile/*/20-questions, 22-questions-mine, 24-paper-lbo), what
 // moved and why:
@@ -28,24 +32,23 @@ import SwiftUI
 //   tall with 16 pt text, scrolling with the page, with the web's × clear button inside it. It is
 //   the list's filter field, so it isn't the bar's `.searchable` drawer, which sat above the view
 //   tabs and made the header jump between the tabs that have it and those that don't (senior
-//   review, finding 9). The rest is the design prototype's compact header (clemente 08:15Z, "I
-//   hate how empty it looks"): the view and Topic selects share one line, then Mastered, Weak
-//   and Starred as the rows' marks alone (22:11Z) with the count and Filters at the line's end,
-//   then the Filters chips
-//   (accessibility sizes keep the stacked web layout): system toggles and buttons in the shared
-//   outline's boxes (`outlineButton`) and Tab capsules, 44 pt on touch screens.
-// - The view tabs are the system menu picker on phones (clemente, 22:12Z), with the full names.
-//   The topic chips are ChapterTabs' phone "Topic" select, as on the web.
-// - The empty state's "Search all questions" and "Clear filters" sit under the message as 44 pt
-//   text buttons instead of running inline in the sentence (SwiftUI text can't hold buttons inline).
-// - Paper LBO is the fifth tab in place (`view.paperLbo`), as the web's tab swaps the page under
-//   the tabs: its header and tabs scroll with the tool, as on the web.
+//   review, finding 9). Under the Topic select: Mastered, Weak and Starred as the rows' marks alone
+//   (22:11Z) with the count and Filters at the line's end, then the Filters chips (accessibility
+//   sizes keep the stacked web layout): system toggles and buttons in the shared outline's boxes
+//   (`outlineButton`) and Tab capsules, 44 pt on touch screens.
+// - The topics are ChapterTabs' phone "Topic" select, as on the web's phones; iPad and Mac show
+//   them as one segmented row by short name (TopicSegments), as the web does.
+// - The empty state's "Clear filters" sits under the message as a 44 pt text button instead of
+//   running inline in the sentence (SwiftUI text can't hold buttons inline); likewise Show Them and
+//   Hide Them under their sentence.
+// - Paper LBO is a tab in place (`view.paperLbo`), as the web's tab swaps the page under the tabs:
+//   its header and tabs scroll with the tool, as on the web.
 // iPad and Mac (the web at Laptop L): the web's page in its 1120 pt column: the tabs with full
-// labels, the topic chips, then the toggles and Filters on one line. What moved and why: on Your
-// list and All questions the search is the window toolbar's system field
-// (`.searchable(placement: .toolbar)`), where iPad and Mac apps keep search; the system bar shows on
-// iPad's root too, with the inline title "Questions" (the Mac's window title), so the web's h1 with
-// its books icon is gone at every width.
+// labels, the topic row, then the toggles and Filters on one line. What moved and why: on All
+// questions the search is the window toolbar's system field (`.searchable(placement: .toolbar)`),
+// where iPad and Mac apps keep search; the system bar shows on iPad's root too, with the inline
+// title "Questions" (the Mac's window title), so the web's h1 with its books icon is gone at every
+// width.
 //
 // Native touches:
 // - The system navigation bar on every device and the shell's Liquid Glass tab bar.
@@ -58,29 +61,32 @@ import SwiftUI
 
 // MARK: - Rules
 
-/// The Question Bank's list rules (QuestionBank.tsx), as plain values so they can be tested.
+/// The Question Bank's rules (QuestionBank.tsx), as plain values so they can be tested.
 enum QuestionBank {
-    /// The view tabs, in the web's order.
+    /// The view tabs, in the web's order (QuestionBank.tsx:617-642).
     enum ViewTab: String, CaseIterable, Identifiable, Sendable {
-        case yours, all, mine, sets, lbo
+        case drills, all, mine, sets, lbo, teasers
         var id: String { rawValue }
 
         var label: String {
             switch self {
-            case .yours: "Your list"
+            case .drills: "Drills"
             case .all: "All questions"
             case .mine: QuestionBank.MINE
             case .sets: "Sets"
             case .lbo: "Paper LBO"
+            case .teasers: "Brain Teasers"
             }
         }
 
-        /// The phone label (≤480 px on the web).
+        /// The phone label (≤480 px on the web); nil where the name is already short.
         var short: String? {
             switch self {
             case .all: "All"
             case .mine: "Mine"
-            default: nil
+            case .lbo: "LBO"
+            case .teasers: "Teasers"
+            case .drills, .sets: nil
             }
         }
     }
@@ -89,20 +95,33 @@ enum QuestionBank {
     /// All questions' topic when the view names none.
     static let DEFAULT_TOPIC = "Accounting"
     /// A list with nothing narrowed, for links that start fresh (the web's `EMPTY_VIEW`).
-    static let EMPTY_VIEW = QuestionView(yours: false)
+    static let EMPTY_VIEW = QuestionView()
     /// The list's first row (the header), which a filter change scrolls back to.
     static let topID = "question-bank-top"
 
-    /// Which view a QuestionView shows and its topics: `chapter` is All questions' topic (also the
-    /// web's `chapter` on Your list, which "Search all questions" and the All tab carry), and
-    /// `listTopic` Your list's topic, nil for every topic.
+    /// Which tab a QuestionView shows (QuestionBank.tsx:100-125): a bare view, which is a bare
+    /// /questions, is Drills; a question opened from Drills or Teasers belongs to All questions.
+    static func tab(of view: QuestionView) -> ViewTab {
+        if view.paperLbo == true { return .lbo }
+        if view.teasers != nil { return .teasers }
+        if view.set != nil { return .sets }
+        if view.mine { return .mine }
+        if view.drills == true || bare(view) { return .drills }
+        return .all
+    }
+
+    /// Nothing in the address: the web's `[...params.keys()].length === 0`.
+    static func bare(_ view: QuestionView) -> Bool {
+        view.topic == nil && view.tiers.isEmpty && view.q.isEmpty && view.difficulties.isEmpty
+            && view.scores.isEmpty && view.tags.isEmpty && !view.starred && (view.concept ?? "").isEmpty
+            && view.sort == .number && view.outside != true && view.drillSet == nil && view.from == nil
+    }
+
+    /// Which tab a QuestionView shows and the topic All questions is on: `chapter` is also the topic
+    /// a tab carries to All questions.
     struct Scope: Hashable, Sendable {
         var tab: ViewTab
         var chapter: String
-        var listTopic: String?
-        var yours: Bool { tab == .yours }
-        /// How Your list's topic goes in the view: the topic, or "all".
-        var listTopicParam: String { listTopic ?? "all" }
     }
 
     /// One topic's results on All questions. Searching, each is headed by its topic and count; the
@@ -117,16 +136,17 @@ enum QuestionBank {
     }
 
     /// What a list view shows: its questions in order (All questions' groups run one after the
-    /// other), the topic choices with their unfiltered counts, and the student's own questions.
+    /// other), the topic choices with how many questions the filters and search leave in each, the
+    /// student's own questions, and how many matches the role hides.
     struct Lists: Sendable {
         var scope: Scope
         var questions: [Question] = []
         var groups: [TopicGroup] = []
         var topics: [String] = []
         var counts: [String: Int] = [:]
-        /// Your list's "All topics" count; nil on All questions, which has no such choice.
-        var allCount: Int?
         var own: [Question] = []
+        /// Matches never asked for the role, behind "Show Them" (0 once they're shown).
+        var hidden = 0
     }
 
     /// A filter that's on, as the empty message and the chips name it.
@@ -135,26 +155,17 @@ enum QuestionBank {
         let label: String
     }
 
-    /// The empty message and which of its buttons show.
+    /// The empty message; its one button is Clear filters.
     struct Empty: Hashable, Sendable {
         var text: String
-        var searchAll: Bool
-        var clearFilters: Bool
     }
 
     // MARK: Reading the view
 
-    static func scope(_ view: QuestionView, _ role: String, in catalog: Catalog) -> Scope {
-        scope(view, fullList: Relevance.yourList(role, in: catalog))
-    }
-
-    private static func scope(_ view: QuestionView, fullList: [Relevance.ListTopic]) -> Scope {
-        let tab: ViewTab = view.paperLbo == true ? .lbo : view.set != nil ? .sets : view.mine ? .mine : view.yours ? .yours : .all
-        // All questions shows one topic at a time (an old link's topic=all falls back to the
-        // default); on your list a topic is a filter, and the list opens on its first topic.
+    static func scope(_ view: QuestionView) -> Scope {
+        // All questions shows one topic at a time (an old link's topic=all falls back to the default).
         let urlTopic = view.topic == "all" ? nil : view.topic
-        let listTopic: String? = tab != .yours || view.topic == "all" ? nil : urlTopic ?? fullList.first?.topic
-        return Scope(tab: tab, chapter: urlTopic ?? DEFAULT_TOPIC, listTopic: listTopic)
+        return Scope(tab: tab(of: view), chapter: urlTopic ?? DEFAULT_TOPIC)
     }
 
     /// The search as the list matches it: trimmed, then normalized.
@@ -168,7 +179,8 @@ enum QuestionBank {
     }
 
     /// Whether a question passes the view's filters and the (normalized) search. `haystack` is
-    /// `Questions.searchText`, or a cache of it.
+    /// `Questions.searchText`, or a cache of it. Options within a filter add up; filters narrow
+    /// together.
     static func passes(
         _ x: Question, _ view: QuestionView, _ q: String, _ role: String, _ p: Progress.State,
         in catalog: Catalog, haystack: (Question) -> String = Questions.searchText
@@ -185,13 +197,18 @@ enum QuestionBank {
         return q.isEmpty || haystack(x).utf8.firstRange(of: q.utf8) != nil
     }
 
-    /// What the view shows (QuestionBank.tsx:157-220, 717-737).
+    /// All questions hides what's never asked for the role (the student's own stay), behind
+    /// "Show Them".
+    static func visible(_ x: Question, _ view: QuestionView, _ role: String, in catalog: Catalog) -> Bool {
+        view.outside == true || Progress.isOwn(x) || Relevance.tierOf(role, x, in: catalog) != .other
+    }
+
+    /// What the view shows (QuestionBank.tsx:131-222).
     static func lists(
         _ view: QuestionView, _ role: String, _ p: Progress.State,
         in catalog: Catalog, haystack: (Question) -> String = Questions.searchText
     ) -> Lists {
-        let fullList = Relevance.yourList(role, in: catalog)
-        let scope = Self.scope(view, fullList: fullList)
+        let scope = Self.scope(view)
         let own = Progress.ownQuestions(p.mine)
         let q = query(view.q)
         var out = Lists(scope: scope, own: own)
@@ -201,26 +218,19 @@ enum QuestionBank {
             Relevance.topicQuestionsFor(role, topic, in: catalog) + own.filter { p.mine[$0.id]?.topic == topic }
         }
         func matches(_ x: Question) -> Bool { passes(x, view, q, role, p, in: catalog, haystack: haystack) }
+        func shown(_ x: Question) -> Bool { visible(x, view, role, in: catalog) }
         func order(_ xs: [Question]) -> [Question] {
             QuestionOrder.orderQuestions(xs, view.sort, role, p.drills, { topicOf($0, p, in: catalog) }, in: catalog)
         }
 
         switch scope.tab {
-        case .yours:
-            // Its topics (or the one picked), each always, usually, filtered, as one
-            // list in the chosen sort.
-            let inScope = fullList.filter { scope.listTopic == nil || $0.topic == scope.listTopic }
-            out.questions = order(inScope.flatMap { Relevance.listQuestions($0).filter(matches) })
-            out.topics = fullList.map(\.topic)
-            for t in fullList { out.counts[t.topic] = Relevance.listQuestions(t).count }
-            out.allCount = fullList.reduce(0) { $0 + Relevance.listQuestions($1).count }
         case .all:
             // A search looks in every topic: the current one first, then the rest in the role's order.
             let byRole = Curriculum.chaptersFor(role, in: catalog)
             let chapter = scope.chapter
             let chapters = q.isEmpty ? [chapter] : [chapter] + byRole.filter { $0 != chapter }
             var groups = chapters
-                .map { TopicGroup(chapter: $0, questions: order(topicQuestions($0).filter(matches))) }
+                .map { TopicGroup(chapter: $0, questions: order(topicQuestions($0).filter { matches($0) && shown($0) })) }
                 .filter { !$0.questions.isEmpty }
             for i in groups.indices where !q.isEmpty {
                 groups[i].heading = true
@@ -231,13 +241,44 @@ enum QuestionBank {
             out.groups = groups
             out.questions = groups.flatMap(\.questions)
             out.topics = byRole
-            for c in byRole { out.counts[c] = topicQuestions(c).count }
+            for c in byRole { out.counts[c] = topicQuestions(c).filter { matches($0) && shown($0) }.count }
+            // What these filters and this search would show if the role's never-asked ones weren't hidden.
+            if view.outside != true {
+                out.hidden = chapters.reduce(0) { n, c in n + topicQuestions(c).filter { matches($0) && !shown($0) }.count }
+            }
         case .mine:
             out.questions = own
-        case .sets, .lbo:
+        case .drills, .sets, .lbo, .teasers:
             break
         }
         return out
+    }
+
+    /// The footer under the list about what the role leaves out (QuestionBank.tsx:895-925): how many
+    /// are hidden with Show Them, or that they're shown, tagged, with Hide Them.
+    struct OutsideNote: Hashable, Sendable {
+        var text: String
+        var button: String
+    }
+
+    static func outsideNote(_ view: QuestionView, hidden: Int, role: String) -> OutsideNote? {
+        let showing = view.outside == true
+        guard hidden > 0 || showing else { return nil }
+        if showing {
+            return OutsideNote(text: "Showing questions outside your role too, tagged “\(notAsked(role))”.", button: "Hide Them")
+        }
+        let text = query(view.q).isEmpty
+            ? "\(hidden) \(hidden == 1 ? "question" : "questions") outside your role \(hidden == 1 ? "is" : "are") hidden."
+            : "\(hidden) more \(hidden == 1 ? "match" : "matches") outside your role."
+        return OutsideNote(text: text, button: "Show Them")
+    }
+
+    /// The tag on a never-asked question when they're shown.
+    static func notAsked(_ role: String) -> String { "Not asked for \(role)" }
+
+    /// A row's "Not asked for …" tag: only on the questions the role never asks, once shown.
+    static func notAskedTag(_ x: Question, _ view: QuestionView, _ role: String, in catalog: Catalog) -> String? {
+        view.outside == true && !Progress.isOwn(x) && Relevance.tierOf(role, x, in: catalog) == .other ? notAsked(role) : nil
     }
 
     /// Every filter that's on, in the web's order (the Browsing line's, less the search): the
@@ -270,7 +311,7 @@ enum QuestionBank {
     }
 
     /// The empty message (QuestionBank.tsx:520-575): how to fill an empty starred or tagged view,
-    /// otherwise what emptied it (the list or topic, the search and each filter on).
+    /// otherwise what emptied it (the topic, the search and each filter on).
     static func empty(_ view: QuestionView, _ scope: Scope, _ p: Progress.State, in catalog: Catalog) -> Empty {
         let q = query(view.q)
         let labels = filterChips(view, in: catalog).map(\.label)
@@ -281,19 +322,12 @@ enum QuestionBank {
         } else {
             nil
         }
-        let place = scope.yours
-            ? scope.listTopic.map { " on your list in \($0)" } ?? " on your list"
-            : q.isEmpty ? " in \(scope.chapter)" : ""
+        let place = q.isEmpty ? " in \(scope.chapter)" : ""
         let matched = [
             q.isEmpty ? nil : "“\(Utils.trim(view.q))”",
             labels.isEmpty ? nil : "these filters: \(labels.joined(separator: ", "))",
         ].compactMap { $0 }.joined(separator: " with ")
-        let searchAll = scope.yours && !q.isEmpty
-        return Empty(
-            text: hint ?? "No questions\(place) match \(matched.isEmpty ? "these filters" : matched).",
-            searchAll: searchAll,
-            clearFilters: !labels.isEmpty || !searchAll
-        )
+        return Empty(text: hint ?? "No questions\(place) match \(matched.isEmpty ? "these filters" : matched).")
     }
 
     // MARK: Changing the view
@@ -302,8 +336,7 @@ enum QuestionBank {
     /// applies `patch`.
     static func updated(_ view: QuestionView, _ scope: Scope, _ patch: (inout QuestionView) -> Void) -> QuestionView {
         var next = view
-        next.yours = scope.yours
-        next.topic = scope.yours ? scope.listTopicParam : scope.chapter
+        next.topic = scope.chapter
         patch(&next)
         return next
     }
@@ -340,45 +373,35 @@ enum QuestionBank {
         }
     }
 
-    /// The empty state's Search all questions: All questions with the same search, nothing else.
-    static func searchAll(_ view: QuestionView, _ scope: Scope) -> QuestionView {
-        var next = EMPTY_VIEW
-        next.q = view.q
-        next.topic = scope.chapter
-        return next
+    /// Typing in the search (QuestionBank.tsx:139): the list's query, nothing else.
+    static func search(_ view: QuestionView, _ scope: Scope, _ q: String) -> QuestionView {
+        updated(view, scope) { $0.q = q }
     }
 
-    /// Typing in the search (QuestionBank.tsx:133-142). On your list the first character
-    /// remembers the topic and searches every topic; clearing goes back to the remembered topic.
-    static func search(_ view: QuestionView, _ scope: Scope, _ q: String, searchedFrom: String?)
-        -> (view: QuestionView, searchedFrom: String?) {
-        guard scope.yours else { return (updated(view, scope) { $0.q = q }, searchedFrom) }
-        var from = searchedFrom
-        if !q.isEmpty && view.q.isEmpty { from = scope.listTopicParam }
-        let next = updated(view, scope) { next in
-            next.q = q
-            next.topic = q.isEmpty ? from ?? scope.listTopicParam : "all"
-        }
-        return (next, q.isEmpty ? nil : from)
-    }
-
-    /// A facet option pressed: it alone, or nothing if it was already on (the web's `toggledIn`).
+    /// A facet option pressed: added to the facet if it was off, taken out if it was on. Every facet
+    /// is multi-select, so options add up (Hard or Medium); the facets narrow together. The options
+    /// stay in the facet's usual order, as the address reads them back.
     static func toggling(_ key: String, _ id: String, in view: inout QuestionView) {
+        func toggled<T: RawRepresentable & Hashable>(_ options: [T], _ all: [T]) -> [T] where T.RawValue == String {
+            guard let option = T(rawValue: id) else { return options }
+            let next = options.contains(option) ? options.filter { $0 != option } : options + [option]
+            return all.filter(next.contains)
+        }
         switch key {
-        case "tiers":
-            view.tiers = view.tiers.map(\.rawValue).contains(id) ? [] : QuestionMeta.ListTier(rawValue: id).map { [$0] } ?? []
-        case "difficulties":
-            view.difficulties = view.difficulties.map(\.rawValue).contains(id) ? [] : Difficulty(rawValue: id).map { [$0] } ?? []
-        case "scores":
-            view.scores = view.scores.map(\.rawValue).contains(id) ? [] : QuestionMeta.ScoreBand(rawValue: id).map { [$0] } ?? []
-        default:
-            break
+        case "tiers": view.tiers = toggled(view.tiers, QuestionMeta.LIST_TIERS.map(\.id))
+        case "difficulties": view.difficulties = toggled(view.difficulties, QuestionMeta.DIFFICULTIES.map(\.id))
+        case "scores": view.scores = toggled(view.scores, QuestionMeta.SCORE_BANDS.map(\.id))
+        case "tags": view.tags = toggled(view.tags, QuestionMeta.TAGS.map(\.id))
+        default: break
         }
     }
 
     /// The tags with one added or taken away (Mastered and Weak can both be on).
     static func toggleTag(_ tag: QuestionMeta.Tag, in tags: [QuestionMeta.Tag]) -> [QuestionMeta.Tag] {
-        tags.contains(tag) ? tags.filter { $0 != tag } : tags + [tag]
+        var view = QuestionView()
+        view.tags = tags
+        toggling("tags", tag.rawValue, in: &view)
+        return view.tags
     }
 
     /// A chip's × (`menuChips` keys).
@@ -392,53 +415,58 @@ enum QuestionBank {
         }
     }
 
-    /// Whether pressing a view tab does anything: not on the selected tab, except Sets inside a set,
-    /// which goes back to the list of sets.
+    /// Whether pressing a view tab does anything: not on the selected tab, except where the tab
+    /// goes back to its start: Sets inside a set, Drills with a category open, Brain Teasers in a
+    /// game or an earlier week.
     static func tabActs(_ tab: ViewTab, selected: ViewTab, _ view: QuestionView) -> Bool {
-        tab != selected || (tab == .sets && !(view.set ?? "").isEmpty)
+        guard tab == selected else { return true }
+        switch tab {
+        case .sets: return !(view.set ?? "").isEmpty
+        case .drills: return view.topic != nil
+        case .teasers: return view.teasers != TeasersView()
+        default: return false
+        }
     }
 
-    /// Where a view tab goes: Your list fresh; All questions keeps the search, filters and sort on
-    /// the current topic (fresh from Paper LBO, as from the web's /paper-lbo); My questions; the
-    /// list of sets; Paper LBO.
+    /// Where a view tab goes (QuestionBank.tsx:617-642): Drills at its start; All questions keeps
+    /// the search, filters and sort on the current topic (fresh from Paper LBO, as from the web's
+    /// /paper-lbo); My questions; the list of sets; Paper LBO; Brain Teasers at this week.
     static func tabView(_ tab: ViewTab, _ view: QuestionView, _ scope: Scope) -> QuestionView {
         switch tab {
-        case .yours:
-            return QuestionView(yours: true)
+        case .drills:
+            var next = QuestionView()
+            next.drills = true
+            return next
         case .all:
             var next = view
-            next.yours = false
+            next.drills = nil
+            next.teasers = nil
             next.mine = false
             next.topic = scope.chapter
             next.set = nil
             next.paperLbo = nil
+            next.drillSet = nil
+            next.from = nil
             return next
         case .mine:
-            return QuestionView(yours: false, mine: true)
+            return QuestionView(mine: true)
         case .sets:
-            return QuestionView(yours: false, set: "")
+            return QuestionView(set: "")
         case .lbo:
-            return QuestionView(yours: false, paperLbo: true)
+            return QuestionView(paperLbo: true)
+        case .teasers:
+            return QuestionView(teasers: TeasersView())
         }
     }
 
     /// The list a question opened from this view steps through (the web's `openQuestion`): all of
-    /// My questions; your list as filtered; or, on All questions, the question's own topic with the
-    /// same search and filters (from another topic's search results it browses that topic).
+    /// My questions, or, on All questions, the question's own topic with the same search and filters
+    /// (from another topic's search results it browses that topic).
     static func openView(_ x: Question, _ view: QuestionView, _ scope: Scope, _ p: Progress.State, in catalog: Catalog) -> QuestionView {
-        switch scope.tab {
-        case .mine:
-            return QuestionView(yours: false, mine: true)
-        case .yours:
-            var next = view
-            next.yours = true
-            next.topic = scope.listTopicParam
-            return next
-        default:
-            var next = view
-            next.topic = topicOf(x, p, in: catalog)
-            return next
-        }
+        if scope.tab == .mine { return QuestionView(mine: true) }
+        var next = view
+        next.topic = topicOf(x, p, in: catalog)
+        return next
     }
 
     /// "1 question", "315 questions".
@@ -449,6 +477,22 @@ enum QuestionBank {
     /// My questions' line over the list.
     static func mineLine(_ n: Int) -> String {
         "\(n) \(n == 1 ? "question" : "questions"), private to you"
+    }
+
+    // MARK: A sealed drill
+
+    /// What a sealed drill's set is called, for its header and summary (QuestionBank.tsx:1066-1085).
+    static func sealedName(_ set: DrillSet, in catalog: Catalog) -> String {
+        switch set {
+        case .core(let topic): DrillOrder.setName(topic, .always, in: catalog)
+        case .depth(let topic): DrillOrder.setName(topic, .usually, in: catalog)
+        case .redo(let topic): "Redo Shaky \(Curriculum.short(topic, in: catalog))"
+        case .lesson(let topic, let lesson): Sessions.findLesson(lesson, in: catalog)?.lesson.title ?? topic
+        case .extra(let topic, let lesson): "Extra Practice: \(Sessions.findLesson(lesson, in: catalog)?.lesson.title ?? topic)"
+        case .starred: "Starred Questions"
+        case .story: "Your Story"
+        case .stories: "Behavioral Stories"
+        }
     }
 
     // MARK: Keeping the list's place (Q-28)
@@ -469,6 +513,15 @@ enum QuestionBank {
 // MARK: - The page
 
 struct QuestionBankView: View {
+    /// Opens a study session from the Drills tab; the shell's fresh start when it gives one,
+    /// otherwise the session's route.
+    let onOpenLesson: ((String) -> Void)?
+
+    /// Explicit, because the private state below would make the memberwise init private.
+    init(onOpenLesson: ((String) -> Void)? = nil) {
+        self.onOpenLesson = onOpenLesson
+    }
+
     @Environment(Router.self) private var router
     @Environment(ProgressStore.self) private var progress
     @Environment(RoleStore.self) private var roleStore
@@ -480,14 +533,12 @@ struct QuestionBankView: View {
     /// The one row whose answer is open (the web's `quickId`).
     @State private var quickId: String?
     @State private var adding = false
-    /// Your list's topic before a search started (the web's `searchedFrom` ref).
-    @State private var searchedFrom: String?
     @State private var width: CGFloat = 0
     @State private var visible = VisibleRows()
     @State private var haystacks = SearchTexts()
     @State private var restored = false
     /// Counts the student's own picks (a view tab, a study-state toggle), so the selection tick
-    /// never fires on a change made elsewhere (a link, Clear filters, a fresh Your list).
+    /// never fires on a change made elsewhere (a link, Clear filters).
     @State private var picks = 0
     /// The list's top row as last scrolled (empty at the list's top), per window, so a re-created
     /// list (a size change, the shell rebuilt) comes back to the same place (Q-28).
@@ -495,7 +546,7 @@ struct QuestionBankView: View {
 
     private var view: QuestionView { router.questionView }
     private var role: String { roleStore.role }
-    private var scope: QuestionBank.Scope { QuestionBank.scope(view, role, in: content) }
+    private var scope: QuestionBank.Scope { QuestionBank.scope(view) }
     /// The web's `--workspace-gutter`: 12 pt on phones, clamp(28, 3.5vw, 64) wider.
     /// iPhone below the accessibility sizes: the design prototype's compact header (one scope line,
     /// the three states in a row, the count beside Filters).
@@ -504,15 +555,20 @@ struct QuestionBankView: View {
 
     var body: some View {
         Group {
-            if view.paperLbo == true {
+            switch scope.tab {
+            case .lbo:
                 lboPage
-            } else if view.set != nil {
-                StudySetsView { header(.sets) }
-            } else {
+            case .sets:
+                StudySetsView { header(.sets, inList: true) }
+            case .drills:
+                DrillsView(onOpenLesson: onOpenLesson) { header(.drills) }
+            case .teasers:
+                TeasersTab { header(.teasers) }
+            case .all, .mine:
                 listPage
-                    // iPad and Mac: Your list's and All questions' search is the toolbar's field.
+                    // iPad and Mac: All questions' search is the toolbar's field.
                     .modifier(ToolbarSearch(
-                        enabled: isRegularWidth && (scope.tab == .yours || scope.tab == .all),
+                        enabled: isRegularWidth && scope.tab == .all,
                         prompt: searchLabel,
                         text: Binding(get: { router.questionView.q }, set: { setQuery($0) })
                     ))
@@ -539,24 +595,26 @@ struct QuestionBankView: View {
         }
     }
 
-    private var searchLabel: String { scope.yours ? "Search your list" : "Search all questions" }
+    private var searchLabel: String { "Search all questions" }
 
     // MARK: Header
 
     /// The view tabs, over every view, under the bar's title "Questions" (hidden on iPhone, where the
     /// tab names the page; VoiceOver still reads it).
-    private func header(_ selected: QuestionBank.ViewTab) -> some View {
-        viewTabs(selected)
+    private func header(_ selected: QuestionBank.ViewTab, inList: Bool = false) -> some View {
+        viewTabs(selected, inList: inList)
             .padding(.top, isRegularWidth ? 24 : 4)
     }
 
-    /// The web's view tabs as the system's segmented control, or its menu picker where five
-    /// segments don't fit (accessibility sizes). Phones always show the menu, with the full names
-    /// (clemente, 22:12Z); a narrow regular width keeps the web's short labels, each segment still
-    /// reading its full name.
-    private func viewTabs(_ selected: QuestionBank.ViewTab) -> some View {
-        // The web's breakpoint for the short labels: ≤480 px.
-        let narrow = isRegularWidth && width > 0 && width <= 480
+    /// The web's view tabs as the system's segmented control. On phones the short names (All, Mine,
+    /// LBO, Teasers) so the six fit one line at 320 pt, as the web does at ≤480 px, each segment
+    /// still reading its full name; where even those don't fit (accessibility text sizes) the
+    /// system menu picker with the full names.
+    ///
+    /// A segmented control must not sit in a List row on the Mac: its accessibility override walks into
+    /// the row's table cell and loops the view graph (the app hangs at launch). There `inList` falls
+    /// back to the menu picker; the lists put the tabs above the List instead.
+    private func viewTabs(_ selected: QuestionBank.ViewTab, inList: Bool = false) -> some View {
         let picked = Binding<QuestionBank.ViewTab>(
             get: { selected },
             set: { tab in
@@ -564,26 +622,31 @@ struct QuestionBankView: View {
                 press(tab, selected)
             }
         )
-        let picker = Picker("Questions", selection: picked) {
-            ForEach(QuestionBank.ViewTab.allCases) { tab in
-                Text(verbatim: narrow ? tab.short ?? tab.label : tab.label)
-                    .accessibilityLabel(Text(verbatim: tab.label))
-                    .tag(tab)
-            }
-        }
-        .labelsHidden()
-        return Group {
-            if isRegularWidth {
-                // The web's tabs keep their own widths at the column's leading edge.
-                ViewThatFits(in: .horizontal) {
-                    picker.pickerStyle(.segmented).fixedSize(horizontal: true, vertical: false)
-                    picker.pickerStyle(.menu)
+        func picker(short: Bool) -> some View {
+            Picker("Questions", selection: picked) {
+                ForEach(QuestionBank.ViewTab.allCases) { tab in
+                    Text(verbatim: short ? tab.short ?? tab.label : tab.label)
+                        .accessibilityLabel(Text(verbatim: tab.label))
+                        .tag(tab)
                 }
-            } else {
-                // The shared select: the system menu behind a 44 pt label (the plain menu
-                // picker's button is 34 pt tall).
-                picker.systemSelect("Questions", value: selected.label)
             }
+            .labelsHidden()
+        }
+        #if os(macOS)
+        let fixed = !typeSize.isAccessibilitySize && !inList
+        #else
+        let fixed = !typeSize.isAccessibilitySize
+        #endif
+        return ViewThatFits(in: .horizontal) {
+            // The web's tabs keep their own widths at the column's leading edge.
+            if isRegularWidth && fixed {
+                picker(short: false).pickerStyle(.segmented).fixedSize(horizontal: true, vertical: false)
+            }
+            if fixed {
+                picker(short: true).pickerStyle(.segmented).fixedSize(horizontal: isRegularWidth, vertical: false)
+            }
+            // The shared select: the system menu behind a 44 pt label.
+            picker(short: false).systemSelect("Questions", value: selected.label)
         }
         .tint(.brand)
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -606,31 +669,31 @@ struct QuestionBankView: View {
         ))
     }
 
-    // MARK: Your list, All questions, My questions
+    // MARK: All questions, My questions
 
     private var listPage: some View {
         let lists = QuestionBank.lists(view, role, progress.state, in: content, haystack: haystacks.text)
         let ids = lists.questions.map(\.id)
-        return ScrollViewReader { proxy in
+        return VStack(spacing: 0) {
+            // Outside the List: a segmented control in a List row hangs the Mac app.
+            header(lists.scope.tab)
+                .frame(maxWidth: 1120, alignment: .leading)
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, gutter)
+                .padding(.bottom, 8)
+            listBody(lists, ids)
+        }
+    }
+
+    private func listBody(_ lists: QuestionBank.Lists, _ ids: [String]) -> some View {
+        ScrollViewReader { proxy in
             List {
                 VStack(alignment: .leading, spacing: 0) {
                     if lists.scope.tab == .mine {
-                        header(lists.scope.tab)
                         mineTop(lists.own.count)
                     } else {
-                        if dense {
-                            // The prototype's scope line: the view select, then the topic's, which
-                            // truncates rather than wrapping when its name is long.
-                            HStack(spacing: 16) {
-                                viewTabs(lists.scope.tab).fixedSize(horizontal: true, vertical: false)
-                                topics(lists).lineLimit(1)
-                            }
-                            .padding(.top, 4)
-                        } else {
-                            header(lists.scope.tab)
-                            topics(lists)
-                                .padding(.top, isRegularWidth ? 20 : 16)
-                        }
+                        topics(lists)
+                            .padding(.top, isRegularWidth ? 20 : 8)
                         tools(lists)
                             .padding(.top, isRegularWidth ? 16 : 12)
                         if !dense && !lists.questions.isEmpty {
@@ -638,8 +701,8 @@ struct QuestionBankView: View {
                         }
                     }
                 }
-                // The toolbar's `pb-4` (`pb-3` on phones), then Your list's `mt-5` over its rows
-                // (All questions' sections bring their own, an empty list its `mt-12`).
+                // The toolbar's `pb-4` (`pb-3` on phones); All questions' sections bring their own
+                // `mt-5`, an empty list its `mt-12`.
                 .padding(.bottom, headerBottom(lists))
                 // A List row with several default-styled buttons fires all of them on one tap
                 // (iOS); borderless keeps each of the header's controls its own target.
@@ -677,8 +740,7 @@ struct QuestionBankView: View {
 
     private func headerBottom(_ lists: QuestionBank.Lists) -> CGFloat {
         guard lists.scope.tab != .mine else { return 0 }
-        let toolbar: CGFloat = isRegularWidth ? 16 : 12
-        return toolbar + (lists.scope.yours && !lists.questions.isEmpty ? 20 : 0)
+        return isRegularWidth ? 16 : 12
     }
 
     @ViewBuilder private func listContent(_ lists: QuestionBank.Lists) -> some View {
@@ -701,13 +763,8 @@ struct QuestionBankView: View {
             } else {
                 rows(lists.own, lists.scope)
             }
-        case .yours:
-            if lists.questions.isEmpty {
-                emptyState(lists.scope)
-            } else {
-                rows(lists.questions, lists.scope)
-            }
         default:
+            drillStarred(lists)
             if lists.groups.isEmpty {
                 emptyState(lists.scope)
             } else {
@@ -716,6 +773,48 @@ struct QuestionBankView: View {
                     rows(group.questions, lists.scope)
                 }
             }
+            outsideFooter(lists)
+        }
+    }
+
+    /// Starred questions as a sealed drill, returning to this list (QuestionBank.tsx:373-383, 810-816).
+    @ViewBuilder private func drillStarred(_ lists: QuestionBank.Lists) -> some View {
+        let set = view.starred
+            ? DrillOrder.drillSetQuestions(role, .starred, progress.state.drills, starred: progress.state.starred, mine: progress.state.mine, in: content)
+            : []
+        if let first = set.first {
+            let from = Routes.questionsUrl(QuestionBank.updated(view, lists.scope) { _ in })
+            Button("Drill Starred") {
+                router.openLink(DeepLinks.Location(DrillOrder.drillSetUrl(.starred, first.number, from: from)), in: content)
+            }
+            .pillButton(.secondary)
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .padding(.top, 16)
+            .modifier(BankColumn(gutter: gutter))
+        }
+    }
+
+    /// Questions never asked for the role: hidden, one click from showing, tagged when shown
+    /// (QuestionBank.tsx:895-925).
+    @ViewBuilder private func outsideFooter(_ lists: QuestionBank.Lists) -> some View {
+        if let note = QuestionBank.outsideNote(view, hidden: lists.hidden, role: role) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: note.text)
+                    .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
+                    .foregroundStyle(.cardBody)
+                Button { update { $0.outside = view.outside == true ? nil : true } } label: {
+                    Text(verbatim: note.button)
+                        .font(.inter(.medium, size: 12.5, relativeTo: .footnote))
+                        .foregroundStyle(.inkStrong)
+                        .underline()
+                        .frame(minHeight: 44, alignment: .leading)
+                        .contentShape(.rect)
+                }
+                .buttonStyle(.borderless)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.top, 24)
+            .modifier(BankColumn(gutter: gutter))
         }
     }
 
@@ -725,6 +824,7 @@ struct QuestionBankView: View {
                 question: x,
                 list: QuestionBank.openView(x, view, scope, progress.state, in: content),
                 tier: Relevance.tierOf(role, x, in: content),
+                notAsked: QuestionBank.notAskedTag(x, view, role, in: content),
                 quickOpen: quickId == x.id
             ) { on in quickId = on ? x.id : nil }
             // `divide-y border-y border-card-border`: a rule under every row, and over the first.
@@ -784,18 +884,12 @@ struct QuestionBankView: View {
 
     // MARK: Topics and toolbar
 
+    /// Every topic, with how many questions the filters and search leave in it: one segmented row
+    /// by short name on iPad and Mac, the "Topic" select on iPhone, as the web's phones show it.
     @ViewBuilder private func topics(_ lists: QuestionBank.Lists) -> some View {
-        if lists.scope.yours {
-            // Your list's topics, with how many questions each has on it; the first by default.
-            ChapterTabs(
-                value: lists.scope.listTopic,
-                onChange: { setChapter($0) },
-                order: lists.topics,
-                all: ChapterTabs.All(label: "All topics", count: lists.allCount, onSelect: { update { $0.topic = "all" } }),
-                count: { lists.counts[$0] ?? 0 }
-            )
+        if isRegularWidth && !typeSize.isAccessibilitySize {
+            TopicSegments(value: lists.scope.chapter, topics: lists.topics, counts: lists.counts, onChange: setChapter)
         } else {
-            // Every topic, with how many questions it has.
             ChapterTabs(
                 value: lists.scope.chapter,
                 onChange: { setChapter($0) },
@@ -1115,7 +1209,7 @@ struct QuestionBankView: View {
     // MARK: Empty
 
     /// The web's sentence for what emptied the list (no title or icon, as on the web), with its
-    /// Search all questions and Clear filters.
+    /// Clear filters.
     private func emptyState(_ scope: QuestionBank.Scope) -> some View {
         let empty = QuestionBank.empty(view, scope, progress.state, in: content)
         return ContentUnavailableView {
@@ -1125,12 +1219,7 @@ struct QuestionBankView: View {
                 .font(.inter(.regular, size: 13.5, relativeTo: .subheadline))
                 .foregroundStyle(.cardBody)
         } actions: {
-            if empty.searchAll {
-                emptyAction("Search all questions") { router.questionView = QuestionBank.searchAll(view, scope) }
-            }
-            if empty.clearFilters {
-                emptyAction("Clear filters") { router.questionView = QuestionBank.clearFilters(view, scope, in: content) }
-            }
+            emptyAction("Clear filters") { router.questionView = QuestionBank.clearFilters(view, scope, in: content) }
         }
         .frame(maxWidth: 448)
         .modifier(BankColumn(gutter: gutter))
@@ -1155,13 +1244,10 @@ struct QuestionBankView: View {
     }
 
     private func setQuery(_ q: String) {
-        let next = QuestionBank.search(view, scope, q, searchedFrom: searchedFrom)
-        searchedFrom = next.searchedFrom
-        router.questionView = next.view
+        router.questionView = QuestionBank.search(view, scope, q)
     }
 
     private func setChapter(_ topic: String) {
-        searchedFrom = nil
         update { $0.topic = topic }
     }
 

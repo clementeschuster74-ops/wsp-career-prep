@@ -1,6 +1,6 @@
 import SwiftUI
 
-// One question in a list (src/components/questions/QuestionRow.tsx): Your list, All questions, My
+// One question in a list (src/components/questions/QuestionRow.tsx): All questions, My
 // questions and a set's questions. Tapping the row shows its Ideal answer (and the student's note)
 // inline, the top part tinted while open; only one row per list is open, which the list owns
 // (`quickOpen` / `onQuickToggle`, the web's `quickId`). Its "N wordings" chip opens "Also asked as"
