@@ -611,7 +611,7 @@ struct ChatView: View {
             model.studentContext = { [progress, goals, learner, roles, catalog] in
                 CoachContext.coachContext(
                     progress: progress.state, goals: goals.goals, learner: learner.learner,
-                    role: roles.role, depth: roles.depth, now: Progress.now(), in: catalog)
+                    role: roles.role, now: Progress.now(), in: catalog)
             }
             if model.status == .loading { await model.connect() }
         }

@@ -5,8 +5,8 @@ import Foundation
 /// split its download into chunks, so they have no native counterpart.
 enum QuestionMeta {
     /// How often a question comes up in interviews for the role, as screens show it (see
-    /// Relevance): always and usually asked make up the role's list, and at Comprehensive depth
-    /// sometimes asked joins them.
+    /// Relevance): always and often asked (stored as `usually`) make up the role's list; rarely asked
+    /// (`sometimes`) is extra practice.
     enum ListTier: String, Codable, Hashable, Sendable, CaseIterable {
         case always, usually, sometimes
     }
@@ -23,12 +23,10 @@ enum QuestionMeta {
         case scoreAsc = "score-asc"
     }
 
-    /// Score bands for filtering by how a question's latest drill went. Raw values are the web's ids.
+    /// How a question's latest drill went, as students see it: a band, never a number. Raw values
+    /// are the web's ids.
     enum ScoreBand: String, Codable, Hashable, Sendable, CaseIterable {
-        case none
-        case low = "0-4"
-        case middle = "5-7"
-        case high = "8-10"
+        case none, shaky, almost, nailed
     }
 
     /// The student's own tag for a question, set by hand, one at a time (Mastered or Weak; Starred
@@ -43,7 +41,7 @@ enum QuestionMeta {
         let label: String
     }
 
-    /// `word` is the label inside a sentence ("28 always-asked questions").
+    /// `word` is the label inside a sentence ("63 always-asked questions").
     struct TierLabel: Hashable, Sendable {
         let id: ListTier
         let label: String
@@ -60,8 +58,8 @@ enum QuestionMeta {
 
     static let LIST_TIERS: [TierLabel] = [
         TierLabel(id: .always, label: "Always asked", word: "always-asked"),
-        TierLabel(id: .usually, label: "Usually asked", word: "usually-asked"),
-        TierLabel(id: .sometimes, label: "Sometimes asked", word: "sometimes-asked"),
+        TierLabel(id: .usually, label: "Often asked", word: "often-asked"),
+        TierLabel(id: .sometimes, label: "Rarely asked", word: "rarely-asked"),
     ]
 
     static let TIER_LABEL: [ListTier: TierLabel] = Dictionary(uniqueKeysWithValues: LIST_TIERS.map { ($0.id, $0) })
@@ -86,13 +84,24 @@ enum QuestionMeta {
         Option(id: .hard, label: "Hard"),
     ]
 
-    /// "Not drilled" is any question without a score yet: never drilled, or drilled before scores were kept.
+    /// "Not Drilled" is any question without a score yet: never drilled, or drilled before scores were kept.
     static let SCORE_BANDS: [Band] = [
-        Band(id: .none, label: "Not drilled", min: -1, max: -1),
-        Band(id: .low, label: "<5", min: 0, max: 4),
-        Band(id: .middle, label: "5–7", min: 5, max: 7),
-        Band(id: .high, label: "8–10", min: 8, max: 10),
+        Band(id: .none, label: "Not Drilled", min: -1, max: -1),
+        Band(id: .shaky, label: "Shaky", min: 0, max: 6),
+        Band(id: .almost, label: "Almost There", min: 7, max: 9),
+        Band(id: .nailed, label: "Nailed It", min: 10, max: 10),
     ]
+
+    /// The band a 0–10 score falls in, or `none` without one. Goes by each band's lower bound, so
+    /// an average between whole numbers (6.5) lands in the band below the next one (Shaky).
+    static func bandOf(_ score: Double?) -> ScoreBand {
+        guard let score else { return .none }
+        return SCORE_BANDS.last { $0.id != .none && score >= Double($0.min) }?.id ?? .shaky
+    }
+
+    static func bandLabel(_ score: Double?) -> String {
+        SCORE_BANDS.first { $0.id == bandOf(score) }!.label
+    }
 
     static let TAGS: [Option<Tag>] = [
         Option(id: .mastered, label: "Mastered"),

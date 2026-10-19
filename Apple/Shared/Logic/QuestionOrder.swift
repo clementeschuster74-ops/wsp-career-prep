@@ -7,12 +7,10 @@ enum QuestionOrder {
     /// `xs` in the order `sort` asks for. Ties, and the whole of the number sorts, go by the role's
     /// topic order, then bank before own questions, then number (`ACC-2` before `ACC-12`); only
     /// "#: high to low" reverses that. Questions without a score go last in either score order.
-    /// Depths are "focused" or "comprehensive", as on the web.
     static func orderQuestions(
         _ xs: [Question],
         _ sort: QuestionMeta.SortId,
         _ role: String,
-        _ depth: String,
         _ drills: [String: Progress.DrillRecord],
         _ topicOf: (Question) -> String?,
         in catalog: Catalog
@@ -27,7 +25,7 @@ enum QuestionOrder {
         // nil is the web's `undefined`: an unscored question in a score sort.
         func key(_ x: Question) -> Double? {
             switch by {
-            case "asked": Double(Relevance.TIER_RANK[Relevance.tierOf(role, depth, x, in: catalog)]!)
+            case "asked": Double(Relevance.TIER_RANK[Relevance.tierOf(role, x, in: catalog)]!)
             case "difficulty": Double(DIFFICULTY_RANK[x.difficulty]!)
             case "score": Progress.lastScore(drills[x.id]).map { Double($0) }
             default: 0

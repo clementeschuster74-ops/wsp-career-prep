@@ -71,10 +71,30 @@ enum PlanSchema {
         var sessions: [Session]
     }
 
+    /// The mock interviews a week can hold (planSchema.ts PLAN_MOCKS).
+    static let PLAN_MOCKS = ["behavioral", "technical", "final"]
+
     struct PlanWeek: Codable, Hashable, Sendable {
         var focus: String
         var sessions: [String]
         var questions: [String]
+        /// Plans saved before mocks were scheduled have none.
+        var mocks: [String] = []
+
+        init(focus: String, sessions: [String], questions: [String], mocks: [String] = []) {
+            self.focus = focus
+            self.sessions = sessions
+            self.questions = questions
+            self.mocks = mocks
+        }
+
+        init(from decoder: any Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            focus = try c.decode(String.self, forKey: .focus)
+            sessions = try c.decode([String].self, forKey: .sessions)
+            questions = try c.decode([String].self, forKey: .questions)
+            mocks = try c.decodeIfPresent([String].self, forKey: .mocks) ?? []
+        }
     }
 
     struct PlanReply: Codable, Hashable, Sendable {

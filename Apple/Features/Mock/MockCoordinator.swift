@@ -375,7 +375,7 @@ struct MockCoordinator: View {
         case .topics:
             // How much of the role's list each topic holds, as the Question Bank and Report Card
             // count it.
-            let list = Relevance.yourList(role, "focused", in: catalog)
+            let list = Relevance.yourList(role, in: catalog)
             let word = (QuestionMeta.TIER_LABEL[.always]?.label ?? "").lowercased()
             return Curriculum.chaptersFor(role, in: catalog).filter { $0 != Mock.BEHAVIORAL }.map { c in
                 let n = list.first { $0.topic == c }?.always.count ?? 0

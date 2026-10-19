@@ -10,14 +10,6 @@ enum Activity {
         var concepts = 0
     }
 
-    /// One topic's practice in a range (`practiceByTopic`).
-    struct TopicPractice: Hashable, Sendable {
-        var topic: String
-        var total: Int
-        var answered: Int
-        var concepts: Int
-    }
-
     /// The figures for a range (`practiceStats`).
     struct Stats: Hashable, Sendable {
         var answered: Int
@@ -69,40 +61,23 @@ enum Activity {
 
     private enum Kind { case answered, concepts }
 
-    /// Every practice event: when, what kind, and its topic.
+    /// Every practice event: when, and what kind.
     private struct Event {
         var at: Double
         var kind: Kind
-        var topic: String?
     }
 
-    /// `chapterOf({ id })`: the topic of the section an id (minus its trailing `-<digits>`) names.
-    private static func topicOf(_ id: String, _ sectionTopic: [String: String]) -> String? {
-        var section = Substring(id)
-        if let dash = id.lastIndex(of: "-") {
-            let tail = id[id.index(after: dash)...]
-            if !tail.isEmpty && tail.utf8.allSatisfy({ $0 >= 0x30 && $0 <= 0x39 }) { section = id[..<dash] }
-        }
-        return sectionTopic[String(section)]
-    }
-
-    private static func events(_ p: Progress.State, in catalog: Catalog) -> [Event] {
-        let sectionTopic = Dictionary(
-            catalog.chapters.flatMap { c in c.sections.map { ($0.id, c.name) } },
-            uniquingKeysWith: { first, _ in first }
-        )
+    private static func events(_ p: Progress.State) -> [Event] {
         var out: [Event] = []
-        for (id, record) in p.drills {
-            let topic = topicOf(id, sectionTopic)
+        for record in p.drills.values {
             if let attempts = record.attempts, !attempts.isEmpty {
-                for a in attempts { out.append(Event(at: a.at, kind: .answered, topic: topic)) }
+                for a in attempts { out.append(Event(at: a.at, kind: .answered)) }
             } else {
-                out.append(Event(at: record.at, kind: .answered, topic: topic))
+                out.append(Event(at: record.at, kind: .answered))
             }
         }
-        for (lessonId, concepts) in p.sessions {
-            let topic = Sessions.findLesson(lessonId, in: catalog)?.chapter
-            for mark in concepts.values { out.append(Event(at: mark.at, kind: .concepts, topic: topic)) }
+        for concepts in p.sessions.values {
+            for mark in concepts.values { out.append(Event(at: mark.at, kind: .concepts)) }
         }
         return out
     }
@@ -117,8 +92,8 @@ enum Activity {
     // MARK: Readers
 
     /// Answers and concepts on each local day, keyed by `dayKey`.
-    static func activityByDay(_ p: Progress.State, in catalog: Catalog) -> [String: Day] {
-        byDay(events(p, in: catalog))
+    static func activityByDay(_ p: Progress.State) -> [String: Day] {
+        byDay(events(p))
     }
 
     private static func byDay(_ events: [Event]) -> [String: Day] {
@@ -134,58 +109,67 @@ enum Activity {
 
     static func total(_ d: Day?) -> Int { d.map { $0.answered + $0.concepts } ?? 0 }
 
-    /// What was practiced in a range, by topic, most practiced first. Ties follow the curriculum's
-    /// topic order (the web keeps first-seen order, which a Swift dictionary doesn't record).
-    static func practiceByTopic(
-        _ p: Progress.State, _ days: Int?, now: Double = Progress.now(), in catalog: Catalog
-    ) -> [TopicPractice] {
-        let from = rangeStart(days, now)
-        var byTopic: [String: [Event]] = [:]
-        for e in events(p, in: catalog) {
-            if let topic = e.topic, e.at >= from { byTopic[topic, default: []].append(e) }
+    /// Days with any practice, for streaks: answers, study checks, a finished mock interview or a
+    /// finished daily game, as `dayKey`s.
+    static func practiceDays(_ p: Progress.State) -> Set<String> {
+        var days = Set(activityByDay(p).keys)
+        for m in p.mocks.values where m.done { days.insert(dayKey(m.updatedAt)) }
+        for g in p.games.values { days.insert(dayKey(g.at)) }
+        return days
+    }
+
+    /// The `dayKey` of the calendar day before `key` (YYYY-MM-DD); nil for a key that isn't one.
+    private static func dayBefore(_ key: String) -> String? {
+        let parts = key.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        // Noon, so no daylight-saving gap can land on another day.
+        let noon = DateComponents(year: parts[0], month: parts[1], day: parts[2] - 1, hour: 12)
+        return calendar.date(from: noon).map { dayKey($0.timeIntervalSince1970 * 1000) }
+    }
+
+    /// Consecutive days with practice: the current run (ending today, or yesterday while today has
+    /// none yet, so a streak isn't shown as broken in the morning) and the longest ever. Days are
+    /// counted on the calendar, so a daylight-saving change can't skip or repeat one.
+    static func streaks(_ days: Set<String>, now: Double = Progress.now()) -> (current: Int, longest: Int) {
+        let cal = calendar
+        let today = cal.startOfDay(for: date(now))
+        func back(_ n: Int) -> String { dayKey(cal.date(byAdding: .day, value: -n, to: today)!.timeIntervalSince1970 * 1000) }
+        var current = 0
+        var n = days.contains(back(0)) ? 0 : 1
+        while days.contains(back(n)) {
+            current += 1
+            n += 1
         }
-        let order = Dictionary(
-            catalog.chapters.enumerated().map { ($0.element.name, $0.offset) },
-            uniquingKeysWith: { first, _ in first }
-        )
-        return byTopic
-            .map { topic, list in
-                TopicPractice(topic: topic, total: list.count, answered: count(list, .answered), concepts: count(list, .concepts))
-            }
-            .sorted { a, b in
-                a.total != b.total ? a.total > b.total : (order[a.topic] ?? .max, a.topic) < (order[b.topic] ?? .max, b.topic)
-            }
+        // Days after today don't count (saved data can't be ahead of now).
+        var longest = 0
+        var run = 0
+        var prev = ""
+        for key in days.filter({ $0 <= back(0) }).sorted() {
+            run = prev == dayBefore(key) ? run + 1 : 1
+            longest = max(longest, run)
+            prev = key
+        }
+        return (current, max(longest, current))
     }
 
     /// The figures for a range: the last `days` days including today, or everything when nil.
-    static func practiceStats(
-        _ p: Progress.State, _ days: Int?, now: Double = Progress.now(), in catalog: Catalog
-    ) -> Stats {
-        let all = events(p, in: catalog)
+    static func practiceStats(_ p: Progress.State, _ days: Int?, now: Double = Progress.now()) -> Stats {
+        let all = events(p)
         let from = rangeStart(days, now)
         let inRange = all.filter { $0.at >= from }
-        let practiced = byDay(all)
-        // Consecutive days with practice, ending today, or yesterday if today has none yet.
-        var streak = 0
-        var day = startOfDay(now)
-        if practiced[dayKey(day)] == nil { day -= DAY }
-        while practiced[dayKey(day)] != nil {
-            streak += 1
-            day -= DAY
-        }
         return Stats(
             answered: count(inRange, .answered),
             concepts: count(inRange, .concepts),
             activeDays: Set(inRange.map { dayKey($0.at) }).count,
-            streak: streak,
+            streak: streaks(practiceDays(p), now: now).current,
             sinceLast: all.map(\.at).max().map { jsRound((startOfDay(now) - startOfDay($0)) / DAY) }
         )
     }
 
     /// Practice so far this week (Sunday to today), the unit of the weekly goal.
-    static func practiceThisWeek(_ p: Progress.State, now: Double = Progress.now(), in catalog: Catalog) -> Int {
+    static func practiceThisWeek(_ p: Progress.State, now: Double = Progress.now()) -> Int {
         let from = startOfWeek(now)
-        return events(p, in: catalog).lazy.filter { $0.at >= from }.count
+        return events(p).lazy.filter { $0.at >= from }.count
     }
 
     /// Average drill score (out of 10) for each of the last `weeks` weeks, oldest first, with how
@@ -200,7 +184,7 @@ enum Activity {
                 // Rounded: a daylight-saving change makes some weeks an hour long or short.
                 let i = jsRound((startOfWeek(a.at) - first) / (7 * DAY))
                 guard i >= 0, i < Double(weeks), !a.points.isEmpty else { continue }
-                totals[Int(i)] += Double(Drill.outOf10(a.points, a.helped ?? false))
+                totals[Int(i)] += Double(Drill.outOf10(a.points, a.helped ?? false, a.delivery))
                 answers[Int(i)] += 1
             }
         }
@@ -211,19 +195,5 @@ enum Activity {
                 average: answers[i] > 0 ? totals[i] / Double(answers[i]) : nil
             )
         }
-    }
-
-    private static let STEPS: [String: Int] = ["ArrowUp": -1, "ArrowDown": 1, "ArrowLeft": -7, "ArrowRight": 7]
-
-    /// The practice grid's keyboard: the day a key moves focus to from day `i`, where days `first`
-    /// to `last` (today) are shown. Keys use the web's names ("ArrowUp", "Home", …). Arrows stop at
-    /// the edges, Home is the first day shown, End is today; nil for other keys. VoiceOver's
-    /// adjustable action uses "ArrowRight" / "ArrowLeft" to move a week.
-    static func nextDay(_ key: String, _ i: Int, _ first: Int, _ last: Int) -> Int? {
-        if key == "Home" { return first }
-        if key == "End" { return last }
-        guard let step = STEPS[key] else { return nil }
-        let to = i + step
-        return to < first ? i : min(last, to)
     }
 }

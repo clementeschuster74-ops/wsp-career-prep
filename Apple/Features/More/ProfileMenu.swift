@@ -2,9 +2,8 @@ import SwiftUI
 
 // src/components/sidebar/ProfileMenu.tsx (SD-01 to SD-09). The student: their initials, name and
 // role, then the card "Profile and settings" in the web's order: the large avatar and name; the
-// details (Preparing for {role} · {depth}, the interview line once a date is set on Progress,
-// Joined {month}, the school); "Preparing for" with its sub line and the six roles; "Depth" with
-// Focused and Comprehensive and their descriptions; "Dark theme". The type is the web's px
+// details (Preparing for {role}, the interview line once a date is set on Progress,
+// Joined {month}, the school); "Preparing for" with its sub line and the six roles; "Dark theme". The type is the web's px
 // (index.css .profile-card, .profile-option), scaled with Dynamic Type.
 //
 // - `ProfileButton`: the web's footer button as the student's initials alone in a bar: on iPhone
@@ -162,9 +161,6 @@ struct ProfileCard: View {
                     ProfileRoleChoice(focusesRole: focusesRole)
                 }
                 section {
-                    ProfileDepthChoice()
-                }
-                section {
                     ProfileThemeToggle()
                 }
                 section {
@@ -192,8 +188,8 @@ struct ProfileCard: View {
 }
 
 /// The card's pieces as `Form` sections: the iPhone profile sheet and the iPad's card. "Preparing
-/// for" and "Depth" are each a section of rows with the system checkmark under the web's heading;
-/// then AI connection and About.
+/// for" is a section of rows with the system checkmark under the web's heading; then AI
+/// connection and About.
 struct ProfileSections: View {
     var focusesRole = false
     /// The pushed Gateway paints Page under the iPhone sheet's Page list; in the iPad popover the
@@ -216,8 +212,6 @@ struct ProfileSections: View {
         ProfileEditor(draft: $draft)
 
         ProfileRoleChoice(focusesRole: focusesRole)
-
-        ProfileDepthChoice()
 
         SwiftUI.Section {
             ProfileThemeToggle()
@@ -465,16 +459,15 @@ private struct ProfileIdentity: View {
     }
 }
 
-/// Preparing for {role} · {depth}, the interview line once a date is set, Joined, the school.
+/// Preparing for {role}, the interview line once a date is set, Joined, the school.
 private struct ProfileDetails: View {
     @Environment(RoleStore.self) private var roleStore
     @Environment(GoalsStore.self) private var goalsStore
 
     var body: some View {
-        let depthLabel = RoleStore.DEPTHS.first { $0.id == roleStore.depth }?.label ?? ""
         let goals = goalsStore.goals
         VStack(alignment: .leading, spacing: 8) {
-            detail("lucide.target", "Preparing for \(roleStore.role) · \(depthLabel)")
+            detail("lucide.target", "Preparing for \(roleStore.role)")
             if let date = goals.interviewDate {
                 detail("lucide.calendar-clock", GoalsStore.interviewLine(date, goals.bank))
             }
@@ -522,31 +515,6 @@ struct ProfileRoleChoice: View {
                     .font(.inter(.regular, size: 14.5, relativeTo: .subheadline))
                     .foregroundStyle(role == roleStore.role ? Color.inkStrong : Color.ink)
                     .tag(role)
-            }
-        }
-    }
-}
-
-/// "Depth": Focused or Comprehensive, each with its description as a second line.
-private struct ProfileDepthChoice: View {
-    @Environment(RoleStore.self) private var roleStore
-
-    var body: some View {
-        ProfileChoice(
-            title: "Depth",
-            selection: Binding(get: { roleStore.depth }, set: { roleStore.setDepth($0) })
-        ) {
-            ForEach(RoleStore.DEPTHS, id: \.id) { depth in
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(depth.label)
-                        .font(.inter(.regular, size: 14.5, relativeTo: .subheadline))
-                        .foregroundStyle(depth.id == roleStore.depth ? Color.inkStrong : Color.ink)
-                    Text(depth.detail)
-                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                        .foregroundStyle(.muted)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .tag(depth.id)
             }
         }
     }

@@ -130,7 +130,7 @@ struct ReportCardView: View {
     @ViewBuilder private var page: some View {
         let progress = progressStore.state
         let role = roles.role
-        let card = Readiness.reportCard(role, roles.depth, progress.drills, in: content)
+        let card = Readiness.reportCard(role, progress.drills, in: content)
         let weak = WeakLessons.useWeakLessons(progress, in: content)
         let returning = ReportCardRules.returning(progress)
         let first = ReportCardRules.firstName(Student.studentName(learnerStore.learner.name))
@@ -159,7 +159,6 @@ struct ReportCardView: View {
                 nextStep
                 RecentActivity(onOpenLesson: onOpenLesson)
                 ThisWeek(progress: progress)
-                PracticeView(progress: progress)
                 Panel(title: "Your level", action: {
                     HowItWorks(role: role)
                 }, content: {
@@ -214,11 +213,9 @@ struct ReportCardView: View {
                     .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { column = $0 }
                 greeting(returning: returning, first: first)
 
-                // The web's order on iPad and Mac: Practice, then the next step beside this week.
-                PracticeView(progress: progress)
-                    .padding(.top, 40)
+                // The web's order on iPad and Mac: the next step beside this week.
                 pair(lead: { nextStep }, trail: { ThisWeek(progress: progress) })
-                    .padding(.top, 32)
+                    .padding(.top, 40)
 
                 // Where you stand: the level for the role, always with what it's based on.
                 Panel(title: "Your level", action: {
@@ -367,12 +364,12 @@ enum ReportCardRules {
 
     nonisolated static func coverage(_ m: Readiness.Measure) -> String { "\(round(m.coverage * 100))%" }
     nonisolated static func coverageDetail(_ m: Readiness.Measure) -> String {
-        "\(m.practiced) of \(m.total) always- and usually-asked questions"
+        "\(m.practiced) of \(m.total) always- and often-asked questions"
     }
     nonisolated static func strength(_ m: Readiness.Measure) -> String {
-        m.strength.map { String(format: "%.1f", $0) } ?? "—"
+        m.strength.map { QuestionMeta.bandLabel($0) } ?? "—"
     }
-    nonisolated static let STRENGTH_DETAIL = "Average latest score on them"
+    nonisolated static let STRENGTH_DETAIL = "How your latest drills on them went"
 
     nonisolated static func weakNote(any: Bool) -> String {
         any
@@ -388,15 +385,12 @@ enum ReportCardRules {
 
     /// The level cell's first line, and whether it is the muted "Not graded" / "Not tested".
     nonisolated static func levelText(_ t: Readiness.TopicGrade) -> (text: String, muted: Bool) {
-        if !t.graded { return ("Not graded", true) }
         if t.practiced > 0 { return (t.level.rawValue, false) }
         return ("Not tested", true)
     }
 
     nonisolated static func countText(_ t: Readiness.TopicGrade) -> String {
-        t.graded
-            ? "\(t.practiced) of \(t.total) practiced"
-            : "\(t.extraPracticed) of \(t.extra) \(QuestionMeta.TIER_LABEL[.sometimes]!.label.lowercased())"
+        "\(t.practiced) of \(t.total) practiced"
     }
 
     /// The topic's concepts understood, over every study session of the topic.
@@ -411,13 +405,12 @@ enum ReportCardRules {
         u.total > 0 ? "\(u.understood) of \(u.total) concepts understood" : nil
     }
 
-    /// The average shown: a graded topic's strength to one decimal; nil shows a dash.
+    /// The average shown, as a band; nil shows a dash.
     nonisolated static func average(_ t: Readiness.TopicGrade) -> String? {
-        guard t.graded, let s = t.strength else { return nil }
-        return String(format: "%.1f", s)
+        t.strength.map { QuestionMeta.bandLabel($0) }
     }
 
-    nonisolated static func started(_ t: Readiness.TopicGrade) -> Bool { t.practiced + t.extraPracticed > 0 }
+    nonisolated static func started(_ t: Readiness.TopicGrade) -> Bool { t.practiced > 0 }
 
     nonisolated static func toGoal(_ t: Readiness.TopicGrade) -> String { "\(round(t.goalProgress * 100))% to goal" }
 
@@ -740,16 +733,16 @@ private struct LevelExplanation: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Your level rests on the \(strong("always- and usually-asked questions")) for \(Text(verbatim: role)), the same list Questions opens on.")
-            Text("\(strong("Coverage")) is how many of them you’ve practiced. \(strong("Strength")) is your average latest score on those.")
+            Text("Your level rests on the \(strong("always- and often-asked questions")) for \(Text(verbatim: role)), the same list Questions opens on.")
+            Text("\(strong("Coverage")) is how many of them you’ve practiced. \(strong("Strength")) is how your latest drills on those went, on average.")
             Text("The levels:")
             VStack(alignment: .leading, spacing: 4) {
-                Text("Analyst: 25% covered, averaging 6+")
-                Text("Associate: 60% covered, averaging 7.5+")
-                Text("Managing Director: every always-asked question practiced with none under 5, 90% of the usually-asked ones, averaging \(Text(verbatim: "\(Readiness.GOAL_AVERAGE)"))+ (at Comprehensive depth, also a quarter of the sometimes-asked ones)")
+                Text("Analyst: a quarter covered, at the top of Shaky on average")
+                Text("Associate: 60% covered, Almost There on average")
+                Text("Managing Director: every always-asked question practiced with none Shaky, 90% of the often-asked ones, and close to Nailed It on average")
             }
-            Text("Managing Director is the goal; the others are milestones on the way. Each topic’s next step gets you closer to it: practice its questions, then raise your average, then (at Comprehensive depth) practice some of its sometimes-asked ones.")
-            Text("Each topic gets its level the same way, from its own questions. A topic with only sometimes-asked questions for your role isn’t graded.")
+            Text("Managing Director is the goal; the others are milestones on the way. Each topic’s next step gets you closer to it: practice its questions, then raise your average.")
+            Text("Each topic gets its level the same way, from its own questions.")
         }
         .font(.inter(.regular, size: 12.5, relativeTo: .caption))
         .foregroundStyle(.cardBody)
@@ -868,10 +861,9 @@ private struct TopicColumns {
 }
 
 /// A topic on the list, opening it on Your list. The level, with how many of its always- and
-/// usually-asked questions are practiced and how many of its concepts are understood, the average
+/// often-asked questions are practiced and how many of its concepts are understood, the average
 /// on them, then one thing to do: whichever of practicing more or scoring higher holds the topic
-/// back, opening Your list on just those questions. A topic with only sometimes-asked questions for
-/// the role (Comprehensive depth) isn't graded; its action is practicing those.
+/// back, opening Your list on just those questions.
 private struct TopicRow: View {
     let grade: Readiness.TopicGrade
     let progress: Progress.State

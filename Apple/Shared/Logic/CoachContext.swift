@@ -24,13 +24,12 @@ enum CoachContext {
         goals: GoalsStore.Goals,
         learner: LearnerStore.Learner,
         role: String,
-        depth: String,
         now: Double = Progress.now(),
         in catalog: Catalog
     ) -> String {
         let drills = progress.drills
         let score = { (id: String) in Progress.lastScore(drills[id]) }
-        let card = Readiness.reportCard(role, depth, drills, in: catalog)
+        let card = Readiness.reportCard(role, drills, in: catalog)
         let concepts = Focus.focusAreas(drills, [:], progress.sessions, in: catalog).concepts
         // Weak concepts by the session that teaches them, as Progress passes them (WeakLessons),
         // keeping concepts no session teaches under "" as the web does here.

@@ -501,7 +501,7 @@ private struct PlacementAsk: View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(verbatim: PlacementCopy.askMeta(
-                    item.topic, always: Relevance.tierOf(role, "focused", x, in: catalog) == .always, in: catalog))
+                    item.topic, always: Relevance.tierOf(role, x, in: catalog) == .always, in: catalog))
                     .font(.inter(.regular, size: 12, relativeTo: .caption))
                     .foregroundStyle(Color.cardBody)
                     .frame(maxWidth: .infinity, alignment: .leading)

@@ -153,7 +153,7 @@ enum Mock {
 
     static let SOURCES: [Source: SourceInfo] = [
         .all: SourceInfo(
-            label: "Your list", detail: "The always- and usually-asked questions for your role", empty: ""
+            label: "Your list", detail: "The always- and often-asked questions for your role", empty: ""
         ),
         .needsWork: SourceInfo(
             label: "What needs work", detail: "Questions you scored under 6, and your weak spots",
@@ -171,12 +171,11 @@ enum Mock {
 
     // How often each question is asked for the role decides how often it comes up: always-asked
     // most, sometimes-asked only now and then, never-asked not at all while anything else is left.
-    // A source like Your list is the role's list at Focused depth (always + usually), whatever the
-    // student's.
+    // A source like Your list is the role's list (always + usually).
     private static let TIER_WEIGHT: [AskTier: Double] = [.always: 3, .usually: 1.5, .sometimes: 0.2, .never: 0]
 
     private static func listed(_ role: String, _ x: Question, in catalog: Catalog) -> Bool {
-        Relevance.tierOf(role, "focused", x, in: catalog) != .other
+        Relevance.inPrep(role, x, in: catalog)
     }
 
     /// The topics an interview draws from.
