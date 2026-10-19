@@ -152,7 +152,7 @@ struct QuestionDetailView: View {
 
     var body: some View {
         Group {
-            if let walk = QuestionWalk(number: current, view: view, role: roles.role, depth: roles.depth, state: progress.state, catalog: content) {
+            if let walk = QuestionWalk(number: current, view: view, role: roles.role, state: progress.state, catalog: content) {
                 page(walk)
             } else {
                 // Not a question (or one just deleted): the list shows, as on the web.
@@ -336,7 +336,7 @@ struct QuestionDetailView: View {
             // Built only while a card moves (a drag, a fling, the first-run nudge), so at rest
             // nothing under the open card is in the tree for VoiceOver or a search to find.
             if dx != 0 || flying, let toward, let under = QuestionWalk(
-                number: toward.number, view: view, role: roles.role, depth: roles.depth,
+                number: toward.number, view: view, role: roles.role,
                 state: progress.state, catalog: content
             ) {
                 NeighborPage(walk: under)
@@ -622,7 +622,7 @@ struct QuestionDetailView: View {
     private func departed() {
         guard !left, !fromList, router.questionView == listOnEntry else { return }
         let shown = (router.paths[.questions] ?? []).contains { if case .question = $0 { true } else { false } }
-        guard !shown, let walk = QuestionWalk(number: current, view: view, role: roles.role, depth: roles.depth, state: progress.state, catalog: content) else { return }
+        guard !shown, let walk = QuestionWalk(number: current, view: view, role: roles.role, state: progress.state, catalog: content) else { return }
         router.questionView = walk.backView
     }
 
@@ -789,7 +789,6 @@ struct QuestionWalk {
 
     let catalog: Catalog
     let role: String
-    let depth: String
     let state: Progress.State
     /// The list's view as the route gave it (the web's address).
     let view: QuestionView
@@ -814,15 +813,15 @@ struct QuestionWalk {
     private let own: [Question]
     private let query: String
 
-    init?(number: String, view: QuestionView, role: String, depth: String, state: Progress.State, catalog: Catalog) {
+    init?(number: String, view: QuestionView, role: String, state: Progress.State, catalog: Catalog) {
         let own = Progress.ownQuestions(state.mine)
         let lower = number.lowercased()
         guard let open = catalog.question(number: number) ?? own.first(where: { $0.number.lowercased() == lower }) else { return nil }
         let topicOf = { (x: Question) in Self.topicOf(x, state, catalog) }
         let q = Utils.normalize(Utils.trim(view.q))
-        let matches = { (x: Question) in Self.passes(x, view, q, role, depth, state, catalog) }
+        let matches = { (x: Question) in Self.passes(x, view, q, role, state, catalog) }
         let order = { (xs: [Question]) in
-            QuestionOrder.orderQuestions(xs, view.sort, role, depth, state.drills, topicOf, in: catalog)
+            QuestionOrder.orderQuestions(xs, view.sort, role, state.drills, topicOf, in: catalog)
         }
 
         // My questions steps through them all; an own question without a topic is only there.
@@ -830,7 +829,7 @@ struct QuestionWalk {
         let yours = !mineView && view.yours
         let urlTopic = Self.urlTopic(view)
         let chapter = urlTopic ?? topicOf(open) ?? "Accounting"
-        let fullList = Relevance.yourList(role, depth, in: catalog)
+        let fullList = Relevance.yourList(role, in: catalog)
         let listTopic: String? = !yours ? nil : view.topic == "all" ? nil : (urlTopic ?? fullList.first?.topic)
 
         let set = view.set.flatMap { $0.isEmpty ? nil : state.sets[$0] }
@@ -844,11 +843,10 @@ struct QuestionWalk {
         let list = fromSet ? inSet
             : fromMine ? own
             : fromYours ? yourWalk
-            : order(Self.topicQuestions(chapter, role, depth, own, state, catalog).filter(keep))
+            : order(Self.topicQuestions(chapter, role, own, state, catalog).filter(keep))
 
         self.catalog = catalog
         self.role = role
-        self.depth = depth
         self.state = state
         self.view = view
         self.open = open
@@ -902,8 +900,8 @@ struct QuestionWalk {
 
     /// Another topic's questions under the same filters, for Contents (tier-then-number order).
     func listFor(_ topic: String) -> [Question] {
-        Self.topicQuestions(topic, role, depth, own, state, catalog)
-            .filter { Self.passes($0, view, query, role, depth, state, catalog) }
+        Self.topicQuestions(topic, role, own, state, catalog)
+            .filter { Self.passes($0, view, query, role, state, catalog) }
     }
 
     /// The list view showing `x` in this walk, with `patch` applied (the web's `go`).
@@ -995,15 +993,15 @@ struct QuestionWalk {
 
     /// A topic's questions for the role (always, usually, sometimes, the rest), then the student's
     /// own in it; none for a topic off the role's list.
-    static func topicQuestions(_ topic: String, _ role: String, _ depth: String, _ own: [Question], _ state: Progress.State, _ catalog: Catalog) -> [Question] {
+    static func topicQuestions(_ topic: String, _ role: String, _ own: [Question], _ state: Progress.State, _ catalog: Catalog) -> [Question] {
         guard Curriculum.chaptersFor(role, in: catalog).contains(topic) else { return [] }
-        return Relevance.topicQuestionsFor(role, depth, topic, in: catalog) + own.filter { state.mine[$0.id]?.topic == topic }
+        return Relevance.topicQuestionsFor(role, topic, in: catalog) + own.filter { state.mine[$0.id]?.topic == topic }
     }
 
     /// Whether a question passes the view's filters and search (`q` already normalized).
-    static func passes(_ x: Question, _ view: QuestionView, _ q: String, _ role: String, _ depth: String, _ state: Progress.State, _ catalog: Catalog) -> Bool {
+    static func passes(_ x: Question, _ view: QuestionView, _ q: String, _ role: String, _ state: Progress.State, _ catalog: Catalog) -> Bool {
         if !view.tiers.isEmpty {
-            let tier = Relevance.tierOf(role, depth, x, in: catalog).rawValue
+            let tier = Relevance.tierOf(role, x, in: catalog).rawValue
             guard view.tiers.contains(where: { $0.rawValue == tier }) else { return false }
         }
         if !view.difficulties.isEmpty, !view.difficulties.contains(x.difficulty) { return false }
@@ -2087,14 +2085,13 @@ private struct FiltersPanel: View {
         return v.tiers.count + v.difficulties.count + v.scores.count + v.tags.count + (v.starred ? 1 : 0)
     }
 
-    /// Frequency, Difficulty, Score and Your tags, as the list page's facets (Sometimes asked only
-    /// at Comprehensive depth).
+    /// Frequency, Difficulty, Score and Your tags, as the list page's facets.
     private var facets: [FilterControls.Facet] {
         let v = walk.view
         return [
             FilterControls.Facet(
                 key: "tiers", label: "Frequency",
-                options: QuestionMeta.LIST_TIERS.filter { walk.depth == "comprehensive" || $0.id != .sometimes }
+                options: QuestionMeta.LIST_TIERS
                     .map { .init(id: $0.id.rawValue, label: $0.label, icon: AnyView(TierIcon(tier: $0.id))) },
                 selected: v.tiers.map(\.rawValue)),
             FilterControls.Facet(

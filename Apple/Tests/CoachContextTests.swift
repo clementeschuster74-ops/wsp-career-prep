@@ -3,10 +3,10 @@ import Testing
 @testable import WSPPrep
 
 /// CoachContext (src/lib/coachContext.ts) against the web code's own text (coach-context.json):
-/// a new student in every role and depth, the web test's student, an own question with a current
+/// a new student in every role, the web test's student, an own question with a current
 /// study plan and Mastered marks, the same plan once it no longer applies, and a student with so
-/// much saved that the lists shrink. Each case is built from the progress, goals, name, role,
-/// depth and time the web was given. Then coachContext.test.ts's two tests, on those inputs.
+/// much saved that the lists shrink. Each case is built from the progress, goals, name, role
+/// and time the web was given. Then coachContext.test.ts's two tests, on those inputs.
 struct CoachContextTests {
     struct Golden: Decodable {
         struct Goals: Decodable {
@@ -17,7 +17,6 @@ struct CoachContextTests {
         struct Case: Decodable {
             let name: String
             let role: String
-            let depth: String
             let goals: Goals
             let learner: String
             let now: Double
@@ -34,7 +33,6 @@ struct CoachContextTests {
             goals: GoalsStore.Goals(interviewDate: c.goals.interviewDate, bank: c.goals.bank, weeklyGoal: c.goals.weeklyGoal),
             learner: LearnerStore.Learner(name: c.learner, declined: false),
             role: c.role,
-            depth: c.depth,
             now: c.now,
             in: catalog
         )
@@ -68,7 +66,7 @@ struct CoachContextTests {
 
     @Test func aNewStudentGetsNothingInventedButRealUnpracticedQuestions() async throws {
         let catalog = try await ContentStore.shared.content()
-        let c = try Self.read(Self.context(try Self.golden("new Investment Banking focused"), in: catalog))
+        let c = try Self.read(Self.context(try Self.golden("new Investment Banking"), in: catalog))
         #expect(c["name"] == .null)
         #expect(c["bank"] == .null)
         #expect(c["interviewDate"] == .null)

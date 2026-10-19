@@ -119,6 +119,17 @@ struct RoutesTests {
         #expect(Routes.questionsUrl(Routes.readQuestionView(DeepLinks.Location(c.url))) == c.url, "\(c.query)")
     }
 
+    /// Older links name number ranges; each reads as the band holding most of it.
+    @Test func legacyScoreRangesReadAsBands() {
+        let read = { (score: String) in Routes.readQuestionView(DeepLinks.Location("/questions?score=" + score)).scores }
+        #expect(read("0-4") == [.shaky])
+        #expect(read("5-7") == [.shaky])
+        #expect(read("8-10") == [.almost])
+        #expect(read("nailed") == [.nailed])
+        #expect(read("none") == [QuestionMeta.ScoreBand.none])
+        #expect(read("9-9").isEmpty)
+    }
+
     @Test func setsUrlMatchesTheWeb() {
         for c in Self.golden.sets {
             #expect(Routes.setsUrl(c.set, number: c.number) == c.url, "\(c.set)")

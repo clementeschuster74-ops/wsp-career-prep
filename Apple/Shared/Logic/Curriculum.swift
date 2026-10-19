@@ -66,4 +66,13 @@ enum Curriculum {
         }
         return catalog.chapters.map(\.name).stableSorted { rank($0) < rank($1) }
     }
+
+    /// curriculum.ts `BEHAVIORAL_CHAPTER`: its questions count toward the Behavioral milestones, so
+    /// Technical readiness is measured on the other topics.
+    static let BEHAVIORAL_CHAPTER = "Behavioral / Practical Judgment"
+
+    /// curriculum.ts `technicalChaptersFor`: `chaptersFor` without the behavioral topic.
+    static func technicalChaptersFor(_ role: String, in catalog: Catalog) -> [String] {
+        chaptersFor(role, in: catalog).filter { $0 != BEHAVIORAL_CHAPTER }
+    }
 }

@@ -4,8 +4,7 @@ import SwiftUI
 //
 // YourListView: the Question Bank's default view, the questions that matter most for the role, as
 // one list in the order and filters the caller already applied (the bank's sort, by topic then
-// number by default). Each row says how often it's asked (its tier for the role at the current
-// depth). A study set and My questions show their questions the same way, labeled with their name.
+// number by default). Each row says how often it's asked (its tier for the role). A study set and My questions show their questions the same way, labeled with their name.
 // One continuous list, no pages (Q-29): the caller passes every question, not a page.
 //
 // iPhone presentation (web at 375 px): nothing moved. The web's phone list is already one column of
@@ -71,7 +70,7 @@ struct YourListView<Header: View>: View {
                 QuestionRow(
                     question: x,
                     list: list,
-                    tier: Relevance.tierOf(role, roleStore.depth, x, in: content),
+                    tier: Relevance.tierOf(role, x, in: content),
                     quickOpen: quickId == x.id,
                     onQuickToggle: { on in onQuickToggle(on ? x.id : nil) }
                 )
@@ -143,7 +142,7 @@ private struct ListColumn: ViewModifier {
     let role = Curriculum.ROLES[0]
     YourListView(
         role: role,
-        questions: Relevance.yourListFlat(role, "focused", in: catalog),
+        questions: Relevance.yourListFlat(role, in: catalog),
         quickId: quickId,
         onQuickToggle: { quickId = $0 },
         list: QuestionView()

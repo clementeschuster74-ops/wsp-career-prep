@@ -93,9 +93,9 @@ enum MetaIcons {
     static func dot(_ band: QuestionMeta.ScoreBand) -> (color: Token, hollow: Bool) {
         switch band {
         case .none: (.iconMuted, true)
-        case .low: (.levelHard, false)
-        case .middle: (.levelMedium, false)
-        case .high: (.levelEasy, false)
+        case .shaky: (.levelHard, false)
+        case .almost: (.levelMedium, false)
+        case .nailed: (.levelEasy, false)
         }
     }
 }
@@ -514,7 +514,7 @@ struct Wordings: View {
             ForEach(catalog.all.filter { $0.variants?.isEmpty == false }.prefix(4)) { x in
                 VStack(alignment: .leading, spacing: 8) {
                     Text(verbatim: x.q).textStyle(.title).foregroundStyle(.inkStrong)
-                    QuestionMetaLine(question: x, tier: Relevance.tierOf(role, "comprehensive", x, in: catalog), hideWays: true)
+                    QuestionMetaLine(question: x, tier: Relevance.tierOf(role, x, in: catalog), hideWays: true)
                     if let label = MetaIcons.wordingsLabel(x) {
                         ToggleChip(icon: "lucide.messages-square", label: label, open: open == x.id) {
                             open = open == x.id ? nil : x.id

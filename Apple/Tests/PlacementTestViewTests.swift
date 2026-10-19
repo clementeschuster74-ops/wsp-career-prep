@@ -249,7 +249,7 @@ struct PlacementTestViewTests {
                 let run = PlacementTestModel.run(Placement.testItems(t, progress.state.drills, in: catalog), pending: [])
                 let next = try #require(run.next)
                 #expect(PlacementCopy.runLine(run) == c.line, "\(c.label)")
-                let always = Relevance.tierOf(c.role, "focused", next.question, in: catalog) == .always
+                let always = Relevance.tierOf(c.role, next.question, in: catalog) == .always
                 #expect(PlacementCopy.askMeta(next.topic, always: always, in: catalog) == c.meta, "\(c.label)")
                 #expect(PlacementCopy.timerLabel(Placement.SECONDS_PER_QUESTION) == c.timer)
                 #expect(next.question.q == c.question)

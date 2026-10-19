@@ -15,13 +15,21 @@ enum Drill {
         case needsWork = "needs-work"
     }
 
+    /// How an answer was built, judged against the question's framework. Raw values are the web's.
+    enum Delivery: String, Codable, Hashable, Sendable {
+        case pass, fail
+    }
+
     /// A drill's score out of 10, from its key points: full credit for a hit, half for a partial.
-    /// Needing to be taught caps it at 4, since the answer wasn't theirs. No points scores 10.
-    /// Halves round up, as JavaScript's `Math.round` does for these non-negative scores.
-    static func outOf10(_ points: [PointResult], _ helped: Bool = false) -> Int {
+    /// Needing to be taught caps it at 4, since the answer wasn't theirs. A delivery fail caps it at
+    /// 9, so Nailed It takes every point and a pass (no delivery verdict scores on content alone).
+    /// No points scores 10. Halves round up, as JavaScript's `Math.round` does for these
+    /// non-negative scores.
+    static func outOf10(_ points: [PointResult], _ helped: Bool = false, _ delivery: Delivery? = nil) -> Int {
         let credit = points.reduce(0.0) { n, p in n + (p == .hit ? 1 : p == .partial ? 0.5 : 0) }
         let score = points.isEmpty ? 10 : Int((credit / Double(points.count) * 10).rounded(.toNearestOrAwayFromZero))
-        return helped ? min(score, 4) : score
+        if helped { return min(score, 4) }
+        return delivery == .fail ? min(score, 9) : score
     }
 
     /// A "Watch out: …" key point is a trap to avoid, not something to say. The web's

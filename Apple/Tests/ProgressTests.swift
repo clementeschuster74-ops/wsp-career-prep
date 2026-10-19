@@ -74,7 +74,7 @@ struct ProgressTests {
         let file = try #require(JSONSerialization.jsonObject(with: Data(p.backupText().utf8)) as? [String: Any])
         let progress = try #require(file["progress"] as? [String: Any])
         #expect(Set(progress.keys) == [
-            "starred", "tags", "drills", "focus", "sessions", "conversations", "mocks", "notes", "mine", "sets", "log",
+            "starred", "tags", "drills", "focus", "sessions", "conversations", "mocks", "notes", "mine", "sets", "log", "badges", "games",
         ])
         #expect(file["kind"] as? String == "wsp-interview-prep-progress")
         #expect(file["version"] as? Int == 1)
@@ -212,7 +212,7 @@ struct ProgressTests {
         p.toggleStar("b")
         p.flush()
         let saved = try json(url)
-        #expect(saved["v"] as? Int == 1)
+        #expect(saved["v"] as? Int == 2)
         #expect(saved["_sync"] != nil)
         #expect(saved["future"] == nil)
         #expect(p.state.starred == ["a": true, "b": true])
@@ -220,6 +220,139 @@ struct ProgressTests {
         #expect((backup["progress"] as? [String: Any])?["_sync"] == nil)
         // The next launch reads what was written.
         #expect(ProgressStore(fileURL: url).state == p.state)
+    }
+
+    // MARK: Badges, games, delivery and the v2 file
+
+    @Test func badgeIDsAndGameKeysAreValidatedAsTheWebDoes() {
+        for id in ["first-drill", "a", "x9-y", String(repeating: "a", count: 80)] { #expect(P.isBadgeID(id), "\(id)") }
+        for id in ["", "Upper", "has space", "under_score", String(repeating: "a", count: 81), "é"] { #expect(!P.isBadgeID(id), "\(id)") }
+        for key in ["group-it:2026-10-18", "a:2026-01-31", "order-up:2026-12-01"] { #expect(P.isGameKey(key), "\(key)") }
+        for key in ["", "group-it", "group-it:2026-13-01", "group-it:2026-00-10", "group-it:2026-10-32", "Group:2026-10-18",
+                    "-a:2026-10-18", "1a:2026-10-18", "a:2026-10-1", "a:2026-10-18:x", "a b:2026-10-18",
+                    String(repeating: "a", count: 32) + ":2026-10-18"] {
+            #expect(!P.isGameKey(key), "\(key)")
+        }
+    }
+
+    @Test func badgesAndGamesWithBadKeysOrShapesAreDroppedOnRead() throws {
+        let saved = try #require(P.parse(Data(#"""
+            {"badges":{"good-one":{"at":5},"Bad Id":{"at":6},"no-time":{}},
+             "games":{"group-it:2026-10-18":{"at":7,"solved":true,"mistakes":1},
+                      "group-it:2026-02-40":{"at":7,"solved":true,"mistakes":1},
+                      "group-it:2026-10-19":{"at":7,"solved":true,"mistakes":-1},
+                      "group-it:2026-10-20":{"at":7,"solved":true,"mistakes":1.5},
+                      "group-it:2026-10-21":{"at":7,"solved":"yes","mistakes":0}}}
+            """#.utf8)))
+        let state = P.read(saved)
+        #expect(state.badges == ["good-one": P.Badge(at: 5)])
+        #expect(state.games == ["group-it:2026-10-18": P.GameResult(at: 7, solved: true, mistakes: 1)])
+    }
+
+    @Test func aBadgeAndADaysGameResultAreSetOnceAndNeverRevoked() {
+        let p = ProgressStore(fileURL: nil)
+        p.awardBadges(["first-drill", "Bad Id"], at: 100)
+        p.awardBadges(["first-drill", "second"], at: 200)
+        #expect(p.state.badges == ["first-drill": P.Badge(at: 100), "second": P.Badge(at: 200)])
+        p.recordGame(game: "group-it", day: "2026-10-18", solved: false, mistakes: 4, at: 300)
+        p.recordGame(game: "group-it", day: "2026-10-18", solved: true, mistakes: 0, at: 400)
+        p.recordGame(game: "group-it", day: "2026-10-19", solved: true, mistakes: 0, at: 500)
+        p.recordGame(game: "group-it", day: "not-a-day", solved: true, mistakes: 0, at: 600)
+        p.recordGame(game: "Group", day: "2026-10-20", solved: true, mistakes: 0, at: 600)
+        #expect(p.state.games == [
+            "group-it:2026-10-18": P.GameResult(at: 300, solved: false, mistakes: 4),
+            "group-it:2026-10-19": P.GameResult(at: 500, solved: true, mistakes: 0),
+        ])
+        // Resetting is the only way either goes.
+        p.resetProgress()
+        #expect(p.state.badges.isEmpty && p.state.games.isEmpty)
+    }
+
+    @Test func aV1FileReadsAndIsSavedAsV2WithPlansGettingNoMocks() throws {
+        let url = temporaryFile()
+        try write(#"""
+            {"v":1,"_sync":{"revision":3,"reset":0,"deleted":{}},
+             "plan":{"summary":"s","role":"Investment Banking","interviewDate":"2026-12-01","weeklyGoal":20,"start":"2026-10-01",
+                     "createdAt":1,"by":"rules","weeks":[{"focus":"Accounting","sessions":[],"questions":["ACC-1"]},
+                     {"focus":"Valuation","sessions":[],"questions":[],"mocks":["final","oops"]}]}}
+            """#, to: url)
+        let p = ProgressStore(fileURL: url)
+        // A week with an unknown mock kind is not well formed, so the plan goes; a clean one reads.
+        #expect(p.state.plan == nil)
+        try write(#"""
+            {"v":1,"_sync":{"revision":3,"reset":0,"deleted":{}},
+             "plan":{"summary":"s","role":"Investment Banking","interviewDate":"2026-12-01","weeklyGoal":20,"start":"2026-10-01",
+                     "createdAt":1,"by":"rules","weeks":[{"focus":"Accounting","sessions":[],"questions":["ACC-1"]},
+                     {"focus":"Valuation","sessions":[],"questions":[],"mocks":["final"]}]}}
+            """#, to: url)
+        let q = ProgressStore(fileURL: url)
+        #expect(q.state.plan?.weeks.map(\.mocks) == [[], ["final"]])
+        q.toggleStar("a")
+        q.flush()
+        #expect(try json(url)["v"] as? Int == 2)
+        #expect(ProgressStore(fileURL: url).state == q.state)
+    }
+
+    @Test func deliveryFromFormatAndAtSurviveTheFileAndABackup() throws {
+        let url = temporaryFile()
+        let p = ProgressStore(fileURL: url)
+        p.recordDrill("acc-statements-001", .init(verdict: .almost, points: [.hit, .hit], delivery: .fail))
+        let mock = P.MockInterview(
+            id: "m1", role: "Investment Banking",
+            setup: .init(mix: "behavioral", topics: [], source: "all", difficulty: "mixed", length: "quick", format: .coffeeChat, from: "suggest-1"),
+            startedAt: 1, updatedAt: 0, done: false, current: .init(number: "BEH-1", asked: "Walk me", followUp: false, at: 123),
+            target: "medium",
+            rounds: [.init(turns: [], answers: [.init(number: "BEH-1", asked: "Walk me", score: 8, takeaway: "ok", delivery: .pass)])]
+        )
+        p.saveMock(mock)
+        p.awardBadges(["first-drill"], at: 10)
+        p.recordGame(game: "group-it", day: "2026-10-18", solved: true, mistakes: 2, at: 20)
+        // A drill attempt tagged with the merged question it was drilled on, as a web backup has it.
+        let backupText = """
+            {"kind":"\(P.BACKUP)","version":1,"savedAt":"2026-10-18T00:00:00.000Z","progress":{
+              "drills":{"acc-statements-002":{"verdict":"ready","at":9,"attempts":[
+                {"at":9,"verdict":"ready","points":["hit"],"delivery":"fail","from":"acc-statements-003"}]}},
+              "badges":{"first-drill":{"at":10}},"games":{"group-it:2026-10-18":{"at":20,"solved":true,"mistakes":2}}}}
+            """
+        let attempt = try #require(p.state.drills["acc-statements-001"]?.attempts?.last)
+        #expect(attempt.delivery == .fail)
+        #expect(P.mockTitle(try #require(p.mockById("m1"))) == "Coffee chat")
+
+        // The file and a backup of it read back whole.
+        p.flush()
+        #expect(ProgressStore(fileURL: url).state == p.state)
+        let restored = ProgressStore(fileURL: nil)
+        try restored.restoreBackup(p.backupText(), in: catalog)
+        #expect(restored.state == p.state)
+        let m = try #require(restored.mockById("m1"))
+        #expect(m.setup.format == .coffeeChat && m.setup.from == "suggest-1")
+        #expect(m.current?.at == 123)
+        #expect(m.rounds[0].answers[0].delivery == .pass)
+        #expect(restored.state.badges == ["first-drill": P.Badge(at: 10)])
+        #expect(restored.state.games["group-it:2026-10-18"] == P.GameResult(at: 20, solved: true, mistakes: 2))
+
+        // A web backup's own fields come through the reader.
+        try restored.restoreBackup(backupText, in: catalog)
+        let web = try #require(restored.state.drills["acc-statements-002"]?.attempts?.last)
+        #expect(web.delivery == .fail && web.from == "acc-statements-003")
+        #expect(restored.state.badges.keys.sorted() == ["first-drill"])
+    }
+
+    @Test func aMockFormatOrDeliveryTheWebWouldRejectDropsTheMock() throws {
+        let good = try #require(P.parse(Data(#"""
+            {"mocks":{"m":{"id":"m","role":"r","startedAt":1,"updatedAt":2,"done":true,"target":"medium",
+              "setup":{"mix":"a","topics":[],"source":"s","difficulty":"d","length":"quick","format":"resume-story"},
+              "rounds":[{"turns":[],"answers":[{"number":"B","asked":"q","score":3,"takeaway":"t","delivery":"fail"}]}]}}}
+            """#.utf8)))
+        #expect(P.read(good).mocks["m"]?.setup.format == .resumeStory)
+        for (key, bad) in [(#""format":"resume-story""#, #""format":"nope""#), (#""delivery":"fail""#, #""delivery":"late""#)] {
+            let raw = try #require(P.parse(Data(#"""
+                {"mocks":{"m":{"id":"m","role":"r","startedAt":1,"updatedAt":2,"done":true,"target":"medium",
+                  "setup":{"mix":"a","topics":[],"source":"s","difficulty":"d","length":"quick","format":"resume-story"},
+                  "rounds":[{"turns":[],"answers":[{"number":"B","asked":"q","score":3,"takeaway":"t","delivery":"fail"}]}]}}}
+                """#.replacingOccurrences(of: key, with: bad).utf8)))
+            #expect(P.read(raw).mocks.isEmpty, "\(bad)")
+        }
     }
 
     @Test func nestedCorruptionIsDiscardedWithoutDiscardingUnrelatedValidRecords() throws {

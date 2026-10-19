@@ -8,14 +8,13 @@ import AppKit
 @testable import WSPPrep
 
 /// MetaIcons matches src/components/questions/MetaIcons.tsx: the meta line's items for every bank
-/// question (and an own one) at real roles and depths, and the icons' colors, bars, dots and tag
+/// question (and an own one) at real roles, and the icons' colors, bars, dots and tag
 /// styles. The web code rendered the goldens (Apple/scripts/goldens/meta-icons.goldens.tsx).
 struct MetaIconsTests {
     struct Golden: Decodable {
         struct Row: Decodable {
             let id: String
             let role: String
-            let depth: String
             /// What the page passed: nil for nothing, else the web's `tierOf`.
             let tier: Relevance.Tier?
             let hideWays: Bool
@@ -62,10 +61,10 @@ struct MetaIconsTests {
         try #require(all.map(\.id) == golden.meta.map(\.id))
         for (x, row) in zip(all, golden.meta) {
             if let tier = row.tier {
-                #expect(Relevance.tierOf(row.role, row.depth, x, in: catalog) == tier, "\(x.id)")
+                #expect(Relevance.tierOf(row.role, x, in: catalog) == tier, "\(x.id)")
             }
             let items = MetaIcons.items(x, tier: row.tier, hideWays: row.hideWays).map(MetaIcons.text)
-            #expect(items == row.items, "\(x.id), \(row.role), \(row.depth)")
+            #expect(items == row.items, "\(x.id), \(row.role)")
         }
     }
 
