@@ -25,7 +25,7 @@ enum TextStyle: CaseIterable {
         #endif
     }
 
-    var font: Font { .custom(spec.weight.postScriptName, size: size, relativeTo: spec.relativeTo) }
+    var font: Font { .inter(spec.weight, size: size, relativeTo: spec.relativeTo) }
     var tracking: CGFloat { spec.tracking * size }
 
     enum Weight {
@@ -44,6 +44,15 @@ enum TextStyle: CaseIterable {
     static func registerFonts() {
         guard let url = Bundle.main.url(forResource: "InterVariable", withExtension: "ttf") else { return }
         CTFontManagerRegisterFontsForURL(url as CFURL, .process, nil)
+    }
+}
+
+extension Font {
+    /// Inter at the web's size and weight, scaling with Dynamic Type like `style`. Prefer a
+    /// `TextStyle` (`.textStyle(_:)`); this is for the web's other sizes. (Inside `Font`,
+    /// `TextStyle` is SwiftUI's own, hence the module name.)
+    static func inter(_ weight: WSPPrep.TextStyle.Weight, size: CGFloat, relativeTo style: Font.TextStyle) -> Font {
+        .custom(weight.postScriptName, size: size, relativeTo: style)
     }
 }
 

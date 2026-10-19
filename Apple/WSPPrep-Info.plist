@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER).links</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>wallstreetprep</string>
+			</array>
+		</dict>
+	</array>
+	<key>UIApplicationShortcutItems</key>
+	<array>
+		<dict>
+			<key>UIApplicationShortcutItemIconFile</key>
+			<string>web.coach-mark</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>AI Coach</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>/coach</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemIconFile</key>
+			<string>lucide.library-big</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Questions</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>/questions</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemIconSymbolName</key>
+			<string>book</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>Study sessions</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>/sessions</string>
+		</dict>
+		<dict>
+			<key>UIApplicationShortcutItemIconFile</key>
+			<string>lucide.users-round</string>
+			<key>UIApplicationShortcutItemTitle</key>
+			<string>New mock interview</string>
+			<key>UIApplicationShortcutItemType</key>
+			<string>/mock-interviews/new</string>
+		</dict>
+	</array>
+</dict>
+</plist>
