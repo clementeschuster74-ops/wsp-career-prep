@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// The app's destinations (src/data/nav.ts `PAGES`): the iPhone tabs and the iPad and Mac sidebar.
-/// Raw values are the web's page ids. The web's other pages live inside these: AI Coach holds the
+/// Raw values are the web's page ids. `progress` is Home (the web's `report-card` id, which saved
+/// places and links still carry, so it keeps its name and raw value). The web's other pages live inside these: AI Coach holds the
 /// start screen, Chat, Study sessions and mock interviews; Questions holds Paper LBO as a tab.
 enum Page: String, Codable, Hashable, CaseIterable, Sendable {
     case progress = "report-card"
@@ -44,10 +45,15 @@ enum Route: Codable, Hashable, Sendable {
     case question(number: String, list: QuestionView, drill: Bool = false)
     /// One study set (the web's `?list=set&set=<id>`), pushed from the Sets tab.
     case studySet(id: String)
-    // Progress
-    /// The placement test (/progress/test); `new` is the web's `?new`: its start page, even over a
+    // Home
+    /// The placement test (/home/test); `new` is the web's `?new`: its start page, even over a
     /// test already taken (Retake the test, Start again). Build it as `.placementTest()`.
     case placementTest(new: Bool = false)
+    /// Your path (/home/path): the five stages with their checklists; `stage` is the web's
+    /// `#fragment` (a `ReadyPath.StageId` raw value), the stage to open and scroll to.
+    case yourPath(stage: String? = nil)
+    /// Every achievement (/home/achievements).
+    case achievements
     // AI Coach
     /// The Chat (the web's /ask), on the conversation the Chat has open.
     case chat
@@ -67,7 +73,7 @@ enum Route: Codable, Hashable, Sendable {
     var page: Page {
         switch self {
         case .question, .studySet: .questions
-        case .placementTest: .progress
+        case .placementTest, .yourPath, .achievements: .progress
         case .chat, .studyLibrary, .studySession, .mockHome, .mockSetup, .mock: .coach
         }
     }
@@ -78,7 +84,7 @@ enum Route: Codable, Hashable, Sendable {
         case .chat: .ask
         case .studyLibrary, .studySession: .study
         case .mockHome, .mockSetup, .mock: .mock
-        case .question, .studySet, .placementTest: nil
+        case .question, .studySet, .placementTest, .yourPath, .achievements: nil
         }
     }
 }
@@ -94,8 +100,8 @@ enum Route: Codable, Hashable, Sendable {
             // Every navigation sets the destination, the one showing too (`open` of the top
             // screen, `goToStart`, `openLink`, `CoachBridge.openCoach`), so each one counts here.
             navigations &+= 1
-            // The plan's dialog belongs to Progress: going anywhere else closes it, as leaving
-            // /progress?plan does on the web.
+            // The plan's dialog belongs to Home: going anywhere else closes it, as leaving
+            // /home?plan does on the web.
             if page != .progress, showsPlan { showsPlan = false }
         }
     }
@@ -115,8 +121,8 @@ enum Route: Codable, Hashable, Sendable {
     var questionView = QuestionView()
     /// History search (the web's ⌘K dialog) is showing.
     var searching = false
-    /// The study plan's dialog is open on Progress (the web's /progress?plan). Links set it
-    /// (`openLink`); Progress's PlanLine binds its sheet to it.
+    /// The study plan's dialog is open on Home (the web's /home?plan). Links set it
+    /// (`openLink`); Home's PlanLine binds its sheet to it.
     var showsPlan = false
     /// A link that opened or reached this window before its shell could show it (the content still
     /// loading, the welcome up). RootView holds it here; AppShell applies it once it shows.

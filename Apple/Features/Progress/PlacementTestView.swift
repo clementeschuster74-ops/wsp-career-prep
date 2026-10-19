@@ -529,6 +529,12 @@ private struct PlacementAsk: View {
             }
             .padding(.top, 20)
 
+            if speech.transcribing {
+                Text(verbatim: "Transcribing…")
+                    .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
+                    .foregroundStyle(Color.cardBody)
+                    .padding(.top, 8)
+            }
             if let error = speech.error {
                 Text(verbatim: error)
                     .font(.inter(.regular, size: 12.5, relativeTo: .footnote))
@@ -580,8 +586,8 @@ private struct PlacementAsk: View {
                 if on {
                     speech.start(from: draft.text)
                 } else {
-                    speech.stop()
-                    draft.text = speech.transcript
+                    // The final words arrive after the server transcribes them.
+                    Task { draft.text = await speech.finish() }
                 }
             }
         )) {
@@ -651,6 +657,14 @@ private struct PlacementAnswerBar: View {
         }
         .pillButton(.secondary)
         let submit = Button {
+            if draft.speech.listening {
+                Task {
+                    let answer = Utils.trim(await draft.speech.finish())
+                    draft.text = answer
+                    if !answer.isEmpty { done(answer) }
+                }
+                return
+            }
             let answer = draft.answer
             if !answer.isEmpty { done(answer) }
         } label: {
@@ -684,7 +698,7 @@ private struct PlacementAnswerBar: View {
     }
 
     private func done(_ value: String?) {
-        draft.speech.stop()
+        draft.speech.abort()
         onAnswer(value)
     }
 }
