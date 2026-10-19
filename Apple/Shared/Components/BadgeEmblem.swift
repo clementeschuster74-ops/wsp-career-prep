@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A badge's emblem (src/components/home/BadgeEmblem.tsx): a shape for its kind with a metal frame
 /// and a dark inside, its icon in the middle in a blue to lime gradient, a few sparkles around it,
-/// all in a 100 × 112 box scaled to `size` wide. Not earned yet: a grey outline and a grey icon.
+/// all in a 100 × 112 box scaled to `size` wide. Not earned yet: only its grey outline.
 /// The geometry and colors are `BadgeArt`'s.
 ///
 /// The emblem is decorative; the caller labels the badge (the name, and whether it is earned).
@@ -41,13 +41,13 @@ struct BadgeEmblem: View {
                 context.scaleBy(x: canvas.width / BadgeArt.box.width, y: canvas.height / BadgeArt.box.height)
                 draw(&context, shape: shape, cy: cy)
             }
-            Image(icon: BadgeArt.symbol(icon, earned: earned))
-                .font(.system(size: glyph))
-                .frame(width: glyph, height: glyph)
-                .foregroundStyle(earned ? AnyShapeStyle(LinearGradient(
-                    gradient: BadgeArt.iconGradient, startPoint: .bottomLeading, endPoint: .topTrailing
-                )) : AnyShapeStyle(Color.iconFaint))
-                .position(x: size / 2, y: cy / BadgeArt.box.height * height)
+            if earned {
+                Image(icon: BadgeArt.symbol(icon, earned: true))
+                    .font(.system(size: glyph))
+                    .frame(width: glyph, height: glyph)
+                    .foregroundStyle(LinearGradient(gradient: BadgeArt.iconGradient, startPoint: .bottomLeading, endPoint: .topTrailing))
+                    .position(x: size / 2, y: cy / BadgeArt.box.height * height)
+            }
         }
         .frame(width: size, height: height)
         .accessibilityHidden(true)
@@ -57,13 +57,9 @@ struct BadgeEmblem: View {
         let outline = BadgeArt.outline(shape)
         let box = outline.boundingRect
         let join = StrokeStyle(lineWidth: 7, lineJoin: .round)
-        if shape == .medal {
-            // The ribbon, behind the medal
-            if earned {
-                context.fill(BadgeArt.ribbon, with: .color(BadgeArt.ribbonColor))
-            } else {
-                context.stroke(BadgeArt.ribbon, with: .color(.cardBorderHover), style: StrokeStyle(lineWidth: 3, lineJoin: .round))
-            }
+        // The medal's ribbon, behind it (earned only; not earned is just the ring)
+        if shape == .medal, earned {
+            context.fill(BadgeArt.ribbon, with: .color(BadgeArt.ribbonColor))
         }
         guard earned else {
             context.stroke(outline, with: .color(.cardBorderHover), style: StrokeStyle(lineWidth: 4, lineJoin: .round))
