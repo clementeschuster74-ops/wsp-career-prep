@@ -342,7 +342,7 @@ private struct ProfileEditor: View {
     @Environment(Plan.Builder.self) private var injectedPlanner: Plan.Builder?
     #endif
 
-    private static let footer = "Saved on this device only. Progress counts down to your interview, and the placement test plans your weeks around it."
+    private static let footer = "Saved on this device only. Home counts down to your interview, and the placement test plans your weeks around it."
 
     var body: some View {
         let name = Student.studentName(learnerStore.learner.name)
