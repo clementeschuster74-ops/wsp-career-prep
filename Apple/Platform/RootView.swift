@@ -82,6 +82,7 @@ struct RootView: View {
             let loaded = try await ContentStore.shared.content()
             // The web checks own questions' topics against the chapters on every read.
             ProgressStore.shared.validateTopics(in: loaded)
+            ProgressStore.shared.moveMerged(in: loaded)
             content = loaded
             // The break-it runs' fresh-store launches leave the system index alone.
             if !ProcessInfo.processInfo.arguments.contains(StoreFiles.freshStoreArgument) {

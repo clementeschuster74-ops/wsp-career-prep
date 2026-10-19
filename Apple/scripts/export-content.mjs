@@ -107,6 +107,12 @@ const games = {
   groupIt: JSON.parse(readFileSync(resolve(data, 'games/group-it.json'), 'utf8')),
 }
 
+// The questions merged into another (src/data/merged.json), as [old, kept] pairs in the file's
+// order: saved work on an old id moves to the kept one (Progress.moveMerged).
+const merged = Object.fromEntries(
+  Object.entries(JSON.parse(readFileSync(resolve(data, 'merged.json'), 'utf8'))).map(([kind, map]) => [kind, Object.entries(map)]),
+)
+
 mkdirSync(dirname(out), { recursive: true })
 writeFileSync(
   out,
@@ -120,6 +126,7 @@ writeFileSync(
     concepts: project('concepts'),
     tags: project('tags'),
     placement: project('placement'),
+    merged,
   }),
 )
 console.log(`Content: ${bundled.length} questions in ${Object.keys(questions).length} sections -> ${out}`)

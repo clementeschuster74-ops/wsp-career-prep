@@ -14,6 +14,7 @@ struct MockCatalogTests {
             var length: String?
             var count: Int?
             var whole: Bool?
+            var format: String?
         }
         struct Interview: Decodable, Equatable {
             var id: String
@@ -34,7 +35,7 @@ struct MockCatalogTests {
             setup: Golden.Setup(
                 mix: s.mix?.rawValue, topics: s.topics, source: s.source?.rawValue,
                 difficulty: s.difficulty?.rawValue, length: s.length?.rawValue,
-                count: s.count, whole: s.whole
+                count: s.count, whole: s.whole, format: s.format?.rawValue
             ),
             more: c.more ? true : nil
         )

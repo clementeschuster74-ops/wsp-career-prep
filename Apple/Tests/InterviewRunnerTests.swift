@@ -194,14 +194,14 @@ struct InterviewRunnerTests {
         let m = Mock.startMock(Self.setup { $0.mix = .technical; $0.length = .superday }, Self.ib, Mock.Lists(), in: catalog)
         store.saveMock(m)
         let model = InterviewRunnerModel(id: m.id, progress: store, catalog: catalog, ai: Self.allHit(log))
-        #expect(InterviewStage(m).counter == "Round 1 of 4 · 1 of 48")
-        for i in 0..<12 {
+        #expect(InterviewStage(m).counter == "Round 1 of 4 · 1 of 24")
+        for i in 0..<6 {
             try await #require(model.send("Answer \(i + 1)")).value
         }
         let between = try #require(store.mockById(m.id))
         #expect(!between.done)
         #expect(InterviewStage(between).between)
-        #expect(InterviewStage(between).counter == "Round 1 of 4 · 12 of 48")
+        #expect(InterviewStage(between).counter == "Round 1 of 4 · 6 of 24")
         #expect(!log.kinds.contains("summary"))
 
         model.startRound()
@@ -211,7 +211,7 @@ struct InterviewRunnerTests {
         #expect(!InterviewStage(next).between)
         #expect(next.rounds[1].turns[0].text.hasPrefix(
             "Hi, thanks for coming in. I'm a Vice President on the team, and this is round 2 of 4. Let's get into it."))
-        #expect(InterviewStage(next).counter == "Round 2 of 4 · 13 of 48")
+        #expect(InterviewStage(next).counter == "Round 2 of 4 · 7 of 24")
     }
 
     @Test func endingBeforeAnyAnswerFinishesWithNoAssessment() async throws {
