@@ -75,15 +75,17 @@ struct NetworkingView: View {
 
     private var listPane: some View {
         let items = CrmLogic.items(screen.section, store.data, query: screen.query, filter: screen.filter, newestFirst: screen.newestFirst)
+        // At accessibility sizes the controls take half the screen, so they scroll with the list.
+        let scrolls = typeSize.isAccessibilitySize && !items.isEmpty && store.error.isEmpty && !emptyCollection
         return VStack(spacing: 0) {
-            controls
+            if !scrolls { controls }
             if !store.error.isEmpty { problem }
             if emptyCollection, store.error.isEmpty {
                 emptyView
             } else if items.isEmpty {
                 noMatches
             } else {
-                list(items)
+                list(items, controls: scrolls)
             }
         }
     }
@@ -115,7 +117,7 @@ struct NetworkingView: View {
             }
         }
         if typeSize.isAccessibilitySize {
-            picker.pickerStyle(.menu).frame(maxWidth: .infinity, alignment: .leading)
+            picker.pickerStyle(.menu).labelsHidden().frame(maxWidth: .infinity, alignment: .leading)
         } else {
             picker.pickerStyle(.segmented)
         }
@@ -156,17 +158,21 @@ struct NetworkingView: View {
         .foregroundStyle(.brand)
         .frame(minHeight: 44)
         .contentShape(.rect)
+        .frame(maxWidth: typeSize.isAccessibilitySize ? .infinity : nil, alignment: .leading)
     }
 
-    private func list(_ items: [CrmLogic.Item]) -> some View {
+    private func list(_ items: [CrmLogic.Item], controls scrolling: Bool) -> some View {
         List {
+            if scrolling {
+                controls.listRowInsets(EdgeInsets()).listRowBackground(Color.clear).listRowSeparator(.hidden)
+            }
             Section {
                 ForEach(items) { item in
                     Button { screen.selection = item.id } label: {
                         CrmRow(item: item, section: screen.section)
                     }
                     .buttonStyle(.plain)
-                    .listRowBackground(regular && screen.selection == item.id ? Color.brandSoft : nil)
+                    .listRowBackground(regular && screen.selection == item.id ? Color.brandSoft : Color.surface)
                     .accessibilityAddTraits(regular && screen.selection == item.id ? .isSelected : [])
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) { archiveButton(item) }
                     .swipeActions(edge: .leading, allowsFullSwipe: false) {
@@ -291,15 +297,18 @@ struct NetworkingView: View {
 private struct CrmRow: View {
     let item: CrmLogic.Item
     let section: CrmSection
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         HStack(alignment: .top, spacing: 12) {
-            Text(initials)
-                .font(.inter(.semibold, size: 13, relativeTo: .footnote))
-                .foregroundStyle(.brand)
-                .frame(width: 36, height: 36)
-                .background(.brandSoft, in: .circle)
-                .accessibilityHidden(true)
+            if !typeSize.isAccessibilitySize {
+                Text(initials)
+                    .font(.inter(.semibold, size: 13, relativeTo: .footnote))
+                    .foregroundStyle(.brand)
+                    .frame(width: 36, height: 36)
+                    .background(.brandSoft, in: .circle)
+                    .accessibilityHidden(true)
+            }
             VStack(alignment: .leading, spacing: 2) {
                 Text(item.title).font(.inter(.semibold, size: 16, relativeTo: .body)).foregroundStyle(.ink)
                 if !item.subtitle.isEmpty {
