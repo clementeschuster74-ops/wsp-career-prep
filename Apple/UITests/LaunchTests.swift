@@ -15,12 +15,15 @@ final class LaunchTests: XCTestCase {
         app.launch()
 
         // The welcome comes first on every launch (the web's once a session), and Home has no list:
-        // the bank's list is Questions > All questions (a tab on iPhone, a sidebar row on iPad).
+        // the bank's list is Questions > All questions (a tab on iPhone, a sidebar row on iPad), a
+        // segment that phones name "All".
         let enter = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Let'")).firstMatch
         if enter.waitForExistence(timeout: 30) { enter.tap() }
         let tab = app.tabBars.buttons["Questions"]
         (tab.waitForExistence(timeout: 5) ? tab : app.cells.containing(.staticText, identifier: "Questions").firstMatch).tap()
-        app.buttons["All questions"].firstMatch.tap()
+        let all = app.buttons.matching(NSPredicate(format: "label IN {'All questions', 'All'}")).firstMatch
+        XCTAssertTrue(all.waitForExistence(timeout: 10), "Questions never showed its tabs.")
+        all.tap()
 
         XCTAssertTrue(app.cells.firstMatch.waitForExistence(timeout: 30), "The question bank never loaded.")
 
