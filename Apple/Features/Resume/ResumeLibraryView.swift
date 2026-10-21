@@ -121,9 +121,9 @@ struct ResumeLibraryView: View {
         case .unavailable:
             let gateway = GatewaySettings.baseURL
             NotConnectedState(
-                ResumeEditor.heading(.unavailable, title: "Resume Builder", hosted: ResumeEditor.isHosted(gateway)),
-                message: ResumeEditor.message(hosted: ResumeEditor.isHosted(gateway), regularWidth: regular),
-                link: ResumeEditor.recovery(gateway: gateway, kind: .resume),
+                ResumeConnection.heading(hosted: ResumeConnection.isHosted(gateway)),
+                message: ResumeConnection.message(hosted: ResumeConnection.isHosted(gateway), regularWidth: regular),
+                link: ResumeConnection.recovery(gateway: gateway),
                 onReconnect: { library.reconnect() }
             ) {
                 fileIcon
@@ -135,7 +135,7 @@ struct ResumeLibraryView: View {
         }
     }
 
-    /// Lucide FileText at the web's `size-8`, text-muted (ResumeBuilderView's state icon).
+    /// Lucide FileText at the web's `size-8`, text-muted.
     private var fileIcon: some View {
         Image(icon: "lucide.file-text")
             .font(.system(size: 32))

@@ -180,8 +180,8 @@ struct AppShell: View {
             CoachStartView(onOpenLesson: { openLesson($0) }, focusComposer: focusKey == key)
                 .id(key)
                 .onDisappear { if focusKey == key { focusKey = nil } }
-        case .resume: ResumeBuilderView(view: .resume)
-        case .networking: ResumeBuilderView(view: .networking)
+        case .resume: ResumeBuilderView()
+        case .networking: NetworkingView()
         case .books: PlaceholderPage(page: .books, message: "No books loaded")
         }
     }
@@ -812,7 +812,6 @@ struct NewConversationItem: ToolbarContent {
         .environment(router)
         .environment(CoachBridge(router: router, chats: chats))
         .environment(ChatModel(chats: chats, drafts: DraftStore(defaults: nil)))
-        .environment(ResumeEditor(router: router, base: { nil }))
         .environment(MockRetention())
         .environment(progress)
         .environment(chats)
