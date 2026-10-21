@@ -222,7 +222,14 @@ struct ReportProblemTests {
         let pattern = /\/[A-Za-z0-9\/._%-]{0,199}/
         #expect(ReportProblem.screenPath(page: .progress, route: nil) == "/home")
         #expect(ReportProblem.screenPath(page: .questions, route: .question(number: "ACC-1", list: QuestionView())) == "/questions/ACC-1")
-        #expect(ReportProblem.screenPath(page: .coach, route: .mock(id: "a b/ü")) == "/coach/mock/ab/")
+        #expect(ReportProblem.screenPath(page: .coach, route: .mock(id: "a b/ü")) == "/mock-interviews/ab/")
+        // The web's addresses for the Coach's screens (src/lib/routes.ts).
+        #expect(ReportProblem.screenPath(page: .coach, route: .chat) == "/ask")
+        #expect(ReportProblem.screenPath(page: .coach, route: .studyLibrary) == "/sessions")
+        #expect(ReportProblem.screenPath(page: .coach, route: .studySession(lesson: "acc-fs-1")) == "/sessions/acc-fs-1")
+        #expect(ReportProblem.screenPath(page: .coach, route: .mockHome) == "/mock-interviews")
+        #expect(ReportProblem.screenPath(page: .coach, route: .mockSetup) == "/mock-interviews/new")
+        #expect(ReportProblem.screenPath(page: .coach, route: nil) == "/coach")
         let long = ReportProblem.screenPath(page: .coach, route: .studySession(lesson: String(repeating: "x", count: 400)))
         #expect(long.count == 200)
         for path in [long, ReportProblem.screenPath(page: .resume, route: nil), ReportProblem.screenPath(page: .coach, route: .chat)] {
