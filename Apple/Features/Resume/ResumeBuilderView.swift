@@ -110,10 +110,9 @@ struct ResumeBuilderView: View {
     private var theme: ResumeEditor.Theme { colorScheme == .dark ? .dark : .light }
 
     var body: some View {
-        if view == .resume {
-            NativeResumeBuilder()
-        } else {
-            webEditor
+        switch view {
+        case .resume: NativeResumeBuilder()
+        case .networking: NetworkingView()
         }
     }
 
