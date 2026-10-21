@@ -76,7 +76,7 @@ struct NetworkingView: View {
     private var listPane: some View {
         let items = CrmLogic.items(screen.section, store.data, query: screen.query, filter: screen.filter, newestFirst: screen.newestFirst)
         return VStack(spacing: 0) {
-            if !emptyCollection { controls }
+            controls
             if !store.error.isEmpty { problem }
             if emptyCollection, store.error.isEmpty {
                 emptyView
@@ -91,9 +91,12 @@ struct NetworkingView: View {
     private var controls: some View {
         VStack(spacing: 12) {
             sectionPicker
-            ViewThatFits(in: .horizontal) {
-                HStack { filterMenu; Spacer(minLength: 12); sortMenu }
-                VStack(alignment: .leading, spacing: 4) { filterMenu; sortMenu }
+            // The web hides search, filter and sort while the view has no records at all.
+            if !emptyCollection {
+                ViewThatFits(in: .horizontal) {
+                    HStack { filterMenu; Spacer(minLength: 12); sortMenu }
+                    VStack(alignment: .leading, spacing: 4) { filterMenu; sortMenu }
+                }
             }
         }
         .padding(.horizontal, 16)

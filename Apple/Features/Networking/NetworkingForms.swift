@@ -155,10 +155,10 @@ private struct CrmContactForm: View {
     private var changed: Bool { row != initial || firmChoice != initial.firmId }
 
     var body: some View {
-        CrmFormScaffold(title: id.isEmpty ? "Add contact" : "Edit contact", saveTitle: "Save contact", changed: changed,
+        CrmFormScaffold(title: id.isEmpty ? "Add contact" : "Edit contact", saveTitle: "Save", changed: changed,
                         canSave: !row.name.trimmed.isEmpty && store.error.isEmpty, error: error, save: save) {
             Section {
-                TextField("Full name", text: $row.name, prompt: Text("Required"))
+                TextField("Full name (required)", text: $row.name)
                 TextField("Role / title", text: $row.role)
                 firmPicker
                 Picker("Relationship", selection: $row.status) {
@@ -261,10 +261,10 @@ private struct CrmFirmForm: View {
     }
 
     var body: some View {
-        CrmFormScaffold(title: id.isEmpty ? "Add firm" : "Edit firm", saveTitle: "Save firm", changed: row != initial,
+        CrmFormScaffold(title: id.isEmpty ? "Add firm" : "Edit firm", saveTitle: "Save", changed: row != initial,
                         canSave: !row.name.trimmed.isEmpty && store.error.isEmpty, error: error, save: save) {
             Section {
-                TextField("Firm name", text: $row.name, prompt: Text("Required"))
+                TextField("Firm name (required)", text: $row.name)
                 Picker("Firm type", selection: $row.type) {
                     ForEach(CrmRules.firmTypes, id: \.self) { Text($0).tag($0) }
                 }
@@ -322,7 +322,7 @@ private struct CrmActivityForm: View {
     }
 
     var body: some View {
-        CrmFormScaffold(title: id.isEmpty ? "Log activity" : "Edit activity", saveTitle: "Save activity", changed: row != initial,
+        CrmFormScaffold(title: id.isEmpty ? "Log activity" : "Edit activity", saveTitle: "Save", changed: row != initial,
                         canSave: !row.contactId.isEmpty && !row.note.trimmed.isEmpty && store.error.isEmpty, error: error, save: save) {
             Section {
                 CrmContactPicker(contactId: $row.contactId, store: store)
@@ -330,7 +330,7 @@ private struct CrmActivityForm: View {
                     ForEach(CrmRules.activityTypes, id: \.self) { Text($0).tag($0) }
                 }
                 DatePicker("Date", selection: dayBinding($row.date), in: earliestDay..., displayedComponents: .date)
-                TextField("What happened?", text: $row.note, prompt: Text("Required"), axis: .vertical).lineLimit(3...10)
+                TextField("What happened? (required)", text: $row.note, axis: .vertical).lineLimit(3...10)
             } footer: {
                 Text("Record outreach you completed. Nothing is sent from this form.")
             }
@@ -367,11 +367,11 @@ private struct CrmFollowUpForm: View {
     }
 
     var body: some View {
-        CrmFormScaffold(title: id.isEmpty ? "Add follow-up" : "Edit follow-up", saveTitle: "Save follow-up", changed: row != initial,
+        CrmFormScaffold(title: id.isEmpty ? "Add follow-up" : "Edit follow-up", saveTitle: "Save", changed: row != initial,
                         canSave: !row.contactId.isEmpty && !row.title.trimmed.isEmpty && store.error.isEmpty, error: error, save: save) {
             Section {
                 CrmContactPicker(contactId: $row.contactId, store: store)
-                TextField("Next step", text: $row.title, prompt: Text("Required"))
+                TextField("Next step (required)", text: $row.title)
                 DatePicker("Due date", selection: dayBinding($row.dueDate), in: earliestDay..., displayedComponents: .date)
             }
         }
@@ -435,7 +435,7 @@ private struct CrmDraftSheet: View {
             Form {
                 Section {
                     LabeledContent("To") { Text(contact?.email ?? "").foregroundStyle(.muted).textSelection(.enabled) }
-                    TextField("Subject", text: $subject, prompt: Text("Required"))
+                    TextField("Subject (required)", text: $subject)
                     TextField("Message", text: $messageText, axis: .vertical).lineLimit(8...20)
                 } footer: {
                     Text("Nothing is sent from here. Copy the message or open it in your mail app, then log it as sent.")
