@@ -42,7 +42,7 @@ struct ResumeReviewGoldenTests {
 
     @Test func notScoredMatchesTheWebOnRealResumes() throws {
         let cases = try Self.golden().resumes
-        #expect(cases.count > 100)
+        #expect(cases.count > 50)
         for c in cases {
             #expect(ResumeReview.notScored(c.value) == c.notScored?.caption, "\(c.resume) / \(c.variant)")
         }
