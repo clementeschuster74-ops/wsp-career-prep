@@ -116,7 +116,6 @@ struct HomeView: View {
                 ToolbarItem(placement: .primaryAction) {
                     StreakBarItem(progress: progress, next: data.nextItem)
                 }
-                ScreenControls { ProgressMenu() }
                 #if os(iOS)
                 if !isRegularWidth {
                     ToolbarSpacer(.fixed, placement: .primaryAction)

@@ -2,16 +2,16 @@ import Foundation
 import Testing
 @testable import WSPPrep
 
-/// The Progress "…" menu (src/components/report/ProgressMenu.tsx). The web file has no tests and
+/// The progress actions in Profile and settings (src/components/report/ProgressMenu.tsx). The web file has no tests and
 /// `dateOf` isn't exported, so these pin its pure parts to what the web code gives: the backup's
 /// file name (`toISOString().slice(0, 10)`, a UTC date), `dateOf` (outputs taken from Node with
 /// `toLocaleDateString("en-US", { dateStyle: "medium" })` in UTC), the dialog lines, and a picked
 /// file read as a backup or refused with the web's message. Foundation also has a `Progress`
 /// (NSProgress), so the app's is written `WSPPrep.Progress` here.
-struct ProgressMenuTests {
+struct ProgressActionsTests {
     @Test func fileNameUsesTheUTCDate() {
         // 2026-10-15T23:59:59Z: still the 15th in UTC, wherever the device is.
-        let stem = ProgressMenu.fileStem(at: Date(timeIntervalSince1970: 1_792_108_799))
+        let stem = ProgressActions.fileStem(at: Date(timeIntervalSince1970: 1_792_108_799))
         #expect(stem + ".json" == "wsp-interview-prep-progress-2026-10-15.json")
     }
 
@@ -25,34 +25,34 @@ struct ProgressMenuTests {
     ])
     func dateOfMatchesTheWeb(iso: String, expected: String) {
         let utc = TimeZone(identifier: "UTC")!
-        #expect(ProgressMenu.dateOf(iso, locale: Locale(identifier: "en_US"), timeZone: utc) == expected)
+        #expect(ProgressActions.dateOf(iso, locale: Locale(identifier: "en_US"), timeZone: utc) == expected)
     }
 
     @Test func dialogLines() {
-        #expect(ProgressMenu.restoreMessage(savedAt: nil) == "It replaces the progress saved on this device.")
-        #expect(ProgressMenu.restoreMessage(savedAt: "garbage") == "It replaces the progress saved on this device with the backup from an earlier date.")
-        let failure = ProgressMenu.failure("This file isn’t a backup from Wall Street Prep Interview Prep.")
+        #expect(ProgressActions.restoreMessage(savedAt: nil) == "It replaces the progress saved on this device.")
+        #expect(ProgressActions.restoreMessage(savedAt: "garbage") == "It replaces the progress saved on this device with the backup from an earlier date.")
+        let failure = ProgressActions.failure("This file isn’t a backup from Wall Street Prep Interview Prep.")
         #expect(failure.title == "Couldn’t restore")
         #expect(failure.message == "This file isn’t a backup from Wall Street Prep Interview Prep. Choose a file saved with Download backup.")
         #expect(failure.action == nil)
     }
 
     @Test func readsABackupAndRefusesOtherFiles() throws {
-        let folder = FileManager.default.temporaryDirectory.appending(path: "ProgressMenuTests-\(UUID().uuidString)")
+        let folder = FileManager.default.temporaryDirectory.appending(path: "ProgressActionsTests-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
 
         let backup = WSPPrep.Progress.backupText(WSPPrep.Progress.State(), savedAt: Date(timeIntervalSince1970: 1_792_067_696))
         let good = folder.appending(path: "backup.json")
         try Data(backup.utf8).write(to: good)
-        #expect(ProgressMenu.read(good, in: .empty) == .restore(json: backup, savedAt: "2026-10-15T12:34:56.000Z"))
+        #expect(ProgressActions.read(good, in: .empty) == .restore(json: backup, savedAt: "2026-10-15T12:34:56.000Z"))
 
         let other = folder.appending(path: "other.json")
         try Data(#"{"kind":"something-else","version":1}"#.utf8).write(to: other)
-        #expect(ProgressMenu.read(other, in: .empty) == .error(message: "This file isn’t a backup from Wall Street Prep Interview Prep."))
+        #expect(ProgressActions.read(other, in: .empty) == .error(message: "This file isn’t a backup from Wall Street Prep Interview Prep."))
 
         let missing = folder.appending(path: "missing.json")
-        guard case .error = ProgressMenu.read(missing, in: .empty) else {
+        guard case .error = ProgressActions.read(missing, in: .empty) else {
             Issue.record("A file that can't be read must be refused")
             return
         }

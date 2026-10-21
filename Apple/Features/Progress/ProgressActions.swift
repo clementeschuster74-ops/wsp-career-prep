@@ -1,21 +1,21 @@
 import SwiftUI
 import UniformTypeIdentifiers
 
-/// src/components/report/ProgressMenu.tsx. The "…" beside the role on Progress: everything is saved
-/// only on this device, so the student can save it as a file (Download backup), restore it from one
-/// (here or on another device, a web backup included), or start over. Restore and Reset replace
-/// what's here, so each asks first; a file that isn't a backup says so.
+/// src/components/report/ProgressMenu.tsx. Everything is saved only on this device, so the student
+/// can save it as a file (Download backup), restore it from one (here or on another device, a web
+/// backup included), or start over. Restore and Reset replace what's here, so each asks first; a
+/// file that isn't a backup says so.
 ///
 /// Reset clears progress only, as the web's `resetProgress` (progress.ts:806): unsent drafts stay,
 /// chat drafts among them, whose chats survive the reset too. Restoring a backup leaves them as well.
 ///
-/// Where it sits: Home's bar on every device (ReportCardView, web-fixes "Progress, iPad and Mac"),
-/// as the system's toolbar menu with the "…" symbol, named "Progress actions". Its items are the
-/// web's ActionMenu (same labels, the web's own glyphs), with Share backup… (native only, SYS-02)
+/// Where it sits: a "Your progress" section of Profile and settings (owner, 2026-10-21: no "…" on
+/// Home; FEATURES SD-12 "Profile › Progress data"), on iPhone, iPad and Mac. Its rows are the web's
+/// ActionMenu items (same labels, the web's own glyphs), with Share backup… (native only, SYS-02)
 /// after Download backup; the confirms are system alerts with the web's copy (Cancel and the
 /// action, or OK); Download backup opens the Files sheet (the Mac's save panel), Share backup… the
 /// share sheet, Restore the file picker (the Mac's open panel).
-struct ProgressMenu: View {
+struct ProgressActions: View {
     @Environment(ProgressStore.self) private var progress
     @Environment(\.content) private var content
 
@@ -25,45 +25,58 @@ struct ProgressMenu: View {
     @State private var backup: BackupFile?
     @State private var fileStem = ""
 
-    /// What the menu asks after a file is picked (the web's `Ask`, less Reset, which needs no file).
+    /// What the rows ask after a file is picked (the web's `Ask`, less Reset, which needs no file).
     enum Ask: Hashable, Sendable {
         case restore(json: String, savedAt: String?)
         case error(message: String)
     }
 
+    private static let footer = "Saved on this device only. A backup keeps a copy you can restore here or on another device."
+
     var body: some View {
-        Menu {
-            // The web's own glyphs: `square.and.arrow.up` is the system's Share. The shared label
-            // keeps each item in VoiceOver (P-82).
-            Button(action: download) {
-                Label("Download backup", icon: "lucide.download")
-            }
-            // Native only: the same file through the share sheet (AirDrop, Mail, Messages), so a
-            // backup can go straight to another device (FEATURES SYS-02).
-            ShareLink(
-                item: ProgressBackup(store: progress),
-                preview: SharePreview(Self.fileStem(at: .now) + ".json", image: Image(systemName: "doc.text"))
-            ) {
-                Label("Share backup…", icon: "square.and.arrow.up")
-            }
-            Button {
-                importing = true
-            } label: {
-                Label("Restore from backup…", icon: "lucide.upload")
-            }
-            Button {
-                confirm = resetConfirm
-            } label: {
-                Label("Reset progress…", icon: "lucide.rotate-ccw")
-            }
-        } label: {
-            Label("Progress actions", icon: "lucide.ellipsis")
+        #if os(iOS)
+        SwiftUI.Section {
+            rows
+        } header: {
+            ProfileHeading("Your progress").textCase(nil)
+        } footer: {
+            footerText
         }
-        // The web's bare "…" in Icon Muted, not the app's Bankers' Green tint; no pop-up arrow
-        // beside it on the Mac.
-        .tint(.iconMuted)
-        .menuIndicator(.hidden)
-        .help("More")
+        .listRowBackground(Color(Token.surface))
+        #else
+        VStack(alignment: .leading, spacing: 10) {
+            ProfileHeading("Your progress")
+            rows.buttonStyle(.borderless)
+            footerText
+        }
+        #endif
+    }
+
+    /// The four rows. Each file panel and the alerts hang off their own row: a list builds its rows
+    /// lazily, and two file panels on one view stop one of them presenting.
+    @ViewBuilder private var rows: some View {
+        Button(action: download) {
+            row("Download backup", icon: "lucide.download")
+        }
+        .fileExporter(
+            isPresented: $exporting,
+            document: backup,
+            contentType: .json,
+            defaultFilename: fileStem
+        ) { _ in backup = nil }
+        // Native only: the same file through the share sheet (AirDrop, Mail, Messages), so a
+        // backup can go straight to another device (FEATURES SYS-02).
+        ShareLink(
+            item: ProgressBackup(store: progress),
+            preview: SharePreview(Self.fileStem(at: .now) + ".json", image: Image(systemName: "doc.text"))
+        ) {
+            row("Share backup…", icon: "square.and.arrow.up")
+        }
+        Button {
+            importing = true
+        } label: {
+            row("Restore from backup…", icon: "lucide.upload")
+        }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.json], allowsMultipleSelection: false) { result in
             // Cancelling picks nothing and changes nothing; the same file can be picked again.
             guard case .success(let urls) = result, let url = urls.first else { return }
@@ -73,18 +86,33 @@ struct ProgressMenu: View {
                 confirm = confirmation(for: ask)
             }
         }
-        // A second file panel on the same view stops one of them presenting, so the exporter
-        // hangs off its own (invisible) view.
-        .background {
-            Color.clear
-                .fileExporter(
-                    isPresented: $exporting,
-                    document: backup,
-                    contentType: .json,
-                    defaultFilename: fileStem
-                ) { _ in backup = nil }
+        Button(role: .destructive) {
+            confirm = resetConfirm
+        } label: {
+            row("Reset progress…", icon: "lucide.rotate-ccw", destructive: true)
         }
         .confirm($confirm)
+    }
+
+    /// A row's label: the web's glyph in Icon Muted (Weak for Reset) and its words in Ink.
+    private func row(_ title: String, icon: String, destructive: Bool = false) -> some View {
+        Label {
+            Text(title)
+                .textStyle(.body)
+                .foregroundStyle(destructive ? Color.weak : Color.ink)
+        } icon: {
+            Image(icon: icon)
+                .foregroundStyle(destructive ? Color.weak : Color.iconMuted)
+        }
+        .frame(minHeight: 44, alignment: .leading)
+        .contentShape(.rect)
+    }
+
+    private var footerText: some View {
+        Text(verbatim: Self.footer)
+            .font(.inter(.regular, size: 13, relativeTo: .footnote))
+            .foregroundStyle(.muted)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// The backup is written when it's asked for, never on every render.
@@ -221,7 +249,7 @@ struct ProgressBackup: Transferable {
         FileRepresentation(exportedContentType: .json) { backup in
             let text = await backup.store.backupText()
             let file = FileManager.default.temporaryDirectory
-                .appending(path: ProgressMenu.fileStem(at: .now) + ".json")
+                .appending(path: ProgressActions.fileStem(at: .now) + ".json")
             try Data(text.utf8).write(to: file, options: .atomic)
             return SentTransferredFile(file)
         }
@@ -271,9 +299,7 @@ extension View {
 
 #Preview {
     let catalog = try! Catalog(contentsOf: Bundle.main.url(forResource: "content", withExtension: "json")!)
-    ProgressMenu()
-        .padding()
-        .background(.page)
+    Form { ProgressActions() }
         .environment(\.content, catalog)
         .environment(ProgressStore(fileURL: nil))
 }
