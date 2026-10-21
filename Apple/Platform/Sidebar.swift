@@ -107,11 +107,10 @@ struct Sidebar: View {
                 ForEach(Page.allCases.filter { !$0.isTab }, id: \.self) { destination($0) }
             }
             SwiftUI.Section("Chats") {
-                NavigationLink(value: SidebarItem.search) {
-                    Label { rowTitle("Search") } icon: {
-                        rowIcon(Image(icon: "lucide.search"), for: .search)
-                    }
+                Label { rowTitle("Search") } icon: {
+                    rowIcon(Image(icon: "lucide.search"), for: .search)
                 }
+                .tag(SidebarItem.search)
                 flyout(.pinned)
                 rows(lists.pinned)
                 flyout(.history)
@@ -139,11 +138,12 @@ struct Sidebar: View {
 
     // MARK: Rows
 
-    /// A destination: its name and icon (the Coach mark for AI Coach, SH-04).
+    /// A destination: its name and icon (the Coach mark for AI Coach, SH-04). A tagged row, not a
+    /// NavigationLink: a link in this selecting List set the selection twice per tap, and the second
+    /// read as choosing the destination showing again, which sent it to its top.
     private func destination(_ page: Page) -> some View {
-        NavigationLink(value: SidebarItem.page(page)) {
-            Label { rowTitle(page.label) } icon: { rowIcon(page.icon, for: .page(page)) }
-        }
+        Label { rowTitle(page.label) } icon: { rowIcon(page.icon, for: .page(page)) }
+            .tag(SidebarItem.page(page))
     }
 
     /// A destination's icon in the web's Ink, except in the selected row, where the system colors

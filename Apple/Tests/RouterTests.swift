@@ -175,8 +175,9 @@ import Testing
         #expect(saved() == ["chat", "mock"])
     }
 
-    /// The Mac rebuilds a destination it comes back to (AppShell's `mountedPages`), so the question
-    /// page's Next must be in its stack by then; iPad keeps the screen, so its stack is left alone.
+    /// iPad and the Mac rebuild a destination they come back to (AppShell's `RegularShell`), so the
+    /// question page's Next must be in its stack by then; iPhone keeps the screen, so its stack is
+    /// left alone.
     @Test func comingBackReopensTheQuestionShownWhereTheScreenIsRebuilt() {
         let router = Router()
         let first = Route.question(number: "ACC-1", list: QuestionView())
@@ -187,5 +188,23 @@ import Testing
         router.goToPage(.questions)
         #expect(router.paths[.questions] == [Router.rebuildsHiddenPages ? next : first])
         #expect(router.shownPaths[.questions] == [next])
+    }
+
+    /// On iPad and the Mac the stack of a destination being left, for another one or for Search,
+    /// writes an empty path as it goes; only the destination showing can go back.
+    @Test func onlyTheDestinationShowingGoesBack() {
+        let router = Router()
+        let question = Route.question(number: "ACC-1", list: QuestionView())
+        router.open(question)
+        router.goToPage(.progress)
+        router.path(for: .questions).wrappedValue = []
+        #expect(router.paths[.questions] == [question])
+        router.goToPage(.questions)
+        router.searchShown = true
+        router.path(for: .questions).wrappedValue = []
+        #expect(router.paths[.questions] == [question])
+        router.searchShown = false
+        router.path(for: .questions).wrappedValue = []
+        #expect(router.paths[.questions] == [])
     }
 }

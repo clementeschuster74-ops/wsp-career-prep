@@ -19,13 +19,12 @@ import SwiftUI
 // `router.page` (or Search); choosing a row goes through `Router.goToPage`. Search is a sidebar row
 // in place of the web's palette: the detail column shows Search (Features/Search) with the system
 // search field in the toolbar, focused as it opens; ⌘K, Home's "See all" and the sidebar row open
-// it, and any navigation closes it (`Router.navigations`). Only the destination showing is built
-// (`mountedPages`): the iPad split view, like the Mac window, gathers every mounted stack's title
-// and toolbar into its one bar (Home's greeting and streak showed over Questions), so its title and
-// toolbar are the bar's ("Search" while Search shows). What a hidden one keeps lives outside its
-// views: each stack's path (Router), drafts, the Resume/Networking editor, mocks and the Chat
-// (SH-33, M-09). Every kept page's frame takes the detail column's size whatever the
-// page asks for, so a hidden page wider than the window can't widen the one showing. The sidebar's
+// it, and any navigation closes it (`Router.navigations`). The detail column's root is the stack
+// of the destination showing, the only one built: the split view drives only a stack at its
+// detail root (inside a ZStack no question page ever showed on iPad), and it gathers every built
+// stack's title and toolbar into its one bar (Home's greeting over Questions). What a destination
+// keeps while hidden lives outside its views: its stack's path (Router), drafts, the
+// Resume/Networking editor, mocks and the Chat (SH-33, M-09). The sidebar's
 // shown or hidden state is the window's (`SceneStorage`), starts shown, and shows again when the
 // window comes back to regular width (SH-18); the system's sidebar button, the iPad edge swipe and
 // View › Hide Sidebar ⌃⌘S toggle it.
@@ -88,8 +87,6 @@ struct AppShell: View {
     @State private var focusKey: Int?
     /// Remounts a study session opened again while it is the screen showing (App.tsx `sessionKey`).
     @State private var sessionKeys: [Route: Int] = [:]
-    /// Destinations opened in this window; they stay alive while hidden (SH-33).
-    @State private var visited: Set<Page> = []
     @State private var width: CGFloat = 0
     /// The welcome over the app: nil until this window's first place is known.
     @State private var welcome: Bool?
@@ -100,7 +97,6 @@ struct AppShell: View {
                 if isRegularWidth {
                     RegularShell(
                         stack: { AnyView(stack($0)) },
-                        pages: mountedPages,
                         sidebarShown: $sidebarShown,
                         newConversation: newConversation,
                         openLesson: { openLesson($0) }
@@ -131,7 +127,6 @@ struct AppShell: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         // The achievements earned while the app shows: one toast for any batch (BadgeWatcher.swift).
         .badgeToasts(active: welcome == false)
-        .onChange(of: router.page, initial: true) { _, page in visited.insert(page) }
         .onChange(of: isRegularWidth) { _, regular in
             if regular { sidebarShown = true }
         }
@@ -159,18 +154,6 @@ struct AppShell: View {
             if on, welcome != false { router.searching = false }
         }
         .animation(reduceMotion ? nil : Motion.reveal, value: welcome)
-    }
-
-    // MARK: iPad and Mac
-
-    /// The destinations whose stacks are built: only the one showing on iPad and the Mac, since every
-    /// mounted stack's navigation title and toolbar reach the bar (the first one's title won,
-    /// "Progress" everywhere on the Mac; Home's greeting over Questions on iPad). What survives
-    /// there is kept outside the views: each stack's path as it shows (Router, `goToPage`), drafts
-    /// (DraftStore), the Resume and Networking editor (ResumeEditor), mocks (MockRetention).
-    private var mountedPages: [Page] {
-        Router.rebuildsHiddenPages
-            ? [router.page] : Page.allCases.filter { visited.contains($0) || $0 == router.page }
     }
 
     // MARK: Destinations
@@ -458,11 +441,9 @@ private struct RouteDestination: View {
 // MARK: - iPad and Mac
 
 /// The iPad and Mac shell: Apple's sidebar beside the detail column, which shows the destination
-/// (with every stack opened so far kept on iPad) or Search (header comment).
+/// or Search (header comment).
 private struct RegularShell: View {
     let stack: (Page) -> AnyView
-    /// The destinations whose stacks are built (`AppShell.mountedPages`).
-    let pages: [Page]
     @Binding var sidebarShown: Bool
     let newConversation: () -> Void
     /// The shell's `openLesson`, so a session opened from the sidebar or Search starts fresh.
@@ -475,8 +456,11 @@ private struct RegularShell: View {
     @Environment(CoachBridge.self) private var bridge
     @Environment(\.content) private var content
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// Search shows in the detail column, over the destination.
-    @State private var searchOn = false
+    /// Search shows in the detail column, in place of the destination (`Router.searchShown`).
+    private var searchOn: Bool {
+        get { router.searchShown }
+        nonmutating set { router.searchShown = newValue }
+    }
     @State private var searchQuery = ""
     @FocusState private var searchFocused: Bool
 
@@ -484,30 +468,16 @@ private struct RegularShell: View {
         NavigationSplitView(columnVisibility: columns) {
             Sidebar(selection: selection, onNewConversation: newConversation, onOpenLesson: openLesson)
         } detail: {
-            ZStack {
-                ForEach(shownPages, id: \.self) { page in
-                    let current = !searchOn && page == router.page
-                    stack(page)
-                        // The page coming in fades in, on its first visit too; the one leaving goes
-                        // at once (App.tsx's `play`).
-                        .opacity(current ? 1 : 0)
-                        .animation(current && !reduceMotion ? Motion.reveal : nil, value: current)
-                        .transition(reduceMotion ? AnyTransition.identity : AnyTransition.opacity.animation(Motion.reveal))
-                        .allowsHitTesting(current)
-                        .disabled(!current)
-                        .accessibilityHidden(!current)
-                        .zIndex(current ? 1 : 0)
-                        // A hidden page can't size the one showing: with both bounds, each frame
-                        // takes the column's size whatever its page asks for (Apple's frame docs),
-                        // so nothing needs clipping and pages still scroll under the home indicator.
-                        .frame(minWidth: 0, maxWidth: .infinity, minHeight: 0, maxHeight: .infinity)
-                }
+            // The stack itself is the column's root (header comment); the page coming in fades in
+            // (App.tsx's `play`).
+            SwiftUI.Group {
                 if searchOn {
                     searchStack
-                        .transition(reduceMotion ? AnyTransition.identity : AnyTransition.opacity.animation(Motion.reveal))
-                        .zIndex(2)
+                } else {
+                    stack(router.page).id(router.page)
                 }
             }
+            .transition(reduceMotion ? AnyTransition.identity : AnyTransition.opacity.animation(Motion.reveal))
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(.page)
         }
@@ -525,13 +495,10 @@ private struct RegularShell: View {
             router.searching = false
         }
         // The window narrowed with Search showing: the iPhone layout's Search tab takes over.
-        .onDisappear { if searchOn { router.searching = true } }
-    }
-
-    /// The pages built under Search: on the Mac none, so the window's title and toolbar are
-    /// Search's; on iPad the kept ones stay alive under it.
-    private var shownPages: [Page] {
-        searchOn && Router.rebuildsHiddenPages ? [] : pages
+        .onDisappear {
+            if searchOn { router.searching = true }
+            searchOn = false
+        }
     }
 
     /// Search in the detail column: the results under the system search field in the toolbar

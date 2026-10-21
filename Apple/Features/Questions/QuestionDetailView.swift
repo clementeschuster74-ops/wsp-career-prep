@@ -287,13 +287,9 @@ struct QuestionDetailView: View {
             if let drillModel { drillPanel(walk, drillModel) }
         }
         #endif
-        // The note is a panel docked at the right edge on iPad and Mac, so the card stays where it
-        // is, and a sheet on iPhone: an inspector on this pushed page pops it on iPhone.
-        .dockedNote(regular, isPresented: Binding(get: { regular && dialog == .note }, set: { if !$0, dialog == .note { dialog = nil } })) {
-            NotePanel(question: x, progress: progress)
-                .id(x.id)
-        }
-        .sheet(item: Binding(get: { regular && dialog == .note ? nil : dialog }, set: { dialog = $0 })) { which in
+        // The note is a sheet at every width, as the web's is a modal drawer: an inspector on this
+        // pushed page popped it on iPhone and kept it from showing at all in the iPad split view.
+        .sheet(item: $dialog) { which in
             switch which {
             case .note: NotePanel(question: x, progress: progress)
             case .set: AddToSetSheet(question: x)

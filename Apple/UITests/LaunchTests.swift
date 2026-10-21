@@ -1,7 +1,8 @@
 import XCTest
 
-/// Launches the app and waits for the bundled bank to load into the shell, then keeps a screenshot
-/// of the app's window only. `TEST_RUNNER_WSP_DARK=1` runs the Mac app in dark appearance.
+/// Launches the app, waits for the bundled bank to load into the shell and keeps a screenshot of the
+/// app's window only, then opens a question from the list (on iPad no question page ever showed).
+/// `TEST_RUNNER_WSP_DARK=1` runs the Mac app in dark appearance.
 final class LaunchTests: XCTestCase {
     @MainActor
     func testLaunchShowsTheQuestionBank() {
@@ -27,5 +28,8 @@ final class LaunchTests: XCTestCase {
         shot.name = "Launch"
         shot.lifetime = .keepAlways
         add(shot)
+
+        app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Open question'")).firstMatch.tap()
+        XCTAssertTrue(app.buttons["Reveal answer"].waitForExistence(timeout: 10), "The question page never showed.")
     }
 }
