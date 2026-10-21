@@ -162,6 +162,8 @@ enum Route: Codable, Hashable, Sendable {
     var links = 0
     /// History search (the web's ⌘K dialog) is showing.
     var searching = false
+    /// Search fills the iPad and Mac detail column in place of the destination's stack.
+    var searchShown = false
     /// The study plan's dialog is open on Home (the web's /home?plan). Links set it
     /// (`openLink`); Home's PlanLine binds its sheet to it.
     var showsPlan = false
@@ -275,6 +277,10 @@ enum Route: Codable, Hashable, Sendable {
     /// long-press list pop it through here.
     func path(for page: Page) -> Binding<[Route]> {
         Binding { self.paths[page, default: []] } set: { next in
+            // Only the destination showing can go back. On iPad and the Mac the stack of one being
+            // left, for another destination or Search, writes an empty path as it goes, which
+            // forgot where that destination was left.
+            guard page == self.page, !self.searchShown else { return }
             // A Back onto the AI Coach start screen, from any depth, opens it on the place and type
             // of the screen above it, as the web's Back (`openStart`) does. The AI Coach tab
             // (`goToStart`) and links empty the stack without this binding, so they leave them.

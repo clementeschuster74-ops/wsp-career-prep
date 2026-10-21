@@ -3,8 +3,8 @@ import SwiftUI
 // The question's private note (QuestionDetail.tsx `NotePanel`): "Note {NUM}" over the question, a
 // text field that saves as you type (after a short pause, and when the panel closes, so there is no
 // Save), a quiet "Saved", a counter near the 2,000-character limit and Delete note once there is
-// one. The AI Coach reads it. The page docks it at the right edge on iPad and Mac (`dockedNote`) and
-// shows it as a sheet with medium and large detents on iPhone, so the card stays put.
+// one. The AI Coach reads it. The page shows it as a sheet (medium and large detents on iPhone), as
+// the web's is a modal drawer.
 // The rules (pause, limit, counter) are `NoteDraft`, pinned by CardRulesTests.
 struct NotePanel: View {
     let question: Question
@@ -111,19 +111,5 @@ struct NotePanel: View {
         .font(.inter(.regular, size: 12.5, relativeTo: .caption))
         .foregroundStyle(.muted)
         .frame(minHeight: 44)
-    }
-}
-
-extension View {
-    /// The note docked at the right edge (`.inspector`) when `docked`. Off it the modifier is absent,
-    /// not just closed: an inspector on a pushed page pops that page on iPhone.
-    @ViewBuilder func dockedNote<Panel: View>(_ docked: Bool, isPresented: Binding<Bool>, @ViewBuilder panel: () -> Panel) -> some View {
-        if docked {
-            inspector(isPresented: isPresented) {
-                panel().inspectorColumnWidth(min: 320, ideal: 380, max: 420)
-            }
-        } else {
-            self
-        }
     }
 }
