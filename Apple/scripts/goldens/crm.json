@@ -1,0 +1,412 @@
+{
+ "days": [
+  [
+   "2026-02-29",
+   false
+  ],
+  [
+   "2024-02-29",
+   true
+  ],
+  [
+   "1899-12-31",
+   false
+  ],
+  [
+   "2026-13-01",
+   false
+  ],
+  [
+   "2026-1-1",
+   false
+  ],
+  [
+   "9999-12-31",
+   true
+  ]
+ ],
+ "links": [
+  [
+   "",
+   {
+    "ok": ""
+   }
+  ],
+  [
+   "https://a.com/x?y=1",
+   {
+    "ok": "https://a.com/x?y=1"
+   }
+  ],
+  [
+   "http://a.com",
+   {
+    "ok": "http://a.com/"
+   }
+  ],
+  [
+   "ftp://a.com",
+   {
+    "error": "Enter a complete http:// or https:// link without a username or password."
+   }
+  ],
+  [
+   "https://u:p@a.com",
+   {
+    "error": "Enter a complete http:// or https:// link without a username or password."
+   }
+  ],
+  [
+   "a.com",
+   {
+    "error": "Enter a complete http:// or https:// link without a username or password."
+   }
+  ],
+  [
+   "https://a b.com",
+   {
+    "error": "Enter a complete http:// or https:// link without a username or password."
+   }
+  ],
+  [
+   "javascript:alert(1)",
+   {
+    "error": "Enter a complete http:// or https:// link without a username or password."
+   }
+  ]
+ ],
+ "csv": [
+  [
+   "name,firm\r\nAda,Acme\r\nBob,\"Big, Co\"\r\n",
+   {
+    "ok": {
+     "headers": [
+      "name",
+      "firm"
+     ],
+     "rows": [
+      [
+       "Ada",
+       "Acme"
+      ],
+      [
+       "Bob",
+       "Big, Co"
+      ]
+     ]
+    }
+   }
+  ],
+  [
+   "﻿name,email\n\"A \"\"q\"\" B\",a@b.co\n",
+   {
+    "ok": {
+     "headers": [
+      "name",
+      "email"
+     ],
+     "rows": [
+      [
+       "A \"q\" B",
+       "a@b.co"
+      ]
+     ]
+    }
+   }
+  ],
+  [
+   "name,name\nA,B",
+   {
+    "error": "Use unique column headers followed by 1–1,000 contact rows."
+   }
+  ],
+  [
+   "name\n\"open",
+   {
+    "error": "The CSV has an unclosed quoted field."
+   }
+  ],
+  [
+   "name\nab\"c",
+   {
+    "error": "The CSV has a misplaced quote. Use quoted fields and double embedded quotes."
+   }
+  ],
+  [
+   "name,firm\nA",
+   {
+    "error": "Every CSV row must have the same number of columns as the header."
+   }
+  ],
+  [
+   "name\n",
+   {
+    "error": "Use unique column headers followed by 1–1,000 contact rows."
+   }
+  ],
+  [
+   "",
+   {
+    "error": "Use unique column headers followed by 1–1,000 contact rows."
+   }
+  ]
+ ],
+ "base": {
+  "version": 1,
+  "revision": 3,
+  "firms": [
+   {
+    "id": "f1",
+    "createdAt": "2026-01-02T03:04:05.000Z",
+    "updatedAt": "2026-01-02T03:04:05.000Z",
+    "archived": false,
+    "name": "Acme Capital",
+    "type": "Private equity",
+    "website": "",
+    "notes": ""
+   }
+  ],
+  "contacts": [
+   {
+    "id": "c1",
+    "createdAt": "2026-01-02T03:04:05.000Z",
+    "updatedAt": "2026-01-02T03:04:05.000Z",
+    "archived": false,
+    "name": "Ada Lovelace",
+    "role": "VP",
+    "email": "ada@acme.com",
+    "phone": "",
+    "linkedin": "",
+    "firmId": "f1",
+    "status": "To contact",
+    "notes": "",
+    "jobId": "",
+    "resumeId": ""
+   },
+   {
+    "id": "c2",
+    "createdAt": "2026-01-02T03:04:05.000Z",
+    "updatedAt": "2026-01-02T03:04:05.000Z",
+    "archived": false,
+    "name": "=Eve",
+    "role": "",
+    "email": "",
+    "phone": "",
+    "linkedin": "",
+    "firmId": "",
+    "status": "To contact",
+    "notes": "say \"hi\", ok",
+    "jobId": "",
+    "resumeId": ""
+   }
+  ],
+  "activities": [
+   {
+    "id": "a1",
+    "createdAt": "2026-01-02T03:04:05.000Z",
+    "updatedAt": "2026-01-02T03:04:05.000Z",
+    "archived": false,
+    "contactId": "c1",
+    "kind": "Call",
+    "date": "2026-02-03",
+    "note": "Intro"
+   }
+  ],
+  "tasks": [
+   {
+    "id": "t1",
+    "createdAt": "2026-01-02T03:04:05.000Z",
+    "updatedAt": "2026-01-02T03:04:05.000Z",
+    "archived": false,
+    "contactId": "c1",
+    "title": "Follow up",
+    "dueDate": "2026-03-04",
+    "completedAt": ""
+   }
+  ]
+ },
+ "preview": {
+  "csv": "Name,Company,Email,Status\nAda Lovelace,Acme Capital,ada@acme.com,\nNew Person,Newco,new@new.co,Replied\nNew Person,Newco,new@new.co,\nNo Email,Acme Capital,,Contacted\n",
+  "mapping": {
+   "name": 0,
+   "firm": 1,
+   "role": -1,
+   "email": 2,
+   "phone": -1,
+   "linkedin": -1,
+   "status": 3,
+   "notes": -1
+  },
+  "rows": [
+   {
+    "row": 2,
+    "name": "Ada Lovelace",
+    "result": "Duplicate — skipped"
+   },
+   {
+    "row": 3,
+    "name": "New Person",
+    "result": "Add contact"
+   },
+   {
+    "row": 4,
+    "name": "New Person",
+    "result": "Duplicate — skipped"
+   },
+   {
+    "row": 5,
+    "name": "No Email",
+    "result": "Add contact"
+   }
+  ],
+  "added": 2,
+  "contacts": [
+   [
+    "Ada Lovelace",
+    "ada@acme.com",
+    "To contact",
+    "Acme Capital"
+   ],
+   [
+    "=Eve",
+    "",
+    "To contact",
+    ""
+   ],
+   [
+    "New Person",
+    "new@new.co",
+    "Replied",
+    "Newco"
+   ],
+   [
+    "No Email",
+    "",
+    "Contacted",
+    "Acme Capital"
+   ]
+  ],
+  "firms": [
+   [
+    "Acme Capital",
+    "Private equity"
+   ],
+   [
+    "Newco",
+    "Other"
+   ]
+  ]
+ },
+ "previewErrors": [
+  [
+   {
+    "name": -1,
+    "firm": 1,
+    "role": -1,
+    "email": 2,
+    "phone": -1,
+    "linkedin": -1,
+    "status": 3,
+    "notes": -1
+   },
+   "Map the Name column before previewing."
+  ],
+  [
+   {
+    "name": 0,
+    "firm": 1,
+    "role": 0,
+    "email": 2,
+    "phone": -1,
+    "linkedin": -1,
+    "status": 3,
+    "notes": -1
+   },
+   "Map each CSV column to only one contact field."
+  ],
+  [
+   {
+    "name": 0,
+    "firm": 1,
+    "role": -1,
+    "email": 2,
+    "phone": -1,
+    "linkedin": -1,
+    "status": 1,
+    "notes": -1
+   },
+   "Map each CSV column to only one contact field."
+  ]
+ ],
+ "export": "\"name\",\"firm\",\"role\",\"email\",\"phone\",\"linkedin\",\"status\",\"notes\"\r\n\"Ada Lovelace\",\"Acme Capital\",\"VP\",\"ada@acme.com\",\"\",\"\",\"To contact\",\"\"\r\n\"'=Eve\",\"\",\"\",\"\",\"\",\"\",\"To contact\",\"say \"\"hi\"\", ok\"",
+ "backups": [
+  [
+   "valid",
+   null
+  ],
+  [
+   "notJson",
+   "This file is not valid JSON. Your current CRM has been kept."
+  ],
+  [
+   "extraKey",
+   "This CRM backup has an unsupported or invalid format."
+  ],
+  [
+   "badStatus",
+   "Choose a supported relationship status."
+  ],
+  [
+   "badEmail",
+   "Enter a complete email address."
+  ],
+  [
+   "dupEmail",
+   "A contact already uses this email address, including archived contacts. Open that contact instead."
+  ],
+  [
+   "missingFirm",
+   "The linked firm is missing. Select an existing firm."
+  ],
+  [
+   "missingContact",
+   "The linked contact is missing. Select an existing contact."
+  ],
+  [
+   "badDay",
+   "Choose a valid follow-up date."
+  ],
+  [
+   "badLink",
+   "Enter a complete http:// or https:// link without a username or password."
+  ],
+  [
+   "dupId",
+   "Invalid contacts record. The stored data has been kept."
+  ],
+  [
+   "blankName",
+   "Enter a valid name of up to 200 characters."
+  ],
+  [
+   "control",
+   "Enter a valid notes of up to 10000 characters."
+  ],
+  [
+   "badStamp",
+   "Invalid contacts record. The stored data has been kept."
+  ],
+  [
+   "order",
+   "Invalid contacts record. The stored data has been kept."
+  ],
+  [
+   "badActivity",
+   "Choose an activity type and a valid calendar date."
+  ],
+  [
+   "version",
+   "This CRM backup has an unsupported or invalid format."
+  ]
+ ]
+}
