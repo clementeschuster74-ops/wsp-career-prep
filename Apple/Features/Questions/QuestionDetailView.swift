@@ -16,8 +16,8 @@ import SwiftUI
 // "Other wordings" toggle under it, and once revealed the answer as one reading column (Key points,
 // the Coaching tip, then three disclosures that open on their own: Full answer, How to structure
 // it, Your past attempts), scrolling inside the card and fading at its edges; then the action row
-// (Reveal answer at the left; Mastered, Star, Weak, Ask Coach and … at the right, the marks silver
-// until set), then Back / N of M / Next. The card's side edges step too. The note opens in a panel
+// (Reveal answer at the left; Mastered, Star, Weak, Ask Coach and … at the right, all silver until
+// in use: a mark until set, Ask Coach while its drill is closed, … always), then Back / N of M / Next. The card's side edges step too. The note opens in a panel
 // docked at the right (a sheet on iPhone).
 //
 // Built from system components. The web's top row is the navigation bar (the system back button
@@ -1303,7 +1303,7 @@ private struct IconBar: View {
             HStack(spacing: 0) { items(divided: true) }
             Flow(spacing: 0) { items(divided: false) }
         }
-        .font(.system(size: 28, weight: .regular))
+        .font(.system(size: 32, weight: .regular))
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         .accessibilityElement(children: .contain)
         .accessibilityLabel(Text(verbatim: "Actions for \(question.number)"))
@@ -1329,7 +1329,7 @@ private struct IconBar: View {
                 .accessibilityHidden(true)
         }
         MarkButton(label: "Ask Coach about this question", tooltip: "Ask Coach", toggle: nil, action: onCoach) {
-            CoachMark(size: 31).foregroundStyle(.brand)
+            CoachMark(size: 35).foregroundStyle(MarkStyle.of(drilling, .brand))
         }
         .frame(width: 54, height: 54)
         .focused(focus, equals: .coach)
@@ -1358,8 +1358,8 @@ private struct IconBar: View {
 /// a problem; on the student's own question, Edit question and Delete question in its place.
 private struct MoreActionsMenu: View {
     let question: Question
-    /// The button's square: 44 pt on the card's action row (a 24 pt glyph), 54 pt in the iPhone's
-    /// icon row (28 pt).
+    /// The button's square: 44 pt on the card's action row (a 27 pt glyph), 54 pt in the iPhone's
+    /// icon row (32 pt). Silver, like the marks.
     let side: CGFloat
     let onDialog: (QuestionDetailView.Dialog) -> Void
     let onDelete: () -> Void
@@ -1386,8 +1386,9 @@ private struct MoreActionsMenu: View {
         } label: {
             Label("More actions", icon: "lucide.ellipsis")
                 .labelStyle(.iconOnly)
-                // The web's 28 px Ellipsis at a 1.75 stroke, sized as MetaSymbol maps a web box.
-                .font(.system(size: side > 44 ? 28 : 24, weight: .regular))
+                // The web's 34 px dots, sized as MetaSymbol maps a web box.
+                .font(.system(size: side > 44 ? 32 : 27, weight: .regular))
+                .foregroundStyle(.markSilver)
                 .frame(width: side, height: side)
                 .contentShape(Circle())
         }
@@ -1997,14 +1998,15 @@ private struct QuestionCard: View {
                 if option.id == .mastered { starButton }
             }
             MarkButton(label: "Ask Coach about this question", tooltip: "Ask Coach", toggle: nil, action: onCoach) {
-                CoachMark(size: 30).foregroundStyle(.brand)
+                CoachMark(size: 34).foregroundStyle(MarkStyle.of(drilling, .brand))
             }
             .focused(focus, equals: .coach)
             .accessibilityValue(Text(verbatim: drilling ? "Expanded" : "Collapsed"))
             MoreActionsMenu(question: x, side: 44, onDialog: onDialog, onDelete: onDelete)
         }
-        // The web's 30 px card icons at a 1.75 stroke, as its glyphs at 28 pt (title), regular.
-        .font(.title)
+        // The web's 34 px card icons at a 1.75 stroke, as its glyphs at 32 pt, regular, scaling as
+        // the title does.
+        .font(.inter(.regular, size: 32, relativeTo: .title))
         .padding(.trailing, -10)
         .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
