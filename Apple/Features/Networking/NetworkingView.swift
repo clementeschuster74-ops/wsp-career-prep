@@ -318,11 +318,14 @@ private struct CrmRow: View {
                     Text(item.email).font(.inter(.regular, size: 13, relativeTo: .footnote)).foregroundStyle(.muted)
                 }
                 // The web's second and third columns (Relationship / Focus / Contact, Next step / Connections / Due).
-                HStack(spacing: 6) {
-                    Text(item.middle).foregroundStyle(section == .contacts ? Color.brand : Color.muted)
-                    Text("·").foregroundStyle(.muted).accessibilityHidden(true)
+                let middle = Text(item.middle).foregroundStyle(section == .contacts ? Color.brand : Color.muted)
+                let trailing = HStack(spacing: 6) {
                     if item.overdue { Circle().fill(Color.weak).frame(width: 8, height: 8).accessibilityHidden(true) }
                     Text(item.trailing).foregroundStyle(item.overdue ? Color.weak : Color.muted).fontWeight(item.overdue ? .semibold : .regular)
+                }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 6) { middle; Text("·").foregroundStyle(.muted).accessibilityHidden(true); trailing }
+                    VStack(alignment: .leading, spacing: 2) { middle; trailing }
                 }
                 .font(.inter(.medium, size: 13, relativeTo: .footnote))
                 .padding(.top, 2)
