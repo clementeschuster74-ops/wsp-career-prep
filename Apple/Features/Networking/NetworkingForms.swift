@@ -227,7 +227,7 @@ private struct CrmContactForm: View {
             let saved: CrmContact
             if firmChoice.hasPrefix("directory:"), let index = Int(firmChoice.dropFirst(10)), screen.directory.firms.indices.contains(index) {
                 let entry = screen.directory.firms[index]
-                saved = try store.saveContact(next, directoryFirm: (entry.name, entry.type))
+                saved = try store.saveContact(next, directoryFirm: (entry.name, entry.type, entry.website))
             } else {
                 next.firmId = firmChoice
                 saved = try store.save(next, in: \.contacts)

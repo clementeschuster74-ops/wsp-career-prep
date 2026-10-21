@@ -126,7 +126,7 @@ import OSLog
     /// `saveContactWithFirm`: saves the contact with the firm chosen from the directory, which is
     /// added to the saved firms first unless one of that name (any case) is already there.
     @discardableResult
-    func saveContact(_ row: CrmContact, directoryFirm: (name: String, type: String)) throws -> CrmContact {
+    func saveContact(_ row: CrmContact, directoryFirm: (name: String, type: String, website: String)) throws -> CrmContact {
         guard CrmRules.text(directoryFirm.name, 200, required: true), CrmRules.firmTypes.contains(directoryFirm.type) else {
             throw CrmError("Choose a firm from the list again.")
         }
@@ -139,7 +139,7 @@ import OSLog
             }
             var firm = data.firms.first { !$0.archived && $0.name.lowercased() == directoryFirm.name.lowercased() }
             if firm == nil {
-                firm = CrmRules.made(CrmFirm(name: directoryFirm.name, type: directoryFirm.type))
+                firm = CrmRules.made(CrmFirm(name: directoryFirm.name, type: directoryFirm.type, website: directoryFirm.website))
                 data.firms.append(firm!)
             }
             saved.firmId = firm!.id

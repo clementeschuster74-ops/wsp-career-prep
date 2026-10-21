@@ -1,4 +1,5 @@
 import SwiftUI
+import Observation
 import UniformTypeIdentifiers
 
 // resume-builder/app/crm.mjs `dataDialog`, `mappingForm`, `importPreview`, the restore review in the
@@ -38,13 +39,21 @@ struct CrmDataSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var path: [Step] = []
     @State private var picking: Pick?
+    /// What the file being read is for; `picking` is already cleared when the importer answers.
+    @State private var chosen: Pick = .csv
     @State private var exporting: Export?
     @State private var error = ""
-    @State private var table: CrmCsv.Table?
-    @State private var mapping: [String: Int] = [:]
-    @State private var plan: CrmCsv.Plan?
-    @State private var backup: (text: String, data: CrmData)?
-    @State private var confirmed = false
+    /// The import or restore in progress, shared with the pushed steps (a pushed step doesn't
+    /// redraw for the sheet's own `@State`).
+    @State private var flow = Flow()
+
+    @MainActor @Observable final class Flow {
+        var table: CrmCsv.Table?
+        var mapping: [String: Int] = [:]
+        var plan: CrmCsv.Plan?
+        var backup: (text: String, data: CrmData)?
+        var confirming = false
+    }
 
     private enum Step: Hashable { case mapping, review, restore }
     private enum Pick { case csv, backup }
@@ -62,7 +71,7 @@ struct CrmDataSheet: View {
                     Text("Back up all Networking records, including archived items. Resumes, jobs and Coach chats are separate.")
                 }
                 Section {
-                    Button { picking = .csv } label: { Label("Choose CSV file", icon: "lucide.upload") }
+                    Button { picking = .csv; chosen = .csv } label: { Label("Choose CSV file", icon: "lucide.upload") }
                         .disabled(!store.error.isEmpty)
                 } header: {
                     Text("Import contacts")
@@ -70,7 +79,7 @@ struct CrmDataSheet: View {
                     Text("Review a CSV before adding contacts. Existing contacts stay.")
                 }
                 Section {
-                    Button { picking = .backup } label: { Label("Choose backup file", icon: "lucide.upload") }
+                    Button { picking = .backup; chosen = .backup } label: { Label("Choose backup file", icon: "lucide.upload") }
                 } header: {
                     Text("Restore backup")
                 } footer: {
@@ -124,7 +133,7 @@ struct CrmDataSheet: View {
 
     /// Reads the chosen file as the web does: refused above 5 MB before it is read, then its text.
     private func load(_ result: Result<URL, Error>) {
-        let kind = picking
+        let kind = chosen
         error = ""
         do {
             let url = try result.get()
@@ -136,13 +145,13 @@ struct CrmDataSheet: View {
             let text = String(decoding: try Data(contentsOf: url), as: UTF8.self)
             if kind == .csv {
                 let parsed = try CrmCsv.parse(text)
-                table = parsed
-                mapping = CrmCsv.guessMapping(parsed)
+                flow.table = parsed
+                flow.mapping = CrmCsv.guessMapping(parsed)
                 path = [.mapping]
             } else {
                 let data = try CrmRules.parse(text)
-                backup = (text, data)
-                confirmed = false
+                flow.backup = (text, data)
+                flow.confirming = false
                 path = [.restore]
             }
         } catch {
@@ -156,17 +165,17 @@ struct CrmDataSheet: View {
         Form {
             Section {
                 ForEach(CrmCsv.fields, id: \.self) { field in
-                    Picker(label(field), selection: Binding(get: { mapping[field] ?? -1 }, set: { mapping[field] = $0 })) {
+                    Picker(label(field), selection: Binding(get: { flow.mapping[field] ?? -1 }, set: { flow.mapping[field] = $0 })) {
                         Text("Skip this field").tag(-1)
-                        ForEach(Array((table?.headers ?? []).enumerated()), id: \.offset) { Text($0.element).tag($0.offset) }
+                        ForEach(Array((flow.table?.headers ?? []).enumerated()), id: \.offset) { Text($0.element).tag($0.offset) }
                     }
                 }
             } footer: {
-                let count = table?.rows.count ?? 0
+                let count = flow.table?.rows.count ?? 0
                 Text("\(count) row\(count == 1 ? "" : "s") found. Map Name and any other fields you want to import.")
             }
         }
-        .navigationTitle("Map contact columns")
+        .navigationTitle("Map columns")
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif
@@ -180,9 +189,9 @@ struct CrmDataSheet: View {
     }
 
     private func preview() {
-        guard let table else { return }
+        guard let table = flow.table else { return }
         do {
-            plan = try CrmCsv.preview(table, mapping: mapping, into: store.data)
+            flow.plan = try CrmCsv.preview(table, mapping: flow.mapping, into: store.data)
             error = ""
             path.append(.review)
         } catch {
@@ -191,7 +200,7 @@ struct CrmDataSheet: View {
     }
 
     @ViewBuilder private var review: some View {
-        if let plan {
+        if let plan = flow.plan {
             let skipped = plan.rows.count - plan.added
             List {
                 Section {
@@ -217,7 +226,7 @@ struct CrmDataSheet: View {
                     if plan.rows.count > 50 { Text("Preview shows the first 50 rows. Every row was validated.") }
                 }
             }
-            .navigationTitle("Review contact import")
+            .navigationTitle("Review import")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -243,20 +252,26 @@ struct CrmDataSheet: View {
     // MARK: Restore
 
     @ViewBuilder private var restoreReview: some View {
-        if let backup {
+        if let backup = flow.backup {
             let data = backup.data
             Form {
                 Section {
-                    Text("This backup contains \(data.contacts.count) contacts, \(data.firms.count) firms, \(data.activities.count) activities and \(data.tasks.count) follow-ups.")
+                    Text("This backup contains \(data.contacts.count) \(data.contacts.count == 1 ? "contact" : "contacts"), \(data.firms.count) \(data.firms.count == 1 ? "firm" : "firms"), \(data.activities.count) \(data.activities.count == 1 ? "activity" : "activities") and \(data.tasks.count) \(data.tasks.count == 1 ? "follow-up" : "follow-ups").")
                     Text("Restoring replaces all current CRM records. Resumes, saved jobs and Coach chats remain unchanged.")
                 }
                 Section {
                     Button { exporting = .backup } label: { Label("Download current CRM first", icon: "lucide.download") }
-                    Toggle("Replace my CRM records with this backup.", isOn: $confirmed)
-                    Button("Restore CRM backup", role: .destructive) { restore(backup.text) }.disabled(!confirmed)
+                    Button("Restore CRM backup", role: .destructive) { flow.confirming = true }
                 }
             }
-            .navigationTitle("Review CRM restore")
+            // The web's "Replace my CRM records with this backup." checkbox, as the system's confirmation.
+            .confirmationDialog("Replace my CRM records with this backup?", isPresented: Binding(get: { flow.confirming }, set: { flow.confirming = $0 }), titleVisibility: .visible) {
+                Button("Replace my CRM records", role: .destructive) { restore(backup.text) }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Resumes, saved jobs and Coach chats remain unchanged.")
+            }
+            .navigationTitle("Review restore")
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
