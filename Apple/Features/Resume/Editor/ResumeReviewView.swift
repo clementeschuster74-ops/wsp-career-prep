@@ -15,10 +15,11 @@ import SwiftUI
 // - AI card: Assess resume with AI (Coach's grade run, kept in its chat) with its help line, then
 //   Fix resume with AI, which takes the flagged findings one at a time through Coach and applies
 //   the changes it may (AI on); else the web's AI-off note.
-// - ATS score | Skill match; Analysis | Guidance | Consistency as a segmented Picker. Analysis: what
-//   an ATS reads from the PDF, how the score adds up (each part with its meter), the AI quality
-//   review (grade, ratings, what to fix, spelling), then the content checks, each with its actions
-//   (Edit field, Fix with AI). Guidance: the web's six tips, one card each. Consistency: the
+// - ATS score | Skill match; Analysis | Guidance | Consistency as a segmented Picker. Analysis leads
+//   with the content checks, each with its actions (Edit field, Fix with AI), as the owner-approved
+//   "Review rethought" order (commit 3bbe0fea, design/notes/improvements-resume.md), then what an
+//   ATS reads from the PDF, how the score adds up (each part with its meter), and the AI quality
+//   review (grade, ratings, what to fix, spelling). Guidance: the web's six tips, one card each. Consistency: the
 //   engine's findings with Apply change and Apply all.
 // - Skill match: the target fields in one card, the explanation, missing keywords as capsules, and
 //   the requirements with their status in its tone (words first) and where each appears.
