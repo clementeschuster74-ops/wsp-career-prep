@@ -13,6 +13,14 @@ final class LaunchTests: XCTestCase {
         #endif
         app.launch()
 
+        // The welcome comes first on every launch (the web's once a session), and Home has no list:
+        // the bank's list is Questions > All questions (a tab on iPhone, a sidebar row on iPad).
+        let enter = app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Let'")).firstMatch
+        if enter.waitForExistence(timeout: 30) { enter.tap() }
+        let tab = app.tabBars.buttons["Questions"]
+        (tab.waitForExistence(timeout: 5) ? tab : app.cells.containing(.staticText, identifier: "Questions").firstMatch).tap()
+        app.buttons["All questions"].firstMatch.tap()
+
         XCTAssertTrue(app.cells.firstMatch.waitForExistence(timeout: 30), "The question bank never loaded.")
 
         let shot = XCTAttachment(screenshot: app.windows.firstMatch.screenshot())
