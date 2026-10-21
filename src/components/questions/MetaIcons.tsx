@@ -9,6 +9,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 import { useId, type ReactNode, type SVGProps } from 'react'
+import { COACH_BUBBLE, COACH_SPARKLES } from '@/components/shared/CoachMark'
 import { isOwn } from '@/data/progress'
 import { DIFFICULTIES, type Difficulty, type Question } from '@/data/questionMeta'
 import { TIER_LABEL, type ListTier, type ScoreBand, type Tag } from '@/data/questionMeta'
@@ -120,7 +121,8 @@ export function TierIcon({ tier, className }: { tier: ListTier; className?: stri
 // `silver` is a mark that isn't on, on the study card: stroked with SilverDefs' gradient, with a
 // glint (a copy of the strokes seen through a moving band, .mark-band) that crosses it once on
 // hover or focus. Each icon has its own mask, so pointing at one mark moves only its glint.
-const mark = (paths: string[], fill = false) =>
+// `solid` paths are filled, never stroked (the Coach glyph's sparkles).
+const mark = (paths: string[], fill = false, solid: string[] = []) =>
   function MarkIcon({
     strokeWidth = 1.75,
     silver = false,
@@ -157,10 +159,16 @@ const mark = (paths: string[], fill = false) =>
         {paths.map((d, i) => (
           <path key={d} d={d} className={fill && i === 0 ? 'mark-fill' : undefined} />
         ))}
+        {solid.map((d) => (
+          <path key={d} d={d} fill="currentColor" stroke="none" className="mark-solid" />
+        ))}
         {silver && (
           <g stroke="#fff" mask={`url(#${glint})`}>
             {paths.map((d) => (
               <path key={d} d={d} />
+            ))}
+            {solid.map((d) => (
+              <path key={d} d={d} fill="#fff" stroke="none" />
             ))}
           </g>
         )}
@@ -188,6 +196,15 @@ export function SilverDefs() {
     </svg>
   )
 }
+// The card's Ask Coach and More, silver like the marks until they are in use.
+// oxlint-disable-next-line react/only-export-components -- mark() returns a component
+export const CoachIcon = mark([COACH_BUBBLE], false, [COACH_SPARKLES])
+// oxlint-disable-next-line react/only-export-components -- mark() returns a component
+export const MoreIcon = mark([
+  'M4 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0',
+  'M11 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0',
+  'M18 12a1 1 0 1 0 2 0 1 1 0 1 0-2 0',
+])
 // oxlint-disable-next-line react/only-export-components -- mark() returns a component
 export const CrownIcon = mark(['M4 19 3 6l5 5 4-7 4 7 5-5-1 13H4Z', 'M5 19h14'], true)
 // oxlint-disable-next-line react/only-export-components -- mark() returns a component

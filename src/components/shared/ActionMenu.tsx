@@ -1,5 +1,5 @@
 import { Ellipsis, type LucideIcon } from 'lucide-react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Tooltip } from '@/components/questions/MetaIcons'
 import { useDismiss } from '@/lib/dismiss'
 import { exit } from '@/lib/motion'
@@ -9,15 +9,17 @@ export type MenuAction = { icon: LucideIcon; label: string; onSelect: () => void
 
 // A "…" button with a menu of tertiary actions (the question card's, Progress's). A menu in the
 // ARIA sense: arrows move, Escape closes back to the button, Tab leaves. Choosing an item leaves
-// focus on the button, so a dialog it opens hands focus back there.
+// focus on the button, so a dialog it opens hands focus back there. `icon` replaces the "…".
 export function ActionMenu({
   label,
   actions,
   className,
+  icon,
 }: {
   label: string
   actions: MenuAction[]
   className?: string
+  icon?: ReactNode
 }) {
   const [open, setOpen] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
@@ -53,7 +55,7 @@ export function ActionMenu({
           }}
           className={cn('flex size-11 items-center justify-center rounded-full', className)}
         >
-          <Ellipsis aria-hidden="true" className="mark-icon size-7" strokeWidth={1.75} />
+          {icon ?? <Ellipsis aria-hidden="true" className="mark-icon size-7" strokeWidth={1.75} />}
         </button>
       </Tooltip>
       {open && (
