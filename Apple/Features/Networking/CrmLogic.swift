@@ -123,7 +123,8 @@ enum CrmLogic {
     static func items(_ section: CrmSection, _ data: CrmData, query: String, filter: String, newestFirst: Bool,
                       today: String = CrmRules.localDay(), now: Date = .now) -> [Item] {
         let q = query.trimmed.lowercased()
-        func matches(_ text: String) -> Bool { text.lowercased().contains(q) }
+        // `"".contains("")` is false in Swift, unlike JavaScript.
+        func matches(_ text: String) -> Bool { q.isEmpty || text.lowercased().contains(q) }
         func order<T>(_ rows: [T], created: (T) -> String, tie: (T, T) -> Bool) -> [T] {
             rows.sorted { a, b in
                 if newestFirst, created(a) != created(b) { return created(a) > created(b) }
