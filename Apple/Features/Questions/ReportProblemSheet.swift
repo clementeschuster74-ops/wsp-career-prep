@@ -329,7 +329,7 @@ struct ReportProblemSheet: View {
                         }
                     }
             }
-            .navigationTitle(model.title)
+            .navigationTitle(model.isQuestion ? "" : model.title)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -356,10 +356,26 @@ struct ReportProblemSheet: View {
         .presentationSizing(.form)
     }
 
+    /// "Report a problem with ACC-1" is cut to "Report a problem wi…" as an inline title between Cancel
+    /// and Send on a phone, so a question's title heads the form instead, where it wraps as the web's
+    /// dialog title does. The app's "Send feedback" fits the bar.
+    @ViewBuilder
+    private var heading: some View {
+        if model.isQuestion {
+            Text(model.title)
+                .font(.inter(.semibold, size: 17, relativeTo: .headline))
+                .foregroundStyle(.inkStrong)
+                .accessibilityAddTraits(.isHeader)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+        }
+    }
+
     @ViewBuilder
     private var form: some View {
         if model.sent {
             Form {
+                heading
                 Text(ReportProblem.sentMessage(model.target))
                     .font(.inter(.regular, size: 14, relativeTo: .subheadline))
                     .foregroundStyle(.ink)
@@ -367,6 +383,7 @@ struct ReportProblemSheet: View {
             }
         } else {
             Form {
+                heading
                 SwiftUI.Section {
                     reasonPicker
                 } header: {
@@ -415,16 +432,6 @@ struct ReportProblemSheet: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        // "Report a problem with ACC-1" is cut to "Report a problem wi…" in the inline title between
-        // Cancel and Send on a phone; the web's dialog title wraps, so this one may too.
-        ToolbarItem(placement: .principal) {
-            Text(model.title)
-                .font(.headline)
-                .multilineTextAlignment(.center)
-                .lineLimit(2)
-                .minimumScaleFactor(0.85)
-                .accessibilityAddTraits(.isHeader)
-        }
         if model.sent {
             ToolbarItem(placement: .confirmationAction) {
                 Button("Done") { dismiss() }
