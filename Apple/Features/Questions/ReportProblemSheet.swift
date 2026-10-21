@@ -101,21 +101,23 @@ enum ReportProblem {
     }
 
     /// The screen's address for "Send feedback", in the form the gateway accepts
-    /// (`^/[A-Za-z0-9/._%-]{0,199}$`): what the student was looking at, as the web's `location.pathname`.
+    /// (`^/[A-Za-z0-9/._%-]{0,199}$`): what the student was looking at, as the web's `location.pathname`
+    /// (the addresses of src/lib/routes.ts: /sessions, /mock-interviews and /ask are the Coach's screens;
+    /// a list tab or study set is /questions, as the web keeps those in the query).
     static func screenPath(page: Page, route: Route?) -> String {
         let path: String
         switch route {
         case .question(let number, _, _)?: path = "/questions/\(number)"
-        case .studySet?: path = "/questions/sets"
+        case .studySet?: path = "/questions"
         case .placementTest?: path = "/home/test"
         case .yourPath?: path = "/home/path"
         case .achievements?: path = "/home/achievements"
-        case .chat?: path = "/coach/chat"
-        case .studyLibrary?: path = "/coach/study"
-        case .studySession(let lesson, _, _, _, _)?: path = "/coach/study/\(lesson)"
-        case .mockHome?: path = "/coach/mock"
-        case .mockSetup?: path = "/coach/mock/new"
-        case .mock(let id)?: path = "/coach/mock/\(id)"
+        case .chat?: path = "/ask"
+        case .studyLibrary?: path = "/sessions"
+        case .studySession(let lesson, _, _, _, _)?: path = "/sessions/\(lesson)"
+        case .mockHome?: path = "/mock-interviews"
+        case .mockSetup?: path = "/mock-interviews/new"
+        case .mock(let id)?: path = "/mock-interviews/\(id)"
         case nil:
             switch page {
             case .progress: path = "/home"
@@ -327,7 +329,7 @@ struct ReportProblemSheet: View {
                         }
                     }
             }
-            .navigationTitle(model.title)
+            .navigationTitle(model.isQuestion ? "" : model.title)
             #if os(iOS)
             .navigationBarTitleDisplayMode(.inline)
             #endif
@@ -354,10 +356,26 @@ struct ReportProblemSheet: View {
         .presentationSizing(.form)
     }
 
+    /// "Report a problem with ACC-1" is cut to "Report a problem wi…" as an inline title between Cancel
+    /// and Send on a phone, so a question's title heads the form instead, where it wraps as the web's
+    /// dialog title does. The app's "Send feedback" fits the bar.
+    @ViewBuilder
+    private var heading: some View {
+        if model.isQuestion {
+            Text(model.title)
+                .font(.inter(.semibold, size: 17, relativeTo: .headline))
+                .foregroundStyle(.inkStrong)
+                .accessibilityAddTraits(.isHeader)
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 0, leading: 20, bottom: 0, trailing: 20))
+        }
+    }
+
     @ViewBuilder
     private var form: some View {
         if model.sent {
             Form {
+                heading
                 Text(ReportProblem.sentMessage(model.target))
                     .font(.inter(.regular, size: 14, relativeTo: .subheadline))
                     .foregroundStyle(.ink)
@@ -365,6 +383,7 @@ struct ReportProblemSheet: View {
             }
         } else {
             Form {
+                heading
                 SwiftUI.Section {
                     reasonPicker
                 } header: {
