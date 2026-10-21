@@ -225,10 +225,10 @@ struct ReportProblemTests {
         #expect(ReportProblem.screenPath(page: .coach, route: .mock(id: "a b/ü")) == "/mock-interviews/ab/")
         // The web's addresses for the Coach's screens (src/lib/routes.ts).
         #expect(ReportProblem.screenPath(page: .coach, route: .chat) == "/ask")
-        #expect(ReportProblem.screenPath(page: .coach, route: .studyLibrary) == "/sessions")
+        #expect(ReportProblem.screenPath(page: .coach, route: .studyLibrary(topic: nil, status: nil, q: "")) == "/sessions")
         #expect(ReportProblem.screenPath(page: .coach, route: .studySession(lesson: "acc-fs-1")) == "/sessions/acc-fs-1")
         #expect(ReportProblem.screenPath(page: .coach, route: .mockHome) == "/mock-interviews")
-        #expect(ReportProblem.screenPath(page: .coach, route: .mockSetup) == "/mock-interviews/new")
+        #expect(ReportProblem.screenPath(page: .coach, route: .mockSetup()) == "/mock-interviews/new")
         #expect(ReportProblem.screenPath(page: .coach, route: nil) == "/coach")
         let long = ReportProblem.screenPath(page: .coach, route: .studySession(lesson: String(repeating: "x", count: 400)))
         #expect(long.count == 200)
