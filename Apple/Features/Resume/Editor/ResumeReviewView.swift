@@ -6,46 +6,56 @@ import SwiftUI
 // text… really rethink this"). The web's words and the engine's data, in cards at iOS sizes: body
 // 17, secondary 15, card titles 20. Nothing is clipped at first load; the page scrolls.
 //
-// - Score card: Resume score | Skill match as a segmented Picker; the score as a plain "82 of 100"
+// - Score card: ATS score | Skill match as a segmented Picker; the score as a plain "82 of 100"
 //   (52 pt) with an 8 pt meter in its tone and the web's caption, with no ring (clemente: "I do not
-//   like the 100"). The meter is hidden from VoiceOver: the number and the caption say it all, as
-//   the web's ring is aria-hidden. Then the Checklist view and "Judged as" as menu Picker rows.
-// - AI card: Assess resume with AI with its help line, then Fix resume with AI, which sends the
-//   web's fix prompt to Coach and applies the changes it may (AI on); else the web's AI-off note.
-// - Analysis | Guidance | Consistency as a segmented Picker. Analysis: what to fix (content checks,
-//   each status group with its dot and count), where the points come from (each part with its
-//   meter), then what an ATS reads from the PDF. Guidance: the web's six tips, one card each.
-//   Consistency: the engine's findings with Apply change and Apply all.
+//   like the 100"). The number is the web's own: the ATS score (the PDF read-back plus the content
+//   checks), with AI on or off; the AI quality grade sits beside it and never changes it. The meter
+//   is hidden from VoiceOver: the number and the caption say it all, as the web's ring is
+//   aria-hidden. Then the Checklist view and "Judged as" as menu Picker rows.
+// - AI card: Assess resume with AI (Coach's grade run, kept in its chat) with its help line, then
+//   Fix resume with AI, which takes the flagged findings one at a time through Coach and applies
+//   the changes it may (AI on); else the web's AI-off note.
+// - ATS score | Skill match; Analysis | Guidance | Consistency as a segmented Picker. Analysis: what
+//   an ATS reads from the PDF, how the score adds up (each part with its meter), the AI quality
+//   review (grade, ratings, what to fix, spelling), then the content checks, each with its actions
+//   (Edit field, Fix with AI). Guidance: the web's six tips, one card each. Consistency: the
+//   engine's findings with Apply change and Apply all.
 // - Skill match: the target fields in one card, the explanation, missing keywords as capsules, and
-//   the requirements with their status in its tone (words first).
-// - About these assessments, then Check again.
+//   the requirements with their status in its tone (words first) and where each appears.
+// - About these assessments, Import details, then Check again.
 //
 // Custom view: the status dot of a check group (a circle in the status's tone, hollow for Not
 // applicable), since SwiftUI has no status mark; the group's label names the status.
 //
-// Not built yet (Apple/FEATURES.md RB-38): the checks' Edit field and Go to field buttons, Import
-// details, and the web's page-presentation consistency findings (read from the web's rendered
-// preview, which the app doesn't have).
+// Edit field and Go to field open the item's own editor in a sheet, since the Resume tab is a
+// pushed stack that can't be steered to a field. Not built (Apple/FEATURES.md RB-38): Review import
+// (it compares with the original file, which the app doesn't keep) and the web's page-presentation
+// consistency findings (read from the web's rendered preview, which the app doesn't have).
 
 struct ResumeReviewView: View {
     let review: ResumeReview
     @Binding var kind: Kind
     let coach: ResumeCoach
     let onCheckAgain: () -> Void
-    let onFix: () -> Void
+    /// Shows the Coach tab, about the item given ("Ask AI"), else the whole resume.
+    let onCoach: (String?) -> Void
 
     @State private var library = ResumeLibrary.shared
     @State private var source: Source = .checks
     @State private var detail: Detail = .analysis
+    /// The item whose editor is open in a sheet (Edit field, Go to field).
+    @State private var editing: String?
+    /// The section type whose Add section sheet is open (a check's Add section).
+    @State private var addingSection: String?
     @Environment(\.resumeReport) private var report
 
     init(review: ResumeReview, kind: Binding<Kind>, coach: ResumeCoach,
-         onCheckAgain: @escaping () -> Void, onFix: @escaping () -> Void) {
+         onCheckAgain: @escaping () -> Void, onCoach: @escaping (String?) -> Void) {
         self.review = review
         _kind = kind
         self.coach = coach
         self.onCheckAgain = onCheckAgain
-        self.onFix = onFix
+        self.onCoach = onCoach
     }
 
     enum Kind: Hashable { case resume, job }
@@ -74,11 +84,12 @@ struct ResumeReviewView: View {
         let resume = library.current ?? .null
         let aiOn = library.engine?.aiConfigured == true
         let generation = library.generation
+        let grade = review.latestGrade(in: coach.chats, resume: resume, bootstrap: library.engine?.bootstrap, generation: generation)
         Form {
-            scoreCard(resume, aiOn: aiOn, generation: generation)
+            scoreCard(resume, aiOn: aiOn, generation: generation, grade: grade)
             switch kind {
             case .resume:
-                aiCard(resume, aiOn: aiOn, generation: generation)
+                aiCard(resume, aiOn: aiOn, generation: generation, grade: grade)
                 Section {
                     Picker("Review details", selection: $detail) {
                         Text("Analysis").tag(Detail.analysis)
@@ -91,19 +102,33 @@ struct ResumeReviewView: View {
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
                 switch detail {
-                case .analysis: analysis(resume, aiOn: aiOn, generation: generation)
+                case .analysis: analysis(resume, aiOn: aiOn, generation: generation, grade: grade)
                 case .guidance: guidance
                 case .consistency: consistency(resume)
                 }
             case .job:
                 skillMatch(resume)
             }
-            footer
+            footer(resume)
         }
         .font(Self.bodyFont)
         .scrollContentBackground(.hidden)
         .background(.page)
+        // The assessment came back: the web shows its AI checklist (`#review-source` = "ai").
+        .onChange(of: coach.graded) { source = .ai }
+        .onChange(of: Self.isDocument(resume)) { _, document in if document { kind = .resume } }
+        .sheet(item: Binding(get: { editing.map(EditTarget.init) }, set: { editing = $0?.id })) { target in
+            ResumeFieldSheet(nodeID: target.id)
+        }
+        .sheet(item: Binding(get: { addingSection.map(EditTarget.init) }, set: { addingSection = $0?.id })) { target in
+            ResumeAddSectionSheet(preset: target.id) { _ in addingSection = nil }
+        }
     }
+
+    struct EditTarget: Identifiable { let id: String }
+
+    /// `resume.documentRef`: a Docs document, whose full-document checks the engine can't run.
+    static func isDocument(_ resume: JSONValue) -> Bool { resume["documentRef"] != nil }
 
     private func cardTitle(_ text: String) -> some View {
         Text(text)
@@ -114,19 +139,23 @@ struct ResumeReviewView: View {
 
     // MARK: Score card
 
-    @ViewBuilder private func scoreCard(_ resume: JSONValue, aiOn: Bool, generation: Int) -> some View {
+    @ViewBuilder private func scoreCard(_ resume: JSONValue, aiOn: Bool, generation: Int, grade: JSONValue?) -> some View {
+        let document = Self.isDocument(resume)
         Section {
             VStack(alignment: .leading, spacing: 14) {
-                Picker("Score", selection: $kind) {
-                    Text("Resume score").tag(Kind.resume)
-                    Text("Skill match").tag(Kind.job)
+                // `#score-view-job` is hidden for a document.
+                if !document {
+                    Picker("Score", selection: $kind) {
+                        Text("ATS score").tag(Kind.resume)
+                        Text("Skill match").tag(Kind.job)
+                    }
+                    .pickerStyle(.segmented)
+                    .labelsHidden()
                 }
-                .pickerStyle(.segmented)
-                .labelsHidden()
-                figure(resume, aiOn: aiOn, generation: generation)
+                figure(resume, aiOn: aiOn, generation: generation, grade: grade)
             }
             .padding(.vertical, 8)
-            if kind == .resume {
+            if kind == .resume, !document {
                 Picker("Checklist", selection: $source) {
                     Text("Format & structure").tag(Source.checks)
                     Text("AI content & layout").tag(Source.ai)
@@ -150,8 +179,8 @@ struct ResumeReviewView: View {
         .listRowBackground(Color.card)
     }
 
-    @ViewBuilder private func figure(_ resume: JSONValue, aiOn: Bool, generation: Int) -> some View {
-        let value = Self.shown(review, resume, kind: kind, aiOn: aiOn)
+    @ViewBuilder private func figure(_ resume: JSONValue, aiOn: Bool, generation: Int, grade: JSONValue?) -> some View {
+        let value = Self.shown(review, resume, kind: kind)
         VStack(alignment: .leading, spacing: 10) {
             if let value {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
@@ -164,14 +193,14 @@ struct ResumeReviewView: View {
                         .foregroundStyle(.muted)
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("\(kind == .resume ? "Resume score" : "Skill match") \(value) of 100")
+                .accessibilityLabel("\(kind == .resume ? "ATS score" : "Skill match") \(value) of 100")
                 ProgressView(value: Double(value), total: 100)
                     .progressViewStyle(MeterStyle(height: 8, fill: Self.color(ResumeReview.tone(value))))
                     .accessibilityHidden(true)
             } else if kind == .job, Self.jobText(resume).isEmpty {
                 cardTitle("Add a job description")
             }
-            Text(Self.caption(review, resume, kind: kind, aiOn: aiOn, generation: generation, source: source))
+            Text(Self.caption(review, resume, kind: kind, aiOn: aiOn, generation: generation, source: source, grade: grade))
                 .font(Self.secondary)
                 .foregroundStyle(.cardBody)
         }
@@ -185,12 +214,12 @@ struct ResumeReviewView: View {
         }
     }
 
-    /// The figure for the picked score: none when not scored, failed, or (Skill match) without a
-    /// job description.
-    static func shown(_ review: ResumeReview, _ resume: JSONValue, kind: Kind, aiOn: Bool) -> Int? {
+    /// The figure for the picked score: none when not scored, failed, a document (`documentMode`),
+    /// or (Skill match) without a job description.
+    static func shown(_ review: ResumeReview, _ resume: JSONValue, kind: Kind) -> Int? {
         switch kind {
         case .resume:
-            ResumeReview.notScored(resume) != nil || review.analysisError != nil ? nil : review.score(aiOn: aiOn)
+            isDocument(resume) || ResumeReview.notScored(resume) != nil || review.analysisError != nil ? nil : review.score
         case .job:
             jobText(resume).isEmpty ? nil : review.matchScore
         }
@@ -200,8 +229,13 @@ struct ResumeReviewView: View {
         resume["target"]?.text("jobText").trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
     }
 
+    /// `ATS_CAPTION`.
+    static let atsCaption = "ATS score: how a resume parser reads your file"
+
     /// `#review-score-caption`.
-    static func caption(_ review: ResumeReview, _ resume: JSONValue, kind: Kind, aiOn: Bool, generation: Int, source: Source = .checks) -> String {
+    static func caption(_ review: ResumeReview, _ resume: JSONValue, kind: Kind, aiOn: Bool, generation: Int,
+                        source: Source = .checks, grade: JSONValue? = nil) -> String {
+        if isDocument(resume) { return "Document analysis incomplete" }
         if kind == .job {
             if jobText(resume).isEmpty { return "Paste a job description below to see your skill match." }
             if review.matchError != nil { return "Couldn’t check the match." }
@@ -210,16 +244,16 @@ struct ResumeReviewView: View {
         }
         if let reason = ResumeReview.notScored(resume) { return reason }
         if let error = review.analysisError { return "Couldn’t check your resume. \(error)" }
-        let score = review.score(aiOn: aiOn)
         if review.analyzed != generation { return review.analysis == nil ? "Checking your resume…" : "Updating after your edit…" }
         if source == .ai {
-            guard review.currentGrade(generation: generation) != nil else { return "No current AI assessment" }
-            return review.aiScore(generation: generation).map { "AI assessment \($0) of 100" } ?? "AI review needs your input · no complete AI score"
+            guard review.currentGrade(grade, generation: generation) != nil else { return "No current AI assessment" }
+            return review.aiScore(grade, generation: generation).map { "AI assessment \($0) of 100" } ?? "AI review needs your input · no complete AI score"
         }
-        if !aiOn { return score == nil ? "Score unavailable. Check again." : "Quick check of format and wording rules. AI review is off." }
-        if let error = review.qualityError { return "Couldn’t review quality. \(error)" }
-        if review.reviewed != generation { return score == nil ? "Reviewing quality…" : "Updating after your edit…" }
-        return score == nil ? "Score unavailable. Check again." : "Quality, spelling and how cleanly an ATS reads your PDF"
+        if review.score == nil { return "Score unavailable. Check again." }
+        if !aiOn { return "\(atsCaption). AI review is off." }
+        if let error = review.qualityError { return "\(atsCaption). Couldn’t review quality. \(error)" }
+        guard review.reviewed == generation, let quality = review.quality?["quality"]?.integerValue else { return "\(atsCaption). Reviewing quality…" }
+        return "\(atsCaption) · AI quality grade \(quality)"
     }
 
     /// `jobMatchCounts` ("Required 4/6 · Preferred 2/3"), else the three counts.
@@ -234,46 +268,26 @@ struct ResumeReviewView: View {
     }
 
     /// `renderScoreShortcut`'s spoken score, for the Review tab and the Preview's score.
-    static func spoken(_ review: ResumeReview, _ resume: JSONValue, aiOn: Bool, generation: Int) -> String {
+    static func spoken(_ review: ResumeReview, _ resume: JSONValue, generation: Int) -> String {
         let reason = ResumeReview.notScored(resume)
-        let score = reason != nil || review.analysisError != nil ? nil : review.score(aiOn: aiOn)
+        let score = reason != nil || review.analysisError != nil ? nil : review.score
         let match = jobText(resume).isEmpty ? nil : review.matchScore
-        let updating = score != nil && review.updating(generation: generation, aiOn: aiOn)
-        let base = reason.map { "Resume score not scored. \($0)" } ?? (score.map { "Resume score \($0) of 100" } ?? "Resume score unavailable")
+        let updating = score != nil && review.updating(generation: generation)
+        let base = reason.map { "ATS score not scored. \($0)" } ?? (score.map { "ATS score \($0) of 100" } ?? "ATS score unavailable")
         return base.replacingOccurrences(of: ".", with: "", options: .anchored.union(.backwards))
             + (match.map { ", skill match \($0) of 100" } ?? "") + (updating ? ", updating" : "")
     }
 
-    // MARK: AI card (syncReviewAssessmentControl)
+    // MARK: AI card (syncReviewAssessmentControl, syncReviewFixControl)
 
-    @ViewBuilder private func aiCard(_ resume: JSONValue, aiOn: Bool, generation: Int) -> some View {
+    /// `bootstrap.ai.renderer.available === false`.
+    private var rendererDown: Bool { library.engine?.bootstrap["ai"]?["renderer"]?["available"]?.flagValue == false }
+
+    @ViewBuilder private func aiCard(_ resume: JSONValue, aiOn: Bool, generation: Int, grade: JSONValue?) -> some View {
         Section {
             if aiOn {
-                VStack(alignment: .leading, spacing: 8) {
-                    Button {
-                        Task { if await review.assess(resume) { source = .ai } }
-                    } label: {
-                        // Every label held in place, so the button keeps its height when it changes.
-                        ZStack {
-                            ForEach(Self.assessLabels, id: \.self) { Text($0).hidden() }
-                            Text(review.assessing ? "Assessing…" : review.assessError != nil ? "Retry assessment"
-                                : review.currentGrade(generation: generation) != nil ? "Assess again" : "Assess resume with AI")
-                        }
-                        .font(.inter(.medium, size: 17, relativeTo: .body))
-                        .frame(maxWidth: .infinity, minHeight: 50)
-                    }
-                    .pillButton(.primary)
-                    .disabled(review.assessing)
-                    // The longer fixed line held in place, so the card keeps its height while it works.
-                    ZStack(alignment: .topLeading) {
-                        Text(Self.assessWorking).hidden()
-                        Text(review.assessing ? Self.assessWorking : review.assessError ?? "Reviews your writing and finished page without editing the resume.")
-                            .foregroundStyle(review.assessError != nil && !review.assessing ? Color.weak : Color.cardBody)
-                    }
-                    .font(Self.secondary)
-                    fixButton(resume)
-                }
-                .padding(.vertical, 6)
+                assessControls(resume, generation: generation, grade: grade)
+                    .padding(.vertical, 6)
             } else {
                 Text("\(ResumeGateway.aiOff) The checks below still work; fix flagged items in the editor.")
                     .font(Self.secondary)
@@ -283,12 +297,49 @@ struct ResumeReviewView: View {
         .listRowBackground(Color.card)
     }
 
+    @ViewBuilder private func assessControls(_ resume: JSONValue, generation: Int, grade: JSONValue?) -> some View {
+        let pending = coach.assessing
+        let retry = !coach.busy && coach.gradeFailed != nil
+        let reason: String? = Self.isDocument(resume) ? "Full-document assessment is not available. Review mapped text with Coach."
+            : rendererDown ? "Page rendering is unavailable. Restart the local server."
+            : coach.busy ? (pending ? Self.assessWorking : "Finish the current Coach request or recording first.") : nil
+        VStack(alignment: .leading, spacing: 8) {
+            Button {
+                coach.assess()
+            } label: {
+                // Every label held in place, so the button keeps its height when it changes.
+                ZStack {
+                    ForEach(Self.assessLabels, id: \.self) { Text($0).hidden() }
+                    Text(pending ? "Assessing…" : retry ? "Retry assessment"
+                        : review.currentGrade(grade, generation: generation) != nil ? "Assess again" : "Assess resume with AI")
+                }
+                .font(.inter(.medium, size: 17, relativeTo: .body))
+                .frame(maxWidth: .infinity, minHeight: 50)
+            }
+            .pillButton(.primary)
+            .disabled(reason != nil)
+            .accessibilityHint(reason ?? "")
+            // The longer fixed line held in place, so the card keeps its height while it works.
+            ZStack(alignment: .topLeading) {
+                Text(Self.assessWorking).hidden()
+                Text(reason ?? (retry ? coach.gradeFailed : nil) ?? "Reviews your writing and finished page without editing the resume.")
+                    .foregroundStyle(retry && reason == nil ? Color.weak : Color.cardBody)
+            }
+            .font(Self.secondary)
+            fixButton(resume)
+        }
+    }
+
     /// `#review-with-ai` (`syncReviewFixControl`): disabled with the web's reason when it can't run.
     @ViewBuilder private func fixButton(_ resume: JSONValue) -> some View {
-        let reason: String? = resume["documentRef"] != nil ? "Use Coach in the document editor for this resume."
+        let reason: String? = Self.isDocument(resume) ? "Use Coach in the document editor for this resume."
             : coach.permission == .readOnly ? "Enable edits in Coach permissions to use AI fixes."
+            : rendererDown ? "Page rendering is unavailable. Restart the local server."
             : coach.busy ? "Finish the current Coach request or recording first." : nil
-        Button(action: onFix) {
+        Button {
+            onCoach(nil)
+            Task { await coach.fixAll() }
+        } label: {
             Label("Fix resume with AI", icon: "web.rb-review-wand")
                 .font(.inter(.medium, size: 17, relativeTo: .body))
                 .frame(maxWidth: .infinity, minHeight: 50)
@@ -311,13 +362,22 @@ struct ResumeReviewView: View {
 
     // MARK: Analysis
 
-    @ViewBuilder private func analysis(_ resume: JSONValue, aiOn: Bool, generation: Int) -> some View {
+    @ViewBuilder private func analysis(_ resume: JSONValue, aiOn: Bool, generation: Int, grade: JSONValue?) -> some View {
         let current = review.analysis != nil && review.analyzed == generation
-        if review.analysisError != nil {
+        let fixable = Set(aiOn ? review.currentFindings(generation: generation, aiOn: aiOn).map { $0.text("id") } : [])
+        if Self.isDocument(resume) {
+            Section {
+                Text("Coach can review mapped text, but some document content cannot be checked reliably. Review the full document in the editor before exporting.")
+                    .foregroundStyle(.cardBody)
+            } header: {
+                cardTitle("Full-document checks are unavailable")
+            }
+            .listRowBackground(Color.card)
+        } else if review.analysisError != nil {
             EmptyView()
         } else if source == .ai {
-            if current, let grade = review.currentGrade(generation: generation) {
-                checksSection(grade["checks"]?.items ?? [], title: nil)
+            if current, let grade = review.currentGrade(grade, generation: generation) {
+                checksSection(grade["checks"]?.items ?? [], title: nil, resume: resume, aiOn: aiOn)
             } else {
                 Section {
                     Text(aiOn ? "Use Assess resume with AI above to check the current writing, evidence and layout. A score appears only after every required check is complete."
@@ -329,12 +389,14 @@ struct ResumeReviewView: View {
                 .listRowBackground(Color.card)
             }
         } else if let analysis = review.analysis, current {
-            checksSection(analysis["checks"]?.items ?? [], title: "Content checks")
-            if ResumeReview.notScored(resume) == nil {
-                if aiOn, review.reviewed == generation, let quality = review.quality { qualitySections(quality, resume) }
+            checksSection(analysis["checks"]?.items ?? [], title: "Content checks", resume: resume, aiOn: aiOn)
+            if ResumeReview.scorable(resume) {
                 if let ats = analysis["ats"] {
+                    atsSection(ats, resume: resume, fixable: fixable)
                     scoreParts(ats)
-                    atsSection(ats)
+                }
+                if aiOn, review.reviewed == generation, let quality = review.quality {
+                    qualitySections(quality, resume, fixable: fixable)
                 }
             }
         } else {
@@ -348,7 +410,87 @@ struct ResumeReviewView: View {
         }
     }
 
-    @ViewBuilder private func checksSection(_ checks: [JSONValue], title: String?) -> some View {
+    // MARK: Actions (issueAction, the Fix buttons)
+
+    /// A compact action under a flagged item.
+    private func action(_ title: String, disabled: Bool = false, _ run: @escaping () -> Void) -> some View {
+        Button(title, action: run)
+            .pillButton(.secondary)
+            .disabled(disabled)
+    }
+
+    /// `issueAction`: Add section or Add details or Add bullet where the check says so, else Edit
+    /// field (Edit bullet for a bullet's text) and, for a check, Ask AI on a bullet's text.
+    @ViewBuilder private func issueActions(_ issue: JSONValue, rule: String? = nil, askAi: Bool = true, resume: JSONValue, aiOn: Bool) -> some View {
+        let nodeID = issue.text("nodeId"), kind = issue.text("action"), type = issue.text("sectionType")
+        let node = nodeID.isEmpty ? nil : ResumeTree.node(resume, nodeID)
+        if ["add-section", "add-entry"].contains(kind), ["personal", "education", "experience", "skills"].contains(type) {
+            action(kind == "add-section" ? "Add section" : "Add details") { addDetails(kind, nodeID: nodeID, type: type) }
+        } else if rule == "missing-experience-bullets" {
+            action("Add bullet") {
+                do { editing = try library.addBullet(to: nodeID) } catch { report(error.localizedDescription) }
+            }
+        } else if let node {
+            let bulletText = node.nodeType == "bullet" && issue.text("field") == "text"
+            action(bulletText ? "Edit bullet" : "Edit field") { editing = nodeID }
+            if askAi, aiOn, bulletText { action("Ask AI") { onCoach(nodeID) } }
+        }
+    }
+
+    /// The Fix with AI button of a flagged item, while the panel still flags it.
+    @ViewBuilder private func fixAction(_ id: String, fixable: Set<String>, generation: Int? = nil) -> some View {
+        if fixable.contains(id),
+           let finding = review.currentFindings(generation: library.generation, aiOn: true).first(where: { $0.text("id") == id }) {
+            action("Fix with AI", disabled: coach.busy) {
+                onCoach(nil)
+                coach.fix(finding)
+            }
+        }
+    }
+
+    /// `[data-check-add]`: add the contact details, an item, or a section the check asks for.
+    private func addDetails(_ kind: String, nodeID: String, type: String) {
+        do {
+            if type == "personal" {
+                editing = try Self.addContactDetails(library)
+            } else if kind == "add-entry" {
+                editing = try library.addEntry(to: nodeID)
+            } else {
+                addingSection = type
+            }
+        } catch {
+            report(error.localizedDescription)
+        }
+    }
+
+    /// The contact section and its details, added and shown when missing ("Added contact details").
+    static func addContactDetails(_ library: ResumeLibrary) throws -> String {
+        var found = ""
+        try library.mutate(versionLabel: "Added contact details") { resume in
+            var sections = resume["sections"]?.items ?? []
+            var index = sections.firstIndex { $0.nodeType == "personal" }
+            if index == nil {
+                sections.insert(.object(["id": .string(ResumeLibrary.uid("sec")), "type": .string("personal"), "title": .string("Personal information"),
+                                         "hidden": .bool(false), "entries": .array([])]), at: 0)
+                index = 0
+            }
+            var section = sections[index!]
+            section["hidden"] = .bool(false)
+            var entries = section["entries"]?.items ?? []
+            if entries.isEmpty {
+                entries = [.object(["id": .string(ResumeLibrary.uid("personal")), "type": .string("personal"), "name": .string(""),
+                                    "address": .string(""), "phone": .string(""), "email": .string(""), "hidden": .bool(false)])]
+            }
+            entries[0]["hidden"] = .bool(false)
+            found = entries[0].nodeID
+            section["entries"] = .array(entries)
+            sections[index!] = section
+            resume["sections"] = .array(sections)
+        }
+        return found
+    }
+
+    @ViewBuilder private func checksSection(_ checks: [JSONValue], title: String?, resume: JSONValue, aiOn: Bool) -> some View {
         let valid = checks.filter { check in Self.statuses.contains { $0.id == check.text("status") } && check["title"]?.textValue != nil }
         Section {
             if valid.isEmpty {
@@ -360,8 +502,10 @@ struct ResumeReviewView: View {
             ForEach(Self.statuses, id: \.id) { status in
                 let rows = Self.sorted(valid.filter { $0.text("status") == status.id })
                 if !rows.isEmpty {
-                    ResumeCheckGroup(status: status.id, label: status.label, rows: rows,
-                                     startsOpen: ["needs-work", "needs-review", "not-checked"].contains(status.id))
+                    ResumeCheckGroup(status: status.id, label: status.label, rows: rows, resume: resume,
+                                     startsOpen: ["needs-work", "needs-review", "not-checked"].contains(status.id)) { issue, rule in
+                        AnyView(Flow(spacing: 8, rowSpacing: 8) { issueActions(issue, rule: rule, resume: resume, aiOn: aiOn) })
+                    }
                 }
             }
         } header: {
@@ -379,31 +523,63 @@ struct ResumeReviewView: View {
         }
     }
 
-    @ViewBuilder private func qualitySections(_ quality: JSONValue, _ resume: JSONValue) -> some View {
-        let field = ResumeRules.resumeFields.first { $0.id == resume["target"]?.text("field") }?.label ?? "Finance"
-        if let ratings = quality["ratings"] {
+    /// `qualityMarkup`: the AI quality review, beside the ATS score and not part of it.
+    @ViewBuilder private func qualitySections(_ quality: JSONValue, _ resume: JSONValue, fixable: Set<String>) -> some View {
+        let field = ResumeRules.resumeFields.first { $0.id == quality.text("field") }?.label ?? "Finance"
+        let findings = quality["findings"]?.items ?? []
+        if let ratings = quality["ratings"], ratings.fields != nil {
             Section {
+                Text("Rated against good \(field) resumes at your stage. This grade is separate from your ATS score.")
+                    .font(Self.secondary)
+                    .foregroundStyle(.cardBody)
+                part("Quality grade", value: "\(Self.points(quality["quality"])) / 100", summary: "", earned: nil, maximum: nil)
                 ForEach(Self.criteria.filter { ratings[$0.id] != nil }, id: \.id) { criterion in
-                    part(criterion.label, value: "\(ratings[criterion.id]?["rating"]?.integerValue ?? 0) / 5",
+                    part(criterion.label, value: "\(Self.points(ratings[criterion.id]?["rating"])) / 5",
                          summary: ratings[criterion.id]?.text("reason") ?? "", earned: nil, maximum: nil)
                 }
             } header: {
-                cardTitle("Quality")
-            } footer: {
-                Text("Rated against good \(field) resumes at your stage.").font(Self.secondary)
+                cardTitle("AI quality review")
             }
             .listRowBackground(Color.card)
+            if !findings.isEmpty {
+                Section {
+                    ForEach(Array(findings.enumerated()), id: \.offset) { index, item in
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(Self.criteria.first { $0.id == item.text("criterion") }?.label ?? "")
+                                .font(.inter(.semibold, size: 17, relativeTo: .body))
+                            Text(item.text("problem")).font(Self.secondary).foregroundStyle(.cardBody)
+                            Flow(spacing: 8, rowSpacing: 8) {
+                                if !item.text("nodeId").isEmpty, !item.text("field").isEmpty {
+                                    issueActions(item, askAi: false, resume: resume, aiOn: true)
+                                }
+                                fixAction("quality-\(index)", fixable: fixable)
+                            }
+                        }
+                        .padding(.vertical, 4)
+                    }
+                } header: {
+                    cardTitle("What to fix")
+                }
+                .listRowBackground(Color.card)
+            }
             Section {
                 let typos = quality["spelling"]?.items ?? []
                 if typos.isEmpty {
                     Text("No spelling mistakes found.").foregroundStyle(.cardBody)
                 }
-                ForEach(Array(typos.enumerated()), id: \.offset) { _, typo in
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(typo.text("word")).font(.inter(.semibold, size: 17, relativeTo: .body))
-                        Text("Should be “\(typo.text("correction"))”").font(Self.secondary).foregroundStyle(.cardBody)
+                ForEach(Array(typos.enumerated()), id: \.offset) { index, typo in
+                    VStack(alignment: .leading, spacing: 6) {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(typo.text("word")).font(.inter(.semibold, size: 17, relativeTo: .body))
+                            Text("Should be “\(typo.text("correction"))”").font(Self.secondary).foregroundStyle(.cardBody)
+                        }
+                        .accessibilityElement(children: .combine)
+                        Flow(spacing: 8, rowSpacing: 8) {
+                            issueActions(typo, askAi: false, resume: resume, aiOn: true)
+                            fixAction("spelling-\(index)", fixable: fixable)
+                        }
                     }
-                    .accessibilityElement(children: .combine)
+                    .padding(.vertical, 4)
                 }
             } header: {
                 cardTitle("Spelling")
@@ -433,18 +609,19 @@ struct ResumeReviewView: View {
         .listRowBackground(Color.card)
     }
 
-    @ViewBuilder private func atsSection(_ ats: JSONValue) -> some View {
-        let fields = ats["fields"]?.items ?? []
-        let misses = fields.filter { $0["ok"] == .bool(false) }
-        let unchecked = fields.filter { $0["ok"] == nil || $0["ok"] == .null }
-        let read = fields.filter { $0["ok"] == .bool(true) }
-        if !fields.isEmpty {
+    @ViewBuilder private func atsSection(_ ats: JSONValue, resume: JSONValue, fixable: Set<String>) -> some View {
+        let all = ats["fields"]?.items ?? []
+        let fields = Array(all.enumerated())
+        let misses = fields.filter { $0.element["ok"] == .bool(false) }
+        let unchecked = fields.filter { $0.element["ok"] == nil || $0.element["ok"] == .null }
+        let read = fields.filter { $0.element["ok"] == .bool(true) }
+        if !all.isEmpty {
             Section {
-                Text(Self.atsNote(misses: misses.count, unchecked: unchecked, read: read.count, total: fields.count))
-                ForEach(Array((misses + unchecked).enumerated()), id: \.offset) { _, field in atsRow(field) }
+                Text(Self.atsNote(misses: misses.count, unchecked: unchecked.map(\.element), read: read.count, total: all.count))
+                ForEach(misses + unchecked, id: \.offset) { index, field in atsRow(field, index: index, resume: resume, fixable: fixable) }
                 if !read.isEmpty {
                     DisclosureGroup("Read as written (\(read.count))") {
-                        ForEach(Array(read.enumerated()), id: \.offset) { _, field in atsRow(field) }
+                        ForEach(read, id: \.offset) { index, field in atsRow(field, index: index, resume: resume, fixable: fixable) }
                     }
                 }
             } header: {
@@ -475,21 +652,37 @@ struct ResumeReviewView: View {
             + (checked > 0 ? " \(read) of \(checked) checked fields were read as you wrote them." : "")
     }
 
-    private func atsRow(_ field: JSONValue) -> some View {
+    /// An ATS field's status words (`atsMarkup`'s row).
+    static func atsStatus(_ field: JSONValue) -> String {
+        field["ok"]?.flagValue == true ? "Read as written"
+            : field["ok"] == nil || field["ok"] == .null ? "Not checked"
+            : field.text("expected").isEmpty ? "Missing" : "Not read as written"
+    }
+
+    private func atsRow(_ field: JSONValue, index: Int, resume: JSONValue, fixable: Set<String>) -> some View {
         let ok = field["ok"]?.flagValue
         return VStack(alignment: .leading, spacing: 4) {
-            Text(field.text("label")).font(.inter(.semibold, size: 17, relativeTo: .body))
-            Text(ok == true ? "Read as written" : ok == nil ? "Not checked" : "Not read as written")
-                .font(Self.secondary)
-                .foregroundStyle(ok == false ? Color.weak : Color.muted)
-            labeled("You wrote", field["expected"]?.textValue)
-            if ok != nil { labeled("Read back", field["read"]?.textValue) }
-            if !field.text("cause").isEmpty {
-                Text(field.text("cause")).font(Self.secondary).foregroundStyle(.cardBody)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(field.text("label")).font(.inter(.semibold, size: 17, relativeTo: .body))
+                Text(Self.atsStatus(field))
+                    .font(Self.secondary)
+                    .foregroundStyle(ok == false ? Color.weak : Color.muted)
+                labeled("You wrote", field["expected"]?.textValue)
+                if ok != nil { labeled("Read back", field["read"]?.textValue) }
+                if !field.text("cause").isEmpty {
+                    Text(field.text("cause")).font(Self.secondary).foregroundStyle(.cardBody)
+                }
+            }
+            .accessibilityElement(children: .combine)
+            if ok != true, !field.text("nodeId").isEmpty, !field.text("field").isEmpty {
+                Flow(spacing: 8, rowSpacing: 8) {
+                    issueActions(field, askAi: false, resume: resume, aiOn: true)
+                    fixAction("ats-\(index)", fixable: fixable)
+                }
+                .padding(.top, 4)
             }
         }
         .padding(.vertical, 4)
-        .accessibilityElement(children: .combine)
     }
 
     private func labeled(_ label: String, _ value: String?) -> some View {
@@ -590,7 +783,9 @@ struct ResumeReviewView: View {
         let findings = review.analysis?["consistency"]?["findings"]?.items ?? []
         let safe = findings.filter(Self.isSafe)
         Section {
-            if let error = review.analysisError {
+            if Self.isDocument(resume) {
+                Text("Full-document consistency has not been checked.").foregroundStyle(.cardBody)
+            } else if let error = review.analysisError {
                 Text("Couldn’t check consistency. \(error)").foregroundStyle(.weak)
                 Button("Try again", action: onCheckAgain)
             } else if let analysis = review.analysis, analysis["consistency"] != nil {
@@ -604,14 +799,16 @@ struct ResumeReviewView: View {
             } else {
                 Text("Checking consistency…").foregroundStyle(.cardBody)
             }
-            DisclosureGroup("What’s checked") {
-                ForEach(Self.consistencyCoverage, id: \.self) { Text($0).font(Self.secondary).foregroundStyle(.cardBody) }
+            if !Self.isDocument(resume) {
+                DisclosureGroup("What’s checked") {
+                    ForEach(Self.consistencyCoverage, id: \.self) { Text($0).font(Self.secondary).foregroundStyle(.cardBody) }
+                }
             }
         } header: {
             cardTitle("Across your resume")
         }
         .listRowBackground(Color.card)
-        if review.analysisError == nil {
+        if review.analysisError == nil, !Self.isDocument(resume) {
             ForEach(Array(findings.enumerated()), id: \.offset) { _, finding in
                 Section {
                     VStack(alignment: .leading, spacing: 8) {
@@ -630,8 +827,15 @@ struct ResumeReviewView: View {
                         if !finding.text("message").isEmpty { Text(finding.text("message")).foregroundStyle(.cardBody) }
                     }
                     .padding(.vertical, 4)
-                    if Self.isSafe(finding) {
-                        Button("Apply change") { apply([finding]) }
+                    Flow(spacing: 8, rowSpacing: 8) {
+                        if Self.isSafe(finding) {
+                            Button("Apply change") { apply([finding]) }
+                                .pillButton(.secondary)
+                        }
+                        if ResumeTree.node(resume, finding.text("nodeId")) != nil {
+                            Button(Self.isSafe(finding) ? "Go to field" : "Review field") { editing = finding.text("nodeId") }
+                                .pillButton(.quiet)
+                        }
                     }
                 }
                 .listRowBackground(Color.card)
@@ -684,14 +888,32 @@ struct ResumeReviewView: View {
             keywords("In your base resume, not this copy", note: "Tailoring left these out. Add back any that fit this job.", match["baseKeywords"])
             Section {
                 ForEach(Array(Self.ranked(match["requirements"]?.items ?? []).enumerated()), id: \.offset) { _, requirement in
+                    let evidence = (requirement["evidence"]?.items ?? []).filter { ResumeTree.node(resume, $0.text("nodeId")) != nil }
                     VStack(alignment: .leading, spacing: 4) {
-                        Text(requirement.text("text"))
-                        Text(Self.requirementMeta(requirement))
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text(requirement.text("text"))
+                            Text(Self.requirementMeta(requirement))
+                                .font(Self.secondary)
+                                .foregroundStyle(Self.requirementColor(requirement.text("status")))
+                        }
+                        .accessibilityElement(children: .combine)
+                        // `jobMatchMarkup`'s "Where it appears": each place opens its field.
+                        if !evidence.isEmpty {
+                            DisclosureGroup("Where it appears (\(evidence.count))") {
+                                ForEach(Array(evidence.enumerated()), id: \.offset) { _, item in
+                                    Button { editing = item.text("nodeId") } label: {
+                                        Text(String(item.text("text").prefix(140)))
+                                            .font(Self.secondary)
+                                            .multilineTextAlignment(.leading)
+                                            .frame(maxWidth: .infinity, alignment: .leading)
+                                    }
+                                    .pillButton(.quiet)
+                                }
+                            }
                             .font(Self.secondary)
-                            .foregroundStyle(Self.requirementColor(requirement.text("status")))
+                        }
                     }
                     .padding(.vertical, 4)
-                    .accessibilityElement(children: .combine)
                 }
             } header: {
                 cardTitle("Requirements")
@@ -758,7 +980,7 @@ struct ResumeReviewView: View {
 
     // MARK: Footer
 
-    @ViewBuilder private var footer: some View {
+    @ViewBuilder private func footer(_ resume: JSONValue) -> some View {
         Section {
             DisclosureGroup("About these assessments") {
                 ForEach(Self.about, id: \.self) { paragraph in
@@ -767,6 +989,26 @@ struct ResumeReviewView: View {
             }
         }
         .listRowBackground(Color.card)
+        // `renderReviewFlags`: what the import wasn't sure of. Review import compares with the
+        // original file, which the app doesn't keep.
+        let flags = resume["reviewFlags"]?.items ?? []
+        if !flags.isEmpty {
+            Section {
+                DisclosureGroup("Import details · \(flags.count) to review") {
+                    ForEach(flags, id: \.nodeID) { flag in
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text(flag.text("message")).font(Self.secondary)
+                            Button("Mark reviewed") {
+                                do { try library.clearReviewFlag(flag.nodeID) } catch { report(error.localizedDescription) }
+                            }
+                            .pillButton(.quiet)
+                        }
+                        .padding(.vertical, 4)
+                    }
+                }
+            }
+            .listRowBackground(Color.card)
+        }
         Section {
             Button(action: onCheckAgain) {
                 Text("Check again").frame(maxWidth: .infinity)
@@ -779,8 +1021,8 @@ struct ResumeReviewView: View {
 
     /// The web's "About these assessments".
     static let about = [
-        "The resume score needs no AI. Four parts come from exporting your resume to PDF and reading it back with this app’s resume parser: contact details, section headings, roles, schools and dates, and readable text. Each field it reads differently from what you wrote is listed with the likely cause; usually the file’s layout, not you. The fifth part is content checks against WSP conventions.",
-        "WSP conventions include a LinkedIn profile, at most five main bullets per role, dated leadership activities and clear deal attribution. Bullet-end length is advice and costs no points. Never invent details or add filler to satisfy a check.",
+        "The resume score needs no AI. Four parts come from exporting your resume to PDF and reading it back with this app’s resume parser: contact details, section headings, roles, schools and dates, and readable text. Each field it reads differently from what you wrote is listed with the likely cause; usually the file’s layout, not you. The fifth part is content checks against Wall Street Prep conventions.",
+        "Wall Street Prep conventions include a LinkedIn profile, at most five main bullets per role, dated leadership activities and clear deal attribution. Bullet-end length is advice and costs no points. Never invent details or add filler to satisfy a check.",
         "Skill match compares your resume wording with the job description you paste. Required items count three times as much as others, and a partial match counts half. A skill named only in your Skills section counts as partial.",
         "The AI assessment, under AI content & layout, reviews your writing, evidence and finished page. It is separate from the resume score and never replaces it.",
         "This app’s parser is not an employer’s applicant tracking system; real systems differ. No score predicts hiring success.",
@@ -788,17 +1030,23 @@ struct ResumeReviewView: View {
 }
 
 /// One status group of checks, open as the web opens it: its dot, label and count, then each
-/// check as its own disclosure, indented under it.
+/// check as its own disclosure, indented under it (`checklistRowMarkup`).
 private struct ResumeCheckGroup: View {
     let status: String
     let label: String
     let rows: [JSONValue]
+    let resume: JSONValue
+    /// The buttons of a flagged item and the rule it came from (`issueAction`).
+    let actions: (JSONValue, String?) -> AnyView
     @State private var open: Bool
 
-    init(status: String, label: String, rows: [JSONValue], startsOpen: Bool) {
+    init(status: String, label: String, rows: [JSONValue], resume: JSONValue, startsOpen: Bool,
+         actions: @escaping (JSONValue, String?) -> AnyView) {
         self.status = status
         self.label = label
         self.rows = rows
+        self.resume = resume
+        self.actions = actions
         _open = State(initialValue: startsOpen)
     }
 
@@ -814,19 +1062,26 @@ private struct ResumeCheckGroup: View {
                         if !check.text("suggestion").isEmpty, check.text("suggestion") != check.text("message") {
                             Text(check.text("suggestion")).foregroundStyle(.cardBody)
                         }
-                        ForEach(Array((check["evidence"]?.items ?? []).compactMap { $0["quote"]?.textValue }.enumerated()), id: \.offset) { _, quote in
-                            Text(quote.isEmpty ? "No value entered" : quote)
-                                .italic()
-                                .foregroundStyle(.cardBody)
-                                .padding(.leading, 12)
-                                .overlay(alignment: .leading) { Rectangle().fill(Color.cardBorder).frame(width: 2) }
+                        let units = check["units"]?.items ?? []
+                        if units.isEmpty { evidence(check) }
+                        actions(check, check.text("ruleId"))
+                        if !units.isEmpty {
+                            DisclosureGroup("\(Self.unitsTitle(check)) (\(units.count))") {
+                                ForEach(Array(units.enumerated()), id: \.offset) { _, unit in self.unit(unit) }
+                            }
                         }
                     }
                     .font(ResumeReviewView.secondary)
                     .padding(.vertical, 4)
                 } label: {
-                    Text(check.text("title"))
-                        .font(.inter(.regular, size: 16, relativeTo: .callout))
+                    HStack(alignment: .firstTextBaseline, spacing: 8) {
+                        Text(check.text("title"))
+                            .font(.inter(.regular, size: 16, relativeTo: .callout))
+                        Spacer(minLength: 4)
+                        Text(Self.statusLabel(check.text("status")))
+                            .font(ResumeReviewView.secondary)
+                            .foregroundStyle(.muted)
+                    }
                 }
                 .padding(.leading, 18)
             }
@@ -844,6 +1099,48 @@ private struct ResumeCheckGroup: View {
             .frame(minHeight: 44)
             .accessibilityElement(children: .combine)
         }
+    }
+
+    /// The quotes a check was judged on (`checklistEvidenceMarkup`).
+    @ViewBuilder private func evidence(_ item: JSONValue) -> some View {
+        ForEach(Array((item["evidence"]?.items ?? []).compactMap { $0["quote"]?.textValue }.enumerated()), id: \.offset) { _, quote in
+            Text(quote.isEmpty ? "No value entered" : quote)
+                .italic()
+                .foregroundStyle(.cardBody)
+                .padding(.leading, 12)
+                .overlay(alignment: .leading) { Rectangle().fill(Color.cardBorder).frame(width: 2) }
+        }
+    }
+
+    /// `checklistUnitMarkup`: one field or bullet a check judged.
+    private func unit(_ unit: JSONValue) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            let name = unit.text("nodeId").isEmpty ? "" : " · \(ResumeCoach.name(unit.text("nodeId"), in: resume))"
+            Text("\(Text(verbatim: Self.statusLabel(unit.text("status"))).fontWeight(.semibold))\(Text(verbatim: name))")
+            if !unit.text("message").isEmpty { Text(unit.text("message")) }
+            if !unit.text("suggestion").isEmpty, unit.text("suggestion") != unit.text("message") {
+                Text(unit.text("suggestion")).foregroundStyle(.cardBody)
+            }
+            evidence(unit)
+            actions(Self.withField(unit), nil)
+        }
+        .padding(.vertical, 4)
+    }
+
+    /// `{ ...unit, field: unit.field || "text" }`.
+    static func withField(_ unit: JSONValue) -> JSONValue {
+        var issue = unit
+        if unit.text("field").isEmpty { issue["field"] = .string("text") }
+        return issue
+    }
+
+    static func statusLabel(_ status: String) -> String {
+        ResumeReviewView.statuses.first { $0.id == status }?.label ?? "Not checked"
+    }
+
+    /// The units disclosure's title.
+    static func unitsTitle(_ check: JSONValue) -> String {
+        check.text("evaluator") == "ai" ? check.text("category") == "content" ? "Section checks" : "Bullet checks" : "Affected fields"
     }
 
     static func tone(_ status: String) -> Color {
@@ -906,5 +1203,55 @@ private struct ResumeTargetField: View {
         }
         .onChange(of: stored) { _, value in if value != text { text = value } }
         .onChange(of: focused) { _, focused in if !focused { library.endTextEdit() } }
+    }
+}
+
+/// Edit field and Go to field: the editor of the item holding a field, in a sheet (the section for
+/// a section or the contact details, else the item, which lists its bullets).
+struct ResumeFieldSheet: View {
+    let nodeID: String
+
+    @State private var library = ResumeLibrary.shared
+    @Environment(\.dismiss) private var dismiss
+
+    init(nodeID: String) {
+        self.nodeID = nodeID
+    }
+
+    /// The top-level section holding `id`, and the item under it that holds `id` (nil for the section itself).
+    static func target(_ resume: JSONValue, _ id: String) -> (section: String, entry: String?)? {
+        func holds(_ value: JSONValue, _ id: String) -> Bool {
+            if value.nodeID == id, value.fields != nil { return true }
+            switch value {
+            case .array(let items): return items.contains { holds($0, id) }
+            case .object(let fields): return fields.values.contains { holds($0, id) }
+            default: return false
+            }
+        }
+        for section in resume["sections"]?.items ?? [] {
+            if section.nodeID == id { return (section.nodeID, nil) }
+            guard let entry = (section["entries"]?.items ?? []).first(where: { holds($0, id) }) else { continue }
+            return (section.nodeID, section.nodeType == "personal" ? nil : entry.nodeID)
+        }
+        return nil
+    }
+
+    var body: some View {
+        NavigationStack {
+            SwiftUI.Group {
+                if let resume = library.current, let target = Self.target(resume, nodeID) {
+                    if let entry = target.entry { ResumeEntryView(entryID: entry) } else { ResumeSectionView(sectionID: target.section) }
+                }
+            }
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("Done") {
+                        library.endTextEdit()
+                        dismiss()
+                    }
+                }
+            }
+        }
+        .presentationDetents([.large])
     }
 }

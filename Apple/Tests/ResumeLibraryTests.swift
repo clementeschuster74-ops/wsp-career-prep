@@ -379,16 +379,9 @@ struct ResumeReviewRulesTests {
         "entries": .array([.object(["id": .string("e1"), "bullets": .array([.object(["id": .string("b1"), "text": .string("Built a DCF")])])])]),
     ])
 
-    @Test func scalesTheQualityGradeByTheReadBack() {
-        func ats(_ earned: [Double]) -> JSONValue {
-            .object(["score": .number(90), "components": .array(zip(["contact", "headings", "entries", "text", "content"], earned).map {
-                .object(["id": .string($0), "earned": .number($1)])
-            })])
-        }
-        let quality: JSONValue = .object(["quality": .number(80)])
-        #expect(ResumeReview.resumeScore(quality, ats([20, 20, 15, 15, 30])) == 80)
-        #expect(ResumeReview.resumeScore(quality, ats([10, 10, 10, 5, 30])) == 68)
-        #expect(ResumeReview.resumeScore(quality, nil) == nil)
+    @Test func showsTheAtsScoreAsTheEngineGaveIt() {
+        let review = ResumeReview()
+        #expect(review.score == nil)
         #expect(ResumeReview.tone(80) == .good && ResumeReview.tone(79) == .okay && ResumeReview.tone(59) == .poor)
     }
 
@@ -406,11 +399,11 @@ struct ResumeReviewRulesTests {
     @Test func showsNoFigureUntilChecked() {
         let review = ResumeReview()
         let scorable = Self.resume([Self.experience])
-        #expect(ResumeReviewView.shown(review, scorable, kind: .resume, aiOn: false) == nil)
+        #expect(ResumeReviewView.shown(review, scorable, kind: .resume) == nil)
         #expect(ResumeReviewView.caption(review, scorable, kind: .resume, aiOn: false, generation: 0) == "Checking your resume…")
         #expect(ResumeReviewView.caption(review, scorable, kind: .job, aiOn: false, generation: 0)
             == "Paste a job description below to see your skill match.")
-        #expect(ResumeReviewView.spoken(review, scorable, aiOn: false, generation: 0) == "Resume score unavailable")
+        #expect(ResumeReviewView.spoken(review, scorable, generation: 0) == "ATS score unavailable")
     }
 
     @Test func countsAndRanksTheSkillMatchAsTheWeb() {
@@ -467,7 +460,8 @@ struct ResumeReviewAssessmentTests {
         let checks: JSONValue = .array((0..<5).map { _ in .object(["status": .string("pass"), "title": .string("Dates")]) })
         let grade: JSONValue = .object([
             "resumeId": .string("r1"), "checks": checks, "score": .number(81),
-            "criteria": .array([.object(["id": .string("impact")])]), "sourceHash": .string("h1"),
+            "criteria": .array([.object(["id": .string("impact"), "reason": .string("Clear"), "weight": .number(1), "rating": .number(3)])]),
+            "sourceHash": .string("h1"),
         ])
         let context: JSONValue = .object(["sourceHash": .string("h1")])
         #expect(ResumeReview.validGrade(grade, context: context, resumeID: "r1") == grade)

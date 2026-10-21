@@ -83,18 +83,20 @@ struct ResumeEditorView: View {
             }
             SwiftUI.Tab("Review", image: "web.rb-review", value: Tab.review) {
                 page {
-                    ResumeReviewView(review: review, kind: $reviewKind, coach: coach) { checks += 1 } onFix: {
-                        // `#review-with-ai`: Coach fixes the whole resume and applies what it may.
+                    ResumeReviewView(review: review, kind: $reviewKind, coach: coach) { checks += 1 } onCoach: { node in
+                        // Fix with AI and Ask AI: Coach, about the item when there is one.
+                        if let node { opened = node }
                         tab = .coach
-                        coach.send(ResumeCoach.fixPrompt, nodeID: nil, applyAutomatically: true)
                     }
                 }
             }
             .accessibilityValue(Text(verbatim: ResumeReviewView.spoken(
-                review, library.current ?? .null, aiOn: aiOn, generation: library.generation)))
+                review, library.current ?? .null, generation: library.generation)))
         }
         // A short pause after each change (in `refresh`), so typing checks once it settles.
-        .task(id: ReviewKey(generation: library.generation, checks: checks, aiOn: aiOn)) {
+        // "Fix resume with AI" checks once, at its end (`runAnalysis` returns while it runs).
+        .task(id: ReviewKey(generation: library.generation, checks: checks, aiOn: aiOn, fixing: coach.fixRun != nil)) {
+            guard coach.fixRun == nil else { return }
             let generation = library.generation
             guard let resume = library.current else { return }
             await review.refresh(resume, generation: generation, aiOn: aiOn)
@@ -102,7 +104,10 @@ struct ResumeEditorView: View {
         .environment(\.resumeReport) { toast = ResumeToastMessage(text: $0) }
         .environment(\.resumeOpened) { opened = $0 }
         .onChange(of: tab) { library.endTextEdit() }
-        .onAppear { coach.open = { openView($0, $1) } }
+        .onAppear {
+            coach.open = { openView($0, $1) }
+            coach.currentFindings = { review.currentFindings(generation: library.generation, aiOn: library.engine?.aiConfigured == true) }
+        }
         // Coach follows the open resume (a tailored copy opens in place).
         .onChange(of: library.activeID, initial: true) { coach.load(library.activeID) }
         .onDisappear {
@@ -173,6 +178,7 @@ struct ResumeEditorView: View {
         let generation: Int
         let checks: Int
         let aiOn: Bool
+        let fixing: Bool
     }
 
     /// A tab's page: the open resume's title and the editor's bar, in the tab's own stack when the

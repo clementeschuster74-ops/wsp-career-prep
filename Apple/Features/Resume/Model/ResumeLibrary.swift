@@ -736,6 +736,15 @@ import os
         try mutate { Self.clearUnread(&$0, part) }
     }
 
+    /// Mark an import's flag reviewed (`clearReviewFlag`); the last one clears `needsReview`.
+    func clearReviewFlag(_ id: String) throws {
+        try mutate(versionLabel: "") { resume in
+            let flags = (resume["reviewFlags"]?.items ?? []).filter { $0.nodeID != id }
+            resume["reviewFlags"] = .array(flags)
+            if flags.isEmpty, resume["source"]?.fields != nil { resume["source"]?["needsReview"] = .bool(false) }
+        }
+    }
+
     // MARK: Design
 
     /// Template or accent (`setPresentation`); a new accent drops a custom accent color.

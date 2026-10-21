@@ -62,7 +62,7 @@ struct ResumeError: Error, Equatable, LocalizedError {
 enum ResumeRules {
     static let presets: Set<String> = ["classic", "wsp", "compact", "modern", "workday"]
     static let accents: Set<String> = ["ink", "primary-blue", "program-blue", "corporate-slate", "orange"]
-    /// `RESUME_FIELDS`: what the Resume score judges against, in the web's order.
+    /// `RESUME_FIELDS`: what the AI quality review judges against, in the web's order.
     static let resumeFields: [(id: String, label: String)] = [
         ("finance", "Finance"), ("marketing", "Marketing"), ("design", "Design"), ("software", "Software engineering"),
     ]
