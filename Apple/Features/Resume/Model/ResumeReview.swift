@@ -7,10 +7,13 @@ import Foundation
 /// and `/api/job-match` (with a job description). Each answer is kept with the library generation
 /// it was asked for, so a stale one reads as "Updating after your edit…".
 ///
-/// The AI assessment (`assessCurrentResume`, AI on only) is Coach's run in its "grade" mode,
-/// read-only. Its grade counts while the engine's `assessmentContext` for the current check still
-/// matches it (`reviewGradeIsCurrent`). The web keeps it in the saved chat it came from; here it
-/// lasts while the editor is open, until saved chats come (Apple/FEATURES.md RB-31).
+/// The number shown is the ATS score (the PDF read-back plus the content checks), AI on or off; the
+/// AI quality grade sits beside it and never changes it (`displayedScore`).
+///
+/// The AI assessment (`assessCurrentResume`, AI on only) is Coach's run in its "grade" mode
+/// (`ResumeCoach.assess`), kept in the chat it came from as on the web, so it lasts with the chats
+/// (`latestReviewGrade`). Its grade counts while the engine's `assessmentContext` for the current
+/// check still matches it (`reviewGradeIsCurrent`).
 @MainActor @Observable final class ResumeReview {
     private(set) var analysis: JSONValue?
     private(set) var analysisError: String?
@@ -20,9 +23,6 @@ import Foundation
     private(set) var reviewed: Int?
     private(set) var match: JSONValue?
     private(set) var matchError: String?
-    private(set) var grade: JSONValue?
-    private(set) var assessing = false
-    private(set) var assessError: String?
 
     init() {}
 
@@ -61,7 +61,8 @@ import Foundation
             matchError = matched.map(Self.message)
         }
         // The quality review is AI; the web waits 2.5 s after an edit before asking for it.
-        guard aiOn else { return }
+        // One review per resume state (`scheduleQualityReview`): a result already kept is not asked again.
+        guard aiOn, reviewed != generation else { return }
         try? await Task.sleep(for: .milliseconds(1500))
         guard !Task.isCancelled else { return }
         let rated = await gateway.post("/api/quality-review", .object(["resume": resume]))
@@ -80,66 +81,52 @@ import Foundation
         if case .failed(let error) = reply { error.message } else { ResumeGateway.unreadable.message }
     }
 
-    /// The web's prompt for the assessment.
-    static let assessPrompt = "Review the current resume’s writing, evidence and finished page. Give a concise assessment and actionable priorities without changing facts."
-
-    /// Runs the AI assessment of `resume`; true when a grade came back.
-    func assess(_ resume: JSONValue) async -> Bool {
-        guard !assessing else { return false }
-        assessing = true
-        assessError = nil
-        defer { assessing = false }
-        let reply = await ResumeCoachView.run(.object([
-            "resume": resume, "maxLines": .number(2), "mode": .string("grade"), "permission": .string("read-only"),
-            "messages": .array([.object(["role": .string("user"), "content": .string(Self.assessPrompt)])]),
-        ])) { _ in }
-        guard let reply else { return false }
-        guard case .json(let result) = reply else {
-            assessError = Self.message(reply)
-            return false
-        }
-        // A reply without a usable grade leaves the last one, as on the web.
-        guard let grade = Self.validGrade(result["grade"], context: result["context"], resumeID: resume.nodeID) else { return false }
-        self.grade = grade
-        return true
-    }
-
-    /// `latestReviewGrade`'s checks on one grade: for this resume, five checks or more with known
-    /// statuses, a whole score or none, rated criteria, and the source it was given.
-    static func validGrade(_ grade: JSONValue?, context: JSONValue?, resumeID: String) -> JSONValue? {
+    /// `latestReviewGrade`'s checks on one grade: for this resume and this engine's rubric, five
+    /// checks or more with known statuses, a whole score or none, rated criteria, and the source it
+    /// was given.
+    static func validGrade(_ grade: JSONValue?, context: JSONValue?, resumeID: String, bootstrap: JSONValue? = nil) -> JSONValue? {
         guard let grade, grade.text("resumeId") == resumeID, let checks = grade["checks"]?.items, checks.count >= 5,
+              grade["rubricVersion"] == bootstrap?["gradeRubricVersion"], grade["checklistVersion"] == bootstrap?["checklistVersion"],
               checks.allSatisfy({ check in ResumeReviewView.statuses.contains { $0.id == check.text("status") } && check["title"]?.textValue != nil }),
               grade["score"] == .null || grade["score"]?.integerValue.map({ (0...100).contains($0) }) == true,
               let criteria = grade["criteria"]?.items, !criteria.isEmpty,
+              criteria.allSatisfy({ item in
+                  !item.text("id").isEmpty && item["reason"]?.textValue != nil
+                      && (item["weight"].flatMap(number).map { $0 > 0 } ?? false)
+                      && (item["rating"] == .null || item["rating"]?.integerValue.map({ (0...4).contains($0) }) == true)
+              }),
               !grade.text("sourceHash").isEmpty, grade.text("sourceHash") == context?.text("sourceHash")
         else { return nil }
         return grade
     }
 
+    /// `latestReviewGrade`: the newest valid grade in the resume's chats, a current one first.
+    func latestGrade(in chats: [ResumeCoach.Chat], resume: JSONValue, bootstrap: JSONValue?, generation: Int) -> JSONValue? {
+        let valid = chats.sorted { $0.updatedAt > $1.updatedAt }.flatMap { $0.messages.reversed() }
+            .compactMap { Self.validGrade($0.extra["grade"], context: $0.context, resumeID: resume.nodeID, bootstrap: bootstrap) }
+        return valid.first { currentGrade($0, generation: generation) != nil } ?? valid.first
+    }
+
     /// `reviewGradeIsCurrent`: the grade, while the current check's context still matches it.
-    func currentGrade(generation: Int) -> JSONValue? {
+    func currentGrade(_ grade: JSONValue?, generation: Int) -> JSONValue? {
         guard let grade, analyzed == generation, let expected = analysis?["assessmentContext"] else { return nil }
         let keys = ["resumeId", "revision", "sourceHash", "rubricVersion", "asOfDate", "provider", "model", "promptVersion", "rendererVersion"]
         return keys.allSatisfy { expected[$0] != nil && grade[$0] == expected[$0] } ? grade : nil
     }
 
     /// The AI score, only when both the checks and the assessment covered everything.
-    func aiScore(generation: Int) -> Int? {
-        guard let grade = currentGrade(generation: generation), analysis?["coverage"]?["objectiveComplete"]?.flagValue == true,
+    func aiScore(_ grade: JSONValue?, generation: Int) -> Int? {
+        guard let grade = currentGrade(grade, generation: generation), analysis?["coverage"]?["objectiveComplete"]?.flagValue == true,
               grade["coverage"]?["complete"]?.flagValue == true
         else { return nil }
         return grade["score"]?.integerValue
     }
 
-    /// `displayedScore`: with AI on, the quality review scaled by the read-back; else the quick check.
-    func score(aiOn: Bool) -> Int? {
-        aiOn ? Self.resumeScore(quality, analysis?["ats"]) : analysis?["ats"]?["score"].flatMap(Self.number).map { Int($0.rounded()) }
-    }
+    /// `displayedScore`: the ATS score, with AI on or off.
+    var score: Int? { analysis?["ats"]?["score"].flatMap(Self.number).map { Int($0.rounded()) } }
 
-    /// Whether the score is for an older version of the resume.
-    func updating(generation: Int, aiOn: Bool) -> Bool {
-        analyzed != generation || (aiOn && qualityError == nil && reviewed != generation)
-    }
+    /// Whether the score is for an older version of the resume (`scoreUpdating`).
+    func updating(generation: Int) -> Bool { analyzed != generation }
 
     /// `jobMatchScore`.
     var matchScore: Int? { match?["score"].flatMap(Self.number).map { Int($0.rounded()) } }
@@ -148,15 +135,6 @@ import Foundation
 
     static func number(_ value: JSONValue) -> Double? {
         if case .number(let number) = value, number.isFinite { number } else { nil }
-    }
-
-    /// wsp-ats-score.mjs `resumeScore`: the quality grade kept in full for a perfect read-back of
-    /// the four read-back parts (70 points), 70% of it for none.
-    static func resumeScore(_ review: JSONValue?, _ ats: JSONValue?) -> Int? {
-        guard let quality = review?["quality"].flatMap(number), ats?["score"].flatMap(number) != nil else { return nil }
-        let read = (ats?["components"]?.items ?? []).filter { $0.text("id") != "content" }
-            .compactMap { $0["earned"].flatMap(number) }.reduce(0, +)
-        return Int((quality * (0.7 + 0.3 * min(read, 70) / 70)).rounded())
     }
 
     /// `notScored`: why there is no score yet, or nil.
@@ -170,8 +148,12 @@ import Foundation
                 : "your \(sections.first { $0.nodeID == part }.map { $0.text("title").isEmpty ? "untitled" : $0.text("title") } ?? "untitled") section"
             return "Couldn’t read \(name) from this file, so there’s no score yet. Paste the text instead."
         }
-        let scorable = sections.contains { $0.nodeType != "personal" && !$0.isHidden && hasText($0["entries"] ?? .null) }
-        return scorable ? nil : "Not scored yet. Add a summary, education, experience or skills to see a score."
+        return scorable(resume) ? nil : "Not scored yet. Add a summary, education, experience or skills to see a score."
+    }
+
+    /// `scorable`: contact details alone are not a resume; there is no number until another section has words.
+    static func scorable(_ resume: JSONValue) -> Bool {
+        (resume["sections"]?.items ?? []).contains { $0.nodeType != "personal" && !$0.isHidden && hasText($0["entries"] ?? .null) }
     }
 
     /// `hasText`: words anywhere but ids, types and labels; a fill-in guide isn't words.
@@ -182,6 +164,67 @@ import Foundation
         case .object(let fields): fields.contains { !["id", "type", "label"].contains($0.key) && hasText($0.value) }
         default: false
         }
+    }
+
+    // MARK: Findings (wsp-ats-score.mjs `scoreFindings`, `fixPrompt`; app.js `currentFindings`)
+
+    /// What the score panel flags right now, for Coach: ATS misses, quality findings and spelling,
+    /// each only while current.
+    func currentFindings(generation: Int, aiOn: Bool) -> [JSONValue] {
+        Self.findings(ats: analyzed == generation ? analysis?["ats"] : nil,
+                      quality: aiOn && reviewed == generation ? quality : nil)
+    }
+
+    /// `scoreFindings`: every ATS field not read as written (contact details are checked locally and
+    /// never an AI target), then the quality review's findings and spelling mistakes. Plain strings
+    /// only, the shape `/api/coach-run` accepts as `findings`; `id` is for the Fix buttons and stays
+    /// out of the request (`withoutID`).
+    static func findings(ats: JSONValue?, quality: JSONValue?) -> [JSONValue] {
+        var found: [JSONValue] = []
+        func add(_ id: String, _ pairs: [(String, String?)]) {
+            var fields: [String: JSONValue] = ["id": .string(id)]
+            for (key, value) in pairs {
+                if let value, !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty { fields[key] = .string(value) }
+            }
+            found.append(.object(fields))
+        }
+        for (index, field) in (ats?["fields"]?.items ?? []).enumerated() where field["ok"] == .bool(false) && field.text("group") != "contact" {
+            add("ats-\(index)", [("source", "ats"), ("label", field["label"]?.textValue), ("wrote", field["expected"]?.textValue),
+                                  ("read", field["read"]?.textValue), ("problem", field["cause"]?.textValue),
+                                  ("nodeId", field["nodeId"]?.textValue), ("field", field["field"]?.textValue)])
+        }
+        for (index, item) in (quality?["findings"]?.items ?? []).enumerated() {
+            add("quality-\(index)", [("source", "quality"), ("label", ResumeReviewView.criteria.first { $0.id == item.text("criterion") }?.label),
+                                      ("problem", item["problem"]?.textValue), ("nodeId", item["nodeId"]?.textValue),
+                                      ("field", item["field"]?.textValue)])
+        }
+        for (index, typo) in (quality?["spelling"]?.items ?? []).enumerated() {
+            add("spelling-\(index)", [("source", "quality"), ("label", "Spelling"),
+                                       ("problem", "“\(typo.text("word"))” should be “\(typo.text("correction"))”"),
+                                       ("nodeId", typo["nodeId"]?.textValue), ("field", typo["field"]?.textValue)])
+        }
+        return Array(found.filter { !$0.text("problem").isEmpty }.prefix(24))
+    }
+
+    /// A finding as the request carries it, without the panel's `id`.
+    static func withoutID(_ finding: JSONValue) -> JSONValue {
+        var fields = finding.fields ?? [:]
+        fields["id"] = nil
+        return .object(fields)
+    }
+
+    /// `fixPrompt`: the chat message for a Fix, one finding at a time, or the generic request when
+    /// nothing is flagged. With `noQuestions` (Fix resume with AI) Coach makes the part of the fix
+    /// the student's facts support instead of asking.
+    static func fixPrompt(_ finding: JSONValue?, noQuestions: Bool = false) -> String {
+        guard let finding else {
+            return "Fix this resume now. Improve the writing, formatting and page fit using only my existing facts. Keep all content and transaction ownership intact. Apply supported improvements and flag anything that needs my input."
+        }
+        let label = finding.text("label")
+        let ats = finding.text("source") == "ats" ? String("\n- \(label): \(finding.text("problem"))".prefix(240)) : ""
+        return "Fix the \(label.isEmpty ? "" : "“\(label)” ")problem flagged in my resume checks, using only my existing facts (remove the item if the check says to), and keep everything else as it is."
+            + (noQuestions ? " Don’t ask me anything: make every improvement those facts support now, even if it only partly fixes the problem, and add no new numbers or claims." : "")
+            + ats
     }
 
     /// The score ring's tone, now the meter's: good from 80, okay from 60.

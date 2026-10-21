@@ -55,7 +55,7 @@ struct ResumeCoachView: View {
             LazyVStack(alignment: .leading, spacing: 16) {
                 if coach.messages.isEmpty { empty(aiOn) }
                 ForEach(coach.messages) { row($0) }
-                if let progress = coach.progress {
+                if let progress = coach.progressLine {
                     HStack(spacing: 8) {
                         ProgressView()
                         Text(progress)

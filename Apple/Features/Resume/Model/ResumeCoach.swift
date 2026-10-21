@@ -80,6 +80,7 @@ final class ResumeCoach {
             var fields: [String: JSONValue] = ["role": .string(role), "content": .string(content)]
             if let context { fields["context"] = context }
             if role == "user", let focus { fields["focus"] = focus }
+            if let grade = extra["grade"] { fields["grade"] = grade }
             if role == "assistant", proposal != nil {
                 fields["proposalState"] = .string(applied ? "applied" : stale ? "stale" : "pending")
             }
@@ -99,7 +100,8 @@ final class ResumeCoach {
     }
 
     static let permissionKey = "ai-resume-builder:coach-permission:v1"
-    static let fixPrompt = "Fix this resume now. Improve the writing, formatting and page fit using only my existing facts. Keep all content and transaction ownership intact. Apply supported improvements and flag anything that needs my input."
+    /// The web's prompt for the assessment (`assessCurrentResume`).
+    static let assessPrompt = "Review the current resume’s writing, evidence and finished page. Give a concise assessment and actionable priorities without changing facts."
     static let readOnlyRefusal = "Coach is read only. Change permissions to apply edits."
     /// The change kinds Fix resume with AI may apply without review.
     static let automaticKinds: Set<String> = ["replace-field", "set-formatting", "reorder"]
@@ -142,6 +144,24 @@ final class ResumeCoach {
     /// Opens an app view for Full control's app actions (a target and, for Resume, an item); false
     /// when the app has no such view. The editor sets it.
     @ObservationIgnored var open: ((String, String?) -> Bool)?
+    /// What Review flags right now, which Coach reads with every request as data (`currentFindings`).
+    /// The editor sets it.
+    @ObservationIgnored var currentFindings: () -> [JSONValue] = { [] }
+
+    /// A "Fix resume with AI" run (app.js `fixAllRun`): the finding it is on, of how many.
+    struct FixRun: Equatable {
+        var at = 0
+        let total: Int
+        var stopped = false
+    }
+
+    private(set) var fixRun: FixRun?
+    /// The assessment's failure line, while "Retry assessment" is offered.
+    private(set) var gradeFailed: String?
+    /// Whether the run under way is the assessment.
+    private(set) var assessing = false
+    /// How many assessments have come back, so Review can show the AI checklist for a new one.
+    private(set) var graded = 0
 
     init(library: ResumeLibrary = .shared, defaults: UserDefaults = .standard, store: ResumeChatStore = .shared) {
         self.library = library
@@ -159,6 +179,7 @@ final class ResumeCoach {
     /// its reply never lands in the other resume's chat.
     func load(_ resumeID: String) {
         guard resumeID != self.resumeID else { return }
+        fixRun?.stopped = true
         if let running {
             pendingLoad = resumeID
             running.cancel()
@@ -207,7 +228,7 @@ final class ResumeCoach {
 
     /// New chat: a fresh chat, unless the open one is still empty.
     func newChat() {
-        guard running == nil else { return }
+        guard !busy else { return }
         let current = chats[active]
         guard !current.messages.isEmpty || !current.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { return }
         let chat = Chat.new()
@@ -218,7 +239,7 @@ final class ResumeCoach {
     }
 
     func select(_ id: String) {
-        guard running == nil, chats.contains(where: { $0.id == id }) else { return }
+        guard !busy, chats.contains(where: { $0.id == id }) else { return }
         activeChatID = id
         status = nil
         save()
@@ -226,7 +247,7 @@ final class ResumeCoach {
 
     /// `deleteCoachConversation`: the last one gone leaves a new, empty chat.
     func deleteChat(_ id: String) {
-        guard running == nil || id != activeChatID else { return }
+        guard !busy || id != activeChatID else { return }
         chats.removeAll { $0.id == id }
         if chats.isEmpty { chats = [Chat.new()] }
         if !chats.contains(where: { $0.id == activeChatID }) {
@@ -259,7 +280,10 @@ final class ResumeCoach {
         }
     }
 
-    var busy: Bool { running != nil }
+    var busy: Bool { running != nil || fixRun != nil }
+
+    /// The status line while Coach works (`renderCoach`'s `progress`): which finding a Fix run is on.
+    var progressLine: String? { fixRun.map { "Fixing \($0.at) of \($0.total)…" } ?? progress }
 
     /// One spoken (or typed-while-talking) turn for live voice (the Resume Builder's voice.mjs, mode
     /// "resume"): the same run as the composer, answered with Coach's reply. Throws when nothing was
@@ -282,7 +306,10 @@ final class ResumeCoach {
         running?.cancel()
     }
 
-    func stop() { running?.cancel() }
+    func stop() {
+        fixRun?.stopped = true
+        running?.cancel()
+    }
 
     // MARK: Message state
 
@@ -332,6 +359,7 @@ final class ResumeCoach {
             await body()
             progress = nil
             running = nil
+            assessing = false
             save()
             nameChat(chatID)
             if let next = pendingLoad {
@@ -343,16 +371,21 @@ final class ResumeCoach {
 
     // MARK: Send (sendCoachMessage)
 
-    /// Sends `prompt` (a starter or Fix resume with AI), or the field when nil, about `nodeID`.
-    func send(_ prompt: String?, nodeID: String?, applyAutomatically: Bool = false) {
-        guard library.engine?.aiConfigured == true, running == nil else { return }
-        if applyAutomatically, permission == .readOnly || library.current?["documentRef"] != nil { return }
+    /// Sends `prompt` (a starter, a Fix, or the assessment), or the field when nil, about `nodeID`.
+    /// `mode` is the run's: "auto", "chat" for a Fix that applies what it may, "grade" for the
+    /// assessment. `findings` default to what Review flags now, and travel as data (not with the
+    /// assessment).
+    func send(_ prompt: String?, nodeID: String?, applyAutomatically: Bool = false, mode: String = "auto",
+              findings: [JSONValue]? = nil) {
+        guard library.engine?.aiConfigured == true, running == nil, fixRun == nil || applyAutomatically else { return }
+        let document = library.current?["documentRef"] != nil
+        if applyAutomatically, permission == .readOnly || document { return }
+        if mode == "grade", document { return }
         let content = (prompt ?? draft).trimmingCharacters(in: .whitespacesAndNewlines)
         guard !content.isEmpty, content.unicodeScalars.count <= ResumeCoachView.inputLimit else { return }
         library.endTextEdit()
         guard let resume = library.current else { return }
-        // Fix resume with AI works on the whole resume, as the web selects the resume first.
-        let node = applyAutomatically ? nil : nodeID.flatMap { ResumeTree.node(resume, $0) }
+        let node = nodeID.flatMap { ResumeTree.node(resume, $0) }
         if messages.last?.role == "user", messages.last?.content == content { messages.removeLast() }
         messages.append(Message(role: "user", content: content, focus: node.map { ResumeCoachView.focus(resume, $0) }))
         if prompt == nil { draft = "" }
@@ -360,17 +393,23 @@ final class ResumeCoach {
         save()
         status = nil
         let asked = permission, version = permissionVersion, state = token()
+        let sent = findings ?? currentFindings()
         var payload: [String: JSONValue] = [
-            "resume": resume, "maxLines": .number(2), "mode": .string("auto"), "permission": .string(asked.rawValue),
+            "resume": resume, "maxLines": .number(2), "mode": .string(applyAutomatically ? "chat" : mode), "permission": .string(asked.rawValue),
             "messages": .array(messages.suffix(ResumeCoachView.messageLimit).map { $0.json(stale: isStale($0)) }),
         ]
-        if applyAutomatically { payload["mode"] = .string("chat") }
+        if !sent.isEmpty, mode != "grade" { payload["findings"] = .array(sent.map(ResumeReview.withoutID)) }
         if let node { payload["selectedNodeId"] = .string(node.nodeID) }
         if let applied = appliedChangeContext(resume) { payload["appliedChange"] = applied }
         let request = JSONValue.object(payload)
+        // A single finding's Fix may remove the item it names, or the section holding only that item.
+        let removable = sent.count == 1 && applyAutomatically ? sent[0].text("nodeId") : nil
+        if mode == "grade" { gradeFailed = nil }
+        assessing = mode == "grade"
         work { [self] in
-            progress = "Preparing your response…"
-            guard let reply = await respond(request, state: state, applyAutomatically: applyAutomatically) else { return }
+            progress = mode == "grade" ? "Reviewing your resume…" : "Preparing your response…"
+            guard let reply = await respond(request, state: state, applyAutomatically: applyAutomatically, mode: mode, removable: removable)
+            else { return }
             let current = { self.permissionVersion == version && self.token() == state && !Task.isCancelled }
             if reply.proposal, applyAutomatically || asked == .auto, permission != .readOnly, current() {
                 await apply(reply.id)
@@ -382,57 +421,160 @@ final class ResumeCoach {
         }
     }
 
+    /// Runs the AI assessment of the resume (`assessCurrentResume`); its grade stays in the chat.
+    func assess() {
+        send(Self.assessPrompt, nodeID: nil, mode: "grade")
+    }
+
+    /// "Fix with AI" on one finding (app.js `fixWithAi`): the request goes through the propose,
+    /// check and apply flow, so the student applies the proposal (Full control applies it at once).
+    func fix(_ finding: JSONValue) {
+        guard !busy, library.current?["documentRef"] == nil else { return }
+        guard permission != .readOnly else {
+            status = Status(text: Self.readOnlyRefusal, warns: true)
+            return
+        }
+        let node = finding.text("nodeId")
+        send(ResumeReview.fixPrompt(finding), nodeID: node.isEmpty ? nil : node, findings: [finding])
+    }
+
+    /// "Fix resume with AI" (app.js `fixAllWithAi`): the first eight findings one at a time through
+    /// the single Fix, applying each change Coach's check passes (Undo restores) and moving on
+    /// after an item it can't change or that fails. Coach makes what the existing facts support
+    /// without asking; the summary lists what changed, what needs the student's facts and what
+    /// failed. A finding on a field this run already changed is left for the next check; Stop, or
+    /// leaving the chat, ends the run. Review checks once, at the end.
+    func fixAll() async {
+        guard let resume = library.current, library.engine?.aiConfigured == true, fixRun == nil, running == nil,
+              permission != .readOnly, resume["documentRef"] == nil
+        else { return }
+        let findings = Array(currentFindings().prefix(8))
+        guard !findings.isEmpty else {
+            send(ResumeReview.fixPrompt(nil), nodeID: nil, applyAutomatically: true, findings: [])
+            return
+        }
+        let owner = resumeID, chat = activeChatID
+        fixRun = FixRun(total: findings.count)
+        var changed: [String] = []
+        var needsInput: [JSONValue] = [], failed: [JSONValue] = [], later: [JSONValue] = []
+        var touched: Set<String> = []
+        for finding in findings {
+            guard fixRun?.stopped == false, resumeID == owner, activeChatID == chat, library.current?.nodeID == owner else { break }
+            fixRun?.at += 1
+            let node = finding.text("nodeId"), field = finding.text("field")
+            if touched.contains("\(node):\(field)") || (!node.isEmpty && ResumeTree.node(library.current ?? .null, node) == nil) {
+                later.append(finding)
+                continue
+            }
+            let start = messages.count
+            let prompt = ResumeReview.fixPrompt(finding, noQuestions: true)
+            send(prompt, nodeID: node.isEmpty ? nil : node, applyAutomatically: true, findings: [finding])
+            await running?.value
+            let reply = messages.dropFirst(min(start, messages.count)).last { $0.role == "assistant" }
+            if let reply, reply.applied {
+                let current = library.current ?? resume
+                let fields = library.engine?.designFields ?? .null
+                for change in (reply.proposal?["changes"]?.items ?? []) where reply.appliedChangeIDs.contains(change.nodeID) {
+                    changed.append(change.text("kind") != "reorder" ? Self.describe(change, in: current, fields: fields)
+                        : change.text("targetId") == owner ? "Reordered sections" : "Reordered \(Self.name(change.text("targetId"), in: current))")
+                    touched.insert("\(change.text("targetId")):\(change.text("field"))")
+                }
+                if reply.content.range(of: "\\?|\\b(?:add|share|need|needs|tell me)\\b", options: [.regularExpression, .caseInsensitive]) != nil {
+                    needsInput.append(finding)
+                }
+            } else if fixRun?.stopped == false {
+                if reply != nil, status?.warns != true { needsInput.append(finding) } else { failed.append(finding) }
+            }
+            // A skipped item puts its request back in the composer for a retry; the run moves on instead.
+            if draft == prompt { draft = "" }
+        }
+        let run = fixRun ?? FixRun(total: findings.count)
+        fixRun = nil
+        guard resumeID == owner else { return }
+        func list(_ items: [String]) -> String { items.map { "\n- \($0)" }.joined() }
+        func line(_ finding: JSONValue) -> String { (finding.text("label").isEmpty ? "" : "\(finding.text("label")): ") + finding.text("problem") }
+        let stopped = run.at < run.total || run.stopped ? "Stopped after \(run.at) of \(run.total). " : ""
+        let summary = [
+            "\(stopped)\(changed.isEmpty ? "Nothing changed." : "Changed \(changed.count) item\(changed.count == 1 ? "" : "s"). Undo restores each one.")\(list(changed))",
+            needsInput.isEmpty ? "" : "Needs your own facts:\(list(needsInput.map(line)))",
+            failed.isEmpty ? "" : "Couldn’t fix here, so try Fix with AI on each:\(list(failed.map(line)))",
+            later.isEmpty ? "" : "Already changed in this run, so check again before fixing:\(list(later.map(line)))",
+        ].filter { !$0.isEmpty }.joined(separator: "\n\n")
+        messages.append(Message(role: "assistant", content: summary))
+        chats[active].updatedAt = ResumeLibrary.now()
+        status = Status(text: "\(stopped)\(changed.count) changed, \(needsInput.count + failed.count + later.count) left for you.", warns: false)
+        save()
+    }
+
     /// The run's reply as a message: its id, whether it carries a proposal, and its app action.
-    private func respond(_ payload: JSONValue, state: String, applyAutomatically: Bool) async
+    private func respond(_ payload: JSONValue, state: String, applyAutomatically: Bool, mode: String, removable: String?) async
         -> (id: UUID, proposal: Bool, action: JSONValue?)? {
         guard let reply = await ResumeCoachView.run(payload, progress: { self.progress = $0 }) else {
-            fail("Coach stopped. Your message is still here.")
+            fail("Coach stopped. Your message is still here.", mode: mode)
             return nil
         }
         guard token() == state else {
-            fail("The resume changed. Send again for current guidance. Your message is still here.")
+            fail("The resume changed. Send again for current guidance. Your message is still here.", mode: mode)
             return nil
         }
         switch reply {
         case .json(let result):
             let text = (result["reply"] ?? result["message"] ?? result["content"])?.textValue ?? ""
             if text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                fail("Coach returned an empty response. Try again.")
+                fail("Coach returned an empty response. Try again.", mode: mode)
                 return nil
             }
             if text.count > 6000 {
-                fail("Coach returned a response that was too long. Try again.")
+                fail("Coach returned a response that was too long. Try again.", mode: mode)
                 return nil
             }
             guard ["ready", "complete"].contains(result.text("state")) else {
-                fail("Coach could not finish checking the draft. Nothing was applied.")
+                fail("Coach could not finish checking the draft. Nothing was applied.", mode: mode)
                 return nil
             }
             let proposal = Self.validProposal(result["proposal"], fields: library.engine?.designFields ?? .null)
-            if applyAutomatically, (proposal?["changes"]?.items ?? []).contains(where: { !Self.automaticKinds.contains($0.text("kind")) }) {
-                fail("This draft changes the resume’s structure. Nothing was applied. Ask Coach for a specific edit instead.")
+            // Automatic edits keep the structure; a Fix may also remove the item its finding says to
+            // remove, or the section holding only that item (both checked by the engine too).
+            if applyAutomatically, (proposal?["changes"]?.items ?? []).contains(where: { !Self.allowedAutomatically($0, removable: removable, in: library.current) }) {
+                fail("This draft changes the resume’s structure. Nothing was applied. Ask Coach for a specific edit instead.", mode: mode)
                 return nil
             }
             if let proposal { keepPreview(result["preview"], for: proposal) }
-            let message = Message(role: "assistant", content: text, context: result["context"], proposal: proposal)
+            var message = Message(role: "assistant", content: text, context: result["context"], proposal: proposal)
+            if let grade = result["grade"], grade != .null {
+                message.extra["grade"] = grade
+                gradeFailed = nil
+                graded += 1
+            }
             messages.append(message)
             chats[active].updatedAt = ResumeLibrary.now()
             status = applyAutomatically && proposal == nil ? Status(text: "No changes applied. See Coach’s response for details.", warns: false) : nil
             return (message.id, proposal != nil, result["appAction"])
         case .failed(let error):
-            fail(error.message)
+            fail(error.message, mode: mode)
         case .file:
-            fail(ResumeGateway.unreadable.message)
+            fail(ResumeGateway.unreadable.message, mode: mode)
         }
         return nil
     }
 
-    /// A failed or stopped message goes back to the field, as on the web.
-    private func fail(_ text: String) {
+    /// `findingRemoval` and the web's list of kinds a Fix applies without review.
+    static func allowedAutomatically(_ change: JSONValue, removable: String?, in resume: JSONValue?) -> Bool {
+        let kind = change.text("kind")
+        if automaticKinds.contains(kind) { return true }
+        guard let removable else { return false }
+        if kind == "remove-item" { return true }
+        let entries = ResumeTree.node(resume ?? .null, change.text("targetId"))?["entries"]?.items?.map(\.nodeID)
+        return kind == "delete-section" && !removable.isEmpty && entries?.joined(separator: ",") == removable
+    }
+
+    /// A failed or stopped message goes back to the field, as on the web; an assessment offers Retry.
+    private func fail(_ text: String, mode: String = "auto") {
         status = Status(text: text, warns: true)
+        if mode == "grade" { gradeFailed = text }
         guard let last = messages.last, last.role == "user" else { return }
         messages.removeLast()
-        if draft.isEmpty { draft = last.content }
+        if mode != "grade", draft.isEmpty { draft = last.content }
     }
 
     // MARK: Check and apply
