@@ -19,8 +19,12 @@ struct ResumeAddSectionSheet: View {
     @State private var error: String?
     @Environment(\.dismiss) private var dismiss
 
-    init(onAdded: @escaping (String) -> Void) {
+    /// `preset` opens with that preset chosen and named, as a check's Add section does.
+    init(preset: String = "custom", onAdded: @escaping (String) -> Void) {
         self.onAdded = onAdded
+        _preset = State(initialValue: preset)
+        _title = State(initialValue: preset == "custom" ? "" : Self.presets.first { $0.id == preset }?.label ?? "")
+        _layout = State(initialValue: Self.layout(for: preset))
     }
 
     /// The web's presets, in its order, with their labels.

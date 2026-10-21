@@ -15,7 +15,7 @@ import SwiftUI
 // and Retry), since SwiftUI has no inline banner.
 //
 // Beside Zoom, the web's score shortcut (`renderScoreShortcut`) as a pill: the Review glyph and
-// "Resume score 82", no ring (clemente, 2026-10-16), which opens the Review tab.
+// "ATS score 82", no ring (clemente, 2026-10-16), which opens the Review tab.
 
 struct ResumePreviewView: View {
     let review: ResumeReview
@@ -89,14 +89,13 @@ struct ResumePreviewView: View {
 
     private var score: some View {
         let resume = library.current ?? .null
-        let aiOn = library.engine?.aiConfigured == true
-        let value = ResumeReviewView.shown(review, resume, kind: .resume, aiOn: aiOn)
+        let value = ResumeReviewView.shown(review, resume, kind: .resume)
         return Button(action: onReview) {
             Label {
                 // The widest label held in place, so the pill keeps its width when the score comes.
                 ZStack(alignment: .leading) {
-                    Text(verbatim: "Resume score 100").hidden()
-                    Text(verbatim: value.map { "Resume score \($0)" } ?? "Resume score")
+                    Text(verbatim: "ATS score 100").hidden()
+                    Text(verbatim: value.map { "ATS score \($0)" } ?? "ATS score")
                 }
                 .monospacedDigit()
             } icon: {
@@ -105,7 +104,7 @@ struct ResumePreviewView: View {
             }
         }
         .pillButton(.secondary)
-        .accessibilityLabel(Text(verbatim: ResumeReviewView.spoken(review, resume, aiOn: aiOn, generation: library.generation)))
+        .accessibilityLabel(Text(verbatim: ResumeReviewView.spoken(review, resume, generation: library.generation)))
         .accessibilityHint("Opens Review")
     }
 
