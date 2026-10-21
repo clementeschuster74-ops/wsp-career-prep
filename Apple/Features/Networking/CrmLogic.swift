@@ -137,7 +137,7 @@ enum CrmLogic {
                     && (["active", "archived"].contains(filter) || row.status == filter)
                     && matches("\(row.name) \(row.role) \(row.email) \(row.notes) \(firmName(row.firmId, data))")
             }
-            return order(rows, created: \.createdAt) { $0.name.localizedCompare($1.name) == .orderedAscending }.map { row in
+            return order(rows, created: \.createdAt) { before($0.name, $1.name) }.map { row in
                 let next = followUps(of: row.id, data).first { $0.completedAt.isEmpty }
                 return Item(id: row.id, title: row.name,
                             subtitle: [row.role, row.firmId.isEmpty ? "" : firmName(row.firmId, data)].filter { !$0.isEmpty }.joined(separator: " · "),
@@ -151,7 +151,7 @@ enum CrmLogic {
                     && (["active", "archived"].contains(filter) || row.type == filter)
                     && matches("\(row.name) \(row.type) \(row.notes)")
             }
-            return order(rows, created: \.createdAt) { $0.name.localizedCompare($1.name) == .orderedAscending }.map { row in
+            return order(rows, created: \.createdAt) { before($0.name, $1.name) }.map { row in
                 let people = data.contacts.filter { $0.firmId == row.id && !$0.archived }.count
                 return Item(id: row.id, title: row.name,
                             subtitle: URL(string: row.website)?.host() ?? "No website added",
@@ -168,7 +168,7 @@ enum CrmLogic {
                 return matches("\(row.title) \(contactName(row.contactId, data)) \(firm)")
             }
             return order(rows, created: \.createdAt) { a, b in
-                a.dueDate != b.dueDate ? a.dueDate < b.dueDate : a.title.localizedCompare(b.title) == .orderedAscending
+                a.dueDate != b.dueDate ? a.dueDate < b.dueDate : before(a.title, b.title)
             }.map { row in
                 let state = dateState(row, today: today, now: now)
                 return Item(id: row.id, title: row.title,
@@ -176,6 +176,14 @@ enum CrmLogic {
                             email: "", middle: contactName(row.contactId, data), trailing: state, overdue: state == "Overdue", archived: row.archived)
             }
         }
+    }
+
+    /// `localeCompare`: the locale's order, in which punctuation counts and sorts before letters
+    /// and digits (Foundation's comparison skips it), so "=Eve" comes before "Ada".
+    static func before(_ a: String, _ b: String) -> Bool {
+        let wordA = a.first.map { $0.isLetter || $0.isNumber } ?? true, wordB = b.first.map { $0.isLetter || $0.isNumber } ?? true
+        if wordA != wordB { return !wordA }
+        return a.compare(b, options: [], range: nil, locale: .current) == .orderedAscending
     }
 
     /// The count line (`#crm-result-count`): "3 contacts", "1 follow-up".
