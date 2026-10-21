@@ -1444,6 +1444,9 @@ select {
 .question-card .mark-silver {
   stroke: url(#mark-silver) var(--color-icon-muted);
 }
+.question-card .mark-silver .mark-solid {
+  fill: url(#mark-silver) var(--color-icon-muted);
+}
 .question-card button:is(:hover, :focus-visible) > .mark-silver {
   filter: brightness(0.88);
 }

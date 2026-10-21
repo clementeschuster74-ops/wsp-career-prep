@@ -365,7 +365,7 @@ test('the answer is key points and the coaching tip, then the full answer and ho
   expect(screen.getByRole('region', { name: 'Ideal answer' })).toBeInTheDocument()
 })
 
-test('the three marks are silver until set; a set mark takes its own color, the Coach stays as it was', async () => {
+test('the marks, Ask Coach and More are silver until in use; a set mark takes its own color', async () => {
   const user = userEvent.setup()
   const { resetProgress } = await import('@/data/progress')
   resetProgress()
@@ -374,7 +374,8 @@ test('the three marks are silver until set; a set mark takes its own color, the 
   const marks = ['Mark as mastered', 'Star question', 'Mark as weak']
   for (const name of marks) expect(icon(name)).toHaveClass('mark-silver')
   expect(document.getElementById('mark-silver')).toBeInTheDocument()
-  expect(icon('Ask Coach about this question')).not.toHaveClass('mark-silver')
+  expect(icon('Ask Coach about this question')).toHaveClass('mark-silver')
+  expect(icon('More actions')).toHaveClass('mark-silver')
   await user.click(screen.getByRole('button', { name: 'Mark as mastered' }))
   expect(icon('Mark as mastered')).not.toHaveClass('mark-silver')
   expect(screen.getByRole('button', { name: 'Mark as mastered' })).toHaveClass('text-mark-mastered')
