@@ -233,6 +233,7 @@ struct NetworkingView: View {
                 screen.say(ok ? "Records reloaded." : store.error)
             }
             .buttonStyle(.bordered)
+            .controlSize(.large)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)
@@ -262,6 +263,8 @@ struct NetworkingView: View {
                     .buttonStyle(.bordered)
             }
         }
+        // 44 pt targets: the regular control size is shorter on iPad.
+        .controlSize(.large)
     }
 
     /// `empty('No matches here', …)` and the web's empty filtered states.
@@ -276,6 +279,7 @@ struct NetworkingView: View {
                 Button("Clear filters") { screen.show(screen.section) }.buttonStyle(.bordered)
             }
         }
+        .controlSize(.large)
     }
 
     // MARK: The detail side (iPad and Mac)

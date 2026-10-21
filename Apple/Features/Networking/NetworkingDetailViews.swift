@@ -163,7 +163,11 @@ private struct CrmContactDetail: View {
             }
             recruitingLinks(contact)
         }
+        #if os(iOS)
         .listStyle(.insetGrouped)
+        #else
+        .listStyle(.inset)
+        #endif
         .scrollContentBackground(.hidden)
         .background(.page)
         #if os(iOS)
@@ -331,7 +335,11 @@ private struct CrmFirmDetail: View {
                 if people.isEmpty { Text("Add your first connection at this firm.").font(.inter(.regular, size: 14, relativeTo: .subheadline)).foregroundStyle(.muted) }
             }
         }
+        #if os(iOS)
         .listStyle(.insetGrouped)
+        #else
+        .listStyle(.inset)
+        #endif
         .scrollContentBackground(.hidden)
         .background(.page)
         #if os(iOS)
@@ -400,7 +408,11 @@ private struct CrmFollowUpDetail: View {
                 Text("Completing this reminder does not send a message. Log outreach in the contact’s conversation history.")
             }
         }
+        #if os(iOS)
         .listStyle(.insetGrouped)
+        #else
+        .listStyle(.inset)
+        #endif
         .scrollContentBackground(.hidden)
         .background(.page)
         #if os(iOS)

@@ -6,12 +6,12 @@ import SwiftUI
 // Joined {month}, the school); "Preparing for" with its sub line and the six roles; "Dark theme". The type is the web's px
 // (index.css .profile-card, .profile-option), scaled with Dynamic Type.
 //
-// - `ProfileButton`: the web's footer button as the student's initials alone in a bar: on iPhone
-//   at the trailing edge of every tab root's bar (Home, Questions, AI Coach, Explore), opening the
-//   card's sections in a sheet; on iPad beside New conversation in the sidebar's bar (the web at
-//   Laptop L), opening `ProfileCard` in the system's popover under it. The system gives Escape,
-//   outside taps and the return of focus to the button, and the card moves focus to the role
-//   choice. The Mac's profile is its Settings window (⌘,).
+// - `ProfileButton`: the web's footer button. On iPhone the initials and first name at the trailing
+//   edge of every tab root's bar (Home, Questions, AI Coach, Explore), opening the card's sections
+//   in a sheet; on iPad the web's footer itself (initials, name and role) at the foot of the
+//   sidebar, opening `ProfileCard` in the system's popover (owner, 2026-10-21). The system gives
+//   Escape, outside taps and the return of focus to the button, and the card moves focus to the
+//   role choice. The Mac's profile is its Settings window (⌘,).
 // - `ProfileCard`: the web's card on its own, for that popover and the Mac Settings window.
 // - `ProfileSections`: the same pieces as `Form` sections, for that sheet and the iPad card.
 //
@@ -39,22 +39,19 @@ import SwiftUI
 // are the system's one-of choice (checkmark rows on iOS, radio groups on the Mac) and its switch
 // the system toggle, tinted Bankers' Green; a selection haptic on each change.
 
-/// The profile button as a bar item (a tab root's on iPhone, the sidebar's on iPad): the initials
-/// alone, without the bar's glass behind them.
+/// The profile button as an iPhone tab root's bar item: the initials and the first name in the
+/// bar's glass (owner, 2026-10-21: "the icon and the name").
 struct ProfileBarItem: ToolbarContent {
-    /// The iPad sidebar's: the card opens in a popover, not the sheet.
-    var inSidebar = false
-
     @ToolbarContentBuilder var body: some ToolbarContent {
-        ToolbarItem(placement: .primaryAction) { ProfileButton(inSidebar: inSidebar) }
-            .sharedBackgroundVisibility(.hidden)
+        ToolbarItem(placement: .primaryAction) { ProfileButton(inSidebar: false) }
     }
 }
 
-/// The web's profile button as the student's initials in a bar, opening Profile and settings: the
-/// card's sections, AI connection (the Gateway, pushed) and About. A sheet from a tab root, the
-/// card in a popover from the iPad sidebar, which passes `inSidebar`: a split view's sidebar column
-/// may read compact width, so the size class can't tell the two apart.
+/// The web's profile button, opening Profile and settings: the card's sections, AI connection (the
+/// Gateway, pushed) and About. In an iPhone bar it is the initials and the first name, opening a
+/// sheet; at the foot of the iPad sidebar it is the web's footer (initials, name and role), opening
+/// the card in a popover. The sidebar passes `inSidebar`: a split view's sidebar column may read
+/// compact width, so the size class can't tell the two apart.
 struct ProfileButton: View {
     let inSidebar: Bool
 
@@ -68,13 +65,37 @@ struct ProfileButton: View {
     var body: some View {
         let name = Student.studentName(learnerStore.learner.name)
         let label = "\(name), \(roleStore.role): profile and settings"
-        // The avatar alone, not a Label: a bar shows a Label's title when its icon isn't an image.
         Button {
             open = true
         } label: {
-            ProfileAvatar(name: name)
-                .frame(minWidth: 44, minHeight: 44)
+            if inSidebar {
+                // The web's footer button: initials, name, role (ProfileMenu.tsx:61-69).
+                HStack(spacing: 10) {
+                    ProfileAvatar(name: name, large: true)
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(verbatim: name)
+                            .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
+                            .foregroundStyle(.inkStrong)
+                        Text(verbatim: roleStore.role)
+                            .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                            .foregroundStyle(.muted)
+                    }
+                    .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
                 .contentShape(.rect)
+            } else {
+                HStack(spacing: 8) {
+                    ProfileAvatar(name: name)
+                    Text(verbatim: HomeRules.firstName(name))
+                        .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
+                        .foregroundStyle(.inkStrong)
+                        .lineLimit(1)
+                }
+                .padding(.trailing, 4)
+                .frame(minHeight: 44)
+                .contentShape(.rect)
+            }
         }
         .buttonStyle(.borderless)
         // One element with the full label (the initials are hidden). A bar item keeps its size at
@@ -162,6 +183,9 @@ struct ProfileCard: View {
                 }
                 section {
                     ProfileThemeToggle()
+                }
+                section {
+                    ProgressActions()
                 }
                 section {
                     ProfileAbout()
@@ -252,6 +276,8 @@ struct ProfileSections: View {
             ProfileHeading("AI connection").textCase(nil)
         }
         .listRowBackground(Color(Token.surface))
+
+        ProgressActions()
 
         ProfileFeedback()
 

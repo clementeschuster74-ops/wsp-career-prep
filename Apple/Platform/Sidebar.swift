@@ -11,8 +11,9 @@ import SwiftUI
 // Top to bottom: Home, Questions and AI Coach; "Explore" with Resume Builder, Networking and Books
 // (the iPhone's Explore tab, the last destinations there too); "Chats" with Search, Pinned and
 // History, each listing its latest under it (SH-11, SH-19, SH-20). New conversation is the
-// sidebar's bar button (SH-13), and the student's initials beside it open Profile and settings
-// (the web's footer button; on the Mac, the Settings window). Pinned and History open the web's
+// sidebar's bar button (SH-13). On iPad the web's footer button (initials, name and role) sits at
+// the sidebar's foot and opens Profile and settings; on the Mac the initials beside New
+// conversation open the Settings window. Pinned and History open the web's
 // flyout as a system popover beside the control (SH-26 to SH-30). Choosing a destination goes
 // through the shell's selection binding to `Router.goToPage` (LastPlace.swift): another one
 // reopens where the student left it, AI Coach always opens its start screen, and the one showing
@@ -30,8 +31,9 @@ import SwiftUI
 //   by the shell (SH-08, SH-46). The rail's tooltips go with it (SH-09, SH-10).
 // - The logo row goes: Home is the first row, and Apple's guidelines don't title a window with the
 //   app's name (SH-07). The logo stays on the welcome.
-// - The profile footer is the initials in the sidebar's bar (on the Mac they open the Settings
-//   window, as ⌘, does): Apple's guidelines keep critical actions out of a sidebar's foot.
+// - The profile footer stays at the iPad sidebar's foot, as on the web (owner, 2026-10-21). On the
+//   Mac it is the initials in the sidebar's bar, opening the Settings window as ⌘, does: a Mac
+//   window's foot can sit off screen, and Apple's guidelines keep actions out of it there.
 // - Search is a sidebar row: the shell shows Search in the detail column with its field in the
 //   toolbar, in place of the web's palette, and ⌘K selects it. Its ⌘K hint is the menu bar's
 //   (Mac) and the ⌘ overlay's (iPad) (SH-12).
@@ -122,12 +124,18 @@ struct Sidebar: View {
         .environment(\.symbolVariants, .none)
         // The web's 240 px to start.
         .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 320)
+        #if os(iOS)
+        // The web's footer button at the sidebar's foot (owner, 2026-10-21).
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            ProfileButton(inSidebar: true)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 6)
+        }
+        #endif
         .toolbar {
             NewConversationItem(action: onNewConversation)
+            #if os(macOS)
             ToolbarSpacer(.fixed, placement: .primaryAction)
-            #if os(iOS)
-            ProfileBarItem(inSidebar: true)
-            #else
             ToolbarItem(placement: .primaryAction) { ProfileSettingsLink() }
                 .sharedBackgroundVisibility(.hidden)
             #endif
