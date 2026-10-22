@@ -49,11 +49,12 @@ const mine: Setup['mine'] = [
   { q: 'Walk me through NOLs', topic: 'Accounting', difficulty: 'medium' },
 ]
 const cases: Case[] = [
-  // A bare /questions is the Drills tab; an old list=yours link is All questions on the two
-  // frequencies Your list was (always and often asked).
-  { name: 'drills, bare', url: '/questions' },
-  { name: 'drills, a category', url: '/questions?list=drills&topic=valuation' },
-  { name: 'drills, another role', url: '/questions', setup: { role: ROLES[1] } },
+  // A bare /questions and an old list=drills link are All questions (the link's topic is kept); an
+  // old list=yours link is All questions on the two frequencies Your list was (always and often asked).
+  { name: 'all questions, bare', url: '/questions' },
+  { name: 'old drills link, a category', url: '/questions?list=drills&topic=valuation' },
+  { name: 'old drills link, bare', url: '/questions?list=drills' },
+  { name: 'all questions, bare, another role', url: '/questions', setup: { role: ROLES[1] } },
   { name: 'old your list link', url: '/questions?list=yours&topic=valuation' },
   { name: 'old your list link, bare', url: '/questions?list=yours' },
   {

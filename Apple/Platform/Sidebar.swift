@@ -394,7 +394,7 @@ extension Sidebar {
         case .mock: router.open(.mock(id: row.itemId))
         case .drill:
             // A drilled set reopens where it picks up: a sealed drill, as a link opens it.
-            if let catalog { router.openLink(DeepLinks.Location(row.to ?? DrillOrder.DRILLS_URL), in: catalog) }
+            if let catalog { router.openLink(DeepLinks.Location(row.to ?? DrillOrder.QUESTIONS_URL), in: catalog) }
         }
     }
 }

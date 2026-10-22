@@ -1,29 +1,20 @@
 import { writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { test, vi } from 'vitest'
-import { CHAPTERS, CURRICULA, ROLES, chaptersFor, type Chapter } from '@/data/curriculum'
+import { CHAPTERS, CURRICULA, ROLES, chaptersFor } from '@/data/curriculum'
 import {
-  DRILLS_URL,
   SET_TIERS,
   drillHistory,
   drillQuestions,
   drillSetQuestions,
   drillSetUrl,
-  extraQuestions,
-  orderedTopics,
-  rareTopics,
-  redoQuestions,
-  redoStartUrl,
   setName,
   setQuestions,
-  setStartUrl,
   tierStart,
-  topicWeight,
-  upNext,
 } from '@/data/drillOrder'
 import type { DrillRecord } from '@/data/progress'
 import { TOPIC_QUESTIONS } from '@/data/questions'
-import { drillSetParam, parseDrillSet, placeLabel, questionsUrl, type DrillSet, type QuestionView } from '@/lib/routes'
+import { PAGE_PATH, drillSetParam, parseDrillSet, placeLabel, questionsUrl, type DrillSet, type QuestionView } from '@/lib/routes'
 import { runFor, runKey, runSummary, startRun } from '@/lib/run'
 
 // Real outputs of the web's drillOrder.ts, run.ts and routes.ts (the drill sets, their addresses and
@@ -60,7 +51,6 @@ const starred = Object.fromEntries(all.filter((_, i) => i % 97 === 5).map((x) =>
 const FROMS = [undefined, '/home', '/home/path', '/questions?list=sets']
 
 const numbers = (xs: { number: string }[]) => xs.map((x) => x.number)
-const upNextOf = (role: never, topic: Chapter, drills: Record<string, DrillRecord>, from?: string) => upNext(role, topic, drills, from)
 
 test('drill order goldens', () => {
   const cases = ROLES.flatMap((role) =>
@@ -71,13 +61,8 @@ test('drill order goldens', () => {
           role,
           pattern,
           topic,
-          upNext: FROMS.map((from) => upNextOf(role as never, topic, drills, from)),
           sets: Object.fromEntries(SET_TIERS.map((t) => [t, numbers(sets[t])])),
           tierStart: Object.fromEntries(SET_TIERS.map((t) => [t, sets[t].length ? tierStart(sets[t], drills).number : null])),
-          setStart: Object.fromEntries(SET_TIERS.map((t) => [t, setStartUrl(role, topic, t, drills, '/home')])),
-          redo: numbers(redoQuestions(role, topic, drills)),
-          redoStart: redoStartUrl(role, topic, drills, '/home/path'),
-          weight: topicWeight(role, TOPIC_QUESTIONS[topic]),
         }
       }),
     ),
@@ -89,14 +74,7 @@ test('drill order goldens', () => {
       return {
         role,
         topic,
-        ordered: orderedTopics(role, topic).map((s) => ({
-          lesson: s.lesson.id,
-          row: s.row,
-          questions: numbers(s.questions),
-        })),
-        rare: rareTopics(role, topic).map((s) => ({ lesson: s.lesson.id, row: s.row })),
         drill: Object.fromEntries(lessons.map((l) => [l, numbers(drillQuestions(role, topic, l))])),
-        extra: Object.fromEntries(lessons.map((l) => [l, numbers(extraQuestions(role, topic, l))])),
       }
     }),
   )
@@ -105,13 +83,11 @@ test('drill order goldens', () => {
   const setCases = ROLES.flatMap((role) =>
     Object.entries(PATTERNS).flatMap(([pattern, drills]) => {
       const topic = chaptersFor(role).find((t) => setQuestions(role, t, 'usually').length)!
-      const lesson = orderedTopics(role, topic)[0].lesson.id
+      const lesson = CURRICULA[topic].flatMap((s) => s.lessons).find((l) => drillQuestions(role, topic, l.id).length)!.id
       const sets: DrillSet[] = [
         { kind: 'core', topic },
         { kind: 'depth', topic },
-        { kind: 'redo', topic },
         { kind: 'lesson', topic, lesson },
-        { kind: 'extra', topic, lesson },
         { kind: 'starred' },
         { kind: 'story' },
         { kind: 'stories' },
@@ -120,7 +96,7 @@ test('drill order goldens', () => {
         role,
         pattern,
         set: drillSetParam(set),
-        questions: numbers(drillSetQuestions(role, set, drills, starred)),
+        questions: numbers(drillSetQuestions(role, set, starred)),
       }))
     }),
   )
@@ -132,9 +108,7 @@ test('drill order goldens', () => {
   const urlSets: DrillSet[] = [
     { kind: 'core', topic: 'Accounting' },
     { kind: 'depth', topic: 'M&A' },
-    { kind: 'redo', topic: 'Financial Modeling / Excel Logic' },
     { kind: 'lesson', topic: 'LBO / Sponsors', lesson: 'lbo-1' },
-    { kind: 'extra', topic: 'Industry / Deal Judgment', lesson: 'ind-2' },
     { kind: 'starred' },
     { kind: 'story' },
     { kind: 'stories' },
@@ -209,7 +183,7 @@ test('drill order goldens', () => {
   const fresh = runFor(key, xs.slice(1), {}, xs[2].number, true)
   vi.useRealTimers()
   out('drill-order.json', {
-    DRILLS_URL,
+    QUESTIONS_URL: PAGE_PATH['question-bank'],
     patterns: PATTERNS,
     starred,
     cases,

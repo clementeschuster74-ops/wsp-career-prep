@@ -877,9 +877,9 @@ struct QuestionWalk {
 
     /// What a sealed drill shows and returns to (QuestionDetail.tsx `Sealed`).
     struct Sealed: Hashable, Sendable {
-        /// "Core Accounting", "Redo Shaky Valuation", "Starred Questions".
+        /// "Core Accounting", "Starred Questions".
         let name: String
-        /// Where Back and Finish return to, as `placeLabel` names it ("Drills", "Home").
+        /// Where Back and Finish return to, as `placeLabel` names it ("Home", "All questions").
         let back: String
         /// The app path they return to (validated, starts with "/").
         let from: String
@@ -896,7 +896,7 @@ struct QuestionWalk {
         guard let set = view.drillSet, let from = view.from else { return nil }
         let key = Run.key(set, from: from)
         if !fresh, let saved = Run.get(key), saved.numbers.contains(number) { return saved }
-        let xs = DrillOrder.drillSetQuestions(role, set, state.drills, starred: state.starred, mine: state.mine, in: catalog)
+        let xs = DrillOrder.drillSetQuestions(role, set, starred: state.starred, mine: state.mine, in: catalog)
         return Run.runFor(key, xs, state.drills, number: number, fresh: fresh)
     }
     /// The filters behind the walk, in the web's order; none for a set or My questions.
@@ -2928,8 +2928,8 @@ enum QuestionMoreAction: Hashable, Sendable {
 
 // MARK: - A sealed drill's run
 
-/// Keeps the run a sealed drill froze for this page, so answering a question (which can move it
-/// out of Redo Shaky, say) never rebuilds the set under the student. The web memoizes it on the
+/// Keeps the run a sealed drill froze for this page, so answering a question (which can change
+/// a question's score band) never rebuilds the set under the student. The web memoizes it on the
 /// address and the open question (QuestionBank.tsx:431-450); `fresh` (`drill=1`) applies to the
 /// first one only, as a step is a plain address without it.
 @MainActor final class RunCache {

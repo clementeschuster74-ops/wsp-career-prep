@@ -95,7 +95,7 @@ struct SidebarTests {
         // Newest first, named as the sets are, each opening the sealed drill at its start.
         #expect(rows.map(\.title) == ["Depth EV & Cap Structure", "Core Accounting"])
         #expect(rows.map(\.kind) == [.drill, .drill])
-        #expect(rows[1].to == DrillLink(set: .core(topic: "Accounting"), number: acc[0].number, from: DrillOrder.DRILLS_URL).url)
+        #expect(rows[1].to == DrillLink(set: .core(topic: "Accounting"), number: acc[0].number, from: DrillOrder.QUESTIONS_URL).url)
 
         let groups = Sidebar.groups(.history, chats: [], study: [], mocks: [], drills: rows)
         #expect(groups.map(\.label) == ["Drills", "Study sessions", "Mock interviews", "Chats"])
@@ -118,7 +118,7 @@ struct SidebarTests {
         let catalog = try await ContentStore.shared.content()
         let router = Router()
         let chats = ChatStore(fileURL: nil)
-        let link = DrillLink(set: .depth(topic: "Valuation"), number: "VAL-2", from: DrillOrder.DRILLS_URL)
+        let link = DrillLink(set: .depth(topic: "Valuation"), number: "VAL-2", from: DrillOrder.QUESTIONS_URL)
         let row = Row(kind: .drill, itemId: "drill depth:Valuation", title: "Depth Valuation", at: 1, to: link.url)
         Sidebar.open(row, router: router, bridge: CoachBridge(router: router, chats: chats), openLesson: { _ in }, catalog: catalog)
         #expect(router.page == .questions)
@@ -126,7 +126,7 @@ struct SidebarTests {
             Issue.record("no sealed drill")
             return
         }
-        #expect(number == "VAL-2" && list.drillSet == .depth(topic: "Valuation") && list.from == DrillOrder.DRILLS_URL)
+        #expect(number == "VAL-2" && list.drillSet == .depth(topic: "Valuation") && list.from == DrillOrder.QUESTIONS_URL)
     }
 
     @Test func pinnedFlyoutListsThePinnedChatsOrSaysThereAreNone() {

@@ -5,7 +5,7 @@ import Foundation
 /// SH-36, P-01, Q-04). The app itself navigates with `Route` (Navigation.swift); addresses are for
 /// links coming in (`Router.openLink`) and for the logic ports that build the web's URLs.
 ///
-///   /questions                  the Drills tab (also list=drills; a category opens with topic=)
+///   /questions                  All questions (old list=drills and list=yours links land here too)
 ///   /questions?topic=valuation  All questions (filters in the query, below)
 ///   /questions/ACC-12           one question (same query: the list it's stepping through)
 ///   /questions?list=sets        the student's study sets; list=set&set=<id> one set, in its order
@@ -159,7 +159,6 @@ enum Routes {
             params.get("tier").map { replacingFirst(replacingFirst($0, "must-know", with: "always"), "essential", with: "usually") },
             QuestionMeta.LIST_TIERS.map(\.id)
         )
-        view.drills = list == "drills" ? true : nil
         view.teasers = list == "teasers"
             ? TeasersView(game: GAME_IDS.first { $0 == params.get("game") }, day: params.get("day"), week: params.get("week"))
             : nil
@@ -205,14 +204,10 @@ enum Routes {
         if let set = view.set { return setsUrl(set, number: number) }
         let base = "\(WebPage.questionBank.path)\(number.map { "/\($0)" } ?? "")"
         if view.mine { return "\(base)?list=mine" }
-        // The tabs without a question: a bare /questions is Drills, so Drills says so only with a category.
-        if view.teasers != nil || view.drills == true {
-            var own: [(String, String)] = [("list", view.teasers != nil ? "teasers" : "drills")]
-            if view.drills == true, let slug = view.topic.flatMap(topicSlug), slug != "all" { own.append(("topic", slug)) }
-            if let t = view.teasers {
-                for (key, value) in [("game", t.game), ("day", t.day), ("week", t.week)] {
-                    if let value, !value.isEmpty { own.append((key, value)) }
-                }
+        if let t = view.teasers {
+            var own: [(String, String)] = [("list", "teasers")]
+            for (key, value) in [("game", t.game), ("day", t.day), ("week", t.week)] {
+                if let value, !value.isEmpty { own.append((key, value)) }
             }
             return "\(WebPage.questionBank.path)?\(encode(own))"
         }
