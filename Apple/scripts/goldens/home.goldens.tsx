@@ -43,7 +43,11 @@ async function capture(label: string, role: Role, name: string, load: () => void
 
   const h1 = screen.getByRole('heading', { level: 1 })
   const upNext = screen.getByRole('region', { name: 'Up next' })
-  const streak = screen.getByRole('region', { name: 'Practice streak' })
+  // The streak is the bar's flame; its details open in a dialog.
+  await act(async () => {
+    screen.getByRole('button', { name: /^Practice streak, / }).click()
+  })
+  const streak = screen.getByRole('dialog', { name: 'Practice streak' })
   const level = screen.getByRole('region', { name: 'Your level' })
   const ladder = within(level)
     .getAllByRole('listitem')
@@ -86,7 +90,7 @@ async function capture(label: string, role: Role, name: string, load: () => void
       count: text(streak.querySelector('p span:nth-of-type(1)')),
       best: text(streak.querySelector('h2 + span')),
       days: within(streak).getAllByRole('listitem').map((li) => li.getAttribute('aria-label')),
-      nudge: text(streak.querySelector(':scope > div:last-child > button')),
+      nudge: text(streak.querySelector(':scope > div > button')),
     },
     stats: [...screen.getByRole('region', { name: 'Statistics' }).querySelectorAll('button')].map(text),
     level: text(level.querySelector('p')),
