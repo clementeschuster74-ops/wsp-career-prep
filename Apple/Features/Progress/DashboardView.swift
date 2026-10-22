@@ -28,8 +28,8 @@ import SwiftUI
 extension EnvironmentValues {
     /// True inside the iPhone Home list: each `Panel` is then one of its `Section`s.
     @Entry var panelsInList = false
-    /// True on Home's bento grid: each `Panel` is then a tile (surface, hairline, 20 pt corners,
-    /// 16 pt padding) with a small muted title.
+    /// True on Home: each `Panel` is then a card (surface, hairline, 20 pt corners, 16 pt sides)
+    /// under a 44 pt heading in the web's ink.
     @Entry var bentoTiles = false
 }
 
@@ -39,6 +39,9 @@ extension EnvironmentValues {
 /// colours (Surface, a Card Border hairline, 12 pt corners).
 struct Panel<Action: View, Content: View>: View {
     let title: String
+    /// Rows that run to the card's bottom edge (their own height is the space), not text that
+    /// needs 16 pt under it. Only on Home's cards.
+    let rows: Bool
     let action: Action
     let content: Content
 
@@ -46,23 +49,23 @@ struct Panel<Action: View, Content: View>: View {
     @Environment(\.bentoTiles) private var bento
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(title: String, @ViewBuilder action: () -> Action, @ViewBuilder content: () -> Content) {
+    init(title: String, rows: Bool = false, @ViewBuilder action: () -> Action, @ViewBuilder content: () -> Content) {
         self.title = title
+        self.rows = rows
         self.action = action()
         self.content = content()
     }
 
     var body: some View {
         if bento {
-            VStack(alignment: .leading, spacing: 12) {
+            VStack(alignment: .leading, spacing: 0) {
                 heading
                 VStack(alignment: .leading, spacing: 0) { content }
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             }
-            .padding(16)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .background(Color.surface, in: .rect(cornerRadius: 20, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.cardBorder))
+            .padding(.horizontal, 16)
+            .padding(.bottom, rows ? 4 : 16)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .homeCardSurface()
             .accessibilityElement(children: .contain)
             .accessibilityLabel(title)
         } else if inList {
@@ -99,18 +102,20 @@ struct Panel<Action: View, Content: View>: View {
             : AnyLayout(HStackLayout(spacing: 12))
         return layout {
             Text(title)
-                .font(bento ? .inter(.semibold, size: 13, relativeTo: .footnote) : TextStyle.title.font)
-                .foregroundStyle(bento ? Color.muted : Color.inkStrong)
+                .font(bento ? .inter(.semibold, size: 15, relativeTo: .subheadline) : TextStyle.title.font)
+                .foregroundStyle(Color.inkStrong)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
-            // In a tile the 44 pt target overlaps the 12 pt gap rather than adding to it.
-            if bento { action.padding(.vertical, -14) } else { action }
+            action
         }
         .textCase(nil)
-        // In the Home list a header without a control is 28 pt; one with a control (See all,
-        // Edit goals) is its 44 pt target, since a list hit-tests a header only inside its bounds.
-        .frame(minHeight: bento ? nil : inList ? (Action.self == EmptyView.self ? 28 : 44) : 32)
+        // A large heading keeps 8 pt off the card's edge.
+        .padding(.vertical, bento && typeSize.isAccessibilitySize ? 8 : 0)
+        // A Home card's heading is its 44 pt action's height, so every card starts alike; in the
+        // Home list a header without a control is 28 pt, and a list hit-tests a header only inside
+        // its bounds.
+        .frame(minHeight: bento ? 44 : inList ? (Action.self == EmptyView.self ? 28 : 44) : 32)
     }
 }
 
@@ -120,8 +125,16 @@ extension EdgeInsets {
 }
 
 extension Panel where Action == EmptyView {
-    init(title: String, @ViewBuilder content: () -> Content) {
-        self.init(title: title, action: { EmptyView() }, content: content)
+    init(title: String, rows: Bool = false, @ViewBuilder content: () -> Content) {
+        self.init(title: title, rows: rows, action: { EmptyView() }, content: content)
+    }
+}
+
+extension View {
+    /// A Home card's face: Surface, a Card Border hairline, 20 pt continuous corners.
+    func homeCardSurface() -> some View {
+        background(Color.surface, in: .rect(cornerRadius: 20, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.cardBorder))
     }
 }
 
