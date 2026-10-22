@@ -395,12 +395,8 @@ Refined and restrained.
 - **Tabs** (Questions): Drills, All questions, My questions, Sets, Paper LBO, Brain Teasers:
   medium-weight text tabs on a hairline baseline; selected is Ink Strong over a 2px Prep Cyan
   underline that slides between tabs, unselected is Muted. Paper LBO and Brain Teasers fill the
-  page under the same title and tabs. Below 481px they read All, Mine, LBO and Teasers so the six
+  page under the same title and tabs. Below 481px they read All, Mine, LBO and Teasers so the five
   fit one line from 320px.
-- **Drills** (`src/components/questions/Drills.tsx`): a row per category, its Core and Depth status
-  with a thin bar, one action per set (Start, Continue or Review; the one the student should do
-  next is primary) and Redo Shaky only when something is Shaky; Study by topic opens one category
-  at a time, each topic with its concepts-understood meter, Study and one overflow menu.
 - **Empty lists** (no sets, no questions of your own, an empty set): `EmptyList`, a centred 15px
   semibold heading, one Card Body line on how to fill it, and its one primary action.
 - **Dialogs** (a note, Confirm, Report a problem, a set, your own question): `DialogCard` in

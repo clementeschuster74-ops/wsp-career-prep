@@ -15,7 +15,7 @@ import {
 } from '@/data/questionMeta'
 
 // Every screen's address. Pages:
-//   /questions                  the Drills tab (also list=drills; a category opens with topic=)
+//   /questions                  All questions (old list=drills and list=yours links land here too)
 //   /questions?topic=valuation  All questions (filters in the query, below)
 //   /questions/ACC-12           one question (same query: the list it's stepping through)
 //   /questions?list=sets        the student's study sets; list=set&set=<id> one set, in its order
@@ -94,15 +94,12 @@ export const topicSlug = (t: Chapter | 'all') => (t === 'all' ? 'all' : TOPIC_SL
 export const topicFromSlug = (slug: string | null): Chapter | 'all' | null =>
   slug === 'all' ? 'all' : (slug && SLUG_TOPIC[slug]) || null
 
-// What the Question Bank list is showing. A bare /questions opens on the Drills tab. On All
-// questions `topic` is the topic shown (null when the URL doesn't say, so a question link without
+// What the Question Bank list is showing. A bare /questions opens on All questions: there `topic` is the topic shown (null when the URL doesn't say, so a question link without
 // one can default to the question's own topic).
 export type QuestionView = {
   // The role's list (always and often asked) is All questions on those two frequencies. Old
   // list=yours links read as that; this only lets a caller ask for it by name.
   yours: boolean
-  // The Drills tab (list=drills), with `topic` the category opened.
-  drills?: boolean
   // The Brain Teasers tab (list=teasers) and where it is.
   teasers?: TeasersView | null
   // My questions (list=mine): the student's own, with no topic or filters.
@@ -124,7 +121,7 @@ export type QuestionView = {
   page: number
   // The Sets tab: '' for the list of sets, else the set shown (or stepped through, in its order).
   set?: string | null
-  // A sealed drill: a named set (Core, Depth, Redo Shaky, Starred...) the question page is limited
+  // A sealed drill: a named set (Core, Depth, Starred...) the question page is limited
   // to, in its frozen order (see lib/run). Apart from `set`, which is the student's own study sets.
   drillSet?: DrillSet | null
   // Where the drill was opened (a path): Back and Finish return there. Setting it seals the drill.
@@ -135,16 +132,16 @@ export type QuestionView = {
 
 // The named sets a drill can walk, in the URL as `set=<kind>[:<topic slug>[:<lesson id>]]`:
 //   core:accounting    a category's always-asked questions    depth:ma   its often-asked ones
-//   redo:valuation     its Shaky questions in the prep        starred    every starred question
-//   lesson:lbo:lbo-1   one topic's (study session's) prep questions     extra:lbo:lbo-1  its rarely asked
+//   starred            every starred question
+//   lesson:lbo:lbo-1   one topic's (study session's) prep questions
 //   story, stories     Home's Your Story and Behavioral Stories
 export type DrillSet =
-  | { kind: 'core' | 'depth' | 'redo'; topic: Chapter }
-  | { kind: 'lesson' | 'extra'; topic: Chapter; lesson: string }
+  | { kind: 'core' | 'depth'; topic: Chapter }
+  | { kind: 'lesson'; topic: Chapter; lesson: string }
   | { kind: 'starred' | 'story' | 'stories' }
 
 const YOURS: ListTier[] = ['always', 'usually']
-const SET_KINDS = ['core', 'depth', 'redo', 'lesson', 'extra', 'starred', 'story', 'stories']
+const SET_KINDS = ['core', 'depth', 'lesson', 'starred', 'story', 'stories']
 
 export function drillSetParam(s: DrillSet) {
   return 'topic' in s
@@ -158,8 +155,8 @@ export function parseDrillSet(raw: string | null): DrillSet | null {
   if (kind === 'starred' || kind === 'story' || kind === 'stories') return slug ? null : { kind }
   const topic = topicFromSlug(slug)
   if (!topic || topic === 'all') return null
-  if (kind === 'lesson' || kind === 'extra') return lesson ? { kind, topic, lesson } : null
-  return lesson ? null : { kind: kind as 'core' | 'depth' | 'redo', topic }
+  if (kind === 'lesson') return lesson ? { kind, topic, lesson } : null
+  return lesson ? null : { kind: kind as 'core' | 'depth', topic }
 }
 
 // A path inside the app, nothing a link could use to leave it. Tabs and line breaks are out too:
@@ -185,7 +182,6 @@ export function readQuestionView(params: URLSearchParams): QuestionView {
   )
   return {
     yours: false,
-    drills: list === 'drills',
     teasers:
       list === 'teasers'
         ? {
@@ -231,12 +227,9 @@ export const setsUrl = (set: string, number?: string) =>
 export function questionsUrl(view: QuestionView, number?: string, drill = false) {
   if (view.set != null) return setsUrl(view.set, number)
   if (view.mine) return `${PAGE_PATH['question-bank']}${number ? `/${number}` : ''}?list=mine`
-  // The tabs without a question: a bare /questions is Drills, so Drills says so only with a category.
-  const tab = view.teasers ? 'teasers' : view.drills ? 'drills' : null
-  if (tab) {
+  if (view.teasers) {
     const t = view.teasers
-    const own = new URLSearchParams({ list: tab })
-    if (view.drills && view.topic && view.topic !== 'all') own.set('topic', topicSlug(view.topic))
+    const own = new URLSearchParams({ list: 'teasers' })
     for (const k of ['game', 'day', 'week'] as const) if (t?.[k]) own.set(k, t[k])
     return `${PAGE_PATH['question-bank']}?${own}`
   }
@@ -272,9 +265,8 @@ export function placeLabel(path: string | null | undefined) {
     return pathname.length > PAGE_PATH.coaching.length + 1 ? 'Study session' : 'Study sessions'
   if (page === 'mock-interviews') return 'Mock interviews'
   if (page !== 'question-bank') return 'Questions'
-  // Questions opens on Drills; an old Your list link is All questions now
+  // Old Drills and Your list links are All questions now
   const list = new URLSearchParams(query).get('list')
-  if (list === 'drills' || (!list && !query)) return 'Drills'
   const named: Record<string, string> = {
     mine: 'My questions',
     sets: 'Sets',

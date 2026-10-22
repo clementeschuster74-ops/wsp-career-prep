@@ -863,7 +863,7 @@ function unfinished(role: Role, progress: Progress) {
     }
   }
   const recent = items.sort((a, b) => b.at - a.at).slice(0, 3)
-  const starred = drillSetQuestions(role, { kind: 'starred' }, drills, progress.starred)
+  const starred = drillSetQuestions(role, { kind: 'starred' }, progress.starred)
   return recent.length || starred.length ? { recent, starred } : null
 }
 

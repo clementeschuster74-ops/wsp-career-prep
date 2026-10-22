@@ -61,13 +61,13 @@ flow and the design system.
   (`src/components/questions/QuestionBank.tsx`). A question page reveals the ideal answer and key
   points, holds the student's Mastered, Weak and Star tags, and opens a drill beside it.
   - Sealed drills have their data: `?set=<kind>[:<topic>[:<lesson>]]&from=<path>` in
-    `src/lib/routes.ts` (core, depth, redo, lesson, extra, starred, story, stories), the sets in
-    `src/data/drillOrder.ts` (Core = always asked, Depth = often asked, Redo Shaky) and a frozen
+    `src/lib/routes.ts` (core, depth, lesson, starred, story, stories), the sets in
+    `src/data/drillOrder.ts` (Core = always asked, Depth = often asked) and a frozen
     order per browser tab in `sessionStorage` (`src/lib/run.ts`), so answering never reshuffles the
-    set. The Drills tab (`/questions?list=drills`, the landing; `src/components/questions/Drills.tsx`)
-    opens each set where it picks up; a sealed drill's page keeps to its set, labels Back from
-    `placeLabel` and ends with a Finish summary (`runSummary`). Old `list=yours` links open All
-    questions on the always- and often-asked tiers.
+    set. Home, a study session and Starred open a set where it picks up; a sealed drill's page keeps
+    to its set, labels Back from `placeLabel` and ends with a Finish summary (`runSummary`). A bare
+    `/questions` and old `list=drills` links open All questions; old `list=yours` links open it on
+    the always- and often-asked tiers.
   - Brain Teasers (`/questions?list=teasers`, lazy; `src/components/games/`): Group It and Order
     Up, a week of days and an archive, results in `progress.games`.
   - The question page's card keeps one fixed frame (`--question-card-h`); the last result is a chip
