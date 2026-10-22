@@ -136,7 +136,7 @@ struct QuestionDetailTests {
     }
 
     /// The Finish dialog's numbers (runSummary): drilled since the run started, came up a band, and
-    /// at Nailed It now. The first of a Redo Shaky run, drilled again, stays in its run.
+    /// at Nailed It now. The first of a run, drilled again, stays in its run.
     @MainActor @Test func finishSumsUpTheRun() async throws {
         let catalog = try await ContentStore.shared.content()
         let role = Curriculum.ROLES[0]
@@ -148,26 +148,26 @@ struct QuestionDetailTests {
         }
         drill(a, .needsWork, [.missed, .partial, .missed])
         drill(b, .needsWork, [.missed, .partial, .missed])
-        let set = DrillSet.redo(topic: "Accounting")
+        let set = DrillSet.core(topic: "Accounting")
         let from = "/home"
         // The run starts after those drills (times are milliseconds).
         try await Task.sleep(for: .milliseconds(20))
         Run.clear(Run.key(set, from: from))
-        let view = Routes.readQuestionView(DeepLinks.Location(DrillOrder.redoUrl("Accounting", a.number, from: from)))
+        let view = Routes.readQuestionView(DeepLinks.Location(DrillLink(set: set, number: a.number, from: from).url))
         let run = try #require(QuestionWalk.sealedRun(view, number: a.number, fresh: true, role: role, state: store.state, catalog: catalog))
-        #expect(run.numbers == [a.number, b.number])
-        // Drilling the first again, to Nailed It, takes it out of Redo Shaky but not out of the run.
+        #expect(run.numbers == core.map(\.number))
+        // Drilling the first again, to Nailed It, keeps the run as it started.
         try await Task.sleep(for: .milliseconds(20))
         drill(a, .ready, Array(repeating: .hit, count: 4))
         let again = try #require(QuestionWalk.sealedRun(view, number: b.number, fresh: false, role: role, state: store.state, catalog: catalog))
-        #expect(again.numbers == [a.number, b.number])
+        #expect(again.numbers == run.numbers)
         let summary = Run.summary(again, store.state.drills, in: catalog)
-        #expect(summary == Run.Summary(total: 2, drilled: 1, up: 1, nailed: 1))
+        #expect(summary == Run.Summary(total: core.count, drilled: 1, up: 1, nailed: 1))
         let sheet = FinishSheet(
-            sealed: QuestionWalk.Sealed(name: "Redo Shaky Accounting", back: "Home", from: from, set: set, run: again),
+            sealed: QuestionWalk.Sealed(name: "Core Accounting", back: "Home", from: from, set: set, run: again),
             summary: summary, onFinish: {})
         #expect(sheet.rows.map(\.label) == ["Drilled", "Came up a band", "Nailed It"])
-        #expect(sheet.rows.map(\.value) == ["1 of 2", "1", "1"])
+        #expect(sheet.rows.map(\.value) == ["1 of \(core.count)", "1", "1"])
         Run.clear(Run.key(set, from: from))
         #expect(Run.get(Run.key(set, from: from)) == nil)
     }

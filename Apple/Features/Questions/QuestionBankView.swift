@@ -1,24 +1,25 @@
 import SwiftUI
 
 // src/components/questions/QuestionBank.tsx: the Questions destination's root (the shell owns the
-// NavigationStack and its `.navigationDestination`). The view tabs in the web's order (Drills, All
-// questions, My questions, Sets, Paper LBO, Brain Teasers), then the tab's content: Drills
-// (DrillsView, where a bare /questions opens); All questions with its topic row, search, the
-// Mastered, Weak and Starred toggles, the Filters menu and its chips, and the questions as one
-// continuous list with their count at the top (no pages or page size, Q-29), the questions outside
-// the role hidden behind "Show Them"; My questions with Add question; Sets (StudySetsView, each set
-// pushed as StudySetScreen); Paper LBO (PaperLboView); Brain Teasers (TeasersTab). Everything the
+// NavigationStack and its `.navigationDestination`). The view tabs in the web's order (All
+// questions, My questions, Sets, Paper LBO, Brain Teasers), then the tab's content: All questions
+// (where a bare /questions opens) with its topic row, search, the Mastered, Weak and Starred
+// toggles, the Filters menu and its chips, and the questions as one continuous list with their
+// count at the top (no pages or page size, Q-29), the questions outside the role hidden behind
+// "Show Them"; My questions with Add question; Sets (StudySetsView, each set pushed as
+// StudySetScreen); Paper LBO (PaperLboView); Brain Teasers (TeasersTab). Everything the
 // list shows lives in `router.questionView`, as the web keeps it in the URL: a filter, search, sort
 // or topic change replaces it (no push) and takes the list back to its top (Q-95). Opening a
 // question (a row's Open) pushes `.question(number:list:)` with the list it steps through
 // (QuestionRow does the push); coming back finds the list where it was, even if this root was
 // re-created meanwhile (Q-28: the top row is kept per window in SceneStorage as the list scrolls).
+// The Drills tab (and Redo Shaky, extra practice) is removed, as on the web (owner, 2026-10-22).
 // A sealed drill (a question with `set` and `from`) is the question page alone (QuestionDetailView).
 // The rules are `enum QuestionBank` below, pinned to the web's rendered page by QuestionBankTests
 // (Apple/scripts/goldens/question-bank.goldens.tsx).
 //
 // Built from SwiftUI's own controls, styled to the web: the view tabs are a segmented Picker (short
-// names on phones so the six fit at 320 pt, a menu Picker where they still don't: accessibility
+// names on phones so the five fit at 320 pt, a menu Picker where they still don't: accessibility
 // sizes), the study states are button-style Toggles tinted in their colours when on, the empty
 // states are ContentUnavailableView with the web's copy, and the list is a plain List. Layout,
 // order, copy and colours stay the web's.
@@ -65,12 +66,11 @@ import SwiftUI
 enum QuestionBank {
     /// The view tabs, in the web's order (QuestionBank.tsx:617-642).
     enum ViewTab: String, CaseIterable, Identifiable, Sendable {
-        case drills, all, mine, sets, lbo, teasers
+        case all, mine, sets, lbo, teasers
         var id: String { rawValue }
 
         var label: String {
             switch self {
-            case .drills: "Drills"
             case .all: "All questions"
             case .mine: QuestionBank.MINE
             case .sets: "Sets"
@@ -86,7 +86,7 @@ enum QuestionBank {
             case .mine: "Mine"
             case .lbo: "LBO"
             case .teasers: "Teasers"
-            case .drills, .sets: nil
+            case .sets: nil
             }
         }
     }
@@ -100,21 +100,13 @@ enum QuestionBank {
     static let topID = "question-bank-top"
 
     /// Which tab a QuestionView shows (QuestionBank.tsx:100-125): a bare view, which is a bare
-    /// /questions, is Drills; a question opened from Drills or Teasers belongs to All questions.
+    /// /questions, is All questions; so is a question opened from Teasers.
     static func tab(of view: QuestionView) -> ViewTab {
         if view.paperLbo == true { return .lbo }
         if view.teasers != nil { return .teasers }
         if view.set != nil { return .sets }
         if view.mine { return .mine }
-        if view.drills == true || bare(view) { return .drills }
         return .all
-    }
-
-    /// Nothing in the address: the web's `[...params.keys()].length === 0`.
-    static func bare(_ view: QuestionView) -> Bool {
-        view.topic == nil && view.tiers.isEmpty && view.q.isEmpty && view.difficulties.isEmpty
-            && view.scores.isEmpty && view.tags.isEmpty && !view.starred && (view.concept ?? "").isEmpty
-            && view.sort == .number && view.outside != true && view.drillSet == nil && view.from == nil
     }
 
     /// Which tab a QuestionView shows and the topic All questions is on: `chapter` is also the topic
@@ -248,7 +240,7 @@ enum QuestionBank {
             }
         case .mine:
             out.questions = own
-        case .drills, .sets, .lbo, .teasers:
+        case .sets, .lbo, .teasers:
             break
         }
         return out
@@ -416,30 +408,23 @@ enum QuestionBank {
     }
 
     /// Whether pressing a view tab does anything: not on the selected tab, except where the tab
-    /// goes back to its start: Sets inside a set, Drills with a category open, Brain Teasers in a
-    /// game or an earlier week.
+    /// goes back to its start: Sets inside a set, Brain Teasers in a game or an earlier week.
     static func tabActs(_ tab: ViewTab, selected: ViewTab, _ view: QuestionView) -> Bool {
         guard tab == selected else { return true }
         switch tab {
         case .sets: return !(view.set ?? "").isEmpty
-        case .drills: return view.topic != nil
         case .teasers: return view.teasers != TeasersView()
         default: return false
         }
     }
 
-    /// Where a view tab goes (QuestionBank.tsx:617-642): Drills at its start; All questions keeps
+    /// Where a view tab goes (QuestionBank.tsx:617-642): All questions keeps
     /// the search, filters and sort on the current topic (fresh from Paper LBO, as from the web's
     /// /paper-lbo); My questions; the list of sets; Paper LBO; Brain Teasers at this week.
     static func tabView(_ tab: ViewTab, _ view: QuestionView, _ scope: Scope) -> QuestionView {
         switch tab {
-        case .drills:
-            var next = QuestionView()
-            next.drills = true
-            return next
         case .all:
             var next = view
-            next.drills = nil
             next.teasers = nil
             next.mine = false
             next.topic = scope.chapter
@@ -486,9 +471,7 @@ enum QuestionBank {
         switch set {
         case .core(let topic): DrillOrder.setName(topic, .always, in: catalog)
         case .depth(let topic): DrillOrder.setName(topic, .usually, in: catalog)
-        case .redo(let topic): "Redo Shaky \(Curriculum.short(topic, in: catalog))"
         case .lesson(let topic, let lesson): Sessions.findLesson(lesson, in: catalog)?.lesson.title ?? topic
-        case .extra(let topic, let lesson): "Extra Practice: \(Sessions.findLesson(lesson, in: catalog)?.lesson.title ?? topic)"
         case .starred: "Starred Questions"
         case .story: "Your Story"
         case .stories: "Behavioral Stories"
@@ -513,15 +496,6 @@ enum QuestionBank {
 // MARK: - The page
 
 struct QuestionBankView: View {
-    /// Opens a study session from the Drills tab; the shell's fresh start when it gives one,
-    /// otherwise the session's route.
-    let onOpenLesson: ((String) -> Void)?
-
-    /// Explicit, because the private state below would make the memberwise init private.
-    init(onOpenLesson: ((String) -> Void)? = nil) {
-        self.onOpenLesson = onOpenLesson
-    }
-
     @Environment(Router.self) private var router
     @Environment(ProgressStore.self) private var progress
     @Environment(RoleStore.self) private var roleStore
@@ -560,8 +534,6 @@ struct QuestionBankView: View {
                 lboPage
             case .sets:
                 StudySetsView { header(.sets, inList: true) }
-            case .drills:
-                DrillsView(onOpenLesson: onOpenLesson) { header(.drills) }
             case .teasers:
                 TeasersTab { header(.teasers) }
             case .all, .mine:
@@ -789,7 +761,7 @@ struct QuestionBankView: View {
     /// Starred questions as a sealed drill, returning to this list (QuestionBank.tsx:373-383, 810-816).
     @ViewBuilder private func drillStarred(_ lists: QuestionBank.Lists) -> some View {
         let set = view.starred
-            ? DrillOrder.drillSetQuestions(role, .starred, progress.state.drills, starred: progress.state.starred, mine: progress.state.mine, in: content)
+            ? DrillOrder.drillSetQuestions(role, .starred, starred: progress.state.starred, mine: progress.state.mine, in: content)
             : []
         if let first = set.first {
             let from = Routes.questionsUrl(QuestionBank.updated(view, lists.scope) { _ in })

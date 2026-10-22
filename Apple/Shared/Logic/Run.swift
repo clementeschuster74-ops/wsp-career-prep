@@ -2,7 +2,7 @@ import Foundation
 import Synchronization
 
 /// A sealed drill's run (src/lib/run.ts): its set as it was when it started, so answering a
-/// question (which can move it out of Redo Shaky, say) never reshuffles the set under the student.
+/// question (which can change a question's score band) never reshuffles the set under the student.
 /// The web keeps it per browser tab, in sessionStorage, under the drill's address without the
 /// question; here it is kept in memory for the app session (the web's per-tab lifetime), under the
 /// same key: `run:/questions?set=core%3Aaccounting&from=%2Fhome`.
