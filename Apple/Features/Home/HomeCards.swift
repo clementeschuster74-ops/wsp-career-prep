@@ -1,11 +1,11 @@
 import SwiftUI
 
-// Home's cards (src/components/home/Home.tsx), each a web section in the web's words: Up next, the
-// practice streak, the four counts, your level, the path strip, Jump back in, Weak spots and Mock
-// interviews. HomeView lays them out (the web's "Z" on iPad and Mac, one list on iPhone); Your path
-// reuses Up next. The panels are DashboardView's `Panel`, so the same card reads as a list section
-// on iPhone and as a card on iPad and Mac. Nothing here decides a rule: HomeRules does, pinned to
-// the web's rendered page by HomeViewTests.
+// Home's cards (src/components/home/Home.tsx), each in the web's words: Up next, the practice
+// streak, Statistics (the four counts and the Achievements row), Your level with Your path (one
+// card, the five stages in a row), Jump back in, Weak spots and Mock interviews. HomeView lays them
+// out (one column on iPhone, two on iPad and Mac); Your path reuses Up next. The lists are
+// DashboardView's `Panel` over compact `HomeRow`s. Nothing here decides a rule: HomeRules does,
+// pinned to the web's rendered page by HomeViewTests.
 //
 // Native touches: whole-card buttons with one accessibility name, system sheets and popovers,
 // system meters, Dynamic Type that stacks the layouts, one polite announcement for the streak line.
@@ -44,45 +44,63 @@ struct DuotoneIcon: View {
     }
 }
 
-/// The text of a row that opens something: a title over its meta, then the arrow. A real 44 pt
-/// target; the row is the button.
-struct HomeRow<Meta: View>: View {
+/// A row of a Home card that opens something: a title over its meta, what sits at the end (a
+/// result, an action's name), then the chevron. At least 52 pt tall; the row is the button. At
+/// accessibility sizes the end goes under the text.
+struct HomeRow<Meta: View, Trailing: View>: View {
     let title: String
     let meta: Meta
+    let trailing: Trailing
     let action: () -> Void
 
-    init(title: String, action: @escaping () -> Void, @ViewBuilder meta: () -> Meta) {
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    init(title: String, action: @escaping () -> Void, @ViewBuilder meta: () -> Meta, @ViewBuilder trailing: () -> Trailing) {
         self.title = title
         self.action = action
         self.meta = meta()
+        self.trailing = trailing()
     }
 
     var body: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 8))
         Button(action: action) {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
+            layout {
+                VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: title)
-                        .font(.inter(.medium, size: 13.5, relativeTo: .subheadline))
+                        .font(.inter(.regular, size: 15, relativeTo: .subheadline))
                         .foregroundStyle(.inkStrong)
                     meta
-                        .font(.inter(.regular, size: 12, relativeTo: .caption))
-                        .foregroundStyle(.cardBody)
+                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                        .foregroundStyle(.muted)
                 }
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
-                Image(icon: "lucide.arrow-right")
-                    .font(.system(size: 14, weight: .regular))
-                    .foregroundStyle(.iconMuted)
-                    .accessibilityHidden(true)
+                HStack(spacing: 6) {
+                    trailing
+                    Image(icon: "lucide.chevron-right")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(.iconFaint)
+                        .accessibilityHidden(true)
+                }
             }
-            .frame(minHeight: 44)
+            .padding(.vertical, 8)
+            .frame(minHeight: 52)
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
         #if os(iOS)
         .hoverEffect(.highlight)
         #endif
+    }
+}
+
+extension HomeRow where Trailing == EmptyView {
+    init(title: String, action: @escaping () -> Void, @ViewBuilder meta: () -> Meta) {
+        self.init(title: title, action: action, meta: meta, trailing: { EmptyView() })
     }
 }
 
@@ -115,6 +133,7 @@ struct UpNextCard: View {
     @Environment(Router.self) private var router
     @Environment(\.content) private var catalog
     @Environment(\.panelsInList) private var inList
+    @Environment(\.isRegularWidth) private var isRegularWidth
 
     private struct Asked: Equatable {
         let body: String
@@ -149,7 +168,7 @@ struct UpNextCard: View {
                 .listRowBackground(Color.brandSoft)
             } else {
                 button(step, reason: chosen?.reason, kicker: HomeRules.kicker(step: chosen?.step, stage: stage))
-                    .padding(20)
+                    .padding(isRegularWidth ? 20 : 16)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .background(Color.brandSoft, in: .rect(cornerRadius: 20, style: .continuous))
                     .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.brand.opacity(0.4)))
@@ -188,7 +207,7 @@ struct UpNextCard: View {
                         .foregroundStyle(.cardBody)
                         .padding(.top, 12)
                 }
-                Spacer(minLength: 20)
+                Spacer(minLength: 12)
                 // The web's pill, drawn here because the whole card is the one button.
                 HStack(spacing: 8) {
                     Text(verbatim: step.action.label)
@@ -372,92 +391,290 @@ struct StreakBarItem: View {
     }
 }
 
-// MARK: - The four counts
+// MARK: - Statistics
 
-/// One of the four numbers on quality and habit, not volume, as a small tile: the number over its
-/// label; it opens what it counts where a page shows it (Home.tsx:838-895).
-struct StatTile: View {
-    let value: Int
-    let label: String
-    let to: String
+/// The four counts on quality and habit, not volume, in one card (Home.tsx:838-895), then the
+/// Achievements row. Each count opens what it counts; the row opens the achievements. The counts
+/// sit `across` in a row (4 on iPhone, 2 beside the main column on iPad and Mac) while whole words
+/// fit at the text size, then 2 by 2, and one per row at accessibility sizes.
+struct StatisticsCard: View {
+    let counts: HomeRules.Counts
+    let badges: [Badges.Status]
+    let across: Int
 
     @Environment(Router.self) private var router
     @Environment(\.content) private var catalog
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// The width a count needs for "Questions" and its padding.
+    @ScaledMetric(relativeTo: .caption) private var cell: CGFloat = 76
+    @State private var width: CGFloat = .infinity
 
     var body: some View {
-        Button {
-            router.openAddress(to, in: catalog)
-        } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack(alignment: .top) {
-                    Text(HomeRules.count(value))
-                        .font(.inter(.bold, size: 26, relativeTo: .title))
-                        .monospacedDigit()
-                        .foregroundStyle(.inkStrong)
-                    Spacer(minLength: 4)
-                    Image(icon: "lucide.arrow-right")
-                        .font(.system(size: 14))
-                        .foregroundStyle(.iconMuted)
-                        .padding(.top, 8)
-                        .accessibilityHidden(true)
+        let stats = HomeRules.statList(counts)
+        let columns = typeSize.isAccessibilitySize ? 1 : width / CGFloat(across) >= cell ? across : max(1, across / 2)
+        let rows = stride(from: 0, to: stats.count, by: columns).map { Array(stats[$0..<min($0 + columns, stats.count)]) }
+        VStack(spacing: 0) {
+            ForEach(rows.indices, id: \.self) { r in
+                if r > 0 { hairline }
+                HStack(spacing: 0) {
+                    ForEach(rows[r], id: \.label) { stat in
+                        if stat.label != rows[r].first?.label { Rectangle().fill(Color.cardBorder).frame(width: 1) }
+                        count(stat)
+                    }
                 }
-                Text(label)
-                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                    .foregroundStyle(.cardBody)
+            }
+            hairline
+            achievements
+        }
+        .homeCardSurface()
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Statistics")
+    }
+
+    private var hairline: some View {
+        Rectangle().fill(Color.cardBorder).frame(height: 1)
+    }
+
+    private func count(_ stat: (value: Int, label: String, to: String)) -> some View {
+        Button {
+            router.openAddress(stat.to, in: catalog)
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(HomeRules.count(stat.value))
+                    .font(.inter(.bold, size: 22, relativeTo: .title2))
+                    .monospacedDigit()
+                    .foregroundStyle(.inkStrong)
+                Text(stat.label)
+                    .font(.inter(.regular, size: 12, relativeTo: .caption))
+                    .foregroundStyle(.muted)
                     .multilineTextAlignment(.leading)
             }
             .fixedSize(horizontal: false, vertical: true)
-            .padding(16)
-            .frame(maxWidth: .infinity, minHeight: 44, maxHeight: .infinity, alignment: .topLeading)
-            .background(Color.surface, in: .rect(cornerRadius: 20, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.cardBorder))
-            .contentShape(.rect(cornerRadius: 20))
+            .padding(.top, 14)
+            .padding(.bottom, 12)
+            .padding(.leading, 14)
+            .padding(.trailing, 6)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .contentShape(.rect)
         }
         .buttonStyle(.plain)
         #if os(iOS)
         .hoverEffect(.highlight)
         #endif
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(label)
-        .accessibilityValue(HomeRules.count(value))
+        .accessibilityLabel(stat.label)
+        .accessibilityValue(HomeRules.count(stat.value))
         .accessibilityAddTraits(.isButton)
+    }
+
+    private var achievements: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            : AnyLayout(HStackLayout(spacing: 8))
+        return Button {
+            router.open(.achievements)
+        } label: {
+            layout {
+                Text("Achievements")
+                    .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
+                    .foregroundStyle(.inkStrong)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 6) {
+                    Text("\(badges.filter(\.earned).count) of \(badges.count) earned")
+                        .font(.inter(.regular, size: 14, relativeTo: .subheadline))
+                        .monospacedDigit()
+                        .foregroundStyle(.muted)
+                    Image(icon: "lucide.chevron-right")
+                        .font(.system(size: 14, weight: .medium))
+                        .foregroundStyle(.iconFaint)
+                        .accessibilityHidden(true)
+                }
+                // The count keeps its line; the title gives way first.
+                .layoutPriority(1)
+            }
+            .multilineTextAlignment(.leading)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .frame(minHeight: 48)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
     }
 }
 
-// MARK: - Your level
+// MARK: - Your level and your path
 
-/// Where the student stands for the role: the level on its ladder, the path's stages done and what
-/// is left to the goal. How it is worked out is behind the info button (Home.tsx:611-645).
-struct LevelCard: View {
+/// Where the student stands for the role (Home.tsx:611-645) and the way on (Home.tsx:226-300), one
+/// card: the level on its ladder and what is left to the goal, with how it is worked out behind
+/// the info button; then Your path, one row that opens it whole, over the five stages in a row,
+/// the one the student is on marked. A stage opens Your path on it. Where five columns can't hold
+/// whole words, and at accessibility sizes, the stages are a list.
+struct LevelPathCard: View {
     let report: Readiness.Report
     let path: [ReadyPath.Stage]
+    let here: ReadyPath.Stage?
 
-    @Environment(\.panelsInList) private var inList
+    @Environment(Router.self) private var router
+    @Environment(\.dynamicTypeSize) private var typeSize
+    /// The card's width that holds "Technicals" in a fifth of it.
+    @ScaledMetric(relativeTo: .caption) private var fiveColumns: CGFloat = 340
+    @State private var width: CGFloat = .infinity
 
     var body: some View {
         let technical = report.technical
-        Panel(title: "Your level", action: { HowItWorks(role: report.role) }, content: {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: HomeRules.levelTitle(report))
-                    .font(.inter(.semibold, size: 22, relativeTo: .title2))
+        VStack(alignment: .leading, spacing: 0) {
+            HStack(spacing: 12) {
+                Text("Your level")
+                    .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
                     .foregroundStyle(.inkStrong)
-                Ladder(index: technical.levelIndex, progress: technical.progress)
-                    .padding(.top, 12)
-                Text(HomeRules.stagesDone(path))
-                    .font(.inter(.regular, size: 12, relativeTo: .caption))
-                    .monospacedDigit()
-                    .foregroundStyle(.muted)
-                    .padding(.top, 12)
-                // The goal is the top level; the others are milestones on the way.
-                Text("\(Text("Goal: \(HomeRules.goal).").font(.inter(.medium, size: 12.5, relativeTo: .caption)).foregroundStyle(.inkStrong)) \(Text(verbatim: Readiness.goalText(technical)))")
-                    .font(.inter(.regular, size: 12.5, relativeTo: .caption))
-                    .foregroundStyle(.cardBody)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, 4)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
+                // The glyph sits on the card's 16 pt margin, its 44 pt target running past it.
+                HowItWorks(role: report.role)
+                    .padding(.trailing, -14)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .listRowInsets(inList ? .homeCard : nil)
-        })
+            .padding(.vertical, typeSize.isAccessibilitySize ? 8 : 0)
+            .frame(minHeight: 44)
+            Text(verbatim: HomeRules.levelTitle(report))
+                .font(.inter(.semibold, size: 22, relativeTo: .title2))
+                .foregroundStyle(.inkStrong)
+            Ladder(index: technical.levelIndex, progress: technical.progress)
+                .padding(.top, 10)
+            // The goal is the top level; the others are milestones on the way.
+            Text("\(Text("Goal: \(HomeRules.goal).").font(.inter(.medium, size: 12.5, relativeTo: .caption)).foregroundStyle(.inkStrong)) \(Text(verbatim: Readiness.goalText(technical)))")
+                .font(.inter(.regular, size: 12.5, relativeTo: .caption))
+                .foregroundStyle(.cardBody)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 10)
+            Rectangle().fill(Color.cardBorder).frame(height: 1)
+                .padding(.top, 14)
+            pathRow
+            stages
+                .padding(.top, 8)
+        }
+        .padding(.horizontal, 16)
+        .padding(.bottom, 16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .homeCardSurface()
+        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Your level and path")
+    }
+
+    private var pathRow: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            : AnyLayout(HStackLayout(spacing: 8))
+        return Button {
+            router.open(.yourPath())
+        } label: {
+            layout {
+                Text("Your path")
+                    .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
+                    .foregroundStyle(.inkStrong)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                HStack(spacing: 4) {
+                    Text(HomeRules.pathCount(path))
+                        .monospacedDigit()
+                    Image(icon: "lucide.chevron-right")
+                        .font(.system(size: 14, weight: .semibold))
+                        .accessibilityHidden(true)
+                }
+                .font(.inter(.medium, size: 14, relativeTo: .subheadline))
+                .foregroundStyle(.brand)
+            }
+            .multilineTextAlignment(.leading)
+            .padding(.vertical, typeSize.isAccessibilitySize ? 8 : 0)
+            .frame(minHeight: 44)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Your path")
+        .accessibilityValue(HomeRules.pathCount(path))
+        .accessibilityAddTraits(.isButton)
+    }
+
+    @ViewBuilder private var stages: some View {
+        if typeSize.isAccessibilitySize || width < fiveColumns {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(path.enumerated()), id: \.element.id) { i, stage in
+                    row(stage, i)
+                }
+            }
+        } else {
+            HStack(alignment: .top, spacing: 4) {
+                ForEach(Array(path.enumerated()), id: \.element.id) { i, stage in
+                    column(stage, i)
+                }
+            }
+        }
+    }
+
+    private func column(_ stage: ReadyPath.Stage, _ i: Int) -> some View {
+        let on = stage.id == here?.id
+        return Button {
+            open(stage)
+        } label: {
+            VStack(alignment: .leading, spacing: 6) {
+                // The short line to the next stage.
+                HStack(spacing: 4) {
+                    StageMark(stage: stage, n: i + 1, here: on, size: 26)
+                    if i < path.count - 1 {
+                        Rectangle().fill(Color.cardBorder).frame(height: 2)
+                    }
+                }
+                stageText(stage, on: on)
+            }
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(HomeRules.stageLabel(stage, here: on))
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private func row(_ stage: ReadyPath.Stage, _ i: Int) -> some View {
+        let on = stage.id == here?.id
+        return Button {
+            open(stage)
+        } label: {
+            HStack(spacing: 12) {
+                StageMark(stage: stage, n: i + 1, here: on, size: 28)
+                stageText(stage, on: on)
+            }
+            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+            .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(HomeRules.stageLabel(stage, here: on))
+        .accessibilityAddTraits(.isButton)
+    }
+
+    private func open(_ stage: ReadyPath.Stage) {
+        router.open(.yourPath(stage: stage.id.rawValue))
+    }
+
+    /// The name and where it stands.
+    private func stageText(_ stage: ReadyPath.Stage, on: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(verbatim: stage.name)
+                .font(.inter(on || stage.done ? .semibold : .regular, size: 12, relativeTo: .caption))
+                .foregroundStyle(on || stage.done ? Color.inkStrong : Color.ink)
+            Text(verbatim: stage.done ? "Done" : stage.status)
+                .font(.inter(.regular, size: 11, relativeTo: .caption2))
+                .monospacedDigit()
+                .foregroundStyle(.muted)
+        }
+        .multilineTextAlignment(.leading)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }
 
@@ -582,15 +799,20 @@ private struct LevelExplanation: View {
     }
 }
 
-// MARK: - The path strip
-
 /// A stage's circle: a check once done, else its number, filled in for the stage the student is on.
 struct StageMark: View {
     let stage: ReadyPath.Stage
     let n: Int
     let here: Bool
 
-    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 32
+    @ScaledMetric private var size: CGFloat
+
+    init(stage: ReadyPath.Stage, n: Int, here: Bool, size: CGFloat = 32) {
+        self.stage = stage
+        self.n = n
+        self.here = here
+        _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
+    }
 
     var body: some View {
         ZStack {
@@ -615,135 +837,6 @@ struct StageMark: View {
     }
 }
 
-/// The path on Home as one strip: the five stages left to right on a line (stacked on phones and
-/// at large text), each with where it stands, the one the student is on marked. A stage opens Your
-/// path on it; the header action opens it whole (Home.tsx:226-300).
-struct PathStrip: View {
-    let path: [ReadyPath.Stage]
-    let here: ReadyPath.Stage?
-
-    @Environment(Router.self) private var router
-    @Environment(\.panelsInList) private var inList
-    @Environment(\.dynamicTypeSize) private var typeSize
-    @State private var width: CGFloat = 0
-
-    var body: some View {
-        // Where the card is narrow, "n of 5 stages done" goes under the title and the action is
-        // just "Open"; otherwise it is one line in the action.
-        let narrow = width < 420
-        Panel(title: "Your path", action: {
-            Button {
-                router.open(.yourPath())
-            } label: {
-                HStack(spacing: 4) {
-                    Text(narrow ? "Open" : HomeRules.pathAction(path))
-                        .lineLimit(1)
-                    Image(icon: "lucide.arrow-right")
-                        .font(.system(size: 13, weight: .medium))
-                        .accessibilityHidden(true)
-                }
-                .font(.inter(.medium, size: 12.5, relativeTo: .caption))
-                .foregroundStyle(.brand)
-                .frame(minHeight: 44)
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(HomeRules.pathAction(path))
-        }, content: {
-            VStack(alignment: .leading, spacing: 12) {
-                if narrow {
-                    Text("\(path.filter(\.done).count) of \(path.count) stages done")
-                        .font(.inter(.regular, size: 12, relativeTo: .caption))
-                        .monospacedDigit()
-                        .foregroundStyle(.muted)
-                }
-                strip
-            }
-            .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
-            .listRowInsets(inList ? .homeCard : nil)
-        })
-    }
-
-    @ViewBuilder private var strip: some View {
-        if width >= 560 && !typeSize.isAccessibilitySize {
-            HStack(alignment: .top, spacing: 12) {
-                ForEach(Array(path.enumerated()), id: \.element.id) { i, stage in
-                    column(stage, i)
-                        // The line to the next stage, behind the circles.
-                        .background(alignment: .topLeading) {
-                            if i < path.count - 1 {
-                                Rectangle().fill(Color.cardBorder).frame(height: 2)
-                                    .padding(.leading, 40).padding(.trailing, -12)
-                                    .offset(y: 17)
-                            }
-                        }
-                }
-            }
-        } else {
-            VStack(alignment: .leading, spacing: 8) {
-                ForEach(Array(path.enumerated()), id: \.element.id) { i, stage in
-                    row(stage, i)
-                }
-            }
-        }
-    }
-
-    private func open(_ stage: ReadyPath.Stage) {
-        router.open(.yourPath(stage: stage.id.rawValue))
-    }
-
-    private func column(_ stage: ReadyPath.Stage, _ i: Int) -> some View {
-        let on = stage.id == here?.id
-        return Button { open(stage) } label: {
-            VStack(alignment: .leading, spacing: 8) {
-                StageMark(stage: stage, n: i + 1, here: on)
-                stageText(stage, on: on)
-            }
-            .frame(maxWidth: .infinity, alignment: .topLeading)
-            .padding(4)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(HomeRules.stageLabel(stage, here: on))
-        .accessibilityAddTraits(.isButton)
-    }
-
-    private func row(_ stage: ReadyPath.Stage, _ i: Int) -> some View {
-        let on = stage.id == here?.id
-        return Button { open(stage) } label: {
-            HStack(spacing: 12) {
-                StageMark(stage: stage, n: i + 1, here: on)
-                stageText(stage, on: on)
-            }
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(HomeRules.stageLabel(stage, here: on))
-        .accessibilityAddTraits(.isButton)
-    }
-
-    /// The name, where it stands and a thin meter of how far along, the same length in every stage.
-    private func stageText(_ stage: ReadyPath.Stage, on: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: stage.name)
-                .font(.inter(.semibold, size: 13, relativeTo: .footnote))
-                .foregroundStyle(on || stage.done ? Color.inkStrong : Color.cardBody)
-            Text(verbatim: stage.done ? "Done" : stage.status)
-                .font(.inter(.regular, size: 11.5, relativeTo: .caption))
-                .monospacedDigit()
-                .foregroundStyle(.muted)
-            Bar(value: stage.fill, height: 4)
-                .padding(.top, 4)
-        }
-        .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-}
-
 // MARK: - Jump back in
 
 /// What the student started and hasn't finished, most recent first (Home.tsx:762-835).
@@ -752,15 +845,13 @@ struct HomeJumpBackIn: View {
 
     @Environment(Router.self) private var router
     @Environment(\.content) private var catalog
-    @Environment(\.panelsInList) private var inList
 
     var body: some View {
-        Panel(title: "Jump back in") {
+        Panel(title: "Jump back in", rows: true) {
             PanelRows(items, id: \.key) { item in
                 HomeRow(title: item.title, action: { router.openAddress(item.to, in: catalog) }) {
                     Text(verbatim: item.meta)
                 }
-                .listRowInsets(inList ? .homeCard : nil)
             }
         }
     }
@@ -770,11 +861,10 @@ struct HomeJumpBackIn: View {
 
 /// The concepts the student keeps missing, worst first, each with one way to fix it: Learn (its
 /// study session, opened on it) or, once learned there, Test yourself (a short drill on its
-/// questions). Five, then Show all (Home.tsx:895-975).
+/// questions). Five, then Show all (Home.tsx:895-975). The whole row is that one action.
 struct WeakSpots: View {
     let weak: [Focus.WeakConcept]
 
-    @Environment(\.panelsInList) private var inList
     @State private var all = false
 
     // Explicit: the private state would make the memberwise init file-private.
@@ -783,7 +873,7 @@ struct WeakSpots: View {
     }
 
     var body: some View {
-        Panel(title: "Weak spots", action: {
+        Panel(title: "Weak spots", rows: true, action: {
             if !weak.isEmpty {
                 Text(String(weak.count))
                     .font(.inter(.regular, size: 12, relativeTo: .caption))
@@ -794,15 +884,14 @@ struct WeakSpots: View {
             if weak.isEmpty {
                 Text(HomeRules.WEAK_EMPTY)
                     .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                    .foregroundStyle(.cardBody)
+                    .foregroundStyle(.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                    .listRowInsets(inList ? .homeCard : nil)
+                    .padding(.bottom, 12)
             } else {
                 PanelRows(all ? weak : Array(weak.prefix(HomeRules.SHOWN)), id: \.concept.id) { WeakRow(weak: $0) }
                 if weak.count > HomeRules.SHOWN {
                     ShowAllButton(all: all, count: weak.count) { all.toggle() }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.top, inList ? 0 : 4)
                 }
             }
         })
@@ -814,43 +903,17 @@ private struct WeakRow: View {
 
     @Environment(Router.self) private var router
     @Environment(\.content) private var catalog
-    @Environment(\.panelsInList) private var inList
 
     var body: some View {
         let link = HomeRules.weakLink(weak)
-        let text = VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: weak.concept.title)
-                .font(.inter(.medium, size: 13.5, relativeTo: .subheadline))
-                .foregroundStyle(.inkStrong)
+        HomeRow(title: weak.concept.title, action: { router.openAddress(link.to, in: catalog) }) {
             Text(verbatim: HomeRules.weakMeta(weak, in: catalog))
-                .font(.inter(.regular, size: 12, relativeTo: .caption))
-                .foregroundStyle(.cardBody)
+        } trailing: {
+            Text(link.label)
+                .font(.inter(.medium, size: 15, relativeTo: .subheadline))
+                .foregroundStyle(.brand)
         }
-        .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
-        let action = Button {
-            router.openAddress(link.to, in: catalog)
-        } label: {
-            HStack(spacing: 6) {
-                Text(link.label)
-                Image(icon: "lucide.arrow-right")
-                    .font(.system(size: 12, weight: .medium))
-                    .accessibilityHidden(true)
-            }
-        }
-        .pillButton(.secondary)
         .accessibilityLabel("\(link.label): \(weak.concept.title)")
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 12) {
-                text.frame(maxWidth: .infinity, alignment: .leading)
-                action
-            }
-            VStack(alignment: .leading, spacing: 8) {
-                text
-                action
-            }
-        }
-        .padding(.vertical, inList ? 0 : 6)
     }
 }
 
@@ -865,7 +928,6 @@ struct MockHistory: View {
 
     @Environment(Router.self) private var router
     @Environment(\.content) private var catalog
-    @Environment(\.panelsInList) private var inList
     @State private var all = false
 
     // Explicit: the private state would make the memberwise init file-private.
@@ -878,12 +940,12 @@ struct MockHistory: View {
         let mocks = Progress.mocksByDate(progress)
         let finished = mocks.filter(\.done)
         let ongoing = mocks.first { !$0.done }
-        Panel(title: "Mock interviews", action: {
+        Panel(title: "Mock interviews", rows: true, action: {
             Button {
                 router.open(ongoing.map { Route.mock(id: $0.id) } ?? .mockSetup())
             } label: {
                 Text(ongoing == nil ? "Start one" : "Resume")
-                    .font(.inter(.medium, size: 12.5, relativeTo: .caption))
+                    .font(.inter(.medium, size: 15, relativeTo: .subheadline))
                     .foregroundStyle(.brand)
                     .frame(minHeight: 44)
                     .contentShape(.rect)
@@ -893,9 +955,9 @@ struct MockHistory: View {
             if finished.isEmpty {
                 Text(HomeRules.MOCKS_EMPTY)
                     .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                    .foregroundStyle(.cardBody)
+                    .foregroundStyle(.muted)
                     .fixedSize(horizontal: false, vertical: true)
-                    .listRowInsets(inList ? .homeCard : nil)
+                    .padding(.bottom, 12)
             } else {
                 PanelRows(all ? finished : Array(finished.prefix(HomeRules.SHOWN)), id: \.id) { mock in
                     MockRow(mock: mock, role: role)
@@ -903,7 +965,6 @@ struct MockHistory: View {
                 if finished.count > HomeRules.SHOWN {
                     ShowAllButton(all: all, count: finished.count) { all.toggle() }
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.top, inList ? 0 : 4)
                 }
             }
         })
@@ -916,51 +977,26 @@ private struct MockRow: View {
 
     @Environment(Router.self) private var router
     @Environment(\.content) private var catalog
-    @Environment(\.panelsInList) private var inList
 
     var body: some View {
         let result = HomeRules.mockResult(mock, role: role, in: catalog)
-        Button {
-            router.open(.mock(id: mock.id))
-        } label: {
-            HStack(spacing: 12) {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: Progress.mockTitle(mock))
-                        .font(.inter(.medium, size: 13.5, relativeTo: .subheadline))
-                        .foregroundStyle(.inkStrong)
-                    Text(verbatim: HomeRules.mockMeta(mock))
-                        .font(.inter(.regular, size: 12, relativeTo: .caption))
-                        .foregroundStyle(.cardBody)
-                }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                if let result {
-                    HStack(spacing: 6) {
-                        if result.counts {
-                            Image(systemName: result.passed ? "checkmark.circle.fill" : "checkmark.circle")
-                                .font(.system(size: 15))
-                                .foregroundStyle(result.passed ? Color.progress : Color.iconFaint)
-                                .accessibilityHidden(true)
-                        }
-                        Text(verbatim: result.text)
-                            .multilineTextAlignment(.trailing)
+        HomeRow(title: Progress.mockTitle(mock), action: { router.open(.mock(id: mock.id)) }) {
+            Text(verbatim: HomeRules.mockMeta(mock))
+        } trailing: {
+            if let result {
+                HStack(spacing: 6) {
+                    if result.counts {
+                        Image(systemName: result.passed ? "checkmark.circle.fill" : "checkmark.circle")
+                            .font(.system(size: 15))
+                            .foregroundStyle(result.passed ? Color.progress : Color.iconFaint)
+                            .accessibilityHidden(true)
                     }
-                    .font(.inter(.medium, size: 12.5, relativeTo: .caption))
-                    .foregroundStyle(result.counts && result.passed ? Color.inkStrong : Color.cardBody)
+                    Text(verbatim: result.text)
+                        .multilineTextAlignment(.trailing)
                 }
-                Image(icon: "lucide.arrow-right")
-                    .font(.system(size: 14))
-                    .foregroundStyle(.iconMuted)
-                    .accessibilityHidden(true)
+                .font(.inter(.medium, size: 13, relativeTo: .footnote))
+                .foregroundStyle(result.counts && result.passed ? Color.inkStrong : Color.muted)
             }
-            .frame(minHeight: 44)
-            .contentShape(.rect)
         }
-        .buttonStyle(.plain)
-        #if os(iOS)
-        .hoverEffect(.highlight)
-        #endif
-        .listRowInsets(inList ? .homeCard : nil)
     }
 }
