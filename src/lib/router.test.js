@@ -33,3 +33,10 @@ it('sidebar navigation restores the destination and starts at the page heading',
   expect(scroll).toHaveBeenCalledWith(0, 0)
   scroll.mockRestore()
 })
+
+it("a question opened from Home doesn't become Questions' place", () => {
+  rememberPlace('/questions', 'topic=valuation')
+  rememberPlace('/questions/BEH-2', 'set=story&from=%2Fhome&drill=1')
+  goToPage('question-bank', 'report-card')
+  expect(currentUrl().pathname + currentUrl().search).toBe('/questions?topic=valuation')
+})

@@ -15,7 +15,7 @@ import {
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import wspLogo from '@/assets/wsp-logo.svg'
 import wspLogoDark from '@/assets/wsp-logo-dark.svg'
-import { PAGES, type Page } from '@/data/nav'
+import { PAGES, TOP_BAR_END, type Page } from '@/data/nav'
 import { cn, relativeDay } from '@/lib/utils'
 import { useCoachChats } from '@/data/coachChats'
 import { useIndicator } from '@/lib/motion'
@@ -638,6 +638,8 @@ export function Sidebar({
             <SquarePen className="size-5" strokeWidth={1.75} aria-hidden="true" />
           </button>
         )}
+        {/* Phones: the page's own control in the closed bar (Home's practice streak). */}
+        <div id={TOP_BAR_END} className="sidebar-brand-end" />
       </div>
 
       {/* Collapsed on a wide screen, the nav stays as an icon rail; on a phone it closes. */}

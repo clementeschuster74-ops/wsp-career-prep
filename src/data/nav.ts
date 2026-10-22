@@ -67,3 +67,7 @@ export const PAGES: { id: Page; label: string; icon: LucideIcon; blurb: string }
     blurb: 'Your book library is empty.',
   },
 ]
+
+// The id of the phone's closed menu bar's right end, where a page can put one control of its own
+// (Home's practice streak).
+export const TOP_BAR_END = 'top-bar-end'
