@@ -5,20 +5,19 @@ import SwiftUI
 // screen, then what they left unfinished. The placement test (/home/test), Your path (/home/path)
 // and the achievements (/home/achievements) are screens of their own, routes the shell pushes.
 //
-// A bento grid (owner, 2026-10-19), replacing the web's "Z" and its Practice streak card. Tiles are
-// cards (Surface, a hairline, 20 pt continuous corners, 16 pt padding) 12 pt apart, 2 columns on
-// iPhone and 4 on iPad and Mac, one column at accessibility text sizes. Up next is the hero: full
-// width on iPhone; on iPad 2 columns by 2 rows at the left with This week and Your level stacked to
-// its right. Then the four counts (2 by 2, or 4 across), the path strip, Achievements, Jump back in,
-// Weak spots, Mock interviews, the Score trend and By topic; a tile the web hides (Jump back in with
+// Cards (Surface, a hairline, 20 pt continuous corners) in the web's words, laid out to leave no
+// space unused (owner, 2026-10-21). iPhone: one column, 16 pt margins and 12 pt gaps: Up next, This
+// week, Your level with Your path (one card, the five stages in a row), Statistics (the four counts
+// in a row, and the Achievements row), Jump back in, Weak spots, Mock interviews, the Score trend
+// and By topic. iPad and Mac: two columns of about 3 to 2 and 16 pt apart, each top-aligned and
+// independent: Up next, Your level, the Score trend and By topic at the left; This week, Statistics
+// (counts 2 by 2), Jump back in, Weak spots and Mock interviews at the right. At accessibility text
+// sizes everything is one column in the iPhone order. A card the web hides (Jump back in with
 // nothing to show) is not there and leaves no gap. The practice streak is the top bar's trailing
 // flame and run, as Duolingo's: coral once today is practiced, grey otherwise; it opens the web
 // card's content in a sheet (iPhone) or popover (iPad). The greeting is the bar's title (large on
-// iPhone) with the interview countdown as its subtitle.
-//
-// iPhone: the role (the web's role picker beside the greeting) is a line above the grid that opens
-// the role choice in a sheet; the "…" actions and the profile's initials are bar items. iPad and
-// Mac: the role is set in Profile and settings.
+// iPhone) with its subtitle: the role and the interview countdown on iPhone, the countdown alone
+// on iPad and Mac, whose sidebar shows the role. The role is set in Profile and settings.
 //
 // Native touches: large title, bar items with the system's glass, system sheets and popovers,
 // system meters.
@@ -86,11 +85,7 @@ struct HomeView: View {
     @Environment(\.isRegularWidth) private var isRegularWidth
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// The column's own width, as proposed inside the margins and the 1120 cap: what the By topic
-    /// table divides. Measured from the proposal, never from the content.
-    @State private var column: CGFloat = 0
-
-    // Explicit: the private state would make the memberwise init file-private.
+    // Explicit: the environment values are private.
     init() {}
 
     var body: some View {
@@ -100,18 +95,18 @@ struct HomeView: View {
         let first = HomeRules.firstName(Student.studentName(learnerStore.learner.name))
         let greeting = HomeRules.greeting(returning: HomeRules.returning(progress), first: first)
         let countdown = HomeRules.countdown(days: goalsStore.goals.interviewDate.map { GoalsStore.daysUntil($0) })
-        grid(data)
+        cards(data)
             .background(.page)
             // Leaving Home leaves /home?plan on the web: a plan dialog asked for and not shown yet
             // (no plan, or no date) doesn't open later by surprise.
             .onDisappear { router.showsPlan = false }
             .navigationTitle(greeting)
-            .navigationSubtitle(countdown ?? "")
+            .navigationSubtitle(isRegularWidth ? countdown ?? "" : HomeRules.subtitle(role: role, countdown: countdown))
             #if os(iOS)
             .toolbarTitleDisplayMode(isRegularWidth ? .inline : .large)
             #endif
-            // The streak, then the "…" actions; on iPhone the profile's initials follow, a fixed
-            // space apart, without glass of their own.
+            // The streak; on iPhone the profile's initials follow, a fixed space apart, without
+            // glass of their own.
             .toolbar {
                 ToolbarItem(placement: .primaryAction) {
                     StreakBarItem(progress: progress, next: data.nextItem)
@@ -125,67 +120,74 @@ struct HomeView: View {
             }
     }
 
-    // MARK: The bento grid
+    // MARK: The cards
 
-    /// The tiles, in one order for both widths; spans are in columns (2 on iPhone, 4 on iPad).
-    private func grid(_ data: HomeData) -> some View {
+    private func cards(_ data: HomeData) -> some View {
         let progress = data.progress
         let role = data.role
         let weak = Focus.focusAreas(progress.drills, progress.focus, progress.sessions, in: content).concepts
         let jump = HomeRules.jumpBackIn(progress, role: role, in: content)
-        let counts = HomeRules.counts(progress, role: role, in: content)
-        let badges = Badges.badgeStatus(progress, role, in: content)
-        let stacked = typeSize.isAccessibilitySize
-        let wide = isRegularWidth && !stacked
-        let margin: CGFloat = isRegularWidth ? 24 : 16
+        let wide = isRegularWidth && !typeSize.isAccessibilitySize
         let upNext = UpNextCard(stage: data.here, items: data.hereItems, progress: progress, role: role)
         let week = ThisWeek(progress: progress)
-        let level = LevelCard(report: data.report, path: data.path)
+        let level = LevelPathCard(report: data.report, path: data.path, here: data.here)
+        let stats = StatisticsCard(
+            counts: HomeRules.counts(progress, role: role, in: content),
+            badges: Badges.badgeStatus(progress, role, in: content),
+            across: wide ? 2 : 4
+        )
+        let weakSpots = WeakSpots(weak: weak)
+        let mocks = MockHistory(role: role, progress: progress)
+        let trend = ScoreTrendView(progress: progress)
+        let topics = ByTopic(topics: data.report.card.topics, progress: progress)
         return ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                Color.clear
-                    .frame(height: 0)
-                    .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { column = $0 }
-                #if os(iOS)
-                if !isRegularWidth { RoleLine(level: HomeRules.levelTitle(data.report)) }
-                #endif
-                HomeGrid(columns: stacked ? 1 : wide ? 4 : 2) {
-                    if wide {
-                        // The hero 2 by 2, with This week and Your level stacked at its right.
-                        HomeGrid(columns: 2) {
+            Group {
+                if wide {
+                    // Two independent columns: nothing stretches to its neighbour's height.
+                    HomeGrid(columns: 5, spacing: 16, stretch: false) {
+                        VStack(spacing: 16) {
                             upNext
-                            VStack(spacing: 12) {
-                                week
-                                level
-                            }
+                            level
+                            trend
+                            topics
                         }
-                        .gridSpan(4)
-                    } else {
-                        // The web's order: Up next, This week, the counts, Your level.
-                        upNext.gridSpan(2)
-                        week.gridSpan(2)
+                        .gridSpan(3)
+                        VStack(spacing: 16) {
+                            week
+                            stats
+                            jumpBackIn(jump)
+                            weakSpots
+                            mocks
+                        }
+                        .gridSpan(2)
                     }
-                    ForEach(HomeRules.statList(counts), id: \.label) { stat in
-                        StatTile(value: stat.value, label: stat.label, to: stat.to).gridSpan(1)
+                } else {
+                    VStack(spacing: 12) {
+                        upNext
+                        week
+                        level
+                        stats
+                        jumpBackIn(jump)
+                        weakSpots
+                        mocks
+                        trend
+                        topics
                     }
-                    if !wide { level.gridSpan(2) }
-                    PathStrip(path: data.path, here: data.here).gridSpan(4)
-                    AchievementsCard(badges: badges).gridSpan(2)
-                    if !jump.isEmpty { HomeJumpBackIn(items: jump).gridSpan(2) }
-                    WeakSpots(weak: weak).gridSpan(2)
-                    MockHistory(role: role, progress: progress).gridSpan(2)
-                    ScoreTrendView(progress: progress).gridSpan(2)
-                    ByTopic(topics: data.report.card.topics, progress: progress, width: column - 32).gridSpan(4)
                 }
             }
             .environment(\.bentoTiles, true)
             // Both bounds on each frame: the column takes the width offered (at most 1120) even if
             // a child asks for more, so no child can widen the scroll content past the window.
             .frame(minWidth: 0, maxWidth: 1120, alignment: .leading)
-            .padding(.horizontal, margin)
+            .padding(.horizontal, isRegularWidth ? 24 : 16)
             .padding(.top, 8)
             .padding(.bottom, 32)
             .frame(minWidth: 0, maxWidth: .infinity)
         }
+    }
+
+    /// The web shows Jump back in only with something to jump back to.
+    @ViewBuilder private func jumpBackIn(_ items: [HomeRules.Jump]) -> some View {
+        if !items.isEmpty { HomeJumpBackIn(items: items) }
     }
 }

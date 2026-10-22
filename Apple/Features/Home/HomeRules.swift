@@ -28,6 +28,12 @@ enum HomeRules {
         return days == 0 ? "Interview today" : days == 1 ? "Interview tomorrow" : "Interview in \(days) days"
     }
 
+    /// The line under the greeting on iPhone: the role, then the countdown when there is one. iPad and
+    /// Mac show the countdown alone; their sidebar names the role.
+    nonisolated static func subtitle(role: String, countdown: String?) -> String {
+        countdown.map { "\(role) · \($0)" } ?? role
+    }
+
     // MARK: Your level
 
     /// The top level, the goal.
@@ -43,9 +49,14 @@ enum HomeRules {
         "Goal: \(goal). \(Readiness.goalText(m))"
     }
 
-    /// "2 of 5 stages done."
+    /// "2 of 5 stages done": the Your path row's count.
+    nonisolated static func pathCount(_ path: [ReadyPath.Stage]) -> String {
+        "\(path.filter(\.done).count) of \(path.count) stages done"
+    }
+
+    /// The web's sentence, with its full stop.
     nonisolated static func stagesDone(_ path: [ReadyPath.Stage]) -> String {
-        "\(path.filter(\.done).count) of \(path.count) stages done."
+        pathCount(path) + "."
     }
 
     /// `Math.round` for the non-negative values here.
@@ -61,11 +72,6 @@ enum HomeRules {
     /// The strip's button name for a stage: "Core Technicals: 39 of 58 drilled · 7 Shaky".
     nonisolated static func stageLabel(_ s: ReadyPath.Stage, here: Bool) -> String {
         "\(s.name): \(s.done ? "done" : s.status)\(here ? ", you’re here" : "")"
-    }
-
-    /// The strip's right action.
-    nonisolated static func pathAction(_ path: [ReadyPath.Stage]) -> String {
-        "\(path.filter(\.done).count) of \(path.count) stages done · Open"
     }
 
     /// "Show checklist (3)" / "Hide checklist".
@@ -380,21 +386,6 @@ enum HomeRules {
         if b.earned { return b.at.map { "Earned \(ScoreTrendRules.date($0, calendar: ScoreTrendRules.calendar))" } ?? "Earned" }
         if let need = b.need { return "\(min(b.have ?? 0, need)) of \(need)" }
         return "Not yet"
-    }
-
-    /// The Home card's latest three, newest first.
-    nonisolated static func latest(_ badges: [Badges.Status]) -> [Badges.Status] {
-        Array(badges.filter(\.earned).stableSorted { ($0.at ?? 0) > ($1.at ?? 0) }.prefix(3))
-    }
-
-    /// The count badge the student is nearest to, once started on one.
-    nonisolated static func next(_ badges: [Badges.Status]) -> (badge: Badges.Status, part: Double)? {
-        badges.compactMap { b -> (Badges.Status, Double)? in
-            guard !b.earned, let have = b.have, have != 0, let need = b.need, need != 0 else { return nil }
-            return (b, Double(have) / Double(need))
-        }
-        .stableSorted { $0.1 > $1.1 }
-        .first
     }
 
     /// The toast: one badge by name, several by count (BadgeWatcher.tsx:23-29).

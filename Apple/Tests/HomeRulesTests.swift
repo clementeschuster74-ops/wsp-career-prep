@@ -34,6 +34,11 @@ struct HomeRulesTests {
         #expect(HomeRules.countdown(days: 30) == "Interview in 30 days")
     }
 
+    @Test func theIPhoneSubtitleNamesTheRoleThenTheCountdown() {
+        #expect(HomeRules.subtitle(role: "Investment Banking", countdown: "Interview in 9 days") == "Investment Banking · Interview in 9 days")
+        #expect(HomeRules.subtitle(role: "Investment Banking", countdown: nil) == "Investment Banking")
+    }
+
     // MARK: Practice streak
 
     @Test func streakCopy() {
@@ -83,7 +88,7 @@ struct HomeRulesTests {
         #expect(HomeRules.stageLabel(stage(.core, done: true), here: false) == "Core Technicals: done")
         let path = [stage(.story, done: true), stage(.core, done: false)]
         #expect(HomeRules.stagesDone(path) == "1 of 2 stages done.")
-        #expect(HomeRules.pathAction(path) == "1 of 2 stages done · Open")
+        #expect(HomeRules.pathCount(path) == "1 of 2 stages done")
         #expect(HomeRules.pathSubline(role: "Private Equity", path) == "Five stages to ready for Private Equity · 1 of 2 done")
         #expect(HomeRules.checklistToggle(open: false, count: 4) == "Show checklist (4)")
         #expect(HomeRules.checklistToggle(open: true, count: 4) == "Hide checklist")
@@ -135,20 +140,6 @@ struct HomeRulesTests {
         #expect(HomeRules.badgeStatus(status(earned: false, have: 3, need: 10)) == "3 of 10")
         #expect(HomeRules.badgeStatus(status(earned: false, have: 14, need: 10)) == "10 of 10")
         #expect(HomeRules.badgeStatus(status(earned: false)) == "Not yet")
-    }
-
-    @Test func theCardShowsTheLatestThreeAndTheNearestCount() {
-        let badges = [
-            status("a", earned: true, at: 100), status("b", earned: true, at: 400),
-            status("c", earned: true, at: 300), status("d", earned: true, at: 200),
-            status("e", earned: false, have: 1, need: 10), status("f", earned: false, have: 8, need: 10),
-            status("g", earned: false, have: 0, need: 5), status("h", earned: false),
-        ]
-        #expect(HomeRules.latest(badges).map(\.id) == ["b", "c", "d"])
-        let next = HomeRules.next(badges)
-        #expect(next?.badge.id == "f")
-        #expect(next?.part == 0.8)
-        #expect(HomeRules.next([status("a", earned: true), status("h", earned: false)]) == nil)
     }
 
     @Test func theToastNamesOneAndCountsMany() {

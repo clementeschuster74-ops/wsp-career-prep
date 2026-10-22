@@ -1,10 +1,9 @@
 import SwiftUI
 
 // Achievements (src/components/home/Achievements.tsx; data/badges): milestones from what the app
-// already saves, never part of readiness. On Home, a card with how many are earned, the latest
-// three as emblems and the one the student is nearest, with View all; the whole list at
-// /home/achievements, by kind, as framed tiles: each earned one with its date, the rest greyed
-// with where they stand, and an (i) that says how it is earned.
+// already saves, never part of readiness. On Home, the Statistics card's bottom row says how many
+// are earned and opens the whole list at /home/achievements, by kind, as framed tiles: each earned
+// one with its date, the rest greyed with where they stand, and an (i) that says how it is earned.
 //
 // iPhone layout: the page is a screen pushed on the Home tab, large title "Achievements" with the
 // count under it, then a section per kind; the tiles are two to a row (the web's `grid-cols-2`) and
@@ -14,80 +13,6 @@ import SwiftUI
 //
 // Native touches: system popovers, the emblems drawn natively (BadgeEmblem), VoiceOver reads a tile
 // as its name and status.
-
-/// Home's Achievements card (Achievements.tsx:26-70).
-struct AchievementsCard: View {
-    let badges: [Badges.Status]
-
-    @Environment(Router.self) private var router
-    @Environment(\.panelsInList) private var inList
-
-    var body: some View {
-        let earned = badges.filter(\.earned).count
-        let latest = HomeRules.latest(badges)
-        let next = HomeRules.next(badges)
-        Panel(title: "Achievements", action: {
-            Button {
-                router.open(.achievements)
-            } label: {
-                Text("View all")
-                    .font(.inter(.medium, size: 12.5, relativeTo: .caption))
-                    .foregroundStyle(.brand)
-                    .frame(minHeight: 44)
-                    .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-        }, content: {
-            VStack(alignment: .leading, spacing: 0) {
-                Text("\(Text(String(earned)).font(.inter(.semibold, size: 20, relativeTo: .title3)).foregroundStyle(.inkStrong)) of \(badges.count) earned")
-                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                    .foregroundStyle(.cardBody)
-                    .monospacedDigit()
-                if !latest.isEmpty {
-                    HStack(alignment: .top, spacing: 8) {
-                        ForEach(latest) { badge in
-                            VStack(spacing: 6) {
-                                BadgeEmblem(id: badge.id, kind: badge.kind, earned: true, size: 44)
-                                Text(verbatim: badge.name)
-                                    .font(.inter(.regular, size: 11.5, relativeTo: .caption))
-                                    .foregroundStyle(.ink)
-                                    .multilineTextAlignment(.center)
-                                    .fixedSize(horizontal: false, vertical: true)
-                            }
-                            .frame(maxWidth: .infinity, alignment: .top)
-                            .accessibilityElement(children: .ignore)
-                            .accessibilityLabel("\(badge.name), earned")
-                        }
-                    }
-                    .accessibilityElement(children: .contain)
-                    .accessibilityLabel("Latest earned")
-                    .padding(.top, 12)
-                }
-                if let next, let have = next.badge.have, let need = next.badge.need {
-                    VStack(alignment: .leading, spacing: 6) {
-                        Divider().overlay(Color.cardBorder)
-                        HStack(alignment: .firstTextBaseline, spacing: 8) {
-                            Text("\(Text("Next: ").foregroundStyle(.muted))\(Text(verbatim: next.badge.name))")
-                                .foregroundStyle(.ink)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            Text("\(have) of \(need)")
-                                .monospacedDigit()
-                                .foregroundStyle(.muted)
-                        }
-                        .font(.inter(.regular, size: 12.5, relativeTo: .caption))
-                        Bar(value: next.part)
-                    }
-                    .padding(.top, 12)
-                    // The badge's detail is the web's tooltip; VoiceOver gets it as a hint.
-                    .accessibilityElement(children: .combine)
-                    .accessibilityHint(next.badge.detail)
-                }
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .listRowInsets(inList ? .homeCard : nil)
-        })
-    }
-}
 
 /// Every achievement, by kind (Achievements.tsx:84-143).
 struct AchievementsView: View {
