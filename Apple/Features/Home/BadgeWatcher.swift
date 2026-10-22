@@ -36,6 +36,8 @@ private struct BadgeWatcher: ViewModifier {
     @Environment(\.content) private var catalog
     @Environment(\.isRegularWidth) private var isRegularWidth
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Where the streak toast (StreakMoments.swift) ends, while it shows: this toast starts below it.
+    @Environment(\.streakToastInset) private var streakToastInset
     @State private var toast: BadgeToast?
 
     /// What a check reads: progress and the role, while the app shows.
@@ -53,13 +55,14 @@ private struct BadgeWatcher: ViewModifier {
                         self.toast = nil
                         router.open(.achievements)
                     })
-                    .padding(.top, 52)
+                    .padding(.top, max(52, streakToastInset))
                     .padding(.horizontal, isRegularWidth ? 20 : 12)
                     .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
                     .zIndex(3)
                 }
             }
             .animation(reduceMotion ? nil : Motion.reveal, value: toast)
+            .animation(reduceMotion ? nil : Motion.reveal, value: streakToastInset)
             // The checks read the question data, so they run off the main thread; a newer change
             // cancels the one before it.
             .task(id: Key(state: progress.state, role: roles.role, active: active)) {

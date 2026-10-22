@@ -138,3 +138,17 @@ Each difference is listed here.
 | Mock interview, Show interview setup | A leading + (− when open) before "Show interview setup", in 13 px medium Muted | The system disclosure group: the same words in Muted with its trailing chevron, which turns when open; VoiceOver hears it expanded or collapsed | Apple/Features/Mock/InterviewRunnerView.swift |
 | AI Coach, Study session type pill | 36 px tall, its 44 px hit area an invisible ::after | The shared outline pill, drawn 44 pt tall on iPhone and iPad (the touch rule) and 36 on the Mac | Apple/Features/Coach/ModePicker.swift |
 | Study session, "In this session" rows | The current concept in semibold, the open conversation in medium | One weight throughout, so no row reflows as the tutor moves on or the student switches conversation (clemente, 06:24Z: text must not bounce): the current concept keeps its band, its mark and Ink Strong; the open conversation keeps Ink Strong and " · open" | Apple/Features/Study/SessionRail.swift |
+
+## Native-only additions
+
+The web has the streak flame and its sheet but nothing below. The native app adds, on the device and
+without a server:
+
+- Streak moments (Apple/Features/Home/StreakMoments.swift): the first practice of a day, newly
+  counted while the app is open, shows one thing: a sheet at days 7, 30, 100 and 365, the offer of a
+  reminder on the first day (once ever), or a three-second toast "6 days in a row". The bar flame
+  lights with a small pop (none under Reduce Motion).
+- Daily reminder (Apple/Features/Home/DailyReminder.swift, ReminderControls.swift): a local
+  notification, off by default, set in the Practice streak sheet. One a day at the chosen time, only
+  on days not yet practiced, pausing three days after the last practice. Permission is asked only
+  when it is turned on.
