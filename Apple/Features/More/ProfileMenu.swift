@@ -71,7 +71,9 @@ struct ProfileButton: View {
             if inSidebar {
                 // The web's footer button: initials, name, role (ProfileMenu.tsx:61-69).
                 HStack(spacing: 10) {
+                    // A hairline ring: the avatar's Tab fill alone vanishes on the sidebar's gray.
                     ProfileAvatar(name: name, large: true)
+                        .overlay(Circle().strokeBorder(Color.cardBorder))
                     VStack(alignment: .leading, spacing: 1) {
                         Text(verbatim: name)
                             .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
