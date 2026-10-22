@@ -58,10 +58,11 @@ import { ActionMenu } from '@/components/shared/ActionMenu'
 import { DialogCard, Modal } from '@/components/shared/Modal'
 import { brandButton, quietButton } from '@/components/shared/buttons'
 import { AnswerText } from './AnswerText'
-import { CoachMark } from '@/components/shared/CoachMark'
 import { DrillPanel } from './DrillPanel'
 import {
+  CoachIcon,
   DifficultyIcon,
+  MoreIcon,
   ScoreDot,
   SilverDefs,
   StarIcon,
@@ -509,7 +510,7 @@ export function QuestionDetail({
                         onClick={() => toggleTag(x.id, id)}
                         className={cn(markButton, on && mark)}
                       >
-                        <Icon silver={!on} className="mark-icon size-[30px]" />
+                        <Icon silver={!on} className="mark-icon size-[34px]" />
                       </button>
                     </Tooltip>
                     {id === 'mastered' && (
@@ -521,7 +522,7 @@ export function QuestionDetail({
                           onClick={() => toggleStar(x.id)}
                           className={cn(markButton, starred && 'text-mark-star')}
                         >
-                          <StarIcon silver={!starred} className="mark-icon size-[30px]" />
+                          <StarIcon silver={!starred} className="mark-icon size-[34px]" />
                         </button>
                       </Tooltip>
                     )}
@@ -539,7 +540,11 @@ export function QuestionDetail({
                   onClick={openDrill}
                   className={cn(markButton, 'text-brand')}
                 >
-                  <CoachMark className="mark-icon size-[30px]" />
+                  <CoachIcon
+                    silver={!drilling}
+                    strokeWidth={1.5}
+                    className="mark-icon size-[34px]"
+                  />
                 </button>
               </Tooltip>
               <MoreMenu
@@ -902,7 +907,7 @@ function MoreMenu({
     <>
       <ActionMenu
         label="More actions"
-        className="text-brand"
+        icon={<MoreIcon silver className="mark-icon size-[34px]" />}
         actions={[
           {
             icon: NotebookPen,

@@ -1055,6 +1055,22 @@ summary::marker {
   transform: none;
   top: calc(var(--disclosure-icon-y) - 8px);
 }
+/* Design panel groups toggle with the same plus/minus as the Resume tab's rows. */
+.design-group > summary > svg {
+  display: none;
+}
+.design-group > summary::after {
+  content: '+';
+  width: 16px;
+  flex: 0 0 16px;
+  line-height: 16px;
+  text-align: center;
+  font-size: 18px;
+  font-weight: 400;
+}
+.design-group[open] > summary::after {
+  content: '−';
+}
 /* Row icons stay on the title line at every editor width. Upstream drops them under a long title
    (over 24 characters) in an editor under 336px; here that title takes two lines and an ellipsis. */
 @container editor-fields (max-width: 335px) {
@@ -1182,6 +1198,11 @@ select:not([multiple]):not([size]),
 :where(body:not([data-app-section='crm'])) button:where(:not(.resume-library-trigger)),
 :where(body:not([data-app-section='crm'])) .tailor-posting-link {
   border-radius: 9999px;
+}
+/* Multi-line option cards are rounded rectangles, so their preview text never meets a curved edge. */
+:root .design-grouping-options button {
+  border-radius: 12px;
+  padding: 16px;
 }
 /* A dialog taller than the window is a keyboard-focusable scroller; it gets the same ring, inset. */
 .resume-dialog:focus-visible {

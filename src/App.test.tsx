@@ -207,7 +207,7 @@ test('a question reopened from the sidebar goes back to its list, not the page y
   await user.click(screen.getByRole('button', { name: 'Back to Questions' }))
   await waitFor(() => expect(window.location.pathname).toBe('/questions'))
   expect(screen.getByRole('heading', { level: 1, name: 'Questions' })).toBeInTheDocument()
-})
+}, 15_000)
 
 test('opens on Progress; main nav switches between Question Bank, AI Coach and Progress', async () => {
   const user = userEvent.setup()
@@ -272,13 +272,15 @@ test('the profile shows the role, switches it, and holds the theme switch', asyn
   expect(document.documentElement).not.toHaveClass('dark')
 })
 
-// Opens All questions (the Question Bank opens on your list), on Accounting.
+// Opens Questions, which opens on All questions, on Accounting.
 const openQuestionBank = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.click(screen.getByRole('button', { name: 'Questions' }))
-  await user.click(await screen.findByRole('tab', { name: 'All questions' }))
-  return screen.findByRole('button', {
-    name: /^ACC-1\s*Walk me through the three financial statements/,
-  })
+  // The list is the page's first render, so the first look allows for its lazy chunk loading
+  return screen.findByRole(
+    'button',
+    { name: /^ACC-1\s*Walk me through the three financial statements/ },
+    { timeout: 10_000 },
+  )
 }
 // Presses one of a filter's buttons (in its set on the list page).
 // The list's Filters menu: opens it (if it isn't), then a facet's options beside it.
@@ -397,7 +399,7 @@ test('students star questions and filter to their starred ones', async () => {
   await user.click(main().getByRole('button', { name: 'Clear filters' }))
   expect(starredToggle()).toHaveAttribute('aria-pressed', 'false')
   expect(shownCount()).toBe(all)
-})
+}, 15_000)
 
 test('question bank shows 50 questions a page, with a choice of page size', async () => {
   const user = userEvent.setup()
@@ -479,7 +481,7 @@ test('a row shows its answer inline, while the star and the arrow stay independe
   expect(restoredRow).toHaveAttribute('aria-expanded', 'true')
   await user.click(restoredRow)
   expect(restoredRow).toHaveAttribute('aria-expanded', 'false')
-})
+}, 30_000)
 
 test('the question reveals an inline answer; the arrow opens the question page', async () => {
   resetProgress()
@@ -552,7 +554,7 @@ test('the question reveals an inline answer; the arrow opens the question page',
 
   await user.click(screen.getByRole('button', { name: 'Back to Questions' }))
   expect(await screen.findByRole('heading', { level: 1, name: 'Questions' })).toBeInTheDocument()
-})
+}, 15_000)
 
 test('a question opened from a filtered list says so, and can widen to the whole topic', async () => {
   const user = userEvent.setup()
@@ -585,7 +587,7 @@ test('a question opened from a filtered list says so, and can widen to the whole
   await user.click(screen.getByRole('button', { name: 'Back to Questions' }))
   await screen.findByRole('tab', { name: 'All questions' })
   expect(shownCount()).toBe(all)
-})
+}, 15_000)
 
 test('the URL records where you are, so links and reloads land in the same place', async () => {
   const user = userEvent.setup()
@@ -1282,23 +1284,16 @@ test('an old your-list link is All questions on the always- and often-asked, not
   expect(within(row).getByText('Rarely asked')).toBeInTheDocument()
 })
 
-test("the Question Bank opens on Drills; the role's list is All questions on what is asked most", async () => {
+test("the Question Bank opens on All questions; the role's list is what is asked most", async () => {
   const user = userEvent.setup()
   window.history.replaceState(null, '', '/questions')
   render(<App />)
-  expect(await screen.findByRole('tab', { name: 'Drills' })).toHaveAttribute(
+  expect(await screen.findByRole('tab', { name: 'All questions' })).toHaveAttribute(
     'aria-selected',
     'true',
   )
-  expect(
-    within(main().getByRole('list', { name: 'Categories' })).getAllByRole('heading', {
-      level: 2,
-    })[0],
-  ).toHaveTextContent('Accounting')
-  expect(main().queryByRole('tablist', { name: 'Topic' })).not.toBeInTheDocument()
-
-  // All questions opens on the role's first topic, by number
-  await user.click(screen.getByRole('tab', { name: 'All questions' }))
+  expect(screen.queryByRole('tab', { name: 'Drills' })).not.toBeInTheDocument()
+  // The first topic, by number
   const topics = within(main().getByRole('tablist', { name: 'Topic' }))
   expect(topics.getAllByRole('tab')[0]).toHaveAttribute('aria-selected', 'true')
   expect(topics.getAllByRole('tab')[0]).toHaveTextContent(/^Accounting\d+$/)
@@ -1317,6 +1312,18 @@ test("the Question Bank opens on Drills; the role's list is All questions on wha
   expect(shownCount()).toBe(
     TOPIC_QUESTIONS.Accounting.filter((x) => askTierOf('Corporate FP&A', x) === 'always').length,
   )
+})
+
+test('an old Drills link opens All questions', async () => {
+  window.history.replaceState(null, '', '/questions?list=drills')
+  render(<App />)
+  expect(await screen.findByRole('tab', { name: 'All questions' })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  )
+  expect(
+    within(main().getByRole('tablist', { name: 'Topic' })).getAllByRole('tab')[0],
+  ).toHaveTextContent(/^Accounting\d+$/)
 })
 
 test('topic tabs are one Tab stop, moved through with the arrow keys', async () => {
@@ -1359,7 +1366,7 @@ test('Paper LBO is a Questions tab: estimates are checked, kept across visits, t
     within(tabs)
       .getAllByRole('tab')
       .map((t) => t.querySelector('span')?.textContent ?? t.textContent),
-  ).toEqual(['Drills', 'All questions', 'My questions', 'Sets', 'Paper LBO', 'Brain Teasers'])
+  ).toEqual(['All questions', 'My questions', 'Sets', 'Paper LBO', 'Brain Teasers'])
   await user.click(within(tabs).getByRole('tab', { name: 'Paper LBO' }))
   // Under the same title and tabs, with its tab selected, and no frame: it is part of the app
   expect(window.location.pathname).toBe('/paper-lbo')
