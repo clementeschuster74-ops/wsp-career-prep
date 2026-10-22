@@ -21,7 +21,6 @@ struct RoutesTests {
         }
         struct View: Decodable, Equatable {
             let yours: Bool
-            let drills: Bool
             let teasers: Teasers?
             let mine: Bool
             let topic: String?
@@ -87,7 +86,7 @@ struct RoutesTests {
 
     static func shape(_ view: QuestionView) -> Golden.View {
         Golden.View(
-            yours: view.yours, drills: view.drills == true,
+            yours: view.yours,
             teasers: view.teasers.map { Golden.Teasers(game: $0.game, day: $0.day, week: $0.week) },
             mine: view.mine, topic: view.topic,
             tiers: view.tiers.map(\.rawValue), q: view.q,
@@ -188,16 +187,17 @@ struct RoutesTests {
     }
 
     @Test func questionLinks() async throws {
-        // A bare /questions (and the old Practice tools page) is the Drills tab.
+        // A bare /questions (and the old Practice tools page) is All questions.
         #expect(try await Self.target("/questions") == Routes.Target(page: .questions, questionView: QuestionView()))
         #expect(try await Self.target("/practice-tools?tab=x") == Routes.Target(page: .questions, questionView: QuestionView()))
-        #expect(QuestionBank.tab(of: QuestionView()) == .drills)
+        #expect(QuestionBank.tab(of: QuestionView()) == .all)
 
+        // An old Drills link is All questions too, and keeps its topic.
         var drills = QuestionView()
-        drills.drills = true
         drills.topic = "Valuation"
         #expect(try await Self.target("/questions?list=drills&topic=valuation") == Routes.Target(page: .questions, questionView: drills))
-        #expect(QuestionBank.tab(of: drills) == .drills)
+        #expect(try await Self.target("/questions?list=drills") == Routes.Target(page: .questions, questionView: QuestionView()))
+        #expect(QuestionBank.tab(of: drills) == .all)
 
         var all = QuestionView()
         all.topic = "Accounting"
@@ -267,19 +267,19 @@ struct RoutesTests {
 
         // Every kind round-trips through the address.
         let sets: [DrillSet] = [
-            .core(topic: "Accounting"), .depth(topic: "M&A"), .redo(topic: "Valuation"),
-            .lesson(topic: "LBO / Sponsors", lesson: "lbo-1"), .extra(topic: "LBO / Sponsors", lesson: "lbo-1"),
+            .core(topic: "Accounting"), .depth(topic: "M&A"),
+            .lesson(topic: "LBO / Sponsors", lesson: "lbo-1"),
             .starred, .story, .stories,
         ]
         for set in sets {
             #expect(DrillSet.parse(set.param) == set, "\(set.param)")
-            let url = DrillOrder.drillSetUrl(set, "ACC-5", from: DrillOrder.DRILLS_URL)
+            let url = DrillOrder.drillSetUrl(set, "ACC-5", from: DrillOrder.QUESTIONS_URL)
             let read = Routes.readQuestionView(DeepLinks.Location(url))
             #expect(read.drillSet == set, "\(url)")
-            #expect(read.from == DrillOrder.DRILLS_URL, "\(url)")
+            #expect(read.from == DrillOrder.QUESTIONS_URL, "\(url)")
             #expect(Routes.questionsUrl(read, number: "ACC-5", drill: true) == url, "\(url)")
         }
-        for bad in ["story:accounting", "core", "core:accounting:lbo-1", "lesson:lbo", "extra:lbo", "bogus", ""] {
+        for bad in ["story:accounting", "core", "core:accounting:lbo-1", "lesson:lbo", "extra:lbo", "redo:valuation", "extra:lbo:lbo-1", "bogus", ""] {
             #expect(DrillSet.parse(bad) == nil, "\(bad)")
         }
     }
@@ -290,7 +290,7 @@ struct RoutesTests {
             Routes.readQuestionView(DeepLinks.Location("/questions/ACC-5?set=core:accounting&from=" + from)).from
         }
         #expect(read("%2Fhome") == "/home")
-        #expect(read("%2Fquestions%3Flist%3Ddrills") == "/questions?list=drills")
+        #expect(read("%2Fquestions%3Flist%3Dmine") == "/questions?list=mine")
         #expect(read("%2F%2Fevil.test") == nil)
         #expect(read("%2F%5Cevil.test") == nil)
         #expect(read("%2F%09%2Fevil.test") == nil)
@@ -314,12 +314,12 @@ struct RoutesTests {
         }
         #expect(number == "ACC-1" && !drill)
         #expect(list.topic == "Accounting" && list.tiers == [.always] && list.tags == [.weak])
-        #expect(list.drills == nil && list.teasers == nil && list.outside == nil && list.drillSet == nil && list.from == nil)
+        #expect(list.teasers == nil && list.outside == nil && list.drillSet == nil && list.from == nil)
 
         var sealed = QuestionView()
         sealed.topic = "Valuation"
-        sealed.drillSet = .redo(topic: "Valuation")
-        sealed.from = "/questions?list=drills"
+        sealed.drillSet = .core(topic: "Valuation")
+        sealed.from = "/questions"
         sealed.teasers = TeasersView(game: "group-it", day: "2026-10-16")
         sealed.outside = true
         let saved = Route.question(number: "VAL-2", list: sealed)
@@ -377,19 +377,19 @@ struct RoutesTests {
         #expect(router.paths[.coach] == [.mockHome])
 
         // A sealed drill link opens the question and leaves the list behind it as it is.
-        let link = DrillLink(set: .depth(topic: "M&A"), number: "MA-3", from: DrillOrder.DRILLS_URL)
+        let link = DrillLink(set: .depth(topic: "M&A"), number: "MA-3", from: DrillOrder.QUESTIONS_URL)
         router.openLink(DeepLinks.Location(link.url), in: catalog)
         guard case .question(let number, let list, true)? = router.paths[.questions]?.last else {
             Issue.record("no sealed drill: \(String(describing: router.paths[.questions]))")
             return
         }
-        #expect(number == "MA-3" && list.drillSet == .depth(topic: "M&A") && list.from == DrillOrder.DRILLS_URL)
+        #expect(number == "MA-3" && list.drillSet == .depth(topic: "M&A") && list.from == DrillOrder.QUESTIONS_URL)
         #expect(router.questionView == yours)
         // Back to where it began is a link too.
         router.paths[.questions] = []
-        router.openLink(DeepLinks.Location(DrillOrder.DRILLS_URL), in: catalog)
+        router.openLink(DeepLinks.Location(DrillOrder.QUESTIONS_URL), in: catalog)
         #expect(router.paths[.questions] == [])
-        #expect(QuestionBank.tab(of: router.questionView) == .drills)
+        #expect(QuestionBank.tab(of: router.questionView) == .all)
 
         router.openLink(DeepLinks.Location("/paper-lbo"), in: catalog)
         #expect(router.paths[.questions] == [])

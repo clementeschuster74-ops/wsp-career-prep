@@ -59,7 +59,7 @@ test('routes goldens', () => {
     'list=yours&topic=all&tier=always&difficulty=hard&score=none&tag=mastered,weak&starred=1&sort=asked&q=net%20income&concept=a%2Fb',
     'q=caf%C3%A9+%26+50%25&topic=ev',
     'q=%E2%9C%93%20*-._~!',
-    // Drills, Brain Teasers, the outside-role switch, sealed drills and the `from` rules
+    // Old Drills links (All questions now), Brain Teasers, the outside-role switch, sealed drills and the `from` rules
     'list=drills',
     'list=drills&topic=valuation',
     'list=drills&topic=all',
@@ -75,6 +75,7 @@ test('routes goldens', () => {
     'set=depth:ma&from=/home/path',
     'set=redo:valuation&from=/questions?list=drills',
     'set=redo:valuation&from=%2Fquestions%3Flist%3Ddrills%26topic%3Dvaluation',
+    'set=core:valuation&from=%2Fquestions%3Flist%3Ddrills%26topic%3Dvaluation',
     'set=lesson:lbo:lbo-1&from=/sessions/lbo-1',
     'set=extra:lbo:lbo-1&from=/mock-interviews',
     'set=starred&from=/questions?topic=accounting&starred=1',

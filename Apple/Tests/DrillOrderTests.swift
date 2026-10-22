@@ -6,38 +6,18 @@ import Testing
 /// `placeLabel` of src/lib/routes.ts against the web code's outputs (drill-order.json, written by
 /// Apple/scripts/goldens/drill-order.goldens.ts) for every role and topic over four drill histories.
 struct DrillOrderTests {
-    struct UpNextRow: Decodable {
-        let kind: String
-        let name: String
-        let url: String
-    }
-
     struct Case: Decodable {
         let role: String
         let pattern: String
         let topic: String
-        let upNext: [UpNextRow?]
         let sets: [String: [String]]
         let tierStart: [String: String?]
-        let setStart: [String: String?]
-        let redo: [String]
-        let redoStart: String?
-        let weight: Int
-    }
-
-    struct Session: Decodable, Equatable {
-        let lesson: String
-        let row: Int
-        let questions: [String]?
     }
 
     struct TopicCase: Decodable {
         let role: String
         let topic: String
-        let ordered: [Session]
-        let rare: [Session]
         let drill: [String: [String]]
-        let extra: [String: [String]]
     }
 
     struct SetCase: Decodable {
@@ -103,7 +83,7 @@ struct DrillOrderTests {
     }
 
     struct Golden: Decodable {
-        let DRILLS_URL: String
+        let QUESTIONS_URL: String
         let patterns: [String: Readiness.Drills]
         let starred: [String: Bool]
         let cases: [Case]
@@ -121,54 +101,33 @@ struct DrillOrderTests {
 
     private static let FROMS: [String?] = [nil, "/home", "/home/path", "/questions?list=sets"]
 
-    @Test func setsStartsRedosAndUpNextMatchTheWeb() async throws {
+    @Test func setsAndStartsMatchTheWeb() async throws {
         let catalog = try await ContentStore.shared.content()
         let golden = try Self.golden()
-        #expect(golden.DRILLS_URL == DrillOrder.DRILLS_URL)
+        #expect(golden.QUESTIONS_URL == DrillOrder.QUESTIONS_URL)
         #expect(golden.cases.count == 6 * 4 * 10)
-        var kinds = Set<String>()
         for c in golden.cases {
             let drills = try #require(golden.patterns[c.pattern])
             let label = "\(c.role) \(c.pattern) \(c.topic)"
-            for (i, from) in Self.FROMS.enumerated() {
-                let got = DrillOrder.upNext(c.role, c.topic, drills, from: from ?? DrillOrder.DRILLS_URL, in: catalog)
-                let want = c.upNext[i]
-                #expect(got?.kind.rawValue == want?.kind, "\(label) upNext \(i)")
-                #expect(got?.name == want?.name, "\(label) upNext \(i)")
-                #expect(got?.url == want?.url, "\(label) upNext \(i)")
-                if let want { kinds.insert(want.kind) }
-            }
             var sets: [String: [String]] = [:]
             for tier in DrillOrder.SET_TIERS {
                 let xs = DrillOrder.setQuestions(c.role, c.topic, tier, in: catalog)
                 sets[tier.rawValue] = xs.map(\.number)
                 #expect(DrillOrder.tierStart(xs, drills)?.number == c.tierStart[tier.rawValue]!, "\(label) \(tier)")
-                #expect(DrillOrder.setStartUrl(c.role, c.topic, tier, drills, from: "/home", in: catalog) == c.setStart[tier.rawValue]!, "\(label) \(tier)")
             }
             #expect(sets == c.sets, "\(label)")
-            #expect(DrillOrder.redoQuestions(c.role, c.topic, drills, in: catalog).map(\.number) == c.redo, "\(label)")
-            #expect(DrillOrder.redoStartUrl(c.role, c.topic, drills, from: "/home/path", in: catalog) == c.redoStart, "\(label)")
-            #expect(DrillOrder.topicWeight(c.role, catalog.topicQuestions[c.topic] ?? [], in: catalog) == c.weight, "\(label)")
         }
-        #expect(kinds == ["start", "continue", "redo"])
     }
 
-    @Test func topicsLessonsAndExtraPracticeMatchTheWeb() async throws {
+    @Test func topicsLessonsMatchTheWeb() async throws {
         let catalog = try await ContentStore.shared.content()
         let golden = try Self.golden()
         for t in golden.topics {
             let label = "\(t.role) \(t.topic)"
-            let ordered = DrillOrder.orderedTopics(t.role, t.topic, in: catalog)
-            #expect(ordered.map { Session(lesson: $0.lesson.id, row: $0.row, questions: $0.questions.map(\.number)) } == t.ordered, "\(label)")
-            #expect(DrillOrder.rareTopics(t.role, t.topic, in: catalog).map { Session(lesson: $0.lesson.id, row: $0.row, questions: nil) } == t.rare, "\(label)")
             for (lesson, numbers) in t.drill {
                 #expect(DrillOrder.drillQuestions(t.role, t.topic, lesson, in: catalog).map(\.number) == numbers, "\(label) \(lesson)")
             }
-            for (lesson, numbers) in t.extra {
-                #expect(DrillOrder.extraQuestions(t.role, t.topic, lesson, in: catalog).map(\.number) == numbers, "\(label) \(lesson)")
-            }
         }
-        #expect(golden.topics.contains { !$0.rare.isEmpty })
     }
 
     @Test func everyKindOfSetListsItsQuestionsInOrder() async throws {
@@ -176,12 +135,11 @@ struct DrillOrderTests {
         let golden = try Self.golden()
         for c in golden.setCases {
             let set = try #require(DrillSet.parse(c.set), "\(c.set)")
-            let drills = try #require(golden.patterns[c.pattern])
-            let xs = DrillOrder.drillSetQuestions(c.role, set, drills, starred: golden.starred, in: catalog)
+            let xs = DrillOrder.drillSetQuestions(c.role, set, starred: golden.starred, in: catalog)
             #expect(xs.map(\.number) == c.questions, "\(c.role) \(c.pattern) \(c.set)")
         }
         let kinds = Set(golden.setCases.map { $0.set.components(separatedBy: ":")[0] })
-        #expect(kinds == ["core", "depth", "redo", "lesson", "extra", "starred", "story", "stories"])
+        #expect(kinds == ["core", "depth", "lesson", "starred", "story", "stories"])
     }
 
     @Test func historyMatchesTheWeb() async throws {
@@ -203,8 +161,8 @@ struct DrillOrderTests {
         for u in golden.urls {
             let set = try #require(DrillSet.parse(u.set), "\(u.set)")
             #expect(set.param == u.set)
-            #expect(DrillOrder.drillSetUrl(set, u.number, from: u.from ?? DrillOrder.DRILLS_URL) == u.url)
-            #expect(DrillLink(set: set, number: u.number, from: u.from ?? DrillOrder.DRILLS_URL).url == u.url)
+            #expect(DrillOrder.drillSetUrl(set, u.number, from: u.from ?? DrillOrder.QUESTIONS_URL) == u.url)
+            #expect(DrillLink(set: set, number: u.number, from: u.from ?? DrillOrder.QUESTIONS_URL).url == u.url)
             switch set {
             case .core(let topic): #expect(DrillOrder.setName(topic, .always, in: catalog) == u.name)
             case .depth(let topic): #expect(DrillOrder.setName(topic, .usually, in: catalog) == u.name)

@@ -328,7 +328,7 @@ enum HomeRules {
             }
         }
         var recent = Array(items.stableSorted { $0.at > $1.at }.prefix(3))
-        let starred = DrillOrder.drillSetQuestions(role, .starred, drills, starred: progress.starred, in: catalog)
+        let starred = DrillOrder.drillSetQuestions(role, .starred, starred: progress.starred, in: catalog)
         if let first = starred.first {
             recent.append(Jump(
                 key: "starred", title: "Starred questions",
