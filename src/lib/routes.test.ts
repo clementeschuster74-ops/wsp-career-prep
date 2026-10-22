@@ -30,10 +30,8 @@ test('every drill set round-trips through its address', () => {
     ...CHAPTERS.flatMap((topic) => [
       { kind: 'core' as const, topic },
       { kind: 'depth' as const, topic },
-      { kind: 'redo' as const, topic },
     ]),
     { kind: 'lesson', topic: 'LBO / Sponsors', lesson: 'lbo-1' },
-    { kind: 'extra', topic: 'M&A', lesson: 'ma-3' },
     { kind: 'starred' },
     { kind: 'story' },
     { kind: 'stories' },
@@ -47,10 +45,12 @@ test('every drill set round-trips through its address', () => {
     expect(questionsUrl(view, 'ACC-12', true)).toBe(url)
   }
   expect(drillSetParam({ kind: 'core', topic: 'Accounting' })).toBe('core:accounting')
-  expect(drillSetParam({ kind: 'redo', topic: 'Valuation' })).toBe('redo:valuation')
-  expect(drillSetParam({ kind: 'extra', topic: 'LBO / Sponsors', lesson: 'lbo-1' })).toBe(
-    'extra:lbo:lbo-1',
+  expect(drillSetParam({ kind: 'lesson', topic: 'LBO / Sponsors', lesson: 'lbo-1' })).toBe(
+    'lesson:lbo:lbo-1',
   )
+  // Redo Shaky and extra practice sets are gone: an old link opens its question as usual
+  expect(parseDrillSet('redo:valuation')).toBeNull()
+  expect(parseDrillSet('extra:lbo:lbo-1')).toBeNull()
 })
 
 test('a drill set carries its category, so a link does not repeat it', () => {
@@ -130,8 +130,8 @@ test('the place a drill came from is named for Back', () => {
   expect(placeLabel('/home')).toBe('Home')
   expect(placeLabel('/home/path')).toBe('Your path')
   expect(placeLabel('/progress')).toBe('Home')
-  expect(placeLabel('/questions?list=drills')).toBe('Drills')
-  expect(placeLabel('/questions')).toBe('Drills')
+  expect(placeLabel('/questions?list=drills')).toBe('All questions')
+  expect(placeLabel('/questions')).toBe('All questions')
   expect(placeLabel('/questions?list=yours&topic=ma')).toBe('All questions')
   expect(placeLabel('/questions?topic=ma')).toBe('All questions')
   expect(placeLabel('/questions?list=teasers')).toBe('Brain Teasers')
@@ -154,13 +154,14 @@ test('an old list=yours link is All questions on the always- and often-asked, ke
   )
 })
 
-test('Drills and Brain Teasers are tabs with their own addresses', () => {
+test('an old list=drills link is All questions, keeping its topic; Brain Teasers has its own address', () => {
   const drills = read('list=drills&topic=lbo')
-  expect(drills.drills).toBe(true)
   expect(drills.topic).toBe('LBO / Sponsors')
-  expect(questionsUrl(drills)).toBe('/questions?list=drills&topic=lbo')
-  expect(questionsUrl({ ...blank, drills: true })).toBe('/questions?list=drills')
-  expect(read('').drills).toBe(false)
+  expect(drills.teasers).toBeNull()
+  expect(drills.mine).toBe(false)
+  expect(drills.set).toBeNull()
+  expect(questionsUrl(drills)).toBe('/questions?topic=lbo')
+  expect(questionsUrl(read('list=drills'))).toBe('/questions')
 
   const teasers = read('list=teasers&game=order-up&day=2026-10-09&week=2026-10-05')
   expect(teasers.teasers).toEqual({ game: 'order-up', day: '2026-10-09', week: '2026-10-05' })

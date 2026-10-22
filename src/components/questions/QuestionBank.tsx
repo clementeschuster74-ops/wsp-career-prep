@@ -34,15 +34,14 @@ import {
 import { QuestionDetail, type Browsing } from '@/components/questions/QuestionDetail'
 import { QuestionRow } from '@/components/questions/QuestionRow'
 import { StudySets } from '@/components/questions/StudySets'
-import { Drills } from '@/components/questions/Drills'
 import { EmptyList, YourList } from '@/components/questions/YourList'
 import { MyQuestionDialog } from '@/components/questions/MyQuestionDialog'
 import { PaperLbo } from '@/components/questions/PaperLbo'
 import { primaryButton, secondaryButton } from '@/components/shared/buttons'
 import { FilterButtons, FilterMenu, type Facet } from '@/components/questions/FilterControls'
 import { ListSearch } from '@/components/shared/ListSearch'
-import { CHAPTER_SHORT, chaptersFor, type Chapter } from '@/data/curriculum'
-import { DRILLS_URL, drillSetQuestions, drillSetUrl, setName } from '@/data/drillOrder'
+import { chaptersFor, type Chapter } from '@/data/curriculum'
+import { drillSetQuestions, drillSetUrl, setName } from '@/data/drillOrder'
 import { findLesson } from '@/data/sessions'
 import { CONCEPTS, conceptsOf } from '@/data/focus'
 import { isOwn, ownQuestions, scoreBandOf, useProgress } from '@/data/progress'
@@ -100,16 +99,8 @@ export function QuestionBank({
   const [adding, setAdding] = useState(false)
   // The Paper LBO tab (/paper-lbo): the tool under the title and tabs.
   const lbo = path === PAGE_PATH['paper-lbo']
-  // A bare /questions opens on Drills (so does list=drills), Brain Teasers is list=teasers; a
-  // question opened from either belongs to All questions.
+  // Brain Teasers is list=teasers; a question opened from it belongs to All questions.
   const teasers = !!view.teasers && !open
-  const drillsTab =
-    !lbo &&
-    !teasers &&
-    !mineView &&
-    !open &&
-    view.set == null &&
-    (!!view.drills || [...params.keys()].length === 0)
   // All questions shows one topic at a time (an old link's topic=all falls back to the default).
   const urlTopic = view.topic === 'all' ? null : view.topic
   const chapter: Chapter = urlTopic ?? (open && topicOf(open)) ?? 'Accounting'
@@ -129,9 +120,7 @@ export function QuestionBank({
         ? 'sets'
         : mineView
           ? 'mine'
-          : drillsTab
-            ? 'drills'
-            : 'all'
+          : 'all'
   const viewTabs = useIndicator<HTMLDivElement>(tab)
   // Filter changes replace the history entry and go back to page 1.
   const update = (patch: Partial<QuestionView>) =>
@@ -413,7 +402,7 @@ export function QuestionBank({
 
   // Starred questions as a sealed drill, returning to this list.
   const starredSet = starredOnly
-    ? drillSetQuestions(role, { kind: 'starred' }, progress.drills, progress.starred)
+    ? drillSetQuestions(role, { kind: 'starred' }, progress.starred)
     : []
   const drillStarred = () =>
     navigate(
@@ -433,7 +422,7 @@ export function QuestionBank({
       open && view.drillSet && sealedKey
         ? runFor(
             sealedKey,
-            drillSetQuestions(role, view.drillSet, progress.drills, progress.starred),
+            drillSetQuestions(role, view.drillSet, progress.starred),
             progress.drills,
             open.number,
             fresh,
@@ -602,9 +591,9 @@ export function QuestionBank({
         </h1>
         <RolePicker />
       </div>
-      {/* Drills first; then every question, with topics and filters; their own questions, their
-          sets, the Paper LBO practice tool and Brain Teasers. On phones the long names go by short
-          ones so the six fit on one line. */}
+      {/* Every question, with topics and filters; their own questions, their sets, the Paper LBO
+          practice tool and Brain Teasers. On phones the long names go by short ones so the five
+          fit on one line. */}
       <div className="mt-8 border-b border-card-border max-[700px]:mt-4">
         <div
           ref={viewTabs}
@@ -614,14 +603,12 @@ export function QuestionBank({
           className="slide-indicator slide-underline flex flex-wrap gap-x-6 max-[700px]:gap-x-4 max-[360px]:gap-x-1 max-[360px]:[&>button]:text-[13px]"
         >
           {[
-            { label: 'Drills', on: tab === 'drills', url: DRILLS_URL },
             {
               label: 'All questions',
               short: 'All',
               on: tab === 'all',
               url: questionsUrl({
                 ...view,
-                drills: false,
                 teasers: null,
                 mine: false,
                 topic: chapter,
@@ -743,14 +730,6 @@ export function QuestionBank({
           </>
         )}
         {adding && <MyQuestionDialog onClose={() => setAdding(false)} />}
-      </div>
-    )
-
-  if (drillsTab)
-    return (
-      <div className="question-bank mx-auto max-w-[1120px] pt-[47px] pb-16">
-        {top}
-        <Drills onOpenLesson={onOpenLesson} />
       </div>
     )
 
@@ -1068,12 +1047,8 @@ function sealedName(set: DrillSet) {
     case 'core':
     case 'depth':
       return setName(set.topic, set.kind === 'core' ? 'always' : 'usually')
-    case 'redo':
-      return `Redo Shaky ${CHAPTER_SHORT[set.topic]}`
     case 'lesson':
       return findLesson(set.lesson)?.lesson.title ?? set.topic
-    case 'extra':
-      return `Extra Practice: ${findLesson(set.lesson)?.lesson.title ?? set.topic}`
     case 'starred':
       return 'Starred Questions'
     case 'story':

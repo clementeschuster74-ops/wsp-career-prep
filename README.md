@@ -89,7 +89,7 @@ tutor says it can't be reached instead of replying.
   - `chapters/`: the study sessions, one file per topic
   - `relevance.ts` (the prep), `readiness.ts` (level), `path.ts` (the five stages and checklists),
     `behavioral.ts` (Your Story, the four stories, the three mocks to pass), `drillOrder.ts` (Core,
-    Depth and Redo Shaky sets), `activity.ts` (practice by day, streak), `badges.ts`, `games.ts`,
+    Depth sets), `activity.ts` (practice by day, streak), `badges.ts`, `games.ts`,
     `mock.ts` and `mockCatalog.ts` (mock interviews), `plan.ts` (the week plan), `nextStep.ts` (Up
     next), `learner.ts` (the student model sent with every AI turn), `progress.ts` (everything the
     student has done, kept in `localStorage`), `demo.ts` (the reviewers' demo progress)
