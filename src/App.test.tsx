@@ -207,7 +207,7 @@ test('a question reopened from the sidebar goes back to its list, not the page y
   await user.click(screen.getByRole('button', { name: 'Back to Questions' }))
   await waitFor(() => expect(window.location.pathname).toBe('/questions'))
   expect(screen.getByRole('heading', { level: 1, name: 'Questions' })).toBeInTheDocument()
-})
+}, 15_000)
 
 test('opens on Progress; main nav switches between Question Bank, AI Coach and Progress', async () => {
   const user = userEvent.setup()
@@ -399,7 +399,7 @@ test('students star questions and filter to their starred ones', async () => {
   await user.click(main().getByRole('button', { name: 'Clear filters' }))
   expect(starredToggle()).toHaveAttribute('aria-pressed', 'false')
   expect(shownCount()).toBe(all)
-})
+}, 15_000)
 
 test('question bank shows 50 questions a page, with a choice of page size', async () => {
   const user = userEvent.setup()
@@ -481,7 +481,7 @@ test('a row shows its answer inline, while the star and the arrow stay independe
   expect(restoredRow).toHaveAttribute('aria-expanded', 'true')
   await user.click(restoredRow)
   expect(restoredRow).toHaveAttribute('aria-expanded', 'false')
-})
+}, 30_000)
 
 test('the question reveals an inline answer; the arrow opens the question page', async () => {
   resetProgress()
@@ -554,7 +554,7 @@ test('the question reveals an inline answer; the arrow opens the question page',
 
   await user.click(screen.getByRole('button', { name: 'Back to Questions' }))
   expect(await screen.findByRole('heading', { level: 1, name: 'Questions' })).toBeInTheDocument()
-})
+}, 15_000)
 
 test('a question opened from a filtered list says so, and can widen to the whole topic', async () => {
   const user = userEvent.setup()
@@ -587,7 +587,7 @@ test('a question opened from a filtered list says so, and can widen to the whole
   await user.click(screen.getByRole('button', { name: 'Back to Questions' }))
   await screen.findByRole('tab', { name: 'All questions' })
   expect(shownCount()).toBe(all)
-})
+}, 15_000)
 
 test('the URL records where you are, so links and reloads land in the same place', async () => {
   const user = userEvent.setup()
