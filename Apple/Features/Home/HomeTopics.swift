@@ -1,151 +1,63 @@
 import SwiftUI
 
 // By topic (src/components/report/ReportCard.tsx `ByTopic`), the last card on Home: each technical
-// topic on the role's list, its level, average and distance to the goal, and its one next step. The
-// web's table where its card is wide enough (702 pt), its stacked phone rows otherwise; the column
-// header is hidden on the stacked row, as on the web. In the iPhone Home list each row is its own
-// list row. The whole row opens the topic on Your list, as the web's stretched link does.
+// topic on the role's list, its level, how many of its questions are practiced and how many of its
+// concepts are understood, and its one next step. The web's table and its Avg and To goal columns
+// give way to two lines a topic, the same on every screen: the name over one meta line, the next
+// step at the end. The whole row opens the topic on Your list, as the web's stretched link does.
 
-/// The card: a heading over the topics' table or rows.
+/// The card: a heading over the topics' rows.
 struct ByTopic: View {
     let topics: [Readiness.TopicGrade]
     let progress: Progress.State
-    /// The card's own width, for the table's columns and the stacked row's action column.
-    let width: CGFloat
-
-    @Environment(\.panelsInList) private var inList
 
     var body: some View {
-        Panel(title: "By topic") {
-            TopicTable(
-                grades: topics,
-                progress: progress,
-                table: !inList && width >= 702,
-                rowWidth: max(0, width - 42)
-            )
-        }
-    }
-}
-
-// MARK: - By topic
-
-/// Each topic on the list and its next step toward the goal (P-58 to P-62): the web's table where
-/// its card is wide enough, its stacked phone rows otherwise. The note, the header and the rows are
-/// separate views, so in the iPhone Home list each is its own row.
-struct TopicTable: View {
-    let grades: [Readiness.TopicGrade]
-    let progress: Progress.State
-    let table: Bool
-    /// The rows' width, for the table's fractional columns.
-    let rowWidth: CGFloat
-
-    /// The table's columns: minmax(9rem, 1fr) 132px 92px minmax(104px, 0.5fr) 10rem, gap 16.
-    private var columns: TopicColumns {
-        let free = max(0, rowWidth - 132 - 92 - 160 - 4 * 16)
-        return TopicColumns(name: max(144, free * 2 / 3), goal: max(104, free / 3))
-    }
-
-    @Environment(\.panelsInList) private var inList
-
-    var body: some View {
-        if table {
-            HStack(spacing: 16) {
-                Text("Topic").frame(width: columns.name, alignment: .leading)
-                Text("Level").frame(width: 132, alignment: .leading)
-                Text("Avg").frame(width: 92, alignment: .leading)
-                Text("To goal").frame(width: columns.goal, alignment: .leading)
-                Text("Next step").frame(width: 160, alignment: .trailing)
+        Panel(title: "By topic", rows: true) {
+            PanelRows(topics, id: \.topic) { grade in
+                TopicRow(grade: grade, progress: progress)
             }
-            .font(.inter(.regular, size: 11.5, relativeTo: .caption))
-            .foregroundStyle(.muted)
-            .padding(.bottom, 8)
-            .accessibilityHidden(true)
         }
-        PanelRows(grades, id: \.topic) { grade in
-            TopicRow(grade: grade, progress: progress, columns: table ? columns : nil)
-        }
-        // The last row's padding sits on the card's own in a card.
-        .padding(.bottom, inList ? 0 : -8)
     }
-}
-
-private struct TopicColumns {
-    let name: CGFloat
-    let goal: CGFloat
 }
 
 /// A topic on the list, opening it on Your list. The level, with how many of its always- and
-/// often-asked questions are practiced and how many of its concepts are understood, the average
-/// on them, then one thing to do: whichever of practicing more or scoring higher holds the topic
-/// back, opening Your list on just those questions.
+/// often-asked questions are practiced and how many of its concepts are understood, then one thing
+/// to do: whichever of practicing more or scoring higher holds the topic back, opening Your list
+/// on just those questions.
 private struct TopicRow: View {
     let grade: Readiness.TopicGrade
     let progress: Progress.State
-    /// The table's column widths; nil stacks the row (phones).
-    let columns: TopicColumns?
 
     @Environment(Router.self) private var router
     @Environment(\.content) private var content
     @Environment(\.dynamicTypeSize) private var typeSize
-    /// The pill's arrow grows with its text.
-    @ScaledMetric(relativeTo: .footnote) private var arrowSize: CGFloat = 12
-    @Environment(\.panelsInList) private var inList
+    @State private var explaining = false
 
     private var t: Readiness.TopicGrade { grade }
 
     var body: some View {
-        let action = NextStep.topicAction(t)
-        let concepts = HomeRules.concepts(t.topic, progress, in: content)
-        let avg = HomeRules.average(t)
-        let started = HomeRules.started(t)
-
-        SwiftUI.Group {
-            if let columns {
-                HStack(alignment: .center, spacing: 16) {
-                    name.frame(width: columns.name, alignment: .leading)
-                    levelCell(concepts).frame(width: 132, alignment: .leading)
-                    average(avg, label: false).frame(width: 92, alignment: .leading)
-                    SwiftUI.Group {
-                        if started { goal } else { dash }
-                    }
-                    .frame(width: columns.goal, alignment: .leading)
-                    next(action).frame(width: 160, alignment: .trailing)
-                }
-                .padding(.vertical, 12)
-            } else {
-                compactRow(action, concepts, avg: avg, started: started)
+        // At accessibility sizes the next step goes under the text, not beside it.
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 8))
+        let concepts = HomeRules.conceptsText(HomeRules.concepts(t.topic, progress, in: content))
+        layout {
+            VStack(alignment: .leading, spacing: 2) {
+                name
+                meta(concepts)
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            next(NextStep.topicAction(t))
         }
-        // The name is the row's link, stretched over it; the actions sit above it.
+        .padding(.vertical, 8)
+        .frame(minHeight: 52)
+        // The name is the row's link, stretched over it; the next step sits above it.
         .contentShape(.rect)
         .onTapGesture(perform: openTopic)
         #if os(iOS)
         .hoverEffect(.highlight)
         #endif
         .accessibilityElement(children: .contain)
-    }
-
-    /// The phone row: the topic with its next step as a trailing link, where it stands under it,
-    /// then the concepts note; about 12 pt above and below, the hairline between rows.
-    private func compactRow(_ action: NextStep.Action?, _ concepts: Focus.Understood, avg: String?, started: Bool) -> some View {
-        let level = HomeRules.levelText(t)
-        let stands = [level.text, HomeRules.countText(t), avg.map { "Avg \($0)" }, started ? HomeRules.toGoal(t) : nil]
-            .compactMap { $0 }.joined(separator: " · ")
-        return VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .center, spacing: 12) {
-                name
-                next(action)
-            }
-            Text(verbatim: stands)
-                .font(.inter(.regular, size: 12, relativeTo: .caption))
-                .monospacedDigit()
-                .foregroundStyle(.muted)
-                .fixedSize(horizontal: false, vertical: true)
-            if let text = HomeRules.conceptsText(concepts) {
-                ConceptsNote(text: text).padding(.vertical, -10)
-            }
-        }
-        .padding(.vertical, 12)
     }
 
     private func openTopic() {
@@ -158,66 +70,49 @@ private struct TopicRow: View {
     private var name: some View {
         Button(action: openTopic) {
             Text(verbatim: t.topic)
-                .font(.inter(.medium, size: 14, relativeTo: .subheadline))
+                .font(.inter(.medium, size: 15, relativeTo: .subheadline))
                 .foregroundStyle(.inkStrong)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, minHeight: 24, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(.rect)
         }
         .buttonStyle(.borderless)
     }
 
-    /// The milestone reached, with how many of the topic's questions are practiced under it.
-    private func levelCell(_ concepts: Focus.Understood) -> some View {
-        let level = HomeRules.levelText(t)
-        return VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: level.text)
-                .font(.inter(level.muted ? .regular : .medium, size: 13, relativeTo: .footnote))
-                .foregroundStyle(level.muted ? Color.muted : Color.inkStrong)
-            Text(verbatim: HomeRules.countText(t))
-                .font(.inter(.regular, size: 11.5, relativeTo: .caption))
-                .monospacedDigit()
-                .foregroundStyle(.muted)
-            if let text = HomeRules.conceptsText(concepts) {
-                ConceptsNote(text: text)
-            }
+    /// "Almost There · 21 of 38 practiced · 54 of 90 concepts understood", the last part a dotted
+    /// link that says what "understood" means (P-60): a popover on a tap or a keyboard press, a
+    /// tooltip under a pointer.
+    private func meta(_ concepts: String?) -> some View {
+        var line = AttributedString("\(HomeRules.levelText(t).text) · \(HomeRules.countText(t))")
+        if let concepts {
+            var link = AttributedString(concepts)
+            link.link = URL(string: "wsp-concepts:note")
+            link.underlineStyle = .init(pattern: .dot)
+            line += AttributedString(" · ") + link
         }
-        .fixedSize(horizontal: false, vertical: true)
-    }
-
-    /// The average; the stacked row labels it "Avg" once the header is gone.
-    private func average(_ avg: String?, label: Bool) -> some View {
-        HStack(spacing: 0) {
-            if label { Text("Avg ").foregroundStyle(.muted) }
-            if let avg {
-                Text(verbatim: avg).foregroundStyle(.ink)
-            } else {
-                Text(verbatim: "—").foregroundStyle(.muted)
-            }
-        }
-        .font(.inter(.regular, size: 13, relativeTo: .footnote))
-        .monospacedDigit()
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(avg.map { "Average score \($0)" } ?? "Average score none yet")
-    }
-
-    private var goal: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Bar(value: t.goalProgress)
-            Text(verbatim: HomeRules.toGoal(t))
-                .font(.inter(.regular, size: 11.5, relativeTo: .caption))
-                .monospacedDigit()
-                .foregroundStyle(.muted)
-        }
-        .accessibilityElement(children: .combine)
-    }
-
-    private var dash: some View {
-        Text(verbatim: "—")
+        return Text(line)
             .font(.inter(.regular, size: 13, relativeTo: .footnote))
+            .monospacedDigit()
             .foregroundStyle(.muted)
-            .accessibilityHidden(true)
+            .tint(.muted)
+            .fixedSize(horizontal: false, vertical: true)
+            .environment(\.openURL, OpenURLAction { _ in
+                explaining = true
+                return .handled
+            })
+            .help(HomeRules.CONCEPTS_NOTE)
+            .accessibilityHint(concepts == nil ? "" : HomeRules.CONCEPTS_NOTE)
+            .popover(isPresented: $explaining, arrowEdge: .bottom) {
+                // The web's Tooltip text, at most 240 wide, in the system's popover.
+                Text(HomeRules.CONCEPTS_NOTE)
+                    .textStyle(.caption)
+                    .foregroundStyle(.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: 240, alignment: .leading)
+                    .padding(12)
+                    .presentationCompactAdaptation(.popover)
+            }
     }
 
     @ViewBuilder
@@ -226,19 +121,18 @@ private struct TopicRow: View {
             Button {
                 router.openAddress(action.to, in: content)
             } label: {
-                HStack(spacing: 6) {
+                HStack(spacing: 2) {
                     Text(verbatim: action.label)
-                    Image(icon: "lucide.arrow-right")
-                        .font(.system(size: arrowSize, weight: .medium))
+                    Image(icon: "lucide.chevron-right")
+                        .font(.system(size: 14, weight: .semibold))
                         .accessibilityHidden(true)
                 }
-                .font(columns == nil ? .inter(.medium, size: 13, relativeTo: .footnote) : nil)
-                .foregroundStyle(columns == nil ? Color.brand : Color.ink)
-                .frame(minHeight: columns == nil ? 44 : nil)
+                .font(.inter(.medium, size: 15, relativeTo: .subheadline))
+                .foregroundStyle(.brand)
+                .frame(minHeight: 44)
                 .contentShape(.rect)
-                .padding(.vertical, columns == nil ? -10 : 0)
             }
-            .modifier(TopicActionStyle(table: columns != nil))
+            .buttonStyle(.plain)
             .accessibilityLabel("\(action.label): \(t.topic)")
         } else {
             HStack(spacing: 4) {
@@ -252,55 +146,5 @@ private struct TopicRow: View {
             }
             .frame(minHeight: 44)
         }
-    }
-}
-
-/// "N of M concepts understood" with its explainer (P-60): a pointer tooltip on iPad and Mac, and a
-/// popover on a tap or a keyboard press everywhere.
-private struct ConceptsNote: View {
-    let text: String
-    @State private var shown = false
-
-    var body: some View {
-        Button {
-            shown.toggle()
-        } label: {
-            Text(verbatim: text)
-                .font(.inter(.regular, size: 11.5, relativeTo: .caption))
-                .monospacedDigit()
-                .foregroundStyle(.muted)
-                .underline(pattern: .dot)
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                #if os(iOS)
-                // Web fix: the web's line is an 11.5 px span under 44 tall. A real 44 pt frame,
-                // inside its own row (a hit shape padded past the row never gets the touch); the
-                // text keeps its size.
-                .frame(minHeight: 44, alignment: .leading)
-                #endif
-                .contentShape(.rect)
-        }
-        .buttonStyle(.borderless)
-        .help(HomeRules.CONCEPTS_NOTE)
-        .accessibilityHint(HomeRules.CONCEPTS_NOTE)
-        .popover(isPresented: $shown, arrowEdge: .bottom) {
-            // The web's Tooltip text, at most 240 wide, in the system's popover.
-            Text(HomeRules.CONCEPTS_NOTE)
-                .textStyle(.caption)
-                .foregroundStyle(.ink)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: 240, alignment: .leading)
-                .padding(12)
-                .presentationCompactAdaptation(.popover)
-        }
-    }
-}
-
-/// The next step's button: the web's pill in the table, a borderless brand link on the phone row.
-private struct TopicActionStyle: ViewModifier {
-    let table: Bool
-
-    @ViewBuilder func body(content: Content) -> some View {
-        if table { content.pillButton(.secondary) } else { content.buttonStyle(.plain) }
     }
 }
