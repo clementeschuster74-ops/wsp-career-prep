@@ -3,16 +3,14 @@ import Foundation
 /// The named sets a drill can walk (src/lib/routes.ts `DrillSet`), in the web's address as
 /// `set=<kind>[:<topic slug>[:<lesson id>]]`:
 ///   core:accounting    a category's always-asked questions    depth:ma   its often-asked ones
-///   redo:valuation     its Shaky questions in the prep        starred    every starred question
-///   lesson:lbo:lbo-1   one topic's (study session's) prep questions     extra:lbo:lbo-1  its rarely asked
+///   starred            every starred question
+///   lesson:lbo:lbo-1   one topic's (study session's) prep questions
 ///   story, stories     Home's Your Story and Behavioral Stories
 /// A topic is a `Chapter.name`; a lesson is a study session's id.
 enum DrillSet: Hashable, Sendable {
     case core(topic: String)
     case depth(topic: String)
-    case redo(topic: String)
     case lesson(topic: String, lesson: String)
-    case extra(topic: String, lesson: String)
     case starred
     case story
     case stories
@@ -22,9 +20,7 @@ enum DrillSet: Hashable, Sendable {
         switch self {
         case .core: "core"
         case .depth: "depth"
-        case .redo: "redo"
         case .lesson: "lesson"
-        case .extra: "extra"
         case .starred: "starred"
         case .story: "story"
         case .stories: "stories"
@@ -34,7 +30,7 @@ enum DrillSet: Hashable, Sendable {
     /// The set's category, when it names one.
     var topic: String? {
         switch self {
-        case .core(let t), .depth(let t), .redo(let t), .lesson(let t, _), .extra(let t, _): t
+        case .core(let t), .depth(let t), .lesson(let t, _): t
         case .starred, .story, .stories: nil
         }
     }
@@ -42,8 +38,8 @@ enum DrillSet: Hashable, Sendable {
     /// `drillSetParam`: the `set=` value.
     var param: String {
         switch self {
-        case .core(let t), .depth(let t), .redo(let t): "\(kind):\(Routes.topicSlug(t) ?? t)"
-        case .lesson(let t, let l), .extra(let t, let l): "\(kind):\(Routes.topicSlug(t) ?? t):\(l)"
+        case .core(let t), .depth(let t): "\(kind):\(Routes.topicSlug(t) ?? t)"
+        case .lesson(let t, let l): "\(kind):\(Routes.topicSlug(t) ?? t):\(l)"
         case .starred, .story, .stories: kind
         }
     }
@@ -58,14 +54,14 @@ enum DrillSet: Hashable, Sendable {
         case "starred", "story", "stories":
             guard slug == nil || slug == "" else { return nil }
             return kind == "starred" ? .starred : kind == "story" ? .story : .stories
-        case "core", "depth", "redo", "lesson", "extra":
+        case "core", "depth", "lesson":
             guard let topic = Routes.topicFromSlug(slug), topic != "all" else { return nil }
-            if kind == "lesson" || kind == "extra" {
+            if kind == "lesson" {
                 guard let lesson else { return nil }
-                return kind == "lesson" ? .lesson(topic: topic, lesson: lesson) : .extra(topic: topic, lesson: lesson)
+                return .lesson(topic: topic, lesson: lesson)
             }
             guard lesson == nil else { return nil }
-            return kind == "core" ? .core(topic: topic) : kind == "depth" ? .depth(topic: topic) : .redo(topic: topic)
+            return kind == "core" ? .core(topic: topic) : .depth(topic: topic)
         default:
             return nil
         }
@@ -86,15 +82,15 @@ struct DrillLink: Hashable, Sendable {
 /// What drills drill (src/data/drillOrder.ts). A category's main drills are its two sets, Core (its
 /// always-asked questions) and Depth (its often-asked), the same as Home's path stages: a topic is
 /// the size of a study session, mostly a question or two, too few to drill on its own, so a topic's
-/// drill is second to its study session. Shared by the Drills tab, Home, Jump Back In and the
-/// sidebar's History, so they all agree on what's next. Every drill is a sealed set (`DrillSet`)
-/// opened from `from`, where Back and the end of the set return.
+/// drill is second to its study session. Shared by Home, Jump Back In and the sidebar's History, so
+/// they all agree on what's next. Every drill is a sealed set (`DrillSet`) opened from `from`,
+/// where Back and the end of the set return.
 enum DrillOrder {
-    /// The Drills tab, where a drill started without a `from` returns.
-    static let DRILLS_URL = "\(Routes.WebPage.questionBank.path)?list=drills"
+    /// All questions, where a drill started without a `from` returns.
+    static let QUESTIONS_URL = Routes.WebPage.questionBank.path
 
-    /// A set's drill, at `number`, opened from `from` (`drillSetUrl`).
-    static func drillSetUrl(_ set: DrillSet, _ number: String, from: String = DRILLS_URL) -> String {
+    /// A set's drill, at `number`, opened from `from` (All questions unless told where from; `drillSetUrl`).
+    static func drillSetUrl(_ set: DrillSet, _ number: String, from: String = QUESTIONS_URL) -> String {
         "\(Routes.WebPage.questionBank.path)/\(number)?"
             + Routes.encode([("set", set.param), ("from", from), ("drill", "1")])
     }
@@ -122,63 +118,8 @@ enum DrillOrder {
             .stableSorted(by: drillOrder(role, in: catalog))
     }
 
-    static func drillUrl(_ topic: String, _ lessonId: String, _ number: String, from: String = DRILLS_URL) -> String {
+    static func drillUrl(_ topic: String, _ lessonId: String, _ number: String, from: String = QUESTIONS_URL) -> String {
         drillSetUrl(.lesson(topic: topic, lesson: lessonId), number, from: from)
-    }
-
-    /// A topic's extra practice: its rarely asked questions, by number. Never part of the prep,
-    /// readiness or Up next.
-    static func extraQuestions(_ role: String, _ topic: String, _ lessonId: String, in catalog: Catalog) -> [Question] {
-        (catalog.topicQuestions[topic] ?? [])
-            .filter { $0.lesson == lessonId && Relevance.askTierOf(role, $0, in: catalog) == .sometimes }
-            .stableSorted(by: byNumber)
-    }
-
-    static func extraUrl(_ topic: String, _ lessonId: String, _ number: String, from: String = DRILLS_URL) -> String {
-        drillSetUrl(.extra(topic: topic, lesson: lessonId), number, from: from)
-    }
-
-    /// How much a topic matters for the student: its questions weighted by how often they're asked.
-    static func topicWeight(_ role: String, _ questions: [Question], in catalog: Catalog) -> Int {
-        questions.reduce(0) { n, x in
-            n + (Relevance.askTierOf(role, x, in: catalog) == .always ? 3 : Relevance.askTierOf(role, x, in: catalog) == .usually ? 1 : 0)
-        }
-    }
-
-    /// A study session of a category and the row of its section (for the icon color).
-    struct TopicSession: Hashable, Sendable {
-        var lesson: Lesson
-        var row: Int
-    }
-
-    struct OrderedTopic: Hashable, Sendable {
-        var lesson: Lesson
-        var row: Int
-        var questions: [Question]
-    }
-
-    private static func topicsOf(_ topic: String, in catalog: Catalog) -> [TopicSession] {
-        Curriculum.sections(topic, in: catalog).enumerated().flatMap { row, section in
-            section.lessons.map { TopicSession(lesson: $0, row: row) }
-        }
-    }
-
-    /// A category's topics with questions in the prep, most asked first (otherwise in curriculum
-    /// order), each with its section's row (for the icon color) and its questions.
-    static func orderedTopics(_ role: String, _ topic: String, in catalog: Catalog) -> [OrderedTopic] {
-        topicsOf(topic, in: catalog)
-            .map { OrderedTopic(lesson: $0.lesson, row: $0.row, questions: drillQuestions(role, topic, $0.lesson.id, in: catalog)) }
-            .filter { !$0.questions.isEmpty }
-            .stableSorted { topicWeight(role, $0.questions, in: catalog) > topicWeight(role, $1.questions, in: catalog) }
-    }
-
-    /// A category's topics with no questions in the prep, only extra practice ("Less common for the
-    /// role"): shown after the others, in curriculum order.
-    static func rareTopics(_ role: String, _ topic: String, in catalog: Catalog) -> [TopicSession] {
-        topicsOf(topic, in: catalog).filter {
-            drillQuestions(role, topic, $0.lesson.id, in: catalog).isEmpty
-                && !extraQuestions(role, topic, $0.lesson.id, in: catalog).isEmpty
-        }
     }
 
     /// A category's two sets: Core, its always-asked questions, and Depth, its often-asked.
@@ -213,95 +154,21 @@ enum DrillOrder {
             ?? xs.stableSorted { (Progress.lastScore(drills[$0.id]) ?? 0) < (Progress.lastScore(drills[$1.id]) ?? 0) }.first
     }
 
-    static func setUrl(_ topic: String, _ tier: SetTier, _ number: String, from: String = DRILLS_URL) -> String {
+    static func setUrl(_ topic: String, _ tier: SetTier, _ number: String, from: String = QUESTIONS_URL) -> String {
         drillSetUrl(tier.set(topic), number, from: from)
-    }
-
-    /// A set's drill where it picks up; nil for an empty set (`setStartUrl`).
-    static func setStart(
-        _ role: String, _ topic: String, _ tier: SetTier, _ drills: [String: Progress.DrillRecord],
-        from: String = DRILLS_URL, in catalog: Catalog
-    ) -> DrillLink? {
-        tierStart(setQuestions(role, topic, tier, in: catalog), drills).map {
-            DrillLink(set: tier.set(topic), number: $0.number, from: from)
-        }
-    }
-
-    static func setStartUrl(
-        _ role: String, _ topic: String, _ tier: SetTier, _ drills: [String: Progress.DrillRecord],
-        from: String = DRILLS_URL, in catalog: Catalog
-    ) -> String? {
-        setStart(role, topic, tier, drills, from: from, in: catalog)?.url
-    }
-
-    /// Redo Shaky: a category's prep questions whose latest score is Shaky, always asked first.
-    static func redoQuestions(_ role: String, _ topic: String, _ drills: [String: Progress.DrillRecord], in catalog: Catalog) -> [Question] {
-        (catalog.topicQuestions[topic] ?? [])
-            .filter { Relevance.inPrep(role, $0, in: catalog) && Progress.scoreBandOf(drills[$0.id]) == .shaky }
-            .stableSorted(by: drillOrder(role, in: catalog))
-    }
-
-    static func redoUrl(_ topic: String, _ number: String, from: String = DRILLS_URL) -> String {
-        drillSetUrl(.redo(topic: topic), number, from: from)
-    }
-
-    /// From its first question; nil when none is Shaky.
-    static func redoStart(
-        _ role: String, _ topic: String, _ drills: [String: Progress.DrillRecord], from: String = DRILLS_URL, in catalog: Catalog
-    ) -> DrillLink? {
-        redoQuestions(role, topic, drills, in: catalog).first.map { DrillLink(set: .redo(topic: topic), number: $0.number, from: from) }
-    }
-
-    static func redoStartUrl(
-        _ role: String, _ topic: String, _ drills: [String: Progress.DrillRecord], from: String = DRILLS_URL, in catalog: Catalog
-    ) -> String? {
-        redoStart(role, topic, drills, from: from, in: catalog)?.url
-    }
-
-    /// What's next in a category: Core until every question in it is drilled, then Depth, then a
-    /// redo of the Shaky ones. Nothing when all are drilled and none is Shaky.
-    struct UpNext: Hashable, Sendable {
-        enum Kind: String, Hashable, Sendable {
-            case start, `continue`, redo
-        }
-
-        var kind: Kind
-        var name: String
-        var link: DrillLink
-        var url: String { link.url }
-    }
-
-    static func upNext(
-        _ role: String, _ topic: String, _ drills: [String: Progress.DrillRecord], from: String = DRILLS_URL, in catalog: Catalog
-    ) -> UpNext? {
-        for tier in SET_TIERS {
-            let xs = setQuestions(role, topic, tier, in: catalog)
-            if let fresh = xs.first(where: { Progress.scoreBandOf(drills[$0.id]) == .none }) {
-                return UpNext(
-                    kind: xs.contains { drills[$0.id] != nil } ? .continue : .start,
-                    name: setName(topic, tier, in: catalog),
-                    link: DrillLink(set: tier.set(topic), number: fresh.number, from: from)
-                )
-            }
-        }
-        return redoStart(role, topic, drills, from: from, in: catalog).map {
-            UpNext(kind: .redo, name: "Redo Shaky", link: $0)
-        }
     }
 
     /// A drill set's questions in the order it goes in, for the sealed drill (frozen at its start,
     /// see `Run`). `starred` is the student's starred question ids; `mine` their own questions,
     /// which come last.
     static func drillSetQuestions(
-        _ role: String, _ set: DrillSet, _ drills: [String: Progress.DrillRecord], starred: [String: Bool],
+        _ role: String, _ set: DrillSet, starred: [String: Bool],
         mine: [String: Progress.MyQuestion] = [:], in catalog: Catalog
     ) -> [Question] {
         switch set {
         case .core(let topic): return setQuestions(role, topic, .always, in: catalog)
         case .depth(let topic): return setQuestions(role, topic, .usually, in: catalog)
-        case .redo(let topic): return redoQuestions(role, topic, drills, in: catalog)
         case .lesson(let topic, let lesson): return drillQuestions(role, topic, lesson, in: catalog)
-        case .extra(let topic, let lesson): return extraQuestions(role, topic, lesson, in: catalog)
         case .starred:
             // Topics in the role's order, then by number; the student's own questions last.
             let order = Curriculum.chaptersFor(role, in: catalog)
@@ -339,7 +206,7 @@ enum DrillOrder {
                             id: "drill \(tier.set(topic).kind):\(topic)",
                             title: setName(topic, tier, in: catalog),
                             at: drilled.map { drills[$0.id]!.at }.max()!,
-                            link: DrillLink(set: tier.set(topic), number: start.number, from: DRILLS_URL)
+                            link: DrillLink(set: tier.set(topic), number: start.number, from: QUESTIONS_URL)
                         )
                     ]
                 }
@@ -363,7 +230,7 @@ enum DrillOrder {
         case .mockInterviews:
             return "Mock interviews"
         case .questionBank:
-            // Questions opens on Drills; an old Your list link is All questions now
+            // Old Drills and Your list links are All questions now
             var list: String?
             for pair in query.split(separator: "&") {
                 let kv = pair.split(separator: "=", maxSplits: 1, omittingEmptySubsequences: false)
@@ -372,7 +239,6 @@ enum DrillOrder {
                     break
                 }
             }
-            if list == "drills" || (list == nil && query.isEmpty) { return "Drills" }
             let named: [String: String] = ["mine": "My questions", "sets": "Sets", "set": "Sets", "teasers": "Brain Teasers"]
             return named[list ?? ""] ?? "All questions"
         default:

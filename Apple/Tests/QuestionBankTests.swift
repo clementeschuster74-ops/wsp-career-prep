@@ -105,8 +105,7 @@ struct QuestionBankTests {
                 #expect(lists.groups.map(\.noMatches) == c.sections.map(\.noMatches), "\(c.name): no matches")
                 #expect(lists.groups.map(\.alsoIn) == c.sections.map(\.alsoIn), "\(c.name): also in")
             } else {
-                // (Drills' opened category is a section on the web's page, and not a list.)
-                #expect(scope.tab == .drills || c.sections.isEmpty, "\(c.name): sections")
+                #expect(c.sections.isEmpty, "\(c.name): sections")
             }
 
             // The empty state, whose one button is Clear filters.
@@ -192,9 +191,9 @@ struct QuestionBankTests {
     /// The tabs, in the web's order, with the short names phones show.
     @Test func tabsAreInTheWebsOrderWithShortNames() {
         let tabs = QuestionBank.ViewTab.allCases
-        #expect(tabs.map(\.label) == ["Drills", "All questions", "My questions", "Sets", "Paper LBO", "Brain Teasers"])
-        #expect(tabs.map { $0.short ?? $0.label } == ["Drills", "All", "Mine", "Sets", "LBO", "Teasers"])
-        // Each tab's view is the tab it names, and a bare view is Drills.
+        #expect(tabs.map(\.label) == ["All questions", "My questions", "Sets", "Paper LBO", "Brain Teasers"])
+        #expect(tabs.map { $0.short ?? $0.label } == ["All", "Mine", "Sets", "LBO", "Teasers"])
+        // Each tab's view is the tab it names, and a bare view is All questions.
         let role = Curriculum.ROLES[0]
         for tab in tabs {
             let view = QuestionBank.tabView(tab, QuestionView(), QuestionBank.scope(QuestionView()))
@@ -202,11 +201,10 @@ struct QuestionBankTests {
             #expect(QuestionBank.scope(view).tab == tab, "\(tab) \(role)")
         }
         // All questions on a topic, with or without a filter, is All; a question opened from
-        // Drills or Teasers belongs to it.
+        // Teasers belongs to it.
         #expect(QuestionBank.tab(of: QuestionView(topic: "Valuation")) == .all)
         #expect(QuestionBank.tab(of: QuestionView(q: "wacc")) == .all)
         #expect(QuestionBank.tab(of: QuestionView(teasers: TeasersView())) == .teasers)
-        #expect(QuestionBank.tabView(.drills, QuestionView(topic: "Valuation"), QuestionBank.scope(QuestionView())).topic == nil)
     }
 
     /// Paper LBO is the bank's tab in place (`view.paperLbo`): selected on it, and every other
@@ -229,13 +227,10 @@ struct QuestionBankTests {
         #expect(QuestionBank.tabActs(.sets, selected: .sets, inSet))
         inSet.set = ""
         #expect(!QuestionBank.tabActs(.sets, selected: .sets, inSet))
-        var drills = QuestionView(topic: "Valuation")
-        drills.drills = true
-        #expect(QuestionBank.tabActs(.drills, selected: .drills, drills))
-        #expect(!QuestionBank.tabActs(.drills, selected: .drills, QuestionView()))
+        #expect(!QuestionBank.tabActs(.all, selected: .all, QuestionView(topic: "Valuation")))
         #expect(QuestionBank.tabActs(.teasers, selected: .teasers, QuestionView(teasers: TeasersView(game: "group-it", day: "2026-10-16"))))
         #expect(!QuestionBank.tabActs(.teasers, selected: .teasers, QuestionView(teasers: TeasersView())))
-        #expect(QuestionBank.tabActs(.mine, selected: .drills, QuestionView()))
+        #expect(QuestionBank.tabActs(.mine, selected: .all, QuestionView()))
     }
 
     /// The menu's pieces as QuestionBank.tsx builds them: every facet is multi-select.
@@ -293,10 +288,8 @@ struct QuestionBankTests {
         let name = { (set: DrillSet) in QuestionBank.sealedName(set, in: catalog) }
         #expect(name(.core(topic: "Valuation")) == "Core Valuation")
         #expect(name(.depth(topic: "M&A")) == "Depth M&A")
-        #expect(name(.redo(topic: "EV / Equity Value / Capital Structure")) == "Redo Shaky EV & Cap Structure")
         let lesson = try #require(catalog.chapters.first { $0.name == "LBO / Sponsors" }?.sections.first?.lessons.first)
         #expect(name(.lesson(topic: "LBO / Sponsors", lesson: lesson.id)) == lesson.title)
-        #expect(name(.extra(topic: "LBO / Sponsors", lesson: lesson.id)) == "Extra Practice: \(lesson.title)")
         #expect(name(.starred) == "Starred Questions")
         #expect(name(.story) == "Your Story")
         #expect(name(.stories) == "Behavioral Stories")

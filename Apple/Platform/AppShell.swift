@@ -174,7 +174,7 @@ struct AppShell: View {
     @ViewBuilder private func root(_ page: Page) -> some View {
         switch page {
         case .progress: HomeView()
-        case .questions: QuestionBankView(onOpenLesson: { openLesson($0) })
+        case .questions: QuestionBankView()
         case .coach:
             let key = startKey
             CoachStartView(onOpenLesson: { openLesson($0) }, focusComposer: focusKey == key)
