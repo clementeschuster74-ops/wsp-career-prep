@@ -287,6 +287,8 @@ struct StreakDetail: View {
                 .buttonStyle(.plain)
                 .padding(.top, 4)
             }
+            ReminderControls()
+                .padding(.top, 12)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -315,12 +317,17 @@ struct StreakDetail: View {
 }
 
 /// The streak in the top bar, Duolingo-style: Scott's flame and the run, no chip. Coral once today
-/// is practiced, grey otherwise. Opens "Practice streak" in a sheet (iPhone) or popover (iPad).
+/// is practiced, grey otherwise; it lights with a small pop and the fill coming in when practice
+/// newly counts while the bar shows (none under Reduce Motion). Opens "Practice streak" in a sheet
+/// (iPhone) or popover (iPad).
 struct StreakBarItem: View {
     let progress: Progress.State
     let next: ReadyPath.Item?
 
     @State private var open = false
+    /// Counts the times the flame has lit while showing, to play the pop.
+    @State private var lights = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The sheet's content height, so the sheet is as tall as what it holds.
     @State private var fitted: CGFloat = 320
 
@@ -333,14 +340,25 @@ struct StreakBarItem: View {
             open = true
         } label: {
             HStack(spacing: 4) {
-                DuotoneIcon("flame", fill: lit ? .tierAlways : nil, outline: lit ? .inkStrong : .iconFaint, size: 22)
+                // The fill is always there, clear until lit, so it can come in.
+                DuotoneIcon("flame", fill: Color.tierAlways.opacity(lit ? 1 : 0), outline: lit ? .inkStrong : .iconFaint, size: 22)
+                    .keyframeAnimator(initialValue: 1.0, trigger: lights) { icon, scale in
+                        icon.scaleEffect(scale)
+                    } keyframes: { _ in
+                        CubicKeyframe(reduceMotion ? 1 : 1.3, duration: 0.15)
+                        SpringKeyframe(1, duration: 0.3)
+                    }
                 Text(String(streak.current))
                     .font(.inter(.bold, size: 15, relativeTo: .subheadline))
                     .monospacedDigit()
                     .foregroundStyle(lit ? Color.inkStrong : Color.muted)
             }
+            .animation(reduceMotion ? nil : Motion.control, value: lit)
             .frame(minWidth: 44, minHeight: 44)
             .contentShape(.rect)
+        }
+        .onChange(of: lit) { _, nowLit in
+            if nowLit { lights += 1 }
         }
         .accessibilityLabel("Practice streak")
         .accessibilityValue(HomeRules.streakValue(current: streak.current, doneToday: doneToday))

@@ -127,6 +127,7 @@ struct AppShell: View {
         .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         // The achievements earned while the app shows: one toast for any batch (BadgeWatcher.swift).
         .badgeToasts(active: welcome == false)
+        .streakMoments(active: welcome == false)
         .onChange(of: isRegularWidth) { _, regular in
             if regular { sidebarShown = true }
         }
