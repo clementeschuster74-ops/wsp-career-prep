@@ -2148,7 +2148,7 @@ select {
   .app-workspace > .study-session {
     height: calc(100dvh - var(--app-nav-height));
   }
-  /* The menu fits the screen: the six links (44px each at least), then Search and the short
+  /* The menu fits the screen: the page links (44px each at least), then Search and the short
      history (Pinned and History, three rows each). The history shrinks first, each list down to
      its label and one row, scrolling inside; the links grow into any height left, up to 64px
      each, and anything beyond stays empty at the bottom. Only when even that can't fit (a
