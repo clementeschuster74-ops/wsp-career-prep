@@ -156,8 +156,8 @@ across windows.
     one per window: the mock models (`MockRetention`), the Resume/Networking editor
     (`ResumeEditor`) and the Chat (`ChatModel`: the open chat, the held request and each chat's
     staged files and answer switch; drafts are in `DraftStore`).
-  - All six destinations are shown (owner, 2026-10-15). On iPhone, Resume Builder, Networking
-    and Books are rows under More; on iPad and Mac they are sidebar rows in the web's order. Each
+  - All seven destinations are shown (owner, 2026-10-15). On iPhone, Resume Builder, Networking,
+    Applications and Books are rows under Explore; on iPad and Mac they are sidebar rows in the web's order. Each
     shows the web's real state: Resume Builder and Networking open the gateway's editor
     (`Features/Resume/ResumeBuilderView.swift`) or show "… is not connected" with a working
     Reconnect (re-probes the gateway) and "Open the full local workspace" (opens the gateway's

@@ -24,9 +24,10 @@ struct PhaseHeader<Trailing: View>: View {
             ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
             : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 12))
         layout {
+            // A section title in the web's weight (semibold), a size under the greeting's.
             Text(title)
-                .font(.inter(.bold, size: 24, relativeTo: .title2))
-                .tracking(-0.4)
+                .font(.inter(.semibold, size: 20, relativeTo: .title3))
+                .tracking(-0.3)
                 .foregroundStyle(.inkStrong)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityAddTraits(.isHeader)
@@ -129,9 +130,12 @@ struct StageHereTile: View {
     let items: [ReadyPath.Item]
 
     @Environment(Router.self) private var router
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @AppStorage(ChecklistFold.key) private var open = true
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
+            HStack(alignment: .top, spacing: 4) {
             Button {
                 router.open(.yourPath(stage: stage.id.rawValue))
             } label: {
@@ -159,21 +163,27 @@ struct StageHereTile: View {
             .accessibilityLabel(HomeRules.stageLabel(stage, here: true))
             .accessibilityHint("\(stage.about). Opens Your path")
             .accessibilityAddTraits(.isButton)
-            VStack(spacing: 0) {
-                ForEach(items, id: \.id) { item in
-                    Divider().overlay(Color.cardBorder)
-                    ChecklistRow(item: item)
-                }
+                if !items.isEmpty { ChecklistFold(open: $open, stage: stage.name) }
             }
-            .accessibilityElement(children: .contain)
-            .accessibilityLabel("\(stage.name) checklist")
+            if open {
+                VStack(spacing: 0) {
+                    ForEach(items, id: \.id) { item in
+                        Divider().overlay(Color.cardBorder)
+                        ChecklistRow(item: item)
+                    }
+                }
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel("\(stage.name) checklist")
+                .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
+            }
         }
+        .clipped()
         .padding(.horizontal, 16)
         .padding(.top, 16)
         .padding(.bottom, 4)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .background(Color.surface, in: .rect(cornerRadius: 24, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Color.brand, lineWidth: 2))
+        .background(Color.surface, in: .rect(cornerRadius: 12, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.brand, lineWidth: 1.5))
     }
 }
 
@@ -194,7 +204,7 @@ struct AchievementsTile: View {
             // A row: the trophy beside the name and count, the bar under both.
             VStack(alignment: .leading, spacing: 10) {
                 HStack(spacing: 12) {
-                    DuotoneIcon("trophy", fill: Curriculum.iconFill(row: 5), size: 30)
+                    DuotoneIcon("trophy", size: 30)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("Achievements")
                             .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
@@ -227,61 +237,3 @@ struct AchievementsTile: View {
     }
 }
 
-/// Mock interviews passed as Statistics' last count, opening Mock interviews (where every finished
-/// one is), with Start one or Resume under it.
-struct MockTile: View {
-    let progress: Progress.State
-    let passed: Int
-    /// Start one or Resume under the count; left out in the first screen's row, where the tile
-    /// itself opens Mock interviews.
-    var start = true
-
-    @Environment(Router.self) private var router
-
-    var body: some View {
-        let ongoing = Progress.mocksByDate(progress).first { !$0.done }
-        VStack(alignment: .leading, spacing: 4) {
-            Button {
-                router.open(.mockHome)
-            } label: {
-                VStack(alignment: .leading, spacing: 2) {
-                    DuotoneIcon("chats-circle", fill: Curriculum.iconFill(row: 4), size: 30)
-                        .padding(.bottom, 8)
-                    Text(HomeRules.count(passed))
-                        .font(.inter(.bold, size: 26, relativeTo: .title))
-                        .monospacedDigit()
-                        .foregroundStyle(.inkStrong)
-                    Text("Mock interviews passed")
-                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                        .foregroundStyle(.muted)
-                }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-            .accessibilityElement(children: .combine)
-            .accessibilityAddTraits(.isButton)
-            if start {
-                Button {
-                    router.open(ongoing.map { Route.mock(id: $0.id) } ?? .mockSetup())
-                } label: {
-                    HStack(spacing: 2) {
-                        Text(ongoing == nil ? "Start one" : "Resume")
-                        Image(icon: "lucide.chevron-right")
-                            .font(.system(size: 13, weight: .semibold))
-                            .accessibilityHidden(true)
-                    }
-                    .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
-                    .foregroundStyle(.brand)
-                    .frame(minHeight: 44)
-                    .contentShape(.rect)
-                }
-                .buttonStyle(.plain)
-                .padding(.bottom, -10)
-            }
-        }
-        .homeTile()
-    }
-}

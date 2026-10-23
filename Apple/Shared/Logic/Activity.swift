@@ -29,11 +29,13 @@ enum Activity {
 
     static let DAY: Double = 86_400_000
 
-    private static var calendar: Calendar {
+    /// Built once (it was built on every call, once per attempt per pass); the time zone follows the
+    /// device's as it changes.
+    private static let calendar: Calendar = {
         var c = Calendar(identifier: .gregorian)
-        c.timeZone = .current
+        c.timeZone = .autoupdatingCurrent
         return c
-    }
+    }()
 
     private static func date(_ t: Double) -> Date { Date(timeIntervalSince1970: t / 1000) }
 

@@ -221,8 +221,19 @@ enum QuestionBank {
             let byRole = Curriculum.chaptersFor(role, in: catalog)
             let chapter = scope.chapter
             let chapters = q.isEmpty ? [chapter] : [chapter] + byRole.filter { $0 != chapter }
+            // Each topic sorted and matched once per call; it was up to three times a topic, per
+            // keystroke. `hidden` counts the matches the role leaves out.
+            var matched: [String: (shown: [Question], hidden: Int)] = [:]
+            func match(_ c: String) -> (shown: [Question], hidden: Int) {
+                if let m = matched[c] { return m }
+                let all = topicQuestions(c).filter { matches($0) }
+                let inRole = all.filter { shown($0) }
+                let m = (shown: inRole, hidden: all.count - inRole.count)
+                matched[c] = m
+                return m
+            }
             var groups = chapters
-                .map { TopicGroup(chapter: $0, questions: order(topicQuestions($0).filter { matches($0) && shown($0) })) }
+                .map { TopicGroup(chapter: $0, questions: order(match($0).shown)) }
                 .filter { !$0.questions.isEmpty }
             for i in groups.indices where !q.isEmpty {
                 groups[i].heading = true
@@ -233,10 +244,10 @@ enum QuestionBank {
             out.groups = groups
             out.questions = groups.flatMap(\.questions)
             out.topics = byRole
-            for c in byRole { out.counts[c] = topicQuestions(c).filter { matches($0) && shown($0) }.count }
+            for c in byRole { out.counts[c] = match(c).shown.count }
             // What these filters and this search would show if the role's never-asked ones weren't hidden.
             if view.outside != true {
-                out.hidden = chapters.reduce(0) { n, c in n + topicQuestions(c).filter { matches($0) && !shown($0) }.count }
+                out.hidden = chapters.reduce(0) { n, c in n + match(c).hidden }
             }
         case .mine:
             out.questions = own
@@ -707,7 +718,9 @@ struct QuestionBankView: View {
             }
             // Kept as the student scrolls (not when the screen goes), so a root re-created before
             // the old one disappears still finds it. The header on screen keeps the list's top.
-            .onScrollGeometryChange(for: CGFloat.self) { $0.contentOffset.y } action: { _, _ in
+            // Saved when the scroll comes to rest: saving per row passed redrew the whole page.
+            .onScrollPhaseChange { _, phase in
+                guard phase == .idle else { return }
                 let top = QuestionBank.topVisible([QuestionBank.topID] + ids, visible.ids) ?? ""
                 if top != savedTop { savedTop = top }
             }
@@ -953,33 +966,33 @@ struct QuestionBankView: View {
         }
     }
 
-    /// iPhone: Mastered, Weak and Starred as the rows' marks alone, 44 pt toggles in a circle: Icon
-    /// Muted when off; on, the mark's colour (the crown and star filled, as on the rows) on the
-    /// state's soft tint, drawn inside the same fixed circle so nothing moves or grows on a tap.
-    /// Each keeps its name and hint; only colours change.
+    /// iPhone: Mastered, Weak and Starred as the rows' marks alone, 44 pt toggles: Icon Muted when
+    /// off; on, the mark's colour (the crown and star filled, as on the rows), a size bigger, with no
+    /// circle behind it (owner, 2026-10-23: "make them bigger when selected, not those spheres"). The
+    /// 44 pt box stays put, so nothing around it moves. Each keeps its name and hint.
     @ViewBuilder private var tagIcons: some View {
         ForEach(QuestionMeta.TAGS, id: \.id) { option in
             let ui = TagUI.of(option.id)
             let on = view.tags.contains(option.id)
-            tagIcon(option.label, hint: ui.hint, on: on, color: Color(ui.mark), fill: Color(ui.tint).opacity(ui.tintOpacity)) {
+            tagIcon(option.label, hint: ui.hint, on: on, color: Color(ui.mark)) {
                 update { $0.tags = QuestionBank.toggleTag(option.id, in: $0.tags) }
             } icon: {
                 ui.icon.image(filled: on && ui.filled)
             }
         }
-        tagIcon("Starred", hint: "Your saved questions", on: view.starred, color: .markStar, fill: Color.star.opacity(0.1)) {
+        tagIcon("Starred", hint: "Your saved questions", on: view.starred, color: .markStar) {
             update { $0.starred.toggle() }
         } icon: {
             StarMark(on: view.starred, offStyle: AnyShapeStyle(Color.iconMuted))
         }
     }
 
-    /// The marks' 28 pt glyph (the rows' size) in a 44 pt circle, which is also the target (the
-    /// toggle draws no padding of its own here), growing with the text as the rows' marks do.
+    /// The marks' 28 pt glyph (the rows' size) in a 44 pt box, which is also the target (the toggle
+    /// draws no padding of its own here), growing with the text as the rows' marks do.
     @ScaledMetric(relativeTo: .title2) private var tagGlyph: CGFloat = 28
     @ScaledMetric(relativeTo: .title2) private var tagBox: CGFloat = 44
 
-    private func tagIcon<Icon: View>(_ label: String, hint: String, on: Bool, color: Color, fill: Color, toggle: @escaping () -> Void, @ViewBuilder icon: () -> Icon) -> some View {
+    private func tagIcon<Icon: View>(_ label: String, hint: String, on: Bool, color: Color, toggle: @escaping () -> Void, @ViewBuilder icon: () -> Icon) -> some View {
         let image = icon()
         return Toggle(isOn: Binding(get: { on }, set: { _ in
             picks += 1
@@ -989,9 +1002,10 @@ struct QuestionBankView: View {
                 image
                     .font(.system(size: tagGlyph, weight: .regular))
                     .foregroundStyle(on ? color : Color.iconMuted)
+                    .scaleEffect(on ? 1.25 : 1)
+                    .animation(reduceMotion ? nil : .spring(duration: 0.25, bounce: 0.3), value: on)
                     .frame(width: max(44, tagBox), height: max(44, tagBox))
-                    .background(Circle().fill(on ? fill : .clear))
-                    .contentShape(Circle())
+                    .contentShape(.rect)
             }
         }
         // Not the system `.button` style: on, it adds its own padded capsule (44 pt off, 58 on).

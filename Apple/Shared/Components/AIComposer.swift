@@ -105,8 +105,10 @@ struct AIComposer: View {
         !disabled && !busy && (sendEmpty || !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
     }
 
+    /// Voice on, the field says typing works too ("Type", as ChatGPT's voice mode).
     nonisolated static func placeholder(_ placeholder: String, voiceActive: Bool, dictating: Bool) -> String {
-        voiceActive && dictating ? "Listening… pause to send" : placeholder
+        guard voiceActive else { return placeholder }
+        return dictating ? "Listening… pause to send" : "Type"
     }
 
     /// Voice on with the words arriving in the field (study, setup): a pause sends them, as in
@@ -185,8 +187,8 @@ struct AIComposer: View {
     ///   - voiceReady: whether this device can run the voice behind `onVoice`.
     ///   - voiceMicOff: the mic is off: muted, or closed on the student's turn (typing, nothing
     ///     heard, a mic error). The toggle then shows muted, and pressing it opens the mic.
-    ///   - voiceOrb: the live session's small orb, in its own slot before Mute (a conversation that
-    ///     stays on screen, where there is no stage); its state is spoken by the host.
+    ///   - voiceOrb: the live session's orb, centred above the composer while voice is on, as
+    ///     ChatGPT's voice mode has it, with the conversation above it; its state is spoken by the host.
     ///   - mode: sits in the free space before the controls: the AI Coach's mode chip, or the
     ///     fixed mode inside a conversation (X-39).
     ///   - attachment: a row above the field (a question attached in study, the file chips).
@@ -294,9 +296,16 @@ struct AIComposer: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let popover { popover.padding(.bottom, 8) }
+            if controls == .voice, let voiceOrb {
+                voiceOrb
+                    .frame(maxWidth: .infinity)
+                    .padding(.bottom, 20)
+                    .transition(.opacity.combined(with: .scale(scale: 0.85)))
+            }
             statusLine
             pill
         }
+        .motion(Motion.reveal, value: controls == .voice)
         .frame(maxWidth: .infinity)
         // The window's (or the screen's container's) height, measured by a view as tall as it.
         .background {
@@ -579,9 +588,6 @@ struct AIComposer: View {
 
     /// Voice on: Mute (one name, its state as a toggle) and End voice (X-31).
     @ViewBuilder private var voiceControls: some View {
-        if let voiceOrb {
-            voiceOrb.frame(width: 44, height: 44)
-        }
         Button {
             onMuteVoice?()
         } label: {
@@ -620,8 +626,8 @@ struct AIComposer: View {
         } label: {
             Image(icon: "lucide.x")
         }
-        // Solid Ink, neutral as a call's hang-up.
-        .roundControl(fill: .ink, border: .ink, foreground: .page)
+        // Solid Brand, as ChatGPT's blue End.
+        .roundControl(fill: .brand, border: .brand, foreground: .onInk)
         .disabled(disabled)
         .focused($controlFocus, equals: .voice)
         .accessibilityFocused($spoken, equals: .voice)

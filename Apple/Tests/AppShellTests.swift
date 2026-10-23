@@ -72,13 +72,14 @@ struct AppShellTests {
         #expect(ShellRules.reopening(route, top: nil, keys: [:]).isEmpty)
     }
 
-    /// The iPhone tab bar follows the destination; Resume Builder, Networking and Books sit under
-    /// Explore.
+    /// The iPhone tab bar follows the destination; Resume Builder, Networking, Applications and Books
+    /// sit under Explore.
     @Test func compactTabs() {
         #expect(ShellRules.tab(page: .progress, search: false, explore: false) == .page(.progress))
         #expect(ShellRules.tab(page: .coach, search: false, explore: false) == .page(.coach))
         #expect(ShellRules.tab(page: .books, search: false, explore: false) == .explore)
         #expect(ShellRules.tab(page: .resume, search: false, explore: false) == .explore)
+        #expect(ShellRules.tab(page: .applications, search: false, explore: false) == .explore)
         #expect(ShellRules.tab(page: .questions, search: true, explore: false) == .search)
         #expect(ShellRules.tab(page: .books, search: true, explore: false) == .search)
         #expect(ShellRules.tab(page: .questions, search: false, explore: true) == .explore)

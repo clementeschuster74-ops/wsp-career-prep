@@ -4,7 +4,7 @@ import SwiftUI
 /// against the student's goal (with the Edit goals form). Each panel is a heading over one card, like
 /// every section on the page; `Panel`, `PanelRows` and `Bar` are that section, its rows and the thin
 /// meter, which HomeCards, ScoreTrendView and PlacementTestView use too. The Mock interviews panel
-/// that sat here is a Home tile now (HomeTiles `MockTile`), its list on Mock interviews.
+/// that sat here is on Mock interviews; Home counts the passed ones in its Statistics.
 ///
 /// iPhone layout (compared with the web at 375 px): the web's phone layout is already one column,
 /// heading over card, and nothing in the card is secondary, so order and hierarchy stay:
@@ -133,8 +133,9 @@ extension Panel where Action == EmptyView {
 extension View {
     /// A Home card's face: Surface, a Card Border hairline, 24 pt continuous corners.
     func homeCardSurface() -> some View {
-        background(Color.surface, in: .rect(cornerRadius: 24, style: .continuous))
-            .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Color.cardBorder))
+        // The web's cards: rounded-xl (12 px) on Card Border.
+        background(Color.surface, in: .rect(cornerRadius: 12, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 12, style: .continuous).strokeBorder(Color.cardBorder))
     }
 }
 

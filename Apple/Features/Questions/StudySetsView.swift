@@ -29,8 +29,8 @@ import SwiftUI
 // Native touches:
 // - A set row has a trailing swipe "Delete…" and a context menu Rename… / Delete…, the same actions
 //   as the set's own Set actions menu (gestures add to it, never replace it).
-// - Set actions is a system `Menu` (`ellipsis`); empty and missing states are
-//   `ContentUnavailableView` with the web's copy and buttons.
+// - Set actions is a system `Menu` (`ellipsis`); empty and missing states are a
+//   centred empty state (`SetsEmpty`) with the web's copy and buttons.
 // - Add to set's sets are system toggles: the switch on iPhone and iPad, a checkbox on the Mac; the
 //   per-set count rolls with `.numericText()` (a fade with Reduce Motion), with a selection haptic.
 // - Sheets can't be swiped away while they hold an edit (`interactiveDismissDisabled`); Cancel
@@ -87,11 +87,11 @@ struct StudySetsView<Header: View>: View {
             SwiftUI.Section {
                 header.modifier(SetsColumn(gutter: gutter))
                 if sets.isEmpty {
-                    ContentUnavailableView {
-                        emptyTitle("No study sets yet")
-                    } description: {
-                        emptyText("A set is your own list of questions to practice in order. Make one with AI, or open any question and choose Add to set from its ⋯ menu.")
-                    } actions: {
+                    SetsEmpty(
+                        icon: "lucide.list-ordered", title: "No study sets yet",
+                        text: "A set is your own list of questions to practice in order. Make one with AI, or open any question and choose Add to set from its ⋯ menu."
+                    ) {
+                        newSetButton
                         aiButton
                     }
                     .modifier(SetsColumn(gutter: gutter))
@@ -111,10 +111,15 @@ struct StudySetsView<Header: View>: View {
         }
     }
 
+    private var newSetButton: some View {
+        Button { dialog = .new } label: { Text("New set").pillLabel(size: 13.5, sides: 2) }
+            .pillButton(.secondary)
+            .fixedSize()
+    }
+
     /// `flex flex-wrap items-center justify-end gap-2`: New set, then Make a set with AI.
     private var setsActions: some View {
-        let newSet = Button { dialog = .new } label: { Text("New set").pillLabel(size: 13.5, sides: 2) }
-            .pillButton(.secondary)
+        let newSet = newSetButton
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: 8) {
                 Spacer(minLength: 0)
@@ -135,6 +140,7 @@ struct StudySetsView<Header: View>: View {
                 .pillLabel(.medium, size: 13.5, sides: 0)
         }
         .pillButton(.primary)
+        .fixedSize()
     }
 
     /// One set, laid out like a question's row: its name, its meta line, the chevron (`px-3`,
@@ -229,6 +235,39 @@ extension StudySetsView where Header == EmptyView {
 // MARK: - Shared layout
 
 /// The empty state's `h2` (15 pt semibold, ink-strong) and its line (13.5 pt, card-body).
+/// An empty state in the web's words: a line icon, the title, the text, then its buttons at their
+/// own size, side by side or stacked when they don't fit. Not the system's ContentUnavailableView:
+/// in a List row its action area squeezed a pill into a tall bar with no words (owner, 2026-10-23).
+private struct SetsEmpty<Actions: View>: View {
+    let icon: String?
+    let title: String
+    var text: String?
+    @ViewBuilder let actions: Actions
+
+    var body: some View {
+        VStack(spacing: 8) {
+            if let icon {
+                MetaSymbol(icon, size: 28, weight: .regular)
+                    .foregroundStyle(.iconMuted)
+                    .padding(.bottom, 4)
+                    .accessibilityHidden(true)
+            }
+            emptyTitle(title)
+            if let text { emptyText(text) }
+            ViewThatFits(in: .horizontal) {
+                HStack(spacing: 8) { actions }
+                VStack(spacing: 8) { actions }
+            }
+            .padding(.top, 12)
+        }
+        .multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: 440)
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, 40)
+    }
+}
+
 @MainActor private func emptyTitle(_ text: String) -> some View {
     Text(text)
         .font(.inter(.semibold, size: 15, relativeTo: .headline))
@@ -332,13 +371,13 @@ struct StudySetScreen: View {
             if questions.isEmpty {
                 pageList(label: set.name) {
                     top(set, questions: questions).modifier(SetsColumn(gutter: gutter))
-                    ContentUnavailableView {
-                        emptyTitle("No questions in this set yet")
-                    } description: {
-                        emptyText("Open any question and choose Add to set from its ⋯ menu.")
-                    } actions: {
+                    SetsEmpty(
+                        icon: "lucide.list-plus", title: "No questions in this set yet",
+                        text: "Open any question and choose Add to set from its ⋯ menu."
+                    ) {
                         Button("Browse questions", action: browse)
                             .pillButton(.primary)
+                            .fixedSize()
                     }
                     .modifier(SetsColumn(gutter: gutter))
                 }
@@ -354,14 +393,8 @@ struct StudySetScreen: View {
                 )
             }
         } else {
-            ContentUnavailableView {
-                emptyTitle("This set no longer exists")
-            } description: {
-                EmptyView()
-            } actions: {
-                EmptyView()
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            SetsEmpty(icon: nil, title: "This set no longer exists") { EmptyView() }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(.page)
         }
     }

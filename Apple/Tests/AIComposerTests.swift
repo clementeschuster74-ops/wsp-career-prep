@@ -186,7 +186,7 @@ import Testing
         // Typing closed the mic: the toggle says so, and pressing it opens the mic again.
         #expect(audio.voiceMicOff)
         #expect(!AIComposer.sendsOnPause(voiceActive: true, voiceMicOff: audio.voiceMicOff, dictating: speech.listening, value: draft.value))
-        #expect(AIComposer.placeholder("Ask Coach", voiceActive: audio.voiceActive, dictating: speech.listening) == "Ask Coach")
+        #expect(AIComposer.placeholder("Ask Coach", voiceActive: audio.voiceActive, dictating: speech.listening) == "Type")
         speech.starts.removeAll()
         audio.onMuteVoice()
         #expect(speech.starts == ["Spoken answer, typed"])

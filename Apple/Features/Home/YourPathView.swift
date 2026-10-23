@@ -160,7 +160,7 @@ private struct PathStage: View {
             .background(Color.brandSoft, in: .capsule)
         return HStack(alignment: .top, spacing: 12) {
             if isRegularWidth {
-                DuotoneIcon(stage.id.icon, fill: stage.id.iconFill)
+                DuotoneIcon(stage.id.icon)
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: stage.name)

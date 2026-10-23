@@ -24,6 +24,9 @@ import UniformTypeIdentifiers
         case question(id: String, answerShown: Bool)
         /// One of the Chat's own conversations (the sidebar's).
         case thread(id: String)
+        /// A new chat by voice, as ChatGPT's voice button on its empty chat: what is said becomes
+        /// the chat's messages, so the conversation stays once voice ends.
+        case voice
     }
 
     /// A file sent with an Ask message, staged as the Chat's composer stages them: .txt, .md, .csv

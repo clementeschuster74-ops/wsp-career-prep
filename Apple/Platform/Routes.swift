@@ -43,6 +43,7 @@ enum Routes {
         case practiceTools = "practice-tools"
         case paperLbo = "paper-lbo"
         case networking
+        case applications
 
         /// `PAGE_PATH[page]`.
         var path: String {
@@ -58,6 +59,7 @@ enum Routes {
             case .practiceTools: "/practice-tools"
             case .paperLbo: "/paper-lbo"
             case .networking: "/networking"
+            case .applications: "/applications"
             }
         }
     }
@@ -367,6 +369,9 @@ enum Routes {
 
         case .networking:
             return Target(page: .networking)
+
+        case .applications:
+            return Target(page: .applications)
 
         case .books:
             return Target(page: .books)

@@ -189,4 +189,11 @@ import Testing
         #expect(CardFrame.height(available: 610, regular: true) == 610)
         #expect(CardFrame.height(available: 1200, regular: true) == 700)
     }
+
+    /// The full answer's header counts its words, Markdown marks and bullets left out.
+    @Test func answerSummaryCountsWords() {
+        #expect(AnswerSummary.words("**Revenue** grows 10% - then margins") == "5 words")
+        #expect(AnswerSummary.words("Yes.") == "1 word")
+        #expect(AnswerSummary.words("") == "0 words")
+    }
 }
