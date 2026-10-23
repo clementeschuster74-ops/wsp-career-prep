@@ -16,12 +16,17 @@ import SwiftUI
 //   own voice; its button shows the web's unavailable state (dimmed, "Voice isn't available right
 //   now. You can keep typing.").
 //
+// After ChatGPT's iOS app (owner, 2026-10-23: "as similar as possible to ChatGPT in terms of UX and
+// icons, keep our color scheme"; Design canvas, "AI Coach, after ChatGPT"): this is the empty chat.
+// Sending turns it into the conversation in place (`CoachMode.inPlace`: the Chat replaces it with no
+// push), the starters are ChatGPT's suggestion rows (a pastel duotone icon, one line each), and the
+// composer is the same one the conversation has (words on top; +, mic and Talk under them).
 // Header (clemente, 2026-10-16, after ChatGPT's iOS app: the Coach took too much room): on every
-// width the system bar holds the Chat | Study switch as its centre item (on iPhone after a leading
-// Chats button, CoachChatsSheet.swift), with no visible title
+// width the system bar holds the Chat | Study switch as its centre item (on iPhone after the leading
+// sidebar button that opens the Chats drawer, CoachDrawer.swift), with no visible title
 // ("AI Coach" stays the navigation title for VoiceOver, the back menu and the Mac window) and New
 // conversation as its trailing item; on iPhone the profile's initials live in the Chats sheet, as
-// ChatGPT keeps the profile in its sidebar, so the switch can be wide (clemente, 2026-10-18); the role ("Preparing
+// ChatGPT keeps the profile in its sidebar (now the drawer's foot), so the switch can be wide (clemente, 2026-10-18); the role ("Preparing
 // for") is set in Profile and settings, not on this page (clemente, 2026-10-15). At accessibility
 // sizes the switch drops back into the page as its first row. The greeting, the starters directly
 // above the composer (within thumb reach), and the composer with the disclaimer under it keep the
@@ -41,8 +46,9 @@ struct CoachStartView: View {
     /// Opens a study session (the web's `openLesson`, App.tsx): the shell passes it, as the web's
     /// App does, so every place that opens a session opens it the same way.
     let onOpenLesson: (String) -> Void
-    /// New conversation's fresh start (App.tsx `newConversation`): the composer takes focus when
-    /// the screen first shows.
+    /// New conversation's fresh start (App.tsx `newConversation`): on the Mac the composer takes
+    /// focus when the screen first shows; on iPhone and iPad the keyboard waits for a tap
+    /// (`AIComposer.focusesUnasked`).
     let focusComposer: Bool
 
     @AppStorage(CoachMode.coachTab.key) private var tab: CoachMode.CoachTab = CoachMode.coachTab.fallback
@@ -89,6 +95,9 @@ struct CoachStartView: View {
     @Environment(\.isRegularWidth) private var regular
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.shellNewConversation) private var newConversation
+    #if os(iOS)
+    @Environment(\.openCoachDrawer) private var openDrawer
+    #endif
 
     private var mode: CoachMode {
         guard tab == .sessions else { return .ask }
@@ -173,10 +182,10 @@ struct CoachStartView: View {
                 NewConversationItem(action: newConversation)
             }
             #if os(iOS)
-            // iPhone: Chats leading, where ChatGPT keeps its sidebar (design bb5510e); iPad and Mac
-            // have the system sidebar.
-            if !regular {
-                ToolbarItem(placement: .topBarLeading) { CoachChatsButton(onOpenLesson: onOpenLesson) }
+            // iPhone: ChatGPT's sidebar button, opening the Chats drawer; iPad and Mac have the
+            // system sidebar.
+            if let openDrawer, !regular {
+                CoachDrawerItem(open: openDrawer.open)
             }
             #endif
         }
@@ -199,7 +208,7 @@ struct CoachStartView: View {
                 focusUsed = true
                 // The web focuses on the next frame, once the remounted composer is in place.
                 await Task.yield()
-                field = true
+                focusField()
             }
             // The rows' first rise is over (the web clears it when their animations end).
             try? await Task.sleep(for: .milliseconds(400))
@@ -293,14 +302,13 @@ struct CoachStartView: View {
     @ViewBuilder private var actions: some View {
         Group {
             if tab == .chat {
-                ActionList(title: "Suggestions", hideTitle: true) {
-                    ActionRow(icon: "list.clipboard", title: "Build a prep plan") {
-                        bridge.openCoach(.ask(text: Self.prepPlan(roles.role)))
+                CoachStarters { starter in
+                    if starter == ChatModel.STARTERS[2] {
+                        mockDrill()
+                    } else {
+                        let text = starter == ChatModel.STARTERS[0] ? Self.prepPlan(roles.role) : starter
+                        CoachMode.inPlace { bridge.openCoach(.ask(text: text)) }
                     }
-                    ActionRow(icon: "target", title: "Quiz a weak area") {
-                        bridge.openCoach(.ask(text: "Quiz a weak area"))
-                    }
-                    ActionRow(icon: "lucide.users-round", title: "Run a mock interview", action: mockDrill)
                 }
             } else {
                 // While dictating, the list waits for the words to settle.
@@ -396,14 +404,12 @@ struct CoachStartView: View {
                     picking = false
                     guard let picked else { return }
                     attached = CoachMode.Attached(question: picked, open: false, shown: false)
-                    field = true
+                    focusField()
                 })
                 : nil,
-            // The ChatGPT-like pill (design 98cd0e4): Surface with a hairline everywhere here, and
-            // one row on the Chat tab. It keys to the tab and text size only, never to an attachment
-            // or the picker, so nothing jumps under a tap (an attachment adds its own row above).
-            style: .surface,
-            oneRow: tab == .chat && !typeSize.isAccessibilitySize
+            // ChatGPT's composer (design 98cd0e4): Surface with a hairline, the words on their own
+            // row, as the conversation's, so sending changes nothing under the thumb.
+            style: .surface
         )
     }
 
@@ -422,7 +428,7 @@ struct CoachStartView: View {
                     },
                     onRemove: {
                         attached = nil
-                        field = true
+                        focusField()
                     }
                 )
             }
@@ -444,11 +450,16 @@ struct CoachStartView: View {
     }
 
     /// The Coach's own mock drill is the structured Mock interview here: Study with Mock interview
-    /// picked, and the field focused; nothing is sent (C-52).
+    /// picked, and the field focused on the Mac; nothing is sent (C-52).
     private func mockDrill() {
         pick(.mock)
         showTab(.sessions)
-        field = true
+        focusField()
+    }
+
+    /// The field after an action: on the Mac only, as the keyboard waits for a tap elsewhere.
+    private func focusField() {
+        if AIComposer.focusesUnasked { field = true }
     }
 
     private func send() {
@@ -476,7 +487,7 @@ struct CoachStartView: View {
         case .notice(let message):
             notice = message
         case .coach(let request):
-            bridge.openCoach(request)
+            CoachMode.inPlace { bridge.openCoach(request) }
         case .lesson(let id):
             onOpenLesson(id)
         case .study(let lesson, let message, let files, let attached):
@@ -560,6 +571,67 @@ struct CoachStartView: View {
         mode == .mock
             ? [ComposerAction(icon: "lucide.users-round", label: "Browse all interviews", action: browse)]
             : [ComposerAction.addFiles(addFiles), ComposerAction.attachQuestion(attach)]
+    }
+}
+
+// MARK: - Starters (shared with ChatView)
+
+/// The Chat's conversation starters as ChatGPT's suggestions: stacked lines just above the
+/// composer, each a pastel duotone icon (the website's icon fills, which say what something is)
+/// and its words on one line. A tap acts at once; nothing goes into the field.
+struct CoachStarters: View {
+    let pick: (String) -> Void
+
+    /// Phosphor's MapTrifold, Target and UsersThree, on light blue, salmon and violet.
+    private static let icons: [(name: String, fill: Int)] = [("map-trifold", 0), ("target", 3), ("users-three", 2)]
+
+    var body: some View {
+        ActionList(title: "Conversation starters", hideTitle: true) {
+            ForEach(Array(ChatModel.STARTERS.enumerated()), id: \.offset) { i, starter in
+                StarterRow(icon: Self.icons[i].name, fill: Curriculum.iconFill(row: Self.icons[i].fill), title: starter) {
+                    pick(starter)
+                }
+            }
+        }
+    }
+}
+
+/// One suggestion: a 28 pt duotone icon, then the words in 17 pt Ink, whole and wrapped (the
+/// Whole Words Rule), at least 54 pt tall, with the system's press.
+struct StarterRow: View {
+    let icon: String
+    let fill: Color
+    let title: String
+    let action: () -> Void
+
+    @ScaledMetric(relativeTo: .body) private var size: CGFloat = 28
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 14) {
+                ZStack {
+                    Image(icon: "phosphor.\(icon).fill").foregroundStyle(fill)
+                    Image(icon: "phosphor.\(icon)").foregroundStyle(.inkStrong)
+                }
+                .font(.system(size: size))
+                .frame(width: size, height: size)
+                .accessibilityHidden(true)
+                Text(title)
+                    .font(.inter(.regular, size: 17, relativeTo: .body))
+                    .foregroundStyle(.ink)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.horizontal, 14)
+            .padding(.vertical, 8)
+            .frame(maxWidth: .infinity, minHeight: 54, alignment: .leading)
+            .contentShape(RoundedRectangle(cornerRadius: 14, style: .continuous))
+        }
+        .buttonStyle(.borderless)
+        #if os(iOS)
+        .hoverEffect(.highlight)
+        #endif
     }
 }
 
