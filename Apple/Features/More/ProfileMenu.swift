@@ -54,6 +54,8 @@ struct ProfileBarItem: ToolbarContent {
 /// compact width, so the size class can't tell the two apart.
 struct ProfileButton: View {
     let inSidebar: Bool
+    /// The sidebar's footer that opens the sheet, as the iPhone Chats drawer's foot does.
+    var asSheet = false
 
     @Environment(RoleStore.self) private var roleStore
     @Environment(LearnerStore.self) private var learnerStore
@@ -111,12 +113,12 @@ struct ProfileButton: View {
         // the rest of the app is (AppShell's `shellRevealed`).
         .accessibilityHidden(!revealed)
         .disabled(!revealed)
-        .popover(isPresented: Binding(get: { open && inSidebar }, set: { open = $0 })) {
+        .popover(isPresented: Binding(get: { open && inSidebar && !asSheet }, set: { open = $0 })) {
             ProfileCard(focusesRole: true)
                 .frame(minWidth: 300, idealWidth: 320, minHeight: 420, idealHeight: 640)
                 .presentationCompactAdaptation(.popover)
         }
-        .sheet(isPresented: Binding(get: { open && !inSidebar }, set: { open = $0 })) {
+        .sheet(isPresented: Binding(get: { open && (!inSidebar || asSheet) }, set: { open = $0 })) {
             NavigationStack {
                 Form { ProfileSections(gatewayPaintsPage: true, draft: $draft) }
                     .formStyle(.grouped)

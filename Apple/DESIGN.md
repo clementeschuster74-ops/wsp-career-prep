@@ -185,6 +185,7 @@ any departure that is not on this list.
 | Semantic system colors                 | The website's tokens, each a light and dark pair in `Token`                              | Same reason; every token has a dark twin, so Dark Mode stays first-class                          |
 | Segmented control for sections         | The website's underline tabs (Questions) and Chat/Study switch                           | Five tabs don't fit a segmented control at 375 pt, and the sliding cyan indicator is the brand's |
 | Inset grouped list cells               | The website's full-width rows between hairlines, in a plain `List` so swipe actions work | Question rows are a signature component; More is the one grouped list                             |
+| System Back on every pushed screen     | No Back on an AI Coach conversation that is the Coach's first screen: the iPhone drawer (bar button, left-edge swipe) and New chat move you | The owner asked for ChatGPT's UX (2026-10-23); the drawer takes the edge swipe Back would own |
 | Bouncy symbol and spring effects       | Swap and draw-in effects, zero-bounce springs                                            | The website's motion never bounces or overshoots                                                  |
 
 ## Colors

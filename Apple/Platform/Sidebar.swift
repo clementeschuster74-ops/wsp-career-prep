@@ -346,17 +346,17 @@ extension Sidebar {
 
     /// Pinned, then History: everything unpinned (chats, drills, study sessions, mocks), newest
     /// first. The sidebar lists every pinned chat and History eight at most; the phone's lists (the
-    /// iPhone Search tab) keep three of each. A chat just pinned or unpinned (`kept`) stays listed
-    /// even past them.
+    /// iPhone Search tab) keep three of each; `limit` sets History's own (the iPhone Chats drawer).
+    /// A chat just pinned or unpinned (`kept`) stays listed even past them.
     nonisolated static func lists(
-        chats: [Row], study: [Row], mocks: [Row], drills: [Row] = [], phone: Bool, kept: String?
+        chats: [Row], study: [Row], mocks: [Row], drills: [Row] = [], phone: Bool, kept: String?, limit: Int? = nil
     ) -> (pinned: [Row], recents: [Row]) {
         func short(_ rows: [Row], _ n: Int) -> [Row] {
             rows.enumerated().filter { $0.offset < n || $0.element.id == kept }.map(\.element)
         }
         let pinned = short(chats.filter(\.pinned), phone ? 3 : .max)
         let recent = (chats.filter { !$0.pinned } + drills + study + mocks).stableSorted { $0.at > $1.at }
-        return (pinned, short(recent, phone ? 3 : 8))
+        return (pinned, short(recent, limit ?? (phone ? 3 : 8)))
     }
 
     /// The flyout's groups: Pinned holds the pinned chats; History the drills, study sessions, mock
