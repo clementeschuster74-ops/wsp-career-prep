@@ -206,4 +206,13 @@ struct HomeRulesTests {
         #expect(Page.progress.blurb == "Your path to ready: what to do next, your level and your practice streak.")
         #expect(Route.yourPath().page == .progress && Route.achievements.page == .progress)
     }
+
+    @Test func readableReasonNamesQuestionsByTheirWords() {
+        let titles = ["BEH-2": "Tell me about yourself.", "BEH-3": "Why investment banking?"]
+        #expect(HomeRules.readable("You answered BEH-2 Shaky 4 days ago.", title: { titles[$0] })
+            == "You answered “Tell me about yourself” Shaky 4 days ago.")
+        #expect(HomeRules.readable("Then BEH-3.", title: { titles[$0] }) == "Then “Why investment banking?”.")
+        #expect(HomeRules.readable("Retry ACC-99 next.", title: { titles[$0] }) == "Retry ACC-99 next.")
+        #expect(HomeRules.readable("No numbers here.", title: { titles[$0] }) == "No numbers here.")
+    }
 }

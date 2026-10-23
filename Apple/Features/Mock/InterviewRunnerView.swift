@@ -849,7 +849,7 @@ private struct RoundBreak: View {
                 .foregroundStyle(.inkStrong)
                 .monospacedDigit()
                 .padding(.top, 4)
-            Text(verbatim: "Average score across \(answers.count) questions")
+            Text(verbatim: "Average score across \(answers.count) question\(answers.count == 1 ? "" : "s")")
                 .font(inter(.regular, 13, .footnote))
                 .foregroundStyle(.cardBody)
                 .padding(.top, 4)

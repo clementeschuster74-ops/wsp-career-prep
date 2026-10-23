@@ -298,7 +298,8 @@ struct PlanTests {
     @Test func formatDayMatchesTheWeb() throws {
         let golden = try MetaOrderGoldens.load(Golden.self, "plan")
         for row in golden.formatDay {
-            #expect(Plan.formatDay(row[0]) == row[1], "\(row[0])")
+            // Where the web prints "Invalid Date" the app says "your interview".
+            #expect(Plan.formatDay(row[0]) == (row[1] == "Invalid Date" ? "your interview" : row[1]), "\(row[0])")
         }
     }
 

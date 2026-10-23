@@ -3,17 +3,19 @@ import SwiftUI
 // One question in a list (src/components/questions/QuestionRow.tsx): All questions, My
 // questions and a set's questions. Tapping the row shows its Ideal answer (and the student's note)
 // inline, the top part tinted while open; only one row per list is open, which the list owns
-// (`quickOpen` / `onQuickToggle`, the web's `quickId`). Its "N wordings" chip opens "Also asked as"
-// under the question. The crown and triangle tag it Mastered or Weak (the student's call; its score,
+// (`quickOpen` / `onQuickToggle`, the web's `quickId`). Its Details chip drops down what else there
+// is to know under the meta line: the other wordings, what its tags mean, the student's last result,
+// its key points (behind their own tap, as the answer is) and the note (owner, 2026-10-23: "a drop
+// down animation to show the alt wordings", "make it so that info are also showed"; the web's chip
+// opens the wordings alone). The crown and triangle tag it Mastered or Weak (the student's call; its score,
 // shown read-only, comes only from drills), the star saves it and the chevron opens its page.
 // Escape inside the row closes the answer and puts focus back on the row.
 //
 // iPhone (the web at 375 px, its `max-width: 700px` rules, in the design prototype's one row
 // format): the number and its last score share a 44 pt first line with Mastered, Star, Weak and
-// Open at the right; the question runs full width under it, then the meta line with the "N
-// wordings" chip beside the difficulty, then the wordings; the answer opens full width under the
-// row. Nothing moved behind a tap: the row already leads with the question
-// and its marks. Tooltips are pointer-only, as on the web's touch layout.
+// Open at the right; the question runs full width under it, then the meta line with the Details
+// chip beside the difficulty, then the details; the answer opens full width under the
+// row. Nothing else moved behind a tap: the row already leads with the question and its marks. Tooltips are pointer-only, as on the web's touch layout.
 // At accessibility text sizes (any device) the row takes this same stacked layout, so the question
 // never shares its width with the number column and four 44 pt buttons; the mark icons stop
 // growing at xxxLarge (VoiceOver names them, and iOS's Large Content Viewer shows them on a long
@@ -39,8 +41,9 @@ import SwiftUI
 //   the menu alike (a tap counter, so a change made elsewhere, or a second trigger, never buzzes).
 // - A mark's symbol fills in with `.symbolEffect(.replace)`, and a pressed mark is a little larger
 //   (the web's `.mark-icon`, 1 to 1.18). The last result is its band, never a number.
-// - Motion through Shared/Design/Motion.swift: the answer opens with the disclosure spring, a mark
-//   changes with the snappy control spring; with Reduce Motion both only fade.
+// - Motion through Shared/Design/Motion.swift: the answer and the details open their room at once
+//   and drop into it (`dropReveal`), a mark changes with the snappy control spring; with Reduce
+//   Motion both only fade.
 // - The row is the `navigationTransition(.zoom)` source of its page on iPhone (`\.questionZoom`).
 //
 // In a `List` the row draws its own insets, page-colored background and full-width `.cardBorder`
@@ -77,8 +80,9 @@ struct QuestionRow: View {
     @Environment(\.isRegularWidth) private var regularWidth
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(RoleStore.self) private var roles
 
-    @State private var waysOpen = false
+    @State private var detailsOpen = false
     @State private var hovering = false
     @State private var actionsWidth: CGFloat = 0
     /// Counts the student's mark changes on this row, for one haptic each.
@@ -104,7 +108,7 @@ struct QuestionRow: View {
         let content = VStack(spacing: 0) {
             main
             if quickOpen {
-                answer.transition(Motion.transition(reduceMotion: reduceMotion))
+                answer.dropReveal()
             }
         }
         .onKeyPress(.escape) {
@@ -154,7 +158,7 @@ struct QuestionRow: View {
                     VStack(alignment: .leading, spacing: 0) {
                         rowButton
                         metaLine.padding(.top, 4)
-                        wordings(inset: 0)
+                        details(inset: 0)
                     }
                     actions
                 }
@@ -165,7 +169,7 @@ struct QuestionRow: View {
                     VStack(alignment: .leading, spacing: 0) {
                         rowButton
                         metaLine.padding(.top, 4).padding(.leading, metaInset)
-                        wordings(inset: metaInset)
+                        details(inset: metaInset)
                     }
                     .padding(.vertical, 20)
                     .padding(.trailing, 8)
@@ -236,19 +240,24 @@ struct QuestionRow: View {
     private var metaLine: some View {
         RowMeta(
             question: x, tier: tier, notAsked: notAsked, score: stacked ? nil : lastScore, band: Progress.scoreBandOf(drill),
-            hasNote: note != nil, waysOpen: waysOpen
-        ) { waysOpen.toggle() }
+            hasNote: note != nil, detailsOpen: detailsOpen
+        ) { Motion.instantly { detailsOpen.toggle() } }
     }
 
-    @ViewBuilder private func wordings(inset: CGFloat) -> some View {
-        if let variants = x.variants, !variants.isEmpty {
-            Wordings(variants: variants, open: waysOpen)
+    /// The Details drop-down, dropping down from under the chip into the room the row opens.
+    @ViewBuilder private func details(inset: CGFloat) -> some View {
+        if detailsOpen {
+            RowDetails(
+                question: x, tier: tier, notAsked: notAsked, role: roles.role,
+                last: PastAttempt.list(drill, question: x.q).first, note: note
+            ) { progress.recordReveal(x.id) }
                 .frame(maxWidth: readingWidth, alignment: .leading)
-                // A tap on the open wordings stays there and doesn't toggle the answer, as on the
-                // web, where they sit above the row's stretched click area.
+                // A tap on the open details stays there and doesn't toggle the answer, as the web's
+                // wordings sit above the row's stretched click area.
                 .contentShape(Rectangle())
                 .onTapGesture {}
                 .padding(.leading, inset)
+                .dropReveal()
         }
     }
 
@@ -338,8 +347,9 @@ struct QuestionRow: View {
 
     // MARK: - Actions
 
+    /// The row's room opens and closes at once (`dropReveal` says why); what opens drops into it.
     private func toggleAnswer(_ open: Bool) {
-        withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { onQuickToggle(open) }
+        Motion.instantly { onQuickToggle(open) }
     }
 
     private func toggleTag(_ id: QuestionMeta.Tag) {
@@ -415,7 +425,7 @@ private struct RowWording: View {
 }
 
 /// Under the question: its meta line, its last drill score (on the number's line instead when
-/// stacked), the "N wordings" chip beside the difficulty, then "Your note".
+/// stacked), the Details chip beside the difficulty, then "Your note".
 private struct RowMeta: View {
     let question: Question
     let tier: Relevance.Tier?
@@ -423,15 +433,13 @@ private struct RowMeta: View {
     let score: Int?
     let band: QuestionMeta.ScoreBand
     let hasNote: Bool
-    let waysOpen: Bool
-    let onWays: () -> Void
+    let detailsOpen: Bool
+    let onDetails: () -> Void
 
     var body: some View {
         Flow(spacing: 12, rowSpacing: 6) {
             QuestionMetaLine(question: question, tier: tier, notAsked: notAsked, hideWays: true)
-            if let label = MetaIcons.wordingsLabel(question) {
-                ToggleChip(icon: "lucide.messages-square", label: label, open: waysOpen, onToggle: onWays)
-            }
+            ToggleChip(label: "Details", open: detailsOpen, onToggle: onDetails)
             if let score { RowScore(score: score, band: band) }
             if hasNote {
                 HStack(spacing: 6) {
@@ -461,6 +469,76 @@ private struct RowScore: View {
         .foregroundStyle(.muted)
         .fixedSize()
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// A row's Details, one plain list: the other wordings, then a line each for what its tags mean,
+/// the last result (or not drilled yet) and the note, then Show key points (showing them counts as
+/// reading the answer, as on the question page). Closing it hides the key points again.
+private struct RowDetails: View {
+    let question: Question
+    let tier: Relevance.Tier?
+    let notAsked: String?
+    let role: String
+    let last: PastAttempt?
+    let note: String?
+    let onShowPoints: () -> Void
+
+    @State private var pointsShown = false
+
+    private var variants: [String] { question.variants ?? [] }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            // "Also asked as" with its bullets, as the question page has them.
+            if !variants.isEmpty { Wordings(variants: variants, open: true) }
+            VStack(alignment: .leading, spacing: 6) {
+                ForEach(MetaIcons.items(question, tier: tier, hideWays: true, notAsked: notAsked), id: \.self) { item in
+                    line(MetaIcons.explain(item, role: role)) { MetaItemIcon(item: item) }
+                }
+                if let last {
+                    line("Last result: \(last.label), \(last.date)") { ScoreDot(band: last.band) }
+                } else {
+                    line("Not drilled yet", muted: true) { ScoreDot(band: .none) }
+                }
+                if let note {
+                    line("Your note: \(note)") { MetaSymbol("lucide.notebook-pen").foregroundStyle(.iconMuted) }
+                }
+            }
+            .padding(.top, variants.isEmpty ? 12 : 0)
+            if let points = question.keyPoints, !points.isEmpty {
+                if pointsShown {
+                    KeyPointList(points: points).dropReveal()
+                } else {
+                    Button {
+                        onShowPoints()
+                        Motion.instantly { pointsShown = true }
+                    } label: {
+                        Text(verbatim: "Show key points")
+                            .font(.inter(.medium, size: 13, relativeTo: .footnote))
+                            .foregroundStyle(.brand)
+                            .frame(minHeight: 44)
+                            .contentShape(.rect)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .textSelection(.enabled)
+    }
+
+    /// One line: its icon in a fixed column, then the words in the wordings' 14 pt, wrapping.
+    private func line(_ text: String, muted: Bool = false, @ViewBuilder icon: () -> some View) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            icon().frame(width: 16)
+            Text(verbatim: text)
+                .font(Wordings.variantFont)
+                .lineSpacing(2)
+                .foregroundStyle(muted ? Color.muted : Color.ink)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+        }
     }
 }
 
@@ -571,7 +649,7 @@ private struct QuickOpenPeek: View {
                     .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
                 }
                 RowWording(text: question.q).padding(.top, 4)
-                RowMeta(question: question, tier: tier, notAsked: nil, score: score, band: band, hasNote: note != nil, waysOpen: false) {}
+                RowMeta(question: question, tier: tier, notAsked: nil, score: score, band: band, hasNote: note != nil, detailsOpen: false) {}
                     .padding(.top, 4)
             }
             .padding(.horizontal, 12)

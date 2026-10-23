@@ -61,7 +61,7 @@ struct ReminderDenied: View {
                     .font(.inter(.regular, size: 13, relativeTo: .footnote))
                     .foregroundStyle(.cardBody)
                     .padding(.top, 8)
-                Button("Open Settings") {
+                Button("Open settings") {
                     if let url = Self.settingsURL { openURL(url) }
                 }
                 .font(.inter(.medium, size: 13, relativeTo: .footnote))

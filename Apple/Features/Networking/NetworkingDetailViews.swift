@@ -401,7 +401,7 @@ private struct CrmFollowUpDetail: View {
                         Label(task.completedAt.isEmpty ? "Mark complete" : "Reopen follow-up", icon: "lucide.check")
                             .frame(maxWidth: .infinity)
                     }
-                    .buttonStyle(.borderedProminent)
+                    .pillButton(.primary)
                     .listRowBackground(Color.clear)
                 }
             } footer: {

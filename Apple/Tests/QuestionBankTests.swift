@@ -130,7 +130,8 @@ struct QuestionBankTests {
             // What the role leaves out: the footer and the tag on the shown ones.
             let note = listView ? QuestionBank.outsideNote(view, hidden: lists.hidden, role: c.role) : nil
             #expect(note?.text == c.outsideNote?.text, "\(c.name): outside note")
-            #expect(note?.button == c.outsideNote?.button, "\(c.name): outside button")
+            // The web's Title Case, in the app's sentence case.
+            #expect(note?.button == c.outsideNote?.button.capitalizedFirstOnly, "\(c.name): outside button")
             let tagged = lists.questions.prefix(c.rows.count)
                 .filter { QuestionBank.notAskedTag($0, view, c.role, in: catalog) != nil }.map(\.number)
             #expect(tagged == c.tagged, "\(c.name): not asked tag")
@@ -269,17 +270,17 @@ struct QuestionBankTests {
         var view = QuestionView(topic: "Valuation")
         #expect(QuestionBank.outsideNote(view, hidden: 0, role: role) == nil)
         #expect(QuestionBank.outsideNote(view, hidden: 1, role: role)
-            == .init(text: "1 question outside your role is hidden.", button: "Show Them"))
+            == .init(text: "1 question outside your role is hidden.", button: "Show them"))
         #expect(QuestionBank.outsideNote(view, hidden: 12, role: role)
-            == .init(text: "12 questions outside your role are hidden.", button: "Show Them"))
+            == .init(text: "12 questions outside your role are hidden.", button: "Show them"))
         view.q = "wacc"
         #expect(QuestionBank.outsideNote(view, hidden: 1, role: role)
-            == .init(text: "1 more match outside your role.", button: "Show Them"))
+            == .init(text: "1 more match outside your role.", button: "Show them"))
         #expect(QuestionBank.outsideNote(view, hidden: 54, role: role)
-            == .init(text: "54 more matches outside your role.", button: "Show Them"))
+            == .init(text: "54 more matches outside your role.", button: "Show them"))
         view.outside = true
         #expect(QuestionBank.outsideNote(view, hidden: 0, role: role)
-            == .init(text: "Showing questions outside your role too, tagged “Not asked for Private Equity”.", button: "Hide Them"))
+            == .init(text: "Showing questions outside your role too, tagged “Not asked for Private Equity”.", button: "Hide them"))
     }
 
     /// Set names a sealed drill's header and Finish dialog carry (QuestionBank.tsx:1066-1085).
@@ -294,4 +295,10 @@ struct QuestionBankTests {
         #expect(name(.story) == "Your Story")
         #expect(name(.stories) == "Behavioral Stories")
     }
+}
+
+
+private extension String {
+    /// "Show Them" as "Show them".
+    var capitalizedFirstOnly: String { prefix(1) + dropFirst().lowercased() }
 }

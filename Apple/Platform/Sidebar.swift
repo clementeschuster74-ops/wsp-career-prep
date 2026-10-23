@@ -238,6 +238,9 @@ struct Sidebar: View {
                 pin: pin,
                 focus: $focus
             )
+            // The row is already 44 pt tall: with the list's own 11 pt above and below, History
+            // stood 66 pt a row, sparser than the destinations above it (52).
+            .listRowInsets(.vertical, 4)
             .listRowBackground(chatRowBackground(active: isActive(row)))
             .swipeActions(edge: .trailing) {
                 if let pin {
@@ -759,6 +762,8 @@ struct ChatHistorySections: View {
             .foregroundStyle(.muted)
             .textCase(nil)
             .padding(.horizontal, 16)
+            // In line with the rows' titles: the list's own header inset would add 16 pt more.
+            .listRowInsets(EdgeInsets())
     }
 
     private func pin(_ row: Sidebar.Row) {

@@ -25,6 +25,12 @@ enum Motion {
         reduceMotion ? crossfade : animation
     }
 
+    /// A change made with no animation of its own, inside any animation around it; a view's own
+    /// `.animation(_:value:)` still runs (a chevron turning).
+    @MainActor static func instantly(_ change: () -> Void) {
+        withAnimation(nil, change)
+    }
+
     /// An entrance that rises a little, or only fades with Reduce Motion on.
     static func transition(reduceMotion: Bool) -> AnyTransition {
         reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 8))
@@ -32,9 +38,36 @@ enum Motion {
 }
 
 extension View {
+    /// Content dropping into room that opened at once: uncovered from its top down as it settles a
+    /// little lower, over the morph spring; only fading in with Reduce Motion on. For a List row,
+    /// whose cell can't ease to a new height: animated, iOS draws the grown row half its growth
+    /// lower with the rows under it gone, then slides it back.
+    func dropReveal() -> some View {
+        modifier(DropReveal())
+    }
+
     /// Animates changes of `value` with `animation`, crossfading instead when Reduce Motion is on.
     func motion(_ animation: Animation, value: some Equatable) -> some View {
         modifier(MotionModifier(animation: animation, value: value))
+    }
+}
+
+private struct DropReveal: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var shown = false
+
+    func body(content: Content) -> some View {
+        let open = shown || reduceMotion
+        content
+            .offset(y: open ? 0 : -12)
+            .opacity(shown ? 1 : 0)
+            // Wider than the content, so focus rings at its sides aren't cut.
+            .mask(alignment: .top) {
+                Rectangle().scaleEffect(x: 1, y: open ? 1 : 0, anchor: .top).padding(.horizontal, -8)
+            }
+            .onAppear {
+                withAnimation(Motion.resolved(Motion.morph, reduceMotion: reduceMotion)) { shown = true }
+            }
     }
 }
 

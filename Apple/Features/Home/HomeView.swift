@@ -15,7 +15,10 @@ import SwiftUI
 //   Where you stand  Your level, Weak spots, By topic.
 //   Your record      the Score trend, Achievements.
 // The First Screen Rule (DESIGN.md): the first screen ends at the end of the last block that fits,
-// what follows starting below the screen's edge.
+// what follows starting below the screen's edge. That start closes up as the page scrolls (what
+// follows rises twice as fast until it sits in place), so no empty band shows once scrolling starts
+// (owner, 2026-10-23: "make the page move up when you scroll"); scrolling down also hides the tab
+// bar (`hidesTabBarOnScroll`).
 // iPhone: one column of tiles, 16 pt margins, 12 pt gaps, the counts two by two. iPad and Mac:
 // Up next beside the week, the counts four across, Your level beside Weak spots, at most 1120
 // wide. At accessibility text sizes everything is one column. The practice streak is the top
@@ -163,6 +166,8 @@ private struct HomePhases: View {
     /// so the first screen ends at the end of a block.
     @State private var fold = Fold()
     @State private var ends: [Int: CGFloat] = [:]
+    /// How far the page has scrolled, up to `lift` (past it nothing here changes).
+    @State private var scrolled: CGFloat = 0
 
     /// The blocks in order: Today (Up next, the week, the counts), Jump back in, then the phases.
     private enum Block: Int, CaseIterable {
@@ -207,10 +212,18 @@ private struct HomePhases: View {
             .padding(.bottom, 40)
             .coordinateSpace(.named(Self.page))
         }
+        .onScrollGeometryChange(for: CGFloat.self) { max(0, $0.contentOffset.y + $0.contentInsets.top) } action: { _, y in
+            let next = min(y, lift)
+            if next != scrolled { scrolled = next }
+        }
+        .hidesTabBarOnScroll()
         // Laid out inside the safe area: the first screen's height, then what the page runs on under.
+        // Measured at the top only: the tab bar hiding as the page scrolls changes what lies under.
         .onGeometryChange(for: Fold.self) {
             Fold(width: $0.size.width, visible: $0.size.height, under: $0.safeAreaInsets.bottom)
-        } action: { fold = $0 }
+        } action: { next in
+            if scrolled == 0 || next.width != fold.width { fold = next }
+        }
     }
 
     private static let page = "home.page"
@@ -233,15 +246,24 @@ private struct HomePhases: View {
         return fits.max().flatMap(Block.init(rawValue:))
     }
 
-    /// A block: its heading, if it has one, then its tiles in the page's column. The last block that
-    /// fits on the first screen takes the room down past the screen's bottom edge, so the screen
-    /// ends at its end and what follows starts below, never cut off by the edge or the tab bar.
+    /// How much lower what follows the first screen starts at first: down past the screen's bottom
+    /// edge, so the screen ends at the last block that fits, never cut off by the edge or the tab bar.
+    private var lift: CGFloat {
+        guard let last = lastOnFirstScreen, let end = ends[last.rawValue] else { return 0 }
+        return max(0, fold.visible + fold.under - end - Self.gap(last))
+    }
+
+    private static func gap(_ block: Block) -> CGFloat { block == .today ? 12 : 28 }
+
+    /// A block: its heading, if it has one, then its tiles in the page's column. A block after the
+    /// first screen is drawn `lift` lower, less what has been scrolled: as the page moves up, it
+    /// rises into place, closing the gap (drawn lower only, so its place in the page, and what
+    /// `ends` measures to decide the first screen, never moves).
     private func block(
         _ which: Block, heading: (some View)? = Optional<EmptyView>.none, @ViewBuilder tiles: () -> some View
     ) -> some View {
-        let gap: CGFloat = which == .today ? 12 : 28
-        let room = which == lastOnFirstScreen
-            ? max(0, fold.visible + fold.under - (ends[which.rawValue] ?? fold.visible) - gap) : 0
+        let gap = Self.gap(which)
+        let after = lastOnFirstScreen.map { which.rawValue > $0.rawValue } ?? false
         return VStack(alignment: .leading, spacing: 12) {
             if let heading { heading }
             tiles()
@@ -254,7 +276,8 @@ private struct HomePhases: View {
         .frame(minWidth: 0, maxWidth: 1120, alignment: .leading)
         .padding(.horizontal, gutter)
         .frame(minWidth: 0, maxWidth: .infinity)
-        .padding(.bottom, gap + room)
+        .padding(.bottom, gap)
+        .offset(y: after ? max(0, lift - scrolled) : 0)
     }
 
     /// Up next, the week and the counts, as the web's Home opens. Wide, a bento: Up next beside the

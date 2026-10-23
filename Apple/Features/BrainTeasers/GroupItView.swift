@@ -178,7 +178,7 @@ struct GroupItView: View {
 
     @ViewBuilder private var buttons: some View {
         Button("Shuffle") { round.shuffleTiles(seed: Int(Date().timeIntervalSince1970 * 1000)) }.pillButton(.secondary)
-        Button("Deselect All") { round.deselectAll() }.pillButton(.secondary).disabled(round.picked.isEmpty)
+        Button("Deselect all") { round.deselectAll() }.pillButton(.secondary).disabled(round.picked.isEmpty)
         Button("Submit", action: submit).pillButton(.primary).disabled(round.picked.count != 4)
     }
 

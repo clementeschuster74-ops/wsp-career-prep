@@ -153,4 +153,23 @@ struct AppShellTests {
         #expect(abs(ShellRules.gutter(width: 1440) - 50.4) < 0.0001)
         #expect(ShellRules.gutter(width: 2560) == 64)
     }
+
+    @Test func tabBarHidesAfterScrollingDownAndReturnsOnTheWayUp() {
+        var bar = (hidden: false, turn: CGFloat(0))
+        func scroll(to y: CGFloat) { bar = TabBarScroll.next(hidden: bar.hidden, turn: bar.turn, y: y) }
+        scroll(to: 20)
+        #expect(!bar.hidden) // near the top
+        scroll(to: 100)
+        #expect(bar.hidden) // well down
+        scroll(to: 90)
+        #expect(bar.hidden) // a wobble back up
+        scroll(to: 70)
+        #expect(!bar.hidden) // 30 pt up from the lowest point
+        scroll(to: 85)
+        #expect(!bar.hidden) // 15 pt down again isn't enough
+        scroll(to: 200)
+        #expect(bar.hidden)
+        scroll(to: 10)
+        #expect(!bar.hidden)
+    }
 }

@@ -152,14 +152,11 @@ enum Welcome {
     /// The finish's line: the role, and the interview when there is one ("Fri, Nov 20", with the
     /// year when it isn't this year's).
     static func doneLine(role: String, interviewDate: String?, now: Date = Date()) -> String {
-        guard let interviewDate, !interviewDate.isEmpty else { return "Preparing for \(role)." }
-        // new Date('…T00:00') of a date that isn't one reads "Invalid Date", as there.
-        let when = day(interviewDate).map { date -> String in
-            let calendar = localCalendar()
-            let sameYear = calendar.component(.year, from: date) == calendar.component(.year, from: now)
-            return formatted(date, sameYear ? "EEE, MMM d" : "EEE, MMM d, y")
-        } ?? "Invalid Date"
-        return "Preparing for \(role). Interview on \(when)."
+        // A saved date that isn't one is left out (the web prints "Invalid Date").
+        guard let interviewDate, let date = day(interviewDate) else { return "Preparing for \(role)." }
+        let calendar = localCalendar()
+        let sameYear = calendar.component(.year, from: date) == calendar.component(.year, from: now)
+        return "Preparing for \(role). Interview on \(formatted(date, sameYear ? "EEE, MMM d" : "EEE, MMM d, y"))."
     }
 
     /// A `YYYY-MM-DD` date as local midnight; nil when it isn't shaped like one.
@@ -403,7 +400,7 @@ private struct WelcomeReturn: View {
     }
 
     var body: some View {
-        WelcomeScreen {
+        WelcomeScreen(onActions: showing == .greet) {
             content.stepIn(showing, from: showing == .greet ? -1 : 1, reduceMotion: reduceMotion)
         } actions: {
             actions.stepIn(showing, from: showing == .greet ? -1 : 1, reduceMotion: reduceMotion)
@@ -732,14 +729,23 @@ private struct WelcomeScreen<Aside: View, Content: View, Actions: View>: View {
     private let aside: Aside
     private let content: Content
     private let actions: Actions
+    /// A short step sits on its buttons, the logo alone at the top, instead of hanging under the
+    /// logo over an empty middle (owner, 2026-10-23, on the welcome back: "reduce the space").
+    private let onActions: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.dynamicTypeSize) private var typeSize
     @State private var size = CGSize.zero
     @State private var bottomInset: CGFloat = 0
+    /// The buttons' bar, which the page's room ends at.
+    @State private var barHeight: CGFloat = 0
     @State private var shown = false
 
-    init(@ViewBuilder aside: () -> Aside, @ViewBuilder content: () -> Content, @ViewBuilder actions: () -> Actions) {
+    init(
+        onActions: Bool = false,
+        @ViewBuilder aside: () -> Aside, @ViewBuilder content: () -> Content, @ViewBuilder actions: () -> Actions
+    ) {
+        self.onActions = onActions
         self.aside = aside()
         self.content = content()
         self.actions = actions()
@@ -755,6 +761,8 @@ private struct WelcomeScreen<Aside: View, Content: View, Actions: View>: View {
         // At accessibility sizes the step starts 32 under the logo, so more of it shows above the
         // pinned buttons; the rest scrolls clear of them (the bar insets the scroll content).
         let drop = typeSize.isAccessibilitySize ? 32 : Welcome.clamp(32, (size.height + bottomInset) * 0.12, 152)
+        // At accessibility sizes a step is tall anyway, so it starts under the logo and scrolls.
+        let low = onActions && !typeSize.isAccessibilitySize
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(spacing: 16) {
@@ -763,15 +771,18 @@ private struct WelcomeScreen<Aside: View, Content: View, Actions: View>: View {
                     aside
                 }
                 .frame(minHeight: 44)
+                if low { Spacer(minLength: drop) }
                 content
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.top, drop)
+                    .padding(.top, low ? 0 : drop)
             }
             .padding(.top, 28)
             .padding(.bottom, 32)
             .frame(maxWidth: 760, alignment: .leading)
             .padding(.horizontal, gutter)
             .frame(maxWidth: .infinity)
+            // As tall as the room above the buttons, so the spacer can set the step on them.
+            .frame(minHeight: low ? max(0, size.height - barHeight) : 0, alignment: .top)
         }
         .scrollBounceBehavior(.basedOnSize)
         .scrollDismissesKeyboard(.interactively)
@@ -785,6 +796,7 @@ private struct WelcomeScreen<Aside: View, Content: View, Actions: View>: View {
                 .frame(maxWidth: 760, alignment: .leading)
                 .padding(.horizontal, gutter)
                 .frame(maxWidth: .infinity)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { barHeight = $0 }
         }
         .opacity(shown ? 1 : 0)
         .background(.page)
@@ -802,8 +814,8 @@ private struct WelcomeScreen<Aside: View, Content: View, Actions: View>: View {
 }
 
 extension WelcomeScreen where Aside == EmptyView {
-    init(@ViewBuilder content: () -> Content, @ViewBuilder actions: () -> Actions) {
-        self.init(aside: { EmptyView() }, content: content, actions: actions)
+    init(onActions: Bool = false, @ViewBuilder content: () -> Content, @ViewBuilder actions: () -> Actions) {
+        self.init(onActions: onActions, aside: { EmptyView() }, content: content, actions: actions)
     }
 }
 

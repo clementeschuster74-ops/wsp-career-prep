@@ -68,6 +68,13 @@ struct MetaIconsTests {
         }
     }
 
+    @Test func explainSaysWhatEachTagMeansForTheRole() {
+        #expect(MetaIcons.explain(.tier(.always), role: "Investment Banking") == "Always asked: expect it in Investment Banking interviews.")
+        #expect(MetaIcons.explain(.tier(.sometimes), role: "Private Equity") == "Rarely asked: extra practice, not on your Private Equity list.")
+        #expect(MetaIcons.explain(.difficulty(.hard), role: "Investment Banking") == "Hard: among the hardest questions in the bank.")
+        #expect(MetaIcons.explain(.notAsked("Not asked for Private Equity"), role: "Private Equity") == "Not asked for Private Equity: outside your list.")
+    }
+
     @Test func wordingsLabelCountsTheQuestionAndItsVariants() throws {
         let own = try Self.golden().own
         #expect(MetaIcons.wordingsLabel(own) == "2 wordings")
