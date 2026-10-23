@@ -110,6 +110,8 @@ import AppKit
     private(set) var notice: String?
     /// Counts sends, for the send haptic.
     private(set) var sent = 0
+    /// Counts voice requests delivered (`CoachRequest.voice`); the Chat starts voice on each.
+    private(set) var voiceRequests = 0
     /// Files staged for the open chat's next message (C-11), and why some couldn't be (C-12).
     var files: [CoachBridge.CoachFile] {
         get { staged[draftKey] ?? [] }
@@ -206,6 +208,9 @@ import AppKit
             openQuestion(id, answerShown: shown, in: catalog)
         case .thread(let id):
             open(id)
+        case .voice:
+            newChat()
+            voiceRequests += 1
         }
     }
 
@@ -669,6 +674,11 @@ struct ChatView: View {
             take()
             model.deliver(in: catalog)
         }
+        // Voice from the start screen: the new chat is open; started after this update, so the
+        // thread change above doesn't end it.
+        .onChange(of: model.voiceRequests) {
+            Task { startVoice() }
+        }
         // How a turn ended is read out once, when it ends, and only while the Chat is showing (a
         // reply stopped by leaving isn't).
         .onChange(of: model.end) { _, end in
@@ -789,7 +799,8 @@ struct ChatView: View {
                 if let x = model.question(in: catalog) {
                     questionCard(x)
                 }
-                if empty {
+                // While talking, an empty chat is only the orb, as ChatGPT's.
+                if empty && !live.voiceActive {
                     emptyHeading
                 }
                 let origin = model.branchOrigin
@@ -956,7 +967,7 @@ struct ChatView: View {
     /// it in a new chat, the line under it.
     private var dock: some View {
         VStack(spacing: 0) {
-            if empty, general, model.notice == nil {
+            if empty, general, model.notice == nil, !live.voiceActive {
                 starters
                     .padding(.bottom, 8)
             }
@@ -978,11 +989,7 @@ struct ChatView: View {
                 onCancelDictate: { speech.abort() },
                 level: { speech.level() },
                 onDictate: { dictate() },
-                onVoice: {
-                    speech.stop()
-                    voice.hush()
-                    live.start(mode: .chat)
-                },
+                onVoice: { startVoice() },
                 voiceReady: live.voiceReady,
                 actions: [.addFiles { importing = true }],
                 error: live.statusLine ?? micError ?? (model.fileNotice.isEmpty ? nil : model.fileNotice),
@@ -1028,6 +1035,12 @@ struct ChatView: View {
 
     /// SpeechRecognizer's `error` is already the web's copy (an aborted session never sets it).
     private var micError: String? { speech.error }
+
+    private func startVoice() {
+        speech.stop()
+        voice.hush()
+        live.start(mode: .chat)
+    }
 
     private func dictate() {
         if speech.listening {
@@ -1329,8 +1342,7 @@ private struct BranchOriginLine: View {
             }
             .font(.inter(.medium, size: 12, relativeTo: .caption))
             .foregroundStyle(.mutedFaint)
-            .lineLimit(1)
-            .truncationMode(.tail)
+            .fixedSize(horizontal: false, vertical: true)
             .layoutPriority(1)
             hairline
         }

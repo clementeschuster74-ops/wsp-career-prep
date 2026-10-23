@@ -10,7 +10,7 @@ Native IA (owner, 2026-10-15): the web's features, words, colours and layout, bu
 | ID | Feature or state | Web source | Native home (iPhone) | iPad / Mac | Phase | Status |
 |---|---|---|---|---|---|---|
 | SH-01 | App shell: one nav + one workspace; fade on page change only (not on filter/tab/step changes) | src/App.tsx:152-161 | TabView root; crossfade on tab switch only; none under Reduce Motion | Apple's sidebar (NavigationSplitView) beside the detail column; fade on page change only; none under Reduce Motion | 0 | built |
-| SH-02 | Six destinations (Progress, Questions, AI Coach, Resume Builder, Networking, Books) with icons and blurbs | src/data/nav.ts:29-67 | Tabs AI Coach, Questions, Home (the web's Progress) in the centre; Explore › Resume Builder, Networking, Books | Sidebar: Home, Questions, AI Coach, then "Explore" with Resume Builder, Networking, Books (the web's order) | 0 | built |
+| SH-02 | Seven destinations (Progress, Questions, AI Coach, Resume Builder, Networking, Applications, Books) with icons and blurbs | src/data/nav.ts:29-67 | Tabs AI Coach, Questions, Home (the web's Progress) in the centre; Explore › Resume Builder, Networking, Applications, Books | Sidebar: Home, Questions, AI Coach, then "Explore" with Resume Builder, Networking, Applications, Books (the web's order) | 0 | built |
 | SH-03 | Current-page highlight; AI Coach current on /coach, /ask, /sessions, mocks; Questions current on Paper LBO | src/data/nav.ts:26-27; src/components/sidebar/Sidebar.tsx:642-648 | Selected tab; Coach tab stays selected across Chat/Study/Mock; Questions tab owns Paper LBO | Sidebar selection (system), with the same grouping | 0 | built |
 | SH-04 | AI Coach nav mark (CoachMark), grayscale when not current | src/components/sidebar/Sidebar.tsx:651-655; src/components/shared/CoachMark.tsx:1-26 | Coach tab icon = CoachMark symbol, tinted when selected | Sidebar row icon, same rule | 0 | built |
 | SH-05 | Each section reopens where the student left it (drill not restored); re-click current section goes to its top | src/lib/lastPlace.ts:5-45; src/App.tsx:149-151 | Each tab keeps its NavigationStack path; re-tap selected tab pops to root; open drill not restored | Per-sidebar-item path kept (SceneStorage); reselect pops to root | 0 | built |
@@ -350,8 +350,8 @@ Live voice (GPT-Live) rows are phase 4 and outside this session; they wait on pl
 | C-16 | Attached question chip (Show/Hide answer, Full answer/Key points, remove; marks shown) | src/components/session/QuestionPicker.tsx:207-304 | Chip above field | Same | 4 | built |
 | C-17 | Disclaimer "AI Coach can make mistakes. Double-check important answers." | src/components/coach/CoachStart.tsx:320-322 | Footnote under composer | Same | 4 | built |
 | C-18 | Dictation on start screen (transcript to draft; errors) | src/components/coach/CoachStart.tsx:80,229,248-254 | Composer mic | Same | 4 | built |
-| C-19 | Chat voice in place: orb + "Voice transcript"; tab switch ends voice | src/components/coach/CoachStart.tsx:62-74,212-224 | Voice view (live voice: §8 item 5) | Same | 4 | planned |
-| C-20 | Voice controls Mute/End + status ("About 2 minutes left…") | src/components/coach/CoachStart.tsx:236-241 | Composer voice controls (§8 item 5) | Same | 4 | planned |
+| C-19 | Chat voice in place: orb + "Voice transcript"; tab switch ends voice | src/components/coach/CoachStart.tsx:62-74,212-224 | Voice opens a new chat; orb above the composer, turns saved as messages (web-fixes.md, AI Coach, voice) | Same | 4 | built |
+| C-20 | Voice controls Mute/End + status ("About 2 minutes left…") | src/components/coach/CoachStart.tsx:236-241 | Composer voice controls: Mute, Brand End, status line | Same | 4 | built |
 | C-21 | Voice not set up: "Voice isn't set up on this server." typing continues | src/components/coach/CoachStart.tsx:238-239 | Status line | Same | 4 | planned |
 | C-22 | Session type picker (Chat, Study, Mock interview; keyboard) | src/components/coach/ModePicker.tsx:11-153 | The web's session type pill on the composer (18 pt icon, name, chevron; the icon alone at accessibility sizes) opening a menu of Study and Mock interview, shown only on Study and Mock; no Chat, unlike the web (clemente, 2026-10-15) | Same | 4 | built |
 | C-23 | Picker pill stable width; "Mock" short label | src/components/coach/ModePicker.tsx:86-109 | Fixed-width label | Same | 4 | built |
@@ -621,6 +621,21 @@ Plan §8 item 6 is decided (2026-10-16, clemente: "connect resume builder and bu
 | RB-33 | Move to the native Resume Builder: import the web view's library (its local storage) through the native restore, once, before routing Resume Builder natively | resume-builder/app/state.mjs storage | `ResumeWebImport`: the first time the library is ready with a gateway set, a hidden web view on the gateway's origin reads the web's local storage; the library comes in through Restore backup's checks when the app holds only the examples (otherwise each missing resume is added), saved jobs and stages when the app has none, each resume's chats when it has none, then a toast; resumes that can't come over (one the rules refuse, a full library, a complete Docs document) are named in the toast with the reason, and the next opening tries again until only already-reported ones are left; the web's copy is left as it was, and with no gateway nothing is marked done. `NativeResumeBuilder` is routed in every build (the DEBUG `-NativeResumeBuilder` flag is gone) | Same | 5 | built (the web's older `wsp-resume-coach:v1:<id>` chats aren't imported, only v2; complete Docs documents wait for Edit document, RB-32) |
 | RB-13 | Books: "No books loaded" / "Your book library is empty." | src/App.tsx:292-298; src/data/nav.ts:61-66 | Explore › Books: the system empty state "No books loaded" with the book icon; the blurb is Explore's Books row (web-fixes) | Sidebar item, the same empty state with the blurb under it | 5 | built |
 | RB-14 | Placeholder page "Coming soon" for unbuilt pages | src/components/home/PlaceholderPage.tsx:1-28 | No native page is unbuilt, so only Books uses it: the system empty state (`ContentUnavailableView`) in place of the dashed card | Same | 5 | built |
+
+## Applications
+
+The application tracker (`/applications`), built native on 2026-10-23: `Apple/Features/Applications/`, the store `Apple/Shared/Persistence/ApplicationsStore.swift`, checked by `ApplicationsStoreTests`.
+
+| ID | Feature or state | Web source | Native home (iPhone) | iPad / Mac | Phase | Status |
+|---|---|---|---|---|---|---|
+| AP-01 | Applications nav item and blurb | src/data/nav.ts `PAGES` | Explore › Career tools › Applications | Sidebar item | 5 | built |
+| AP-02 | Every listed bank in four groups (Bulge Bracket, Elite Boutique, Middle Market, More banks folded until opened) and Your firms; a group folds and opens; its count | src/data/firms.ts; Applications.tsx `Group` | A plain list with a header row per group | Same | 5 | built |
+| AP-03 | A status set in the row (Not applied to Rejected); back to Not applied with nothing else written removes a listed firm's entry | Applications.tsx `ApplicationRow` `setStage` | A menu on the row, with the status dot | Same | 5 | built |
+| AP-04 | Show: All firms, My applications, then each status, each with its count; search firms and roles; sort (Firm A–Z, Furthest along, Next date, Last updated) | Applications.tsx `Applications` (Show, search, sort) | A Show select, the system search field, a Sort menu in the bar | Same | 5 | built |
+| AP-05 | Empty states and Show all firms | Applications.tsx `Applications` (empty state) | System empty state | Same | 5 | built |
+| AP-06 | Add application, or a row's details (firm, status, role, applied and next dates, posting link, notes); the web's errors; Remove asks first | src/components/applications/ApplicationDialog.tsx; Applications.tsx `Confirm` | Form sheet; Remove at its foot with a confirmation | Same | 5 | built |
+| AP-07 | The posting opens from the row | Applications.tsx `ApplicationRow` | A link button on the row | Same | 5 | built |
+| AP-08 | Saved under `applications` as `{ v: 1, items }`, checked item by item, 500 at most, unreadable text kept under `applications-unreadable` | src/data/applications.ts | UserDefaults, same JSON | Same | 5 | built |
 
 ## Cross-cutting & accessibility
 

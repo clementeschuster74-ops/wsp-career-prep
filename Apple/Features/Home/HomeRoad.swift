@@ -17,11 +17,6 @@ extension ReadyPath.StageId {
         case .mocks: "chats-circle"
         }
     }
-
-    /// The glyph's fill: the web's icon pastel for the stage's place on the path.
-    var iconFill: Color {
-        Curriculum.iconFill(row: ReadyPath.STAGE_IDS.firstIndex(of: self) ?? 0)
-    }
 }
 
 /// A stage's icon in its ring: the track, Progress Green as far as the stage has come, and a check
@@ -38,7 +33,7 @@ struct StageRing: View {
                 .trim(from: 0, to: stage.done ? 1 : max(0, min(1, stage.fill)))
                 .stroke(Color.progress, style: StrokeStyle(lineWidth: line, lineCap: .round))
                 .rotationEffect(.degrees(-90))
-            DuotoneIcon(stage.id.icon, fill: stage.id.iconFill, size: size * 0.54, scales: false)
+            DuotoneIcon(stage.id.icon, size: size * 0.54, scales: false)
         }
         .padding(line / 2)
         .frame(width: size, height: size)
@@ -77,6 +72,10 @@ struct PathTiles: View {
 
     @Environment(Router.self) private var router
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The current stage's checklist shows; the student can fold it away (owner, 2026-10-23),
+    /// remembered across launches and shared with the tile on iPad and Mac.
+    @AppStorage(ChecklistFold.key) private var checklistOpen = true
     @State private var width: CGFloat = 0
     /// A column's width that holds the longest word of a name ("Technicals") whole.
     @ScaledMetric(relativeTo: .caption) private var nameWidth: CGFloat = 100
@@ -213,8 +212,14 @@ struct PathTiles: View {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(HomeRules.stageLabel(stage, here: on))
                 .accessibilityAddTraits(.isButton)
-                if on && !items.isEmpty {
+                .overlay(alignment: .topTrailing) {
+                    if on && !items.isEmpty {
+                        ChecklistFold(open: $checklistOpen, stage: stage.name).padding(.top, 2)
+                    }
+                }
+                if on && !items.isEmpty && checklistOpen {
                     checklist(stage)
+                        .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
                 }
             }
             row(index: path.count) {
@@ -224,6 +229,8 @@ struct PathTiles: View {
             }
             .accessibilityElement(children: .combine)
         }
+        // The checklist slides out from under its stage, not over the stops below.
+        .clipped()
     }
 
     /// One stop: the line in from the stop before (solid once reached) and out to the next, the
@@ -316,8 +323,35 @@ struct PathTiles: View {
 
     /// The interview, the road's end.
     private var finish: some View {
-        DuotoneIcon("briefcase", fill: Curriculum.iconFill(row: 5), size: 22, scales: false)
+        DuotoneIcon("briefcase", size: 22, scales: false)
             .frame(width: 40, height: 40)
             .background(Color.row, in: .circle)
+    }
+}
+
+/// The chevron that folds the current stage's checklist away and back, its state kept on the device
+/// under `key`. A 44 pt target; the chevron turns as the list slides.
+struct ChecklistFold: View {
+    static let key = "home.checklistOpen"
+    @Binding var open: Bool
+    let stage: String
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        Button {
+            withAnimation(Motion.resolved(.spring(duration: 0.3, bounce: 0), reduceMotion: reduceMotion)) { open.toggle() }
+        } label: {
+            Image(icon: "lucide.chevron-down")
+                .font(.system(size: 18, weight: .regular))
+                .foregroundStyle(.iconMuted)
+                .rotationEffect(.degrees(open ? 180 : 0))
+                .frame(width: 44, height: 44)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(stage) checklist")
+        .accessibilityValue(open ? "Expanded" : "Collapsed")
+        .help(open ? "Hide the checklist" : "Show the checklist")
     }
 }

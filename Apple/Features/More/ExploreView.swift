@@ -1,10 +1,10 @@
 import SwiftUI
 
 // Explore, the iPhone tab for the destinations the tab bar doesn't hold (clemente's mockup; the
-// spec's "Home and Explore", owner question H2): Resume Builder and Networking under "Career tools",
-// Books under "Learning resources", each with its icon, name and the web's blurb (src/data/nav.ts),
-// pushing its page. The web's phone menu listed them with the rest; on iPhone the tab bar holds
-// Home, Questions and AI Coach, so these three gather here. iPad and Mac list them in the sidebar.
+// spec's "Home and Explore", owner question H2): Resume Builder, Networking and Applications under
+// "Career tools", Books under "Learning resources", each with its icon, name and the web's blurb
+// (src/data/nav.ts), pushing its page. The web's phone menu listed them with the rest; on iPhone the
+// tab bar holds Home, Questions and AI Coach, so these four gather here. iPad and Mac list them in the sidebar.
 //
 // The shell owns the tab's stack (its path is `[Page]`, so a row is `NavigationLink(value: page)`)
 // and its destinations; this is the stack's root.
@@ -17,6 +17,7 @@ struct ExploreView: View {
             SwiftUI.Section {
                 row(.resume)
                 row(.networking)
+                row(.applications)
             } header: {
                 header("Career tools")
             }

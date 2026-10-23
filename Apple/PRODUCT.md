@@ -38,10 +38,10 @@ this question" from "you don't understand this idea".
 
 ## Operating Context
 
-- Six destinations, as on the website: Progress (the landing page), Questions, AI Coach, Resume
-  Builder, Networking, Books; plus Search, Pinned and History chats, and New conversation.
+- Seven destinations, as on the website: Progress (the landing page), Questions, AI Coach, Resume
+  Builder, Networking, Applications, Books; plus Search, Pinned and History chats, and New conversation.
 - iPhone: one bottom tab bar of five equal tabs (AI Coach, Questions, Home, Explore, Search),
-  opening on Home; Resume Builder, Networking and Books live under Explore, and the profile and
+  opening on Home; Resume Builder, Networking, Applications and Books live under Explore, and the profile and
   settings open from the avatar on every tab root. iPad and Mac: the website's sidebar
   layout at Laptop L, with ⌘K search and menu commands; the Mac also has a Settings window (⌘,).
   Each navigation change from the website is listed in `Apple/docs/web-fixes.md`.

@@ -110,6 +110,7 @@ private struct AppStores: ViewModifier {
             .environment(ProgressStore.shared)
             .environment(RoleStore.shared)
             .environment(GoalsStore.shared)
+            .environment(ApplicationsStore.shared)
             .environment(LearnerStore.shared)
             .environment(AppearanceStore.shared)
             .environment(DraftStore.shared)

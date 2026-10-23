@@ -46,9 +46,9 @@ ASSETS = ROOT / "Apple/App/Assets.xcassets"
 # web's own glyph clemente chose for Explore (the phone menu's Menu).
 LUCIDE = [
     "arrow-down-up", "arrow-left", "arrow-right", "arrow-up", "arrow-up-right", "audio-lines",
-    "award", "book-marked", "book-open", "calendar-clock", "calendar-days", "chart-no-axes-column-increasing", "check",
+    "award", "book-marked", "book-open", "briefcase-business", "calendar-clock", "calendar-days", "chart-no-axes-column-increasing", "check",
     "chevron-down", "chevron-left", "chevron-right", "circle-alert", "circle-dashed", "circle-off",
-    "clipboard-check", "clipboard-list", "clock", "corner-down-left", "download", "ellipsis",
+    "clipboard-check", "clipboard-list", "clock", "corner-down-left", "download", "ellipsis", "external-link",
     "file-text", "flame", "gauge", "goal", "graduation-cap", "house", "info", "keyboard", "library-big",
     "list-checks", "list-ordered", "list-plus", "lock", "menu", "message-square-plus",
     "message-square-text", "messages-square", "mic", "mic-off", "minus", "notebook-pen",

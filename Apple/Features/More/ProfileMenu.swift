@@ -488,7 +488,7 @@ private struct ProfileIdentity: View {
             Text(name)
                 .font(.inter(.semibold, size: 16, relativeTo: .callout))
                 .foregroundStyle(.inkStrong)
-                .lineLimit(1)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .accessibilityElement(children: .combine)

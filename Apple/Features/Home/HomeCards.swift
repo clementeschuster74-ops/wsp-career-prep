@@ -17,8 +17,8 @@ extension Router {
     }
 }
 
-/// A Phosphor glyph in the web's duotone (`.icon-duotone`): the ink outline over its `.fill` twin
-/// in `fill`; without a fill, the outline alone. Decorative.
+/// A Phosphor line glyph in ink, as the web's icons are; the streak's flame alone keeps its `.fill`
+/// twin in `fill`, which is how it shows it's lit. Decorative.
 struct DuotoneIcon: View {
     /// The glyph's name without the prefix: `flame`, `user-check`.
     let name: String
@@ -53,15 +53,15 @@ struct DuotoneIcon: View {
 /// accessibility sizes the end goes under the text.
 struct HomeRow<Meta: View, Trailing: View>: View {
     let title: String
-    /// A Phosphor glyph in the web's duotone at the row's start, and its fill.
-    let icon: (name: String, fill: Color)?
+    /// A line glyph at the row's start, as the web's rows have.
+    let icon: String?
     let meta: Meta
     let trailing: Trailing
     let action: () -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(title: String, icon: (name: String, fill: Color)? = nil, action: @escaping () -> Void, @ViewBuilder meta: () -> Meta, @ViewBuilder trailing: () -> Trailing) {
+    init(title: String, icon: String? = nil, action: @escaping () -> Void, @ViewBuilder meta: () -> Meta, @ViewBuilder trailing: () -> Trailing) {
         self.title = title
         self.icon = icon
         self.action = action
@@ -77,7 +77,7 @@ struct HomeRow<Meta: View, Trailing: View>: View {
             layout {
                 HStack(spacing: 12) {
                     if let icon {
-                        DuotoneIcon(icon.name, fill: icon.fill, size: 28)
+                        DuotoneIcon(icon, size: 28)
                     }
                     VStack(alignment: .leading, spacing: 1) {
                         Text(verbatim: title)
@@ -111,7 +111,7 @@ struct HomeRow<Meta: View, Trailing: View>: View {
 }
 
 extension HomeRow where Trailing == EmptyView {
-    init(title: String, icon: (name: String, fill: Color)? = nil, action: @escaping () -> Void, @ViewBuilder meta: () -> Meta) {
+    init(title: String, icon: String? = nil, action: @escaping () -> Void, @ViewBuilder meta: () -> Meta) {
         self.init(title: title, icon: icon, action: action, meta: meta, trailing: { EmptyView() })
     }
 }
@@ -160,6 +160,7 @@ struct UpNextCard: View {
         let reason: String?
     }
     @State private var asked: Asked?
+    @State private var requests = RequestMemo()
 
     // Explicit: the private state would make the memberwise init file-private.
     init(stage: ReadyPath.Stage?, items: [ReadyPath.Item], progress: Progress.State, role: String) {
@@ -171,8 +172,9 @@ struct UpNextCard: View {
 
     var body: some View {
         let steps = NextStep.candidates(stage, items, in: catalog)
-        let learner = Learner.learnerModel(role: role, progress: progress, goals: goals.goals, in: catalog)
-        let request = NextStep.requestBody(steps, learner)
+        let request = requests.body(role: role, progress: progress, goals: goals.goals, catalog: catalog) {
+            NextStep.requestBody(steps, Learner.learnerModel(role: role, progress: progress, goals: goals.goals, in: catalog))
+        }
         let cached = NextStep.cachedPick(request)?.pick
         let pick: (id: String?, reason: String?) =
             asked?.body == request ? (asked?.pickId, asked?.reason) : (cached?.id, cached?.reason)
@@ -291,6 +293,26 @@ struct UpNextCard: View {
         .accessibilityLabel(HomeRules.upNextLabel(step))
         .accessibilityValue(reason.map { "\($0) Picked by AI" } ?? "")
         .accessibilityAddTraits(.isButton)
+    }
+}
+
+/// Up next's request, kept while the role, progress, goals and content it was built from stay the
+/// same: building it (the student model, serialised to JSON, more than once when it's long) ran on
+/// every redraw of the card. The candidates come from the same inputs.
+@MainActor final class RequestMemo {
+    private var key: (role: String, progress: Progress.State, goals: GoalsStore.Goals, catalog: ObjectIdentifier)?
+    private var made = ""
+
+    func body(
+        role: String, progress: Progress.State, goals: GoalsStore.Goals, catalog: Catalog, make: () -> String
+    ) -> String {
+        let content = ObjectIdentifier(catalog)
+        if let key, key.role == role, key.catalog == content, key.goals == goals, key.progress == progress {
+            return made
+        }
+        made = make()
+        key = (role, progress, goals, content)
+        return made
     }
 }
 
@@ -448,53 +470,52 @@ struct StreakBarItem: View {
 
 // MARK: - Statistics
 
-/// The four counts on quality and habit, not volume (Home.tsx:838-895), as four small tiles two
-/// by two, read in a Z (owner, 2026-10-23): each its icon in the web's duotone, the count, what it
-/// counts, opening that. One a row at accessibility sizes.
+/// The four counts on quality and habit, not volume (Home.tsx:838-895), as the web lays them: four
+/// small tiles, each the count with an arrow, what it counts under it, opening that. `across` a row
+/// (four, or two by two where the words wouldn't fit whole), one a row at accessibility sizes.
 struct StatisticsCard: View {
     let counts: HomeRules.Counts
-    let progress: Progress.State
-    /// Tiles a row: two in Your record, four closing Home's first screen.
     var across = 2
 
     @Environment(Router.self) private var router
     @Environment(\.content) private var catalog
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    /// Each count's glyph and the place of its pastel among the web's icon fills.
-    private static let icons: [(name: String, fill: Int)] = [("barbell", 0), ("target", 1), ("lightbulb", 2)]
-
     var body: some View {
         HomeGrid(columns: typeSize.isAccessibilitySize ? 1 : across, spacing: 12) {
-            // The three counts, then mock interviews passed with its own action, so mocks show once.
-            ForEach(Array(HomeRules.statList(counts).prefix(3).enumerated()), id: \.offset) { i, stat in
-                count(stat, icon: Self.icons[i])
+            ForEach(Array(HomeRules.statList(counts).enumerated()), id: \.offset) { _, stat in
+                count(stat)
             }
-            MockTile(progress: progress, passed: counts.passed, start: across < 4)
         }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Statistics")
     }
 
-    private func count(_ stat: (value: Int, label: String, to: String), icon: (name: String, fill: Int)) -> some View {
+    private func count(_ stat: (value: Int, label: String, to: String)) -> some View {
         Button {
             router.openAddress(stat.to, in: catalog)
         } label: {
-            VStack(alignment: .leading, spacing: 2) {
-                // Top-aligned, so the counts in a row line up whatever sits under them.
-                DuotoneIcon(icon.name, fill: Curriculum.iconFill(row: icon.fill), size: 30)
-                    .padding(.bottom, 8)
-                Text(HomeRules.count(stat.value))
-                    .font(.inter(.bold, size: 26, relativeTo: .title))
-                    .monospacedDigit()
-                    .foregroundStyle(.inkStrong)
+            VStack(alignment: .leading, spacing: 4) {
+                HStack(alignment: .firstTextBaseline, spacing: 4) {
+                    Text(HomeRules.count(stat.value))
+                        .font(.inter(.bold, size: 24, relativeTo: .title2))
+                        .monospacedDigit()
+                        .foregroundStyle(.inkStrong)
+                    Spacer(minLength: 0)
+                    Image(icon: "lucide.arrow-right")
+                        .font(.system(size: 15, weight: .regular))
+                        .foregroundStyle(.iconMuted)
+                }
                 Text(stat.label)
                     .font(.inter(.regular, size: 13, relativeTo: .footnote))
                     .foregroundStyle(.muted)
             }
             .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
-            .homeTile()
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .homeCardSurface()
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -734,10 +755,10 @@ struct HomeJumpBackIn: View {
     }
 
     /// A study session's light bulb, a drill set's arrows back round, the starred questions' list.
-    private static func icon(_ item: HomeRules.Jump) -> (name: String, fill: Color) {
-        if item.key.hasPrefix("study-") { return ("lightbulb", Curriculum.iconFill(row: 2)) }
-        if item.key == "starred" { return ("list-bullets", Curriculum.iconFill(row: 5)) }
-        return ("arrows-counter-clockwise", Curriculum.iconFill(row: 0))
+    private static func icon(_ item: HomeRules.Jump) -> String {
+        if item.key.hasPrefix("study-") { return "lightbulb" }
+        if item.key == "starred" { return "list-bullets" }
+        return "arrows-counter-clockwise"
     }
 }
 
@@ -790,7 +811,7 @@ private struct WeakRow: View {
 
     var body: some View {
         let link = HomeRules.weakLink(weak)
-        HomeRow(title: weak.concept.title, icon: ("warning", Curriculum.iconFill(row: 3)), action: { router.openAddress(link.to, in: catalog) }) {
+        HomeRow(title: weak.concept.title, icon: "warning", action: { router.openAddress(link.to, in: catalog) }) {
             Text(verbatim: HomeRules.weakMeta(weak, in: catalog))
         } trailing: {
             // The one action as a Prep Cyan pill: what to do next.

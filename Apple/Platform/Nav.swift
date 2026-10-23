@@ -18,6 +18,7 @@ extension Page {
         case .coach: "AI Coach"
         case .resume: "Resume Builder"
         case .networking: "Networking"
+        case .applications: "Applications"
         case .books: "Books"
         }
     }
@@ -34,6 +35,7 @@ extension Page {
         case .coach: Image(icon: "web.coach-mark")
         case .resume: Image(icon: "lucide.file-text")
         case .networking: Image(icon: "lucide.users-round")
+        case .applications: Image(icon: "lucide.briefcase-business")
         case .books: Image(icon: "lucide.book-open")
         }
     }
@@ -45,6 +47,7 @@ extension Page {
         case .coach: "Work through a topic with a coach who asks questions, pushes on weak spots, and explains when you're stuck."
         case .resume: "Create, refine, and export your recruiting resume."
         case .networking: "Manage contacts, firms, and follow-ups."
+        case .applications: "Track every application: each bank’s status, dates, posting and notes."
         case .books: "Your book library is empty."
         }
     }
@@ -53,7 +56,7 @@ extension Page {
     var isTab: Bool {
         switch self {
         case .progress, .questions, .coach: true
-        case .resume, .networking, .books: false
+        case .resume, .networking, .applications, .books: false
         }
     }
 

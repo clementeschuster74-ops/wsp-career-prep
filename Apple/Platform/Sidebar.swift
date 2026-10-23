@@ -8,9 +8,9 @@ import SwiftUI
 //         Sidebar(selection: $item, onNewConversation: newConversation, onOpenLesson: openLesson)
 //     } detail: { … }
 //
-// Top to bottom: Home, Questions and AI Coach; "Explore" with Resume Builder, Networking and Books
-// (the iPhone's Explore tab, the last destinations there too); "Chats" with Search, Pinned and
-// History, each listing its latest under it (SH-11, SH-19, SH-20). New conversation is the
+// Top to bottom: Home, Questions and AI Coach; "Explore" with Resume Builder, Networking,
+// Applications and Books (the iPhone's Explore tab, the last destinations there too); "Chats" with
+// Search, Pinned and History, each listing its latest under it (SH-11, SH-19, SH-20). New conversation is the
 // sidebar's bar button (SH-13). On iPad the web's footer button (initials, name and role) sits at
 // the sidebar's foot and opens Profile and settings; on the Mac the initials beside New
 // conversation open the Settings window. Pinned and History open the web's
@@ -99,9 +99,9 @@ struct Sidebar: View {
     /// The chat whose "…" button keyboard focus follows into its new list (SH-25).
     @State private var refocus: String?
     @FocusState private var focus: Focus?
-    /// The longest name's longest word, "Networking", with its icon and gap: they grow with the
+    /// The longest name's longest word, "Applications", with its icon and gap: they grow with the
     /// text, the row's insets (84 pt) don't. The column always fits it whole (the Whole Words Rule).
-    @ScaledMetric(relativeTo: .body) private var widestName: CGFloat = 96
+    @ScaledMetric(relativeTo: .body) private var widestName: CGFloat = 102
     /// The rows are longer than the room above the profile footer (iPad).
     @State private var rowsRunUnder = false
 
@@ -120,6 +120,7 @@ struct Sidebar: View {
                         rowIcon(Image(icon: "lucide.search"), for: .search)
                     }
                     .tag(SidebarItem.search)
+                    .listRowBackground(selectedBackground(selection == .search))
                     flyout(.pinned)
                     rows(lists.pinned)
                     flyout(.history)
@@ -127,6 +128,9 @@ struct Sidebar: View {
                 }
             }
             .listStyle(.sidebar)
+            // The web's white sidebar (Sidebar on its hairline), not the system's grey.
+            .scrollContentBackground(.hidden)
+            .background(Color.sidebar)
             // Outline icons, as the web's sidebar draws them.
             .environment(\.symbolVariants, .none)
             #if os(iOS)
@@ -146,6 +150,7 @@ struct Sidebar: View {
                 .padding(.vertical, 6)
             #endif
         }
+        .background(Color.sidebar)
         // The web's 240 px to start, the student can drag it from 200 to 320. At accessibility
         // sizes it widens so no name breaks mid-word, and never drags narrower than that.
         .navigationSplitViewColumnWidth(
@@ -168,14 +173,22 @@ struct Sidebar: View {
     /// NavigationLink: a link in this selecting List set the selection twice per tap, and the second
     /// read as choosing the destination showing again, which sent it to its top.
     private func destination(_ page: Page) -> some View {
-        Label { rowTitle(page.label) } icon: { rowIcon(page.icon, for: .page(page)) }
+        let on = selection == .page(page)
+        return Label { rowTitle(page.label).foregroundStyle(on ? Color.brand : .ink) } icon: { rowIcon(page.icon, for: .page(page)) }
             .tag(SidebarItem.page(page))
+            .listRowBackground(selectedBackground(on))
     }
 
-    /// A destination's icon in the web's Ink, except in the selected row, where the system colors
-    /// it against its highlight.
-    @ViewBuilder private func rowIcon(_ icon: Image, for item: SidebarItem) -> some View {
-        if selection == item { icon } else { icon.foregroundStyle(.ink) }
+    /// A destination's icon in the web's Ink, Prep Cyan in the selected row.
+    private func rowIcon(_ icon: Image, for item: SidebarItem) -> some View {
+        icon.foregroundStyle(selection == item ? Color.brand : .ink)
+    }
+
+    /// The web's selected row: Brand Soft under Prep Cyan words, not the system's grey.
+    private func selectedBackground(_ on: Bool) -> some View {
+        RoundedRectangle(cornerRadius: 8, style: .continuous)
+            .fill(on ? Color.brandSoft : .clear)
+            .padding(.horizontal, 8)
     }
 
     /// A row's name in the web's 15 px Inter, scaled with Dynamic Type.
@@ -451,11 +464,6 @@ struct ChatListRow: View {
     /// Pins or unpins; nil for study sessions and mocks.
     let pin: (() -> Void)?
     var focus: FocusState<Sidebar.Focus?>.Binding
-    /// The whole title on as many lines as it needs (the AI Coach's Chats sheet, design 98cd0e4);
-    /// the sidebar keeps one line, the whole title at accessibility sizes.
-    var wraps = false
-
-    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @State private var hovering = false
 
     var body: some View {
@@ -463,8 +471,9 @@ struct ChatListRow: View {
             Text(row.title)
                 .font(.inter(.regular, size: 14, relativeTo: .body))
                 .foregroundStyle(active ? Color.inkStrong : .ink)
-                .lineLimit(wraps || dynamicTypeSize.isAccessibilitySize ? nil : 1)
+                // The whole title on as many lines as it needs (DESIGN.md, The Whole Words Rule).
                 .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.trailing, pin == nil ? 16 : 44)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
                 .contentShape(.rect)
@@ -629,7 +638,8 @@ private struct HistoryRow: View {
                     .frame(width: 16)
                     .accessibilityHidden(true)
                 Text(row.title)
-                    .lineLimit(1)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                 Text(Utils.relativeDay(row.at))
                     .font(.inter(.regular, size: 12, relativeTo: .caption))

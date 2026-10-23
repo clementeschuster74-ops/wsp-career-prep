@@ -125,6 +125,7 @@ enum ReportProblem {
             case .coach: path = "/coach"
             case .resume: path = "/resume-builder"
             case .networking: path = "/networking"
+            case .applications: path = "/applications"
             case .books: path = "/books"
             }
         }

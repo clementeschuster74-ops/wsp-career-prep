@@ -183,6 +183,7 @@ struct RoutesTests {
         #expect(try await Self.target("/progress/test?new") == Routes.Target(page: .progress, path: [.placementTest(new: true)]))
         #expect(try await Self.target("/resume-builder") == Routes.Target(page: .resume))
         #expect(try await Self.target("/networking") == Routes.Target(page: .networking))
+        #expect(try await Self.target("/applications") == Routes.Target(page: .applications))
         #expect(try await Self.target("/books") == Routes.Target(page: .books))
     }
 

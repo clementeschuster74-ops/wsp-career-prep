@@ -51,12 +51,12 @@ import SwiftUI
 // - The top bar's New conversation (shown on AI Coach pages) is a toolbar button in the navigation
 //   bar of every AI Coach screen: the start screen's, and `coachBreadcrumb`'s on the others except
 //   the Chat, whose New chat is its one pencil (spec, Chat bars).
-// - The menu's Resume Builder, Networking and Books rows are the Explore tab (`ExploreView`,
-//   clemente's mockup, 2026-10-15), a grouped list: "Career tools" (Resume Builder and Networking
-//   with the web's blurbs) and "Learning resources" (Books). Its profile footer is the initials at
+// - The menu's Resume Builder, Networking, Applications and Books rows are the Explore tab
+//   (`ExploreView`, clemente's mockup, 2026-10-15), a grouped list: "Career tools" (Resume Builder,
+//   Networking and Applications with the web's blurbs) and "Learning resources" (Books). Its profile footer is the initials at
 //   the trailing edge of every tab root's bar, opening Profile and settings in a sheet
 //   (`ProfileButton`, clemente, 05:44Z), which also holds the gateway's settings. A link to one of
-//   the three selects Explore with that page pushed over the list, so Back returns to Explore; the
+//   the four selects Explore with that page pushed over the list, so Back returns to Explore; the
 //   editor moving between Resume Builder and Networking swaps that page in place, without leaving
 //   Explore. Explore reopens on the page left open there after another tab; tapping its tab while
 //   it shows returns to its list.
@@ -183,6 +183,7 @@ struct AppShell: View {
                 .onDisappear { if focusKey == key { focusKey = nil } }
         case .resume: ResumeBuilderView()
         case .networking: NetworkingView()
+        case .applications: ApplicationsView()
         case .books: PlaceholderPage(page: .books, message: "No books loaded")
         }
     }
@@ -837,6 +838,7 @@ struct NewConversationItem: ToolbarContent {
         .environment(chats)
         .environment(RoleStore(defaults: nil))
         .environment(goals)
+        .environment(ApplicationsStore(defaults: nil))
         .environment(LearnerStore(defaults: nil))
         .environment(AppearanceStore(defaults: nil))
         .environment(DraftStore(defaults: nil))

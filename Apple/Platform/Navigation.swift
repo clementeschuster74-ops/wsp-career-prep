@@ -10,6 +10,7 @@ enum Page: String, Codable, Hashable, CaseIterable, Sendable {
     case coach = "coaching"
     case resume = "resume-builder"
     case networking
+    case applications
     case books
 }
 

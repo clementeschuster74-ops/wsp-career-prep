@@ -572,7 +572,8 @@ private struct SessionForYouCard: View {
                     .font(.inter(.regular, size: 13, relativeTo: .footnote))
                     .lineSpacing(13 * 0.24)
                     .foregroundStyle(.cardBody)
-                    .lineLimit(typeSize.isAccessibilitySize ? nil : 2)
+                    // Whole, never cut with "…" (The Whole Words Rule).
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .multilineTextAlignment(.leading)
             .padding(.vertical, 14)
@@ -652,14 +653,15 @@ private struct SessionFinishedRow: View {
             .accessibilityAddTraits(.isImage)
     }
 
-    /// `min-w-0 flex-1`: no width of its own when the line is measured (flex-basis 0), so the pill
-    /// wraps only when the check, meta and pill don't fit, and the title wraps in what is left.
+    /// Measured at its one-line width, so a line holds the title only when it fits whole; with no
+    /// width of its own (the web's flex-basis 0) the first line always "fit" and a short row
+    /// crushed the title under the meta and the pill.
     private var title: some View {
         Text(item.title)
             .font(.inter(.regular, size: 14, relativeTo: .subheadline))
             .foregroundStyle(.inkStrong)
             .fixedSize(horizontal: false, vertical: true)
-            .frame(minWidth: 0, idealWidth: 0, maxWidth: .infinity, alignment: .leading)
+            .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
     }
 
     private var meta: some View {

@@ -104,6 +104,8 @@ struct QuestionDetailView: View {
     @State private var linksOnEntry = 0
     /// A sealed drill's run, frozen when the drill starts (`makeWalk`).
     @State private var runs = RunCache()
+    /// The walks made while nothing they read has changed (`makeWalk`).
+    @State private var walks = WalkCache()
     /// A sealed drill's Finish summary is showing.
     @State private var finishing = false
 
@@ -192,12 +194,14 @@ struct QuestionDetailView: View {
     /// The walk for a question: a sealed drill's run is frozen once (QuestionBank.tsx:427-450), when
     /// the drill opens (`drill=1` starts it afresh), and kept while the page steps through it.
     private func makeWalk(_ number: String) -> QuestionWalk? {
-        QuestionWalk(
-            number: number, view: view, role: roles.role, state: progress.state, catalog: content,
-            run: runs.run(for: view, number: number, fresh: drill) {
-                QuestionWalk.sealedRun(view, number: number, fresh: $0, role: roles.role, state: progress.state, catalog: content)
-            }
-        )
+        walks.walk(number, view: view, role: roles.role, state: progress.state, catalog: content) {
+            QuestionWalk(
+                number: number, view: view, role: roles.role, state: progress.state, catalog: content,
+                run: runs.run(for: view, number: number, fresh: drill) {
+                    QuestionWalk.sealedRun(view, number: number, fresh: $0, role: roles.role, state: progress.state, catalog: content)
+                }
+            )
+        }
     }
 
     // MARK: - The page
@@ -1766,7 +1770,8 @@ private struct QuestionCard: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     if regular || !revealed { stage }
-                    if let variants = x.variants, !variants.isEmpty { otherWordings(variants) }
+                    // On iPhone the wordings go with the question once the answer takes its place.
+                    if let variants = x.variants, !variants.isEmpty, regular || !revealed { otherWordings(variants) }
                     if revealed { answer(proxy).transition(.opacity) }
                 }
                 .frame(minHeight: middleHeight, alignment: revealed ? .top : .center)
@@ -1831,13 +1836,12 @@ private struct QuestionCard: View {
         let above = hasKeyPoints || tip != nil
         let attempts = PastAttempt.list(record, question: x.q)
         return VStack(alignment: .leading, spacing: 0) {
+            // The key points lead without a heading, as on the web; VoiceOver still names them.
             if let points = x.keyPoints, !points.isEmpty {
-                VStack(alignment: .leading, spacing: 10) {
-                    CardLabel(text: "Key points to remember").accessibilityFocused($answerFocused)
-                    KeyPointList(points: points)
-                }
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel(Text(verbatim: "Key points to remember"))
+                KeyPointList(points: points)
+                    .accessibilityElement(children: .contain)
+                    .accessibilityLabel(Text(verbatim: "Key points to remember"))
+                    .accessibilityFocused($answerFocused)
             }
             if let tip {
                 VStack(alignment: .leading, spacing: 8) {
@@ -1856,6 +1860,7 @@ private struct QuestionCard: View {
             VStack(spacing: 0) {
                 AnswerDisclosure(
                     label: coaching ? "How to answer" : "Full answer",
+                    detail: AnswerSummary.words(x.a),
                     open: open.isOpen(.full, hasKeyPoints: hasKeyPoints), onToggle: { toggle(.full, proxy) }
                 ) {
                     AnswerText(text: x.a)
@@ -1869,6 +1874,7 @@ private struct QuestionCard: View {
                 if let steps = x.framework, !steps.isEmpty {
                     AnswerDisclosure(
                         label: "How to structure it",
+                        detail: steps.count == 1 ? "1 step" : "\(steps.count) steps",
                         open: open.isOpen(.framework, hasKeyPoints: hasKeyPoints), onToggle: { toggle(.framework, proxy) }
                     ) {
                         FrameworkSteps(steps: steps)
@@ -1879,6 +1885,7 @@ private struct QuestionCard: View {
                 if !attempts.isEmpty {
                     AnswerDisclosure(
                         label: "Your past attempts (\(attempts.count))",
+                        detail: attempts.first.map { "Last: \($0.label), \($0.date)" },
                         open: open.isOpen(.past, hasKeyPoints: hasKeyPoints), onToggle: { toggle(.past, proxy) }
                     ) {
                         PastAttemptsList(attempts: attempts)
@@ -2058,6 +2065,8 @@ private enum MarkStyle {
 /// side. A 44 pt row; VoiceOver hears Expanded or Collapsed.
 private struct AnswerDisclosure<Content: View>: View {
     let label: String
+    /// What's inside, in a few words, under the label ("320 words", "4 steps").
+    var detail: String?
     let open: Bool
     let onToggle: () -> Void
     @ViewBuilder let content: Content
@@ -2070,10 +2079,20 @@ private struct AnswerDisclosure<Content: View>: View {
                 withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { onToggle() }
             } label: {
                 HStack(spacing: 12) {
-                    Text(verbatim: label)
-                        .font(.inter(.semibold, size: 14, relativeTo: .subheadline))
-                        .foregroundStyle(.inkStrong)
-                        .multilineTextAlignment(.leading)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: label)
+                            .font(.inter(.semibold, size: 14, relativeTo: .subheadline))
+                            .foregroundStyle(.inkStrong)
+                        if let detail {
+                            Text(verbatim: detail)
+                                .font(.inter(.regular, size: 12.5, relativeTo: .caption))
+                                .monospacedDigit()
+                                .foregroundStyle(.muted)
+                        }
+                    }
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.vertical, 8)
                     Spacer(minLength: 0)
                     MetaSymbol("lucide.chevron-down", size: 16)
                         .foregroundStyle(.iconMuted)
@@ -2090,9 +2109,12 @@ private struct AnswerDisclosure<Content: View>: View {
                     .padding(.top, 4)
                     .padding(.bottom, 16)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .transition(Motion.transition(reduceMotion: reduceMotion))
+                    // Slides down from under its header (only fades with Reduce Motion on).
+                    .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
             }
         }
+        // The part slides out from under the header, not over it.
+        .clipped()
     }
 }
 
@@ -2932,6 +2954,35 @@ enum QuestionMoreAction: Hashable, Sendable {
 /// a question's score band) never rebuilds the set under the student. The web memoizes it on the
 /// address and the open question (QuestionBank.tsx:431-450); `fresh` (`drill=1`) applies to the
 /// first one only, as a step is a plain address without it.
+/// The page's walks, kept while the list, role, progress and content they were made from stay the
+/// same. A walk sorts its topic, and the page asked for one on every redraw, twice per finger
+/// movement while swiping (the open card and the one under it).
+@MainActor final class WalkCache {
+    private var view: QuestionView?
+    private var role = ""
+    private var state: Progress.State?
+    private var catalog: ObjectIdentifier?
+    private var made: [String: QuestionWalk] = [:]
+
+    func walk(
+        _ number: String, view: QuestionView, role: String, state: Progress.State, catalog: Catalog,
+        make: () -> QuestionWalk?
+    ) -> QuestionWalk? {
+        let content = ObjectIdentifier(catalog)
+        if self.view != view || self.role != role || self.catalog != content || self.state != state {
+            self.view = view
+            self.role = role
+            self.catalog = content
+            self.state = state
+            made = [:]
+        }
+        if let walk = made[number] { return walk }
+        let walk = make()
+        made[number] = walk
+        return walk
+    }
+}
+
 @MainActor final class RunCache {
     private var key: String?
     private var made: [String: Run?] = [:]

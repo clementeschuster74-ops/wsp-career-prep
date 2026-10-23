@@ -10,7 +10,7 @@ struct NavTests {
         let web = ts.matches(of: /id: '([a-z-]+)',\s*label: '([^']+)',\s*icon: \w+,\s*blurb:\s*(?:'([^']*)'|"([^"]*)")/).map {
             (id: String($0.1), label: String($0.2), blurb: String($0.3 ?? $0.4 ?? ""))
         }
-        #expect(web.count == 6)
+        #expect(web.count == 7)
         #expect(Page.allCases.map(\.rawValue) == web.map { $0.id })
         #expect(Page.allCases.map(\.label) == web.map(\.label))
         #expect(Page.allCases.map(\.blurb) == web.map { $0.blurb })
@@ -18,7 +18,7 @@ struct NavTests {
 
     @Test func tabsAndMoreRows() {
         #expect(Page.allCases.filter(\.isTab) == [.progress, .questions, .coach])
-        #expect(Page.allCases.filter { !$0.isTab } == [.resume, .networking, .books])
+        #expect(Page.allCases.filter { !$0.isTab } == [.resume, .networking, .applications, .books])
         #expect(Set(Page.phoneTabs) == Set(Page.allCases.filter(\.isTab)))
     }
 

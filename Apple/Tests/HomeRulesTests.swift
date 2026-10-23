@@ -34,11 +34,6 @@ struct HomeRulesTests {
         #expect(HomeRules.countdown(days: 30) == "Interview in 30 days")
     }
 
-    @Test func theIPhoneSubtitleNamesTheRoleThenTheCountdown() {
-        #expect(HomeRules.subtitle(role: "Investment Banking", countdown: "Interview in 9 days") == "Investment Banking · Interview in 9 days")
-        #expect(HomeRules.subtitle(role: "Investment Banking", countdown: nil) == "Investment Banking")
-    }
-
     // MARK: Practice streak
 
     @Test func streakCopy() {

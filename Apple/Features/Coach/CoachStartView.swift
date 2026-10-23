@@ -10,9 +10,9 @@ import SwiftUI
 //   question added, as a new conversation that starts with the message and them; with no session
 //   to match, the Chat answers it (C-29). Mock interview: sending starts setup with it as the first
 //   message; its voice button starts setup in voice, with the message if one is typed (C-32).
-//   Chat's voice is the web's GPT-Live (LiveVoice.swift): the orb and what was said take the
-//   greeting's place and Mute and End take the voice button's, as the web does; typing meanwhile
-//   goes to the voice. Study's voice (opening the session in voice) waits for the study session's
+//   Chat's voice opens a new chat by voice (`CoachRequest.voice`), as ChatGPT's voice button does:
+//   the orb sits above the composer and what is said becomes the chat's messages, so the
+//   conversation stays once voice ends (the web talks in place and keeps nothing). Study's voice (opening the session in voice) waits for the study session's
 //   own voice; its button shows the web's unavailable state (dimmed, "Voice isn't available right
 //   now. You can keep typing.").
 //
@@ -68,7 +68,7 @@ struct CoachStartView: View {
     /// Which of Chat's headings this visit shows: picked once, again on leaving, never while shown.
     @State private var greeting = Int.random(in: 0..<5)
     @State private var speech = SpeechRecognizer()
-    /// Chat's GPT-Live session; the gateway answers it (no delegate) with the Coach's path.
+    /// Only for whether voice is available (the button dims when it isn't); the Chat runs it.
     @State private var live = LiveVoice()
     @State private var viewport: CGFloat = 0
     @State private var width: CGFloat = 0
@@ -90,8 +90,6 @@ struct CoachStartView: View {
     @Environment(CoachBridge.self) private var bridge
     @Environment(RoleStore.self) private var roles
     @Environment(LearnerStore.self) private var learner
-    @Environment(ProgressStore.self) private var progress
-    @Environment(GoalsStore.self) private var goals
     @Environment(\.isRegularWidth) private var regular
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.shellNewConversation) private var newConversation
@@ -113,9 +111,6 @@ struct CoachStartView: View {
 
     /// The web's workspace gutter: 12 pt on phones, clamp(28px, 3.5vw, 64px) wider.
     private var gutter: CGFloat { regular ? min(64, max(28, width * 0.035)) : 12 }
-
-    /// Chat's voice is on: the stage and the transcript show in place of the greeting.
-    private var talking: Bool { live.voiceActive && tab == .chat }
 
     private var voiceReady: Bool {
         switch mode {
@@ -139,14 +134,9 @@ struct CoachStartView: View {
                             .padding(.top, regular ? 12 : 4)
                             .padding(.bottom, 12)
                     }
-                    if talking {
-                        LiveVoiceStage(voice: live)
-                            .frame(minHeight: max(0, viewport - Self.introTop))
-                    } else {
-                        intro
-                            .accessibilityElement(children: .contain)
-                            .accessibilityLabel(mode.name)
-                    }
+                    intro
+                        .accessibilityElement(children: .contain)
+                        .accessibilityLabel(mode.name)
                 }
                 // Fills the screen when it all fits, so the starters sit just above the composer.
                 .frame(maxWidth: 1120, minHeight: viewport, alignment: .top)
@@ -199,11 +189,6 @@ struct CoachStartView: View {
         .composerFileImporter(isPresented: $importing, files: $files, text: text, notice: $notice, field: $field)
         .task { await live.refreshAvailability() }
         .task {
-            live.studentContext = { [progress, goals, learner, roles, catalog] in
-                CoachContext.coachContext(
-                    progress: progress.state, goals: goals.goals, learner: learner.learner,
-                    role: roles.role, now: Progress.now(), in: catalog)
-            }
             if focusComposer, !focusUsed {
                 focusUsed = true
                 // The web focuses on the next frame, once the remounted composer is in place.
@@ -218,7 +203,6 @@ struct CoachStartView: View {
         // remembered tab and type.
         .onDisappear {
             speech.stop()
-            live.stop(now: true)
             field = false
             rise = true
             visit += 1
@@ -329,10 +313,6 @@ struct CoachStartView: View {
 
     private var dock: some View {
         VStack(spacing: 0) {
-            if talking {
-                LiveTranscript(turns: live.transcript)
-                    .padding(.bottom, live.transcript.isEmpty ? 0 : 8)
-            }
             composer
             Text("AI Coach can make mistakes. Double-check important answers.")
                 .font(.custom(TextStyle.Weight.regular.postScriptName, size: 12, relativeTo: .caption))
@@ -374,10 +354,12 @@ struct CoachStartView: View {
                 // Read the words before stopping: `text` reads the draft once listening ends.
                 let text = self.text
                 speech.stop()
-                // Chat talks in place (GPT-Live) and Mock's setup talks with the system's speech in
-                // and out; Study's voice waits for the session's own (`voiceReady` below).
+                // Chat opens a new chat by voice (GPT-Live) and Mock's setup talks with the system's
+                // speech in and out; Study's voice waits for the session's own (`voiceReady` below).
                 switch mode {
-                case .ask: live.start(mode: .chat)
+                case .ask:
+                    field = false
+                    CoachMode.inPlace { bridge.openCoach(.voice) }
                 case .mock: CoachMode.openMockSetup(message: text.isEmpty ? nil : text, voice: true, router: router)
                 case .study: break
                 }
@@ -389,11 +371,7 @@ struct CoachStartView: View {
                 attach: { picking = true },
                 browse: { router.open(.mockHome) }
             ),
-            error: (speech.listening ? nil : live.statusLine) ?? (notice.isEmpty ? speech.error : notice),
-            voiceActive: talking,
-            voiceMicOff: live.voiceMicOff,
-            onMuteVoice: { live.setMuted(!live.muted) },
-            onEndVoice: { live.stop() },
+            error: notice.isEmpty ? speech.error : notice,
             mode: tab == .sessions
                 ? AnyView(SessionPicker(value: type) { pick($0) })
                 : nil,
@@ -439,7 +417,6 @@ struct CoachStartView: View {
     // MARK: Actions
 
     private func showTab(_ next: CoachMode.CoachTab) {
-        live.stop()
         tab = next
         notice = ""
     }
@@ -463,12 +440,6 @@ struct CoachStartView: View {
     }
 
     private func send() {
-        // Voice on: typing goes to the voice, as a turn it answers aloud.
-        if talking {
-            live.sendText(text)
-            draft = ""
-            return
-        }
         // Dictating: wait for the last words, then send them.
         if speech.listening {
             Task {

@@ -195,3 +195,12 @@ enum CardFrame {
         regular ? min(700, max(520, available)) : max(420, available)
     }
 }
+
+/// A revealed answer's parts summed up under their headers.
+enum AnswerSummary {
+    /// "320 words": the words a part holds, Markdown marks left out.
+    static func words(_ text: String) -> String {
+        let n = text.split(whereSeparator: \.isWhitespace).filter { $0.contains(where: \.isLetter) || $0.contains(where: \.isNumber) }.count
+        return n == 1 ? "1 word" : "\(n) words"
+    }
+}

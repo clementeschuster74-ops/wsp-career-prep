@@ -28,12 +28,6 @@ enum HomeRules {
         return days == 0 ? "Interview today" : days == 1 ? "Interview tomorrow" : "Interview in \(days) days"
     }
 
-    /// The line under the greeting on iPhone: the role, then the countdown when there is one. iPad and
-    /// Mac show the countdown alone; their sidebar names the role.
-    nonisolated static func subtitle(role: String, countdown: String?) -> String {
-        countdown.map { "\(role) · \($0)" } ?? role
-    }
-
     // MARK: Your level
 
     /// The top level, the goal.
@@ -216,10 +210,8 @@ enum HomeRules {
 
     /// `value.toLocaleString()`: "1,852".
     nonisolated static func count(_ n: Int) -> String {
-        let f = NumberFormatter()
-        f.locale = Locale(identifier: "en_US")
-        f.numberStyle = .decimal
-        return f.string(from: NSNumber(value: n)) ?? String(n)
+        // The format style caches its formatter; a NumberFormatter was built on every call.
+        n.formatted(.number.locale(Locale(identifier: "en_US")))
     }
 
     /// Where each count opens: All questions on the scores, the study library, Mock interviews.
