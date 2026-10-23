@@ -58,6 +58,7 @@ struct ProfileButton: View {
     @Environment(RoleStore.self) private var roleStore
     @Environment(LearnerStore.self) private var learnerStore
     @Environment(\.shellRevealed) private var revealed
+    @Environment(\.dynamicTypeSize) private var typeSize
     @State private var open = false
     /// The name and interview date being edited, nil while viewing.
     @State private var draft: ProfileDraft?
@@ -69,8 +70,12 @@ struct ProfileButton: View {
             open = true
         } label: {
             if inSidebar {
-                // The web's footer button: initials, name, role (ProfileMenu.tsx:61-69).
-                HStack(spacing: 10) {
+                // The web's footer button: initials, name, role (ProfileMenu.tsx:61-69). At
+                // accessibility sizes the initials sit above, so the name and role wrap whole words.
+                let stack = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
+                    : AnyLayout(HStackLayout(spacing: 10))
+                stack {
                     // A hairline ring: the avatar's Tab fill alone vanishes on the sidebar's gray.
                     ProfileAvatar(name: name, large: true)
                         .overlay(Circle().strokeBorder(Color.cardBorder))
@@ -82,7 +87,7 @@ struct ProfileButton: View {
                             .font(.inter(.regular, size: 13, relativeTo: .footnote))
                             .foregroundStyle(.muted)
                     }
-                    .lineLimit(1)
+                    .multilineTextAlignment(.leading)
                 }
                 .frame(maxWidth: .infinity, minHeight: 56, alignment: .leading)
                 .contentShape(.rect)
