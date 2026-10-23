@@ -288,14 +288,19 @@ natural stopping point, the end of a section, never with a tile or section cut o
 edge. Scrolling is fine once the student starts interacting; what lies below starts below the fold,
 not half on screen. Get there with the initial layout, density and spacing (columns that suit the
 width, sections sized to the screen), never by hiding content or clipping text (The Whole Words
-Rule). Home does this by measuring the viewport and starting the next phase just below the fold.
+Rule). Home does this by measuring the viewport and starting the next phase just below the fold;
+that start closes up as the page scrolls (what follows rises twice as fast until it sits in place),
+so no empty band ever shows once scrolling starts. On iPhone, scrolling a long page down hides the
+tab bar entirely and scrolling up brings it back (`hidesTabBarOnScroll`); never the minimized
+bar's floating button over the page.
 
 ## Elevation & Depth
 
 Two layers. The frame floats: Liquid Glass bars, toolbars, sheets, popovers and menus, all drawn by
 the system. The desk is flat: depth on content is tonal (Paper, Surface, Row, Tab) with hairlines
-where surfaces meet. The question card keeps the website's soft two-layer lift; nothing else on the
-desk carries a resting shadow.
+where surfaces meet. The question card keeps the website's soft two-layer lift, and the AI Coach's
+composer a faint one (after ChatGPT's, owner 2026-10-23); nothing else on the desk carries a resting
+shadow.
 
 **The Glass-Is-Chrome Rule.** Liquid Glass only on system chrome: the tab bar, toolbars and their
 items, system sheets and popovers. Content uses the website's flat surfaces (Card with Card Border,
@@ -305,8 +310,9 @@ never hand-rolled with blur on content.
 
 ## Shapes
 
-The website's shapes: 6 pt small controls and fields, 8 pt most containers, 12 pt panels and the
-composer, 16 pt the question card. Every filled or outlined text button is a full pill. Hairlines
+The website's shapes: 6 pt small controls and fields, 8 pt most containers, 12 pt panels and cards,
+16 pt the question card, 22 pt the composer and the student's chat bubbles (after ChatGPT's, owner
+2026-10-23). Every filled or outlined text button is a full pill. Hairlines
 are 1 pt; the selected tab is a 2 pt Prep Cyan underline. System chrome keeps Apple's shapes.
 
 ## Motion
@@ -314,7 +320,9 @@ are 1 pt; the selected tab is a 2 pt Prep Cyan underline. System chrome keeps Ap
 Calm, precise, fast, from `Motion.swift`: zero-bounce springs at the website's timings (feedback
 120 ms, reveal 180 ms, disclosure 220 ms, morph 320 ms, grow 480 ms; navigation 0.35 s). Motion
 explains a state change and never decorates, bounces, overshoots or loops; the voice orb is the
-one ambient loop.
+one ambient loop. In a List, what opens in a row (a question's answer or Details) opens its room at
+once and drops into it (`dropReveal`): animating the row's height there draws the row half its
+growth lower for a frame, with the rows under it gone.
 
 - **Native touches:** zoom from a question row into its page (iOS); system pushes, sheets and
   back gestures; the sliding indicator under the underline tabs and the Chat/Study switch; symbols

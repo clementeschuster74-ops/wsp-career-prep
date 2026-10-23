@@ -677,8 +677,9 @@ private struct CompactShell: View {
             }
         }
         #if os(iOS)
-        // `.onScrollDown` is iOS only.
-        .tabBarMinimizeBehavior(.onScrollDown)
+        // Never the minimized bar's floating button over a page: the long pages hide the bar as
+        // they scroll down instead (`hidesTabBarOnScroll`).
+        .tabBarMinimizeBehavior(.never)
         #endif
         .tint(.brand)
         .onChange(of: router.navigations) {

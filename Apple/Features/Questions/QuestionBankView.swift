@@ -6,7 +6,7 @@ import SwiftUI
 // (where a bare /questions opens) with its topic row, search, the Mastered, Weak and Starred
 // toggles, the Filters menu and its chips, and the questions as one continuous list with their
 // count at the top (no pages or page size, Q-29), the questions outside the role hidden behind
-// "Show Them"; My questions with Add question; Sets (StudySetsView, each set pushed as
+// "Show them"; My questions with Add question; Sets (StudySetsView, each set pushed as
 // StudySetScreen); Paper LBO (PaperLboView); Brain Teasers (TeasersTab). Everything the
 // list shows lives in `router.questionView`, as the web keeps it in the URL: a filter, search, sort
 // or topic change replaces it (no push) and takes the list back to its top (Q-95). Opening a
@@ -40,8 +40,8 @@ import SwiftUI
 // - The topics are ChapterTabs' phone "Topic" select, as on the web's phones; iPad and Mac show
 //   them as one segmented row by short name (TopicSegments), as the web does.
 // - The empty state's "Clear filters" sits under the message as a 44 pt text button instead of
-//   running inline in the sentence (SwiftUI text can't hold buttons inline); likewise Show Them and
-//   Hide Them under their sentence.
+//   running inline in the sentence (SwiftUI text can't hold buttons inline); likewise Show them and
+//   Hide them under their sentence.
 // - Paper LBO is a tab in place (`view.paperLbo`), as the web's tab swaps the page under the tabs:
 //   its header and tabs scroll with the tool, as on the web.
 // iPad and Mac (the web at Laptop L): the web's page in its 1120 pt column: the tabs with full
@@ -137,7 +137,7 @@ enum QuestionBank {
         var topics: [String] = []
         var counts: [String: Int] = [:]
         var own: [Question] = []
-        /// Matches never asked for the role, behind "Show Them" (0 once they're shown).
+        /// Matches never asked for the role, behind "Show them" (0 once they're shown).
         var hidden = 0
     }
 
@@ -190,7 +190,7 @@ enum QuestionBank {
     }
 
     /// All questions hides what's never asked for the role (the student's own stay), behind
-    /// "Show Them".
+    /// "Show them".
     static func visible(_ x: Question, _ view: QuestionView, _ role: String, in catalog: Catalog) -> Bool {
         view.outside == true || Progress.isOwn(x) || Relevance.tierOf(role, x, in: catalog) != .other
     }
@@ -258,7 +258,7 @@ enum QuestionBank {
     }
 
     /// The footer under the list about what the role leaves out (QuestionBank.tsx:895-925): how many
-    /// are hidden with Show Them, or that they're shown, tagged, with Hide Them.
+    /// are hidden with Show them, or that they’re shown, tagged, with Hide them.
     struct OutsideNote: Hashable, Sendable {
         var text: String
         var button: String
@@ -268,12 +268,12 @@ enum QuestionBank {
         let showing = view.outside == true
         guard hidden > 0 || showing else { return nil }
         if showing {
-            return OutsideNote(text: "Showing questions outside your role too, tagged “\(notAsked(role))”.", button: "Hide Them")
+            return OutsideNote(text: "Showing questions outside your role too, tagged “\(notAsked(role))”.", button: "Hide them")
         }
         let text = query(view.q).isEmpty
             ? "\(hidden) \(hidden == 1 ? "question" : "questions") outside your role \(hidden == 1 ? "is" : "are") hidden."
             : "\(hidden) more \(hidden == 1 ? "match" : "matches") outside your role."
-        return OutsideNote(text: text, button: "Show Them")
+        return OutsideNote(text: text, button: "Show them")
     }
 
     /// The tag on a never-asked question when they're shown.
@@ -708,6 +708,7 @@ struct QuestionBankView: View {
             }
             .listStyle(.plain)
             .scrollContentBackground(.hidden)
+            .hidesTabBarOnScroll()
             .environment(\.defaultMinListRowHeight, 0)
             .contentMargins(.bottom, 64, for: .scrollContent)
             .onAppear {
@@ -778,7 +779,7 @@ struct QuestionBankView: View {
             : []
         if let first = set.first {
             let from = Routes.questionsUrl(QuestionBank.updated(view, lists.scope) { _ in })
-            Button("Drill Starred") {
+            Button("Drill starred") {
                 router.openLink(DeepLinks.Location(DrillOrder.drillSetUrl(.starred, first.number, from: from)), in: content)
             }
             .pillButton(.secondary)
@@ -1003,7 +1004,7 @@ struct QuestionBankView: View {
                     .font(.system(size: tagGlyph, weight: .regular))
                     .foregroundStyle(on ? color : Color.iconMuted)
                     .scaleEffect(on ? 1.25 : 1)
-                    .animation(reduceMotion ? nil : .spring(duration: 0.25, bounce: 0.3), value: on)
+                    .animation(reduceMotion ? nil : Motion.control, value: on)
                     .frame(width: max(44, tagBox), height: max(44, tagBox))
                     .contentShape(.rect)
             }

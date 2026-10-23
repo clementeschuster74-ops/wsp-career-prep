@@ -216,7 +216,7 @@ struct ResumeRowLabel: View {
     static func visibilityButton(_ node: JSONValue, action: @escaping () -> Void) -> some View {
         let hidden = ResumeTree.editorHidden(node)
         return Button(hidden ? "Show in resume" : "Hide from resume", systemImage: hidden ? "eye" : "eye.slash", action: action)
-            .tint(.gray)
+            .tint(.muted)
     }
 
     /// A List `onMove` within one list, as the web's `moveNode`.

@@ -232,8 +232,7 @@ struct NetworkingView: View {
                 let ok = store.reload()
                 screen.say(ok ? "Records reloaded." : store.error)
             }
-            .buttonStyle(.bordered)
-            .controlSize(.large)
+            .pillButton(.secondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 16)
@@ -257,14 +256,12 @@ struct NetworkingView: View {
                 if needsContact { screen.show(.contacts) }
                 screen.add(in: store)
             }
-            .buttonStyle(.borderedProminent)
+            .pillButton(.primary)
             if screen.section == .contacts {
                 Button("Import contacts") { screen.managingData = true }
-                    .buttonStyle(.bordered)
+                    .pillButton(.secondary)
             }
         }
-        // 44 pt targets: the regular control size is shorter on iPad.
-        .controlSize(.large)
     }
 
     /// `empty('No matches here', …)` and the web's empty filtered states.
@@ -276,10 +273,9 @@ struct NetworkingView: View {
             Image(icon: "lucide.search").font(.system(size: 32)).foregroundStyle(.muted)
         } actions: {
             if filtered {
-                Button("Clear filters") { screen.show(screen.section) }.buttonStyle(.bordered)
+                Button("Clear filters") { screen.show(screen.section) }.pillButton(.secondary)
             }
         }
-        .controlSize(.large)
     }
 
     // MARK: The detail side (iPad and Mac)

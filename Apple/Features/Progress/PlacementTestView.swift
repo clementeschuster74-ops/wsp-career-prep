@@ -1230,7 +1230,7 @@ enum PlacementCopy {
     static func statusLine(
         building: Bool, plan: Progress.StudyPlan?, interviewDate: String?, now: Double = Progress.now()
     ) -> String {
-        // The web formats the date even when there is none ("Invalid Date"), as formatDay("") does.
+        // With no date `formatDay("")` reads "your interview", where the web prints "Invalid Date".
         if building { return "Building your plan to \(Plan.formatDay(interviewDate ?? ""))…" }
         if let plan {
             let weeks = plan.weeks.count

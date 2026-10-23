@@ -74,7 +74,7 @@ struct OrderUpView: View {
             if run.isChecked {
                 let line = off > 0 ? "\(off) of \(r.steps.count) steps out of place." : "All in order."
                 Text(line).textStyle(.label).foregroundStyle(.inkStrong).padding(.top, 16)
-                Button(run.isLast ? "See Results" : "Next Question", action: next).pillButton(.primary).padding(.top, 12)
+                Button(run.isLast ? "See results" : "Next question", action: next).pillButton(.primary).padding(.top, 12)
             } else {
                 if !run.left.isEmpty {
                     VStack(spacing: 8) {

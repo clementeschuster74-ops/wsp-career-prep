@@ -306,7 +306,7 @@ struct ResumeLibraryView: View {
                         Text(verbatim: target)
                             .font(.inter(.regular, size: 12, relativeTo: .caption))
                             .foregroundStyle(.muted)
-                            .lineLimit(1)
+                            .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, -6)
                     }
                 }

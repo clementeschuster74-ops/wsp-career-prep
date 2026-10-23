@@ -89,6 +89,17 @@ enum HomeRules {
         return steps.first.map { ($0, nil) }
     }
 
+    /// The AI's reason as the student reads it: a question it names by number ("BEH-2") by its own
+    /// words instead, in quotes, without a closing full stop (its question mark stays); a number
+    /// with no question stays as it is.
+    nonisolated static func readable(_ reason: String, title: (String) -> String?) -> String {
+        let numbers = /\b[A-Z]{2,6}-\d{1,4}\b/
+        return reason.replacing(numbers) { match in
+            guard let words = title(String(match.output)) else { return String(match.output) }
+            return "“\(words.hasSuffix(".") ? String(words.dropLast()) : words)”"
+        }
+    }
+
     nonisolated static let DONE_STEP = NextStep.Step(
         id: "done", title: "Every stage is done", detail: "Keep it fresh with a mock interview.",
         action: NextStep.Action(label: "Mock interviews", to: Routes.WebPage.mockInterviews.path)

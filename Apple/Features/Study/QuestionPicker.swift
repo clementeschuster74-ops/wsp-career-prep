@@ -89,7 +89,7 @@ enum QuestionChooser {
         if narrowed {
             status = "\(n) \(n == 1 ? "match" : "matches")\(first)"
         } else if lesson == nil {
-            status = "\(n) questions\(first)"
+            status = "\(n) \(n == 1 ? "question" : "questions")\(first)"
         } else if n > 0 {
             status = "\(n) \(n == 1 ? "question" : "questions") in this study session"
         } else {
@@ -504,7 +504,7 @@ struct AttachedQuestion: View {
                     .font(.inter(.regular, size: 14, relativeTo: .subheadline))
                     .lineSpacing(3)
                     .foregroundStyle(.inkStrong)
-                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             headButton(open ? "Hide answer" : "Show answer", action: onToggle) {

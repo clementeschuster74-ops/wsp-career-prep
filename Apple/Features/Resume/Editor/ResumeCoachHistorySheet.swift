@@ -54,7 +54,7 @@ struct ResumeCoachHistorySheet: View {
             } message: { chat in
                 let count = chat.messages.count
                 let draft = chat.draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? "" : " and unsent draft"
-                Text("Delete chat “\(chat.displayTitle)” and its \(count) messages\(draft)? This cannot be undone.")
+                Text("Delete chat “\(chat.displayTitle)” and its \(count) message\(count == 1 ? "" : "s")\(draft)? This cannot be undone.")
             }
         }
     }

@@ -325,7 +325,7 @@ struct LessonCard<Icon: View>: View {
                         .font(interFont(13, .regular, relativeTo: .footnote))
                         .lineSpacing(3.5)
                         .foregroundStyle(.cardBody)
-                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 .multilineTextAlignment(.leading)
                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -903,7 +903,7 @@ struct ResumeReviewView: View {
                             DisclosureGroup("Where it appears (\(evidence.count))") {
                                 ForEach(Array(evidence.enumerated()), id: \.offset) { _, item in
                                     Button { editing = item.text("nodeId") } label: {
-                                        Text(String(item.text("text").prefix(140)))
+                                        Text(item.text("text"))
                                             .font(Self.secondary)
                                             .multilineTextAlignment(.leading)
                                             .frame(maxWidth: .infinity, alignment: .leading)

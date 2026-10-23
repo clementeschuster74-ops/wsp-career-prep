@@ -16,15 +16,15 @@ import SwiftUI
 // ("Search your history"), and the rows full width in a plain `List` on the page background. With
 // nothing typed the tab first shows what the web's phone menu listed under its Search row (up to
 // three Pinned and three History rows, Sidebar.swift's `ChatHistorySections`, with Pin and Unpin
-// on the "…" button, a swipe and a context menu), then the dialog's own Recent; a query shows the
-// dialog's groups. Moved compared with the web at 375 px: the phone menu's two short lists moved
-// here, since iPhone has no menu (the tab bar holds the destinations) and this is where the search
-// that finds the rest already is; the Pinned and History lists come first because they are what
-// the student chose to keep and was just doing, the search's Recent after them. A row's title
+// on the "…" button, a swipe and a context menu) in place of the dialog's own Recent, which listed
+// the same rows again (owner, 2026-10-23: nitpick everything); a query shows the dialog's groups.
+// Moved compared with the web at 375 px: the phone menu's two short lists moved here, since iPhone
+// has no menu (the tab bar holds the destinations) and this is where the search that finds the rest
+// already is. A row's title
 // gets the line's width, with the kind in words, the topic or role and the date on a second line
 // (the design prototype; the web's phone layout hides the topic). The first row is the current
-// one and the keyboard's Search key opens it, as Enter does on the web. At accessibility text
-// sizes a row's title wraps to three lines. The field is the Search tab's (the shell's
+// one and the keyboard's Search key opens it, as Enter does on the web. A row's title and snippet
+// wrap, never cut (The Whole Words Rule). The field is the Search tab's (the shell's
 // `searchable` on this tab's stack, always shown at the top of the page, as the tab is one of five
 // equal tabs with no separate search button: clemente, 2026-10-16), focused as the Search tab opens
 // (⌘K too), as the web's palette always opens on a focused field.
@@ -35,7 +35,8 @@ import SwiftUI
 // iPad and Mac (the web at Laptop L): the sidebar's Search row, ⌘K and Home's "See all" show this
 // list in the detail column under the system search field in the toolbar, focused as it opens, in
 // place of the web's palette (AppShell's `searchStack`; web-fixes, "iPad and Mac, Search"). The
-// rows show the topic or role as the palette's do, at most 40% of the title line. The sidebar
+// rows show the topic or role and the date at the title line's end, and under the title when
+// they don't fit with it (the web cuts the topic at 40%; the rule here is whole words). The sidebar
 // lists Pinned and History, so with nothing typed the list is the palette's Recent alone. Return
 // in the field opens the first row, as Enter does on the web. The results are a system selection
 // list in place of the palette's own keys (SR-09): Tab from the field, then the arrow keys, Home
@@ -307,8 +308,6 @@ struct SearchView: View {
     @Environment(\.content) private var content
     @Environment(\.isRegularWidth) private var regular
 
-    /// The list's width, for the topic or role's 40% of a row's title line.
-    @State private var width: CGFloat?
     /// The row the iPad and Mac list selects (a row's id); nil until a click or an arrow key.
     @State private var selected: String?
 
@@ -316,17 +315,17 @@ struct SearchView: View {
         let groups = SearchResults.groups(query, progress.state, chatStore.chats, in: content)
         let rows = groups.flatMap(\.rows)
         let q = SearchResults.query(query)
-        // The title line: the list less the row's insets and padding, its icon and the gap.
-        let metaMax: CGFloat = width.map { max(0, ($0 - 12 - 20 - 16 - 12) * 0.4) } ?? .infinity
         // iPad and Mac: a selection list, so the system moves the selection with the arrow keys
         // (Home and End too) and opens it with Return, a double click on the Mac or a tap on iPad.
         List(selection: regular ? $selected : nil) {
-            // iPhone: the phone menu's Pinned and History. On iPad and Mac the sidebar lists them.
-            if q.isEmpty && !regular { ChatHistorySections(onOpenLesson: { openLesson($0) }) }
-            ForEach(searchGroupsIndexed(groups)) { entry in
+            // iPhone: the phone menu's Pinned and History, in place of Recent, which listed the same
+            // rows again under them. On iPad and Mac the sidebar lists them, so Recent stays there.
+            let history = q.isEmpty && !regular
+            if history { ChatHistorySections(onOpenLesson: { openLesson($0) }) }
+            ForEach(searchGroupsIndexed(history ? [] : groups)) { entry in
                 SwiftUI.Section {
                     ForEach(Array(entry.group.rows.enumerated()), id: \.element.id) { offset, row in
-                        result(row, first: entry.start + offset == 0, query: q, metaMax: metaMax)
+                        result(row, first: entry.start + offset == 0, query: q)
                             .tag(row.id)
                             .listRowInsets(EdgeInsets(top: 0, leading: 6, bottom: 0, trailing: 6))
                             .listRowSeparator(.hidden)
@@ -335,6 +334,8 @@ struct SearchView: View {
                 } header: {
                     SearchGroupHeader(label: entry.group.label, count: q.isEmpty ? nil : entry.group.rows.count)
                         .padding(.horizontal, 6)
+                        // The list's own header inset would put it 16 pt right of its rows.
+                        .listRowInsets(EdgeInsets())
                 }
             }
         }
@@ -343,7 +344,6 @@ struct SearchView: View {
             if let row = rows.first(where: { ids.contains($0.id) }) { open(row.target) }
         }
         .onChange(of: q) { selected = nil }
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.interactively)
         .background(.page)
@@ -365,9 +365,9 @@ struct SearchView: View {
 
     /// One result: a button on iPhone, the selection list's row on iPad and Mac.
     @ViewBuilder
-    private func result(_ row: SearchResults.Row, first: Bool, query q: String, metaMax: CGFloat) -> some View {
+    private func result(_ row: SearchResults.Row, first: Bool, query q: String) -> some View {
         if regular {
-            SearchRowLabel(row: row, query: q, current: isCurrent(row, first: first), wide: true, metaMax: metaMax)
+            SearchRowLabel(row: row, query: q, current: isCurrent(row, first: first), wide: true)
                 .accessibilityElement(children: .combine)
         } else {
             SearchRowView(row: row, query: q, current: first, wide: false) { open(row.target) }
@@ -417,12 +417,11 @@ struct SearchRowView: View {
     let query: String
     let current: Bool
     let wide: Bool
-    var metaMax: CGFloat = .infinity
     let open: () -> Void
 
     var body: some View {
         Button(action: open) {
-            SearchRowLabel(row: row, query: query, current: current, wide: wide, metaMax: metaMax)
+            SearchRowLabel(row: row, query: query, current: current, wide: wide)
         }
         .buttonStyle(.plain)
         .accessibilityElement(children: .combine)
@@ -441,19 +440,17 @@ struct SearchRowLabel: View {
     let query: String
     let current: Bool
     let wide: Bool
-    var metaMax: CGFloat = .infinity
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     /// Increased on the Mac's selected row, the system's vivid highlight.
     @Environment(\.backgroundProminence) private var prominence
 
     // Explicit: the private environment values would make the memberwise init file-private.
-    init(row: SearchResults.Row, query: String, current: Bool, wide: Bool, metaMax: CGFloat = .infinity) {
+    init(row: SearchResults.Row, query: String, current: Bool, wide: Bool) {
         self.row = row
         self.query = query
         self.current = current
         self.wide = wide
-        self.metaMax = metaMax
     }
 
     var body: some View {
@@ -464,27 +461,28 @@ struct SearchRowLabel: View {
                 .foregroundStyle(style(.iconMuted, .secondary))
             VStack(alignment: .leading, spacing: 2) {
                 if !wide {
-                    title(lines: stacked ? 3 : 2)
+                    title
                     Text(verbatim: SearchResults.phoneLine(row))
                         .font(.inter(.regular, size: 12.5, relativeTo: .caption))
                         .foregroundStyle(style(.muted, .secondary))
                         .fixedSize(horizontal: false, vertical: true)
                 } else if stacked {
-                    VStack(alignment: .leading, spacing: 2) {
-                        title(lines: 3)
-                        details
-                    }
+                    titleOverDetails
                 } else {
-                    HStack(alignment: .firstTextBaseline, spacing: 12) {
-                        title(lines: 1)
-                        details
+                    // The topic or role and the date at the title's end; under it when they don't
+                    // fit with the whole title.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(alignment: .firstTextBaseline, spacing: 12) {
+                            title
+                            details
+                        }
+                        titleOverDetails
                     }
                 }
                 if let snippet = row.snippet {
                     marked(snippet)
                         .font(.inter(.regular, size: 12.5, relativeTo: .caption))
                         .foregroundStyle(style(.muted, .secondary))
-                        .lineLimit(stacked ? 3 : 1)
                 }
             }
         }
@@ -500,12 +498,18 @@ struct SearchRowLabel: View {
         prominence == .increased ? AnyShapeStyle(system) : AnyShapeStyle(token)
     }
 
-    private func title(lines: Int) -> some View {
+    private var titleOverDetails: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            title
+            details
+        }
+    }
+
+    private var title: some View {
         marked(row.title)
             // The web's 14 px on wide screens; 15 on iPhone, over its second line (the prototype).
             .font(.inter(.regular, size: wide ? 14 : 15, relativeTo: .subheadline))
             .foregroundStyle(style(.inkStrong, .primary))
-            .lineLimit(lines)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -513,13 +517,9 @@ struct SearchRowLabel: View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
             if let meta = row.meta {
                 Text(meta)
-                    .lineLimit(1)
-                    .frame(maxWidth: metaMax, alignment: .trailing)
-                    .fixedSize(horizontal: true, vertical: false)
             }
             if let at = row.at, at != 0 {
                 Text(SearchResults.shortDate(at))
-                    .lineLimit(1)
                     .fixedSize()
             }
         }

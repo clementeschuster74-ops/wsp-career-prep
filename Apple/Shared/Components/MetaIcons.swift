@@ -53,6 +53,21 @@ enum MetaIcons {
         }
     }
 
+    /// A meta item in words, for a row's Details: what the tag means for the student's role.
+    static func explain(_ item: Item, role: String) -> String {
+        switch item {
+        case .tier(.always): "Always asked: expect it in \(role) interviews."
+        case .tier(.usually): "Often asked: it comes up in many \(role) interviews."
+        case .tier(.sometimes): "Rarely asked: extra practice, not on your \(role) list."
+        case .notAsked(let text): "\(text): outside your list."
+        case .yours: "Yours: a question you added."
+        case .difficulty(.easy): "Easy: among the easier questions in the bank."
+        case .difficulty(.medium): "Medium: middle of the bank for difficulty."
+        case .difficulty(.hard): "Hard: among the hardest questions in the bank."
+        case .wordings(let count): "\(count) wordings: interviewers ask it in different words."
+        }
+    }
+
     /// How many ways the question is worded (its own plus its variants), or nil when it has only one.
     static func wordingCount(_ x: Question) -> Int? {
         guard let variants = x.variants, !variants.isEmpty else { return nil }
@@ -385,14 +400,19 @@ struct QuestionMetaLine: View {
     private func content(_ items: [MetaIcons.Item]) -> some View {
         ForEach(items, id: \.self) { item in
             HStack(spacing: 6) {
-                icon(item)
+                MetaItemIcon(item: item)
                 Text(verbatim: MetaIcons.text(item))
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
     }
+}
 
-    @ViewBuilder private func icon(_ item: MetaIcons.Item) -> some View {
+/// A meta item's icon: the tier's, the difficulty's bars, or a muted symbol.
+struct MetaItemIcon: View {
+    let item: MetaIcons.Item
+
+    var body: some View {
         switch item {
         case .tier(let tier): TierIcon(tier: tier)
         case .notAsked: MetaSymbol("lucide.circle-off").foregroundStyle(.iconMuted)
@@ -405,14 +425,12 @@ struct QuestionMetaLine: View {
 
 // MARK: - Toggle chip and wordings
 
-/// A part of a question that opens in place ("N wordings", "Full answer"): the secondary pill (the
-/// web's outlined chip, `secondaryButton` cut down to `h-7`) in the web's 12 pt medium Ink, whose
-/// chevron turns while it's open (at once with Reduce Motion on). Press, hover and focus are the
-/// system's. On iPhone and iPad it is 44 pt, the web's touch rule; on the Mac the web's 28 pt chip.
-/// The question page and each list row use it; `onToggle` runs in the disclosure motion, so what it
-/// opens eases in with it. `icon` is an `Image(icon:)` name.
+/// A part of a question that opens in place (a row's Details): its words and a chevron that turns
+/// while it's open, as plain Brand text on the meta line, no pill around it (owner, 2026-10-23:
+/// "remove that weird orb around the details"). A 44 pt tap area on iPhone and iPad; `onToggle`
+/// runs in the disclosure motion. `icon` is an `Image(icon:)` name, or nil for none.
 struct ToggleChip: View {
-    let icon: String
+    var icon: String? = nil
     let label: String
     let open: Bool
     let onToggle: () -> Void
@@ -423,23 +441,22 @@ struct ToggleChip: View {
         Button {
             withAnimation(Motion.resolved(Motion.disclosure, reduceMotion: reduceMotion)) { onToggle() }
         } label: {
-            HStack(spacing: 6) {
-                MetaSymbol(icon).foregroundStyle(.iconMuted)
+            HStack(spacing: 4) {
+                if let icon { MetaSymbol(icon) }
                 Text(verbatim: label)
-                    // `text-[12px] font-medium`.
-                    .font(.inter(.medium, size: 12, relativeTo: .caption))
-                    .foregroundStyle(.ink)
+                    .font(.inter(.medium, size: 13, relativeTo: .footnote))
                 MetaSymbol("lucide.chevron-down")
-                    .foregroundStyle(.iconMuted)
                     .rotationEffect(.degrees(open ? 180 : 0))
-                    .transaction { if reduceMotion { $0.animation = nil } }
+                    // Its own turn, also when what it opens appears at once (a list row).
+                    .animation(reduceMotion ? nil : Motion.disclosure, value: open)
             }
+            .foregroundStyle(.brand)
+            #if os(iOS)
+            .frame(minHeight: 44)
+            #endif
+            .contentShape(.rect)
         }
-        .pillButton(.secondary)
-        #if os(macOS)
-        // The web's 28 pt chip (`h-7`).
-        .controlSize(.small)
-        #endif
+        .buttonStyle(.plain)
         .accessibilityValue(Text(verbatim: open ? "Expanded" : "Collapsed"))
     }
 }

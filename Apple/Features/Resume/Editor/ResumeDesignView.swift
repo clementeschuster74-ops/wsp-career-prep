@@ -168,7 +168,7 @@ struct ResumeDesignView: View {
 
     private func header(_ resume: JSONValue, format: [String: JSONValue], fields: JSONValue) -> some View {
         let preset = Self.preset(resume["presentation"])
-        let name = Self.templates.first(where: { $0.id == preset })?.name ?? "WSP"
+        let name = Self.templates.first(where: { $0.id == preset })?.name ?? "Wall Street Prep"
         let font = fields["font"]?["options"]?[format["font"]?.textValue ?? ""]?.textValue ?? ""
         let size = Self.display("fontSize", format["fontSize"], fields: fields)
         return HStack(spacing: 12) {
@@ -516,7 +516,7 @@ private struct ResumeTemplateSheet: View {
                                         if chosen {
                                             Image(systemName: "checkmark.circle.fill")
                                                 .font(.title3)
-                                                .foregroundStyle(.white, Color.brand)
+                                                .foregroundStyle(.onInk, Color.brand)
                                                 .padding(6)
                                         }
                                     }

@@ -121,16 +121,17 @@ enum Plan {
     // MARK: Dates
 
     /// "Fri, Nov 13", from a YYYY-MM-DD date (local midnight, as `new Date('…T00:00')` reads it:
-    /// month 1–12, day 1–31 rolling into the next month; anything else is "Invalid Date").
+    /// month 1–12, day 1–31 rolling into the next month). Anything else is "your interview", where
+    /// the web prints "Invalid Date": every caller passes the interview date, in a "plan to …" line.
     static func formatDay(_ date: String) -> String {
         let c = Array(date.utf8)
         let digit = { (b: UInt8) in (UInt8(ascii: "0")...UInt8(ascii: "9")).contains(b) }
         guard c.count == 10,
               c.indices.allSatisfy({ i in i == 4 || i == 7 ? c[i] == UInt8(ascii: "-") : digit(c[i]) })
-        else { return "Invalid Date" }
+        else { return "your interview" }
         let parts = date.split(separator: "-").compactMap { Int($0) }
         guard parts.count == 3, (1...12).contains(parts[1]), (1...31).contains(parts[2]) else {
-            return "Invalid Date"
+            return "your interview"
         }
         // An ISO date keeps its year as written (0099 is the year 99).
         return formatter().string(from: localDate(parts[0], parts[1], parts[2], twoDigitYears: false))
@@ -138,7 +139,7 @@ enum Plan {
 
     /// "Fri, Nov 13", from a timestamp (milliseconds since 1970), in local time.
     static func formatDay(_ ms: Double) -> String {
-        guard ms.isFinite else { return "Invalid Date" }
+        guard ms.isFinite else { return "an unknown date" }
         return formatter().string(from: Date(timeIntervalSince1970: ms / 1000))
     }
 

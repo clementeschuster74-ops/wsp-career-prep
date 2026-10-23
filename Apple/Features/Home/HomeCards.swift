@@ -264,7 +264,8 @@ struct UpNextCard: View {
                 bottom {
                     Group {
                         if let reason {
-                            Text("\(Text(verbatim: reason)) \(Text("\(Image(icon: "phosphor.sparkle")) Picked by AI"))")
+                            // "Picked by AI" kept on one line with its sparkle, never "AI" alone.
+                            Text("\(Text(verbatim: readable(reason))) \(Text("\(Image(icon: "phosphor.sparkle"))\u{00A0}Picked\u{00A0}by\u{00A0}AI"))")
                                 .font(.inter(.regular, size: 13, relativeTo: .footnote))
                                 .foregroundStyle(.muted)
                                 .fixedSize(horizontal: false, vertical: true)
@@ -291,8 +292,12 @@ struct UpNextCard: View {
         .buttonStyle(.plain)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(HomeRules.upNextLabel(step))
-        .accessibilityValue(reason.map { "\($0) Picked by AI" } ?? "")
+        .accessibilityValue(reason.map { "\(readable($0)) Picked by AI" } ?? "")
         .accessibilityAddTraits(.isButton)
+    }
+
+    private func readable(_ reason: String) -> String {
+        HomeRules.readable(reason) { catalog.question(number: $0)?.q }
     }
 }
 
