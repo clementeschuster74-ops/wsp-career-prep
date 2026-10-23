@@ -49,7 +49,7 @@ STATIC_CACHE = 'private, max-age=86400'
 # app's own files; pages without it (src/lib/routes.ts) don't, nor does the Study library while its
 # search or Status filter replaces the overview (src/App.tsx). A wrong or missing hint only changes
 # when that file downloads.
-NO_QUESTION_DATA = re.compile(r'/(?:ask|coach|resume-builder|networking|books)(?:/.*)?')
+NO_QUESTION_DATA = re.compile(r'/(?:ask|coach|resume-builder|networking|applications|books)(?:/.*)?')
 SESSION_STATUSES = {'in-progress', 'not-started', 'complete'}
 
 

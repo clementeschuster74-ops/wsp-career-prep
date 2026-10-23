@@ -1,0 +1,177 @@
+import { useSyncExternalStore } from 'react'
+
+// The student's applications (the Applications page): each firm and role they're applying to,
+// where it stands, its dates, the posting and their notes. Kept in this browser like the rest of
+// their progress, under its own key; checked item by item on every read, so one damaged entry
+// never costs the others.
+
+// Where an application stands, in the order a bank's process runs (a Superday is the final round).
+export const STAGES = [
+  { id: 'not-applied', label: 'Not applied' },
+  { id: 'applied', label: 'Applied' },
+  { id: 'online-test', label: 'Online test' },
+  { id: 'interview', label: 'Interview' },
+  { id: 'superday', label: 'Superday' },
+  { id: 'offer', label: 'Offer' },
+  { id: 'rejected', label: 'Rejected' },
+] as const
+export type Stage = (typeof STAGES)[number]['id']
+
+export type Application = {
+  id: string
+  firm: string
+  // The program or position, e.g. "2028 Summer Analyst" ('' when not given).
+  role: string
+  stage: Stage
+  // YYYY-MM-DD, or null: the day they applied, and the next date that matters (the deadline, a
+  // test's due date or an interview).
+  applied: string | null
+  next: string | null
+  // The posting, an http(s) address ('' when not given).
+  link: string
+  notes: string
+  // When it last changed (ms).
+  updated: number
+}
+export type ApplicationDraft = Omit<Application, 'id' | 'updated'> & { id?: string }
+
+export const FIELD_LIMITS = { firm: 80, role: 120, link: 500, notes: 2000, count: 500 }
+const KEY = 'applications'
+
+const str = (x: unknown, max: number) => (typeof x === 'string' ? x.trim().slice(0, max) : '')
+
+// A real calendar day as YYYY-MM-DD, or null.
+export function dateOrNull(x: unknown): string | null {
+  if (typeof x !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(x)) return null
+  const [y, m, d] = x.split('-').map(Number)
+  const day = new Date(Date.UTC(y, m - 1, d))
+  return day.getUTCFullYear() === y && day.getUTCMonth() === m - 1 && day.getUTCDate() === d
+    ? x
+    : null
+}
+
+// A posting's address as the student typed it, made openable: "https://" is added when there's no
+// scheme. '' for nothing typed, null for anything that isn't an http(s) address (javascript:,
+// mailto:, spaces...).
+export function cleanLink(x: unknown): string | null {
+  const text = typeof x === 'string' ? x.trim() : ''
+  if (!text) return ''
+  if (text.length > FIELD_LIMITS.link || /\s/.test(text)) return null
+  try {
+    const url = new URL(/^[a-z][a-z\d+.-]*:/i.test(text) ? text : `https://${text}`)
+    return (url.protocol === 'https:' || url.protocol === 'http:') && url.hostname.includes('.')
+      ? url.href
+      : null
+  } catch {
+    return null
+  }
+}
+
+// One saved entry, or null when it can't be one (no id or no firm). Anything else that's wrong is
+// dropped back to empty, so the rest of the entry stays.
+function readItem(x: unknown): Application | null {
+  if (!x || typeof x !== 'object') return null
+  const o = x as Record<string, unknown>
+  const id = typeof o.id === 'string' && /^[\w-]{1,64}$/.test(o.id) ? o.id : null
+  const firm = str(o.firm, FIELD_LIMITS.firm)
+  if (!id || !firm) return null
+  return {
+    id,
+    firm,
+    role: str(o.role, FIELD_LIMITS.role),
+    stage: STAGES.find((s) => s.id === o.stage)?.id ?? 'not-applied',
+    applied: dateOrNull(o.applied),
+    next: dateOrNull(o.next),
+    link: cleanLink(o.link) ?? '',
+    notes: typeof o.notes === 'string' ? o.notes.slice(0, FIELD_LIMITS.notes) : '',
+    updated:
+      typeof o.updated === 'number' && Number.isFinite(o.updated) ? Math.max(0, o.updated) : 0,
+  }
+}
+
+// Saved as { v: 1, items }; an id seen twice keeps its first entry.
+export function readApplications(saved: unknown): Application[] {
+  const list = (saved as { items?: unknown } | null)?.items
+  if (!Array.isArray(list)) return []
+  const seen = new Set<string>()
+  return list
+    .map(readItem)
+    .filter((a): a is Application => !!a && !seen.has(a.id) && !!seen.add(a.id))
+    .slice(0, FIELD_LIMITS.count)
+}
+
+let items: Application[] = []
+const listeners = new Set<() => void>()
+
+// What's saved now (another tab may have changed it since this one read it). Text that isn't
+// JSON is set aside under its own key before anything is written over it; with storage blocked,
+// this tab's copy is all there is.
+function fromDisk(): Application[] {
+  let raw: string | null
+  try {
+    raw = localStorage.getItem(KEY)
+  } catch {
+    return items
+  }
+  if (!raw) return []
+  try {
+    return readApplications(JSON.parse(raw))
+  } catch {
+    try {
+      localStorage.setItem(`${KEY}-unreadable`, raw)
+    } catch {
+      // Nowhere to keep it; it is still left in place until the next save.
+    }
+    return []
+  }
+}
+if (typeof window !== 'undefined') {
+  items = fromDisk()
+  window.addEventListener('storage', (event) => {
+    if (event.key !== KEY && event.key !== null) return
+    items = fromDisk()
+    listeners.forEach((l) => l())
+  })
+}
+
+// Saves the whole list. Each change builds it from fromDisk(), not this tab's copy, so two open
+// tabs each keep the other's entries.
+function write(list: Application[]) {
+  items = list
+  try {
+    localStorage.setItem(KEY, JSON.stringify({ v: 1, items }))
+  } catch {
+    // Storage can be blocked; the change still holds in this tab.
+  }
+  listeners.forEach((l) => l())
+}
+
+const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
+
+// Adds an application (no id) or replaces the one with this id (re-added if another tab removed
+// it). Returns what was saved, or null when it has no firm, its link isn't an http(s) address, or
+// there are already FIELD_LIMITS.count of them.
+export function saveApplication(draft: ApplicationDraft, now = Date.now()): Application | null {
+  const link = cleanLink(draft.link)
+  if (link === null) return null
+  const saved = readItem({ ...draft, link, id: draft.id ?? newId(), updated: now })
+  if (!saved) return null
+  const list = fromDisk()
+  if (list.some((a) => a.id === saved.id)) write(list.map((a) => (a.id === saved.id ? saved : a)))
+  else if (list.length < FIELD_LIMITS.count) write([...list, saved])
+  else return null
+  return saved
+}
+
+export const removeApplication = (id: string) => write(fromDisk().filter((a) => a.id !== id))
+
+export const currentApplications = () => items
+export const useApplications = () =>
+  useSyncExternalStore(
+    (l) => {
+      listeners.add(l)
+      return () => listeners.delete(l)
+    },
+    currentApplications,
+    currentApplications,
+  )
