@@ -377,8 +377,8 @@ private enum RowType {
     /// `text-[15px] leading-[1.55] font-medium`: the question (Inter's own line is 1.21 em).
     static let question = Font.custom(TextStyle.Weight.medium.postScriptName, size: 15, relativeTo: .body)
     static let questionLineSpacing: CGFloat = 5
-    /// The marks: the web's 26 px icons at a 1.75 stroke, as its glyphs at 22 pt (title2), regular.
-    static let mark = Font.title2
+    /// The marks at 28 pt, scaling with Title 2 (owner, 2026-10-22: bigger than the web's 26 px).
+    static let mark = Font.custom(TextStyle.Weight.regular.postScriptName, size: 28, relativeTo: .title2)
     /// `text-[15px] leading-relaxed`: the answer and the note.
     static let answer = Font.custom(TextStyle.Weight.regular.postScriptName, size: 15, relativeTo: .body)
     static let answerLineSpacing: CGFloat = 6
@@ -511,9 +511,9 @@ private struct RowAnswer: View {
         StarMark(on: on).foregroundStyle(.ink)
     }
 
-    /// lucide ChevronRight at a 1.75 stroke (regular), 18 pt as every web-style row's chevron.
+    /// lucide ChevronRight at a 1.75 stroke (regular), 22 pt beside the 28 pt marks.
     static var open: some View {
-        MetaSymbol("lucide.chevron-right", size: 18, weight: .regular)
+        MetaSymbol("lucide.chevron-right", size: 22, weight: .regular)
             .foregroundStyle(.iconMuted)
     }
 }
