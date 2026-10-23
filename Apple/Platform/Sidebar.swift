@@ -24,7 +24,8 @@ import SwiftUI
 // What moved and why (web-fixes rows):
 // - The web's own drawing (the 240 px wash, the sliding Bankers' Green Soft highlight, row tints,
 //   the focus ring) is the system sidebar's: its selection tinted Bankers' Green, hover, focus and
-//   width (240 pt to start, as on the web; the student can drag it). Only the unselected rows'
+//   width (240 pt to start, as on the web; the student can drag it; at accessibility text sizes
+//   it widens with the text, so every name keeps whole words). Only the unselected rows'
 //   icons stay the web's Ink (clemente, 16:11Z); the selected row keeps the system's contrast.
 // - The 56 px icon rail and its three-bar toggle are the system's hidden sidebar: its sidebar
 //   button, the edge swipe on iPad and View › Hide Sidebar ⌃⌘S (SidebarCommands), kept per window
@@ -98,40 +99,57 @@ struct Sidebar: View {
     /// The chat whose "…" button keyboard focus follows into its new list (SH-25).
     @State private var refocus: String?
     @FocusState private var focus: Focus?
+    /// The longest name's longest word, "Networking", with its icon and gap: they grow with the
+    /// text, the row's insets (84 pt) don't. The column always fits it whole (the Whole Words Rule).
+    @ScaledMetric(relativeTo: .body) private var widestName: CGFloat = 96
+    /// The rows are longer than the room above the profile footer (iPad).
+    @State private var rowsRunUnder = false
 
     var body: some View {
         let lists = currentLists
-        List(selection: $selection) {
-            SwiftUI.Section {
-                ForEach(Page.allCases.filter(\.isTab), id: \.self) { destination($0) }
-            }
-            SwiftUI.Section("Explore") {
-                ForEach(Page.allCases.filter { !$0.isTab }, id: \.self) { destination($0) }
-            }
-            SwiftUI.Section("Chats") {
-                Label { rowTitle("Search") } icon: {
-                    rowIcon(Image(icon: "lucide.search"), for: .search)
+        VStack(spacing: 0) {
+            List(selection: $selection) {
+                SwiftUI.Section {
+                    ForEach(Page.allCases.filter(\.isTab), id: \.self) { destination($0) }
                 }
-                .tag(SidebarItem.search)
-                flyout(.pinned)
-                rows(lists.pinned)
-                flyout(.history)
-                rows(lists.recents)
+                SwiftUI.Section("Explore") {
+                    ForEach(Page.allCases.filter { !$0.isTab }, id: \.self) { destination($0) }
+                }
+                SwiftUI.Section("Chats") {
+                    Label { rowTitle("Search") } icon: {
+                        rowIcon(Image(icon: "lucide.search"), for: .search)
+                    }
+                    .tag(SidebarItem.search)
+                    flyout(.pinned)
+                    rows(lists.pinned)
+                    flyout(.history)
+                    rows(lists.recents)
+                }
             }
-        }
-        .listStyle(.sidebar)
-        // Outline icons, as the web's sidebar draws them.
-        .environment(\.symbolVariants, .none)
-        // The web's 240 px to start.
-        .navigationSplitViewColumnWidth(min: 200, ideal: 240, max: 320)
-        #if os(iOS)
-        // The web's footer button at the sidebar's foot (owner, 2026-10-21).
-        .safeAreaInset(edge: .bottom, spacing: 0) {
+            .listStyle(.sidebar)
+            // Outline icons, as the web's sidebar draws them.
+            .environment(\.symbolVariants, .none)
+            #if os(iOS)
+            .onScrollGeometryChange(for: Bool.self) {
+                $0.contentSize.height > $0.containerSize.height - $0.contentInsets.top - $0.contentInsets.bottom
+            } action: { _, long in
+                rowsRunUnder = long
+            }
+            #endif
+            #if os(iOS)
+            // The web's footer button at the sidebar's foot (owner, 2026-10-21), below the rows
+            // rather than over them, so none shows through the name. Once the rows run past it, the
+            // web's hairline marks where they end.
+            if rowsRunUnder { Divider() }
             ProfileButton(inSidebar: true)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 6)
+            #endif
         }
-        #endif
+        // The web's 240 px to start, the student can drag it from 200 to 320. At accessibility
+        // sizes it widens so no name breaks mid-word, and never drags narrower than that.
+        .navigationSplitViewColumnWidth(
+            min: max(200, widestName + 84), ideal: max(240, widestName + 84), max: max(320, widestName + 164))
         .toolbar {
             NewConversationItem(action: onNewConversation)
             #if os(macOS)
@@ -434,7 +452,7 @@ struct ChatListRow: View {
     let pin: (() -> Void)?
     var focus: FocusState<Sidebar.Focus?>.Binding
     /// The whole title on as many lines as it needs (the AI Coach's Chats sheet, design 98cd0e4);
-    /// the sidebar keeps one line, two at accessibility sizes.
+    /// the sidebar keeps one line, the whole title at accessibility sizes.
     var wraps = false
 
     @Environment(\.dynamicTypeSize) private var dynamicTypeSize
@@ -445,7 +463,7 @@ struct ChatListRow: View {
             Text(row.title)
                 .font(.inter(.regular, size: 14, relativeTo: .body))
                 .foregroundStyle(active ? Color.inkStrong : .ink)
-                .lineLimit(wraps ? nil : dynamicTypeSize.isAccessibilitySize ? 2 : 1)
+                .lineLimit(wraps || dynamicTypeSize.isAccessibilitySize ? nil : 1)
                 .multilineTextAlignment(.leading)
                 .padding(.trailing, pin == nil ? 16 : 44)
                 .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
