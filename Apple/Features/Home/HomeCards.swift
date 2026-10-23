@@ -24,16 +24,20 @@ struct DuotoneIcon: View {
     let name: String
     var fill: Color?
     var outline: Color = .inkStrong
-    @ScaledMetric private var size: CGFloat
+    @ScaledMetric private var scaled: CGFloat
+    /// Set when the glyph sits in a frame of a fixed size (a ring, a stop) and must not grow.
+    private let fixed: CGFloat?
 
-    init(_ name: String, fill: Color? = nil, outline: Color = .inkStrong, size: CGFloat = 36) {
+    init(_ name: String, fill: Color? = nil, outline: Color = .inkStrong, size: CGFloat = 36, scales: Bool = true) {
         self.name = name
         self.fill = fill
         self.outline = outline
-        _size = ScaledMetric(wrappedValue: size, relativeTo: .body)
+        _scaled = ScaledMetric(wrappedValue: size, relativeTo: .body)
+        fixed = scales ? nil : size
     }
 
     var body: some View {
+        let size = fixed ?? scaled
         ZStack {
             if let fill { Image(icon: "phosphor.\(name).fill").foregroundStyle(fill) }
             Image(icon: "phosphor.\(name)").foregroundStyle(outline)
@@ -49,14 +53,17 @@ struct DuotoneIcon: View {
 /// accessibility sizes the end goes under the text.
 struct HomeRow<Meta: View, Trailing: View>: View {
     let title: String
+    /// A Phosphor glyph in the web's duotone at the row's start, and its fill.
+    let icon: (name: String, fill: Color)?
     let meta: Meta
     let trailing: Trailing
     let action: () -> Void
 
     @Environment(\.dynamicTypeSize) private var typeSize
 
-    init(title: String, action: @escaping () -> Void, @ViewBuilder meta: () -> Meta, @ViewBuilder trailing: () -> Trailing) {
+    init(title: String, icon: (name: String, fill: Color)? = nil, action: @escaping () -> Void, @ViewBuilder meta: () -> Meta, @ViewBuilder trailing: () -> Trailing) {
         self.title = title
+        self.icon = icon
         self.action = action
         self.meta = meta()
         self.trailing = trailing()
@@ -68,17 +75,22 @@ struct HomeRow<Meta: View, Trailing: View>: View {
             : AnyLayout(HStackLayout(spacing: 8))
         Button(action: action) {
             layout {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: title)
-                        .font(.inter(.regular, size: 15, relativeTo: .subheadline))
-                        .foregroundStyle(.inkStrong)
-                    meta
-                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                        .foregroundStyle(.muted)
+                HStack(spacing: 12) {
+                    if let icon {
+                        DuotoneIcon(icon.name, fill: icon.fill, size: 28)
+                    }
+                    VStack(alignment: .leading, spacing: 1) {
+                        Text(verbatim: title)
+                            .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
+                            .foregroundStyle(.inkStrong)
+                        meta
+                            .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                            .foregroundStyle(.muted)
+                    }
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .multilineTextAlignment(.leading)
-                .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
                 HStack(spacing: 6) {
                     trailing
                     Image(icon: "lucide.chevron-right")
@@ -99,8 +111,8 @@ struct HomeRow<Meta: View, Trailing: View>: View {
 }
 
 extension HomeRow where Trailing == EmptyView {
-    init(title: String, action: @escaping () -> Void, @ViewBuilder meta: () -> Meta) {
-        self.init(title: title, action: action, meta: meta, trailing: { EmptyView() })
+    init(title: String, icon: (name: String, fill: Color)? = nil, action: @escaping () -> Void, @ViewBuilder meta: () -> Meta) {
+        self.init(title: title, icon: icon, action: action, meta: meta, trailing: { EmptyView() })
     }
 }
 
@@ -122,7 +134,13 @@ struct ShowAllButton: View {
 /// The one thing to do next, the largest card: the AI's pick among the unfinished items of the
 /// stage the student is on (a second after what it would be asked settles, once per request, the
 /// pick cached in NextStep), else the first of them; with every stage done, a mock interview to
-/// keep it fresh. The whole card is the button (Home.tsx:410-474).
+/// keep it fresh (Home.tsx:410-474).
+///
+/// Home's v2 (owner, 2026-10-23): a tile like the others, no cyan fill and no pill ("I do not like
+/// that giant blue button"); Prep Cyan marks only "Up next" and the action. At its top, the stage
+/// the step belongs to, in its ring with where it stands; under it the step, its reason and the
+/// action in words are one button, as the web's whole card is. The road to the interview has its
+/// own tiles (`PathTiles`).
 struct UpNextCard: View {
     let stage: ReadyPath.Stage?
     let items: [ReadyPath.Item]
@@ -134,6 +152,7 @@ struct UpNextCard: View {
     @Environment(\.content) private var catalog
     @Environment(\.panelsInList) private var inList
     @Environment(\.isRegularWidth) private var isRegularWidth
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     private struct Asked: Equatable {
         let body: String
@@ -159,21 +178,23 @@ struct UpNextCard: View {
             asked?.body == request ? (asked?.pickId, asked?.reason) : (cached?.id, cached?.reason)
         let chosen = HomeRules.recommended(steps, pickId: pick.id, reason: pick.reason)
         let step = chosen?.step ?? HomeRules.DONE_STEP
+        let kicker = HomeRules.kicker(step: chosen?.step, stage: stage)
         Group {
             if inList {
                 SwiftUI.Section {
-                    button(step, reason: chosen?.reason, kicker: HomeRules.kicker(step: chosen?.step, stage: stage))
+                    face(step, reason: chosen?.reason, kicker: kicker)
                         .listRowInsets(.homeCard)
                 }
-                .listRowBackground(Color.brandSoft)
+                .listRowBackground(Color.surface)
             } else {
-                button(step, reason: chosen?.reason, kicker: HomeRules.kicker(step: chosen?.step, stage: stage))
-                    .padding(isRegularWidth ? 20 : 16)
+                face(step, reason: chosen?.reason, kicker: kicker)
+                    .padding(16)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    .background(Color.brandSoft, in: .rect(cornerRadius: 20, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.brand.opacity(0.4)))
+                    .homeCardSurface()
             }
         }
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel("Up next")
         .task(id: request) {
             guard !steps.isEmpty, NextStep.cachedPick(request) == nil else { return }
             try? await Task.sleep(for: .seconds(1))
@@ -184,42 +205,83 @@ struct UpNextCard: View {
         }
     }
 
-    private func button(_ step: NextStep.Step, reason: String?, kicker: String) -> some View {
+    /// The stage the step belongs to (its ring, "Up next", its name and where it stands), then the
+    /// step as one button. Compact (owner, 2026-10-23: the card took too much room).
+    private func face(_ step: NextStep.Step, reason: String?, kicker: String) -> some View {
+        let title = Text(verbatim: kicker)
+            .font(.inter(.semibold, size: 14, relativeTo: .subheadline))
+        let status = stage.map {
+            Text(verbatim: $0.status)
+                .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                .monospacedDigit()
+                .foregroundStyle(.muted)
+        }
+        return VStack(alignment: .leading, spacing: 10) {
+            // The Z's first stroke: what it is at the top left, where the stage stands at the top
+            // right; stacked when they don't fit on one line.
+            HStack(spacing: 10) {
+                if let stage {
+                    StageRing(stage: stage, size: 36)
+                }
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 8) {
+                        title
+                        Spacer(minLength: 8)
+                        status
+                    }
+                    VStack(alignment: .leading, spacing: 1) {
+                        title
+                        status
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .foregroundStyle(.brand)
+            }
+            .accessibilityElement(children: .combine)
+            button(step, reason: reason)
+        }
+    }
+
+    private func button(_ step: NextStep.Step, reason: String?) -> some View {
         Button {
             router.openAddress(step.action.to, in: catalog)
         } label: {
             VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: kicker)
-                    .font(.inter(.semibold, size: 13, relativeTo: .footnote))
-                    .foregroundStyle(.brand)
                 Text(verbatim: step.title)
-                    .font(.inter(.semibold, size: 24, relativeTo: .title2))
+                    .font(.inter(.bold, size: 22, relativeTo: .title2))
                     .tracking(-0.3)
-                    .foregroundStyle(.inkStrong)
-                    .padding(.top, 8)
                 Text(verbatim: step.detail)
-                    .font(.inter(.regular, size: 14, relativeTo: .subheadline))
-                    .foregroundStyle(.cardBody)
-                    .padding(.top, 6)
-                if let reason {
-                    Text("\(Text(verbatim: reason)) \(Text("· Picked by AI").foregroundStyle(.muted))")
-                        .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                        .foregroundStyle(.cardBody)
-                        .padding(.top, 12)
-                }
+                    .font(.inter(.medium, size: 15, relativeTo: .subheadline))
+                    .padding(.top, 2)
                 Spacer(minLength: 12)
-                // The web's pill, drawn here because the whole card is the one button.
-                HStack(spacing: 8) {
-                    Text(verbatim: step.action.label)
-                    Image(icon: "lucide.arrow-right")
-                        .accessibilityHidden(true)
+                // The Z's last stroke: why, at the bottom left; the action at the bottom right.
+                let bottom = typeSize.isAccessibilitySize
+                    ? AnyLayout(VStackLayout(alignment: .leading, spacing: 10))
+                    : AnyLayout(HStackLayout(alignment: .bottom, spacing: 12))
+                bottom {
+                    Group {
+                        if let reason {
+                            Text("\(Text(verbatim: reason)) \(Text("\(Image(icon: "phosphor.sparkle")) Picked by AI"))")
+                                .font(.inter(.regular, size: 13, relativeTo: .footnote))
+                                .foregroundStyle(.muted)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // The action as words, not a pill: the whole card is the button (owner, 2026-10-23:
+                    // no giant button).
+                    HStack(spacing: 4) {
+                        Text(verbatim: step.action.label)
+                        Image(icon: "lucide.arrow-right")
+                            .accessibilityHidden(true)
+                    }
+                    .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
+                    .foregroundStyle(.brand)
+                    .fixedSize()
                 }
-                .font(.inter(.medium, size: 14, relativeTo: .subheadline))
-                .foregroundStyle(.page)
-                .padding(.horizontal, 18)
-                .frame(minHeight: 44)
-                .background(Color.brand, in: .capsule)
             }
+            .foregroundStyle(.inkStrong)
             .multilineTextAlignment(.leading)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .contentShape(.rect)
@@ -347,8 +409,6 @@ struct StreakBarItem: View {
     /// Counts the times the flame has lit while showing, to play the pop.
     @State private var lights = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    /// The sheet's content height, so the sheet is as tall as what it holds.
-    @State private var fitted: CGFloat = 320
 
     var body: some View {
         let days = Activity.practiceDays(progress)
@@ -360,7 +420,7 @@ struct StreakBarItem: View {
         } label: {
             HStack(spacing: 4) {
                 // The fill is always there, clear until lit, so it can come in.
-                DuotoneIcon("flame", fill: Color.tierAlways.opacity(lit ? 1 : 0), outline: lit ? .inkStrong : .iconFaint, size: 22)
+                DuotoneIcon("flame", fill: Color.tierAlways.opacity(lit ? 1 : 0), outline: lit ? .inkStrong : .iconFaint, size: 28)
                     .keyframeAnimator(initialValue: 1.0, trigger: lights) { icon, scale in
                         icon.scaleEffect(scale)
                     } keyframes: { _ in
@@ -382,98 +442,59 @@ struct StreakBarItem: View {
         .accessibilityLabel("Practice streak")
         .accessibilityValue(HomeRules.streakValue(current: streak.current, doneToday: doneToday))
         .accessibilityAddTraits(.isButton)
-        .popover(isPresented: $open, arrowEdge: .top) {
-            NavigationStack {
-                ScrollView {
-                    StreakDetail(progress: progress, next: next, onOpen: { open = false })
-                        .padding(16)
-                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { fitted = $0 }
-                }
-                .navigationTitle("Practice streak")
-                #if os(iOS)
-                .navigationBarTitleDisplayMode(.inline)
-                #endif
-                .toolbar {
-                    ToolbarItem(placement: .cancellationAction) {
-                        Button(role: .close) { open = false }
-                    }
-                }
-            }
-            .frame(minWidth: 320, idealWidth: 360, minHeight: 280)
-            // Bar and drag indicator are about 60 pt; a larger text size grows it, and it scrolls
-            // from the large detent rather than clipping.
-            .presentationDetents([.height(fitted + 60), .large])
-            .presentationDragIndicator(.visible)
-            .presentationCompactAdaptation(.sheet)
-        }
+        .streakSheet(isPresented: $open, progress: progress, next: next)
     }
 }
 
 // MARK: - Statistics
 
-/// The four counts on quality and habit, not volume, in one card (Home.tsx:838-895), then the
-/// Achievements row. Each count opens what it counts; the row opens the achievements. The counts
-/// sit `across` in a row (4 on iPhone, 2 beside the main column on iPad and Mac) while whole words
-/// fit at the text size, then 2 by 2, and one per row at accessibility sizes.
+/// The four counts on quality and habit, not volume (Home.tsx:838-895), as four small tiles two
+/// by two, read in a Z (owner, 2026-10-23): each its icon in the web's duotone, the count, what it
+/// counts, opening that. One a row at accessibility sizes.
 struct StatisticsCard: View {
     let counts: HomeRules.Counts
-    let badges: [Badges.Status]
-    let across: Int
+    let progress: Progress.State
+    /// Tiles a row: two in Your record, four closing Home's first screen.
+    var across = 2
 
     @Environment(Router.self) private var router
     @Environment(\.content) private var catalog
     @Environment(\.dynamicTypeSize) private var typeSize
-    /// The width a count needs for "Questions" and its padding.
-    @ScaledMetric(relativeTo: .caption) private var cell: CGFloat = 76
-    @State private var width: CGFloat = .infinity
+
+    /// Each count's glyph and the place of its pastel among the web's icon fills.
+    private static let icons: [(name: String, fill: Int)] = [("barbell", 0), ("target", 1), ("lightbulb", 2)]
 
     var body: some View {
-        let stats = HomeRules.statList(counts)
-        let columns = typeSize.isAccessibilitySize ? 1 : width / CGFloat(across) >= cell ? across : max(1, across / 2)
-        let rows = stride(from: 0, to: stats.count, by: columns).map { Array(stats[$0..<min($0 + columns, stats.count)]) }
-        VStack(spacing: 0) {
-            ForEach(rows.indices, id: \.self) { r in
-                if r > 0 { hairline }
-                HStack(spacing: 0) {
-                    ForEach(rows[r], id: \.label) { stat in
-                        if stat.label != rows[r].first?.label { Rectangle().fill(Color.cardBorder).frame(width: 1) }
-                        count(stat)
-                    }
-                }
+        HomeGrid(columns: typeSize.isAccessibilitySize ? 1 : across, spacing: 12) {
+            // The three counts, then mock interviews passed with its own action, so mocks show once.
+            ForEach(Array(HomeRules.statList(counts).prefix(3).enumerated()), id: \.offset) { i, stat in
+                count(stat, icon: Self.icons[i])
             }
-            hairline
-            achievements
+            MockTile(progress: progress, passed: counts.passed, start: across < 4)
         }
-        .homeCardSurface()
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Statistics")
     }
 
-    private var hairline: some View {
-        Rectangle().fill(Color.cardBorder).frame(height: 1)
-    }
-
-    private func count(_ stat: (value: Int, label: String, to: String)) -> some View {
+    private func count(_ stat: (value: Int, label: String, to: String), icon: (name: String, fill: Int)) -> some View {
         Button {
             router.openAddress(stat.to, in: catalog)
         } label: {
             VStack(alignment: .leading, spacing: 2) {
+                // Top-aligned, so the counts in a row line up whatever sits under them.
+                DuotoneIcon(icon.name, fill: Curriculum.iconFill(row: icon.fill), size: 30)
+                    .padding(.bottom, 8)
                 Text(HomeRules.count(stat.value))
-                    .font(.inter(.bold, size: 22, relativeTo: .title2))
+                    .font(.inter(.bold, size: 26, relativeTo: .title))
                     .monospacedDigit()
                     .foregroundStyle(.inkStrong)
                 Text(stat.label)
-                    .font(.inter(.regular, size: 12, relativeTo: .caption))
+                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
                     .foregroundStyle(.muted)
-                    .multilineTextAlignment(.leading)
             }
+            .multilineTextAlignment(.leading)
             .fixedSize(horizontal: false, vertical: true)
-            .padding(.top, 14)
-            .padding(.bottom, 12)
-            .padding(.leading, 14)
-            .padding(.trailing, 6)
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .homeTile()
             .contentShape(.rect)
         }
         .buttonStyle(.plain)
@@ -485,62 +506,17 @@ struct StatisticsCard: View {
         .accessibilityValue(HomeRules.count(stat.value))
         .accessibilityAddTraits(.isButton)
     }
-
-    private var achievements: some View {
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
-            : AnyLayout(HStackLayout(spacing: 8))
-        return Button {
-            router.open(.achievements)
-        } label: {
-            layout {
-                Text("Achievements")
-                    .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
-                    .foregroundStyle(.inkStrong)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                HStack(spacing: 6) {
-                    Text("\(badges.filter(\.earned).count) of \(badges.count) earned")
-                        .font(.inter(.regular, size: 14, relativeTo: .subheadline))
-                        .monospacedDigit()
-                        .foregroundStyle(.muted)
-                    Image(icon: "lucide.chevron-right")
-                        .font(.system(size: 14, weight: .medium))
-                        .foregroundStyle(.iconFaint)
-                        .accessibilityHidden(true)
-                }
-                // The count keeps its line; the title gives way first.
-                .layoutPriority(1)
-            }
-            .multilineTextAlignment(.leading)
-            .padding(.horizontal, 14)
-            .padding(.vertical, 8)
-            .frame(minHeight: 48)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        #if os(iOS)
-        .hoverEffect(.highlight)
-        #endif
-    }
 }
 
-// MARK: - Your level and your path
+// MARK: - Your level
 
-/// Where the student stands for the role (Home.tsx:611-645) and the way on (Home.tsx:226-300), one
-/// card: the level on its ladder and what is left to the goal, with how it is worked out behind
-/// the info button; then Your path, one row that opens it whole, over the five stages in a row,
-/// the one the student is on marked. A stage opens Your path on it. Where five columns can't hold
-/// whole words, and at accessibility sizes, the stages are a list.
-struct LevelPathCard: View {
+/// Where the student stands for the role (Home.tsx:611-645): the level on its ladder and what is
+/// left to the goal, with how it is worked out behind the info button. Your path has a phase of its
+/// own now (`RoadTile`, `StageHereTile`).
+struct LevelCard: View {
     let report: Readiness.Report
-    let path: [ReadyPath.Stage]
-    let here: ReadyPath.Stage?
 
-    @Environment(Router.self) private var router
     @Environment(\.dynamicTypeSize) private var typeSize
-    /// The card's width that holds "Technicals" in a fifth of it.
-    @ScaledMetric(relativeTo: .caption) private var fiveColumns: CGFloat = 340
-    @State private var width: CGFloat = .infinity
 
     var body: some View {
         let technical = report.technical
@@ -548,7 +524,7 @@ struct LevelPathCard: View {
             HStack(spacing: 12) {
                 Text("Your level")
                     .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
-                    .foregroundStyle(.inkStrong)
+                    .foregroundStyle(.muted)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .accessibilityAddTraits(.isHeader)
                 // The glyph sits on the card's 16 pt margin, its 44 pt target running past it.
@@ -558,141 +534,24 @@ struct LevelPathCard: View {
             .padding(.vertical, typeSize.isAccessibilitySize ? 8 : 0)
             .frame(minHeight: 44)
             Text(verbatim: HomeRules.levelTitle(report))
-                .font(.inter(.semibold, size: 22, relativeTo: .title2))
+                .font(.inter(.bold, size: 28, relativeTo: .title))
+                .tracking(-0.5)
                 .foregroundStyle(.inkStrong)
             Ladder(index: technical.levelIndex, progress: technical.progress)
-                .padding(.top, 10)
+                .padding(.top, 12)
             // The goal is the top level; the others are milestones on the way.
-            Text("\(Text("Goal: \(HomeRules.goal).").font(.inter(.medium, size: 12.5, relativeTo: .caption)).foregroundStyle(.inkStrong)) \(Text(verbatim: Readiness.goalText(technical)))")
-                .font(.inter(.regular, size: 12.5, relativeTo: .caption))
+            Text("\(Text("Goal: \(HomeRules.goal).").font(.inter(.semibold, size: 14, relativeTo: .subheadline)).foregroundStyle(.inkStrong)) \(Text(verbatim: Readiness.goalText(technical)))")
+                .font(.inter(.regular, size: 14, relativeTo: .subheadline))
                 .foregroundStyle(.cardBody)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.top, 10)
-            Rectangle().fill(Color.cardBorder).frame(height: 1)
-                .padding(.top, 14)
-            pathRow
-            stages
-                .padding(.top, 8)
+                .padding(.top, 12)
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 16)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .homeCardSurface()
-        .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { width = $0 }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Your level and path")
-    }
-
-    private var pathRow: some View {
-        let layout = typeSize.isAccessibilitySize
-            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
-            : AnyLayout(HStackLayout(spacing: 8))
-        return Button {
-            router.open(.yourPath())
-        } label: {
-            layout {
-                Text("Your path")
-                    .font(.inter(.semibold, size: 15, relativeTo: .subheadline))
-                    .foregroundStyle(.inkStrong)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                HStack(spacing: 4) {
-                    Text(HomeRules.pathCount(path))
-                        .monospacedDigit()
-                    Image(icon: "lucide.chevron-right")
-                        .font(.system(size: 14, weight: .semibold))
-                        .accessibilityHidden(true)
-                }
-                .font(.inter(.medium, size: 14, relativeTo: .subheadline))
-                .foregroundStyle(.brand)
-            }
-            .multilineTextAlignment(.leading)
-            .padding(.vertical, typeSize.isAccessibilitySize ? 8 : 0)
-            .frame(minHeight: 44)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Your path")
-        .accessibilityValue(HomeRules.pathCount(path))
-        .accessibilityAddTraits(.isButton)
-    }
-
-    @ViewBuilder private var stages: some View {
-        if typeSize.isAccessibilitySize || width < fiveColumns {
-            VStack(alignment: .leading, spacing: 0) {
-                ForEach(Array(path.enumerated()), id: \.element.id) { i, stage in
-                    row(stage, i)
-                }
-            }
-        } else {
-            HStack(alignment: .top, spacing: 4) {
-                ForEach(Array(path.enumerated()), id: \.element.id) { i, stage in
-                    column(stage, i)
-                }
-            }
-        }
-    }
-
-    private func column(_ stage: ReadyPath.Stage, _ i: Int) -> some View {
-        let on = stage.id == here?.id
-        return Button {
-            open(stage)
-        } label: {
-            VStack(alignment: .leading, spacing: 6) {
-                // The short line to the next stage.
-                HStack(spacing: 4) {
-                    StageMark(stage: stage, n: i + 1, here: on, size: 26)
-                    if i < path.count - 1 {
-                        Rectangle().fill(Color.cardBorder).frame(height: 2)
-                    }
-                }
-                stageText(stage, on: on)
-            }
-            .frame(maxWidth: .infinity, alignment: .topLeading)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(HomeRules.stageLabel(stage, here: on))
-        .accessibilityAddTraits(.isButton)
-    }
-
-    private func row(_ stage: ReadyPath.Stage, _ i: Int) -> some View {
-        let on = stage.id == here?.id
-        return Button {
-            open(stage)
-        } label: {
-            HStack(spacing: 12) {
-                StageMark(stage: stage, n: i + 1, here: on, size: 28)
-                stageText(stage, on: on)
-            }
-            .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
-            .contentShape(.rect)
-        }
-        .buttonStyle(.plain)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(HomeRules.stageLabel(stage, here: on))
-        .accessibilityAddTraits(.isButton)
-    }
-
-    private func open(_ stage: ReadyPath.Stage) {
-        router.open(.yourPath(stage: stage.id.rawValue))
-    }
-
-    /// The name and where it stands.
-    private func stageText(_ stage: ReadyPath.Stage, on: Bool) -> some View {
-        VStack(alignment: .leading, spacing: 1) {
-            Text(verbatim: stage.name)
-                .font(.inter(on || stage.done ? .semibold : .regular, size: 12, relativeTo: .caption))
-                .foregroundStyle(on || stage.done ? Color.inkStrong : Color.ink)
-            Text(verbatim: stage.done ? "Done" : stage.status)
-                .font(.inter(.regular, size: 11, relativeTo: .caption2))
-                .monospacedDigit()
-                .foregroundStyle(.muted)
-        }
-        .multilineTextAlignment(.leading)
-        .fixedSize(horizontal: false, vertical: true)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityLabel("Your level")
     }
 }
 
@@ -721,9 +580,9 @@ struct Ladder: View {
     private func rungs(stacked: Bool) -> some View {
         ForEach(Array(Readiness.LEVELS.enumerated()), id: \.element) { i, level in
             VStack(alignment: .leading, spacing: 6) {
-                Bar(value: Double(HomeRules.ladderFill(i, index: index, progress: progress)) / 100, tint: .progress)
+                Bar(value: Double(HomeRules.ladderFill(i, index: index, progress: progress)) / 100, height: 8, tint: .progress)
                 Text(verbatim: stacked ? level.rawValue : level.rawValue.replacingOccurrences(of: " ", with: "\n"))
-                    .font(.inter(i == index ? .medium : .regular, size: 11.5, relativeTo: .caption))
+                    .font(.inter(i == index ? .semibold : .regular, size: 12, relativeTo: .caption))
                     .foregroundStyle(i == index ? Color.inkStrong : Color.muted)
                     .fixedSize(horizontal: true, vertical: true)
             }
@@ -867,11 +726,18 @@ struct HomeJumpBackIn: View {
     var body: some View {
         Panel(title: "Jump back in", rows: true) {
             PanelRows(items, id: \.key) { item in
-                HomeRow(title: item.title, action: { router.openAddress(item.to, in: catalog) }) {
+                HomeRow(title: item.title, icon: Self.icon(item), action: { router.openAddress(item.to, in: catalog) }) {
                     Text(verbatim: item.meta)
                 }
             }
         }
+    }
+
+    /// A study session's light bulb, a drill set's arrows back round, the starred questions' list.
+    private static func icon(_ item: HomeRules.Jump) -> (name: String, fill: Color) {
+        if item.key.hasPrefix("study-") { return ("lightbulb", Curriculum.iconFill(row: 2)) }
+        if item.key == "starred" { return ("list-bullets", Curriculum.iconFill(row: 5)) }
+        return ("arrows-counter-clockwise", Curriculum.iconFill(row: 0))
     }
 }
 
@@ -924,97 +790,17 @@ private struct WeakRow: View {
 
     var body: some View {
         let link = HomeRules.weakLink(weak)
-        HomeRow(title: weak.concept.title, action: { router.openAddress(link.to, in: catalog) }) {
+        HomeRow(title: weak.concept.title, icon: ("warning", Curriculum.iconFill(row: 3)), action: { router.openAddress(link.to, in: catalog) }) {
             Text(verbatim: HomeRules.weakMeta(weak, in: catalog))
         } trailing: {
+            // The one action as a Prep Cyan pill: what to do next.
             Text(link.label)
-                .font(.inter(.medium, size: 15, relativeTo: .subheadline))
+                .font(.inter(.semibold, size: 14, relativeTo: .subheadline))
                 .foregroundStyle(.brand)
+                .padding(.horizontal, 14)
+                .frame(minHeight: 34)
+                .background(Color.brandSoft, in: .capsule)
         }
         .accessibilityLabel("\(link.label): \(weak.concept.title)")
-    }
-}
-
-// MARK: - Mock interviews
-
-/// The finished mock interviews, latest first: the three kinds the path counts say Passed or Not
-/// passed, the rest how the answers went on average (a band, never a number). Each opens its
-/// results (Home.tsx:975-1060).
-struct MockHistory: View {
-    let role: String
-    let progress: Progress.State
-
-    @Environment(Router.self) private var router
-    @Environment(\.content) private var catalog
-    @State private var all = false
-
-    // Explicit: the private state would make the memberwise init file-private.
-    init(role: String, progress: Progress.State) {
-        self.role = role
-        self.progress = progress
-    }
-
-    var body: some View {
-        let mocks = Progress.mocksByDate(progress)
-        let finished = mocks.filter(\.done)
-        let ongoing = mocks.first { !$0.done }
-        Panel(title: "Mock interviews", rows: true, action: {
-            Button {
-                router.open(ongoing.map { Route.mock(id: $0.id) } ?? .mockSetup())
-            } label: {
-                Text(ongoing == nil ? "Start one" : "Resume")
-                    .font(.inter(.medium, size: 15, relativeTo: .subheadline))
-                    .foregroundStyle(.brand)
-                    .frame(minHeight: 44)
-                    .contentShape(.rect)
-            }
-            .buttonStyle(.plain)
-        }, content: {
-            if finished.isEmpty {
-                Text(HomeRules.MOCKS_EMPTY)
-                    .font(.inter(.regular, size: 13, relativeTo: .footnote))
-                    .foregroundStyle(.muted)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.bottom, 12)
-            } else {
-                PanelRows(all ? finished : Array(finished.prefix(HomeRules.SHOWN)), id: \.id) { mock in
-                    MockRow(mock: mock, role: role)
-                }
-                if finished.count > HomeRules.SHOWN {
-                    ShowAllButton(all: all, count: finished.count) { all.toggle() }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                }
-            }
-        })
-    }
-}
-
-private struct MockRow: View {
-    let mock: Progress.MockInterview
-    let role: String
-
-    @Environment(Router.self) private var router
-    @Environment(\.content) private var catalog
-
-    var body: some View {
-        let result = HomeRules.mockResult(mock, role: role, in: catalog)
-        HomeRow(title: Progress.mockTitle(mock), action: { router.open(.mock(id: mock.id)) }) {
-            Text(verbatim: HomeRules.mockMeta(mock))
-        } trailing: {
-            if let result {
-                HStack(spacing: 6) {
-                    if result.counts {
-                        Image(systemName: result.passed ? "checkmark.circle.fill" : "checkmark.circle")
-                            .font(.system(size: 15))
-                            .foregroundStyle(result.passed ? Color.progress : Color.iconFaint)
-                            .accessibilityHidden(true)
-                    }
-                    Text(verbatim: result.text)
-                        .multilineTextAlignment(.trailing)
-                }
-                .font(.inter(.medium, size: 13, relativeTo: .footnote))
-                .foregroundStyle(result.counts && result.passed ? Color.inkStrong : Color.muted)
-            }
-        }
     }
 }
