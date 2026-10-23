@@ -21,13 +21,15 @@ import AppKit
 // full intro line naming the role. Not connected, every width shows the system empty-state layout
 // centered in the space under the bar, where the web's overlay sits.
 //
-// What moved and why: the web's Ask breadcrumb bar ("‹ Chat" / "AI Coach / Chat", App.tsx:226-230)
-// is the system navigation bar on every width (`coachBreadcrumb(.ask)`; Apple's guidelines: the
-// system back button and edge swipe at every depth). Back pops to the start screen on its Chat tab,
-// "AI Coach" is the AI Coach tab or sidebar item, and the title is "Chat" (the window title on the
-// Mac). New chat (the Coach header's control) is the bar's leading button after Back, where
-// ChatGPT's app keeps its pencil (clemente, 2026-10-16); the shell's New conversation isn't
-// repeated beside it.
+// What moved and why: after ChatGPT's iOS app (owner, 2026-10-23: "as similar as possible to
+// ChatGPT in terms of UX and icons, keep our color scheme"), a conversation opened from the empty
+// chat or the drawer is the AI Coach's first screen and has no Back: the empty chat turns into it
+// in place (`CoachMode.inPlace`), and the bar holds ChatGPT's three things: the sidebar button
+// (iPhone: the Chats drawer and its left-edge swipe; iPad and Mac: the system sidebar), "AI Coach"
+// (where ChatGPT names itself; a chat's title would be cut in the bar), and New chat (the pencil, back to the empty chat in place) with "…" (Pin chat, Share,
+// Rename, Delete: ChatActions.swift). Under another AI Coach screen (a chat asked from a study
+// session) the system Back stays. The web's Ask breadcrumb ("‹ Chat" / "AI Coach / Chat",
+// App.tsx:226-230) is that bar; the title is the window title on the Mac.
 //
 // Native touches: the system back button with its long-press history and edge swipe; New chat as a
 // system toolbar button; the system's safe-area bar for the composer, with the scroll edge effect
@@ -585,6 +587,13 @@ struct ChatView: View {
     @Environment(LearnerStore.self) private var learner
     @Environment(\.isRegularWidth) private var regular
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(ChatStore.self) private var chatStore
+    @Environment(\.shellNewConversation) private var newConversation
+    #if os(iOS)
+    @Environment(\.openCoachDrawer) private var openDrawer
+    #endif
+    @State private var renaming: ChatTarget?
+    @State private var deleting: ChatTarget?
 
     /// Explicit, because the private state above would make the memberwise init file-private and
     /// the shell builds this view from AppShell.swift.
@@ -605,14 +614,26 @@ struct ChatView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.page)
-        // The web's Ask breadcrumb as the navigation bar ("Chat"); the Coach header's New chat sits
-        // leading, after the back button, where ChatGPT's app keeps its pencil (clemente, 2026-10-16).
-        .coachBreadcrumb(.ask)
+        // ChatGPT's bar (file header): the sidebar button, "AI Coach", New chat and "…".
+        .navigationTitle(title)
+        #if os(iOS)
+        .navigationBarTitleDisplayMode(.inline)
+        #endif
+        .navigationBarBackButtonHidden(topLevel)
         .toolbar {
+            #if os(iOS)
+            if topLevel, let openDrawer {
+                CoachDrawerItem(open: openDrawer.open)
+            }
+            #endif
             if model.status != .loading && model.status != .unavailable {
-                ToolbarItem(placement: .navigation) { newChat }
+                ToolbarItem(placement: .primaryAction) { newChat }
+                if let chat = listedChat {
+                    ToolbarItem(placement: .primaryAction) { chatMenu(chat) }
+                }
             }
         }
+        .chatActionDialogs(renaming: $renaming, deleting: $deleting)
         .task { await live.refreshAvailability() }
         .task {
             live.delegate = { [weak model, catalog] said in try await Self.voiceTurn(said, model: model, catalog: catalog) }
@@ -665,15 +686,46 @@ struct ChatView: View {
         .sensoryFeedback(.impact(weight: .light), trigger: model.sent)
     }
 
+    /// The bar's pencil: the empty chat, in place, its composer ready (the shell's New
+    /// conversation where it has one).
     private var newChat: some View {
         Button {
             model.newChat()
-            focused = true
+            CoachMode.inPlace {
+                if let newConversation { newConversation() } else { CoachMode.goToStart(router) }
+            }
         } label: {
-            Label("New chat", systemImage: "square.and.pencil")
+            Image(icon: "lucide.square-pen").foregroundStyle(.inkStrong)
         }
+        .accessibilityLabel("New chat")
         .help("New chat")
-        .disabled(model.threadId == nil && model.notice == nil)
+    }
+
+    /// No Back where the Chat is the AI Coach's first screen (file header).
+    private var topLevel: Bool { CoachMode.isTopLevelChat(router.paths[.coach] ?? []) }
+
+    /// "AI Coach", where ChatGPT's bar names ChatGPT: a chat's own title would be cut with "…" in
+    /// the bar (the Whole Words Rule); the drawer shows it whole.
+    private let title = "AI Coach"
+
+    /// The open chat, once it is listed (a first message makes it so).
+    private var listedChat: CoachChats.Chat? {
+        model.threadId.flatMap { id in chatStore.chats.first { $0.id == id } }
+    }
+
+    private func chatMenu(_ chat: CoachChats.Chat) -> some View {
+        Menu {
+            ChatActionItems(
+                chat: ChatTarget(id: chat.id, title: chat.title),
+                pin: (chat.pinned, { bridge.pinCoachChat(chat.id, !chat.pinned) }),
+                renaming: $renaming, deleting: $deleting)
+        } label: {
+            Image(icon: "lucide.ellipsis").foregroundStyle(.inkStrong)
+        }
+        .menuIndicator(.hidden)
+        .tint(.inkStrong)
+        .accessibilityLabel("More actions")
+        .help("More actions")
     }
 
     private func pause() {
@@ -900,14 +952,14 @@ struct ChatView: View {
 
     // MARK: Composer
 
+    /// The empty chat's composer, starters and line, in the same place: ChatGPT's suggestions above
+    /// it in a new chat, the line under it.
     private var dock: some View {
-        VStack(spacing: 8) {
-            // ChatGPT's small line over its composer.
-            Text("AI Coach can make mistakes. Double-check important answers.")
-                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 12, relativeTo: .caption))
-                .foregroundStyle(.cardBody)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
+        VStack(spacing: 0) {
+            if empty, general, model.notice == nil {
+                starters
+                    .padding(.bottom, 8)
+            }
             AIComposer(
                 value: model.draft,
                 onChange: { text in
@@ -941,10 +993,16 @@ struct ChatView: View {
                 voiceOrb: AnyView(LiveVoiceOrb(voice: live)),
                 attachment: model.files.isEmpty
                     ? nil
-                    : AnyView(ComposerFileChips(files: Bindable(model).files, notice: Bindable(model).fileNotice, field: $focused)))
-            if empty, general, model.notice == nil {
-                starters
-            }
+                    : AnyView(ComposerFileChips(files: Bindable(model).files, notice: Bindable(model).fileNotice, field: $focused)),
+                // The empty chat's composer (CoachStartView), so the first message changes nothing
+                // under the thumb.
+                style: .surface)
+            Text("AI Coach can make mistakes. Double-check important answers.")
+                .font(.custom(TextStyle.Weight.regular.postScriptName, size: 12, relativeTo: .caption))
+                .foregroundStyle(.cardBody)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, 10)
         }
         .motion(Motion.reveal, value: empty)
         .frame(maxWidth: 820)
@@ -957,30 +1015,14 @@ struct ChatView: View {
             notice: Bindable(model).fileNotice, field: $focused)
     }
 
-    /// The Coach's conversation starters, under the composer in a new chat (`starterMessage`).
+    /// The Coach's conversation starters in a new chat (`starterMessage`), as the empty chat's.
     private var starters: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: 8) { starterButtons }
-            VStack(alignment: .leading, spacing: 8) { starterButtons }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel("Conversation starters")
-    }
-
-    @ViewBuilder private var starterButtons: some View {
-        ForEach(ChatModel.STARTERS, id: \.self) { starter in
-            Button {
-                if let message = ChatModel.starterMessage(starter, role: roles.role) {
-                    model.send(message, in: catalog)
-                } else {
-                    router.open(.mockSetup())
-                }
-            } label: {
-                // The web's starter pill text: 13 pt medium.
-                Text(starter).font(.inter(.medium, size: 13, relativeTo: .footnote))
+        CoachStarters { starter in
+            if let message = ChatModel.starterMessage(starter, role: roles.role) {
+                model.send(message, in: catalog)
+            } else {
+                router.open(.mockSetup())
             }
-            .pillButton(.secondary)
         }
     }
 

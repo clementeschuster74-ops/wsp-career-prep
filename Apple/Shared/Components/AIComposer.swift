@@ -15,8 +15,7 @@ import AppKit
 //
 // Every width keeps the web's narrow layout (its container at 480 pt or less: the field on its own
 // row, + on the left and mode, mic and send on the right under it), as ChatGPT's composer, also on
-// iPad and the Mac where the web puts them in one row (clemente, 2026-10-16); the AI Coach start
-// screen's Chat can ask for one row (`oneRow`, design 98cd0e4). Its 16 px field on 24 px lines
+// iPad and the Mac where the web puts them in one row (clemente, 2026-10-16). Its 16 px field on 24 px lines
 // growing to min(192 px, 25% of the visible height), its 13 px status line and 20 px icons in
 // 44 pt circles. What adapts is interaction only: the + menu is the
 // system menu, and the on-screen keyboard's Return starts a new line (Send sends; a hardware
@@ -60,6 +59,18 @@ struct AIComposer: View {
 
     /// The web's "in this browser" reads "on this device" here, since there's no browser.
     nonisolated static let DICTATION_UNAVAILABLE = "Dictation is unavailable on this device. You can keep typing."
+
+    /// The keyboard comes up only when the student taps the field, as in ChatGPT's iOS app (owner,
+    /// 2026-10-23: "if I have not clicked on the input bar hide the keyboard"): no action focuses
+    /// the field on iPhone or iPad. The Mac has no on-screen keyboard, so there focus still
+    /// follows an action into the field.
+    nonisolated static let focusesUnasked: Bool = {
+        #if os(macOS)
+        true
+        #else
+        false
+        #endif
+    }()
 
     // MARK: Pure rules (pinned by AIComposerTests)
 
@@ -124,9 +135,9 @@ struct AIComposer: View {
     enum Style: Sendable {
         /// Page with 6% Ink and no box; the caret marks focus. Every conversation.
         case filled
-        /// The AI Coach start screen, as ChatGPT's (design 98cd0e4): Surface inside a 1 pt Card
-        /// Border hairline with a soft shadow, a 2 pt Focus ring while the field has focus, and
-        /// with nothing to send a filled Row circle for Send.
+        /// The AI Coach's empty chat and Chat, as ChatGPT's (design 98cd0e4): Surface inside a 1 pt Card
+        /// Border hairline with a soft shadow, darkening to Control Border while the field has focus; with
+        /// nothing to send, Talk in solid Ink takes Send's place (a Row circle for Send without voice).
         case surface
     }
 
@@ -160,7 +171,6 @@ struct AIComposer: View {
     let sendEmpty: Bool
     let popover: AnyView?
     let style: Style
-    let oneRow: Bool
 
     /// - Parameters:
     ///   - onStop: stops the reply in progress: while `busy`, Send's slot is Stop (the web's
@@ -183,9 +193,6 @@ struct AIComposer: View {
     ///   - sendEmpty: the attachment can be sent without words.
     ///   - popover: a panel that rises from the composer (the AI Coach's question picker).
     ///   - style: the pill's look (`Style`).
-    ///   - oneRow: + | field | mic, voice, send on one row, the controls on the field's last line
-    ///     (ChatGPT's composer); the attachment and the status line keep their own full-width rows.
-    ///     The host picks it for a whole screen state, so it never flips under a tap or keystroke.
     /// Without `onVoice` there is no voice button; without `actions`, no + menu.
     init(
         value: String,
@@ -215,8 +222,7 @@ struct AIComposer: View {
         attachment: AnyView? = nil,
         sendEmpty: Bool = false,
         popover: AnyView? = nil,
-        style: Style = .filled,
-        oneRow: Bool = false
+        style: Style = .filled
     ) {
         self.value = value
         self.onChange = onChange
@@ -246,7 +252,6 @@ struct AIComposer: View {
         self.sendEmpty = sendEmpty
         self.popover = popover
         self.style = style
-        self.oneRow = oneRow
     }
 
     // MARK: State
@@ -318,7 +323,7 @@ struct AIComposer: View {
                 // Back to the field, the caret after the words.
                 backToField = false
                 selection = TextSelection(insertionPoint: value.endIndex)
-                focus.wrappedValue = true
+                if Self.focusesUnasked { focus.wrappedValue = true }
             }
         }
         .onChange(of: voiceActive) {
@@ -366,10 +371,10 @@ struct AIComposer: View {
     // MARK: The pill
 
     /// The pill (`style`). Its rows: an attachment, then the field over a row of + and the mode and
-    /// controls (the web's narrow layout, X-40, at every width), or with `oneRow` all of them on
-    /// the field's row. The recorder is one row.
+    /// controls (the web's narrow layout, X-40, at every width). The recorder is one row.
     private var pill: some View {
-        let shape = RoundedRectangle(cornerRadius: 28, style: .continuous)
+        // 22 pt, a little squarer than a pill, as ChatGPT's composer (owner, 2026-10-23).
+        let shape = RoundedRectangle(cornerRadius: 22, style: .continuous)
         return VStack(alignment: .leading, spacing: 4) {
             if let attachment {
                 attachment.padding(.top, 4)
@@ -385,12 +390,6 @@ struct AIComposer: View {
                     }
                     stopButton
                     recorderSendButton
-                }
-            } else if oneRow {
-                HStack(alignment: .bottom, spacing: 8) {
-                    if !actions.isEmpty { actionsMenu }
-                    textField
-                    trailing
                 }
             } else {
                 // Its own row, starting at the pill's padding as on the web.
@@ -414,12 +413,13 @@ struct AIComposer: View {
         case .filled:
             shape.fill(.page).overlay { shape.fill(Color.ink.opacity(0.06)) }
         case .surface:
-            // The ring is drawn inside the shape, so focus moves nothing.
+            // Focus darkens the hairline to Control Border, neutral as ChatGPT's (owner, 2026-10-23:
+            // no cyan ring); the caret marks the field. Same width, so focus moves nothing.
             let focused = focus.wrappedValue
             shape.fill(.surface)
                 .shadow(color: Color.ink.opacity(0.06), radius: 10, y: 6)
                 .overlay {
-                    shape.strokeBorder(focused ? Color.focus : Color.cardBorder, lineWidth: focused ? 2 : 1)
+                    shape.strokeBorder(focused ? Color.controlBorder : Color.cardBorder, lineWidth: 1)
                 }
         }
     }
@@ -502,8 +502,11 @@ struct AIComposer: View {
 
     // MARK: Controls
 
-    /// Dictate, voice and Send (X-26, X-30, X-24).
+    /// Dictate, voice and Send (X-26, X-30, X-24). In the AI Coach's surface style, ChatGPT's end
+    /// slot: Talk as the solid Ink circle while there is nothing to send, Send (or Stop) once there is.
     @ViewBuilder private var idleControls: some View {
+        let stopping = busy && onStop != nil
+        let talkLast = Self.talksInSendSlot(style: style, voice: onVoice != nil, stopping: stopping, ready: ready)
         Button {
             notice = Self.dictationNotice(speechSupported: SpeechRecognizer.speechSupported)
             before = value
@@ -520,7 +523,7 @@ struct AIComposer: View {
         .composerHover()
 
         // Unavailable, it stays in place, dimmed, and says why on hover, focus and press (D-11).
-        if let onVoice {
+        if let onVoice, style != .surface || talkLast {
             Button {
                 notice = Self.voiceNotice(voiceReady: voiceReady)
                 guard voiceReady else { return }
@@ -529,8 +532,12 @@ struct AIComposer: View {
             } label: {
                 Image(icon: "lucide.audio-lines")
             }
-            // Unavailable, a Muted icon that still says why.
-            .roundControl(foreground: voiceReady ? .ink : .muted)
+            // Unavailable, a Muted icon that still says why; in Send's slot, solid Ink Strong, as
+            // ChatGPT's black (dark: white) voice button and the app's primary button.
+            .roundControl(
+                fill: talkLast && voiceReady ? .inkStrong : nil,
+                border: talkLast && voiceReady ? .inkStrong : .clear,
+                foreground: talkLast && voiceReady ? .onInk : voiceReady ? .ink : .muted)
             .disabled(disabled || busy)
             .focused($controlFocus, equals: .voice)
             .accessibilityFocused($spoken, equals: .voice)
@@ -541,7 +548,7 @@ struct AIComposer: View {
         }
 
         // While a reply comes in, Stop takes Send's place; ⌘↩ sends, Esc stops.
-        let stopping = busy && onStop != nil
+        if !talkLast {
         Button {
             if stopping { onStop?() } else { send() }
         } label: {
@@ -561,6 +568,13 @@ struct AIComposer: View {
         .keyboardShortcut(stopping ? KeyboardShortcut(.escape, modifiers: []) : KeyboardShortcut(.return, modifiers: .command))
         .accessibilityLabel(stopping ? "Stop" : "Send")
         .composerHover()
+        }
+    }
+
+    /// ChatGPT's end slot (the surface style with a voice button): Talk while there is nothing to
+    /// send and no reply to stop.
+    nonisolated static func talksInSendSlot(style: Style, voice: Bool, stopping: Bool, ready: Bool) -> Bool {
+        style == .surface && voice && !stopping && !ready
     }
 
     /// Voice on: Mute (one name, its state as a toggle) and End voice (X-31).
@@ -738,7 +752,7 @@ private extension View {
 // MARK: - Files (X-37)
 
 /// The staged files as removable chips in a wrapping row, for the composer's attachment slot.
-/// Removing one clears the status notice and gives the field its focus back.
+/// Removing one clears the status notice (and, on the Mac, gives the field its focus back).
 struct ComposerFileChips: View {
     @Binding var files: [CoachBridge.CoachFile]
     @Binding var notice: String
@@ -766,7 +780,7 @@ struct ComposerFileChips: View {
                     guard files.indices.contains(index) else { return }
                     files.remove(at: index)
                     notice = ""
-                    field.wrappedValue = true
+                    if AIComposer.focusesUnasked { field.wrappedValue = true }
                 } label: {
                     // Lucide X at 16 px.
                     Image(icon: "lucide.x")
@@ -791,8 +805,8 @@ struct ComposerFileChips: View {
 
 extension View {
     /// The system file importer behind the + menu's Add files row: the Chat's rules
-    /// (`CoachBridge.addCoachFiles`), the refusal on the status line (`notice`), and focus back to
-    /// the field once files are added.
+    /// (`CoachBridge.addCoachFiles`), the refusal on the status line (`notice`), and, on the Mac,
+    /// focus back to the field once files are added.
     func composerFileImporter(
         isPresented: Binding<Bool>,
         files: Binding<[CoachBridge.CoachFile]>,
@@ -814,7 +828,7 @@ extension View {
                 case .files(let next):
                     files.wrappedValue = next
                     notice.wrappedValue = ""
-                    field.wrappedValue = true
+                    if AIComposer.focusesUnasked { field.wrappedValue = true }
                 }
             }
         }
