@@ -1,4 +1,5 @@
 import {
+  BriefcaseBusiness,
   FileText,
   BookMarked,
   UsersRound,
@@ -22,6 +23,7 @@ export type Page =
   | 'practice-tools'
   | 'paper-lbo'
   | 'networking'
+  | 'applications'
   // The owner's usage and feedback (components/owner); not in the sidebar.
   | 'command-center'
 
@@ -59,6 +61,12 @@ export const PAGES: { id: Page; label: string; icon: LucideIcon; blurb: string }
     label: 'Networking',
     icon: UsersRound,
     blurb: 'Manage contacts, firms, and follow-ups.',
+  },
+  {
+    id: 'applications',
+    label: 'Applications',
+    icon: BriefcaseBusiness,
+    blurb: 'Track every application: each bank’s status, dates, posting and notes.',
   },
   {
     id: 'books',

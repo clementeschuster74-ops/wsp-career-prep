@@ -44,6 +44,7 @@ const routes = [
   'progress',
   'resume-builder',
   'networking',
+  'applications',
   'books',
 ]
 try {

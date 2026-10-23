@@ -362,7 +362,7 @@ Refined and restrained.
 
 ### Navigation
 
-- **Sidebar:** Sidebar Wash background, icon plus label rows for the six pages, then Dark theme and
+- **Sidebar:** Sidebar Wash background, icon plus label rows for the seven pages, then Dark theme and
   Demo progress pinned at the bottom. Below the pages, after a hairline, New conversation (a
   page-style row; an icon with a tooltip in the rail) on every page on desktop, never in the
   phone menu. The chat controls (a Search row with a tiny ⌘K hint, then Pinned and History rows
@@ -374,7 +374,7 @@ Refined and restrained.
   with Prep Cyan semibold text; hover is Row Tint. Collapses to an icon rail; becomes a
   full-screen menu on phones and tablets that fits without scrolling from 375×667 up (and at
   320×568 with History alone): the history shrinks first, each list to its label and one row and
-  scrolling inside, never overlapping; the six links take what's left, 44 to 64px each, as one
+  scrolling inside, never overlapping; the seven links take what's left, 44 to 64px each, as one
   compact group from the top. Only a very short screen (a landscape phone, 200% zoom) scrolls the
   whole menu. The
   toggle is a bare three-bar icon (no text) that turns a quarter as the phone menu opens or while
