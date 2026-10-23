@@ -97,6 +97,7 @@ try {
         'paper-lbo',
         'progress',
         'books',
+        'applications',
         'resume-builder',
         'networking',
       ]) {

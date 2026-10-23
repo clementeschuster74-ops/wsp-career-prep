@@ -6,6 +6,7 @@ import { FilterMenu } from '@/components/questions/FilterControls'
 import { StatusIcon } from '@/components/home/CurriculumSections'
 import type { LessonStatus } from '@/data/curriculum'
 import { PlaceholderPage } from '@/components/home/PlaceholderPage'
+import { Applications } from '@/components/applications/Applications'
 import { CoachWorkspace } from '@/components/coach/CoachWorkspace'
 import { CoachStart } from '@/components/coach/CoachStart'
 import { Breadcrumb } from '@/components/shared/Breadcrumb'
@@ -258,6 +259,8 @@ export default function App() {
           <Suspense fallback={null}>
             <Home />
           </Suspense>
+        ) : page === 'applications' ? (
+          <Applications />
         ) : page === 'command-center' ? (
           <Suspense fallback={null}>
             <CommandCenter />
