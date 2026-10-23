@@ -197,7 +197,7 @@ struct AppShell: View {
     }
 
     /// App.tsx `newConversation`: the AI Coach start on its last tab, remounted so an unsent
-    /// message there is cleared (nothing saved is touched), with its composer focused.
+    /// message there is cleared (nothing saved is touched), with its composer focused on the Mac.
     private func newConversation() {
         CoachMode.goToStart(router)
         startKey += 1
@@ -595,6 +595,24 @@ private struct CompactShell: View {
     @State private var holding = false
 
     var body: some View {
+        // The AI Coach's Chats drawer (CoachDrawer.swift) over the whole shell, the tab bar too, as
+        // ChatGPT's covers its screen; the left edge opens it on the Coach's empty chat and
+        // top-level conversation. (The Mac never shows this shell.)
+        #if os(iOS)
+        CoachDrawerHost(
+            edgeSwipe: router.page == .coach && !searchOn && !exploreOn
+                && CoachDrawer.edgeSwipes(router.paths[.coach] ?? []),
+            onOpenLesson: openLesson,
+            newConversation: newConversation
+        ) {
+            tabs
+        }
+        #else
+        tabs
+        #endif
+    }
+
+    private var tabs: some View {
         TabView(selection: selection) {
             ForEach(Page.phoneTabs, id: \.self) { page in
                 Tab(value: ShellRules.CompactTab.page(page)) {
@@ -795,7 +813,8 @@ struct NewConversationItem: ToolbarContent {
         }
         ToolbarItem(placement: .primaryAction) {
             Button(action: action) {
-                Image(icon: "lucide.square-pen")
+                // Ink, as ChatGPT's bar (owner, 2026-10-23).
+                Image(icon: "lucide.square-pen").foregroundStyle(.inkStrong)
             }
             .accessibilityLabel("New conversation")
             .help("New conversation")

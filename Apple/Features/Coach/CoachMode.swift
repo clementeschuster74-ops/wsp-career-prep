@@ -116,6 +116,20 @@ enum CoachMode: String, Codable, CaseIterable, Sendable {
         router.page = .coach
     }
 
+    /// The Chat is the AI Coach's first screen: a conversation opened from the empty chat or the
+    /// drawer, which has no Back (ChatGPT's), only the drawer and New chat.
+    nonisolated static func isTopLevelChat(_ path: [Route]) -> Bool {
+        path == [.chat]
+    }
+
+    /// ChatGPT's switch between the empty chat and a conversation: the AI Coach's stack changes
+    /// with no push or pop, so the screen seems to turn into the other in place.
+    @MainActor static func inPlace(_ change: () -> Void) {
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        withTransaction(transaction, change)
+    }
+
     /// The web's `openStart` without its navigation: the start screen's place (and session type)
     /// for a mode. The router calls it when a system Back reaches the start screen
     /// (`Router.path(for:)`), which is already the navigation.
@@ -199,6 +213,7 @@ struct CoachGreeting: View {
     }
 
     @Environment(\.isRegularWidth) private var isRegularWidth
+    @Environment(\.dynamicTypeSize) private var typeSize
     /// max-width: 56ch at 14px: Inter's "0" is 1292/2048 em, so 56 × 8.83 ≈ 495pt, scaled with
     /// the line's Dynamic Type size.
     @ScaledMetric(relativeTo: .subheadline) private var subWidth: CGFloat = 495
@@ -207,9 +222,12 @@ struct CoachGreeting: View {
         ZStack(alignment: .top) {
             // Hidden copies of every start-screen greeting hold the tallest one's height, and the
             // shown one hangs from the top, so its top edge never moves when Chat | Study or the
-            // session type changes.
-            ForEach([CoachMode.ask, .study, .mock], id: \.self) { reserved in
-                copy(reserved).hidden().accessibilityHidden(true)
+            // session type changes. Not at accessibility sizes: there Mock's longer greeting would
+            // leave a screen of blank under Chat's and push the starters under the composer.
+            if !typeSize.isAccessibilitySize {
+                ForEach([CoachMode.ask, .study, .mock], id: \.self) { reserved in
+                    copy(reserved).hidden().accessibilityHidden(true)
+                }
             }
             copy(mode)
                 .id(mode)
@@ -234,7 +252,8 @@ struct CoachGreeting: View {
             // iPhone shows Chat's and Study's heading alone, as ChatGPT does (the design prototype's
             // Coach drops the explanatory line); the placeholder and the chips say the rest. Mock
             // interview keeps its line, which names the role being practised for (C-04).
-            if isRegularWidth || mode == .mock {
+            // Chat's greeting stands alone on every width, as ChatGPT's (owner, 2026-10-23).
+            if mode == .mock || (isRegularWidth && mode == .study) {
                 Text(mode.sub(role))
                     .font(.custom(TextStyle.Weight.regular.postScriptName, size: 14, relativeTo: .subheadline))
                     .lineSpacing(14 * (1.5 - 1.21))
